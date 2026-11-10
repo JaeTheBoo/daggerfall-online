@@ -74,16 +74,35 @@ export function forgeLayersListed(layers, looks = LOOKS) {
 /** The horse a rider sits (the forge's riding.py): a layer of its own, drawn in the mounted animations alone. */
 export const HORSE_LAYER = 'horse';
 
-/** The layers a look stacks in `anim`: the bare body (a beast race's own, `body_<race>`, where the body draws it), its
- *  hair (`look.hair`, forgeHair.js), its gear, its weapon (the bow in the bow's own frames: the look's `bow` where it
- *  names the one in hand and the body draws it, else the class's; a staff, the look's `staff` where it names one the
- *  body draws there, else the class's), and the horse under it in a mounted animation - those its body draws in that
- *  animation. */
+/** A face painted in a helm's shade (`face_<set>`) or a raised hood's (`face_hooded`): the head is covered. */
+const SHADED_FACE = /^face_/;
+
+/**
+ * The beast race a look wears its own body in, in `anim`, or null; and its head under a helm or a raised hood: its
+ * body drawn helmed (`body_<race>_helmed`: no ear stands through the helm, no frill through its back) where the body
+ * draws it, and its own face in the shade (`face_<race>`, `face_hooded_<race>`) in place of a man's.
+ * @returns {{ race: string, body: string, face: (layer: string) => string } | null}
+ */
+export function beastOf(look, anim, looks = LOOKS) {
+  const drawn = looks.bodies?.[look.body]?.layers ?? {};
+  const race = look.race && drawn[`body_${look.race}`]?.includes(anim) ? look.race : null;
+  if (!race) return null;
+  const covered = look.gear.some((layer) => SHADED_FACE.test(layer)) && drawn[`body_${race}_helmed`]?.includes(anim);
+  return { race, body: covered ? `body_${race}_helmed` : `body_${race}`,
+    face: (layer) => (layer === 'face_hooded' ? `face_hooded_${race}` : SHADED_FACE.test(layer) ? `face_${race}` : layer) };
+}
+
+/** The layers a look stacks in `anim`: the bare body (a beast race's own, `beastOf`, where the body draws it), its hair
+ *  (`look.hair`, forgeHair.js), its gear, its weapon (the bow in the bow's own frames: the look's `bow` where it names
+ *  the one in hand and the body draws it, else the class's; a staff, the look's `staff` where it names one the body
+ *  draws there, else the class's), and the horse under it in a mounted animation - those its body draws in that
+ *  animation. A beast's face under a helm or a hood is its own, never a man's. */
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
-  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  const beast = beastOf(look, anim, looks);
+  const gear = beast ? look.gear.map(beast.face) : look.gear;
   const hair = look.hair?.layer ? [look.hair.layer] : [];
-  return [own, ...hair, ...look.gear, heldLayerOf(look, anim, looks), HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
+  return [beast?.body ?? 'body', ...hair, ...gear, heldLayerOf(look, anim, looks), HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
 }
 
 /** The mounted animations a body draws: those it draws the horse in, each with its frames. @returns {Record<string, number>} */
@@ -314,7 +333,7 @@ const LAID = new Set(['death', 'fallen']);
 /** The layer a look's feet are read off in `anim`: its bare body (a beast race's own, where the body draws it). */
 export function groundLayerOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
-  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  const own = beastOf(look, anim, looks)?.body ?? 'body';
   return drawn[own]?.includes(anim) ? own : null;
 }
 

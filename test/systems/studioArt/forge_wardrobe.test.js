@@ -4,7 +4,8 @@
 //   - the table: every clothing template of Daggerfall's has its garments, each a garment the wardrobe makes
 //   - the variants: a variant picks its garments, past the list in turn
 //   - the armour: a piece's set by its material, leather and chain and each plate metal, none past them
-//   - the look: the worn layers and their dyes; a hood down under a helm, the face painted in its shade; drapes over armour when armour is worn;
+//   - the look: the worn layers and their dyes; a hood down under a helm, the face painted in its shade; a raised hood's
+//     face in the hood's shade; drapes over armour when armour is worn;
 //     a cloak clear of a skirt to the ankles; the padding under armour with nothing over the chest; only layers the
 //     body has
 //   - the names: no class look's gear is named as a wardrobe layer, whose strips would overwrite its own
@@ -87,6 +88,26 @@ test('FW4: the worn look - dyed garments, a hood down under a helm, drapes over 
   assert.equal(wornLook([], drawn).gear.length, 0);
 });
 
+test('FW4b: a raised hood paints the face deep in its shade, as Daggerfall\'s hooded faces; a helm lays it down and paints the helm\'s', () => {
+  const drawn = Object.fromEntries(['face_hooded', 'face_steel', 'helm_steel', 'casual_cloak_drape', 'casual_cloak_hooded_drape',
+    'plain_robes_hooded', 'plain_robes_hooded_drape', 'plain_robes', 'formal_cloak_hooded_drape'].map((n) => [n, ['idle']]));
+  const slots = [];
+  slots[EQUIP_SLOTS.Cloak1] = piece(154, { variant: 2, dye: DYE_COLORS.Green });
+  assert.deepEqual(wornLook(slots, drawn).gear.sort(), ['casual_cloak_hooded_drape', 'face_hooded']);
+  assert.ok(!('face_hooded' in wornLook(slots, drawn).dyes), 'the face keeps its own colours');
+  slots[EQUIP_SLOTS.Cloak1] = piece(155, { variant: 1 });
+  assert.ok(wornLook(slots, drawn).gear.includes('face_hooded'), 'a hood of fur too');
+  slots[EQUIP_SLOTS.Cloak1] = piece(154, { variant: 0 });
+  assert.deepEqual(wornLook(slots, drawn).gear, ['casual_cloak_drape'], 'no hood: no shade');
+  delete slots[EQUIP_SLOTS.Cloak1];
+  slots[EQUIP_SLOTS.ChestClothes] = piece(163, { variant: 1, dye: DYE_COLORS.Aquamarine });
+  assert.deepEqual(wornLook(slots, drawn).gear.sort(), ['face_hooded', 'plain_robes_hooded', 'plain_robes_hooded_drape']);
+  slots[EQUIP_SLOTS.Head] = piece(107, { material: ARMOR_MATERIAL.Steel });
+  const helmed = wornLook(slots, drawn).gear;
+  assert.ok(helmed.includes('face_steel') && !helmed.includes('face_hooded') && helmed.includes('plain_robes'), 'under a helm: its hood down');
+  assert.ok(!wornLook(slots, { plain_robes_hooded: ['idle'] }).gear.includes('face_hooded'), 'only a layer the body has');
+});
+
 test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body has that layer, and over armour clear of both', () => {
   const worn = new Set(Object.values(GARMENTS_OF_TEMPLATE).flat().flatMap((v) => v.split(' ')));
   for (const g of FULL_SKIRT) assert.ok(worn.has(g), `${g} is a garment a template wears`);
@@ -125,7 +146,7 @@ test('FW5b: a skirt to the ankles keeps its own fitted drape over armour, not th
   assert.ok(trousered.gear.includes('greaves_chain'), 'trousers: the greaves over them');
 });
 
-test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s; a look wears either, a mage the wardrobe\'s own robes', () => {
+test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s; a look wears either, the mages the wardrobe\'s own pieces', () => {
   const wardrobe = new Set([...WARDROBE].flatMap((g) => [g, `${g}_drape`, `${g}_plated`, `${g}_skirted`]));
   const layersPy = readFileSync(join(root, 'tools/sprite-forge/layers.py'), 'utf8');
   const bodies = layersPy.slice(layersPy.indexOf('BODIES = {'), layersPy.indexOf('\n}\n', layersPy.indexOf('BODIES = {')));
@@ -136,7 +157,18 @@ test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips 
   for (const [num, look] of Object.entries(LOOKS.looks)) {
     for (const g of look.gear) assert.ok(classGear.has(g) || shells.has(g) || wardrobe.has(g), `${num}: ${g} is neither`);
   }
-  assert.ok(LOOKS.looks['486'].gear.includes('plain_robes_hooded'), 'the mage wears the wardrobe\'s hooded robe');
+  // the looks layers.py writes: Daggerfall's mages' own pieces, each a wardrobe garment worn by no template
+  const looksOf = layersPy.slice(layersPy.indexOf('LOOKS_OF = {'), layersPy.indexOf('\n}\n', layersPy.indexOf('LOOKS_OF = {')));
+  const gearOf = (num) => [...new RegExp(`${num}: \\('\\w+', \\[([^\\]]*)\\]`).exec(looksOf)[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+  const templated = new Set(Object.values(GARMENTS_OF_TEMPLATE).flat().flatMap((v) => v.split(' ')));
+  for (const num of [486, 485]) {
+    const gear = gearOf(num);
+    for (const g of gear) assert.ok(shells.has(g) || wardrobe.has(g), `${num}: ${g} is a garment of the wardrobe`);
+    assert.ok(gear.includes('face_hooded'), `${num}: the face deep in the hood's shade`);
+    assert.ok(gear.filter((g) => g.startsWith('mage_')).every((g) => !templated.has(g.replace(/_drape$/, ''))), `${num}: the mages' own, no template's`);
+  }
+  assert.ok(['mage_robes', 'mage_robes_drape', 'mage_gloves', 'mage_belt'].every((g) => gearOf(486).includes(g)), 'his robe, gloves and pouches');
+  assert.ok(['mage_top', 'mage_loincloth', 'mage_loincloth_drape', 'mage_belt'].every((g) => gearOf(485).includes(g)), 'her top, loincloth and belt');
 });
 
 test('FW7: each armour layer and its padding take its set\'s metal dye; leather\'s and chain\'s steel\'s band', () => {

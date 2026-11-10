@@ -9,7 +9,8 @@
 //   - the tone: a face under a helm takes the race's skin over the races' mean
 //   - the stack: a look's race lays its skin on the body and a painted face, never on gear; no race, no change
 //   - the beasts: a Khajiit or an Argonian stacks its own body where its body draws it, in every animation, in a cell
-//     of its own round the animation's, placed by its own root; a look's canvas holds every layer it stacks
+//     of its own round the animation's, placed by its own root; a look's canvas holds every layer it stacks; under a
+//     helm or a raised hood its body drawn helmed and its own face in the shade, never a man's
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +19,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import SKINS from '../../../src/systems/studioArt/forgeRaceSkins.json' with { type: 'json' };
 import { FORGE_RACES, forgeRaceOf, raceSkinLut, raceTone, raceSkinOf } from '../../../src/systems/studioArt/forgeRaces.js';
-import { composeFrame, layerPath, layersOf, layerCellOf, lookCell } from '../../../src/systems/studioArt/forgeLayers.js';
+import { composeFrame, layerPath, layersOf, layerCellOf, lookCell, groundLayerOf } from '../../../src/systems/studioArt/forgeLayers.js';
+import { dressedWhole } from '../../../src/systems/studioArt/forgeDressed.js';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { RACES } from '../../../src/systems/races.js';
 
@@ -132,6 +134,27 @@ test('FR6: a beast race stacks its own body where its body draws it, the races o
   assert.deepEqual(layersOf(look('argonian'), 'idle', looks), ['body', 'helm_iron']);
   assert.deepEqual(layersOf(look('nord'), 'idle', looks), ['body', 'helm_iron']);
   assert.deepEqual(layersOf(look(null), 'idle', looks), ['body', 'helm_iron']);
+});
+
+test('FR6b: under a helm or a raised hood a beast wears its body helmed and its own face in the shade, never a man\'s; a man keeps his', () => {
+  const layers = Object.fromEntries(['body', 'body_khajiit', 'body_khajiit_helmed', 'face_khajiit', 'face_hooded_khajiit',
+    'face_iron', 'face_hooded', 'helm_iron', 'casual_cloak_hooded_drape', 'axe'].map((n) => [n, ['idle']]));
+  const looks = { bodies: { male: { layers } } };
+  const look = (race, gear) => ({ body: 'male', gear, weapon: 'axe', race, records: [{ anim: 'idle' }], own: [] });
+  const helmed = look('khajiit', ['face_iron', 'helm_iron']), hooded = look('khajiit', ['face_hooded', 'casual_cloak_hooded_drape']);
+  assert.deepEqual(layersOf(helmed, 'idle', looks), ['body_khajiit_helmed', 'face_khajiit', 'helm_iron', 'axe']);
+  assert.deepEqual(layersOf(hooded, 'idle', looks), ['body_khajiit_helmed', 'face_hooded_khajiit', 'casual_cloak_hooded_drape', 'axe']);
+  assert.deepEqual(layersOf(look('khajiit', ['helm_iron']), 'idle', looks), ['body_khajiit', 'helm_iron', 'axe'], 'bare-headed: its ears');
+  assert.deepEqual(layersOf(look('nord', ['face_iron', 'helm_iron']), 'idle', looks), ['body', 'face_iron', 'helm_iron', 'axe']);
+  assert.equal(groundLayerOf(helmed, 'idle', looks), 'body_khajiit_helmed', 'its feet read off the body it wears');
+  const argonian = look('argonian', ['face_iron', 'helm_iron']);
+  assert.deepEqual(layersOf(argonian, 'idle', looks), ['body', 'face_iron', 'helm_iron', 'axe'], 'no body of its own drawn: a man\'s');
+  layers.body_argonian = ['idle'];
+  assert.deepEqual(layersOf(argonian, 'idle', looks), ['body_argonian', 'helm_iron', 'axe'], 'no face of its own drawn: none, never a man\'s');
+  const listed = new Set(Object.keys(layers).flatMap((n) => [layerPath('male', n, 'idle'), layerPath('male', n, 'idle', true)]));
+  assert.ok(dressedWhole(helmed, listed, looks) && dressedWhole(argonian, listed, looks), 'whole: every layer it stacks listed');
+  listed.delete(layerPath('male', 'face_khajiit', 'idle'));
+  assert.ok(!dressedWhole(helmed, listed, looks), 'its own face drawn but not listed: the look waits');
 });
 
 test('FR7: a beast\'s body has a cell of its own round the animation\'s, placed by its own root; a look\'s canvas holds every layer it stacks', async () => {

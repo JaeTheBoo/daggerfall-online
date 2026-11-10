@@ -13,7 +13,7 @@ import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, LAYER_DIR, AT_REST } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, LAYER_DIR, AT_REST } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
@@ -100,7 +100,8 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
 
 /**
  * Whether every layer a dressed look draws is drawn in every animation it plays, both strips listed - its body (a
- * beast race's own), its hair, each piece worn and the weapon in hand; a worn weapon only where it is drawn by design.
+ * beast race's own, helmed under a helm or a hood, with its own face there: forgeLayers.js beastOf), its hair, each
+ * piece worn and the weapon in hand; a worn weapon only where it is drawn by design.
  * @param {any} look @param {Set<string>} listed the studio's listed strips (forgeLayers.js forgeStripsOf)
  */
 export function dressedWhole(look, listed, looks = LOOKS) {
@@ -108,11 +109,14 @@ export function dressedWhole(look, listed, looks = LOOKS) {
   const has = (/** @type {string} */ layer, /** @type {string} */ anim) =>
     !!drawn[layer]?.includes(anim) && listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true));
   if (look.race && drawn[`body_${look.race}`] && !forgeLookAnims(look).every((anim) => has(`body_${look.race}`, anim))) return false;
-  return forgeLookAnims(look).every((anim) =>
-    (!look.hair || has(look.hair.layer, anim)) &&
-    look.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || has(layer, anim)) &&
-    has(look.race && drawn[`body_${look.race}`] ? `body_${look.race}` : 'body', anim) &&
-    has(heldLayerOf(look, anim, looks), anim));
+  return forgeLookAnims(look).every((anim) => {
+    const beast = beastOf(look, anim, looks);
+    // a beast's own face where the index draws one; else none, never a man's (layersOf)
+    const own = (/** @type {string} */ layer) => (beast && beast.face(layer) !== layer && !drawn[beast.face(layer)]) || has(beast ? beast.face(layer) : layer, anim);
+    return (!look.hair || has(look.hair.layer, anim)) &&
+      look.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || own(layer)) &&
+      has(beast?.body ?? 'body', anim) && has(heldLayerOf(look, anim, looks), anim);
+  });
 }
 
 /** @type {Map<string, number>} each dressed look's archive, by its key */
