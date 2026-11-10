@@ -39,7 +39,21 @@ export function tideEnv(toml) {
  * the roles that get in. None of these is a secret, and a public application has none. While no application is
  * named here, the beta signs in as it did.
  */
-export const BETA_DISCORD = Object.freeze({ clientId: '', guild: '', roles: Object.freeze(/** @type {string[]} */ ([])) });
+export const BETA_DISCORD = Object.freeze({
+  clientId: '1569796736044638520',
+  guild: '1345035007164678226',
+  // Aedra, Moderator and QA tester, then the Patreon tiers: Immortal, Hierophant, Herald, Disciple, Supporter
+  roles: Object.freeze([
+    '1347304895283200081',
+    '1351551224893276281',
+    '1567308118713565245',
+    '1556112775644717066',
+    '1554271758117249104',
+    '1555058727873290321',
+    '1552674267077025864',
+    '1553793296193822740',
+  ]),
+});
 /** Where Discord sends a player back: the beta account service's own door. */
 export const BETA_DISCORD_REDIRECT = 'https://beta-accounts.daggerfalljs.dev/v1/auth/discord/callback';
 
