@@ -129,8 +129,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`mage_gloves`). Tan pouches hang at his hips and behind (`mage_pouches`, LightBrown, whose ramp is Daggerfall's
   own tans) from a dark brown belt (`mage_belt`). His robe's skirt starts at the belt's foot, so the belt lies over
   it all round. His shoes are DarkBrown, five steps deep (`SHADES_OF`).
-- **The woman mage's gear.** She wears her own hooded cloak in teal, hung clear of her belt, pouch and loincloth
-  (`mage_cloak`, `HUNG_OVER`, `layers.py` `hang_on`). She wears a dark green top to her waist, open at the bust
+- **The woman mage's gear.** She wears her own hooded cloak in teal (`mage_cloak`). It lies on her belt and pouch
+  (`HUNG_OVER`, `layers.py` `hang_on`) and is drawn over her loincloth's panels (`ORDER` `own_cloak`). Hung clear
+  of the panels, it would bunch on them. She wears a dark green top to her waist, open at the bust
   (`mage_top`), the belt with one pouch at her right hip, and a dark band on her left wrist (`mage_bracelet`). Her
   loincloth is two narrow green panels to the shin, front and back (`mage_loincloth`). She is bare-legged and
   barefoot. Under a hood, each face is painted deep in its shade (`face_hooded`).

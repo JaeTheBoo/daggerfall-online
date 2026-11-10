@@ -496,7 +496,7 @@ def wardrobe_layers(body, classify, want=None):
         hangs = [m for m in made if isinstance(m, drape.Drape)]
         under = hang_over(W, name, hangs) if hangs else None
         if hangs and name in clothes.HUNG_OVER:
-            hang_on(W, name, hangs, under)
+            hang_on(W, name, hangs)
         W.skins += shells
         gloves = []
         if name in clothes.GLOVED:   # the hands' covers, shown and moved with each hand as it is drawn (`Dressed`)
@@ -554,32 +554,23 @@ def plated_layers(name, classify, W, E, cls, tag):
     return out
 
 
-def hang_on(fighter, name, drapes, under=None):
-    """A class's own cloak (clothes.py `HUNG_OVER`) hung over the pieces it is always worn with: copies of their shells
-    posed with it and lain on, and a skirt round the hips a hand's breadth out, to their hem, hung clear of
-    (`drape.Cloak.clear`): seen from the front past the body, the inside of a cloak lying on them would read as
-    them poking through it. Never drawn."""
-    names, hem = [], 0.3
+def hang_on(fighter, name, drapes):
+    """A class's own cloak (clothes.py `HUNG_OVER`) hung over the pieces it is always worn with: copies of their shells,
+    posed with it and lain on, never drawn. A loincloth's panels it is drawn over by its order (clothes.py
+    `drape_order`): hung clear of them it would bunch on them as they swing."""
+    names = []
     for g in clothes.HUNG_OVER[name]:
         for m in clothes.wear(g, fighter.skins[0], grey=True):
-            if isinstance(m, drape.Drape):   # a loincloth's panels: under the skirt it hangs clear of, to their hem
-                hem = min(hem, getattr(m, 'hem', hem))
+            if isinstance(m, drape.Drape):
                 bpy.data.objects.remove(m.ob, do_unlink=True)
                 continue
             m.ob.name = f'{name}_on_{m.ob.name.split(".")[0]}'   # never taken for the piece's own layer
             m.ob.hide_render = True
             fighter.skins.append(m)
             names.append(m.ob.name)
-    clear = drape.Skirt(f'{name}_clear_own', [mat for mat in fighter.M.values()][:1], clothes.WAIST_Z + 0.03, hem,
-                        ease=0.03, flare=0.02, folds=6, fold_depth=0.0, rows=18, cols=48)
-    clear.ob.hide_render = True
-    hang_over(fighter, name, [clear], under)
-    names += list(getattr(clear, 'needs', []))
     for d in drapes:
         d.over = tuple(d.over) + tuple(n.split('.')[0] for n in names)
         d.needs = list(getattr(d, 'needs', [])) + names
-        if isinstance(d, drape.Cloak):
-            d.clear = clear
 
 
 def hang_over(fighter, name, drapes, under=None):

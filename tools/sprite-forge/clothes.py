@@ -506,13 +506,13 @@ def hood(body, mats, name='hood', cloak=None, neck=None):
     return [drape.Hood(name, mats, body.rest[body.alpha[:, PIECE['skull']] > 0.5], cloak=cloak, neck=neck)]
 
 
-def cloak(body, mats, name, hem=0.42, hooded=False, fur=False, short=False):
+def cloak(body, mats, name, hem=0.42, hooded=False, fur=False, short=False, fullness=1.4):
     """A cloak hung from the shoulders down the back to `hem` (a cape's to the hips, its hem barely wider than its
     shoulders, so it hangs flat), lined, its edges turned, held at the throat by a gilt clasp; `hooded`, its hood up;
     `fur`, a fur collar over its shoulders (a formal cloak's), or with its hood up a hood of fur and no collar, as
     Daggerfall's hooded formal cloak wears it."""
     import drape
-    c = drape.Cloak(name, mats, hem=HIP_Z + 0.05 if short else hem, fullness=1.15 if short else 1.4)
+    c = drape.Cloak(name, mats, hem=HIP_Z + 0.05 if short else hem, fullness=1.15 if short else fullness)
     out = [c, drape.Clasp(f'{name}_clasp', mats, c)]
     if fur and hooded:
         furred = list(mats)
@@ -843,7 +843,7 @@ def _wardrobe():
     add('mage_loincloth', lambda b, m: loincloth(b, m, 'mage_loincloth', top=WAIST_Z - 0.06, hem=0.2, half=0.3,
                                                 folds=3))
     # her hooded cloak, hung over her own belt, pouch and loincloth (`HUNG_OVER`), never through them
-    add('mage_cloak', lambda b, m: cloak(b, m, 'mage_cloak', hooded=True))
+    add('mage_cloak', lambda b, m: cloak(b, m, 'mage_cloak', hooded=True, fullness=float(__import__('os').environ.get('MFULL', '1.4'))))  # DEBUG
     return W
 
 
@@ -996,7 +996,7 @@ LAYERS = [n for n in WARDROBE if n not in VARIANTS]
 # how much nearer each kind of layer is drawn than it lies (metres), so what Daggerfall draws over lies over where two
 # meet: the clothes' bands in their order, armour over clothes, and what hangs (skirts, robes, cloaks) over armour
 ORDER = {'skin': 0.0008, 'legs': 0.0015, 'feet': 0.003, 'shirt': 0.0045, 'over': 0.006, 'belt': 0.0075, 'armour': 0.035,
-         'drape': 0.045, 'pouch': 0.06, 'cloak': 0.065}
+         'drape': 0.045, 'pouch': 0.06, 'cloak': 0.065, 'own_cloak': 0.08}
 BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'breeches': 'legs', 'loincloth': 'legs',
            'loincloth_long': 'legs', 'short_skirt': 'legs', 'wrap': 'legs', 'long_skirt': 'legs',
            'long_skirt_slit': 'legs', 'shoes': 'feet', 'tall_boots': 'feet', 'boots': 'feet', 'boots_laced': 'feet',
@@ -1009,8 +1009,10 @@ BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'br
 
 
 def drape_order(name):
-    """A garment's drapes' bias: a cloak's over the skirts and robes it hangs against, any other's over armour."""
-    return ORDER['cloak'] if 'cloak' in name else ORDER['drape']
+    """A garment's drapes' bias: a cloak's over the skirts and robes it hangs against, any other's over armour. A
+    class's own cloak (`HUNG_OVER`), worn only over its own pieces, lies over them farther: a loincloth's panel swings
+    out under it."""
+    return ORDER['own_cloak'] if name in HUNG_OVER else ORDER['cloak'] if 'cloak' in name else ORDER['drape']
 
 
 def order_of(name):
