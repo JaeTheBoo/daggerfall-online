@@ -71,7 +71,7 @@ test('WAYS-IN DOORS a road that comes alone to a place with no street leads on t
   assert.equal(open.paths[60 * D + 57], 0, 'never under the door, the road\'s second lane neither (mutant: the tile under it paved)');
 });
 
-test('WAYS-IN DOORS never across a flat or a model: the way round it; a door whose front is a flat\'s, or none within WAY_DOOR.out, leaves the place as it was (mutants: the flat crossed, the front through a flat, the front past a house\'s tile)', () => {
+test('WAYS-IN DOORS never across a flat or a model: the way round it; a flat at the door (its steps, its lamp) passed to the open tile beyond it; a door with no open tile within WAY_DOOR.out leaves the place as it was (mutants: the flat crossed, the front on a flat, the front never past a flat\'s or a house\'s tile)', () => {
   // a fence of flats and crops across the yard between the road and the door, a gap at its north end: crossing it is
   // the shorter at a flat's cost, and the way goes round
   const t = farm();
@@ -79,9 +79,14 @@ test('WAYS-IN DOORS never across a flat or a model: the way round it; a door who
   layWaysIn(t.tilemap, t.paths, t.blocked, t.rect, t.corners);
   for (let i = 0; i < D * D; i++) if (t.blocked[i]) assert.equal(t.paths[i], 0, `never across a flat or a model (${i % D}, ${Math.floor(i / D)})`);
   assert.ok(t.paths[FRONT] && linked(t, 60 * D + 100, FRONT), 'round them to the door');
-  // the front a flat's: no way to that door, the place's road as it was
+  // a flat on the tile in front of the door: the way to the open tile past it, never onto the flat
+  const lamp = farm();
+  lamp.blocked[FRONT] = GATE_BLOCK.soft;
+  layWaysIn(lamp.tilemap, lamp.paths, lamp.blocked, lamp.rect, lamp.corners);
+  assert.ok(lamp.paths[56 * D + 57] && !lamp.paths[FRONT], 'to the tile past the door\'s lamp');
+  // flats and models all the way out: no front, the place's road as it was
   const shut = farm(), was = farm();
-  shut.blocked[FRONT] = was.blocked[FRONT] = GATE_BLOCK.soft;
+  for (let y = 54; y < 58; y++) shut.blocked[y * D + 57] = was.blocked[y * D + 57] = GATE_BLOCK.soft;
   for (const t of [shut, was]) for (const [x, y] of [[52, 52], [53, 52]]) t.tilemap[y * D + x] = TILE.dirt;   // and a patch of its yard's dirt, its road's end as before
   layWaysIn(shut.tilemap, shut.paths, shut.blocked, shut.rect, shut.corners);
   layWaysIn(was.tilemap, was.paths, was.blocked, { ...was.rect, doors: null }, was.corners);

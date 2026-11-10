@@ -20,7 +20,7 @@ const SIDE = 128, CORNERS = 129;
  *  reaches - across a village whose roads in end on its two far sides, round its houses. */
 export const WAY_IN = Object.freeze({ margin: 3, outline: 2, reach: 60, door: 60, street: 8, join: 120 });
 /** How a door's front tile is found, in tiles: stepped along its outward normal from its middle, past the tile under it
- *  and any house's tile, as far as `out`. */
+ *  and any house's, model's or flat's tile, as far as `out`. */
 export const WAY_DOOR = Object.freeze({ step: 0.25, out: 2 });
 const NEAR = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]);
 
@@ -28,16 +28,13 @@ const NEAR = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [
  *  @param {Uint8Array} tilemap @param {number} i */
 const wet = (tilemap, i) => tilemap[i] !== 0 && (tilemap[i] === 0xff || !!WATER_MASK_TABLE[convertTile(tilemap[i])]);
 
-/**
- * Lay each road's and track's way into its pixel's town, in place, `blocked` the town's (townGates.js townWayBlocks: a
+/** Lay each road's and track's way into its pixel's town, in place, `blocked` the town's (townGates.js townWayBlocks: a
  * house or a wall never crossed): a painted run touching none of its streets is laid on from its tip, never over water
- * (`tileData`'s corners), to a street or a road already joined to one, else the nearest patch; then the town's road
- * parts are joined, nearest first. A road in paving two tiles wide on its arm's side, a track in dirt. At a place with no
- * street and a door (`rect.doors`, placeDoors.js placeMainDoors) the roads lead to the tile in front of the door instead.
- * Answers the ways.
+ * (`tileData`'s corners), to a street or a road already joined to one, else the nearest patch (or, with no street, the
+ * door `rect.doors` names - placeDoors.js); then the town's road parts are joined, nearest first. A road in paving two
+ * tiles wide on its arm's side, a track in dirt. Answers the ways.
  * @param {Uint8Array} tilemap @param {Uint8Array} paths @param {Uint8Array} blocked @param {Uint8Array} tileData 129 x 129
- * @param {{ xMin: number, xMax: number, yMin: number, yMax: number, mask?: ?Uint8Array, ring?: ?Uint8Array,
- *   doors?: ?Array<{ x: number, y: number, normalX: number, normalY: number }> }} rect
+ * @param {{ xMin: number, xMax: number, yMin: number, yMax: number, mask?: ?Uint8Array, ring?: ?Uint8Array, doors?: ?Array<{ x: number, y: number, normalX: number, normalY: number }> }} rect
  */
 export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
   const inRect = (/** @type {number} */ i) => { const x = i % SIDE, y = (i - x) / SIDE; return x >= rect.xMin && x <= rect.xMax && y >= rect.yMin && y <= rect.yMax; };
@@ -67,8 +64,8 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
   // the roads joined to the town's streets: a way may end on one, and cross none other
   const net = new Uint8Array(SIDE * SIDE);
   const open = (/** @type {number} */ i) => (blocked[i] === GATE_BLOCK.hard ? Infinity : net[i] ? GATE_ROAD.paved : bare(i) ? (rect.mask?.[i] ? WAY_IN.outline : WAY_IN.margin) : !town(i) ? Infinity : blocked[i] === GATE_BLOCK.soft ? GATE_ROAD.flat : paving(i) ? GATE_ROAD.paved : 1);
-  // a place with no street: each door's front tile, the first along its normal past the tile under it and a house's tiles,
-  // open and on the place's ground (a flat or a model there, none); the tiles under the doors are never paved
+  // a place with no street: each door's front tile, the first along its normal past the tile under it and any house's,
+  // model's or flat's tile (a door's steps, its lamp), open and on the place's ground; the tiles under doors never paved
   const fronts = new Set(), under = new Set();
   if (!sizes.some((size) => size >= WAY_IN.street))
     for (const door of rect.doors ?? []) {
@@ -78,8 +75,8 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
       for (let distance = WAY_DOOR.step; distance <= WAY_DOOR.out; distance += WAY_DOOR.step) {
         const j = along(distance);
         if (j < 0) break;
-        if (j === inside || blocked[j] === GATE_BLOCK.hard) continue;
-        if (!blocked[j] && (town(j) || bare(j) || arm(j))) fronts.add(j);
+        if (j === inside || blocked[j]) continue;
+        if (town(j) || bare(j) || arm(j)) fronts.add(j);
         break;
       }
     }

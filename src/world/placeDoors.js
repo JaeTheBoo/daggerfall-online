@@ -72,8 +72,7 @@ function modelDoors(mesh) {
  * The main doors of a place whose roads lead to its door (MAIN_DOOR_PLACES): each `{ x, y, normalX, normalY }`, its
  * middle in its pixel's tiles (x east, y north, as the tilemap's x + y * 128) and its outward normal. The main building
  * is the place's own (its temple, its tavern, its manor house), else its largest building with a door; every door of
- * it in the pixel. Null for any other place, or none found. `meshOf(id)` answers a model's ARCH3D mesh
- * (Arch3dFile.getMesh), or null.
+ * it in the pixel. Null for any other place, or none found. `meshOf(id)` answers a model's ARCH3D mesh, or null.
  * @param {any} dfLocation @param {any} mapsFile @param {any} blocksFile @param {(id: number) => any} meshOf
  * @returns {Array<{ x: number, y: number, normalX: number, normalY: number }> | null}
  */

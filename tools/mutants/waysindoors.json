@@ -81,18 +81,18 @@
     ]
   },
   {
-    "name": "DOORS-the-front-through-a-flat",
+    "name": "DOORS-the-front-on-a-flat",
     "file": "src/world/road/waysIn.js",
-    "old": "        if (!blocked[j] && (town(j) || bare(j) || arm(j))) fronts.add(j);",
-    "new": "        if (town(j) || bare(j) || arm(j)) fronts.add(j);",
+    "old": "        if (j === inside || blocked[j]) continue;",
+    "new": "        if (j === inside || blocked[j] === GATE_BLOCK.hard) continue;",
     "tests": [
       "test/world/road/waysin_doors.test.js"
     ]
   },
   {
-    "name": "DOORS-the-front-never-past-a-houses-tile",
+    "name": "DOORS-the-front-never-past-a-flats-or-a-houses-tile",
     "file": "src/world/road/waysIn.js",
-    "old": "        if (j === inside || blocked[j] === GATE_BLOCK.hard) continue;",
+    "old": "        if (j === inside || blocked[j]) continue;",
     "new": "        if (j === inside) continue;",
     "tests": [
       "test/world/road/waysin_doors.test.js"

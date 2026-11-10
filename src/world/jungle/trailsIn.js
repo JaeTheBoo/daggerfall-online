@@ -33,16 +33,13 @@ const NEAR = Object.freeze([
   [-1, -1],
 ]);
 
-/**
- * Lay each jungle trail on into its pixel's town, in place: a trail's tiles are the paths `before` did not hold (the
- * paths as they stood before the trails were painted), `blocked` the town's (townGates.js townWayBlocks: a house or a
- * wall, a model, a flat or a field's crops, none crossed). On the town's own tiles the way is dirt; on the land's it is
- * worn into the corners, as the trail is. A trail no street, road or way in is within TRAIL_IN.reach of stays as it is.
- * Answers the trails laid in.
+/** Lay each jungle trail on into its pixel's town, in place: a trail's tiles are the paths `before` (the paths before
+ * the trails were painted) did not hold, `blocked` the town's (townGates.js townWayBlocks: a house, a wall, a model, a
+ * flat or a field's crops, none crossed). On the town's tiles the way is dirt; on the land's it is worn into the
+ * corners, as the trail is. A trail no street, road or way in is within TRAIL_IN.reach of stays. Answers those laid in.
  * @param {Uint8Array} tilemap @param {Uint8Array} paths @param {Uint8Array} before @param {Uint8Array} blocked
  * @param {{ xMin: number, xMax: number, yMin: number, yMax: number, shape?: ?Uint8Array, mask?: ?Uint8Array }} rect
- * @param {Uint8Array} tileData 129 x 129
- */
+ * @param {Uint8Array} tileData 129 x 129 */
 export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
   if (!rect.shape) return 0;
   const ground = rect.mask ?? rect.shape;
