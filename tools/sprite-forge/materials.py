@@ -372,8 +372,8 @@ def _palette():
         'blade': plain('blade', (0.32, 0.32, 0.34), metal=1.0, rough=0.6),
         # its bright band as rough, and darker than a polished one, so no face of it reaches white
         'edge': plain('edge', (0.45, 0.45, 0.47), metal=1.0, rough=0.85),
-        # a long flat blade mirrors the dark stage whole, so the sword's is half metal: its diffuse part takes the light;
-        # rough and a little darker, so its highlight stays under white however the blade turns
+        # a long flat blade mirrors the dark stage whole, so the sword's is half metal: its diffuse part takes the
+        # light; rough and a little darker, so its highlight stays under white however the blade turns
         'steel': plain('steel', (0.39, 0.39, 0.39), metal=0.45, rough=0.85, spec=0.6),
         'haft': plain('haft', (0.07, 0.05, 0.04), rough=0.5),
         'wood': plain('wood', (0.35, 0.17, 0.06), rough=0.5),

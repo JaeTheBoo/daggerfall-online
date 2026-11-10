@@ -114,8 +114,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   an iron ferrule, 2.05 m from foot to spike. The head is 486's walk (`staffs.py` `KNOB`): a collar, a neck flaring
   over the pole's top, an onion's dome 0.15 m across and a short spike. Its iron is the metal a metal staff is made
   of (`bowmetal`), graded as a bow's metal is. Walking, the right fist holds it 0.8 m under the spike. In the attack
-  it slides down to 0.75 m off the foot, the left fist 0.45 m above it. The left elbow points down and ahead
-  (`STAFF_ELBOW_L`), so that forearm meets the staff from under it, never along it.
+  it slides down to 0.75 m off the foot, the left fist 0.45 m above it. The left elbow points down, the woman's
+  ahead and the man's back (`STAFF_ELBOW_L`), so that forearm meets the staff from under it, never along it.
 - **The lit knob.** Where Daggerfall lights the knob, a ball of its pale yellow covers the dome (`KNOB_GLOW`,
   `poses.py` `KNOB_LIT`): the man's in the attack, the idle and the spell, the woman's in her walk too, and neither's
   when hurt.
@@ -170,7 +170,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The poses.** `tools/sprite-forge/poses.py` keys walk (4 frames), attack (6), hurt (1), idle (1) and bow (4). An
   arm reaches its grip by two-bone IK (`solve_arm`), so the axe's place drives the hands. Daggerfall turns the body
   differently in each view of the attack: from the side its back is to the viewer at the wind-up. So the attack is
-  keyed per view (`ATTACK`), by where the fist and the axe head show on screen. The sword's cut has keys of its own
+  keyed per view (`ATTACK`), by where the fist and the axe head show on screen. Seen from behind at three-quarters,
+  the blow's head lies 13 cm further out than Daggerfall's, past the left leg, not through it. The sword's cut has keys of its own
   (`SWORD_ATTACK`), measured the same way from the archer's outlines: the fist, and the point at the far end of the
   longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
   bow arm is straight (`BOW_KEYS`).
@@ -195,8 +196,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The spell.** The mage holds the staff out in the right fist, its foot planted wide. The open left hand winds up
   high and behind with the spark in it, flings it out, thrusts the burst forward and points (`SPELL`). The spark is
   a star of light with lightning threads, at three sizes (`gear.py` `SPARKS`), lit by itself. A weapon held
-  one-handed stands upright in the right fist where the staff would, so any caster can use the spell. Its blade,
-  its bit or a flail's ball turns out from the body, not in across the chest.
+  one-handed stands upright in the right fist where the staff would, so any caster can use the spell. The man's
+  blade, bit or flail's ball turns out and ahead, the woman's as her staff's (`SPELL_ACROSS`), clear of the chest
+  and the head.
 - **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few
   degrees (`walk`, `idle`). The right step is a little shorter than the left, its foot turned out a little more, and
   the free arm swings back less than forward. The idle drops a hip over the standing leg. The axe's shoulder sits a
@@ -1323,6 +1325,9 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   woman's 50. With the shoulder reaching 6% further forward, all 50 of hers are within 2 px. His fighter and guard
   hold the fist 5 px apart in one side frame, so 3 of his stay 2.0 to 2.6 px off. Each carry is a body animation of
   its own, so every layer drawn in the walk and the idle is drawn again for it.
+- A held weapon still touches the body off the fist in a few frames, at most 4 texels a frame (`clipcheck.py`): the
+  sword's attack against a leg, a war hammer's head past the man's head in the attack seen from behind, the drawn
+  bow's string at the chest, and the crossbow at rest against the forearm in the walk.
 - A worn sword or great sword is the class sword's hilt in every metal, and a worn axe the class axe. Each metal's
   held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.

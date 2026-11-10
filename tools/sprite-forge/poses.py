@@ -378,7 +378,7 @@ ATTACK = {
         (-60, (-0.26, 1.70), (0.24, 1.98), 0, 0.0, -4, 'face')],
     3: [(-45, (0.16, 1.72), (0.21, 2.0), 1, 0.0, -4, 'face'),
         (-45, (0.13, 1.68), (0.30, 1.98), 1, 0.0, -4, 'face'),
-        (45, (0.10, 1.36), (0.167, 0.739), 1, 0.04, 8, 'edge'),
+        (45, (0.10, 1.36), (0.30, 0.80), 1, 0.04, 8, 'edge'),   # its head out past the left leg, not through it
         (45, (-0.34, 0.86), (-0.68, 1.20), -1, 0.12, 14, 'face'),
         (45, (-0.55, 0.86), (-0.037, 0.353), 1, 0.12, 18, 'edge'),
         (0, (-0.40, 1.68), (-0.19, 1.98), 1, 0.0, -4, 'face')],
@@ -427,9 +427,9 @@ SWORD_ATTACK = {
 }
 
 
-# where the left elbow points as both fists swing the staff: down and ahead, so the forearm comes up to the staff from
-# under it and never lies along it
-STAFF_ELBOW_L = (0.6, -0.4, -0.8)
+# where the left elbow points as both fists swing the staff, by body: down, so that forearm comes up to the staff from
+# under it and never lies along it (the woman's ahead too, the man's back, as their shoulders differ)
+STAFF_ELBOW_L = {'male': (0.5, 0.3, -1.0), 'female': (0.6, -0.4, -0.8)}
 # The staff's attack, keyed as the axe's: (turn, the right fist, the knob's spike, depth, crouch, lean, blades). The
 # fist holds the staff 0.75 m up from its foot, the left fist 0.45 m above it. Measured from where Daggerfall's mage
 # shows the knob and the foot on screen; seen from behind (views 3 and 4) the knob turns its dark side
@@ -497,7 +497,7 @@ def attack(frame, view, yaw):
     # two hands: up the axe's haft or the staff, or under the sword's guard toward its pommel
     axe = axe_at(p, R.inverted() @ fist_w, to_body @ haft_w, to_body @ blade_w,
                  left_at=-0.09 if sword else STAFF_HANDS if staff else 0.20, slide=STAFF_FIST if staff else 0.0,
-                 pole_l=STAFF_ELBOW_L if staff else (1, 0.3, -0.5))
+                 pole_l=STAFF_ELBOW_L[BODY[0]] if staff else (1, 0.3, -0.5))
     return p, {'axe': axe}
 
 
@@ -570,6 +570,11 @@ SPELL = [(((-0.56, -0.20, 1.30), (0.25, 0.23, 0.95)), (0.20, 0.35, 1.85), 1, (0.
          (((-0.60, -0.16, 1.55), (0.40, 0.16, 0.90)), (0.30, -0.62, 1.26), 0, (0.0, 0.0, 0.0))]
 
 
+# a one-handed weapon's blades in the spell (body space), by body: the man's out and ahead, clear of his chest; the
+# woman's as the staff's, clear of her head
+SPELL_ACROSS = {'male': (-0.7, -0.7, 0.0), 'female': (1.0, -0.4, 0.0)}
+
+
 def spell(frame, view, yaw):
     staff_key, palm, spark, off = SPELL[frame]
     palm = _plus(palm, 'hand')
@@ -581,8 +586,8 @@ def spell(frame, view, yaw):
     }, yaw)
     # a weapon held one-handed keeps its own grip in the fist, however far the staff's fit slid the staff
     held = 0.0 if WEAPON[0] == 'staff' else -_adj.get('slide', 0.0)
-    # and turns its blade, its bit or a flail's ball out from the body, not in across the chest
-    across = (1.0, -0.4, 0.0) if WEAPON[0] == 'staff' else (-1.0, -0.4, 0.0)
+    # and turns its blade, its bit or a flail's ball clear of the body (`SPELL_ACROSS`)
+    across = (1.0, -0.4, 0.0) if WEAPON[0] == 'staff' else SPELL_ACROSS[BODY[0]]
     gear = {'axe': staff_at(p, staff_key, across, pole_r=(-1, 0.4, -0.5), slide=held)}
     R = root_matrix(p)
     rot = R.to_3x3()
