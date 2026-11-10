@@ -6,8 +6,22 @@
 import { raiseSkills, skillCheckWait, SKILL_ADVANCEMENT_MULTIPLIER } from './advancement.js';
 import { usesVirtueLeveling } from './oblivionLeveling.js';
 import { tallySkill } from './skills.js';
-import { trainSkill, trainingTooSoon, tooSkilledToTrain } from './guild/guildServiceActions.js';
-import { TRAINING_SKILLS, TEMPLE_TRAINING_SKILLS } from './guild/guildServices.js';
+import { trainSkill, trainingTooSoon, tooSkilledToTrain, trainingPriceAt } from './guild/guildServiceActions.js';
+import { TRAINING_SKILLS, TEMPLE_TRAINING_SKILLS, trainingMax } from './guild/guildServices.js';
+import { templeOf } from './guild/guildVariants.js';
+import { permanentSkillValue } from './skills.js';
+import { totalGoldAmount, deductGold } from './court.js';
+import {
+  rrRefinedTrainingOn,
+  rrSetting,
+  rrTrainingCost,
+  rrIntensiveCost,
+  rrIntensiveOffered,
+  RR_INTENSIVE_SKILL_POINTS,
+} from './roleplayRealism/rrRealism.js';
+import { actPlaceOf } from './actPlace.js';
+import { BUILDING_TYPES } from '../world/buildingNames.js';
+import { chapterFactorRefusal, hallFactionOfKey } from './chapterAct.js';
 import { GUILDS, membershipOf, activeMemberships, isMember } from './guild/guilds.js';
 import { seededRolls } from './seededRolls.js';
 import { t } from './textManager.js';
@@ -21,6 +35,10 @@ export const hallKeyOf = (guild) => (guild?.divine ? String(guild.divine) : Stri
 
 /** The rule's own refusal: the page asks only what it allows, so a judge's refusal is a forged ask's. */
 const refused = () => ({ ok: false, text: t('realm.act.refused', 'The realm refused this change. Try again later.') });
+const poorText = () => t('realm.act.trainGold', 'You cannot afford the training.');
+/** The buildings a hall stands in: a guild's hall, a temple. */
+const HALL_BUILDING = BUILDING_TYPES.GuildHall;
+const TEMPLE_BUILDING = BUILDING_TYPES.Temple;
 const minutesOf = (/** @type {any} */ entity) => Math.max(0, Math.floor(Number(entity.lastGameMinutes) || 0));
 
 /**
@@ -44,6 +62,44 @@ export function trainWhy(entity, g, k, minutes) {
   if (tooSkilledToTrain(entity, null, k)) return 'skilled';
   if (trainingTooSoon(entity, minutes)) return 'soon';
   return null;
+}
+
+/** The hall record of key `g`: a temple's for a divine, else the guild's. @param {string} g */
+const hallGuild = (g) => templeOf(g) ?? GUILDS[/** @type {keyof typeof GUILDS} */ (g)] ?? null;
+
+/**
+ * Why hall `a.g` is not where the act's seat stands (the judge's run), or null. A guild's hall is its guild's own
+ * building. A temple's building names a child of its divine's faction, which the judge does not read, so any temple
+ * takes a divine's key; a building the files do not name takes the hall's word. @param {any} a
+ */
+export function hallSeatRefusal(a) {
+  const place = actPlaceOf(a);
+  if (place === null) return null;
+  if (!place || place.kind !== 'interior') return 'seat';
+  const b = place.building;
+  if (!b) return null;
+  if (b.factionId === hallFactionOfKey(a.g)) return null;
+  return b.type === TEMPLE_BUILDING && templeOf(a.g) ? null : b.type === HALL_BUILDING || b.type === TEMPLE_BUILDING ? 'hall' : 'seat';
+}
+
+/**
+ * A session's price at hall `a.g` (`a.f` its band, `a.x` 1 for an intensive one), or null when the hall offers no
+ * such session: DFU's price with the band, and Refined Training's where it is on (rrRealism.js). An intensive session
+ * is offered only under it, and only on a skill four or more below training's cap. @param {any} entity @param {any} a
+ */
+export function trainPrice(entity, a) {
+  const guild = typeof a?.g === 'string' ? hallGuild(a.g) : null;
+  if (!guild) return null;
+  const membership = membershipOf(activeMemberships(entity), guild);
+  const level = entity.level ?? 1;
+  const base = trainingPriceAt(membership, level, typeof a.f === 'number' ? a.f : 1);
+  const intensive = a.x === 1;
+  if (!rrRefinedTrainingOn()) return intensive ? null : base;
+  const max = trainingMax();
+  const skill = permanentSkillValue(entity, a.k);
+  const cost = rrTrainingCost(base, skill, max, rrSetting('RefinedTraining.variableTrainingPrice') === true);
+  if (!intensive) return cost;
+  return rrIntensiveOffered(rrSetting('RefinedTraining.intensiveTraining') === true, skill, max) ? rrIntensiveCost(cost, level) : null;
 }
 
 /** A session's uses of skill `k`: 10 to 20, times the skill's own factor (TrainSkill, TrainPc). @param {number} k @param {() => number} roll */
@@ -87,11 +143,20 @@ function owedPass(entity, owed, minutes) {
 }
 
 /**
- * A hall's training session (`a.g` the hall, `a.k` the skill), on the home's roll: DFU's stamp, then the tally.
+ * A hall's training session (`a.g` the hall, `a.k` the skill), on the home's roll: paid at its price (trainPrice), at
+ * the hall the seat stands in and its chapter's band, then DFU's stamp and the tally.
  * @param {any} entity @param {any} a
  */
 export function trainRule(entity, a) {
-  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity))) return refused();
+  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();
+  const band = chapterFactorRefusal(a, 'training', { hall: hallFactionOfKey(a.g) });
+  if (band) return { ok: false, text: band };
+  const price = trainPrice(entity, a);
+  if (price == null) return refused();
+  if (totalGoldAmount(entity) < price) return { ok: false, text: poorText() };
+  deductGold(entity, price);
+  // TrainSkillIntense: four permanent points, then the fifth session; its four days are the page's own clock
+  if (a.x === 1 && entity.skills && typeof entity.skills === 'object') entity.skills[a.k] = permanentSkillValue(entity, a.k) + RR_INTENSIVE_SKILL_POINTS;
   const { tally } = trainSkill(entity, a.k, minutesOf(entity), seededRolls(`train:${a.r}`));
   pupilOf(entity, a);
   tallySkill(entity, a.k, tally);

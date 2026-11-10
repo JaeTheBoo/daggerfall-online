@@ -12,8 +12,8 @@
   {
     "name": "TOWNGALLOP-room-walks-in-town",
     "file": "src/systems/online/onlineLane.js",
-    "old": "    'RefinedTraining.intensiveTraining': false,\n  }),",
-    "new": "    'RefinedTraining.intensiveTraining': false,\n    'EnhancedRiding.GallopingInTowns': false,\n  }),",
+    "old": "    'RefinedTraining.intensiveTraining': true,\n  }),",
+    "new": "    'RefinedTraining.intensiveTraining': true,\n    'EnhancedRiding.GallopingInTowns': false,\n  }),",
     "tests": [
       "test/systems/horsewalk.test.js"
     ]

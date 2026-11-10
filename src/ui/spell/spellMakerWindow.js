@@ -488,13 +488,14 @@ export class EffectSettingsEditorWindow {
  * deps: { entity, rows(id) -> [{text, center}], onClose }
  */
 export class SpellMakerWindow {
-  constructor({ entity, rows = null, onClose = null, priceFactor = null } = {}) {
+  constructor({ entity, rows = null, onClose = null, priceFactor = null, hall = null } = {}) {
     noteFirstUse('spellmaker'); // TUT1
     this.entity = entity;
     this.rows = rows;
     this.onClose = onClose;
     /** @type {(() => number) | null} CHAP3c: the hall's chapter's price factor, the host's (none offline) */
     this.priceFactor = priceFactor;
+    this.hall = hall;   // the hall's key, which the realm ties to the building the act is asked in
     this.done = false;
     this.isChoiceWindow = true;
     this.iconPicker = null;
@@ -813,8 +814,9 @@ export class SpellMakerWindow {
       r: spell.rangeType,
       l: spell.element,
       m: this.name.trim(),
-      i: spell.icon,
+      c: spell.icon,
       f: this.priceFactor?.() ?? 1,
+      ...(typeof this.hall?.() === 'string' ? { g: this.hall() } : {}),
     };
     this._making = true;
     bookAct(this.entity, 'spellMake', a).then((r) => {

@@ -785,8 +785,9 @@ export class SpellbookWindow {
   confirmTrade(yes) {
     const spell = yes ? this.selected : null;
     if (spell) {
-      // the realm's spellBuy act: the shop's index, quality and band, which its rule prices as tradePrice does
-      const a = { i: spell.index, q: this.deps.buildingQuality?.() ?? 0, f: this.deps.priceFactor?.() ?? 1 };
+      // the realm's spellBuy act: the shop's index, quality, band and hall, which its rule prices as tradePrice does
+      const hall = this.deps.hall?.();
+      const a = { s: spell.index, q: this.deps.buildingQuality?.() ?? 0, f: this.deps.priceFactor?.() ?? 1, ...(typeof hall === 'string' ? { g: hall } : {}) };
       bookAct(this.deps.entity, 'spellBuy', a).then((r) => {
         if (r.ok) audio.playOneShot(SOUND.GoldPieces, 1);
         else popupMessage(r.text);

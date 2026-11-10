@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { ACT_KINDS, SET_FIRST } from '../../src/net/realm/actKinds.js';
 import { doAct, setActHome, ACT_REFUSALS } from '../../src/systems/realmActs.js';
 import { raiseThroughHome, toldPass, passBefore } from '../../src/systems/raiseAct.js';
-import { trainHeldShut, lessonThroughHome, askLessons } from '../../src/systems/trainAct.js';
+import { trainHeldShut, lessonThroughHome, askLessons, trainThroughHome } from '../../src/systems/trainAct.js';
 import { tellHeldWaits, forgetHeldWaits } from '../../src/systems/heldWaits.js';
 import { setOwnMinutes } from '../../src/systems/worldTick.js';
 import { SKILLS } from '../../src/systems/skills.js';
@@ -48,16 +48,23 @@ test('skill acts: the raise, a session and a lesson wait for their checkpoint to
     assert.ok(SET_FIRST.includes(k), k);
   }
   assert.deepEqual([...ACT_KINDS.raise.keys], ['skills', 'skillUses', 'skillProgress', 'lastSkillCheckTime', 'currentLevelUpSkillSum']);
-  assert.deepEqual([...ACT_KINDS.train.keys], ['skillUses', 'timeOfLastSkillTraining']);
+  // a session is paid by its own id, and an intensive one raises the skill too
+  assert.deepEqual([...ACT_KINDS.train.keys], ['skillUses', 'timeOfLastSkillTraining', 'skills']);
+  assert.equal(ACT_KINDS.train.gold, true);
   assert.deepEqual([...ACT_KINDS.lesson.keys], ['skillUses']);
-  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR }), true);
-  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, r: 'x' }), false, 'a seed is the home\'s hash or none');
-  assert.equal(ACT_KINDS.train.ok({ g: 'a b', k: AR }), false);
+  const i = '0123456789abcdef';
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, i }), true);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR }), false, 'no id, no paid act');
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, f: 0.9, x: 1, i }), true);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, x: 2, i }), false);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, f: 3, i }), false);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, r: 'x', i }), false, 'a seed is the home\'s hash or none');
+  assert.equal(ACT_KINDS.train.ok({ g: 'a b', k: AR, i }), false);
   assert.equal(ACT_KINDS.lesson.ok({ k: 35 }), false);
   // what only the home writes: a raise's owed uses, a session's mentor
   assert.equal(ACT_KINDS.raise.ok({ o: new Array(35).fill(3) }), true);
   assert.equal(ACT_KINDS.raise.ok({ o: new Array(35).fill(-1) }), false);
-  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, u: 20 }), true);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, u: 20, i }), true);
   assert.equal(ACT_KINDS.lesson.ok({ k: AR, u: 1.5 }), false);
   assert.deepEqual(
     [...ACT_KINDS.master.keys],
@@ -174,10 +181,13 @@ test('skill acts: online a hall\'s session waits on the realm, pays and spends i
     f.input('Enter');
     assert.equal(f.top.waiting, true, 'the window asks the realm');
     await flush();
-    assert.deepEqual(home.asked, [{ k: 'train', a: { g: 'FightersGuild', k: AR } }], "the hall's first skill");
+    const { i, ...asked } = home.asked[0].a;
+    assert.match(i, /^[0-9a-f]{16}$/, 'a paid act, by its own id');
+    assert.deepEqual([home.asked.length, home.asked[0].k, asked], [1, 'train', { g: 'FightersGuild', k: AR, f: 1 }], "the hall's first skill, at its band");
     assert.equal(idOf(f.top), TRAIN_SKILL_ID);
     assert.equal(applied.length, 1);
     assert.deepEqual(applied[0].slice(1, 4), [0, 180, TRAINING_FATIGUE_LOSS], 'no tally of the page\'s: the uses came in the answer');
+    assert.equal(applied[0][4], 0, "the home's change paid: the page pays nothing of its own");
     assert.equal(e.timeOfLastSkillTraining, 100_000);
     tellHeldWaits({ train: 600 });
     assert.equal(trainHeldShut(), true);
@@ -185,6 +195,31 @@ test('skill acts: online a hall\'s session waits on the realm, pays and spends i
     assert.equal(idOf(shut.top), TRAINING_TOO_SOON_ID, 'told before the price');
   } finally {
     forgetHeldWaits();
+    setActHome(null);
+  }
+});
+
+test("skill acts: online an intensive session asks the realm with its mark, and on the yes the page's own clock spends its four days and the mod's lines stand first (mutants: the intensive mark; the page's days)", async () => {
+  setOwnMinutes(100_000);
+  const e = sheet();
+  const home = fakeHome({ ok: true, set: { timeOfLastSkillTraining: 100_000 } });
+  setActHome(home);
+  try {
+    /** @type {any[]} */
+    const applied = [];
+    /** @type {any[]} */
+    let said = [];
+    const intense = [{ rows: [{ text: 'intense', center: true }] }];
+    trainThroughHome(e, {
+      g: 'Akatosh', k: AR, minutes: 100_000, f: 0.9, x: true, intense, rows,
+      apply: (r, price) => applied.push([r.advanceMinutes, price]),
+      answer: (b) => ((said = b), true),
+    });
+    await flush();
+    assert.deepEqual({ ...home.asked[0].a, i: 'id' }, { g: 'Akatosh', k: AR, f: 0.9, x: 1, i: 'id' });
+    assert.deepEqual(applied, [[180 + 4 * 24 * 60, 0]], "the session's hours and the four days, on the page's own clock");
+    assert.deepEqual([said[0], idOf(said[1])], [intense[0], TRAIN_SKILL_ID]);
+  } finally {
     setActHome(null);
   }
 });

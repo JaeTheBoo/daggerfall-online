@@ -490,11 +490,9 @@ export const ONLINE_ROOM_MOD_KEYS = Object.freeze({
   // walker's own load), so they take the same answer for the same
   // reason, forced to the mod's own shipped defaults - all but
   // `equipDamage`, which the port ships off (WEAR-VANILLA, 2026-10-01:
-  // the mod ships it on) and the room holds off. And ONE that is
-  // an exploit rather than a preference: intensive training spends four
-  // days of world time for its +4, and the shared clock refuses the
-  // days (CLOCK-REFUSAL) - online it would be four points for nothing.
-  // Forced OFF, which is what the mod ships anyway.
+  // the mod ships it on) and the room holds off. Intensive training is
+  // the room's to offer: the realm prices it and raises the skill, and
+  // the held clock counts one session's hours for it, as every session's.
   'roleplay-realism': Object.freeze({
     Enabled: true,
     enemyAppearance: true,
@@ -504,7 +502,7 @@ export const ONLINE_ROOM_MOD_KEYS = Object.freeze({
     classicStrengthDamageBonus: false,
     equipDamage: false,
     encumbranceEffects: true, // WEAR-VANILLA (2026-10-01): armour x5 off, the port's default (modSettings.js)
-    'RefinedTraining.intensiveTraining': false,
+    'RefinedTraining.intensiveTraining': true,
   }),
 });
 

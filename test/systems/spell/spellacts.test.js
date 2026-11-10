@@ -16,7 +16,8 @@ import { SPELLBOOK_TEMPLATE_INDEX, blankEffectSettings, MAX_SPELL_NAME } from '.
 import { doAct, setActHome, ACT_REFUSALS } from '../../../src/systems/realmActs.js';
 import { runActRule } from '../../../src/systems/realmActRules.js';
 import { mergeServerFields, serverFieldsOf } from '../../../src/net/realm/saveOwners.js';
-import { BOOT_KIND, SPELL_RENAME_MAX } from '../../../src/net/realm/actKinds.js';
+import { BOOT_KIND, SPELL_RENAME_MAX, goldKind } from '../../../src/net/realm/actKinds.js';
+import { placeChange } from '../../../src/net/realm/homeChange.js';
 import { judgeBody } from '../../../game-server/src/actVerdict.js';
 import { resurrectionSpell } from '../../../src/systems/resurrect.js';
 import { sharedCartographySpell } from '../../../src/systems/party/partyMap.js';
@@ -74,7 +75,9 @@ function character(gold = 500_000) {
 }
 
 const saveOf = (entity) => JSON.parse(JSON.stringify(snapshotPlayer(entity, {})));
-const judged = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), { spellsByIndex: STOCK });
+/** A paid act as the page sends it: with its own id. */
+const paid = (body) => (goldKind(body.k) && body.a && body.a.i === undefined ? { ...body, a: { ...body.a, i: '00000000000000a1' } } : body);
+const judged = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(paid(body))), { spellsByIndex: STOCK });
 
 /** The book an act's rule makes of `save` on a page: the prediction the page acts on. */
 function predicted(save, k, a) {
@@ -111,6 +114,13 @@ function judgeHome(entity) {
       if (JSON.stringify(predicted(save, k, a)) !== JSON.stringify(r.body.set.spells)) home.unpredicted.push(k);
       home.fields = { ...home.fields, ...r.body.set };
     }
+    // a paid act's gold is the home's numbered change, which the session places as it comes
+    if (r.body.ok && r.body.own) {
+      home.ca = (home.ca ?? 0) + 1;
+      const own = { ...r.body.own, n: home.ca };
+      placeChange(entity, own);
+      return settle({ ...r.body, own }, false);
+    }
     return settle(r.body, false);
   };
   return home;
@@ -130,14 +140,14 @@ test('spell acts, the honest flow: every spell move a player makes online passes
     let gold = me.goldPieces;
     for (const [spell, q, f] of [[STOCK.get(30), 12, 1], [STOCK.get(31), 255, CHAPTER_BANDS[0].price], [resurrectionSpell(), 0, 1], [sharedCartographySpell(), 40, 1], [signatureSpell(WARDEN.id), 20, 1]]) {
       const price = spellOfferPrice(spell, me, { quality: q, factor: f });
-      const r = await doAct(me, 'spellBuy', { i: spell.index, q, f });
+      const r = await doAct(me, 'spellBuy', { s: spell.index, q, f });
       assert.equal(r.ok, true, `${spell.name}: ${r.text}`);
       assert.equal(me.goldPieces, gold - price, `${spell.name} costs what the shop showed`);
       gold = me.goldPieces;
     }
     assert.deepEqual(names(me), ['Arc Bolt', 'Frost Kiss', resurrectionSpell().name, sharedCartographySpell().name, signatureSpell(WARDEN.id).name]);
     // the maker's spells: one effect, and two whose ranges have none in common (any range is allowed then)
-    const made = (effects, r, l, m) => ({ e: madeRows({ effects: effects.map(([type, subType]) => ({ type, subType, ...blankEffectSettings() })) }), r, l, m, i: 5, f: 1 });
+    const made = (effects, r, l, m) => ({ e: madeRows({ effects: effects.map(([type, subType]) => ({ type, subType, ...blankEffectSettings() })) }), r, l, m, c: 5, f: 1 });
     for (const a of [made([[4, 0]], 2, 0, 'Ember'), made([[14, 255], [4, 0]], 0, 4, 'Leap and Strike')]) {
       const r = await doAct(me, 'spellMake', a);
       assert.equal(r.ok, true, `${a.m}: ${r.text}`);
@@ -192,12 +202,12 @@ test('spell acts: what the rules refuse, the page refuses before it asks, and th
   const me = character(1);
   me.spells = [STOCK.get(30)];
   const cases = [
-    ['spellBuy', { i: 32, q: 0, f: 1 }, 'That spell is not for sale here.'],
-    ['spellBuy', { i: 999, q: 0, f: 1 }, 'That spell is not for sale here.'],
-    ['spellBuy', { i: 30, q: 0, f: 0.5 }, 'That spell is not for sale here.'],
-    ['spellBuy', { i: 31, q: 0, f: 1 }, 'You do not have enough gold for that spell.'],
-    ['spellBuy', { i: resurrectionSpell().index, q: 0, f: 1 }, 'You do not have enough gold for that spell.'],
-    ['spellMake', { e: [[4, 0, ...Object.values(blankEffectSettings()).map(() => 1)]], r: 2, l: 0, m: 'Ember', i: 5, f: 1 }, 'You do not have enough gold for that spell.'],
+    ['spellBuy', { s: 32, q: 0, f: 1 }, 'That spell is not for sale here.'],
+    ['spellBuy', { s: 999, q: 0, f: 1 }, 'That spell is not for sale here.'],
+    ['spellBuy', { s: 30, q: 0, f: 0.5 }, 'That spell is not for sale here.'],
+    ['spellBuy', { s: 31, q: 0, f: 1 }, 'You do not have enough gold for that spell.'],
+    ['spellBuy', { s: resurrectionSpell().index, q: 0, f: 1 }, 'You do not have enough gold for that spell.'],
+    ['spellMake', { e: [[4, 0, ...Object.values(blankEffectSettings()).map(() => 1)]], r: 2, l: 0, m: 'Ember', c: 5, f: 1 }, 'You do not have enough gold for that spell.'],
     ['spellEdit', { x: 1, m: 'Elsewhere' }, 'That spell is not in your book.'],
     // the next ones no page sends: the server's door refuses their shape before any rule (actKinds.js)
     ['spellEdit', { x: -1, i: 2 }, 'That spell is not in your book.', 'shape'],
@@ -218,21 +228,21 @@ test('spell acts: what the rules refuse, the page refuses before it asks, and th
   const row = madeRows({ effects: [{ type: 4, subType: 0, ...blankEffectSettings() }] })[0];
   const past = [...row];
   past[9] = 200;   // magnitudeBaseHigh: a byte, past the spinner's top of 100
-  const r = judged({ id: 'c', k: 'spellMake', a: { e: [past], r: 2, l: 0, m: 'Too Much', i: 5, f: 1 }, save: saveOf(rich) });
+  const r = judged({ id: 'c', k: 'spellMake', a: { e: [past], r: 2, l: 0, m: 'Too Much', c: 5, f: 1 }, save: saveOf(rich) });
   assert.deepEqual([r.body.ok, r.body.why], [false, 'The spell maker cannot make that spell.']);
-  assert.equal(ACT_REFUSALS.spellMake(rich, { e: [past], r: 2, l: 0, m: 'Too Much', i: 5, f: 1 }), 'The spell maker cannot make that spell.');
+  assert.equal(ACT_REFUSALS.spellMake(rich, { e: [past], r: 2, l: 0, m: 'Too Much', c: 5, f: 1 }), 'The spell maker cannot make that spell.');
   // Spell Absorption's chance stops at 50, where the maker's record would lower a higher one: the act refuses it
   const absorb = madeRows({ effects: [{ type: 20, subType: 255, ...blankEffectSettings() }] })[0];
-  const sponge = (chance) => ({ e: [[...absorb.slice(0, 5), chance, ...absorb.slice(6)]], r: 0, l: 4, m: 'Sponge', i: 5, f: 1 });
+  const sponge = (chance) => ({ e: [[...absorb.slice(0, 5), chance, ...absorb.slice(6)]], r: 0, l: 4, m: 'Sponge', c: 5, f: 1 });
   assert.equal(ACT_REFUSALS.spellMake(rich, sponge(50)), null, 'at the spinner\'s top it is made');
   assert.equal(ACT_REFUSALS.spellMake(rich, sponge(51)), 'The spell maker cannot make that spell.');
   assert.equal(judged({ id: 'c', k: 'spellMake', a: sponge(51), save: saveOf(rich) }).body.why, 'The spell maker cannot make that spell.');
-  assert.equal(ACT_REFUSALS.spellMake(rich, { e: [row], r: 2, l: 0, m: 'n'.repeat(MAX_SPELL_NAME + 1), i: 5, f: 1 }), `Give the spell a name of 1 to ${MAX_SPELL_NAME} characters.`);
-  assert.equal(ACT_REFUSALS.spellMake(rich, { e: [row], r: 2, l: 0, m: 'Ember', i: 70, f: 1 }), 'The spell maker cannot make that spell.');
+  assert.equal(ACT_REFUSALS.spellMake(rich, { e: [row], r: 2, l: 0, m: 'n'.repeat(MAX_SPELL_NAME + 1), c: 5, f: 1 }), `Give the spell a name of 1 to ${MAX_SPELL_NAME} characters.`);
+  assert.equal(ACT_REFUSALS.spellMake(rich, { e: [row], r: 2, l: 0, m: 'Ember', c: 70, f: 1 }), 'The spell maker cannot make that spell.');
   // no spellbook, no sale: the classic words
   const bare = character();
   bare.items = [];
-  assert.equal(ACT_REFUSALS.spellBuy(bare, { i: 30, q: 0, f: 1 }), 'You have no spellbook!');
+  assert.equal(ACT_REFUSALS.spellBuy(bare, { s: 30, q: 0, f: 1 }), 'You have no spellbook!');
   // without the spell records the server cannot read a book's stock spells, so it answers it cannot judge
   const none = judgeBody(new TextEncoder().encode(JSON.stringify({ id: 'c', k: 'spellEdit', a: { x: 0, m: 'Bolt' }, save: saveOf(me) })), { spellsByIndex: null });
   assert.equal(none.status, 503);
@@ -242,7 +252,7 @@ test('spell acts: offline the rule runs at once, and an unsold, a shelf spell of
   setActHome(null);
   const me = character();
   me._online = false;
-  const r = await doAct(me, 'spellBuy', { i: 30, q: 12, f: 1 });
+  const r = await doAct(me, 'spellBuy', { s: 30, q: 12, f: 1 });
   assert.equal(r.ok, true);
   assert.deepEqual(names(me), ['Arc Bolt']);
   assert.equal(offeredSpell(me, resurrectionSpell().index), null, 'offline the shelf holds no Resurrection');
@@ -263,7 +273,7 @@ test('spell acts: offline the rule runs at once, and an unsold, a shelf spell of
 const FULL = 'Your spellbook is full. Delete a spell first.';
 const UNMADE = 'The spell maker cannot make that spell.';
 /** The spellMake act's arguments for a made Damage Health named `m`: each number 1, as the maker starts it, but `over`. */
-const madeAct = (m, over = {}) => ({ e: madeRows({ effects: [{ type: 4, subType: 0, ...blankEffectSettings(), ...over }] }), r: 2, l: 0, m, i: 5, f: 1 });
+const madeAct = (m, over = {}) => ({ e: madeRows({ effects: [{ type: 4, subType: 0, ...blankEffectSettings(), ...over }] }), r: 2, l: 0, m, c: 5, f: 1 });
 
 test('spell acts: a made spell\'s index is never used again, each number starts at 1 as the maker\'s spinners do, and a full book takes no more', async () => {
   const me = character();
@@ -292,24 +302,24 @@ test('spell acts: a made spell\'s index is never used again, each number starts 
   // a book as long as a cast can name takes no sale and no made spell, and a boot keeps no more of a longer one
   const full = character();
   full.spells = Array.from({ length: GS_BOOK_MAX }, () => STOCK.get(30));
-  for (const [k, a] of [['spellBuy', { i: 30, q: 12, f: 1 }], ['spellMake', madeAct('One Too Many')]]) {
+  for (const [k, a] of [['spellBuy', { s: 30, q: 12, f: 1 }], ['spellMake', madeAct('One Too Many')]]) {
     const r = judged({ id: 'c', k, a, save: saveOf(full) });
     assert.deepEqual([ACT_REFUSALS[k](full, a), r.body.ok, r.body.why], [FULL, false, FULL], k);
   }
   assert.equal(storedBook([...full.spells, STOCK.get(31)], STOCK).length, GS_BOOK_MAX);
   assert.equal(heldBook([...full.spells, STOCK.get(31)], STOCK).book.length, GS_BOOK_MAX, 'and a seat casts no more');
   full.spells.pop();
-  assert.equal(ACT_REFUSALS.spellBuy(full, { i: 30, q: 12, f: 1 }), null, 'one fewer, and the shop sells');
+  assert.equal(ACT_REFUSALS.spellBuy(full, { s: 30, q: 12, f: 1 }), null, 'one fewer, and the shop sells');
 });
 
 test('spell acts: a vampire who bought a curse\'s spell in a shop keeps it beside the curse\'s own copy, through the act, the boot, the seat and the cure', () => {
   const levitate = stockSpell('Levitate', 4, { rangeType: 0, element: 4, effects: [stockEffect(14, 255), { type: -1, subType: -1 }, { type: -1, subType: -1 }] });
   const sold = new Map([...STOCK, [4, levitate]]);
-  const judgedSold = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), { spellsByIndex: sold });
+  const judgedSold = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(paid(body))), { spellsByIndex: sold });
   stockOf([...sold.values()]);
   try {
     const me = character();
-    const bought = judgedSold({ id: 'c', k: 'spellBuy', a: { i: 4, q: 12, f: 1 }, save: saveOf(me) });
+    const bought = judgedSold({ id: 'c', k: 'spellBuy', a: { s: 4, q: 12, f: 1 }, save: saveOf(me) });
     assert.deepEqual([bought.body.ok, bought.body.set.spells], [true, [4]]);
     me.spells = [levitate];
     createVampirismCurse(me, CLAN, { now: 0 });
@@ -387,7 +397,7 @@ test('spell acts: while a book act waits the book takes no delete, swap or sort,
   try {
     const book = new SpellbookWindow({ spells: () => me.spells, entity: me, castCost: () => 5 });
     book.deleteButton();   // the question asked before the act
-    const bought = bookAct(me, 'spellBuy', { i: 30, q: 12, f: 1 });
+    const bought = bookAct(me, 'spellBuy', { s: 30, q: 12, f: 1 });
     assert.equal(bookActWaits(me), true);
     book.confirmDelete(true);
     assert.deepEqual([book.top, book._noteRows, me.spells.length], ['note', [bookWaitText()], 2], 'its Yes is held, and the book says why');
@@ -441,7 +451,7 @@ test('spell acts: a sale the realm answers late holds the book until it lands, a
   clock.frame(1000);   // an ask an earlier test left
   checkpoints = 0;
   try {
-    assert.equal((await bookAct(me, 'spellBuy', { i: 30, q: 12, f: 1 })).ok, false);
+    assert.equal((await bookAct(me, 'spellBuy', { s: 30, q: 12, f: 1 })).ok, false);
     assert.equal(bookActWaits(me), true, 'the late answer may still write the book');
     const book = new SpellbookWindow({ spells: () => me.spells, entity: me, castCost: () => 5 });
     book.deleteButton();

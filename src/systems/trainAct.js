@@ -1,14 +1,16 @@
 // @ts-check
 // A hall's training session and a quest's lesson through the character's home (skillActs.js). The judge rolls the
 // session on the home's seed and the uses come back in its answer, so the page shows "Asking the realm..." until it
-// comes. On a yes the page pays, drains the fatigue and spends the three hours as DFU's session does. Training's price
-// stays the page's word until the server holds the gold. A lesson the shared gate holds back is kept, in the save, and
-// asked again once the gate opens, so no lesson is lost.
+// comes. The session is a money act: the judge prices it and the home's change pays it. On a yes the page drains the
+// fatigue and spends the three hours as DFU's session does, and an intensive session its four days on the page's own
+// clock. A lesson the shared gate holds back is kept, in the save, and asked again once the gate opens, so no lesson
+// is lost.
 import { doAct, actThroughHome, actAskingText } from './realmActs.js';
 import { trainWhy } from './skillActs.js';
 import { heldWaitMs } from './heldWaits.js';
 import { hudTextWhenShown } from './notify.js';
 import { lessonsSaved, LESSONS_MAX } from './practiceDoor.js';
+import { RR_INTENSIVE_DAYS } from './roleplayRealism/rrRealism.js';
 import {
   TRAIN_SKILL_ID,
   TRAINING_TOO_SOON_ID,
@@ -25,12 +27,14 @@ export const trainHeldShut = () => actThroughHome() && heldWaitMs('train') > 0;
 /**
  * Hall `g`'s session of skill `k` asked of the home: the boxes the window shows now, and `answer(boxes)` with the
  * realm's own once it comes (false when the window has gone). `rows(id)` reads a record's rows, `apply(result, cost)`
- * is the host's session: the gold, the fatigue and the clock, with no tally, since the uses come in the answer.
+ * is the host's session: the fatigue and the clock, with no tally and no gold, since the uses come in the answer and
+ * the home's change paid. `f` is the hall's band, `x` true for an intensive session, whose own lines (`intense`)
+ * stand before the record's.
  * @param {any} entity
- * @param {{ g: string, k: number, minutes: number, cost: number, rows: (id: number) => any[],
+ * @param {{ g: string, k: number, minutes: number, f?: number, x?: boolean, intense?: any[] | null, rows: (id: number) => any[],
  *   apply: ((result: any, cost: number) => void) | null | undefined, answer: (boxes: any[]) => boolean }} o
  */
-export function trainThroughHome(entity, { g, k, minutes, cost, rows, apply, answer }) {
+export function trainThroughHome(entity, { g, k, minutes, f = 1, x = false, intense = null, rows, apply, answer }) {
   const why = trainWhy(entity, g, k, Math.floor(minutes)) ?? (heldWaitMs('train') > 0 ? 'soon' : null);
   if (why === 'soon') return [{ rows: rows(TRAINING_TOO_SOON_ID) }];
   if (why === 'skilled') return [{ rows: rows(TRAINING_TOO_SKILLED_ID) }];
@@ -39,14 +43,16 @@ export function trainThroughHome(entity, { g, k, minutes, cost, rows, apply, ans
   asking.onClick = () => [asking];
   const said = (/** @type {import('./realmActs.js').ActAnswer} */ out, /** @type {boolean} */ late) => {
     if (out.ok) {
-      const session = { skill: k, tally: 0, advanceMinutes: TRAINING_HOURS * 60, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };
-      apply?.(session, cost);
+      const days = x ? RR_INTENSIVE_DAYS * 24 * 60 : 0;
+      const session = { skill: k, tally: 0, advanceMinutes: TRAINING_HOURS * 60 + days, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };
+      apply?.(session, 0);
     }
     const soon = !out.ok && heldWaitMs('train') > 0;
-    const boxes = out.ok ? [{ rows: rows(TRAIN_SKILL_ID) }] : soon ? [{ rows: rows(TRAINING_TOO_SOON_ID) }] : [lineBox(out.text)];
+    const done = [...(x && intense ? intense : []), { rows: rows(TRAIN_SKILL_ID) }];
+    const boxes = out.ok ? done : soon ? [{ rows: rows(TRAINING_TOO_SOON_ID) }] : [lineBox(out.text)];
     if (!answer(boxes) && late) hudTextWhenShown(boxes[0].rows.map((/** @type {any} */ r) => r.text).join(' '));
   };
-  doAct(entity, 'train', { g, k }, {
+  doAct(entity, 'train', { g, k, f, ...(x ? { x: 1 } : {}) }, {
     shown: () => true,
     onLate: (out) => { said(out, true); return true; },
   }).then((out) => said(out, false), () => said({ ok: false, text: '' }, false));

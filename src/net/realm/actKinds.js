@@ -157,13 +157,16 @@ export const ACT_KINDS = Object.freeze({
     ok: (a) => spread(a?.s, 5) && Number.isSafeInteger(a?.to),
   }),
   oghma: Object.freeze({ keys: Object.freeze(['stats', 'oghmaRead']), ok: (a) => spread(a?.s, 30) }),
-  spellBuy: Object.freeze({
-    keys: Object.freeze(['spells']),
-    ok: (a) => whole(a?.i, -1_000_000, 1_000_000) && whole(a.q, 0, QUALITY_MAX) && band(a.f),
-  }),
-  spellMake: Object.freeze({
-    keys: Object.freeze(['spells', 'lastMadeIndex']),
-    ok: (a) =>
+  // the spell shop's and the maker's (systems/spell/spellActs.js): `s` the spell, `c` a made spell's icon, `q` the
+  // shop's quality, `f` the hall's band and `g` its hall, which the judge ties to the seat's building
+  spellBuy: money(
+    ['spells'],
+    (a) => whole(a?.s, -1_000_000, 1_000_000) && whole(a.q, 0, QUALITY_MAX) && band(a.f) && (a.g === undefined || hallWord(a.g)),
+    ACT_FRAME_MAX,
+  ),
+  spellMake: money(
+    ['spells', 'lastMadeIndex'],
+    (a) =>
       Array.isArray(a?.e) &&
       a.e.length >= 1 &&
       a.e.length <= MADE_EFFECTS_MAX &&
@@ -171,9 +174,11 @@ export const ACT_KINDS = Object.freeze({
       whole(a.r, 0, 4) &&
       whole(a.l, 0, 4) &&
       spellNameOk(a.m) &&
-      iconOk(a.i) &&
-      band(a.f),
-  }),
+      iconOk(a.c) &&
+      band(a.f) &&
+      (a.g === undefined || hallWord(a.g)),
+    ACT_FRAME_MAX,
+  ),
   spellEdit: Object.freeze({
     keys: Object.freeze(['spells']),
     ok: (a) =>
@@ -191,9 +196,19 @@ export const ACT_KINDS = Object.freeze({
     ok: (a) => a?.o === undefined || usesList(a.o),
     landed: true,
   }),
+  // a session is paid: `f` the hall's band, `x` 1 for Refined Training's intensive session, which raises the skill too
   train: Object.freeze({
-    keys: Object.freeze(['skillUses', 'timeOfLastSkillTraining']),
-    ok: (a) => skillSlot(a?.k) && hallWord(a.g) && (a.r === undefined || sessionSeed(a.r)) && mentorLevel(a.u),
+    ...money(
+      ['skillUses', 'timeOfLastSkillTraining', 'skills'],
+      (a) =>
+        skillSlot(a?.k) &&
+        hallWord(a.g) &&
+        (a.r === undefined || sessionSeed(a.r)) &&
+        mentorLevel(a.u) &&
+        (a.f === undefined || band(a.f)) &&
+        flag(a.x),
+      ACT_FRAME_MAX,
+    ),
     landed: true,
   }),
   lesson: Object.freeze({
@@ -285,6 +300,9 @@ export const homeKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].home 
 export const SEAT_OF = Object.freeze({
   shipBuy: 'town',
   shipSell: 'town',
+  train: 'building',
+  spellBuy: 'building',
+  spellMake: 'building',
   journey: 'any',
   summon: 'indoors',
   donate: 'building',

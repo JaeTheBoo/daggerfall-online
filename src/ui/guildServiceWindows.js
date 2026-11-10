@@ -306,8 +306,8 @@ const identity = (entity, { shopName = null, cityName = null } = {}) => ({
 // ── TRAINING ──────────────────────────────────────────────────────
 
 /** Online the session is the realm's (systems/trainAct.js): the window shows its question, then its answer. */
-const realmSession = (win, entity, guild, skill, minutes, cost, read, apply) =>
-  trainThroughHome(entity, { g: hallKeyOf(guild), k: skill, minutes, cost, rows: read, apply, answer: (b) => win.answer(b) });
+const realmSession = (win, entity, guild, skill, minutes, f, read, apply, x = false, intense = null) =>
+  trainThroughHome(entity, { g: hallKeyOf(guild), k: skill, minutes, f, x, intense, rows: read, apply, answer: (b) => win.answer(b) });
 
 /** TrainingService -> ConfirmTraining -> the skill picker ->
  *  TrainingSkill_OnItemPicked, as one chain (:50-127).
@@ -339,7 +339,7 @@ export function buildTrainingFlow(entity, guild, membership, deps) {
           if (tooSkilledToTrain(entity, guild, skill)) {
             return [{ rows: macroRows(rows, TRAINING_TOO_SKILLED_ID, { ...ctx, guildTitle }) }];
           }
-          if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), offer.price, (id) => macroRows(rows, id, ctx), applyTraining);
+          if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), priceFactor, (id) => macroRows(rows, id, ctx), applyTraining);
           const result = trainSkill(entity, skill, now(), rolls);
           applyTraining?.(result, offer.price);
           return [{ rows: macroRows(rows, result.textId, ctx) }];
@@ -388,19 +388,22 @@ export function buildRefinedTrainingFlow(entity, guild, membership, deps) {
         return train();
       };
       const trainOnce = (cost) => {
-        if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), cost, (id) => macroRows(rows, id, ctx), applyTraining);
+        if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), priceFactor, (id) => macroRows(rows, id, ctx), applyTraining);
         const result = trainSkill(entity, skill, now(), rolls);
         applyTraining?.(result, cost);
         return [{ rows: macroRows(rows, result.textId, ctx) }];
       };
       const trainIntense = () => {
+        const L = RR_TRAINING_LINES;
+        const intense = [{ rows: [{ text: L.trainingSkillIntense1, center: true }, { text: L.trainingSkillIntense2.replace('{0}', skillName), center: true }, { text: L.trainingSkillIntense3, center: true }] }];
+        // online the realm raises the skill and prices the session; its four days pass on the page's clock on a yes
+        if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), priceFactor, (id) => macroRows(rows, id, ctx), applyTraining, true, intense);
         // TrainSkillIntense (:130-146): RaiseTime(SecondsPerDay * 4), +4 permanent, then TrainSkill, then the mod's own box
         applyIntensive?.(skill, RR_INTENSIVE_DAYS, RR_INTENSIVE_SKILL_POINTS);
         const result = trainSkill(entity, skill, now(), rolls);
         applyTraining?.(result, intensiveCost);
-        const L = RR_TRAINING_LINES;
         // AUDIT-RR F23: TrainSkill pushes DFU's own MessageBox(TrainSkillId) (DaggerfallGuildServiceTraining.cs:119-128) and the intense box is pushed OVER it (:174-191) - the player reads the mod's three lines, then the record
-        return [{ rows: [{ text: L.trainingSkillIntense1, center: true }, { text: L.trainingSkillIntense2.replace('{0}', skillName), center: true }, { text: L.trainingSkillIntense3, center: true }] }, { rows: macroRows(rows, result.textId, ctx) }];
+        return [...intense, { rows: macroRows(rows, result.textId, ctx) }];
       };
       if (rrIntensiveOffered(intensive, skillValue, max)) {
         const L = RR_TRAINING_LINES;

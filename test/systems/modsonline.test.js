@@ -72,10 +72,11 @@ test('MODS-ONLINE-2: every vendored mod is classified, and the only keys the lan
   // value the port ships - the room's floor is the mod's own floor, not
   // a number invented here; the port's own default where it ships one
   // (WEAR-VANILLA: Roleplay Realism's equipDamage, which the mod ships on).
-  // ONE KEY IS FORCED PAST ITS DEFAULT, BY NAME, and to a value the mod
+  // TWO KEYS ARE FORCED PAST THEIR DEFAULTS, BY NAME, and to values the mod
   // itself offers: LANDFORM3's rivers (Mac: "Yes rivers should be
-  // online") - the room holding the shipped off would have no rivers.
-  const PAST_DEFAULT = { 'roads-hazelnut': { RiversAndStreams: true } };
+  // online") - the room holding the shipped off would have no rivers - and
+  // Refined Training's intensive session, which the realm judges and pays.
+  const PAST_DEFAULT = { 'roads-hazelnut': { RiversAndStreams: true }, 'roleplay-realism': { 'RefinedTraining.intensiveTraining': true } };
   for (const [vendor, keys] of Object.entries(ONLINE_ROOM_MOD_KEYS)) {
     for (const [key, value] of Object.entries(keys)) {
       const def = MOD_SETTINGS[vendor]?.keys?.[key];
@@ -311,7 +312,7 @@ test('MODS-ONLINE-5: one ruleset per room - the reason PCAAO is forced whole for
   for (const k of ['advancedArchery', 'weaponSpeed', 'weaponMaterials', 'encumbranceEffects']) assert.equal(onlineForcedModSetting('roleplay-realism', k, '?online=1'), true, `${k} is the room's, at the mod's own default`);
   assert.equal(onlineForcedModSetting('roleplay-realism', 'equipDamage', '?online=1'), false, 'WEAR-VANILLA: the armour x5 is the room\'s, forced off (the port\'s default)');
   assert.equal(onlineForcedModSetting('roleplay-realism', 'classicStrengthDamageBonus', '?online=1'), false, 'the classic bonus ships off and stays off');
-  assert.equal(onlineForcedModSetting('roleplay-realism', 'RefinedTraining.intensiveTraining', '?online=1'), false, 'CLOCK-REFUSAL: the four days would not pass');
+  assert.equal(onlineForcedModSetting('roleplay-realism', 'RefinedTraining.intensiveTraining', '?online=1'), true, 'the realm judges an intensive session');
   for (const k of ['bandaging', 'climbingRestriction', 'loanAmountPerLevel', 'shipPorts', 'bedSleeping', 'underworldExpulsion', 'EnhancedRiding.TrampleCivilians', 'RefinedTraining.variableTrainingPrice']) assert.equal(onlineForcedModSetting('roleplay-realism', k, '?online=1'), undefined, `${k} stays the player's - it reaches nobody`);
   assert.equal(Object.keys(rr).length, 9);
   assert.equal(Object.keys(ONLINE_ROOM_MOD_KEYS.pcaao).length, 1, 'PCAAO is forced whole through its one switch - the precedent');

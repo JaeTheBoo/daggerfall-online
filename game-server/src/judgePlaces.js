@@ -5,7 +5,7 @@
 // a world lane's, an isle). A building's type, quality and guild come from its classic block. The world's reads a
 // journey prices with (systems/travel/journeyAct.js) are the page's own: the climate dilated on the Bay's coasts, the
 // continent's past it and the Eltheric Ocean's, the regions likewise, and the realm's Tide on the sea.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { MapsFile, longitudeLatitudeToMapPixel } from '../../src/formats/mapsFile.js';
 import { BlocksFile } from '../../src/formats/blocksFile.js';
@@ -162,10 +162,11 @@ export function judgeSeaTide(regionAt, { zero, open }, now = Date.now) {
 
 /**
  * A thread's setup: the files read and composed once, the reader set on the rules' doors, and what it cost. With no
- * files the doors stay unset: every seat is unplaced and every journey refused. @param {{ arena2?: string | null, env?: any }} [o]
+ * files the doors stay unset: every seat is unplaced and every journey refused. A folder with the spell records alone
+ * (a test's) has no map. @param {{ arena2?: string | null, env?: any }} [o]
  */
 export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
-  if (!arena2) return null;
+  if (!arena2 || !existsSync(join(arena2, 'MAPS.BSA'))) return null;
   const t0 = performance.now();
   const heap0 = process.memoryUsage().heapUsed;
   const files = judgePlaceFiles(arena2);

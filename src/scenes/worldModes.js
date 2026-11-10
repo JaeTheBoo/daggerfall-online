@@ -335,6 +335,7 @@ import { getReputation, setFlag } from '../systems/faction/factionRep.js';
 // cost, Sheogorath's hijack and the roll.
 import { SUMMON_TEXT, DAEDRIC_FOES, summonMacroValues, summonsByName, summonByNameBoxes, summonQuestionRows } from '../systems/daedraSummoning.js';   // IF: the punishment table; DAEDRA1: %dae's one source
 import { summonerPrince, summonCalled } from './summonAsk.js';
+import { hallKeyOf } from '../systems/skillActs.js';   // a spell act's hall, as training's
 import { expandRowValues } from '../systems/quest/questMacros.js';   // DAEDRA1: MH1's one walk, with the shared context riding it
 import { currentWeather } from '../systems/weather/weatherSim.js';   // AUDIT AT F3: the WORD; its flags come from weather.js's one derivation
 import { weatherFlags } from '../world/weather.js';   // AUDIT AT F3: WeatherManager's four public flags, derived once from SetWeather's switch
@@ -6619,6 +6620,7 @@ export function createWorldModes(host) {
         offered: () => [...sbi.values(), ...(isOnlinePage() ? [resurrectionSpell(), sharedCartographySpell()] : []), ...signatureOffers(playerEntity)],   // RESURRECT1: online, the ready-made Resurrection is on the shelf; PARTY-MAP: and Shared Cartography beside it; SCHOOLS3: and my awake path's signature spell, to me alone
         buildingQuality: () => b?.quality ?? 0,
         priceFactor: () => bookFactor,   // CHAP3c: the hall's chapter's band on a spell's price
+        hall: () => (guild ? hallKeyOf(guild) : null),
         shopName: () => b?.name ?? '',
         skills: () => shopSkills(playerEntity),
         classicMinutes: shopMinutes,   // the calendar (the Witches Festival): the sky's, as the spellBuy act reads it
@@ -6652,6 +6654,7 @@ export function createWorldModes(host) {
         entity: playerEntity,
         rows,
         priceFactor: () => makerFactor,   // CHAP3c: the hall's chapter's band on a spell's making
+        hall: () => (guild ? hallKeyOf(guild) : null),
         onClose: () => closeSpellWindow(makerWin),
       });  makerWin = enhancedWindow(makerWin, 'spellMaker');   // PORT4: the enhanced skin's face; the classic window unchanged
       mountServiceWindow(makerWin);

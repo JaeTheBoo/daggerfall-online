@@ -12,6 +12,7 @@
 // --accounts <url> --gs <url> --relay <url> (the beta's own by default), --keep <file> (identities kept for the next run),
 // --log <file> (a local run's server log).
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { isMain } from './lib/isMain.mjs';
@@ -238,7 +239,6 @@ export const stationRowOf = (tries) =>
  * @param {{ h: any, name: string, id: string, prof: any, answerTo: (n: number) => Promise<any>, n0?: number }} o
  */
 export async function stationTries({ h, name, id, prof, answerTo, n0 = 40 }) {
-  const { randomBytes } = await import('node:crypto');
   const hex = () => randomBytes(8).toString('hex');
   const rid = () => `bot-${randomBytes(12).toString('base64url')}`;
   const said = (/** @type {any} */ r) => (r ? (r.ok ? 'done' : String(r.why ?? r.error)) : 'no answer');
@@ -426,8 +426,8 @@ async function makeupTries({ io, id, relay, WS, name, prof = null }) {
     });
     // a spell no shop sells, a made number past its spinner (the top base magnitude at 200), an entry the book lacks
     for (const [n, k, a] of /** @type {const} */ ([
-      [6, 'spellBuy', { i: 4321, q: 0, f: 1 }],
-      [7, 'spellMake', { e: [[4, 0, 1, 1, 1, 1, 1, 1, 1, 200, 1, 1, 1]], r: 2, l: 0, m: 'Too Much', i: 5, f: 1 }],
+      [6, 'spellBuy', { s: 4321, q: 0, f: 1, i: randomBytes(8).toString('hex') }],
+      [7, 'spellMake', { e: [[4, 0, 1, 1, 1, 1, 1, 1, 1, 200, 1, 1, 1]], r: 2, l: 0, m: 'Too Much', c: 5, f: 1, i: randomBytes(8).toString('hex') }],
       [8, 'spellEdit', { x: 9999, m: 'Mine' }],
     ])) {
       h.link.send({ t: 'do', n, k, a });

@@ -1,8 +1,8 @@
 // @ts-check
 // The rules of the four spell acts (net/realm/actKinds.js): a spell bought in a shop, a spell made, a book entry's new
 // name or icon, and a curse's spells. The page runs each offline and as its prediction, and the judge runs it on the
-// server's copy, so the two cannot disagree. A paid act checks and spends the save's gold. The gold stays the page's
-// word until it is the server's: the judge answers the book alone, and the page pays on the server's yes.
+// server's copy, so the two cannot disagree. A paid act checks and spends the save's gold: through a home it is a
+// money act, so the judge's spend is the record's and the page keeps only the home's change (realmActs.js lined).
 import { t, localizedText } from '../textManager.js';
 import { spellRecordOfIndex } from '../loot/loot.js';
 import {
@@ -32,6 +32,9 @@ import { liveLycanthropy, lycanthropyBookSpell, LYCANTHROPY_SPELL_ID, LYCANTHROP
 import { CHAPTER_BANDS } from '../../net/npcChapterLaw.js';
 import { SPELL_RENAME_MAX, spellNameOk, iconOk } from '../../net/realm/actKinds.js';
 import { GS_BOOK_MAX } from '../../net/gsWire.js';
+import { actPlaceOf } from '../actPlace.js';
+import { chapterFactorRefusal, hallFactionOfKey } from '../chapterAct.js';
+import { hallSeatRefusal } from '../skillActs.js';
 
 export { spellNameOk };
 
@@ -66,7 +69,21 @@ export function editBookSpell(list, index, fields) {
   return (list[index] = { ...spell, ...fields, custom: true });
 }
 
-// ---- spellBuy { i, q, f }: a spell a shop offers, at its price ----
+/**
+ * Why the seat a spell act carries is no hall that sells it at this price (the judge's run), or null: a hall the seat
+ * stands in (`a.g`, else the building's own), the shop's quality the building's where the files name it (`q`, a
+ * sale's), and the band its chapter charges. The page's own run carries no seat. @param {any} a @param {boolean} sale
+ */
+function spellHallRefusal(a, sale) {
+  const place = actPlaceOf(a);
+  if (place === null) return null;
+  if (!place || (a.g !== undefined && hallSeatRefusal(a))) return sale ? notSoldText() : unmadeText();
+  const quality = place.building?.quality;
+  if (sale && Number.isSafeInteger(quality) && a.q !== quality) return notSoldText();
+  return chapterFactorRefusal(a, 'spells', a.g === undefined ? {} : { hall: hallFactionOfKey(a.g) });
+}
+
+// ---- spellBuy { s, q, f, g }: a spell a shop offers, at its price ----
 
 /**
  * The spell a shop offers `entity` under index `i`, or null: a record of SPELLS.STD or a mod's that the shops sell,
@@ -83,8 +100,10 @@ export function offeredSpell(entity, i) {
 
 /** Why `entity` cannot buy the spell act `a` names, or null. @param {any} entity @param {any} a */
 export function spellBuyRefusal(entity, a) {
-  const spell = offeredSpell(entity, a?.i);
+  const spell = offeredSpell(entity, a?.s);
   if (!spell || !bandOk(a.f) || !Number.isSafeInteger(a.q)) return notSoldText();
+  const hall = spellHallRefusal(a, true);
+  if (hall) return hall;
   if (!hasSpellbook(entity)) return noBookText();
   if (bookFull(entity)) return fullText();
   if (totalGoldAmount(entity) < spellOfferPrice(spell, entity, { quality: a.q, factor: a.f })) return goldText();
@@ -95,12 +114,12 @@ export function spellBuyRefusal(entity, a) {
 export function buySpell(entity, a) {
   const why = spellBuyRefusal(entity, a);
   if (why) return { ok: false, text: why };
-  const spell = offeredSpell(entity, a.i);
+  const spell = offeredSpell(entity, a.s);
   purchaseSpell(entity, { ...spell }, spellOfferPrice(spell, entity, { quality: a.q, factor: a.f }));
   return YES;
 }
 
-// ---- spellMake { e, r, l, m, i, f }: a spell the maker makes ----
+// ---- spellMake { e, r, l, m, c, f, g }: a spell the maker makes ----
 
 /**
  * The next made spell's index: one below the lowest the book holds and the last the maker gave (`lastMadeIndex`), so
@@ -138,7 +157,7 @@ const withinSpinners = (slots) =>
 
 /** The record act `a` makes for `entity`: the maker's own, at the book's next made index. @param {any} entity @param {any} a */
 const madeOf = (entity, a) =>
-  buildCustomSpell({ slots: slotsOf(a.e), rangeType: a.r, element: a.l, name: a.m, icon: a.i, index: nextMadeIndex(entity) });
+  buildCustomSpell({ slots: slotsOf(a.e), rangeType: a.r, element: a.l, name: a.m, icon: a.c, index: nextMadeIndex(entity) });
 
 /** The maker's ladder's words for a refusal (validateSpellPurchase). @param {{ textId?: number, text?: string }} check */
 const ladderText = (check) =>
@@ -153,6 +172,8 @@ const ladderText = (check) =>
 /** Why the maker cannot make act `a`'s spell for `entity`, or null. @param {any} entity @param {any} a */
 export function spellMakeRefusal(entity, a) {
   if (!Array.isArray(a?.e) || !a.e.length || !a.e.every(Array.isArray) || !bandOk(a.f)) return unmadeText();
+  const hall = spellHallRefusal(a, false);
+  if (hall) return hall;
   const slots = slotsOf(a.e);
   const spell = madeOf(entity, a);
   const check = validateSpellPurchase({ entity, slots, goldCost: makerPrice(spell, entity, a.f), name: a.m });
@@ -160,7 +181,7 @@ export function spellMakeRefusal(entity, a) {
   if (bookFull(entity)) return fullText();
   if (!spellNameOk(a.m)) return nameText();
   if (isReadyMadeSpellIndex(spell.index)) return unmadeText();
-  if (!iconOk(a.i) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();
+  if (!iconOk(a.c) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();
   return null;
 }
 

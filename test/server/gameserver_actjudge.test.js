@@ -436,7 +436,8 @@ test('act judge on the game files: a thread loads the magic files once and judge
 // The skill acts (src/systems/skillActs.js): each reads the save's own clock, and a session rolls on the home's seed.
 const SEED = 'ab'.repeat(32);
 const NOW = 10_000;
-const skillSave = (o = {}, extra = {}) => ({ ...saveOf({ ...o, extra: { chargenDone: true, ...sums(240), ...extra } }), classicMinutes: NOW });
+// a session is paid: the purse holds a hall's price unless a test says otherwise
+const skillSave = (o = {}, extra = {}) => ({ ...saveOf({ ...o, extra: { chargenDone: true, ...sums(240), goldPieces: 100_000, ...extra } }), classicMinutes: NOW });
 
 test('act judge: raise - DFU\'s pass on the save\'s clock, refused inside six hours or on the virtue rules, and a level owed is never spent here (mutants: the clock the pass reads; the headless arm)', async () => {
   const { SKILL_ADVANCEMENT_MULTIPLIER } = await import('../../src/systems/advancement.js');
@@ -516,7 +517,7 @@ test('act judge: train - a hall\'s skill on the home\'s seed: the temple trains 
   const fresh = skillSave({}, { timeOfLastSkillTraining: 0 });
   const { body } = act('train', { g: 'Akatosh', k: AR, r: SEED }, fresh);
   assert.equal(body.ok, true, 'a temple trains a stranger');
-  assert.deepEqual(Object.keys(body.set).sort(), ['skillUses', 'timeOfLastSkillTraining']);
+  assert.deepEqual(Object.keys(body.set).sort(), ['skillUses', 'skills', 'timeOfLastSkillTraining']);
   assert.equal(body.set.skillUses[AR], fresh.skillUses[AR] + roll(SEED));
   assert.equal(body.set.timeOfLastSkillTraining, NOW, 'stamped on the save\'s clock');
   const other = 'cd'.repeat(32);
@@ -536,4 +537,68 @@ test('act judge: train - a hall\'s skill on the home\'s seed: the temple trains 
   assert.deepEqual(Object.keys(lesson.body.set), ['skillUses']);
   assert.equal(lesson.body.set.skillUses[AR], fresh.skillUses[AR] + roll(SEED, 'lesson'));
   assert.equal(act('lesson', { k: AR }, fresh).body.ok, false, 'no seed of the home\'s, no lesson');
+});
+
+test("act judge: train is paid - the hall's price on the band, Refined Training's, an intensive session's four points below 46 and none at 46, and the purse short refused (mutants: the price; the intensive cap; the intensive points)", async () => {
+  const { trainPrice } = await import('../../src/systems/skillActs.js');
+  const { asOnlinePage } = await import('../../game-server/src/lootRolls.js');
+  const { rrIntensiveCost, rrTrainingCost } = await import('../../src/systems/roleplayRealism/rrRealism.js');
+  const fresh = skillSave({ skills: { [AR]: 30 } }, { timeOfLastSkillTraining: 0 });
+  const price = (a, save = fresh) => asOnlinePage(() => trainPrice({ ...save, skills: { ...save.skills } }, a));
+  const plain = price({ g: 'Akatosh', k: AR, f: 1 });
+  assert.equal(plain, rrTrainingCost(400 * fresh.level, 30, 50, true), "online, Refined Training's price for a stranger");
+  const once = act('train', { g: 'Akatosh', k: AR, r: SEED, f: 1 }, fresh).body;
+  assert.equal(once.ok, true);
+  assert.deepEqual(once.own, { c: -plain }, 'the gold the record keeps is the price');
+  assert.equal(once.set.skills[AR], 30, 'a session raises no skill of its own');
+  const banded = act('train', { g: 'Akatosh', k: AR, r: SEED, f: 1.25 }, fresh).body;
+  assert.deepEqual(banded.own, { c: -price({ g: 'Akatosh', k: AR, f: 1.25 }) }, "the hall's band on the price");
+  assert.ok(price({ g: 'Akatosh', k: AR, f: 1.25 }) > plain);
+  const hard = act('train', { g: 'Akatosh', k: AR, r: SEED, f: 1, x: 1 }, fresh).body;
+  assert.equal(hard.ok, true, 'an intensive session at 30');
+  assert.deepEqual(hard.own, { c: -rrIntensiveCost(plain, fresh.level) });
+  assert.equal(hard.set.skills[AR], 34, 'four points, then the session');
+  const at45 = skillSave({ skills: { [AR]: 45 } }, { timeOfLastSkillTraining: 0 });
+  const at46 = skillSave({ skills: { [AR]: 46 } }, { timeOfLastSkillTraining: 0 });
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED, f: 1, x: 1 }, at45).body.set.skills[AR], 49, 'at 45 still');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED, f: 1, x: 1 }, at46).body.ok, false, 'refused at 46');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED, f: 1 }, at46).body.ok, true, 'a plain session at 46');
+  const poor = act('train', { g: 'Akatosh', k: AR, r: SEED, f: 1 }, skillSave({}, { timeOfLastSkillTraining: 0, goldPieces: plain - 1 })).body;
+  assert.deepEqual([poor.ok, poor.why], [false, 'You cannot afford the training.']);
+});
+
+test("act judge: a session is asked in its hall: the seat's building is the hall's, a temple any divine's, and the band its chapter's (mutants: the hall's seat; the band unchecked)", async () => {
+  const { setActPlaces } = await import('../../src/systems/actPlace.js');
+  const { setChapterSheet, chapterSheetWire } = await import('../../src/systems/chapterAct.js');
+  const { GUILDS } = await import('../../src/systems/guild/guilds.js');
+  const { DIVINES } = await import('../../src/systems/guild/guildVariants.js');
+  const FG = GUILDS.FightersGuild.factionId;
+  const MG = GUILDS.MagesGuild.factionId;
+  const places = {
+    'interior:m1.1': { regionIndex: 17, building: { type: 11, quality: 10, factionId: FG } },
+    'interior:m1.2': { regionIndex: 64, building: { type: 14, quality: 10, factionId: 999 } },
+    'interior:m1.3': { regionIndex: 17, building: { type: 11, quality: 12, factionId: MG } },
+    'interior:m1.4': { regionIndex: 17, building: { type: 15, quality: 10, factionId: 77 } },
+    'interior:m1.5': { regionIndex: 17, building: null },
+  };
+  setActPlaces((room) => (Object.hasOwn(places, room) ? { room, kind: 'interior', mapPixel: null, mapId: 1, ...places[room] } : null));
+  setChapterSheet(chapterSheetWire({ week: 1, chapters: [{ f: FG, region: 17, strength: 80, band: 'thriving', seats: [] }, { f: DIVINES.Akatosh, region: 64, strength: 50, band: 'steady', seats: [] }] }, 1));
+  try {
+    const book = { mortal: { [GUILDS.FightersGuild.guildGroup]: { guild: 'FightersGuild', rank: 0, lastRankChange: 0 } }, vampire: {} };
+    const member = skillSave({}, { guildMemberships: book, timeOfLastSkillTraining: 0 });
+    const fresh = skillSave({}, { timeOfLastSkillTraining: 0 });
+    const train = (at, f, g = 'FightersGuild', save = member) => act('train', { g, k: AR, r: SEED, f, at }, save).body;
+    assert.equal(train('interior:m1.1', 1).ok, false, "the page's band where the chapter's is Thriving");
+    const thriving = train('interior:m1.1', 0.9);
+    assert.equal(thriving.ok, true, "the chapter's band");
+    assert.equal(train('interior:m1.3', 0.9).ok, false, "another guild's hall");
+    assert.equal(train('interior:m1.4', 1).ok, false, 'a tavern is no hall');
+    assert.equal(train('nowhere', 1).ok, false, 'a seat no reader places');
+    assert.equal(train('interior:m1.2', 1, 'Akatosh', fresh).ok, true, "a temple takes a divine's key: its building names a child faction");
+    assert.equal(train('interior:m1.5', 1).ok, false, 'a building the files do not name: the hall unread, the band still checked');
+    assert.equal(train('interior:m1.5', 0.9).ok, true);
+  } finally {
+    setActPlaces(null);
+    setChapterSheet(null);
+  }
 });

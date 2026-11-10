@@ -56,14 +56,16 @@ function saveOf(spells, gold = 100_000) {
   return JSON.parse(JSON.stringify(snapshotPlayer(e, {})));
 }
 const judged = (body, c = ctx) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), c);
+/** A paid act's own id, as the page sends it. */
+const PAID = '00000000000000a1';
 
 test('judge setup: the thread reads the stock spells off the files and sells them as the page does; an unsold one it never sells (mutants: the records not read)', () => {
   assert.equal(ctx.spellsByIndex.get(8).name, 'Shock');
   assert.equal(spellRecordOfIndex(8), ctx.spellsByIndex.get(8), 'the rules read the same records');
-  const r = judged({ id: 'c', k: 'spellBuy', a: { i: 8, q: 12, f: 1 }, save: saveOf([]) });
+  const r = judged({ id: 'c', k: 'spellBuy', a: { s: 8, q: 12, f: 1, i: PAID }, save: saveOf([]) });
   assert.equal(r.body.ok, true, r.body.why);
   assert.deepEqual(r.body.set.spells, [8], 'a stock spell, kept by its index');
-  const no = judged({ id: 'c', k: 'spellBuy', a: { i: 30, q: 12, f: 1 }, save: saveOf([]) });
+  const no = judged({ id: 'c', k: 'spellBuy', a: { s: 30, q: 12, f: 1, i: PAID }, save: saveOf([]) });
   assert.deepEqual([no.body.ok, no.body.why], [false, 'That spell is not for sale here.']);
 });
 
@@ -162,8 +164,8 @@ test('judge boot: no book or effect list a save holds throws a boot - a save the
     return a;
   };
   const acts = [
-    ['spellBuy', { i: 30, q: 12, f: 1 }],
-    ['spellMake', { e: [[4, 0, ...Object.values(blankEffectSettings())]], r: 2, l: 0, m: 'M', i: 1, f: 1 }],
+    ['spellBuy', { s: 30, q: 12, f: 1, i: PAID }],
+    ['spellMake', { e: [[4, 0, ...Object.values(blankEffectSettings())]], r: 2, l: 0, m: 'M', c: 1, f: 1, i: PAID }],
     ['spellEdit', { x: 0, m: 'Y' }],
     ['curseSpells', {}],
   ];
@@ -189,4 +191,40 @@ test('judge boot: no book or effect list a save holds throws a boot - a save the
     }
   }
   assert.ok(booted >= 200, `${booted} of 300 restored and booted`);
+});
+
+test("spell acts are paid and asked in their hall: the judge's spend is the record's gold, the seat's building its hall and quality, the band its chapter's (mutants: the hall's seat; the quality unread; the band unchecked)", async () => {
+  const { setActPlaces } = await import('../../src/systems/actPlace.js');
+  const { setChapterSheet, chapterSheetWire } = await import('../../src/systems/chapterAct.js');
+  const { GUILDS } = await import('../../src/systems/guild/guilds.js');
+  const { spellOfferPrice } = await import('../../src/systems/spell/spellPrices.js');
+  const MG = GUILDS.MagesGuild.factionId;
+  const FG = GUILDS.FightersGuild.factionId;
+  const places = {
+    'interior:m1.3': { regionIndex: 17, building: { type: 11, quality: 12, factionId: MG } },
+    'interior:m1.1': { regionIndex: 17, building: { type: 11, quality: 12, factionId: FG } },
+    'interior:m1.6': { regionIndex: 64, building: { type: 11, quality: 12, factionId: MG } },
+  };
+  setActPlaces((room) => (Object.hasOwn(places, room) ? { room, kind: 'interior', mapPixel: null, mapId: 1, ...places[room] } : null));
+  setChapterSheet(chapterSheetWire({ week: 1, chapters: [{ f: MG, region: 64, strength: 95, band: 'ascendant', seats: [] }] }, 1));
+  try {
+    const buy = (at, a = {}) => judged({ id: 'c', k: 'spellBuy', a: { s: 8, q: 12, f: 1, g: 'MagesGuild', i: PAID, at, ...a }, save: saveOf([]) }).body;
+    const sold = buy('interior:m1.3');
+    assert.equal(sold.ok, true, sold.why);
+    const price = spellOfferPrice(ctx.spellsByIndex.get(8), saveOf([]), { quality: 12, factor: 1 });
+    assert.deepEqual(sold.own, { c: -price }, 'the gold the record keeps is the price');
+    assert.equal(buy('interior:m1.3', { q: 0 }).ok, false, "a quality that is not the building's");
+    assert.equal(buy('interior:m1.1').ok, false, "the Mages Guild's sale in another guild's hall");
+    assert.equal(buy('interior:m1.6').ok, false, "the page's band where the chapter is Ascendant");
+    assert.equal(buy('interior:m1.6', { f: 0.8 }).ok, true, "the chapter's band");
+    assert.equal(buy('nowhere').ok, false, 'a seat no reader places');
+    const make = (at, f = 1) =>
+      judged({ id: 'c', k: 'spellMake', a: { e: [[4, 0, ...Object.values(blankEffectSettings())]], r: 2, l: 0, m: 'M', c: 1, f, g: 'MagesGuild', i: PAID, at }, save: saveOf([]) }).body;
+    assert.equal(make('interior:m1.3').ok, true, make('interior:m1.3').why);
+    assert.ok(make('interior:m1.3').own.c < 0, 'the maker is paid');
+    assert.equal(make('interior:m1.6').ok, false, "the maker's band is its chapter's too");
+  } finally {
+    setActPlaces(null);
+    setChapterSheet(null);
+  }
 });

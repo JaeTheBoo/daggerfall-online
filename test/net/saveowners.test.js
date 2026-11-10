@@ -214,12 +214,13 @@ test('actKinds: each act names only server fields; a judge\'s answer past its ac
   assert.deepEqual(boot, { race: 'nord', loanAmnesty: 1 }, 'a boot keeps the act fields alone, the amnesty it ran among them');
   assert.deepEqual(actSetOf(BOOT_KIND, { race: 'nord', spells: [8] }), { race: 'nord', spells: [8] }, 'and the book, as the server keeps it');
   const row = [4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
-  assert.ok(actValid({ k: 'spellMake', a: { e: [row], r: 2, l: 0, m: 'Ember', i: 68, f: 1 } }));
-  for (const a of [{ e: [row.slice(1)] }, { e: [[...row.slice(0, 12), 256]] }, { e: [row, row, row, row] }, { r: 5 }, { m: 'n'.repeat(32) }, { i: 69 }, { f: 2.5 }])
-    assert.ok(!actValid({ k: 'spellMake', a: { e: [row], r: 2, l: 0, m: 'Ember', i: 5, f: 1, ...a } }), JSON.stringify(a));
-  assert.ok(actValid({ k: 'spellBuy', a: { i: 30, q: 255, f: 0.5 } }));
-  assert.ok(!actValid({ k: 'spellBuy', a: { i: 30, q: 256, f: 1 } }));
-  assert.ok(!actValid({ k: 'spellBuy', a: { i: 1.5, q: 0, f: 1 } }));
+  assert.ok(actValid({ k: 'spellMake', a: { e: [row], r: 2, l: 0, m: 'Ember', c: 68, f: 1, g: 'MagesGuild', i } }));
+  for (const a of [{ e: [row.slice(1)] }, { e: [[...row.slice(0, 12), 256]] }, { e: [row, row, row, row] }, { r: 5 }, { m: 'n'.repeat(32) }, { c: 69 }, { f: 2.5 }, { i: 'aa' }, { g: 'Mages Guild' }])
+    assert.ok(!actValid({ k: 'spellMake', a: { e: [row], r: 2, l: 0, m: 'Ember', c: 5, f: 1, i, ...a } }), JSON.stringify(a));
+  assert.ok(actValid({ k: 'spellBuy', a: { s: 30, q: 255, f: 0.5, i } }));
+  assert.ok(!actValid({ k: 'spellBuy', a: { s: 30, q: 256, f: 1, i } }));
+  assert.ok(!actValid({ k: 'spellBuy', a: { s: 30, q: 0, f: 1 } }), 'a paid act carries its id');
+  assert.ok(!actValid({ k: 'spellBuy', a: { s: 1.5, q: 0, f: 1, i } }));
   assert.equal(actSetOf(BOOT_KIND, { goldPieces: 9 }), null, 'a boot moves only server fields');
   assert.equal(serverSetOf([1]), null);
 });

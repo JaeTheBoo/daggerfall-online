@@ -727,7 +727,10 @@ test("home skill acts: a raise or a session the held clock holds shut is refused
   assert.deepEqual([ws.last('did').ok, ws.last('did').why], [false, 'soon']);
   assert.ok(ws.last('did').w.raise > 0, 'and told the wait');
   assert.equal(asks.length, asked, 'the judge is never asked');
-  await act(home, ws, 3, 'train', { g: 'Akatosh', k: AR });
+  // a session is asked in its hall, the seat the relay told, and paid by its own id
+  await home.fetch(new Request(`https://home${CHAR_HOME_PREFIX}${a.character}`, { method: 'POST', headers: { [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ t: 'seat', room: 'interior:m12.3', on: true }) }));
+  await act(home, ws, 3, 'train', { g: 'Akatosh', k: AR, f: 1, i: '00000000000000a1' });
+  assert.equal(asks.at(-1).body.a.at, 'interior:m12.3', 'the seat the home read');
   const first = asks.at(-1).body.a.r;
   assert.match(first, /^[0-9a-f]{64}$/, 'the home\'s seed');
   assert.equal(ws.last('did').ok, true);
