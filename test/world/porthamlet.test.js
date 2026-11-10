@@ -186,11 +186,12 @@ test('THE HAMLET ON THE EAST NEIGHBOUR: the city\'s yard stands on the neighbour
   registerPortKeep(9010, [], 'hamlet');
 });
 
-test('THE NEAREST SHORE STANDS: two neighbours whose shores each take the yard - the one whose yard stands nearer the town\'s blocks has the hamlet, whichever built first; its quarter\'s way to the town heads for its seam, square out from the north gate (mutants: the nearest unread; the seam\'s way unread)', () => {
+test('THE NEAREST SHORE STANDS: two neighbours whose shores each take the yard - the one whose yard stands nearer the town\'s blocks has the hamlet, whichever built first, and the other draws nothing of its own; its quarter\'s way to the town heads for its seam, square out from the north gate (mutants: the nearest unread; a losing neighbour drawn; the seam\'s way unread)', () => {
   const a = hamletAt(205, 125, 9016, { E: 140, N: 80 }, ['E', 'N', 'W', 'S']),
     b = hamletAt(205, 125, 9016, { E: 140, N: 80 }, ['S', 'W', 'N', 'E']).standing;
   assert.equal(a.standing.winner, 1, 'the north\'s');
   assert.equal(b.winner, 1);
+  assert.ok(a.builds.E.read.length && !a.grounds.E.roadLine.some((v) => v !== 0), 'the east planned a yard of its own and drew none of it');
   assert.deepEqual(a.standing.plan.sites.map((s) => [s.kind, s.x, s.z]), b.plan.sites.map((s) => [s.kind, s.x, s.z]), 'the same hamlet');
   const seam = a.want.sides[1].seam,
     plaza = a.standing.plan.harbour.find((s) => s.kind === 'well'),
