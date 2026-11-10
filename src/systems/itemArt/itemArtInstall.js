@@ -1,7 +1,9 @@
 // @ts-check
 // Puts every new item's own picture on the texture door: one stand-in a template, at its address in the item-art
-// archives, painted the first time it is asked for. Importing this file registers them.
+// archives, painted the first time it is asked for, grained and snapped to the player's palette. Importing this file
+// registers them.
 import { addVendorTextures } from '../textureReplacement.js';
+import { DF_GRAIN } from '../../world/dfLook.js';
 import { ITEM_ART, itemArtAddress } from './itemArtTable.js';
 import { paintItemArt } from './itemArtPaint.js';
 
@@ -24,6 +26,8 @@ export function registerItemArt(add) {
         record,
         frame: 0,
         standIn: true,
+        look: true,   // snapped to the player's palette as it decodes (world/dfLook.js), as the forge's renders are
+        grain: DF_GRAIN,   // its light grained first, as Daggerfall's own pictures are
         fileName: `item-art-${index}`,
         build: async () => {
           const pic = /** @type {{ width: number, height: number, colors: Uint8Array }} */ (paintItemArt(index));

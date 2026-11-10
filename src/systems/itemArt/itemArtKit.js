@@ -2,10 +2,11 @@
 // The new items' paint engine. A picture is built in layers on a small canvas: each layer is a shape (a function of a
 // texel's centre), one ramp and a shade (0 the ramp's darkest step, 1 its lightest). The light comes from the top-left,
 // as on Daggerfall's own icons. A layer's edges take a rim (lit above and left, shaded below and right) and may take a
-// seam of its darkest step where it lies over another layer. The finished picture gets a one-texel outline, is cut to
-// what it holds and is forced into its ramps through the Hour's paint box (world/superDungeon/sdPixelKit.js), so every
-// texel is a ramp step. Pure: the same spec paints the same pixels every time.
-import { rng, noiseField, ramp as dither, paletteOf, quantize } from '../../world/superDungeon/sdPixelKit.js';
+// seam of its darkest step where it lies over another layer. The finished picture is cut to what it holds, its edge
+// away from the light sunk past its ramp's darkest, and its shade laid smoothly along each ramp: the door snaps it to
+// the player's palette (world/dfLook.js), so it falls on Daggerfall's own steps, as its icons are shaded, with no
+// pattern of its own. Pure: the same spec paints the same pixels every time.
+import { rng, noiseField } from '../../world/superDungeon/sdPixelKit.js';
 
 /** @typedef {ReadonlyArray<ReadonlyArray<number>>} Ramp */
 /** @typedef {(x: number, y: number) => boolean} Shape */
@@ -18,9 +19,21 @@ const LIGHT_DIR = (() => {
   const n = Math.hypot(toward[0], toward[1], toward[2]);
   return toward.map((part) => part / n);
 })();
-/** The outline every picture takes unless its spec names its own. */
-export const OUTLINE = Object.freeze([22, 18, 20]);
+/** How dark a picture's edge away from the light is drawn: its ramp's darkest step, darkened by this share. */
+export const SHADOW_EDGE = 0.45;
+/** How far a picture's light is spread about its middle grey: Daggerfall's icons fall into deep shadow and rise to bright
+ *  lights where a ramp drawn evenly reads soft beside them. */
+export const CONTRAST = 1.2;
+const spread = (c) => Math.max(0, Math.min(255, Math.round(128 + (c - 128) * CONTRAST)));
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
+/** A ramp's colour at shade `t` (0 its darkest step, 1 its lightest), between its two nearest steps. */
+export function along(rampArr, t) {
+  const f = clamp01(t) * (rampArr.length - 1),
+    i = Math.min(rampArr.length - 2, Math.floor(f)),
+    part = f - Math.max(0, i);
+  if (rampArr.length < 2) return [...rampArr[0]];
+  return rampArr[i].map((c, k) => Math.round(c + (rampArr[i + 1][k] - c) * part));
+}
 
 // ── shapes ────────────────────────────────────────────────────────────
 
@@ -165,6 +178,7 @@ export function canvas(w, height) {
   const layer = new Int16Array(n).fill(-1);
   const tone = new Float32Array(n);
   const seam = new Uint8Array(n);
+  const glint = new Uint8Array(n);   // a texel `dot` laid: a highlight, lit wherever it stands, even on the edge
   /** @type {Ramp[]} */
   const ramps = [];
   const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < height;
@@ -193,6 +207,7 @@ export function canvas(w, height) {
           layer[i] = id;
           tone[i] = shadeAt(shade, centreX, centreY);
           seam[i] = 0;
+          glint[i] = 0;
           mine.push([x, y, under]);
         }
       for (const [x, y] of mine) {
@@ -226,16 +241,18 @@ export function canvas(w, height) {
       layer[i] = id;
       tone[i] = shade;
       seam[i] = 0;
+      glint[i] = 1;
     },
     /** Whether texel (x, y) holds paint. */
     filled: (x, y) => layerAt(x, y) >= 0,
     /**
-     * The finished picture: dithered, outlined, cut to what it holds (the outline's texel round it), every texel a ramp
-     * step or the outline. `outline` null leaves the edge bare.
+     * The finished picture, cut to what it holds: each texel its ramp's colour at its shade, its edge below and right
+     * of it (away from the light) its ramp's darkest sunk by `SHADOW_EDGE`, as Daggerfall shades an icon's rim, and the
+     * whole spread by `CONTRAST`. An `outline` colour rings it a texel out (a glowing stone's halo, its own darkest).
      * @param {{ outline?: ReadonlyArray<number> | null }} [opts]
      * @returns {Picture}
      */
-    picture({ outline = OUTLINE } = {}) {
+    picture({ outline = null } = {}) {
       const ring = new Uint8Array(n);
       if (outline)
         for (let y = 0; y < height; y++)
@@ -267,23 +284,20 @@ export function canvas(w, height) {
             offset = (y * cropWidth + x) * 4;
           const id = layer[i];
           let colour = null;
-          if (id >= 0) colour = seam[i] ? ramps[id][0] : dither(ramps[id], tone[i], x + x0, y + y0);
-          else if (ring[i]) colour = outline;
+          if (id >= 0) {
+            const gx = x + x0,
+              gy = y + y0;
+            const away = layerAt(gx + 1, gy) < 0 || layerAt(gx, gy + 1) < 0;   // its silhouette's shadowed side
+            if (away && !outline && !glint[i]) colour = ramps[id][0].map((c) => Math.round(c * (1 - SHADOW_EDGE)));
+            else colour = seam[i] ? [...ramps[id][0]] : along(ramps[id], tone[i]);
+          } else if (ring[i]) colour = outline;
           if (!colour) continue;
-          colors[offset] = colour[0];
-          colors[offset + 1] = colour[1];
-          colors[offset + 2] = colour[2];
+          colors[offset] = spread(colour[0]);
+          colors[offset + 1] = spread(colour[1]);
+          colors[offset + 2] = spread(colour[2]);
           colors[offset + 3] = 255;
         }
-      const pic = { width: cropWidth, height: cropHeight, colors };
-      quantize(pic, paletteOf(...ramps, ...(outline ? [[outline]] : [])));
-      for (let offset = 0; offset < colors.length; offset += 4)
-        if (!colors[offset + 3]) {
-          colors[offset] = 0;
-          colors[offset + 1] = 0;
-          colors[offset + 2] = 0;
-        }
-      return pic;
+      return { width: cropWidth, height: cropHeight, colors };
     },
   };
 }

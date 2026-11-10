@@ -1,7 +1,8 @@
 // The new items' own pictures: every new item that would draw a borrowed Daggerfall
 // record has a picture of its own, painted in code, each one different, the same pixels every time; its template's row
-// points at it and drops the borrowed picture's dye; the texture door answers it; a placed piece's flat and the pack's
-// icon both draw it, and an item's own picture (a spoiled food's) still wins.
+// points at it and drops the borrowed picture's dye; the texture door answers it, grained and snapped to the player's
+// palette; a placed piece's flat and the pack's icon both draw it, and an item's own picture (a spoiled food's) still
+// wins. The paint engine shades as Daggerfall's icons are: smooth along each ramp, a dark edge away from the light.
 import '../../modsOff.js';
 import '../../../src/systems/item/knownItemsOnly.js';
 import { test } from 'node:test';
@@ -15,7 +16,7 @@ import {
 } from '../../../src/systems/itemArt/itemArtTable.js';
 import { paintItemArt, PAINTERS } from '../../../src/systems/itemArt/itemArtPaint.js';
 import { registerItemArt, _resetItemArt } from '../../../src/systems/itemArt/itemArtInstall.js';
-import { canvas, ellipse, rect, OUTLINE } from '../../../src/systems/itemArt/itemArtKit.js';
+import { canvas, ellipse, rect, lin, SHADOW_EDGE, CONTRAST } from '../../../src/systems/itemArt/itemArtKit.js';
 import { ITEM_RAMPS } from '../../../src/systems/itemArt/itemArtRamps.js';
 import {
   customTemplateRows,
@@ -24,7 +25,8 @@ import {
   registerCustomTemplates,
 } from '../../../src/systems/item/itemTemplates.js';
 import { pseudoArchiveOwner, PSEUDO_ARCHIVE_FLOOR } from '../../../src/world/eliteGates/pseudoArchives.js';
-import { preloadTextureRecord, setTextureDeriveContext } from '../../../src/systems/textureReplacement.js';
+import { preloadTextureRecord, setTextureDeriveContext, decodedTexture } from '../../../src/systems/textureReplacement.js';
+import { setDfLookPalette, DF_GRAIN } from '../../../src/world/dfLook.js';
 import { itemDyeColor } from '../../../src/systems/item/itemDye.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
 import { decorItemFlat } from '../../../src/systems/decor/decorItems.js';
@@ -115,14 +117,20 @@ test('a placed piece\'s flat is the new item\'s own picture (decorItemFlat)', ()
   assert.deepEqual(decorItemFlat({ templateIndex: 1700 }), [archive, record]);
 });
 
-test('the texture door answers each picture, painted when first asked, at its size (mutants: the stand-in at the wrong record; the install registering twice)', async () => {
+test('the texture door answers each picture, painted when first asked, at its size, grained and snapped to the player\'s palette (mutants: the stand-in at the wrong record; the install registering twice; no snap; no grain)', async () => {
   _resetItemArt();
   const seen = [];
   assert.equal(registerItemArt((entries) => (seen.push(...entries), entries.length)), Object.keys(ITEM_ART).length);
   assert.equal(registerItemArt(() => 99), 0, 'once');
   const e = seen.find((x) => x.fileName === 'item-art-659');
   assert.deepEqual([e.archive, e.record, e.frame, e.standIn], [itemArtAddress(659).archive, itemArtAddress(659).record, 0, true]);
+  assert.ok(seen.every((x) => x.look === true && x.grain === DF_GRAIN), 'every picture snapped to the palette, grained first');
+  // a palette of the test's own: sixteen greys and sixteen reds, every other index black (no game data)
+  const palette = { getRed: (i) => (i < 16 ? i * 16 : i < 32 ? (i - 16) * 16 : 0), getGreen: (i) => (i < 16 ? i * 16 : 0),
+    getBlue: (i) => (i < 16 ? i * 16 : 0) };
+  const colours = new Set(Array.from({ length: 256 }, (_, i) => [palette.getRed(i), palette.getGreen(i), palette.getBlue(i)].join()));
   setTextureDeriveContext({});
+  setDfLookPalette(palette);
   try {
     for (const i of [530, 659, 1342, 1931]) {
       const { archive, record } = itemArtAddress(i);
@@ -130,24 +138,46 @@ test('the texture door answers each picture, painted when first asked, at its si
       const pic = paintItemArt(i);
       assert.ok(got, `${i}: answered`);
       assert.deepEqual([got.width, got.height], [pic.width, pic.height], `${i}: its own size`);
+      const shown = decodedTexture(archive, record);
+      const rgba = shown.colors;
+      for (let o = 0; o < rgba.length; o += 4)
+        if (rgba[o + 3]) assert.ok(colours.has([rgba[o], rgba[o + 1], rgba[o + 2]].join()), `${i}: a palette colour`);
     }
   } finally {
+    setDfLookPalette(null);
     setTextureDeriveContext(null);
   }
 });
 
-test('the paint engine: a layer lit on its top-left rim, dark on its lower right; an outline round what it holds; cut to it; every texel a ramp step or the outline', () => {
+test('the paint engine shades as Daggerfall\'s icons are: a layer lit on its top-left rim and dark on its lower right, its edge away from the light its darkest sunk, smooth along its ramp with no pattern, its light spread; cut to what it holds, a ring only when asked (mutants: the ordered dither back; the black ring back; the edge left lit)', () => {
+  const spread = (c) => Math.max(0, Math.min(255, Math.round(128 + (c - 128) * CONTRAST)));
   const k = canvas(16, 16);
   k.fill(rect(4, 4, 12, 12), ITEM_RAMPS.iron, 0.5);
   k.fill(ellipse(8, 8, 2, 2), ITEM_RAMPS.ruby, 0.5, { seam: true });
   const pic = k.picture();
-  assert.deepEqual([pic.width, pic.height], [10, 10], 'cut to the block and its outline');
-  const at = (x, y) => [...pic.colors.subarray((y * pic.width + x) * 4, (y * pic.width + x) * 4 + 4)];
-  assert.deepEqual(at(0, 5), [...OUTLINE, 255], 'the outline');
-  assert.deepEqual(at(0, 0), [0, 0, 0, 0], 'a corner clear');
+  assert.deepEqual([pic.width, pic.height], [8, 8], 'cut to the block, no ring round it');
+  const at = (p, x, y) => [...p.colors.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4)];
   const lum = (c) => c[0] + c[1] + c[2];
-  assert.ok(lum(at(1, 5)) > lum(at(8, 5)), 'the left rim lit, the right shaded');
-  const palette = new Set([...Object.values(ITEM_RAMPS).flat(), OUTLINE].map((c) => c.join()));
-  for (let o = 0; o < pic.colors.length; o += 4)
-    if (pic.colors[o + 3]) assert.ok(palette.has([...pic.colors.subarray(o, o + 3)].join()), 'a ramp step');
+  assert.ok(lum(at(pic, 0, 3)) > lum(at(pic, 6, 3)), 'the left rim lit, the right shaded');
+  const sunk = [...ITEM_RAMPS.iron[0].map((c) => spread(Math.round(c * (1 - SHADOW_EDGE)))), 255];
+  for (let n = 0; n < 8; n++) {
+    assert.deepEqual(at(pic, 7, n), sunk, `the right edge, row ${n}: its darkest, sunk`);
+    assert.deepEqual(at(pic, n, 7), sunk, `the bottom edge, column ${n}: its darkest, sunk`);
+  }
+  assert.notDeepEqual(at(pic, 0, 3), sunk, 'the lit edge is not');
+  const lit = canvas(4, 4);
+  lit.fill(rect(0, 0, 4, 4), [[100, 100, 100], [156, 156, 156]], 1, { rim: 0 });
+  assert.deepEqual(at(lit.picture(), 0, 0), [162, 162, 162, 255], 'its light spread about the middle: 156 lifted to 162');
+  const ringed = canvas(16, 16);
+  ringed.fill(rect(4, 4, 12, 12), ITEM_RAMPS.iron, 0.5);
+  const halo = ringed.picture({ outline: [9, 9, 9] });
+  assert.deepEqual([halo.width, halo.height], [10, 10], 'a ring a texel out, asked for');
+  assert.deepEqual(at(halo, 0, 5), [spread(9), spread(9), spread(9), 255], 'in the colour asked');
+  // a shade rising across a row: its light rises texel by texel, never back down, with more steps than its ramp has
+  const ramp = canvas(30, 3);
+  ramp.fill(rect(0, 0, 30, 3), ITEM_RAMPS.iron, lin(0, 0, 30, 0, 0, 1), { rim: 0 });
+  const row = ramp.picture();
+  const lights = Array.from({ length: row.width - 1 }, (_, x) => lum(at(row, x, 1)));
+  for (let x = 1; x < lights.length; x++) assert.ok(lights[x] >= lights[x - 1], `texel ${x}: no pattern in the light`);
+  assert.ok(new Set(lights).size > ITEM_RAMPS.iron.length, 'smooth between the ramp\'s steps');
 });

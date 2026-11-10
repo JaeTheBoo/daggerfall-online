@@ -1,0 +1,65 @@
+[
+  {
+    "name": "ITEM-ART-stepped-not-smooth",
+    "file": "src/systems/itemArt/itemArtKit.js",
+    "old": "            else colour = seam[i] ? [...ramps[id][0]] : along(ramps[id], tone[i]);",
+    "new": "            else colour = seam[i] ? [...ramps[id][0]] : [...ramps[id][Math.round(clamp01(tone[i]) * (ramps[id].length - 1))]];",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-the-black-ring-back",
+    "file": "src/systems/itemArt/itemArtKit.js",
+    "old": "    picture({ outline = null } = {}) {",
+    "new": "    picture({ outline = [22, 18, 20] } = {}) {",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-the-edge-left-lit",
+    "file": "src/systems/itemArt/itemArtKit.js",
+    "old": "            if (away && !outline && !glint[i]) colour",
+    "new": "            if (false) colour",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-no-contrast",
+    "file": "src/systems/itemArt/itemArtKit.js",
+    "old": "export const CONTRAST = 1.2;",
+    "new": "export const CONTRAST = 1;",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-not-snapped",
+    "file": "src/systems/itemArt/itemArtInstall.js",
+    "old": "        look: true,",
+    "new": "        look: false,",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-not-grained",
+    "file": "src/systems/itemArt/itemArtInstall.js",
+    "old": "        grain: DF_GRAIN,",
+    "new": "        grain: 0,",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-a-built-picture-unsnapped",
+    "file": "src/systems/textureReplacement.js",
+    "old": "    return picture ? withRecordScale(toColor32(looked(entry, picture)), picture) : null;",
+    "new": "    return picture ? withRecordScale(toColor32(picture), picture) : null;",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  }
+]

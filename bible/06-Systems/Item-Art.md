@@ -21,13 +21,24 @@ Kit's `kitDye`. An item's own picture still wins over its template's: a spoiled 
 picture, and a Mounted Trophy draws its beast.
 
 **The painters** (`itemArtMaterials.js`, `itemArtGems.js`, `itemArtGoods.js`) build a picture in layers on the paint
-engine (`itemArtKit.js`). A layer is a shape, a ramp and a shade lit from the top-left, with a lit and a shaded rim and
-a dark seam where it lies over another layer. The picture gets a dark outline, is cut to what it holds, and every
-texel is a step of its ramps (`itemArtRamps.js`). A gem's grade is its size and finish: Chipped a shard, Flawed a rough
-cut with a crack, Flawless a clean cut, Perfect larger with a sparkle.
+engine (`itemArtKit.js`). A layer is a shape, a ramp (`itemArtRamps.js`) and a shade lit from the top-left, with a lit
+and a shaded rim and a dark seam where it lies over another layer. A gem's grade is its size and finish: Chipped a
+shard, Flawed a rough cut with a crack, Flawless a clean cut, Perfect larger with a sparkle.
+
+**Daggerfall's shading.** The picture is shaded as Daggerfall's own icons are. Its shade runs smoothly along each ramp
+(`along`), with no pattern of its own. It has no outline: its edge away from the light is its ramp's darkest, sunk
+further (`SHADOW_EDGE`), and a highlight laid with `dot` stays lit on the edge. Its light is spread about its middle
+(`CONTRAST`), so it falls to deep shadow and rises to bright lights. A painter may still ring a glowing stone in its
+own darkest (`outline`).
+
+**Daggerfall's colours.** The door grains each picture and snaps it to the player's own palette as it decodes
+(`world/dfLook.js`; the entry's `look` and `grain`). Each hue falls onto the ramp Daggerfall paints it with, and the
+smooth shade onto that ramp's own steps. The palette is the player's, so nothing of Daggerfall's ships. With none laid
+on, as in a test, the picture shows as painted.
 
 **The door** (`itemArtInstall.js`). Every row is a stand-in on the texture door (`src/systems/textureReplacement.js`
-`addVendorTextures`), painted the first time it is asked for. The save module imports it, so every scene has it.
+`addVendorTextures`), painted the first time it is asked for, then grained and snapped. The save module imports it,
+so every scene has it.
 
 ## Rules
 
@@ -36,6 +47,8 @@ cut with a crack, Flawless a clean cut, Perfect larger with a sparkle.
 - A picture is painted from numbers. Nothing is read from ARENA2, since a render of game data is game data
   (`01-Overview/Port-Doctrine.md`).
 - No two pictures are alike, and a picture is the same every time it is painted.
+- A picture is shaded and coloured as Daggerfall's icons are: smooth along its ramps, dark on its edge away from the
+  light, no outline, on the player's palette as shown.
 - An item that already has art of its own keeps it: the Thunderlock, the Pistolet, the crossbow and its bolts, the
   instruments, Deep Waters' fish, Foraging's tools, the Lockpick, the Weir Key, Starfall Glass and the festival's cakes.
 - The Repair Kit's metal is in its name, not in a dye.
@@ -50,4 +63,4 @@ cut with a crack, Flawless a clean cut, Perfect larger with a sparkle.
 - `src/systems/itemArt/itemArtInstall.js` - the pictures on the texture door
 - `src/systems/item/itemTemplates.js` `registerCustomTemplates` - a row pointed at its picture
 - `test/systems/itemArt/itemart.test.js` - every new item covered, each picture its own, the addresses, the row, the
-  door, a placed piece's flat
+  door and its snap, a placed piece's flat, the engine's shading
