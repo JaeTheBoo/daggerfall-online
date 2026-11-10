@@ -61,6 +61,9 @@ FITTED = os.environ.get('FORGE_FITTED') or os.path.join(HERE, 'fitted')
 # the skin of a face under a helm, drawn in its own colours and never graded: Daggerfall's helmed faces are drawn in
 # a run of browns from (47, 31, 15) to (173, 127, 78) (TEXTURE.399, 478, 487, 488), far under the bare skin's
 FACE_SKIN = (132, 98, 64)
+# and under a hood, deep in its shade: Daggerfall's hooded mages' faces run from (35, 23, 11) to (59, 39, 19), a
+# lit tip at most (109, 85, 54) (TEXTURE.486, 485)
+FACE_HOOD = (62, 42, 22)
 # an armour piece over what is worn under it on the torso: a belt or a sash stands 4 cm off the body, and under a
 # cuirass its own belt lies over it (forgeLayers.js `cover`)
 ARMOUR_COVER = 0.07
@@ -92,14 +95,18 @@ BODIES = {
 }
 # What each class archive wears: its body, its gear, its weapon (and, where it has the bow's records, its bow), and
 # the dye each of its wardrobe's layers takes (DYE_COLORS)
-# Daggerfall's mage's teal robe, Aquamarine, and his shoes DarkBrown: they are drawn grey, as every garment's leather
-MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7, 'shoes': 3}
-MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'loincloth_long': 9, 'loincloth_long_drape': 9}   # Aquamarine, Green
+# Daggerfall's mage's teal robe, Aquamarine, his gloves Green, and his belt and shoes DarkBrown: they are drawn grey,
+# as every garment's leather; his pouches keep their leather's own brown. Her cloak is Aquamarine, her top and
+# loincloth Green
+MAGE_DYES = {'mage_robes': 7, 'mage_robes_drape': 7, 'mage_gloves': 9, 'mage_belt': 3, 'shoes': 3}
+MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'mage_top': 9, 'mage_loincloth': 9, 'mage_loincloth_drape': 9,
+               'mage_belt': 3}
 # steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
 # lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
-# lighter; the mage's shoes five deeper, as dark as Daggerfall draws them
-SHADES_OF = {486: {'plain_robes_hooded': 1, 'plain_robes_hooded_drape': 1, 'shoes': 5},
-             485: {'casual_cloak_hooded_drape': -2}}
+# lighter; the mage's shoes five deeper, as dark as Daggerfall draws them; her top three deeper, near black in its
+# shade as Daggerfall's is
+SHADES_OF = {486: {'mage_robes': 1, 'mage_robes_drape': 1, 'shoes': 5, 'mage_belt': 3},
+             485: {'casual_cloak_hooded_drape': -2, 'mage_top': 3, 'mage_belt': 3}}
 LOOKS_OF = {
     488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
                    'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
@@ -109,9 +116,10 @@ LOOKS_OF = {
     487: ('female', ['bodice', 'coif_neck', 'leggings', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm_horned',
                      'pauldrons', 'back_plate'], 'axe'),
     481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm', 'loin_panels'], 'sword'),
-    486: ('male', ['face_hooded', 'plain_robes_hooded', 'plain_robes_hooded_drape', 'shoes'], 'staff', MAGE_DYES),
-    485: ('female', ['face_hooded', 'casual_cloak_hooded_drape', 'top', 'loincloth_long', 'loincloth_long_drape'],
-          'staff', MAGE_F_DYES),
+    486: ('male', ['face_hooded', 'mage_robes', 'mage_robes_drape', 'mage_gloves', 'mage_belt', 'shoes'], 'staff',
+          MAGE_DYES),
+    485: ('female', ['face_hooded', 'casual_cloak_hooded_drape', 'mage_top', 'mage_loincloth', 'mage_loincloth_drape',
+                     'mage_belt'], 'staff', MAGE_F_DYES),
 }
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
@@ -276,8 +284,8 @@ class Bare(forge.Fighter):
         self.skins.append(b.shell('face', self.M['face'], z > model.FACE_Z, 0.002))
         self.skins.append(b.shell('hood', self.M['plate'], (z > model.HOOD_Z) & (y > model.FACE_Y), 0.003))
         # a face in a hood's shade, painted as Daggerfall paints its hooded and helmed faces (`painted_face`)
-        self.skins.append(b.shell('paint.face_hooded', painted_face(b, 'hooded', body == 'female'), z > model.FACE_Z,
-                                  0.0015))
+        self.skins.append(b.shell('paint.face_hooded', painted_face(b, 'hooded', body == 'female', FACE_HOOD),
+                                  z > model.FACE_Z, 0.0015))
         self.axe = build_weapon(self.M, weapon)
         self.off = []   # what the left hand holds besides (onehand.py): a shield or a second sword, set by a layer
         self.bow = build_bow(self.M)
@@ -420,8 +428,14 @@ def wardrobe_layers(body, classify, want=None):
         hangs = [m for m in made if isinstance(m, drape.Drape)]
         under = hang_over(W, name, hangs) if hangs else None
         W.skins += shells
+        gloves = []
+        if name in clothes.GLOVED:   # the hands' covers, shown and moved with each hand as it is drawn (`Dressed`)
+            covers = clothes.glove_covers(W.hands, clothes.garment_mats(name, W.skins[0].woman, grey=True))
+            W.covers += covers
+            gloves = [c for _, c in covers]
         if shells:
-            out.append(Layer(name, W, [s.ob for s in shells], classify, dye=True, order=clothes.order_of(name)))
+            out.append(Layer(name, W, [s.ob for s in shells] + gloves, classify, dye=True,
+                             order=clothes.order_of(name)))
         if hangs:
             out.append(Layer(f'{name}_drape', W, [], classify, hangs, dye=True, order=clothes.drape_order(name)))
             if E is None:
@@ -526,11 +540,12 @@ def armour_layers(body, classify, materials_=None):
     return out
 
 
-def painted_face(b, name, woman):
-    """The skin of a face under a helm painted as Daggerfall's faces read at a sprite's size, placed off this head's
-    own nose: the brim's shade across the brow, the eyes dark under it, the cheeks hollowed, the mouth a line below
-    the nose, the jaw's shadow under it (a man's darker, as a beard's). Painted, not cast: a cast shadow lays the
-    whole face in one flat brown at the skin grade's floor."""
+def painted_face(b, name, woman, skin=FACE_SKIN, front=None):
+    """The skin of a face under a helm (or a hood: `skin`) painted as Daggerfall's faces read at a sprite's size,
+    placed off this head's own nose: the brim's shade across the brow, the eyes dark under it, the cheeks hollowed,
+    the mouth a line below the nose, the jaw's shadow under it (a man's darker, as a beard's). Painted, not cast: a
+    cast shadow lays the whole face in one flat brown at the skin grade's floor. Painted ahead of `front` (rest Y),
+    or of the nose's tip's back: a beast's long muzzle takes its marks back to the brow."""
     piece = np.array(anatomy.PIECES)[np.argmax(b.alpha, axis=1)]
     p = b.rest[piece == 'skull']
     ridge = p[(np.abs(p[:, 0]) < 0.006) & (p[:, 2] > 1.58) & (p[:, 2] < 1.72)]
@@ -546,7 +561,7 @@ def painted_face(b, name, woman):
              (0.046, nz - 0.012, 0.014, 0.024, 0.15), (-0.046, nz - 0.012, 0.014, 0.024, 0.15),   # the cheeks
              (0.0, mouth, 0.021, 0.006, 0.4),                                             # the mouth
              (0.0, mouth - 0.03, 0.042, 0.026, 0.1 if woman else 0.35)]                   # the jaw
-    return materials.painted_face(FACE_SKIN, f'paint.face.{name.lower()}', marks, ny + 0.045)
+    return materials.painted_face(skin, f'paint.face.{name.lower()}', marks, ny + 0.045 if front is None else front)
 
 
 def build_layers(body, classify, want=None):
