@@ -255,6 +255,6 @@ test('MC1 maker: the bought spell carries the picked icon', () => {
   // the realm's spellMake act names it, and the act's rule builds the made spell with it
   const maker = src('ui/spell/spellMakerWindow.js');
   assert.match(maker, /icon: this\.icon,\n\s*index: -1,/);
-  assert.match(maker, /m: this\.name\.trim\(\),\s+i: spell\.icon,/);
-  assert.match(src('systems/spell/spellActs.js'), /name: a\.m, icon: a\.i,/);
+  assert.match(maker, /m: this\.name\.trim\(\),\s+c: spell\.icon,/);
+  assert.match(src('systems/spell/spellActs.js'), /name: a\.m, icon: a\.c,/);
 });
