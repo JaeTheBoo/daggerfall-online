@@ -118,7 +118,8 @@ test('JUDGE-PLACES with no files the doors are left as they stand', () => {
 test('JUDGE-PLACES on the game files: world cells in the Bay and past it, a journey priced, and what the thread paid', { skip }, async () => {
   const cost = judgePlacesSetup({ arena2: ARENA2, env: {} });
   console.log(`judgePlaces: ${cost.ms} ms, ${cost.heapMb} MB a thread`);
-  assert.ok(cost.ms >= 0 && cost.heapMb >= 0);
+  // a collection while the files are read can leave the heap smaller than before, so the readout may fall below 0
+  assert.ok(cost.ms >= 0 && Number.isFinite(cost.heapMb));
   for (const at of ['world:12,9', 'world:-3,4']) {
     const cell = actPlaceOf({ at });
     assert.equal(cell.kind, 'world', at);
