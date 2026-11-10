@@ -10,6 +10,7 @@ import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { clearInterval, setInterval } from 'node:timers';
 import { fileURLToPath } from 'node:url';
 
 import { CRON_MINUTE, CRON_HOUR } from '../../../server-account/src/cron.js';
@@ -29,6 +30,8 @@ const RESTART_RESET_MS = 60_000;
 /** How long a process has to listen after it starts, and to leave after it is told to, ms. */
 const READY_MS = 60_000;
 const LEAVE_MS = 10_000;
+/** How often the log is synced into the file, ms: the most a power cut can lose (database.mjs SYNC_MODES). */
+export const SYNC_EVERY_MS = 1_000;
 
 const log = (/** @type {string} */ line) => process.stdout.write(`[accounts] ${line}\n`);
 
@@ -213,10 +216,26 @@ export async function serve(s = settingsOf()) {
   });
   log(`up: ${s.procs} process${s.procs > 1 ? 'es' : ''} at ${s.bind}:${s.portBase + 1}${s.procs > 1 ? `-${s.portBase + s.procs}` : ''}, database ${s.database}`);
   const stopCrons = s.crons ? startCrons(hosts) : () => {};
+  // this handle only checkpoints: it never waits on a reader or a writer, and a second later it tries again
+  const keeper = openFile(s.database, { sync: s.sync });
+  const syncing = setInterval(() => {
+    try {
+      keeper.exec('PRAGMA wal_checkpoint(PASSIVE)');
+    } catch (e) {
+      log(`checkpoint: ${/** @type {any} */ (e)?.message ?? e}`);
+    }
+  }, SYNC_EVERY_MS);
   const stop = async () => {
     stopCrons();
+    clearInterval(syncing);
     door.close();
     await Promise.all(hosts.map((h) => h.stop()));
+    // the last handle on the file folds the log into it, so a stopped service leaves one whole file
+    try {
+      keeper.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+    } finally {
+      keeper.close();
+    }
   };
   return { stop, hosts, key, fire: (/** @type {string} */ cron) => fireOn(hosts, cron, Math.floor(Date.now() / 60_000) * 60_000) };
 }

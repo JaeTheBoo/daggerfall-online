@@ -296,7 +296,7 @@ function report(/** @type {string} */ layout, /** @type {any[]} */ phases) {
 }
 
 function argsOf(/** @type {string[]} */ argv) {
-  const o = { layouts: 'solo,store1,store2', users: 200, conc: 32, beats: 3, registered: 0.25, target: '', json: '', work: '', portBase: 8600, ctlBase: 8700, storePort: 8570, envFile: '', sync: 'full' };
+  const o = { layouts: 'solo,store1,store2', users: 200, conc: 32, beats: 3, registered: 0.25, target: '', json: '', work: '', portBase: 8600, ctlBase: 8700, storePort: 8570, envFile: '', sync: 'normal' };
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i].replace(/^--/, '');
     if (!(k in o)) throw new Error(`unknown option --${k}`);

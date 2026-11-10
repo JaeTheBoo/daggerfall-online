@@ -14,8 +14,12 @@ const CACHE_KIB = 65_536;
 const MAP_BYTES = 1_073_741_824;
 /** The write-ahead log is cut back to this once it is checkpointed, bytes. */
 const LOG_KEEP_BYTES = 67_108_864;
-/** How a commit reaches the disk: `full` syncs each one, so a power cut loses no commit; `normal` syncs at checkpoints. */
-export const SYNC_MODES = Object.freeze(['full', 'normal']);
+/**
+ * How a commit reaches the disk. `normal` syncs when the log is checkpointed, which the supervisor does every second:
+ * a power cut can lose that last second, and a process that dies loses nothing. `full` syncs every commit, so nothing
+ * is ever lost, at one sync a write: right on a disk that syncs fast.
+ */
+export const SYNC_MODES = Object.freeze(['normal', 'full']);
 
 const WRITE_RE = /^\s*(?:INSERT|UPDATE|DELETE|REPLACE)\b/i;
 const WITH_WRITE_RE = /^\s*WITH\b[\s\S]*\b(?:INSERT|UPDATE|DELETE|REPLACE)\b/i;
@@ -38,7 +42,7 @@ function refused(e) {
 }
 
 /** The file opened with this service's settings. @param {string} file @param {{ busyMs?: number, sync?: string }} [o] */
-export function openFile(file, { busyMs = BUSY_MS, sync = 'full' } = {}) {
+export function openFile(file, { busyMs = BUSY_MS, sync = 'normal' } = {}) {
   if (!SYNC_MODES.includes(sync)) throw new Error(`sync ${sync}: ${SYNC_MODES.join(' or ')}`);
   const raw = new DatabaseSync(file, { timeout: busyMs });
   raw.exec(

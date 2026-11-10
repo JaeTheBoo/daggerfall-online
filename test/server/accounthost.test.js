@@ -211,6 +211,7 @@ test('the supervisor runs its processes on one file, with one sign-in line, and 
   } finally {
     await run.stop();
   }
+  assert.ok(!existsSync(`${s.database}-wal`) || readFileSync(`${s.database}-wal`).byteLength === 0, 'stopped, the log is folded into the one file');
 });
 
 test('the old runtime\'s data is taken over: the database whole, each object a file under its key', async () => {

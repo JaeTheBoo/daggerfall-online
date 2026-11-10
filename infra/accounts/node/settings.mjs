@@ -14,14 +14,14 @@ export const OBJECTS_DIR = 'objects';
 /**
  * The settings. Every path resolves against the app's root. The names: ACCOUNT_PROCS, ACCOUNT_CONFIG, ACCOUNT_DATA,
  * ACCOUNT_RUN_DIR, ACCOUNT_ENV_FILE, ACCOUNT_PORT_BASE, ACCOUNT_CTL_PORT, ACCOUNT_BIND, ACCOUNTS_RELAY_URL,
- * ACCOUNT_CRONS (off), ACCOUNT_DB_SYNC (full or normal).
+ * ACCOUNT_CRONS (off), ACCOUNT_DB_SYNC (normal or full).
  * @param {NodeJS.ProcessEnv} [env]
  */
 export function settingsOf(env = process.env) {
   const at = (/** @type {string|undefined} */ p, /** @type {string} */ d) => resolve(APP, p || d);
   const procs = Math.trunc(Number(env.ACCOUNT_PROCS || 1));
   if (!(procs >= 1 && procs <= 256)) throw new Error(`ACCOUNT_PROCS=${env.ACCOUNT_PROCS}: 1 to 256`);
-  const sync = env.ACCOUNT_DB_SYNC || 'full';
+  const sync = env.ACCOUNT_DB_SYNC || 'normal';
   if (!SYNC_MODES.includes(sync)) throw new Error(`ACCOUNT_DB_SYNC=${sync}: ${SYNC_MODES.join(' or ')}`);
   const data = at(env.ACCOUNT_DATA, '.data/accounts');
   return {
