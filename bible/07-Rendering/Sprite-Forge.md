@@ -88,6 +88,13 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   mirror direction, every pixel of it takes the light's full highlight and goes white. So the carry holds the edge
   straight down, and a face seen from the side looks level at the eye, well off the highlight. The war axe's faces
   swell, so they spread the light over a band, and no grade has a white face to map.
+- **No white anywhere.** The lights ride the camera, so a ball in a material shows every way a face of it can turn.
+  If no texel of the ball is white once graded (mean over 225), no frame of that material is
+  (`tools/sprite-forge/ballcheck.py`). Every part of a metal takes its metal's roughness (`metals.py` `LOOK`), the
+  least that keeps all its parts under white. Silver's metal is darker, as no roughness alone does it. The class
+  sword's steel and the class axe's edge are rough and a little darker. The crossbows are rough and their brightest
+  metals darker by a measured share each (`gear.py` `CROSSBOW_DIM`). The bowstring is Daggerfall's dark brown thread.
+  The staff's lit knob is Daggerfall's own light, the one white a held layer draws.
 - **A sword a metal.** Each of the ten metals has its own sword: its blade (`blades.py`, shared with the first-person
   forge) and its hilt (`tools/sprite-forge/metals.py` `HILTS`), in its own colours (`LOOK`). `build_sword` builds the
   one a metal names, and the archers carry steel's. Daggerfall tells its metals apart by colour alone; here each has a
@@ -106,10 +113,12 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, an iron head and
   an iron ferrule, 2.05 m from foot to spike. The head is 486's walk (`staffs.py` `KNOB`): a collar, a neck flaring
   over the pole's top, an onion's dome 0.15 m across and a short spike. Its iron is the metal a metal staff is made
-  of (`bowmetal`), graded as a bow's metal is. Where Daggerfall lights the knob, a ball of its pale yellow covers the
-  dome (`KNOB_GLOW`, `poses.py` `KNOB_LIT`): the man's in the attack, the idle and the spell, the woman's in her walk
-  too, and neither's when hurt. Walking, the right fist holds it
-  0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
+  of (`bowmetal`), graded as a bow's metal is. Walking, the right fist holds it 0.8 m under the spike. In the attack
+  it slides down to 0.75 m off the foot, the left fist 0.45 m above it. The left elbow points down and ahead
+  (`STAFF_ELBOW_L`), so that forearm meets the staff from under it, never along it.
+- **The lit knob.** Where Daggerfall lights the knob, a ball of its pale yellow covers the dome (`KNOB_GLOW`,
+  `poses.py` `KNOB_LIT`): the man's in the attack, the idle and the spell, the woman's in her walk too, and neither's
+  when hurt.
 - **A staff a metal.** Each metal's staff is the first-person forge's make (`staffs.py`), its work 1.6 times as
   big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
   (`BOW_METAL_GRADE`), its gold and its orbs too. Its wraps, braids and fur are its armour's strap leather, and
@@ -122,8 +131,10 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   under the first person's upper hand. So it reaches no farther than the class axe, and its face is on the side of a
   battleaxe's broad bit, which leads the axe's blows.
 - **The crossbow.** Each of the six crossbows is the owner's own model (`models/crossbows.blend`, `xbow_<metal>.*`),
-  in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. Shooting, the left fist
-  holds it near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
+  in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. Shooting, it is aimed
+  along the left forearm, so it rises and falls with the arm (`crossbow_at`). The left fist holds it under the
+  forestock, a third of its length back from the prod (`CROSSBOW_HOLD`). The stock lies 12 cm over that fist
+  (`CROSSBOW_AIMED`), clear of the forearm under it, and its butt stops short of the shoulder.
   At rest the fist holds it by its stock (`crossbow_frame`); let fall, it lies flat (`crossbow_fallen`).
 - **The mages' gear.** Each mage wears Daggerfall's own pieces, the wardrobe's garments no template wears
   (`clothes.py` `mage_*`). The man's hooded robe is teal (Aquamarine), its sleeves loose to the elbow
@@ -184,7 +195,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The spell.** The mage holds the staff out in the right fist, its foot planted wide. The open left hand winds up
   high and behind with the spark in it, flings it out, thrusts the burst forward and points (`SPELL`). The spark is
   a star of light with lightning threads, at three sizes (`gear.py` `SPARKS`), lit by itself. A weapon held
-  one-handed stands upright in the right fist where the staff would, so any caster can use the spell.
+  one-handed stands upright in the right fist where the staff would, so any caster can use the spell. Its blade,
+  its bit or a flail's ball turns out from the body, not in across the chest.
 - **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few
   degrees (`walk`, `idle`). The right step is a little shorter than the left, its foot turned out a little more, and
   the free arm swings back less than forward. The idle drops a hip over the standing leg. The axe's shoulder sits a
@@ -208,13 +220,16 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   elven gold, orcish smoked. Steel's is yew.
 
 - **The bow at rest.** A bow or a crossbow in hand is held in the left fist outside the bow's own frames, the right
-  hand empty (`poses.py` `AT_REST`, `bow_in_left`). Walking and standing, the forearm is forward as a staff's is and the
-  fist swings with the stride (`BOW_WALK`, `BOW_IDLE`). The bow is upright, its foot a little ahead, clear of the leg,
-  and its string toward the body (`BOW_UP`). The crossbow is held by its stock, pointing down and forward
-  (`XBOW_AIM`). Hurt, the bow is flung out in the left fist and the empty right arm is flung out too. In the parry, the
-  war cry and the breathing it is held where the captured left hand is. In the death it falls from the left hand and
-  lies flat past it (`death_bow`, `fallen_bow`). Daggerfall's archers carry a sword between shots; this is the owner's
-  departure.
+  hand empty (`poses.py` `AT_REST`, `bow_in_left`). Walking and standing, the forearm is forward as a staff's is, the
+  fist out from the hip, swinging with the stride (`BOW_WALK`, `BOW_IDLE`). The bow is upright, its foot a little
+  ahead, clear of the leg, and its string toward the body (`BOW_UP`). The crossbow is held by its stock, pointing
+  down and forward, turned halfway square to the forearm so its stock leaves the fist away from it (`XBOW_AIM`,
+  `XBOW_SQUARE`). Hurt, the bow is flung out in the left fist and the empty right arm is flung out too. Daggerfall's
+  archers carry a sword between shots; this is the owner's departure.
+- **The bow at rest in the forge's own moves.** In the parry, the war cry, the breathing and the death, the left fist
+  holds it out at the side, its foot further ahead (`MOVE_FIST`, `MOVE_UP`). Swung with the captured arm, its limbs
+  would cross that forearm and the legs. In the death it then falls from the left hand and lies flat past it
+  (`death_bow`, `fallen_bow`).
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
   files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
   clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
@@ -889,10 +904,9 @@ drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and cross
 
 Each piece rides the pelvis, the spine or the chest, so it moves with the body. It is drawn sheathed in the idle and
 the walk, an empty sheath in the sword's attack as well, and the quiver in the bow's and with a bow at rest. In none
-of those frames may a surface of it cross the body's or any piece of any armour set, the guilds' included (`Envelope`,
-`clear`). The arms are left out: they swing past a sheath, not under it. Where it would cross, it leans out at its
-foot, as a sheath against a hip plate does, and only then is pushed out. A sheath lies where it lay with the sword in
-it, and the quiver over every bow. A worn weapon that passes its animation's cell, as a staff's head does, has a cell
+of those frames may a surface of it cross the body's, a beast's tail, or any piece of any armour set
+(`Envelope`, `clear`). The arms are left out: they swing past a sheath, not under it. Where it would cross, it
+leans out at its foot, and only then is pushed out, 2 cm past the last crossing (`CLEAR`). A sheath lies where it lay with the sword in it, and the quiver over every bow. A worn weapon that passes its animation's cell, as a staff's head does, has a cell
 of its own.
 
 A worn weapon's order is over a skirt's and a cloak's, so it rides over either, as a belt or a strap does. Where it
@@ -1007,6 +1021,8 @@ turned. The clips are Quaternius's Universal Animation Library (CC0).
 `tools/sprite-forge/specs/moves.json`. Only the turns are kept, never the clip; `--mirror` swaps a clip's sides. A
 clip that holds a sword lays the weapon in the captured fist (`in_hand`). A hand captured empty holds it on a line the
 animation sets, the arm solved again to the same fist (`held`), and a point aimed at the floor is raised to clear it.
+That line is turned at least 45 degrees off the arm (`OFF_ARM`), so neither end of the weapon runs up the forearm. A
+staff leans its head in and back (`STAFF_LEAN`), so its foot swings out past the legs, not through a thigh.
 
 A body down or lying touches the ground with more than its soles. `poses.py` `grounded_body` sets the body on its
 lowest point: a knee, a hip, a shoulder blade. The weapon let go lies flat on the ground (`dropped_by`).
@@ -1136,7 +1152,14 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 
 `python -I tools/sprite-forge/forgepoints.py --body male` writes that body's points for every animation the index
 draws; `--anims walk,idle` writes those again. Run it after the poses, the carry or a cell
-changes.
+changes. It writes each fist's middle too (`fists`), where a held weapon's grip lies.
+
+`python -I tools/sprite-forge/clipcheck.py --body male --anims walk,idle --strips <dir>` finds where one layer pokes
+through another in the strips. A held or worn weapon within 1.5 cm of the body inside its outline is a blade through
+it (`TOUCH`). The texels within 5 px of each fist's middle are left out (`FIST`, forgePoints `fists`): the grip
+lies there. Run `forgepoints.py` first for the poses the strips were drawn in.
+`python -I tools/sprite-forge/ballcheck.py --body male` tells whether any held weapon can go white, in a few minutes
+and with no strips; `--need` gives the roughness or the darker colour that keeps a material under white.
 
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--views 4` renders the back view alone and keeps the other views from the strips as they stand, each in the cell

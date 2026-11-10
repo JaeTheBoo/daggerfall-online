@@ -384,6 +384,22 @@ def face_skins(race, body):
     return helm, tuple(c * 0.75 for c in ramp[0])
 
 
+def bare_beasts(body):
+    """Each beast race's bare body, unhelmed and hidden: its tail is what a worn weapon lies clear of beside the
+    man's body (sheaths.py `Envelope`)."""
+    import layers
+    out = []
+    for race in RACES:
+        cls = type(f'Bare_{race}', (Beast, layers.Bare), {})
+        with built_as(race, body) as toes:
+            b = cls(body, 'axe')
+        b.beast(race, body, toes)
+        for ob in [sk.ob for sk in b.skins] + [b.tail]:
+            ob.hide_render = True
+        out.append(b)
+    return out
+
+
 def beast_layers(body, classify):
     """The beast races' layers on `body`: each race's bare body, hands, toes' claws and tail; the same body as it lies
     under a helm or a hood (`built_as` helmed), and its own face painted there in the helm's shade and the hood's."""

@@ -16,6 +16,9 @@ SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON
 METALS = tuple(fpdaggers.BLADE_LOOK)
 LAYERS = tuple(f'dagger_{metal.lower()}' for metal in METALS)
 GROOVE = 0.55   # the fuller's metal, a share of the blade's
+# the third person's own over the first person's tone: silver's polished accent as dark as its metal (metals.py
+# `LOOK`), which keeps it under white under the forge's key light
+HELD = {'Silver': {'accent': metals.LOOK['Silver']['metal']}}
 
 
 def shape():
@@ -34,7 +37,7 @@ def build(metal):
     from body import rest_attr
     S = shape()
     v, t, m = fpdagger._join([fpdaggers._blade(S, metal)] + fpdaggers._hilt(S, metal))
-    L = {**metals.LOOK[metal], **fpdaggers.TONE.get(metal, {})}
+    L = {**metals.LOOK[metal], **fpdaggers.TONE.get(metal, {}), **HELD.get(metal, {})}
     P = metals.palette(metal, tone=L)
     lin = metals._linear
     blade = L.get('blade', L['metal'])

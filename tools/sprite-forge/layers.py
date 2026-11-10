@@ -613,7 +613,7 @@ def build_layers(body, classify, want=None):
         holder = Bare(body, 'axe')
         made = sheaths.build(holder.M, sheaths.materials_for(holder.M))
         poser = lambda anim, key: pose(anim, key, 0, PER, None)[0]   # noqa: E731
-        worn = sheaths.hang_all(holder, made, sheaths.Envelope(every_set(body), poser))
+        worn = sheaths.hang_all(holder, made, sheaths.Envelope(every_set(body), poser, beastfolk.bare_beasts(body)))
         out += [Layer(name, holder, obs, classify, order=sheaths.order_of(name), under=sheaths.UNDER,
                       dye='metal' if name.startswith(sheaths.DYED) else False) for name, obs in worn.items()]
     holder = Bare(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's

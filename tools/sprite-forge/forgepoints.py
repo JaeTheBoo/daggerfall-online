@@ -12,7 +12,8 @@ chest): the body's depth is rasterized as the strips' is, its weapon left out. N
 
 writes src/systems/studioArt/forgePoints-<body>.json: per animation its cell and root (the index's), and per view
 and keyed frame each point's [x, y] in the cell (y down), its depth along the eye's line (cm from the feet, nearer
-less) and 1 where it is hidden."""
+less) and 1 where it is hidden; and each fist's middle (`fists`, the left's then the right's), where a held
+weapon's grip lies (clipcheck.py)."""
 import argparse
 import json
 import os
@@ -44,10 +45,13 @@ HIDE_M = 0.09   # how much nearer the eye the body's surface lies over a point b
 
 
 def frame_points(layer, anim, key, view, per):
-    """One frame's points: each [x, y, depth cm, hidden] on the work frame."""
+    """One frame's points: each [x, y, depth cm, hidden] on the work frame; and each fist's middle, [x, y], where
+    a grip in it lies (poses.py `FIST`)."""
     p, gear = layers.pose(anim, key, view, per, layer.weapon)
     layer.fighter.place(p, gear)
     W = p.world()
+    fists = np.array([list(W[f'hand_{s}'] @ Vector((0.0, 0.0, -poses.FIST))) for s in 'LR'])
+    fx, fy, _ = fit.project(fists, layer.cloud.scale)
     pts = np.array([list(W[j] @ Vector(at)) for _, j, at in POINTS])
     px, py, depth = fit.project(pts, layer.cloud.scale)
     v, t, c, pc = layer.cloud.mesh(p, gear, pieces=True)
@@ -59,7 +63,7 @@ def frame_points(layer, anim, key, view, per):
         ix, iy = int(round(x)), int(round(y))
         near = zs[iy, ix] if 0 <= ix < stage.WORK_W and 0 <= iy < stage.WORK_H else np.inf
         out.append([float(x), float(y), round(float(d) * 100), int(np.isfinite(near) and near < d - HIDE_M)])
-    return out
+    return out, [[float(x), float(y)] for x, y in zip(fx, fy)]
 
 
 def main():
@@ -90,15 +94,17 @@ def main():
     rx, ry = stage.ROOT_PX
     for anim in want:
         cell, root = cells[anim]['cell'], cells[anim]['root']
-        views = []
+        views, fists = [], []
         for view in range(5):
-            row = []
+            row, hands = [], []
             for key in range(layers.ANIMS[anim]):
-                got = frame_points(body, anim, key, view, per)
+                got, fist = frame_points(body, anim, key, view, per)
                 # onto the animation's cell: its root the work frame's root
                 row.append([[round(x - (rx - root[0]), 1), round(y - (ry - root[1]), 1), z, h] for x, y, z, h in got])
+                hands.append([[round(x - (rx - root[0]), 1), round(y - (ry - root[1]), 1)] for x, y in fist])
             views.append(row)
-        out['anims'][anim] = {'cell': cell, 'root': root, 'views': views}
+            fists.append(hands)
+        out['anims'][anim] = {'cell': cell, 'root': root, 'views': views, 'fists': fists}
         print(f'{args.body} {anim}: {layers.ANIMS[anim]} frames', flush=True)
     with open(path, 'w') as f:
         json.dump(out, f, separators=(',', ':'))

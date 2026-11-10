@@ -427,6 +427,9 @@ SWORD_ATTACK = {
 }
 
 
+# where the left elbow points as both fists swing the staff: down and ahead, so the forearm comes up to the staff from
+# under it and never lies along it
+STAFF_ELBOW_L = (0.6, -0.4, -0.8)
 # The staff's attack, keyed as the axe's: (turn, the right fist, the knob's spike, depth, crouch, lean, blades). The
 # fist holds the staff 0.75 m up from its foot, the left fist 0.45 m above it. Measured from where Daggerfall's mage
 # shows the knob and the foot on screen; seen from behind (views 3 and 4) the knob turns its dark side
@@ -493,7 +496,8 @@ def attack(frame, view, yaw):
         blade_w = Vector((0, 1, 0))
     # two hands: up the axe's haft or the staff, or under the sword's guard toward its pommel
     axe = axe_at(p, R.inverted() @ fist_w, to_body @ haft_w, to_body @ blade_w,
-                 left_at=-0.09 if sword else STAFF_HANDS if staff else 0.20, slide=STAFF_FIST if staff else 0.0)
+                 left_at=-0.09 if sword else STAFF_HANDS if staff else 0.20, slide=STAFF_FIST if staff else 0.0,
+                 pole_l=STAFF_ELBOW_L if staff else (1, 0.3, -0.5))
     return p, {'axe': axe}
 
 
@@ -577,7 +581,9 @@ def spell(frame, view, yaw):
     }, yaw)
     # a weapon held one-handed keeps its own grip in the fist, however far the staff's fit slid the staff
     held = 0.0 if WEAPON[0] == 'staff' else -_adj.get('slide', 0.0)
-    gear = {'axe': staff_at(p, staff_key, pole_r=(-1, 0.4, -0.5), slide=held)}
+    # and turns its blade, its bit or a flail's ball out from the body, not in across the chest
+    across = (1.0, -0.4, 0.0) if WEAPON[0] == 'staff' else (-1.0, -0.4, 0.0)
+    gear = {'axe': staff_at(p, staff_key, across, pole_r=(-1, 0.4, -0.5), slide=held)}
     R = root_matrix(p)
     rot = R.to_3x3()
     W = p.world()
@@ -596,15 +602,21 @@ def spell(frame, view, yaw):
 # in. Each is the animation it rests in (`AT_REST`), its arms changed, so the body draws them as animations of their own
 AT_REST = {'walk_bow': 'walk', 'idle_bow': 'idle', 'hurt_bow': 'hurt', 'parry_bow': 'parry', 'warcry_bow': 'warcry',
            'breathe_bow': 'breathe', 'death_bow': 'death', 'fallen_bow': 'fallen'}
-# the left fist in body space as it walks, the forearm forward as a staff's is, swinging with the stride; and standing
-BOW_WALK = [(0.29, -0.30, 0.95), (0.29, -0.25, 0.96), (0.29, -0.19, 0.95), (0.29, -0.25, 0.96)]
-BOW_IDLE = (0.30, -0.24, 0.94)
+# the left fist in body space as it walks, the forearm forward as a staff's is, swinging with the stride, held out
+# from the hip so neither a short bow's limbs nor a crossbow's stock cross the body; and standing
+BOW_WALK = [(0.42, -0.30, 0.95), (0.42, -0.25, 0.96), (0.42, -0.19, 0.95), (0.42, -0.25, 0.96)]
+BOW_IDLE = (0.42, -0.24, 0.94)
 BOW_UP = (0.0, 0.17, 1.0)        # the bow's up at rest: upright, its foot a little ahead, clear of the leg
+# in the forge's own moves the fist holds it out at the side, its foot a little further ahead: held as at the walk, the
+# captured crouch and fall would bring the forearm and the legs through it
+MOVE_FIST, MOVE_UP = (0.48, -0.22, 1.0), (0.0, 0.3, 1.0)
 XBOW_AIM = (0.0, -0.5, -0.87)    # the crossbow at rest: pointing down and forward from the fist
 XBOW_HOLD = 0.45                 # held at this share of its length back from the prod, by its stock
+XBOW_SQUARE = 0.5                # how far the crossbow is turned square to the forearm from XBOW_AIM
+XBOW_RISE = 0.05                 # its stock this far over the fist's middle, toward its top
 
 
-def bow_in_left(pose, fist=None):
+def bow_in_left(pose, fist=None, up=None):
     """The bow held at rest in the left fist, at `fist` (body space) or where the left hand is: upright, its string
     toward the body, the arm solved to it, the right hand open. Gives the gear: the bow's frame, and the crossbow's
     (`xbow`) held by its stock in the same fist, pointing down and forward."""
@@ -617,14 +629,17 @@ def bow_in_left(pose, fist=None):
     fist = Vector(fist)
     # the knuckles out along the forearm's line, squared to the stave; forward where the forearm hangs along it
     fore = R.inverted().to_3x3() @ (R @ fist - W['farm_L'].translation)
-    up = Vector(BOW_UP).normalized()
+    up = Vector(BOW_UP if up is None else up).normalized()
     k = fore - fore.project(up)
     k = k.normalized() if k.length > 0.05 * fore.length else Vector((0.0, -1.0, 0.0))
-    at_w, up_w, _ = grip(pose, 'L', fist, BOW_UP, (1.0, 0.3, -0.5), knuckles=k)
+    at_w, up_w, _ = grip(pose, 'L', fist, up, (1.0, 0.3, -0.5), knuckles=k)
     bow_m = frame_matrix(at_w, up_w, rot @ Vector((0, 1, 0)))
-    aim = (rot @ Vector(XBOW_AIM)).normalized()
+    # the crossbow turned toward square to the forearm: its stock leaves the fist away from the forearm, not along it
+    aim = rot @ Vector(XBOW_AIM)
+    fore_w = W['hand_L'].translation - W['farm_L'].translation
+    aim = (aim - aim.project(fore_w) * XBOW_SQUARE).normalized()
     lift = Vector((0.0, 0.0, 1.0))
-    return {'bow': bow_m, 'xbow': (at_w, aim, (lift - lift.project(aim)).normalized(), XBOW_HOLD),
+    return {'bow': bow_m, 'xbow': (at_w, aim, (lift - lift.project(aim)).normalized(), XBOW_HOLD, XBOW_RISE),
             'fist': {'L': True, 'R': False}}
 
 
@@ -641,10 +656,10 @@ def hurt_bow(frame, view, yaw):
 
 
 def _captured_bow(name):
-    """A captured move at rest: its pose as captured, the bow in its left fist."""
+    """A captured move at rest: its pose as captured, the bow in its left fist held out at the side (`MOVE_FIST`)."""
     def move(frame, view, yaw):
         p = captured(name, frame, yaw)
-        return p, bow_in_left(p)
+        return p, bow_in_left(p, MOVE_FIST, MOVE_UP)
     return move
 
 
@@ -653,7 +668,7 @@ def death_bow(frame, view, yaw):
     ground past it, both hands open."""
     p = captured('death', frame, yaw)
     if frame < DEATH_DROP:
-        return p, bow_in_left(p)
+        return p, bow_in_left(p, MOVE_FIST, MOVE_UP)
     from gear import bow_fallen, crossbow_fallen
     m = dropped_by(p, 'L')
     return p, {'bow': bow_fallen(m, True), 'xbow': crossbow_fallen(m), 'fist': {'L': False, 'R': False}}
@@ -706,6 +721,24 @@ def in_hand(pose, side='R'):
     return frame_matrix(H.translation + knuckles * FIST, thumb, knuckles)
 
 
+# a staff held in the forge's own moves leans its head in and back (body space): its foot swings out and ahead, clear
+# of the legs, where the captured fist would stand it through a thigh
+STAFF_LEAN = (0.3, 0.3, 0.0)
+OFF_ARM = 45.0   # degrees: the least a held haft turns off the arm's line, so neither of its ends runs up the forearm
+
+
+def off_arm(h, line, ahead):
+    """The haft's way `h` turned off the arm's `line` (shoulder to fist) to at least `OFF_ARM`, toward `ahead` where
+    it lies along it."""
+    lean = math.degrees(math.acos(min(1.0, abs(h.dot(line)))))
+    if lean >= OFF_ARM:
+        return h
+    side = h - h.project(line)
+    side = side.normalized() if side.length > 1e-3 else (ahead - ahead.project(line)).normalized()
+    a = math.radians(OFF_ARM)
+    return (line * math.copysign(math.cos(a), h.dot(line)) + side * math.sin(a)).normalized()
+
+
 def held(pose, haft, side='R', blades=(-0.7, 0.1, 0.7)):
     """The weapon in `side`'s fist where the captured hand is, its haft along `haft` (body space): a hand captured
     empty and at rest has a turn no weapon would follow. The arm is solved again to the same fist, its elbow kept."""
@@ -720,11 +753,13 @@ def held(pose, haft, side='R', blades=(-0.7, 0.1, 0.7)):
     h = (R.to_3x3() @ Vector(haft)).normalized()
     if WEAPON[0] == 'staff':   # a staff is held head up, and stands on its foot where the fist is too low for it
         h = h if h.z > 0 else -h
+        h = off_arm((h + R.to_3x3() @ Vector(STAFF_LEAN)).normalized(), line, R.to_3x3() @ Vector((0.0, -1.0, 0.0)))
         at_w, haft_w, _ = grip(pose, side, R.inverted() @ fist, R.inverted().to_3x3() @ h, R.inverted().to_3x3() @ pole)
         foot = at_w - haft_w * (STAFF_POLE - STAFF_TOP)
         rise = max(0.0, (0.02 - foot.z) / max(haft_w.z, 0.2))
         return frame_matrix(at_w + haft_w * rise, haft_w, R.to_3x3() @ Vector(blades))
     reach = SWORD_TIP if WEAPON[0] == 'sword' else 0.92
+    h = off_arm(h, line, R.to_3x3() @ Vector((0.0, -1.0, 0.0)))
     if fist.z + h.z * reach < 0.03 and fist.z < reach:
         z = (0.03 - fist.z) / reach
         flat = Vector((h.x, h.y, 0.0)).normalized() * math.sqrt(max(0.0, 1 - z * z))

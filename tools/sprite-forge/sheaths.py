@@ -43,7 +43,8 @@ HOLDS = {
     'bow': ('chest', (-0.02, 0.15, 1.36), (-0.64, 0.0, 0.77), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
     'quiver': ('spine', (-0.077, 0.15, 1.08), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
 }
-CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
+CLEAR = 0.02    # how far past the last crossing a worn weapon is pushed: further than a weapon's surface may lie
+                # from the body's before it reads as passing through it (clipcheck.py `TOUCH`)
 UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn
                 # over it (forgeLayers.js `under`): a skirt's flare, a cloak's edge over the quiver's arrows
 ORDER = clothes.ORDER['cloak'] + 0.001   # its order: over a skirt and over a cloak, as a belt's and a strap's are
@@ -214,31 +215,39 @@ def _tris(me):
 
 
 class Envelope:
-    """The body and every piece of every armour set worn at once (layers.py `every_set`), the arms aside, as each frame
-    poses them: no surface of a worn weapon may cross one of theirs, in any frame it is drawn in. `pose(anim, key)`
-    gives a frame's pose."""
+    """The body and every piece of every armour set worn at once (layers.py `every_set`), the arms aside, and each
+    beast race's tail (`beasts`, beastfolk.py `bare_beasts`), as each frame poses them: no surface of a worn weapon may
+    cross one of theirs, in any frame it is drawn in. `pose(anim, key)` gives a frame's pose."""
 
-    def __init__(self, fighter, pose):
+    def __init__(self, fighter, pose, beasts=()):
         from mathutils.bvhtree import BVHTree
         self.tree, self.pose, self.cache = BVHTree.FromPolygons, pose, {}
-        self.skins = []
-        for sk in fighter.skins:
-            arm = [k for k, j in enumerate(sk.joints) if j.split('_')[0] in ARMS]
-            on = sk.w[:, arm].sum(axis=1) >= 0.5 if arm else np.zeros(len(sk.rest), bool)
-            self.skins.append((sk, [t for t in _tris(sk.me) if not on[list(t)].any()]))
+        self.skins = [(sk, self._trunk(sk)) for sk in fighter.skins]
         self.parts = [(coords(ob.data), _tris(ob.data), j) for ob, j in fighter.parts
                       if ob.name.startswith('armour_') and j.split('_')[0] not in ARMS]
+        self.beasts = [(b, _tris(b.tail.data)) for b in beasts]
+
+    @staticmethod
+    def _trunk(sk):
+        """A skin's triangles, the arms' left out."""
+        arm = [k for k, j in enumerate(sk.joints) if j.split('_')[0] in ARMS]
+        on = sk.w[:, arm].sum(axis=1) >= 0.5 if arm else np.zeros(len(sk.rest), bool)
+        return [t for t in _tris(sk.me) if not on[list(t)].any()]
 
     def frame(self, anim, key):
         """A frame's joints and a tree of each surface as it is posed there, made once."""
         if (anim, key) not in self.cache:
-            W = {j: np.array(m) for j, m in self.pose(anim, key).world().items()}
+            p = self.pose(anim, key)
+            W = {j: np.array(m) for j, m in p.world().items()}
             trees = []
             for sk, tris in self.skins:
                 sk.pose(W)
                 trees.append(self.tree(coords(sk.me).tolist(), tris))
             for v, tris, j in self.parts:
                 trees.append(self.tree((v @ W[j][:3, :3].T + W[j][:3, 3]).tolist(), tris))
+            for b, tail in self.beasts:   # a beast's tail, swung as the frame swings it
+                b.pose_tail(p, p.world())
+                trees.append(self.tree(coords(b.tail.data).tolist(), tail))
             self.cache[(anim, key)] = (W, trees)
         return self.cache[(anim, key)]
 

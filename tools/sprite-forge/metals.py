@@ -17,26 +17,28 @@ from mathutils import Vector
 from body import rest_attr
 
 # each metal's colours (sRGB): its metal, its fittings' metal, its grip, an accent (gold, a gem), and how metallic and
-# how rough the metal is
+# how rough the metal is. Every part of a metal takes its roughness: a smoother part throws the key light back whole
+# from the faces that turn to it, and they go white. Each is the least that keeps every part of the metal under white
+# on a ball, which shows a part turned every way (ballcheck.py); silver's metal is darkened too, as no roughness does.
 LOOK = {
     'Iron': {'metal': (112, 112, 124), 'fit': (92, 92, 102), 'grip': (72, 46, 26), 'metallic': 0.5, 'rough': 0.6},
-    'Steel': {'metal': (176, 176, 182), 'fit': (120, 120, 126), 'grip': (64, 40, 24), 'metallic': 0.6, 'rough': 0.35},
-    'Silver': {'metal': (214, 214, 230), 'fit': (200, 200, 216), 'grip': (40, 34, 70), 'metallic': 0.7, 'rough': 0.22},
+    'Steel': {'metal': (176, 176, 182), 'fit': (120, 120, 126), 'grip': (64, 40, 24), 'metallic': 0.6, 'rough': 0.85},
+    'Silver': {'metal': (170, 170, 184), 'fit': (200, 200, 216), 'grip': (40, 34, 70), 'metallic': 0.7, 'rough': 0.8},
     'Elven': {'metal': (222, 218, 206), 'fit': (212, 170, 70), 'grip': (204, 192, 150), 'accent': (212, 170, 70),
-              'blade': (222, 180, 82), 'metallic': 0.6, 'rough': 0.25},
+              'blade': (222, 180, 82), 'axe_grip': (172, 162, 126), 'metallic': 0.6, 'rough': 0.65},
     'Dwarven': {'metal': (190, 150, 60), 'fit': (170, 128, 48), 'grip': (60, 36, 22), 'blade': (150, 132, 82),
-                'metallic': 0.85, 'rough': 0.35},
+                'metallic': 0.85, 'rough': 0.6},
     'Mithril': {'metal': (120, 150, 200), 'fit': (150, 176, 214), 'grip': (30, 40, 80), 'accent': (40, 80, 200),
-                'blade': (62, 105, 167), 'metallic': 0.7, 'rough': 0.25},
+                'blade': (62, 105, 167), 'metallic': 0.7, 'rough': 0.7},
     'Adamantium': {'metal': (82, 90, 86), 'fit': (70, 78, 74), 'grip': (44, 42, 40), 'blade': (122, 122, 137),
-                   'inlay': (205, 205, 224), 'metallic': 0.75, 'rough': 0.3},
+                   'inlay': (160, 160, 176), 'metallic': 0.75, 'rough': 0.6},
     'Ebony': {'metal': (34, 32, 36), 'fit': (28, 26, 30), 'grip': (18, 16, 18), 'blade': (124, 124, 132),
-              'groove': (34, 33, 38), 'inlay': (150, 150, 156), 'blade_rough': 0.35, 'metallic': 0.5, 'rough': 0.08},
+              'groove': (34, 33, 38), 'inlay': (150, 150, 156), 'metallic': 0.5, 'rough': 0.7},
     'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'blade': (58, 92, 36),
                'metallic': 0.55, 'rough': 0.6},
     'Daedric': {'metal': (70, 20, 16), 'fit': (52, 14, 12), 'grip': (22, 10, 10), 'glow': (255, 90, 20),
-                'blade': (112, 104, 98), 'groove': (20, 18, 18), 'blade_rough': 0.35, 'blade_glow': (110, 14, 9),
-                'metallic': 0.7, 'rough': 0.25},
+                'blade': (112, 104, 98), 'groove': (20, 18, 18), 'blade_glow': (110, 14, 9), 'metallic': 0.7,
+                'rough': 0.55},
 }
 
 
@@ -55,11 +57,11 @@ def palette(metal, tone=None):
            'fit': materials.plain(f'blade.{metal}', _linear(L['fit']), metal=min(L['metallic'] + 0.2, 1.0),
                                   rough=L['rough']),
            'grip': materials.plain(f'haft.{metal}', _linear(L['grip']), rough=0.7, spec=0.3)}
-    out['accent'] = (materials.plain(f'edge.{metal}', _linear(L['accent']), metal=1.0, rough=0.2)
+    out['accent'] = (materials.plain(f'edge.{metal}', _linear(L['accent']), metal=1.0, rough=L['rough'])
                      if 'accent' in L else out['fit'])
     if 'blade' in L:   # a sword's blade in a colour of its own (elven gold), where its other work keeps `metal`
         out['blade'] = materials.plain(f'steel.{metal}.blade', _linear(L['blade']), metal=L['metallic'],
-                                       rough=L.get('blade_rough', L['rough']), spec=0.6)
+                                       rough=L['rough'], spec=0.6)
     if 'blade_glow' in L:   # a sword's seam its armour's dull deep red, where its other work keeps `glow`
         m = materials.plain(f'edge.{metal}.blade_glow', _linear(L['blade_glow']), rough=0.5)
         b = m.node_tree.nodes['Principled BSDF']
@@ -516,8 +518,9 @@ def _ebony(P):
     edge round an eye on each face and a wing swept down from its front; a black grip banded in pale chevrons; and
     a beaked cap. Black, its eyes' rings and chevrons a pale silver."""
     import materials
-    f = materials.plain('haft.Ebony.black', _linear((66, 64, 72)), metal=0.5, rough=0.35, spec=0.5)
-    pale = materials.plain('edge.Ebony.trim', _linear(LOOK['Ebony']['inlay']), metal=0.8, rough=0.25, spec=0.6)
+    rough = LOOK['Ebony']['rough']
+    f = materials.plain('haft.Ebony.black', _linear((66, 64, 72)), metal=0.5, rough=rough, spec=0.5)
+    pale = materials.plain('edge.Ebony.trim', _linear(LOOK['Ebony']['inlay']), metal=0.8, rough=rough, spec=0.6)
     obs = [block('sword_guard', (0.0, 0.0, 0.03), (0.044, 0.028, 0.032), f, bevel=0.35)]
     curl = [(-0.014, 0.07), (-0.03, 0.06), (-0.044, 0.044), (-0.05, 0.026), (-0.047, 0.01), (-0.038, -0.002),
             (-0.026, -0.008), (-0.018, -0.002), (-0.03, 0.006), (-0.036, 0.018), (-0.034, 0.034), (-0.022, 0.046),
@@ -567,7 +570,8 @@ def _daedric(P):
     up toward the front and down toward the back. Black, its grip grey, a dull red seam round the block."""
     import materials
     f = materials.plain('haft.Daedric.black', _linear((30, 26, 26)), metal=0.5, rough=0.35, spec=0.5)
-    grey = materials.plain('haft.Daedric.grey', _linear((112, 108, 110)), metal=0.6, rough=0.4, spec=0.5)
+    grey = materials.plain('haft.Daedric.grey', _linear((112, 108, 110)), metal=0.6, rough=LOOK['Daedric']['rough'],
+                           spec=0.5)
     obs = [block('sword_guard', (0.0, 0.0, 0.032), (0.05, 0.03, 0.026), f, bevel=0.4)]
     obs.append(_spike('sword_horn', [(-0.02, 0, 0.04), (-0.04, 0, 0.046), (-0.054, 0, 0.064), (-0.058, 0, 0.09),
                                      (-0.052, 0, 0.114)], 0.012, f, 'diamond', flat=0.5, up=(0, 1, 0)))

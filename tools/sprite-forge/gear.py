@@ -135,7 +135,7 @@ def build_sword(M, metal='Steel'):
     if 'blade_inlay' in blades.materials(metal, True):   # its motifs a pale polished inlay
         L = metals.LOOK[metal]
         me.materials.append(materials.plain(f'steel.{metal}.inlay', metals._linear(L.get('inlay', (200, 200, 200))),
-                                            metal=0.3, rough=0.3, spec=0.6))
+                                            metal=0.3, rough=max(L['rough'], 0.8), spec=0.6))
     me.polygons.foreach_set('material_index', mats.tolist())
     me.update()
     me.shade_smooth()
@@ -277,14 +277,17 @@ def _battleaxe(M, metal):
     dark = L.get('groove', tuple(0.55 * c for c in L.get('blade', L['metal'])))
     lift = AXE_FLATS_LIFT.get(metal, 0.0)   # broad flats in the sword's groove would read black on a sprite
     dark = tuple(d + lift * (b - d) for d, b in zip(dark, L.get('blade', L['metal'])))
-    own = {'axehead': head, 'haft': M['haft'] if steel else P['grip'],
+    # a pale grip the length of a haft takes the key light whole: the axe's own, darker (`LOOK` `axe_grip`)
+    grip = (materials.plain(f'haft.{metal}.axe', metals._linear(L['axe_grip']), rough=0.8, spec=0.3)
+            if 'axe_grip' in L else P['grip'])
+    own = {'axehead': head, 'haft': M['haft'] if steel else grip,
            'glow': P.get('blade_glow', P.get('glow', P['accent'])),
            'haft_wrap': materials.plain(f'haft.{metal}.thong', metals._linear(AXE_THONG), rough=0.75, spec=0.25),
            'axe_groove': materials.plain(f'steel.{metal}.axe_groove', metals._linear(dark), metal=L['metallic'],
                                          rough=L['rough'], spec=0.6),
-           'axe_sleeve': head, 'axe_grip': P['grip'],
+           'axe_sleeve': head, 'axe_grip': grip,
            'axe_accent': materials.plain(f'edge.{metal}.axe', metals._linear(axes.ACCENT_COLOUR.get(
-               metal, L.get('accent', L['fit']))), metal=1.0, rough=0.25)}
+               metal, L.get('accent', L['fit']))), metal=1.0, rough=L['rough'])}
     for name in axes.materials(metal):
         me.materials.append(own[name])
     me.polygons.foreach_set('material_index', mats.tolist())
@@ -294,10 +297,10 @@ def _battleaxe(M, metal):
     ob = bpy.data.objects.new('axe_head', me)
     bpy.context.scene.collection.objects.link(ob)
     r = S['haft_r']
-    haft = M['haft'] if steel else P['grip']
+    haft = M['haft'] if steel else grip
     top = 0.0 if S.get('wrap') or S.get('dressed') else 0.11   # a haft dressed from the hand up: its grip below it
     obs = [ob, metals.lathe('axe_butt_haft', [(r, -AXE_BUTT + 0.02), (r, 0.002)], haft),
-           metals.grip('axe_grip', -0.09, top, r * 1.08, P['grip'], wrap=AXE_GRIP[metal], depth=0.0016)]
+           metals.grip('axe_grip', -0.09, top, r * 1.08, grip, wrap=AXE_GRIP[metal], depth=0.0016)]
     obs.append(metals.lathe('axe_butt', [(k * r, -AXE_BUTT + h) for k, h in AXE_BUTTS[metal]], P['fit'],
                             sides=8 if metal in ('Dwarven', 'Adamantium', 'Ebony') else 24))
     return obs
@@ -337,7 +340,7 @@ def build_metal_bow(M, metal, kind):
     A = armour.palette(metal, M)
     plate, rough = armour.FINISH[metal][:2]
     grey = materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6)
-    wood = (materials.plain(f'wood.{metal}', metals._linear(bows.WOODS[metal]), rough=0.5) if metal in bows.WOODS
+    wood = (materials.plain(f'wood.{metal}', metals._linear(bows.WOODS[metal]), rough=0.6) if metal in bows.WOODS
             else M['wood'])
     stuffs = {'wood': wood, 'metal': grey, 'vein': A['glow'], 'cord': A['strap']}
     s = np.linspace(BOW_GRIP, half, 40)
@@ -383,19 +386,40 @@ CROSSBOW_METALS = ('iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril')
 CROSSBOW_MODEL_LEN = 0.60
 CROSSBOW_MODEL_HOLD = 0.30
 CROSSBOW_LEN = 0.70    # its length in a forged hand: from the cheek's fist to just past the bow arm's, as it is aimed
-CROSSBOW_HOLD = 0.08   # the bow arm's fist under the forestock, this share of its length back from the prod's front
+CROSSBOW_HOLD = 0.3    # shooting, the bow arm's fist under the forestock, this share of its length back from the prod's
+                       # front: its butt short of the shoulder
 CROSSBOW_RISE = 0.05   # the stock lies on that fist, not through it, clear of the arm seen from the side
+CROSSBOW_AIMED = 0.12  # shooting: the stock over the bow arm's fist, its prod on the fist, clear of the forearm behind
+
+
+# The crossbows' metals were made white and mirror-bright, and the forge's key light throws a whole face of them back
+# white. Every crossbow material is drawn at least this rough, and each metal that is still too bright darkened by its
+# own share (`CROSSBOW_DIM`, by the model's material names): the least that keeps it under white on a ball, which
+# shows it turned every way (ballcheck.py). Their hues are the owner's.
+CROSSBOW_ROUGH = 0.8
+CROSSBOW_DIM = {**dict.fromkeys(('Metal', 'Metal.001', 'Metal.008', 'Metal.010', 'Metal.012', 'Metal.014'), 0.4),
+                **dict.fromkeys(('Metal.003', 'Metal.004', 'Metal.005', 'Metal.009', 'Metal.016', 'Silver 1'), 0.45),
+                **dict.fromkeys(('Metal.002', 'Metal.006', 'Metal.007', 'Metal.011', 'Metal.013', 'Metal.015'), 0.3),
+                'ELVEN': 0.5, 'Wood.008': 0.85}
 
 
 def build_crossbow(metal):
     """`metal`'s crossbow (CROSSBOW_METALS), appended from the owner's models: its parts, each a mesh in the held frame,
-    in the owner's own materials. Its colours are its own: no dye lays a metal on it."""
+    in the owner's own materials, held under white (`CROSSBOW_DIM`). Its colours are its own: no dye lays a metal on
+    it."""
     import bpy
     with bpy.data.libraries.load(CROSSBOWS, link=False) as (src, dst):
         dst.objects = [n for n in src.objects if n.startswith(f'xbow_{metal}.')]
     obs = [ob for ob in dst.objects if ob is not None]
     for ob in obs:
         bpy.context.scene.collection.objects.link(ob)
+    for m in {m for ob in obs for m in ob.data.materials if m is not None and not m.get('held')}:
+        m['held'] = True   # a material two parts share is held under white once
+        for b in (n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'):
+            b.inputs['Roughness'].default_value = max(b.inputs['Roughness'].default_value, CROSSBOW_ROUGH)
+            k = CROSSBOW_DIM.get(m.name, 1.0)
+            c = b.inputs['Base Color'].default_value
+            b.inputs['Base Color'].default_value = (c[0] * k, c[1] * k, c[2] * k, c[3])
     return obs
 
 
@@ -422,7 +446,7 @@ def crossbow_at(bow_m, elbow, wrist):
     aim = (Vector(wrist) - Vector(elbow)).normalized()
     up = Vector((0.0, 0.0, 1.0))
     up = up if abs(aim.dot(up)) < 0.99 else Vector(M.col[0][:3])
-    return crossbow_frame(M.translation, aim, up)
+    return crossbow_frame(M.translation, aim, up, hold=CROSSBOW_HOLD, rise=CROSSBOW_AIMED)
 
 
 def crossbow_fallen(weapon_m, hold=0.45):
@@ -471,7 +495,8 @@ def build_staff(M, metal=None):
         A = armour.palette(metal, M)
         plate, rough = armour.FINISH[metal][:2]
         wood = metals._linear(bows.WOODS.get(metal, STAFF_WOOD))
-        stuffs = {'wood': materials.plain(f'staffwood.{metal}', wood, rough=0.5),
+        # rough enough that silver's pale wood stays under white
+        stuffs = {'wood': materials.plain(f'staffwood.{metal}', wood, rough=0.6),
                   'metal': materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6),
                   'cord': A['strap'], 'vein': A['glow']}
     else:

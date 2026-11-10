@@ -9,7 +9,9 @@ weighed as the composer weighs them: each drawn nearer by its order where their 
 under it by its cover (forgeLayers.js `composeFrame`, `ordersMeet`). A texel of the layer meant to lie outside that
 loses to the inner one, with the outer's surface under `GAP` behind the inner's, is the inner poking through: a
 surface behind by more is the far side of a form, which the inner rightly hides. A held or worn weapon's surface
-within `TOUCH` of the body's, inside the body's outline, is a blade passing through it."""
+within `TOUCH` of the body's, inside the body's outline, is a blade passing through it. A held weapon's grip lies
+in the fist closed round it, so the texels within `FIST` of each fist's middle (forgePoints-<body>.json `fists`)
+are left out."""
 import argparse
 import json
 import os
@@ -23,12 +25,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 LOOKS = os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
 STRIPS = os.path.join(ROOT, 'public', 'art', 'studio', 'forge', 'layers')
+POINTS = os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgePoints-{body}.json')
 PART = {'none': 0, 'torso': 1, 'armL': 2, 'armR': 3, 'head': 6, 'footL': 7, 'footR': 8, 'weapon': 9, 'drape': 10,
         'horse': 11, 'hair': 12}
 NO_HANG = {PART['armL'], PART['armR'], PART['footL'], PART['footR'], PART['weapon']}
 GAP = 0.03     # metres: an outer surface this near behind an inner one is the inner poking through it
 TOUCH = 0.015  # metres: a weapon's surface this near the body's, inside its outline, passes through it
 EDGE = 1       # texels: an outer layer's own edge is left out, where the render softens it
+FIST = 5       # texels round a fist's middle: the fist itself, closed on the grip
+WORN = re.compile(r'^(sheath|scabbard|quiver)(_|$)')   # a weapon worn on the body, held by no fist
 ARMOUR = re.compile(r'^(cuirass|greaves|gauntlets|boots|pauldrons|helm|under)_')
 WEAPON = re.compile(r'^(sword|axe|mace|flail|warhammer|dagger|bow|crossbow|staff|sheath|scabbard|quiver)(_|$)')
 SKIP = re.compile(r'^(horse|spark|lute|flute|recorder|tambourine|shield)(_|$)')
@@ -51,6 +56,8 @@ class Strips:
         self.scale = looks['depth']['scale']
         self.order = {k: round(v * self.scale) for k, v in looks.get('order', {}).items()}
         self.cover = {k: round(v * self.scale) for k, v in looks.get('cover', {}).items()}
+        points = POINTS.format(body=body)
+        self.points = json.load(open(points)) if os.path.exists(points) else {'points': [], 'anims': {}}
 
     def cell(self, layer, anim):
         own = self.own.get('cells', {}).get(layer, {}).get(anim) or self.own['anims'][anim]
@@ -88,6 +95,20 @@ class Strips:
         part[ys, xs] = d[..., 2]
         rgb[ys, xs] = c[..., :3]
         return alpha, lies, part, rgb
+
+    def gripped(self, layer, anim, view, key, canvas, place):
+        """Where a held weapon's grip lies in a fist on the canvas: `FIST` round each fist's middle. None for a worn
+        weapon, or where the points have no frame."""
+        got = self.points['anims'].get(anim, {}).get('fists')
+        if WORN.match(layer) or not got or view >= len(got) or key >= len(got[view]):
+            return None
+        root = self.points['anims'][anim]['root']
+        ys, xs = np.mgrid[:canvas[1], :canvas[0]]
+        out = np.zeros((canvas[1], canvas[0]), bool)
+        for x, y in got[view][key]:
+            mx, my = x + place[0] - root[0], y + place[1] - root[1]
+            out |= (xs + 0.5 - mx) ** 2 + (ys + 0.5 - my) ** 2 <= FIST ** 2
+        return out
 
     def canvas(self, layers, anim):
         left = top = right = low = 0
@@ -169,6 +190,9 @@ def check(s, body, anims, worst_n):
                     gap = (co[1] - ci[1]) / s.scale   # metres the outer's surface lies behind the inner's
                     if kind == 'weapon':
                         bad = ci[0] & co[0] & ndimage.binary_erosion(ci[0], iterations=2) & (np.abs(gap) < TOUCH)
+                        grip = s.gripped(outer, anim, view, key, canvas, place)
+                        if grip is not None:
+                            bad &= ~grip[box]
                     else:
                         lost = ~outer_wins(s, inner, outer, ci, co)
                         bad = ci[0] & co[0] & ndimage.binary_erosion(co[0], iterations=EDGE) & lost & (gap >= 0) & (gap < GAP)
@@ -204,6 +228,9 @@ def sheet(s_of, worst, path, scale=3):
         both = fi[0] & fo[0]
         if kind == 'weapon':
             bad = both & ndimage.binary_erosion(fi[0], iterations=2) & (np.abs(gap) < TOUCH)
+            grip = s.gripped(outer, anim, view, key, canvas, place)
+            if grip is not None:
+                bad &= ~grip
         else:
             bad = both & ndimage.binary_erosion(fo[0], iterations=EDGE) & ~wins & (gap >= 0) & (gap < GAP)
         img[bad] = (255, 0, 255)
