@@ -1413,12 +1413,13 @@
   },
   {
     "name": "PROF12-migration-unique",
-    "file": "server-account/migrations/0070_alchemy.sql",
+    "file": "server-account/migrations/0142_essence_loose.sql",
     "old": "  provenance TEXT NOT NULL UNIQUE CHECK (length(provenance) = 16),",
     "new": "  provenance TEXT NOT NULL CHECK (length(provenance) = 16),",
     "tests": [
       "test/net/prof12_service.test.js"
-    ]
+    ],
+    "why": "the later migration builds the table again, so its line is the one that makes the schema"
   },
   {
     "name": "PROF12-E1-essence-to-pack",
