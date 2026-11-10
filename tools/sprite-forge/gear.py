@@ -26,6 +26,32 @@ def hang(parts, ob, joint):
     parts.append((ob, joint))
 
 
+# a hung piece that bends with the body under it, by name: where each vertex lies at rest, the joints it is weighted
+# over, its weights over them and their heads (armour.py `_bend`)
+BENT = {}
+
+
+def bent(name, W, which=None):
+    """Where the vertices of `name` (`BENT`; those indexed by `which`) lie in the world under the joints `W`, each
+    blended over its joints as the skin under it is."""
+    at, joints, w, heads = BENT[name]
+    if which is not None:
+        at, w = at[which], w[which]
+    out = np.zeros_like(at)
+    for k, j in enumerate(joints):
+        M = np.array(W[j])
+        out += w[:, k:k + 1] * ((at - heads[k]) @ M[:3, :3].T + M[:3, 3])
+    return out
+
+
+def bend(ob, W, joint):
+    """Lay `ob`, hung on `joint`, as the skin under it is posed (`bent`), in its own joint's frame: the piece is
+    still placed by its joint, and only its shape follows the body."""
+    M = np.array(W[joint])
+    ob.data.vertices.foreach_set('co', ((bent(ob.name, W) - M[:3, 3]) @ M[:3, :3]).ravel())
+    ob.data.update()
+
+
 def mirror(fn):
     for s, x in (('L', 1.0), ('R', -1.0)):
         fn(s, x)

@@ -21,7 +21,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 import anatomy  # noqa: E402
 import model  # noqa: E402
-from gear import arrow_mesh, bow_tips, build_bow, build_sparks, build_weapon, string_mesh  # noqa: E402
+from gear import BENT, arrow_mesh, bend, bow_tips, build_bow, build_sparks, build_weapon, string_mesh  # noqa: E402
 import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
@@ -83,6 +83,8 @@ class Fighter:
         for ob, j in self.parts:
             swing = poses.cloth(ob.name, W, self.hinges[ob.name]) if ob.name in self.hinges else None
             ob.matrix_world = W[j] if swing is None else W[j] @ Matrix(swing.tolist())
+            if ob.name in BENT:   # a cuirass's ring, bent with the torso under it
+                bend(ob, W, j)
         for sk in self.skins:
             sk.pose(W)
         fists = gear.get('fist', {})

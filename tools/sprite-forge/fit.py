@@ -21,6 +21,7 @@ import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import forge  # noqa: E402
+from gear import BENT, bent  # noqa: E402
 import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
@@ -133,6 +134,11 @@ class Cloud:
             co, tris, cls, _ = triangles(ob.evaluated_get(dg).to_mesh(), classify)
             return [ob.name, co, tris, cls, co]
         self.parts = [(rigid(ob), j) for ob, j in fighter.parts if not ob.name.startswith('hand_')]
+        for (pc, _), ob in zip(self.parts, [ob for ob, _ in fighter.parts if not ob.name.startswith('hand_')]):
+            if pc[0] in BENT:   # a piece bent with the torso: each corner its vertex's (edge splits double some)
+                from scipy.spatial import cKDTree
+                from body import coords
+                pc.append(cKDTree(coords(ob.data)).query(pc[1])[1])
         self.hands = {s: {k: rigid(ob) for k, ob in kinds.items()} for s, kinds in fighter.hands.items()}
         self.axe = [rigid(ob) for ob in fighter.axe]
         self.off = [rigid(ob) for ob in getattr(fighter, 'off', [])]   # a shield or a second sword (onehand.py)
@@ -177,6 +183,9 @@ class Cloud:
         def put(pc, M, piece):
             add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3], piece)
         for pc, j in self.parts:   # a cloth panel swung with the thighs, as the renderer swings it
+            if len(pc) > 5:   # bent with the torso, as the renderer bends it (gear.py `bend`)
+                add(bent(pc[0], W, pc[5]), pc[2], pc[3], PIECE_OF.get(j, 0))
+                continue
             swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if poses.swings(pc[0]) is not None else None
             put(pc, W[j] if swing is None else W[j] @ swing, PIECE_OF.get(j, 0))
         fists = gear.get('fist', {})
@@ -217,13 +226,18 @@ def rasterize(px, py, depth, tris, cls, w, h, with_depth=False):
     y0, y1, y2 = py[tris[:, 0]], py[tris[:, 1]], py[tris[:, 2]]
     lox, hix = np.minimum(np.minimum(x0, x1), x2), np.maximum(np.maximum(x0, x1), x2)
     loy, hiy = np.minimum(np.minimum(y0, y1), y2), np.maximum(np.maximum(y0, y1), y2)
-    # the first pixel centre at or past each triangle's low corner; a triangle spans at most three centres an axis
-    gx, gy = np.ceil(lox - 0.5) + 0.5, np.ceil(loy - 0.5) + 0.5
+    # the first pixel centre at or past each triangle's low corner, and how many it spans an axis: most span three at
+    # most, and the few that span more (a stretched band, a blade) are walked on alone past them
+    gx, gy = np.maximum(np.ceil(lox - 0.5), 0.0) + 0.5, np.maximum(np.ceil(loy - 0.5), 0.0) + 0.5   # in the frame
+    sx = np.floor(np.minimum(hix, w - 0.5) - gx) + 1
+    sy = np.floor(np.minimum(hiy, h - 0.5) - gy) + 1
+    every, big = np.arange(len(tris)), np.flatnonzero((sx > 3) | (sy > 3))
     hits_i, hits_z, hits_c = [], [], []
-    for dx in range(3):
-        for dy in range(3):
+    for dx in range(int(sx.max(initial=0))):
+        for dy in range(int(sy.max(initial=0))):
             cx, cy = gx + dx, gy + dy
-            k = np.nonzero((cx <= hix) & (cy <= hiy))[0]
+            pool = every if dx < 3 and dy < 3 else big
+            k = pool[(sx[pool] > dx) & (sy[pool] > dy)]
             if not len(k):
                 continue
             ax, ay, bx, by, qx, qy = x0[k], y0[k], x1[k], y1[k], x2[k], y2[k]

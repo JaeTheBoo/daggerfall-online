@@ -56,7 +56,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The gear library.** `tools/sprite-forge/gear.py` holds the weapons and the rigid pieces of armour, each built in
   one place for whatever figure wears it. A weapon is built in its own frame, in metres: its grip (the bow's riser) at
   the origin, its business end up +Z. A rigid piece is built where it sits on the body at rest and hung on the joint
-  that carries it (`hang`). The layers that follow the body's surface stay with the outfits (`model.py`).
+  that carries it (`hang`). A hung piece can bend with the skin under it (`bend`, `BENT`): it is still placed by its
+  joint, and only its shape follows the body, in the render and in the depth strips alike (`fit.py` `Cloud`). The
+  layers that follow the body's surface stay with the outfits (`model.py`).
 - **The woman's gear.** Her outfit (`medium_f`) is a dark bodice open in a V at the bust, teal leggings with dark
   plates over the thighs, green boots, bracers, the silver pauldrons, a plate at the small of her back and a dark
   horned helm over her face. She wears no hood, only mail at her neck. Her bodice runs over the tops of her legs, so
@@ -714,7 +716,9 @@ Every cuirass has a yoke and collar in its set's own plate, mail or leather (`yo
 and up the neck to the jaw, a little out past the padding, and moves with the shoulders and the head. The padding
 stops at the neck's foot (`NECK_FOOT`). So with no pauldrons worn, no padding or skin shows between the helm and the
 armour, and the yoke draws as part of the cuirass. A set's mail or leather leggings stand off the padding by the
-set's own gap, as its plate does, so the padded thighs never push through them.
+set's own gap, as its plate does, so the padded thighs never push through them. The cuirass's rings on the pelvis,
+the spine and the chest bend with the torso (`_bend`): each point follows the joints its nearest skin follows. So a
+lean or a twist never lifts one ring off the next to show the padding between them.
 
 ### Order and dye
 
