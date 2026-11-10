@@ -498,7 +498,7 @@ room's held minutes `h`.
 | --- | --- | --- |
 | `summon` | `t`, the summoner's faction; `d`, the prince asked for; `q`, the quests the page can make: 1 the prince's, 2 Sheogorath's; `i` | `daedraSummonDay`, `daedraSummonIndex`, `rewardBook` |
 | `donate` | `g`, the gold; `i` | `rewardBook` |
-| `rentRoom` | `m` and `b`, the tavern's map and room key; `d`, the days; `q`, the tavern's quality the window priced at, 0 to 255; `k`, 1 when the page says the order's region frees a knight's room; `i` | `rentedRooms`, `rewardBook` |
+| `rentRoom` | `m` and `b`, the tavern's map and room key; `d`, the days; `q`, the tavern's quality the window priced at, 0 to 255; `k`, the page's word that the order's region frees a knight's room, which a judge that reads the game's files leaves unread; `i` | `rentedRooms`, `rewardBook` |
 
 **The reward book** (`src/net/realm/rewardBook.js`). `rewardBook` is an `act` field. `n` counts each service's paid
 asks: `s` summonings, `d` donations, `r` rooms. The home seeds a service's roll on its count (`server/src/homeActs.js`
@@ -523,7 +523,11 @@ it is a tavern. Heart's Day is the sky's day at the
 event minute. A new room's bed is drawn from the seed among the tavern's rest markers, or is its one bed where the
 place counts none. Its end is kept twice: `expiryMinutes` on the character's own clock, which the page counts down,
 and `heldEnd` on the held clock. A renewal runs on from the room's end, or from now when that has passed. A room past
-either end is gone when the act reads the rooms. A knight of the fourth rank or more rents free.
+either end is gone when the act reads the rooms.
+
+**A knight's room.** A knight of the fourth rank or more rents free. So does a knight seated in his order's own
+region: the judge reads the order's region from FACTION.TXT and weighs it against the seat's region. The page's `k`
+stands only where no reader is set, which is the page's own run.
 
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
@@ -1132,8 +1136,6 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   0.
 - **The services' reputations stay the page's.** The judge reads the save's regard and flags for a summoning's price
   and chance. The page raises a donation's favour and records a prince met, until reputation moves to the server.
-- **A knight's free room in his order's region** is the page's word (`k`): the judge reads no faction's region. The
-  fourth rank's free room is the judge's own.
 - **A prince met before greets, and the gold is spent,** as in DFU. "Finish the task you were given first" is not
   said: the judge does not read the quest log.
 - **A room's bed** is drawn among the beds the place counts. A place that counts no rest markers gives every new room

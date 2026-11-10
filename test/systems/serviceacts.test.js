@@ -14,6 +14,8 @@ import { SERVER_FIELDS, PAGE_FIELDS, FIELD_LAWS, fallsWithin, mergeServerFields,
 import { rewardBookOk, rewardBookOf, storedRewardBook } from '../../src/net/realm/rewardBook.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
 import { setActPlaces } from '../../src/systems/actPlace.js';
+import { setJourneyGround } from '../../src/systems/travel/journeyAct.js';
+import { orderOf } from '../../src/systems/guild/guildVariants.js';
 import {
   BOOK_COUNT,
   COVEN_LOCATION,
@@ -423,6 +425,25 @@ test('a knight\'s room is free from the fourth rank, or in his order\'s region a
   assert.ok(ask(knight(1)).own.c < 0);
   assert.ok(ask(undefined, 1).own.c < 0, 'the word of no knight frees nothing');
   assert.ok(ask({ mortal: { [GUILD_GROUPS.KnightlyOrder]: { guild: 'Order:Nobody', rank: 9 } }, vampire: {} }).own.c < 0);
+});
+
+test('with the game\'s files read, the order\'s region is the judge\'s: a knight at home rents free with no word from the page, and a forged `k` elsewhere pays (mutants: the region on the page\'s word; unweighed; never free)', async () => {
+  const r = await seedAt('rentRoom', 0);
+  const horn = orderOf('Horn').factionId;
+  const guilds = { mortal: { [GUILD_GROUPS.KnightlyOrder]: { guild: 'Order:Horn', rank: 1 } }, vampire: {} };
+  const ask = (k = 0) => act('rentRoom', { m: MAP, b: 12, d: 2, k, h: HELD, r, at: TAVERN_AT }, saveOf({ gold: 1000, guilds }));
+  /** The files' word on the Horn's home region: the seat stands in region 17 (setActPlaces above). */
+  const files = (/** @type {number | null} */ region) => setJourneyGround({ climateAt: () => 0, orderRegion: (f) => (f === horn ? region : null) });
+  try {
+    files(17);
+    assert.equal(ask(0).own, undefined, 'at home in the order\'s region');
+    files(5);
+    assert.ok(ask(1).own.c < 0, 'a forged `k` away from the order\'s region');
+    files(null);
+    assert.ok(ask(1).own.c < 0, 'an order the files give no region');
+  } finally {
+    setJourneyGround(null);
+  }
 });
 
 test('the rooms fall: a page\'s list stands when each room is one of the home\'s, the same room, ending no later with no more nights (mutants: the falls rule; the end unweighed)', () => {

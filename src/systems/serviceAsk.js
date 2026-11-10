@@ -75,8 +75,9 @@ export function donateThroughHome(entity, { g, store, divine, poor, thanks, answ
 
 /**
  * A room of `d` days at this tavern through the home: map `m` and building `b` as the page keys its rooms, `q` the
- * quality it priced at, `free` the window's word that a knight's room is free (the realm checks the rank). The record's
- * rooms land with the answer; the page holds the room's scene. `done(out)` makes the boxes after a yes.
+ * quality it priced at, `free` the window's word that a knight's room is free (the realm checks the rank and the
+ * order's region). The record's rooms land with the answer; the page holds the room's scene. `done(out)` makes the
+ * boxes after a yes.
  * @param {any} entity
  * @param {{ m: number, b: number, d: number, q?: number, free: boolean, sceneCache: any, done: (out: import('./realmActs.js').ActAnswer) => any[] | null,
  *   answer: (boxes: any[]) => boolean }} o

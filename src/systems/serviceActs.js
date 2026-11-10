@@ -21,6 +21,7 @@ import { dayOfYearFromMinutes } from './gameDate.js';
 import { skyOfEventLaw } from './skyCalendar.js';
 import { sharedClassicMinutes } from '../net/wire.js';
 import { actPlaceOf } from './actPlace.js';
+import { orderHomeRegion } from './travel/journeyAct.js';
 import { rentalDecision, findRentedRoom } from './tavern.js';
 import { skillValue, SKILLS } from './skills.js';
 import { liveStat } from './statMods.js';
@@ -231,13 +232,17 @@ function liveRooms(/** @type {unknown} */ rooms, /** @type {number} */ held, /**
     .map((r) => ({ ...r }));
 }
 /**
- * Whether a knight's room is free: a knightly order's member of rank 4 or more, or in the order's own region, which the
- * page says (`k`) since FACTION.TXT's regions are not read here. @param {any} entity @param {any} a
+ * Whether a knight's room is free: a knightly order's member of rank 4 or more, or in the order's own region. At a
+ * seat the judge reads that region from the game's files and weighs it against the seat's; the page's word (`k`)
+ * stands only in its own run, where no reader is set. @param {any} entity @param {any} a @param {any} place
  */
-function knightFree(entity, a) {
+function knightFree(entity, a, place) {
   const m = joinedGuildOfGroup(activeMemberships(entity), GUILD_GROUPS.KnightlyOrder);
   const order = typeof m?.guild === 'string' && m.guild.startsWith('Order:') ? orderOf(m.guild.slice(6)) : null;
-  return !!order && ((m.rank ?? -1) >= KNIGHT_FREE_RANK || a.k === 1);
+  if (!order) return false;
+  if ((m.rank ?? -1) >= KNIGHT_FREE_RANK) return true;
+  const home = place ? orderHomeRegion(order.factionId) : undefined;
+  return home === undefined ? a.k === 1 : home != null && home === place.regionIndex;
 }
 /** The bed a room is given: one of the tavern's beds, or the one bed a tavern with no rest marker has. */
 const bedOf = (/** @type {any} */ place, /** @type {() => number} */ rolls) => {
@@ -269,7 +274,7 @@ function rentRoomRule(entity, a) {
       nowMinutes: own,
       date: { dayOfYear: serviceSkyDay() },
       quality: whole(place?.building?.quality) ? place.building.quality : whole(a.q) ? a.q : 0,
-      free: knightFree(entity, a),
+      free: knightFree(entity, a, place),
       skills: {
         mercantile: skillValue(entity, SKILLS.Mercantile),
         personality: entity.stats?.personality == null ? 50 : liveStat(entity, 'personality'),

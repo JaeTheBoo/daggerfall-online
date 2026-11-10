@@ -36,6 +36,9 @@ let ground = null;
 export function setJourneyGround(g) {
   ground = g && typeof g.climateAt === 'function' ? g : null;
 }
+/** A knightly order's home region as the judge's files name it (null for none), or undefined where no reader is set:
+ *  the page's own run. @param {number} factionId */
+export const orderHomeRegion = (factionId) => (ground?.orderRegion ? ground.orderRegion(factionId) : undefined);
 
 const yes = (/** @type {string} */ text, /** @type {number} */ minutes) => ({ ok: true, text, minutes });
 const no = (/** @type {string} */ text) => ({ ok: false, text });

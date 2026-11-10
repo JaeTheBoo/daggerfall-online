@@ -72,9 +72,33 @@
   {
     "name": "SERVICES-the-knight-rank-unread",
     "file": "src/systems/serviceActs.js",
-    "old": "  return !!order && ((m.rank ?? -1) >= KNIGHT_FREE_RANK || a.k === 1);",
-    "new": "  return !!order && a.k === 1;",
+    "old": "  if ((m.rank ?? -1) >= KNIGHT_FREE_RANK) return true;",
+    "new": "",
     "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-the-knight-region-on-the-page's-word",
+    "file": "src/systems/serviceActs.js",
+    "old": "  const home = place ? orderHomeRegion(order.factionId) : undefined;",
+    "new": "  const home = undefined;",
+    "tests": ["test/systems/serviceacts.test.js"],
+    "why": "a forged `k` frees a knight's room in any region"
+  },
+  {
+    "name": "SERVICES-the-knight-region-unweighed",
+    "file": "src/systems/serviceActs.js",
+    "old": "home != null && home === place.regionIndex;",
+    "new": "home != null;",
+    "tests": ["test/systems/serviceacts.test.js"],
+    "why": "a knight's room is free in every region once his order has one"
+  },
+  {
+    "name": "SERVICES-the-knight-region-never-free",
+    "file": "src/systems/serviceActs.js",
+    "old": "home != null && home === place.regionIndex;",
+    "new": "false;",
+    "tests": ["test/systems/serviceacts.test.js"],
+    "why": "a knight at home in his order's region pays for his room"
   },
   {
     "name": "SERVICES-the-weather-unread",
