@@ -463,6 +463,12 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     holds.meshBuilt(modelIdNum, pictures);   // PLACE-LRU
     return gpu;
   }
+  /** A model's ARCH3D mesh as the archive holds it (Arch3dFile.getMesh), or null: what a place's door is read off before
+   *  its pixel's models are built (world/placeDoors.js). */
+  function classicMeshOf(id) {
+    const i = arch.getRecordIndex(id);
+    return i === -1 ? null : arch.getMesh(i);
+  }
   /** ARENA1: a classic model as dfMeshToModel mints it (no seam patched - a copy of it in a custom model is the
    *  ARCH3D record's own - and a gate without its floor, as a wall's gates stand), or null; its pictures must be loaded
    *  (customModelNeeds). */
@@ -599,5 +605,5 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
   return { textureFiles, getTexture, getTextureSize, uploadRecord: pinnedUpload, uploadRecordFrame: pinnedUploadFrame, getGpuMesh: pinnedGpuMesh, getWindmillMeshes, getMachineryParts, gpuMeshes, cpuModels, palette,
     markClassicArt, isClassicArt,   // AUDIT GN2-PF5
     holdPlace, keepPlaces: (kind, n) => holds.keep(kind, n), placeStats: () => holds.stats(),   // FIELD BUGS 2026-10-04d PLACE-LRU
-    loadFlats, flatCaption, flatFaceIndex, flatsFile: () => flats };
+    loadFlats, flatCaption, flatFaceIndex, flatsFile: () => flats, classicMeshOf };
 }

@@ -44,6 +44,7 @@ import { getLocationTerrainTileOrigin, setLocationTiles, WORLD_MAP_TILE_DIM } fr
 import { shapeBefore } from '../world/terrain/townBlendBefore.js';   // FB1028 YARDS Y2: the yards' outline as #1184 drew it
 import { townWalkShut, yardWalkShut } from '../world/townWalls.js';   // TS6: a town's walkers on its own ground, never through its wall; TS7: and its yards
 import { townGateRoads, townWayBlocks } from '../world/townGates.js';   // GATE-ROADS: a walled town's gates for their roads
+import { placeMainDoors } from '../world/placeDoors.js';   // a farm's or a temple's main door, its roads' end
 import { townFabricFor, fabricWalkShut, fabricLift } from '../world/urban/townFabricStand.js';   // URBANIZER U3: a town past the Bay's streets, yards and dead ends
 import { getNameBankOfRegion } from '../characters/nameHelper.js';
 import { getStaticDoors } from '../world/staticDoors.js';
@@ -307,6 +308,7 @@ export function createPixelBuild(host) {
     if (groundLocation) locationRect = setLocationTiles(groundLocation, maps, blocks, seedTilemap);
     if (locationRect) locationRect.gateRoads = townGateRoads(groundLocation, maps, blocks);   // GATE-ROADS: its gates for the kernel to lay their roads (world/townGates.js)
     if (locationRect && !locationRect.own) locationRect.wayBlocks = townWayBlocks(groundLocation, maps, blocks);   // its houses, for each road's way into its streets (world/road/waysIn.js)
+    if (locationRect && !locationRect.own) locationRect.doors = placeMainDoors(groundLocation, maps, blocks, pipeline.classicMeshOf);   // a place with no street: its roads to its main door (world/road/waysIn.js)
     if (locationRect?.shape) locationRect.shapeWas = shapeBefore(locationRect.shape, (groundLocation.mapTableData?.mapId ?? 0) >>> 0);   // FB1028 YARDS Y2: the outline #1184 drew, its crops none (posted: its basis is not)
     // WOD2: LocationLoader.AddLocation's DECISION (LocationLoader.cs:101-172),
     // taken here because it reads only the map data and the kernel needs
