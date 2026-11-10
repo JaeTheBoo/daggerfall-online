@@ -37,6 +37,9 @@ through those lands.
   `TRAIL_IN.tip` (2) tiles of a town's clearing is laid on from there by a way in's law (`Roads.md`) to the town's
   nearest street, road or way in, within `TRAIL_IN.reach` (60). It crosses the bare ground within `TRAIL_IN.cross` (6)
   of its end, worn into the land's corners as the trail is, then the town's ground as one dirt tile.
+- **One road through the town.** A trail's nearest street can be a patch apart from the town's roads. So the parts a
+  road or a trail came into are joined, as a way in's are: nearest first, one dirt tile wide, within `WAY_IN.join`
+  (120). A join walks across a street and never repaints it. A patch no way came into stays as it is.
 - **Its way's law.** It never crosses a house, a model, a flat or a field's crops (`townWayBlocks`), never runs round the
   town's outside and never crosses water. Its tiles join the paths, so trees, grass and the home yards keep off it. The town's yards and a grown town's
   outskirts read the paths without it, so no yard and no house (its home's key) moves for a trail. A trail with nothing

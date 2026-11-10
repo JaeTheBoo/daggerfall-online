@@ -158,6 +158,9 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
     for (const i of way.slice(1, -1)) wear(i);
     laid++;
   }
+  // a trail's nearest street can be a patch apart from the town's roads: the parts the ways came into are joined, as a
+  // way in's are (road/waysIn.js joinParts), so the town's ways in are one road through it
+  if (laid) joinParts();
   // a land tile two of whose corners the way wore is half dirt by its art and more: the paths', as a trail's is
   for (let i = 0; i < SIDE * SIDE; i++) {
     if (paths[i] || tilemap[i] !== 0) continue;
@@ -169,4 +172,53 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
     }
   }
   return laid;
+
+  /** The town's parts a road or a laid trail came into (each 8-connected patch of its streets, roads and ways on its
+   *  ground or clearing), joined nearest first within WAY_IN.join, one dirt tile wide by a way in's law: from the
+   *  first, then from each part none reached, so two that can meet always do. A street is walked, never repainted; the
+   *  bare ground past the outline is no join's. */
+  function joinParts() {
+    const joinable = (/** @type {number} */ i) =>
+      !!street[i] || (!!paths[i] && !trail(i) && dry(i) && (!!cleared[i] || !!ground[i]));
+    const part = new Int32Array(SIDE * SIDE).fill(-1);
+    /** @type {number[][]} */
+    const parts = [];
+    const loose = new Uint8Array(SIDE * SIDE);
+    for (let first = 0; first < SIDE * SIDE; first++) {
+      if (part[first] >= 0 || loose[first] || !joinable(first)) continue;
+      const tiles = [first];
+      loose[first] = 1;
+      for (let k = 0; k < tiles.length; k++)
+        around(tiles[k], (j) => {
+          if (!loose[j] && joinable(j)) {
+            loose[j] = 1;
+            tiles.push(j);
+          }
+        });
+      if (!tiles.some(road)) continue; // a patch no way came into is left as it lies
+      for (const i of tiles) part[i] = parts.length;
+      parts.push(tiles);
+    }
+    const joinCost = (/** @type {number} */ i) => {
+      if (joinable(i)) return blocked[i] ? Infinity : GATE_ROAD.paved;
+      if (blocked[i] || paths[i] || !dry(i)) return Infinity;
+      if (tilemap[i] !== 0) return ground[i] && paving(i) ? GATE_ROAD.paved : ground[i] ? 1 : Infinity;
+      return ground[i] ? WAY_IN.outline : Infinity;
+    };
+    const held = new Set();
+    const goal = (/** @type {number} */ i) => part[i] >= 0 && !held.has(part[i]);
+    const next = (/** @type {number[]} */ grown) =>
+      held.size < parts.length ? gateWay(grown, joinCost, goal, WAY_IN.join) : null;
+    for (let seed = 0; seed + 1 < parts.length && held.size < parts.length; seed++) {
+      if (held.has(seed)) continue;
+      held.add(seed);
+      const grown = [...parts[seed]];
+      for (let way = next(grown); way; way = next(grown)) {
+        const to = part[way[way.length - 1]];
+        for (const i of way.slice(1, -1)) if (!street[i]) wear(i);
+        held.add(to);
+        grown.push(...way, ...parts[to]);
+      }
+    }
+  }
 }

@@ -1,7 +1,8 @@
 // A jungle trail runs on into its town (world/jungle/trailsIn.js): a trail its town's clearing stopped is laid on from its
 // tip as a way in is - one dirt tile wide, across the clearing and through the town's ground to its nearest street, road
 // or way in, round its houses, never through a model, a flat or a field's crops, never round the town's outside, never
-// over water - its tiles the paths'. Pins mutation-checked (tools/mutants/trailsin.json).
+// over water - its tiles the paths' - and the parts the ways came into joined. Pins mutation-checked
+// (tools/mutants/trailsin.json).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -113,6 +114,97 @@ test('TRAILS-IN never through a model, a flat or a field\'s crops, never over wa
   assert.equal(lay(short), 0, 'a trail short of the clearing is the jungle\'s');
   assert.deepEqual(short.paths, short0);
   assert.deepEqual(TRAIL_IN, { reach: WAY_IN.reach, tip: 2, cross: 6 });
+});
+
+/** A town with no street by the trail's tip but a paved patch at (52..54, 57..61), and a paved street down x = `streetX`
+ *  a road comes into from the north (the paths' before the trails); between them a patch at (59..61, 57..61) no way came
+ *  into, or its ground unstamped from `bareFrom`. */
+function twoParts({ streetX = 66, road = true, bareFrom = null } = {}) {
+  const t = town({ street: null, house: false });
+  const shape = Uint8Array.from(t.rect.shape);   // a new outline: the clearing is read off it fresh
+  if (bareFrom != null) {
+    for (let y = 50; y < 70; y++) for (let x = bareFrom; x < T; x++) { shape[y * T + x] = 1; t.tilemap[y * T + x] = 0; }
+    t.rect.xMax = T - 1;
+  }
+  t.rect.shape = t.rect.mask = shape;
+  for (let y = 57; y < 62; y++) for (let x = 52; x < 55; x++) t.tilemap[y * T + x] = TILE.road;
+  if (bareFrom == null) for (let y = 57; y < 62; y++) for (let x = 59; x < 62; x++) t.tilemap[y * T + x] = TILE.road;
+  for (let y = 50; y < 70; y++) t.tilemap[y * T + streetX] = TILE.road;
+  if (road) for (let y = 0; y < 50; y++) { t.tilemap[y * T + streetX] = TILE.road; t.paths[y * T + streetX] = t.before[y * T + streetX] = 1; }
+  return t;
+}
+/** Whether a walk over the paths and the town's paving joins tile `from` to a tile `goal` says. */
+function joined(t, from, goal) {
+  const way = (i) => !!t.paths[i] || (!!t.rect.shape[i] && t.tilemap[i] === TILE.road);
+  const seen = new Set([from]), q = [from];
+  while (q.length) {
+    const i = q.shift(), x = i % T, y = (i - x) / T;
+    if (goal(i)) return true;
+    for (const [dx, dy] of STEPS) {
+      const j = x + dx + (y + dy) * T;
+      if (x + dx >= 0 && y + dy >= 0 && x + dx < T && y + dy < T && !seen.has(j) && way(j)) { seen.add(j); q.push(j); }
+    }
+  }
+  return false;
+}
+
+test('TRAILS-IN THE PARTS JOINED: a trail whose nearest street is a patch apart from the town\'s roads is joined on to them, one dirt tile wide, the patch walked and never repainted; a patch no road or way came into is left as it lies; never round the town\'s outside, within WAY_IN.join (mutants: the parts unjoined, a street repainted, a loose patch joined, the join round the outside, the join unbounded)', () => {
+  const t = twoParts(), paving = [];
+  for (let i = 0; i < T * T; i++) if (t.tilemap[i] === TILE.road && t.rect.shape[i]) paving.push(i);
+  assert.equal(lay(t), 1, 'one trail laid in');
+  assert.ok(joined(t, 59 * T, (i) => i === 49 * T + 66), 'the trail joined to the road that comes in, through the patches and the street');
+  for (const i of paving) assert.ok(t.tilemap[i] === TILE.road && !t.paths[i], `the town's paving walked, never repainted (${i % T}, ${Math.floor(i / T)})`);
+  assert.ok([55, 56, 57, 58].some((x) => [57, 58, 59, 60, 61].some((y) => t.paths[y * T + x])), 'the join walks across the patch between');
+  let laidHere = 0;
+  for (let i = 0; i < T * T; i++) if (t.paths[i] && t.rect.shape[i]) laidHere++;
+  assert.ok(laidHere <= 14, `the trail's way and the join one tile wide (${laidHere} tiles on the town's ground)`);
+  // no road comes in: the street is no part a way came into, and the trail stops at its patch
+  const alone = twoParts({ road: false });
+  assert.equal(lay(alone), 1);
+  for (let y = 50; y < 70; y++) for (const x of [65, 67]) assert.equal(alone.paths[y * T + x], 0, `nothing laid to the loose street (${x}, ${y})`);
+  // houses across the town between the two: no join round its outside
+  const shut = twoParts();
+  for (let y = 50; y < 70; y++) shut.blocked[y * T + 60] = GATE_BLOCK.hard;
+  assert.equal(lay(shut), 1);
+  assert.ok(!joined(shut, 59 * T, (i) => i % T === 66), 'the parts left apart');
+  for (let i = 0; i < T * T; i++) if (shut.paths[i] && !shut.before[i] && i % T > 55) assert.fail(`a way past the houses at (${i % T}, ${Math.floor(i / T)})`);
+  // across the town's unstamped ground (WAY_IN.outline a step): 45 steps are within WAY_IN.join, 69 are not
+  const near = twoParts({ streetX: 100, bareFrom: 55 }), far = twoParts({ streetX: 124, bareFrom: 55 });
+  assert.equal(lay(near), 1);
+  assert.equal(lay(far), 1);
+  assert.ok(joined(near, 59 * T, (i) => i % T === 100), `joined across ${(100 - 55) * WAY_IN.outline} of cost`);
+  assert.ok(!joined(far, 59 * T, (i) => i % T === 124), `left apart past WAY_IN.join (${WAY_IN.join})`);
+  assert.equal(WAY_IN.join, 120);
+});
+
+test('TRAILS-IN with ARENA2: the Bay\'s jungle towns as the game builds them - a hamlet\'s and two cities\' roads and trails in are one road through the town, where a trail met a patch of street apart from the rest', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
+  const { loadOnlineGround } = await import('../../tools/lib/onlineGround.mjs');
+  const { WATER_MASK_TABLE } = await import('../../src/world/water/waterCorners.js');
+  const { convertTile } = await import('../../src/world/terrain/terrainSurface.js');
+  const g = await loadOnlineGround(process.env.ARENA2_PATH);
+  const inside = (x, y) => x >= 0 && y >= 0 && x < T && y < T;
+  for (const [px, py, name] of [[741, 281, 'Morilliton'], [730, 292, 'Syrius'], [839, 302, 'Satakalaam']]) {
+    const loc = g.locationAt(px, py);
+    assert.equal(loc?.name, name);
+    const b = await g.ground(loc, px, py);
+    const road = (i) => !!b.paths[i] && b.tilemap[i] !== 0xff && !WATER_MASK_TABLE[convertTile(b.tilemap[i])], town = (i) => !!b.townGround[i] && !b.paths[i];
+    const street = (i) => town(i) && [46, 47, 55, 1].includes(b.tilemap[i] & 0x3f), way = (i) => road(i) || street(i);
+    const near = (i, test) => STEPS.some(([dx, dy]) => inside((i % T) + dx, Math.floor(i / T) + dy) && test(i + dx + dy * T));
+    const part = new Int32Array(T * T).fill(-1), ins = new Set();
+    let parts = 0;
+    for (let s = 0; s < T * T; s++) {
+      if (part[s] >= 0 || !way(s)) continue;
+      const q = [s];
+      part[s] = parts;
+      for (let k = 0; k < q.length; k++) {
+        const i = q[k];
+        if (road(i) && near(i, town)) ins.add(parts);
+        for (const [dx, dy] of STEPS) { const x = (i % T) + dx, y = Math.floor(i / T) + dy, j = x + y * T; if (inside(x, y) && part[j] < 0 && way(j)) { part[j] = parts; q.push(j); } }
+      }
+      parts++;
+    }
+    assert.equal(ins.size, 1, `${name} (${px},${py}): its ways in one road through it`);
+  }
 });
 
 /** A pixel past the Bay the jungle owns whole, and a town of 16 x 16 tiles set on a trail's line in it, a paved square in
