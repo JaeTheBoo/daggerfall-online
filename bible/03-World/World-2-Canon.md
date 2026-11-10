@@ -275,8 +275,9 @@ a hung one on its building's face, its back to the wall.
 Each prop is a model of the shells' lane, the prop kind's third sub (`settle2Features.js` `dressId`): its code holds its
 kind, its footing in tenths of a metre and a variant (a Nord shield's paint, a Breton town's house). Below a body's head
 it stays inside its footprint. It is solid; its footprint and the cell it stands in are shut to the walkers. Its pictures
-are Daggerfall's own: the family's stone, roofs and planks, swapped by climate; the interiors' cloth, barrels, wheels and
-banners; the lit lantern and the fire pit, which light themselves at night; and TEXTURE.000 and .001's solid colours.
+are Daggerfall's own: the family's stone and roofs, swapped by climate, and its planks; the interiors' cloth, woods,
+barrels, wheels and banners; the lit lantern and the fire pit, which light themselves at night; and TEXTURE.000 and
+.001's solid colours. A town's well wears its culture's roof and its stalls its culture's cloth (`STYLE_FEATURE_LOOK`).
 
 The cultures' sets, from the lore:
 
