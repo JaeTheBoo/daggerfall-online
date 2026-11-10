@@ -2939,6 +2939,16 @@
   "tr": "7d5e12b29a3e",
   "by": "claude-in-session"
  },
+ "account.refusal.voucher": {
+  "en": "61a467c475fb",
+  "tr": "ec59c2dc4eef",
+  "by": "claude-in-session"
+ },
+ "account.refusal.voucherUsed": {
+  "en": "296cdebfd32b",
+  "tr": "14c93817fc83",
+  "by": "claude-in-session"
+ },
  "account.refusal.wedAlready": {
   "en": "cf7a7d895cdd",
   "tr": "c9ab86b28d53",
@@ -16189,6 +16199,16 @@
   "tr": "b3ad6217b52b",
   "by": "claude-in-session"
  },
+ "realm.act.chapterPrice": {
+  "en": "778d81637366",
+  "tr": "62be94abf103",
+  "by": "claude-in-session"
+ },
+ "realm.act.hallShut": {
+  "en": "a14b87b87fba",
+  "tr": "8ac1234b5dd4",
+  "by": "claude-in-session"
+ },
  "realm.act.levelUp.class": {
   "en": "f25a8bdb628f",
   "tr": "1e83e86aefb3",
@@ -16292,6 +16312,11 @@
  "realm.act.spellUnmade": {
   "en": "3323253c34e1",
   "tr": "41bac3ff812f",
+  "by": "claude-in-session"
+ },
+ "realm.act.trainGold": {
+  "en": "c2c0c0555a37",
+  "tr": "6b1662a6212c",
   "by": "claude-in-session"
  },
  "realm.act.waiting": {
@@ -16714,6 +16739,16 @@
   "tr": "671fee99ff42",
   "by": "claude-in-session"
  },
+ "station.fee.back": {
+  "en": "b7f907f0105e",
+  "tr": "3723abb49858",
+  "by": "claude-in-session"
+ },
+ "station.fee.short": {
+  "en": "e1703ecc29f9",
+  "tr": "ef7dadbaf61d",
+  "by": "claude-in-session"
+ },
  "stats.attributes": {
   "en": "a6652617f2c7",
   "tr": "db7409532fb9",
@@ -17074,9 +17109,29 @@
   "tr": "5eaf88049b42",
   "by": "claude-in-session"
  },
+ "summon.act.notToday": {
+  "en": "ae776a08621d",
+  "tr": "53c3082b987b",
+  "by": "claude-in-session"
+ },
+ "summon.act.poor": {
+  "en": "56b1f42150ff",
+  "tr": "e1f87e540f23",
+  "by": "claude-in-session"
+ },
+ "summon.cost": {
+  "en": "6845503ea9f4",
+  "tr": "3da91e89102d",
+  "by": "claude-in-session"
+ },
  "summon.noQuest": {
   "en": "78040ad85087",
   "tr": "16f01a33bb84",
+  "by": "claude-in-session"
+ },
+ "tavern.act.poor": {
+  "en": "5aaaef5d4ca1",
+  "tr": "9b84d36652c3",
   "by": "claude-in-session"
  },
  "technique.noSignature": {
@@ -17262,6 +17317,21 @@
  "travel.held.town": {
   "en": "8cb8932eed71",
   "tr": "f15b4b4b7903",
+  "by": "claude-in-session"
+ },
+ "travel.journey.free": {
+  "en": "e96fe3225369",
+  "tr": "1ca365a6416f",
+  "by": "claude-in-session"
+ },
+ "travel.journey.gold": {
+  "en": "de8f2c5a905b",
+  "tr": "270e930c15ba",
+  "by": "claude-in-session"
+ },
+ "travel.journey.paid": {
+  "en": "3830e481f1f0",
+  "tr": "7a57b338dbad",
   "by": "claude-in-session"
  },
  "travel.nav.gatesShut": {
