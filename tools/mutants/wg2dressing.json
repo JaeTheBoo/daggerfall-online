@@ -96,7 +96,9 @@
     "new": "      add(townRectOf(plus(centre, times(dir, start + run / 2)), dir, [0, 0], 0), 'stairs');",
     "tests": [
       "test/world/settle2/wg2dressing.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "Every stair stands at its door and runs no farther than 2.15 m from its face in the shipped towns and the cultures' towns (765 stairs), inside the door's front, which is kept clear already; kept for a stair longer than the door's front reaches."
   },
   {
     "name": "WG2DRESS-deck-place",
