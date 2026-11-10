@@ -74,19 +74,19 @@ export function buildRoadsFromArchives(maps, woods, dials = {}) {
  *  out to the Bay's edges (edgeGates). No road on the sea. */
 export function buildRoadsFromSettlements(locations, woods, dials = {}) {
   try {
-    const t0 = (globalThis.performance ?? Date).now();
-    const W = MAP_WIDTH, H = MAP_HEIGHT, heights = new Uint8Array(W * H), water = new Uint8Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const h = woods.getHeightMapValue(x, y); heights[y * W + x] = h; water[y * W + x] = h <= WATER_BYTE ? 1 : 0; }
-    const { rivers, streams, stats: riverStats } = buildRiverNetwork({ heights, water, W, H, dials: dials.rivers });
+    const startedAt = (globalThis.performance ?? Date).now();
+    const width = MAP_WIDTH, height = MAP_HEIGHT, heights = new Uint8Array(width * height), water = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const ground = woods.getHeightMapValue(x, y); heights[y * width + x] = ground; water[y * width + x] = ground <= WATER_BYTE ? 1 : 0; }
+    const { rivers, streams, stats: riverStats } = buildRiverNetwork({ heights, water, W: width, H: height, dials: dials.rivers });
     const dry = water.slice();
-    for (const l of locations) if ((ROAD_TYPES.has(l.type) || TRACK_TYPES.has(l.type)) && l.x >= 0 && l.y >= 0 && l.x < W && l.y < H) dry[l.y * W + l.x] = 0;
-    const land = landForRoutes(heights, dry, null, W, H, VOYAGER_DIALS, landGrain);
+    for (const place of locations) if ((ROAD_TYPES.has(place.type) || TRACK_TYPES.has(place.type)) && place.x >= 0 && place.y >= 0 && place.x < width && place.y < height) dry[place.y * width + place.x] = 0;
+    const land = landForRoutes(heights, dry, null, width, height, VOYAGER_DIALS, landGrain);
     land.river = riverPrices(rivers, streams, RIVER_FORD);
-    const gates = edgeGates(dry, W, H);
-    const net = buildRoadNetwork({ locations: [...locations, ...gates], heightAt: (x, y) => heights[y * W + x], isWater: (x, y) => dry[y * W + x] === 1, dials, terrain: land });
-    net.stats.linked = linkGaps(net, W, H, { blocked: (u, v) => dry[v * W + u] === 1, owns: () => true });
+    const gates = edgeGates(dry, width, height);
+    const net = buildRoadNetwork({ locations: [...locations, ...gates], heightAt: (x, y) => heights[y * width + x], isWater: (x, y) => dry[y * width + x] === 1, dials, terrain: land });
+    net.stats.linked = linkGaps(net, width, height, { blocked: (column, row) => dry[row * width + column] === 1, owns: () => true });
     waterOffPaths(Object.assign(net, { rivers, streams }));   // An arm a path and a water share is the path's
-    net.stats.ms = Math.round((globalThis.performance ?? Date).now() - t0);
+    net.stats.ms = Math.round((globalThis.performance ?? Date).now() - startedAt);
     net.stats.settlements = locations.length;
     net.stats.rivers = riverStats;
     net.stats.gates = gates.length;
@@ -105,22 +105,22 @@ export const EDGE_GATE_SPACING = 100;
  * whose roads meet the Bay's where one reaches an edge (world/arenaRoads.js arenaJoins, TESA5). So each EDGE_GATE_SPACING
  * of an edge takes a road node: the dry edge pixel nearest the stretch's middle with three dry pixels inward of it. The
  * build joins each to the towns of its land; none stands where the edge is the sea.
- * @param {Uint8Array} water 1 the sea's @param {number} W @param {number} H
+ * @param {Uint8Array} water 1 the sea's @param {number} width @param {number} height
  * @returns {Array<{ x: number, y: number, type: number, name: null, region: number }>}
  */
-export function edgeGates(water, W, H, spacing = EDGE_GATE_SPACING) {
-  const edges = [(u, k) => [u, k], (u, k) => [u, H - 1 - k], (u, k) => [k, u], (u, k) => [W - 1 - k, u]];
+export function edgeGates(water, width, height, spacing = EDGE_GATE_SPACING) {
+  const edges = [(along, inward) => [along, inward], (along, inward) => [along, height - 1 - inward], (along, inward) => [inward, along], (along, inward) => [width - 1 - inward, along]];
   const out = [], seen = new Set();
-  edges.forEach((at, e) => {
-    const len = e < 2 ? W : H;
-    for (let s0 = 0; s0 < len; s0 += spacing) {
-      const s1 = Math.min(len, s0 + spacing), mid = (s0 + s1) >> 1;
-      for (let d = 0; d < spacing; d++) {
-        const u = d % 2 ? mid + ((d + 1) >> 1) : mid - (d >> 1);
-        if (u < s0 || u >= s1) continue;
-        if (![0, 1, 2, 3].every((k) => { const [x, y] = at(u, k); return water[y * W + x] === 0; })) continue;
-        const [x, y] = at(u, 0);
-        if (!seen.has(y * W + x)) { seen.add(y * W + x); out.push({ x, y, type: LOCATION_TYPES.TownCity, name: null, region: -1 }); }
+  edges.forEach((at, edge) => {
+    const length = edge < 2 ? width : height;
+    for (let start = 0; start < length; start += spacing) {
+      const end = Math.min(length, start + spacing), mid = (start + end) >> 1;
+      for (let step = 0; step < spacing; step++) {
+        const along = step % 2 ? mid + ((step + 1) >> 1) : mid - (step >> 1);
+        if (along < start || along >= end) continue;
+        if (![0, 1, 2, 3].every((inward) => { const [x, y] = at(along, inward); return water[y * width + x] === 0; })) continue;
+        const [x, y] = at(along, 0);
+        if (!seen.has(y * width + x)) { seen.add(y * width + x); out.push({ x, y, type: LOCATION_TYPES.TownCity, name: null, region: -1 }); }
         break;
       }
     }

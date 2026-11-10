@@ -39,6 +39,20 @@ export const EXCEPTION_DIRS = Object.freeze([
 ]);
 export const inException = (path) => EXCEPTION_DIRS.some((d) => path.startsWith(d));
 
+/** A run of ARENA2 the scan finds that is no leak: a file of an exception's directory; Daggerfall Unity's MIT quest
+ *  scripts and its TEXT.RSC table, which carry Bethesda's words (counted down by tools/bethesdaWordsBaseline.json); and
+ *  a picture's palette, a run wholly inside its PNG's PLTE chunk - a list of colours, not art. */
+export function knownEmbedded(entry, root = ROOT) {
+  const path = entry?.path ?? '';
+  if (inException(path) || path.startsWith('vendor/dfu-quests/') || path === 'vendor/dfu-text/Internal_RSC.csv') return true;
+  if (!path.endsWith('.png') || entry.runs !== 1) return false;
+  const bytes = readFileSync(join(root, path));
+  const at = bytes.indexOf('PLTE');
+  if (at < 4) return false;
+  const from = at + 4, to = from + bytes.readUInt32BE(at - 4);
+  return entry.first.at >= from && entry.first.at + entry.first.length <= to;
+}
+
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
 /** Distinct byte values in a window: an anchor needs 20 or more. */
@@ -426,9 +440,16 @@ if (isMain(import.meta.url)) {
   const out = opt('--json');
   if (out) writeFileSync(out, JSON.stringify(report, null, 1));
   const dirs = byDirectory(report);
-  const leaks = Object.entries(dirs).filter(([, d]) => !d.exception);
+  const unknown = [
+    ...report.whole,
+    ...report.embedded.filter((e) => !knownEmbedded(e)),
+    ...report.pictures.filter((p) => !inException(p.path)),
+  ];
+  const dirOf = (path) => Object.keys(dirs).find((d) => path.startsWith(d));
+  const leaking = new Set(unknown.map((u) => dirOf(u.path)));
   console.log(`scanned ${report.scanned} tracked files against ${report.arena2Files} ARENA2 files`);
   console.log(`whole ${report.whole.length}, embedded ${report.embedded.length}, pictures ${report.pictures.length} (exact ${report.pictures.filter((p) => p.kind === 'exact').length}), unreadable PNGs ${report.unreadable.length}`);
-  for (const [d, c] of Object.entries(dirs).sort()) console.log(`${c.exception ? 'EXCEPTION' : 'FINDING  '} ${d} whole=${c.whole} embedded=${c.embedded} exact=${c.exact} near=${c.near}`);
-  process.exit(leaks.length ? 1 : 0);
+  for (const [d, c] of Object.entries(dirs).sort())
+    console.log(`${c.exception ? 'EXCEPTION' : leaking.has(d) ? 'FINDING  ' : 'KNOWN    '} ${d} whole=${c.whole} embedded=${c.embedded} exact=${c.exact} near=${c.near}`);
+  process.exit(unknown.length ? 1 : 0);
 }

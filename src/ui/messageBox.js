@@ -182,7 +182,7 @@ function buttonTex(record) {
     const custom = _buttonArt.get(record);
     if (custom && (custom.isOn?.() ?? true)) {
       _art.buttons.set(record, null);
-      Promise.resolve(custom.load()).then((v) => (v?.width ? v : decodePng(v))).then((img) => {   // Or the picture, built
+      Promise.resolve(custom.load()).then((art) => (art?.width ? art : decodePng(art))).then((img) => {   // Or the picture, built
         const colors = new Uint32Array(img.data.buffer, img.data.byteOffset, img.width * img.height);
         _art.buttons.set(record, _art.renderer.uploadTexture('img', `buttons:${record}`, { width: img.width, height: img.height, colors }));
       }).catch((e) => console.warn('[messagebox] a registered button did not load:', e?.message ?? e));

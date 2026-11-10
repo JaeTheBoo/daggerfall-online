@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   readCorpus, embeddedRuns, keyOf, nearestDown, pictureIndex, matchPicture, inException, EXCEPTION_DIRS, ANCHOR, STRIDE,
-  scan, trackedFiles,
+  scan, trackedFiles, knownEmbedded,
 } from '../../tools/bethesdaScan.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -128,21 +128,9 @@ test('NO-BETHESDA: the exceptions are Port-Doctrine\'s directories, and nothing 
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
-test('NO-BETHESDA: no tracked file is an ARENA2 file or record, and no run of ARENA2 stands outside a known place', { skip: !ARENA2 && 'ARENA2_PATH not set' }, () => {
-  const report = scan({ arena2: ARENA2, pictures: false, files: trackedFiles() });
+test('NO-BETHESDA: no tracked file is an ARENA2 file or record, no run of ARENA2 stands outside a known place, and no picture outside the exceptions is a classic record\'s, exact or near (the tool\'s own rules, which its command judges by)', { skip: !ARENA2 && 'ARENA2_PATH not set', timeout: 1800000 }, () => {
+  const report = scan({ arena2: ARENA2, pictures: true, files: trackedFiles() });
   assert.deepEqual(report.whole, [], 'a tracked file is an ARENA2 file or a BSA record');
-  // Known: DFU's MIT quest scripts and its TEXT.RSC table carry Bethesda's words; the
-  // exceptions' indexed PNGs carry Daggerfall's palette in their PLTE chunk.
-  const known = (p) => inException(p) || p.startsWith('vendor/dfu-quests/') || p === 'vendor/dfu-text/Internal_RSC.csv';
-  // A picture drawn in Daggerfall's own 256 colours carries that palette in its PLTE chunk: a list of colours, not art.
-  // Only a run wholly inside the chunk is the palette; any other run is reported.
-  const paletteOnly = (e) => {
-    if (!e.path.endsWith('.png') || e.runs !== 1) return false;
-    const bytes = readFileSync(join(ROOT, e.path));
-    const at = bytes.indexOf('PLTE');
-    if (at < 4) return false;
-    const from = at + 4, to = from + bytes.readUInt32BE(at - 4);
-    return e.first.at >= from && e.first.at + e.first.length <= to;
-  };
-  assert.deepEqual(report.embedded.filter((e) => !known(e.path) && !paletteOnly(e)).map((e) => `${e.path} <- ${e.sources.join(', ')}`), []);
+  assert.deepEqual(report.embedded.filter((e) => !knownEmbedded(e)).map((e) => `${e.path} <- ${e.sources.join(', ')}`), []);
+  assert.deepEqual(report.pictures.filter((p) => !inException(p.path)).map((p) => `${p.path} ${p.kind}`), []);
 });

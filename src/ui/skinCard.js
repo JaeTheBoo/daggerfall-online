@@ -92,24 +92,26 @@ const FRONT = 0;
  *  made a PNG and handed back as a blob URL, once a key. A build that fails is forgotten, so the next ask builds again. */
 const _images = new Map();
 async function pictureBlobUrl({ width, height, data }) {
-  const cv = new OffscreenCanvas(width, height);
-  cv.getContext('2d').putImageData(
-    new ImageData(new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), width, height),
-    0,
-    0,
-  );
-  return URL.createObjectURL(await cv.convertToBlob({ type: 'image/png' }));
+  const canvas = new OffscreenCanvas(width, height);
+  canvas
+    .getContext('2d')
+    .putImageData(
+      new ImageData(new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), width, height),
+      0,
+      0,
+    );
+  return URL.createObjectURL(await canvas.convertToBlob({ type: 'image/png' }));
 }
 export function derivedImageUrl(url, { build = undefined, encode = pictureBlobUrl } = {}) {
-  let p = _images.get(url);
-  if (!p) {
-    p = buildDerivedSprite(url, build).then(encode);
-    _images.set(url, p);
-    p.catch(() => {
-      if (_images.get(url) === p) _images.delete(url);
+  let pending = _images.get(url);
+  if (!pending) {
+    pending = buildDerivedSprite(url, build).then(encode);
+    _images.set(url, pending);
+    pending.catch(() => {
+      if (_images.get(url) === pending) _images.delete(url);
     });
   }
-  return p;
+  return pending;
 }
 
 /**
@@ -183,8 +185,8 @@ export function skinCard(doc, { sets: offer = skinSets, gender = () => null, ima
     if (!isDerivedSprite(s.url)) img.src = s.url;
     else
       imageUrl(s.url).then(
-        (u) => {
-          if (u) img.src = u;
+        (built) => {
+          if (built) img.src = built;
         },
         () => {},
       ); // Built - none where the player's data has none

@@ -47,8 +47,8 @@
   {
     "name": "OWN-WORK2-the-place-pixel-wet",
     "file": "src/world/roadsProducer.js",
-    "old": "&& l.x >= 0 && l.y >= 0 && l.x < W && l.y < H) dry[l.y * W + l.x] = 0;",
-    "new": "&& l.x >= 0 && l.y >= 0 && l.x < W && l.y < H) dry[l.y * W + l.x] = dry[l.y * W + l.x];",
+    "old": "&& place.x >= 0 && place.y >= 0 && place.x < width && place.y < height) dry[place.y * width + place.x] = 0;",
+    "new": "&& place.x >= 0 && place.y >= 0 && place.x < width && place.y < height) dry[place.y * width + place.x] = dry[place.y * width + place.x];",
     "tests": [
       "test/world/road/ownwork2_bayroads.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "OWN-WORK2-the-depth-unread",
     "file": "src/world/roadsProducer.js",
-    "old": "        if (![0, 1, 2, 3].every((k) => { const [x, y] = at(u, k); return water[y * W + x] === 0; })) continue;",
-    "new": "        if (![0].every((k) => { const [x, y] = at(u, k); return water[y * W + x] === 0; })) continue;",
+    "old": "        if (![0, 1, 2, 3].every((inward) => { const [x, y] = at(along, inward); return water[y * width + x] === 0; })) continue;",
+    "new": "        if (![0].every((inward) => { const [x, y] = at(along, inward); return water[y * width + x] === 0; })) continue;",
     "tests": [
       "test/world/road/ownwork2_bayroads.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "OWN-WORK2-the-middle-unsought",
     "file": "src/world/roadsProducer.js",
-    "old": "        const u = d % 2 ? mid + ((d + 1) >> 1) : mid - (d >> 1);",
-    "new": "        const u = s0 + d;",
+    "old": "        const along = step % 2 ? mid + ((step + 1) >> 1) : mid - (step >> 1);",
+    "new": "        const along = start + step;",
     "tests": [
       "test/world/road/ownwork2_bayroads.test.js"
     ]
