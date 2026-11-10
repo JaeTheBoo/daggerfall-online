@@ -322,7 +322,7 @@ BOW_GRIP = 0.045   # metres of the stave either side of the grip that are the wr
 # a bow's metal (`bowmetal`) onto the steel band from its foot to its top, share for share as the armour's metal is
 # rendered (armour.py METAL_GRADE's): a limb is too thin to lose its shaded half to the blacks under the band, as plate
 # does, so its shade stays the metal's own colour
-BOW_METAL_GRADE = {'lum': [[37.0, 73.3, 103.3, 159.3, 188.0, 212.3, 255.0], [44.0, 52.0, 64.0, 100.0, 130.0, 160.0, 220.0]]}
+BOW_METAL_GRADE = {'lum': [[35.6, 63.4, 103.0, 150.8, 189.0, 211.0, 255.0], [44.0, 52.0, 64.0, 100.0, 130.0, 160.0, 220.0]]}
 
 
 def build_metal_bow(M, metal, kind):
