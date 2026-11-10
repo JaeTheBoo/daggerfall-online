@@ -90,6 +90,12 @@ player has one: the trace of Daggerfall's map a game kept on this machine (`src/
 are picked, the land is the owner's heightmap above its waterline and the provinces the authored rings, spread over that
 land. The heights are the heightmap's either way, and the map's words stand where that land puts them.
 
+Without a trace, an island takes only an island ring's province (Summerset's isles stay Summerset's), and land no ring
+names takes its nearest named land's. Near a border the terrain decides: each province spreads from its ring's core, and
+a step costs more the higher it climbs, so a border settles on the ridge between two provinces. A sea's name starts
+where the game names that water (`src/world/tamriel/tamrielWaters.js`), then moves over its own water to a spot where it
+covers no land and no province's name.
+
 **No credits** (CREDITS-OUT, the owner; `01-Overview/Port-Doctrine.md`). No screen credits a work or names its author:
 there is no About pane card, no logo card in the intro and no "by" on a Features row, which carries the mod's name
 alone. The site's last section is Legal: the trademark notice and the licence. The notices the MIT and OFL licences

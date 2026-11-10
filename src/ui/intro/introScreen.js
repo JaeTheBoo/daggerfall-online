@@ -382,7 +382,7 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
       if (!ok || over) return;
       // the words stand where this continent's land puts them (the player's trace moves a province's middle)
       landscape.mapLabels?.forEach((entry, k) => { if (labels[k]) labels[k].at = [...pictureToFilm(entry.at[0], entry.at[1])]; });
-      mapShown = true; lastFrame = null; requestDraw();
+      mapShown = debugState.mapShown = true; lastFrame = null; requestDraw();
     });
     // INTRO4: the city is built off this thread; the film opens on it, never on an empty lake - but a build that never
     // answers (a worker that hangs without an error) holds the gate no longer than the score's own load may

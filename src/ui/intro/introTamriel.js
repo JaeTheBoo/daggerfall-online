@@ -5,7 +5,7 @@
 // provinces. Heights are the heightmap's either way, and nothing of the game's files ships. One field on the picture
 // grid (320 x 200 units, 15.36 km a unit), FIELD_PX texels a unit: the albedo with the height in alpha (0 the sea) and
 // a mask of the provinces' borders. Pure and deterministic for its inputs; introLandscape.js uploads it.
-import { CITIES, PROVINCES, RIVERS, SEAS, landBounds, provinceRings } from '../../world/tamriel/tamrielGeography.js';
+import { CITIES, ISLANDS, PROVINCES, SEAS, landBounds, provinceRings } from '../../world/tamriel/tamrielGeography.js';
 import { PICTURE_W, PICTURE_H, KM_PER_PIXEL, PIXELS_PER_PICTURE_UNIT } from '../../world/tamriel/tamrielFrame.js';
 import { PROVINCE_OF_ID } from '../../world/tamriel/tamrielLand.js';
 import { decodeRelief, RELIEF_SCALE } from '../../world/tamriel/tamrielRelief.js';
@@ -37,6 +37,23 @@ export const pictureToFilm = (px, py) => [(px - IMPERIAL_CITY_AT[0]) * UNIT_M, (
 export const RELIEF_SEA = 10;
 /** Field bytes a heightmap byte above the waterline stands for (its highest, 175, near the field's top). */
 const RELIEF_GAIN = 1.35;
+/** Without a trace: land within BORDER_SLACK units of a ring's border is the terrain's to settle, and a step costs more
+ *  the higher it climbs ((height over the waterline / RIDGE_COST) squared), so a border bends onto a ridge. */
+const BORDER_SLACK = 6,
+  RIDGE_COST = 25;
+
+/** A sea's name moves at most SEA_REACH units over its own water to open water: the clearance it seeks (units from any
+ *  shore) is worth no more than SEA_OPEN, and each unit it moves costs SEA_PULL of it. */
+const SEA_REACH = 14,
+  SEA_OPEN = 6,
+  SEA_PULL = 0.15;
+/** A word's footprint on the map at the film's last frame, in units: a letter's width (spacing in) for a sea's and a
+ *  province's name, half a sea's line, and the height a sea's name keeps between its middle and a province's. A sea's
+ *  name takes the spot where its footprint covers no land and no province's name before any other. */
+export const SEA_LETTER = 3.2,
+  PROVINCE_LETTER = 5.4,
+  SEA_HALF_HEIGHT = 2,
+  WORD_GAP = 7;
 
 /** Whether a trace is one the field can draw: the picture's own grid, its land and its provinces. @param {any} t */
 export const isPictureTrace = (t) =>
@@ -344,9 +361,9 @@ function tracedLand(trace, width, height, perUnit, keyIndex) {
 /** Each land cell's province, spread from the cells the authored rings cover across land alone (8-way, Dijkstra): a cell
  *  takes the province that reaches it first over land, so a border falls at a neck of land and not on a straight line
  *  between two rings across a bay. 0 for land no ring's land reaches (an island outside every ring). */
-function spreadOverLand(mask, seeds, cols, rows) {
+function spreadOverLand(mask, seeds, cols, rows, cost = null) {
   const out = new Uint8Array(mask.length),
-    dist = new Float32Array(mask.length).fill(Infinity);
+    dist = new Float64Array(mask.length).fill(Infinity);
   /** @type {Array<[number, number]>} a binary heap of [distance, cell] */
   const heap = [];
   const push = (distance, i) => {
@@ -394,7 +411,7 @@ function spreadOverLand(mask, seeds, cols, rows) {
           nextRow = row + dy;
         if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows) continue;
         const j = nextRow * cols + nextCol,
-          further = distance + (dx && dy ? Math.SQRT2 : 1);
+          further = distance + (dx && dy ? Math.SQRT2 : 1) * (cost ? (cost[i] + cost[j]) / 2 : 1);
         if (mask[j] && further < dist[j]) {
           dist[j] = further;
           out[j] = out[i];
@@ -405,8 +422,42 @@ function spreadOverLand(mask, seeds, cols, rows) {
   return out;
 }
 
+/** Each land cell's connected land (8-way), numbered from 1, and the number of the largest: the mainland. */
+function landBodies(mask, cols, rows) {
+  const body = new Int32Array(mask.length),
+    stack = [];
+  let count = 0,
+    mainland = 0,
+    mainlandSize = 0;
+  for (let start = 0; start < mask.length; start++) {
+    if (!mask[start] || body[start]) continue;
+    body[start] = ++count;
+    stack.push(start);
+    let size = 0;
+    while (stack.length) {
+      const i = stack.pop() ?? 0,
+        col = i % cols,
+        row = (i - col) / cols;
+      size++;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nextCol = col + dx,
+            nextRow = row + dy,
+            j = nextRow * cols + nextCol;
+          if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows || !mask[j] || body[j]) continue;
+          body[j] = count;
+          stack.push(j);
+        }
+    }
+    if (size > mainlandSize) [mainland, mainlandSize] = [count, size];
+  }
+  return { body, mainland };
+}
+
 /** The land without a trace: the heightmap above its waterline (two cells a unit), and the authored rings' provinces
- *  spread over it (spreadOverLand) - land no ring reaches the nearest ring's. */
+ *  spread over it (spreadOverLand). The mainland takes every ring's word; an island only an island ring's (ISLANDS), as
+ *  the heightmap's coasts are not the rings' and a mainland ring can reach over a strait onto an island. Land no ring
+ *  names takes the province of the nearest land one does. */
 function reliefLand(cells, width, height, perUnit, rings) {
   const scale = RELIEF_SCALE,
     cols = PICTURE_W * scale,
@@ -414,20 +465,40 @@ function reliefLand(cells, width, height, perUnit, rings) {
   const mask = new Uint8Array(cols * rows);
   for (let i = 0; i < mask.length; i++) mask[i] = cells[i] >= RELIEF_SEA ? 1 : 0;
   const coast = signedField(mask, cols, rows);
-  const ringId = new Uint8Array(width * height);
+  const islandRings = new Set(Object.values(ISLANDS));
+  const ringId = new Uint8Array(width * height),
+    islandId = new Uint8Array(width * height);
   rings.forEach((ring, k) => {
-    for (const r of ring.rings) fillRing(ringId, width, height, r, k + 1, perUnit);
+    ring.rings.forEach((outline, n) => {
+      fillRing(ringId, width, height, outline, k + 1, perUnit);
+      if (islandRings.has(PROVINCES[k].rings[n])) fillRing(islandId, width, height, outline, k + 1, perUnit);
+    });
   });
-  const inRing = new Uint8Array(width * height);
-  for (let i = 0; i < ringId.length; i++) inRing[i] = ringId[i] ? 1 : 0;
-  const nearRing = chamfer(inRing, width, height).near;
   const texelOf = (col, row) =>
     Math.min(height - 1, Math.floor(((row + 0.5) / scale) * perUnit)) * width +
     Math.min(width - 1, Math.floor(((col + 0.5) / scale) * perUnit));
+  const { body, mainland } = landBodies(mask, cols, rows);
   const seeds = new Uint8Array(cols * rows);
   for (let row = 0; row < rows; row++)
-    for (let col = 0; col < cols; col++) seeds[row * cols + col] = ringId[texelOf(col, row)];
-  const spread = spreadOverLand(mask, seeds, cols, rows);
+    for (let col = 0; col < cols; col++) {
+      const i = row * cols + col;
+      if (mask[i]) seeds[i] = (body[i] === mainland ? ringId : islandId)[texelOf(col, row)];
+    }
+  // the borders' slack: land within BORDER_SLACK of a border is the terrain's to settle - a front climbs slowly, so two
+  // meet on the ridge between them and not on the rings' straight line
+  const atBorder = new Uint8Array(cols * rows);
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols - 1; col++) {
+      const i = row * cols + col;
+      for (const j of [i + 1, i + cols])
+        if (j < seeds.length && seeds[i] && seeds[j] && seeds[i] !== seeds[j]) atBorder[i] = atBorder[j] = 1;
+    }
+  const fromBorder = chamfer(atBorder, cols, rows).d;
+  for (let i = 0; i < seeds.length; i++) if (fromBorder[i] < BORDER_SLACK * scale) seeds[i] = 0;
+  const climb = new Float32Array(cols * rows);
+  for (let i = 0; i < climb.length; i++) climb[i] = 1 + (Math.max(0, cells[i] - RELIEF_SEA) / RIDGE_COST) ** 2;
+  const spread = spreadOverLand(mask, seeds, cols, rows, climb);
+  const named = chamfer(spread, cols, rows).near;
   const signed = new Float32Array(width * height),
     province = new Uint8Array(width * height);
   for (let y = 0; y < height; y++)
@@ -436,20 +507,19 @@ function reliefLand(cells, width, height, perUnit, rings) {
         cellX = ((x + 0.5) / perUnit) * scale,
         cellY = ((y + 0.5) / perUnit) * scale;
       signed[i] = sampleCells(coast.signed, cols, rows, cellX, cellY) / scale;
-      province[i] =
-        spread[Math.min(rows - 1, Math.floor(cellY)) * cols + Math.min(cols - 1, Math.floor(cellX))] ||
-        ringId[i] ||
-        (nearRing[i] >= 0 ? ringId[nearRing[i]] : 0);
+      const nearest = named[Math.min(rows - 1, Math.floor(cellY)) * cols + Math.min(cols - 1, Math.floor(cellX))];
+      province[i] = nearest >= 0 ? spread[nearest] : ringId[i];
     }
   return { signed, province };
 }
 
+/** @typedef {ReadonlyArray<{ name: string, at: ReadonlyArray<number> }>} NamedWater */
 /**
  * THE FIELD. Returns { w, h, rgba, border, province, labels, traced } - `rgba` the albedo with the height in alpha (0 the
  * sea, SHORE and up the land), `border` 0..255 where two provinces meet, `province` each texel's province index + 1 (0 the
  * sea), `labels` the map's words placed on this land (fieldLabels), `traced` whether the land is the player's trace.
- * @param {{ w?: number, h?: number, seed?: number, trace?: any, relief?: Uint8Array | null }} [o] `relief` the shipped heightmap's
- *  cells (shippedRelief)
+ * @param {{ w?: number, h?: number, seed?: number, trace?: any, relief?: Uint8Array | null, namedWaters?: NamedWater }} [o]
+ *  `relief` the shipped heightmap's cells (shippedRelief), `namedWaters` where the game names its waters (fieldLabels)
  */
 export function buildTamrielField({
   w = FIELD_W,
@@ -457,6 +527,7 @@ export function buildTamrielField({
   seed = INTRO_MAP_SEED,
   trace = null,
   relief = null,
+  namedWaters = [],
 } = {}) {
   if (relief?.length !== PICTURE_W * RELIEF_SCALE * PICTURE_H * RELIEF_SCALE)
     throw new Error('the field needs the heightmap’s cells');
@@ -602,15 +673,17 @@ export function buildTamrielField({
       }
     }
   for (let i = 0; i < w * h; i++) if (!landNow[i]) prov[i] = 0;
-  return { w, h, rgba, border, province: prov, labels: fieldLabels(prov, w, h, px), traced };
+  return { w, h, rgba, border, province: prov, labels: fieldLabels(prov, w, h, px, namedWaters), traced };
 }
 
 /**
  * THE MAP'S WORDS ON A FIELD, in INTRO_MAP_LABELS' order: each province's name at the point of its land farthest from
- * its edges (where the game's own map hangs one), its authored point where it has no land; a sea's at its authored point,
- * or the nearest open water two units from any shore; the Imperial City at its seat.
+ * its edges (where the game's own map hangs one), its authored point where it has no land; a sea's where the game names
+ * it (`namedWaters`) or at its authored point, moved over its own water to the most open point near it; the Imperial City at
+ * its seat.
+ * @param {NamedWater} [namedWaters]
  */
-export function fieldLabels(province, width, height, perUnit = width / PICTURE_W) {
+export function fieldLabels(province, width, height, perUnit = width / PICTURE_W, namedWaters = []) {
   const cols = PICTURE_W,
     rows = PICTURE_H;
   const unit = new Uint8Array(cols * rows);
@@ -636,25 +709,74 @@ export function fieldLabels(province, width, height, perUnit = width / PICTURE_W
   const landUnit = new Uint8Array(cols * rows);
   for (let i = 0; i < unit.length; i++) landUnit[i] = unit[i] ? 1 : 0;
   const toLand = chamfer(landUnit, cols, rows).d;
-  const open = (col, row) => col >= 0 && row >= 0 && col < cols && row < rows && toLand[row * cols + col] >= 2;
-  const waters = SEAS.map((sea) => {
-    const col = Math.floor(sea.at[0]),
-      row = Math.floor(sea.at[1]);
-    if (open(col, row)) return [...sea.at];
-    for (let ring = 1; ring < 40; ring++) {
+  const atSea = (col, row) => col >= 0 && row >= 0 && col < cols && row < rows && !landUnit[row * cols + col];
+  const provinceWords = PROVINCES.map((entry, k) => ({
+    x: middles[k][0],
+    y: middles[k][1],
+    half: (entry.name.length * PROVINCE_LETTER) / 2,
+  }));
+  // what a sea's name centred on a cell would cover: land cells under it, and the provinces' names it meets
+  const covered = (col, row, half) => {
+    let n = 0;
+    for (let y = Math.ceil(row - SEA_HALF_HEIGHT); y <= row + SEA_HALF_HEIGHT; y++)
+      for (let x = Math.ceil(col - half); x <= col + half; x++)
+        if (x >= 0 && y >= 0 && x < cols && y < rows && landUnit[y * cols + x]) n++;
+    for (const word of provinceWords)
+      if (Math.abs(word.x - col - 0.5) < word.half + half && Math.abs(word.y - row - 0.5) < WORD_GAP) n += 1000;
+    return n;
+  };
+  const seaAt = SEAS.map((sea) => {
+    // where the game names this water on its own map, else the geography's point
+    const own = namedWaters.find((water) => water.name === sea.name)?.at ?? sea.at;
+    let col = Math.floor(own[0]),
+      row = Math.floor(own[1]);
+    // a sea named on this map's land takes the nearest water
+    for (let ring = 1; !atSea(col, row) && ring < 40; ring++) {
       let best = null;
       for (let dy = -ring; dy <= ring; dy++)
-        for (let dx = -ring; dx <= ring; dx++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring || !open(col + dx, row + dy)) continue;
-          if (!best || dx * dx + dy * dy < best[2]) best = [col + dx + 0.5, row + dy + 0.5, dx * dx + dy * dy];
-        }
-      if (best) return [best[0], best[1]];
+        for (let dx = -ring; dx <= ring; dx++)
+          if (
+            Math.max(Math.abs(dx), Math.abs(dy)) === ring &&
+            atSea(col + dx, row + dy) &&
+            (!best || dx * dx + dy * dy < best[2])
+          )
+            best = [col + dx, row + dy, dx * dx + dy * dy];
+      if (best) [col, row] = best;
     }
-    return [...sea.at];
+    if (!atSea(col, row)) return [...own];
+    // then its water's most open point near it whose name covers nothing, never across land: an inland sea's name
+    // stays on its own water
+    const half = (sea.name.length * SEA_LETTER) / 2;
+    const seen = new Set([row * cols + col]),
+      queue = [[col, row]];
+    let best = [col, row],
+      bestScore = -Infinity;
+    while (queue.length) {
+      const [c, r] = queue.pop();
+      const away = Math.hypot(c - col, r - row);
+      const score = Math.min(toLand[r * cols + c], SEA_OPEN) - away * SEA_PULL - covered(c, r, half) * SEA_OPEN;
+      if (score > bestScore) {
+        bestScore = score;
+        best = [c, r];
+      }
+      for (const [nextCol, nextRow] of [
+        [c + 1, r],
+        [c - 1, r],
+        [c, r + 1],
+        [c, r - 1],
+      ]) {
+        const k = nextRow * cols + nextCol;
+        if (atSea(nextCol, nextRow) && !seen.has(k) && Math.hypot(nextCol - col, nextRow - row) <= SEA_REACH) {
+          seen.add(k);
+          queue.push([nextCol, nextRow]);
+        }
+      }
+    }
+    return [best[0] + 0.5, best[1] + 0.5];
   });
   return [
     ...PROVINCES.map((entry, k) => ({ kind: 'province', name: entry.name, at: middles[k] })),
-    ...SEAS.map((sea, k) => ({ kind: 'sea', name: sea.name, at: waters[k] })),
+    ...SEAS.map((sea, k) => ({ kind: 'sea', name: sea.name, at: seaAt[k] })),
     { kind: 'capital', name: IMPERIAL_SEAT.name, at: [...IMPERIAL_CITY_AT] },
   ];
 }
@@ -664,9 +786,13 @@ export async function shippedRelief() {
   const { RELIEF_DATA } = await import('../../world/tamriel/tamrielReliefData.js');
   return decodeRelief(RELIEF_DATA);
 }
-/** The field on a trace (or none), with the shipped heightmap's cells. @param {any} [trace] */
+/** The field on a trace (or none), with the shipped heightmap's cells and the game's named waters. @param {any} [trace] */
 export async function loadTamrielField(trace = null) {
-  return buildTamrielField({ trace, relief: await shippedRelief() });
+  const [relief, { NAMED_WATERS }] = await Promise.all([
+    shippedRelief(),
+    import('../../world/tamriel/tamrielWaters.js'),
+  ]);
+  return buildTamrielField({ trace, relief, namedWaters: NAMED_WATERS });
 }
 
 /** The field's albedo at a picture-grid point (nearest texel) - the local pass's far ground fades into it. */
@@ -696,14 +822,7 @@ export function tamrielSpan() {
   const b = landBounds();
   return [(b.x1 - b.x0) * UNIT_M, (b.y1 - b.y0) * UNIT_M];
 }
-/** The great rivers as segments [ax, ay, bx, by] on the picture grid - the continent's shader draws them, a stroke of
- *  water at any height, where a texel of the field would be a stair of blocks. */
 /** The geography's other cities on the picture grid - the continent's shader stands a speck of town on each. */
 export const CITY_POINTS = Object.freeze(
   CITIES.filter((c) => c !== IMPERIAL_SEAT).map((c) => Object.freeze([...c.at])),
-);
-export const RIVER_SEGMENTS = Object.freeze(
-  RIVERS.flatMap((rv) =>
-    rv.pts.slice(0, -1).map((q, k) => Object.freeze([q[0], q[1], rv.pts[k + 1][0], rv.pts[k + 1][1]])),
-  ),
 );

@@ -9,7 +9,7 @@ import { introCameraAt, introAtmosphereAt } from './introCue.js';
 import { loseGlContext, onPageGone } from '../../render/glRelease.js'; // The intro's context let go with it
 import { startPrograms, buildProgram, releasePrograms } from '../../render/glProgram.js'; // Compiled beside the gate, never on it
 import { startIntroBuild } from './introBuild.js';
-import { UNIT_M, BYTE_M, SHORE, IMPERIAL_CITY_AT, RIVER_SEGMENTS, CITY_POINTS, fieldColourAt } from './introTamriel.js';
+import { UNIT_M, BYTE_M, SHORE, IMPERIAL_CITY_AT, CITY_POINTS, fieldColourAt } from './introTamriel.js';
 import { PICTURE_W, PICTURE_H } from '../../world/tamriel/tamrielFrame.js';
 import * as S from './introShaders.js';
 
@@ -108,9 +108,6 @@ const TREE = (() => {
 })();
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/** The rivers, as the continent's shader takes them (at most 32 segments). */
-const RIVERS = new Float32Array(32 * 4);
-RIVER_SEGMENTS.slice(0, 32).forEach((seg, i) => RIVERS.set(seg, i * 4));
 /** The cities, as the continent's shader takes them (at most 80). */
 const CITIES = new Float32Array(80 * 2);
 CITY_POINTS.slice(0, 80).forEach((q, i) => CITIES.set(q, i * 2));
@@ -558,8 +555,6 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
           }
           gl.useProgram(P.continent.program);
           fieldUniforms(P.continent);
-          gl.uniform4fv(P.continent.u('uRivers'), RIVERS);
-          gl.uniform1i(P.continent.u('uRiverCount'), RIVER_SEGMENTS.length);
           gl.uniform2fv(P.continent.u('uCities'), CITIES);
           gl.uniform1i(P.continent.u('uCityCount'), Math.min(80, CITY_POINTS.length));
           gl.uniform1f(P.continent.u('uBorders'), a.borders);

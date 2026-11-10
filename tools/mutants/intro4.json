@@ -137,8 +137,8 @@
   {
     "name": "INTRO4-PROVINCES-ONE-OFF",
     "file": "src/ui/intro/introTamriel.js",
-    "old": "    for (const r of ring.rings) fillRing(ringId, width, height, r, k + 1, perUnit);",
-    "new": "    for (const r of ring.rings) fillRing(ringId, width, height, r, k + 2, perUnit);",
+    "old": "      fillRing(ringId, width, height, outline, k + 1, perUnit);",
+    "new": "      fillRing(ringId, width, height, outline, k + 2, perUnit);",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "INTRO5-A-SEA-NAMED-ON-LAND",
     "file": "src/ui/intro/introTamriel.js",
-    "old": "    if (open(col, row)) return [...sea.at];",
-    "new": "    return [...sea.at];",
+    "old": "    if (!atSea(col, row)) return [...own];",
+    "new": "    return [...own];",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -240,6 +240,60 @@
     "new": "  if (!pointer || typeof pointer.key !== 'string')",
     "tests": [
       "test/world/bootcache.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-AN-ISLAND-TAKES-A-MAINLAND-RING",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "      if (mask[i]) seeds[i] = (body[i] === mainland ? ringId : islandId)[texelOf(col, row)];",
+    "new": "      if (mask[i]) seeds[i] = ringId[texelOf(col, row)];",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-SPREAD-ROUNDS-ITS-DISTANCES",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "    dist = new Float64Array(mask.length).fill(Infinity);",
+    "new": "    dist = new Float32Array(mask.length).fill(Infinity);",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-BORDERS-RULED",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "  for (let i = 0; i < seeds.length; i++) if (fromBorder[i] < BORDER_SLACK * scale) seeds[i] = 0;",
+    "new": "",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-A-FRONT-CLIMBS-FREE",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "  for (let i = 0; i < climb.length; i++) climb[i] = 1 + (Math.max(0, cells[i] - RELIEF_SEA) / RIDGE_COST) ** 2;",
+    "new": "  for (let i = 0; i < climb.length; i++) climb[i] = 1;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-A-SEA-OVER-A-PROVINCE",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "WORD_GAP) n += 1000;",
+    "new": "WORD_GAP) n += 0;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-GAME-NAMES-NO-WATER",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "    const own = namedWaters.find((water) => water.name === sea.name)?.at ?? sea.at;",
+    "new": "    const own = sea.at;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
     ]
   }
 ]
