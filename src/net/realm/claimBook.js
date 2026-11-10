@@ -287,7 +287,7 @@ export function flagsLess(flags, sent) {
  * (`c`), the room the soft kinds give the purse (`al`, already in the book), each claim's answer (`{ i, c }`, with
  * `why` or `again`), and `flags` with a count for each rule that spoke, `log-` and its name where it only watched.
  * @param {any} held @param {unknown} flags @param {{ i: string, k: string, key?: string, c: number }[]} claims
- * @param {{ level: number, log?: boolean }} at @param {typeof CLAIM_KINDS} [kinds]
+ * @param {{ level: number, log?: boolean, waited?: ReadonlySet<string> }} at @param {typeof CLAIM_KINDS} [kinds]
  */
 export function claimsWorked(held, flags, claims, { level, log = false, waited = new Set() }, kinds = CLAIM_KINDS) {
   let book = claimBookOf(held?.cb);
