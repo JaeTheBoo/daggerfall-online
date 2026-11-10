@@ -47,7 +47,7 @@
   {
     "name": "FORGE-DOLL-no-tint-on-the-door",
     "file": "src/systems/textureReplacement.js",
-    "old": "  if (entry.tint) picture = entry.tint(picture);   // laid on before the snap: a forge doll's dye",
+    "old": "  if (entry.tint) picture = entry.tint(picture); // laid on before the snap: a forge doll's dye",
     "new": "",
     "tests": [
       "test/systems/studioArt/forgedollask.test.js"
@@ -74,7 +74,7 @@
   {
     "name": "FORGE-DOLL-the-rect-not-handed-on",
     "file": "src/systems/textureReplacement.js",
-    "old": "  if (own) return own.rect ?? null;   // a placed picture's, once decoded (`placed`)",
+    "old": "  if (own) return own.rect ?? null; // a placed picture's, once decoded (`placed`)",
     "new": "  if (own) return null;",
     "tests": [
       "test/systems/studioArt/forgedollask.test.js"

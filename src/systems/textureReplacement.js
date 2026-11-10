@@ -648,7 +648,7 @@ export function textureReplacementRect(archive, record, frame = 0, map = 'Albedo
   const key = textureKey(archive, record, frame, map, dye);
   if (_index.has(key)) return null;
   const own = vendorOf(key);
-  if (own) return own.rect ?? null;   // a placed picture's, once decoded (`placed`)
+  if (own) return own.rect ?? null; // a placed picture's, once decoded (`placed`)
   return _bundle.get(key)?.rect ?? null;
 }
 
@@ -897,11 +897,12 @@ async function pictureColor32(entry, decode) {
   const bytes = await (entry.load ?? _load)(entry.fileName);
   if (!bytes || !bytes.byteLength) return null;
   let picture = await decode(bytes);
-  if (entry.placed) {   // drawn whole at its own place, as a paperdoll xml's <rect> is
+  if (entry.placed) {
+    // drawn whole at its own place, as a paperdoll xml's <rect> is
     const at = pngOffset(bytes);
     entry.rect = at && picture ? { x: at.x, y: at.y, width: picture.width, height: picture.height } : null;
   }
-  if (entry.tint) picture = entry.tint(picture);   // laid on before the snap: a forge doll's dye
+  if (entry.tint) picture = entry.tint(picture); // laid on before the snap: a forge doll's dye
   // `look`: a render (the sprite forge's) is snapped to the player's palette as a classic sprite was; no grain
   return withRecordScale(toColor32(entry.look ? dfLook(picture, 0, 0) : picture), entry);
 }
