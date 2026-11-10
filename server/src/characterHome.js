@@ -755,8 +755,10 @@ export class Character {
   async _keepLight() {
     const h = this.held;
     if (!h) return;
-    const { save: _save, owned, ...rest } = h;
-    await this.state.storage.put({ [META]: { ...rest, spent: [...this.spent] }, ...(owned ? { [OWN_KEY]: owned } : {}) });
+    const rest = { ...h };
+    delete rest.save;
+    delete rest.owned;
+    await this.state.storage.put({ [META]: { ...rest, spent: [...this.spent] }, ...(h.owned ? { [OWN_KEY]: h.owned } : {}) });
   }
 
   /**
@@ -797,7 +799,7 @@ export class Character {
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
       await this._keepLight();
-      if (told) this._tell({ t: 'own', ...told });
+      if (told) this._tell({ t: 'own', n: told.n, c: told.c });
       this._tellOne(ws, { t: 'gained', q, ok: true, rs: w.rs });
       if (told || flagged) await this._arm();
     });

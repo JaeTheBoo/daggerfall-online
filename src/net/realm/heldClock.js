@@ -5,8 +5,7 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the deeds' crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim book (`cb`). Pure:
-// characterHome.js runs it.
+// run once, the deeds' crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim book (`cb`). Pure.
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
 import { practiceOf } from './practicePace.js';
@@ -100,8 +99,7 @@ const journeyKeptOf = (v) => {
  * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `jv` the last journey, if any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept,
- *   cb?: import('./claimBook.js').ClaimBook }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;

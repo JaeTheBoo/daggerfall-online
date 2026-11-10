@@ -104,9 +104,8 @@ export const gainFrameOk = (m) =>
 
 /**
  * One claim answered on `book` at held second `seconds` for a character of `level`. Answers the book after, the coin
- * paid `c`, and `why` when the claim was refused or paid short: `kind`, `key`, `paid`, `full`, `cap`, `hour`. A claim
- * the book answered before says `again` and pays nothing more. With `log` the claim is paid whole whatever the rules
- * say, and `why` is what they would have said.
+ * paid `c`, and `why` when it was refused or paid short: `kind`, `key`, `paid`, `full`, `cap`, `hour`. A claim the
+ * book answered before says `again`. With `log` it is paid whole, and `why` is what the rules would have said.
  * @param {ClaimBook | null} book @param {{ i: string, k: string, key?: string, c: number }} claim
  * @param {{ level: number, seconds: number, log?: boolean }} at @param {typeof CLAIM_KINDS} [kinds]
  * @returns {{ book: ClaimBook | null, c: number, why?: string, again?: true }}

@@ -927,7 +927,6 @@ export async function realmParentOf(db, bucket, playerId, row) {
 /**
  * A checkpoint judged and its object put, over what checkpointReads read and the budget's `config`. Answers the plan
  * settleCheckpoint takes, whose `steps` move the row, or `{ error }`. A vault commit's `epoch` must stand with the lease.
- * A home's `flags` (claimBook.js), the rules its gains met since its last commit, are filed in the same batch.
  * @param {any} ctx @param {string} playerId @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null, flags?: Record<string, number> | null }} at
  * @param {ArrayBuffer | Uint8Array | string} body @param {number} bytes
  * @param {{ row: any, mine: any, dupes: any, grants?: any, config: any }} read @param {number | null} [epoch]
@@ -1036,6 +1035,7 @@ export async function planCheckpoint(
     ...v.steps,
     // SEA-SEASON (seaSeason.js): a clean checkpoint's season figures - after the verdict's write, so a hold it lays counts
     ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),
+    // a home's flags (claimBook.js): the rules its gains met since its last commit, filed with the row's move
     ...(flags
       ? [db.prepare('INSERT INTO claim_flags (player, char_id, seq, at, detail) VALUES (?, ?, ?, ?, ?)').bind(playerId, id, at.seq, nowS, JSON.stringify(flags))]
       : []),
