@@ -173,7 +173,7 @@ function answered(entity, k, a, r, half = null) {
     return { ok: true, text: landed ? '' : partlyText() };
   }
   if (goldKind(k)) return lined(entity, k, a, r, half);
-  const mine = tried(`${k}'s rule`, () => toldWhile(() => runActRule(entity, k, a)));
+  const mine = tried(`${k}'s rule`, () => runActRule(entity, k, a));
   const landed = tried(`${k}'s answer`, () => {
     applyServerFields(entity, r.set, { all: true });
     computeEntityMods(entity);

@@ -1368,11 +1368,12 @@ export async function realmGoldAct({ session, checkpoint, reserve = null, apply 
     }
     return unanswered;
   });
-  const undo = reserve ? reserve() : null;   // the hold began above: no checkpoint of the purse with it out goes
+  const back = reserve ? reserve() : null;
+  const undo = back ? () => toldWhile(back) : null;   // the hold began above: no checkpoint of the purse with it out goes
   const r = await outcome;
   // the account service moved this gold in its own batch, and a hold given back is the player's own: neither is claimed
   if (r?.ok) toldWhile(() => apply?.(r));
-  else if (!r?.unknown) toldWhile(() => undo?.());
+  else if (!r?.unknown) undo?.();
   if (!r?.unknown) checkpoint();   // the outcome, at the record's next sequence
   return r;
 }

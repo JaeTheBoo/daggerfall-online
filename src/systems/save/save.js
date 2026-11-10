@@ -404,7 +404,8 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   // (SerializablePlayer.cs:133). Gold left the item list when it
   // became the counter DFU keeps it in, so the envelope carries it
   // beside the collections exactly as DFU's does.
-  snap.goldPieces = Math.max(0, (entity.goldPieces ?? 0) - gainPending(entity));
+  const waits = gainPending(entity);
+  snap.goldPieces = waits ? Math.max(0, (entity.goldPieces ?? 0) - waits) : (entity.goldPieces ?? 0);
   // W-slice: the cart's own 750kg collection (PlayerEntity.WagonItems
   // - SerializablePlayer carries wagonItems beside items).
   snap.wagonItems = (entity.wagonItems ?? []).map((it) => ({ ...it }));

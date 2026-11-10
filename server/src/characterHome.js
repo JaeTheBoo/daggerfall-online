@@ -987,7 +987,9 @@ export class Character {
     await this._keep();
     const h = this.held;
     // the page's waits start from the home's, so a night it sleeps before its first checkpoint is one the home takes
-    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, tn: o?.tn ?? 0, ...(claimModeNow(this.env) === 'off' ? {} : { claims: claimModeNow(this.env) }), ...this._told(h) };
+    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, tn: o?.tn ?? 0, ...this._told(h) };
+    // a page and a bot read how the gain door stands (claimBook.js)
+    if (claimModeNow(this.env) !== 'off') Object.assign(ready, { claims: claimModeNow(this.env) });
     for (const f of framesOf(ready, h.save ?? '')) ws.send(JSON.stringify(f));
     // a page that plays the character already hears again each change told after the last it applied
     if (o && Number.isSafeInteger(m.ca)) this._tellAgain(ws, o, m.ca);
@@ -1486,7 +1488,8 @@ export class Character {
     const now = countGold(paged);
     const held = heldOf(h.heldClock) ?? newHeld();
     const moved = purseMoved(held.cb ?? null, now.c + now.p - had, held.seconds);
-    const { cb: _cb, ...clock } = held;
+    const clock = { ...held };
+    delete clock.cb;
     h.heldClock = moved.book ? { ...clock, cb: moved.book } : clock;
     const over = Math.min(moved.over, GOLD_CHANGE_MOST);
     if (!(over > 0)) return null;
