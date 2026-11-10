@@ -56,16 +56,19 @@ export function handsBusyOf({
   return leftHanded ? { right: off, left: main } : { right: main, left: off };
 }
 
+/** A set's fists for the ride, each pose of each hand, named: [name, file]. */
+const rideFists = (set) =>
+  RIDE_SIDES.flatMap((side) => FIST_POSES.map((pose) => [`${pose}_${side}`, fistFile(pose, side, set)]));
 /** Every rein of the ride, named by its shot and side: [name, file]. */
 const rideReins = () =>
   rideShotKeys().flatMap((key) => RIDE_SIDES.map((side) => [`${key}_${side}`, reinFile(key, side)]));
 
 /**
  * The hands in the gauntlets of `armour` (fistArmour.js fistArmourOf): every rein, and every fist of the set's own,
- * else every fist of the leather glove's, never a mix. Each is snapped to the player's palette, the fists dyed as the
- * running hands' punch is. All or nothing: null when a frame will not load or is not the canvas's size. `reins` the
- * reins' [name, file] and `lines` their canvas: the ride's by default, a bench's lines on theirs (benchView.js).
- * `fetchArt` and `decode` are a test's doors.
+ * else the leather glove's, never a mix, snapped to the palette, the fists dyed as the running hands' punch is. All or
+ * nothing. `reins` and `lines`: the reins' [name, file] and canvas - the ride's, a bench's lines, or the touch's food;
+ * `fists` and `fistCanvas`: a set's [name, file] and canvas - the ride's, or the touch's hand. `fetchArt` and `decode`
+ * are a test's doors.
  * @returns {Promise<{ forged: true, set: string | null, width: number, height: number, lines: { width: number, height: number }, reins: Record<string, any>, fists: Record<string, any>, records: string[] } | null>}
  */
 export async function loadRideHandsArt(
@@ -77,6 +80,8 @@ export async function loadRideHandsArt(
     decode = decodePng,
     reins: reinList = rideReins(),
     lines = /** @type {{ width: number, height: number }} */ (RIDE_HANDS_CANVAS),
+    fists: fistList = rideFists,
+    fistCanvas = /** @type {{ width: number, height: number }} */ (RIDE_HANDS_CANVAS),
   } = {},
 ) {
   if (!renderer || !palette) return null;
@@ -91,8 +96,7 @@ export async function loadRideHandsArt(
         return { name, file, pic };
       }),
     );
-  const fistsOf = (set) =>
-    read(RIDE_SIDES.flatMap((side) => FIST_POSES.map((pose) => [`${pose}_${side}`, fistFile(pose, side, set)])));
+  const fistsOf = (set) => read(fistList(set), fistCanvas);
   let reins, fists, worn;
   try {
     reins = await read(reinList, lines);

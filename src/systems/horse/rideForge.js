@@ -103,6 +103,30 @@ export const benchLineFiles = (kind) =>
 /** Every bench file of both kinds. */
 export const benchFiles = () =>
   BENCH_KINDS.flatMap((kind) => [...benchFrameFiles(kind), ...benchCoatFiles(kind), ...benchLineFiles(kind)]);
+/** My horse up close as I pet it or feed it (fptouch.py `SHOTS`): a pet's eight, and a feed's ten for an apple and
+ *  oats alike. */
+export const TOUCH_SHOTS = Object.freeze([
+  ...Array.from({ length: 8 }, (_, k) => `pet-${k}`),
+  ...Array.from({ length: 10 }, (_, k) => `feed-${k}`),
+]);
+/** The touch's canvases (fptouch.py `CANVAS`, fpreins.py `TOUCH_HANDS_CANVAS`): the screen whole. */
+export const TOUCH_CANVAS = Object.freeze({ width: 400, height: 200 });
+export const TOUCH_HANDS_CANVAS = Object.freeze({ width: 400, height: 200 });
+/** The touch's right hand (fpreins.py `TOUCH_POSES`): three strokes down the face, held out, and lowered once fed. */
+export const TOUCH_POSES = Object.freeze(['stroke-0', 'stroke-1', 'stroke-2', 'offer', 'offer-1']);
+/** The food on the held-out palm. */
+export const TOUCH_FOODS = Object.freeze(['apple', 'oats']);
+export const touchFrameFile = (key) => `${RIDE_FORGE_DIR}TOUCH_${key}.png`;
+export const touchCoatFile = (key) => `${RIDE_FORGE_DIR}TOUCH_${key}_uv.png`;
+export const touchHandFile = (pose, set = null) => `${RIDE_FORGE_DIR}TOUCHHAND_${pose}${set ? `_${set}` : ''}.png`;
+export const touchFoodFile = (kind) => `${RIDE_FORGE_DIR}TOUCHFOOD_${kind}.png`;
+/** Every touch file: the horse's frames and coat maps, the hand in the glove and each set, the food. */
+export const touchFiles = () => [
+  ...TOUCH_SHOTS.map(touchFrameFile),
+  ...TOUCH_SHOTS.map(touchCoatFile),
+  ...[null, ...RUN_SETS].flatMap((set) => TOUCH_POSES.map((pose) => touchHandFile(pose, set))),
+  ...TOUCH_FOODS.map(touchFoodFile),
+];
 /** Every file the forged ride is served as. */
 export const rideForgeFiles = () => [
   ...rideFrameFiles(),
@@ -110,6 +134,7 @@ export const rideForgeFiles = () => [
   ...rideHandsFiles(),
   ...cartFrameFiles(),
   ...benchFiles(),
+  ...touchFiles(),
 ];
 
 /** Where a dyed channel starts to bend toward white rather than stop at it, and the most a texel's light is carried by. */
@@ -198,23 +223,24 @@ export async function fetchRideFrame(file) {
 }
 
 /**
- * The forged ride in the horse's look `look` (a look code, horseCoats.js): every frame dyed on the coat's texels
- * (`dyeRideFrame`), snapped to the player's palette and uploaded under its own record. All or nothing: null when a frame
- * or its coat map will not load or is not the canvas's size, so the classic picture stands in. Where the 3D horse's coat
- * will not load, a look is dyed as the classic picture is. `cart` loads the cart's undyed frames, with no coat maps;
- * `bench` (a `BENCH_KINDS` kind) that bench's pair on `BENCH_CANVAS`. `fetchArt`, `decode` and `coat` are a test's doors.
+ * The forged ride in look `look` (horseCoats.js): every frame dyed on the coat's texels (`dyeRideFrame`), snapped
+ * to the palette and uploaded under its own record. All or nothing: null when a frame or coat map will not load or is
+ * not the canvas's size. Where the 3D horse's coat will not load, a look is dyed as the classic picture is. `cart` the
+ * cart's undyed frames; `bench` (a `BENCH_KINDS` kind) that bench's pair; `touch` the touch's close-up. `fetchArt`,
+ * `decode` and `coat` are a test's doors.
  * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], shots: Record<string, any>, gaits: Record<string, any[]>, look: number, records: string[] } | null>}
  */
 export async function loadRideForgeArt(
   palette,
   renderer,
   look = 0,
-  { fetchArt = fetchRideFrame, decode = decodePng, coat = undefined, cart = false, bench = '' } = {},
+  { fetchArt = fetchRideFrame, decode = decodePng, coat = undefined, cart = false, bench = '', touch = false } = {},
 ) {
   if (!renderer || !palette) return null;
   let pics, maps;
   if (cart) look = 0;
-  const canvas = bench ? BENCH_CANVAS : RIDE_CANVAS;
+  const canvas = touch ? TOUCH_CANVAS : bench ? BENCH_CANVAS : RIDE_CANVAS;
+  const keys = touch ? [...TOUCH_SHOTS] : rideShotKeys();
   const load = (files) =>
     Promise.all(
       files.map(async (file) => {
@@ -226,8 +252,10 @@ export async function loadRideForgeArt(
     );
   try {
     [pics, maps] = await Promise.all([
-      load(bench ? benchFrameFiles(bench) : cart ? cartFrameFiles() : rideFrameFiles()),
-      bench ? load(benchCoatFiles(bench)) : cart ? [] : load(rideCoatFiles()),
+      load(
+        touch ? keys.map(touchFrameFile) : bench ? benchFrameFiles(bench) : cart ? cartFrameFiles() : rideFrameFiles(),
+      ),
+      touch ? load(keys.map(touchCoatFile)) : bench ? load(benchCoatFiles(bench)) : cart ? [] : load(rideCoatFiles()),
     ]);
   } catch (e) {
     console.warn('[riding] the forged ride would not load; the classic picture stands in', e?.message ?? e);
@@ -248,7 +276,6 @@ export async function loadRideForgeArt(
     if (!dye) c32 = recolorHorse(c32, look, { bottomFirst: false, legs: false, tack: false });
     return renderer.uploadTexture('img', records[i], c32, { clamp: true });
   });
-  const keys = rideShotKeys();
   const shots = Object.fromEntries(keys.map((key, i) => [key, frames[i]]));
   const gaits = Object.fromEntries(
     Object.entries(RIDE_GAITS).map(([gait, n]) => [

@@ -8,6 +8,8 @@
 //   - the moment's sounds: each cue once as the moment passes it; the port's sounds off, a pet's low neigh alone
 //   - the 3D horse: its head turned toward the player and lowered to the hand, the jaw chewing a feed, eased in and out
 //   - the pool: the rows after the mod's own over my horse, and a press at the mod's reach
+//   - the close-up (tools/sprite-forge/fptouch.py, fpreins.py --touch): the forge's numbers the game's, every frame on
+//     its canvas, the head lowered to the palm for a feed; its timeline; its draw, its end, and what stands down for it
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,6 +28,16 @@ import { HORSE_SFX } from '../../../src/systems/horse/horseVoice.js';
 import { SOUND } from '../../../src/systems/soundClips.js';
 import { touchTurns, bearingTo, TOUCH_TURN } from '../../../src/systems/horse/touchPose.js';
 import { horseGait, horsePaletteShape, horsePoseScratch, writeHorsePalette } from '../../../src/world/horseModel.js';
+import { TOUCH_LOWER, EARS_FORWARD, CHEW } from '../../../src/systems/horse/touchPose.js';
+import { touchFrameAt, TOUCH_BITE, TOUCH_LEAVE } from '../../../src/systems/horse/touchView.js';
+import { touchShown } from '../../../src/systems/horse/horseTouch.js';
+import {
+  TOUCH_SHOTS, TOUCH_CANVAS, TOUCH_HANDS_CANVAS, TOUCH_POSES, TOUCH_FOODS, touchFrameFile, touchCoatFile, touchHandFile,
+  touchFoodFile, touchFiles,
+} from '../../../src/systems/horse/rideForge.js';
+import { RUN_SETS } from '../../../src/combat/runForge.js';
+import { EYE_HEIGHT } from '../../../src/player/motor.js';
+import { readPng } from '../../../tools/pngIO.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const horse = (seed, extra = {}) => ({ group: 'Transportation', templateIndex: 94, horseSeed: seed, ...extra });
@@ -38,15 +50,16 @@ test('TOUCH THE PET\'S LAW: with care on a pet grows the bond PET_BOND_TENTHS, a
   const h = horse(7, { horseBond: 148 });   // tenths: 14.8 points, Wary, a pet from Accepting
   const first = petHorse(h, T0, null, HARD, 'Shadow', 0);
   assert.deepEqual([first.ok, first.counted, first.gained, h.horseBond], [true, true, PET_BOND_TENTHS, 148 + PET_BOND_TENTHS]);
-  assert.equal(first.text, `Shadow ${PET_WAYS[0]}. Your bond grows (Accepting).`);
+  assert.equal(first.text, 'Shadow nuzzles your hand. Your bond grows (Accepting).');
   const soon = petHorse(h, T0 + PET_EVERY - 1, T0, HARD, 'Shadow', 1);
   assert.deepEqual([soon.ok, soon.counted, soon.gained, h.horseBond], [true, false, 0, 151]);
-  assert.equal(soon.text, `Shadow ${PET_WAYS[1]}.`);
+  assert.equal(soon.text, 'Shadow leans into your hand.');
   assert.equal(petHorse(h, T0 + PET_EVERY, T0, HARD).counted, true, 'PET_EVERY on, it counts again');
   const off = horse(8);
   const r = petHorse(off, T0, null, null, 'Your horse', 5);
   assert.deepEqual([r.ok, r.counted, r.gained, off.horseBond], [true, false, 0, undefined], 'care off: the moment alone');
-  assert.equal(r.text, `Your horse ${PET_WAYS[5 % PET_WAYS.length]}.`);
+  assert.equal(r.text, 'Your horse nickers softly.', 'the ways by turns');
+  assert.deepEqual([...PET_WAYS], ['nuzzles', 'leans', 'nickers']);
   assert.equal(petHorse({ templateIndex: 1 }, T0, null, HARD).ok, false);
 });
 
@@ -151,7 +164,7 @@ test('TOUCH THE MOMENT\'S SOUNDS: each cue once as the moment passes it - a pet\
 test('TOUCH THE POOL: the rows after the mod\'s own over my horse, and a pressed row at the mod\'s reach goes to the touch in the horse\'s name, never to the mod\'s handler; the mount rig steps the moment\'s sounds (mutants: the rows unadded, the reach unread, the press handed to the mod)', () => {
   const pool = rd('src/scenes/horseCartPool.js');
   assert.match(pool, /if \(key === KEY_HORSE\) return withTouchRows\(withActions\(/);
-  assert.match(pool, /if \(key === KEY_HORSE && isTouchRow\(mode\)\) \{[^\n]*\n\s*if \(!\(distance <= ACTIVATION_REACH\)\) \{ tooFar\?\.\(\); return true; \}\n[^\n]*\n\s*return touchHorse\(mode, say,/);
+  assert.match(pool, /if \(key === KEY_HORSE && isTouchRow\(mode\)\) \{[^\n]*\n\s*if \(!\(distance <= ACTIVATION_REACH\)\) \{ tooFar\?\.\(\); return true; \}[^\n]*\n[^\n]*\n\s*return touchHorse\(mode, say,/);
   assert.ok(pool.indexOf('isTouchRow(mode)') < pool.indexOf('if (key === KEY_HORSE) return runtime.handleStationaryHorseActivation'), 'before the mod\'s handler');
   assert.match(rd('src/systems/upkeep/upkeepRuntime.js'), /setHorseTouch\(\{ act: upkeep\.act, reach, care: horseCare \}\);/);
   assert.match(rd('src/player/mountRig.js'), /touch\.step\(dt, \{ audio, soundsOn, volume: horseVolume \}\);/);
@@ -191,4 +204,122 @@ test('TOUCH THE 3D HORSE: the bearing from a horse is positive to its right; on 
   assert.equal(touchTurns(null, 1), null);
   assert.match(rd('src/scenes/horseCartPool.js'), /e\.horse\.turns = owner === '' && i === 1 \? touchTurns\(touchMoment\(\), bearingTo\(h\.position, h\.forward, _eye\)\) : null;/);
   assert.match(rd('src/world/horseRig.js'), /writeHorsePalette\(bake, h\.gait, h\.pal, h\.scratch, turnsOf\(h\)\);/);
+});
+
+const png = (file) => readPng(readFileSync(new URL(`../../../public/${file}`, import.meta.url)));
+const numbers = (src, name) => src.match(new RegExp(`^${name} = \\(([^)]*)\\)`, 'm'))[1].split(',').map(Number);
+
+test('TOUCH THE CLOSE-UP\'S NUMBERS ARE THE GAME\'S: the forge\'s shots, canvases and poses the catalogue\'s; its turns touchPose.js\'s, so both lanes react alike; its eye the standing eye; every file served, on its canvas (mutants: a shot or a pose apart, a turn apart, the eye\'s height)', () => {
+  const touch = rd('tools/sprite-forge/fptouch.py'), reins = rd('tools/sprite-forge/fpreins.py');
+  const block = touch.slice(touch.indexOf('SHOTS = ('), touch.indexOf('\n)\n', touch.indexOf('SHOTS = (')));
+  assert.deepEqual([...block.matchAll(/\('((?:pet|feed)-\d)'/g)].map((m) => m[1]), [...TOUCH_SHOTS]);
+  assert.deepEqual(numbers(touch, 'CANVAS'), [TOUCH_CANVAS.width, TOUCH_CANVAS.height]);
+  assert.deepEqual(numbers(reins, 'TOUCH_HANDS_CANVAS'), [TOUCH_HANDS_CANVAS.width, TOUCH_HANDS_CANVAS.height]);
+  assert.deepEqual([...reins.slice(reins.indexOf('TOUCH_POSES = {')).matchAll(/^\s+'([\w-]+)': \{'base'/gm)].map((m) => m[1]), [...TOUCH_POSES]);
+  assert.equal(numbers(touch, 'EYE')[2], EYE_HEIGHT, 'the standing eye');
+  assert.equal(Number(touch.match(/^MOST = ([\d.]+)/m)[1]), TOUCH_TURN.most);
+  assert.deepEqual(JSON.parse(touch.match(/^SHARE = (\{[^}]*\})/m)[1].replaceAll("'", '"')), { ...TOUCH_TURN.share });
+  const lower = JSON.parse(touch.match(/^LOWER = (\{.*\})$/m)[1].replaceAll("'", '"'));
+  assert.deepEqual([lower.pet, lower.feed], [{ ...TOUCH_LOWER.pet }, { ...TOUCH_LOWER.apple }]);
+  assert.equal(Number(touch.match(/^EARS = (-?[\d.]+)/m)[1]), EARS_FORWARD);
+  assert.deepEqual(numbers(touch, 'CHEW'), [...CHEW.open]);
+  assert.equal(touchFiles().length, TOUCH_SHOTS.length * 2 + TOUCH_POSES.length * (1 + RUN_SETS.length) + TOUCH_FOODS.length);
+  for (const file of touchFiles()) {
+    const p = png(file);
+    const canvas = file.includes('TOUCHHAND_') || file.includes('TOUCHFOOD_') ? TOUCH_HANDS_CANVAS : TOUCH_CANVAS;
+    assert.deepEqual([p.width, p.height], [canvas.width, canvas.height], file);
+  }
+});
+
+test('TOUCH THE CLOSE-UP\'S FRAMES: hard-edged; my horse in every frame, its coat map on it alone; a feed holds its muzzle lower than a pet, down to the palm held out; the food sits on that palm; the hand in each pose reaches up from the screen\'s foot (mutants: the lowering unread, the food off the palm)', () => {
+  const opaque = (p) => { let n = 0; for (let i = 3; i < p.data.length; i += 4) n += p.data[i] ? 1 : 0; return n; };
+  for (const key of TOUCH_SHOTS) {
+    const pic = png(touchFrameFile(key)), map = png(touchCoatFile(key));
+    for (let i = 3; i < pic.data.length; i += 4) {
+      assert.ok(pic.data[i] === 0 || pic.data[i] === 255, `${key}: hard-edged`);
+      if (map.data[i]) assert.equal(pic.data[i], 255, `${key}: a coat texel where the horse is drawn`);
+    }
+    assert.ok(opaque(pic) > 15000, `${key}: the horse`);
+  }
+  const reachOf = (file) => { const p = png(file); let lo = p.height, n = 0; for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) if (p.data[(y * p.width + x) * 4 + 3]) { lo = Math.min(lo, y); n++; } return { top: lo, n }; };
+  assert.ok(reachOf(touchFrameFile('feed-2')).top > reachOf(touchFrameFile('pet-3')).top + 20, 'a feed lowers the head');
+  for (const kind of TOUCH_FOODS) {
+    const food = png(touchFoodFile(kind)), hand = png(touchHandFile('offer'));
+    let on = 0, n = 0;
+    for (let i = 3; i < food.data.length; i += 4) if (food.data[i]) { n++; for (let dy = -12; dy <= 12; dy++) { const j = i + dy * food.width * 4; if (j > 0 && j < hand.data.length && hand.data[j]) { on++; break; } } }
+    assert.ok(n > 30 && on / n > 0.9, `${kind} on the palm held out (${on}/${n})`);
+  }
+  for (const pose of TOUCH_POSES) {
+    const p = png(touchHandFile(pose));
+    let foot = false;
+    for (let x = 0; x < p.width; x++) foot ||= !!p.data[((p.height - 1) * p.width + x) * 4 + 3];
+    assert.ok(foot, `${pose}: the arm from the screen's foot`);
+  }
+});
+
+test('TOUCH THE CLOSE-UP\'S TIMELINE: a pet turns in, strokes four times down the face (the hand three places, back again) and turns away; a feed lowers to the palm with the food on it until the bite, bites, chews four beats and lifts away, the palm lowered once fed (mutants: the food past the bite, the strokes\' order, the ease frames)', () => {
+  const at = (kind, ts) => ts.map((t) => Object.values(touchFrameAt(kind, t)).join(' '));
+  assert.deepEqual(at('pet', [0, 0.3, 0.5, 0.9, 1.25, 1.6, 2.0, 2.3]), [
+    'pet-0 stroke-0 ', 'pet-1 stroke-0 ', 'pet-2 stroke-0 ', 'pet-3 stroke-1 ', 'pet-4 stroke-2 ', 'pet-5 stroke-1 ', 'pet-6 stroke-0 ', 'pet-7 stroke-0 ',
+  ]);
+  assert.deepEqual(at('apple', [0.1, 0.4, 0.7, 0.9, 1.2, 1.6, 2.0, 2.4, 2.8, 3.1]), [
+    'feed-0 offer apple', 'feed-1 offer apple', 'feed-2 offer apple', 'feed-3 offer-1 ', 'feed-4 offer-1 ', 'feed-5 offer-1 ', 'feed-6 offer-1 ', 'feed-7 offer-1 ', 'feed-8 offer-1 ', 'feed-9 offer-1 ',
+  ]);
+  assert.equal(touchFrameAt('oats', TOUCH_BITE - 0.01).food, 'oats');
+  assert.equal(touchFrameAt('oats', TOUCH_BITE).food, null);
+  for (const kind of ['pet', 'apple', 'oats']) for (let t = 0; t <= TOUCH_SECONDS[kind]; t += 0.05) {
+    const f = touchFrameAt(kind, t);
+    assert.ok(TOUCH_SHOTS.includes(f.horse) && TOUCH_POSES.includes(f.hand), `${kind} ${t}`);
+  }
+});
+
+test('TOUCH THE CLOSE-UP IN THE GAME: shut, nothing is drawn and nothing stands down; open, the close-up loads in my horse\'s look and my gauntlets and draws the horse, the hand and the food on the screen\'s middle, and the world\'s horse and the weapon stand down; a turn or a step away ends it; the mount rig draws it on foot behind the gate (mutants: the gate unread, the look unread, the leave unread, the stand-down unread)', async () => {
+  let now = 50;
+  setTouchClock(() => now);
+  setHorseTouch({ act: () => ({ ok: true, text: '' }), reach: () => ({ near: true }), care: () => HARD });
+  const quads = [], loads = [], handLoads = [];
+  const renderer = { drawScreenQuad: (tex, rect) => quads.push({ tex, rect }), evictTexture() {} };
+  const load = async (pal, r, look, opts) => { loads.push({ look, ...opts }); return { shots: Object.fromEntries(TOUCH_SHOTS.map((k) => [k, `horse:${k}`])), records: [] }; };
+  const loadHands = async (pal, r, armour, opts) => {
+    handLoads.push(opts);
+    return { reins: Object.fromEntries(opts.reins.map(([n]) => [n, `food:${n}`])), fists: Object.fromEntries(opts.fists(null).map(([n]) => [n, `hand:${n}`])), records: [] };
+  };
+  const view = createTouchView({ renderer, palette: {}, load, loadHands });
+  const canvas = { width: 1280, height: 800 };
+  assert.equal(view.draw(canvas, { on: true }), false, 'no moment');
+  touchHorse(TOUCH_ROW.apple);
+  assert.equal(view.draw(canvas, { on: false }), false, 'the gate shut: third person, the 3D horse');
+  assert.equal(touchShown(), false);
+  assert.equal(view.draw(canvas, { on: true, look: 7, yaw: 0, pos: [0, 0, 0] }), false, 'loading');
+  assert.deepEqual(loads, [{ look: 7, touch: true }]);
+  assert.deepEqual(handLoads[0].reins.map(([n, f]) => [n, f]), TOUCH_FOODS.map((k) => [k, touchFoodFile(k)]));
+  assert.equal(handLoads[0].fistCanvas, TOUCH_HANDS_CANVAS);
+  await new Promise((r) => setTimeout(r, 0));
+  now += 0.4;
+  assert.equal(view.draw(canvas, { on: true, look: 7, yaw: 0.1, pos: [0.1, 0, 0] }), true);
+  assert.deepEqual(quads.map((q) => q.tex), ['horse:feed-1', 'hand:offer', 'food:apple']);
+  assert.deepEqual(quads[0].rect, { x: 0, y: 0, w: 1280, h: 800 }, 'the screen whole, on the riding picture\'s law');
+  assert.equal(touchShown(), true, 'the world\'s horse and the weapon stand down');
+  now += 0.6;
+  quads.length = 0;
+  view.draw(canvas, { on: true, look: 7, yaw: 0.1, pos: [0.1, 0, 0] });
+  assert.deepEqual(quads.map((q) => q.tex), ['horse:feed-3', 'hand:offer-1'], 'the apple eaten');
+  view.draw(canvas, { on: true, look: 7, yaw: TOUCH_LEAVE.turn + 0.2, pos: [0.1, 0, 0] });
+  assert.equal(touchMoment(), null, 'turned away: over');
+  assert.equal(touchShown(), false);
+  touchHorse(TOUCH_ROW.pet);
+  view.draw(canvas, { on: true, look: 7, yaw: 0, pos: [0, 0, 0] });
+  view.draw(canvas, { on: true, look: 7, yaw: 0, pos: [TOUCH_LEAVE.walk + 0.1, 0, 0] });
+  assert.equal(touchMoment(), null, 'walked off: over');
+  setHorseTouch(null);
+  setTouchClock(() => performance.now() / 1000);
+  const rig = rd('src/player/mountRig.js');
+  assert.match(rig, /const on = !ridePaused && player\.transportMode === TRANSPORT_MODES\.Foot && mwViewTouchFirstPerson\(\);/);
+  assert.match(rig, /if \(!on \|\| !touchMoment\(\)\) return touch\.draw\(screen, \{ on: false, yaw, pos \}\);/, 'the light read only when it draws');
+  assert.match(rig, /if \(drawTouch\(ridePaused\)\) return r;/);
+  assert.match(rd('src/player/mwView.js'), /export const mwViewTouchFirstPerson = \(\) =>\n\s*!mwViewThirdPerson\(\) && !mwViewHorseRig\(\) && !\(eotbLane\(\) && eotbBody\.hides\(\)\.horse\);/);
+  assert.match(rd('src/combat/weapon/weaponRig.js'), /if \(c && touchShown\(\)\) return;[^\n]*\n\s*const tool = /);
+  const pool = rd('src/scenes/horseCartPool.js');
+  assert.match(pool, /if \(owner === '' && \(benchShown\(\) \|\| touchShown\(\)\)\) \{ dropTeamBatches\(owner, 0\); return; \}/);
+  assert.match(pool, /\(mine && \(benchShown\(\) \|\| touchShown\(\)\)\)\) return \[\];/);
 });

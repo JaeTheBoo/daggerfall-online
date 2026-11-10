@@ -106,7 +106,7 @@ import { CARAVAN_TEXT } from '../systems/caravanRoom.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from '../systems/horse/horseCoats.js';   // COATS1: the horses' looks, dyed as they upload
 import { ownMountLook, peerMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the owners' mount looks over them
 import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';
-import { horseTouchRows, isTouchRow, touchHorse, touchMoment } from '../systems/horse/horseTouch.js';   // Pet and the feeds over my horse
+import { horseTouchRows, isTouchRow, touchHorse, touchMoment, touchShown } from '../systems/horse/horseTouch.js';   // Pet and the feeds over my horse
 import { touchTurns, bearingTo } from '../systems/horse/touchPose.js';   // and the 3D horse's head to the hand   // the bench's forged view: my team told, and stood down under it
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // PERF-TEAMS: the host's view verdict (world.js yardCull), as the merchant yards' wagons take it; PERF-WAGON: and the one maps-alone renderer
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
@@ -802,7 +802,7 @@ export function createHorseCartPool({
     _teams.set(owner, team);
     const rig = horses3d?.();
     if (rig?.ready()) { pose3dTeam(rig, owner, team, conceal, _dt3d); dropTeamBatches(owner, 0); return; }
-    if (owner === '' && benchShown()) { dropTeamBatches(owner, 0); return; }   // my pair is the bench's forged view's
+    if (owner === '' && (benchShown() || touchShown())) { dropTeamBatches(owner, 0); return; }   // my pair is the bench's forged view's, my horse the close-up's
     let i = 0;
     if (_stillReady) for (const h of team) {
       if (!h.drawn) continue;
@@ -1233,7 +1233,7 @@ export function createHorseCartPool({
     const s = mine ? shown() : null;
     const w = mine ? s?.wagon : p.wagon;
     const team = _teams.get(owner);
-    if (!w || !team?.length || (mine && benchShown())) return [];   // my pair's traces and lines are the bench's view's
+    if (!w || !team?.length || (mine && (benchShown() || touchShown()))) return [];   // my pair's traces and lines are the bench's view's (and hang from nothing under the close-up)
     const f = drawnFrameOf(owner, _lastGrows, mine ? s : undefined);
     const parts = f ? partsOf(w.model) : null;
     if (!parts?.traces?.length) return [];
@@ -1477,10 +1477,10 @@ export function createHorseCartPool({
     }
     if (key === KEY_WAGON) return runtime.handleDeployedWagonActivation(distance, mode);
     if (key === KEY_FOLLOWING_WAGON) return runtime.handleFollowingWagonActivation(distance, mode);
-    if (key === KEY_HORSE && isTouchRow(mode)) {   // a pet or a feed, at the mod's own reach, in the horse's name
-      if (!(distance <= ACTIVATION_REACH)) { tooFar?.(); return true; }
+    if (key === KEY_HORSE && isTouchRow(mode)) {   // a pet or a feed, in the horse's name
+      if (!(distance <= ACTIVATION_REACH)) { tooFar?.(); return true; }   // the mod's own reach
       const name = runtime.horseTargetLabel;
-      return touchHorse(mode, say, name && name !== horseTargetLabel('') ? name : 'Your horse');
+      return touchHorse(mode, say, name && name !== horseTargetLabel('') ? name : undefined);
     }
     if (key === KEY_HORSE) return runtime.handleStationaryHorseActivation(distance, mode);
     const pk = peerOfKey(key);

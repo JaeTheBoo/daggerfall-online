@@ -5,9 +5,21 @@
 // uses, so no host is asked. A press that lands starts the horse's moment (`touchMoment`): the 3D horse turns its head
 // into the hand and chews, and on the classic lanes the forged close-up plays.
 
-/** The plaque's rows, by the moment each starts. */
+import { t } from '../textManager.js';
+
+/** The plaque's rows, by the moment each starts, and their words in the player's language. */
 export const TOUCH_ROW = Object.freeze({ pet: 'horse:pet', oats: 'horse:oats', apple: 'horse:apple' });
-export const TOUCH_TEXT = Object.freeze({ pet: 'Pet', oats: 'Feed oats', apple: 'Give an apple' });
+export const TOUCH_TEXT = Object.freeze({
+  get pet() {
+    return t('horse.touch.rowPet', 'Pet');
+  },
+  get oats() {
+    return t('horse.touch.rowOats', 'Feed oats');
+  },
+  get apple() {
+    return t('horse.touch.rowApple', 'Give an apple');
+  },
+});
 /** Each moment's seconds: a pet's strokes, and the bite and the chewing of an apple or of oats. */
 export const TOUCH_SECONDS = Object.freeze({ pet: 2.4, apple: 3.2, oats: 3.2 });
 /** The care runtime's act for each row. */
@@ -39,10 +51,10 @@ let _moment = /** @type {{ kind: string, start: number, id: number } | null} */ 
 let _ids = 0;
 
 /**
- * A row pressed: its act run on the horse (`who` its name, or 'Your horse'), its line said, and on success the moment
- * begun. Answers whether the row was one of these.
+ * A row pressed: its act run on the horse (`who` its name; none, the act's own word for it), its line said, and on
+ * success the moment begun. Answers whether the row was one of these.
  */
-export function touchHorse(id, say = null, who = 'Your horse') {
+export function touchHorse(id, say = null, who = undefined) {
   const kind = Object.keys(TOUCH_ROW).find((k) => TOUCH_ROW[k] === id);
   if (!kind || !_care) return false;
   const answer = _care.act(VERB[kind], 0, { ...(_care.reach?.() ?? {}), who });
@@ -66,3 +78,11 @@ export function touchMoment(now = _clock()) {
 export function endTouch() {
   _moment = null;
 }
+
+let _shown = false;
+/** The close-up's word each frame (touchView.js): whether it drew. */
+export function noteTouchShown(shown) {
+  _shown = !!shown;
+}
+/** Whether the close-up shows: the world's horse and the weapon's hands stand down while it does. */
+export const touchShown = () => _shown && _moment !== null;

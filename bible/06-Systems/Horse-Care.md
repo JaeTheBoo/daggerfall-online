@@ -49,6 +49,21 @@ Under horse care a horse walks and the run key gallops (`src/systems/transport.j
 Realism's Enhanced Riding has its say about towns. The gallop spends the horse's breath, not the rider's fatigue. The
 hosts hand the motor the ride's pace each frame (`src/player/motor.js` `rideSpeedScale`).
 
+### Touching it
+
+On foot beside my own horse, the plaque over it lists Pet and, with care on, Feed oats and Give an apple, after Horse
+Cart and Cargo's own rows (`src/systems/horse/horseTouch.js`). A press at the mod's reach runs the care's act in the
+horse's name and says its line. A feed is the Stable page's: the pack's food first, then the wagon's.
+
+- **A pet** (`petHorse`) grows the bond `PET_BOND_TENTHS`, at most once in `PET_EVERY` (6 game hours). Four pets a day
+  are less than half a day's oats, so feeding stays the bond's way. With care off a pet changes nothing. The last
+  counted pet is kept by the horse's seed, as its breath is, and a load forgets it.
+- **The horse reacts.** Its head turns toward me and lowers, a nod for a pet and the muzzle to the palm for a feed. Its
+  ears come forward, and it chews what it eats (`touchPose.js`). On the Morrowind lane the 3D horse does this in the
+  world. On the classic lanes in first person a forged close-up plays instead
+  (`07-Rendering/First-Person-Forge.md`, "The touch"), and my horse in the world stands down for it.
+- **It is heard**: a soft nicker for a pet, an apple's bite and the chewing for a feed (`touchView.js`).
+
 ### Surfaces
 
 - **The Stable page** (`src/ui/holdingsPages.js`): a card per horse owned, on every tier; with care on, its bond, hunger,
@@ -70,6 +85,7 @@ horse's. It drinks Dwarven Oil alone (`DWARVEN_OIL_TEMPLATE`) and hunts while it
 
 - Every horse has different stats; feeding grows the bond and the stats (the owner).
 - Horses never die (the owner).
+- A pet grows the bond a little, on a cooldown; it is for my own horse alone (the owner).
 - A horse walks by default; the run key gallops (the owner).
 - Care can be turned off; the tiers follow Climates and Calories' boons (Mac).
 - Keep the walk: Boons' "never below DFU's horse" is the pace with Run held; the walk with Run released stands on
@@ -93,3 +109,5 @@ in the saddle (`CanRunUnlessRiding`). Off is that horse. Every rule above is a d
 - `test/systems/horsewalk.test.js` - the walk and the gallop
 - `test/systems/steedui_saddle.test.js` - the saddle panel
 - `test/systems/horse/fb1016b_horsecareoff.test.js` - every horse listed with care off
+- `src/systems/horse/horseTouch.js`, `touchPose.js`, `touchView.js` - Pet and the feeds at the horse, its reaction and
+  the close-up; `test/systems/horse/horsetouch.test.js`

@@ -803,6 +803,20 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   gone past 70 degrees. A turn is read off the front axle's steer, past half its lock. The hands draw as the ride's do
   (`rideHands.js`), on the bench's places. While it shows, my team's billboards, its traces and lines and the pole stand
   down (`horseCartPool.js`, `benchShown`). The Morrowind lane keeps its 3D team.
+- **The touch.** `tools/sprite-forge/fptouch.py` forges my horse up close as I pet it or feed it on foot. The eye is the
+  standing eye, a step out from the horse's head on its right, where the neck is bare. The horse is the ride's
+  Courser, bridled and saddled, in its idle. Its head turns toward the eye by touchPose.js's turns, bone for bone, so
+  the 3D horse and the close-up react alike. Eight shots for a pet and ten for a feed, cut on the screen's whole
+  canvas, graded as the ride is, with coat maps.
+- **The touch's hand.** `fpreins.py --touch` draws the right hand, nearer the eye than the horse, so it is drawn over
+  it. It strokes open down the face, three places (`TOUCH_POSES`), or is held out cupped under the muzzle and lowered a
+  little once fed. Each pose comes in the glove and every set. The apple and the oats on the palm are modelled from
+  numbers and drawn raw. A bluish grey on the coat is warmed (`warm_greys`): the sky's light lies on the muzzle's grey
+  skin up close.
+- **The touch in the game.** `src/systems/horse/touchView.js` plays it in first person on the classic lanes while a pet
+  or a feed lasts (`touchFrameAt`), in my horse's look and my gauntlets. The food stays on the palm until the bite.
+  While it shows, my horse in the world, the weapon and the other hand stand down. Turning or stepping away ends it.
+
 - **The ride's coat.** Each shot has a coat map (`RIDE_<shot>_uv.png`): each coat pixel's texel of the 3D horse's coat,
   its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame lights
   each one as it lights the bay (`rideForge.js` `dyeRideFrame`). A marking sits where the 3D horse wears it.
@@ -1176,6 +1190,13 @@ The cart's frames take the ride's grade, so they are rendered after it:
 python -I tools/sprite-forge/fpride.py --cart --out public/art/ride --samples 64
 ```
 
+The touch's close-up takes the ride's grade, and its hand and food are rendered after it:
+
+```
+python -I tools/sprite-forge/fptouch.py --out public/art/ride --samples 64
+python -I tools/sprite-forge/fpreins.py --touch --out public/art/ride --samples 64
+```
+
 The bench's pairs take the ride's grade too, and their lines are rendered after them:
 
 ```
@@ -1368,6 +1389,8 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   their canvas, each hand its own, the loader, the busy hands and the draw
 - `src/systems/horse/rideMotion.js` - the shot a frame shows: the animator's frame, the turn and the ear flicks;
   `test/systems/horse/ridemotion.test.js`
+- `tools/sprite-forge/fptouch.py` - the touch's close-up, and `fpreins.py --touch` its hand and food;
+  `src/systems/horse/touchView.js` - its timeline and draw; `test/systems/horse/horsetouch.test.js`
 - `tools/sprite-forge/fpbench.py` - the bench's pairs, and `fpreins.py --bench` their lines;
   `src/systems/horse/benchView.js` - the bench's draw, its slide and its turn; `test/systems/horse/benchview.test.js` -
   the forge's numbers against the game's, every frame on its canvas, the held stride, the turn, the slide, the draw and
@@ -1451,6 +1474,8 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - The bench's picture slides with the look's turn but not with its pitch, as the ride's does not: looked up or down, the
   pair stays where the forge's look puts it, over the world.
 - On the Caravan, whose pair stands further off, the fists stand over the inner edges of the horses' backs.
+- The touch's close-up is one view, from the horse's right, whatever side I stand on, and the stroking hand covers
+  most of the face. A parked pair's other horse stands down with mine while it plays.
 - On the Morrowind lane the 3D horse is drawn in first person, and the Morrowind arms hold no reins there.
 - The ride's neck shows no muscle of its own: Daggerfall paints the neck's muscles, and the Courser's neck is smooth, so
   only the coat's painted shading gives it form. Its view also shows the head from behind, where Daggerfall's shows the

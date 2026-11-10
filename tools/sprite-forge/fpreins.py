@@ -19,8 +19,14 @@ reaches to the screen's foot. Plate and mail are grey, which the game dyes as it
 down (`BENCH_HANDS`), as a driver holds a pair's lines before the body. From each fist one line runs forward and forks
 (`FORK`): its draught rein to the horse on its side, its coupling rein across to the other horse, each over its horse's
 back through the terrets on that side (the pad's, then the hame's) to the bit. The couplings cross between the backs.
-The pair, the pole and the traces are held out. Writes `BENCHREIN_<kind>_<shot>_<side>.png` on `BENCH_CANVAS`."""
+The pair, the pole and the traces are held out. Writes `BENCHREIN_<kind>_<shot>_<side>.png` on `BENCH_CANVAS`.
+
+`--touch` draws the right hand at my horse's head instead (fptouch.py), nearer the eye than the horse, so it is drawn
+over it: open, stroking down its face (`TOUCH_POSES`' strokes), and held out cupped under its muzzle, then lowered a
+little once the food is taken. Each pose in the glove and every set (`TOUCHHAND_<pose>{_<Set>}.png`), and the food on
+the held-out palm alone, raw (`TOUCHFOOD_apple.png`, `TOUCHFOOD_oats.png`), on `TOUCH_HANDS_CANVAS`."""
 import argparse
+import math
 import os
 import subprocess
 import sys
@@ -33,6 +39,7 @@ import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 import fparmour  # noqa: E402
+import lifetools  # noqa: E402
 import fpbench  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
@@ -71,6 +78,24 @@ MIRROR = Matrix.Scale(-1.0, 4, (1.0, 0.0, 0.0))   # the camera's world turned ov
 # a bench wagon's lines on one canvas, centred on the screen's middle, from the highest row a line reaches to the
 # screen's foot, in texels (the game's rideForge.js BENCH_REINS_CANVAS; a line past it fails the forge)
 BENCH_CANVAS = (400, 96)
+# the touch's right hand on its own screen (fptouch.py): open and stroking down the horse's face, and held out palm up
+# (rolled half round) cupped under its muzzle, then a little lower once the food is taken
+OPEN = {'knuckle': 5.0, 'fold': 8.0, 'spread': 6.0, 'thumb_in': -12.0, 'thumb_bend': 5.0}
+CUP = {'knuckle': 8.0, 'fold': 12.0, 'spread': 4.0, 'thumb_in': -10.0, 'thumb_bend': 5.0}
+TOUCH_POSES = {
+    'stroke-0': {'base': (280.0, 250.0), 'depth': 0.6, 'tip': (198.0, 96.0), 'roll': 30.0, 'wrist': -15.0, **OPEN},
+    'stroke-1': {'base': (282.0, 254.0), 'depth': 0.6, 'tip': (201.0, 107.0), 'roll': 32.0, 'wrist': -13.0, **OPEN},
+    'stroke-2': {'base': (284.0, 258.0), 'depth': 0.6, 'tip': (204.0, 118.0), 'roll': 34.0, 'wrist': -12.0, **OPEN},
+    'offer': {'base': (215.0, 235.0), 'depth': 0.36, 'tip': (168.0, 160.0), 'roll': 180.0, 'wrist': 0.0, **CUP},
+    'offer-1': {'base': (218.0, 242.0), 'depth': 0.36, 'tip': (170.0, 168.0), 'roll': 180.0, 'wrist': 0.0, **CUP},
+}
+# the touch's hands and food on one canvas: the screen's width, from the highest row a stroke reaches to the screen's
+# foot (rideForge.js TOUCH_HANDS_CANVAS; a hand past it fails the forge)
+TOUCH_HANDS_CANVAS = (400, 200)
+# the food on the palm: an apple (its radius, its red and its stem) and a handful of oats (its grains, their spread and
+# heap), set on the palm a little short of the fingers' roots
+APPLE = {'r': 0.035, 'rgb': (0.55, 0.08, 0.04), 'stem': (0.12, 0.07, 0.03)}
+OATS = {'grains': 60, 'spread': 0.04, 'heap': 0.018, 'r': 0.0055, 'rgb': (0.62, 0.5, 0.26)}
 # on the bench the right fist is drawn this far in toward the middle and down from its ride's place, in texels of the
 # 400-texel screen (rideForge.js BENCH_HANDS), the left the mirror: the hands sit between the horses, below their pads
 BENCH_HANDS = (-70, 8)
@@ -270,6 +295,110 @@ def render_bench_reins(kind, samples):
     return out
 
 
+def touch_pose(name):
+    """The fist pose (fpforge's) of the touch's hand `name` (`TOUCH_POSES`)."""
+    p = TOUCH_POSES[name]
+    return {**p, 'base': list(p['base']), 'tip': list(p['tip']), 'tilt': p.get('tilt', 0.0)}
+
+
+def render_touch(material, samples):
+    """Every touch pose of the right hand in `material`'s gauntlets (None: the leather glove), graded as the fists are,
+    over the whole screen: {pose: rgba}."""
+    saved = fparmour.wear(material) if material else None
+    try:
+        eye = eye_for(samples)
+        cols = np.minimum((np.arange(bpy.context.scene.render.resolution_x) * fpride.TEXEL_X).astype(int),
+                          fpstage.W - 1)
+        out = {}
+        for name in TOUCH_POSES:
+            p = touch_pose(name)
+            out[name] = fpforge.finish(eye.screen(p, 'fist', raw=True), eye.id_map(p, 'fist')[:, cols], eye.names,
+                                       fpforge.GRADE)
+        return out
+    finally:
+        if saved:
+            fparmour.unwear(saved)
+
+
+def mesh_object(name, verts, tris, mat):
+    """A smooth mesh object of `verts` and `tris` in `mat`, in the scene."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in verts], [], [tuple(t) for t in tris])
+    me.update()
+    me.materials.append(mat)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def palm_frame(eye, p):
+    """The palm of fist pose `p` in the camera's space: a point on it, a little short of the fingers' roots, and the
+    way out of it, with two ways across it."""
+    length = fpmodel.length('fists', fpmodel.SHAPE, 'fist')
+    M = eye.matrix(p, 'fist')
+    at = (M @ np.array([0.0, -0.02, length - 0.03, 1.0]))[:3]
+    up = M[:3, :3] @ np.array([0.0, -1.0, 0.0])   # the palm's side is the hand's -Y
+    up = up / np.linalg.norm(up)
+    across = np.cross(up, M[:3, :3] @ np.array([0.0, 0.0, 1.0]))
+    across = across / np.linalg.norm(across)
+    return at, up, across, np.cross(up, across)
+
+
+def apple_on(at, up):
+    """An apple sitting on the palm at `at`, its stem up `up`."""
+    r = APPLE['r']
+    v, t = lifetools._ball((0.0, 0.0, 0.0), r, ring=16)
+    v[:, 2] *= 0.88
+    z = np.array([0.0, 0.0, 1.0])
+    axis, cos = np.cross(z, up), float(z @ up)
+    turn = np.eye(3)
+    if np.linalg.norm(axis) > 1e-6:
+        k = axis / np.linalg.norm(axis)
+        K = np.array([[0.0, -k[2], k[1]], [k[2], 0.0, -k[0]], [-k[1], k[0], 0.0]])
+        turn = np.eye(3) + np.linalg.norm(axis) * K + (1.0 - cos) * K @ K
+    body = mesh_object('touch_apple', v @ turn.T + at + up * r * 0.85, t,
+                       materials.plain('touch_apple', APPLE['rgb'], rough=0.8, spec=0.1))
+    sv, st = lifetools._ball((0.0, 0.0, 0.0), 0.004, ring=6)
+    sv[:, 2] *= 3.0
+    stem = mesh_object('touch_stem', sv @ turn.T + at + up * (r * 1.7 + 0.008), st,
+                       materials.plain('touch_stem', APPLE['stem'], rough=0.9))
+    return [body, stem]
+
+
+def oats_on(at, up, across, along, seed=5):
+    """A handful of oats heaped on the palm at `at`."""
+    rng = np.random.default_rng(seed)
+    mat = materials.plain('touch_oat', OATS['rgb'], rough=0.85)
+    out = []
+    for i in range(OATS['grains']):
+        reach, angle = OATS['spread'] * math.sqrt(rng.random()), rng.random() * 2.0 * math.pi
+        rise = 0.008 + OATS['heap'] * (1.0 - (reach / OATS['spread']) ** 2) * rng.random()
+        centre = at + across * reach * math.cos(angle) + along * reach * math.sin(angle) + up * rise
+        v, t = lifetools._ball((0.0, 0.0, 0.0), OATS['r'], ring=6)
+        v[:, 0] *= 2.2
+        lie = rng.random() * math.pi
+        spin = np.array([[math.cos(lie), -math.sin(lie), 0.0], [math.sin(lie), math.cos(lie), 0.0], [0.0, 0.0, 1.0]])
+        out.append(mesh_object(f'touch_oat{i}', (v @ spin.T) @ np.stack([across, along, up]) + centre, t, mat))
+    return out
+
+
+def render_touch_food(samples):
+    """The food on the held-out palm alone, raw, the fist hidden from the eye: {'apple': rgba, 'oats': rgba}."""
+    eye = eye_for(samples)
+    p = touch_pose('offer')
+    at, up, across, along = palm_frame(eye, p)
+    foods = {'apple': apple_on(at, up), 'oats': oats_on(at, up, across, along)}
+    out = {}
+    for kind, obs in foods.items():
+        for other in foods.values():
+            for ob in other:
+                ob.hide_render = other is not obs
+        out[kind] = eye.screen(p, 'fist', raw=True, only=())
+    return out
+
+
 def render_alone(what, samples, work):
     """`what` ('reins', or a set's name, 'none' the glove's fists) rendered in a process of its own, as raw arrays in
     `work`: Blender's state grows with each scene, and a process a set keeps a long run from failing part way."""
@@ -280,6 +409,31 @@ def render_alone(what, samples, work):
         return {k: z[k] for k in z.files}
 
 
+def touch_out(args):
+    """`--touch`: the food, then the touch's hand in the glove and every set, each in a process of its own, cut on
+    `TOUCH_HANDS_CANVAS` (or, `--loose`, the screen whole)."""
+    sets = run_sets() if not args.sets else [None if s == 'none' else s for s in args.sets.split(',')]
+    work = tempfile.mkdtemp(prefix='fpreins-')
+    shots = {'food': render_alone('touchfood', args.samples, work)}
+    for material in sets:
+        shots[material] = render_alone(f'touch:{material or "none"}', args.samples, work)
+        print(f'{material or "leather glove"}: touched', flush=True)
+    alpha = np.any([f[..., 3] > 0 for fs in shots.values() for f in fs.values()], axis=0)
+    rows, cols = np.nonzero(alpha)
+    h, w = alpha.shape
+    cw, ch = (w, h) if args.loose else TOUCH_HANDS_CANVAS
+    x0, y0 = w // 2 - cw // 2, h - ch
+    if cols.min() < x0 or cols.max() >= x0 + cw or rows.min() < y0:
+        raise ValueError(f'the touch reaches past its canvas: columns {cols.min()}..{cols.max()}, '
+                         f'from row {rows.min()}')
+    os.makedirs(args.out, exist_ok=True)
+    for what, frames in shots.items():
+        for key, f in frames.items():
+            name = f'TOUCHFOOD_{key}.png' if what == 'food' else f'TOUCHHAND_{key}{"_" + what if what else ""}.png'
+            stage.write_png(os.path.join(args.out, name), f[y0:y0 + ch, x0:x0 + cw])
+    print(f'touch: canvas {cw} x {ch}, from texel {x0}, {y0}, reaching from row {rows.min()}; {len(sets)} sets')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out')
@@ -288,10 +442,17 @@ def main():
     ap.add_argument('--raw', help='render the one `--what` named and keep its frames as raw arrays here')
     ap.add_argument('--what', default='')
     ap.add_argument('--bench', action='store_true', help="a bench wagon's lines (fpbench.py), each kind's")
+    ap.add_argument('--touch', action='store_true', help="the touch's hand and food (fptouch.py)")
+    ap.add_argument('--loose', action='store_true', help="with --touch: cut on the frames' reach (to measure it)")
     args = ap.parse_args()
     if args.raw:
         if args.what.startswith('bench:'):
             frames = render_bench_reins(args.what.split(':', 1)[1], args.samples)
+        elif args.what.startswith('touch:'):
+            material = args.what.split(':', 1)[1]
+            frames = render_touch(None if material == 'none' else material, args.samples)
+        elif args.what == 'touchfood':
+            frames = render_touch_food(args.samples)
         else:
             frames = render_reins(args.samples) if args.what == 'reins' else \
                 render_fists(None if args.what == 'none' else args.what, args.samples)
@@ -299,6 +460,9 @@ def main():
         return
     if not args.out:
         ap.error('--out is needed')
+    if args.touch:
+        touch_out(args)
+        return
     if args.bench:
         work = tempfile.mkdtemp(prefix='fpreins-')
         for kind in fpbench.KINDS:
