@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {
   claimVerdict,
   claimsWorked,
+  purseMoved,
+  CLAIM_KINDS,
   claimBookOf,
   claimValid,
   gainFrameOk,
@@ -19,6 +21,7 @@ import {
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 
 const KINDS = Object.freeze({
+  pile: { cap: () => 300, life: null, soft: true },
   misc: { cap: () => 50, life: null },
   chest: { cap: (/** @type {number} */ lv) => 100 * lv, life: 600 },
   relic: { cap: () => 5000, life: 0 },
@@ -120,6 +123,31 @@ test('claim book: the held clock carries the book, and a frame of claims is answ
   assert.equal(heldOf({ ...w.held, cb: 'junk' }).cb, undefined);
   const logged = claimsWorked(held, { cap: 2 }, [{ i: id(1), k: 'misc', c: 70 }], { level: 3, log: true }, KINDS);
   assert.deepEqual([logged.c, logged.flags], [70, { cap: 2, 'log-cap': 1 }]);
+});
+
+test('claim book: a soft kind gives the purse room and pays no coin, and the purse\'s room is spent by a rise and made by a fall', () => {
+  const held = { ...newHeld(), seconds: 1000 };
+  const w = claimsWorked(held, null, [{ i: id(1), k: 'pile', c: 500 }, { i: id(2), k: 'misc', c: 20 }, { i: id(1), k: 'pile', c: 500 }], { level: 3 }, KINDS);
+  assert.deepEqual([w.c, w.al, w.held.cb.rf], [20, 300, 300], 'the cap holds a soft kind too, and a claim asked twice gives room once');
+  assert.deepEqual(w.rs.map((r) => [r.c, r.why, r.again]), [[300, 'cap', undefined], [20, undefined, undefined], [0, undefined, true]]);
+  /** @type {[number | undefined, number, number | undefined, number][]} room before, the purse's move, room after, the rise left over */
+  const rows = [
+    [undefined, -60, 60, 0],
+    [60, -40, 100, 0],
+    [100, 30, 70, 0],
+    [70, 70, undefined, 0],
+    [70, 71, undefined, 1],
+    [undefined, 5000, undefined, 5000],
+    [50, 0, 50, 0],
+  ];
+  for (const [room, d, after, over] of rows) {
+    const m = purseMoved(room ? { rf: room } : null, d);
+    assert.deepEqual([m.book?.rf, m.over], [after, over], `${room} moved ${d}`);
+  }
+  assert.equal(purseMoved({ rf: 10, fv: ['a'] }, 10).book.fv[0], 'a', 'the rest of the book stands');
+  // the kinds the game names: each has a cap for a new character, and the soft ones are the ones own gold can come back through
+  for (const [k, rule] of Object.entries(CLAIM_KINDS)) assert.ok(rule.cap(1, {}) > 0, k);
+  assert.deepEqual(Object.keys(CLAIM_KINDS).filter((k) => CLAIM_KINDS[k].soft).sort(), ['sale', 'start', 'take', 'wager']);
 });
 
 test('claim book: a frame and its claims are held to their shapes, and flags to their bounds', () => {

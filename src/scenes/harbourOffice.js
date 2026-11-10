@@ -118,7 +118,7 @@ export function createHarbourOffice(deps) {
     if (ev?.type === 'berth' && typeof ev.port === 'string') berthed(ev);
     const r = L.contractEvent(ev);
     for (const c of r.done) {
-      deps.credit?.(c.pay);
+      deps.credit?.(c.pay, 'contract');
       deps.mid?.(`Contract done - ${c.title}. ${gold(c.pay)} paid by ${c.port?.name ?? c.crown}'s harbormaster.`, 5);
     }
     for (const c of r.done) if (c.kind === 'delivery') noteAct('cargo-delivered'); // QL11: a cargo delivered - its port's harbormaster paid it
@@ -458,7 +458,7 @@ export function createHarbourOffice(deps) {
     const c = L.raiseChart(id);
     if (!c) return 0;
     const g = cacheGold(c.seed, deps.level?.() ?? 1);
-    deps.credit?.(g);
+    deps.credit?.(g, 'take');
     return g;
   }
 

@@ -182,7 +182,7 @@
   {
     "name": "RVN11b-nothing-back",
     "file": "src/systems/revenant/revenant.js",
-    "old": "    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1); else addItem(player.items, it); }\n  }\n  r.took = [...(r.took ?? []), ...kept];",
+    "old": "    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1, { kind: 'told' }); else addItem(player.items, it); }\n  }\n  r.took = [...(r.took ?? []), ...kept];",
     "new": "  }\n  r.took = [...(r.took ?? []), ...kept];",
     "tests": [
       "test/systems/rvn11b_desert.test.js"
@@ -191,7 +191,7 @@
   {
     "name": "RVN11b-gold-a-piece",
     "file": "src/systems/revenant/revenant.js",
-    "old": "    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1); else addItem(player.items, it); }\n  }\n  r.took",
+    "old": "    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1, { kind: 'told' }); else addItem(player.items, it); }\n  }\n  r.took",
     "new": "    for (const it of back) addItem(player.items, it);\n  }\n  r.took",
     "tests": [
       "test/systems/rvn11b_desert.test.js"

@@ -299,7 +299,7 @@
   {
     "name": "OFFICE-cache-unpaid",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    deps.credit?.(g);\n    return g;",
+    "old": "    deps.credit?.(g, 'take');\n    return g;",
     "new": "    return g;",
     "tests": [
       "test/systems/naval/capttrade.test.js"

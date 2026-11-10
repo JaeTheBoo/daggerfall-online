@@ -134,7 +134,7 @@ export function bindDecorHouseFrom(host, player, say, refusal, mapId, buildingKe
       if (player) (player.items ??= []).push(it);
     },
     pay(n) {
-      if (player && Number.isSafeInteger(n) && n > 0) addGoldPieces(player, n);
+      if (player && Number.isSafeInteger(n) && n > 0) addGoldPieces(player, n, { kind: 'told' });
     }, // RPT1026-CHESTGOLD: the coins a settle landed
     say,
     refusal,

@@ -30,7 +30,10 @@ import { cardWorth } from '../net/card/cardWorthLaw.js';   // AUDIT CARDS-6 A6: 
 import { PATRON_COUNTER_MARK, COUNTER_PAID_MARK, COUNTER_VALUE_MARK } from '../net/patronLaw.js';   // AUDIT LW-II-2 S1: a stack keeps the counter's mark (the law imports nothing)
 import { isStolen, markStolen } from './stolenGoods.js';   // STOLEN-GOODS: a stolen piece stacks with stolen kin alone, and a split keeps the mark (a leaf)
 import { sameFoundMark, carryFoundMark } from './item/foundMark.js';
-import { gainTold } from './gainGate.js';   // gold in is claimed of the character's home   // AUDIT MEND-THIRD: a found stack keeps its mark
+import { gainTold } from './gainGate.js';   // gold in is claimed of the character's home
+
+/** Gold a player earned that is not coin in the purse, a sale paid as a letter of credit: claimed as coin is. */
+export const goldEarned = gainTold;   // AUDIT MEND-THIRD: a found stack keeps its mark
 
 /** DaggerfallUnityItem.IsEnchanted verbatim
  *  (DaggerfallUnityItem.cs:266-269): DERIVED from the enchantment
@@ -570,7 +573,7 @@ export function takeOneInto(entity, fromList, item) {
   const at = fromList.indexOf(item);
   if (at < 0) return null;
   fromList.splice(at, 1);
-  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1);
+  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, { kind: 'take' });
   else {
     entity.items = entity.items || [];
     addItem(entity.items, item); tellTaken(item);   // LOOT8: a piece taken into the pack - a body's bulk take, a peer's grant

@@ -329,7 +329,7 @@ export function createKetchClient(deps) {
     return Number.isFinite(h?.dist) ? h : null;
   };
   const takeSpoil = (p) => {
-    if (p.kind === 'gold') addGoldPieces(entity, p.gold);
+    if (p.kind === 'gold') addGoldPieces(entity, p.gold, { kind: 'spoil' });
     else if (p.item) addItem(entity.items, p.item);
   };
   const spoils = createSpoilsPool({

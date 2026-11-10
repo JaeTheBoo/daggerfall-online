@@ -829,7 +829,7 @@ import { SOUND } from '../systems/soundClips.js';
 import { createWeaponRig, autoBuildArms, armIdentityOf, armBuiltFor, armsReady, sheetHolderOf, prebuildArmsForSave } from '../combat/weapon/weaponRig.js';   // MWA1: the arms at boot; MWA3: the identity the arm should stand for, beside the one it does; MW-EARLY: and before the world is read
 import { weaponPoseOf, applyWeaponPose, playerMeleeCanHit, registerPlayerSwingListener } from '../combat/playerWeapon.js';   // HARD2c: the sheath+hand pair as ONE law, and SL-2's per-field merge with the mode host's live rig
 import { ArrowFlight, playerArrowHitFoe, shaftOnRelayBody } from '../combat/arrowFlight.js';   // C13: visible exterior arrows; AUDIT 39 (#64): and the shaft that LANDS
-import { addItem, addGoldPieces, isGoldPieces, spendAmmoFor, carriedWeight } from '../systems/inventory.js';
+import { addItem, addGoldPieces, goldEarned, isGoldPieces, spendAmmoFor, carriedWeight } from '../systems/inventory.js';
 import { guildCardRoll, guildNameOfFaction } from '../systems/card/cardSources.js';   // CARDS9: a guild quest's card
 import { mintIliacCard, iliacCardName } from '../systems/iliac/iliacItems.js';   // CARDS9: the card minted, and named as it is said
 import { storesIn, spendStore, mintStores } from '../systems/naval/navalStores.js';
@@ -2212,7 +2212,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         playerEntity.bankAccounts ??= createBankAccounts(BANK_REGION_COUNT);
         const region = _questRegionIndex() ?? 0;
         const bank = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, region)] ?? null;   // EMPIRE-ACCOUNT
-        return { gold: () => totalGoldAmount(playerEntity) + Math.max(0, bank?.accountGold ?? 0), pay: (n) => payUndoable(playerEntity, n, bank), credit: (n) => addGold(playerEntity, n), region: () => region };
+        return { gold: () => totalGoldAmount(playerEntity) + Math.max(0, bank?.accountGold ?? 0), pay: (n) => payUndoable(playerEntity, n, bank), credit: (n) => addGold(playerEntity, n, { kind: 'told' }), region: () => region };
       } })
     : null;
   setFirmamentBook(firmBook);
@@ -2230,9 +2230,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // MARKET-AUDIT: and its undo - exactly what it took back where it was (court.js deductGoldUndoable); a refusal's
       // `credit` of the whole cost turned letters and the bank's gold into purse coins
       pay: (n) => payUndoable(playerEntity, n, account),
-      credit: (n) => addGold(playerEntity, n),
+      credit: (n) => addGold(playerEntity, n, { kind: 'told' }),
       // collected: into that region's account, the purse where there is none (realmGoldLaw creditSave's `bank`)
-      bank: (n) => { if (account) account.accountGold = (Number.isFinite(account.accountGold) ? account.accountGold : 0) + n; else addGold(playerEntity, n); },
+      bank: (n) => { if (account) account.accountGold = (Number.isFinite(account.accountGold) ? account.accountGold : 0) + n; else addGold(playerEntity, n, { kind: 'told' }); },
     };
   } : null;
   const marketBook = params.has('online')
@@ -3604,7 +3604,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     deadAt: livingDeadAt,
     here: () => (playerSpawned && _mode() !== 'dungeon' ? state.worldCoords(walkMode ? player.pos : cam.pos) : null),   // AUDIT LW-II C5b: below, nowhere near a party; indoors at the building (an interior stands at its building's world matrix - a night at the inn the party lodges at is beside it)
     level: () => playerEntity.level ?? 1,
-    pay: (gold) => addGoldPieces(playerEntity, gold),
+    pay: (gold) => addGoldPieces(playerEntity, gold, { kind: 'contract' }),
     goldItem: (n) => goldStack(n),
     online: () => params.has('online'),
     // offline the escort travels on with the caravan to its next stop: the one clock moved as a journey moves it, the
@@ -8943,7 +8943,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     level: () => playerEntity.level ?? 1,
     gold: () => totalGoldAmount(playerEntity),
     pay: (n) => { deductGold(playerEntity, n); surfacePlayer(); },
-    credit: (n) => { addGold(playerEntity, n); surfacePlayer(); },
+    credit: (n, kind = 'sale') => { addGold(playerEntity, n, { kind }); surfacePlayer(); },
     say: (text, s) => townTalk.say(text, s),
     mid: (text, s) => setMidScreenText(text, s),
     notorietyOf: (crown) => naval?.notorietyOf?.(crown) ?? 0,
@@ -8963,7 +8963,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     day: () => Math.floor(worldMinutes() / 1440),
     gold: () => totalGoldAmount(playerEntity),
     pay: (n) => { deductGold(playerEntity, n); surfacePlayer(); },
-    credit: (n) => { addGold(playerEntity, n); surfacePlayer(); },
+    credit: (n) => { addGold(playerEntity, n, { kind: 'spoil' }); surfacePlayer(); },
     say: (text, s) => townTalk.say(text, s),
     mid: (text, s) => setMidScreenText(text, s),
   });
@@ -9182,8 +9182,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT SHIPYARDS L1-3: a sale the pack cannot carry as coin is paid as a letter of credit - the trade window's test
     // on the live pack and ceiling (sellProceeds), the letter at the front of the pack as the counter puts one
     credit: (n) => {
-      if (sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit') (playerEntity.items ??= []).unshift(letterOfCredit(n));
-      else addGold(playerEntity, n);
+      if (sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit') { (playerEntity.items ??= []).unshift(letterOfCredit(n)); goldEarned(playerEntity, n, { kind: 'sale' }); }
+      else addGold(playerEntity, n, { kind: 'sale' });
       surfacePlayer();
     },
     canCarry: (item) => planTake(item, { bag: (playerEntity.items ??= []), entity: playerEntity, dryRun: true }).ok,   // AUDIT SHIPYARDS L1-4: the counter's carry gate
@@ -10461,7 +10461,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     notice: (lines) => { for (const l of lines) townTalk.say(l); },
     sound: arenaSound, drawHud: (m, o) => drawArenaHud(m, { ...o, hidden: !!o?.hidden || !hudRenderEnabled() }),   // AUDIT PRE-MERGE 1003 U8: the HUD's toggle (F10) takes the versus bar, the crowd's meter and the stands' presses with every other HUD surface (ui/hud/hud.js)
     renderer, getTexture, uploadRecordFrame,
-    pay: (g) => addGold(playerEntity, g),
+    pay: (g) => addGold(playerEntity, g, { kind: 'contract' }),
     heal: arenaHeal,
     crime: () => { setCrimeCommitted(playerEntity, CRIMES.Assault); _crimeResponse(); },   // the watch for a brawler, by the street's own law
     gameMinutes: () => worldMinutes(),   // ARENA3: the season a ladder bout's points go to, the laurel, the Records page
@@ -14361,7 +14361,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function arenaRefund(gold) {
     playerEntity.bankAccounts ??= createBankAccounts(BANK_REGION_COUNT);
     const a = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, ARENA_REGION)] ?? null;
-    if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold);
+    if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold, { kind: 'told' });
   }
   function moveArenaDeed() {
     try {
@@ -17837,7 +17837,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // PLUS letters of credit - which is what deductGold then spends.
     getTotalGold: () => totalGoldAmount(playerEntity),
     deductGold: (n) => deductGold(playerEntity, n),
-    addGold: (n) => addGold(playerEntity, n),
+    addGold: (n) => addGold(playerEntity, n, { kind: 'quest' }),
     addHUDText: (t) => townTalk.say(t),
     // The tokens arrive ALREADY expanded and already chunked - the
     // read moved back to queue time where Quest.cs:785 does it.
@@ -19947,7 +19947,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
           // GUILD-LETTER (FIELD BUGS 2026-09-30): a withdrawal the pack cannot carry as coin is paid as a letter of credit -
           // the trade window's test on the live pack and ceiling (sellProceeds; the bank's weight gate reads the same two),
           // and the letter the service writes on a realm record, at the front of the pack as the game puts one
-          credit: (n, { letter = false } = {}) => { if (letter) (playerEntity.items ??= []).unshift(realmLetterOfCredit(n)); else addGold(playerEntity, n); },
+          credit: (n, { letter = false } = {}) => { if (letter) (playerEntity.items ??= []).unshift(realmLetterOfCredit(n)); else addGold(playerEntity, n, { kind: 'told' }); },
           paper: (n) => sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit',
           region: () => _questRegionIndex() ?? 0,   // REALM P2.2: the account the record pays from is this one
         };
@@ -21598,7 +21598,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     mine: (rec) => remainsMine(rec, wildSelf(social, appStorage()), online?.id ?? null, _wildMine?.r ?? null),   // WILD-REMAINS-LOSS: by the fallen's account, never by who carried the deposit
     pack: () => (playerEntity.items ??= []),
     mint: (list) => validLootList(list),
-    addItem: (list, item) => (isGoldPieces(item) ? addGoldPieces(playerEntity, item.stackCount ?? 1) : addItem(list, item)),   // WILD GOLD: coin goes to the purse
+    addItem: (list, item) => (isGoldPieces(item) ? addGoldPieces(playerEntity, item.stackCount ?? 1, { kind: 'told' }) : addItem(list, item)),   // WILD GOLD: coin goes to the purse
     unpurse: (n) => { const h = playerEntity.goldPieces ?? 0; const t = Math.min(h, n); playerEntity.goldPieces = h - t; return t; },   // WILD GOLD: a take the window already put in the purse
     stacksWith: (a, b) => stacksWith(a, b),
     unequip: (item) => { if (isEquipped(item)) unequipItem(playerEntity, item); },
@@ -21921,7 +21921,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  dungeon context's door as any foe's blow is. */
   /** WB5: a spoil into the pack - the gold to the purse, an item to the items (the one door the spew, the gather and
    *  a crash's recovery all take). */
-  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold); else if (p.item) addItem(playerEntity.items, p.item); };
+  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold, { kind: 'spoil' }); else if (p.item) addItem(playerEntity.items, p.item); };
   /** WB12c: a breach's spoil into the pack - and the first ember brings On the Burning Doors (systems/breachBook.js).
    *  SERPENT-SET: a serpent's hoard pays the gate's embers too, and takes its spoils by this door - a first ember won at
    *  sea brings the book as a breach's does. */

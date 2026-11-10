@@ -398,7 +398,7 @@
   {
     "name": "HOMEREVIEW-DECOR-sale-into-purse",
     "file": "src/systems/decor/decorActs.js",
-    "old": "    if (account) account.accountGold += gold;\n    else addGold(entity, gold);",
+    "old": "    if (account) account.accountGold += gold;\n    else addGold(entity, gold, { kind: 'told' });",
     "new": "    addGold(entity, gold);",
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"

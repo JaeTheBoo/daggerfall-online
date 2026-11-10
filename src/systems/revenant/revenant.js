@@ -1578,7 +1578,7 @@ function splitPack(player, r) {
     value: itemValueOf, isGold: (it) => isGoldPieces(it) || !revenantMayTake(it), room: TOOK_MAX - (r.took?.length ?? 0) });
   if (player) {
     player.items ??= [];
-    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1); else addItem(player.items, it); }
+    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1, { kind: 'told' }); else addItem(player.items, it); }
   }
   r.took = [...(r.took ?? []), ...kept];
   return { kept, back };

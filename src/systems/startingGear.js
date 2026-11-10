@@ -212,6 +212,6 @@ export function assignStartingEquipment(entity, opts = {}) {
 /** `playerEntity.GoldPieces += 100` (ItemHelper.cs:1354), verbatim
  *  since E4: the counter, not a Currency stack in the bag. */
 export function addStartingGold(entity, amount = STARTING_GOLD) {
-  addGoldPieces(entity, amount);
+  addGoldPieces(entity, amount, { kind: 'start' });
   return entity;
 }

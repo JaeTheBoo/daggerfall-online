@@ -282,7 +282,7 @@ export function releaseRevenant(id) {
 function handBack(items) {
   _player.items ??= [];
   for (const it of items) {
-    if (isGoldPieces(it)) addGoldPieces(_player, it.stackCount ?? 1);
+    if (isGoldPieces(it)) addGoldPieces(_player, it.stackCount ?? 1, { kind: 'told' });
     else addItem(_player.items, it);
   }
 }

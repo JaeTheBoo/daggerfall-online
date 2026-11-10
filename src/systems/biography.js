@@ -159,7 +159,7 @@ export function applyBiographyEffect(entity, effect, { rolls = Math.random } = {
     // port's own (Ledger A): DFU double-negates the already-signed
     // TryParse result and so ADDS on `-`; the port subtracts, clamped
     // at zero the way DFU's own next line clamps.
-    if (arg[0] === '+') addGoldPieces(entity, Math.abs(v));
+    if (arg[0] === '+') addGoldPieces(entity, Math.abs(v), { kind: 'start' });
     else if (arg[0] === '-') entity.goldPieces = Math.max(0, goldPiecesOf(entity) - Math.abs(v));
     return 'gold';
   }

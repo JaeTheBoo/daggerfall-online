@@ -48,7 +48,7 @@ export function bankPurseOf(entity) {
     gold: () => goldAmount(entity),
     totalGold: () => totalGoldAmount(entity),
     deductGold: (/** @type {number} */ n) => deductGold(entity, n),
-    addGold: (/** @type {number} */ n) => addGold(entity, n),
+    addGold: (/** @type {number} */ n) => addGold(entity, n, { kind: 'told' }),
     wagonGold: () => wagonStack()?.stackCount ?? 0,
     takeWagonGold: (/** @type {number} */ n) => {
       const st = wagonStack();

@@ -368,7 +368,7 @@ export function createBountyHost(deps) {
     packs.delete(id);
     const entity = deps.entity();
     const item = mintBountyItem(posting.level, { rolls });
-    addGoldPieces(entity, posting.gold);
+    addGoldPieces(entity, posting.gold, { kind: 'bounty', key: id });
     if (Array.isArray(entity?.items)) addItem(entity.items, item);
     // REP4 (Mac: "Earn it + faster drift" - regional contracts): the board's region thinks better of the hunter who
     // cleared its road - two points of its law (standing.js rewardContract), said by the law's own notice

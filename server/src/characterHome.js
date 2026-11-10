@@ -803,7 +803,7 @@ export class Character {
       h.flags = w.flags;
       const told = w.c > 0 ? this._change(o, { c: w.c }) : null;
       o.pc += w.c;
-      if (told || flagged) {
+      if (told || flagged || w.al > 0) {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
@@ -1479,15 +1479,15 @@ export class Character {
 
   /**
    * The purse held to the home's count (claimBook.js). A checkpoint's gold, coin and paper together, may fall freely
-   * and may rise only by what the home paid: `had` is the home's gold before it. Gold that fell a short while ago may
-   * come back (purseMoved). Gold past that is counted as a flag. Where the rules are held it comes off the page's save
+   * and may rise only by what the home paid: `had` is the home's gold before it. Gold that fell before may come back,
+   * and a soft kind's claim gives room (purseMoved). Gold past that is counted as a flag. Where the rules are held it comes off the page's save
    * as a numbered change, coin first, which is answered.
    * @param {any} h @param {any} paged @param {number} had @param {string} mode
    */
   _purse(h, paged, had, mode) {
     const now = countGold(paged);
     const held = heldOf(h.heldClock) ?? newHeld();
-    const moved = purseMoved(held.cb ?? null, now.c + now.p - had, held.seconds);
+    const moved = purseMoved(held.cb ?? null, now.c + now.p - had);
     const clock = { ...held };
     delete clock.cb;
     h.heldClock = moved.book ? { ...clock, cb: moved.book } : clock;

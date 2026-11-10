@@ -181,6 +181,26 @@ test('gain gate: a frame that never went is asked again by the same ids and paid
   assert.equal(page.sent, 1);
 });
 
+test('gain gate: a named source is paid to its own cap, and a soft kind\'s gold stands until the save settles it', async () => {
+  const { home, entity, checkpoint, settled } = await stood('on');
+  addGoldPieces(entity, 900, { kind: 'quest' });
+  await settled();
+  assert.equal(entity.goldPieces, 1000, 'a quest\'s gold is paid whole');
+  // a pile taken: within the cap the home gives the purse room, and the save keeps it
+  addGoldPieces(entity, 2500, { kind: 'take' });
+  await settled();
+  assert.equal(entity.goldPieces, 3500);
+  assert.equal((await checkpoint()).goldPieces, 3500);
+  assert.equal(home.held.flags ?? null, null);
+  // past the cap the gold still shows, and the save cuts what no room covers
+  addGoldPieces(entity, 9000, { kind: 'take' });
+  await settled();
+  assert.equal(entity.goldPieces, 12500, 'shown until the save');
+  assert.equal((await checkpoint()).goldPieces, 3500 + 3000, 'the cap at level 1 is 3000');
+  assert.equal(entity.goldPieces, 6500);
+  assert.deepEqual(home.held.flags, { cap: 1, purse: 1 });
+});
+
 test('gain gate: with the door off the gold stands as written; under log every claim is paid whole', async () => {
   const off = await stood(null);
   addGoldPieces(off.entity, 500);

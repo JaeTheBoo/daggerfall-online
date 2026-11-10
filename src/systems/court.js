@@ -402,7 +402,7 @@ export function deductGoldUndoable(player, amount) {
   const undo = () => {
     if (undone) return;
     undone = true;
-    if (coins > 0) addGoldPieces(player, coins);
+    if (coins > 0) addGoldPieces(player, coins, { kind: 'told' });
     const pack = (player.items ??= []);
     for (const [it, back] of spent) {
       if (pack.includes(it)) it.value = (it.value ?? 0) + back;

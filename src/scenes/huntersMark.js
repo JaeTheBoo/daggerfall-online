@@ -211,7 +211,7 @@ export function createHuntersMark(deps) {
   }
   function pay(/** @type {any} */ p) {
     const entity = deps.entity();
-    addGoldPieces(entity, p.gold);
+    addGoldPieces(entity, p.gold, { kind: 'bounty', key: p.id });
     giveTrophy(entity, p.foe, { nameIndex: p.nameIndex, day: Math.floor(wallNow() / 86_400_000) });
     deps.hunt?.saved?.();
     const region = deps.regionAt?.(p.town.px, p.town.py);

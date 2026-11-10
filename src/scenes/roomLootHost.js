@@ -546,7 +546,7 @@ export function createRoomLoot(host) {
   function roomGive(item, n) {
     if (n <= 0) return;
     if (!notCarried([item])?.length) return;   // AUDIT AUTO-HOLD: never a piece I carry - a second of it is a copy, my own locked with it (systems/peerWord.js)
-    if (isGoldPieces(item)) { addGoldPieces(playerEntity, n); return; }
+    if (isGoldPieces(item)) { addGoldPieces(playerEntity, n, { kind: 'told' }); return; }
     addItem((playerEntity.items ??= []), Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item);
   }
   /** THE TAKES AND THE PUTS a room container's list shows since its last compose, read against what it held then. A

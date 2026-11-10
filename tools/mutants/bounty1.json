@@ -83,7 +83,7 @@
   {
     "name": "BOUNTY1-10-the-purse-is-never-paid",
     "file": "src/scenes/bountyHost.js",
-    "old": "    addGoldPieces(entity, posting.gold);\n",
+    "old": "    addGoldPieces(entity, posting.gold, { kind: 'bounty', key: id });\n",
     "new": "",
     "tests": [
       "test/systems/bounty1.test.js"

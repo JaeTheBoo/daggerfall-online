@@ -354,7 +354,7 @@ export function pickpocket(
     if (!dice100(33, rolls())) {
       // Dice100.FailedRoll(33)
       const gold = Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
-      addGoldPieces(player, gold); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
+      addGoldPieces(player, gold, { kind: 'pick' }); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
       // CG2: PlayerActivate.cs:1641's TallyCrimeGuildRequirements(true,
       // 1) - the pinched purse counts toward the Thieves Guild's ten.
       // Only the arm that actually TOOK something tallies: the 33%

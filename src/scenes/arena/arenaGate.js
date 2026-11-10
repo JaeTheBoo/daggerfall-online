@@ -409,7 +409,7 @@ export function createArenaGate(deps) {
         const r = collectWinnings(league().book);
         setBook(r.book);
         if (r.gold > 0) {
-          addGold(P, r.gold);
+          addGold(P, r.gold, { kind: 'wager' });
           say(B.paid(r.gold));
         }
       } else if (a === 'back0' || a === 'back1') {

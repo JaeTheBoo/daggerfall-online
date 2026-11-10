@@ -21,17 +21,28 @@ export const FLAG_KINDS_MAX = 16;
 export const FLAG_RE = /^[a-z-]{1,24}$/;
 /** The gains the home answers in one minute. */
 export const GAINS_PER_MINUTE = 120;
-/** How many held seconds gold that left the purse may come back without a claim: an undone payment, a pile picked up again. */
-export const FALL_BACK_SECONDS = 600;
+/** The most the purse's room to rise holds. */
+export const ROOM_MOST = 1_000_000_000_000;
 
 /**
  * The kinds of gain. `cap(level, claim)` is the most coin one claim is paid. `life` says how its key is spent: null
- * takes no key, 0 keeps the key for good, and a number keeps it that many held seconds.
- * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null }>>}
+ * takes no key, 0 keeps the key for good, and a number keeps it that many held seconds. A `soft` kind's gold may be
+ * the player's own coming back (a pile picked up, a stake returned, a sale paid in paper): the home tells no change
+ * for it and gives the purse room to rise instead, which the next checkpoint settles. The caps are first measures.
+ * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null, soft?: boolean }>>}
  */
 export const CLAIM_KINDS = Object.freeze({
   // a source nobody named: small, and bounded by the hour alone
   misc: { cap: () => 50, life: null },
+  quest: { cap: () => 30_000, life: null },
+  bounty: { cap: (lv) => 2_000 + 1_000 * lv, life: 86_400 },
+  contract: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
+  spoil: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
+  pick: { cap: (lv) => 100 + 50 * lv, life: null },
+  take: { cap: (lv) => 2_000 + 1_000 * lv, life: null, soft: true },
+  sale: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
+  wager: { cap: (lv) => 20_000 + 10_000 * lv, life: null, soft: true },
+  start: { cap: () => 20_000, life: null, soft: true },
 });
 
 /** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */
@@ -58,8 +69,8 @@ export function keyOf(kind, key) {
 /**
  * The book: `pk` the keys paid until a held second, `fv` the keys paid for good, `ri` the newest claims paid (id and
  * coin), and `g` the coin gained in thousandths (`[spent, at]`), which drains at the hour's pace from held second `at`.
- * `rf` is gold that left the purse and may come back (`[amount, at]`, purseMoved).
- * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number], rf?: [number, number] }} ClaimBook
+ * `rf` is the room the purse has to rise with no change told (purseMoved).
+ * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number], rf?: number }} ClaimBook
  */
 
 /** `v` as a claim book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {ClaimBook | null} */
@@ -80,8 +91,7 @@ export function claimBookOf(v) {
   if (ri.length) out.ri = ri.map((e) => [e[0], e[1]]);
   const g = o.g;
   if (Array.isArray(g) && g.length === 2 && count(g[0]) && count(g[1]) && g[0] > 0) out.g = [g[0], g[1]];
-  const rf = o.rf;
-  if (Array.isArray(rf) && rf.length === 2 && count(rf[0]) && count(rf[1]) && rf[0] > 0) out.rf = [rf[0], rf[1]];
+  if (count(o.rf) && /** @type {number} */ (o.rf) > 0) out.rf = Math.min(/** @type {number} */ (o.rf), ROOM_MOST);
   return Object.keys(out).length ? out : null;
 }
 
@@ -170,18 +180,18 @@ export function claimVerdict(book, claim, { level, seconds, log = false }, kinds
 }
 
 /**
- * The book after a checkpoint whose gold moved by `d` at held second `seconds`. Gold that fell is kept for
- * FALL_BACK_SECONDS and may come back; a rise spends what is kept. Answers the book and the rise nothing covers.
- * @param {ClaimBook | null} book @param {number} d @param {number} seconds
+ * The book after a checkpoint whose gold moved by `d`. Gold that fell gives the purse that much room to rise again:
+ * a payment undone, a pile put down and picked up. The page says its own falls, so the room is worth no more than a
+ * cost it could have left unpaid. A rise spends the room. Answers the book and the rise no room covers.
+ * @param {ClaimBook | null} book @param {number} d
  */
-export function purseMoved(book, d, seconds) {
+export function purseMoved(book, d) {
   const b = claimBookOf(book) ?? {};
-  const [was, at] = b.rf ?? [0, seconds];
-  const live = seconds - at < FALL_BACK_SECONDS ? was : 0;
-  const back = d > 0 ? Math.min(d, live) : 0;
-  const left = d > 0 ? live - back : live - d;
+  const room = b.rf ?? 0;
+  const back = d > 0 ? Math.min(d, room) : 0;
+  const left = d > 0 ? room - back : room - d;
   const { rf: _rf, ...rest } = b;
-  return { book: claimBookOf(left > 0 ? { ...rest, rf: [left, d < 0 ? seconds : at] } : rest), over: d > 0 ? d - back : 0 };
+  return { book: claimBookOf(left > 0 ? { ...rest, rf: left } : rest), over: d > 0 ? d - back : 0 };
 }
 
 /** `v` as flags, a fresh copy: a count past 0 by name, or null when there is none. @param {unknown} v @returns {Record<string, number> | null} */
@@ -206,9 +216,9 @@ export function flagsLess(flags, sent) {
 }
 
 /**
- * A frame's claims answered in order on held clock `held`: the clock after with its book, the coin they pay together,
- * each claim's answer (`{ i, c }`, with `why` or `again`), and `flags` with a count for each rule that spoke. A rule
- * that would have spoken under `log` is counted as `log-` and its name.
+ * A frame's claims answered in order on held clock `held`: the clock after with its book, the coin they pay together
+ * (`c`), the room the soft kinds give the purse (`al`, already in the book), each claim's answer (`{ i, c }`, with
+ * `why` or `again`), and `flags` with a count for each rule that spoke, `log-` and its name where it only watched.
  * @param {any} held @param {unknown} flags @param {{ i: string, k: string, key?: string, c: number }[]} claims
  * @param {{ level: number, log?: boolean }} at @param {typeof CLAIM_KINDS} [kinds]
  */
@@ -216,14 +226,17 @@ export function claimsWorked(held, flags, claims, { level, log = false }, kinds 
   let book = claimBookOf(held?.cb);
   let out = flagsOf(flags);
   let c = 0;
+  let al = 0;
   const rs = [];
   for (const claim of claims) {
     const v = claimVerdict(book, claim, { level, seconds: held?.seconds ?? 0, log }, kinds);
     book = v.book;
-    c += v.c;
+    if (Object.hasOwn(kinds, claim.k) && kinds[claim.k].soft === true) al += v.c;
+    else c += v.c;
     if (v.why) out = flagsWith(out, log ? `log-${v.why}` : v.why);
     rs.push({ i: claim.i, c: v.c, ...(v.why ? { why: v.why } : {}), ...(v.again ? { again: /** @type {true} */ (true), was: v.was } : {}) });
   }
+  if (al > 0) book = claimBookOf({ ...(book ?? {}), rf: (book?.rf ?? 0) + al });
   const { cb: _was, ...rest } = held ?? {};
-  return { held: book ? { ...rest, cb: book } : rest, flags: out, c, rs };
+  return { held: book ? { ...rest, cb: book } : rest, flags: out, c, al, rs };
 }

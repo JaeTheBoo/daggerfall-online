@@ -13,7 +13,7 @@ export function giveNavalItems(items, boat, entity, { force = false } = {}) {
   let over = 0;
   for (const item of items) {
     if (isGoldPieces(item)) {
-      addGoldPieces(entity, item.stackCount ?? 1);
+      addGoldPieces(entity, item.stackCount ?? 1, { kind: 'take' });
       continue;
     }
     const plan = planTake(item, { bag: entity.items, entity, dryRun: true });

@@ -847,8 +847,8 @@
   {
     "name": "KG3-H-pay",
     "file": "src/scenes/gambitTableGame.js",
-    "old": "    if (gold.pay > 0) addGold(d.entity, gold.pay);",
-    "new": "    if (gold.pay < 0) addGold(d.entity, gold.pay);",
+    "old": "    if (gold.pay > 0) addGold(d.entity, gold.pay, { kind: 'wager' });",
+    "new": "    if (gold.pay < 0) addGold(d.entity, gold.pay, { kind: 'wager' });",
     "tests": [
       "test/systems/kg3_host.test.js"
     ]

@@ -38,7 +38,7 @@
   {
     "name": "AUDIT-A5-the-pack-destroyed",
     "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "  for (const it of items) {\n    if (isGoldPieces(it)) addGoldPieces(_player, it.stackCount ?? 1);\n    else addItem(_player.items, it);\n  }",
+    "old": "  for (const it of items) {\n    if (isGoldPieces(it)) addGoldPieces(_player, it.stackCount ?? 1, { kind: 'told' });\n    else addItem(_player.items, it);\n  }",
     "new": "  void items;",
     "tests": [
       "test/systems/revenant/revenant_audit.test.js"

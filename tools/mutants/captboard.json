@@ -443,7 +443,7 @@
   {
     "name": "OFFICE-done-unpaid",
     "file": "src/scenes/harbourOffice.js",
-    "old": "      deps.credit?.(c.pay);\n      deps.mid?.(`Contract done - ${c.title}. ${gold(c.pay)} paid by ${c.port?.name ?? c.crown}'s harbormaster.`, 5);",
+    "old": "      deps.credit?.(c.pay, 'contract');\n      deps.mid?.(`Contract done - ${c.title}. ${gold(c.pay)} paid by ${c.port?.name ?? c.crown}'s harbormaster.`, 5);",
     "new": "      deps.mid?.(`Contract done - ${c.title}. ${gold(c.pay)} paid by ${c.port?.name ?? c.crown}'s harbormaster.`, 5);",
     "tests": [
       "test/systems/naval/captboard.test.js"

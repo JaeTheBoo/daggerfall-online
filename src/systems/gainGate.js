@@ -3,7 +3,7 @@
 // it shows at once, and is claimed of the character's home. The home's answer carries the coin it paid as a numbered
 // change, and the page then takes its own count off: the purse ends at what the home paid. A save leaves out the
 // gold whose answer has not come (gainPending). With no home, or its door off, the gold stands as it was written.
-import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE } from '../net/realm/claimBook.js';
+import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE, CLAIM_KINDS } from '../net/realm/claimBook.js';
 
 /** How long before claims that did not go are sent again, doubling to the most. */
 export const GAIN_RETRY_MS = 2_000;
@@ -101,13 +101,14 @@ async function flush(g) {
       for (const c of cs) g.pending.delete(c.i);
       continue;
     }
-    // the home's change has put its coin in the purse (realmHome.js takeChange): the page's own count comes off
+    // the home's change has put its coin in the purse (realmHome.js takeChange): the page's own count comes off. A
+    // soft kind's gold stands as written: the home told no change for it, and the next checkpoint settles it
     let off = 0;
     for (const a of Array.isArray(r.rs) ? r.rs : []) {
       const c = g.pending.get(a?.i);
       if (!c) continue;
       g.pending.delete(c.i);
-      off += c.c;
+      if (!(Object.hasOwn(CLAIM_KINDS, c.k) && CLAIM_KINDS[c.k].soft === true)) off += c.c;
     }
     for (const c of cs) g.pending.delete(c.i);
     if (off) g.entity.goldPieces = Math.max(0, (g.entity.goldPieces ?? 0) - off);
