@@ -14,9 +14,11 @@ import { convertTile } from '../terrain/terrainSurface.js';
 import { natureCleared, NATURE_CLEARANCE } from '../terrain/terrainNature.js';
 import { DIRT, WATER } from '../terrain/terrainTiles.js';
 
-/** A trail's way in: how far it reaches (a way in's), and how far from the trail's tip it may cross the clearing's bare
- *  ground outside the town's outline (the clearing's width and two), so it crosses to the town and never runs round it. */
-export const TRAIL_IN = Object.freeze({ reach: WAY_IN.reach, cross: NATURE_CLEARANCE + 2 });
+/** A trail's way in: how far it reaches (a way in's); how near a cleared tile a trail's tile is its tip (a trail's last
+ *  tile can stand a tile short of the clearing, the tile between it and the clearing half the trail's art); and how far
+ *  from its tip it may cross bare ground outside the town's outline (the clearing's width and two), so it crosses to the
+ *  town and never runs round it. */
+export const TRAIL_IN = Object.freeze({ reach: WAY_IN.reach, tip: 2, cross: NATURE_CLEARANCE + 2 });
 
 const SIDE = 128,
   CORNERS = 129;
@@ -64,6 +66,15 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
   const paving = (/** @type {number} */ i) => tilemap[i] !== 0xff && ROAD_RECORDS.includes(tilemap[i] & 0x3f);
   // a road or a way in on the town's ground or its clearing
   const road = (/** @type {number} */ i) => !!paths[i] && !trail(i) && dry(i) && (!!cleared[i] || !!ground[i]);
+  /** Whether a tile within `reach` tiles of `i` (each way) is one `test` says. */
+  const near = (/** @type {number} */ i, /** @type {number} */ reach, /** @type {(j: number) => boolean} */ test) => {
+    const x = i % SIDE,
+      y = (i - x) / SIDE;
+    for (let dy = -reach; dy <= reach; dy++)
+      for (let dx = -reach; dx <= reach; dx++)
+        if (x + dx >= 0 && y + dy >= 0 && x + dx < SIDE && y + dy < SIDE && test(x + dx + (y + dy) * SIDE)) return true;
+    return false;
+  };
   const around = (/** @type {number} */ i, /** @type {(j: number) => void} */ each) => {
     const x = i % SIDE,
       y = (i - x) / SIDE;
@@ -89,11 +100,12 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
     if (tiles.length >= WAY_IN.street) for (const i of tiles) street[i] = 1;
   }
   const goal = (/** @type {number} */ i) => !!street[i] || road(i);
-  // the clearing's bare ground outside the outline is crossed near the trail's own tip alone
+  // bare ground outside the outline is crossed near the trail's own tip alone
   const approach = new Uint32Array(SIDE * SIDE);
   let stamp = 0;
   // a way in's law (waysIn.js): the town's ground at 1, its paving at GATE_ROAD.paved, its outline's bare ground at
-  // WAY_IN.outline and the clearing's at WAY_IN.margin; the trail itself walked; any other road, and water, never
+  // WAY_IN.outline and the bare ground about the trail's tip at WAY_IN.margin; the trail itself walked; any other road,
+  // and water, never
   const cost = (/** @type {number} */ i) => {
     if (blocked[i]) return Infinity;
     if (goal(i)) return GATE_ROAD.paved;
@@ -101,7 +113,7 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
     if (paths[i] || !dry(i)) return Infinity;
     if (tilemap[i] !== 0) return !ground[i] ? Infinity : paving(i) ? GATE_ROAD.paved : 1;
     if (ground[i]) return WAY_IN.outline;
-    return cleared[i] && approach[i] === stamp ? WAY_IN.margin : Infinity;
+    return approach[i] === stamp ? WAY_IN.margin : Infinity;
   };
   const worn = new Uint8Array(CORNERS * CORNERS);
   const wear = (/** @type {number} */ i) => {
@@ -133,11 +145,7 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
           tiles.push(j);
         }
       });
-    const tips = tiles.filter((i) => {
-      let edge = false;
-      around(i, (j) => (edge ||= !!cleared[j]));
-      return edge;
-    });
+    const tips = tiles.filter((i) => near(i, TRAIL_IN.tip, (j) => !!cleared[j]));
     if (!tips.length) continue;
     stamp++;
     for (const tip of tips) {
