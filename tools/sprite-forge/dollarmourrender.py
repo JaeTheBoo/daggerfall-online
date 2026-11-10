@@ -2,7 +2,7 @@
 forge's body in the fitted pose and each piece rendered alone over the whole doll canvas, the body and the bare hands
 held out so only what lies before them shows, seen square from the front and lit from the upper left as Daggerfall's
 doll is, then warped onto the doll's outline (`warp_field`). Its metal is rendered grey and graded share for share onto
-the shading of the doll's own records of the set, then laid on the metal band's steps for the game to dye (`finish`).
+the shading of the doll's own records of that piece, then laid on the metal band's steps for the game to dye (`finish`).
 Each of the piece's records is cut from that canvas at its own box, so it stands where Daggerfall's stands."""
 import base64
 import math
@@ -23,10 +23,10 @@ def class_of(name):
 SHARES = np.array([0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5])
 
 
-def share_grade(lum, target, source=None):
+def share_grade(lum, target):
     """`lum` share for share onto `target`'s values: its darkest texels as dark as the target's darkest share, its
-    brightest as bright as its brightest. The shares are `source`'s where given (every piece of the set at once)."""
-    src = np.percentile(lum if source is None else source, SHARES) + np.arange(len(SHARES)) * 1e-3
+    brightest as bright as its brightest."""
+    src = np.percentile(lum, SHARES) + np.arange(len(SHARES)) * 1e-3
     return np.interp(lum, src, np.percentile(target, SHARES))
 
 
@@ -99,25 +99,7 @@ def clean_ids(pic, ids):
     return unsliver(ids, on)
 
 
-def pool_of(pieces, material):
-    """The tones of every piece of a set at once, by class (`finish`'s `pool`): one grade for the whole set, so a fist
-    lit as the chest is takes the chest's step, where a piece graded alone sends its one lit fist to the band's top."""
-    import armour
-    pool = {}
-    for pic, ids in pieces:
-        ids = clean_ids(pic, ids)
-        on = pic[..., 3] > 0
-        lum = pic[..., :3].astype(np.float64).mean(axis=2)
-        for k, cls in enumerate(CLASSES):
-            if cls == 'other' or (cls == 'leather' and armour.STYLE[material].get('kind') != 'leather'):
-                continue
-            m = on & (ids == k + 1)
-            if m.any():
-                pool.setdefault(cls, []).append(_tone(lum, m))
-    return {cls: np.concatenate(v) for cls, v in pool.items()}
-
-
-def finish(pic, ids, material, target, pool=None):
+def finish(pic, ids, material, target):
     """A piece's render graded as Daggerfall shades the piece (`targets`): plate share for share onto its plate records'
     band, mail onto its chain records', a leather set's leather onto its leather records' light, keeping its hue. A set
     graded in its own colours (armour.py `SET_GRADE`'s ramps: elven gold, dwarven bronze, daedric black) lays that light
@@ -158,12 +140,10 @@ def finish(pic, ids, material, target, pool=None):
             out[m, :3] = _relit(shown[m], seen[m], want)
             continue
         tone = _tone(lum, m)
-        source = (pool or {}).get(cls)
-        source = tone if source is None else source
-        graded = share_grade(tone, target[cls], source)
+        graded = share_grade(tone, target[cls])
         # its texture laid back as far as the grade stretches the light there, so a rim finer than a texel adds a step,
         # never leaps to the band's top (a dark dye's palest greys, which read as stitching)
-        at = np.percentile(source, SHARES)
+        at = np.percentile(tone, SHARES)
         slope = np.gradient(np.percentile(target[cls], SHARES)) / np.maximum(np.gradient(at), 1.0)
         want = graded + TONE[1] * np.interp(tone, at, slope) * (lum[m] - tone)
         if 'ramp' in mine:   # its own colours, the classic's light laid across the ramp's own run, darkest to brightest
@@ -377,6 +357,14 @@ def _ids(obs):
     return np.where(pic[..., 3] > 0, k, 0)
 
 
+def facing(pose):
+    """`pose` with its head square to the camera: Daggerfall's doll turns its body and looks straight at the viewer,
+    its face drawn full on, so a helm on the head shows its face full on too, its visor over the doll's face."""
+    W = pose.world()
+    pose.quat['head'] = W['neck'].to_quaternion().inverted()
+    return pose
+
+
 def wear(gender, material, f):
     """The fitted body wearing `material`'s set, posed and widened as fitted: (the dressed body, its pieces)."""
     import bpy
@@ -393,7 +381,7 @@ def wear(gender, material, f):
     if style.get('kind', 'plate') == 'plate':   # a mail glove under the plates, as the first-person gauntlet's
         style = {**style, 'glove': 'mail'}   # (fparmour.py): Daggerfall's doll draws a plate set's fist all metal
     A.covers = armour.gauntlet_hands(A.hands, mat, style)
-    A.place(rig.Pose(rot={j: tuple(v) for j, v in f['rot'].items()}, yaw=f['yaw']), {'fist': {'L': True, 'R': True}})
+    A.place(facing(rig.Pose(rot={j: tuple(v) for j, v in f['rot'].items()}, yaw=f['yaw'])), {'fist': {'L': True, 'R': True}})
     by = _pieces(A, skins)
     for piece, obs in split_under(skins[0]).items():
         by.setdefault(piece, []).extend(obs)
@@ -595,7 +583,6 @@ def file_name(archive, record, dye, map_=None):
 def render_all(out, ref, spec, keys, sets, samples, shields=True):
     import bpy  # noqa: F401 - Blender's own modules (mathutils) come with it
     import armour
-    import stage
     import dollarmour as D
     os.makedirs(out, exist_ok=True)
     if shields and not sets:
@@ -614,38 +601,50 @@ def render_all(out, ref, spec, keys, sets, samples, shields=True):
                 field = warp_field(outline, body)
                 skin, head, hair = warp(outline, field), doll_head(ref, key), doll_hair(ref, key, outline)
             pics = {p: (warp(pic, field), warp(ids, field)) for p, (pic, ids) in pics.items() if p in D.RECORDS}
-            pool = pool_of(pics.values(), material)
-            # every record of the set's family (a helm's other texels are brass, not leather)
-            every = tuple(tuple(sorted({r for p in pics for r in D.RECORDS[p][k] if k or p != 'helm'})) for k in range(3))
-            target = targets(ref, archive, every)
             for piece, (pic, ids) in pics.items():
-                pic = finish(pic, ids, material, target, pool)
+                # each piece as Daggerfall shades its own records: a helm under the top light stays the helms' grey
+                pic = finish(pic, ids, material, targets(ref, archive, D.RECORDS[piece]))
                 pic = unhair(pic)
                 hidden = hair_mask(head, pic[..., 3] > 0, skin, hair) if piece == 'helm' else None
                 todo, dye = records_for(piece, material)
+                if not pic[..., 3].any():
+                    continue
                 for rec in todo:
                     r = recs[str(rec)]
                     x0, y0 = r['offset']['x'] - D.ORIGIN[0] + MARGIN, r['offset']['y'] - D.ORIGIN[1] + MARGIN
-                    cut = pic[y0:y0 + r['height'], x0:x0 + r['width']]
-                    if not cut[..., 3].any():
-                        continue
-                    classic = np.array([[c not in '09' for c in row] for row in r['rows']], dtype=bool)
-                    cut = cover(cut, classic, body[y0:y0 + r['height'], x0:x0 + r['width']])
-                    path = os.path.join(out, file_name(archive, rec, dye))
-                    stage.write_png(path, np.ascontiguousarray(cut))
-                    print(path, flush=True)
-                    if hidden is not None:   # the helm's mask: the hair under it, as the doll asks it (`_Mask`)
-                        m = hidden[y0:y0 + r['height'], x0:x0 + r['width']]
-                        mask = np.zeros(cut.shape, dtype=np.uint8)
-                        mask[m, 3] = 255
-                        path = os.path.join(out, file_name(archive, rec, dye, 'Mask'))
-                        stage.write_png(path, mask)
-                        print(path, flush=True)
+                    classic = np.zeros(pic.shape[:2], dtype=bool)
+                    classic[y0:y0 + r['height'], x0:x0 + r['width']] = [[c not in '09' for c in row] for row in r['rows']]
+                    whole = cover(pic, classic, body)
+                    write_placed(out, file_name(archive, rec, dye), whole, hidden,
+                                 file_name(archive, rec, dye, 'Mask') if hidden is not None else None)
+
+
+def write_placed(out, name, pic, hidden=None, mask_name=None, origin=(-MARGIN, -MARGIN)):
+    """A piece's whole picture, cut to what it draws (and what its mask hides), its place on the doll written in it
+    (`oFFs`, the doll's own pixels; `origin` the doll's place of `pic`'s top left): the doll draws it whole there,
+    never cut to Daggerfall's box for the record. A helm's mask (`hidden`, the hair under it) is written beside it at
+    the same size and place."""
+    import stage
+    on = pic[..., 3] > 0
+    ys, xs = np.nonzero(on | (hidden if hidden is not None else False))
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    at = (int(x0) + origin[0], int(y0) + origin[1])
+    path = os.path.join(out, name)
+    stage.write_png(path, np.ascontiguousarray(pic[y0:y1, x0:x1]), at)
+    print(path, flush=True)
+    if mask_name is None:
+        return
+    mask = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+    mask[hidden[y0:y1, x0:x1], 3] = 255
+    path = os.path.join(out, mask_name)
+    stage.write_png(path, mask, at)
+    print(path, flush=True)
 
 
 SHIELDS = (('buckler', 33), ('round', 34), ('kite', 35), ('tower', 36))
 SHIELD_METALS = ('Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')
 TURNS = (-45.0, -30.0, -15.0, 0.0, 15.0, 30.0)   # the turns a shield is tried at, about its up
+SHIELD_MARGIN = 8   # texels round a shield record's box its picture also covers
 
 
 PLANKS = {'dark': (0.07, 0.035, 0.015), 'light': (0.2, 0.1, 0.04), 'across': 9.0, 'grain': 40.0}   # a wooden face's
@@ -691,7 +690,8 @@ def planks():
 
 def shield_picture(kind, metal, rec, turn, samples, target=None):
     """`metal`'s `kind` of shield in a doll record: its face toward the viewer turned `turn` degrees about its up, as
-    tall as the record's own shield and stood at its middle; graded onto `target` (`finish`) when given."""
+    tall as the record's own shield and stood at its middle; graded onto `target` (`finish`) when given. The picture
+    is the record's box and `SHIELD_MARGIN` round it, so a rim past the box is drawn whole."""
     import bpy
     from mathutils import Matrix
     import armour
@@ -722,33 +722,34 @@ def shield_picture(kind, metal, rec, turn, samples, target=None):
     keep = D.CANVAS
     D.CANVAS = (w, h)
     try:
-        _stage(f, samples)
+        _stage(f, samples, SHIELD_MARGIN)
     finally:
         D.CANVAS = keep
-    pic = _render()[:h, :w]
+    pic = _render()
     if target is None:
         return pic
-    return finish(pic, _ids(obs)[:h, :w], metal, target)
+    return finish(pic, _ids(obs), metal, target)
 
 
 def render_shields(out, ref, keys, samples):
     """Every shield kind in every metal in every body's doll records, each turned as the record's best fits."""
-    import stage
     import dollarmour as D
     os.makedirs(out, exist_ok=True)
+    m = SHIELD_MARGIN
     for key in keys:
         gender, morph = key.split(':')
         archive = D.FIRST[gender] + int(morph)
         for kind, record in SHIELDS:
             rec = ref[str(archive)][str(record)]
+            w, h = rec['width'], rec['height']
             want = np.array([[c != '0' for c in row] for row in rec['rows']], dtype=bool)
-            best = max(TURNS, key=lambda t: _overlap(shield_picture(kind, 'Steel', rec, t, 8)[..., 3] > 0, want))
+            best = max(TURNS, key=lambda t: _overlap(shield_picture(kind, 'Steel', rec, t, 8)[m:m + h, m:m + w, 3] > 0,
+                                                     want))
             target = targets(ref, archive, ((), (record,), ()))
+            origin = (rec['offset']['x'] - D.ORIGIN[0] - m, rec['offset']['y'] - D.ORIGIN[1] - m)
             for metal in SHIELD_METALS:
                 pic = shield_picture(kind, metal, rec, best, samples, target)
-                path = os.path.join(out, file_name(archive, record, D.token(metal)))
-                stage.write_png(path, pic)
-                print(path, flush=True)
+                write_placed(out, file_name(archive, record, D.token(metal)), pic, origin=origin)
 
 
 def _overlap(a, b):

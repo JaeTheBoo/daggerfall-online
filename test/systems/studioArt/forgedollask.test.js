@@ -7,12 +7,14 @@
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { crc32 } from 'node:zlib';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import { setValue } from '../../../src/systems/settings/settings.js';
 import {
   clearVendorTextures, clearTextureReplacements, setBundleTextures, setTextureDeriveContext, preloadTextureRecord,
-  decodedTextureTopDown,
+  decodedTextureTopDown, textureReplacementRect,
 } from '../../../src/systems/textureReplacement.js';
+import { pngOffset } from '../../../src/formats/pngOffset.js';
 import { studioFile, studioUrl, installStudioArt, dyeForgeDoll, _resetStudioArt, STUDIO_INDEX } from '../../../src/systems/studioArt/studioArt.js';
 import { dollAsk, dollSetOf, holdDollSets } from '../../../src/systems/studioArt/forgeDollAsk.js';
 import { setDfLookPalette } from '../../../src/world/dfLook.js';
@@ -33,10 +35,25 @@ function bandPicture() {
   data.set([90, 60, 30, 255], 16 * 4);
   return { width: 17, height: 1, data };
 }
+/** `pic` as PNG bytes with its place written in (an `oFFs` chunk after its header, `unit` 0 pixels), as the forge
+ *  writes a doll picture (tools/sprite-forge/stage.py). */
+function placedPng(pic, x, y, unit = 0) {
+  const png = Buffer.from(writePng(pic));
+  const body = Buffer.alloc(9);
+  body.writeInt32BE(x, 0);
+  body.writeInt32BE(y, 4);
+  body[8] = unit;
+  const chunk = Buffer.alloc(21);
+  chunk.writeUInt32BE(9, 0);
+  chunk.write('oFFs', 4, 'latin1');
+  body.copy(chunk, 8);
+  chunk.writeUInt32BE(crc32(chunk.subarray(4, 17)), 17);
+  return new Uint8Array(Buffer.concat([png.subarray(0, 33), chunk, png.subarray(33)]));
+}
 function served(files) {
   const fetch = async (url) => {
     if (url === studioUrl(STUDIO_INDEX)) return new Response(JSON.stringify({ studio: 1, files: Object.keys(files) }), { status: 200 });
-    for (const [path, pic] of Object.entries(files)) if (url === studioUrl(path)) return new Response(Uint8Array.from(writePng(pic)), { status: 200 });
+    for (const [path, pic] of Object.entries(files)) if (url === studioUrl(path)) return new Response(Uint8Array.from(pic instanceof Uint8Array ? pic : writePng(pic)), { status: 200 });
     return new Response('not here', { status: 404 });
   };
   return { fetch };
@@ -114,4 +131,30 @@ test('the studio dyes an armour archive\'s forge picture as it decodes and leave
     }
     assert.ok(near([...weapon.rgba.subarray(0, 3)], [8, 8, 8]), 'a weapon\'s picture as drawn (its grey on the palette\'s own)');
   } finally { setDfLookPalette(null); reset(); }
+});
+
+test('a PNG\'s place: its oFFs in pixels before its image, else nothing (mutants: the unit ignored; a chunk past the image read; the place read unsigned)', () => {
+  const pic = { width: 2, height: 1, data: new Uint8Array([9, 9, 9, 255, 9, 9, 9, 255]) };
+  assert.deepEqual(pngOffset(placedPng(pic, 12, -7)), { x: 12, y: -7 }, 'a helm above the doll\'s top stands at a negative row');
+  assert.equal(pngOffset(placedPng(pic, 12, 7, 1)), null, 'a place in microns is no doll\'s place');
+  assert.equal(pngOffset(Uint8Array.from(writePng(pic))), null);
+  assert.equal(pngOffset(new Uint8Array([1, 2, 3])), null);
+  assert.equal(readPng(placedPng(pic, 3, 4)).width, 2, 'the chunk leaves the picture as it was');
+});
+
+test('a forge doll picture is drawn whole at its own place: the door answers its PNG\'s place as its rect once decoded; one with no place, or an artist\'s, keeps the classic box (mutants: the place not read; the rect not handed on; every studio picture placed)', async () => {
+  reset();
+  try {
+    const pic = { width: 3, height: 2, data: new Uint8Array(3 * 2 * 4).fill(200) };
+    const files = {
+      'forge/doll/251_4-0_Steel.png': placedPng(pic, -4, 31),
+      'forge/doll/251_5-0_Steel.png': pic,
+      'trashBattery/251_6-0_Steel.png': placedPng(pic, 5, 5),
+    };
+    assert.equal(await installStudioArt({ fetch: served(files).fetch, decode }), 3);
+    for (const record of [4, 5, 6]) await preloadTextureRecord(251, record, 0, 'Albedo', 'Steel', { decode });
+    assert.deepEqual(textureReplacementRect(251, 4, 0, 'Albedo', 'Steel'), { x: -4, y: 31, width: 3, height: 2 });
+    assert.equal(textureReplacementRect(251, 5, 0, 'Albedo', 'Steel'), null, 'no place: the classic box');
+    assert.equal(textureReplacementRect(251, 6, 0, 'Albedo', 'Steel'), null, 'an artist\'s picture is drawn in the record\'s box');
+  } finally { reset(); }
 });

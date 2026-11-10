@@ -96,15 +96,15 @@ def _dressing(v, t, m, wood):
     return over if by.get(over, 0.0) >= 0.5 * by.get(wood, 0.0) else wood
 
 
-def make(kind, metal):
+def make(kind, metal, chain=CHAIN):
     """`metal`'s `kind` in its own frame (the right fist at the origin), its butt and all: (vertices, triangles,
-    material a triangle), each material its index in `ROLES[kind]`."""
+    material a triangle), each material its index in `ROLES[kind]`. A flail's chain at `chain` (swing, curl, sway)."""
     S = shape(kind)
     if kind == 'mace':
         v, t, m = fpmaces.part(S, metal)
     elif kind == 'flail':
         S = flails.shape(S, metal)
-        v, t, m = flails.flail(S, *CHAIN)
+        v, t, m = flails.flail(S, *chain)
     else:
         # turned back end for end, its face on +X where the battleaxe's broad bit is: the axe's blows lead with +X,
         # where the first person's turn leads with -X

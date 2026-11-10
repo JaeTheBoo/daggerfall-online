@@ -13,8 +13,13 @@ it: `<archive>_<record>-0_<Metal>.png` under `public/art/studio/forge/doll/`, th
 Unchanged, by the bare name). Leather, chain and silver armour share Silver's dye, so a leather or chain piece's picture
 carries its set's name (`_Leather`, `_Chain`), and the doll and the pack ask a piece of that set by it where the studio
 holds one (`src/systems/studioArt/forgeDollAsk.js`); anywhere else they ask by the dye, so a mod's picture still
-answers. The studio registers them (`studioArt.js`), over a mod's pictures and the classic ones. The doll draws each at
-the classic record's place.
+answers. The studio registers them (`studioArt.js`), over a mod's pictures and the classic ones.
+
+**Drawn whole.** A picture is the whole weapon or piece, cut to what it draws, and its place on the doll is written in
+the PNG (its `oFFs` chunk, in the doll's own pixels; `src/formats/pngOffset.js`). As the studio decodes it, the texture
+door hands that place to the doll as the picture's rect, as it hands on a mod's paper-doll `<rect>`, so the doll draws
+it whole there. Daggerfall's variants of a piece (three cuirasses, four greaves, six helms) each have a box of their
+own, and a forge piece stands past most of them. The pack shows the whole piece too.
 
 **Weapons** (`tools/sprite-forge/dollweapons.py`, `dollrender.py`). The weapon archives are 234 (a man's) and 233 (a
 woman's). A one-handed weapon has a record for each hand, a two-handed one a single record. Each record is fitted from
@@ -24,6 +29,10 @@ draws its metal's sword) is turned, scaled and placed to match, and drawn in its
 stage and lights, as its held weapons are. Its face is the one whose outline overlaps the record's more (`--face`). The
 left hand's fingers are cut across its grip.
 
+**Staff and flail.** A staff is placed by its two ends, Daggerfall's head to its foot, since it is held anywhere along
+it. A flail's chain hangs straight down from its eye (`hanging`), as Daggerfall's does by its ball's weight, and its
+handle is measured to that eye.
+
 **Armour: the fit** (`tools/sprite-forge/dollarmour.py`, `dollarmourrender.py`). Each gender's four body shapes have an
 archive of their own (245-248 a woman's, 249-252 a man's). The forge's body is fitted to each doll body's outline by
 CMA-ES, as `fit.py` fits a class sprite's frames: its turn, its arms, legs, spine and head, its size and width, where it
@@ -31,18 +40,22 @@ stands. Each set is worn by the fitted body and each piece rendered alone, the b
 the forge body's outline onto the doll's (`warp_field`: demons on their signed distances), and every piece moves with
 it, so a shoulder or a splayed foot lands where the doll's is. The doll's hair is left out of that outline.
 
+**Armour: the head.** The head is turned square to the camera (`facing`). Daggerfall's doll turns its body but looks
+straight at the viewer, so a helm shows its face full on, its visor over the doll's face.
+
 **Armour: the light.** Each piece is rendered grey on the forge's own lights, its fine detail averaged into its texels.
 Every texel's material is read by a second render (`_ids`): plate, mail, leather or other. Plate and mail are graded
-share for share onto the shading of Daggerfall's own records of the set's pieces, by each face's tone, one grade for
-the whole set. They are then laid grey on the metal band's steps (layers.py `dyeable`). As the studio decodes an armour
+share for share onto the shading of Daggerfall's own records of that piece, by each face's tone, so a helm under the
+top light stays as grey as Daggerfall's helms. They are then laid grey on the metal band's steps (layers.py `dyeable`). As the studio decodes an armour
 picture, it dyes that grey as ChangeDye dyes the classic band: step `k` takes the dye table's place `15 - k`
 (`dyeForgeDoll`). A set the forge draws in its own colours (elven gold, dwarven bronze, daedric black) lays the same
 light across its own ramp, never grey, so no dye touches it.
 
 **Armour: the cut.** A sliver of one material a texel wide inside another is drawn as the one round it, and a lit line
-a texel thin takes its neighbour's colour (`unglint`), so no rim reads as stitching. Each piece is cut at each of its
-records' boxes. Where Daggerfall's record covers the doll's body and the forge's misses it by a few texels, the nearest
-texel carries over it (`cover`). A helm's records each have a mask (`_Mask`) over the doll's hair: the head's texels past
+a texel thin takes its neighbour's colour (`unglint`), so no rim reads as stitching. Where Daggerfall's record covers
+the doll's body and the forge's piece misses it by a few texels, the nearest texel carries over it (`cover`). Each
+record's picture is then written whole and placed (`write_placed`). A helm's records each have a mask (`_Mask`), at its
+picture's own size and place, over the doll's hair: the head's texels past
 the forge's bare head, and those in the same palette ramp joined to them (`doll_hair`). The cuirass's arm plates go to
 the pauldrons and its hip plates and mail skirt to the greaves, as Daggerfall draws them. The shields are fitted to
 their records by outline and graded the same way.
@@ -52,7 +65,8 @@ their records by outline and graded the same way.
 - A picture is rendered from the forge's models. Only where Daggerfall's hand, body and head stand, and how its records
   are shaded, are read from the player's data (`01-Overview/Port-Doctrine.md`).
 - Every weapon template's records, every armour piece's records in every body and every shield's, in every metal,
-  hold a picture at the record's own size, and every helm record its mask: `test/systems/studioArt/forgedoll.test.js`.
+  hold a whole picture placed on the doll, and every helm record its mask at its size and place:
+  `test/systems/studioArt/forgedoll.test.js`.
 - An armour picture's grey is the dye's. A weapon's picture is its metal's own colours and takes no dye.
 - Elves wear the human body, fitted to the elves' doll. Khajiit and Argonians wear it too, fitted to their doll's
   outline, since the forge builds no armour on a beast body yet.
@@ -63,7 +77,7 @@ their records by outline and graded the same way.
 ARENA2_PATH=... node tools/sprite-forge/dollReference.mjs /tmp/doll-ref.json
 python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --fit
 python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --face
-python -I tools/sprite-forge/dollweapons.py --out public/art/studio/forge/doll
+python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
 python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --fit
 python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
 ```

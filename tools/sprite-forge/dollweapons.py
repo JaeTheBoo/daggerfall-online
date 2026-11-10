@@ -8,13 +8,14 @@ kept but where the hand is.
 
     ARENA2_PATH=... node tools/sprite-forge/dollReference.mjs /tmp/doll-ref.json 234
     python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --fit
-    python -I tools/sprite-forge/dollweapons.py --out public/art/studio/forge/doll [--metals Iron] [--records 12,13]
+    python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll [--metals Iron]
 
 `--fit` writes specs/doll-weapons.json, the woman's doll (233) and the man's (234): each record's template, the forge kind it draws, its size, the fist (`grip`),
 the far end (`tip`), the gaps the fingers leave along the grip (`fingers`, distances from the fist along the weapon) and
 the fist's half width. `--out` renders each record in every metal as `<archive>_<record>-0_<Metal>.png`, the name the
 texture door asks by the metal's dye (systems/studioArt/studioArt.js registers it); Silver, which Daggerfall leaves undyed, is
-`<archive>_<record>-0.png`."""
+`<archive>_<record>-0.png`. Each is the whole weapon, its place on the doll written in it (`oFFs`), so a blade past the
+record's box is drawn whole."""
 import argparse
 import json
 import math
@@ -216,7 +217,8 @@ def main():
     if args.out:
         import dollrender
         dollrender.render_weapons(args.out, json.load(open(SPEC)), [m for m in args.metals.split(',') if m],
-                                  [int(r) for r in args.records.split(',') if r], args.samples)
+                                  [int(r) for r in args.records.split(',') if r], args.samples,
+                                  json.load(open(args.ref)))
 
 
 if __name__ == '__main__':

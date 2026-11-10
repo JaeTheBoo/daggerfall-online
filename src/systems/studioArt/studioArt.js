@@ -291,6 +291,7 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
     tint: isForgeDollPath(e.path) && e.map === 'Albedo' && isArmourArchive(e.archive) ? (/** @type {any} */ pic) => dyeForgeDoll(pic, e.dye) : null,
+    placed: isForgeDollPath(e.path),   // a forge doll picture is the whole piece, at the place its PNG names
     // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
     // as the class records do
     standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),

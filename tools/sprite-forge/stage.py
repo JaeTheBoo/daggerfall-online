@@ -105,20 +105,22 @@ def resize(w, h):
     aim(sc.camera)
 
 
-def _png(path, w, h, rgba):
+def _png(path, w, h, rgba, offset=None):
     raw = b''.join(b'\x00' + rgba[y * w * 4:(y + 1) * w * 4] for y in range(h))
     def chunk(t, d):
         c = t + d
         return struct.pack('>I', len(d)) + c + struct.pack('>I', zlib.crc32(c) & 0xffffffff)
+    # its place in pixels (`oFFs`, unit 0): where a doll picture larger than its record's box is drawn
+    place = chunk(b'oFFs', struct.pack('>iiB', int(offset[0]), int(offset[1]), 0)) if offset is not None else b''
     with open(path, 'wb') as f:
-        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0))
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + place
                 + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
-def write_png(path, arr):
-    """arr: (h, w, 4) uint8, top row first."""
+def write_png(path, arr, offset=None):
+    """arr: (h, w, 4) uint8, top row first; `offset` (x, y) its place in pixels, written as its `oFFs`."""
     h, w = arr.shape[:2]
-    _png(path, w, h, np.ascontiguousarray(arr, dtype=np.uint8).tobytes())
+    _png(path, w, h, np.ascontiguousarray(arr, dtype=np.uint8).tobytes(), offset)
 
 
 def render_rgba(tmp_path):

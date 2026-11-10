@@ -1,14 +1,15 @@
 // The forge's weapons and armour on the paper doll: every weapon template's doll records in both dolls (233 a woman's,
 // 234 a man's) and every armour piece's records in every body (245-252) hold the forge's picture in each metal, named as
-// the texture door asks by the metal's dye (a leather or chain piece by its set's name), each its record's own size (the
-// doll squeezes a bigger picture into the record). The pictures are the studio's, so they stand over a mod's and the
-// classic's (studioArt.js).
+// the texture door asks by the metal's dye (a leather or chain piece by its set's name). Each is the whole piece with
+// its place on the doll written in it (`oFFs`), so the doll draws it whole there and never cuts it to Daggerfall's box
+// for the record. The pictures are the studio's, so they stand over a mod's and the classic's (studioArt.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { studioFile } from '../../../src/systems/studioArt/studioArt.js';
+import { pngOffset } from '../../../src/formats/pngOffset.js';
 import { DYE_COLORS, dyeToken } from '../../../src/characters/dyes.js';
 import TEMPLATES from '../../../src/characters/itemTemplates.json' with { type: 'json' };
 import { WEAPON_HANDS } from '../../../src/characters/equipRules.js';
@@ -30,8 +31,17 @@ const sizeOf = (file) => {
   const b = readFileSync(join(ROOT, DIR, file));
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 };
+/** Where a picture is drawn on the doll: its place and size, in the doll's own pixels, or null with no place. */
+const rectOf = (file) => {
+  const at = pngOffset(new Uint8Array(readFileSync(join(ROOT, DIR, file))));
+  return at && [at.x, at.y, ...sizeOf(file)];
+};
+/** The doll's own frame (paperDoll.js PAPERDOLL_W x PAPERDOLL_H) and the reach past it a picture may stand. */
+const FRAME = [110, 184], REACH = 24;
+/** Whether a placed picture stands on the doll: within its frame and the reach round it, and never empty. */
+const onDoll = ([x, y, w, h]) => w > 0 && h > 0 && x >= -REACH && y >= -REACH && x + w <= FRAME[0] + REACH && y + h <= FRAME[1] + REACH;
 
-test('every weapon template\'s doll records, in both dolls and every metal, hold the forge\'s picture at the record\'s size (mutants: a metal not rendered; a record\'s right hand missing; a picture at the wrong size)', () => {
+test('every weapon template\'s doll records, in both dolls and every metal, hold the forge\'s whole weapon, placed on the doll (mutants: a metal not rendered; a record\'s right hand missing; a picture with no place)', () => {
   const weapons = TEMPLATES.filter((t) => t.index >= 113 && t.index <= 130);
   assert.equal(weapons.length, 18);
   for (const t of weapons) {
@@ -44,7 +54,8 @@ test('every weapon template\'s doll records, in both dolls and every metal, hold
         for (const metal of METALS) {
           const file = nameOf(archive, record, metal);
           assert.ok(FILES.has(file), `${t.name} in ${metal}: ${file}`);
-          assert.deepEqual(sizeOf(file), fit.size, `${file}: the record's size`);
+          const rect = rectOf(file);
+          assert.ok(rect && onDoll(rect), `${file}: placed on the doll (${rect})`);
         }
       }
   }
@@ -57,7 +68,7 @@ const PIECES = {
   helm: [[27, 28, 29, 30, 31, 32], [27, 28, 29, 30, 31, 32], [27, 28, 29, 30, 31, 32]], shield: [[], [33, 34, 35, 36], []],
 };
 
-test('every armour piece\'s doll records in every body hold the forge\'s picture: the plate metals each by its dye (Silver the bare name), Leather and Chain by their sets\' names, each at the record\'s size, and every helm its hair\'s mask (mutants: a body not rendered; a metal\'s cuirass missing; a leather record left classic; chain\'s gauntlets left to Silver\'s; a helm with no mask)', () => {
+test('every armour piece\'s doll records in every body hold the forge\'s whole piece, placed on the doll: the plate metals each by its dye (Silver the bare name), Leather and Chain by their sets\' names, and every helm its hair\'s mask at its own size and place (mutants: a body not rendered; a metal\'s cuirass missing; a leather record left classic; chain\'s gauntlets left to Silver\'s; a helm with no mask; a mask cut to another box)', () => {
   const archives = Object.keys(BODIES.boxes ?? {});
   assert.deepEqual(archives.sort(), ['245', '246', '247', '248', '249', '250', '251', '252']);
   for (const archive of archives) {
@@ -66,11 +77,12 @@ test('every armour piece\'s doll records in every body hold the forge\'s picture
       for (const [record, metal] of want) {
         const file = nameOf(archive, record, metal);
         assert.ok(FILES.has(file), `${piece} ${metal}: ${file}`);
-        assert.deepEqual(sizeOf(file), BODIES.boxes[archive][record], `${file}: the record's size`);
+        const rect = rectOf(file);
+        assert.ok(rect && onDoll(rect), `${file}: placed on the doll (${rect})`);
         if (piece !== 'helm') continue;
         const mask = nameOf(archive, record, metal, 'Mask');
         assert.ok(FILES.has(mask), `${piece} ${metal}: ${mask}`);
-        assert.deepEqual(sizeOf(mask), BODIES.boxes[archive][record], `${mask}: the record's size`);
+        assert.deepEqual(rectOf(mask), rect, `${mask}: its helm's size and place`);
       }
     }
   }
