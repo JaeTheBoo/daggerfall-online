@@ -17,7 +17,7 @@ import {
 } from '../../../src/systems/textureReplacement.js';
 import { pngOffset } from '../../../src/formats/pngOffset.js';
 import { studioFile, studioUrl, installStudioArt, dyeForgeDoll, _resetStudioArt, STUDIO_INDEX } from '../../../src/systems/studioArt/studioArt.js';
-import { dollAsk, dollSetOf, holdDollSets, dollDyeEntries, CLOTHING_DYES, isClothingArchive } from '../../../src/systems/studioArt/forgeDollAsk.js';
+import { dollAsk, dollSetOf, holdDollSets, dollDyeEntries, CLOTH_DYE_NAMES, isClothingArchive } from '../../../src/systems/studioArt/forgeDollAsk.js';
 import { setDfLookPalette } from '../../../src/world/dfLook.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
@@ -161,7 +161,7 @@ test('a forge doll picture is drawn whole at its own place: the door answers its
 });
 
 test('a forge clothing picture, its mask too, answers every dye a clothing item is asked by; an armour, a weapon or an artist\'s picture only its own (mutants: no fan-out; a dye left out; armour fanned)', () => {
-  assert.deepEqual([...CLOTHING_DYES].sort(), Object.entries(DYE_COLORS).filter(([, v]) => v < 10).map(([n]) => n).sort(),
+  assert.deepEqual([...CLOTH_DYE_NAMES].sort(), Object.entries(DYE_COLORS).filter(([, v]) => v < 10).map(([n]) => n).sort(),
     'the ten clothing dyes, each as the game asks it');
   assert.ok(isClothingArchive(235) && isClothingArchive(242) && !isClothingArchive(234) && !isClothingArchive(245));
   const e = (path, archive, map = 'Albedo', dye = null) => ({ path, archive, record: 23, frame: 0, map, dye });
@@ -170,7 +170,7 @@ test('a forge clothing picture, its mask too, answers every dye a clothing item 
     e('artist/241_23-0.png', 241)]);
   for (const map of ['Albedo', 'Mask']) {
     const dyes = out.filter((x) => x.path.startsWith('forge/doll/241_') && x.map === map).map((x) => x.dye);
-    assert.deepEqual(dyes, [null, ...CLOTHING_DYES], `${map}: the bare name, then every dye`);
+    assert.deepEqual(dyes, [null, ...CLOTH_DYE_NAMES], `${map}: the bare name, then every dye`);
   }
   assert.equal(out.filter((x) => x.archive === 251).length, 1, 'an armour picture stays its metal\'s');
   assert.equal(out.filter((x) => x.archive === 234).length, 1, 'a weapon\'s stays one');

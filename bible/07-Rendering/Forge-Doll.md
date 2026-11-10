@@ -82,7 +82,7 @@ rendered together, the body held out, and warped onto the doll's outline as the 
 **Clothing: the dye.** The cloth and its leather are graded share for share onto the cloth band (0x60) of Daggerfall's
 own record, or its archive's where a record has little, and laid grey on that band's steps. Gilt, fur, trim and soles
 keep their own colours. A clothing record is drawn once, under its bare name (`<archive>_<record>-0.png`). The studio
-registers it again under every clothing dye (`forgeDollAsk.js` `CLOTHING_DYES`, `dollDyeEntries`). It dyes each on
+registers it again under every clothing dye (`forgeDollAsk.js` `CLOTH_DYE_NAMES`, `dollDyeEntries`). It dyes each on
 the clothing band as it decodes (`dyeForgeDoll`, the Clothing table), as ChangeDye dyes Daggerfall's.
 
 **Clothing: cloaks and hoods.** A cloak's first record is its inside, drawn behind the body: the cloak rendered with the

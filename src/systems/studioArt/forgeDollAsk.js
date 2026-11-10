@@ -9,7 +9,7 @@ import { isChain, isLeather } from '../armorMaterials.js';
 export const DOLL_SETS = Object.freeze(['Leather', 'Chain']);
 /** The dyes a clothing item is asked by (characters/dyes.js), past Unchanged's bare name. The forge draws a clothing
  *  record once, grey (tools/sprite-forge/dollclothes.py), and that one picture answers every dye, dyed as it decodes. */
-export const CLOTHING_DYES = Object.freeze(['Blue', 'Grey', 'Red', 'DarkBrown', 'Purple', 'LightBrown', 'White',
+export const CLOTH_DYE_NAMES = Object.freeze(['Blue', 'Grey', 'Red', 'DarkBrown', 'Purple', 'LightBrown', 'White',
   'Aquamarine', 'Yellow', 'Green']);
 /** A clothing archive of the doll's: a woman's four bodies (235-238), then a man's (239-242). @param {number} archive */
 export const isClothingArchive = (archive) => archive >= 235 && archive <= 242;
@@ -40,7 +40,7 @@ export function dollSetOf(item) {
  */
 export function dollDyeEntries(entries) {
   return entries.flatMap((e) => (isForgeDollPath(e.path) && isClothingArchive(e.archive) && e.dye == null
-    ? [e, ...CLOTHING_DYES.map((dye) => ({ ...e, dye }))] : [e]));
+    ? [e, ...CLOTH_DYE_NAMES.map((dye) => ({ ...e, dye }))] : [e]));
 }
 
 /**
