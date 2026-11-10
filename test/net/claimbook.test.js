@@ -29,7 +29,8 @@ const at = { level: 3, seconds: 1000 };
 test('claim book: each rule, as a table', () => {
   const chestPaid = claimVerdict(null, { i: id(1), k: 'chest', key: 'a', c: 200 }, at, KINDS).book;
   const relicPaid = claimVerdict(null, { i: id(1), k: 'relic', key: 'r', c: 10 }, at, KINDS).book;
-  const nearCeiling = { g: [hourCeiling(3) - 40, 1000] };
+  const full = [hourCeiling(3) * 1000, 1000];
+  const nearCeiling = { g: [(hourCeiling(3) - 40) * 1000, 1000] };
   /** @type {[string, any, any, any, number, string | undefined][]} name, book, claim, at, paid, why */
   const rows = [
     ['a keyless kind pays within its cap', null, { i: id(2), k: 'misc', c: 50 }, at, 50, undefined],
@@ -43,9 +44,10 @@ test('claim book: each rule, as a table', () => {
     ['the same key under another kind pays', chestPaid, { i: id(2), k: 'relic', key: 'a', c: 5 }, at, 5, undefined],
     ['a key kept for good never pays again', relicPaid, { i: id(2), k: 'relic', key: 'r', c: 5 }, { level: 3, seconds: 9e9 }, 0, 'paid'],
     ['the hour pays what is left of it', nearCeiling, { i: id(2), k: 'misc', c: 50 }, at, 40, 'hour'],
-    ['and nothing when none is left', { g: [hourCeiling(3), 1000] }, { i: id(2), k: 'misc', c: 50 }, at, 0, 'hour'],
-    ['the hour drains with held time', { g: [hourCeiling(3), 1000] }, { i: id(2), k: 'misc', c: 50 }, { level: 3, seconds: 1000 + 3600 }, 50, undefined],
-    ['a higher level has a higher ceiling', { g: [hourCeiling(3), 1000] }, { i: id(2), k: 'misc', c: 50 }, { level: 4, seconds: 1000 }, 50, undefined],
+    ['and nothing when none is left', { g: full }, { i: id(2), k: 'misc', c: 50 }, at, 0, 'hour'],
+    ['the hour drains with held time', { g: full }, { i: id(2), k: 'misc', c: 50 }, { level: 3, seconds: 1000 + 3600 }, 50, undefined],
+    ['a second of drain is a second of room', { g: full }, { i: id(2), k: 'misc', c: 50 }, { level: 3, seconds: 1001 }, Math.floor(hourCeiling(3) / 3600), 'hour'],
+    ['a higher level has a higher ceiling', { g: full }, { i: id(2), k: 'misc', c: 50 }, { level: 4, seconds: 1000 }, 50, undefined],
   ];
   for (const [name, book, claim, when, paid, why] of rows) {
     const v = claimVerdict(book, claim, when, KINDS);
@@ -56,10 +58,10 @@ test('claim book: each rule, as a table', () => {
 test('claim book: a claim answered before pays nothing more, and a refused one may be asked again', () => {
   const first = claimVerdict(null, { i: id(1), k: 'misc', c: 20 }, at, KINDS);
   const again = claimVerdict(first.book, { i: id(1), k: 'misc', c: 20 }, at, KINDS);
-  assert.deepEqual([first.c, again.c, again.again], [20, 0, true]);
+  assert.deepEqual([first.c, again.c, again.again, again.was], [20, 0, true, 20]);
   assert.deepEqual(again.book, first.book, 'the book does not move');
   // refused for the hour: its key is not spent, so it pays once the hour has drained
-  const full = { g: [hourCeiling(3), 1000] };
+  const full = { g: [hourCeiling(3) * 1000, 1000] };
   const no = claimVerdict(full, { i: id(2), k: 'chest', key: 'a', c: 30 }, at, KINDS);
   assert.deepEqual([no.c, no.why], [0, 'hour']);
   const later = claimVerdict(no.book, { i: id(2), k: 'chest', key: 'a', c: 30 }, { level: 3, seconds: 5000 }, KINDS);
@@ -74,13 +76,21 @@ test('claim book: log pays every claim whole and says what the rules would have'
     [null, { i: id(2), k: 'misc', c: 900 }, 900, 'cap'],
     [null, { i: id(2), k: 'nope', c: 7 }, 7, 'kind'],
     [paid, { i: id(2), k: 'chest', key: 'a', c: 9 }, 9, 'paid'],
-    [{ g: [hourCeiling(3), 1000] }, { i: id(2), k: 'misc', c: 10 }, 10, 'hour'],
+    [{ g: [hourCeiling(3) * 1000, 1000] }, { i: id(2), k: 'misc', c: 10 }, 10, 'hour'],
     [null, { i: id(2), k: 'misc', c: 10 }, 10, undefined],
   ];
   for (const [book, claim, c, why] of rows) {
     const v = claimVerdict(book, claim, log, KINDS);
     assert.deepEqual([v.c, v.why], [c, why], JSON.stringify(claim));
   }
+  // the book moves by what the rules allow, so the hour is not spent by coin a rule would have cut
+  let book = null;
+  for (let n = 0; n < 40; n++) book = claimVerdict(book, { i: id(100 + n), k: 'misc', c: 1_000_000 }, log, KINDS).book;
+  assert.equal(book.g[0], 40 * 50 * 1000, 'forty caps, not forty millions');
+  assert.equal(claimVerdict(book, { i: id(999), k: 'misc', c: 50 }, at, KINDS).c, 50, 'and a relay that starts to hold pays an honest claim');
+  // a claim paid whole under log is still paid once
+  const twice = claimVerdict(book, { i: id(100), k: 'misc', c: 1_000_000 }, log, KINDS);
+  assert.deepEqual([twice.c, twice.again, twice.was], [0, true, 1_000_000]);
 });
 
 test('claim book: the book stays within its bounds and reads back only what it is', () => {
@@ -91,8 +101,8 @@ test('claim book: the book stays within its bounds and reads back only what it i
   assert.deepEqual([over.c, over.why], [0, 'full'], 'a full book pays no new key');
   const after = claimVerdict(book, { i: id(99999), k: 'chest', key: 'one more', c: 1 }, { level: 50, seconds: 600 }, KINDS);
   assert.deepEqual([after.c, after.book.pk.length], [1, 1], 'the keys whose life is over are let go');
-  assert.equal(claimBookOf({ pk: [['zz', 5], ['BAD KEY', 5], ['ok', -1]], fv: ['a', 7], ri: [id(1), 'x'], g: [0, 5] }).g, undefined);
-  assert.deepEqual(claimBookOf({ pk: [['zz', 5], ['BAD KEY', 5], ['ok', -1]], fv: ['a', 7], ri: [id(1), 'x'] }), { pk: [['zz', 5]], fv: ['a'], ri: [id(1)] });
+  assert.equal(claimBookOf({ pk: [['zz', 5], ['BAD KEY', 5], ['ok', -1]], fv: ['a', 7], ri: [[id(1), 3], 'x'], g: [0, 5] }).g, undefined);
+  assert.deepEqual(claimBookOf({ pk: [['zz', 5], ['BAD KEY', 5], ['ok', -1]], fv: ['a', 7], ri: [[id(1), 3], 'x', id(2)] }), { pk: [['zz', 5]], fv: ['a'], ri: [[id(1), 3]] });
   assert.equal(claimBookOf({}), null);
   assert.notEqual(keyOf('chest', 'a'), keyOf('relic', 'a'));
 });

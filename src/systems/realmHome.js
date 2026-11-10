@@ -206,7 +206,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if (f.t !== 'ready') return;
       const text = reader.take(f);
       if (text == null) return;
-      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text, w: f.w ?? null, tn: Number.isSafeInteger(f.tn) && f.tn > 0 ? f.tn : 0 });
+      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text, w: f.w ?? null, tn: Number.isSafeInteger(f.tn) && f.tn > 0 ? f.tn : 0, claims: f.claims === 'on' || f.claims === 'log' ? f.claims : 'off' });
     };
     ws.onclose = (/** @type {any} */ e) => {
       const code = Number(e?.code ?? 1006);
@@ -515,7 +515,7 @@ export function createHomeSession({
   };
   const onFrame = (/** @type {any} */ f) => {
     if (f.t === 'own' && Number.isSafeInteger(f.n)) takeChange(f);
-    if ((f.t === 'ckd' || f.t === 'did') && f.own && typeof f.own === 'object') takeChange(f.own);
+    if ((f.t === 'ckd' || f.t === 'did' || f.t === 'gained') && f.own && typeof f.own === 'object') takeChange(f.own);
     if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {
       try { session.onServerFields?.(f.set); } catch (e) { console.warn('[realm] the server fields handler failed', e); }
     }

@@ -28,7 +28,7 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
-import { claimsWorked, gainFrameOk, flagsOf, flagsLess, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, claimBookOf, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import {
   applyChange,
   placeChange,
@@ -475,6 +475,8 @@ export class Character {
     this.acts = new ActGate();
     /** the gains of the last minute */
     this.gains = new ActGate(GAINS_PER_MINUTE);
+    /** @type {string | null} the save text as storage last took it: a gain writes no save while this is the save held */
+    this.keptText = null;
     /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
     /** @type {Promise<void>} settles as the act that holds the home is written or refused: a lend waits for it */
@@ -696,6 +698,7 @@ export class Character {
     // a commit out when the home stopped may have landed: its answer is lost, as one the line dropped
     const unsure = rec.unsure === true || rec.out === true;
     this.held = { ...rec, save: whole ? parts.join('') || null : null, dirty: whole && rec.dirty, unsure, out: false, going: false };
+    this.keptText = this.held.save;
     // a copy that will not come back is read again off the save the home holds, which the page last sent
     const owned = await this.state.storage.get(OWN_KEY);
     this.held.owned = ownedValid(owned) ? ownedSequenced(owned, this.held.save) : whole ? ownedOf(this.held.save) : null;
@@ -743,6 +746,7 @@ export class Character {
     h.gen = gen;
     h.parts = parts;
     await st.put(META, { ...meta, gen, parts });
+    this.keptText = save ?? null;
     const old = Array.from({ length: was.parts }, (_, i) => partKey(was.gen, i));
     for (let i = 0; i < old.length; i += STORE_KEYS_MAX) await st.delete(old.slice(i, i + STORE_KEYS_MAX));
   }
@@ -751,10 +755,15 @@ export class Character {
     const o = this.held?.owned;
     if (o) await this.state.storage.put(OWN_KEY, o);
   }
-  /** The record and the owned copy in one write, the save left as it is stored: all a gain writes. */
+  /** The record and the owned copy in one write, the save left as it is stored: all a gain writes. A save that a
+   *  fold moved and nothing stored yet goes whole first, so the copy never says coin is in a save that lacks it. */
   async _keepLight() {
     const h = this.held;
     if (!h) return;
+    if (h.save !== this.keptText) {
+      await this._keep(true);
+      return this._keepOwn();
+    }
     const rest = { ...h };
     delete rest.save;
     delete rest.owned;
@@ -799,8 +808,10 @@ export class Character {
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
       await this._keepLight();
-      if (told) this._tell({ t: 'own', n: told.n, c: told.c });
-      this._tellOne(ws, { t: 'gained', q, ok: true, rs: w.rs });
+      // the page that asked hears the change with its answer, so its own count of the coin and the home's swap at once
+      const own = told ? { n: told.n, c: told.c } : null;
+      this._tellOne(ws, { t: 'gained', q, ok: true, rs: w.rs, ...(own ? { own } : {}) });
+      if (own) this._tell({ t: 'own', ...own });
       if (told || flagged) await this._arm();
     });
   }
@@ -976,7 +987,7 @@ export class Character {
     await this._keep();
     const h = this.held;
     // the page's waits start from the home's, so a night it sleeps before its first checkpoint is one the home takes
-    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, tn: o?.tn ?? 0, ...this._told(h) };
+    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, tn: o?.tn ?? 0, ...(claimModeNow(this.env) === 'off' ? {} : { claims: claimModeNow(this.env) }), ...this._told(h) };
     for (const f of framesOf(ready, h.save ?? '')) ws.send(JSON.stringify(f));
     // a page that plays the character already hears again each change told after the last it applied
     if (o && Number.isSafeInteger(m.ca)) this._tellAgain(ws, o, m.ca);
@@ -1012,6 +1023,8 @@ export class Character {
     if (usesValid(late.pend))
       for (const [s, n] of Object.entries(late.pend)) if (SERVER_SKILL_SLOTS.includes(Number(s))) this._placeUses(h, o, s, n, u);
     if (coinIn(late.pc)) c += late.pc;
+    const cb = claimBookOf(late.cb);
+    if (cb) h.heldClock = { ...(heldOf(h.heldClock) ?? newHeld()), cb };
     for (const [p, list] of Object.entries(late.evs ?? {})) {
       if (!GS_EV_PRODUCER_RE.test(p) || !Array.isArray(list)) continue;
       const last = o.at[p] ?? 0;
@@ -1067,7 +1080,9 @@ export class Character {
     const coin = (coinIn(late.pc) ? late.pc : 0) + pc;
     const at = { ...(late.at ?? {}) };
     for (const [p, n] of Object.entries(o.at)) if (!(at[p] >= n)) at[p] = n;
-    await st.put(LATE_KEY, { ...late, pend: parked, ...(coinIn(coin) ? { pc: coin } : {}), at });
+    // the claim book that paid the coin goes with it: the vault's is older, and would pay its keys again
+    const cb = claimBookOf(heldOf(h.heldClock)?.cb);
+    await st.put(LATE_KEY, { ...late, pend: parked, ...(coinIn(coin) ? { pc: coin } : {}), at, ...(cb ? { cb } : {}) });
     return true;
   }
 
@@ -1829,6 +1844,7 @@ export class Character {
       await this._keep();
       // the rules that spoke since the last commit landed go with it (claimBook.js)
       const flags = flagsOf(h.flags);
+      h.flagsOut = flags;
       const entry = { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, seq: h.seq + 1, save: h.save, summary: h.summary, ...(flags ? { flags } : {}) };
       return { h, entry, print: h.print };
     });
@@ -1965,6 +1981,12 @@ export class Character {
     }
   }
 
+  /** The flags the last commit carried are filed: they come off the home's count. @param {any} h */
+  _flagsSent(h) {
+    if (h.flagsOut) h.flags = flagsLess(h.flags, h.flagsOut);
+    h.flagsOut = null;
+  }
+
   /** @param {any} h the checkout the commit was sent under @param {any} entry @param {any} r @param {string | null} print the entry's */
   async _landed(h, entry, r, print) {
     if (this.held !== h) return;
@@ -1974,16 +1996,22 @@ export class Character {
       h.unsure = false;
       h.seq = r.seq;
       h.sent = print ?? printOf(parsed(entry.save), entry.summary);
-      if (entry.flags) h.flags = flagsLess(h.flags, entry.flags);
+      this._flagsSent(h);
       if (h.save === entry.save) {
         h.dirty = false;
         h.due = null;
+      }
+      // a gain taken while the commit was out wrote no save: its coin and its flags go with the next one
+      if (coinIn(h.owned?.pc) || flagsOf(h.flags)) {
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
       await this._keep();
       return this._tell({ t: 'saved', seq: h.seq, held: r.tradeHeld ?? null, why: r.tradeHeldWhy ?? null, locked: r.locked ?? [] });
     }
     if (r.error === 'seq' && h.unsure && r.seq === entry.seq) {
       // an earlier commit landed and its answer was lost: the vault is one on, and the newest save goes after it
+      this._flagsSent(h);
       h.unsure = false;
       h.seq = r.seq;
       h.due = Date.now();

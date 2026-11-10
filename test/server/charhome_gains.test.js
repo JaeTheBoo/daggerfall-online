@@ -109,7 +109,8 @@ test('home gains: a gain is one numbered change and one write, and the save is n
   const text = home.held.save;
   const before = { put: state.writes.put, delete: state.writes.delete, keys: state.writes.keys.length };
   await gain(1, [{ i: id(1), k: 'misc', c: 30 }]);
-  assert.deepEqual(ws.last('gained'), { t: 'gained', q: 1, ok: true, rs: [{ i: id(1), c: 30 }] });
+  assert.deepEqual(ws.last('gained'), { t: 'gained', q: 1, ok: true, rs: [{ i: id(1), c: 30 }], own: { n: tn + 1, c: 30 } }, 'the change rides the answer');
+  assert.ok(ws.frames.findIndex((f) => f.t === 'gained') < ws.frames.findIndex((f) => f.t === 'own'), 'and is told after it');
   assert.deepEqual(ws.last('own'), { t: 'own', n: tn + 1, c: 30 }, 'the coin comes as the next change');
   assert.deepEqual([state.writes.put - before.put, state.writes.delete - before.delete], [1, 0], 'one write, nothing let go');
   assert.deepEqual(state.writes.keys.slice(before.keys).sort(), ['home:meta', 'home:own'], 'the record and the copy, no part of the save');
@@ -117,7 +118,8 @@ test('home gains: a gain is one numbered change and one write, and the save is n
   assert.equal(home.held.owned.pc, 30, 'the coin waits in the copy');
   // asked again by its id: answered, and no second change
   await gain(2, [{ i: id(1), k: 'misc', c: 30 }]);
-  assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 0, again: true }]);
+  assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 0, again: true, was: 30 }]);
+  assert.equal(ws.last('gained').own, undefined);
   assert.equal(ws.all('own').length, 1);
   assert.equal(home.held.owned.pc, 30);
 });
@@ -169,7 +171,8 @@ test('home gains: the book and the coin come back after a restart, and the page\
   assert.equal(JSON.parse(back.held.save).goldPieces, 140, 'the coin came back and is in the save');
   assert.equal(ws2.last('ready').tn, tn + 1);
   await gain(2, [{ i: id(1), k: 'misc', c: 40 }], ws2, back);
-  assert.deepEqual(ws2.last('gained').rs, [{ i: id(1), c: 0, again: true }], 'the book came back');
+  assert.deepEqual(ws2.last('gained').rs, [{ i: id(1), c: 0, again: true, was: 40 }], 'the book came back');
+  assert.equal(ws2.last('ready').claims, 'on', 'the hello says the door is on');
   // the page, which never applied the change, sends its save: the home places the coin in it
   const page = JSON.stringify({ ...JSON.parse(home.held.save), goldPieces: 100 });
   await back.webSocketMessage(ws2, JSON.stringify({ t: 'ck', n: 1, ca: tn, i: 0, of: 1, d: page }));
@@ -182,7 +185,7 @@ test('home gains: the book and the coin come back after a restart, and the page\
 test('home gains: the bots\' tries pass at a home with the door on or logging, and are not run with it off', async () => {
   for (const [claims, want] of /** @type {const} */ ([['on', 'pass'], ['log', 'pass'], [null, 'skip']])) {
     const { ws, home } = await stood(claims);
-    const h = { link: { closed: false, send: (/** @type {any} */ f) => void home.webSocketMessage(ws, JSON.stringify(f)) } };
+    const h = { claims: claims ?? 'off', link: { closed: false, send: (/** @type {any} */ f) => void home.webSocketMessage(ws, JSON.stringify(f)) } };
     const tries = await gainTries({ h, name: 'bot', heard: ws.frames });
     const row = gainRowOf(tries);
     assert.deepEqual([row.pass, row.skipped], [true, want === 'skip'], `${claims}: ${row.seen}`);
@@ -190,10 +193,37 @@ test('home gains: the bots\' tries pass at a home with the door on or logging, a
   }
 });
 
+test('home gains: flags a commit carried are filed once when its answer is lost', async () => {
+  const { env, gain, home, flagRows } = await stood('on');
+  await gain(1, [{ i: id(1), k: 'forged', c: 9 }]);
+  assert.deepEqual(home.held.flags, { kind: 1 });
+  // the vault takes the commit, and its answer never reaches the home
+  const real = env.ACCOUNTS.fetch;
+  let dropped = 0;
+  env.ACCOUNTS.fetch = async (req) => {
+    const res = await real(req);
+    if (!dropped && new URL(req.url).pathname.includes('commit')) {
+      dropped += 1;
+      throw new Error('the answer was lost');
+    }
+    return res;
+  };
+  skew += 200_000;
+  await home.alarm();
+  assert.equal(dropped, 1, 'one commit went out');
+  assert.equal(flagRows().length, 1, 'and landed');
+  for (let n = 0; n < 4 && (home.held.dirty || home.held.flags); n++) {
+    skew += 400_000;
+    await home.alarm();
+  }
+  assert.equal(home.held.flags, null, 'the home learned it landed');
+  assert.equal(flagRows().length, 1, 'filed once');
+});
+
 test('home gains: the hour holds every gain together, and a frame out of shape or too many a minute is refused', async () => {
   const { ws, gain, home } = await stood('on');
   const clock = heldOf(home.held.heldClock);
-  home.held.heldClock = { ...clock, cb: { g: [hourCeiling(1) - 10, clock.seconds] } };
+  home.held.heldClock = { ...clock, cb: { g: [(hourCeiling(1) - 10) * 1000, clock.seconds] } };
   await gain(1, [{ i: id(1), k: 'misc', c: 30 }]);
   assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 10, why: 'hour' }]);
   await gain(2, [{ i: id(2), k: 'misc', c: 30 }]);
