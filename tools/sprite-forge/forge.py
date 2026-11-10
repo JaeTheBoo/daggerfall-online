@@ -93,6 +93,7 @@ class Fighter:
         for ob in self.extra:
             bpy.data.objects.remove(ob, do_unlink=True)
         self.extra = []
+        self.lines = []   # the string's and the arrow's points: the depth raster cannot see them (layers.py `on_lines`)
         for obs, m in ((self.axe, gear.get('axe')), (getattr(self, 'off', []), gear.get('off'))):
             self.show(obs, m is not None)
             if m is not None:
@@ -117,9 +118,11 @@ class Fighter:
             a, b = bow_m @ a, bow_m @ b
             nock = gear.get('nock') or (a + b) / 2
             self.extra.append(string_mesh(self.M, a, nock, b))
+            self.lines.append([tuple(a), tuple(nock), tuple(b)])
             if gear.get('arrow'):
                 tip = Vector(gear['arrow'])
                 self.extra.append(arrow_mesh(self.M, nock, tip))
+                self.lines.append([tuple(nock), tuple(tip)])
 
 
 GRADE = {}   # material -> (its brightness at GRADE_AT shares, the reference's): colour.py's grade

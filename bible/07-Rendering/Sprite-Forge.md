@@ -254,7 +254,9 @@ forward and down, the fist swinging against the free arm.
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
 every cell the animation's size with the ground under the body on the cell's root pixel. A record's `keys` pick among
-the keyed frames. The fitter's raster gives the depth pixel for pixel as Cycles draws (`fit.py` `rasterize`).
+the keyed frames. The fitter's raster gives the depth pixel for pixel as Cycles draws (`fit.py` `rasterize`). A
+bowstring and an arrow are thinner than a pixel, so the raster misses them; each of their pixels takes the depth of
+its line where it passes (`layers.py` `on_lines`), and the body hides a string drawn behind it.
 
 `src/systems/studioArt/forgeLooks.json` holds the cells, the layers each body draws, and each class archive's look:
 its body, gear and weapon, and its records' canvases, places and keys (`layers.py` `LOOKS_OF`). The studio composes a

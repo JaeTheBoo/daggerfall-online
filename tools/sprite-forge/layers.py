@@ -701,18 +701,45 @@ def render(layer, anim, frame, view, per, tmp, names):
     if not on.any():
         return None
     hole = on & np.isinf(zs)
-    if hole.any() and not layer.extras:   # an edge the render softens past the raster: the depth beside it
+    if hole.any() and layer.extras and getattr(layer.fighter, 'lines', None):   # the string, the arrow: their depth
+        near, line_z = on_lines(hole, layer.fighter.lines, layer.cloud.scale)
+        zs, part = np.where(near, line_z, zs), np.where(near, fit.WEAPON_PIECE, part)
+        hole &= ~near
+    if hole.any():   # an edge the render softens past the raster: the depth beside it
         from scipy import ndimage
         dist, (iy, ix) = ndimage.distance_transform_edt(np.isinf(zs), return_indices=True)
         # the horse's strands lie along its cards, unrastered: each takes the depth of the card nearest it, however far
         near = hole & (dist <= (np.inf if layer.name in riding.LAYERS else 3))
         zs, part = np.where(near, zs[iy, ix], zs), np.where(near, part[iy, ix], part)
     part = np.where(on & np.isinf(zs), fit.WEAPON_PIECE, part)
-    zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
+    zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # what neither the raster nor a line holds: drawn over all
     ys, xs = np.nonzero(on)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     cut = (slice(y0, y1), slice(x0, x1))
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
+
+
+def on_lines(hole, lines, scale, reach=1.5):
+    """The pixels of `hole` (drawn, nothing rastered under them) within `reach` pixels of a line the fighter holds, and
+    that line's depth there: its bowstring and its arrow, tubes thinner than a pixel the raster's centres miss. So a
+    string behind the body is drawn behind it. (mask, depth), the depth inf off the lines."""
+    ys, xs = np.nonzero(hole)
+    cx, cy = xs + 0.5, ys + 0.5   # each pixel's centre, as fit.py `rasterize` reads it
+    best, z = np.full(len(xs), np.inf), np.full(len(xs), np.inf)
+    for pts in lines:
+        px, py, d = fit.project(np.array(pts, dtype=np.float64), scale)
+        for i in range(len(pts) - 1):
+            vx, vy = px[i + 1] - px[i], py[i + 1] - py[i]
+            span = vx * vx + vy * vy
+            t = np.clip(((cx - px[i]) * vx + (cy - py[i]) * vy) / span, 0.0, 1.0) if span else np.zeros(len(xs))
+            dist = np.hypot(cx - (px[i] + t * vx), cy - (py[i] + t * vy))
+            closer = dist < best
+            best, z = np.where(closer, dist, best), np.where(closer, d[i] + t * (d[i + 1] - d[i]), z)
+    near = best <= reach
+    mask, depth = np.zeros(hole.shape, bool), np.full(hole.shape, np.inf)
+    mask[ys[near], xs[near]] = True
+    depth[ys[near], xs[near]] = z[near]
+    return mask, depth
 
 
 def dyeable(work, ids, names, cls=('garb',), banded=True):
