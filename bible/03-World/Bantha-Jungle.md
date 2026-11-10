@@ -38,9 +38,9 @@ through those lands.
   nearest street, road or way in, within `TRAIL_IN.reach` (60). It crosses the bare ground within `TRAIL_IN.cross` (6)
   of its end, worn into the land's corners as the trail is, then the town's ground as one dirt tile. It never crosses a
   house, a model, a flat or a field's crops (`townWayBlocks`), never runs round the town's outside and never crosses
-  water. Its tiles join the paths, so trees, grass and the home yards keep off it; the town's yards read the paths
-  without it, as without the ways in. A trail with nothing in reach stays as it is. A capital and a World 2.0 town take
-  none.
+  water. Its tiles join the paths, so trees, grass and the home yards keep off it. The town's yards and a grown town's
+  outskirts read the paths without it, so no yard and no house (its home's key) moves for a trail. A trail with nothing
+  in reach stays as it is. A capital and a World 2.0 town take none.
 - **The haze** (`src/render/hazeGlsl.js`, `src/world/jungle/jungleHaze.js`, `src/scenes/jungleHost.js`). A layer of
   humid air: 0.0055 extinction a metre (half the light at 126 m) up to a floor at the canopy's height (28 m), falling
   off by e every 90 m above. A valley is thickest; a summit clears. It is thickest at dawn and in rain, fog and storms,
