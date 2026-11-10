@@ -416,7 +416,11 @@ export function interiorLootAside(ctx, bag) {
   const type = stockType();
   // the building's lists are asked for as it is mounted, ahead of the first open
   if (bag?.locationKey && type !== null)
-    stockMount(ctx, { shop: isShop(type), cupboards: !bag.home && type <= BUILDING_TYPES.Town23 });
+    stockMount(ctx, {
+      shop: isShop(type),
+      cupboards: !bag.home && type <= BUILDING_TYPES.Town23,
+      guild: type === BUILDING_TYPES.GuildHall || type === BUILDING_TYPES.Temple,
+    });
   bag?.room?.aside(ctx);
 }
 

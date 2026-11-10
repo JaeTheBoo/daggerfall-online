@@ -2,7 +2,11 @@
 // house's container, as an online page stocks it, on dice seeded by the list's name. The building's type is the
 // files' own where the judge can read it (judgePlaces.js), else the one the page named. Luck is the room's 50, as a
 // dungeon's shared roll reads it.
-import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX } from '../../src/systems/shopStock.js';
+import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX, stockSoulGems, stockGuildPotions, stockGuildMagicItems } from '../../src/systems/shopStock.js';
+import { yardStock, YARD_QUALITY } from '../../src/systems/merchantYards.js';
+import { horseCareRules } from '../../src/systems/upkeep/upkeepSwitch.js';
+import { getMagicItemTemplates } from '../../src/systems/loot/loot.js';
+import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { raiseContainerLootSpawned } from '../../src/systems/containerLoot.js';
 import { LOOT_CONTAINER_TYPES } from '../../src/systems/sceneCache.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
@@ -55,6 +59,20 @@ function withDice(rolls, fn) {
 /** Whether a shelf's piece never sells out: the bag, the kits, rations and picks, and a General Store's arrows. */
 const neverOut = (type, s) => (it) => isEndlessStock(it) || (s.k === 'shelf' && s.i === 0 && endlessArrowsAt(type) && it?.group === 'Weapons' && it.templateIndex === ARROW_TEMPLATE);
 
+/** A guild's shelf, on the day's own dice as the page's is: soul gems, potions, magic items, magic items with gems. */
+function guildShelf(m, quality, sheet) {
+  const day = { quality, gameMinutes: m.day * 1440 };
+  const soulPointsOf = (/** @type {number} */ t) => ENEMY_BASICS[t]?.soulPts ?? 0;
+  if (m.s.i === 0) return stockSoulGems(day, { soulPointsOf });
+  if (m.s.i === 1) return stockGuildPotions(day);
+  return stockGuildMagicItems({ ...day, sellsSoulGems: m.s.i === 3 }, { magicItemTemplates: getMagicItemTemplates(), playerLevel: sheet.level, gender: sheet.gender, soulPointsOf });
+}
+/** A town's yard as the page mints it, by the town's map id and the day: the stable, or the wagon yard. */
+function townYard(m) {
+  const town = /^town:m(\d{1,10})/.exec(m.seat);
+  return yardStock(m.s.i === 0 ? 'stable' : 'transport', { mapId: town ? Number(town[1]) : 0, day: m.day, online: true, priced: !!horseCareRules() });
+}
+
 /**
  * The list `m` names: `{ key, seat, day, s, lv, g }`, the source `s` as the page named it, the character's level and
  * gender as its home holds them. Answers the pieces, which of them never sell out, and the least each costs.
@@ -70,6 +88,8 @@ export function rollStock(m) {
   const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
   const items = asOnlinePage(() =>
     withDice(rolls, () => {
+      if (m.s.k === 'guild') return guildShelf(m, quality, sheet);
+      if (m.s.k === 'yard') return townYard(m);
       const shelf = m.s.k === 'shelf';
       const made = shelf
         ? stockShopShelf({ buildingType: type, quality }, sheet, { rolls: dice, shelfIndex: m.s.i })
@@ -79,7 +99,10 @@ export function rollStock(m) {
     }),
   );
   const list = items.slice(0, STOCK_LIST_MAX);
-  return { items: list, endless: list.map(neverOut(type, m.s)), floors: list.map((it) => (m.s.k === 'shelf' ? shelfFloor(it, quality) : 0)) };
+  // a cupboard's piece is taken, never bought; a yard prices at its own quality and never sells out
+  const yard = m.s.k === 'yard';
+  const floors = list.map((it) => (m.s.k === 'house' ? 0 : shelfFloor(it, yard ? YARD_QUALITY : quality)));
+  return { items: list, endless: yard ? list.map(() => true) : list.map(neverOut(type, m.s)), floors };
 }
 
 /** The answer to a roll's body, as a judge's thread answers an act's. @param {any} m */

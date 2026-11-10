@@ -8,7 +8,10 @@ import { STOCK_PATH, stockAskOf } from '../../src/net/realm/stockBook.js';
 import { stacks } from '../../src/net/realm/pieceBook.js';
 import { createActJudge } from '../../game-server/src/actJudge.js';
 import { createStock } from '../../game-server/src/stock.js';
-import { shopQuality, cupboardRecord, CUPBOARD_RECORDS, STOCK_QUALITY_MID, STOCK_QUALITY_SPREAD } from '../../game-server/src/stockRolls.js';
+import { yardStock } from '../../src/systems/merchantYards.js';
+import { horseCareRules } from '../../src/systems/upkeep/upkeepSwitch.js';
+import { asOnlinePage } from '../../game-server/src/lootRolls.js';
+import { stockRolledBody, shopQuality, cupboardRecord, CUPBOARD_RECORDS, STOCK_QUALITY_MID, STOCK_QUALITY_SPREAD } from '../../game-server/src/stockRolls.js';
 
 const KEY = '7c'.repeat(32);
 const SEAT = 'interior:m99.3';
@@ -83,4 +86,31 @@ test('stock: a shop\'s quality is the stock\'s own - the middle on most days, no
     tables.add(cupboardRecord(SEAT, i));
   }
   assert.deepEqual([...tables].sort((a, b) => a - b), [...CUPBOARD_RECORDS]);
+});
+
+test('stock: a town\'s yards are rolled when a piece of theirs is first asked for and never sell out; a guild\'s shelf is each character\'s own', async () => {
+  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
+  const TOWN = 'town:m4242';
+  // the page mints a yard's stock itself, by the town and the day: the same pieces the stock rolls
+  const day = (await stock.ask({ id: 'a', seat: SEAT, lv: 1, g: 'male', asks: [SHELF] })).body.day;
+  const cart = asOnlinePage(() => yardStock('transport', { mapId: 4242, day, online: true, priced: !!horseCareRules() }))[0];
+  const first = await stock.ask({ id: 'a', seat: TOWN, gold: 1_000_000, take: [{ ...stockAskOf(cart), pay: 7 }] });
+  assert.deepEqual([first.body.got, first.body.cost[0] > 7], [[true], true], 'bought at its floor at least, though the page paid less');
+  const again = await stock.ask({ id: 'b', seat: TOWN, gold: 1_000_000, take: [{ ...stockAskOf(cart), pay: 900_000 }] });
+  assert.deepEqual([again.body.got, again.body.cost], [[true], [900_000]], 'a yard never sells out, and takes what the page paid past the floor');
+  assert.deepEqual((await stock.ask({ id: 'b', seat: TOWN, gold: 3, take: [stockAskOf(cart)] })).body.got, [false], 'not without the gold');
+  // a guild's potions: two characters each have the day's shelf, and one's purchase leaves the other's whole
+  const POTIONS = { k: 'guild', i: 1, bt: BUILDING_TYPES.GuildHall };
+  const mine = (await stock.ask({ id: 'a', seat: SEAT, lv: 4, g: 'male', asks: [POTIONS] })).body.lists[0];
+  const hers = (await stock.ask({ id: 'b', seat: SEAT, lv: 4, g: 'female', asks: [POTIONS] })).body.lists[0];
+  assert.deepEqual([mine.length > 0, hers], [true, mine]);
+  const all = mine.reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
+  const kinds = new Map();
+  for (const it of mine) kinds.set(stockAskOf(it, 1).s ?? stockAskOf(it).p, it);
+  for (const it of kinds.values()) {
+    const n = mine.filter((/** @type {any} */ o) => JSON.stringify(stockAskOf(o, 1)) === JSON.stringify(stockAskOf(it, 1))).reduce((/** @type {number} */ c, /** @type {any} */ o) => c + (o.stackCount ?? 1), 0);
+    assert.deepEqual((await stock.ask({ id: 'a', seat: SEAT, gold: 1e9, take: [stockAskOf(it, n)] })).body.got, [true]);
+  }
+  assert.deepEqual([(await stock.ask({ id: 'a', seat: SEAT, lv: 4, g: 'male', asks: [POTIONS] })).body.lists[0].length, (await stock.ask({ id: 'b', seat: SEAT, lv: 4, g: 'female', asks: [POTIONS] })).body.lists[0].length], [0, hers.length]);
+  assert.ok(all > 0);
 });

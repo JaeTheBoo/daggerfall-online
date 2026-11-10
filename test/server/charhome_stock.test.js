@@ -13,6 +13,9 @@ import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
 import { itemWorth } from '../../src/systems/item/itemLaw.js';
 import { heldOf } from '../../src/net/realm/heldClock.js';
+import { yardStock } from '../../src/systems/merchantYards.js';
+import { horseCareRules } from '../../src/systems/upkeep/upkeepSwitch.js';
+import { asOnlinePage } from '../../game-server/src/lootRolls.js';
 import { standHome } from '../homeHarness.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -175,4 +178,19 @@ test('home stock: a shelf\'s piece is paid for with gold the home takes from its
     await B.send({ t: 'pack', q: 12, as: [{ i: U(4), k: 'find', it: cupboard[0], ...(stacks(cupboard[0]) ? { n: cupboard[0].stackCount ?? 1 } : {}), at: 'house:0' }] });
     assert.deepEqual([B.ws.last('packed').rs[0].cost, held(B)], [undefined, 100_000]);
   }
+});
+
+test("home stock: a cart bought at a town's wagon yard is the home's to accept and to charge for, in the street, with no list ever shown", async () => {
+  const { A, at } = await shop();
+  await A.home._seat(SHOP, false);
+  await A.home._seat('town:m4242', true);
+  const day = Math.floor((await import('../../src/net/skyLaw.js')).skyClassicMinutes(Date.now()) / 1440);
+  const cart = asOnlinePage(() => yardStock('transport', { mapId: 4242, day, online: true, priced: !!horseCareRules() }))[0];
+  await A.send({ t: 'pack', q: 1, as: [{ i: U(1), k: 'find', it: { ...cart, counterBought: true, counterPaid: 400 }, pay: 400 }] });
+  const got = A.ws.last('packed').rs[0];
+  assert.match(got.uid, /^[0-9a-f]{16}$/);
+  assert.deepEqual([got.cost >= 400, A.home._goldHeld(A.home.held), A.home.held.flags ?? null, at.asks > 0], [true, 100_000 - got.cost, null, true]);
+  // a cart no yard sells is nobody's
+  await A.send({ t: 'pack', q: 2, as: [{ i: U(2), k: 'find', it: { ...cart, material: 9, maxCondition: 99999 } }] });
+  assert.equal(A.ws.last('packed').rs[0].uid, undefined);
 });

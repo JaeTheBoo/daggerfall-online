@@ -133,9 +133,9 @@ function came(/** @type {NonNullable<typeof at>} */ a, /** @type {string} */ nam
  * The building's shelves and cupboards as the game built them: each is named, and its list asked for ahead of its
  * first open. A home's cupboards are its owner's, and never asked.
  * @param {{ shelves?: any[], containers?: any[] } | null} ctx
- * @param {{ shop?: boolean, cupboards?: boolean }} [o]
+ * @param {{ shop?: boolean, cupboards?: boolean, guild?: boolean }} [o] `guild`: a hall whose shelves are asked for too
  */
-export function stockMount(ctx, { shop = false, cupboards = false } = {}) {
+export function stockMount(ctx, { shop = false, cupboards = false, guild = false } = {}) {
   const a = at;
   if (!a || !ctx) return;
   const fresh = [];
@@ -149,6 +149,7 @@ export function stockMount(ctx, { shop = false, cupboards = false } = {}) {
   };
   if (shop) for (const [i, shelf] of (ctx.shelves ?? []).entries()) note(shelf, { k: 'shelf', i, bt: a.type });
   if (cupboards) for (const [i, c] of (ctx.containers ?? []).entries()) note(c, { k: 'house', i, bt: a.type });
+  if (guild) for (let i = 0; i < 4; i++) note({}, { k: 'guild', i, bt: a.type });
   ask(fresh);
 }
 
@@ -162,8 +163,8 @@ export function stockFor(s) {
   if (!a || !stockServed()) return null;
   const name = nameOf(s);
   // a cupboard the mount did not name is not a stranger's: the owner's own, or one no list is rolled for
-  if (!a.sources.has(name) && s.k !== 'shelf') return null;
-  if (!a.sources.has(name)) a.sources.set(name, { k: 'shelf', i: s.i, bt: a.type });
+  if (!a.sources.has(name) && s.k === 'house') return null;
+  if (!a.sources.has(name)) a.sources.set(name, { k: s.k, i: s.i, bt: a.type });
   const list = a.lists.get(name);
   /** @type {any[]} */
   const out = list ? list.map((it) => copyOf(it, name)) : [];

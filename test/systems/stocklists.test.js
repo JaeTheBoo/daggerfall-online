@@ -10,7 +10,7 @@ import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
 import { setPackHome, packRead } from '../../src/systems/packWatch.js';
 import { setStockHome, stockEnter, stockMount, isServerStock, stockPending, stockServed } from '../../src/systems/stockLists.js';
-import { stockShopShelf, stockHouseContainer, needsRestock } from '../../src/systems/shopStock.js';
+import { stockShopShelf, stockHouseContainer, needsRestock, dayShelf, guildSource } from '../../src/systems/shopStock.js';
 import { raiseContainerLootSpawned } from '../../src/systems/containerLoot.js';
 import { mintInteriorShared, interiorLootRoll, interiorLootAside } from '../../src/world/interior/interiorShared.js';
 import { standHome, skew } from '../homeHarness.mjs';
@@ -142,4 +142,33 @@ test('stock lists: a list not come yet is handed empty and fills as it comes; a 
   assert.equal(stockServed(), false);
   const own = stockShopShelf(ARMORER, entity, { shelfIndex: 0 });
   assert.deepEqual([own.length > 3, isServerStock(own)], [true, false]);
+});
+
+test('stock lists: a guild\'s shelf is the server\'s list for this character, and a shelf that is no guild service is the page\'s own', async () => {
+  const { A, B, entity } = await stood();
+  for (const X of [A, B]) await X.home._seat(SHOP, true);
+  const hall = { buildingType: BUILDING_TYPES.GuildHall, quality: 14 };
+  const bag = mintInteriorShared(SHOP, {}, hall);
+  interiorLootAside({ shelves: [], containers: [] }, bag);
+  await settle();
+  assert.deepEqual([guildSource('BuySoulgems'), guildSource('BuyPotions'), guildSource('BuyMagicItems|1|9|0'), guildSource('Repairs')], [{ k: 'guild', i: 0 }, { k: 'guild', i: 1 }, { k: 'guild', i: 3 }, null]);
+  const store = {};
+  const shelf = dayShelf(store, 'BuyPotions', 1440 * 7, () => [{ group: 'Weapons', templateIndex: 113 }]);
+  assert.deepEqual([isServerStock(shelf.items), shelf.items.length > 0, store.BuyPotions], [true, true, shelf]);
+  await B.send({ t: 'roll', q: 1, s: [{ k: 'guild', i: 1, bt: hall.buildingType }] });
+  assert.deepEqual(JSON.parse(JSON.stringify(shelf.items)), B.ws.last('rolled').ls[0], 'the day\'s potions, the same for each character');
+  // he buys one: his home takes the gold, and her shelf is whole still
+  const potion = shelf.items[0];
+  shelf.items.splice(0, 1);
+  const paid = 300;
+  Object.assign(potion, { counterBought: true, counterPaid: paid });
+  entity.goldPieces -= paid * (potion.stackCount ?? 1);
+  entity.items.push(potion);
+  assert.equal(await packRead(), 1);
+  assert.equal(entity.goldPieces, A.home._goldHeld(A.home.held));
+  await B.send({ t: 'roll', q: 2, s: [{ k: 'guild', i: 1, bt: hall.buildingType }] });
+  assert.equal(B.ws.last('rolled').ls[0].length, shelf.items.length + 1);
+  // a shelf of the page's own
+  const own = dayShelf({}, 'Other', 1440 * 7, () => [{ group: 'Weapons', templateIndex: 113 }]);
+  assert.equal(isServerStock(own.items), false);
 });

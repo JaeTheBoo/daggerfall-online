@@ -25,6 +25,10 @@ const TYPE_MOST = 255;
 export const STOCK_KINDS = Object.freeze({
   shelf: Object.freeze({ most: 24 }),
   house: Object.freeze({ most: 96 }),
+  // a guild's shelves: soul gems, potions, magic items, and magic items with soul gems. Each character has its own
+  guild: Object.freeze({ most: 4, own: true }),
+  // a town's yards: the stable and the wagon yard. They stand in the street, and never sell out
+  yard: Object.freeze({ most: 2, town: true }),
 });
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -53,8 +57,10 @@ export const stockFrameOk = (m) =>
   (m.g === undefined || m.g === 'male' || m.g === 'female') &&
   m.s.every(stockSourceOk);
 
-/** The name of one list: its kind and place in the building at `seat`, on the stock's day `day`. @param {string} seat @param {number} day @param {any} s */
-export const stockKey = (seat, day, s) => `${s.k}|${seat}|${s.i}|${day}`;
+/** The name of one list: its kind and place at `seat`, on the stock's day `day`; a kind each character has its own
+ *  of names the character too. @param {string} seat @param {number} day @param {any} s @param {string} [id] */
+export const stockKey = (seat, day, s, id = '') =>
+  `${s.k}|${seat}|${s.i}|${day}${/** @type {any} */ (STOCK_KINDS)[s.k]?.own ? `|${id}` : ''}`;
 
 /**
  * A list as the stock keeps it: its pieces as rolled, how many of each are left, which never sell out, and each
@@ -92,7 +98,7 @@ export function stockShown(e) {
 export const stockAskOf = (it, n) => (stacks(it) ? { s: stackKeyOf(it), n: n ?? countOf(it) } : { p: printOf(it) });
 
 /** The list a page says a piece came off, as it names its sources: `shelf:1`, `house:4`. */
-export const STOCK_AT_RE = /^(shelf|house):(0|[1-9][0-9]?)$/;
+export const STOCK_AT_RE = /^(shelf|house|guild|yard):(0|[1-9][0-9]?)$/;
 /** Whether `a` is an ask a list can be searched for; `at` is the list to look in first. @param {any} a */
 export const stockAskOk = (a) =>
   record(a) &&

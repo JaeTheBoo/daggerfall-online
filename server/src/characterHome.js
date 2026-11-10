@@ -948,8 +948,9 @@ export class Character {
           if ((await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it) }))?.ok) granted.add(a.it.uid);
         }
       }
-      // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js)
-      const seat = seatFor(h.owned.rooms ?? [], 'building');
+      // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js).
+      // The place is the building the character stands in, or the town whose yards stand in its streets
+      const seat = seatFor(h.owned.rooms ?? [], 'town');
       const wants = seat ? stockAsksOf(m.as ?? [], held, book, this.arrived) : [];
       // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
       const funds = log ? {} : { gold: Math.max(0, this._goldHeld(h)) };

@@ -1401,13 +1401,23 @@ export function stockSoulGems({ quality = 0, gameMinutes = 0 } = {}, { soulPoint
  *  from), and a fresh `mint()` otherwise - which it then becomes. The trade window buys out of that same array, so what
  *  was bought stays gone until the day turns. DFU mints on every open (below), which never runs out; the departure and
  *  why are scenes/worldModes.js guildShelf's. A null store keeps nothing and answers a fresh mint. */
+/** The stock a guild's Buy service names (net/realm/stockBook.js `guild`): soul gems, potions, magic items, and magic
+ *  items with the soul gems a rank opens; null for any other shelf. @param {unknown} service */
+export function guildSource(service) {
+  if (service === 'BuySoulgems') return { k: 'guild', i: 0 };
+  if (service === 'BuyPotions') return { k: 'guild', i: 1 };
+  const magic = typeof service === 'string' ? /^BuyMagicItems\|([01])\|/.exec(service) : null;
+  return magic ? { k: 'guild', i: 2 + Number(magic[1]) } : null;
+}
 export function dayShelf(store, service, gameMinutes, mint) {
   const today = stockDayIndex(gameMinutes);
   const kept = store?.[service];
   if (shelfStands(kept, today)) return kept;
   if (store)
     for (const k of Object.keys(store)) if (store[k]?.day !== today && !shelfStands(store[k], today)) delete store[k]; // AUDIT GUILD-SHELF A10: a past day's shelf is never shown again - it goes, and the save with it
-  const shelf = { day: today, items: mint() };
+  // on a realm page a guild's shelf is the server's, each character's own for the day (stockLists.js)
+  const source = guildSource(service);
+  const shelf = { day: today, items: (source && stockFor(source)) ?? mint() };
   _mintedThisSession.add(shelf);
   if (store) store[service] = shelf;
   return shelf;
