@@ -10,11 +10,11 @@ import { TERRAIN_SIZE } from './terrain/terrainSampler.js';
 /** In metres: how far from the town's blocks the hamlet's shore is looked for - the harbour's own reach, where its
  *  berths may lie (systems/naval/shipLife.js HARBOUR_REACH), so the yard stands at the harbour its ships use; how far
  *  from a pixel's corner the road may cross the seam; and the road's longest search on the hamlet's pixel, in tiles of
- *  cost. */
+ *  cost - the whole pixel's breadth, corner to corner, over climbing ground. */
 export const PORT_HAMLET = Object.freeze({
   reach: 420,
   corner: 12.8,
-  laneReach: 192,
+  laneReach: 640,
 });
 
 /** The four neighbours that share an edge with a pixel, [dx, dy] (map y runs south), in the order a tie goes: east,
