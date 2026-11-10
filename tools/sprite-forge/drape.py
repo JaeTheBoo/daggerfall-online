@@ -251,6 +251,11 @@ def _folds(th, count, phase, depth, seed=0.0):
 # how far below what it lies on a skirt may hang free of it, as from a knee in a stride: under a leg thrown up into
 # the air the cloth is spent there, and runs from that foot to the next as Daggerfall's robes do, never a curtain
 HANG = 0.04
+FLOOR = 0.006   # the floor a skirt over kneeling legs falls to and ends on
+PANEL_OUT = 0.06   # how far past its band a panel may be pushed out: it hangs between the legs, as Daggerfall's do
+# how much longer round a skirt is cut below the hips than round them, and how far from what it covers a column must lie
+# to span a gap: past its cut it rides up there (`Skirt._spans`). A stride, a cast and a blow fit inside it
+WIDTH, SPAN = 2.0, 0.05
 
 
 class Skirt(Drape):
@@ -312,6 +317,8 @@ class Skirt(Drape):
         # what lies behind it, so a leg thrown out to the side passes it by
         reach_of = sector_reach if self.panels else hull_reach
         HULL = np.array([reach_of(sl, c, th) if len(sl) >= 3 else np.zeros(cols) for sl, c in zip(SL, C)])
+        if self.panels:   # and only so far out from its band: a thigh kicked up or a stride passes it by, never lifts it
+            HULL = np.minimum(HULL, HULL[0].max() + PANEL_OUT)
         ease = np.full(rows, self.ease)
         if self.cinch is not None:
             u = np.clip(T / 0.18, 0.0, 1.0)
@@ -340,17 +347,46 @@ class Skirt(Drape):
         lies = R <= clear + self.flare * T[:, None] ** 1.4 + 0.01
         last = rows - 1 - np.argmax(lies[::-1], axis=0)
         reach = np.full(cols, D[-1]) if self.panels else blur(np.minimum(D[-1], D[last] + HANG), 3, 0, across)
-        DD = T[:, None] * reach[None, :]   # each station's drop, by column
-        FR = np.array([np.interp(DD[:, k], D, FR[:, k]) for k in range(cols)]).T
-        CC = np.stack([np.interp(DD, D, C[:, j]) for j in range(2)], axis=-1)
-        for i in range(rows):
-            p2 = CC[i] + np.stack([np.cos(th), np.sin(th)], axis=1) * FR[i][:, None]
-            grid[i] = top + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - np.outer(DD[i], F.up)
-            if F.stand < 0.5:   # lying: the cloth under the legs lies on the ground, never through it
-                grid[i, :, 2] = np.maximum(grid[i, :, 2], 0.004)
-            outv[i] = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
+        if not self.panels:   # and rides up where it spans legs thrown wider apart than it is cut round
+            reach = np.minimum(reach, self._spans(SL, C, th, HULL - ease[:, None] * (0.5 + 0.5 * F.stand), FR, T, D))
+        ring = np.stack([np.cos(th), np.sin(th)], axis=1)
+
+        def lay(reach):
+            DD = T[:, None] * reach[None, :]   # each station's drop, by column
+            fr = np.array([np.interp(DD[:, k], D, FR[:, k]) for k in range(cols)]).T
+            cc = np.stack([np.interp(DD, D, C[:, j]) for j in range(2)], axis=-1)
+            return np.stack([top + np.outer(cc[i, :, 0] + ring[:, 0] * fr[i], F.x)
+                             + np.outer(cc[i, :, 1] + ring[:, 1] * fr[i], F.y) - np.outer(DD[i], F.up)
+                             for i in range(rows)]), DD
+        grid, DD = lay(reach)
+        if F.stand >= 0.5 and (grid[:, :, 2] < FLOOR).any():   # kneeling, it falls to the floor and ends there
+            z = grid[:, :, 2]
+            floor = np.array([np.interp(FLOOR, z[::-1, k], DD[::-1, k]) if z[-1, k] < FLOOR else reach[k]
+                              for k in range(cols)])
+            grid, DD = lay(blur(np.minimum(reach, floor), 2, 0, across))
+        if F.stand < 0.5:   # lying: the cloth under the legs lies on the ground, never through it
+            grid[:, :, 2] = np.maximum(grid[:, :, 2], 0.004)
+        outv[:] = (np.outer(ring[:, 0], F.x) + np.outer(ring[:, 1], F.y))[None]
         self.set(grid, outv)
 
+    def _spans(self, SL, C, th, hull, FR, T, D):
+        """Each column's drop where it rides up: at the first station below the hips whose round is longer than the
+        cloth is cut (`WIDTH` times the hips' round), where the column spans a gap between what it covers rather than
+        lying on it. So between knees thrown wide the hem rises in a V, the legs come out under it, and it never tents
+        across them to the floor."""
+        out = np.full(len(th), D[-1])
+        ring = np.stack([np.cos(th), np.sin(th)], axis=1)
+        rounds = np.array([np.linalg.norm(np.diff(np.vstack([r[:, None] * ring, r[:1, None] * ring[:1]]), axis=0),
+                                          axis=1).sum() for r in FR])
+        cut = rounds[T <= 0.3].max() * WIDTH
+        for i in np.flatnonzero((rounds > cut) & (T > 0.3)):
+            sl = SL[i]
+            if len(sl) < 3:
+                continue
+            q = C[i] + ring * hull[i][:, None]   # where each column meets what it covers
+            gap = np.sqrt(((q[:, None, :] - sl[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
+            out = np.where((gap > SPAN) & (out > D[i]), D[i], out)
+        return out
 
     def _arms(self, fighter, F, top, T, D, C, th, clear, gap=0.007):
         """How far out the skirt may lie in each direction at each station: just inside an arm hanging beside it, so a

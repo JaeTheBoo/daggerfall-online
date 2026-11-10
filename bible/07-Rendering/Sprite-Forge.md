@@ -63,9 +63,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   no seam opens between it and the leggings. Her face is skin, as Daggerfall shows it, so the fit tells her head
   from her helm.
 - **The guard's gear.** Daggerfall's City Watch is its male medium fighter in other armour, and the forge's guard
-  (`guard`) is the man so dressed. He has plate sleeves from shoulder to wrist, mail to the boots with no loincloth or
-  belt, and brown leather boots, with the fighter's helm, pauldrons and axe. Daggerfall's colour classes read the
-  brown boots as skin, so they are fitted as skin.
+  (`guard`) is the man so dressed. He has smooth plate sleeves from shoulder to wrist (`armplate`), mail to the boots
+  with no loincloth or belt, and brown leather boots, with the fighter's helm, pauldrons and axe. Daggerfall's colour
+  classes read the brown boots as skin, so they are fitted as skin.
 - **The archers' gear.** Daggerfall's archer is bare to the waist and the knee. The forge's (`archer`) wears a dark
   pointed helm, bracers, the belt and loincloth and the cuffed boots, and no cuirass, mail or pauldrons. The woman
   archer (`archer_f`) wears a green top open at the bust, teal panels at the hips front and back, dark plates over
@@ -124,12 +124,14 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   holds it near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
   At rest the fist holds it by its stock (`crossbow_frame`); let fall, it lies flat (`crossbow_fallen`).
 - **The mages' gear.** Each mage wears Daggerfall's own pieces, the wardrobe's garments no template wears
-  (`clothes.py` `mage_*`). The man's hooded robe is teal (Aquamarine), its sleeves loose to the elbow
-  (`mage_robes`). His forearms are bare to green gloves (`mage_gloves`). A dark brown belt hangs leather pouches at
-  his hips and behind (`mage_belt`), over his shoes, dyed DarkBrown five steps deep (`SHADES_OF`). The woman wears
-  the hooded cloak in teal, a dark green top to her waist, open at the bust (`mage_top`), and the belt with one pouch
-  at her right hip. Her loincloth is two narrow green panels to the shin, front and back (`mage_loincloth`). She is
-  bare-legged and barefoot. Under a hood, each face is painted deep in its shade (`face_hooded`).
+  (`clothes.py` `mage_*`). The man's hooded robe is teal (Aquamarine), its sleeves loose to the elbow, its cowl
+  falling over his chest in rolls that sag to a U (`mage_robes`, `cowl`). His forearms are bare to green gloves
+  (`mage_gloves`). Tan pouches hang at his hips and behind (`mage_pouches`, LightBrown, whose ramp is Daggerfall's
+  own tans) from a dark brown belt (`mage_belt`). His shoes are DarkBrown, five steps deep (`SHADES_OF`).
+- **The woman mage's gear.** She wears the hooded cloak in teal, a dark green top to her waist, open at the bust
+  (`mage_top`), the belt with one pouch at her right hip, and a dark band on her left wrist (`mage_bracelet`). Her
+  loincloth is two narrow green panels to the shin, front and back (`mage_loincloth`). She is bare-legged and
+  barefoot. Under a hood, each face is painted deep in its shade (`face_hooded`).
 - **Each metal's language.** Iron is a smith's plain bar, wheel and peen. Steel is squared, collared and langeted.
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
@@ -228,7 +230,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **Fitting a robed body.** A robe hides the legs the fitter poses bare. So a spec may score its outline and colours
   only above a height (`fit` `above`, metres) and weigh them its own way (`weights`); the mages' specs score above
   the hips, the weapon over all. A spell's spark is light, not body: its yellow is cleared from the reference first
-  (`fit.py` `spark_of`).
+  (`fit.py` `spark_of`). Unscored, a mage's legs in the hurt were thrown wide, so there they take the fighter's on
+  the same body (`layers.py` `legs_as`): each thigh turned to lie on screen as the fighter's does, as Daggerfall's
+  mages kick as its fighters do.
 - **Fitting the body.** `fit.py --shape` fits the proportions over every frame in its fitted pose: the torso's width
   and depth, the limbs', the head's, the hands', the boots', the pauldrons' size and place, the loincloth's width, the
   axe's size, the bow's length, braced bend, flex and thickness, and the whole body's size on screen. `--keys` fits only the named
@@ -485,10 +489,12 @@ garment's design is the forge's own.
 - **A leg thrown out.** Below what it lies on, a skirt hangs free at most 4 cm (`drape.py` `HANG`), as from a knee
   in a stride. Past that its cloth is spent: under a leg kicked up in a hurt, its hem rises to the foot and runs to
   the other foot, as Daggerfall's robes do, never a curtain to the ground. What it clears is widened a row down, so
-  over a leg thrown out it never swells past it.
+  over a leg thrown out it never swells past it. Over kneeling legs it falls to the floor and ends there (`FLOOR`).
+  Lying, it lies on the ground.
 - **Panels.** A loincloth's or a tabard's panels are cut apart (`Skirt` `panels`): the cloth between them is left
-  out, so the legs show at both sides. A panel hangs over what lies behind it alone (`drape.py` `sector_reach`), so a
-  leg thrown to the side passes it by, and it hangs its full length between the legs.
+  out, so the legs show at both sides. A panel hangs over what lies behind it alone (`drape.py` `sector_reach`), and
+  never more than 6 cm out past its band (`PANEL_OUT`), so a leg kicked up or thrown to the side passes it by, as
+  Daggerfall's do. It hangs its full length between the legs.
 - **The long skirt** (`clothes.py` `LONG_SKIRT`) is cut as Daggerfall's townswomen wear theirs: fitted to the hips
   and seat, falling straight to the lower calf with no flare, its folds soft. A stride steps out from under its hem, where
   a hem to the ground would have to cover the back foot and tent. The slit skirt is cut the same.
@@ -505,8 +511,8 @@ garment's design is the forge's own.
 - **Hoods** are roomy, rise behind to a soft peak, and stand forward round the face, so the face lies in their
   shade. A cloak's hood spreads over its yoke as a short mantle (`MANTLE`).
 - **Gloves.** A glove is each hand's open and closed mesh 2.5 mm out, shown and moved with its hand, as a
-  gauntlet's glove is (`clothes.py` `glove_covers`), and a cuff up the forearm. A belt hung with pouches lies over a
-  robe's skirt (`ORDER` `pouch`).
+  gauntlet's glove is (`clothes.py` `glove_covers`), and a cuff up the forearm. A belt and the pouches on it lie
+  over a robe's skirt (`ORDER` `pouch`).
 - **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
   there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
@@ -1299,8 +1305,6 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - A worn sword or great sword is the class sword's hilt in every metal, and a worn axe the class axe. Each metal's
   held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
-- In the hurt's front and three-quarter views the legs stand wider apart than Daggerfall's mages' (their fit scores
-  above the hips alone), so a robe spans them wider than Daggerfall's does.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
   (475-480, 483-486, 489, 490) need their own gear and specs.

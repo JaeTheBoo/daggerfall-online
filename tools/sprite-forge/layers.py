@@ -97,18 +97,19 @@ BODIES = {
 }
 # What each class archive wears: its body, its gear, its weapon (and, where it has the bow's records, its bow), and
 # the dye each of its wardrobe's layers takes (DYE_COLORS)
-# Daggerfall's mage's teal robe, Aquamarine, his gloves Green, and his belt and shoes DarkBrown: they are drawn grey,
-# as every garment's leather; his pouches keep their leather's own brown. Her cloak is Aquamarine, her top and
-# loincloth Green
-MAGE_DYES = {'mage_robes': 7, 'mage_robes_drape': 7, 'mage_gloves': 9, 'mage_belt': 3, 'shoes': 3}
+# Daggerfall's mage's teal robe, Aquamarine, his gloves Green, his belt and shoes DarkBrown and his pouches LightBrown,
+# whose ramp is the very tans Daggerfall draws them in: they are drawn grey, as every garment's leather. Her cloak is
+# Aquamarine, her top and loincloth Green
+MAGE_DYES = {'mage_robes': 7, 'mage_robes_drape': 7, 'mage_gloves': 9, 'mage_belt': 3, 'mage_pouches': 5, 'shoes': 3}
 MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'mage_top': 9, 'mage_loincloth': 9, 'mage_loincloth_drape': 9,
-               'mage_belt': 3}
+               'mage_belt': 3, 'mage_pouches': 5, 'mage_bracelet': 3}
 # steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
 # lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
 # lighter; the mage's shoes five deeper, as dark as Daggerfall draws them; her top three deeper, near black in its
 # shade as Daggerfall's is
-SHADES_OF = {486: {'mage_robes': 1, 'mage_robes_drape': 1, 'shoes': 5, 'mage_belt': 3},
-             485: {'casual_cloak_hooded_drape': -2, 'mage_top': 3, 'mage_belt': 3}}
+SHADES_OF = {486: {'mage_robes': 1, 'mage_robes_drape': 1, 'shoes': 5, 'mage_belt': 3, 'mage_pouches': 2},
+             485: {'casual_cloak_hooded_drape': -2, 'mage_top': 3, 'mage_belt': 3, 'mage_pouches': 2,
+                   'mage_bracelet': 5}}
 LOOKS_OF = {
     488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
                    'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
@@ -118,10 +119,10 @@ LOOKS_OF = {
     487: ('female', ['bodice', 'coif_neck', 'leggings', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm_horned',
                      'pauldrons', 'back_plate'], 'axe'),
     481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm', 'loin_panels'], 'sword'),
-    486: ('male', ['face_hooded', 'mage_robes', 'mage_robes_drape', 'mage_gloves', 'mage_belt', 'shoes'], 'staff',
-          MAGE_DYES),
+    486: ('male', ['face_hooded', 'mage_robes', 'mage_robes_drape', 'mage_gloves', 'mage_belt', 'mage_pouches',
+                   'shoes'], 'staff', MAGE_DYES),
     485: ('female', ['face_hooded', 'casual_cloak_hooded_drape', 'mage_top', 'mage_loincloth', 'mage_loincloth_drape',
-                     'mage_belt'], 'staff', MAGE_F_DYES),
+                     'mage_belt', 'mage_pouches', 'mage_bracelet'], 'staff', MAGE_F_DYES),
 }
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
@@ -242,7 +243,7 @@ def load_body(body):
     sword_keys = {(r['anim'], r['view']): list(r['keys']) for r in sword_spec['records'] if r.get('keys')}
     staff_spec = json.load(open(os.path.join(SPECS, f"{b['staff']}.json")))
     staff_fit = os.path.join(SPECS, f"{b['staff']}-fit.json")
-    staff_fit = json.load(open(staff_fit)) if os.path.exists(staff_fit) else {}
+    staff_fit = legs_as(json.load(open(staff_fit)) if os.path.exists(staff_fit) else {}, fits)
     staff_keys = {(r['anim'], r['view']): list(r['keys']) for r in staff_spec['records'] if r.get('keys')}
     per = {}
     for anim in ANIMS:
@@ -256,6 +257,36 @@ def load_body(body):
         else:
             per[anim] = (fits, keys)
     return spec, per
+
+
+# the animations whose legs a mage takes from the fighter on its body: its fit scores its outline above the hips alone,
+# since a robe hides its legs, and in the hurt it threw them wide where Daggerfall's mage's stay as its fighter's
+LEGS_AS = ('hurt',)
+
+
+def legs_as(own, theirs, anims=LEGS_AS):
+    """Fit `own` with the legs of fit `theirs` in `anims`: each thigh turned so it lies on screen as theirs does,
+    whatever the hips' own turn, and each shin and foot bent as theirs."""
+    import math
+    from mathutils import Euler, Matrix
+    from rig import euler
+    out = dict(own)
+    for k, mine in own.items():
+        anim, view, frame = k.split(':')
+        if anim not in anims or k not in theirs:
+            continue
+        poses.KEYS.clear()
+        a, b = (poses.pose_for(anim, int(frame), int(view), forge.VIEW_YAW[int(view)], adj=f)[0] for f in (mine, theirs[k]))
+        hips = lambda p: Matrix.Rotation(math.radians(p.yaw), 3, 'Z') @ euler(p.rot.get('pelvis', (0, 0, 0))).to_matrix()   # noqa: E731
+        rot = dict(mine.get('rot', {}))
+        for j in ('thigh_L', 'thigh_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R'):
+            keyed = [x - d for x, d in zip(a.rot.get(j, (0, 0, 0)), rot.get(j, (0, 0, 0)))]
+            want = Euler([math.radians(x) for x in b.rot.get(j, (0, 0, 0))], 'XYZ')
+            if j.startswith('thigh'):
+                want = (hips(a).inverted() @ hips(b) @ want.to_matrix()).to_euler('XYZ', euler(keyed))
+            rot[j] = [round(math.degrees(x) - y, 3) for x, y in zip(want, keyed)]
+        out[k] = {**mine, 'rot': rot}
+    return out
 
 
 def pose(anim, key, view, per, weapon=None):

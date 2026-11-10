@@ -195,33 +195,6 @@ def polished(name, rgb, rough=0.28, glow=1.0, metal=1.0, floor=0.0):
     return polish(_principled(name, rgb, metal=metal, rough=rough)[0], glow, floor=floor)
 
 
-def lamellar(name, dark, light, bands=36.0, rough=0.35):
-    """Plates in rows: horizontal bands with bright upper rims."""
-    m, b = _principled(name, dark, metal=0.9, rough=rough)
-    nt = m.node_tree
-    vec = _coords(m, (1.0, 1.0, 1.0))
-    wave = nt.nodes.new('ShaderNodeTexWave')
-    wave.wave_type = 'BANDS'
-    wave.bands_direction = 'Z'
-    wave.wave_profile = 'SAW'
-    wave.inputs['Scale'].default_value = bands / 6.0
-    wave.inputs['Distortion'].default_value = 0.0
-    nt.links.new(vec, wave.inputs['Vector'])
-    ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position = 0.55
-    ramp.color_ramp.elements[0].color = (*dark, 1)
-    ramp.color_ramp.elements[1].position = 0.95
-    ramp.color_ramp.elements[1].color = (*light, 1)
-    nt.links.new(wave.outputs['Fac'], ramp.inputs['Fac'])
-    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
-    bump = nt.nodes.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 0.5
-    bump.inputs['Distance'].default_value = 0.01
-    nt.links.new(wave.outputs['Fac'], bump.inputs['Height'])
-    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
-    return m
-
-
 def speckle(name, dark, light, scale=30.0, at=0.5, rough=0.4, metal=0.6):
     """Dark worked plate with soft lighter patches: the cuirass's metal."""
     m, b = _principled(name, dark, metal=metal, rough=rough)
@@ -365,7 +338,8 @@ def _palette():
         'plate': plain('plate', (0.06, 0.06, 0.065), metal=0.85, rough=0.3),
         'helmet': plain('helmet', (0.22, 0.22, 0.23), metal=0.75, rough=0.35),
         'horn': plain('horn', (0.45, 0.30, 0.14), rough=0.4, spec=0.5),
-        'armplate': lamellar('armplate', (0.05, 0.05, 0.055), (0.34, 0.34, 0.37), bands=40.0),
+        # the guard's sleeves: smooth plate, as Daggerfall's City Watch's are, the light caught on each round
+        'armplate': plain('armplate', (0.06, 0.06, 0.065), metal=0.85, rough=0.3),
         'leatherboot': plain('leatherboot', (0.20, 0.09, 0.035), rough=0.55, spec=0.3),
         'bracer': plain('bracer', (0.42, 0.42, 0.45), metal=1.0, rough=0.3),
         # an axe's dark metal, rough: a smoother one throws the key light back off a whole flat, and the flat goes white

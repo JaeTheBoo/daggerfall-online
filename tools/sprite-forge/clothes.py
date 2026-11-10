@@ -356,14 +356,15 @@ def vest(body, mats, name='vest', laced=True, hem=WAIST_Z - 0.03):
                  folds=lambda p, n: drapes(p, CHEST_Z, hem, 7, 0.0012), roll=0.0026, extras=extras)]
 
 
-def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False, clasp=SLOT['gilt']):
-    """A belt round the waist, buckled at the front (in `clasp`'s metal); a sash is wider and of cloth, gathered
-    round."""
+def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False, clasp=SLOT['gilt'],
+         clasp_size=(0.04, 0.032)):
+    """A belt round the waist, buckled at the front (in `clasp`'s metal, `clasp_size` across and high); a sash is
+    wider and of cloth, gathered round."""
     slot = SLOT['cloth'] if sash else SLOT['hide']
     def extras(sh):
         if sash:
             return
-        buckle(sh, clasp)
+        buckle(sh, clasp, clasp_size)
         for x in (0.035, 0.06):   # the strap's end through its keepers, beside the buckle
             i = _near_front(sh, z, x, 0.02)
             if i is not None:
@@ -693,25 +694,54 @@ def glove_covers(hands, mats):
     return out
 
 
-def pouch_belt(body, mats, name, pouches, z=WAIST_Z - 0.01):
-    """A belt round the waist with an iron buckle, and a leather pouch hung under it at each of `pouches` (radians
-    round the hips from the front, toward the body's left), each a soft block standing out over a robe's skirt."""
-    out = belt(body, mats, name, z=z, width=0.04, clasp=SLOT['iron'])
+def pouches(body, mats, name, at, z=WAIST_Z - 0.01):
+    """A leather pouch hung under a belt at `z` at each of `at` (radians round the hips from the front, toward the
+    body's left), each a soft block standing out over a robe's skirt, in the hide its dye colours: a layer apart from
+    the belt, so each takes its own dye, as Daggerfall's mages' tan pouches hang on a dark belt."""
+    out = []
     top, low, half = z - 0.02, 0.95, 0.4   # a pouch from under the belt to the hip's joint, where the pelvis carries it
 
     def field(at):
         return lambda p: np.maximum(facing(around(p), FRONT + at) - half, np.maximum(p[:, 2] - top, low - p[:, 2]))
 
-    def push(at):
+    def push(at):   # a bag full at its foot, its flap's edge a crease a third of the way down
         def bulge(p):
             u = np.clip(1 - (facing(around(p), FRONT + at) / half) ** 2, 0, 1)
             v = np.clip(1 - ((p[:, 2] - (top + low) / 2) / ((top - low) / 2)) ** 2, 0, 1)
-            return BAND['belt'] + 0.006 + 0.03 * np.sqrt(u * v)
+            full = 0.02 + 0.03 * np.clip((top - p[:, 2]) / (top - low), 0, 1)
+            flap = 0.005 * np.exp(-((p[:, 2] - (top - 0.35 * (top - low))) / 0.006) ** 2)
+            return BAND['belt'] + 0.006 + (full * np.sqrt(u * v) - flap) * (u > 0)
         return bulge
-    for k, at in enumerate(pouches):
-        out.append(worn(body, mats, f'{name}_pouch{k}', {'torso': field(at)}, push(at), thick=0.003, roll=0.002,
-                        roll_slot=SLOT['leather'], slots=_all(SLOT['leather'])))
+    for k, a in enumerate(at):
+        out.append(worn(body, mats, f'{name}{k}', {'torso': field(a)}, push(a), thick=0.003, roll=0.002,
+                        roll_slot=SLOT['hide'], slots=_all(SLOT['hide'])))
     return out
+
+
+def bracelet(body, mats, name, arm='arm_L'):
+    """A plain dark band round one wrist, a little up the forearm, as Daggerfall's woman mage wears hers on her left:
+    the hide its dye colours."""
+    at = WRIST_Z + 0.035
+    return [worn(body, mats, name, {arm: lambda p: np.abs(p[:, 2] - at) - 0.013}, BAND['belt'] + 0.002, thick=0.004,
+                 roll=0.0015, roll_slot=SLOT['hide'], slots=_all(SLOT['hide']))]
+
+
+def cowl(body, mats, name, low=1.25, sag=5.0, folds=0.04):
+    """A hood's cowl draped over the chest from the throat: its foot hangs in a U, lowest at the middle (`low`, rising
+    `sag` metres a metre squared out to the sides), over the shoulders to the shoulder blades, in deep folds that sag
+    as its foot does, `folds` metres apart, as Daggerfall's mage's falls in rolls over his chest."""
+    def field(p):
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]
+        edge = np.where(y < 0, low + sag * x * x, 1.36)   # the front in a U, the back short
+        return np.maximum(edge - z, neckline(p, 0.03, 0.0, 1.0))
+
+    def push(p):
+        return BAND['over'] + 0.006 + 0.004 * np.clip((NECK_Z - p[:, 2]) / 0.2, 0, 1)
+
+    def roll(p, n):   # each fold rising slowly along a U to its ridge, then falling sharply into the next one's crease
+        u = (p[:, 2] - sag * p[:, 0] ** 2) / folds
+        return 0.016 * np.mod(u, 1.0) ** 1.5 * np.clip((NECK_Z - 0.03 - p[:, 2]) / 0.08, 0, 1) * (p[:, 1] < 0)
+    return [worn(body, mats, name, {'torso': field, **{a: field for a in ARMS}}, push, folds=roll, roll=0.0028)]
 
 
 def bare_top(body, mats, name, hem=WAIST_Z - 0.03, top=1.44):
@@ -800,9 +830,12 @@ def _wardrobe():
     add('priestess_robes', lambda b, m: robe(b, m, 'priestess_robes', belted=False, stripes=True))
     # the mages' own: his short-sleeved hooded robe and green gloves, a belt hung with pouches; her dark top and long
     # narrow loincloth to the shin
-    add('mage_robes', lambda b, m: robe(b, m, 'mage_robes', hooded=True, sleeves='elbow', belted=False))
+    add('mage_robes', lambda b, m: robe(b, m, 'mage_robes', hooded=True, sleeves='elbow', belted=False)
+        + cowl(b, m, 'mage_robes_cowl'))
     add('mage_gloves', lambda b, m: glove_cuffs(b, m, 'mage_gloves'))
-    add('mage_belt', lambda b, m: pouch_belt(b, m, 'mage_belt', POUCHES['man']))
+    add('mage_belt', lambda b, m: belt(b, m, 'mage_belt', width=0.045, clasp=SLOT['iron'], clasp_size=(0.06, 0.05)))
+    add('mage_pouches', lambda b, m: pouches(b, m, 'mage_pouches', POUCHES['man']))
+    add('mage_bracelet', lambda b, m: bracelet(b, m, 'mage_bracelet'))
     add('mage_top', lambda b, m: bare_top(b, m, 'mage_top'))
     add('mage_loincloth', lambda b, m: loincloth(b, m, 'mage_loincloth', top=WAIST_Z - 0.06, hem=0.2, half=0.3,
                                                 folds=3))
@@ -812,7 +845,7 @@ def _wardrobe():
 WARDROBE = _wardrobe()
 # a woman's garment where hers is cut otherwise, as Daggerfall draws hers (TEXTURE.235 against 239): her vest unlaced
 WOMAN = {'vest': lambda b, m: vest(b, m, laced=False),
-         'mage_belt': lambda b, m: pouch_belt(b, m, 'mage_belt', POUCHES['woman'])}   # one pouch, at her right hip
+         'mage_pouches': lambda b, m: pouches(b, m, 'mage_pouches', POUCHES['woman'])}   # one, at her right hip
 # the garments that glove the hands, their covers made over the hands apart (`glove_covers`)
 GLOVED = ('mage_gloves',)
 
@@ -854,6 +887,8 @@ LOOK = {
     'mage_robes': {'cloth': 'wool', 'dye': (0.16, 0.42, 0.42)},
     'mage_gloves': {'dye': (0.36, 0.6, 0.18)},
     'mage_belt': {'dye': (0.3, 0.2, 0.12)},
+    'mage_pouches': {'dye': (0.62, 0.46, 0.28)},
+    'mage_bracelet': {'dye': (0.6, 0.45, 0.2)},
     'mage_top': {'dye': (0.12, 0.3, 0.12)},
     'mage_loincloth': {'dye': (0.18, 0.42, 0.16)},
 }
@@ -960,7 +995,8 @@ BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'br
            'sandals': 'feet', 'belt': 'belt', 'waist_sash': 'belt', 'sash': 'belt', 'straps': 'belt',
            'straps_disc': 'belt', 'straps_cross': 'belt', 'challenger_straps': 'belt', 'champion_straps': 'belt',
            'armbands': 'belt', 'fancy_armbands': 'belt', 'eodoric': 'belt', 'formal_eodoric': 'belt', 'vest': 'over',
-           'mage_belt': 'pouch', 'mage_gloves': 'shirt', 'mage_top': 'shirt', 'mage_loincloth': 'legs',
+           'mage_belt': 'pouch', 'mage_pouches': 'pouch', 'mage_bracelet': 'belt', 'mage_gloves': 'shirt',
+           'mage_top': 'shirt', 'mage_loincloth': 'legs',
            'open_tunic': 'over', 'toga': 'over', 'kimono': 'over', 'brassiere': 'shirt', 'formal_brassiere': 'shirt'}
 
 
