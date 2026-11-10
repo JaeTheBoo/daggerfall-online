@@ -16,6 +16,9 @@ GS_WORKERS=${GS_WORKERS:-24}
 GS_ENFORCE=${GS_ENFORCE:-1}
 GS_FOES=${GS_FOES:-1}
 GS_VITALS=${GS_VITALS:-enforce}
+# GS_CHARACTERS=load holds each realm character that joins in the game server's memory, read from the database
+# through the account service's door (game-server/src/live/characterHost.js). Nothing is saved from it yet.
+GS_CHARACTERS=${GS_CHARACTERS:-load}
 # The game server's judge of the realm acts listens on 127.0.0.1 at this port, and the relay's homes ask it there.
 GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}
 # The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
@@ -211,6 +214,7 @@ Environment=GS_JUDGE_PORT=$GS_JUDGE_PORT
 Environment=GS_ENFORCE=$GS_ENFORCE
 Environment=GS_FOES=$GS_FOES
 Environment=GS_VITALS=$GS_VITALS
+Environment=GS_CHARACTERS=$GS_CHARACTERS
 Environment=GS_GRANT_AUDIENCE=beta
 Environment=GS_HOME_URL=http://127.0.0.1:8400
 Environment=GS_FEED_DIR=$BETA/state/gs-feed

@@ -23,6 +23,7 @@ import { ThreadFeel, roundTripAnswer, ROUND_TRIPS_HZ } from './seatFeel.js';
 import { take } from './bucket.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import { grantFeedFromEnv } from './grantFeed.js';
+import { charactersFromEnv } from './live/characterHost.js';
 import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
 import { rereadSeat } from './seatReread.js';
 import { VITALS_MODES } from './seatVitals.js';
@@ -79,7 +80,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * (GS_FOES: the server runs each dungeon's foes, foes.js). `vitals` counts health (seatVitals.js). `onGrant` takes each
  * loot grant and `onEvent` each skill use, kill and death of a seat's character, on this thread. Lines every `reportMs`.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', onGrant = null, onEvent = null, passKey = null }) {
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', onGrant = null, onEvent = null, passKey = null, live = null }) {
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
@@ -119,6 +120,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (ws.readyState !== ws.OPEN) return undefined;
       ci = r.claims.rc === 1 && typeof r.claims.ci === 'string' ? r.claims.ci : null;
       if (ci) characters.take(ci, ws, leave, (nonce) => seat?.reread?.(nonce), () => seat?.pupilLost?.());
+      // the character is read into this server's memory as it joins (live/characterHost.js): nothing waits on it
+      if (ci && live) live.seat(ci);
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: { ...m, id: id ?? undefined } });
       // The seat's round trip, which holds a foe's landing at it (windups.js).
       if (seat) stopLag = pingSeat(ws, seat.lag, clock);
@@ -155,6 +158,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       stopLag?.();
       leave();
       if (ci) characters.drop(ci, ws);
+      if (ci && live) live.unseat(ci);
     });
   });
 
@@ -226,7 +230,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       : null;
   const passKey = process.env.GS_PASS_KEY || null;
   const judge = await judgeFromEnv(process.env, { url: setup.accountUrl });
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey });
+  // GS_CHARACTERS=load: each realm character that joins is held in this server's memory, read from the store
+  const live = await charactersFromEnv(process.env);
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey, live });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
@@ -234,7 +240,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
     gs.close()
-      .then(() => Promise.all([feed.close(), homes.close(), judge?.close()]))
+      .then(() => Promise.all([feed.close(), homes.close(), judge?.close(), live?.close()]))
       .then(() => process.exit(0));
   });
 }

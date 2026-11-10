@@ -9,7 +9,11 @@ import { Readable } from 'node:stream';
 import worker from '../../../server-account/src/index.js';
 import { admitAsk, admitLine, ADMIT_RATE, ADMIT_BURST } from '../../../server-account/src/admit.js';
 import { isMain } from '../../../tools/lib/isMain.mjs';
+import { grantKeyOf } from '../../../server-account/src/gsGrants.js';
+import { gsGrantAudienceOf } from '../../../src/net/gsGrantLaw.js';
+import { openGsStore, GS_STORE_SIG_HEADER } from '../../../src/net/gsStoreLaw.js';
 import { openDatabase } from './database.mjs';
+import { storeDoor, STORE_PATHS } from './storeDoor.mjs';
 import { objectFolder } from './objects.mjs';
 import { serviceVars, settingsOf } from './settings.mjs';
 
@@ -99,18 +103,25 @@ export function hostEnv(s, { vars = serviceVars(s), ask = ownLine(vars) } = {}) 
   const db = openDatabase(s.database, { sync: s.sync });
   const sink = metricsSink();
   const env = { ...vars, DB: db, SAVES: objectFolder(s.objects), ADMIT: lineBinding(ask), METRICS: sink, ...(s.relay ? { RELAY: relayBinding(s.relay) } : {}) };
-  return { env, db, sink };
+  // the game server's door to the characters: its requests are signed with the key its grants are, for this realm
+  const subtle = globalThis.crypto.subtle;
+  const allowed = async (/** @type {Uint8Array} */ body, /** @type {Request} */ request) =>
+    (await openGsStore(body, request.headers.get(GS_STORE_SIG_HEADER), await grantKeyOf(vars, subtle), { subtle, nowMs: Date.now(), audience: gsGrantAudienceOf(vars) })).ok === true;
+  const store = { raw: db.raw, objects: s.objects, allowed, writes: vars.STORE_WRITES === 'on' };
+  return { env, db, sink, store };
 }
 
-/** One request answered by the service. `later` holds what an answer leaves running. */
-async function answer(/** @type {import('node:http').IncomingMessage} */ req, /** @type {import('node:http').ServerResponse} */ res, /** @type {any} */ env, /** @type {any} */ later) {
+/** One request answered: by the store's door where the path is its own, else by the service. `later` holds what an answer leaves running. */
+async function answer(/** @type {import('node:http').IncomingMessage} */ req, /** @type {import('node:http').ServerResponse} */ res, /** @type {any} */ env, /** @type {any} */ later, /** @type {any} */ store = null) {
   const method = req.method ?? 'GET';
   const headers = new Headers();
   for (let i = 0; i < req.rawHeaders.length; i += 2) headers.append(req.rawHeaders[i], req.rawHeaders[i + 1]);
   const bodied = method !== 'GET' && method !== 'HEAD';
   /** @type {any} */
   const init = bodied ? { method, headers, body: Readable.toWeb(req), duplex: 'half' } : { method, headers };
-  const response = await worker.fetch(new Request(`http://${req.headers.host || 'accounts'}${req.url}`, init), env, later);
+  const request = new Request(`http://${req.headers.host || 'accounts'}${req.url}`, init);
+  const own = store && STORE_PATHS.has(String(req.url).split('?')[0]) ? await storeDoor(store, request) : null;
+  const response = own ?? (await worker.fetch(request, env, later));
   const bytes = response.body ? Buffer.from(await response.arrayBuffer()) : Buffer.alloc(0);
   const out = [];
   for (const [k, v] of response.headers) if (k !== 'content-length' && k !== 'transfer-encoding') out.push(k, v);
@@ -122,10 +133,10 @@ async function answer(/** @type {import('node:http').IncomingMessage} */ req, /*
 /**
  * The service listening at `port` (0 picks one). Answers the port, `cron` to fire a schedule here, `metrics`, and
  * `stop`, which lets the requests in hand finish.
- * @param {{ env: any, db: { close(): void }, sink: ReturnType<typeof metricsSink> }} made
+ * @param {{ env: any, db: { close(): void }, sink: ReturnType<typeof metricsSink>, store?: any }} made
  * @param {{ port: number, bind?: string }} at
  */
-export async function listen({ env, db, sink }, { port, bind = '127.0.0.1' }) {
+export async function listen({ env, db, sink, store = null }, { port, bind = '127.0.0.1' }) {
   /** @type {Set<Promise<unknown>>} */
   const running = new Set();
   const later = {
@@ -138,7 +149,7 @@ export async function listen({ env, db, sink }, { port, bind = '127.0.0.1' }) {
     passThroughOnException() {},
   };
   const server = createServer((req, res) => {
-    answer(req, res, env, later).catch((e) => {
+    answer(req, res, env, later, store).catch((e) => {
       console.error(`[accounts] ${req.method} ${req.url}: ${e?.stack ?? e}`);
       if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' });
       res.end('{"error":"server"}');

@@ -77,7 +77,7 @@ export function writeCharacter(db, { charId, player, save, seq = 0, savedAt = Ma
     return { part, text, sum: sumOf(text) };
   });
   let partsWritten = 0;
-  db.exec('BEGIN');
+  db.exec('BEGIN IMMEDIATE');
   try {
     db.prepare(
       'INSERT INTO characters (char_id, player, name, level, gold, seq, saved_at, dead_at, sheet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ' +
