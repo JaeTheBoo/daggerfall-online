@@ -12,7 +12,7 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
+import { forgeHairOf, hairCovered, hairHung, hairCloakOf } from './forgeHair.js';
 import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, LAYER_DIR, AT_REST } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
@@ -60,7 +60,8 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
   const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: look.own };
   if (race) out.race = race;
   const own = hairCovered(worn.gear) ? null : forgeHairOf(look.body, race, face);
-  const hair = own && { ...own, layer: hairHung(own.layer, { plated: worn.plated || worn.pauldrons, cloaked: hairCloaked(worn.gear) }) };
+  const hung = { plated: worn.plated || worn.pauldrons, cloak: hairCloakOf(worn.gear), race };
+  const hair = own && { ...own, layer: hairHung(own.layer, hung) };
   if (hair && drawn[hair.layer]) out.hair = hair;
   const right = slots?.[EQUIP_SLOTS.RightHand] ?? null;
   const bow = forgeBowLayerOf(right) ?? forgeCrossbowLayerOf(right);

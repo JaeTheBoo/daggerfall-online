@@ -11,10 +11,11 @@
 //   - the look: its key holds its hair; it is whole only where its hair is drawn in every animation it plays
 //   - the foe: its face is its seed's, its copy's the same, so a copy wears the same hair
 //   - the strips: each hair layer the index lists is drawn in every animation its body draws, and never dyed
-//   - the armour and the cloak: a hanging style hung clear of armour where armour or pauldrons are worn, over a cloak's
-//     back where one is; over the cloak where it lies over the body, behind the body where the body is nearer, and
-//     against armour by depth alone
+//   - the armour and the cloak: a hanging style hung clear of armour where armour or pauldrons are worn; one that
+//     reaches a cloak lies on the cloak as it hangs (a casual one's, a formal one's fur, over the body or armour); a
+//     Khajiit's on its own head; composed by depth, over the cloak it lies on, under one nearer, against armour alone
 //   - the ramps: none jumps in the middle; a race whose skin took a colour's middle keeps its own ends
+//   - the faces: the table is tools/sprite-forge/hairfaces.mjs's measure of Daggerfall's faces (ARENA2)
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,10 +24,11 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import COLOURS from '../../../src/systems/studioArt/forgeHairColours.json' with { type: 'json' };
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { HAIR_STYLES, HAIR_COLOURS, HAIR_LAYERS, HANGING, FACE_HAIR, FACES, forgeHairOf, hairCovered, hairCloaked, hairHung, hairRamp, hairRampOf, hairLayerOf } from '../../../src/systems/studioArt/forgeHair.js';
+import { HAIR_STYLES, HAIR_COLOURS, HAIR_LAYERS, HANGING, CLOAKED, WAYS, BEAST, FACE_HAIR, FACES, forgeHairOf, hairCovered, hairCloakOf, hairHung, hairRamp, hairRampOf, hairLayerOf, beastStyles } from '../../../src/systems/studioArt/forgeHair.js';
 import { composeFrame, layerPath, layersOf, PART } from '../../../src/systems/studioArt/forgeLayers.js';
 import { wornLook } from '../../../src/systems/studioArt/forgeWardrobe.js';
 import { gapped, filled, GAP } from '../../../tools/sprite-forge/haircolours.mjs';
+import { measureAll } from '../../../tools/sprite-forge/hairfaces.mjs';
 import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
 import { FORGE_RACES } from '../../../src/systems/studioArt/forgeRaces.js';
 import { foeSpriteDress } from '../../../src/characters/foeBodies.js';
@@ -69,9 +71,18 @@ test('HAIR1: each race\'s ten faces on each body wear a style of that body and a
   }
   const styles = [...HAIR_PY.matchAll(/^ {4}'([a-z]+)': \{'cap': \([^)]*\)(, '(fall|tails)')?/gm)];
   assert.deepEqual([...HANGING], styles.filter((m) => m[2]).map((m) => m[1]).sort(), 'the styles that hang are hair.py\'s');
-  const ways = ['', '_plated', '_cloaked', '_plated_cloaked'];
-  assert.deepEqual([...HAIR_LAYERS], styles.flatMap((m) => (m[2] ? ways : ['']).map((w) => `hair_${m[1]}${w}`)).sort());
+  const ways = [...(/^WAYS = \(([\s\S]*?)\)\)$/m.exec(HAIR_PY)?.[1] ?? '').matchAll(/\('(_[a-z_]*)?'/g)].map((m) => m[1] ?? '');
+  assert.deepEqual([...WAYS], ways, 'the ways are hair.py\'s');
+  assert.deepEqual([...CLOAKED], names(/^CLOAKED = \(([^)]*)\)/m.exec(HAIR_PY)?.[1] ?? ''), 'the styles that reach a cloak are hair.py\'s');
+  assert.equal(/^BEAST = '([a-z]+)'/m.exec(HAIR_PY)?.[1], BEAST);
+  const waysOf = (/** @type {string} */ s) => (CLOAKED.includes(s) ? ways : HANGING.includes(s) ? ways.slice(0, 2) : ['']);
+  const expect = ['male', 'female'].flatMap((body) => [['', HAIR_STYLES[body]], ['_khajiit', beastStyles(body)]]
+    .flatMap(([race, list]) => [...list].flatMap((st) => waysOf(st).map((w) => `hair_${st}${w}${race}`))));
+  assert.deepEqual([...HAIR_LAYERS], [...new Set(expect)].sort());
   assert.ok(HAIR_LAYERS.includes('hair_crop') && !HAIR_LAYERS.includes('hair_crop_plated'), 'a crop hangs nothing');
+  assert.ok(HAIR_LAYERS.includes('hair_short_plated') && !HAIR_LAYERS.includes('hair_short_cloaked'), 'short hair never reaches a cloak');
+  assert.deepEqual(beastStyles('female'), ['long', 'short'], 'a Khajiit woman\'s faces show these');
+  assert.deepEqual(beastStyles('male'), ['crop', 'shoulder', 'tied']);
   assert.equal(FACE_HAIR.male.argonian, undefined);
 });
 
@@ -120,6 +131,9 @@ const TINY = {
   bodies: { male: { anims: { idle: { frames: 1, cell: [2, 1], root: [1, 0] }, walk: { frames: 1, cell: [2, 1], root: [1, 0] } },
     layers: { body: ['idle', 'walk'], body_khajiit: ['idle', 'walk'], hair_crop: ['idle', 'walk'], hair_shoulder: ['idle', 'walk'], hair_tied: ['idle'],
       hair_shoulder_plated: ['idle', 'walk'], hair_shoulder_cloaked: ['idle', 'walk'], hair_shoulder_plated_cloaked: ['idle', 'walk'],
+      hair_shoulder_furred: ['idle', 'walk'], hair_shoulder_khajiit: ['idle', 'walk'], hair_crop_khajiit: ['idle', 'walk'],
+      hair_shoulder_plated_furred_khajiit: ['idle', 'walk'], casual_cloak_drape: ['idle', 'walk'], casual_cloak_plated: ['idle', 'walk'],
+      formal_cloak: ['idle', 'walk'], formal_cloak_drape: ['idle', 'walk'], formal_cloak_plated: ['idle', 'walk'],
       helm_iron: ['idle', 'walk'], face_iron: ['idle', 'walk'], casual_cloak: ['idle', 'walk'], casual_cloak_hooded: ['idle', 'walk'],
       pauldrons_daedric: ['idle', 'walk'], cuirass_iron: ['idle', 'walk'], under_iron: ['idle', 'walk'], axe: ['idle', 'walk'] } } },
   looks: { 488: { body: 'male', gear: [], weapon: 'axe', records: [{ anim: 'idle', view: 0, frames: 1, canvas: [2, 1], place: [1, 0] }], own: [{ anim: 'walk', view: 0, frames: 1 }] } },
@@ -137,12 +151,12 @@ test('HAIR4: no hair under a helm or a hood up; a hood laid down under a helm is
   assert.ok(down.gear.includes('casual_cloak') && !down.gear.includes('casual_cloak_hooded'), 'its hood down');
   assert.equal(down.hair, undefined, 'the helm covers it');
   assert.deepEqual(dressedLook(488, slotsOf({ [EQUIP_SLOTS.Cloak1]: cloak }), { race: 'breton', face: 1, looks: TINY }).hair,
-    { layer: 'hair_shoulder_cloaked', colour: 'black' }, 'a cloak with no hood: over its back');
+    { layer: 'hair_shoulder_cloaked', colour: 'black' }, 'a cloak with no hood: on it');
   assert.ok(hairCovered(['face_iron']) && hairCovered(['helm_steel']) && hairCovered(['plain_robes_hooded_drape']));
   assert.ok(hairCovered(['helm']) && hairCovered(['hood']) && hairCovered(['face_hooded']), 'a class\'s helm and hood');
   assert.ok(!hairCovered(['helmsman_cape', 'hoodie']), 'a name that only begins so');
   assert.ok(!hairCovered(['casual_cloak', 'casual_cloak_drape', 'boots']));
-  assert.equal(dressedLook(488, [], { race: 'breton', face: 5, looks: TINY }).hair.layer, 'hair_crop');
+  assert.equal(dressedLook(488, [], { race: 'breton', face: 0, looks: TINY }).hair.layer, 'hair_crop');
   assert.equal(dressedLook(488, [], { race: 'nord', face: 2, looks: TINY }).hair, undefined, 'the bald Nord');
   assert.equal(dressedLook(488, [], { race: 'argonian', face: 1, looks: TINY }).hair, undefined, 'an Argonian');
   assert.equal(dressedLook(488, [], { face: 1, looks: TINY }).hair, undefined, 'no race');
@@ -150,39 +164,52 @@ test('HAIR4: no hair under a helm or a hood up; a hood laid down under a helm is
   assert.equal(dressedLook(488, [], { race: 'breton', face: 1, looks: none }).hair, undefined, 'not drawn on the body: none yet');
 });
 
-test('HAIR10: a hanging style is hung clear of armour where a cuirass, greaves, boots or pauldrons are worn, and over a cloak\'s back where one is; a crop is itself', () => {
+test('HAIR10: a hanging style is hung clear of armour where a cuirass, greaves, boots or pauldrons are worn; one that reaches a cloak lies on it as it hangs; a Khajiit\'s is its own; a crop is its cap', () => {
   const pauldron = { templateIndex: 105, material: 0x0209 }, cuirass = { templateIndex: 102, material: IRON_PLATE };
-  const hung = (/** @type {Record<number, any>} */ pieces, face = 1) => dressedLook(488, slotsOf(pieces), { race: 'breton', face, looks: TINY }).hair?.layer;
+  const formal = { templateIndex: 155, material: 0, dye: 2, variant: 0 };
+  const hung = (/** @type {Record<number, any>} */ pieces, face = 1, race = 'breton') => dressedLook(488, slotsOf(pieces), { race, face, looks: TINY }).hair?.layer;
   assert.equal(hung({ [EQUIP_SLOTS.LeftArm]: pauldron }), 'hair_shoulder_plated', 'pauldrons alone');
   assert.equal(hung({ [EQUIP_SLOTS.ChestArmor]: cuirass }), 'hair_shoulder_plated', 'a cuirass');
-  assert.equal(hung({ [EQUIP_SLOTS.ChestArmor]: cuirass, [EQUIP_SLOTS.Cloak1]: cloak }), 'hair_shoulder_plated_cloaked', 'a cloak over armour');
-  assert.equal(hung({ [EQUIP_SLOTS.ChestArmor]: cuirass }, 5), 'hair_crop', 'a crop under nothing that hangs');
+  assert.equal(hung({ [EQUIP_SLOTS.ChestArmor]: cuirass, [EQUIP_SLOTS.Cloak1]: cloak }), 'hair_shoulder_plated_cloaked', 'on a cloak over armour');
+  assert.equal(hung({ [EQUIP_SLOTS.LeftArm]: pauldron, [EQUIP_SLOTS.Cloak1]: cloak }), 'hair_shoulder_cloaked', 'on a cloak over the body, pauldrons through it');
+  assert.equal(hung({ [EQUIP_SLOTS.Cloak1]: formal }), 'hair_shoulder_furred', 'on a formal cloak\'s fur');
+  assert.equal(hung({ [EQUIP_SLOTS.ChestArmor]: cuirass }, 0), 'hair_crop', 'a crop under nothing that hangs');
+  assert.equal(hung({}, 0, 'khajiit'), 'hair_crop_khajiit', 'a Khajiit\'s on its own head');
   assert.equal(hung({ [EQUIP_SLOTS.LeftArm]: pauldron }, 8), undefined, 'a tail not drawn so: no hair yet');
   const drawn = { pauldrons_daedric: ['idle'], cuirass_iron: ['idle'], boots_iron: ['idle'] };
   assert.deepEqual([wornLook(slotsOf({ [EQUIP_SLOTS.LeftArm]: pauldron }), drawn).plated, wornLook(slotsOf({ [EQUIP_SLOTS.LeftArm]: pauldron }), drawn).pauldrons], [false, true]);
   assert.deepEqual([wornLook(slotsOf({ [EQUIP_SLOTS.Feet]: { templateIndex: 108, material: IRON_PLATE } }), drawn).plated, wornLook([], drawn).pauldrons], [true, false]);
-  assert.equal(hairHung('hair_long', { plated: true, cloaked: true }), 'hair_long_plated_cloaked');
+  const casual = { fur: false, plated: false }, furOverPlate = { fur: true, plated: true };
+  assert.equal(hairHung('hair_long', { cloak: casual }), 'hair_long_cloaked');
+  assert.equal(hairHung('hair_long', { plated: true, cloak: casual }), 'hair_long_cloaked', 'the cloak\'s own hang decides');
+  assert.equal(hairHung('hair_long', { cloak: furOverPlate, race: 'khajiit' }), 'hair_long_plated_furred_khajiit');
+  assert.equal(hairHung('hair_short', { plated: true, cloak: casual }), 'hair_short_plated', 'short of the collar: clear of the armour');
   assert.equal(hairHung('hair_long', {}), 'hair_long');
-  assert.equal(hairHung('hair_crop', { plated: true, cloaked: true }), 'hair_crop');
-  assert.ok(hairCloaked(['casual_cloak_plated']) && hairCloaked(['formal_cloak']) && hairCloaked(['casual_cloak_short_drape']));
-  assert.ok(!hairCloaked(['cloaked_figure', 'plain_robes_drape']), 'no cloak');
+  assert.equal(hairHung('hair_crop', { plated: true, cloak: casual }), 'hair_crop');
+  assert.equal(hairHung('hair_long', { race: 'nord' }), 'hair_long', 'only the Khajiit has its own');
+  assert.ok(HAIR_LAYERS.includes(hairHung('hair_tails', { cloak: furOverPlate })), 'every way it names is drawn');
+  assert.deepEqual(hairCloakOf(['casual_cloak', 'casual_cloak_plated']), { fur: false, plated: true });
+  assert.deepEqual(hairCloakOf(['casual_cloak_short_skirted']), { fur: false, plated: false }, 'a short cloak, clear of a skirt');
+  assert.deepEqual(hairCloakOf(['formal_cloak_plated_skirted']), { fur: true, plated: true });
+  assert.equal(hairCloakOf(['casual_cloak']), null, 'no hang drawn');
+  assert.equal(hairCloakOf(['casual_cloak_hooded_drape', 'plain_robes_drape', 'cloaked_figure']), null, 'a hood up, a robe, a name');
 });
 
-test('HAIR11: hair lies over a cloak where it lies over the body and past its outline within its reach, under the body where the body is nearer, and meets armour by depth alone', async () => {
-  // one row of four pixels, depth in tenths of a mm: the body's back at 1000, the hair over it at 800, the cloak nearer
+test('HAIR11: hair is composed by depth: over the cloak it lies on, under a cloak nearer than it (its side seen from the side), and against armour by depth alone', async () => {
+  // one row of four pixels, depth in tenths of a mm: the body's back at 1000, the hair over it at 800
   const looks = { bodies: { male: { anims: { idle: { frames: 1, cell: [4, 1], root: [0, 0] } },
     layers: { body: ['idle'], hair_long_cloaked: ['idle'], casual_cloak_drape: ['idle'], cuirass_iron: ['idle'] } } },
-  order: { hair_long_cloaked: 0.07, casual_cloak_drape: 0.065, cuirass_iron: 0.035 }, under: { hair_long_cloaked: 0.03 }, depth: { scale: 10000 } };
+  order: { hair_long_cloaked: 0.07, casual_cloak_drape: 0.065, cuirass_iron: 0.035 }, depth: { scale: 10000 } };
   const px = (/** @type {(number[] | null)[]} */ cols) => ({ width: 4, height: 5, data: Uint8Array.from({ length: 80 }, (_, i) => cols[(i >> 2) % 4]?.[i % 4] ?? 0) });
   const z = (/** @type {number} */ d, /** @type {number} */ part) => [d >> 8, d & 255, part, 255];
   const strips = {
-    // pixels 0, 1: the back of the body; 2: past its outline; 3: the body nearer than the hair (seen from ahead)
+    // 0: the hair on the cloak (the cloak 1.4 cm behind it); 1: on the cuirass; 2: a cloak's side 4 cm nearer; 3: the body nearer
     [layerPath('male', 'body', 'idle')]: px([[150, 110, 70, 255], [150, 110, 70, 255], null, [150, 110, 70, 255]]),
     [layerPath('male', 'body', 'idle', true)]: px([z(1000, PART.torso), z(1000, PART.torso), null, z(500, PART.torso)]),
     [layerPath('male', 'hair_long_cloaked', 'idle')]: px([[88, 88, 88, 255], [88, 88, 88, 255], [88, 88, 88, 255], [88, 88, 88, 255]]),
     [layerPath('male', 'hair_long_cloaked', 'idle', true)]: px([z(800, PART.hair), z(800, PART.hair), z(800, PART.hair), z(800, PART.hair)]),
     [layerPath('male', 'casual_cloak_drape', 'idle')]: px([[0, 90, 0, 255], null, [0, 90, 0, 255], null]),
-    [layerPath('male', 'casual_cloak_drape', 'idle', true)]: px([z(650, PART.drape), null, z(400, PART.drape), null]),
+    [layerPath('male', 'casual_cloak_drape', 'idle', true)]: px([z(940, PART.drape), null, z(400, PART.drape), null]),
     [layerPath('male', 'cuirass_iron', 'idle')]: px([null, [9, 9, 9, 255], null, null]),
     [layerPath('male', 'cuirass_iron', 'idle', true)]: px([null, z(900, PART.torso), null, null]),
   };
@@ -191,13 +218,22 @@ test('HAIR11: hair lies over a cloak where it lies over the body and past its ou
   const pic = await composeFrame(look, 'idle', 4, 0, [4, 1], [0, 0], strip, looks);
   const at = (/** @type {number} */ x) => [...pic.data.subarray(x * 4, x * 4 + 3)];
   const hair = hairRamp('male', null, 'blond')[(88 * 16) >> 8];
-  assert.deepEqual(at(0), hair, 'over the cloak where it lies over the body, the cloak nearer still');
+  assert.deepEqual(at(0), hair, 'on the cloak it lies on');
   assert.deepEqual(at(1), hair, 'over the cuirass under it, by depth: no armour order reaches past hair');
-  assert.deepEqual(at(2), [0, 90, 0], 'past the outline a cloak 4 cm nearer is past its reach (3 cm)');
-  strips[layerPath('male', 'casual_cloak_drape', 'idle', true)] = px([null, null, z(650, PART.drape), null]);
-  const near = await composeFrame(look, 'idle', 4, 0, [4, 1], [0, 0], strip, looks);
-  assert.deepEqual([...near.data.subarray(8, 11)], hair, 'past the outline, a cloak 1.5 cm nearer is within it');
+  assert.deepEqual(at(2), [0, 90, 0], 'a cloak 4 cm nearer covers it');
   assert.deepEqual(at(3), [150, 110, 70], 'the body nearer than the hair: the body');
+  strips[layerPath('male', 'casual_cloak_drape', 'idle', true)] = px([z(780, PART.drape), null, z(400, PART.drape), null]);
+  const near = await composeFrame(look, 'idle', 4, 0, [4, 1], [0, 0], strip, looks);
+  assert.deepEqual([...near.data.subarray(0, 3)], hair, 'within its order of the cloak (2 mm nearer), still the hair: they touch');
+});
+
+test('HAIR13 (ARENA2): the face table is the measure of Daggerfall\'s own faces, reproduced', { skip: !process.env.ARENA2_PATH && 'ARENA2_PATH is not set' }, () => {
+  const all = measureAll(process.env.ARENA2_PATH);
+  for (const [body, races] of Object.entries(all)) {
+    for (const [race, list] of Object.entries(races)) {
+      assert.deepEqual(list.map((m) => (m.style ? `${m.style} ${m.colour}` : '')), FACE_HAIR[body][race], `${body} ${race}`);
+    }
+  }
 });
 
 test('HAIR12: no hair ramp jumps in its middle; a race whose skin took a colour\'s middle keeps its own ends and the others\' spread', () => {

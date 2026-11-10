@@ -21,7 +21,7 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-LOOKS = os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+LOOKS = os.environ.get('FORGE_LOOKS') or os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
 STRIPS = os.path.join(ROOT, 'public', 'art', 'studio', 'forge', 'layers')
 PART = {'none': 0, 'torso': 1, 'armL': 2, 'armR': 3, 'head': 6, 'footL': 7, 'footR': 8, 'weapon': 9, 'drape': 10,
         'horse': 11, 'hair': 12}
@@ -113,6 +113,19 @@ def outer_wins(s, inner, outer, fi, fo):
     return (lo - mine) < (li - theirs)
 
 
+def cloak_of(hair):
+    """The cloaks a hair layer lies on (forgeHair.js `hairHung`): a casual cloak or a formal one, as it hangs over the
+    body or over armour; None for hair over no cloak."""
+    got = re.search(r'(_plated)?_(cloaked|furred)', hair)
+    return got and (('formal' if got[2] == 'furred' else 'casual'), bool(got[1]))
+
+
+def cloak_hung(hang):
+    """A cloak hang's kind and whether it hangs over armour, as `cloak_of` names hair's; None for any other hang."""
+    got = re.match(r'(casual|formal)_cloak(_short)?_(drape|skirted|plated|plated_skirted)$', hang)
+    return got and (got[1], got[3].startswith('plated'))
+
+
 def pairs_of(names, looks):
     """The pairs a look can wear together that should never cross: (inner, outer, kind). A class look's own gear
     (forgeLooks.json `looks`) is worn only in its class look, on the bare body, each piece over those of lower order;
@@ -129,14 +142,20 @@ def pairs_of(names, looks):
     clothes = [n for n in dressed if n not in armour and n not in hair and not n.startswith('face')]
     hangs = [n for n in clothes if re.search(r'_(drape|plated|skirted|plated_skirted)$', n)]
     under = [n for n in clothes if n not in hangs]
-    out = [(b, c, 'body') for b in body for c in covers]
-    out += [(b, c, 'body') for b in beasts for c in dressed]
+    # hair on its own race's head: a Khajiit's its own (`_khajiit`), a man's on the bare body; none on an Argonian
+    out = [(b, c, 'body') for b in body for c in covers if not c.endswith('_khajiit')]
+    out += [(b, c, 'body') for b in beasts for c in dressed
+            if not c.startswith('hair_') or (b == 'body_khajiit' and c.endswith('_khajiit'))]
     out += [(b, w, 'weapon') for b in body + beasts for w in weapons]
     out += [(a, h, 'hang') for h in hangs if h.endswith(('_plated', '_plated_skirted')) for a in armour
             if not a.startswith(('helm_', 'gauntlets_', 'face_'))]
     out += [(u, a, 'armour') for a in armour if a.startswith(('cuirass_', 'greaves_')) for u in under]
+    # hair over armour with the sets' cuirasses and pauldrons; over a cloak with the cloak's hangs it lies on
+    # (forgeHair.js `hairHung`), and the pauldrons a cloak leaves standing through it
     out += [(a, h, 'hair') for h in hair if '_plated' in h for a in armour if a.startswith(('cuirass_', 'pauldrons_'))]
-    out += [(c, h, 'hair') for h in hair if '_cloaked' in h for c in hangs if 'cloak' in c]
+    out += [(a, h, 'hair') for h in hair if re.search(r'_(cloaked|furred)', h) for a in armour
+            if a.startswith('pauldrons_')]
+    out += [(c, h, 'hair') for h in hair if cloak_of(h) for c in hangs if cloak_of(h) == cloak_hung(c)]
     for lk in looks.get('looks', {}).values():   # a class look's own pieces, each over those of lower order
         gear = [g for g in lk.get('gear', []) if g in names and not WEAPON.match(g) and not SKIP.match(g)]
         out += [(a, b, 'class') for a in gear for b in gear if order.get(a, 0) < order.get(b, 0)]

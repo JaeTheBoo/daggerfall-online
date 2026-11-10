@@ -646,13 +646,54 @@ def build_layers(body, classify, want=None):
     return out
 
 
+CUT_ON = ('walk', 0, 0)   # the key a cloak is cut at (`swing`): the walk's first, in the front view
+# where a run keeps each cloak's carry, so a later run's hair lies on it as drawn (hair.py `Worn`): unkept unless set
+CARRIED = os.environ.get('FORGE_CARRIED')
+_CODE = []
+
+
+def carried_path(name, anim, view):
+    """Where cloak layer `name`'s carry through `anim` in `view` is kept (CARRIED), under the body and a hash of the
+    forge's code and specs (all but the hair's and the tools that only read strips, which hang no cloak): None where
+    none is kept."""
+    if not CARRIED:
+        return None
+    if not _CODE:
+        h = hashlib.sha256()
+        for d in (HERE, SPECS):
+            for f in sorted(os.listdir(d)):
+                if f.endswith(('.py', '.json')) and f not in ('hair.py', 'clipcheck.py', 'bulk.py'):
+                    h.update(f.encode())
+                    h.update(open(os.path.join(d, f), 'rb').read())
+        _CODE.append(h.hexdigest()[:12])
+    return os.path.join(CARRIED, _CODE[0], poses.BODY[0], f'{name}_{anim}_{view}.npy')
+
+
 def swing(layer, anim, view, per):
     """A layer's drapes that swing (drape.Cloak): each carried through `anim`'s keys in this view, from the body as
-    posed at each key, before any frame of it is drawn."""
-    swung = [d for d in layer.drapes if hasattr(d, 'carry')]
-    if not swung or all(getattr(d, 'carried', None) == (anim, view) for d in swung):
+    posed at each key, before any frame of it is drawn, or read where a run kept it (CARRIED). A cloak is cut first,
+    at CUT_ON (drape.py `Cloak.cut`), so a run drawing any of the animations hangs it as one drawing every one does;
+    a hang carrying a cloak of its own (`cloaks`, hair.py) has it cut there too. Each drape is told the animation and
+    view it is carried through."""
+    swung = [d for d in layer.drapes if hasattr(d, 'carry') and getattr(d, 'carried', None) != (anim, view)]
+    for d in swung:   # a cloak's carry kept by an earlier run (or a hair run's own hang of it, hair.py `Worn`)
+        kept = carried_path(layer.name, anim, view) if isinstance(d, drape.Cloak) else None
+        if kept and os.path.exists(kept):
+            d.states, d.carried = list(np.load(kept).astype(float)), (anim, view)
+    swung = [d for d in swung if getattr(d, 'carried', None) != (anim, view)]
+    if not swung:
         return
     over = layer.over or layer.fighter
+    uncut = [c for d in swung for c in getattr(d, 'cloaks', (d,)) if getattr(c, 'cloth', False) is None]
+    if uncut:
+        p, gear = pose(CUT_ON[0], CUT_ON[1], CUT_ON[2], per, layer.weapon)
+        layer.fighter.place(p, gear)
+        if layer.over is not None:
+            over.place(p, gear)
+        for c in uncut:
+            c.cut(c.snapshot(layer.fighter.W, over), layer.fighter.W)
+    for d in swung:
+        d.carrying = (anim, view)
     shots, Ws = {id(d): [] for d in swung}, []
     for k in range(ANIMS[anim]):
         p, gear = pose(anim, k, view, per, layer.weapon)
@@ -665,6 +706,10 @@ def swing(layer, anim, view, per):
     for d in swung:
         d.carry(shots[id(d)], anim, Ws)
         d.carried = (anim, view)
+        kept = carried_path(layer.name, anim, view) if isinstance(d, drape.Cloak) else None
+        if kept:
+            os.makedirs(os.path.dirname(kept), exist_ok=True)
+            np.save(kept, np.asarray(d.states, np.float32))
 
 
 def render(layer, anim, frame, view, per, tmp, names):

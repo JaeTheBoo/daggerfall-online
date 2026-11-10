@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -99,6 +100,9 @@ def run(the_plan, k, samples, out, only=None):
     """A slice's runs in order, or its run `only` alone: a machine that may not hold one command for hours draws
     its slice a run at a time and keeps each."""
     me = the_plan['slices'][k]
+    # each cloak's carry kept on the machine, so the slice's hair lies on the cloaks its wardrobe run hung (layers.py)
+    kept = os.environ.get('FORGE_CARRIED') or os.path.join(tempfile.gettempdir(), 'forge-carried')
+    env = {**os.environ, 'FORGE_CARRIED': kept}
     for i, r in enumerate(me['runs']):
         if only is not None and i != only:
             continue
@@ -109,7 +113,7 @@ def run(the_plan, k, samples, out, only=None):
         if r['set'] == 'armour':
             cmd += ['--materials', ','.join(armour_materials(r['layers']))]
         print(f"{r['body']} {r['set']} {','.join(r['anims'])}: {len(r['layers'] or []) or 'every'} layers", flush=True)
-        subprocess.run(cmd, check=True, cwd=ROOT)
+        subprocess.run(cmd, check=True, cwd=ROOT, env=env)
 
 
 def merge(the_plan, into, dirs):

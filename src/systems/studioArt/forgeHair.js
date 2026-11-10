@@ -4,9 +4,10 @@
 // (tools/sprite-forge/hair.py), each a layer in a grey, and colours it as a frame is composed: the grey's step on the
 // race's own hair colour, read off those faces (forgeHairColours.json, tools/sprite-forge/haircolours.mjs). A face
 // picks its style and its colour. No hair is drawn under a helm or a hood, as Daggerfall's helmed women (TEXTURE.487,
-// 481) show none, and the Argonian has none. Hair that hangs is hung clear of armour where armour is worn, and over a
-// cloak's back where a cloak is.
+// 481) show none, and the Argonian has none. Hair that hangs is hung clear of armour where armour is worn, and on a
+// cloak's own surface where a cloak is. A Khajiit's is drawn on its own head.
 import COLOURS from './forgeHairColours.json' with { type: 'json' };
+import FACES_MEASURED from './forgeHairFaces.json' with { type: 'json' };
 
 /** Each body's styles: his cropped, to the shoulders, or tied back; hers long, short, in a braid or in two tails. */
 export const HAIR_STYLES = Object.freeze({
@@ -17,54 +18,35 @@ export const HAIR_STYLES = Object.freeze({
 export const HAIR_COLOURS = Object.freeze(['black', 'grey', 'white', 'brown', 'auburn', 'red', 'blond', 'teal', 'green']);
 /** A style's layer. @param {string} style */
 export const hairLayerOf = (style) => `hair_${style}`;
-/** The styles that hang (tools/sprite-forge/hair.py HANGING): each drawn hung clear of the body or of the armour
- *  (`_plated`), and over a cloak or not (`_cloaked`). A crop has nothing to hang. */
+/** The styles that hang (tools/sprite-forge/hair.py HANGING): each drawn over the body or over armour (`_plated`).
+ *  A crop has nothing to hang. */
 export const HANGING = Object.freeze(['braid', 'long', 'short', 'shoulder', 'tails', 'tied']);
-const HUNG = Object.freeze(['', '_plated', '_cloaked', '_plated_cloaked']);
-/** Every hair layer of either body. */
-export const HAIR_LAYERS = Object.freeze([...new Set(Object.values(HAIR_STYLES).flat()
-  .flatMap((style) => (HANGING.includes(style) ? HUNG : ['']).map((way) => `${hairLayerOf(style)}${way}`)))].sort());
+/** The styles long enough to reach a cloak's collar (hair.py CLOAKED): each also drawn lying over a casual cloak
+ *  (`_cloaked`) or a formal one's fur (`_furred`), as it hangs over the body or over armour (`_plated_`). */
+export const CLOAKED = Object.freeze(['braid', 'long', 'shoulder', 'tails', 'tied']);
+/** Each way a style that reaches a cloak is drawn (hair.py WAYS); one that hangs short of it the first two. */
+export const WAYS = Object.freeze(['', '_plated', '_cloaked', '_plated_cloaked', '_furred', '_plated_furred']);
+/** The beast race with hair, drawn on its own head (`<layer>_khajiit`); the Argonian has none. */
+export const BEAST = 'khajiit';
+const waysOf = (style) => (CLOAKED.includes(style) ? WAYS : HANGING.includes(style) ? WAYS.slice(0, 2) : ['']);
 /** The faces each race and gender has: FACE<gender><race>I0.CIF's records. */
 export const FACES = 10;
 
 /**
  * Each race's ten faces on each body, in Daggerfall's order (records 0..9): the style and the colour of the hair each
- * shows, read by eye off the pictures; '' a bald head. The Argonian's faces have no hair. A Khajiit's do.
+ * shows, measured off the pictures by tools/sprite-forge/hairfaces.mjs; '' a bald head. The Argonian's faces have no
+ * hair. A Khajiit's do.
  */
-export const FACE_HAIR = Object.freeze({
-  male: Object.freeze({
-    breton: ['crop grey', 'shoulder black', 'crop grey', 'shoulder black', 'shoulder red', 'crop black', 'crop black',
-      'shoulder red', 'tied brown', 'shoulder black'],
-    redguard: ['crop black', 'crop black', 'shoulder black', 'shoulder black', 'shoulder black', 'shoulder black',
-      'crop black', 'shoulder black', 'shoulder black', 'shoulder black'],
-    nord: ['shoulder blond', 'shoulder blond', '', 'shoulder blond', 'tied blond', 'shoulder blond', 'shoulder blond',
-      'shoulder red', 'shoulder brown', 'shoulder brown'],
-    darkelf: ['shoulder brown', 'shoulder black', 'crop brown', 'crop red', 'shoulder white', 'shoulder black',
-      'shoulder blond', 'shoulder white', 'crop black', 'shoulder brown'],
-    highelf: ['shoulder red', 'shoulder black', 'crop grey', 'shoulder white', 'shoulder black', 'crop black',
-      'shoulder white', 'shoulder grey', 'crop brown', 'shoulder black'],
-    woodelf: ['shoulder black', 'shoulder black', 'shoulder black', 'shoulder brown', 'shoulder black', 'tied blond',
-      'shoulder brown', 'crop black', 'tied brown', 'shoulder auburn'],
-    khajiit: ['crop brown', 'shoulder black', 'shoulder red', 'crop brown', 'shoulder red', 'shoulder white',
-      'shoulder black', 'crop black', 'tied brown', 'shoulder black'],
-  }),
-  female: Object.freeze({
-    breton: ['long red', 'long red', 'long teal', 'long auburn', 'tails brown', 'short black', 'long brown',
-      'long brown', 'short auburn', 'long white'],
-    redguard: ['braid brown', 'short black', 'short black', 'short auburn', 'long black', 'long black', 'short black',
-      'short brown', 'long black', 'short black'],
-    nord: ['long white', 'long white', 'braid blond', 'long grey', 'long black', 'short black', 'long black',
-      'long auburn', 'long white', 'long white'],
-    darkelf: ['tails brown', 'short black', 'long black', 'long red', 'long black', 'long red', 'long black',
-      'long black', 'long black', 'long auburn'],
-    highelf: ['long brown', 'tails brown', 'long black', 'long white', 'long white', 'long red', 'long black',
-      'braid white', 'long black', 'long black'],
-    woodelf: ['long red', 'short green', 'long blond', 'long grey', 'long black', 'short grey', 'long white',
-      'short blond', 'long red', 'long auburn'],
-    khajiit: ['long white', 'long red', 'long brown', 'long black', 'long red', 'short auburn', 'long brown',
-      'long auburn', 'long red', 'short red'],
-  }),
-});
+export const FACE_HAIR = /** @type {Readonly<Record<string, Readonly<Record<string, string[]>>>>} */ (FACES_MEASURED);
+
+/** The styles a Khajiit's faces show on a body, drawn on its own head (hair.py `beast_styles`). @param {string} body */
+export const beastStyles = (body) => HAIR_STYLES[body]?.filter((style) =>
+  (FACE_HAIR[body]?.[BEAST] ?? []).some((f) => f.split(' ')[0] === style)) ?? [];
+
+/** Every hair layer of either body (hair.py LAYERS): each style's ways, and the Khajiit's own for its styles. */
+export const HAIR_LAYERS = Object.freeze([...new Set(Object.keys(HAIR_STYLES).flatMap((body) =>
+  [['', HAIR_STYLES[body]], [`_${BEAST}`, beastStyles(body)]].flatMap(([race, styles]) =>
+    styles.flatMap((style) => waysOf(style).map((way) => `${hairLayerOf(style)}${way}${race}`)))))].sort());
 
 /**
  * The hair a face has on a body: its style's layer and its colour, or null (a bald face, an Argonian, a race or body
@@ -87,17 +69,34 @@ export function forgeHairOf(body, race, face) {
  */
 export const hairCovered = (gear) => gear.some((layer) => /^(face|helm|hood)(_|$)/.test(layer) || /_hooded(_|$)/.test(layer));
 
-/** Whether a cloak is worn: its layers (a hooded one up covers the hair). @param {ReadonlyArray<string>} gear */
-export const hairCloaked = (gear) => gear.some((layer) => /(^|_)cloak(_|$)/.test(layer));
+/**
+ * The cloak worn over hair (forgeWardrobe.js wornLook's hang): a formal one's fur or not, and whether it hangs over
+ * armour; null with none (a hooded one up covers the hair). @param {ReadonlyArray<string>} gear
+ * @returns {{ fur: boolean, plated: boolean } | null}
+ */
+export function hairCloakOf(gear) {
+  for (const layer of gear) {
+    const got = /^(casual|formal)_cloak(_short)?_(drape|skirted|plated|plated_skirted)$/.exec(layer);
+    if (got) return { fur: got[1] === 'formal', plated: got[3].startsWith('plated') };
+  }
+  return null;
+}
 
 /**
- * The layer a style's hair is drawn as with what is worn: hung clear of the armour where `plated` (wornLook's: a
- * cuirass, greaves or boots, or pauldrons), and over a cloak's back where `cloaked`. A crop is its own layer always.
- * @param {string} layer a style's layer (hairLayerOf) @param {{ plated?: boolean, cloaked?: boolean }} worn
+ * The layer a style's hair is drawn as with what is worn: over a cloak's own surface as the cloak hangs (`cloak`,
+ * hairCloakOf), where the style reaches it; else clear of the armour where `plated` (a cuirass, greaves, boots or
+ * pauldrons). On a Khajiit, its own head's. A crop is its cap alone.
+ * @param {string} layer a style's layer (hairLayerOf)
+ * @param {{ plated?: boolean, cloak?: { fur: boolean, plated: boolean } | null, race?: string | null }} worn
  */
-export function hairHung(layer, { plated = false, cloaked = false } = {}) {
-  if (!HANGING.includes(layer.replace(/^hair_/, ''))) return layer;
-  return `${layer}${plated ? '_plated' : ''}${cloaked ? '_cloaked' : ''}`;
+export function hairHung(layer, { plated = false, cloak = null, race = null } = {}) {
+  const style = layer.replace(/^hair_/, '');
+  const beast = race === BEAST ? `_${BEAST}` : '';
+  if (!HANGING.includes(style)) return `${layer}${beast}`;
+  if (cloak && CLOAKED.includes(style)) {
+    return `${layer}${cloak.plated ? '_plated' : ''}${cloak.fur ? '_furred' : '_cloaked'}${beast}`;
+  }
+  return `${layer}${plated ? '_plated' : ''}${beast}`;
 }
 
 /**

@@ -2,9 +2,10 @@
 // Daggerfall's own faces (FACE<gender><race>I0.CIF): each face's colour (forgeHair.js FACE_HAIR) takes the texels of
 // the palette's runs that colour is drawn in, less the race's own skin (its paper-doll body's colours), and each
 // race's faces of one colour are pooled. Sorted by brightness, they are taken at SHARES even shares, so a texel's
-// share of the hair's light gives its colour. Where the race's skin is drawn in the hair's own colours (the Dark Elf's
-// grey skin, its white hair), its middle light goes with the skin: that ramp keeps its own darkest and brightest and
-// takes the other races' spread between (`filled`). Beside each race's, the body's own across every race.
+// share of the hair's light gives its colour. Where most of the race's skin is drawn in the hair's own runs (the Dark
+// Elf's grey skin, its white hair), or a gap shows the skin took its middle, that ramp keeps its own darkest and
+// brightest and takes the other races' spread between, on either body (`filled`). Beside each race's, the body's own
+// across every race.
 //
 //   ARENA2_PATH=... node tools/sprite-forge/haircolours.mjs      writes src/systems/studioArt/forgeHairColours.json
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -67,6 +68,10 @@ export function hairRampOf(colours) {
 /** Whether a ramp's light jumps by GAP or more between two shares under its brightest (its sheen may stand apart). */
 export const gapped = (ramp) => ramp.slice(1, -1).some((c, k) => lum(c) - lum(ramp[k]) >= GAP);
 
+/** Whether most of a skin's palette indices lie in a colour's runs: the hair's middle light is the skin's there. */
+export const skinShares = (skin, colour) =>
+  [...skin].filter((i) => (RUNS_OF[colour] ?? []).some(([lo, hi]) => i >= lo && i <= hi)).length * 2 >= skin.size;
+
 /** A ramp with a gap filled: its own darkest and brightest kept, and between them the spread of `others` (the same
  *  colour on other races' faces), channel by channel. */
 export function filled(own, others) {
@@ -85,14 +90,16 @@ if (isMain(import.meta.url)) {
   pal.load(new Uint8Array(readFileSync(join(arena2, 'ART_PAL.COL'))), 'ART_PAL.COL');
   const rgbOf = (i) => [pal.getRed(i), pal.getGreen(i), pal.getBlue(i)];
   const MIN = 120;   // the fewest texels a race's colour is read from; fewer, it takes the body's own
-  const bodies = {};
+  const bodies = {}, every = {}, skins = {};   // every face's texels by colour, both bodies: a fill's spread
   for (const [g, body] of [['0', 'male'], ['1', 'female']]) {
-    const own = { '*': {} }, every = {};
+    const own = { '*': {} };
+    skins[body] = {};
     RACES.forEach((race, r) => {
       const img = new ImgFile();
       const bodyName = `BODY${g}${r}I0.IMG`;
       if (!img.load(new Uint8Array(readFileSync(join(arena2, bodyName))), bodyName, pal)) throw new Error(`${bodyName} would not load`);
       const skin = skinIndices(img.getDFBitmap(0, 0).data, rgbOf);
+      skins[body][race] = skin;
       const cif = new CifRciFile();
       const faceName = `FACE${g}${r}I0.CIF`;
       if (!cif.load(new Uint8Array(readFileSync(join(arena2, faceName))), faceName, pal)) throw new Error(`${faceName} would not load`);
@@ -102,22 +109,25 @@ if (isMain(import.meta.url)) {
         if (!colour) continue;
         const texels = hairTexels(cif.getDFBitmap(face, 0).data, colour, skin).map(rgbOf);
         (pooled[colour] ??= []).push(...texels);
-        (every[colour] ??= []).push({ race, texels });
+        (every[colour] ??= []).push({ body, race, texels });
       }
       own[race] = Object.fromEntries(Object.entries(pooled).filter(([, t]) => t.length >= MIN)
         .map(([colour, t]) => [colour, hairRampOf(t)]));
     });
     for (const colour of HAIR_COLOURS) {
-      if (!every[colour]?.length) continue;
-      own['*'][colour] = hairRampOf(every[colour].flatMap((f) => f.texels));
-      for (const race of RACES) {
-        const ramp = own[race]?.[colour];
-        if (!ramp || !gapped(ramp)) continue;
+      const mine = every[colour]?.filter((f) => f.body === body) ?? [];
+      if (mine.length) own['*'][colour] = hairRampOf(mine.flatMap((f) => f.texels));
+    }
+    bodies[body] = own;
+  }
+  for (const [body, own] of Object.entries(bodies)) {   // a ramp the skin took the middle of: the others' spread
+    for (const race of RACES) {
+      for (const [colour, ramp] of Object.entries(own[race] ?? {})) {
+        if (!gapped(ramp) && !skinShares(skins[body][race], colour)) continue;
         const others = every[colour].filter((f) => f.race !== race).flatMap((f) => f.texels);
         if (others.length >= MIN) own[race][colour] = filled(ramp, hairRampOf(others));
       }
     }
-    bodies[body] = own;
   }
   writeFileSync(OUT, JSON.stringify({ shares: SHARES, colours: HAIR_COLOURS, bodies }) + '\n');
   console.log(`forgeHairColours.json: ${RACES.length} races, ${SHARES} shares, both bodies`);

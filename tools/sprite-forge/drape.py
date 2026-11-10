@@ -615,14 +615,20 @@ class Cloak(Drape):
                 out = np.maximum(blur(out + 0.008 * near, 2, 0, 'edge'), out)   # smoothed across, all of a piece
         return G
 
+    def cut(self, shot, W):
+        """Its cloth cut, once, from its yoke as it lies at one key (`snapshot`, its joints `W`): layers.py `swing`
+        cuts it at one key whatever animation a run draws first, so every run hangs it alike."""
+        import cloth
+        self.cloth = cloth.Cloth(self._cut(shot['pin'], W), bend=0.5, crush=0.3, drag=(1.6, 0.25))
+
     def carry(self, shots, anim, Ws):
         """Hang it on the first of `shots` (one a key, `snapshot`, with each key's joints `Ws`) and carry it through
         them as `anim` passes (PACE); each key's cloth is kept for its frame. Its yoke lies on the shoulders at each
-        key; the cloth below it hangs and swings."""
+        key; the cloth below it hangs and swings. Cut at the first key, unless cut before (`cut`)."""
         import cloth
         pace, loop, travel = PACE.get(anim, PACE_ELSE)
         if self.cloth is None:
-            self.cloth = cloth.Cloth(self._cut(shots[0]['pin'], Ws[0]), bend=0.5, crush=0.3, drag=(1.6, 0.25))
+            self.cut(shots[0], Ws[0])
         # the surfaces thinned to a cloth's step, the same points at every key
         P0 = shots[0]['P']
         _, keep = np.unique(np.floor(P0 / 0.01).astype(np.int64), axis=0, return_index=True)

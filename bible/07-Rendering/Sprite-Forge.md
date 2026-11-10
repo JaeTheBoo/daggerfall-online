@@ -944,24 +944,49 @@ look's canvas for the forge's own animations holds every layer it stacks (`lookC
 Daggerfall draws a player's hair as part of the head. Each race and gender has ten faces (`FACE<gender><race>I0.CIF`),
 and the face picks the hair. The forge draws a few styles on each body (`tools/sprite-forge/hair.py`): his cropped, to
 the shoulders or tied back; hers long, short, in a braid or in two tails. Each style is a layer, `hair_<style>`, drawn
-in every animation the body plays. Each face's style and colour were read by eye off its picture
-(`src/systems/studioArt/forgeHair.js` `FACE_HAIR`). One Nord is bald, and the Argonian has no hair. Daggerfall's
-Khajiit faces show hair, so a Khajiit wears it over its own head, its ears standing through it.
+in every animation the body plays. One Nord is bald, and the Argonian has no hair. Daggerfall's Khajiit faces show
+hair, so a Khajiit wears it on its own head.
 
+- **The faces.** `tools/sprite-forge/hairfaces.mjs` measures each face's hair off its picture and writes
+  `forgeHairFaces.json` (`forgeHair.js` `FACE_HAIR`). The faces stand on the paper doll at their own offsets, so one
+  chin, middle and breadth serve every face of a gender. Hair is what lies outside the face's oval, less the race's
+  skin, and its colour is the palette's runs it is drawn in. Its style is its outline: how far below the chin it
+  hangs each side, whether it runs off the picture's foot, and a tie's gold band. A head that rises 3 pixels or less
+  over the brow is bald. The thresholds are `RULES`. `forge_hair.test.js` HAIR13 measures the table again.
 - **The cap.** The head's own surface above the hairline, pushed out and fuller at the crown (`STYLE` `cap`). It moves
   with the head, and the nape with the neck.
 - **What hangs.** Loose hair (`Fall`) hangs from round the back of the head at its widest, from behind one temple to
   the other, longer behind than beside the face. A tail (`Tail`) is a tube tied at its root: a ponytail, a braid, or
-  two tails behind the ears. Each is made again every frame. It falls down the world from the head as it stands, and
-  at each height lies clear of the body's reach, as a skirt does (`drape.py`). It never draws in faster than hair falls.
-- **Over armour.** Each style that hangs is drawn four ways (`VARIANTS`). `_plated` hangs clear of every armour set's
-  cuirass and pauldrons at once (`armour_envelope`), up to the jaw, as a garment's `_plated` drapes hang clear of
-  armour. A pauldron lifted over the head by its arm is left out. A look wears it with a cuirass, greaves, boots or
-  pauldrons (`wornLook`'s `plated`, `pauldrons`).
-- **Over a cloak.** `_cloaked` hangs a cloak's ease and thickness farther out (`CLOAK`) and straight down from the
-  shoulder blades, as the cloak does; `_plated_cloaked` does both. A look wears it with a cloak whose hood is down.
-  Hair is drawn over the cloak wherever it lies over the body, and past the body's outline within 3 cm, as a worn
-  weapon is (`order`, `under`).
+  two tails behind the ears. Each is made again every frame and falls down the world from the head as it stands. It
+  never draws in faster than hair falls.
+- **Where it lies.** Above the ears it lies out from the head. Below them it is laid on from behind (`lay`). Below
+  the jaw it stays within 11.5 cm of the neck either side across the chest (`CHANNEL`) and behind the neck. So it
+  falls behind the shoulders and down the back, never out over them. It clears the trunk and the head as a solid.
+  The arms, armour and a cloak are shells (`Clear`). Each is cleared where it lies under the hair, or over it by up
+  to 8 cm down the back (`DEEP`) and 4 cm round the head (`TOUCH`); a pauldron farther along the shoulder lies over
+  the hair. A point cleared of one shell is cleared again from where it then lies (`SETTLE`).
+- **Beside the neck.** Between the shoulders and the ears a collar, a pauldron's crest, a raised shoulder or a
+  turned cheek can stand beside the hair. There the hair keeps 3.6 cm clear of it past its own thickness (`KEEP`), so
+  no view shows it through the hair. The back of the head is never kept from: the hair hangs from it.
+- **Lying.** As the body goes down, what hangs swings past the head and lies along the ground beyond it (`falls`,
+  `LIES`), away from the shoulders, as hair flung back lies. Lying, it clears the head and the neck alone (`NAPE`).
+- **Its ways.** Each style that hangs is drawn over the body, or over armour (`_plated`): every set's cuirass and
+  pauldrons at once (`armour_envelope`). A look wears `_plated` with a cuirass, greaves, boots or pauldrons. A style
+  long enough to reach a cloak's collar (`CLOAKED`) also lies on a cloak: `_cloaked` on a casual one, `_furred` on a
+  formal one's fur, `_plated_cloaked` and `_plated_furred` on one hung over armour (`WAYS`, `hairHung`). The cloak's
+  own hang in the look decides (`hairCloakOf`). Short hair under a cloak keeps its two ways.
+- **On a cloak.** The layer hangs the cloak itself each frame as the wardrobe does, and never draws it (`Worn`): the
+  same cut, ease and envelope, carried through the same keys. So the hair lies on the cloak's own surface, folds and
+  all. A casual cloak's hair lies on its long and its short cut at once; where hair reaches they part by under 7 mm
+  (95th percentile). A cloak clear of a full skirt hangs within 13 mm of its plain hang there, inside the hair's
+  1.4 cm ease (`EASE`). Hair on a cloak also clears the pauldrons that stand through it. On a horse no cloak is drawn,
+  so none is hung.
+- **One cut.** A cloak's cloth is cut once, on the walk's first key in the front view, whatever animation a run draws
+  first (`layers.py` `CUT_ON`, `drape.py` `Cloak.cut`). So a cloak drawn in one run and the hair hung on it in another
+  hang alike. Where `FORGE_CARRIED` names a folder, a run keeps each cloak's carry there, under a hash of the forge's
+  code; a later run's hair reads it instead of hanging the cloak again. `bulk.py` keeps one on each machine.
+- **A Khajiit's.** Each style a Khajiit's faces show (`beast_styles`) is drawn again on its own head (`_khajiit`):
+  the cap cut round the cat's cranium and clear of its ears, which stand through it.
 - **Its own part.** Hair's depth names a part of its own (`fit.py` `HAIR_PIECE`, `PART.hair`). So against the head,
   the body and armour depth alone decides, and no armour's order reaches over it.
 - **Its motion.** Carried through the animation's keys, each hang trails the head's way a little (`LAG`, at most
@@ -1167,9 +1192,11 @@ and their faces under a helm and a hood, about forty minutes a body. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length, and
 the death and the fall with room under the ground (`BELOW`). Every run lists what it drew in `fitted/<body>.json`.
 
-`--set hair` renders the hair's seven styles, each that hangs four ways: 25 layers on the two bodies, in every
-animation unless `--anims` names some. Draw it after the bodies, and again after the body strips are drawn again.
-`ARENA2_PATH=... node tools/sprite-forge/haircolours.mjs` reads the hair's colours again.
+`--set hair` renders the hair's styles in each of their ways and the Khajiit's own: 26 layers on him and 28 on her
+(`hair.py` `layer_names`), in every animation unless `--anims` names some. Draw it after the bodies, and again after
+the body strips are drawn again. Draw it after the wardrobe's cloaks with `FORGE_CARRIED` set, and it reads their
+carries. `ARENA2_PATH=... node tools/sprite-forge/haircolours.mjs` reads the hair's colours again;
+`ARENA2_PATH=... node tools/sprite-forge/hairfaces.mjs` measures the faces again.
 
 `ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/horse-ref.json TEXTURE.201:0`, then
 `python -I tools/sprite-forge/horsegrade.py --reference /tmp/horse-ref.json`, fits the horse's grade again.
@@ -1235,9 +1262,11 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, a look's
   race composed, a beast's own body, and its body helmed with its own face under a helm or a hood
 - `tools/sprite-forge/hair.py` - the hair's styles; `src/systems/studioArt/forgeHair.js` - each face's hair, the cover,
-  its colour; `forgeHairColours.json`, written by `tools/sprite-forge/haircolours.mjs`;
-  `test/systems/studioArt/forge_hair.test.js` - the faces' table, the colours, the choice, the cover, the stack, the
-  colour composed, the look's key and gate, a foe's face, and the strips drawn in every animation
+  its way, its colour; `forgeHairColours.json`, written by `tools/sprite-forge/haircolours.mjs`; `forgeHairFaces.json`,
+  written by `tools/sprite-forge/hairfaces.mjs`; `test/systems/studioArt/forge_hair.test.js` - the faces' table and
+  its measure, the colours, the choice, the cover, the ways, the stack, the colour composed, the look's key and gate, a
+  foe's face, and the strips drawn in every animation; `tools/sprite-forge/clipcheck.py` - hair against the body,
+  armour and the cloak it lies on
 - `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
   drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn, each layer drawn on both bodies
 - `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake, and its strands; `tools/sprite-forge/tack.py` -
