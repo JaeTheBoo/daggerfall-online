@@ -40,9 +40,9 @@ jobs:
     # INTRO3b: pinned, not `ubuntu-latest` - that label began handing out Ubuntu 26.04 on 2026-10-23, and Playwright 1.56
     # refuses to install Chromium there ("does not support chromium on ubuntu26.04-x64"); the probes need its browser
     runs-on: ubuntu-24.04
-    # INTRO4: the film is twice INTRO2's length - the live probe plays it through in real time and the review render
-    # draws it frame by frame on a software GPU
-    timeout-minutes: 45
+    # the live probe plays the film through in real time (about 12 minutes), and the review render draws the game's
+    # city frame by frame on a software GPU, about 13 seconds a frame: 456 frames take about 100 minutes
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
