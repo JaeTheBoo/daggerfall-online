@@ -119,8 +119,8 @@
   {
     "name": "TRAILS-IN-the-kernels-hook-gone",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)) yardPaths ??= trailed;",
-    "new": "    if (false) yardPaths ??= trailed;",
+    "old": "    if (layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)) { yardPaths ??= trailed; untrailedIn = trailed; }",
+    "new": "    if (false) { yardPaths ??= trailed; untrailedIn = trailed; }",
     "tests": [
       "test/world/jungletrailsin.test.js"
     ]
@@ -128,8 +128,17 @@
   {
     "name": "TRAILS-IN-the-yards-on-the-trails-ways",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "locationRect, tileData)) yardPaths ??= trailed;",
-    "new": "locationRect, tileData)) yardPaths ??= paths;",
+    "old": "locationRect, tileData)) { yardPaths ??= trailed;",
+    "new": "locationRect, tileData)) { yardPaths ??= paths;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-outskirts-on-the-trails-ways",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "{ paths: untrailedIn ?? paths, led, tilemap, camps, wet }",
+    "new": "{ paths, led, tilemap, camps, wet }",
     "tests": [
       "test/world/jungletrailsin.test.js"
     ]

@@ -213,7 +213,7 @@ test('WAYS-IN the wiring (by source): the build hands the kernel each town\'s ho
   const gen = read('src/world/terrain/terrainGen.js');
   assert.ok(gen.indexOf('layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData)') > gen.indexOf('layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask, { far: true })'), 'after the gates\' roads');
   assert.match(gen, /led = Uint8Array\.from\(paths\);\n\s+if \(layWaysIn\(tilemap, paths, locationRect\.wayBlocks, locationRect, tileData\)\) yardPaths \?\?= led;/);
-  assert.ok(gen.includes('standTownGrowth(px, py, samples, growth, locationRect, { paths, led, tilemap, camps, wet })'), 'a grown town reads its roads out off the roads as painted');
+  assert.ok(gen.includes('standTownGrowth(px, py, samples, growth, locationRect, { paths: untrailedIn ?? paths, led, tilemap, camps, wet })'), 'a grown town reads its roads out off the roads as painted');
 });
 
 test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every road or track that reaches a town meets one of its streets, and all of them are one road through the town - Deerpath\'s three, a walled city\'s, a hamlet\'s and three villages\', and every 25th place of the Bay\'s in one road through it (mutants: the ways unlaid, the parts unjoined)', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {

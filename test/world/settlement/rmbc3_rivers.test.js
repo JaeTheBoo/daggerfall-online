@@ -85,7 +85,7 @@ test('RIVERS a town\'s outskirts beside a river: its cells keep off the channel 
 test('RIVERS the kernel hands a settlement its pixel\'s rivers where the landforms carve them - the row on, past the Bay - as the paint\'s own water (by source; mutants: handed on the Bay or with the row off, kept from the growth)', () => {
   const gen = readFileSync(new URL('../../../src/world/terrain/terrainGen.js', import.meta.url), 'utf8');
   assert.match(gen, /const wet = inBay\(px, py\) \? tileWaters\(tilemap\) : landforms \? pixelWaters\(px, py\) : null;/, 'past the Bay the landforms\' waters, the row on; on the Bay its tiles\'');
-  assert.match(gen, /standTownGrowth\(px, py, samples, growth, locationRect, \{ paths, led, tilemap, camps, wet \}\)/);
+  assert.match(gen, /standTownGrowth\(px, py, samples, growth, locationRect, \{ paths: untrailedIn \?\? paths, led, tilemap, camps, wet \}\)/);
   assert.match(gen, /standSettlementGround\(px, py, samples, bare, wet\)/);
   assert.match(gen, /if \(landforms && !inBay\(px, py\)\) paintTamrielWaters\(/, 'the paint\'s own condition');
 });

@@ -161,7 +161,7 @@ const fakeWoods = {
   getHeightMapValue() { return 40; },
 };
 
-test('TRAILS-IN the kernel: a jungle town\'s trails run on into it before the squares run, its houses as the build hands them; the yards keep the paths without them (mutants: the kernel\'s hook gone; the yards on the trails\' ways)', () => {
+test('TRAILS-IN the kernel: a jungle town\'s trails run on into it before the squares run, its houses as the build hands them; the yards and a grown town\'s outskirts keep the paths without them, so no house\'s key moves for a trail (mutants: the kernel\'s hook gone; the yards on the trails\' ways; the outskirts on them)', () => {
   const at = pastBay();
   const job = (jungle) => {
     const tilemap = Uint8Array.from(at.tilemap);
@@ -176,4 +176,6 @@ test('TRAILS-IN the kernel: a jungle town\'s trails run on into it before the sq
   const gen = read('src/world/terrain/terrainGen.js');
   const painted = gen.indexOf('if (jungle) paths = paintJungleTrails('), laid = gen.indexOf('layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)'), squares = gen.indexOf('assignTiles(tileData, tilemap, true);');
   assert.ok(painted > 0 && laid > painted && squares > laid, 'after the trails are painted, before the squares');
+  assert.ok(gen.includes('if (layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)) { yardPaths ??= trailed; untrailedIn = trailed; }'), 'the paths as the trails left them kept');
+  assert.ok(gen.includes('standTownGrowth(px, py, samples, growth, locationRect, { paths: untrailedIn ?? paths, led, tilemap, camps, wet })'), 'the outskirts read the paths as the trails left them');
 });
