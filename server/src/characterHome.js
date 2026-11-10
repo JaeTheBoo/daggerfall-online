@@ -28,7 +28,7 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
-import { claimsWorked, gainFrameOk, flagsOf, flagsLess, claimBookOf, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import {
   applyChange,
   placeChange,
@@ -1443,7 +1443,13 @@ export class Character {
     await nearAsked(this.env, h, m);
     const now = Date.now();
     this._heldFold(h, now, true);
+    // the gold the home holds, the coin that waits with it, before the page's save takes its place
+    const mode = claimModeNow(this.env);
+    const kept = mode === 'off' ? null : countGold(parsed(h.save));
+    const had = kept ? kept.c + kept.p + (coinIn(h.owned?.pc) ? h.owned.pc : 0) : 0;
     const caught = this._caught(h, paged, m.ca);
+    const cut = kept ? this._purse(h, paged, had, mode) : null;
+    if (cut) caught.moved = true;
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
     const merged = mergeServerFields(fields, paged, { now, held: h.heldClock });
     h.heldClock = merged.held;
@@ -1462,10 +1468,32 @@ export class Character {
     h.stuck = null;
     await this._keep(true);
     // a copy stored before its save would say a use is in the save that is not; one left behind reads right (_load)
-    if (measured) await this._keepOwn();
+    if (measured || cut) await this._keepOwn();
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
     this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
+    if (cut) this._tell({ t: 'own', ...cut });
     await this._arm();
+  }
+
+  /**
+   * The purse held to the home's count (claimBook.js). A checkpoint's gold, coin and paper together, may fall freely
+   * and may rise only by what the home paid: `had` is the home's gold before it. Gold past that is counted as a flag.
+   * Where the rules are held it comes off the page's save as a numbered change, coin first, which is answered.
+   * @param {any} h @param {any} paged @param {number} had @param {string} mode
+   */
+  _purse(h, paged, had, mode) {
+    const now = countGold(paged);
+    const over = Math.min(now.c + now.p - had, GOLD_CHANGE_MOST);
+    if (!(over > 0)) return null;
+    h.flags = flagsWith(h.flags, mode === 'log' ? 'log-purse' : 'purse');
+    console.log(`gains: ${h.id} ${mode} purse over by ${over}`);
+    if (mode !== 'on' || !h.owned) return null;
+    const c = Math.min(over, now.c);
+    const p = Math.min(over - c, now.p);
+    const cut = this._change(h.owned, { ...(c ? { c: -c } : {}), ...(p ? { p: -p } : {}) });
+    placeChange(paged, cut, SERVER_SKILL_SLOTS);
+    h.heldClock = clockOf(h.heldClock, h.owned);
+    return cut;
   }
 
   /**

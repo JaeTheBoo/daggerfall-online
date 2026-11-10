@@ -13,6 +13,7 @@
 // travel-on-load. Versioned envelope; a mismatch refuses loudly.
 
 import { readBankCabinLink } from '../../net/boatIdentity.js';
+import { gainPending } from '../gainGate.js';   // gold the home has not answered for stays out of a save
 import { clampLegalReputations } from '../court.js';   // AUDIT 23 (C4)
 import { releaseCapLatch } from '../levelCap.js';   // AUDIT FB1026d C1: a level a save owes past the cap let go at the load
 import { defineLiveMaxMagicka, defineLiveMaxHealth } from '../chargen.js';   // AUDIT 39: the live MaxMagicka accessor, on the LOAD arm too; DISC10-E L4: and MaxHealth's
@@ -403,7 +404,7 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   // (SerializablePlayer.cs:133). Gold left the item list when it
   // became the counter DFU keeps it in, so the envelope carries it
   // beside the collections exactly as DFU's does.
-  snap.goldPieces = entity.goldPieces ?? 0;
+  snap.goldPieces = Math.max(0, (entity.goldPieces ?? 0) - gainPending(entity));
   // W-slice: the cart's own 750kg collection (PlayerEntity.WagonItems
   // - SerializablePlayer carries wagonItems beside items).
   snap.wagonItems = (entity.wagonItems ?? []).map((it) => ({ ...it }));

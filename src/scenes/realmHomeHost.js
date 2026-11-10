@@ -20,6 +20,7 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
+import { setGainHome } from '../systems/gainGate.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 import { placeChange } from '../net/realm/homeChange.js';
@@ -124,6 +125,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   forgetHeldWaits();
   if (!boot) {
     setActHome(null);
+    setGainHome(null);
     setPracticeHome(false);
     openCurseBookDoor(null);
     const base = joinBases.get(o?.lease) ?? null;
@@ -144,6 +146,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   // the waits the boot's ready told, counted from now: the load only makes the page wait longer than the home
   tellHeldWaits(boot.waits);
   setActHome(s, entity);
+  setGainHome(s, entity);
   setPracticeHome(true);
   // a quest's lesson the last session could not take is asked of this one
   askLessons(entity, true);

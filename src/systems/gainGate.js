@@ -1,0 +1,100 @@
+// @ts-check
+// The page's side of the gain door (net/realm/claimBook.js). Gold a player earns is written to the purse at once, so
+// it shows at once, and is claimed of the character's home. The home's answer carries the coin it paid as a numbered
+// change, and the page then takes its own count off: the purse ends at what the home paid. A save leaves out the
+// gold whose answer has not come (gainPending). With no home, or its door off, the gold stands as it was written.
+import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE } from '../net/realm/claimBook.js';
+
+/** How long before claims that did not go are sent again, doubling to the most. */
+export const GAIN_RETRY_MS = 2_000;
+export const GAIN_RETRY_MAX_MS = 30_000;
+/** A source the server already paid or moved: written to the purse, never claimed. */
+export const TOLD = Object.freeze({ kind: 'told' });
+/** The home's refusals of a whole frame that no later try clears: the gold stands as the page wrote it. */
+const FINAL = ['off', 'shape', 'hello'];
+
+/**
+ * @typedef {{ i: string, k: string, key?: string, c: number }} Claim
+ * @type {{ session: any, entity: any, pending: Map<string, Claim>, queue: Claim[], busy: boolean, wait: number,
+ *   later: (fn: () => void, ms: number) => unknown, rand: () => number } | null}
+ */
+let gate = null;
+
+const idOf = (/** @type {() => number} */ rand) =>
+  Array.from({ length: 16 }, () => Math.floor(rand() * 16).toString(16)).join('');
+
+/**
+ * The home's session claims go through, for `entity`'s purse, or null for none. Claims that wait for an answer are
+ * let go with the session they were asked of: their gold stands, and the next checkpoint settles it.
+ * @param {any} session @param {any} [entity]
+ * @param {{ later?: (fn: () => void, ms: number) => unknown, rand?: () => number }} [o]
+ */
+export function setGainHome(session, entity = null, { later = (fn, ms) => setTimeout(fn, ms), rand = Math.random } = {}) {
+  gate = session && entity ? { session, entity, pending: new Map(), queue: [], busy: false, wait: GAIN_RETRY_MS, later, rand } : null;
+}
+
+/** The gold in `entity`'s purse that waits for the home's answer: a save leaves it out. @param {any} entity */
+export function gainPending(entity) {
+  if (!gate || gate.entity !== entity) return 0;
+  let n = 0;
+  for (const c of gate.pending.values()) n += c.c;
+  return n;
+}
+
+/**
+ * Gold `amount` just written to `entity`'s purse, from `source` (`{ kind, key? }`): claimed of the home. A source
+ * nobody named is the small kind `misc`. Gold the server told (TOLD), gold out, and gold of any other entity are left.
+ * @param {any} entity @param {number} amount @param {{ kind?: string, key?: unknown } | null} [source]
+ */
+export function gainTold(entity, amount, source = null) {
+  const g = gate;
+  if (!g || g.entity !== entity || !Number.isSafeInteger(amount) || amount <= 0 || source?.kind === TOLD.kind) return;
+  const kind = typeof source?.kind === 'string' && CLAIM_KIND_RE.test(source.kind) ? source.kind : 'misc';
+  const key = source?.key == null ? '' : String(source.key).slice(0, CLAIM_KEY_MAX);
+  /** @type {Claim} */
+  const claim = { i: idOf(g.rand), k: kind, ...(key ? { key } : {}), c: amount };
+  g.pending.set(claim.i, claim);
+  g.queue.push(claim);
+  if (!g.busy) void flush(g);
+}
+
+/** The queue sent, a frame at a time, each answered before the next goes. @param {NonNullable<typeof gate>} g */
+async function flush(g) {
+  g.busy = true;
+  // the claims of one tick go in one frame
+  await null;
+  while (gate === g && g.queue.length) {
+    const cs = g.queue.slice(0, CLAIMS_MAX);
+    /** @type {any} */
+    let r;
+    try {
+      r = await g.session.gain(cs);
+    } catch {
+      r = { ok: false, why: 'offline' };
+    }
+    if (gate !== g) return;
+    if (!r?.ok && !FINAL.includes(r?.why)) {
+      // the frame did not go, or its answer did not come: the same claims, by their ids, are asked again later
+      g.later(() => { if (gate === g) void flush(g); }, g.wait);
+      g.wait = Math.min(GAIN_RETRY_MAX_MS, g.wait * 2);
+      return;
+    }
+    g.wait = GAIN_RETRY_MS;
+    g.queue.splice(0, cs.length);
+    if (!r.ok) {
+      for (const c of cs) g.pending.delete(c.i);
+      continue;
+    }
+    // the home's change has put its coin in the purse (realmHome.js takeChange): the page's own count comes off
+    let off = 0;
+    for (const a of Array.isArray(r.rs) ? r.rs : []) {
+      const c = g.pending.get(a?.i);
+      if (!c) continue;
+      g.pending.delete(c.i);
+      off += c.c;
+    }
+    for (const c of cs) g.pending.delete(c.i);
+    if (off) g.entity.goldPieces = Math.max(0, (g.entity.goldPieces ?? 0) - off);
+  }
+  g.busy = false;
+}

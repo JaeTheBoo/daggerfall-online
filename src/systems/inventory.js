@@ -29,7 +29,8 @@ import { noteShot } from './shotTally.js';   // ARENA-ARROWS: the shots a bout l
 import { cardWorth } from '../net/card/cardWorthLaw.js';   // AUDIT CARDS-6 A6: a card split off is worth its card (the law imports nothing of systems/)
 import { PATRON_COUNTER_MARK, COUNTER_PAID_MARK, COUNTER_VALUE_MARK } from '../net/patronLaw.js';   // AUDIT LW-II-2 S1: a stack keeps the counter's mark (the law imports nothing)
 import { isStolen, markStolen } from './stolenGoods.js';   // STOLEN-GOODS: a stolen piece stacks with stolen kin alone, and a split keeps the mark (a leaf)
-import { sameFoundMark, carryFoundMark } from './item/foundMark.js';   // AUDIT MEND-THIRD: a found stack keeps its mark
+import { sameFoundMark, carryFoundMark } from './item/foundMark.js';
+import { gainTold } from './gainGate.js';   // gold in is claimed of the character's home   // AUDIT MEND-THIRD: a found stack keeps its mark
 
 /** DaggerfallUnityItem.IsEnchanted verbatim
  *  (DaggerfallUnityItem.cs:266-269): DERIVED from the enchantment
@@ -116,10 +117,12 @@ export const isGoldPieces = (item) =>
 export const goldPiecesOf = (entity) => entity?.goldPieces ?? 0;
 
 /** `playerEntity.GoldPieces += amount` - the write every producer
- *  makes. The setter is unclamped in DFU and so is this. */
-export function addGoldPieces(entity, amount) {
+ *  makes. The setter is unclamped in DFU and so is this. Online the
+ *  gold is claimed of the home by its `source` (gainGate.js). */
+export function addGoldPieces(entity, amount, source = null) {
   if (!entity) return 0;
   entity.goldPieces = goldPiecesOf(entity) + amount;
+  gainTold(entity, amount, source);
   return entity.goldPieces;
 }
 

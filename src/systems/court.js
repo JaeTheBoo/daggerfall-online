@@ -435,8 +435,8 @@ export function payUndoable(player, amount, account = null) {
  *  pack, so a purse that grows past MaxEncumbrance is DFU's own
  *  outcome (the trade window weighs the coin BEFORE it pays and mints
  *  a letter of credit instead - tradeModes.sellProceeds). */
-export function addGold(player, amount) {
-  addGoldPieces(player, amount);
+export function addGold(player, amount, source = null) {
+  addGoldPieces(player, amount, source);
 }
 
 /** SurrenderToCityGuards. setHealth1 is the host's vitals write. Returns true when the arrest goes to court.
