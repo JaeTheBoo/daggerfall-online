@@ -23,6 +23,9 @@ const interiorSceneName = (/** @type {unknown} */ mapId, /** @type {unknown} */ 
 /** The ship's two cabins (banking.js SHIP_INTERIOR_MAP_IDS) and their building key, as realmGoldLaw.js keeps them. */
 const SHIP_CABINS = Object.freeze([1050578, 2102157]);
 const SHIP_KEY = 1 << 24;
+/** The rooms that are a character's own by their name alone, whatever deed it holds: its online home, its caravan and
+ *  its sailing ships' cabins (homeScene.js, caravanRoom.js, sailingCabin.js). Their chests are its storage. */
+const OWN_ROOM_RE = /^(OnlineHome|Caravan|SailingCabin) \[/;
 /** The room names of every deed held, crossed or not. @param {any} save */
 const allDeedRooms = (save) => {
   const ship = save?.ownedShip;
@@ -59,7 +62,8 @@ export function possessedItemLists(save, { crossed = false } = {}) {
     for (const piece of Object.values(objectOf(sc?.decorOwn)))
       if (piece && typeof piece === 'object') out.push([piece]);
     for (const held of Object.values(objectOf(sc?.decorItems))) out.push(...lists(held));
-    if (rooms.has(sc) || rented.has(sc?.sceneName) || deedRooms?.has(sc?.sceneName))
+    const own = typeof sc?.sceneName === 'string' && OWN_ROOM_RE.test(sc.sceneName);
+    if (own || rooms.has(sc) || rented.has(sc?.sceneName) || deedRooms?.has(sc?.sceneName))
       for (const c of arrayOf(sc?.lootContainers)) out.push(...lists(/** @type {any} */ (c)?.items));
   }
   const csa = save?.modData?.[CSA_VENDOR];
