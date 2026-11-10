@@ -17,7 +17,7 @@ import {
 } from '../../src/ui/intro/introCity.js';
 import { decodeSet, setTreeAt, BLOCK_NEAR, BLOCK_COURT, GROUND_STREET, GROUND_STONE } from '../../src/ui/intro/introSet.js';
 import {
-  buildTamrielField, fillRing, pictureToFilm, isPictureTrace, INTRO_MAP_LABELS, IMPERIAL_CITY_AT, RIVER_SEGMENTS, RELIEF_SEA, UNIT_M,
+  buildTamrielField, loadTamrielField, fillRing, pictureToFilm, isPictureTrace, INTRO_MAP_LABELS, IMPERIAL_CITY_AT, RIVER_SEGMENTS, RELIEF_SEA, UNIT_M,
 } from '../../src/ui/intro/introTamriel.js';
 import { PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
 import { decodeRelief } from '../../src/world/tamriel/tamrielRelief.js';
@@ -29,6 +29,7 @@ import { PROVINCES, RIVERS, SEAS, provinceRings } from '../../src/world/tamriel/
 import { lookAt, perspective, multiply } from '../../src/world/mat4.js';
 
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const RELIEF = decodeRelief(RELIEF_DATA);
 const SET = decodeSet(new Uint8Array(gunzipSync(readFileSync(new URL('../../src/assets/intro/imperialSet.bin', import.meta.url)))));
 const ARENA_BIN = new Uint8Array(readFileSync(new URL('../../vendor/daggerfall-arena/Models/864102.bin', import.meta.url)));
 
@@ -254,7 +255,7 @@ function snowOnSkyrim(f) {
 }
 
 test('INTRO5: the continent from the player’s own trace - its land and its nine provinces to the trace’s pixel, smoothed between them, the heights the heightmap’s, the words where its land puts them', () => {
-  const trace = ringTrace(), f = buildTamrielField({ w: 640, h: 400, trace });
+  const trace = ringTrace(), f = buildTamrielField({ w: 640, h: 400, trace, relief: RELIEF });
   assert.equal(f.traced, true);
   const a = agreement(f, trace.land, trace.province);
   assert.ok(a.land > 0.97, `the trace's land (${a.land.toFixed(3)})`);
@@ -264,19 +265,21 @@ test('INTRO5: the continent from the player’s own trace - its land and its nin
   assert.ok(f.border.some((v) => v === 255), 'the provinces’ borders are inked');
   // a trace that is not of the picture's grid is no trace
   assert.equal(isPictureTrace({ ...trace, w: 321 }), false);
-  assert.equal(buildTamrielField({ w: 320, h: 200, trace: { w: 10, h: 10, land: new Uint8Array(100), province: new Uint8Array(100) } }).traced, false);
+  assert.equal(buildTamrielField({ w: 320, h: 200, trace: { w: 10, h: 10, land: new Uint8Array(100), province: new Uint8Array(100) }, relief: RELIEF }).traced, false);
 });
 
-test('INTRO5: the continent without a trace - the owner’s heightmap above its waterline, the rings’ provinces spread over its land, every province with land and every word where it stands', () => {
-  const f = buildTamrielField({ w: 640, h: 400 });
+test('INTRO5: the continent without a trace - the owner’s heightmap above its waterline, the rings’ provinces spread over its land, every province with land and every word where it stands; the heightmap’s data fetched as its own chunk', async () => {
+  const f = buildTamrielField({ w: 640, h: 400, relief: RELIEF });
   assert.equal(f.traced, false);
-  const cells = decodeRelief(RELIEF_DATA), mask = new Uint8Array(320 * 200);
+  const cells = RELIEF, mask = new Uint8Array(320 * 200);
   for (let y = 0; y < 200; y++) for (let x = 0; x < 320; x++) mask[y * 320 + x] = cells[(y * 2 + 1) * 640 + x * 2 + 1] >= RELIEF_SEA ? 1 : 0;
   const a = agreement(f, mask);
   assert.ok(a.land > 0.95, `the heightmap's land (${a.land.toFixed(3)})`);
   wordsStand(f);
   snowOnSkyrim(f);
-  const once = buildTamrielField({ w: 320, h: 200 }), again = buildTamrielField({ w: 320, h: 200 });
+  const once = buildTamrielField({ w: 320, h: 200, relief: RELIEF }), again = buildTamrielField({ w: 320, h: 200, relief: RELIEF });
+  assert.throws(() => buildTamrielField({ w: 320, h: 200 }), /heightmap/, 'no field without the heightmap’s cells');
+  assert.deepEqual((await loadTamrielField()).rgba, buildTamrielField({ relief: RELIEF }).rgba, 'the loader’s continent is the shipped cells’');
   assert.deepEqual(again.rgba, once.rgba, 'the same continent every boot');
   assert.equal(RIVER_SEGMENTS.length, RIVERS.reduce((n, r) => n + r.pts.length - 1, 0));
   // the scanline fill: a square ring fills exactly its texels
@@ -293,9 +296,9 @@ test('INTRO5 with ARENA2: on the freeware’s own map the film’s continent is 
   const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
   const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
   const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null });
-  const traced = agreement(buildTamrielField({ w: 640, h: 400, trace }), trace.land, trace.province);
+  const traced = agreement(buildTamrielField({ w: 640, h: 400, trace, relief: RELIEF }), trace.land, trace.province);
   assert.ok(traced.land > 0.98 && traced.province > 0.99, `the trace's map (${traced.land.toFixed(3)}, ${traced.province.toFixed(3)})`);
-  const bare = agreement(buildTamrielField({ w: 640, h: 400 }), trace.land, trace.province);
+  const bare = agreement(buildTamrielField({ w: 640, h: 400, relief: RELIEF }), trace.land, trace.province);
   assert.ok(bare.land > 0.86 && bare.province > 0.78, `the heightmap's coast near the map's (${bare.land.toFixed(3)}, ${bare.province.toFixed(3)})`);
 });
 
@@ -326,7 +329,7 @@ test('INTRO4: the build - the worker’s city then its continent; a worker that 
   const ok = startIntroBuild({ factory: () => (worker = fakeWorker((w) => { w.onmessage({ data: { t: 'city', city: 'C' } }); w.onmessage({ data: { t: 'field', field: 'F' } }); })), here: () => { throw new Error('not on this thread'); } });
   assert.equal(await ok.city, 'C'); assert.equal(await ok.field, 'F');
   assert.deepEqual(worker.posted, [{ t: 'build' }]); assert.equal(worker.terminated, true, 'let go once the continent is in');
-  const here = async () => ({ loadIntroCity: async () => 'c', buildTamrielField: () => 'f' });
+  const here = async () => ({ loadIntroCity: async () => 'c', loadTamrielField: async () => 'f' });
   const noWorker = startIntroBuild({ factory: () => { throw new Error('no Worker'); }, here });
   assert.deepEqual([await noWorker.city, await noWorker.field], ['c', 'f']);
   const errs = startIntroBuild({ factory: () => fakeWorker((w) => w.onmessage({ data: { t: 'error', message: 'x' } })), here });

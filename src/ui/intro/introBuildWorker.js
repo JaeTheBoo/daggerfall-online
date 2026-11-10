@@ -5,7 +5,7 @@
 //
 // Message in: {t: 'build'}. Messages out: {t: 'city', city}, {t: 'field', field}, or {t: 'error', message}.
 import { loadIntroCity, introCityTransfers } from './introCity.js';
-import { buildTamrielField } from './introTamriel.js';
+import { loadTamrielField } from './introTamriel.js';
 import { latestTrace } from '../../world/tamriel/tamrielBootCache.js';
 
 globalThis.onmessage = async (event) => {
@@ -15,7 +15,7 @@ globalThis.onmessage = async (event) => {
     const trace = latestTrace().catch(() => null);
     const city = await loadIntroCity();
     globalThis.postMessage({ t: 'city', city }, introCityTransfers(city));
-    const field = buildTamrielField({ trace: await trace });
+    const field = await loadTamrielField(await trace);
     globalThis.postMessage({ t: 'field', field }, [field.rgba.buffer, field.border.buffer, field.province.buffer]);
   } catch (error) {
     globalThis.postMessage({ t: 'error', message: String(error?.message ?? error) });

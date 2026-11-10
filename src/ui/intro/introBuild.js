@@ -51,12 +51,12 @@ export function startIntroBuild({ factory = defaultWorkerFactory, here = null } 
   const onThisThread =
     here ??
     (async () => {
-      const [{ loadIntroCity }, { buildTamrielField }, { latestTrace }] = await Promise.all([
+      const [{ loadIntroCity }, { loadTamrielField }, { latestTrace }] = await Promise.all([
         import('./introCity.js'),
         import('./introTamriel.js'),
         import('../../world/tamriel/tamrielBootCache.js'),
       ]);
-      return { loadIntroCity, buildTamrielField, latestTrace };
+      return { loadIntroCity, loadTamrielField, latestTrace };
     });
   const fallBack = async () => {
     if (fellBack || disposed) return;
@@ -67,7 +67,8 @@ export function startIntroBuild({ factory = defaultWorkerFactory, here = null } 
       if (!cityDone) giveCity(await b.loadIntroCity());
       await new Promise((r) => setTimeout(r, 0));
       const trace = b.latestTrace ? await b.latestTrace().catch(() => null) : null;
-      if (!fieldDone && !disposed) giveField(b.buildTamrielField({ trace }));
+      const field = await b.loadTamrielField(trace);
+      if (!fieldDone && !disposed) giveField(field);
     } catch (error) {
       if (!cityDone) rejectCity(error);
       if (!fieldDone) rejectField(error);

@@ -9,7 +9,6 @@ import { CITIES, PROVINCES, RIVERS, SEAS, landBounds, provinceRings } from '../.
 import { PICTURE_W, PICTURE_H, KM_PER_PIXEL, PIXELS_PER_PICTURE_UNIT } from '../../world/tamriel/tamrielFrame.js';
 import { PROVINCE_OF_ID } from '../../world/tamriel/tamrielLand.js';
 import { decodeRelief, RELIEF_SCALE } from '../../world/tamriel/tamrielRelief.js';
-import { RELIEF_DATA } from '../../world/tamriel/tamrielReliefData.js';
 import { makeNoise, octaveNoise, INTRO_MAP_SEED } from './introMap.js';
 
 /** Texels a picture unit, and the field's size. */
@@ -449,14 +448,23 @@ function reliefLand(cells, width, height, perUnit, rings) {
  * THE FIELD. Returns { w, h, rgba, border, province, labels, traced } - `rgba` the albedo with the height in alpha (0 the
  * sea, SHORE and up the land), `border` 0..255 where two provinces meet, `province` each texel's province index + 1 (0 the
  * sea), `labels` the map's words placed on this land (fieldLabels), `traced` whether the land is the player's trace.
- * @param {{ w?: number, h?: number, seed?: number, trace?: any }} [o]
+ * @param {{ w?: number, h?: number, seed?: number, trace?: any, relief?: Uint8Array | null }} [o] `relief` the shipped heightmap's
+ *  cells (shippedRelief)
  */
-export function buildTamrielField({ w = FIELD_W, h = FIELD_H, seed = INTRO_MAP_SEED, trace = null } = {}) {
+export function buildTamrielField({
+  w = FIELD_W,
+  h = FIELD_H,
+  seed = INTRO_MAP_SEED,
+  trace = null,
+  relief = null,
+} = {}) {
+  if (relief?.length !== PICTURE_W * RELIEF_SCALE * PICTURE_H * RELIEF_SCALE)
+    throw new Error('the field needs the heightmap’s cells');
   const px = w / PICTURE_W;
   const rings = provinceRings();
   const keyIndex = new Map(rings.map((p, k) => [p.key, k + 1]));
   const traced = isPictureTrace(trace);
-  const shipped = decodeRelief(RELIEF_DATA);
+  const shipped = relief;
   // the heights: the trace's own cells (the heightmap masked by its land) where it carries them, else the shipped cells
   const cells = traced && trace.relief?.length === shipped.length ? trace.relief : shipped;
   const land0 = traced ? tracedLand(trace, w, h, px, keyIndex) : reliefLand(shipped, w, h, px, rings);
@@ -649,6 +657,16 @@ export function fieldLabels(province, width, height, perUnit = width / PICTURE_W
     ...SEAS.map((sea, k) => ({ kind: 'sea', name: sea.name, at: waters[k] })),
     { kind: 'capital', name: IMPERIAL_SEAT.name, at: [...IMPERIAL_CITY_AT] },
   ];
+}
+
+/** The shipped heightmap's cells. Its data module is its own chunk, fetched here - never on the page's first load. */
+export async function shippedRelief() {
+  const { RELIEF_DATA } = await import('../../world/tamriel/tamrielReliefData.js');
+  return decodeRelief(RELIEF_DATA);
+}
+/** The field on a trace (or none), with the shipped heightmap's cells. @param {any} [trace] */
+export async function loadTamrielField(trace = null) {
+  return buildTamrielField({ trace, relief: await shippedRelief() });
 }
 
 /** The field's albedo at a picture-grid point (nearest texel) - the local pass's far ground fades into it. */
