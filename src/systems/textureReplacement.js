@@ -234,6 +234,7 @@ export function addVendorTextures(entries) {
       offset: e.offset ?? null,
       studio: e.studio === true,
       look: e.look === true, // a render, not a drawing (the sprite forge's): snapped to the player's palette as decoded
+      tint: typeof e.tint === 'function' ? e.tint : null, // laid on the picture as decoded, before the snap (a forge doll's dye)
       scale: e.scale ?? null, // the record scale a picture with no classic record under it stands by
       under: null,
       readOnly: e.readOnly === true,
@@ -892,7 +893,8 @@ async function pictureColor32(entry, decode) {
   if (!bytes || !bytes.byteLength) return null;
   const picture = await decode(bytes);
   // `look`: a render (the sprite forge's) is snapped to the player's palette as a classic sprite was; no grain
-  return withRecordScale(toColor32(entry.look ? dfLook(picture, 0, 0) : picture), entry);
+  const shown = entry.tint ? entry.tint(picture) : picture;
+  return withRecordScale(toColor32(entry.look ? dfLook(shown, 0, 0) : shown), entry);
 }
 
 /** The browser decode. Injectable because node has none of this, and

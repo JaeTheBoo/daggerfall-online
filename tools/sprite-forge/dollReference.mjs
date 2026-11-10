@@ -1,13 +1,15 @@
 // The paper doll's reference: the weapon (TEXTURE.233 a woman's, 234 a man's) and armour (245-252) records and the doll's bodies, read from the
 // player's own ARENA2 and written to a file outside the repo for dollweapons.py and dollarmour.py to fit the forge's
 // pieces to. Each texel is a digit: 0 clear, 5 metal (the palette band a metal's dye swaps), 6 tan, 7 red-brown, 1
-// other. All of it is game data: it never enters the repo.
+// other; each record's palette indices too (`index`, base64) and the palette's colours, which the armour's grade reads
+// its shading from. All of it is game data: it never enters the repo.
 //   ARENA2_PATH=... node tools/sprite-forge/dollReference.mjs /tmp/doll-ref.json [archive ...]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TextureFile, texName } from '../../src/formats/textureFile.js';
 import { ImgFile } from '../../src/formats/imgFile.js';
 import { CifRciFile } from '../../src/formats/cifRciFile.js';
+import { DFPalette } from '../../src/formats/dfPalette.js';
 
 /** The palette's bands a doll picture's metal, tan and red-brown are drawn in (reference.mjs's own). */
 const METAL_BAND = [0x70, 0x7f];
@@ -49,7 +51,8 @@ for (const archive of archives) {
       for (let x = 0; x < width; x++) row += classOf(bitmap.data[y * width + x]);
       rows.push(row);
     }
-    records[record] = { width, height, offset: file.getOffset(record), rows };
+    const index = Buffer.from(bitmap.data.subarray(0, width * height)).toString('base64');
+    records[record] = { width, height, offset: file.getOffset(record), rows, index };
   }
   result[archive] = records;
 }
@@ -80,10 +83,17 @@ if (!asked.length) {
       const fb = face.getDFBitmap(0, 0);
       result.bodies[`${gender}:${morph}`] = {
         body: { width: bm.width, height: bm.height, offset: img.imageOffset, rows: rowsOf(bm, bm.width, bm.height) },
-        head: { width: fb.width, height: fb.height, offset: face.getOffset?.(0) ?? null, rows: rowsOf(fb, fb.width, fb.height) },
+        head: { width: fb.width, height: fb.height, offset: face.getOffset?.(0) ?? null, rows: rowsOf(fb, fb.width, fb.height),
+          index: Buffer.from(fb.data.subarray(0, fb.width * fb.height)).toString('base64') },
       };
     }
   }
 }
+const palette = new DFPalette();
+palette.load(new Uint8Array(readFileSync(join(root, 'ART_PAL.COL'))));
+result.palette = Array.from({ length: 256 }, (_, i) => {
+  const c = palette.get(i);
+  return [c.r, c.g, c.b];
+});
 writeFileSync(out, JSON.stringify(result));
 console.log(`${out}: ${archives.map((a) => `${a} (${Object.keys(result[a]).length})`).join(', ')}`);

@@ -1,0 +1,51 @@
+[
+  {
+    "name": "FORGE-DOLL-any-folder-reads-a-set",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  const named = e?.dye != null && isForgeDollPath(path) && DOLL_SETS.includes(e.dye);",
+    "new": "  const named = e?.dye != null && DOLL_SETS.includes(e.dye);",
+    "tests": ["test/systems/studioArt/forgedollask.test.js"]
+  },
+  {
+    "name": "FORGE-DOLL-the-set-asked-with-no-picture",
+    "file": "src/systems/studioArt/forgeDollAsk.js",
+    "old": "  return set && _held.has(`${archive}_${record}_${set}`) ? set : dye;",
+    "new": "  return set ? set : dye;",
+    "tests": ["test/systems/studioArt/forgedollask.test.js"]
+  },
+  {
+    "name": "FORGE-DOLL-the-pack-asks-by-the-dye",
+    "file": "src/systems/item/itemTemplates.js",
+    "old": "  return { archive, record, dye: dollAsk(item, archive, record, itemDyeColor(item)), dyeTarget: itemDyeTarget(item) };",
+    "new": "  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };",
+    "tests": ["test/systems/studioArt/forgedollask.test.js"]
+  },
+  {
+    "name": "FORGE-DOLL-steps-from-the-bright-end",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "    const at = run[15 - ((data[i] * 16) >> 8)] * 3;",
+    "new": "    const at = run[(data[i] * 16) >> 8] * 3;",
+    "tests": ["test/systems/studioArt/forgedollask.test.js"]
+  },
+  {
+    "name": "FORGE-DOLL-a-strap-dyed",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "    if (!data[i + 3] || data[i] !== data[i + 1] || data[i + 1] !== data[i + 2]) continue;",
+    "new": "    if (!data[i + 3]) continue;",
+    "tests": ["test/systems/studioArt/forgedollask.test.js"]
+  },
+  {
+    "name": "FORGE-DOLL-no-tint-on-the-door",
+    "file": "src/systems/textureReplacement.js",
+    "old": "  const shown = entry.tint ? entry.tint(picture) : picture;",
+    "new": "  const shown = picture;",
+    "tests": ["test/systems/studioArt/forgedollask.test.js"]
+  },
+  {
+    "name": "FORGE-DOLL-the-weapons-dyed",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "&& e.map === 'Albedo' && isArmourArchive(e.archive) ?",
+    "new": "&& e.map === 'Albedo' ?",
+    "tests": ["test/systems/studioArt/forgedollask.test.js"]
+  }
+]

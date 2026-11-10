@@ -1,32 +1,205 @@
 """The forge's armour rendered into the paper doll's records (dollarmour.py fits each doll body). Each set is worn by the
-forge's body in the fitted pose, its metal in the metal's own colours (the doll lays no dye on a replacement), and each
-piece is rendered alone over the whole doll canvas, the body and the bare hands held out so only what lies before them
-shows, seen square from the front and lit from the upper left as Daggerfall's doll is. Each of the piece's records is
-cut from that canvas at its own box, so it stands where Daggerfall's stands."""
+forge's body in the fitted pose and each piece rendered alone over the whole doll canvas, the body and the bare hands
+held out so only what lies before them shows, seen square from the front and lit from the upper left as Daggerfall's
+doll is, then warped onto the doll's outline (`warp_field`). Its metal is rendered grey and graded share for share onto
+the shading of the doll's own records of the set, then laid on the metal band's steps for the game to dye (`finish`).
+Each of the piece's records is cut from that canvas at its own box, so it stands where Daggerfall's stands."""
+import base64
 import math
 import os
 
 import numpy as np
 
-PLATE = 0.67   # the plate grey a metal's own colour stands for: a brighter grey a brighter metal, all a step under a lit blade's
+# what a material's name says it is (armour.py `palette`): plate and trim, mail, leather; anything else (a seam's
+# glow, horn, fur, a slit's dark) is drawn as rendered
+CLASSES = ('metal', 'armourmail', 'leather', 'other')
+CLASS_OF = {'metal': 'metal', 'armourmail': 'armourmail', 'leather': 'leather', 'crimson': 'leather'}
 
 
-def _tint_metal(material):
-    """Lay the metal's own colour on the set's grey plate, trim and shade (armour.py `palette`: `metal.<set>.<role>`),
-    as much brighter or darker as its grey is than plate's, so ebony stays black and daedric a dark red."""
-    import bpy
-    import metals
-    if material not in metals.LOOK:
-        return
-    rgb = metals._linear(metals.LOOK[material]['metal'])
-    for m in bpy.data.materials:
-        if not m.name.startswith(f'metal.{material}.') or not m.node_tree:
+def class_of(name):
+    return CLASS_OF.get(name.split('.')[0], 'other')
+
+
+SHARES = np.array([0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5])
+
+
+def share_grade(lum, target, source=None):
+    """`lum` share for share onto `target`'s values: its darkest texels as dark as the target's darkest share, its
+    brightest as bright as its brightest. The shares are `source`'s where given (every piece of the set at once)."""
+    src = np.percentile(lum if source is None else source, SHARES) + np.arange(len(SHARES)) * 1e-3
+    return np.interp(lum, src, np.percentile(target, SHARES))
+
+
+def targets(ref, archive, records):
+    """The shading the doll's own records of a piece are drawn in, by class: the metal band's greys of its plate and its
+    chain records, the brightness of its leather records' other texels. `records` is the piece's (leather, plate,
+    chain) records (dollarmour.py RECORDS)."""
+    pal = np.asarray(ref['palette'], dtype=np.float64)
+    out = {}
+    for cls, recs, band in (('leather', records[0], False), ('metal', records[1], True), ('armourmail', records[2], True)):
+        vals = []
+        for r in recs:
+            rec = ref[str(archive)].get(str(r))
+            if rec is None:
+                continue
+            idx = np.frombuffer(base64.b64decode(rec['index']), dtype=np.uint8)
+            on = (idx >= 0x70) & (idx <= 0x7f) if band else (idx > 0) & (idx < 255) & ((idx < 0x70) | (idx > 0x7f))
+            vals.append(pal[idx[on]].mean(axis=1))
+        vals = np.concatenate(vals) if vals else np.zeros(0)
+        if vals.size:
+            out[cls] = vals
+    return out
+
+
+def _tone(lum, m):
+    """`lum`'s tone within material `m`, texel by texel: the median over `TONE[0]` texels, those past its edge taking
+    their nearest's (fpforge.py `tone`), so each face keeps its edges and its light and loses its mottle."""
+    from scipy import ndimage as ndi
+    _, (iy, ix) = ndi.distance_transform_edt(~m, return_indices=True)
+    return ndi.median_filter(lum[iy, ix], size=TONE[0])[m]
+
+
+HUE_FLOOR = 8.0   # light under which a texel's hue fades to grey as it is relit: a near-black's tint is noise
+
+
+def _relit(rgb, lum, want):
+    """Colours `rgb` (light `lum`) brought to light `want`, keeping their hue: near black, a texel's tint fades to grey
+    (`HUE_FLOOR`), so a render's (1, 1, 2) relit is a dark grey, never a blue."""
+    return np.clip(np.round((rgb + HUE_FLOOR) / (lum + HUE_FLOOR)[:, None] * want[:, None]), 0, 255).astype(np.uint8)
+
+
+def _unexposed(rgb):
+    """Colours as the forge's stage renders them: `EXPOSURE` undone, through the film's own sRGB curve."""
+    lin = np.where(rgb <= 10.31, rgb / 3294.6, ((rgb / 255 + 0.055) / 1.055) ** 2.4) * 2 ** -EXPOSURE
+    return np.where(lin <= 0.0031308, lin * 3294.6, (1.055 * np.power(lin, 1 / 2.4) - 0.055) * 255)
+
+
+def unsliver(ids, on):
+    """Each texel's class with a sliver of one material a texel wide inside another (a fleece edge, a strap seen edge
+    on) taken as the material round it: graded alone, a line that thin reads as stitching at the doll's size."""
+    from scipy import ndimage as ndi
+    keep = np.zeros(ids.shape, dtype=bool)
+    for k in range(1, len(CLASSES) + 1):
+        m = ids == k
+        keep |= ndi.binary_opening(m, structure=np.ones((2, 2), dtype=bool)) & m
+    if not (on & ~keep).any() or not (on & keep).any():
+        return ids
+    _, (iy, ix) = ndi.distance_transform_edt(~(on & keep), return_indices=True)
+    return np.where(on & ~keep, ids[iy, ix], ids)
+
+
+def clean_ids(pic, ids):
+    """Each covered texel's class: one the id render misses by a hair takes its nearest's, a sliver the one round it
+    (`unsliver`)."""
+    from scipy import ndimage as ndi
+    on = pic[..., 3] > 0
+    if (on & (ids == 0)).any():
+        _, (iy, ix) = ndi.distance_transform_edt(ids == 0, return_indices=True)
+        ids = ids[iy, ix]
+    return unsliver(ids, on)
+
+
+def pool_of(pieces, material):
+    """The tones of every piece of a set at once, by class (`finish`'s `pool`): one grade for the whole set, so a fist
+    lit as the chest is takes the chest's step, where a piece graded alone sends its one lit fist to the band's top."""
+    import armour
+    pool = {}
+    for pic, ids in pieces:
+        ids = clean_ids(pic, ids)
+        on = pic[..., 3] > 0
+        lum = pic[..., :3].astype(np.float64).mean(axis=2)
+        for k, cls in enumerate(CLASSES):
+            if cls == 'other' or (cls == 'leather' and armour.STYLE[material].get('kind') != 'leather'):
+                continue
+            m = on & (ids == k + 1)
+            if m.any():
+                pool.setdefault(cls, []).append(_tone(lum, m))
+    return {cls: np.concatenate(v) for cls, v in pool.items()}
+
+
+def finish(pic, ids, material, target, pool=None):
+    """A piece's render graded as Daggerfall shades the piece (`targets`): plate share for share onto its plate records'
+    band, mail onto its chain records', a leather set's leather onto its leather records' light, keeping its hue. A set
+    graded in its own colours (armour.py `SET_GRADE`'s ramps: elven gold, dwarven bronze, daedric black) lays that light
+    across its ramp. A plate or mail set's straps and under-suit take the forge's own leather grade. The metal is then
+    laid grey on the band's nearest step for the game to dye (layers.py `dyeable`); own colours are never grey, so no
+    dye touches them."""
+    import armour
+    import layers
+    out = pic.copy()
+    on = pic[..., 3] > 0
+    ids = clean_ids(pic, ids)
+    rgb = pic[..., :3].astype(np.float64)
+    lum = rgb.mean(axis=2)
+    own = (armour.SET_GRADE.get(material) or {})
+    for k, cls in enumerate(CLASSES):
+        m = on & (ids == k + 1)
+        if cls == 'other' and m.any():   # drawn as rendered, at the light the forge renders it in
+            out[m, :3] = np.clip(np.round(_unexposed(rgb[m])), 0, 255).astype(np.uint8)
             continue
-        b = m.node_tree.nodes.get('Principled BSDF')
-        if b is None:
+        if not m.any() or cls not in target:
             continue
-        k = b.inputs['Base Color'].default_value[0] / PLATE
-        b.inputs['Base Color'].default_value = (min(rgb[0] * k, 1.0), min(rgb[1] * k, 1.0), min(rgb[2] * k, 1.0), 1.0)
+        # a set in its own colours wears its mail in them too: a ring the dye's colour beside its plate's reads wrong
+        mine = own.get('metal' if cls in ('metal', 'armourmail') and 'ramp' in (own.get('metal') or {}) else cls) or {}
+        if cls == 'leather' and armour.STYLE[material].get('kind') != 'leather':
+            # a plate or mail set's straps and under-suit: a few texels of many colours, drawn as the forge's sprites
+            # draw them (its own grade over the render's light), never stretched across the leather records' light
+            shown = _unexposed(rgb)
+            seen = shown.mean(axis=2)
+            tone = _tone(seen, m)
+            seen_m = tone + TONE[1] * (seen[m] - tone)   # by its tone: a strap's lit rim never a pale stitch
+            if 'ramp' in mine:
+                src, colours = mine['ramp']
+                colours = np.asarray(colours, dtype=np.float64)
+                out[m, :3] = np.clip(np.round(np.stack([np.interp(seen_m, src, colours[:, c]) for c in range(3)],
+                                                       axis=1)), 0, 255).astype(np.uint8)
+                continue
+            want = np.interp(seen_m, *(mine.get('lum') or armour.LEATHER_GRADE['lum']))
+            out[m, :3] = _relit(shown[m], seen[m], want)
+            continue
+        tone = _tone(lum, m)
+        source = (pool or {}).get(cls)
+        source = tone if source is None else source
+        graded = share_grade(tone, target[cls], source)
+        # its texture laid back as far as the grade stretches the light there, so a rim finer than a texel adds a step,
+        # never leaps to the band's top (a dark dye's palest greys, which read as stitching)
+        at = np.percentile(source, SHARES)
+        slope = np.gradient(np.percentile(target[cls], SHARES)) / np.maximum(np.gradient(at), 1.0)
+        want = graded + TONE[1] * np.interp(tone, at, slope) * (lum[m] - tone)
+        if 'ramp' in mine:   # its own colours, the classic's light laid across the ramp's own run, darkest to brightest
+            colours = np.asarray(mine['ramp'][1], dtype=np.float64)
+            light = colours.mean(axis=1) + np.arange(len(colours)) * 1e-3
+            lo, hi = float(target[cls].min()), float(target[cls].max())
+            want = light[0] + (want - lo) / max(hi - lo, 1.0) * (light[-1] - light[0])
+            out[m, :3] = np.clip(np.round(np.stack([np.interp(want, light, colours[:, c]) for c in range(3)], axis=1)),
+                                 0, 255).astype(np.uint8)
+        elif cls == 'leather':
+            out[m, :3] = _relit(rgb[m], lum[m], want)
+        else:
+            out[m, :3] = np.clip(np.round(want), 0, 255).astype(np.uint8)[:, None]
+    if 'ramp' in (own.get('metal') or {}):   # its metal in its own colours, never the dye's
+        out = layers.dyeable(out, ids, list(CLASSES), ())
+        return unglint(layers.despeck(out, ids, list(CLASSES), ('metal', 'armourmail')))
+    return unglint(layers.dyeable(out, ids, list(CLASSES), ('metal', 'armourmail')))
+
+
+GLINT = 40   # how much brighter than the light round it a texel-thin line is a glint, not a face's light (a band step ~10)
+
+
+def unglint(pic):
+    """`pic` with its glints put out: a rim or a strap's edge a texel thin that is `GLINT` brighter than a 2x2 opening
+    keeps there takes its nearest steady texel's colour. Daggerfall's doll draws its highlights as blobs on a face; a
+    lit line a texel wide reads as stitching. A texel taken is another's colour whole, so a band grey stays one."""
+    from scipy import ndimage as ndi
+    on = pic[..., 3] > 0
+    lum = np.where(on, pic[..., :3].astype(np.float64).mean(axis=2), 0.0)
+    glint = on & (lum - ndi.grey_opening(lum, size=(2, 2)) > GLINT)
+    if not glint.any():
+        return pic
+    _, (iy, ix) = ndi.distance_transform_edt(~(on & ~glint), return_indices=True)
+    out = pic.copy()
+    out[glint] = pic[iy[glint], ix[glint]]
+    return out
 
 
 # where a forge piece's part is drawn on the doll: Daggerfall's pauldrons carry the upper arm's plates and its greaves
@@ -95,6 +268,10 @@ def split_under(sk):
     return out
 
 
+FILTER = 1.5   # texels a colour sample spreads over: the doll is drawn smooth, so a rivet or a mail ring finer than a
+# texel is light averaged into its texel, never a speck (the forge's small sprites point-sample: their edges crisp)
+TONE = (3, 0.35)   # a face is graded by its tone (the median over this many texels), its texture laid back at this share
+EXPOSURE = -1.5   # stops under the light: polished plate (mithril's) stays under white, so `finish` can grade its glints
 MARGIN = 16   # texels round the doll's canvas a render also covers: a box may stand past it (a helm over the head)
 
 
@@ -102,6 +279,7 @@ def _stage(f, samples, margin=0):
     import bpy
     from mathutils import Vector
     import dollarmour as D
+    import stage
     W, H = D.CANVAS[0] + 2 * margin, D.CANVAS[1] + 2 * margin
     k = f['scale']
     cx, cy = f['root'][0] + margin, f['root'][1] + margin
@@ -113,20 +291,28 @@ def _stage(f, samples, margin=0):
     cam.location = ((W / 2 - cx) / k, -10.0, (cy - H / 2) / k)
     cam.rotation_euler = (math.radians(90), 0.0, 0.0)
     sc.camera = cam
-    for way, energy in (((-0.6, -0.8, 0.7), 5.0), ((0.8, -0.4, -0.2), 1.6)):
-        sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
+    for name in ('key', 'fill', 'top'):   # the forge's own lights (stage.py), so what keeps the forge's grade reads the same
+        x, y, z, energy = stage.LIGHT[name]
+        sun = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN'))
         sun.data.energy = energy
-        sun.rotation_euler = (-Vector(way)).to_track_quat('-Z', 'Y').to_euler()
+        sun.data.angle = 0.05
+        sun.rotation_euler = Vector((x, y, z)).to_track_quat('-Z', 'Y').to_euler()
         sc.collection.objects.link(sun)
     sc.world = bpy.data.worlds.new('world')
     sc.world.use_nodes = True
-    sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.4, 0.4, 0.4, 1)
+    sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.07, 0.07, 0.08, 1)
+    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = stage.LIGHT['world']
     sc.render.engine = 'CYCLES'
     sc.cycles.samples = samples
-    sc.cycles.filter_width = 0.01
+    sc.cycles.filter_width = FILTER
+    sc.cycles.use_denoising = False   # as the forge's stage: a denoiser smears a texel's light, and the ids' colours
+    sc.render.dither_intensity = 0.0
     sc.render.film_transparent = True
     sc.render.resolution_x, sc.render.resolution_y = W, H
     sc.render.resolution_percentage = 100
+    sc.view_settings.view_transform = 'Standard'   # the forge's own: Blender's default film flattens the metal's light
+    sc.view_settings.look = 'None'
+    sc.view_settings.exposure = EXPOSURE
 
 
 def _render():
@@ -142,6 +328,55 @@ def _render():
     return pic
 
 
+def _id_material(cls):
+    """A flat colour that names `cls` in an id render (`_ids`), whatever the light."""
+    import bpy
+    name = f'id.{cls}'
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    em = nt.nodes.new('ShaderNodeEmission')
+    v = ((CLASSES.index(cls) + 1) * 40) / 255.0
+    lin = v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    em.inputs['Color'].default_value = (lin, lin, lin, 1.0)
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    return m
+
+
+def _ids(obs):
+    """Each texel's class (`CLASSES`, from 1; 0 none) as the shown objects `obs` stand: each material swapped for its
+    class's flat colour for one render, then given back."""
+    import bpy
+    sc = bpy.context.scene
+    kept = []
+    for ob in obs:
+        if ob.type != 'MESH' or ob.hide_render:
+            continue
+        for i, slot in enumerate(ob.material_slots):
+            if slot.material is None:
+                continue
+            mat = slot.material
+            kept.append((ob, i, mat, slot.link))
+            slot.link = 'OBJECT'   # the id on this object alone: a mesh shared with a hidden one keeps its own
+            slot.material = _id_material(class_of(mat.name))
+    samples, exposure, width = sc.cycles.samples, sc.view_settings.exposure, sc.cycles.filter_width
+    # the ids' flat colours as they are, one point a texel: the class of what lies at its middle
+    sc.cycles.samples, sc.view_settings.exposure, sc.cycles.filter_width = 1, 0.0, 0.01
+    try:
+        pic = _render()
+    finally:
+        sc.cycles.samples, sc.view_settings.exposure, sc.cycles.filter_width = samples, exposure, width
+        for ob, i, mat, link in reversed(kept):
+            ob.material_slots[i].material = None
+            ob.material_slots[i].link = link
+    k = np.clip(np.round(pic[..., 0] / 40.0), 0, len(CLASSES)).astype(np.int32)
+    return np.where(pic[..., 3] > 0, k, 0)
+
+
 def wear(gender, material, f):
     """The fitted body wearing `material`'s set, posed and widened as fitted: (the dressed body, its pieces)."""
     import bpy
@@ -154,8 +389,10 @@ def wear(gender, material, f):
     A = layers.Dressed(gender)
     mat, skins = armour.dress(A.M, A.skins[0], A.parts, material, woman=gender == 'female')
     A.skins += skins
-    A.covers = armour.gauntlet_hands(A.hands, mat, armour.STYLE[material])
-    _tint_metal(material)
+    style = armour.STYLE[material]
+    if style.get('kind', 'plate') == 'plate':   # a mail glove under the plates, as the first-person gauntlet's
+        style = {**style, 'glove': 'mail'}   # (fparmour.py): Daggerfall's doll draws a plate set's fist all metal
+    A.covers = armour.gauntlet_hands(A.hands, mat, style)
     A.place(rig.Pose(rot={j: tuple(v) for j, v in f['rot'].items()}, yaw=f['yaw']), {'fist': {'L': True, 'R': True}})
     by = _pieces(A, skins)
     for piece, obs in split_under(skins[0]).items():
@@ -168,7 +405,9 @@ def wear(gender, material, f):
 
 
 def render_set(A, by, f, samples):
-    """Each piece of the worn set over the whole doll canvas: piece -> (H, W, 4) uint8."""
+    """Each piece of the worn set over the whole doll canvas: piece -> ((H, W, 4) uint8, its classes `_ids`), and the
+    body's own outline as it stands under them. What the pose hides (the open hands' gauntlets under the fists') stays
+    hidden."""
     import bpy
     _stage(f, samples, MARGIN)
     body = [A.skins[0].ob] + [ob for kinds in A.hands.values() for ob in kinds.values()]
@@ -178,34 +417,179 @@ def render_set(A, by, f, samples):
     for ob in shells:
         ob.hide_render = True
     every = [ob for obs in by.values() for ob in obs]
+    posed_out = {ob.name for ob in every if ob.hide_render}
     for ob in bpy.context.scene.objects:   # anything else the body carries (its weapon, its bow) is not drawn
         if ob.type == 'MESH' and ob not in body and ob not in every:
             ob.hide_render = True
     out = {}
     for piece, obs in by.items():
         for ob in every:
-            ob.hide_render = ob not in obs
-        out[piece] = _render()
+            ob.hide_render = ob not in obs or ob.name in posed_out
+        out[piece] = (_render(), _ids(obs))
+    for ob in every:
+        ob.hide_render = True
+    for ob in body:
+        ob.is_holdout = False
+    sc = bpy.context.scene
+    keep, sc.cycles.samples = sc.cycles.samples, 1
+    try:
+        outline = _render()[..., 3] > 0
+    finally:
+        sc.cycles.samples = keep
+    return out, outline
+
+
+WARP = {'iters': 600, 'sigma': 2.0, 'reach': 24.0, 'most': 24.0}   # the warp's steps, its smoothing (texels), how far an
+# outline pulls and the furthest a texel moves
+
+
+def warp_field(moving, fixed, iters=WARP['iters'], sigma=WARP['sigma'], reach=WARP['reach'], most=WARP['most']):
+    """A smooth field that carries outline `moving` onto `fixed` (demons on their signed distances): for each texel of
+    the result, how far down and across to read it from. The pose fit leaves the forge body a few texels off the
+    doll's at its edges (a shoulder, a splayed foot); the field closes that, and every piece worn over the body moves
+    with it."""
+    from scipy import ndimage as ndi
+
+    def sdf(m):
+        return np.clip(ndi.distance_transform_edt(~m) - ndi.distance_transform_edt(m), -reach, reach)
+    M, F = sdf(moving), sdf(fixed)
+    h, w = M.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    uy, ux = np.zeros((h, w)), np.zeros((h, w))
+    for _ in range(iters):
+        Mw = ndi.map_coordinates(M, [yy + uy, xx + ux], order=1, mode='nearest')
+        gy, gx = np.gradient(Mw)
+        d = Mw - F
+        den = gx * gx + gy * gy + d * d + 1e-6
+        ux = ndi.gaussian_filter(ux - d * gx / den, sigma)
+        uy = ndi.gaussian_filter(uy - d * gy / den, sigma)
+        r = np.hypot(ux, uy)
+        k = np.minimum(1.0, most / np.maximum(r, 1e-9))
+        ux, uy = ux * k, uy * k
+    return uy, ux
+
+
+def warp(pic, field):
+    """`pic` read through `field` (`warp_field`), each texel its nearest source's: a render's crisp texels stay
+    whole."""
+    uy, ux = field
+    h, w = pic.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    iy = np.clip(np.round(yy + uy).astype(np.int64), 0, h - 1)
+    ix = np.clip(np.round(xx + ux).astype(np.int64), 0, w - 1)
+    return pic[iy, ix]
+
+
+def doll_head(ref, key):
+    """The doll's head picture's texels (its face and its hair) on the render's canvas, its margin round it."""
+    import dollarmour as D
+    rec = ref['bodies'][key]['head']
+    off = rec.get('offset') or {'x': 0, 'y': 0}
+    out = np.zeros((D.CANVAS[1], D.CANVAS[0]), dtype=bool)
+    m = D._mask(rec)
+    x0, y0 = off['x'] - D.ORIGIN[0], off['y'] - D.ORIGIN[1]
+    out[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] |= m
+    return np.pad(out, MARGIN)
+
+
+HAIR = 3   # texels past the forge's own bare head a doll's head texel is hair: the warp leaves it, a helm's mask takes it
+
+
+def doll_outline(ref, key, forge):
+    """The doll body's outline (dollarmour.py `target`) on the render's canvas, its margin round it, less its hair: the
+    head's texels past the forge body's own head (`forge`, its outline as fitted), which no warp should pull the head
+    over (a woman's braids)."""
+    import dollarmour as D
+    from scipy import ndimage as ndi
+    m = np.pad(D.target(ref, key), MARGIN)
+    hair = doll_head(ref, key) & ~ndi.binary_dilation(forge, iterations=HAIR)
+    return m & ~hair
+
+
+def doll_hair(ref, key, forge):
+    """The doll's hair on the render's canvas: its head's texels past the forge body's own bare head (`forge`, its
+    outline as fitted), and those joined to them in the same palette ramp - a head draws its hair in one ramp at its
+    rim and its face in several, so the hair over a temple, inside the forge head's outline, is hair too."""
+    import base64
+    import dollarmour as D
+    from scipy import ndimage as ndi
+    rec = ref['bodies'][key]['head']
+    off = rec.get('offset') or {'x': 0, 'y': 0}
+    idx = np.zeros((D.CANVAS[1], D.CANVAS[0]), dtype=np.uint8)
+    pic = np.frombuffer(base64.b64decode(rec['index']), dtype=np.uint8).reshape(rec['height'], rec['width'])
+    x0, y0 = off['x'] - D.ORIGIN[0], off['y'] - D.ORIGIN[1]
+    idx[y0:y0 + rec['height'], x0:x0 + rec['width']] = pic
+    idx = np.pad(idx, MARGIN)
+    head = (idx > 0) & (idx < 255)
+    past = head & ~ndi.binary_dilation(forge, iterations=HAIR)
+    if not past.any():
+        return past
+    ramp = idx >> 4
+    own = np.bincount(ramp[past]).argmax()
+    ys, xs = np.nonzero(head)   # its face: the middle third across, the middle of its height down
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    face = np.zeros_like(head)
+    face[y0 + (y1 - y0) * 2 // 5:y0 + (y1 - y0) * 4 // 5, x0 + (x1 - x0) // 3:x1 - (x1 - x0) // 3] = True
+    face &= head
+    if face.any() and np.bincount(ramp[face]).argmax() == own:   # its face in the same ramp (an Argonian's frills)
+        return past
+    parts, _ = ndi.label(head & (ramp == own), np.ones((3, 3), dtype=bool))
+    joined = np.unique(parts[ndi.binary_dilation(past) & (parts > 0)])
+    return past | np.isin(parts, joined[joined > 0])
+
+
+def hair_mask(head, helm, skin, hair):
+    """Where a helm hides the doll's head: the hair (`doll_hair`) and any texel of the head the helm (`helm`) and the
+    forge's bare face under it (`skin`, the body's outline as warped) leave uncovered - the hair past the helm, which
+    Daggerfall's helm records mask too."""
+    return (hair | (head & ~skin)) & ~helm
+
+
+COVER = 3   # texels: how far past its edge a piece is carried over the doll's body where Daggerfall's record covers it
+
+
+def cover(cut, classic, body, reach=COVER):
+    """A record's picture carried a few texels over the doll's body (`body`) where Daggerfall's own record (`classic`)
+    covers it and the forge's misses it by a hair, each texel its nearest's: a toe or an elbow never shows bare at an
+    edge the classic covers."""
+    from scipy import ndimage as ndi
+    on = cut[..., 3] > 0
+    if not on.any():
+        return cut
+    dist, (iy, ix) = ndi.distance_transform_edt(~on, return_indices=True)
+    fill = classic & body & ~on & (dist <= reach)
+    out = cut.copy()
+    out[fill] = cut[iy[fill], ix[fill]]
+    return out
+
+
+def unhair(pic, passes=2):
+    """`pic` with its hairs taken off: a texel with two or fewer of its eight neighbours drawn is a strap's loose end or
+    a line finer than a texel (a sash's tail, a crest's wire), which at the doll's size reads as a scratch."""
+    from scipy import ndimage as ndi
+    out = pic.copy()
+    ring = np.ones((3, 3), dtype=np.int32)
+    ring[1, 1] = 0
+    for _ in range(passes):
+        on = out[..., 3] > 0
+        thin = on & (ndi.convolve(on.astype(np.int32), ring, mode='constant') <= 2)
+        if not thin.any():
+            break
+        out[thin] = 0
     return out
 
 
 def records_for(piece, material):
-    """The doll records `material`'s `piece` is drawn in, and the dye its name carries (None: the bare name). Leather,
-    Chain and Silver all go undyed, so where two of them share a record's bare name its owner (`BARE_OWNER`) draws it."""
+    """The doll records `material`'s `piece` is drawn in, and the name its picture carries after them
+    (dollarmour.py `token`)."""
     import dollarmour as D
     groups = dict(zip(('Leather', 'plate', 'Chain'), D.RECORDS[piece]))
-    recs = groups['Leather' if material == 'Leather' else 'Chain' if material == 'Chain' else 'plate']
-    dye = None if material in D.UNDYED else material
-    if dye is not None:
-        return recs, dye
-    bare = {'Leather': groups['Leather'], 'Chain': groups['Chain'], 'Silver': groups['plate']}
-    owner = D.BARE_OWNER.get(piece)
-    keep = tuple(r for r in recs if material == owner or not any(r in bare[o] for o in bare if o != material))
-    return keep, dye
+    return groups[material if material in ('Leather', 'Chain') else 'plate'], D.token(material)
 
 
-def file_name(archive, record, dye):
-    return f'{archive}_{record}-0.png' if dye is None else f'{archive}_{record}-0_{dye}.png'
+def file_name(archive, record, dye, map_=None):
+    """A doll picture's name as the texture door asks it: `<archive>_<record>-0[_<dye>][_<map>].png`."""
+    return f'{archive}_{record}-0' + (f'_{dye}' if dye else '') + (f'_{map_}' if map_ else '') + '.png'
 
 
 def render_all(out, ref, spec, keys, sets, samples, shields=True):
@@ -221,12 +605,23 @@ def render_all(out, ref, spec, keys, sets, samples, shields=True):
         archive = D.FIRST[gender] + int(morph)
         recs = ref[str(archive)]
         f = spec[key]
+        field = None
         for material in sets or armour.MATERIALS:
             A, by = wear(gender, material, f)
-            pics = render_set(A, by, f, samples)
-            for piece, pic in pics.items():
-                if piece not in D.RECORDS:
-                    continue
+            pics, outline = render_set(A, by, f, samples)
+            if field is None:   # the same body in the same pose under every set
+                body = doll_outline(ref, key, outline)
+                field = warp_field(outline, body)
+                skin, head, hair = warp(outline, field), doll_head(ref, key), doll_hair(ref, key, outline)
+            pics = {p: (warp(pic, field), warp(ids, field)) for p, (pic, ids) in pics.items() if p in D.RECORDS}
+            pool = pool_of(pics.values(), material)
+            # every record of the set's family (a helm's other texels are brass, not leather)
+            every = tuple(tuple(sorted({r for p in pics for r in D.RECORDS[p][k] if k or p != 'helm'})) for k in range(3))
+            target = targets(ref, archive, every)
+            for piece, (pic, ids) in pics.items():
+                pic = finish(pic, ids, material, target, pool)
+                pic = unhair(pic)
+                hidden = hair_mask(head, pic[..., 3] > 0, skin, hair) if piece == 'helm' else None
                 todo, dye = records_for(piece, material)
                 for rec in todo:
                     r = recs[str(rec)]
@@ -234,9 +629,18 @@ def render_all(out, ref, spec, keys, sets, samples, shields=True):
                     cut = pic[y0:y0 + r['height'], x0:x0 + r['width']]
                     if not cut[..., 3].any():
                         continue
+                    classic = np.array([[c not in '09' for c in row] for row in r['rows']], dtype=bool)
+                    cut = cover(cut, classic, body[y0:y0 + r['height'], x0:x0 + r['width']])
                     path = os.path.join(out, file_name(archive, rec, dye))
                     stage.write_png(path, np.ascontiguousarray(cut))
                     print(path, flush=True)
+                    if hidden is not None:   # the helm's mask: the hair under it, as the doll asks it (`_Mask`)
+                        m = hidden[y0:y0 + r['height'], x0:x0 + r['width']]
+                        mask = np.zeros(cut.shape, dtype=np.uint8)
+                        mask[m, 3] = 255
+                        path = os.path.join(out, file_name(archive, rec, dye, 'Mask'))
+                        stage.write_png(path, mask)
+                        print(path, flush=True)
 
 
 SHIELDS = (('buckler', 33), ('round', 34), ('kite', 35), ('tower', 36))
@@ -244,9 +648,50 @@ SHIELD_METALS = ('Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adam
 TURNS = (-45.0, -30.0, -15.0, 0.0, 15.0, 30.0)   # the turns a shield is tried at, about its up
 
 
-def shield_picture(kind, metal, rec, turn, samples):
+PLANKS = {'dark': (0.07, 0.035, 0.015), 'light': (0.2, 0.1, 0.04), 'across': 9.0, 'grain': 40.0}   # a wooden face's
+# boards: their darkest and lightest brown (linear), boards a metre across, grain a metre along
+
+
+def planks():
+    """A wooden shield's face as boards side by side, each a little lighter or darker and grained along its length, a dark
+    seam between: drawn plain, a flat face takes one light and reads as painted card at the doll's size."""
+    import bpy
+    m = bpy.data.materials.new('wood.planks')
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.6
+    co = nt.nodes.new('ShaderNodeTexCoord')
+    board = nt.nodes.new('ShaderNodeTexWave')   # a saw across: each board dark at one seam, lighter to the next
+    board.wave_type, board.bands_direction, board.wave_profile = 'BANDS', 'X', 'SAW'
+    board.inputs['Scale'].default_value = PLANKS['across']
+    board.inputs['Distortion'].default_value = 0.0
+    nt.links.new(co.outputs['Object'], board.inputs['Vector'])
+    grain = nt.nodes.new('ShaderNodeTexNoise')   # the grain: a noise drawn out along the boards
+    grain.inputs['Scale'].default_value = PLANKS['grain']
+    grain.inputs['Detail'].default_value = 3.0
+    stretch = nt.nodes.new('ShaderNodeMapping')
+    stretch.inputs['Scale'].default_value = (1.0, 1.0, 0.12)
+    nt.links.new(co.outputs['Object'], stretch.inputs['Vector'])
+    nt.links.new(stretch.outputs['Vector'], grain.inputs['Vector'])
+    mix = nt.nodes.new('ShaderNodeMath')
+    mix.operation = 'MULTIPLY_ADD'
+    mix.inputs[1].default_value = 0.6
+    nt.links.new(board.outputs['Fac'], mix.inputs[0])
+    nt.links.new(grain.outputs['Fac'], mix.inputs[2])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[0].color = (*PLANKS['dark'], 1)
+    ramp.color_ramp.elements[1].position = 1.0
+    ramp.color_ramp.elements[1].color = (*PLANKS['light'], 1)
+    nt.links.new(mix.outputs['Value'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    return m
+
+
+def shield_picture(kind, metal, rec, turn, samples, target=None):
     """`metal`'s `kind` of shield in a doll record: its face toward the viewer turned `turn` degrees about its up, as
-    tall as the record's own shield and stood at its middle, its metal in its own colours."""
+    tall as the record's own shield and stood at its middle; graded onto `target` (`finish`) when given."""
     import bpy
     from mathutils import Matrix
     import armour
@@ -254,8 +699,8 @@ def shield_picture(kind, metal, rec, turn, samples):
     import shields3p
     bpy.ops.wm.read_factory_settings(use_empty=True)
     M = materials.palette()
+    M['wood'] = planks()
     obs = shields3p.build(kind, metal, M, armour.palette(metal, M))
-    _tint_metal(metal)
     turn_m = Matrix.Rotation(math.radians(turn), 4, 'Z')
     for ob in obs:
         ob.matrix_world = turn_m @ ob.matrix_world
@@ -280,13 +725,17 @@ def shield_picture(kind, metal, rec, turn, samples):
         _stage(f, samples)
     finally:
         D.CANVAS = keep
-    return _render()[:h, :w]
+    pic = _render()[:h, :w]
+    if target is None:
+        return pic
+    return finish(pic, _ids(obs)[:h, :w], metal, target)
 
 
 def render_shields(out, ref, keys, samples):
     """Every shield kind in every metal in every body's doll records, each turned as the record's best fits."""
     import stage
     import dollarmour as D
+    os.makedirs(out, exist_ok=True)
     for key in keys:
         gender, morph = key.split(':')
         archive = D.FIRST[gender] + int(morph)
@@ -294,9 +743,10 @@ def render_shields(out, ref, keys, samples):
             rec = ref[str(archive)][str(record)]
             want = np.array([[c != '0' for c in row] for row in rec['rows']], dtype=bool)
             best = max(TURNS, key=lambda t: _overlap(shield_picture(kind, 'Steel', rec, t, 8)[..., 3] > 0, want))
+            target = targets(ref, archive, ((), (record,), ()))
             for metal in SHIELD_METALS:
-                pic = shield_picture(kind, metal, rec, best, samples)
-                path = os.path.join(out, file_name(archive, record, None if metal in D.UNDYED else metal))
+                pic = shield_picture(kind, metal, rec, best, samples, target)
+                path = os.path.join(out, file_name(archive, record, D.token(metal)))
                 stage.write_png(path, pic)
                 print(path, flush=True)
 

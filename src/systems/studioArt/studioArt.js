@@ -28,11 +28,14 @@ import {
   holdTextureTiers, PRELOAD_CONCURRENCY,
 } from '../textureReplacement.js';
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
-import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
+import { DYE_COLORS, DYE_TARGETS, dyeToken, getDyeColorTable } from '../../characters/dyes.js';
+import { dfLookPaletteRgb } from '../../world/dfLook.js';
 import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries, forgeStripsOf } from './forgeLayers.js';
+import { DOLL_SETS, holdDollSets, isForgeDollPath } from './forgeDollAsk.js';
+import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
@@ -64,7 +67,8 @@ export function studioFile(path) {
   if (parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;
   const m = STUDIO_FILE.exec(parts[parts.length - 1]);
   const e = m && textureEntry(`${m[1]}.png`);
-  if (!e || (e.dye != null && !askedDye(e.dye))) return null;
+  const named = e?.dye != null && isForgeDollPath(path) && DOLL_SETS.includes(e.dye);   // a set's own (forgeDollAsk.js)
+  if (!e || (e.dye != null && !askedDye(e.dye) && !named)) return null;
   return {
     path, artist: parts[0], label: m[2] ?? null,
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
@@ -282,9 +286,11 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   const composed = forgeLookEntries(files, { bytes, decode }, undefined, _forgeStrips);
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
   _composedArchives = new Set(_composed.map((e) => e.archive));
+  holdDollSets(_worn.filter((e) => isForgeDollPath(e.path)));
   const n = addVendorTextures([...composed, ..._worn.map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
+    tint: isForgeDollPath(e.path) && e.map === 'Albedo' && isArmourArchive(e.archive) ? (/** @type {any} */ pic) => dyeForgeDoll(pic, e.dye) : null,
     // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
     // as the class records do
     standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),
@@ -297,6 +303,31 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _decoded = Promise.all(Array.from({ length: Math.min(PRELOAD_CONCURRENCY, own.length) }, lane)).then(() => {});
   return n;
 }
+/** An armour archive of the doll's (a woman's four bodies, then a man's): its forge pictures are grey for the dye. The
+ *  weapons' (233, 234) are drawn in their metals' own colours, as the forge's held weapons are. @param {number} archive */
+const isArmourArchive = (archive) => archive >= FIRST_FEMALE_ARCHIVE && archive < FIRST_MALE_ARCHIVE + 4;
+
+/**
+ * A forge doll picture (tools/sprite-forge/dollarmour.py) with its grey dyed as ChangeDye dyes the classic record's
+ * metal band: the forge lays plate and mail grey on the band's steps (`(grey * 16) >> 8`, darkest 0), and step `k`
+ * stands for band index 0x7f - k, which the dye's table recolours by its place. A set named for itself (`Leather`,
+ * `Chain`) and the bare name take Silver's dye, as their items do. Every other colour (a strap, elven gold) is never
+ * grey, and stays as drawn. With no palette laid on yet, the picture as it is.
+ * @param {{ width: number, height: number, data: Uint8Array }} pic @param {string | null} token
+ */
+export function dyeForgeDoll(pic, token) {
+  const dye = token && Object.hasOwn(DYE_COLORS, token) ? DYE_COLORS[token] : DYE_COLORS.Unchanged;
+  const run = getDyeColorTable(dye, DYE_TARGETS.WeaponsAndArmor), rgb = dfLookPaletteRgb();
+  if (!run || !rgb || !pic?.data) return pic;
+  const data = new Uint8Array(pic.data);
+  for (let i = 0; i < data.length; i += 4) {
+    if (!data[i + 3] || data[i] !== data[i + 1] || data[i + 1] !== data[i + 2]) continue;
+    const at = run[15 - ((data[i] * 16) >> 8)] * 3;
+    data[i] = rgb[at]; data[i + 1] = rgb[at + 1]; data[i + 2] = rgb[at + 2];
+  }
+  return { ...pic, data };
+}
+
 /** The install asked, and landed: registered, and the port's own archives' pictures decoded. Answers the count. */
 export async function studioLanded() {
   const n = await installStudioArt();

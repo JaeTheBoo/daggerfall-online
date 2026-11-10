@@ -51,7 +51,9 @@ mod.
   depth, `helm_walk_z.png`). The studio composes the class archives' records from them, a look a class archive
   (`src/systems/studioArt/forgeLayers.js`, `07-Rendering/Sprite-Forge.md`).
 - The forge's doll pictures (`forge/doll/`) are the weapons' and armour's doll records in every metal, named as the
-  texture door asks by the metal's dye (`07-Rendering/Forge-Doll.md`).
+  texture door asks by the metal's dye, a leather or chain piece's by its set's name (`_Leather`, `_Chain`), which only
+  this folder may carry. An armour picture's grey is dyed as it decodes, as the classic band is
+  (`07-Rendering/Forge-Doll.md`).
 - The forge's creature frames (`forge/255/` and the others) are worn only while the monster switch is on
   (`src/systems/studioArt/forgeMonsters.js`, `07-Rendering/Beast-Forge.md`). It is off, so a monster keeps
   Daggerfall's sprite; an artist's picture of one is still worn.

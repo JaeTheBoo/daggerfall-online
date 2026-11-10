@@ -11,6 +11,7 @@ import os
 import numpy as np
 
 HAND_HALF = 3.0   # the fist's half width across the weapon, where the fingers cut it
+FILTER = 0.01   # texels a colour sample spreads over: one point a texel, so a blade two texels wide stays whole
 STRING = (52, 40, 30, 255)   # a bow's string (bowpics.py's)
 
 
@@ -127,6 +128,7 @@ def place(obs, fit, flip, cord=None):
 def _stage(w, h, s, samples):
     import bpy
     from mathutils import Vector
+    import stage
     sc = bpy.context.scene
     cam = bpy.data.objects.new('eye', bpy.data.cameras.new('eye'))
     sc.collection.objects.link(cam)
@@ -135,20 +137,27 @@ def _stage(w, h, s, samples):
     cam.location = (0.0, -10.0, 0.0)
     cam.rotation_euler = (math.radians(90), 0.0, 0.0)   # looking along +Y: right +X, up +Z
     sc.camera = cam
-    for way, energy in (((-0.6, -0.8, 0.7), 5.0), ((0.8, -0.4, -0.2), 1.6)):   # a key from the upper left, a fill
-        sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
+    for name in ('key', 'fill', 'top'):   # the forge's own lights (stage.py): its held weapons' light
+        x, y, z, energy = stage.LIGHT[name]
+        sun = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN'))
         sun.data.energy = energy
-        sun.rotation_euler = (-Vector(way)).to_track_quat('-Z', 'Y').to_euler()
+        sun.data.angle = 0.05
+        sun.rotation_euler = Vector((x, y, z)).to_track_quat('-Z', 'Y').to_euler()
         sc.collection.objects.link(sun)
     sc.world = bpy.data.worlds.new('world')
     sc.world.use_nodes = True
-    sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.4, 0.4, 0.4, 1)
+    sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.07, 0.07, 0.08, 1)
+    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = stage.LIGHT['world']
     sc.render.engine = 'CYCLES'
     sc.cycles.samples = samples
-    sc.cycles.filter_width = 0.01
+    sc.cycles.filter_width = FILTER
+    sc.cycles.use_denoising = False   # as the forge's stage: a denoiser smears a texel's light
+    sc.render.dither_intensity = 0.0
     sc.render.film_transparent = True
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = 100
+    sc.view_settings.view_transform = 'Standard'   # the forge's own film: Blender's default flattens a metal's light
+    sc.view_settings.look = 'None'
 
 
 def render_one(fit, kind, metal, samples, flip=None):

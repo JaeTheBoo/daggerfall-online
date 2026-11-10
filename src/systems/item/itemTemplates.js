@@ -28,6 +28,7 @@ import {
   rriCustomItemsForGroup,
 } from '../roleplayRealismItems/rriItems.js'; // RRI1: DFU's custom-item dispatch, asked first   // DW3: GetItemImage's `color = (int)item.dyeColor` (ItemHelper.cs:402) rides the image
 import { hasItemArt, itemArtAddress } from '../itemArt/itemArtTable.js';
+import { dollAsk } from '../studioArt/forgeDollAsk.js';
 
 export { GROUP_TEMPLATE_INDICES };
 
@@ -531,5 +532,6 @@ export function inventoryItemImage(item, identity = undefined) {
   // The same for a kit on a borrowed picture: the dye of the metal it mends (the item's `kitMetal`)
   if (t.kitDye && Number.isFinite(_kitDye?.(item)))
     return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };
-  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };
+  // a leather or chain piece's forge picture is named for its set, as the doll asks it (forgeDollAsk.js)
+  return { archive, record, dye: dollAsk(item, archive, record, itemDyeColor(item)), dyeTarget: itemDyeTarget(item) };
 }

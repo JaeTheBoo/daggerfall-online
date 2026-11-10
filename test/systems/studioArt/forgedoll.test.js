@@ -1,7 +1,8 @@
 // The forge's weapons and armour on the paper doll: every weapon template's doll records in both dolls (233 a woman's,
 // 234 a man's) and every armour piece's records in every body (245-252) hold the forge's picture in each metal, named as
-// the texture door asks by the metal's dye, each its record's own size (the doll squeezes a bigger picture into the
-// record). The pictures are the studio's, so they stand over a mod's and the classic's (studioArt.js).
+// the texture door asks by the metal's dye (a leather or chain piece by its set's name), each its record's own size (the
+// doll squeezes a bigger picture into the record). The pictures are the studio's, so they stand over a mod's and the
+// classic's (studioArt.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -18,10 +19,11 @@ const FILES = new Set(readdirSync(join(ROOT, DIR)));
 const WEAPONS = JSON.parse(readFileSync(join(ROOT, 'tools/sprite-forge/specs/doll-weapons.json'), 'utf8'));
 const BODIES = JSON.parse(readFileSync(join(ROOT, 'tools/sprite-forge/specs/doll-bodies.json'), 'utf8'));
 const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
-/** The name the texture door asks a record by for a metal: its dye's token, or the bare name for an undyed one. */
-const nameOf = (archive, record, metal) => {
-  const token = metal ? dyeToken(DYE_COLORS[metal]) : '';
-  return token ? `${archive}_${record}-0_${token}.png` : `${archive}_${record}-0.png`;
+/** The name the texture door asks a record by for a metal: its dye's token, or the bare name for an undyed one; a
+ *  leather or chain piece by its set's (forgeDollAsk.js). `map` after it: a helm's `Mask`. */
+const nameOf = (archive, record, metal, map = '') => {
+  const token = metal === 'Leather' || metal === 'Chain' ? metal : metal ? dyeToken(DYE_COLORS[metal]) : '';
+  return `${archive}_${record}-0${token ? `_${token}` : ''}${map ? `_${map}` : ''}.png`;
 };
 /** A PNG's width and height, off its header. */
 const sizeOf = (file) => {
@@ -55,16 +57,20 @@ const PIECES = {
   helm: [[27, 28, 29, 30, 31, 32], [27, 28, 29, 30, 31, 32], [27, 28, 29, 30, 31, 32]], shield: [[], [33, 34, 35, 36], []],
 };
 
-test('every armour piece\'s doll records in every body hold the forge\'s picture: the plate metals each by its dye, Silver, Leather and Chain by the bare name, each at the record\'s size (mutants: a body not rendered; a metal\'s cuirass missing; a leather record left classic)', () => {
+test('every armour piece\'s doll records in every body hold the forge\'s picture: the plate metals each by its dye (Silver the bare name), Leather and Chain by their sets\' names, each at the record\'s size, and every helm its hair\'s mask (mutants: a body not rendered; a metal\'s cuirass missing; a leather record left classic; chain\'s gauntlets left to Silver\'s; a helm with no mask)', () => {
   const archives = Object.keys(BODIES.boxes ?? {});
   assert.deepEqual(archives.sort(), ['245', '246', '247', '248', '249', '250', '251', '252']);
   for (const archive of archives) {
     for (const [piece, [leather, plate, chain]] of Object.entries(PIECES)) {
-      const want = [...leather.map((r) => [r, null]), ...chain.map((r) => [r, null]), ...plate.flatMap((r) => METALS.map((m) => [r, m]))];
+      const want = [...leather.map((r) => [r, 'Leather']), ...chain.map((r) => [r, 'Chain']), ...plate.flatMap((r) => METALS.map((m) => [r, m]))];
       for (const [record, metal] of want) {
         const file = nameOf(archive, record, metal);
-        assert.ok(FILES.has(file), `${piece} ${metal ?? 'undyed'}: ${file}`);
+        assert.ok(FILES.has(file), `${piece} ${metal}: ${file}`);
         assert.deepEqual(sizeOf(file), BODIES.boxes[archive][record], `${file}: the record's size`);
+        if (piece !== 'helm') continue;
+        const mask = nameOf(archive, record, metal, 'Mask');
+        assert.ok(FILES.has(mask), `${piece} ${metal}: ${mask}`);
+        assert.deepEqual(sizeOf(mask), BODIES.boxes[archive][record], `${mask}: the record's size`);
       }
     }
   }

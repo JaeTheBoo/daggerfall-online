@@ -3,19 +3,19 @@ in the doll's own records (TEXTURE.245-248 a woman's, 249-252 a man's, by body s
 the armour the forge made. Daggerfall draws its doll in one pose, half turned, the right arm hanging, the left hand on
 the hip. The forge's body is fitted to each doll body's outline (`--fit`, as fit.py fits a class sprite's frames): its
 turn, its arms and legs, its size and where it stands. Each set is then worn by the fitted body and each piece rendered
-alone, the body held out so only what lies before it shows, in the doll's own boxes (dollReference.mjs reads where they
-stand), each metal in its own colours since the doll lays no dye on a replacement. Nothing of Daggerfall's picture is
-kept but the outline the body is fitted to.
+alone, the body held out so only what lies before it shows, warped onto the doll's outline and cut at the doll's own
+boxes (dollReference.mjs reads where they stand), its metal grey for the game's dye (dollarmourrender.py). Nothing of
+Daggerfall's pictures is kept: the fit reads their outlines, the grade their shading, a helm's mask the head's hair.
 
     ARENA2_PATH=... node tools/sprite-forge/dollReference.mjs /tmp/doll-ref.json
     python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --fit [--bodies male:2]
     python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
 
-`--fit` writes specs/doll-bodies.json: each body's fitted pose, and each armour record's size (`boxes`). `--out` writes `<archive>_<record>-0_<Metal>.png` for each piece's records, the
-undyed (Leather, Chain, Silver) as the bare name."""
+`--fit` writes specs/doll-bodies.json: each body's fitted pose, and each armour record's size (`boxes`). `--out` writes
+`<archive>_<record>-0_<Metal>.png` for each piece's records: Silver's as the bare name (its dye is Unchanged), Leather's
+and Chain's by their sets' names, and beside each helm record its hair's mask (`_Mask`)."""
 import argparse
 import json
-import math
 import os
 import sys
 
@@ -29,7 +29,13 @@ ORIGIN = (200, 8)          # the doll's canvas in its own texels (paperDoll.js P
 CANVAS = (120, 200)        # wide and tall enough for every body and every piece
 BODIES = [f'{g}:{m}' for g in ('male', 'female') for m in range(4)]
 FIRST = {'male': 249, 'female': 245}   # a gender's first armour archive; a body shape is its offset (paperdollArt.js)
-UNDYED = ('Leather', 'Chain', 'Silver')
+# the name a set's picture carries after its record: its metal's dye (`_Iron`); Silver's dye is Unchanged, so its
+# picture is the bare name; leather and chain share that dye, so theirs carry the set's own name, which the doll asks
+# a leather or chain piece by (src/systems/studioArt/forgeDollAsk.js)
+def token(material):
+    return None if material == 'Silver' else material
+
+
 # the pose's free joints and how far each may turn from rest (degrees): the doll's turn, its arms, its legs
 JOINTS = {'uarm_R': 60, 'farm_R': 70, 'uarm_L': 70, 'farm_L': 110, 'clav_L': 20, 'clav_R': 20, 'thigh_L': 25,
           'thigh_R': 25, 'shin_L': 25, 'shin_R': 25, 'foot_L': 40, 'foot_R': 40, 'spine': 15, 'chest': 20, 'neck': 15,
@@ -38,8 +44,6 @@ JOINTS = {'uarm_R': 60, 'farm_R': 70, 'uarm_L': 70, 'farm_L': 110, 'clav_L': 20,
 RECORDS = {'boots': ((0,), (1, 2), (1, 2)), 'cuirass': ((3,), (4, 5, 6), (7,)), 'gauntlets': ((8,), (9,), (9,)),
            'greaves': ((10, 11), (12, 13, 14, 15), (16,)), 'pauldron_L': ((17,), (18, 19, 20), (21,)),
            'pauldron_R': ((22,), (23, 24, 25), (26,)), 'helm': ((27, 28, 29, 30, 31, 32),) * 3}
-# where two materials share a record's bare name (Leather, Chain and Silver are all undyed), the one drawn
-BARE_OWNER = {'gauntlets': 'Silver', 'boots': 'Silver', 'helm': 'Silver'}
 
 
 def _mask(rec):
