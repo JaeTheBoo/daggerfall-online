@@ -151,12 +151,15 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
   function joinParts(/** @type {Array<{ tiles: number[], road: boolean }>} */ list, /** @type {Int32Array} */ of) {
     const held = new Set();
     const goal = (/** @type {number} */ i) => of[i] >= 0 && !held.has(of[i]);
-    for (let seed = 0; seed < list.length; seed++) {
+    // never round the town's outside: the band past its outline is no join's (a gate's road keeps off it too)
+    const joinOpen = (/** @type {number} */ i) => (rect.mask && bare(i) && !rect.mask[i] ? Infinity : open(i));
+    const next = (/** @type {number[]} */ grown) => (held.size < list.length ? gateWay(grown, joinOpen, goal, WAY_IN.join) : null);
+    for (let seed = 0; seed + 1 < list.length && held.size < list.length; seed++) {
       if (held.has(seed)) continue;
       held.add(seed);
       const grown = [...list[seed].tiles];
       let road = list[seed].road;
-      for (let way = gateWay(grown, open, goal, WAY_IN.join); way; way = gateWay(grown, open, goal, WAY_IN.join)) {
+      for (let way = next(grown); way; way = next(grown)) {
         const to = of[way[way.length - 1]];
         lay(way, road && list[to].road);
         held.add(to);

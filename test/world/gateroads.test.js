@@ -208,6 +208,27 @@ test('GATE-ROADS the floor: every tile under a gate\'s floor is paved with its p
   assert.ok(joins(thick, idx(64, 58), (i) => tileOf(i)[1] === 90), 'the street joined through it to the painter\'s road');
 });
 
+test('GATE-ROADS a gate with no way out at all (water before it): with `far` its floor is still paved under the arch and its way in laid, no tile of the water touched; the yards\' copies lay none; and a wet tile beside the opening under the floor keeps its water (mutants: the blocked gate unpaved; the floor over water)', () => {
+  const lay = (far) => {
+    const g = ground();
+    for (let x = 0; x < D; x++) { g.blocked[idx(x, 61)] = GATE_BLOCK.hard; g.tilemap[idx(x, 63)] = 0xff; }   // the wall, a moat just outside it
+    for (let y = 40; y <= 59; y++) g.tilemap[idx(64, y)] = 46;   // the town's street
+    g.tilemap[idx(65, 62)] = 0xff;   // a puddle of the moat beside the opening, under the floor's edge
+    const before = Uint8Array.from(g.tilemap);
+    const laid = layGateRoads(g.tilemap, g.paths, g.tileData, { gates: [{ x: 64.5, y: 61.5, ox: 0, oy: 1, half: GATE_OPENING.half / 6.4 }], blocked: g.blocked }, null, { far });
+    return { g, before, laid };
+  };
+  const copy = lay(false);
+  assert.deepEqual(copy.g.tilemap, copy.before, 'the yards\' copies: nothing laid');
+  const { g, laid } = lay(true);
+  assert.equal(laid, 0, 'no road given');
+  for (const x of [63, 64]) for (const y of [61, 62]) assert.equal(g.paths[idx(x, y)], 1, `its floor paved (${x}, ${y})`);
+  assert.ok(joins(g, idx(64, 61), (i) => i === idx(64, 59)), 'in to the town\'s street');
+  for (let x = 0; x < D; x++) assert.equal(g.tilemap[idx(x, 63)], 0xff, `the moat kept (${x})`);
+  assert.equal(g.tilemap[idx(65, 62)], 0xff, 'the puddle under the floor\'s edge kept');
+  assert.equal(g.paths[idx(65, 62)], 0);
+});
+
 test('GATE-ROADS a gate no road reaches at all keeps its passage: with `far`, paved through the wall, at its mouth and in to the town\'s street, no way out laid and no road counted; the yards\' copies lay none (mutants: the passage not kept; kept on the yards\' copies; counted as a road; its mouth left out)', () => {
   const walled = (far) => {
     const g = ground();
@@ -227,7 +248,7 @@ test('GATE-ROADS a gate no road reaches at all keeps its passage: with `far`, pa
   for (let i = 0; i < D * D; i++) if (g.paths[i]) assert.ok(tileOf(i)[1] >= 39 && tileOf(i)[1] <= 45, `nothing laid out past its mouth (${tileOf(i)})`);
 });
 
-test('GATE-ROADS the gate drawn without its floor: the gate model\'s faces on the ground left out of a copy, its counts matched - a face only touching the ground kept, a picture with nothing left gone; any other model, or a gate with no floor, the very mesh; the archive\'s own untouched (mutants: the floor kept; every model floorless; the counts unmatched; a face touching the ground taken)', () => {
+test('GATE-ROADS the gate drawn without its floor: the gate model\'s faces on the ground left out of a copy, its counts matched - a face only touching the ground kept, a picture with nothing left gone; any other model, or a gate with no floor, the very mesh; the archive\'s own untouched (mutants: the floor kept; every model floorless; the shut gate floored; the counts unmatched; a face touching the ground taken)', () => {
   const face = (...ys) => ({ points: ys.map((y, k) => ({ x: k, y, z: k * 2, u: 0, v: 0 })) });
   const sub = (archive, record, ...planes) => ({ textureArchive: archive, textureRecord: record, totalTriangles: planes.reduce((n, f) => n + f.points.length - 2, 0), planes });
   const mesh = (...subs) => ({ objectId: 446, totalVertices: subs.reduce((n, q) => n + q.planes.reduce((m, f) => m + f.points.length, 0), 0), totalTriangles: subs.reduce((n, q) => n + q.totalTriangles, 0), subMeshes: subs });
@@ -240,6 +261,7 @@ test('GATE-ROADS the gate drawn without its floor: the gate model\'s faces on th
   assert.equal(out.totalVertices, 4 + 5, 'its points counted again');
   assert.equal(out.totalTriangles, 2 + 3, 'its triangles counted again');
   assert.equal(gateFloorless(445, m), m, 'a length of wall the very mesh');
+  assert.deepEqual(gateFloorless(WALL_MODELS.shut, m).subMeshes.length, 2, 'the gate shut by night drawn without its floor too');
   const none = mesh(sub(317, 0, side));
   assert.equal(gateFloorless(446, none), none, 'a gate with no floor the very mesh');
   assert.equal(gateFloorless(446, null), null);

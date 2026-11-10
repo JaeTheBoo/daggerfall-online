@@ -115,7 +115,7 @@ test('CROPS the grid: GenerateBillboardPositions over an int range - an 85 m fie
 });
 
 // ---- the batch: its foot, its axes --------------------------------------------------------------------------------------
-test('CROPS the batch: every plant\'s foot the misc model\'s own y (RMBLayout.AddProps: propsOffsetY under the record), and the grid in the world\'s axes - a field turned by its record sows the same plants (mutants: the foot, the turn)', () => {
+test('CROPS the batch: every plant\'s foot the misc model\'s own y (RMBLayout.AddProps: propsOffsetY under the record), and the grid in the world\'s axes - a field turned by its record sows the same plants (mutants: the foot, the turn, the crop unmarked)', () => {
   const block = packBlock('FARMAA12.RMB');   // two 35 x 85 m fields, the shape a turn would swap
   const fields = block.rmbBlock.misc3dObjectRecords;
   assert.deepEqual(fields.map((o) => [o.modelIdNum, o.xPos, o.yPos, o.zPos, o.yRotation]), [[53212, 1024, 0, -2048, 0], [53212, 3072, 0, -2048, 0]], 'the pack\'s two fields');
@@ -123,6 +123,7 @@ test('CROPS the batch: every plant\'s foot the misc model\'s own y (RMBLayout.Ad
   assert.equal(sown.length, 2 * 9 * 22);
   assert.equal(PROPS_OFFSET_Y, -4);
   assert.ok(sown.every((f) => f.y === PROPS_OFFSET_Y * GLOBAL_SCALE), 'a tenth of a metre under the record, where the batch stands');
+  assert.ok(crops(collectBlockFlats(block, 511)).every((f) => f.archive === 511 && f.crop === true), 'the winter stubble a crop, not the snowed scenery it shares an archive with');
   for (const turn of [512, 1024, -1536]) {
     const turned = { ...block, rmbBlock: { ...block.rmbBlock, misc3dObjectRecords: fields.map((o) => ({ ...o, yRotation: turn })) } };
     assert.deepEqual(crops(collectBlockFlats(turned, TEMPERATE)), sown, `turned ${turn}: the batch's turn is never read`);

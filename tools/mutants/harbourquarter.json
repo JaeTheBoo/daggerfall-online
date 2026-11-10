@@ -83,8 +83,8 @@
   {
     "name": "HARBOUR-PLAN-the-plaza-on-wet-ground",
     "file": "src/world/harbourQuarter.js",
-    "old": "if (!circleFree(grid, at, radius) || taken.some(",
-    "new": "if (taken.some(",
+    "old": "if (!circleFree(grid, at, size) || places.some(",
+    "new": "if (places.some(",
     "tests": [
       "test/world/harbourquarter.test.js"
     ]
@@ -148,6 +148,33 @@
     "file": "src/world/harbourQuarter.js",
     "old": "const well = plaza ? [focus[0], focus[1]] : null;",
     "new": "const well = plaza ? [focus[0] + 3, focus[1]] : null;",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-LAMPS-the-town-mouth-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "if ([...paths, ...mouths].some(",
+    "new": "if (paths.some(",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAZA-no-less-one-tried",
+    "file": "src/world/harbourQuarter.js",
+    "old": "for (const size of [plazaLaw.r, ...plazaLaw.less]) {",
+    "new": "for (const size of [plazaLaw.r]) {",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-STAIR-the-yards-stair-free",
+    "file": "src/world/harbourQuarter.js",
+    "old": ", rectOf(anchor, [gate[0] - 1.5, 0, gate[0] + 1.5, gate[1] + HARBOUR.doorYard])];",
+    "new": "];",
     "tests": [
       "test/world/harbourquarter.test.js"
     ]

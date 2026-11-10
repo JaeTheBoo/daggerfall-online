@@ -813,6 +813,7 @@ export function createPixelBuild(host) {
           // SOLITUDE-RELIEF: a nature flat stands on the drawn ground (its offset off the plane holds the block's tier), a seated
           // one on its block's own hills (FLORA-GROUND's hill ground read off its block's tier), every other flat on its block -
           // all one law where the block stands on the plane
+          if (flat.crop) { addFlat(flat.archive, flat.record, fx, blockY + flat.y + lift, fz, { block, n }); continue; }   // a field's plant: on the ground its field sowed, never lifted as scenery
           const off = flat.archive === natureArchive || (hillSeat && isNatureArchive(flat.archive)) ? groundOffPlane(samples, avg, fx, fz) : 0;
           const hillY = hillSeat && isNatureArchive(flat.archive) ? NATURE_FLATS_Y + off - (blockY - locLocal[1]) : null;
           const fy = hillY !== null ? blockY + seatNatureFlat(hillSeat, flat.x, flat.z, hillY) : flat.archive === natureArchive ? locLocal[1] + flat.y + off : blockY + flat.y + lift;

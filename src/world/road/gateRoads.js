@@ -252,7 +252,6 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
     };
     const outer = through(1),
       inner = through(-1);
-    if (outer < 0) return true; // no way out of it at all: nothing to try again
     const away = (i) =>
       passage.has(i) || blocked[i] === GATE_BLOCK.hard || wet(tilemap, tileData, i)
         ? Infinity
@@ -261,6 +260,18 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
           : blocked[i] === GATE_BLOCK.soft
             ? GATE_ROAD.flat
             : 1;
+    // no way out of it at all (water, the pixel's edge): nothing to try again; with `far` its floor and its way in alone,
+    // so its arch stands on paving
+    if (outer < 0) {
+      if (far)
+        for (const i of [...passage, ...(inner >= 0 ? (gateWay(inner, away, (j) => paving(j) && !paths[j]) ?? []).slice(0, -1) : [])]) {
+          ways.push(i);
+          if (paving(i)) continue;
+          tilemap[i] = TILE.road;
+          paths[i] = 1;
+        }
+      return true;
+    }
     // a far gate's road heads out the way it faces, off the town's skirts, to a road ahead of it: never round the wall
     const ahead = (/** @type {number} */ i) =>
       !outward || ((i % D) - g.x) * ox + (Math.floor(i / D) - g.y) * oy >= GATE_ROAD.ahead;

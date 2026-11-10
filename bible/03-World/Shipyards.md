@@ -23,8 +23,8 @@ fittings.
 - **The platform** (`src/world/portPlatform.js`). A moved place stands on a stone floor at the highest ground under it,
   never more than 3.6 m over the lowest, walled in sea stone down into the land on its low sides, with a coping where a
   wall stands high. The shipyard's ways run on from its back down into the sea on sleepers and piles. A lane runs from
-  each gate, round the town's buildings and fields, on to a road or a street of the town's paving, else to the edge of
-  its blocks, stamped into the ground's lines; the place's footprint keeps its trees off, and the
+  each gate, round the town's buildings and fields, on to a road or a street (a patch of 8 tiles or more of the town's
+  paving or dirt), else to the edge of its blocks, stamped into the ground's lines; the place's footprint keeps its trees off, and the
   harbour keeps its ships and quays off it and off the yard's ways, as far out as a slipway runs
   (`src/systems/naval/harbourKeep.js` `registerPortKeep`).
 - **The platform's stair and sea face.** Where the floor stands 0.2 m or more over the ground before the gate, a stone
@@ -32,17 +32,18 @@ fittings.
   iron ladder runs down it and mooring rings hang along it, clear of the ladder and the ways.
 - **A harbour quarter** (`src/world/harbourQuarter.js` `planHarbour`, laid by `src/scenes/portShoreStand.js`). A port
   whose shipyard stands 30 m or more from its town's blocks (else its lighthouse) is its own little harbour, built round
-  a round cobbled plaza of 7 m radius on free, dry ground before the yard's gate. Lanes run out from its rim, up to
-  32 m, but not toward the town, whose way is the town's lane.
-  A fish market, a tavern, a warehouse, a chandlery, two net sheds, a smokehouse and five fishermen's cottages (a lone
-  light: a net shed, a smokehouse and two cottages) each face the plaza or a lane. Each stands on free shore ground on
-  its own platform, apart from the others and off the plaza and the lanes, never more than 2.4 m over the land, and the
-  way from the plaza to the town is kept clear.
+  a round cobbled plaza of 7 m radius (5.5 m or 4 m where no wider one fits) on free, dry ground before the yard's
+  gate. Lanes run out from its rim, up to 32 m, but not toward the town, whose way is the town's lane.
+- **The quarter's buildings.** A fish market, a tavern, a warehouse, a chandlery, two net sheds, a smokehouse and five
+  fishermen's cottages (a lone light: a net shed, a smokehouse and two cottages) each face the plaza or a lane. Each
+  stands on free shore ground on its own platform, apart from the others and off the plaza, the lanes and the strip
+  before the yard's gate, where its stair runs. None stands more than 2.4 m over the land, and the way from the plaza
+  to the town is kept clear.
 - **Everything meets at the plaza.** A cobbled path runs from each door to the plaza or a lane, short, through no house
   and over no water. The yard's gate has its path to the plaza, and so does the lighthouse where it stands within 60 m.
   The lane to the town leaves from the plaza's rim; a lighthouse linked to the plaza takes no lane of its own.
 - **The quarter's plaza and folk** (`src/world/harbourModels.js`, `src/scenes/portHost.js`). The well stands at the
-  plaza's heart. Lamps ring its rim and line its way to the town, lit in the lanterns' hours with the tavern's and the
+  plaza's heart. Lamps ring its rim, never in the mouth of the town's lane, and line its way to the town, lit in the lanterns' hours with the tavern's and the
   chandler's lanterns. Boats are drawn up on the beach, their bows to the water, off every path. A fishmonger keeps the
   market, a fisher a net shed and a porter the warehouse. The houses are not entered: their doors stay shut. Their roofs
   and cobbles take the winter as the port's do.

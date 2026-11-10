@@ -38,7 +38,7 @@
   {
     "name": "TREES-exterior-no-seat",
     "file": "src/scenes/exterior.js",
-    "old": "hillSeat && isNatureArchive(flat.archive) ? seatNatureFlat(hillSeat, flat.x, flat.z, NATURE_FLATS_Y) : flat.y,",
+    "old": "hillSeat && !flat.crop && isNatureArchive(flat.archive) ? seatNatureFlat(hillSeat, flat.x, flat.z, NATURE_FLATS_Y) : flat.y,",
     "new": "flat.y,",
     "tests": [
       "test/world/fb1003b_trees.test.js"

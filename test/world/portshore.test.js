@@ -175,7 +175,12 @@ test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'
   assert.equal(harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 }), null, 'unfiled, an unwalled town keeps none');
 });
 
-test('THE LANE TO THE TOWN ENDS ON A STREET: each port lane runs on into the town\'s blocks to a street of its paving, round what its buildings hold through the one gap they leave, never stopping at the blocks\' edge on their grass; with no street in reach, as far as the blocks (mutants: the street unasked; the buildings crossed; the blocks\' edge never tried)', () => {
+test('THE SHORE READ THE SAME ON EVERY ENGINE: no sine or cosine decides where a port place stands - the light\'s bearings are square roots, a sum and a quarter turn (mutants: the bearings by Math.sin and Math.cos)', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.doesNotMatch(readFileSync(new URL('../../src/world/portShore.js', import.meta.url), 'utf8'), /Math\.(sin|cos|tan|atan2|hypot)\(/);
+});
+
+test('THE LANE TO THE TOWN ENDS ON A STREET: each port lane runs on into the town\'s blocks to a street of its paving, round what its buildings hold through the one gap they leave, never stopping at the blocks\' edge on their grass; with no street in reach, as far as the blocks (mutants: the street unasked; a lone dirt tile a street; the buildings crossed; the blocks\' edge never tried)', () => {
   const { samples, tilemap, roadLine } = pixelLand();
   const land = tilemap[100 * 128];
   for (let i = 0; i < tilemap.length; i++) if (tilemap[i] === land) tilemap[i] = 2;   // the land Daggerfall's grass, record 2
@@ -183,6 +188,7 @@ test('THE LANE TO THE TOWN ENDS ON A STREET: each port lane runs on into the tow
   // rows 47 to 53 but for a gap at tiles 70 and 71
   const street = Array.from({ length: 32 }, (_, k) => 55 * 128 + 47 + k);
   for (const i of street) tilemap[i] = 46;
+  tilemap[47 * 128 + 70] = 1;   // a lone tile of dirt in the gap, at the blocks' edge: no street
   const W = 128, ground = { width: W, height: W, blocked: new Uint8Array(W * W), road: new Uint8Array(W * W) };
   const cellOf = (metres) => Math.floor(metres / NAV_CELL), tileX = (col) => col * 6.4 - 300;
   for (let row = 0; row < cellOf(54 * 6.4 - 300); row++) for (let col = 0; col < W; col++) if (col < cellOf(tileX(70)) || col >= cellOf(tileX(72))) ground.blocked[row * W + col] = 1;

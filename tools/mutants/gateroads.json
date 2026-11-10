@@ -543,7 +543,7 @@
   {
     "name": "GATE-FLOOR-every-model-floorless",
     "file": "src/world/wallModels.js",
-    "old": "if (modelId !== WALL_MODELS.gate || !dfMesh",
+    "old": "if ((modelId !== WALL_MODELS.gate && modelId !== WALL_MODELS.shut) || !dfMesh",
     "new": "if (!dfMesh",
     "tests": [
       "test/world/gateroads.test.js"
@@ -583,6 +583,33 @@
     "new": "dfMeshToModel(arch.getMesh(i), getTextureSize)",
     "tests": [
       "test/world/arena/arena1_model.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-BLOCKED-the-blocked-gate-unpaved",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      if (far)\n        for (const i of [...passage,",
+    "new": "      if (false)\n        for (const i of [...passage,",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-FLOOR-the-floor-over-water",
+    "file": "src/world/road/gateRoads.js",
+    "old": "          if (tile < 0 || wet(tilemap, tileData, tile)) break;",
+    "new": "          if (tile < 0) break;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-the-shut-gate-floored",
+    "file": "src/world/wallModels.js",
+    "old": "(modelId !== WALL_MODELS.gate && modelId !== WALL_MODELS.shut)",
+    "new": "(modelId !== WALL_MODELS.gate)",
+    "tests": [
+      "test/world/gateroads.test.js"
     ]
   }
 ]

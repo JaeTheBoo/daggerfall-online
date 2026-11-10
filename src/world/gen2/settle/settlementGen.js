@@ -628,17 +628,18 @@ export function generateBakedTown(sampler, spec) {
     }
     for (const dock of docks) features.push({ kind: 'dock', district: 'docks', at: toWorld(...dock.at), dir: dock.dir, length: 24 });
     // each way in leads out as a track, its fields strips along it either side - on land flat, dry and fertile (in a
-    // dry land, near water) and clear of the town and of one another
+    // dry land, near water), on the town's own map pixel (the streamed world stands one) and clear of the town and of
+    // one another
     for (const field of built ? built.fields : []) features.push({ kind: 'field', district: 'fields', ...field });
     if (!built && type.fields) {
-      const sown = [];
+      const sown = [], offPixel = (point) => toWorld(...point).some((at, k) => Math.floor(at) !== Math.floor(k ? centreY : centreX));
       entrances.forEach((e, way) => {
         // a walled town's track leaves by its gate, square to the wall, never through it
         const gate = gateways.find((one) => square(one.from[0] - e.at[0]) + square(one.from[1] - e.at[1]) < 1), start = gate ? gate.at : e.at;
         const [dx, dy] = gate ? gate.dir : e.dir, acrossX = -dy, acrossY = dx, reachOut = townRadius * 0.7 + 8, pts = [start];
         for (let out = 8; out <= reachOut; out += 8) {
           const point = [start[0] + dx * out, start[1] + dy * out];
-          if (!sampler.owns(...toWorld(...point)) || waterAt(...point) || slopeAt(...point) > 0.25) break;
+          if (offPixel(point) || !sampler.owns(...toWorld(...point)) || waterAt(...point) || slopeAt(...point) > 0.25) break;
           pts.push(point);
         }
         if (pts.length < 3) return;
@@ -650,7 +651,7 @@ export function generateBakedTown(sampler, spec) {
             const depth = 36 + 24 * rand01(seed, 33, way, i, side + 2), off = style.lane / 2 + 3 + depth / 2, along = out + width / 2;
             const mid = [start[0] + dx * along + acrossX * side * off, start[1] + dy * along + acrossY * side * off];
             const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [mid[0] + (dx * a * width + acrossX * b * depth) / 2, mid[1] + (dy * a * width + acrossY * b * depth) / 2]);
-            if ([mid, ...corners].some((point) => inside(point[0], point[1], 6) || !sampler.owns(...toWorld(...point)) || waterAt(...point) || slopeAt(...point) > 0.08)) continue;
+            if ([mid, ...corners].some((point) => inside(point[0], point[1], 6) || offPixel(point) || !sampler.owns(...toWorld(...point)) || waterAt(...point) || slopeAt(...point) > 0.08)) continue;
             if (/** @type {any} */ (sampler.env(...toWorld(...mid))).fertility < 0.15 && !(sampler.waterNear(...toWorld(...mid), FIELD_WATER_M) < FIELD_WATER_M)) continue;   // waterNear answers Infinity past its reach
             if (sown.some((other) => square(other[0] - mid[0]) + square(other[1] - mid[1]) < square((width + depth) / 2 + 4))) continue;
             sown.push(mid);

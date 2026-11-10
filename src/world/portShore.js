@@ -148,6 +148,9 @@ function candidate(/** @type {string} */ kind, /** @type {number} */ x, /** @typ
  *  3 -x). */
 const BACK_SIDE = Object.freeze([1, 0, 3, 2]);
 
+/** The way a place's back faces, [x, z] per turn: the front's opposite. */
+const BACK_WAY = Object.freeze([Object.freeze([0, -1]), Object.freeze([-1, 0]), Object.freeze([0, 1]), Object.freeze([1, 0])]);
+
 /** The yard on the shore: the best candidate, or null. `old` the town ground's site (its distance a small pull). */
 function shipyardOnShore(/** @type {ReturnType<typeof shoreGrid>} */ grid, /** @type {ShoreLand} */ land, /** @type {any} */ old) {
   const shore = PORT_SHORE,
@@ -184,16 +187,21 @@ function shipyardOnShore(/** @type {ReturnType<typeof shoreGrid>} */ grid, /** @
   return best;
 }
 
-/** PORT_SHORE.rays bearings, each [x, z] a unit's way out. */
+/** The cosines of 0, 15, ... 90 degrees by square roots alone, exact on every engine (Math.sin and Math.cos are not). */
+const COS_15 = Object.freeze([1, (Math.sqrt(6) + Math.sqrt(2)) / 4, Math.sqrt(3) / 2, Math.SQRT1_2, 0.5, (Math.sqrt(6) - Math.sqrt(2)) / 4, 0]);
+/** PORT_SHORE.rays bearings (a share of 24), each [x, z] a unit's way out: the k-th 15 degrees round from +z through +x. */
 const RAY_WAYS = Object.freeze(
   Array.from({ length: PORT_SHORE.rays }, (_, k) => {
-    const turn = (2 * Math.PI * k) / PORT_SHORE.rays;
-    return Object.freeze([Math.sin(turn), Math.cos(turn)]);
+    const step = (k * 24) / PORT_SHORE.rays,
+      quarter = Math.floor(step / 6),
+      sin = COS_15[6 - (step % 6)],
+      cos = COS_15[step % 6];
+    return Object.freeze([[sin, cos, -sin, -cos][quarter], [cos, -sin, -cos, sin][quarter]]);
   }),
 );
 /** How many of PORT_SHORE.rays bearings from (x, z) meet the water within PORT_SHORE.open - none where the bearing
  *  `back` ([x, z]) does not: a light's back stands to the water. */
-function openness(/** @type {ReturnType<typeof shoreGrid>} */ grid, /** @type {number} */ x, /** @type {number} */ z, /** @type {number[]} */ back) {
+function openness(/** @type {ReturnType<typeof shoreGrid>} */ grid, /** @type {number} */ x, /** @type {number} */ z, /** @type {readonly number[]} */ back) {
   const shore = PORT_SHORE;
   let count = 0;
   const meets = (/** @type {number} */ dx, /** @type {number} */ dz) => {
@@ -212,8 +220,7 @@ function lighthouseOnShore(/** @type {ReturnType<typeof shoreGrid>} */ grid, /**
     bestScore = Infinity;
   for (let turn = 0; turn < 4; turn++) {
     const [halfX, halfZ] = extents('lighthouse', turn),
-      a = (YARD_TURNS[turn] * Math.PI) / 180,
-      back = [-Math.round(Math.sin(a)), -Math.round(Math.cos(a))];
+      back = BACK_WAY[turn];
     for (let z = grid.z0 + halfZ + shore.clear; z <= grid.z0 + grid.H * shore.cell - halfZ - shore.clear; z += shore.step)
       for (let x = grid.x0 + halfX + shore.clear; x <= grid.x0 + grid.W * shore.cell - halfX - shore.clear; x += shore.step) {
         const rect = [x - halfX, z - halfZ, x + halfX, z + halfZ];

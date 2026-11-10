@@ -157,6 +157,6 @@ test('TREES-SEATED by source: the streamed world and the one-location exterior s
     'the higher of the drawn ground (NATURE-GROUND\'s) and the mounds, for the whole nature range; else the plane and its lift');
   const e = src('src/scenes/exterior.js');
   assert.match(e, /const blockFlats = collectBlockFlats\(b\.dfBlock, natureArchive, \{ climateIndex: locClimateIndex, solid: fieldSolids \}\), hillSeat = blockHillSeat\(b\.layout\.models\);/);   // FIELD BUGS 2026-10-04d CROPS: a field's batch handed the climate and the block's solids
-  assert.match(e, /\[flat\.x \+ b\.originX, hillSeat && isNatureArchive\(flat\.archive\) \? seatNatureFlat\(hillSeat, flat\.x, flat\.z, NATURE_FLATS_Y\) : flat\.y, flat\.z \+ b\.originZ\]/, 'this host\'s ground is the plane');
+  assert.match(e, /\[flat\.x \+ b\.originX, hillSeat && !flat\.crop && isNatureArchive\(flat\.archive\) \? seatNatureFlat\(hillSeat, flat\.x, flat\.z, NATURE_FLATS_Y\) : flat\.y, flat\.z \+ b\.originZ\]/, 'this host\'s ground is the plane');
   for (const host of ['src/scenes/worldModes.js', 'src/scenes/dungeonContext.js']) assert.doesNotMatch(src(host), /collectBlockFlats/, `${host}: no RMB exterior flats`);
 });

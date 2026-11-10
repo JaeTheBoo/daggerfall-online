@@ -195,9 +195,11 @@ A terrace's door too near its street for a stair past the pad is drawn flush. It
 (`flush`, `padLaw.js` `groundOnPad`), its retaining ring is open there, and its stair runs from the sill: a stoop onto
 the street.
 
-A track leaves by each way in, 8 m at a time out to 0.7 of the radius and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
-size, on dry ground no steeper than 0.08, fertile (0.15) or within `FIELD_WATER_M` (160 m) of water, outside the town and
-clear of one another.
+A track leaves by each way in, 8 m at a time out to 0.7 of the radius and 8 m more, and stops at water, the region's
+edge, the town's pixel's edge or a slope over 1 in 4. Its fields are strips beside it of seeded size, on dry ground no
+steeper than 0.08, fertile (0.15) or within `FIELD_WATER_M` (160 m) of water, outside the town, whole on its pixel and
+clear of one another. The validator refuses a field past the pixel, since a plant there is never drawn, and one that a
+building, well, stall, gate or dock stands in.
 
 A door's path runs from its stair's foot, else its sill, to its street's edge, from its level there to the drawn ground
 at its end. A home whose plot leaves 1.5 m round it has a yard (`YARD`): a wall 1.1 m high round its plot, in pieces of
@@ -235,7 +237,9 @@ A field is sown on a square lattice in its own frame (`settle2Crops.js` `townPla
 to 0.5 m by a hash of its town, field and place, a bare edge of 1.5 m kept, and none on water or within 1.5 m of a
 road's edge. Each plant is a flat of the block whose cell holds it, its foot on the region's ground. The flat is a marker
 (`flatFields.js` `SOWN_RECORD`). The climate and the season pick its plant when the block's flats are read
-(`sownPlant`), as a crop batch's are (`cropRecordsFor`): the climate's crop in summer, the stubble in winter.
+(`sownPlant`), as a crop batch's are (`cropRecordsFor`): the climate's crop in summer, the stubble in winter. Each is
+marked a crop (`rmbFlats.js` `crop`), so the mountain's winter stubble, which shares the snowed nature archive, stands
+where its field sowed it and is never lifted again as the climate's scenery.
 
 A departure from DFU: an arrival at a town lands at its nearest way in, as a city's does - its grid is its whole pixel,
 so a village's edge landing would be the next pixel. Each start marker stands clear of the town's buildings, walls,

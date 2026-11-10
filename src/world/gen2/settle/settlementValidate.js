@@ -10,6 +10,12 @@ import { townRectOf, overlaps, polyDist, wayGap, spanPoints, doorPoints, TERRACE
 import { TERRAIN_SIZE as PIXEL_M } from '../../terrain/terrainSampler.js';   // a world pixel's metres
 import { groundOnPad, drawnAt } from '../padLaw.js';
 
+/** The features a field is kept clear of, each a model at its anchor (`at`, world pixels). */
+const FIELD_CLEAR = new Set(['well', 'stall', 'gate', 'dock']);
+/** Whether a point (town metres) lies in an oriented rectangle (townRectOf's). */
+const inRect = (/** @type {any} */ rect, /** @type {number[]} */ [x, y]) =>
+  rect.axes.every((/** @type {number[]} */ axis, /** @type {number} */ k) => Math.abs((x - rect.c[0]) * axis[0] + (y - rect.c[1]) * axis[1]) <= rect.half[k]);
+
 /** How far a door may stand from a street's edge (m). */
 export const DOOR_REACH = 6;
 
@@ -64,6 +70,13 @@ export function settlementProblems(sampler, town, options = {}) {
   const px = Math.floor(centreX), py = Math.floor(centreY), inPixel = (x, y) => x >= px && y >= py && x < px + 1 && y < py + 1;
   for (const b of town.buildings) if (!townRectOf(toLocal(b.at.x, b.at.y), b.at.dir, b.footprint, 0).corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push(`${b.id ?? b.genKey}: outside the town's pixel`);
   for (const road of town.roads) if (!road.pts.every(([x, y]) => inPixel(x, y))) { out.push(`a ${road.kind} leaves the town's pixel`); break; }
+  // its fields too (a plant past the pixel is never drawn), each clear of every building, well, stall, gate and dock
+  for (const field of town.features.filter((feature) => feature.kind === 'field')) {
+    const rect = townRectOf(toLocal(field.at[0], field.at[1]), field.dir ?? [1, 0], [field.size[1], field.size[0]], 0);
+    if (!rect.corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push("a field leaves the town's pixel");
+    if (rects.some((standing) => overlaps(standing, rect))) out.push('a building stands in a field');
+    for (const feature of town.features) if (FIELD_CLEAR.has(feature.kind) && inRect(rect, toLocal(feature.at[0], feature.at[1]))) out.push(`a ${feature.kind} stands in a field`);
+  }
   // its models stand on the region's ground alone, so the region holds the whole of its pixel: in the edge band the
   // streamed ground is eased into the world's and would stand off them
   const corners = [[px, py], [px + 1, py], [px, py + 1], [px + 1, py + 1]];

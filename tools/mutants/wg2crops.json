@@ -97,5 +97,23 @@
     "tests": [
       "test/world/settle2/wg2crops.test.js"
     ]
+  },
+  {
+    "name": "WG2-CROPS-the-crop-unmarked",
+    "file": "src/world/rmbFlats.js",
+    "old": "sownPlant(natureArchive, climateIndex, f.rawX, f.rawZ), crop: true });",
+    "new": "sownPlant(natureArchive, climateIndex, f.rawX, f.rawZ) });",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-crop-read-as-scenery",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "          if (flat.crop) { addFlat(flat.archive, flat.record, fx, blockY + flat.y + lift, fz, { block, n }); continue; }   // a field's plant: on the ground its field sowed, never lifted as scenery\n",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
   }
 ]

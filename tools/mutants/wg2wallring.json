@@ -24,9 +24,7 @@
     "new": "\n",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
-    ],
-    "equivalent": true,
-    "why": "Belt and braces: a built point inside the cut triangle has a grown point nearer the edge, dug first or refused by the clearance. No ring of 400 fuzzed bent towns needs the check; it stays so nothing built is cut off by construction."
+    ]
   },
   {
     "name": "WG2-WALL-RING-the-crossing-unread",
@@ -37,7 +35,7 @@
       "test/world/gen2/wg2_townplans.test.js"
     ],
     "equivalent": true,
-    "why": "Belt and braces: a new edge keeps the clearance from all that is built and ends inside the ring, so it does not leave it. No ring of 400 fuzzed bent towns needs the check; it stays so the ring is simple by construction."
+    "why": "No input found needs it: 400 fuzzed bent towns and 128,000 random rings (combs, bent walks, clusters, with roads' ends kept) dig the same ring without it. Not proven: a dug edge could still cross an earlier notch, so the check stays and keeps the ring simple by construction."
   },
   {
     "name": "WG2-WALL-RING-the-fill-unread",

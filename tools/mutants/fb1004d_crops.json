@@ -158,5 +158,14 @@
       "test/world/fb1004d_crops.test.js"
     ],
     "note": "The one-location exterior's fields cannot tell the second desert."
+  },
+  {
+    "name": "CROPS-the-batch-crop-unmarked",
+    "file": "src/world/rmbFlats.js",
+    "old": "        ).map((plant) => ({ ...plant, crop: true })),",
+    "new": "        ),",
+    "tests": [
+      "test/world/fb1004d_crops.test.js"
+    ]
   }
 ]

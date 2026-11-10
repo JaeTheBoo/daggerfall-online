@@ -27,7 +27,8 @@ on the travel map and in the Overworld.
   within `WAY_IN.reach` (60).
 - **Joined through the town.** The town's road parts the roads came into are then joined, nearest first, within
   `WAY_IN.join` (120), so a road through the pixel runs through the town, a wide village's too. A part the first cannot
-  reach starts the joining again, so two that can meet always do. A road's way is paved two tiles wide, its second lane
+  reach starts the joining again, so any two that meet within that reach through the town are joined. A join never
+  crosses bare ground outside the town's outline, so it never runs round the town's outside. A road's way is paved two tiles wide, its second lane
   on its arm's side and solid on a diagonal, and it runs a tile into a dirt street it meets; a track's is dirt. The
   yards, and a grown town's roads out, read the paths without these ways.
 - **Where no street is in reach.** A temple's or a farm's ground is grass, and a city's ring of farms lies far from its

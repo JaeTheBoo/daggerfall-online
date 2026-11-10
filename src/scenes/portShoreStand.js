@@ -16,6 +16,7 @@ import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { gateWay } from '../world/road/gateRoads.js';
 import { ROAD_RECORDS } from '../world/road/roadEdge.js';
 import { TILE } from '../world/road/roadPainter.js';
+import { WAY_IN } from '../world/road/waysIn.js';
 import { stampWays } from '../world/road/roadLine.js';
 import { registerPortKeep } from '../systems/naval/harbourKeep.js';
 
@@ -30,6 +31,34 @@ export const PORT_LANE = Object.freeze({ tile: 6.4, half: 1.1, margin: 1.5, reac
 const DIM = 128;
 /** A town's street's tiles: its paving and its dirt. */
 const STREET_RECORDS = Object.freeze([...ROAD_RECORDS, TILE.dirt]);
+/** Whether a tile is one of the town's streets: a patch of its paving and dirt (8-way) of WAY_IN.street tiles or more,
+ *  as a way in ends on - never a lone tile of a yard's dirt. `inTown(i)` a tile of its blocks. */
+function streetsOf(/** @type {Uint8Array} */ tilemap, /** @type {(i: number) => boolean} */ inTown) {
+  const patch = new Int32Array(DIM * DIM).fill(-1),
+    sizes = [];
+  const on = (/** @type {number} */ i) => inTown(i) && STREET_RECORDS.includes(tilemap[i] & 0x3f);
+  for (let first = 0; first < DIM * DIM; first++) {
+    if (patch[first] >= 0 || !on(first)) continue;
+    const tiles = [first];
+    patch[first] = sizes.length;
+    for (let k = 0; k < tiles.length; k++) {
+      const col = tiles[k] % DIM,
+        row = (tiles[k] - col) / DIM;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nextCol = col + dx,
+            nextRow = row + dy,
+            next = nextCol + nextRow * DIM;
+          if (nextCol >= 0 && nextRow >= 0 && nextCol < DIM && nextRow < DIM && patch[next] < 0 && on(next)) {
+            patch[next] = sizes.length;
+            tiles.push(next);
+          }
+        }
+    }
+    sizes.push(tiles.length);
+  }
+  return (/** @type {number} */ i) => patch[i] >= 0 && sizes[patch[i]] >= WAY_IN.street;
+}
 /** Which side of a rect [x0, z0, x1, z1] a place's front is on, by its turn (YARD_TURNS: 0 fronts +z, 1 +x, 2 -z, 3 -x). */
 const FRONT_SIDE = Object.freeze([3, 2, 1, 0]);
 
@@ -126,9 +155,9 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
         z = Math.floor(i / DIM) * tileM + tileM / 2 - originZ;
       return x >= town[0] && x <= town[2] && z >= town[1] && z <= town[3];
     };
-    // a street of the town's - its paving or its dirt in its blocks - and a tile its buildings, fields or yards hold (the
-    // ground's cell under the tile's middle, its streets' cells open), which a lane goes round
-    const street = (/** @type {number} */ i) => inTown(i) && STREET_RECORDS.includes(tilemap[i] & 0x3f);
+    // a street of the town's (streetsOf) and a tile its buildings, fields or yards hold (the ground's cell under the
+    // tile's middle, its streets' cells open), which a lane goes round
+    const street = streetsOf(tilemap, inTown);
     const built = (/** @type {number} */ i) => {
       if (!ground || !inTown(i)) return false;
       const col = Math.floor(((i % DIM) * tileM + tileM / 2 - originX) / NAV_CELL),

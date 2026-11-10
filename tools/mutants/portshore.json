@@ -326,5 +326,14 @@
     "tests": [
       "test/world/portshore.test.js"
     ]
+  },
+  {
+    "name": "PORT-LANE-a-lone-dirt-tile-a-street",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "sizes[patch[i]] >= WAY_IN.street",
+    "new": "sizes[patch[i]] >= 1",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
   }
 ]

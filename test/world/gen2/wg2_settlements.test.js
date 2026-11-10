@@ -74,6 +74,27 @@ test('WG2 SETTLEMENT: one spec makes one town, and the culture shapes it - stilt
   assert.ok(settlementProblems(S['hammerfell-test'], spill).some((p) => /the town's pixel/.test(p)));
 });
 
+test('WG2 SETTLEMENT: a field stands whole on its town\'s pixel and clear of every building, well, stall, gate and dock - the generator sows none else and the validator refuses one (mutants: the pixel unread by the sower and its track, by the validator, a building in a field, a well in a field)', () => {
+  const tava = town(TEST_SETTLEMENTS[0]), fields = tava.features.filter((f) => f.kind === 'field'), field = fields[0], P = TERRAIN_SIZE;
+  const px = Math.floor(tava.centre.x), py = Math.floor(tava.centre.y);
+  for (const f of fields) {
+    const rect = townRectOf([(f.at[0] - tava.centre.x) * P, (f.at[1] - tava.centre.y) * P], f.dir, [f.size[1], f.size[0]], 0);
+    assert.ok(rect.corners.every(([x, y]) => Math.floor(tava.centre.x + x / P) === px && Math.floor(tava.centre.y + y / P) === py), 'each field whole on the pixel');
+  }
+  const swap = (moved) => ({ ...tava, features: tava.features.map((f) => (f === field ? moved : f)) });
+  const edge = swap({ ...field, at: [px + 1 - 2 / P, field.at[1]] });
+  assert.ok(settlementProblems(S['hammerfell-test'], edge).includes("a field leaves the town's pixel"), 'a field over the edge refused');
+  const b = tava.buildings[0], under = swap({ ...field, at: [b.at.x, b.at.y] });
+  assert.ok(settlementProblems(S['hammerfell-test'], under).includes('a building stands in a field'), 'a field under a building refused');
+  const well = tava.features.find((f) => f.kind === 'well'), round = swap({ ...field, at: [...well.at] });
+  assert.ok(settlementProblems(S['hammerfell-test'], round).includes('a well stands in a field'), 'a field round the well refused');
+  assert.ok(!settlementProblems(S['hammerfell-test'], tava).some((p) => /field/.test(p)), 'Tava Wells\'s fields are sound');
+  // a spec near its pixel's edge: its tracks and fields kept on its own pixel, the town sound
+  const near = generateBakedTown(S['hammerfell-test'], { ...TEST_SETTLEMENTS[0], x: px + 0.82 });
+  assert.ok(near.features.some((f) => f.kind === 'field'), 'it farms');
+  assert.deepEqual(settlementProblems(S['hammerfell-test'], near), [], 'sown on its pixel alone');
+});
+
 test('WG2 SETTLEMENT: a field stands on fertile ground or within FIELD_WATER_M of water - made again and as baked (mutant: the field\'s water unread)', () => {
   let fields = 0;
   for (const spec of TEST_SETTLEMENTS) for (const t of [town(spec), baked(spec)]) {

@@ -58,9 +58,9 @@ test('WG2-CROPS THE FIELDS SOWN: each field a lattice in its own frame, a plant 
     assert.deepEqual(townPlants(at.town, (x, y) => at.region.waterAt(x, y)), plants, 'the same plants every time');
     // each plant a flat of its block, at its place and on the region's ground
     const flats = cropsOf(at, 503), base = T.settle2Base(at.town);
-    const inPixel = plants.filter(([x, y]) => x >= at.px && x < at.px + 1 && y > at.py && y <= at.py + 1);
-    assert.equal(flats.length, inPixel.length, `${at.town.id}: one flat a plant`);
-    for (const [x, y] of inPixel) {
+    assert.ok(plants.every(([x, y]) => x >= at.px && x < at.px + 1 && y > at.py && y <= at.py + 1), `${at.town.id}: every plant on the town's pixel`);
+    assert.equal(flats.length, plants.length, `${at.town.id}: one flat a plant`);
+    for (const [x, y] of plants) {
       const lx = (x - at.px) * P, lz = (at.py + 1 - y) * P, f = flats.find((g) => Math.abs(g.px - lx) < 0.03 && Math.abs(g.pz - lz) < 0.03);
       assert.ok(f, `${at.town.id}: a flat at the plant's place`);
       assert.ok(Math.abs(f.y - (T.sceneOf(at.region.heightAt(x, y)) - base)) < 0.03, `${at.town.id}: its foot on the region's ground`);
@@ -82,6 +82,17 @@ test('WG2-CROPS THE PLANT OF THE CLIMATE AND THE SEASON: a sown flat stands the 
     assert.equal(cropsOf(at, 0).length, 0, `${at.town.id}: none read with no nature archive`);
     assert.ok([503, 505, 0].every((nature) => cropsOf(at, nature).every((f) => f.record !== SOWN_RECORD)), 'no marker reaches a batch');
   }
+});
+
+test('WG2-CROPS THE STUBBLE ON ITS FIELD: in the mountain\'s winter the stubble shares the climate\'s own nature archive (511), yet every plant is a crop, which the pixel build stands on its field\'s height and never lifts again as the climate\'s scenery (mutants: the crop unmarked, the crop read as scenery)', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const at of SOWN) {
+    const winter = cropsOf(at, 511);
+    assert.ok(winter.length > 0 && winter.every((f) => f.archive === 511 && f.crop === true), `${at.town.id}: the mountain's winter stubble, each a crop`);
+  }
+  const build = readFileSync(new URL('../../../src/scenes/pixelBuild.js', import.meta.url), 'utf8');
+  const crop = build.indexOf('if (flat.crop) { addFlat(flat.archive, flat.record, fx, blockY + flat.y + lift, fz, { block, n }); continue; }');
+  assert.ok(crop > 0 && crop < build.indexOf('const off = flat.archive === natureArchive'), 'a crop stands on its field before the scenery\'s lift is read');
 });
 
 test('WG2-CROPS KEPT OFF: no plant stands on water or within CROP_SOW.road of a road\'s edge; a boardwalk keeps none off (mutants: the water unread, the roads unread, a road\'s width unread)', () => {

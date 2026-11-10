@@ -181,6 +181,21 @@ test('WAYS-IN parts that cannot meet the first still meet each other, and across
   assert.ok(linked(far, 64 * D + 2, 64 * D + 125), 'the far road joined to the town\'s');
 });
 
+test('WAYS-IN never round the town\'s outside: a cut road outside its wall, past a way in\'s reach of every opening, is left as it lies - the joining of the town\'s parts lays no road along the wall\'s foot past its outline (mutants: the band past the outline open to a join)', () => {
+  // a town of grass (50..69 each way), its outline the stamped ground, walled on the north, west and east; a street down
+  // x = 52 and a road from the south into it; a cut road outside the north wall, its only way round the west corner
+  const tilemap = new Uint8Array(D * D), paths = new Uint8Array(D * D), blocked = new Uint8Array(D * D), mask = new Uint8Array(D * D);
+  for (let y = 50; y < 70; y++) for (let x = 50; x < 70; x++) { tilemap[y * D + x] = TILE.grass; mask[y * D + x] = 1; }
+  for (let k = 50; k < 70; k++) { blocked[69 * D + k] = GATE_BLOCK.hard; blocked[k * D + 50] = GATE_BLOCK.hard; blocked[k * D + 69] = GATE_BLOCK.hard; }
+  for (let y = 50; y < 69; y++) tilemap[y * D + 52] = TILE.road;
+  for (const x of [51, 52]) for (let y = 0; y < 50; y++) { tilemap[y * D + x] = TILE.road; paths[y * D + x] = 1; }
+  for (const x of [58, 59]) for (let y = 71; y < 74; y++) { tilemap[y * D + x] = TILE.road; paths[y * D + x] = 1; }
+  const before = Uint8Array.from(paths), corners = new Uint8Array(129 * 129).fill(TILE.grass);
+  layWaysIn(tilemap, paths, blocked, { xMin: 48, xMax: 71, yMin: 48, yMax: 71, mask }, corners);
+  for (let i = 0; i < D * D; i++) if (paths[i] && !before[i]) { const x = i % D, y = (i - x) / D; assert.ok(mask[i] || (y < 50 && x >= 51 && x <= 52), `a way laid round the town's outside (${x}, ${y})`); }
+  assert.ok(!linked({ paths, tilemap }, 71 * D + 58, 10 * D + 51), 'the cut road left as it lies');
+});
+
 test('WAYS-IN a village\'s outline: its unstamped ground between a road\'s end and its street is crossed at twice a street\'s cost, within WAY_IN.reach - 22 tiles of it, past a gate road\'s reach (mutants: the outline priced as the margin, the gate road\'s reach)', () => {
   const tilemap = new Uint8Array(D * D), paths = new Uint8Array(D * D), blocked = new Uint8Array(D * D), mask = new Uint8Array(D * D);
   for (let y = 50; y < 70; y++) for (let x = 50; x < 56; x++) tilemap[y * D + x] = TILE.grass;   // its stamped ground
@@ -255,6 +270,7 @@ test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every ro
       seen.add(key);
       if (seen.size % 25) continue;
       const b = await g.ground(loc, p.x, p.y);
+      if (!b.townGround) continue;   // no town's ground to join through
       const road = (i) => !!b.paths[i] && b.tilemap[i] !== 0xff && !WATER_MASK_TABLE[convertTile(b.tilemap[i])], town = (i) => !!b.townGround?.[i] && !b.paths[i];
       const street = (i) => town(i) && [46, 47, 55, 1].includes(b.tilemap[i] & 0x3f), joined = (i) => road(i) || street(i);
       const part = new Int32Array(D * D).fill(-1), ins = new Set();

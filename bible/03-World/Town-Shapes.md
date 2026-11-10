@@ -56,10 +56,11 @@ approach roads.
   their towers, and no town fabric stands where the wall stands.
 - **The road under the arch** (`src/world/wallModels.js`, `src/world/road/gateRoads.js`). Daggerfall's gate floors its
   opening with a slab of the wall's own picture: dark stone, white in winter, between the road's cobbles either side.
-  The gate is drawn without that face. Every tile under it is paved across the whole opening (`GATE_ROAD.floor`, its
-  4.8 m either side of the wall's middle), the gate's own towers' tiles beside it too, so the road runs on under the
-  arch. A gate no road reaches keeps its passage and its mouth, paved in to the town's street. The things outside a
-  gate keep off its floor's tiles; one with no clear place stands off them at least, a painted road allowed.
+  The gate is drawn without that face, open (446) or shut (447). Every tile under it is paved across the whole opening
+  (`GATE_ROAD.floor`, its 4.8 m either side of the wall's middle), the gate's own towers' tiles beside it too, so the
+  road runs on under the arch. A gate no road reaches keeps its passage and its mouth, paved in to the town's street.
+  A gate whose outside is blocked (a moat, a cliff) still paves its floor and its way in. The things outside a gate keep
+  off its floor's tiles; one with no clear place stands off them at least, a painted road allowed.
 - **The Imperial City** is round, its lake round inside its outline, and its outskirts' towns round
   (`Arena-Provinces.md` for its plan and scale).
 - **Followers.** Nature keeps off the outline by true distance (`src/world/terrain/terrainNature.js` `natureCleared`);
@@ -82,7 +83,7 @@ approach roads.
 DFU's `TerrainHelper.SetLocationTiles` stamps the whole grid and `BlendLocationTerrainJob` flattens a rectangle;
 `DefaultTerrainNature.LayoutNature` and `CityNavigation.SetRMBData` read the whole grid; every TownCity is walled by
 the twelve WALLAA blocks in a rectangle; `GenerateTileDataJob` lays the noise's dirt and stone up to a town's tiles.
-DFU draws the gate (ARCH3D 446) whole, its floor face over the ground under it. Departures (TOWN-SHAPES): the outline, its ground and ease, its edge marched into the land, its lanes to nowhere taken
+DFU draws the gate (ARCH3D 446, shut 447) whole, its floor face over the ground under it. Departures (TOWN-SHAPES): the outline, its ground and ease, its edge marched into the land, its lanes to nowhere taken
 up, its meadow, outlines of blocks past the Bay, walls on the outline, gates on the roads, and the gate drawn without its
 floor, the road under its arch.
 

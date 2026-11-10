@@ -123,7 +123,7 @@ const ringCrosses = (ring) => ring.some((a, i) => ring.some((c, k) => {
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 }));
 
-test('WG2 WALL RING: a bent town\'s wall follows its bend - an L of houses walled round its arms, not across its empty corner; every house inside by the grown octagon\'s clearance, in turn round it, no edge crossing another, the same ring twice; the gaps between its houses filled again (mutants: the dig unread, the clearance unread, the cut-off unread, the crossing unread, the fill unread, a notch filled outward)', () => {
+test('WG2 WALL RING: a bent town\'s wall follows its bend - an L of houses walled round its arms, not across its empty corner; every house inside by the grown octagon\'s clearance, in turn round it, no edge crossing another, the same ring twice, a way\'s end in its corner never cut off; the gaps between its houses filled again (mutants: the dig unread, the clearance unread, the cut-off unread, the crossing unread, the fill unread, a notch filled outward)', () => {
   const outline = ([x, y]) => { const c = [[x - 5, y - 4], [x + 5, y - 4], [x + 5, y + 4], [x - 5, y + 4]]; return [...c, c[0]]; };
   const houses = [];
   for (let k = 0; k < 8; k++) houses.push([k * 16, 0], [0, (k + 1) * 16]);
@@ -138,6 +138,9 @@ test('WG2 WALL RING: a bent town\'s wall follows its bend - an L of houses walle
     assert.ok(polyDist([...ring, ring[0]], a[0], a[1]) >= clear, `a house's corner ${clear.toFixed(2)} m inside the wall`);
   }
   assert.deepEqual(wallRing(points, keep, WALL_MARGIN), ring, 'the same ring twice');
+  // a kept point no house's octagon covers (a road's end in the empty corner) is never cut off by the dig
+  const road = [50, 50], held = wallRing(points, [...keep, [road, road]], WALL_MARGIN);
+  assert.ok(pointInRing(road, held) && !ringCrosses(held), 'a way\'s end in the corner held inside');
   // no notch of the ring holds less than WALL_DIG.fill: each turn inward spans more
   ring.forEach((at, i) => {
     const before = ring[(i + ring.length - 1) % ring.length], after = ring[(i + 1) % ring.length];

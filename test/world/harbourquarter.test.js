@@ -122,11 +122,14 @@ test('THE QUARTER KEEPS OFF WHAT IS HELD: a road through it, the way to the town
   assert.equal(planHarbour({ grid: held, anchor: { ...yard, rect: yard.shore.rect }, others: [], town: [0, 0, 100, 100], gate: [1.2, 8], footOf, kinds: YARD_QUARTER }), null);
 });
 
-test('ITS LAMPS, WELL, BOATS AND PATHS: lamps round the plaza\'s rim on dry ground off every building, its well at its heart, boats drawn up a few metres from the water, apart, their bows to it, and a path from each door, the yard\'s gate and a light near it to the plaza or a lane - dry, through no house (mutants: the boats in the water, the boats far from it, the paths through a house, a door unlinked, the gate unlinked, the light unlinked, the paths over water, the well off the heart)', () => {
+test('ITS LAMPS, WELL, BOATS AND PATHS: lamps round the plaza\'s rim on dry ground off every building and out of the town lane\'s mouth, its well at its heart, boats drawn up a few metres from the water, apart, their bows to it, and a path from each door, the yard\'s gate and a light near it to the plaza or a lane - dry, through no house (mutants: the boats in the water, the boats far from it, the paths through a house, a door unlinked, the gate unlinked, the light unlinked, the paths over water, the well off the heart)', () => {
   const { yard, plan, land } = lay();
   const [cx, cz] = plan.plaza.at, r = plan.plaza.r;
   assert.ok(plan.lamps.length >= 4);
   assert.ok(plan.lamps.filter(([x, z]) => Math.abs(Math.hypot(x - cx, z - cz) - (r - 0.8)) < 1e-9).length >= 3, 'lamps round the rim');
+  // none in the mouth of the way to the town, where its lane leaves the rim
+  const townLen = Math.hypot(plan.toTown[0] - cx, plan.toTown[1] - cz), mouth = [cx + ((plan.toTown[0] - cx) / townLen) * r, cz + ((plan.toTown[1] - cz) / townLen) * r];
+  for (const [x, z] of plan.lamps) assert.ok(Math.hypot(x - mouth[0], z - mouth[1]) >= 2, `a lamp in the town lane's mouth (${x.toFixed(1)}, ${z.toFixed(1)})`);
   for (const [x, z] of plan.lamps) {
     assert.ok(!wetAt(land, x, z));
     for (const b of plan.buildings) assert.ok(x < b.rect[0] - 0.4 || x > b.rect[2] + 0.4 || z < b.rect[1] - 0.4 || z > b.rect[3] + 0.4, 'a lamp off each building');
@@ -168,7 +171,7 @@ test('ITS LAMPS, WELL, BOATS AND PATHS: lamps round the plaza\'s rim on dry grou
   assert.ok(PORT_SHORE.cell > 0);
 });
 
-test('THE PLAZA AND ITS PATHS ON HARDER GROUND: a pond where the plaza would first stand moves it to dry ground; a stream between it and a light leaves the light unlinked; on a tilted beach a road runs through, no path crosses a house (mutants: the plaza on wet ground, the paths over water, the paths through a house)', () => {
+test('THE PLAZA AND ITS PATHS ON HARDER GROUND: a pond where the plaza would first stand moves it to dry ground, and one too wide for it anywhere takes a less plaza, nothing on the yard\'s stair; a stream between it and a light leaves the light unlinked; on a tilted beach a road runs through, no path crosses a house (mutants: the plaza on wet ground, the paths over water, the paths through a house)', () => {
   const { plan: open } = lay();
   const [px, pz] = open.plaza.at;
   const pond = beach({ wet: (x, z) => Math.hypot(x - px, z - pz) < 3 });
@@ -183,6 +186,23 @@ test('THE PLAZA AND ITS PATHS ON HARDER GROUND: a pond where the plaza would fir
   const across = planHarbour({ grid: shoreGrid(stream), anchor: { ...yard, rect: yard.shore.rect }, others: [], links: [light], town: stream.town, gate: [1.2, 8], footOf, kinds: YARD_QUARTER });
   assert.deepEqual(across.linked, [false], 'no path across the stream');
   for (const [ax, az, bx, bz] of across.paths) for (let k = 0; k <= 20; k++) assert.ok(!wetAt(stream, ax + ((bx - ax) * k) / 20, az + ((bz - az) * k) / 20), 'no path through the stream');
+  // a pond too wide for the plaza at any of its spots: a less plaza, and the quarter still laid round it
+  const wide = beach({ wet: (x, z) => Math.hypot(x - px, z - pz) < 6 });
+  const less = layOn(wide);
+  assert.ok(less.plaza && less.plaza.r < HARBOUR.plaza.r && HARBOUR.plaza.less.includes(less.plaza.r), `a less plaza (${less.plaza?.r})`);
+  for (let x = -less.plaza.r; x <= less.plaza.r; x += 0.5) for (let z = -less.plaza.r; z <= less.plaza.r; z += 0.5)
+    if (Math.hypot(x, z) <= less.plaza.r) assert.ok(!wetAt(wide, less.plaza.at[0] + x, less.plaza.at[1] + z), 'the less plaza off the pond');
+  assert.ok(less.buildings.length >= 8, `the quarter laid round it (${less.buildings.length})`);
+  // nothing on the yard's stair and the ground before its gate, wherever the plaza went
+  const { yard: stairYard } = lay(), stair = [siteToLocation(stairYard, -0.3, 0), siteToLocation(stairYard, 2.7, 8 + HARBOUR.doorYard)];
+  const strip = [Math.min(stair[0][0], stair[1][0]), Math.min(stair[0][1], stair[1][1]), Math.max(stair[0][0], stair[1][0]), Math.max(stair[0][1], stair[1][1])];
+  for (const plan of [moved, less]) for (const b of plan.buildings) assert.ok(rectGap(b.rect, strip) > 0, `${b.kind} on the yard's stair`);
+  // a long stair, the gate 12 m past the yard's front: room before it for the market, and none stands on it
+  const longStair = planHarbour({ grid: shoreGrid(beach()), anchor: { ...stairYard, rect: stairYard.shore.rect }, others: [], town: beach().town, gate: [1.2, 20], footOf, kinds: YARD_QUARTER });
+  const run = [siteToLocation(stairYard, -0.3, 8), siteToLocation(stairYard, 2.7, 20 + HARBOUR.doorYard)];
+  const flight = [Math.min(run[0][0], run[1][0]), Math.min(run[0][1], run[1][1]), Math.max(run[0][0], run[1][0]), Math.max(run[0][1], run[1][1])];
+  assert.ok(longStair.buildings.length >= 2);
+  for (const b of longStair.buildings) assert.ok(rectGap(b.rect, flight) > 0, `${b.kind} on the long stair`);
   // tilted, a road through it, its town nearer
   const tilt = 0.17911681663244963, bump = 0.01197059327736497, roadX = 60.75920213479549, townZ = 14.891768619418144;
   const tilted = beach({ height: (x, z) => SEA + 0.06 * (z + 40 + tilt * x) + bump * Math.max(0, z), closed: (x) => x > roadX && x < roadX + 5, town: [0, townZ, 100, townZ + 100] });

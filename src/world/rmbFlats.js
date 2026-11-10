@@ -339,10 +339,11 @@ export function collectBlockFlats(dfBlock, natureArchive, { climateIndex = null,
 
   // Misc block flats (lights included - AddLights uses the same position) - their own export (HOLD-MONUMENT). A sown
   // marker stands the plant of the climate and the season, asked with a nature archive only (as a field's batch is).
+  // Every field's plant is `crop`: winter's stubble shares the snowed archive, yet stands where its field sows it.
   const sowing = natureArchive >= NATURE_ARCHIVE_MIN && natureArchive <= NATURE_ARCHIVE_MAX;
   for (const f of collectMiscFlats(dfBlock)) {
     if (!isSownMarker(f.archive, f.record)) flats.push(f);
-    else if (sowing) flats.push({ ...f, ...sownPlant(natureArchive, climateIndex, f.rawX, f.rawZ) });
+    else if (sowing) flats.push({ ...f, ...sownPlant(natureArchive, climateIndex, f.rawX, f.rawZ), crop: true });
   }
 
   // WD3: a scene model that is a FIELD OF FLATS (world/flatFields.js - the RMB Resource Pack's crop batches, which
@@ -362,7 +363,7 @@ export function collectBlockFlats(dfBlock, natureArchive, { climateIndex = null,
           (-obj.yPos + PROPS_OFFSET_Y) * GLOBAL_SCALE,
           (obj.zPos + RMB_DIMENSION) * GLOBAL_SCALE,
           { climateIndex, solid },
-        ),
+        ).map((plant) => ({ ...plant, crop: true })),
       );
     }
   }

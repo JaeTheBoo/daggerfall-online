@@ -200,8 +200,8 @@
   {
     "name": "WAYS-IN-JOIN-from-the-first-alone",
     "file": "src/world/road/waysIn.js",
-    "old": "    for (let seed = 0; seed < list.length; seed++) {",
-    "new": "    for (let seed = 0; seed < 1; seed++) {",
+    "old": "    for (let seed = 0; seed + 1 < list.length && held.size < list.length; seed++) {",
+    "new": "    for (let seed = 0; seed < 1 && held.size < list.length; seed++) {",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -211,6 +211,15 @@
     "file": "src/world/road/waysIn.js",
     "old": "street: 8, join: 120 });",
     "new": "street: 8, join: 60 });",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-JOIN-round-the-outside",
+    "file": "src/world/road/waysIn.js",
+    "old": "(rect.mask && bare(i) && !rect.mask[i] ? Infinity : open(i))",
+    "new": "open(i)",
     "tests": [
       "test/world/road/waysin.test.js"
     ]

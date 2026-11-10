@@ -1499,5 +1499,50 @@
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
+  },
+  {
+    "name": "WG2-fields-the-pixel-unread-by-the-sower",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "inside(point[0], point[1], 6) || offPixel(point) || ",
+    "new": "inside(point[0], point[1], 6) || ",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2-fields-the-pixel-unread-by-the-validator",
+    "file": "src/world/gen2/settle/settlementValidate.js",
+    "old": "    if (!rect.corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push(\"a field leaves the town's pixel\");\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2-fields-a-building-in-a-field",
+    "file": "src/world/gen2/settle/settlementValidate.js",
+    "old": "    if (rects.some((standing) => overlaps(standing, rect))) out.push('a building stands in a field');\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2-fields-a-well-in-a-field",
+    "file": "src/world/gen2/settle/settlementValidate.js",
+    "old": "const FIELD_CLEAR = new Set(['well', 'stall', 'gate', 'dock']);",
+    "new": "const FIELD_CLEAR = new Set(['stall', 'gate', 'dock']);",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2-fields-the-track-off-its-pixel",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "          if (offPixel(point) || !sampler.owns(...toWorld(...point)) || waterAt(...point) || slopeAt(...point) > 0.25) break;",
+    "new": "          if (!sampler.owns(...toWorld(...point)) || waterAt(...point) || slopeAt(...point) > 0.25) break;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
   }
 ]

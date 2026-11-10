@@ -11,14 +11,14 @@ import { YARD_TURNS } from './merchantYards/merchantYardSites.js';
 import { PORT_SHORE, rectGap } from './portShore.js';
 
 /** In metres: how far from its town's blocks a yard or a light stands apart (and takes a quarter); the plaza's rim out
- *  from the anchor's gate and its radius; a lane out from the rim at its longest and shortest and its clear half width;
+ *  from the anchor's gate, its radius and the less ones tried where it fits nowhere; a lane out from the rim at its longest and shortest and its clear half width;
  *  how far a door's path may run to the plaza or a lane; the clear ground round a building; the most a platform stands
  *  over the land; how far from the plaza a building is looked for and the search's step; the ground kept before a door;
  *  the way to the town kept clear either side; the lamps' step along it; the boats drawn up; how far a port place may
  *  stand from the plaza and take a path to it. */
 export const HARBOUR = Object.freeze({
   apart: 30,
-  plaza: Object.freeze({ out: 3, r: 7 }),
+  plaza: Object.freeze({ out: 3, r: 7, less: Object.freeze([5.5, 4]) }),
   lane: Object.freeze({ long: 32, least: 8, half: 1.2 }),
   doorPath: 9,
   ring: 1.4,
@@ -176,20 +176,24 @@ function circleFree(/** @type {any} */ grid, /** @type {number[]} */ at, /** @ty
 export function planHarbour({ grid, anchor, others, links = [], town, gate, footOf, kinds }) {
   const plazaLaw = HARBOUR.plaza,
     laneLaw = HARBOUR.lane,
-    radius = plazaLaw.r,
     places = [anchor.rect, ...others],
-    taken = [...places];
-  // the plaza before the gate: shifted across, then out, where its first spot is not free
+    // and the anchor's stair and the ground before its gate, which no building takes
+    taken = [...places, rectOf(anchor, [gate[0] - 1.5, 0, gate[0] + 1.5, gate[1] + HARBOUR.doorYard])];
+  // the plaza before the gate: shifted across, then out, where its first spot is not free; a less one where none fits
   /** @type {?{ at: number[], r: number }} */
   let plaza = null,
+    radius = /** @type {number} */ (plazaLaw.r),
     focus = siteToLocation(anchor, gate[0], gate[1] + 4);
-  for (const [shift, out] of PLAZA_SPOTS) {
-    const at = siteToLocation(anchor, gate[0] + shift, gate[1] + plazaLaw.out + radius + out);
-    if (!circleFree(grid, at, radius) || taken.some((other) => toRect(at[0], at[1], other) < radius + 0.5)) continue;
-    plaza = { at, r: radius };
-    focus = at;
-    break;
+  for (const size of [plazaLaw.r, ...plazaLaw.less]) {
+    for (const [shift, out] of PLAZA_SPOTS) {
+      const at = siteToLocation(anchor, gate[0] + shift, gate[1] + plazaLaw.out + size + out);
+      if (!circleFree(grid, at, size) || places.some((other) => toRect(at[0], at[1], other) < size + 0.5)) continue;
+      plaza = { at, r: size };
+      break;
+    }
+    if (plaza) break;
   }
+  if (plaza) [focus, radius] = [plaza.at, plaza.r];
   const rim = plaza ? radius : 0;
   // the way to the town: from the plaza's heart to the town's nearest ground, kept clear
   const toTown = [Math.max(town[0], Math.min(town[2], focus[0])), Math.max(town[1], Math.min(town[3], focus[1]))];
@@ -292,15 +296,17 @@ export function planHarbour({ grid, anchor, others, links = [], town, gate, foot
   };
   link(siteToLocation(anchor, gate[0], gate[1]));
   const linked = links.map((point) => Math.sqrt((point[0] - focus[0]) ** 2 + (point[1] - focus[1]) ** 2) <= HARBOUR.link && link(point));
-  // lamps round the plaza's rim (none in a lane's or a path's mouth) and along its way to the town; its well at its heart
-  const lamps = [];
+  // lamps round the plaza's rim (none in a lane's or a path's mouth, nor the way to the town's) and along that way; its
+  // well at its heart
+  const lamps = [],
+    mouths = townLen > rim + 1 ? [[focus[0] + ((toTown[0] - focus[0]) / townLen) * rim, focus[1] + ((toTown[1] - focus[1]) / townLen) * rim, focus[0], focus[1]]] : [];
   const free = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ half) =>
     grid.badIn(x - half, z - half, x + half, z + half) === 0 && !buildings.some((b) => toRect(x, z, b.rect) < half + 0.6);
   if (plaza)
     for (const [wayX, wayZ] of ROUND) {
       const x = focus[0] + wayX * (radius - 0.8),
         z = focus[1] + wayZ * (radius - 0.8);
-      if (paths.some(([startX, startZ, endX, endZ]) => Math.min(Math.sqrt((endX - x) ** 2 + (endZ - z) ** 2), Math.sqrt((startX - x) ** 2 + (startZ - z) ** 2)) < 2)) continue;
+      if ([...paths, ...mouths].some(([startX, startZ, endX, endZ]) => Math.min(Math.sqrt((endX - x) ** 2 + (endZ - z) ** 2), Math.sqrt((startX - x) ** 2 + (startZ - z) ** 2)) < 2)) continue;
       if (free(x, z, 0.4)) lamps.push([x, z]);
     }
   if (townLen > rim + 1) {
