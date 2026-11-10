@@ -92,8 +92,8 @@
   {
     "name": "WODMASSIF-snow-everywhere",
     "file": "src/world/worldOfDaggerfall/wodMassif.js",
-    "old": "        look.snowLine,\n      ) >= 0.5;",
-    "new": "        look.snowLine,\n      ) >= 0;",
+    "old": "      ) >= 0.5;",
+    "new": "      ) >= 0;",
     "tests": [
       "test/world/worldOfDaggerfall/wodmassif.test.js"
     ]

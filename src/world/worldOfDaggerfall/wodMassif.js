@@ -9,6 +9,8 @@
 import { LANDFORM_DIALS } from '../landforms.js';
 import { STREAMING_TERRAIN_SCALE } from '../terrain/terrainSampler.js';
 import { capShare, CAP_NONE } from '../peaks/snowcap.js';
+import { clampExact, lerpExact, noise2, smoothExact } from '../gen2/exact.js';
+import { hash32 } from '../blockHash.js';
 
 /** The landforms' tallest mountain over its hills (a mountain land's sharp peaks: 320 kernel units), in metres. */
 export const WOD_MASSIF_TOP_M = LANDFORM_DIALS.lands.mountain.peaks.high * STREAMING_TERRAIN_SCALE;
@@ -43,103 +45,81 @@ export const WOD_MASSIF = Object.freeze({
 export const WOD_MASSIF_ROCK = Object.freeze([302, 3]);
 export const WOD_MASSIF_SNOW_RECORD = 2;
 
-// ── deterministic noise ───────────────────────────────────────────────
+// ── deterministic noise: the exact kit's (world/gen2/exact.js), and its three-dimensional twin on the same hash ──
 
-/** A 32-bit hash of three lattice coordinates and a seed (integer ops only). */
-function hash3(x, y, z, seed) {
-  let mix =
-    (Math.imul(x | 0, 374761393) +
-      Math.imul(y | 0, 668265263) +
-      Math.imul(z | 0, 1274126177) +
-      Math.imul(seed | 0, 1442695041)) |
-    0;
-  mix = Math.imul(mix ^ (mix >>> 13), 1274126177);
-  mix = Math.imul(mix ^ (mix >>> 16), 2246822519);
-  return (mix ^ (mix >>> 15)) >>> 0;
-}
 const fade = (value) => value * value * value * (value * (value * 6 - 15) + 10);
-const GRAD3 = [
-  1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0, 1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1, 0, 1, 1, 0, -1, 1, 0, 1, -1, 0, -1,
-  -1,
-];
 const ROOT_HALF = Math.SQRT1_2;
-const GRAD2 = [
+/** The twelve edge directions of a cube, three numbers each. */
+const GRAD3 = Float64Array.of(
+  1,
   1,
   0,
   -1,
+  1,
   0,
+  1,
+  -1,
+  0,
+  -1,
+  -1,
   0,
   1,
   0,
+  1,
   -1,
-  ROOT_HALF,
-  ROOT_HALF,
-  -ROOT_HALF,
-  ROOT_HALF,
-  ROOT_HALF,
-  -ROOT_HALF,
-  -ROOT_HALF,
-  -ROOT_HALF,
-];
-const grad3 = (cellX, cellY, cellZ, seed, dx, dy, dz) => {
-  const k = (hash3(cellX, cellY, cellZ, seed) % 12) * 3;
+  0,
+  1,
+  1,
+  0,
+  -1,
+  -1,
+  0,
+  -1,
+  0,
+  1,
+  1,
+  0,
+  -1,
+  1,
+  0,
+  1,
+  -1,
+  0,
+  -1,
+  -1,
+);
+const grad3 = (seed, cellX, cellY, cellZ, dx, dy, dz) => {
+  const k = (hash32(seed, cellX, cellY, cellZ) % 12) * 3;
   return GRAD3[k] * dx + GRAD3[k + 1] * dy + GRAD3[k + 2] * dz;
 };
-const grad2 = (cellX, cellY, seed, dx, dy) => {
-  const k = (hash3(cellX, cellY, 0x5bd1, seed) & 7) * 2;
-  return GRAD2[k] * dx + GRAD2[k + 1] * dy;
-};
 
-/** Gradient noise in three dimensions, about -1..1. */
-export function noise3(x, y, z, seed) {
+/** Seeded gradient noise in three dimensions, about -1..1 - exact.js noise2's law with a third axis. */
+export function massifNoise3(seed, x, y, z) {
   const cellX = Math.floor(x),
     cellY = Math.floor(y),
     cellZ = Math.floor(z);
   const fracX = x - cellX,
     fracY = y - cellY,
     fracZ = z - cellZ;
+  const corner = (i, j, k) => grad3(seed, cellX + i, cellY + j, cellZ + k, fracX - i, fracY - j, fracZ - k);
   const fadeX = fade(fracX),
     fadeY = fade(fracY),
-    w = fade(fracZ);
-  const a = grad3(cellX, cellY, cellZ, seed, fracX, fracY, fracZ),
-    b = grad3(cellX + 1, cellY, cellZ, seed, fracX - 1, fracY, fracZ);
-  const valC = grad3(cellX, cellY + 1, cellZ, seed, fracX, fracY - 1, fracZ),
-    valD = grad3(cellX + 1, cellY + 1, cellZ, seed, fracX - 1, fracY - 1, fracZ);
-  const e = grad3(cellX, cellY, cellZ + 1, seed, fracX, fracY, fracZ - 1),
-    valF = grad3(cellX + 1, cellY, cellZ + 1, seed, fracX - 1, fracY, fracZ - 1);
-  const valP = grad3(cellX, cellY + 1, cellZ + 1, seed, fracX, fracY - 1, fracZ - 1),
-    valQ = grad3(cellX + 1, cellY + 1, cellZ + 1, seed, fracX - 1, fracY - 1, fracZ - 1);
-  const x1 = a + fadeX * (b - a),
-    lerp2 = valC + fadeX * (valD - valC),
-    lerp3 = e + fadeX * (valF - e),
-    lerp4 = valP + fadeX * (valQ - valP);
-  const y1 = x1 + fadeY * (lerp2 - x1),
-    lerpY2 = lerp3 + fadeY * (lerp4 - lerp3);
-  return y1 + w * (lerpY2 - y1);
+    fadeZ = fade(fracZ);
+  const near = lerpExact(
+    lerpExact(corner(0, 0, 0), corner(1, 0, 0), fadeX),
+    lerpExact(corner(0, 1, 0), corner(1, 1, 0), fadeX),
+    fadeY,
+  );
+  const far = lerpExact(
+    lerpExact(corner(0, 0, 1), corner(1, 0, 1), fadeX),
+    lerpExact(corner(0, 1, 1), corner(1, 1, 1), fadeX),
+    fadeY,
+  );
+  return lerpExact(near, far, fadeZ);
 }
 
-/** Gradient noise in two dimensions, about -1..1. */
-export function noise2(x, y, seed) {
-  const cellX = Math.floor(x),
-    cellY = Math.floor(y);
-  const fracX = x - cellX,
-    fracY = y - cellY;
-  const fadeX = fade(fracX),
-    fadeY = fade(fracY);
-  const a = grad2(cellX, cellY, seed, fracX, fracY),
-    b = grad2(cellX + 1, cellY, seed, fracX - 1, fracY),
-    valC = grad2(cellX, cellY + 1, seed, fracX, fracY - 1),
-    valD = grad2(cellX + 1, cellY + 1, seed, fracX - 1, fracY - 1);
-  const x1 = a + fadeX * (b - a),
-    lerpTop = valC + fadeX * (valD - valC);
-  return 1.4142135623730951 * (x1 + fadeY * (lerpTop - x1));
-}
-
-const clamp01 = (value) => (value <= 0 ? 0 : value >= 1 ? 1 : value);
-const smooth = (a, b, input) => {
-  const value = clamp01((input - a) / (b - a));
-  return value * value * (3 - 2 * value);
-};
+const clamp01 = (value) => clampExact(value, 0, 1);
+const smooth = smoothExact;
 /** A crest: 1 where the noise crosses zero, rounded over `round` of it - a ridge the mesh can follow, never a crease. */
 const crest = (n, round) => 1 - Math.sqrt(n * n + round * round) + round;
 
@@ -576,8 +556,8 @@ export function* massifSteps(job) {
 
   const seed = job.seed | 0;
   const strataM = Math.max(20, 0.14 * capM),
-    dipX = noise2(0.37, 0.71, seed) * 0.04,
-    dipZ = noise2(0.91, 0.13, seed) * 0.04;
+    dipX = noise2(seed, 0.37, 0.71) * 0.04,
+    dipZ = noise2(seed, 0.91, 0.13) * 0.04;
   const spurR = 0.35 * widthM,
     fall2 = 0.01 * widthM * widthM,
     summitFade = 0.12 * widthM;
@@ -597,14 +577,17 @@ export function* massifSteps(job) {
         dz = z - summit.z,
         dist2 = dx * dx + dz * dz,
         dist = Math.sqrt(dist2) + 1e-9;
-      const ridge = crest(noise3((dx / dist) * 1.7, (dz / dist) * 1.7, dist / spurR + k * 7.31, seed + k * 101), 0.12);
+      const ridge = crest(
+        massifNoise3(seed + k * 101, (dx / dist) * 1.7, (dz / dist) * 1.7, dist / spurR + k * 7.31),
+        0.12,
+      );
       const weight = 1 / (dist2 + fall2);
       spur += weight * (ridge * ridge - 0.42) * smooth(0, summitFade, dist);
       wsum += weight;
     }
     if (wsum > 0) spur = (spur / wsum) * 0.24 * macroH * smooth(0, 0.3, depth) * (1 - 0.6 * smooth(0.75, 1, depth));
     // CRAGS: a ridged roughness that grows with height
-    const crag1 = crest(noise2(x / 96, z / 96, seed + 7), 0.15);
+    const crag1 = crest(noise2(seed + 7, x / 96, z / 96), 0.15);
     const crag = (crag1 * crag1 - 0.45) * 0.06 * capM * smooth(0.25, 0.75, up);
     let height = macroH + spur + crag;
     // STRATA LEDGES: the height terraced on gently dipping beds, where the flank is steep and the beds show
@@ -613,7 +596,7 @@ export function* massifSteps(job) {
       slopeZ = (macro(x, z + probe) - macro(x, z - probe)) / (2 * probe);
     const slope = Math.sqrt(slopeX * slopeX + slopeZ * slopeZ);
     const show =
-      smooth(0.3, 0.8, slope) * smooth(-0.25, 0.35, noise2(x / 300, z / 300, seed + 13)) * smooth(0.1, 0.3, depth);
+      smooth(0.3, 0.8, slope) * smooth(-0.25, 0.35, noise2(seed + 13, x / 300, z / 300)) * smooth(0.1, 0.3, depth);
     if (show > 0) {
       const bed = (height + dipX * x + dipZ * z) / strataM,
         k = Math.floor(bed),
@@ -621,9 +604,9 @@ export function* massifSteps(job) {
       height += show * 0.65 * (k + smooth(0.4, 1, frac) - bed) * strataM;
     }
     // TALUS: boulders heaped at the foot; a little roll over all
-    const lump = noise2(x / 44, z / 44, seed + 17);
+    const lump = noise2(seed + 17, x / 44, z / 44);
     height += (lump > 0 ? lump : 0) * 0.014 * capM * smooth(0, 0.035, depth) * (1 - smooth(0.06, 0.18, depth));
-    height += noise2(x / 130, z / 130, seed + 19) * 0.015 * capM * smooth(0, 0.08, depth);
+    height += noise2(seed + 19, x / 130, z / 130) * 0.015 * capM * smooth(0, 0.08, depth);
     if (height < -dials.sink) height = -dials.sink;
     return underCap(height, capM);
   };
