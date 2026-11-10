@@ -180,7 +180,6 @@ export function claimKept(book, i, c) {
  * One claim answered on `book` at held second `seconds` for a character of `level`. Answers the book after, the coin
  * paid `c`, and `why` when it was refused or paid short: `kind`, `key`, `paid`, `full`, `cap`, `hour`. A claim paid
  * before says `again` and what it paid (`was`). With `log` it is paid whole, and the book moves as the rules allow.
- * A sale with no room yet says `wait`; with `log`, one that waited before (`waited`) is paid whole and says `room`.
  * @param {ClaimBook | null} book @param {{ i: string, k: string, key?: string, c: number }} claim
  * @param {{ level: number, seconds: number, log?: boolean, waited?: ReadonlySet<string> }} at @param {typeof CLAIM_KINDS} [kinds]
  * @returns {{ book: ClaimBook | null, c: number, why?: string, again?: true, was?: number }}
@@ -228,6 +227,7 @@ export function claimVerdict(book, claim, { level, seconds, log = false, waited 
   const [spent0, at0] = b.g ?? [0, seconds];
   const spent = Math.max(0, spent0 - Math.floor((Math.max(0, seconds - at0) * ceiling) / 3600));
   most('hour', Math.max(0, Math.floor((ceiling - spent) / 1000)));
+  // a sale with no room yet says `wait`; with `log`, one that waited before is paid whole and says `room`
   if (rule?.room && c > 0) {
     const [room, until] = b.sr ?? [0, 0];
     const live = until > seconds ? room : 0;
