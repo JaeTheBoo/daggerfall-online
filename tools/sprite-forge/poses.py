@@ -13,7 +13,7 @@ import re
 from mathutils import Matrix, Vector
 
 from gear import STAFF_FIST, STAFF_HANDS, STAFF_POLE, STAFF_REACH, STAFF_TOP, SWORD_TIP, bow_tips
-from rig import Pose, reach, rest, solve_arm
+from rig import JOINTS, Pose, reach, rest, solve_arm
 
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe
 # grip and haft ('grip', 'haft', body space), the attack's fist and axe head on screen ('fist', 'head'), the axe's
@@ -153,6 +153,100 @@ def grounded(pose):
     return pose
 
 
+JOINTS_PARENT = {j: JOINTS[j][0] for j in JOINTS}
+# a standing foot over the ground by more than PLANT_MIN and no more than PLANT_MAX metres floats (a fit's or a key's
+# leftover); higher, it is lifted on purpose
+PLANT_MIN, PLANT_MAX = 0.015, 0.08
+
+
+def _reach(pose, side, dz):
+    """Move leg `side`'s ankle `dz` metres up (down where negative), each bone swung the least way onto its new line
+    so it keeps its own twist, the foot kept turned as it was. Gives how far short of that the leg fell."""
+    W = pose.world()
+    hip, knee, ankle = (W[f'{j}_{side}'].translation.copy() for j in ('thigh', 'shin', 'foot'))
+    foot_q = W[f'foot_{side}'].to_quaternion()
+    target = ankle + Vector((0.0, 0.0, dz))
+    a, b = (knee - hip).length, (ankle - knee).length
+    d = target - hip
+    dist = min(d.length, (a + b) * 0.999)
+    d.normalize()
+    bend = (knee - hip) - (knee - hip).project(ankle - hip)
+    bend = bend.normalized() if bend.length > 1e-6 else W[f'thigh_{side}'].to_3x3() @ Vector((0.0, -1.0, 0.0))
+    bend = (bend - bend.project(d)).normalized()
+    cos_s = max(-1.0, min(1.0, (a * a + dist * dist - b * b) / (2 * a * dist)))
+    new_knee = hip + d * (cos_s * a) + bend * (math.sqrt(1 - cos_s * cos_s) * a)
+    for joint, end, new_end in ((f'thigh_{side}', f'shin_{side}', new_knee),
+                                (f'shin_{side}', f'foot_{side}', hip + d * dist)):
+        W = pose.world()
+        top, now = W[joint].translation, W[end].translation
+        swing = (now - top).normalized().rotation_difference((new_end - top).normalized())
+        pose.quat[joint] = W[JOINTS_PARENT[joint]].to_quaternion().inverted() @ swing @ W[joint].to_quaternion()
+    W = pose.world()
+    pose.quat[f'foot_{side}'] = W[f'shin_{side}'].to_quaternion().inverted() @ foot_q
+    return (target - (hip + d * dist)).length
+
+
+def _sole(pose, side):
+    W = pose.world()
+    return min((W[f'foot_{side}'] @ q).z for q in SOLE)
+
+
+def plant(pose):
+    """Set a floating foot on the ground (`PLANT_MIN` to `PLANT_MAX` over it): its leg reached down; what it cannot
+    reach, the body sinks, the other knee bending to keep that foot where it stands."""
+    for side in 'LR':
+        low = _sole(pose, side)
+        if not PLANT_MIN < low <= PLANT_MAX:
+            continue
+        _reach(pose, side, -low)
+        left = _sole(pose, side)
+        if left > 0.002:   # the leg straight: the hips come down to it, the other leg bent under them
+            pose.root_loc.z -= left
+            other = 'R' if side == 'L' else 'L'
+            _reach(pose, other, -_sole(pose, other))
+    return pose
+
+
+FLOOR = 0.03   # metres a held blade's point or an axe's bit keeps over the ground
+
+
+def clear_floor(pose, gear):
+    """Turn the weapon in hand about the right fist, the least way, until its point (a sword's) or its bits (an axe's)
+    are `FLOOR` over the ground; a second fist on the haft is moved with it, as far up it as it held it."""
+    m = gear.get('axe')
+    if m is None or WEAPON[0] not in ('sword', 'axe'):
+        return gear
+    def low(m):
+        o, R = m.translation, m.to_3x3()
+        z, x = R @ Vector((0, 0, 1)), R @ Vector((1, 0, 0))
+        if WEAPON[0] == 'sword':
+            return (o + z * SWORD_TIP).z
+        head = o + z * AXE_REACH
+        return min(head.z - abs(x.z) * 0.2, (o + z * (AXE_REACH + 0.2)).z)
+    if low(m) >= FLOOR:
+        return gear
+    o = m.translation.copy()
+    z = m.to_3x3() @ Vector((0, 0, 1))
+    axis = z.cross(Vector((0.0, 0.0, 1.0)))
+    if axis.length < 1e-6:
+        return gear
+    axis.normalize()
+    for deg in range(2, 92, 2):
+        turn = Matrix.Rotation(math.radians(deg), 4, axis)
+        n = Matrix.Translation(o) @ turn @ Matrix.Translation(-o) @ m
+        if low(n) >= FLOOR:
+            break
+    W = pose.world()
+    fist_l = W['hand_L'] @ Vector((0, 0, -FIST))
+    along = (fist_l - o).dot(z)
+    if gear.get('fist', {}).get('L') and abs(along) < 0.6 and ((fist_l - o) - z * along).length < 0.06:
+        R = root_matrix(pose)
+        z_new = n.to_3x3() @ Vector((0, 0, 1))
+        grip(pose, 'L', R.inverted() @ (o + z_new * along), R.inverted().to_3x3() @ z_new, (1, 0.3, -0.5))
+    gear['axe'] = n
+    return gear
+
+
 def _along(j, child, t, r):
     """A probe a share `t` of the way down joint `j`'s segment toward `child`'s head, `r` metres round."""
     return (j, (rest(child) - rest(j)) * t, r)
@@ -195,11 +289,29 @@ def floor_matrix(pose):
     return Matrix.Translation((pose.root_loc.x, pose.root_loc.y, 0.0)) @ Matrix.Rotation(math.radians(pose.yaw), 4, 'Z')
 
 
-def grip(pose, side, at, haft, pole, knuckles=None):
+def wrung_pole(side, line, palm, pole, most):
+    """The elbow's way (world) nearest `pole` that leaves the forearm turned at most `most` degrees from where the
+    `palm`'s way sets it: the elbow's plane, squared to the palm, is the hinge the forearm turns about least."""
+    d = line.normalized()
+    p = palm - palm.project(d)
+    want = pole - pole.project(d)
+    if p.length < 1e-6 or want.length < 1e-6:
+        return pole
+    ideal = (p.cross(d) if side == 'R' else d.cross(p)).normalized()
+    want = want.normalized()
+    off = math.degrees(ideal.angle(want))
+    if off <= most:
+        return want
+    turn = Matrix.Rotation(math.radians(most), 3, ideal.cross(want).normalized())
+    return turn @ ideal
+
+
+def grip(pose, side, at, haft, pole, knuckles=None, wring=None):
     """Close the `side` fist around a haft at body-space point `at` running along `haft`: the arm solved to it, the
     elbow toward `pole`. The fist's long axis is the forearm's line squared to the haft, or `knuckles` if given.
     Gives the grip as held (world), the haft's direction and how far short of `at` the fist fell: a grip past the
-    arm's reach is held where the straight arm puts the fist, so what it holds never floats off the hand."""
+    arm's reach is held where the straight arm puts the fist, so what it holds never floats off the hand. With
+    `wring` the elbow keeps within that many degrees of where the fist's palm sets it (`wrung_pole`)."""
     R = root_matrix(pose)
     rot = R.to_3x3()
     at_w = R @ Vector(at)
@@ -217,19 +329,25 @@ def grip(pose, side, at, haft, pole, knuckles=None):
     swivel = _adj.get(f'elbow_{side}')
     if swivel:   # the elbow turned about the shoulder-to-wrist line
         pole_w = Matrix.Rotation(math.radians(swivel), 3, (wrist - shoulder).normalized()) @ pole_w
-    solve_arm(pose, side, wrist, pole_w, hand_dir=k, hand_up=haft_w.cross(k))
+    # the haft leaves the fist on the index finger's side toward its business end, in either hand: the back of the
+    # hand is the haft's way crossed with the knuckles' on the left, the knuckles' crossed with it on the right
+    up = haft_w.cross(k) if side == 'L' else k.cross(haft_w)
+    if wring is not None:
+        pole_w = wrung_pole(side, wrist - shoulder, -up, pole_w, wring)
+    solve_arm(pose, side, wrist, pole_w, hand_dir=k, hand_up=up)
     return at_w, haft_w, short
 
 
 def axe_at(pose, grip_at, haft, blade_up, left_at=None, pole_r=(-1, 0.3, -0.5), pole_l=(1, 0.3, -0.5),
-           knuckles_r=None, knuckles_l=None, slide=0.0):
+           knuckles_r=None, knuckles_l=None, slide=0.0, wring=None):
     """The axe held by its haft at `grip_at` (right fist), the head along `haft`, blades along `blade_up`; with
     `left_at` (a distance up the haft) the left fist holds it too. `slide` is how far down the haft from its own grip
     the right fist holds it (the staff's attack holds it lower than it is carried)."""
     grip_at, haft = _plus(grip_at, 'grip'), _plus(haft, 'haft')
-    at_w, haft_w, _ = grip(pose, 'R', grip_at, haft, pole_r, knuckles_r)
+    at_w, haft_w, _ = grip(pose, 'R', grip_at, haft, pole_r, knuckles_r, wring)
     if left_at is not None:   # up the haft from where the right fist holds it
-        _, _, short = grip(pose, 'L', root_matrix(pose).inverted() @ (at_w + haft_w * left_at), haft, pole_l, knuckles_l)
+        _, _, short = grip(pose, 'L', root_matrix(pose).inverted() @ (at_w + haft_w * left_at), haft, pole_l, knuckles_l,
+                           wring)
         _gap[0] += short
     rot = root_matrix(pose).to_3x3()
     blade = rot @ Vector(blade_up)
@@ -303,6 +421,13 @@ WALK_LEGS = [
 ]
 
 
+# a walk posed as keyed (layers.py KEYED, and the forge's march): at passing the standing foot is under the hip, so
+# it is carried back as far from contact to passing as from passing to its toe leaving the ground. The fitted walks
+# keep `WALK_LEGS`, under their fits' own turns
+WALK_LEGS_KEYED = [WALK_LEGS[0],
+                   {**WALK_LEGS[1], 'thigh_L': (6.5, -5, -6), 'foot_L': (-8.5, 0, 6)}]
+
+
 def _mirror_legs(legs, stride=1.0):
     """The other foot's step: the legs mirrored, the thighs' swing scaled by `stride`."""
     out = {}
@@ -315,13 +440,14 @@ def walk(frame, view, yaw, rest=False):
     # the right foot's step is not the left's mirror: a little shorter, the foot turned out a little more, the hips
     # and chest twisting a little less; the free arm swings back less than forward, the head keeps a slight tilt and
     # the axe's shoulder sits lower, so the walk does not move like a mirror
-    legs = WALK_LEGS[frame % 2] if frame < 2 else _mirror_legs(WALK_LEGS[frame % 2], stride=0.9)
+    woman = BODY[0] == 'female'
+    table = WALK_LEGS_KEYED if woman else WALK_LEGS   # her walk is posed as keyed, never fitted
+    legs = dict(table[frame % 2]) if frame < 2 else _mirror_legs(table[frame % 2], stride=0.9)
     lead_left = frame in (0, 1)
     if not lead_left:
         x, y, z = legs['foot_R']
         legs['foot_R'] = (x, y, z - 3)
     swing = (16 if frame == 0 else -12 if frame == 2 else 0)
-    woman = BODY[0] == 'female'
     # her shoulders are narrower than his, so his arm, held out past his bulk, stood out from her like a wing: hers
     # hangs close and swings forward and back
     arm = ({'clav_L': (0, -2, 0), 'uarm_L': (swing, -5, 0), 'farm_L': (-20, 0, 6)} if woman else
@@ -666,6 +792,11 @@ def moves():
     return MOVES
 
 
+# a captured move on the woman: the man's stance and arms read wide on her narrower shoulders and hips, as his walk's
+# arm did, so each upper arm and thigh is drawn in toward her (degrees about its parent's up-and-back axis)
+HER_CLOSER = {'uarm_L': 8.0, 'uarm_R': -8.0, 'thigh_L': 3.0, 'thigh_R': -3.0}
+
+
 def captured(name, frame, yaw):
     """Frame `frame` of the captured animation `name`: each joint turned as captured, the body moved by its travel
     over the ground and set on its lowest point, a knee, a hip or a shoulder blade as readily as a sole."""
@@ -675,6 +806,9 @@ def captured(name, frame, yaw):
     for j, q in key.items():
         if j != 'travel':
             p.quat[j] = Quaternion(q)
+    for j, deg in (HER_CLOSER.items() if BODY[0] == 'female' else ()):   # her own: each limb drawn in to her frame
+        if j in p.quat:
+            p.quat[j] = Quaternion((0.0, 1.0, 0.0), math.radians(deg)) @ p.quat[j]
     tx, ty = key['travel']
     p.root_loc = Matrix.Rotation(math.radians(p.yaw), 3, 'Z') @ Vector((tx, ty, 0.0))
     grounded_body(p, arms=True)

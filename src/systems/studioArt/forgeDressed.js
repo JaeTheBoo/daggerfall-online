@@ -13,7 +13,7 @@ import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, LAYER_DIR, AT_REST } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, recordPlays, LAYER_DIR, AT_REST } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
@@ -146,7 +146,7 @@ export function dressedArchive(look, { strips, register, looks = LOOKS }) {
   if (known == null && (dressed.size >= DRESSED_KEPT || !dressedWhole(look, strips.listed, looks))) return null;
   const archive = known ?? DRESSED_ARCHIVE + 2 * dressed.size;
   forgotten.delete(archive);
-  register(dressedEntries(look, archive, strips.strip, looks));
+  register(dressedEntries(look, archive, strips.strip, strips.listed, looks));
   if (known == null) {
     addForgeArchive(archive, look, false);
     addForgeArchive(archive + 1, look, true);
@@ -155,20 +155,21 @@ export function dressedArchive(look, { strips, register, looks = LOOKS }) {
   return archive;
 }
 
-/** A dressed look's texture-door entries: its records at `archive`, its own moves beside it, each frame rebuilt by its
- *  `build` once its picture was let go (readOnly). */
-function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, /** @type {(path: string) => Promise<any>} */ strip, /** @type {any} */ looks) {
+/** A dressed look's texture-door entries: its records at `archive` (an attack record's other swings past its own,
+ *  forgeLayers.js recordPlays), its own moves beside it, each frame rebuilt by its `build` once its picture was let go
+ *  (readOnly). */
+function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, /** @type {(path: string) => Promise<any>} */ strip, /** @type {Set<string>} */ listed, /** @type {any} */ looks) {
   const own = archive + 1;
   const fileName = `studio:${LAYER_DIR}/${look.body}#dressed-${archive}.${++registrations}`;   // a source of its own each time
   /** @type {any[]} */
   const entries = [];
   const group = composeGroup(), ownGroup = composeGroup();
   look.records.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
-    for (let frame = 0; frame < rec.frames; frame++) {
-      const key = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
+    recordPlays(look, rec, listed, looks).forEach(({ anim, key }, frame) => {   // the class record's keyed frames
+      const played = anim === rec.anim ? rec : { ...rec, anim };
       entries.push({ archive, record, frame, studio: true, standIn: true, readOnly: true, fileName,
-        build: group.add(rec.anim, async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE })) });
-    }
+        build: group.add(anim, async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, played, key, strip, looks))), scale: FORGE_MOVES_SCALE })) });
+    });
   });
   look.own.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
     const { cell, root } = lookCell(look, rec.anim, looks);

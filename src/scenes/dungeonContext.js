@@ -280,7 +280,7 @@ import { realmToDungeon } from '../net/superDungeon/sdBrain.js';   // SD5a: the 
 import { dungeonTier } from '../systems/dungeon/dungeonTier.js';   // SD4a: the location's tier, the one law (TIER1)
 import { ENEMY_BASICS, enemyDisplayName, enemyEntityType, isClassEnemyId } from '../characters/enemy/enemyBasics.js';
 import { setupFoeLook } from '../characters/enemy/foeLook.js';   // DEX2: SetupDemoEnemy.cs:129-151, the mobile's renderer
-import { wieldForgedWeapon } from '../characters/enemy/foeWeapon.js';   // a forged foe draws the bow or staff it carries
+import { wieldForgedWeapon, foeSwing } from '../characters/enemy/foeWeapon.js';   // a forged foe draws the bow or staff it carries, and its swing each blow
 import { foeTitle } from '../systems/foeTitle.js';   // FOE-TITLE: what a revenant, a champion or an elite is called
 import { bossStrikeAt, bossTakeAt, eliteTraits, giveBossTraits, relayBossTraits, bossTraitWords, bossTraitsMetLine, bossClockS } from '../systems/bossTraits.js';   // BOSS-TRAITS: a hard foe's own rules
 import { traitWire, traitWireKey, readTraitWire, traitsAuthority, hostLordTraits, strikeTraits, traitsFrame } from './foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the room's word on a copy's traits, the Spire's lords'
@@ -8084,7 +8084,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (!_dv && f.portalFx && f.portalFx.dir === 'in') f.portalFx = null;
         setBatchDissolve(f.batch, _dv ? _dv[0] : 0, _dv ? _dv.slice(1) : undefined);
 
-        const out = f._mout;
+        const out = foeSwing(f);   // in a blow, the swing its count plays (forgeAttacks.js)
         const rkey = `${out.record}#${out.frame}`;
         if (!renderer.textures.has(`${f.batch.archive}_${rkey}`)) uploadRecordFrame(f.batch.archive, out.record, out.frame);   // the archive it draws from: a forged bow's, once loaded
         f.batch.record = rkey;

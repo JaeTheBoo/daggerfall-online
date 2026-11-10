@@ -1,0 +1,182 @@
+[
+ {
+  "name": "FORGEATTACKS-a-swing-twice-running",
+  "file": "src/systems/studioArt/forgeAttacks.js",
+  "old": "  const at = (/** @type {number} */ k) => (k + s + Math.floor((k + s) * STEP)) % 3;",
+  "new": "  const at = (/** @type {number} */ k) => (k + s + 2 * Math.floor((k + s) * STEP)) % 3;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a step of three is no step: a swing played twice running"
+ },
+ {
+  "name": "FORGEATTACKS-a-plain-rotation",
+  "file": "src/systems/studioArt/forgeAttacks.js",
+  "old": "  const at = (/** @type {number} */ k) => (k + s + Math.floor((k + s) * STEP)) % 3;",
+  "new": "  const at = (/** @type {number} */ k) => (k + s) % 3;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a fixed cycle a player would read"
+ },
+ {
+  "name": "FORGEATTACKS-the-wrap-repeats",
+  "file": "src/systems/studioArt/forgeAttacks.js",
+  "old": "  return c === COUNT_WRAP - 1 && v === at(0) ? 3 - v - at(c - 1) : v;",
+  "new": "  return v;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "the blow before the count wraps repeats the one after it"
+ },
+ {
+  "name": "FORGEATTACKS-the-count-unwrapped",
+  "file": "src/systems/studioArt/forgeAttacks.js",
+  "old": "  const c = ((Math.trunc(count) % COUNT_WRAP) + COUNT_WRAP) % COUNT_WRAP;",
+  "new": "  const c = Math.abs(Math.trunc(count));",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a count past the wire's 16 bits picks another swing than its peers see"
+ },
+ {
+  "name": "FORGEATTACKS-swings-not-held",
+  "file": "src/systems/studioArt/forgeAttacks.js",
+  "old": "  while (n < SWING_COUNT && per > 0 && has(archive, record, n * per)) n++;",
+  "new": "  while (n < SWING_COUNT && per > 0) n++;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a frame the archive does not hold is drawn: an empty picture"
+ },
+ {
+  "name": "FORGEATTACKS-a-cast-swings",
+  "file": "src/systems/studioArt/forgeAttacks.js",
+  "old": "  if (unit?.state !== 'attack' || !ATTACK_RECORDS.has(out.record) || archive == null) return out.frame;",
+  "new": "  if (!ATTACK_RECORDS.has(out.record) || archive == null) return out.frame;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a cast over the attack records plays the forge's swings"
+ },
+ {
+  "name": "FOESWING-a-copy-counts-its-own",
+  "file": "src/characters/enemy/foeWeapon.js",
+  "old": "  const count = ((f._pup ? f._pup.a : f._atkA) | 0) >> 1;",
+  "new": "  const count = (f._atkA | 0) >> 1;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a peer's copy swings otherwise than its owner's foe"
+ },
+ {
+  "name": "FORGELAYERS-a-record-half-swung",
+  "file": "src/systems/studioArt/forgeLayers.js",
+  "old": "  const plays = swings.length > 1 && swings.slice(1).every((anim) => swingWhole(look, rec.anim, anim, listed, looks)) ? swings : [rec.anim];",
+  "new": "  const plays = swings.length > 1 && swings.slice(1).some((anim) => swingWhole(look, rec.anim, anim, listed, looks)) ? swings : [rec.anim];",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a swing drawn without a piece the look wears"
+ },
+ {
+  "name": "FORGELAYERS-a-swing-unshipped",
+  "file": "src/systems/studioArt/forgeLayers.js",
+  "old": "  return want.length > 0 && want.length === got.length && want.every((layer, i) => layer === got[i]) &&",
+  "new": "  return want.length > 0 && want.length === got.length && want.every((layer, i) => layer === got[i]) || true ||",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a swing whose strips are not shipped composes holes"
+ },
+ {
+  "name": "FORGELAYERS-a-swing-of-nothing",
+  "file": "src/systems/studioArt/forgeLayers.js",
+  "old": "  return want.length > 0 && want.length === got.length && want.every((layer, i) => layer === got[i]) &&",
+  "new": "  return want.length === got.length && want.every((layer, i) => layer === got[i]) &&",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a record the body draws nothing in holds empty swings"
+ },
+ {
+  "name": "FORGELAYERS-the-class-look-one-swing",
+  "file": "src/systems/studioArt/forgeLayers.js",
+  "old": "      recordPlays(look, rec, listed, looks).forEach(({ anim, key }, frame) => {",
+  "new": "      recordPlays(look, rec, new Set(), looks).forEach(({ anim, key }, frame) => {",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "the class look draws Daggerfall's swing alone"
+ },
+ {
+  "name": "FORGEDRESSED-a-dressed-look-one-swing",
+  "file": "src/systems/studioArt/forgeDressed.js",
+  "old": "    recordPlays(look, rec, listed, looks).forEach(({ anim, key }, frame) => {   // the class record's keyed frames",
+  "new": "    recordPlays(look, rec, new Set(), looks).forEach(({ anim, key }, frame) => {   // the class record's keyed frames",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a dressed foe swings Daggerfall's alone"
+ },
+ {
+  "name": "FORGEPOINTS-a-swing-reads-the-first",
+  "file": "src/systems/studioArt/forgePoints.js",
+  "old": "  const play = at.own ? { anim: own.anim, key: frame } : recordPlayAt(own, frame);",
+  "new": "  const play = at.own ? { anim: own.anim, key: frame } : { anim: own.anim, key: own.keys?.[frame] ?? frame };",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a swing's frame stands the armory where another swing posed the body"
+ },
+ {
+  "name": "EOTBDRESSED-every-table-swings",
+  "file": "src/player/eyeOfTheBeholder/eotbDressed.js",
+  "old": "  const at = table === 'AttackMelee' && blow != null ? swingFrame(archive, record, own, skin.frames[record], blow) : own;",
+  "new": "  const at = blow != null ? swingFrame(archive, record, own, skin.frames[record], blow) : own;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "an idle drawn off the attack's frames"
+ },
+ {
+  "name": "EOTBSPRITE-the-blow-dropped",
+  "file": "src/player/eyeOfTheBeholder/eotbSprite.js",
+  "old": "look.dressed, look.dressedBase, mirror, look.blow ?? null);",
+  "new": "look.dressed, look.dressedBase, mirror, null);",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "my own sprite swings Daggerfall's alone"
+ },
+ {
+  "name": "EOTBBODY-my-blow-not-named",
+  "file": "src/player/eyeOfTheBeholder/eotbBody.js",
+  "old": "...dressedNow(), blow: meleeBlow });",
+  "new": "...dressedNow() });",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "my own sprite swings Daggerfall's alone"
+ },
+ {
+  "name": "PEERS-a-tool-swings",
+  "file": "src/net/remotePlayers.js",
+  "old": "    if (striking) bundle.blow = acted != null && an === entry?.lastAn ? null : an;",
+  "new": "    if (striking) bundle.blow = an;",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a tool's blow repeats the last swing"
+ },
+ {
+  "name": "WALKERS-the-blow-dropped",
+  "file": "src/net/peer/peerRiders.js",
+  "old": "dressedBase: dress.base, blow: r.shot?.blow ?? null }",
+  "new": "dressedBase: dress.base }",
+  "tests": [
+   "test/systems/studioArt/forge_attacks.test.js"
+  ],
+  "why": "a peer walking in a dressed look swings Daggerfall's alone"
+ }
+]

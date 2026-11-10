@@ -571,7 +571,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
         for (const o of WALK_ONE_SHOTS) {
           if ((pose[o.field] | 0) !== r.last[o.field]) {
             const frames = o.frames(pose[o.field] | 0);
-            if (frames.length) { r.shot = { table: o.table, tick: o.tick(frames), frames, i: 0, hands: lgBody ? walkerHeld(peer.look, pose) : null }; r.table = o.table; r.frame = frames[0]; r.clock = 0; }   // AUDIT: its hands as it starts
+            if (frames.length) { r.shot = { table: o.table, tick: o.tick(frames), frames, i: 0, hands: lgBody ? walkerHeld(peer.look, pose) : null, blow: o.field === 'an' ? pose.an | 0 : null }; r.table = o.table; r.frame = frames[0]; r.clock = 0; }   // AUDIT: its hands as it starts; a swing's count picks its swing
           }
         }
       }
@@ -612,7 +612,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       // where it wears none
       const worn = lgBody ? { wornArmour: true, outfit: outfitOfLookItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
       const asked = worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set };   // LAYERED-WEAPONS: a flinch keeps the weapon
-      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base } : asked);
+      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, blow: r.shot?.blow ?? null } : asked);
       if (worn && !dress) warmWalker(r, { onFoot: set ?? 0, ...worn });   // ATTACK-WARM
       if (!s) continue;
       faceDrawn(r, view, yaw, feet, eye);   // SPRITE-FACE: the way it is drawn facing, for an aura on it

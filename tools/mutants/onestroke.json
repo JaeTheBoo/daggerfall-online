@@ -22,7 +22,7 @@
   {
     "name": "ONE-STROKE-the-body-plays-both-strokes",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "    const frames = meleeStrokeFrames(n, Number.isInteger(last.swingN) ? last.swingN : strokeCount++);",
+    "old": "    const frames = meleeStrokeFrames(n, meleeBlow);",
     "new": "    const frames = forwardFrames(n);",
     "tests": [
       "test/player/eyeOfTheBeholder/eotb_audit2.test.js"
@@ -31,8 +31,8 @@
   {
     "name": "ONE-STROKE-the-body-ignores-the-rig-count",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "    const frames = meleeStrokeFrames(n, Number.isInteger(last.swingN) ? last.swingN : strokeCount++);",
-    "new": "    const frames = meleeStrokeFrames(n, strokeCount++);",
+    "old": "    meleeBlow = Number.isInteger(last.swingN) ? last.swingN : strokeCount++;",
+    "new": "    meleeBlow = strokeCount++;",
     "tests": [
       "test/player/eyeOfTheBeholder/eotb_audit2.test.js"
     ]

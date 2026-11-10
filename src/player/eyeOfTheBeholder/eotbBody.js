@@ -299,6 +299,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   let mirrorCount = 0;
   let mirrorTimer = 0;
   let strokeCount = 0;          // ONE-STROKE: the body's own blow count, for a rig that names none (swingN)
+  let meleeBlow = null;         // the blow the melee clip plays: a dressed look draws the swing it picks (forgeAttacks.js)
   let footstepAlt = false;
   let hasPlayedFootstep = false;
   let wasGrounded = false;
@@ -571,7 +572,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
    *  spriteFor here asked for the werewolf, and a wereboar saw the wolf
    *  on themselves while the others (net/peer/peerRiders.js, off the pose's
    *  `wb`) draw the boar. The look is the settings plus the live form. */
-  const lookNow = () => ({ ...cfg, lycanthropyType: last.lycanthropyType, horse: last.horseLook ?? 0, ...(cfg.wornArmour ? { ...wornOutfit(layeredGenderOf(cfg.layeredChoice, playerEntity?.gender)), ...(isAnimating?.hands ?? layeredHands(last)) } : {}), ...dressedNow() });   // LAYERED-GEAR-ON: the own body read as the character is now   // COATS1: and the horse's look, off the rig's record
+  const lookNow = () => ({ ...cfg, lycanthropyType: last.lycanthropyType, horse: last.horseLook ?? 0, ...(cfg.wornArmour ? { ...wornOutfit(layeredGenderOf(cfg.layeredChoice, playerEntity?.gender)), ...(isAnimating?.hands ?? layeredHands(last)) } : {}), ...dressedNow(), blow: meleeBlow });   // LAYERED-GEAR-ON: the own body read as the character is now   // COATS1: and the horse's look, off the rig's record
   /** PR-WW1: the form the lycan tables were last fetched for */
   let preloadedForm = null;
   /** COATS1: the look the mounted tables were last fetched in */
@@ -740,7 +741,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     if (last.riding || isAnimating) return null;
     const n = frameCount('AttackMelee');
     const animTime = getMeleeWeaponAnimTime(last.liveSpeed, last.animCtx);
-    const frames = meleeStrokeFrames(n, Number.isInteger(last.swingN) ? last.swingN : strokeCount++);
+    meleeBlow = Number.isInteger(last.swingN) ? last.swingN : strokeCount++;
+    const frames = meleeStrokeFrames(n, meleeBlow);
     return startClip('AttackMelee', frames, meleeAnimTickTime(animTime, frames.length));
   }
   function playRangedAttack() {

@@ -76,6 +76,7 @@ import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer ga
 import { PeerMusic } from './peer/peerMusic.js';   // INSTRUMENTS: a peer's instrument heard - free notes at them, a song's part in time
 import { createPeerPlaying } from './peer/peerPlaying.js';   // INSTRUMENTS: a forged class sprite with its instrument up, drawn playing it
 import { createPeerDressings } from './peer/peerDress.js';   // a class sprite in the forge's dress of the peer's kit
+import { unitSwingFrame } from '../systems/studioArt/forgeAttacks.js';   // a forged class sprite's swing each blow
 import { soundLiveNote } from '../systems/instruments/liveMusic.js';   // INSTRUMENTS: their notes as the songs' engine plays them
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
@@ -1280,6 +1281,7 @@ export class RemotePlayers {
     // position. `eye.length === 3` accepts either array kind.
     const viewer = eye && eye.length === 3 ? eye : f;
     const stepped = bundle.mobileUnit.update(dt, { moving, striking }, yaw, f, viewer);
+    if (striking) bundle.blow = acted != null && an === entry?.lastAn ? null : an;   // a swing's count picks its swing; an act's blow is Daggerfall's
     // PEER-ACTS: kneeling at an act - a herb, the Basket's search, the knife at a body - the sprite kneels as a yielding foe
     // kneels (REVENANT-FATE's held hurt frame, systems/revenant/revenantFate.js), its own clock untouched; a one-shot plays through
     // DRAGON-HOVER: a dragon's rider at rest hovers, wings beating (characters/dwarvenDragonId.js), never the ground's still idle
@@ -1288,7 +1290,8 @@ export class RemotePlayers {
     const out = hover ? bundle.mobileUnit.heldPose('ranged', dragonHoverFrame(performance.now()), yaw, f, viewer) : kneeling ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;
     // INSTRUMENTS: standing still with an instrument up, a forged class plays it (peer/peerPlaying.js), else as before
     const playing = moving || hover || kneeling || shown.rd || seatedSink(shown) > 0 ? null : this._playing.frameOf(bundle.playsAs ?? bundle.archive, shown, bundle.mobileUnit.orientation, this._music.struckAt(peer.id), performance.now());
-    const pic = playing ?? { archive: bundle.archive, tex: bundle.tex, record: out.record, frame: out.frame, flip: out.flip };
+    const frame = out === stepped && bundle.blow != null ? unitSwingFrame(bundle.mobileUnit, out, bundle.archive, bundle.blow) : out.frame;
+    const pic = playing ?? { archive: bundle.archive, tex: bundle.tex, record: out.record, frame, flip: out.flip };
     // the frame's two key strings, built again only when the record, the frame or the archive moves
     const keys = entry?.frameKeys;
     const fresh = !keys || keys.record !== pic.record || keys.frame !== pic.frame || keys.archive !== pic.archive;

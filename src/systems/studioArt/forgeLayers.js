@@ -17,6 +17,7 @@ import { hairRampOf } from './forgeHair.js';
 import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
+import { swingsOf } from './forgeAttacks.js';
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -148,6 +149,26 @@ export function lookCell(look, anim, looks = LOOKS) {
     low = Math.max(low, cell[1] - root[1]);
   }
   return { cell: [left + right, top + low], root: [left, top] };
+}
+
+/** Whether a look stacks in swing `anim` the very layers it stacks in its record's own swing `base`, each strip of
+ *  them shipped. @param {any} look @param {string} base @param {string} anim @param {Set<string>} listed */
+function swingWhole(look, base, anim, listed, looks = LOOKS) {
+  const want = layersOf(look, base, looks), got = layersOf(look, anim, looks);
+  return want.length > 0 && want.length === got.length && want.every((layer, i) => layer === got[i]) &&
+    got.every((layer) => listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true)));
+}
+
+/**
+ * What each frame a look's record holds draws: its own animation's frames, each its keyed frame, then each other swing
+ * of its weapon's (forgeAttacks.js SWINGS) where the look is whole in all of them, so a record holds one swing or all.
+ * @param {any} look @param {{ anim: string, frames: number, keys?: number[] }} rec @param {Set<string>} listed
+ * @returns {{ anim: string, key: number }[]}
+ */
+export function recordPlays(look, rec, listed, looks = LOOKS) {
+  const swings = swingsOf(rec.anim);
+  const plays = swings.length > 1 && swings.slice(1).every((anim) => swingWhole(look, rec.anim, anim, listed, looks)) ? swings : [rec.anim];
+  return plays.flatMap((anim) => Array.from({ length: rec.frames }, (_, f) => ({ anim, key: rec.keys?.[f] ?? f })));
 }
 
 /** Whether a look is drawn in the bow's frames, where a bow or a crossbow is held. @param {any} look */
@@ -514,13 +535,13 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
     const fileName = `studio:${LAYER_DIR}/${look.body}#${archive}`;
     const group = composeGroup();
     look.records.forEach((rec, record) => {
-      for (let frame = 0; frame < rec.frames; frame++) {
-        const key = rec.keys?.[frame] ?? frame;
+      recordPlays(look, rec, listed, looks).forEach(({ anim, key }, frame) => {
+        const played = anim === rec.anim ? rec : { ...rec, anim };
         out.push({
           archive, record, frame, studio: true, readOnly: true, fileName,
-          build: group.add(rec.anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks))),
+          build: group.add(anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, played, key, strip, looks))),
         });
-      }
+      });
     });
     // each bow or staff the body has strips of: the whole archive again, drawn with it, its metal dyed
     for (const kind of WIELDED) {
@@ -530,13 +551,13 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
         const held = { ...look, [kind.key]: layer, dyes: { ...(look.dyes ?? {}), [layer]: kind.dye(layer) } };
         const heldGroup = composeGroup();
         look.records.forEach((rec, record) => {
-          for (let frame = 0; frame < rec.frames; frame++) {
-            const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
+          recordPlays(held, rec, listed, looks).forEach(({ anim, key }, frame) => {   // the class record's keyed frames
+            const played = anim === rec.anim ? rec : { ...rec, anim };
             out.push({
               archive: at, record, frame, studio: true, standIn: true, readOnly: true, fileName: `${fileName}:${layer}`,
-              build: heldGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE })),
+              build: heldGroup.add(anim, async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, played, key, strip, looks))), scale: FORGE_MOVES_SCALE })),
             });
-          }
+          });
         });
       }
     }

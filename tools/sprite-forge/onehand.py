@@ -89,7 +89,7 @@ def _mirrored(rot):
 
 
 def _march_legs(frame):
-    legs = poses.WALK_LEGS[frame % 2] if frame < 2 else poses._mirror_legs(poses.WALK_LEGS[frame % 2], stride=0.9)
+    legs = dict(poses.WALK_LEGS_KEYED[frame % 2]) if frame < 2 else poses._mirror_legs(poses.WALK_LEGS_KEYED[frame % 2], stride=0.9)
     lead_left = frame in (0, 1)
     return {**legs, 'pelvis': (0, 0, -5 if lead_left else 4), 'spine': (8, 0, 0),
             'chest': (3, 0, 3 if lead_left else -2), 'neck': (6, 0, 0), 'head': (-8, 3, 0)}

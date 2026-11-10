@@ -182,11 +182,17 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   high and behind with the spark in it, flings it out, thrusts the burst forward and points (`SPELL`). The spark is
   a star of light with lightning threads, at three sizes (`gear.py` `SPARKS`), lit by itself. A weapon held
   one-handed stands upright in the right fist where the staff would, so any caster can use the spell.
+- **Standing.** In a frame a body stands in on both feet (`layers.py` `STANDS`: the idle, Daggerfall's attacks, the
+  bow, the spell, the captured stands, the guards and the playing), a foot left 1.5 to 8 cm over the ground is set on
+  it (`poses.py` `plant`). Its leg reaches down, each bone swung the least way so it keeps its twist; what the leg
+  cannot reach, the hips sink and the other knee bends. A held sword's point or an axe's bits stay 3 cm over the
+  ground, the weapon turned about the right fist and the second fist moved with it (`clear_floor`).
 - **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few
   degrees (`walk`, `idle`). The right step is a little shorter than the left, its foot turned out a little more, and
   the free arm swings back less than forward. The idle drops a hip over the standing leg. The axe's shoulder sits a
   little lower and the head keeps a slight tilt. The fit keeps what Daggerfall's outlines allow.
-- **Holding.** `poses.py` `grip` closes a fist round a haft or a bow. A grip past the arm's reach is held where the
+- **Holding.** `poses.py` `grip` closes a fist round a haft or a bow. The haft leaves either fist on its index
+  finger's side toward its business end, as a hand holds a hammer. A grip past the arm's reach is held where the
   straight arm puts the fist, and the weapon goes with it, so nothing floats off a hand. The attack's left fist holds
   the axe's haft further up from the right fist, or the sword's hilt below it, toward the pommel. If it cannot reach,
   the fit pays for each metre it falls short (`fit.py` `GAP_PULL`). While an arrow is nocked, the string is where the
@@ -288,7 +294,10 @@ A layer's name is its strips' name, so no gear group takes a wardrobe garment's:
 The woman's walk is posed as keyed in every view, never by 487's fit (`layers.py` `KEYED`): that fit turned each view
 its own way, an arm flung out in one and a knee buckled in the next. Her free arm hangs close and swings forward and
 back, as her shoulders are narrower than the man's (`poses.py` `BODY`). What she carries she holds low, its point
-forward and down, the fist swinging against the free arm.
+forward and down, the fist swinging against the free arm. At passing her standing foot is under her hip
+(`WALK_LEGS_KEYED`), so it is carried back as far from contact to passing as from passing to its toe leaving the
+ground, and never slips. The forge's march takes the same legs. In a captured move each of her upper arms is drawn 8
+degrees in toward her, and each thigh 3 (`HER_CLOSER`): the man's stance and arms read wide on her.
 
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
@@ -1061,6 +1070,56 @@ spine, ebony's vee. Its metal is its armour set's, so the layer is graded as tha
 
 A run renders these animations only when `--anims` names them, since no layer draws them yet.
 
+### Three swings a weapon
+
+Daggerfall swings one attack a class. The forge swings three for each kind of melee weapon: Daggerfall's own and two
+of its own (`tools/sprite-forge/attacks.py`). This is the owner's departure from Daggerfall. A bow, a crossbow and a
+spell keep Daggerfall's.
+
+- **A one-handed blade** (the sword, a dagger, a mace), beside `attack_sword`: the **thrust**
+  (`attack_sword_thrust`), a lunge onto the bent right knee with the free arm flung back, then a second thrust high;
+  and the **backhand** (`attack_sword_backhand`), drawn across to the left shoulder and cut out level to the right,
+  then carried up and cut down across the body.
+- **A two-handed weapon** (the axe, a flail, a warhammer), beside `attack_axe`: the **chop** (`attack_axe_chop`),
+  cocked behind the head and brought straight down, the knees giving under it; and the **sweep**
+  (`attack_axe_sweep`), wound round past the right hip and swept level across to the left.
+- **A staff**, beside `attack_staff`: the **thrust** (`attack_staff_thrust`), held as a spear and jabbed at the chest,
+  then low; and the **overhead** (`attack_staff_overhead`), raised, cocked back and brought down on the knob, then
+  cut down across.
+
+Each is six frames, as Daggerfall's attack is, laid so its class's frame tables strike where Daggerfall's do (DFU
+`EnemyBasics` `PrimaryAttackAnimFrames`): a blade lands at frames 2 and 5, as the archer's, a two-handed weapon at 2,
+as the fighter's, a staff at 3 and 5, as the mage's. Frames 0 and 1 wind up, so the guard's five-frame record, which
+drops frame 1, still winds up first. Each plays at Daggerfall's 10 frames a second.
+
+Each is keyed on each body, in body space: the hips' place and turn, the trunk, each foot set on the ground, the
+right fist and the weapon's line (`KEYS`). The legs are solved to the feet, so a planted foot stays put. Her keys are
+her own: her feet nearer together, her hips leading the turn, her shoulders turning less, her elbows and free arm
+closer. A weapon's edge, an axe's broad bit or a hammer's face leads its blow (`axis`). The second fist slides
+down the haft toward the first where the arm cannot reach, and each elbow stands within 75 degrees of where its
+palm sets it, so no forearm is wrung (`WRING`, `poses.py` `wrung_pole`). As Daggerfall turns its fighters view by
+view, each attack is turned a little in each view so its blows cross the picture, never coming end on (`TURN`).
+
+`tools/sprite-forge/animcheck.py` measures every frame of every view of them on both bodies: no foot floats or
+slides, no limb passes into another, every second fist is on its haft, no joint passes its reach, the weapon shows
+across the picture at each blow. Each swing is drawn in every layer its kind's Daggerfall attack is drawn in
+(`layers.py` `weapon_anims`).
+
+A look's attack record holds its weapon's other two swings past Daggerfall's frames: frames 6 to 11 the first, 12 to
+17 the second (`forgeLayers.js` `recordPlays`). It holds them only where every layer the look stacks is drawn and
+shipped in both, and then for the class look, each bow's, staff's and crossbow's archive and each dressed look alike.
+A record's canvas holds every swing it may play (`tools/forgeCanvas.mjs` `recordAnims`), and the body's points name
+each (`forgePoints.js`).
+
+Each blow picks its swing by the character's attack count, which every machine already knows
+(`src/systems/studioArt/forgeAttacks.js` `swingOf`): a foe's count is its stream's `a` (a peer's copy reads its
+owner's), a player's the pose's `an`. Each blow steps one or two swings round, never none, so no swing plays twice
+running; the steps fall where multiples of an irrational share cross a whole number, so the run follows no cycle. A
+foe's seed starts its run its own way. The frame drawn is that swing's frame of Daggerfall's frame table, where the
+archive holds the swings (`swingFrame`); else Daggerfall's own. A foe's host reads it through `foeWeapon.js`
+`foeSwing`, a peer drawn as a class sprite through `unitSwingFrame`, and the player's own sprite and a peer walking in
+a dressed look through `eotbDressed.js` `dressedSprite`, which take the count the swing began with.
+
 ## The horse and the rider
 
 The forge's horse is the Courser the Morrowind lane rides, whole (`tools/sprite-forge/horse.py`). Its meshes, skin
@@ -1157,6 +1216,13 @@ again in the walk and the idle on both bodies, and run `forgepoints.py --anims w
 `BOW_REST`). Its first run sets their cells, so it holds the body, every bow and crossbow and the quiver. Every
 piece a look may wear is drawn in them too, as in the walk.
 
+`--anims attack_sword_thrust,attack_sword_backhand,attack_axe_chop,attack_axe_sweep,attack_staff_thrust,attack_staff_overhead`
+renders the forge's swings (`attacks.py`). Their cells are set by their first run, so that run draws every classic
+layer (no `--layers`); the wardrobe, the armour sets, the beasts and hair are drawn in them after, as in any
+animation. Then `node tools/forgeCanvas.mjs` grows the attack records' canvases, and `forgepoints.py --anims` with
+the same six writes their points. `python -I tools/sprite-forge/animcheck.py` measures every animation's poses on
+both bodies, no render needed; `--anims` names some, `--json` writes each finding.
+
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
 `--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
@@ -1202,7 +1268,8 @@ every record, both bodies and every view.
   and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors. The second
   is cloth: a loincloth's front panel lifts as a thigh swings forward and its back panel as one swings back, about
   the belt, by 0.55 of the swing (`poses.py` `cloth`). Daggerfall's frames hold it rigid. The fit swings it the same.
-  The third is the forge's own animations (above). The fourth is the bow at rest in the left fist (above).
+  The third is the forge's own animations (above). The fourth is the bow at rest in the left fist (above). The
+  fifth is three swings a weapon in place of Daggerfall's one (below).
 - The forge's horse is the Morrowind lane's, reused whole: its bake and pictures are read where the game ships them
   (the owner).
 - It takes Daggerfall's horses' shading and strands (the owner): the ride is graded onto the riding picture and the
@@ -1273,6 +1340,10 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - `tools/forgeCanvas.mjs` - each record's growth; `forgeLayers.js` `recordCanvas`, `composeRecord`;
   `test/systems/studioArt/forge_canvas.test.js` - the measure, the canvas, a frame no longer cut, the quad through the
   texture door and the renderer, and the table current with the strips
+- `tools/sprite-forge/attacks.py` - the forge's swings, keyed on each body; `tools/sprite-forge/animcheck.py` - each
+  animation's poses measured; `src/systems/studioArt/forgeAttacks.js` - each weapon's swings, the pick by the attack
+  count and the frame it draws; `test/systems/studioArt/forge_attacks.test.js` - the pick, the swings a record holds,
+  the class and dressed looks' frames, a foe's, a peer's and the player's swing
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its

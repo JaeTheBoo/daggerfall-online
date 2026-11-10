@@ -14,10 +14,11 @@ import { studioComposes, studioForgeStrips } from '../../systems/studioArt/studi
 import { dressedLook, dressedArchive, forgetDressed, setFoeHolds, wornByPeople } from '../../systems/studioArt/forgeDressed.js';
 import { forgeMovesArchive, isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
 import { forgeRaceOf } from '../../systems/studioArt/forgeRaces.js';
-import { addVendorTextures, releaseVendorArchive } from '../../systems/textureReplacement.js';
 import { createWeapon } from '../../combat/enemyEquipment.js';
 import { RACES } from '../../systems/races.js';
-import { foeSpriteDress } from '../foeBodies.js';
+import { foeSeed, foeSpriteDress } from '../foeBodies.js';
+import { unitSwingFrame } from '../../systems/studioArt/forgeAttacks.js';
+import { addVendorTextures, hasTextureReplacement, releaseVendorArchive } from '../../systems/textureReplacement.js';
 import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' };
 
 /** Class archive `archive` drawn with the forged weapon `item` is, or null where the forge made none. @param {any} item */
@@ -176,3 +177,22 @@ export function puppetGear(foe, record, getTexture, { composes = studioComposes,
 
 /** Whether `archive` is a dressed look's that some billboard, stand or person still holds (tests). @param {number} archive */
 export const dressedHeld = (archive) => isDressedArchive(archive) && (!!BATCHES.get(archive)?.size || !!STANDING.get(archive)?.size || wornByPeople(archive));
+
+/**
+ * The frame foe `f`'s billboard draws this update (its unit's `_mout`): in a melee attack, the frame of the swing its
+ * archive holds that its blow plays (forgeAttacks.js), by its attack count - the wire's `a`, a peer's copy its owner's
+ * (`_pup`) - and its seed, so every copy swings alike. Any other frame as the unit gave it.
+ * @param {any} f @param {(archive: number, record: number, frame: number) => boolean} [has]
+ */
+export function foeSwing(f, has = hasTextureReplacement) {
+  const out = f._mout;
+  if (!out) return out;
+  const count = ((f._pup ? f._pup.a : f._atkA) | 0) >> 1;
+  const frame = unitSwingFrame(f.mobile, out, f.batch?.archive, count, foeSeed(f), has);
+  if (frame === out.frame) return out;
+  const swung = (f._swungOut ??= { record: 0, frame: 0, flip: false });
+  swung.record = out.record;
+  swung.frame = frame;
+  swung.flip = out.flip;
+  return swung;
+}

@@ -6,6 +6,7 @@
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { forgeMovesArchive } from './forgeMoves.js';
 import { lookCell, recordCanvas, recordLift } from './forgeLayers.js';
+import { recordPlayAt } from './forgeAttacks.js';
 
 /** The rest pose's crown over the feet (m): a body's size is its standing crown's over it (armoryPose.js REST_POINTS). */
 export const REST_CROWN_M = 1.77;
@@ -78,15 +79,18 @@ const framesOf = new Map();
 
 /** A frame's points laid on its picture (its canvas's pixels), its picture's size and its body's standing crown (px). */
 function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @type {number} */ frame, /** @type {any} */ looks, /** @type {any} */ read) {
-  const rec = (at.own ? at.look.own : at.look.records)?.[record];
-  if (!rec) return null;
+  const own = (at.own ? at.look.own : at.look.records)?.[record];
+  if (!own) return null;
+  // a record's frame is its own swing's, or one of its weapon's other swings past them (forgeAttacks.js)
+  const play = at.own ? { anim: own.anim, key: frame } : recordPlayAt(own, frame);
+  const rec = play.anim === own.anim ? own : { ...own, anim: play.anim };
   const table = forgePointsTable(at.look.body, read);
   const anim = table?.anims?.[rec.anim];
-  const got = anim?.views?.[rec.view]?.[at.own ? frame : rec.keys?.[frame] ?? frame];
+  const got = anim?.views?.[rec.view]?.[play.key];
   if (!got) return null;
   // the picture: a class record's forge canvas with its root at its place; the forge's own records are the look's cell
   const grown = at.own ? null : recordCanvas(looks, at.base, record, rec);
-  const known = grown ? recordLift(at.look, rec, rec.keys?.[frame] ?? frame, looks) : 0;   // its soles on the bottom row
+  const known = grown ? recordLift(at.look, rec, play.key, looks) : 0;   // its soles on the bottom row
   const lift = known ?? 0;   // its body not read yet: as fitted, and asked again next time
   const { cell, root } = grown ? { cell: grown.canvas, root: grown.place } : lookCell(at.look, rec.anim, looks);
   const [width, height] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1] - lift;

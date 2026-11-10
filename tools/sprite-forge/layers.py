@@ -47,6 +47,7 @@ import daggers3p  # noqa: E402
 import playing  # noqa: E402
 import riding  # noqa: E402
 import onehand  # noqa: E402
+import attacks  # noqa: E402
 import shields3p  # noqa: E402
 import sheaths  # noqa: E402
 import shape  # noqa: E402
@@ -125,8 +126,11 @@ LOOKS_OF = {
 }
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
-STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
-ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
+# Each kind's two attacks beside Daggerfall's own (attacks.py) are drawn where its own is: a staff's with the staff's
+STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4,
+               **{a: n for a, n in attacks.ATTACKS.items() if attacks.KIND[a] == 'staff'}}
+ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4,
+         **{a: n for a, n in attacks.ATTACKS.items() if attacks.KIND[a] != 'staff'}, **STAFF_ANIMS, **poses.OWN,
          **playing.PLAY, **onehand.ONEHAND, **riding.RIDE}
 # the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
 BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
@@ -167,6 +171,9 @@ RAW = {'cloth': False, 'all': False}   # the wardrobe's cloth left in its own li
 # a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
 # view its own way, an arm flung out in one and a knee buckled in the next, so the walk did not hold together
 KEYED = {('female', 'walk')}
+# the animations a body stands in on both feet throughout (`pose`): its idle, Daggerfall's attacks and the bow, the
+# spell, the forge's guards, its captured stands and the bard's playing
+STANDS = {'idle', 'attack', 'bow', 'spell', 'parry', 'breathe', 'warcry', 'guard', 'block', 'twinguard', *playing.PLAY}
 
 
 def held_as(weapon):
@@ -200,9 +207,15 @@ def weapon_anims(weapon):
         return [*STAFF_ANIMS, *poses.OWN]
     held = held_as(weapon)
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
-            and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
+            and swing_of(a) in (None, held)
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
             and a not in riding.RIDE and a not in BOW_REST]   # a rider's fists are on the reins; at rest, the bow's
+
+
+def swing_of(anim):
+    """The kind of weapon an attack swings (an axe, a sword, a staff), or None for any other animation."""
+    return attacks.KIND.get(anim) or (anim[len('attack_'):] if anim in ('attack_axe', 'attack_sword', 'attack_staff')
+                                      else None)
 
 
 def anim_of(rec_anim, weapon):
@@ -267,16 +280,21 @@ def pose(anim, key, view, per, weapon=None):
     fits, keys = per[anim]
     # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own, and
     # the bow at rest is posed by its own (poses.py `AT_REST`) on the fit of the one it rests in
-    name = anim if anim in playing.PLAY or anim in BOW_REST else anim.split('_')[0]
+    name = anim if anim in playing.PLAY or anim in BOW_REST or anim in attacks.ATTACKS else anim.split('_')[0]
     poses.FIT.clear()
     poses.FIT.update(fits)
     poses.KEYS.clear()
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
-                       or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
+                       or weapon == 'staff' else 'axe' if swing_of(anim) == 'axe' else 'sword')
     base = poses.AT_REST.get(name, name)
     order = keys.get((base, view))
     fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], base) not in KEYED
-    return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
+    p, gear = poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
+    if base in STANDS:   # both feet down: a foot a fit or a key left hovering is set on the ground
+        poses.plant(p)
+    if base not in ('death', 'fallen'):   # a blade held off the floor; one let fall lies on it
+        poses.clear_floor(p, gear)
+    return p, gear
 
 
 class Bare(forge.Fighter):

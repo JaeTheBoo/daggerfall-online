@@ -8,6 +8,7 @@ import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' 
 import { CLASS_TABLE_BASE, classRecord, classFrame } from '../classSkins.js';
 import { preloadTextureRecord } from '../../systems/textureReplacement.js';
 import { heldKept } from '../../systems/studioArt/forgeHeld.js';
+import { swingFrame } from '../../systems/studioArt/forgeAttacks.js';
 
 /** A dressed picture's key starts so: `FD:<archive>:<record>:<frame>`. */
 const PREFIX = 'FD:';
@@ -34,14 +35,18 @@ export function dressedRecord(table, view, base) {
 
 /**
  * The sprite a table wants of a dressed look (`archive` on class archive `base`): eotbSprite.js spriteFor's answer, its
- * frame spread over the record's as a class skin's is. Null where the look has no record for the table.
+ * frame spread over the record's as a class skin's is. A melee blow (`blow`, the swing count every machine shares)
+ * draws the swing it plays among those the look's record holds (forgeAttacks.js). Null where the look has no record
+ * for the table.
  * @param {string} table @param {number} view the wheel's offset, 0..4 @param {number} frame @param {number} tableFrames
- * @param {number} archive @param {number} base @param {boolean} mirror
+ * @param {number} archive @param {number} base @param {boolean} mirror @param {number | null} [blow]
  */
-export function dressedSprite(table, view, frame, tableFrames, archive, base, mirror) {
+export function dressedSprite(table, view, frame, tableFrames, archive, base, mirror, blow = null) {
   const record = dressedRecord(table, view, base);
   if (record == null) return null;
-  const at = classFrame(/** @type {any} */ (SKINS.get(base)), record, frame, tableFrames);
+  const skin = /** @type {any} */ (SKINS.get(base));
+  const own = classFrame(skin, record, frame, tableFrames);
+  const at = table === 'AttackMelee' && blow != null ? swingFrame(archive, record, own, skin.frames[record], blow) : own;
   return { archive, record, frame: at, mirror, key: `${PREFIX}${archive}:${record}:${at}`, rec: `${record}-${at}${mirror ? 'm' : ''}`, view };
 }
 

@@ -92,8 +92,8 @@
   {
     "name": "FORGE-layers-keys-ignored",
     "file": "src/systems/studioArt/forgeLayers.js",
-    "old": "        const key = rec.keys?.[frame] ?? frame;",
-    "new": "        const key = frame;",
+    "old": "  return plays.flatMap((anim) => Array.from({ length: rec.frames }, (_, f) => ({ anim, key: rec.keys?.[f] ?? f })));",
+    "new": "  return plays.flatMap((anim) => Array.from({ length: rec.frames }, (_, f) => ({ anim, key: f })));",
     "tests": [
       "test/systems/studioArt/forge_layers.test.js"
     ]

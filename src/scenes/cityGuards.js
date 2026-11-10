@@ -116,6 +116,7 @@ import { foeHitFlash, setBatchHitFlash, setBatchGlint, prefersReducedMotion } fr
 import { reportPlayerKill, killFxOf } from '../systems/playerKills.js';
 import { createHostNpcBodies, npcBodiesOn, WATCH_BODY_TIERS } from '../characters/npcBodies.js';   // MWNPC6: the watch in Morrowind bodies
 import { isClassFoe, foeActor, foeFx } from '../characters/foeBodies.js';   // SET2: my own kills, told
+import { foeSwing } from '../characters/enemy/foeWeapon.js';   // a forged guard's swing each blow (forgeAttacks.js)
 
 // PlayerEntity.Crimes (the two this module levies - the enum lives
 // whole in systems/court.js).
@@ -1431,7 +1432,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       setBatchHitFlash(g.batch, foeHitFlash(g, performance.now() / 1000));   // HITFLASH1: a foe struck flashes red - any blow, mine, a peer's, or its owner's stream
       setBatchGlint(g.batch, foeGlint(g.ai, undefined, prefersReducedMotion()));   // TELL2: a wind-up's glint on the body
 
-      const o = g._mout;
+      const o = foeSwing(g);   // in a blow, the swing its count plays
       const rkey = `${o.record}#${o.frame}`;
       if (!renderer.textures.has(`${g.archive}_${rkey}`)) uploadRecordFrame(g.archive, o.record, o.frame);
       const sz = mobileBillboardSize(g.tex, o.record);   // AUDIT MM1: a mobile unit

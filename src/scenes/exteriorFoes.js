@@ -15,7 +15,7 @@
 
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../characters/enemy/enemyBasics.js';
 import { setupFoeLook } from '../characters/enemy/foeLook.js';   // DEX2: SetupDemoEnemy.cs:129-151, the mobile's renderer
-import { wieldForgedWeapon, standingTexture, puppetEntity, puppetGear } from '../characters/enemy/foeWeapon.js';   // a forged foe draws the bow or staff it carries, a dressed one its own look, a peer's copy its owner's kit
+import { wieldForgedWeapon, standingTexture, puppetEntity, puppetGear, foeSwing } from '../characters/enemy/foeWeapon.js';   // a forged foe draws the bow or staff it carries, a dressed one its own look, a peer's copy its owner's kit; its swing each blow
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js';   // HALT-ONE: a peer's watchman, silent in the living watch's lane
 import { foeTitle } from '../systems/foeTitle.js';   // FOE-TITLE: what a revenant, a champion or an elite is called
 import { strikeTraits, traitWireKey } from './foeTraitsHost.js';   // AUDIT WORLD-EVENTS: my blow's door - resisted, its number retold, each trait taught once; and the record key's share
@@ -2138,7 +2138,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (!_dv && f.portalFx && f.portalFx.dir === 'in') f.portalFx = null;   // through: whole
       setBatchDissolve(f.batch, _dv ? _dv[0] : 0, _dv ? _dv.slice(1) : undefined);
 
-      const o = f._mout;
+      const o = foeSwing(f);   // in a blow, the swing its count plays (forgeAttacks.js)
       const rkey = `${o.record}#${o.frame}`;
       if (!renderer.textures.has(`${f.batch.archive}_${rkey}`)) uploadRecordFrame(f.batch.archive, o.record, o.frame);   // the archive it draws from: a forged bow's, once loaded
       const sz0 = mobileBillboardSize(f.tex, o.record);   // AUDIT MM1: a mobile unit's record cache carries the xml scale
