@@ -124,6 +124,9 @@ LOOKS_OF = {
     485: ('female', ['face_hooded', 'casual_cloak_hooded_drape', 'mage_top', 'mage_loincloth', 'mage_loincloth_drape',
                      'mage_belt'], 'staff', MAGE_F_DYES),
 }
+GUARD = 399
+# the layers the guard's carry is drawn in: the bare body, his own class look and the class axe
+GUARD_LAYERS = ('body', *LOOKS_OF[GUARD][1], 'axe')
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
@@ -132,6 +135,12 @@ ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'b
 # the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
 BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
 ANIMS.update(BOW_REST)
+# the carries' twins of the walk and the idle (poses.py `CARRY_TWINS`): the axe's, drawn in every layer as the walk is,
+# and the guard's, drawn for the guard's own look alone (`GUARD_LAYERS`)
+CARRY_REST = {anim: ANIMS[base] for anim, (base, _) in poses.CARRY_TWINS.items()}
+ANIMS.update(CARRY_REST)
+AXE_CARRY = tuple(a for a, (_, carry) in poses.CARRY_TWINS.items() if carry == '_axe')
+GUARD_CARRY = tuple(a for a, (_, carry) in poses.CARRY_TWINS.items() if carry == '_guard')
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
@@ -200,17 +209,23 @@ def weapon_anims(weapon):
     if weapon == 'staff' or weapon in STAFF_LAYERS:
         return [*STAFF_ANIMS, *poses.OWN]
     held = held_as(weapon)
+    # an axe walks and stands in its own carry, a sword in the walk's and the idle's; the guard's is the class axe's
+    carry = ((*AXE_CARRY, *GUARD_CARRY) if weapon == 'axe' else AXE_CARRY) if held == 'axe' else ('walk', 'idle')
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
             and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
-            and a not in riding.RIDE and a not in BOW_REST]   # a rider's fists are on the reins; at rest, the bow's
+            and a not in riding.RIDE and a not in BOW_REST   # a rider's fists are on the reins; at rest, the bow's
+            and (a in carry or a not in ('walk', 'idle', *CARRY_REST))]
 
 
-def anim_of(rec_anim, weapon):
+def anim_of(rec_anim, weapon, archive=None):
     """The body's animation a class record plays: its attack is its weapon's, and a staff's walk, idle and hurt are its
-    own, the staff upright in the fist."""
+    own, the staff upright in the fist. An axe walks and stands in its own carry, the guard in his
+    (poses.py `CARRY_TWINS`)."""
     if weapon == 'staff' and rec_anim in ('walk', 'idle', 'hurt', 'attack'):
         return f'{rec_anim}_staff'
+    if weapon == 'axe' and rec_anim in ('walk', 'idle'):
+        return f"{rec_anim}_{'guard' if archive == GUARD else 'axe'}"
     return f'attack_{weapon}' if rec_anim == 'attack' else rec_anim
 
 
@@ -267,14 +282,15 @@ def pose(anim, key, view, per, weapon=None):
     staff's layer (`weapon`) is held as a staff in the forge's own animations, head up and standing on its foot."""
     fits, keys = per[anim]
     # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own, and
-    # the bow at rest is posed by its own (poses.py `AT_REST`) on the fit of the one it rests in
-    name = anim if anim in playing.PLAY or anim in BOW_REST else anim.split('_')[0]
+    # the bow at rest and a carry's twin are posed by their own (poses.py `AT_REST`, `CARRY_TWINS`) on the fit of the
+    # one they twin
+    name = anim if anim in playing.PLAY or anim in BOW_REST or anim in CARRY_REST else anim.split('_')[0]
     poses.FIT.clear()
     poses.FIT.update(fits)
     poses.KEYS.clear()
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
                        or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
-    base = poses.AT_REST.get(name, name)
+    base = poses.AT_REST.get(name) or poses.CARRY_TWINS.get(name, (name,))[0]
     order = keys.get((base, view))
     fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], base) not in KEYED
     return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
@@ -938,7 +954,8 @@ def main():
     fitted = {}   # the layers drawn this run, by animation (`fitted_mark`)
     for anim in want_anims:
         stage.resize(*WORK, below=BELOW.get(anim, 12))
-        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
+        mine = [ly for ly in layers if (anim not in GUARD_CARRY or ly.name in GUARD_LAYERS)
+                and (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
                                                         *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
                                                         *SHEATH_LAYERS, *riding.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
@@ -1005,10 +1022,10 @@ def main():
             **({'dyes': dyes[0]} if dyes else {}), **({'shade': SHADES_OF[archive]} if archive in SHADES_OF else {}),
             # a record shorter or longer than its animation (the guard's attack, the woman mage's spell) plays the keyed
             # frames its keys name
-            'records': [{'anim': anim_of(r['anim'], weapon), 'view': r['view'], 'frames': r['frames'],
+            'records': [{'anim': anim_of(r['anim'], weapon, archive), 'view': r['view'], 'frames': r['frames'],
                          'canvas': r['canvas'], 'place': r['place'],
-                         **({'keys': r['keys']} if r.get('keys') and r['frames'] != ANIMS[anim_of(r['anim'], weapon)]
-                            else {})}
+                         **({'keys': r['keys']} if r.get('keys')
+                            and r['frames'] != ANIMS[anim_of(r['anim'], weapon, archive)] else {})}
                         for r in s['records']],
             'own': [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]}
     for d in index['bodies'].values():

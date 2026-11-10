@@ -63,37 +63,48 @@ class Strips:
         own = self.own.get('cells', {}).get(layer, {}).get(anim) or self.own['anims'][anim]
         return own['cell'], own['root']
 
-    def strip(self, layer, anim):
-        key = (layer, anim)
+    def has(self, layer, anim):
+        return all(os.path.exists(os.path.join(self.folder, f'{layer}_{anim}{z}.png')) for z in ('', '_z'))
+
+    def band(self, layer, anim, view):
+        """A layer's strip, its colour and depth, cut to one view's row: a row at a time is kept, so a check of every
+        layer in an animation stays small (`check` lets each view's rows go before the next)."""
+        key = (layer, anim, view)
         if key not in self.cache:
-            c = os.path.join(self.folder, f'{layer}_{anim}.png')
-            z = os.path.join(self.folder, f'{layer}_{anim}_z.png')
-            self.cache[key] = (np.asarray(Image.open(c).convert('RGBA')), np.asarray(Image.open(z).convert('RGBA')))\
-                if os.path.exists(c) and os.path.exists(z) else None
+            if not self.has(layer, anim):
+                self.cache[key] = None
+            else:
+                ch = self.cell(layer, anim)[0][1]
+                rows = []
+                for z in ('', '_z'):
+                    with Image.open(os.path.join(self.folder, f'{layer}_{anim}{z}.png')) as im:
+                        rows.append(np.asarray(im.convert('RGBA').crop((0, view * ch, im.width, (view + 1) * ch))))
+                self.cache[key] = tuple(rows)
         return self.cache[key]
 
-    def frame(self, layer, anim, view, key, canvas, place):
-        """A layer's frame on the canvas: alpha, depth (its units), part, colour."""
-        got = self.strip(layer, anim)
+    def frame(self, layer, anim, view, key, canvas, place, colour=True):
+        """A layer's frame on the canvas: alpha, depth (its units), part, colour (None without `colour`)."""
+        got = self.band(layer, anim, view)
         w, h = canvas
         alpha = np.zeros((h, w), bool)
         lies = np.zeros((h, w), np.int32)
         part = np.zeros((h, w), np.uint8)
-        rgb = np.zeros((h, w, 3), np.uint8)
+        rgb = np.zeros((h, w, 3), np.uint8) if colour else None
         if got is None:
             return alpha, lies, part, rgb
-        colour, depth = got
+        c_row, d_row = got
         (cw, ch), (rx, ry) = self.cell(layer, anim)
         ox, oy = place[0] - rx, place[1] - ry
-        c = colour[view * ch:(view + 1) * ch, key * cw:(key + 1) * cw]
-        d = depth[view * ch:(view + 1) * ch, key * cw:(key + 1) * cw]
+        c = c_row[:, key * cw:(key + 1) * cw]
+        d = d_row[:, key * cw:(key + 1) * cw]
         if c.shape[:2] != (ch, cw):
             return alpha, lies, part, rgb
         ys, xs = slice(oy, oy + ch), slice(ox, ox + cw)
         alpha[ys, xs] = c[..., 3] > 0
         lies[ys, xs] = d[..., 0].astype(np.int32) * 256 + d[..., 1]
         part[ys, xs] = d[..., 2]
-        rgb[ys, xs] = c[..., :3]
+        if colour:
+            rgb[ys, xs] = c[..., :3]
         return alpha, lies, part, rgb
 
     def gripped(self, layer, anim, view, key, canvas, place):
@@ -168,16 +179,16 @@ def check(s, body, anims, worst_n):
     """Every pair, every view and frame of each animation: each frame's layers laid once on the animation's canvas."""
     rows, worst = {}, []
     for anim in anims:
-        s.cache.clear()   # an animation's strips at a time
-        names = [n for n, a in s.own['layers'].items() if anim in a and s.strip(n, anim) is not None]
+        names = [n for n, a in s.own['layers'].items() if anim in a and s.has(n, anim)]
         print(f'{body} {anim}: {len(names)} layers', flush=True)
         frames = s.own['anims'][anim]['frames']
         pairs = pairs_of(names, s.looks)
         canvas, place = s.canvas(names, anim)
         for view in range(5):
+            s.cache.clear()   # a view's rows at a time
             for key in range(frames):
                 got = {}
-                lay = lambda n: got.setdefault(n, s.frame(n, anim, view, key, canvas, place))  # noqa: E731
+                lay = lambda n: got.setdefault(n, s.frame(n, anim, view, key, canvas, place, colour=False))  # noqa: E731
                 for inner, outer, kind in pairs:
                     fi, fo = lay(inner), lay(outer)
                     both = fi[0] & fo[0]
@@ -185,8 +196,8 @@ def check(s, body, anims, worst_n):
                         continue
                     ys, xs = np.nonzero(both)
                     box = (slice(max(0, ys.min() - 3), ys.max() + 4), slice(max(0, xs.min() - 3), xs.max() + 4))
-                    ci = tuple(a[box] for a in fi)
-                    co = tuple(a[box] for a in fo)
+                    ci = tuple(None if a is None else a[box] for a in fi)
+                    co = tuple(None if a is None else a[box] for a in fo)
                     gap = (co[1] - ci[1]) / s.scale   # metres the outer's surface lies behind the inner's
                     if kind == 'weapon':
                         bad = ci[0] & co[0] & ndimage.binary_erosion(ci[0], iterations=2) & (np.abs(gap) < TOUCH)

@@ -205,8 +205,12 @@ STEP = 0.005    # how finely the push out is found, metres
 
 
 def anims_of(layer):
-    """The animations a worn weapon's layer is drawn in."""
-    return list(SHEATHED if layer.startswith('sheath_') else NOCKED if layer == 'quiver' else DRAWN)
+    """The animations a worn weapon's layer is drawn in: a sheath and a scabbard in the axe's carry too, worn while an
+    axe is in hand (poses.py `CARRY_TWINS`), where it lies as in the walk and the idle."""
+    import poses
+    axe = [a for a, (_, carry) in poses.CARRY_TWINS.items() if carry == '_axe']
+    return list(SHEATHED if layer.startswith('sheath_') else NOCKED if layer == 'quiver' else DRAWN) + (
+        [] if layer == 'quiver' else axe)
 
 
 def _tris(me):

@@ -115,7 +115,18 @@ export function mountedAnims(body, looks = LOOKS) {
  *  crossbow in hand plays instead - the bow in the left fist, the right hand empty (forgeDressed.js dressedLook). */
 export const AT_REST = Object.freeze({ walk: 'walk_bow', idle: 'idle_bow', hurt: 'hurt_bow', walk_staff: 'walk_bow',
   idle_staff: 'idle_bow', hurt_staff: 'hurt_bow', parry: 'parry_bow', warcry: 'warcry_bow', breathe: 'breathe_bow',
-  death: 'death_bow', fallen: 'fallen_bow' });
+  death: 'death_bow', fallen: 'fallen_bow', walk_axe: 'walk_bow', idle_axe: 'idle_bow', walk_guard: 'walk_bow',
+  idle_guard: 'idle_bow' });
+/** The carries' twins of the walk and the idle (poses.py CARRY_TWINS), each by the animation it twins: the axe's,
+ *  which a look with an axe, a flail or a war hammer in hand plays, and the guard's (TEXTURE.399), drawn for his
+ *  class look alone. A sword carries in the walk and the idle themselves. */
+export const CARRY_TWINS = Object.freeze({ walk_axe: 'walk', idle_axe: 'idle', walk_guard: 'walk', idle_guard: 'idle' });
+/** The animation a carry plays in place of `anim` (the walk, the idle or one of their twins): an axe's (`axe`
+ *  true) twin, else the walk or the idle itself. Any other animation is its own. @param {string} anim @param {boolean} axe */
+export function carryAnim(anim, axe) {
+  const base = CARRY_TWINS[/** @type {keyof typeof CARRY_TWINS} */ (anim)] ?? anim;
+  return base === 'walk' || base === 'idle' ? (axe ? `${base}_axe` : base) : anim;
+}
 /** Where a look's own bow is in hand outside the bow's frames: at rest, and let fall from the left hand. */
 const BOW_HELD = new Set(Object.values(AT_REST));
 

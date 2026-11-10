@@ -13,7 +13,7 @@ import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, LAYER_DIR, AT_REST } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, LAYER_DIR, AT_REST, carryAnim } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
@@ -90,11 +90,21 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
     return out;
   }
   const held = heldWeaponLayer(right, drawn);
-  if (!held) return out;
+  // the guard's carry is drawn for his class look alone: a dressed body walks and stands in the carry of what it holds
+  const carry = (/** @type {any} */ rec, /** @type {boolean} */ axe) => {
+    const anim = carryAnim(rec.anim, axe);
+    return anim === rec.anim ? rec : { ...rec, anim };
+  };
+  if (!held) {
+    out.records = look.records.map((/** @type {any} */ rec) => carry(rec, look.weapon === 'axe'));
+    return out;
+  }
   out.weapon = held;   // a class sword or axe in its own grey, as the class looks draw it
-  // a weapon swings its own kind's swing in the class's attack records, whose canvases hold both (tools/forgeCanvas.mjs)
+  // a weapon swings its own kind's swing in the class's attack records, whose canvases hold both (tools/forgeCanvas.mjs),
+  // and walks and stands in its own kind's carry
   const swing = swingOf(held);
-  out.records = look.records.map((/** @type {any} */ rec) => (/^attack_(axe|sword)$/.test(rec.anim) && rec.anim !== swing ? { ...rec, anim: swing } : rec));
+  out.records = look.records.map((/** @type {any} */ rec) => (/^attack_(axe|sword)$/.test(rec.anim) && rec.anim !== swing
+    ? { ...rec, anim: swing } : carry(rec, swing === 'attack_axe')));
   return out;
 }
 

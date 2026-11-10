@@ -27,14 +27,21 @@ BODY = ['male']    # the body posed (layers.py load_body): the woman's walk carr
 # weapon and elbow are left
 CARRY = [False]
 WEAPON_FIT = ('grip', 'haft', 'roll', 'slide', 'elbow_R')   # a fit's weapon and its arm, which the carry leaves
-# each body's carry (specs/carry.json): by animation, view and keyed frame, the fist and the weapon's line toward its
-# head or point, in body space, and how many degrees the shoulder drops under the weight. Fitted to the class sprites
-# that carry a sword or an axe (482, 481, 488, 487, 399): where each frame shows the fist and the weapon's line, and
-# how short the line is drawn as it turns toward the eye. One carry serves every weapon, as the body's arm is drawn
-# once for all of them
+# each body's carries (specs/carry.json): by animation, view and keyed frame, the fist and the weapon's line toward its
+# head or point, in body space, and how many degrees the shoulder drops under the weight. Each is fitted to its own
+# class sprites: where each frame shows the fist and the weapon's line, and how short the line is drawn as it turns
+# toward the eye. The walk and the idle carry a sword (482, 481); their twins carry an axe (488, 487) or the guard's
+# (399), each an animation of its own, as the body draws its arm once in each (`CARRY_TWINS`)
 CARRIED = {}
 CARRY_PATH = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'carry.json')]
 CARRY_POLE = {'walk': (-1.0, 0.3, -0.5), 'idle': (-1.0, 0.6, -0.3)}   # the elbow's pole
+CARRY_TWINS = {'walk_axe': ('walk', '_axe'), 'idle_axe': ('idle', '_axe'), 'walk_guard': ('walk', '_guard'),
+               'idle_guard': ('idle', '_guard')}
+CARRY_OF = ['']   # the carry the walk and the idle hold now: the sword's, or a twin's ('_axe', '_guard')
+# the most degrees the collarbone turns forward and up or down to bring a carry's wrist within the arm's reach
+# (`reach_out`), and the turns tried
+REACH_TURN = 25.0
+REACH_STEPS = tuple(REACH_TURN * i / 10 for i in range(-10, 11))
 EDGE_DOWN = (0.0, -0.05, -1.0)   # the blade's edge, an axe's bit, toward the ground
 
 
@@ -48,14 +55,45 @@ def carried(anim, view, frame):
 
 
 def shoulder_drop(anim, view, frame):
-    """The degrees the weapon's shoulder drops in the carry, else none."""
-    return carried(anim, view, frame)[2] if CARRY[0] and WEAPON[0] != 'staff' else 0.0
+    """The degrees the weapon's shoulder drops in the carry held now (`CARRY_OF`), else none."""
+    return carried(anim + CARRY_OF[0], view, frame)[2] if CARRY[0] and WEAPON[0] != 'staff' else 0.0
 
 
 def carry_at(pose, anim, view, frame):
-    """The weapon held in the carry (`carried`): its edge down, the arm solved to the fist."""
-    fist, line, _ = carried(anim, view, frame)
+    """The weapon held in the carry held now (`carried`, `CARRY_OF`): its edge down, the shoulder brought forward
+    where the fist lies past the arm's reach (`reach_out`), the arm solved to the fist."""
+    fist, line, _ = carried(anim + CARRY_OF[0], view, frame)
+    reach_out(pose, 'R', fist, line)
     return axe_at(pose, fist, line, EDGE_DOWN, pole_r=CARRY_POLE[anim])
+
+
+def reach_out(pose, side, fist, line):
+    """Bring `side`'s shoulder forward toward its wrist where a fist at `fist` closed on a haft along `line` (body space)
+    puts the wrist past the straight arm's reach (`grip`): the collarbone turned forward and up or down, the least
+    turn that brings the wrist within reach, each at most `REACH_TURN` degrees; else the turn that brings it nearest."""
+    from rig import reach
+    R = root_matrix(pose)
+    at, haft = R @ Vector(fist), (R.to_3x3() @ Vector(line)).normalized()
+    clav = f'clav_{side}'
+    most = reach(side)
+
+    def over():
+        shoulder = pose.world()[f'uarm_{side}'].translation
+        k = at - shoulder
+        k = (k - k.project(haft)).normalized()
+        return (at - k * FIST - shoulder).length - most
+    if over() <= 0.0:
+        return
+    base = pose.rot.get(clav, (0.0, 0.0, 0.0))
+    best = None
+    for x in REACH_STEPS:   # its drop (Y) is the carry's own
+        for z in REACH_STEPS:
+            pose.rot[clav] = (base[0] + x, base[1], base[2] + z)
+            o = over()
+            score = (0, x * x + z * z) if o <= 0.0 else (1, o)
+            if best is None or score < best[0]:
+                best = (score, (base[0] + x, base[1], base[2] + z))
+    pose.rot[clav] = best[1]
 
 
 # a record whose frames run in another order than the keys': (anim, view) -> the keyed frame each of its frames takes
@@ -838,9 +876,23 @@ ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow,
          'fallen_bow': fallen_bow}
 
 
+def _carry_twin(base, carry):
+    """A carry's twin of the walk or the idle (`CARRY_TWINS`): the same steps, the weapon in its own carry."""
+    def move(frame, view, yaw):
+        CARRY_OF[0] = carry
+        try:
+            return ANIMS[base](frame, view, yaw)
+        finally:
+            CARRY_OF[0] = ''
+    return move
+
+
+ANIMS.update({twin: _carry_twin(base, carry) for twin, (base, carry) in CARRY_TWINS.items()})
+
+
 # which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's
 FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'spell': 'R', 'parry': 'R', 'warcry': 'R',
-         'breathe': 'R', **dict.fromkeys(AT_REST, 'L')}
+         'breathe': 'R', **dict.fromkeys(AT_REST, 'L'), **dict.fromkeys(CARRY_TWINS, 'R')}
 # where Daggerfall's mages light their staff's knob (TEXTURE.486 the man's, 485 the woman's): in the attack, the idle
 # and the spell, and the woman as she walks too; never hurt
 KNOB_LIT = {'male': ('attack', 'idle', 'spell'), 'female': ('walk', 'attack', 'idle', 'spell')}
@@ -849,7 +901,7 @@ KNOB_LIT = {'male': ('attack', 'idle', 'spell'), 'female': ('walk', 'attack', 'i
 def pose_for(anim, frame, view, yaw, adj=None):
     """A frame's pose and gear. An animation at rest (`AT_REST`) takes the fit and the keys of the one it rests in."""
     global _adj
-    base = AT_REST.get(anim, anim)
+    base = AT_REST.get(anim) or CARRY_TWINS.get(anim, (anim,))[0]
     _adj = adj if adj is not None else FIT.get(f'{base}:{view}:{frame}', {})
     if CARRY[0] and base in ('walk', 'idle') or base != anim:
         _adj = {k: v for k, v in _adj.items() if k not in WEAPON_FIT}

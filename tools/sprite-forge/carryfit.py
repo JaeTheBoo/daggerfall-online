@@ -3,7 +3,8 @@
     python -I tools/sprite-forge/carryfit.py --refs /tmp/forge-ref-{archive}.json --marks /tmp/carry-marks.json
 
 `--refs` names each archive's reference (reference.mjs, outside the repo): the sword's archives 482 and 481 and the
-axe's 488, 487 and 399. Each walk and idle frame is marked where it shows the fist and the weapon's far end: first where
+axe's 488, 487 and 399. Each carry is fitted to its own archives (`ARCHIVES`): the sword's walk and idle, and their
+twins the axe's and the guard's (poses.py `CARRY_TWINS`). Each walk and idle frame is marked where it shows the fist and the weapon's far end: first where
 the archive's own fit holds its weapon (`<archive>-fit.json`), then where `--marks` says (outside the repo too: it
 reads Daggerfall's frames). A mark gives the `fist` and the `far` end in canvas pixels, or the `butt` where only the
 end behind the fist shows; `hidden` where the fist is behind the body, `noangle` where the weapon points at the eye.
@@ -12,7 +13,8 @@ The line is fitted to the weapon's texels between the marks: none skin, teal or 
 Each body's keyed frame is then fitted in body space, its fist, its line and its shoulder's drop. One fist and line
 first, for all five views, which sets the depth no view shows; then each view's own, near it, so its fist and line lie
 on Daggerfall's on screen and the line is as short as Daggerfall draws it, turned toward the eye. The weapon is kept
-clear of the hips and legs and the fist within the arm's reach. Writes specs/carry.json and prints each frame's misses."""
+clear of the hips and legs and the wrist within the arm's reach, the collarbone turned as far as it may to bring it
+(poses.py `reach_out`). Writes specs/carry.json and prints each frame's misses."""
 import argparse
 import json
 import math
@@ -36,11 +38,11 @@ from rig import reach  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECS = os.path.join(HERE, 'specs')
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-ARCHIVES = {'male': ('482', '488', '399'), 'female': ('481', '487')}   # the sword's and the axe's carriers
+# each body's carries and the archives each is fitted to: the sword's (the walk and the idle), the axe's and the guard's
+ARCHIVES = {'male': {'': ('482',), '_axe': ('488',), '_guard': ('399',)}, 'female': {'': ('481',), '_axe': ('487',)}}
 SWORDS = ('482', '481')
 FAR, BUTT = 1.0, -0.2   # the weapon's span either side of the fist kept clear of the body: the sword's
 DROP = 14.0   # the most degrees the weapon's shoulder drops
-ARM = 0.985   # the most of the arm's reach the fist is held at, the elbow a little bent
 START = {'walk': (-0.35, -0.16, 0.86, -0.10, -1.0, 0.02), 'idle': (-0.30, -0.28, 0.86, -0.18, -1.0, 0.13)}   # fist, line
 E = math.radians(stage.ELEVATION)
 UP = np.array([0.0, math.sin(E), math.cos(E)])
@@ -155,18 +157,19 @@ def capsule(q, a, b, r):
     return max(0.0, r + 0.02 - np.linalg.norm(q - (a + ab * t)))
 
 
-def fit_body(body, marks, refs, index, report):
-    """`body`'s carry: by animation, view and keyed frame, the fist, the line and the shoulder's drop."""
+def fit_body(body, marks, refs, index, report, archives, twin=''):
+    """`body`'s carry fitted to `archives`: by animation (its `twin`'s, poses.py `CARRY_TWINS`), view and keyed frame,
+    the fist, the line and the shoulder's drop."""
     _, per = layers.load_body(body)
     poses.CARRY[0] = True
     k_px = 62.0 * shape.SHAPE['scale']
-    most = reach('R') + poses.FIST
+    most = reach('R')
     out = {}
     for anim, n in (('walk', 4), ('idle', 1)):
         root_y = index['bodies'][body]['anims'][anim]['root'][1]
         sole = soles(body, anim, index)
         seen = {}   # (view, keyed frame) -> the frames that show it: a look plays its walk's keyed frames in order
-        for a in ARCHIVES[body]:
+        for a in archives:
             spec = json.load(open(os.path.join(SPECS, f'{a}.json')))
             whole = sorted(m['len'] for m in marks[a].values() if m['view'] in (1, 2) and m['len'] and not m['hidden'])
             for r, rec in enumerate(spec['records']):
@@ -187,7 +190,14 @@ def fit_body(body, marks, refs, index, report):
                     poses.carried = lambda a_, v_, k_, d=drop: ((-0.35, -0.16, 0.86), (0.0, -1.0, 0.0), d)
                     p, _ = layers.pose(anim, key, v, per, 'sword')
                     W = p.world()
-                    shoulders[(v, key, drop)] = np.array(W['uarm_R'].translation)
+                    # every place the collarbone's turns put the shoulder (poses.py `reach_out`), the stance's first
+                    base = p.rot.get('clav_R', (0.0, 0.0, 0.0))
+                    grid = [np.array(W['uarm_R'].translation)]
+                    for x in poses.REACH_STEPS:
+                        for z in poses.REACH_STEPS:
+                            p.rot['clav_R'] = (base[0] + x, base[1], base[2] + z)
+                            grid.append(np.array(p.world()['uarm_R'].translation))
+                    shoulders[(v, key, drop)] = np.array(grid)
                     if not drop:
                         stood[(v, key)] = (np.array(poses.root_matrix(p)), {j: np.array(m.translation) for j, m in W.items()})
         poses.carried = real
@@ -231,7 +241,10 @@ def fit_body(body, marks, refs, index, report):
                              + [max(0.0, r + 0.02 - np.linalg.norm(q - c)) for c, r in hips]
                              + [capsule(q, J['spine'], J['neck'], 0.15)])
                 out_.append(inside * 300)
-            out_.append(max(0.0, np.linalg.norm(f_w - shoulder) - most * ARM) * 400)
+            k = f_w - shoulder[0]   # the wrist as the fist closes on the line (poses.py `grip`), within the reach of
+            k = k - d_w * (k @ d_w) / (d_w @ d_w)   # one of the shoulder's places
+            wrist = f_w - k / max(np.linalg.norm(k), 1e-6) * poses.FIST
+            out_.append(max(0.0, np.linalg.norm(wrist - shoulder, axis=1).min() - most) * 400)
             return out_
 
         table = [[None] * n for _ in range(5)]
@@ -243,7 +256,7 @@ def fit_body(body, marks, refs, index, report):
                 res = [(np.linalg.norm(x[3:]) - 1) * 50] + list((fist - start[:3]) * 2)
                 for v in range(5):
                     R, J = stood[(v, key)]
-                    res += misses(R, fist, line, seen.get((v, key), [])) + clear(R, J, fist, line, J['uarm_R'])
+                    res += misses(R, fist, line, seen.get((v, key), [])) + clear(R, J, fist, line, shoulders[(v, key, 0.0)])
                 return res
             got = least_squares(shared, start, loss='soft_l1', f_scale=3.0).x
             fist0, line0 = got[:3], got[3:] / np.linalg.norm(got[3:])
@@ -257,7 +270,11 @@ def fit_body(body, marks, refs, index, report):
                     return ([(np.linalg.norm(x[3:6]) - 1) * 50] + misses(R, fist, line, seen_)
                             + clear(R, J, fist, line, shoulder(drop)) + list((fist - fist0) * 8)
                             + list((line - line0) * 6) + [drop * 0.04, max(0.0, -drop) * 20, max(0.0, drop - DROP) * 20])
-                x = least_squares(own, np.concatenate([fist0, line0, [0.0]]), loss='soft_l1', f_scale=3.0).x
+                # from the shared fist, and from it nearer and further, its shoulder dropped half way: the best kept,
+                # as one start can settle in a fold of the reach and the clearance that misses Daggerfall's fist
+                starts = [np.concatenate([fist0 + np.array(d), line0, [drop]])
+                          for d in ((0, 0, 0), (0, -0.06, 0), (0, 0.06, 0), (0.05, 0, 0)) for drop in (0.0, DROP / 2)]
+                x = min((least_squares(own, x0, loss='soft_l1', f_scale=3.0) for x0 in starts), key=lambda r: r.cost).x
                 fist, line, drop = x[:3], x[3:6] / np.linalg.norm(x[3:6]), min(max(x[6], 0.0), DROP)
                 table[v][key] = {'fist': [round(float(c), 3) for c in fist], 'line': [round(float(c), 3) for c in line],
                                  'drop': round(float(drop), 1)}
@@ -271,7 +288,7 @@ def fit_body(body, marks, refs, index, report):
                     miss = at - o['fist']
                     if o['hidden'] and o['dir']:   # a fist behind the body misses by how far it lies off the line
                         miss = miss @ np.array([-o['dir'][1], o['dir'][0]])
-                    report.append((body, anim, v, key, o['archive'], float(np.linalg.norm(miss)), turn,
+                    report.append((body, anim + twin, v, key, o['archive'], float(np.linalg.norm(miss)), turn,
                                    float(np.linalg.norm(drawn)), o['hidden']))
         out[anim] = table
     return out
@@ -305,7 +322,7 @@ def main():
     given = json.load(open(args.marks)) if args.marks else {}
     index = json.load(open(layers.LOOKS))
     marks, refs = {}, {}
-    for a in (a for archives in ARCHIVES.values() for a in archives):
+    for a in (a for carries in ARCHIVES.values() for archives in carries.values() for a in archives):
         refs[a] = json.load(open(args.refs.format(archive=a)))
         rough = fitted_marks(a) | {key: dict(m, marked=True) for key, m in given.get(a, {}).items()}
         marks[a] = {}
@@ -313,14 +330,19 @@ def main():
             r, f = map(int, key.split('_'))
             marks[a][key] = dict(measure(refs[a], r, f, mark, a in SWORDS), view=r % 15 if r >= 15 else r)
     report = []
-    carry = {body: fit_body(body, marks, refs, index, report) for body in ARCHIVES}
+    carry = {body: {f'{anim}{twin}': table for twin, archives in carries.items()
+                    for anim, table in fit_body(body, marks, refs, index, report, archives, twin).items()}
+             for body, carries in ARCHIVES.items()}
     write(carry, args.out)
-    for body in ARCHIVES:
+    for archive in (a for carries in ARCHIVES.values() for archives in carries.values() for a in archives):
         for views, name in (((1, 2), 'the sides'), ((3,), 'the back sides'), ((0, 4), 'the front and back')):
-            rows = [x for x in report if x[0] == body and x[2] in views]
+            rows = [x for x in report if x[4] == archive and x[2] in views]
+            body = archive
             miss = np.array([x[5] for x in rows])
             turns = np.array([abs(x[6]) for x in rows if x[6] is not None and x[7] > 0.4])
-            print(f'{body}, {name}: fist {miss.mean():.2f} px on average, {(miss <= 2).sum()} of {len(miss)} within 2;'
+            far = max(rows, key=lambda x: x[5])
+            print(f'{body}, {name}: fist {miss.mean():.2f} px on average, {(miss <= 2).sum()} of {len(miss)} within 2'
+                  f' (at most {far[5]:.2f}, {far[1]} view {far[2]} frame {far[3]});'
                   f' line {turns.mean():.1f} degrees on average, {(turns <= 5).sum()} of {len(turns)} within 5')
     print(f'the carry -> {args.out}')
 
