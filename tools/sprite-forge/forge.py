@@ -98,6 +98,9 @@ class Fighter:
             if m is not None:
                 for ob in obs:
                     ob.matrix_world = m
+        for ob in self.axe:   # a staff's knob alight only where the frame lights it (poses.py `KNOB_LIT`)
+            if ob.name.startswith('staffglow'):
+                ob.hide_render = not (gear.get('axe') is not None and gear.get('glow'))
         spark = gear.get('spark')   # (where, its size): the one that size shown there, the others hidden
         for size, ob in enumerate(self.sparks, 1):
             ob.hide_render = not spark or spark[1] != size

@@ -37,8 +37,9 @@ import materials  # noqa: E402
 import model  # noqa: E402
 import bows  # noqa: E402
 from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow, build_metal_bow,  # noqa: E402
-                  build_axe, build_sparks, build_staff, build_sword, crossbow_at, crossbow_fallen,  # noqa: E402
-                  crossbow_frame, bow_fallen, build_weapon)
+                  build_axe, build_sparks, build_staff, build_sword, crossbow_at, crossbow_frame,  # noqa: E402
+                  build_weapon)
+from mathutils import Matrix  # noqa: E402
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
 import hair  # noqa: E402
@@ -161,7 +162,7 @@ SHEATH_LAYERS = sheaths.LAYERS
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 # rows under the ground in the work frame, by animation: a weapon a fallen body drops lies nearer the eye than the body
 # and lower on the screen, seen from behind most of all
-BELOW = {'death': 60, 'fallen': 60}
+BELOW = {'death': 60, 'fallen': 60, 'death_bow': 60, 'fallen_bow': 60}
 RAW = {'cloth': False, 'all': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), or
 # every layer ungraded (--raw), to measure a grade against
 # a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
@@ -190,8 +191,8 @@ def weapon_anims(weapon):
         return list(onehand.SHIELDED)
     if weapon == 'sword_l':
         return list(onehand.TWIN)
-    if weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:   # in hand at rest too, and let fall as any weapon is
-        return ['bow', *BOW_REST, 'death', 'fallen']
+    if weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:   # in hand at rest too, and let fall from the left hand
+        return ['bow', *BOW_REST]
     if weapon == 'bow':
         return ['bow']
     if weapon == 'spark':
@@ -673,12 +674,10 @@ def render(layer, anim, frame, view, per, tmp, names):
     p, gear = pose(anim, frame, view, per, layer.weapon)
     if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place; at rest, by its stock
         W = p.world()
-        held = (crossbow_frame(*gear['xbow']) if 'xbow' in gear else crossbow_fallen(gear['axe']) if 'axe' in gear
-                else crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation))
+        x = gear.get('xbow')
+        held = (x if isinstance(x, Matrix) else crossbow_frame(*x) if x else
+                crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation))
         gear = {k: v for k, v in gear.items() if k not in ('bow', 'nock', 'draw', 'arrow', 'xbow')} | {'axe': held}
-    elif layer.extras and 'axe' in gear:   # a bow let fall as any weapon is, its grip at the fist
-        lying = anim == 'fallen' or frame >= poses.DEATH_DROP
-        gear = {k: v for k, v in gear.items() if k != 'axe'} | {'bow': bow_fallen(gear['axe'], lying)}
     for ob in layer.obs:
         ob.hide_render = False
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
@@ -891,7 +890,7 @@ def main():
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
-                    'crimson', *playing.materials(), *beastfolk.materials_(), *hair.materials_(),
+                    'staffglow', 'crimson', *playing.materials(), *beastfolk.materials_(), *hair.materials_(),
                     *riding.horse.MATERIAL_OF.values()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':

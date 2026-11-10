@@ -186,6 +186,8 @@ class Cloud:
         for key, pcs in (('axe', self.axe), ('off', self.off), ('bow', self.bow)):
             if gear.get(key) is not None:
                 for pc in pcs:
+                    if pc[0].startswith('staffglow') and not gear.get('glow'):   # a staff's knob unlit
+                        continue
                     if key == 'bow':   # made straight, bent as far as the string is drawn
                         pc = pc[:4] + [shape.transform(pc[0], pc[1], self.S, draw=gear.get('draw', 0.0))]
                     put(pc, np.array(gear[key]), WEAPON_PIECE)

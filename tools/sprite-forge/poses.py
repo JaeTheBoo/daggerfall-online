@@ -595,7 +595,7 @@ def spell(frame, view, yaw):
 # The bow at rest: a bow or a crossbow in the left fist, the right hand empty, in the animations a carried weapon shows
 # in. Each is the animation it rests in (`AT_REST`), its arms changed, so the body draws them as animations of their own
 AT_REST = {'walk_bow': 'walk', 'idle_bow': 'idle', 'hurt_bow': 'hurt', 'parry_bow': 'parry', 'warcry_bow': 'warcry',
-           'breathe_bow': 'breathe'}
+           'breathe_bow': 'breathe', 'death_bow': 'death', 'fallen_bow': 'fallen'}
 # the left fist in body space as it walks, the forearm forward as a staff's is, swinging with the stride; and standing
 BOW_WALK = [(0.29, -0.30, 0.95), (0.29, -0.25, 0.96), (0.29, -0.19, 0.95), (0.29, -0.25, 0.96)]
 BOW_IDLE = (0.30, -0.24, 0.94)
@@ -646,6 +646,21 @@ def _captured_bow(name):
         p = captured(name, frame, yaw)
         return p, bow_in_left(p)
     return move
+
+
+def death_bow(frame, view, yaw):
+    """The death at rest: the bow in the left fist as the knees go, then let fall from the left hand, flat on the
+    ground past it, both hands open."""
+    p = captured('death', frame, yaw)
+    if frame < DEATH_DROP:
+        return p, bow_in_left(p)
+    from gear import bow_fallen, crossbow_fallen
+    m = dropped_by(p, 'L')
+    return p, {'bow': bow_fallen(m, True), 'xbow': crossbow_fallen(m), 'fist': {'L': False, 'R': False}}
+
+
+def fallen_bow(frame, view, yaw):
+    return death_bow(OWN['death'] - 1, view, yaw)
 
 
 # The forge's own animations, which Daggerfall has none of: each one's frame count. Each plays captured motion
@@ -779,12 +794,16 @@ def breathe(frame, view, yaw):
 ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow, 'spell': spell,
          'death': death, 'fallen': fallen, 'parry': parry, 'warcry': warcry, 'breathe': breathe,
          'walk_bow': walk_bow, 'idle_bow': idle_bow, 'hurt_bow': hurt_bow, 'parry_bow': _captured_bow('parry'),
-         'warcry_bow': _captured_bow('warcry'), 'breathe_bow': _captured_bow('breathe')}
+         'warcry_bow': _captured_bow('warcry'), 'breathe_bow': _captured_bow('breathe'), 'death_bow': death_bow,
+         'fallen_bow': fallen_bow}
 
 
 # which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's
 FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'spell': 'R', 'parry': 'R', 'warcry': 'R',
          'breathe': 'R', **dict.fromkeys(AT_REST, 'L')}
+# where Daggerfall's mages light their staff's knob (TEXTURE.486 the man's, 485 the woman's): in the attack, the idle
+# and the spell, and the woman as she walks too; never hurt
+KNOB_LIT = {'male': ('attack', 'idle', 'spell'), 'female': ('walk', 'attack', 'idle', 'spell')}
 
 
 def pose_for(anim, frame, view, yaw, adj=None):
@@ -797,6 +816,8 @@ def pose_for(anim, frame, view, yaw, adj=None):
     _gap[0] = 0.0
     pose, gear = ANIMS[anim](KEYS.get((base, view), range(frame + 1))[frame], view, yaw)
     _adj = {}
+    if WEAPON[0] == 'staff' and gear.get('axe') is not None:   # the class staff's knob alight, as Daggerfall's
+        gear['glow'] = anim in KNOB_LIT.get(BODY[0], ())
     gear['gap'] = _gap[0]
     gear.setdefault('fist', {s: s in FISTS.get(anim, '') for s in 'LR'})   # an animation may open a fist itself
     return pose, gear

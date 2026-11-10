@@ -142,16 +142,17 @@ const restIndex = (/** @type {string[]} */ bowAnims) => {
   };
 };
 
-test('FB7: a bow or a crossbow in hand is held at rest in the left fist: walk, idle, hurt and the own moves play their twins where the body draws it so, it falls with the body, the class weapon keeps its swing and the bow sheathed is not worn', () => {
-  const index = restIndex(['bow', 'death', 'fallen', ...REST]);
+test('FB7: a bow or a crossbow in hand is held at rest in the left fist: walk, idle, hurt and the own moves play their twins where the body draws it so, it falls from the left hand with the body, the class weapon keeps its swing and the bow sheathed is not worn', () => {
+  const index = restIndex(['bow', ...REST]);
   for (const right of [bow(130, 'Ebony'), createCrossbow({ material: 1 })]) {
     const held = right.templateIndex === 130 ? 'bow_long_ebony' : 'crossbow_steel';
     const look = dressedLook(482, Object.assign([], { [EQUIP_SLOTS.RightHand]: right }), { looks: index });
     assert.equal(look.bow, held);
     assert.deepEqual(look.records.map((/** @type {any} */ rec) => rec.anim), ['walk_bow', 'idle_bow', 'hurt_bow', 'attack_sword', 'bow']);
-    assert.deepEqual(look.own.map((/** @type {any} */ rec) => rec.anim), ['death', 'parry_bow']);
+    assert.deepEqual(look.own.map((/** @type {any} */ rec) => rec.anim), ['death_bow', 'parry_bow']);
     assert.ok(!look.gear.some((/** @type {string} */ layer) => layer.startsWith('sheath_bow_')), 'no bow sheathed while one is in hand');
-    for (const anim of [...REST, 'death', 'bow']) assert.equal(heldLayerOf(look, anim, index), held, anim);
+    for (const anim of [...REST, 'bow']) assert.equal(heldLayerOf(look, anim, index), held, anim);
+    assert.equal(heldLayerOf(look, 'death', index), 'sword', 'the plain death lets the class weapon fall');
     assert.equal(heldLayerOf(look, 'attack_sword', index), 'sword', 'the class weapon\'s swing');
     assert.deepEqual(layersOf(look, 'walk_bow', index), ['body', ...(held.startsWith('bow') ? ['quiver'] : []), held], 'the quiver stays');
     assert.deepEqual(layersOf(look, 'hurt_bow', index), ['body', held]);

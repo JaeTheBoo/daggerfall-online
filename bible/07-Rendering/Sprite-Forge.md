@@ -106,7 +106,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, an iron head and
   an iron ferrule, 2.05 m from foot to spike. The head is 486's walk (`staffs.py` `KNOB`): a collar, a neck flaring
   over the pole's top, an onion's dome 0.15 m across and a short spike. Its iron is the metal a metal staff is made
-  of (`bowmetal`), graded as a bow's metal is. Walking, the right fist holds it
+  of (`bowmetal`), graded as a bow's metal is. Where Daggerfall lights the knob, a ball of its pale yellow covers the
+  dome (`KNOB_GLOW`, `poses.py` `KNOB_LIT`): the man's in the attack, the idle and the spell, the woman's in her walk
+  too, and neither's when hurt. Walking, the right fist holds it
   0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
 - **A staff a metal.** Each metal's staff is the first-person forge's make (`staffs.py`), its work 1.6 times as
   big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
@@ -173,7 +175,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   them. Each keyed frame's fist and line are fitted in body space so the forge's fist and line match those marks on
   screen in every view, and the line is as short as Daggerfall draws it as it turns toward the eye. The depth no view
   shows is taken from all five views at once. The weapon is kept clear of the hips and legs and the fist within the
-  arm's reach.
+  arm's reach. Seen from ahead or behind, the fist is marked in the middle of the hand, where the grip runs through
+  it.
 - **The staff's poses.** The mage walks with the staff as a walking stick, upright in the right fist: planted ahead,
   passed, lifted and carried on (`STAFF_WALK`). Its foot stays level with the feet on screen, never lower. It stands
   planted in the idle and is thrown back in the hurt. The attack sweeps it in both fists, keyed per view as the
@@ -209,8 +212,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   fist swings with the stride (`BOW_WALK`, `BOW_IDLE`). The bow is upright, its foot a little ahead, clear of the leg,
   and its string toward the body (`BOW_UP`). The crossbow is held by its stock, pointing down and forward
   (`XBOW_AIM`). Hurt, the bow is flung out in the left fist and the empty right arm is flung out too. In the parry, the
-  war cry and the breathing it is held where the captured left hand is. Daggerfall's archers carry a sword between
-  shots; this is the owner's departure.
+  war cry and the breathing it is held where the captured left hand is. In the death it falls from the left hand and
+  lies flat past it (`death_bow`, `fallen_bow`). Daggerfall's archers carry a sword between shots; this is the owner's
+  departure.
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
   files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
   clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
@@ -404,8 +408,8 @@ under a hundredth of the swing. An axe held where the class swings a sword is sw
 drawn as the class looks draw it.
 
 A bow or a crossbow is held at rest in the left fist. The look's walk, idle and hurt records, and its parry, war cry
-and breathing, play their twins at rest (`forgeLayers.js` `AT_REST`) wherever the body draws that bow so. It falls
-with the body, and the class weapon keeps its swing in the attack.
+and breathing, play their twins at rest (`forgeLayers.js` `AT_REST`) wherever the body draws that bow so. Its death
+and its fall are twins too, the bow falling from the left hand. The class weapon keeps its swing in the attack.
 
 Each distinct look gets an archive pair when first asked (`dressedArchive`): its records at an even number past 70000
 (`forgeMoves.js` `DRESSED_ARCHIVE`), the forge's own moves at the odd one beside it. Its frames are composed when first
@@ -1153,9 +1157,9 @@ one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
 carry again (`specs/carry.json`). The marks file stays outside the repo. After the carry changes, draw every layer
 again in the walk and the idle on both bodies, and run `forgepoints.py --anims walk,idle`.
 
-`--anims walk_bow,idle_bow,hurt_bow,parry_bow,warcry_bow,breathe_bow` renders the bow at rest (`layers.py`
-`BOW_REST`). Its first run sets their cells, so it holds the body, every bow and crossbow and the quiver. Every
-piece a look may wear is drawn in them too, as in the walk.
+`--anims walk_bow,idle_bow,hurt_bow,parry_bow,warcry_bow,breathe_bow,death_bow,fallen_bow` renders the bow at rest
+(`layers.py` `BOW_REST`). Its first run sets their cells, so it holds the body, every bow and crossbow and the quiver.
+Every piece a look may wear is drawn in them too, as in the walk.
 
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
@@ -1289,13 +1293,13 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 ## Open
 
 - One carry serves the sword's archives and the axe's on each body, as the body's arm is drawn once. Where
-  Daggerfall's archives hold the fist apart, it lies between them: the woman archer's and the woman fighter's side
-  views hold it up to 9 px apart. Seen from ahead, Daggerfall's man hangs his fist up to 4 px lower than the arm
-  reaches.
-- Daggerfall lights its staff's knob: the man's in the idle, the woman's in every frame. The forge's head is iron in
-  every frame.
-- The death lets the weapon fall from the right fist. With a bow at rest in the left, the bow is in the right fist
-  for the first frames of the fall.
+  Daggerfall's archives hold the fist apart, it lies between them. The man's fist is within 2 px of Daggerfall's in
+  58 of 75 marked frames, at most 4.1 px off. The woman's is within 2 px in 31 of 50, at most 8.4 px off: her archer
+  and her fighter hold it that far apart in the three-quarter view.
+- A second carry for the axe's bodies would hold the fist within 2 px in 71 of the man's 75 frames and 47 of the
+  woman's 50. With the shoulder reaching 6% further forward, all 50 of hers are within 2 px. His fighter and guard
+  hold the fist 5 px apart in one side frame, so 3 of his stay 2.0 to 2.6 px off. Each carry is a body animation of
+  its own, so every layer drawn in the walk and the idle is drawn again for it.
 - A worn sword or great sword is the class sword's hilt in every metal, and a worn axe the class axe. Each metal's
   held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.

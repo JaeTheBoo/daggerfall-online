@@ -497,7 +497,33 @@ def build_staff(M, metal=None):
     rest_attr(me)
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    return [ob]
+    return [ob] if metal else [ob, _knob_glow()]
+
+
+# Daggerfall's mage's knob alight: a ball of its one pale yellow over the knob's dome, 0.16 m across (TEXTURE.486,
+# 485), shown where poses.py `KNOB_LIT` lights it
+KNOB_GLOW = (254, 255, 199)
+KNOB_GLOW_AT, KNOB_GLOW_R = STAFF_TOP + 0.045, 0.08
+
+
+def _knob_glow():
+    import bpy
+    import bows
+    m = materials.plain('staffglow', (0.0, 0.0, 0.0), rough=1.0, spec=0.0)
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Emission Color'].default_value = (*metals._linear(KNOB_GLOW), 1)
+    b.inputs['Emission Strength'].default_value = 1.0
+    v, q = bows.ball(np.array([0.0, 0.0, KNOB_GLOW_AT]), KNOB_GLOW_R, n=16)
+    me = bpy.data.meshes.new('staffglow')
+    me.from_pydata(np.asarray(v).tolist(), [], np.asarray(q).tolist())
+    me.materials.append(m)
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new('staffglow', me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.hide_render = True
+    return ob
 
 
 # the spell's spark in the casting hand, as Daggerfall's mage throws it: a star of light, and past the first frame its

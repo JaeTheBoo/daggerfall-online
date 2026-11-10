@@ -114,12 +114,13 @@ export function mountedAnims(body, looks = LOOKS) {
 /** The bow at rest (layers.py BOW_REST): each animation a carried weapon shows in, and its twin a look with a bow or a
  *  crossbow in hand plays instead - the bow in the left fist, the right hand empty (forgeDressed.js dressedLook). */
 export const AT_REST = Object.freeze({ walk: 'walk_bow', idle: 'idle_bow', hurt: 'hurt_bow', walk_staff: 'walk_bow',
-  idle_staff: 'idle_bow', hurt_staff: 'hurt_bow', parry: 'parry_bow', warcry: 'warcry_bow', breathe: 'breathe_bow' });
-/** Where a look's own bow is in hand outside the bow's frames: at rest, and let fall as any weapon is. */
-const BOW_HELD = new Set([...Object.values(AT_REST), 'death', 'fallen']);
+  idle_staff: 'idle_bow', hurt_staff: 'hurt_bow', parry: 'parry_bow', warcry: 'warcry_bow', breathe: 'breathe_bow',
+  death: 'death_bow', fallen: 'fallen_bow' });
+/** Where a look's own bow is in hand outside the bow's frames: at rest, and let fall from the left hand. */
+const BOW_HELD = new Set(Object.values(AT_REST));
 
 /** The layer a look holds in its hand in `anim`: the instrument in its playing, the bow in the bow's frames (a look's
- *  own bow at rest and in its fall too, where the body draws it there), else its staff or its weapon. */
+ *  own bow at rest and in its fall at rest too, where the body draws it there), else its staff or its weapon. */
 export function heldLayerOf(look, anim, looks = LOOKS) {
   const instrument = playingLayerOf(anim);
   if (instrument) return instrument;
@@ -328,7 +329,7 @@ export async function composeRecord(look, base, record, rec, key, strip, looks =
 }
 
 /** The forge's own moves that lie on the ground: the corpse marker stands their picture's bottom row on the floor. */
-const LAID = new Set(['death', 'fallen']);
+const LAID = new Set(['death', 'fallen', 'death_bow', 'fallen_bow']);
 
 /** The layer a look's feet are read off in `anim`: its bare body (a beast race's own, where the body draws it). */
 export function groundLayerOf(look, anim, looks = LOOKS) {
