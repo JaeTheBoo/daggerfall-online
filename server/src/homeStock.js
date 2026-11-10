@@ -4,7 +4,7 @@
 // judge's door and key (homeActs.js), and carries no save.
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
 import { STOCK_PATH, STOCK_WAIT_MS, STOCK_AT_RE, stockAskOf } from '../../src/net/realm/stockBook.js';
-import { stacks, stackKeyOf, countOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
+import { stacks, stackKeyOf, countOf, printOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
 import { judgeOn } from './homeActs.js';
 
 /**
@@ -64,4 +64,23 @@ export function stockAsksOf(arrivals, held, book, arrived) {
     out.push({ i: a.i, ask: { ...stockAskOf(a.it), ...at } });
   }
   return out;
+}
+
+/**
+ * A piece an offer says was sold to a counter (`sold`), as the home lets it go: what to give up (giveVerdict) and
+ * the record its worth is read from. A single piece is the home's own copy, never the page's. A stack is the kind the
+ * page describes (`it`), which must be the kind its key names and lawful; its worth is its kind's, at no price the
+ * page names. A sold piece goes nowhere: no shelf holds it after. Null when it is neither.
+ * @param {any} o @param {{ by: Map<string, any> }} held @param {(it: any) => boolean} lawful
+ */
+export function soldPiece(o, held, lawful) {
+  if (typeof o.uid === 'string') {
+    const mine = held.by.get(o.uid);
+    return mine ? { give: { uid: o.uid, print: printOf(mine) }, worthOf: mine } : null;
+  }
+  const it = o.it;
+  if (!it || typeof it !== 'object' || Array.isArray(it) || !stacks(it) || stackKeyOf(it) !== o.key || !lawful(it)) return null;
+  const kind = { ...it, stackCount: o.n };
+  delete kind.value;
+  return { give: { key: o.key, n: o.n }, worthOf: kind };
 }

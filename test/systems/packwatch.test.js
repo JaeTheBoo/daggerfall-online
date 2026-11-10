@@ -4,10 +4,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS } from '../../src/characters/weapons.js';
-import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
+import { ARROW_TEMPLATE, addGoldPieces } from '../../src/systems/inventory.js';
 import { stacks, placePieces } from '../../src/net/realm/pieceBook.js';
 import { setPackHome, packRead, packTold, packPut } from '../../src/systems/packWatch.js';
 import { standHome } from '../homeHarness.mjs';
+import { setGainHome } from '../../src/systems/gainGate.js';
+import { landSoldAt } from '../../src/systems/shopStock.js';
+import { itemWorth } from '../../src/systems/item/itemLaw.js';
+import { heldOf } from '../../src/net/realm/heldClock.js';
 import { pileFrom } from '../../src/systems/pileFrom.js';
 import { putStamp, putterOf, roomClaimId } from '../../src/systems/roomLoot.js';
 
@@ -34,9 +38,9 @@ async function stood(claims, items = [sword(), arrows(20)], o = {}) {
   const taken = [];
   setPackHome(session, entity, { later: () => {}, onTaken: (n) => taken.push(n) });
   /** The page's save sent as a checkpoint, the home's changes placed as realmHomeHost.js places them. */
-  const checkpoint = async () => {
+  const checkpoint = async (more = {}) => {
     const before = H.ws.frames.length;
-    const out = await H.checkpoint({ ...JSON.parse(H.home.held.save), items: entity.items, wagonItems: entity.wagonItems });
+    const out = await H.checkpoint({ ...JSON.parse(H.home.held.save), items: entity.items, wagonItems: entity.wagonItems, ...more });
     for (const f of H.ws.frames.slice(before)) if (f.t === 'own' && (f.x || f.b) && placePieces(entity, f)) packTold();
     return out;
   };
@@ -144,4 +148,39 @@ test('pack watch: a forged piece the watch never saw is still kept out of the sa
   assert.equal(save.items.length, 2, 'not in the home\'s save');
   assert.equal(entity.items.length, 2, 'and taken out of the pack by the change the home told');
   assert.deepEqual(home.held.flags, { 'item-piece': 1 });
+});
+
+test('pack watch: a sale at a counter is told as it is made - the home lets the piece go at once, and the sale\'s gold is paid out of its worth and no more', async () => {
+  const H = await stood('on');
+  const { entity, home } = H;
+  let q = 100;
+  /** @type {(() => void)[]} */
+  const timers = [];
+  const gain = async (/** @type {any[]} */ cs, sp = 0) => {
+    const n = ++q;
+    await H.send({ t: 'gain', q: n, cs, ...(sp > 0 ? { sp } : {}) });
+    const f = H.ws.frames.find((g) => g.t === 'gained' && g.q === n);
+    return f?.ok ? { ok: true, rs: f.rs } : { ok: false, why: f?.why ?? 'timeout' };
+  };
+  setGainHome({ gain }, entity, { later: (fn) => timers.push(fn) });
+  const settle = async () => {
+    for (let n = 0; n < 12; n++) await new Promise((r) => setImmediate(r));
+  };
+  // the counter's own order (scenes/worldModes.js doSell): the gold, the piece out of the pack, the sold piece's last stop
+  const his = entity.items[0];
+  const price = Math.floor(itemWorth(his) / 4);
+  addGoldPieces(entity, price, 'sale');
+  entity.items.splice(0, 1);
+  assert.equal(landSoldAt([], his, null), false, 'a sold piece goes nowhere');
+  await settle();
+  const book = heldOf(home.held.heldClock).cb;
+  assert.deepEqual([home._pieceBook(home.held).gv, book.rf, book.sr[0]], [[his.uid], price, itemWorth(his) - price]);
+  const kept = await H.checkpoint({ goldPieces: entity.goldPieces });
+  assert.deepEqual([kept.items.length, kept.goldPieces, home.held.flags ?? null], [1, 100 + price, null], 'the sale stands at his save');
+  // gold for a sale of nothing waits for a piece that never comes, and the save is held to the home's count
+  addGoldPieces(entity, 5000, 'sale');
+  await settle();
+  assert.equal(heldOf(home.held.heldClock).cb?.rf ?? 0, 0);
+  const cut = await H.checkpoint({ goldPieces: entity.goldPieces });
+  assert.deepEqual([cut.goldPieces, Object.keys(home.held.flags ?? {})], [100 + price, ['purse']]);
 });

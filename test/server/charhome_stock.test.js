@@ -11,6 +11,8 @@ import { stacks, stackKeyOf } from '../../src/net/realm/pieceBook.js';
 import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
+import { itemWorth } from '../../src/systems/item/itemLaw.js';
+import { heldOf } from '../../src/net/realm/heldClock.js';
 import { standHome } from '../homeHarness.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -19,8 +21,8 @@ const SHELF = { k: 'shelf', i: 1, bt: BUILDING_TYPES.Armorer };
 const COUNTER = { k: 'shelf', i: 0, bt: BUILDING_TYPES.GeneralStore };
 
 /** Two characters seated in one shop, their homes asking one stock. `down` makes the stock unreachable. */
-async function shop(claims = 'on') {
-  const A = await standHome(claims, { items: [] });
+async function shop(claims = 'on', items = /** @type {any[]} */ ([])) {
+  const A = await standHome(claims, { items });
   const B = await standHome(claims, { items: [] }, { beside: A, name: 'Brenna' });
   const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
   const at = { down: false, asks: 0 };
@@ -103,4 +105,41 @@ test('home stock: a stock that does not answer leaves the piece where it stands,
   assert.equal(L.A.home.held.flags ?? null, null);
   await L.A.send({ t: 'pack', q: 3, as: [{ i: U(2), k: 'find', it: { group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1 } }] });
   assert.deepEqual(Object.keys(L.A.home.held.flags ?? {}), ['log-item-find']);
+});
+
+test('home stock: a sale goes through the home - the sold piece is the seller\'s no more at once, and its worth is all the sale\'s gold is paid from', async () => {
+  const sword = { group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1 };
+  const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: ARROW_TEMPLATE, stackCount: n });
+  const A = await standHome('on', { items: [sword, arrows(40)], goldPieces: 100 });
+  const B = await standHome('on', { items: [] }, { beside: A, name: 'Brenna' });
+  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
+  A.env.GS_JUDGE_KEY = 'k'.repeat(32);
+  A.env.JUDGE = { fetch: async (/** @type {Request} */ req) => new Response(JSON.stringify((await stock.ask(await req.json())).body)) };
+  for (const X of [A, B]) await X.home._seat(SHOP, true);
+  const his = A.kept().items.find((/** @type {any} */ it) => !stacks(it));
+  const worth = itemWorth(his);
+  const K = stackKeyOf(arrows(1));
+  // a sale's gold with nothing sold waits, and gives the purse no room
+  await A.send({ t: 'gain', q: 1, cs: [{ i: U(1), k: 'sale', c: 50 }] });
+  assert.deepEqual(A.ws.last('gained').rs, [{ i: U(1), c: 0, why: 'wait' }]);
+  // he sells the sword and thirty arrows at the counter
+  await A.send({ t: 'pack', q: 2, of: [{ uid: his.uid, sold: 1 }, { key: K, n: 30, sold: 1, it: arrows(1) }] });
+  assert.equal(A.ws.last('packed').ok, true);
+  const room = worth + itemWorth(arrows(30));
+  assert.deepEqual(heldOf(A.home.held.heldClock).cb.sr[0], room);
+  // the sale's gold is paid up to their worth, and not a coin past it
+  await A.send({ t: 'gain', q: 3, cs: [{ i: U(1), k: 'sale', c: 50 }, { i: U(2), k: 'sale', c: room }] });
+  assert.deepEqual(A.ws.last('gained').rs, [{ i: U(1), c: 50 }, { i: U(2), c: 0, why: 'wait' }]);
+  const kept = await A.checkpoint({ ...A.kept(), items: [arrows(10)], goldPieces: 150 });
+  assert.deepEqual([kept.items.map((/** @type {any} */ it) => it.uid ?? it.stackCount), kept.goldPieces, A.home.held.flags ?? null], [[10], 150, null], 'the gold stands at his save, with no word');
+  // a page that still shows what it sold is held to what he has left
+  const forged = await A.checkpoint({ ...A.kept(), items: [his, arrows(40)], goldPieces: 150 });
+  assert.deepEqual(forged.items.map((/** @type {any} */ it) => it.uid ?? it.stackCount), [10]);
+  // a sold piece goes nowhere: no shelf holds it, and nobody else has it
+  await B.send({ t: 'roll', q: 1, s: [{ k: 'shelf', i: 0, bt: BUILDING_TYPES.Armorer }] });
+  assert.equal(B.ws.last('rolled').ls[0].some((/** @type {any} */ it) => it.uid === his.uid), false);
+  // a piece he never held gives no room
+  await A.send({ t: 'pack', q: 4, of: [{ uid: U(99), sold: 1 }, { key: K, n: 500, sold: 1, it: arrows(1) }] });
+  assert.equal(heldOf(A.home.held.heldClock).cb.sr[0], room - 50);
+  assert.deepEqual(Object.keys(A.home.held.flags ?? {}).sort(), ['item-piece', 'item-stack'], 'the forged save alone was counted');
 });

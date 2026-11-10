@@ -364,7 +364,7 @@ test('STOLEN-GOODS wired (worldModes.js, by source): both sale arms land a piece
   for (const [name, body] of [['the counter', sellArm], ['the keyed list', doSell]]) assert.doesNotMatch(body, /shelf\.items\.push\(/, `${name} pushes nothing onto the shelf`);
   // PIN MOVED (AUDIT UPDATE II B2): the sale arms land through shopStock.js landSoldAt, which is landSold's own door
   assert.match(wm, /landSoldAt \} from '\.\.\/systems\/shopStock\.js';/);
-  assert.match(readFileSync(new URL('../../src/systems/shopStock.js', import.meta.url), 'utf8'), /import \{ landSold \} from '\.\/stolenGoods\.js';[^\n]*\n[\s\S]*export function landSoldAt\(shelfItems, item, buildingType = null\) \{\n  if \(endlessArrowsAt\(buildingType\) && isShelfArrow\(item\)\) return false;\n  return landSold\(shelfItems, item\);\n\}/);
+  assert.match(readFileSync(new URL('../../src/systems/shopStock.js', import.meta.url), 'utf8'), /import \{ landSold \} from '\.\/stolenGoods\.js';[^\n]*\n[\s\S]*export function landSoldAt\(shelfItems, item, buildingType = null\) \{\n[\s\S]*?const landed = landSoldOn\(shelfItems, item, buildingType\);[\s\S]*?\nfunction landSoldOn\(shelfItems, item, buildingType\) \{\n  if \(endlessArrowsAt\(buildingType\) && isShelfArrow\(item\)\) return false;\n  return landSold\(shelfItems, item\);\n\}/);
   const shelfArm = wm.slice(wm.indexOf('function openShelf'), wm.indexOf('function openMerchantSell'));
   // PIN MOVED (AUDIT S1): each target hands over the owner's keeping, taken as the window opens - the one Set the mark and
   // the theft's own law (the shelf's tally, the cupboard's basket) read

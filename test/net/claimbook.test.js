@@ -5,6 +5,7 @@ import {
   claimVerdict,
   claimsWorked,
   purseMoved,
+  saleRoomed,
   CLAIM_KINDS,
   claimBookOf,
   claimValid,
@@ -147,7 +148,20 @@ test('claim book: a soft kind gives the purse room and pays no coin, and the pur
   assert.equal(purseMoved({ rf: 10, fv: ['a'] }, 10).book.fv[0], 'a', 'the rest of the book stands');
   // the kinds the game names: each has a cap for a new character, and the soft ones are the ones own gold can come back through
   for (const [k, rule] of Object.entries(CLAIM_KINDS)) assert.ok(rule.cap(1, {}) > 0, k);
-  assert.deepEqual(Object.keys(CLAIM_KINDS).filter((k) => CLAIM_KINDS[k].soft).sort(), ['sale', 'start', 'take', 'wager']);
+  assert.deepEqual(Object.keys(CLAIM_KINDS).filter((k) => CLAIM_KINDS[k].soft).sort(), ['sale', 'start', 'take', 'trade', 'wager']);
+  // a sale is paid out of the room its sold pieces gave, for a short while: with none it waits, and the book stands
+  const sold = saleRoomed(null, 400, 1000);
+  const at = { level: 3, seconds: 1010 };
+  const ask = (/** @type {any} */ book, /** @type {number} */ n, /** @type {number} */ c, /** @type {any} */ o = at) => claimVerdict(book, { i: id(n), k: 'sale', c }, o);
+  assert.deepEqual([ask(null, 5, 300).why, ask(null, 5, 300).c, ask(null, 5, 300).book], ['wait', 0, null]);
+  const first = ask(sold, 5, 300);
+  assert.deepEqual([first.c, first.why, first.book.sr], [300, undefined, [100, 1060]]);
+  assert.deepEqual([ask(first.book, 6, 101).why, ask(first.book, 6, 100).c, ask(first.book, 6, 100).book.sr], ['wait', 100, undefined]);
+  assert.equal(ask(sold, 7, 300, { level: 3, seconds: 1060 }).why, 'wait', 'room that lapsed is gone');
+  // where the home only watches: the first ask waits, the next is paid whole and counted
+  assert.deepEqual([ask(null, 8, 300, { ...at, log: true }).why, ask(null, 8, 300, { ...at, log: true, waited: new Set([id(8)]) })].map((v) => (typeof v === 'string' ? v : [v.c, v.why])), ['wait', [300, 'room']]);
+  const worked = claimsWorked({ ...newHeld(), seconds: 1010 }, null, [{ i: id(9), k: 'sale', c: 50 }], { level: 3 });
+  assert.deepEqual([worked.rs, worked.flags, worked.al], [[{ i: id(9), c: 0, why: 'wait' }], null, 0], 'a wait is no finding and gives no room');
 });
 
 test('claim book: a frame and its claims are held to their shapes, and flags to their bounds', () => {

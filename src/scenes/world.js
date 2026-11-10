@@ -8943,7 +8943,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     level: () => playerEntity.level ?? 1,
     gold: () => totalGoldAmount(playerEntity),
     pay: (n) => { deductGold(playerEntity, n); surfacePlayer(); },
-    credit: (n, kind = 'sale') => { addGold(playerEntity, n, kind); surfacePlayer(); },
+    credit: (n, kind = 'trade') => { addGold(playerEntity, n, kind); surfacePlayer(); },
     say: (text, s) => townTalk.say(text, s),
     mid: (text, s) => setMidScreenText(text, s),
     notorietyOf: (crown) => naval?.notorietyOf?.(crown) ?? 0,
@@ -9182,8 +9182,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT SHIPYARDS L1-3: a sale the pack cannot carry as coin is paid as a letter of credit - the trade window's test
     // on the live pack and ceiling (sellProceeds), the letter at the front of the pack as the counter puts one
     credit: (n) => {
-      if (sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit') goldEarned(playerEntity, n, 'sale');
-      else addGold(playerEntity, n, 'sale');
+      if (sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit') goldEarned(playerEntity, n, 'trade');
+      else addGold(playerEntity, n, 'trade');
       surfacePlayer();
     },
     canCarry: (item) => planTake(item, { bag: (playerEntity.items ??= []), entity: playerEntity, dryRun: true }).ok,   // AUDIT SHIPYARDS L1-4: the counter's carry gate

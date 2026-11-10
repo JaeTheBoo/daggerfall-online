@@ -191,6 +191,14 @@ const mintQuiver = (n) => mintCondition(setItemFields({ ...createWeapon(ARROW_TE
  *  a sale and the buy-back stood the quiver again. `buildingType` the counter's shop, null for any other shelf.
  *  Answers landSold's word: whether the piece is on the shelf. */
 export function landSoldAt(shelfItems, item, buildingType = null) {
+  const count = Math.max(1, Math.trunc(item?.stackCount ?? 1));
+  const landed = landSoldOn(shelfItems, item, buildingType);
+  // on a realm page the sale is the server's to settle: the piece leaves the seller's home, and its worth is the
+  // room the sale's gold is paid from (packWatch.js packSold)
+  packSold(item, count);
+  return landed;
+}
+function landSoldOn(shelfItems, item, buildingType) {
   if (endlessArrowsAt(buildingType) && isShelfArrow(item)) return false;
   return landSold(shelfItems, item);
 }
@@ -336,6 +344,7 @@ import {
 } from './survival/items.js'; // SURV2: the general store's provisions shelf   // REST2: and online the Campfire alone, the arc Off
 import { sharedClockOn } from './worldTick.js';
 import { stockFor, stockStale } from './stockLists.js';
+import { packSold } from './packWatch.js';
 import { healingShelfCount, mintHealingPotion } from './healingSupply.js'; // POTION-COMMON: the shelf's Potions of Healing
 import { survivalOn } from './survival/switch.js'; // SURV2: the one switch
 import { conditionBasedPricesOn, conditionCostBase } from './roleplayRealismItems/rriRealism.js'; // RRI2: the CalculateCost override's condition arm

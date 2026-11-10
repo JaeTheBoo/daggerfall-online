@@ -28,9 +28,9 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
-import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, roomGiven, goldOffered, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import { arrivalVerdict, powerVerdict, packSettled, piecesOf, packFrameOk, giveVerdict, offerVerdict, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
-import { lawfulItem } from '../../src/systems/item/itemLaw.js';
+import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
   applyChange,
@@ -49,7 +49,7 @@ import {
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
-import { askStock, stockAsksOf } from './homeStock.js';
+import { askStock, stockAsksOf, soldPiece } from './homeStock.js';
 import { stockFrameOk } from '../../src/net/realm/stockBook.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
@@ -480,6 +480,8 @@ export class Character {
     this.acts = new ActGate();
     /** the gains of the last minute */
     this.gains = new ActGate(GAINS_PER_MINUTE);
+    /** The sales that waited once for their pieces (claimBook.js claimVerdict), by their claim's id. @type {Set<string>} */
+    this.saleWaits = new Set();
     /** @type {string | null} the save text as storage last took it: a gain writes no save while this is the save held */
     this.keptText = null;
     /** @type {{ text: string | null, held: ReturnType<typeof piecesOf> | null }} the pieces of the save held, read once a save */
@@ -913,9 +915,17 @@ export class Character {
       // what the character put down for others, told as it did it: only what the home holds can be offered
       const hands = { by: new Map([...held.by, ...this.arrived]), counts: held.counts };
       let offeredGold = 0;
+      // what the character sold to a counter: its no more at once, its worth the room its sale's gold is paid from
+      let soldWorth = 0;
       for (const o of m.of ?? []) {
-        if (o.g === undefined) book = offerVerdict(book, hands, o).book;
-        else {
+        if (o.g === undefined) {
+          const offered = offerVerdict(book, hands, o);
+          book = offered.book;
+          const sold = offered.ok && o.sold === 1 ? soldPiece(o, hands, lawfulItem) : null;
+          if (!sold || !giveVerdict(book, sold.give).ok) continue;
+          book = giveVerdict(book, sold.give).book;
+          soldWorth += itemWorth(sold.worthOf);
+        } else {
           const n = Math.min(o.g, Math.max(0, this._goldHeld(h)));
           h.owned.pd = this._paidOut(h) + n;
           offeredGold += n;
@@ -978,11 +988,15 @@ export class Character {
         us.push({ i: u.i, ok: v.ok, ...(v.ok || !mine ? {} : { it: mine }) });
       }
       if (spoke.length) console.log(`gains: ${h.id} ${mode} pieces: ${spoke.join(', ')}`);
-      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0;
+      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0;
       this._pieceBookSet(h, book);
       if (offeredGold > 0) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
         h.heldClock = { ...clock, cb: goldOffered(clock.cb ?? null, offeredGold) };
+      }
+      if (soldWorth > 0) {
+        const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
+        h.heldClock = { ...clock, cb: saleRoomed(clock.cb ?? null, soldWorth, clock.seconds ?? 0) };
       }
       h.flags = flags;
       if (moved) {
@@ -1066,7 +1080,10 @@ export class Character {
       const o = h.owned;
       const lv = this._fieldsOf(h).level;
       const level = Number.isSafeInteger(lv) && /** @type {number} */ (lv) >= 1 ? /** @type {number} */ (lv) : 1;
-      const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log' });
+      const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
+      // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid
+      if (this.saleWaits.size > 512) this.saleWaits.clear();
+      for (const r of w.rs) if (r.why === 'wait') this.saleWaits.add(r.i);
       // gold another character put down for this one: that character's home gives it up, once, and it is paid whole
       for (const c of m.cs.filter((/** @type {any} */ x) => x.k === 'pile')) {
         const before = (w.held.cb?.ri ?? []).find((/** @type {any} */ e) => e[0] === c.i);

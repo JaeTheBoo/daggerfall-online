@@ -29,7 +29,7 @@ export const PACK_WAIT_TRIES = 72;
 
 /**
  * @type {{ session: any, entity: any, known: Set<string>, prints: Map<string, string>, counts: Map<string, number>,
- *   asked: WeakSet<object>, waits: WeakMap<object, { tries: number, next: number }>,
+ *   asked: WeakSet<object>, waits: WeakMap<object, { tries: number, next: number }>, released: Set<string>,
  *   stackWaits: Map<string, { tries: number, next: number }>, busy: boolean, off: boolean, reads: number,
  *   later: (fn: () => void, ms: number) => unknown, rand: () => number, onTaken: ((n: number) => void) | null } | null}
  */
@@ -42,7 +42,8 @@ const waitFor = (fn, ms) => {
 };
 
 /** What the player put down for others since the last read (packPut): told to the home with the next frame.
- *  @type {{ uid?: string, key?: string, n?: number, g?: number }[]} */
+ *  A piece sold to a counter says so (`sold`), with its kind for a stack (`it`).
+ *  @type {{ uid?: string, key?: string, n?: number, g?: number, sold?: 1, it?: any }[]} */
 let offers = [];
 
 /**
@@ -58,7 +59,26 @@ export function packPut(item, n) {
     goldPlaced(-count);
   } else if (isPurse(item)) return;
   else if (stacks(item)) offers.push({ key: stackKeyOf(item), n: count });
-  else if (typeof item.uid === 'string' && PIECE_UID_RE.test(item.uid)) offers.push({ uid: item.uid });
+  else if (typeof item.uid === 'string' && PIECE_UID_RE.test(item.uid)) {
+    offers.push({ uid: item.uid });
+    watch.released.add(item.uid);
+  }
+  void packRead();
+}
+
+/**
+ * `n` of `item` just sold to a counter: told to the home at once, which lets the piece go and gives the sale's
+ * gold its room (claimBook.js saleRoomed). A sold piece goes nowhere, so no shelf is named.
+ * @param {any} item @param {number} [n]
+ */
+export function packSold(item, n) {
+  if (!watch || watch.off || !item || typeof item !== 'object' || isPurse(item)) return;
+  const count = Number.isSafeInteger(n) && /** @type {number} */ (n) > 0 ? /** @type {number} */ (n) : countOf(item);
+  if (stacks(item)) offers.push({ key: stackKeyOf(item), n: count, sold: 1, it: { ...item, stackCount: 1 } });
+  else if (typeof item.uid === 'string' && PIECE_UID_RE.test(item.uid)) {
+    offers.push({ uid: item.uid, sold: 1 });
+    watch.released.add(item.uid);
+  } else return;
   void packRead();
 }
 
@@ -106,6 +126,7 @@ export function setPackHome(session, entity = null, { later = waitFor, rand = Ma
           prints: new Map(),
           counts: new Map(),
           asked: new WeakSet(),
+          released: new Set(),
           waits: new WeakMap(),
           stackWaits: new Map(),
           busy: false,
@@ -184,6 +205,8 @@ export async function packRead() {
   const asks = new Map();
   /** @type {Map<string, { n: number, it: any }>} */
   const now = new Map();
+  /** @type {Set<string>} the ids the lists hold this read */
+  const here = new Set();
   for (const list of listsOf(w.entity))
     for (const it of list) {
       if (!it || typeof it !== 'object' || isPurse(it)) continue;
@@ -194,6 +217,7 @@ export async function packRead() {
         continue;
       }
       const uid = uidOf(it);
+      if (uid) here.add(uid);
       if (!uid || !w.known.has(uid)) {
         if (w.asked.has(it) || as.length >= ARRIVALS_MAX || (w.waits.get(it)?.next ?? 0) > w.reads) continue;
         const i = idOf(w.rand);
@@ -220,6 +244,13 @@ export async function packRead() {
     }
   }
   for (const k of w.counts.keys()) if (!now.has(k)) w.counts.delete(k);
+  // a piece put down or sold that has left the lists is held no more: if it comes back, it is asked for
+  for (const uid of w.released) {
+    if (here.has(uid)) continue;
+    w.released.delete(uid);
+    w.known.delete(uid);
+    w.prints.delete(uid);
+  }
   const of = offers.splice(0, ARRIVALS_MAX);
   if (!as.length && !us.length && !of.length) return 0;
   w.busy = true;
