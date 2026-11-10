@@ -205,8 +205,8 @@
   {
     "name": "PROF2-23-smelt-from-nothing",
     "file": "server-account/src/professions.js",
-    "old": "      WHERE ${held.join(' AND ')}\n",
-    "new": "      WHERE 1\n",
+    "old": "      WHERE ${held.join(' AND ')}${sv.held}\n        AND COALESCE((SELECT SUM(qty)",
+    "new": "      WHERE 1${sv.held}\n        AND COALESCE((SELECT SUM(qty)",
     "tests": [
       "test/net/prof2_service.test.js"
     ]

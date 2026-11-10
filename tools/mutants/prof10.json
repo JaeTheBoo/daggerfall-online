@@ -954,8 +954,8 @@
   {
     "name": "PROF10-door-cracked-unposted",
     "file": "src/net/accountClient.js",
-    "old": ", ...(cracked === true ? { cracked: true } : {}), mint: MINT_VERSION }),",
-    "new": ", mint: MINT_VERSION }),",
+    "old": ", ...(cracked === true ? { cracked: true } : {}), mint: MINT_VERSION, ...stationWord(st) }),",
+    "new": ", mint: MINT_VERSION, ...stationWord(st) }),",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]
@@ -982,8 +982,8 @@
   {
     "name": "PROF10-book-cracked-unasked",
     "file": "src/net/profBook.js",
-    "old": "Number.isSafeInteger(w.seat) ? w.seat : null, w.cracked === true)), key);",
-    "new": "Number.isSafeInteger(w.seat) ? w.seat : null, false)), key);",
+    "old": "Number.isSafeInteger(w.seat) ? w.seat : null, w.cracked === true, st)), key);",
+    "new": "Number.isSafeInteger(w.seat) ? w.seat : null, false, st)), key);",
     "tests": [
       "test/systems/prof10_client.test.js"
     ]

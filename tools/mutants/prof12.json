@@ -1239,8 +1239,8 @@
   {
     "name": "PROF12-book-brew-no-seat",
     "file": "src/net/profBook.js",
-    "old": "      ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null)",
-    "new": "      ? door.brew(w.character, w.recipe, w.keys, w.rid, null)",
+    "old": "      ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null, st)",
+    "new": "      ? door.brew(w.character, w.recipe, w.keys, w.rid, null, st)",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1405,8 +1405,8 @@
   {
     "name": "PROF12-client-route",
     "file": "src/net/accountClient.js",
-    "old": "post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }) })",
-    "new": "post('/v1/prof/brew', { character, potion, keys, rid })",
+    "old": "post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }), ...stationWord(st) })",
+    "new": "post('/v1/prof/brew', { character, potion, keys, rid, ...stationWord(st) })",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1842,8 +1842,8 @@
   {
     "name": "PROF-541-B2-seq-wire",
     "file": "server-account/src/index.js",
-    "old": "...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}) }, PROF_STATUS",
-    "new": "...({}) }, PROF_STATUS",
+    "old": "...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS",
+    "new": "...({}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
@@ -1879,8 +1879,8 @@
   {
     "name": "PROF-541-B2-wire",
     "file": "src/net/accountClient.js",
-    "old": "post('/v1/prof/disenchant', { character, provenance, rid, ...(realm ? { realm } : {}) })",
-    "new": "post('/v1/prof/disenchant', { character, provenance, rid })",
+    "old": "post('/v1/prof/disenchant', { character, provenance, rid, ...(realm ? { realm } : {}), ...stationWord(st) })",
+    "new": "post('/v1/prof/disenchant', { character, provenance, rid, ...stationWord(st) })",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]

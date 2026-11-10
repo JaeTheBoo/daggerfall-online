@@ -29,8 +29,8 @@
   {
     "name": "HOMECHANGES-acting-cleared-before-the-write",
     "file": "server/src/characterHome.js",
-    "old": "    if (!job) return;\n    /** @type {Awaited<ReturnType<typeof askJudge>>} */",
-    "new": "    if (!job) return;\n    this.acting = null;\n    /** @type {Awaited<ReturnType<typeof askJudge>>} */",
+    "old": "    if (!job) return;\n    /** @type {Awaited<ReturnType<typeof askJudge>> | Awaited<ReturnType<typeof stationAnswer>>} */",
+    "new": "    if (!job) return;\n    this.acting = null;\n    /** @type {Awaited<ReturnType<typeof askJudge>> | Awaited<ReturnType<typeof stationAnswer>>} */",
     "tests": [
       "test/server/charhome_changes.test.js"
     ]

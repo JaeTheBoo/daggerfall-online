@@ -269,8 +269,8 @@
   {
     "name": "PROF3-svc-inputs-unheld",
     "file": "server-account/src/professions.js",
-    "old": "      WHERE ${held.join(' AND ')}`).bind(...binds),\n    // the pieces, each its provenance id",
-    "new": "      WHERE 1`).bind(...binds),\n    // the pieces, each its provenance id",
+    "old": "      WHERE ${held.join(' AND ')}${sv.held}`).bind(...binds),\n    // the pieces, each its provenance id",
+    "new": "      WHERE 1${sv.held}`).bind(...binds),\n    // the pieces, each its provenance id",
     "tests": [
       "test/net/prof3_service.test.js"
     ],
