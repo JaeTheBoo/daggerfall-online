@@ -93,6 +93,11 @@ sounds, models, data and words are DFO Online's own:
   looks from the player's records, so no repaint ships for them. The two left keep their numbers, which every row of
   their art carries. `test/tooling/doctrine.test.js` holds each row to its own exception's mark, so a new pack needs
   its own approval written here.
+
+  **THE FIFTH EXCEPTION - THE INTRO'S PREVIEW VIDEO, `media/dfo-intro-preview.mp4`** (the owner: "Video as sent").
+  The intro film rendered to video: 57 seconds at 960 x 540 and 12 frames a second, with the owner's theme. Its last
+  frames show the map the player's trace draws from the freeware's own picture of Tamriel, so it is a render of game
+  data. It stays out of `public/` and `src/assets/`, so no build or package ships it. That file only.
 - **Arena's data (TESA1).** The Elder Scrolls: Arena is freeware and not redistributable either. The player attaches
   their own ARENA folder (the owner) and the game keeps only the files it reads (`src/scenes/dataSource.js`
   `ARENA_FILES`), in the browser. Arena's formats are translated from OpenTESArena with constants byte-exact. Online,
