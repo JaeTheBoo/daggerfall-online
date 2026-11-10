@@ -39,7 +39,7 @@ const IRON_PLATE = 0x0200;
 const helm = { templateIndex: 107, material: IRON_PLATE };
 const hooded = { templateIndex: 154, material: 0, dye: 2, variant: 2 }, cloak = { templateIndex: 154, material: 0, dye: 2, variant: 0 };
 
-test('FH1: each race\'s ten faces on each body wear a style of that body and a colour; the Argonian\'s none; every style is worn; the styles are the forge\'s own', () => {
+test('HAIR1: each race\'s ten faces on each body wear a style of that body and a colour; the Argonian\'s none; every style is worn; the styles are the forge\'s own', () => {
   const py = /STYLES = \{'male': \(([^)]*)\), 'female': \(([^)]*)\)\}/.exec(HAIR_PY);
   assert.ok(py, 'hair.py STYLES');
   const names = (/** @type {string} */ list) => [...list.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
@@ -65,7 +65,7 @@ test('FH1: each race\'s ten faces on each body wear a style of that body and a c
   assert.equal(FACE_HAIR.male.argonian, undefined);
 });
 
-test('FH2: every colour a face wears has a ramp of its race\'s or its body\'s, sixteen colours darkest first', () => {
+test('HAIR2: every colour a face wears has a ramp of its race\'s or its body\'s, sixteen colours darkest first', () => {
   assert.equal(COLOURS.shares, 16);
   for (const body of ['male', 'female']) {
     for (const race of WITH_HAIR) {
@@ -86,7 +86,7 @@ test('FH2: every colour a face wears has a ramp of its race\'s or its body\'s, s
   assert.equal(hairRamp('male', 'nord', 'mauve'), null);
 });
 
-test('FH3: a face picks its style and colour, the same every time; a bald face, an Argonian, no race, no body: none', () => {
+test('HAIR3: a face picks its style and colour, the same every time; a bald face, an Argonian, no race, no body: none', () => {
   assert.deepEqual(forgeHairOf('male', 'breton', 0), { layer: 'hair_crop', colour: 'grey' });
   assert.deepEqual(forgeHairOf('male', 'nord', 4), { layer: 'hair_tied', colour: 'blond' });
   assert.deepEqual(forgeHairOf('female', 'redguard', 0), { layer: 'hair_braid', colour: 'brown' });
@@ -114,7 +114,7 @@ const TINY = {
   dye: [], metal: ['helm_iron'],
 };
 
-test('FH4: no hair under a helm or a hood up; a hood laid down under a helm is the helm\'s; a cloak with no hood leaves it', () => {
+test('HAIR4: no hair under a helm or a hood up; a hood laid down under a helm is the helm\'s; a cloak with no hood leaves it', () => {
   const bare = dressedLook(488, [], { race: 'breton', face: 1, looks: TINY });
   assert.deepEqual(bare.hair, { layer: 'hair_shoulder', colour: 'black' });
   assert.equal(dressedLook(488, slotsOf({ [EQUIP_SLOTS.Head]: helm }), { race: 'breton', face: 1, looks: TINY }).hair, undefined, 'under a helm');
@@ -137,7 +137,7 @@ test('FH4: no hair under a helm or a hood up; a hood laid down under a helm is t
   assert.equal(dressedLook(488, [], { race: 'breton', face: 1, looks: none }).hair, undefined, 'not drawn on the body: none yet');
 });
 
-test('FH5: the hair is stacked over the body, a Khajiit\'s own too, under the gear; only where the body draws it', () => {
+test('HAIR5: the hair is stacked over the body, a Khajiit\'s own too, under the gear; only where the body draws it', () => {
   const look = { body: 'male', gear: ['casual_cloak'], weapon: 'axe', race: 'nord', hair: { layer: 'hair_tied', colour: 'blond' } };
   assert.deepEqual(layersOf(look, 'idle', TINY), ['body', 'hair_tied', 'casual_cloak', 'axe']);
   assert.deepEqual(layersOf(look, 'walk', TINY), ['body', 'casual_cloak', 'axe'], 'not drawn there');
@@ -145,7 +145,7 @@ test('FH5: the hair is stacked over the body, a Khajiit\'s own too, under the ge
   assert.deepEqual(layersOf({ ...look, hair: undefined }, 'idle', TINY), ['body', 'casual_cloak', 'axe']);
 });
 
-test('FH6: a hair texel\'s grey step takes its colour\'s ramp at that step as the frame is composed; the body and gear keep theirs', async () => {
+test('HAIR6: a hair texel\'s grey step takes its colour\'s ramp at that step as the frame is composed; the body and gear keep theirs', async () => {
   const looks = { bodies: { male: { anims: { idle: { frames: 1, cell: [3, 1], root: [1, 0] } }, layers: { body: ['idle'], hair_crop: ['idle'], helm_iron: ['idle'] } } } };
   const px = (/** @type {number[][]} */ cols) => ({ width: 3, height: 5, data: Uint8Array.from({ length: 60 }, (_, i) => cols[(i >> 2) % 3][i % 4]) });
   const steps = [3, 9, 15].map((k) => k * 16 + 8);
@@ -168,7 +168,7 @@ test('FH6: a hair texel\'s grey step takes its colour\'s ramp at that step as th
   assert.equal(hairRampOf({ body: 'male', gear: [] }, 'hair_crop'), null, 'no hair on the look');
 });
 
-test('FH7: a look\'s key holds its hair; it is whole only where its hair is listed in every animation it plays', () => {
+test('HAIR7: a look\'s key holds its hair; it is whole only where its hair is listed in every animation it plays', () => {
   const look = dressedLook(488, [], { race: 'breton', face: 1, looks: TINY });
   const other = dressedLook(488, [], { race: 'breton', face: 9, looks: TINY });
   assert.deepEqual(other.hair, look.hair, 'face 9 wears face 1\'s hair');
@@ -183,7 +183,7 @@ test('FH7: a look\'s key holds its hair; it is whole only where its hair is list
   assert.equal(dressedWhole(tied, listed(['body', 'axe', 'hair_tied']), TINY), false, 'its hair not drawn in the walk it plays');
 });
 
-test('FH8: a foe\'s face is its seed\'s, the same every time, so its hair is; foes differ', () => {
+test('HAIR8: a foe\'s face is its seed\'s, the same every time, so its hair is; foes differ', () => {
   let seed = 7;
   const rolls = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
   const career = { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50, hitPointsPerLevel: 8 };
@@ -201,7 +201,7 @@ test('FH8: a foe\'s face is its seed\'s, the same every time, so its hair is; fo
   assert.ok(faces.size > 1, 'faces differ from foe to foe');
 });
 
-test('FH9: each hair layer the index lists is drawn in every animation its body draws, on both bodies, and never dyed', () => {
+test('HAIR9: each hair layer the index lists is drawn in every animation its body draws, on both bodies, and never dyed', () => {
   for (const [body, own] of Object.entries(LOOKS.bodies)) {
     const anims = Object.keys(own.anims).filter((anim) => own.layers.body?.includes(anim));
     for (const layer of HAIR_LAYERS.filter((name) => own.layers[name])) {
