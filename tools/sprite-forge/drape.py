@@ -79,6 +79,15 @@ def hull_reach(pts2, centre, th):
     return np.maximum(t.max(axis=1), 0.0)
 
 
+def sector_reach(pts2, centre, th, half=0.2):
+    """How far from `centre` the 2D points `pts2` reach in each direction `th`: the farthest within `half` radians of
+    it, or 0 where none is."""
+    rel = pts2 - centre
+    ang, rho = np.arctan2(rel[:, 1], rel[:, 0]), np.hypot(rel[:, 0], rel[:, 1])
+    off = np.abs((ang[None, :] - th[:, None] + math.pi) % TAU - math.pi)
+    return np.where(off < half, rho[None, :], 0.0).max(axis=1)
+
+
 class Frame:
     """The way a drape hangs this frame: `down` the way it falls, `up` against it, and two axes across it (`x` the
     body's right to left, `y` its front to back), from the joints' world matrices."""
@@ -299,7 +308,10 @@ class Skirt(Drape):
         for i, sl in enumerate(SL):
             C[i] = sl.mean(axis=0) if len(sl) else (C[i - 1] if i else np.zeros(2))
         C = blur(C, 6, 0)
-        HULL = np.array([hull_reach(sl, c, th) if len(sl) >= 3 else np.zeros(cols) for sl, c in zip(SL, C)])
+        # what it hangs over: round a closed skirt the hull of the legs, the cloth spanning between them; a panel only
+        # what lies behind it, so a leg thrown out to the side passes it by
+        reach_of = sector_reach if self.panels else hull_reach
+        HULL = np.array([reach_of(sl, c, th) if len(sl) >= 3 else np.zeros(cols) for sl, c in zip(SL, C)])
         ease = np.full(rows, self.ease)
         if self.cinch is not None:
             u = np.clip(T / 0.18, 0.0, 1.0)
@@ -323,10 +335,11 @@ class Skirt(Drape):
         FR = np.array([np.minimum(r * (1 + self.fold_depth * 0.85 * t ** 1.2 * ripple(
             th + 0.25 * np.sin(th * 3 + t * 2), self.fold_n, self.top * 11 + self.hem * 5) * (0.3 + 0.7 * F.stand)), cap)
             for t, r, cap in zip(T, R, CAP)])
-        # each column ends HANG below the last station it lies on what it covers: there the stations close up
+        # each column ends HANG below the last station it lies on what it covers: there the stations close up. A
+        # panel hangs free between the legs as it is cut to
         lies = R <= clear + self.flare * T[:, None] ** 1.4 + 0.01
         last = rows - 1 - np.argmax(lies[::-1], axis=0)
-        reach = blur(np.minimum(D[-1], D[last] + HANG), 3, 0, across)
+        reach = np.full(cols, D[-1]) if self.panels else blur(np.minimum(D[-1], D[last] + HANG), 3, 0, across)
         DD = T[:, None] * reach[None, :]   # each station's drop, by column
         FR = np.array([np.interp(DD[:, k], D, FR[:, k]) for k in range(cols)]).T
         CC = np.stack([np.interp(DD, D, C[:, j]) for j in range(2)], axis=-1)
