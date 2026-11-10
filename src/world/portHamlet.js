@@ -5,18 +5,19 @@
 //
 // This module holds the hamlet's laws that read the town's layout alone, so the town's pixel and each neighbour work
 // them out the same: which neighbours it may stand on (`hamletSides`: those sharing an edge with the town's pixel that
-// the shore's reach of its blocks crosses into), where its road leaves the town (`seawardAnchor`) and crosses each seam
+// its blocks stand within the shore's reach of), where its road leaves the town (`seawardAnchor`) and crosses each seam
 // (`hamletSeam`), the frame it is laid in (the town's location frame, carried across by `hamletOrigin`), and which
 // neighbour's plan stands (`hamletWinner`: the yard nearest the town's blocks). Exact readings (sums, products,
 // Math.sqrt): one hamlet on every client. Pure.
 import { PORT_SHORE } from './portShore.js';
-import { PORT_FOOT } from './portSites.js';
 import { TERRAIN_SIZE } from './terrain/terrainSampler.js';
 
-/** In metres: how far from a pixel's corner the road may cross the seam; and the road's longest search on the hamlet's
- *  pixel, in tiles of cost. The shore is looked for within PORT_SHORE.reach of the town's blocks on either side of the
- *  seam: one reach for every port. */
+/** In metres: how far from the town's blocks the hamlet's shore is looked for - the harbour's own reach, where its
+ *  berths may lie (systems/naval/shipLife.js HARBOUR_REACH), so the yard stands at the harbour its ships use; how far
+ *  from a pixel's corner the road may cross the seam; and the road's longest search on the hamlet's pixel, in tiles of
+ *  cost. */
 export const PORT_HAMLET = Object.freeze({
+  reach: 420,
   corner: 12.8,
   laneReach: 192,
 });
@@ -38,11 +39,10 @@ export const sideOffset = (/** @type {readonly number[]} */ side) => [side[0] * 
 const inFromEdge = (/** @type {readonly number[]} */ side, /** @type {number[]} */ town) =>
   side[0] > 0 ? TERRAIN_SIZE - town[2] : side[0] < 0 ? town[0] : side[1] < 0 ? TERRAIN_SIZE - town[3] : town[1];
 
-/** THE HAMLET'S NEIGHBOURS: each side (HAMLET_SIDES' order) whose pixel the shore's reach of the town's blocks crosses
- *  into by a yard's depth and its clear ring at least - room for a yard. `town` its blocks in its pixel's metres. */
+/** THE HAMLET'S NEIGHBOURS: each side (HAMLET_SIDES' order) whose edge the town's blocks stand within the shore's reach
+ *  of (PORT_SHORE.reach) - the edge that cut its own shore's search short. `town` its blocks in its pixel's metres. */
 export function hamletSides(/** @type {number[]} */ town) {
-  const least = 2 * Math.min(PORT_FOOT.shipyard.hx, PORT_FOOT.shipyard.hz) + 2 * PORT_SHORE.clear;
-  return HAMLET_SIDES.filter((side) => PORT_SHORE.reach - inFromEdge(side, town) >= least);
+  return HAMLET_SIDES.filter((side) => inFromEdge(side, town) < PORT_SHORE.reach);
 }
 
 /**

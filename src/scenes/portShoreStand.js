@@ -100,7 +100,8 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
       row = localZ / PORT_LANE.tile;
     return rects.some((rect) => col >= rect[0] && col < rect[2] && row >= rect[1] && row < rect[3]);
   };
-  const town = [0, 0, exterior.width * block, exterior.height * block];
+  const town = [0, 0, exterior.width * block, exterior.height * block],
+    reach = toward ? PORT_HAMLET.reach : PORT_SHORE.reach; // a hamlet's shore as far as its harbour reaches
   const land = {
     height: (/** @type {number} */ x, /** @type {number} */ z) => {
       const localX = originX + x,
@@ -117,7 +118,7 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     },
     town,
     held: ground ? townHeld(ground) : null,
-    bounds: [Math.max(-originX + 2, town[0] - PORT_SHORE.reach), Math.max(-originZ + 2, town[1] - PORT_SHORE.reach), Math.min(TERRAIN_SIZE - originX - 2, town[2] + PORT_SHORE.reach), Math.min(TERRAIN_SIZE - originZ - 2, town[3] + PORT_SHORE.reach)],
+    bounds: [Math.max(-originX + 2, town[0] - reach), Math.max(-originZ + 2, town[1] - reach), Math.min(TERRAIN_SIZE - originX - 2, town[2] + reach), Math.min(TERRAIN_SIZE - originZ - 2, town[3] + reach)],
   };
   const grid = shoreGrid(land),
     found = shorePortSites(sites, land, pinned, grid);

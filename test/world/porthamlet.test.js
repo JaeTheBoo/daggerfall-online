@@ -3,7 +3,8 @@
 // seam to its gate - or nowhere, never on dry ground.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hamletSides, hamletWinner, seawardAnchor, hamletSeam, hamletOrigin, seamTiles, HAMLET_SIDES } from '../../src/world/portHamlet.js';
+import { hamletSides, hamletWinner, seawardAnchor, hamletSeam, hamletOrigin, seamTiles, HAMLET_SIDES, PORT_HAMLET } from '../../src/world/portHamlet.js';
+import { HARBOUR_REACH } from '../../src/systems/naval/shipLife.js';
 import { hamletWantOf, standHamletsOn, hamletOf, hamletWant, joinHamlet, hamletPublished } from '../../src/scenes/portHamletStand.js';
 import { standPortsOnShore, townLaneFrom } from '../../src/scenes/portShoreStand.js';
 import { PORT_SHORE } from '../../src/world/portShore.js';
@@ -98,16 +99,17 @@ test('NO YARD OR LIGHT ON DRY GROUND: a city filling its pixel, its shore taking
   registerPortKeep(9002, []);
 });
 
-test('THE HAMLET\'S NEIGHBOURS AND WHICH STANDS: each neighbour sharing an edge that the shore\'s reach of the town\'s blocks crosses into by a yard\'s room; of their plans, the yard nearest the blocks, ties to the first, none where no shore took one, unknown while one is missing (mutants: the reach unread; the nearest unread; an unknown plan read as none)', () => {
+test('THE HAMLET\'S NEIGHBOURS AND WHICH STANDS: each neighbour sharing an edge the town\'s blocks stand within the shore\'s reach of, its shore looked for as far as the harbour reaches; of their plans, the yard nearest the blocks, ties to the first, none where no shore took one, unknown while one is missing (mutants: the edge unread; the nearest unread; an unknown plan read as none)', () => {
+  assert.equal(PORT_HAMLET.reach, HARBOUR_REACH, 'the harbour\'s own reach');
   assert.deepEqual(hamletSides([0, 0, TERRAIN_SIZE, TERRAIN_SIZE]), HAMLET_SIDES, 'a city filling its pixel: all four');
   const pad = (TERRAIN_SIZE - 2 * 102.4) / 2;
   assert.deepEqual(hamletSides([pad, pad, pad + 204.8, pad + 204.8]), [], 'a village in its pixel\'s middle: none');
   const x4 = (TERRAIN_SIZE - 4 * 102.4) / 2,
     z6 = (TERRAIN_SIZE - 6 * 102.4) / 2;
   assert.deepEqual(hamletSides([x4, z6, x4 + 4 * 102.4, z6 + 6 * 102.4]).map(sideName), ['N', 'S'], 'a 4 x 6 town: north and south');
-  const edge = PORT_SHORE.reach - 2 * PORT_FOOT.shipyard.hz - 2 * PORT_SHORE.clear;
-  assert.deepEqual(hamletSides([0, 0, TERRAIN_SIZE - edge, TERRAIN_SIZE]).map(sideName), ['E', 'N', 'W', 'S'], 'a yard\'s room at the reach');
-  assert.deepEqual(hamletSides([0, 0, TERRAIN_SIZE - edge - 0.1, TERRAIN_SIZE]).map(sideName), ['N', 'W', 'S'], 'none past it');
+  const edge = PORT_SHORE.reach;
+  assert.deepEqual(hamletSides([0, 0, TERRAIN_SIZE - edge + 0.1, TERRAIN_SIZE]).map(sideName), ['E', 'N', 'W', 'S'], 'within the shore\'s reach of the edge');
+  assert.deepEqual(hamletSides([0, 0, TERRAIN_SIZE - edge, TERRAIN_SIZE]).map(sideName), ['N', 'W', 'S'], 'not at it');
   assert.equal(hamletWinner([{ far: 50 }, { far: 20 }, { far: Infinity }, { far: 20 }]), 1, 'the nearest, ties to the first');
   assert.equal(hamletWinner([{ far: Infinity }, { far: Infinity }]), -1, 'none took a yard');
   assert.equal(hamletWinner([{ far: 10 }, null]), null, 'a plan to come');
@@ -144,7 +146,7 @@ test('THE HAMLET ON THE EAST NEIGHBOUR: the city\'s yard stands on the neighbour
   for (const s of plan.sites) {
     const [x0, , x1] = s.shore.rect;
     assert.ok(x0 >= TERRAIN_SIZE && x1 <= 2 * TERRAIN_SIZE, `${s.kind} on the neighbour: ${s.shore.rect}`);
-    assert.ok(x0 - TERRAIN_SIZE <= PORT_SHORE.reach, `${s.kind} within the shore's reach of the town's blocks`);
+    assert.ok(s.shore.rect[2] - TERRAIN_SIZE <= PORT_HAMLET.reach, `${s.kind} within the hamlet's reach of the town's blocks`);
   }
   // its slipway's foot in the sea, read on the neighbour's own ground (the town's frame carried across the seam)
   const ground = grounds.E,
@@ -229,8 +231,8 @@ test('THE PLAN JOINS ITS TOWN, AND EVERY PIXEL BUILT BEFORE WHAT IT READS IS BUI
   registerPortKeep(9011, [], 'hamlet');
 });
 
-test('NO SHORE IN REACH, NO YARD OR LIGHT: the sea farther into every neighbour than the shore\'s reach of the town\'s blocks stands neither place, no quarter and no road; a town whose blocks stand back from every edge files no want (mutants: the reach unclipped; a dry place stood; a road to nowhere)', () => {
-  const far = hamletAt(220, 140, 9012, { E: 300, N: 260 });
+test('NO SHORE IN REACH, NO YARD OR LIGHT: the sea farther into every neighbour than the hamlet\'s reach of the town\'s blocks stands neither place, no quarter and no road; a town whose blocks stand back from every edge files no want (mutants: the reach unclipped; a dry place stood; a road to nowhere)', () => {
+  const far = hamletAt(220, 140, 9012, { E: PORT_HAMLET.reach + 30, N: PORT_HAMLET.reach + 10 });
   assert.equal(far.standing.winner, -1, 'no neighbour\'s shore took a yard');
   for (const name of NAMES) assert.ok(!far.grounds[name].roadLine.some((v) => v !== 0), `no road on ${name}`);
   const town = { px: 220, py: 140, hamletTown: 9012, portSites: [{ kind: 'shipyard', key: 'stale' }], roadLine: far.city.roadLine };
