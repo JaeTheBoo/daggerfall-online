@@ -66,6 +66,7 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     decorBack: () => null,
     // the fare is the judge's, from the seat the home read: the page's window checked its own purse already
     journey: () => null,
+    journeyBack: () => null,
     // the services' windows say their own refusals before they ask (serviceAsk.js)
     summon: () => null,
     donate: () => null,

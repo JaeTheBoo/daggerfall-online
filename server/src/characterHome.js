@@ -25,7 +25,8 @@ import {
 } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationActs.js';
-import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
+import { journeyBackAnswer } from './journeyBack.js';
+import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import {
   applyChange,
@@ -1544,7 +1545,7 @@ export class Character {
         // the home's own act, worked out on the save as it stands now, the coin heard folded in first
         if (homeKind(m.k)) {
           this._fold(h);
-          r = await stationAnswer(this.env, h.id, m.k, m.a, parsed(h.save), h.heldClock);
+          r = m.k === 'journeyBack' ? journeyBackAnswer(h.heldClock, job.at, Date.now()) : await stationAnswer(this.env, h.id, m.k, m.a, parsed(h.save), h.heldClock);
         }
         if (!r.ok) {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
@@ -1568,9 +1569,10 @@ export class Character {
         if (homeKind(m.k) && !own) return tell({ t: 'did', n, ...said, ...id, ok: false, why: 'again' });
         if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);
         if (goldKind(m.k)) next.held = this._keptMark(h, m.a.i, own);
-        // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own
-        if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));
-        if (homeKind(m.k) && gold) next.held = h.heldClock = stationKeptMark(h.heldClock, m.k, m.a, m.a.i, gold);
+        // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own; it is kept as the
+        // last journey, which a failed arrival asks back
+        if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());
+        if (homeKind(m.k) && gold) next.held = h.heldClock = m.k === 'journeyBack' ? heldJourneyBack(next.held) : stationKeptMark(h.heldClock, m.k, m.a, m.a.i, gold);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);

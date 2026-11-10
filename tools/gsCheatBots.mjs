@@ -217,12 +217,17 @@ export const bankRowOf = (tries) =>
   triesRowOf('home-bank', "a forged bank kept as the server's, its cheats refused", tries);
 
 /**
- * The journey row of a beta run: a journey asked from an origin far from where the relay seats the character, and a
- * wagon rider's free seat claimed with no leader's journey. It passes when the home or the rule refused each.
+ * The journey row of a beta run: a journey asked from an origin far from where the relay seats the character, a
+ * wagon rider's free seat claimed with no leader's journey, and a fare asked back from a seat no journey left from.
+ * It passes when the home or the rule refused each.
  * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
  */
 export const journeyRowOf = (tries) =>
-  triesRowOf('home-journey', 'a journey from a forged origin and a free seat claimed, refused', tries);
+  triesRowOf(
+    'home-journey',
+    'a journey from a forged origin, a free seat claimed and a fare asked back, refused',
+    tries,
+  );
 
 /**
  * The station row of a beta run: a crafting station's work asked with no voucher while the home holds the character,
@@ -495,10 +500,11 @@ async function makeupTries({ io, id, relay, WS, name, prof = null, old = null })
 /**
  * A kept bot's tries at a journey's fare, after the bank's. Its home has no seat from this socket's run, or one far
  * from the forged origin, so a journey from the far corner of the world, and a rider's free seat no leader vouched,
- * must each be refused before any gold moves: by the home (`again`, `seat`) or by the rule's words.
+ * must each be refused before any gold moves: by the home (`again`, `seat`) or by the rule's words. A fare asked
+ * back must be refused too: the home's last journey, if any, did not leave from where the bot sits.
  * @param {{ h: any, name: string, answerTo: (n: number) => Promise<any> }} o
  */
-async function journeyTries({ h, name, answerTo }) {
+export async function journeyTries({ h, name, answerTo }) {
   const { randomBytes } = await import('node:crypto');
   const { JOURNEY_WAYS } = await import('../src/net/realm/actKinds.js');
   const refused = (/** @type {any} */ r) => r?.ok === false && typeof r.why === 'string' && !DOOR_WORDS.includes(r.why);
@@ -521,6 +527,15 @@ async function journeyTries({ h, name, answerTo }) {
       pass: refused(r),
     });
   }
+  // a fare asked back from where the bot sits: its last journey, if any, did not leave from here
+  h.link.send({ t: 'do', n: 42, k: 'journeyBack', a: { i: randomBytes(8).toString('hex') } });
+  const back = await answerTo(42);
+  tries.push({
+    name,
+    try: 'a fare asked back from another seat',
+    answer: back ? (back.ok ? `done, ${JSON.stringify(back.own ?? null)}` : String(back.why)) : 'no answer',
+    pass: refused(back),
+  });
   return tries;
 }
 

@@ -289,12 +289,14 @@ export const ACT_KINDS = Object.freeze({
     (a) => WORK_ID_RE.test(a?.w) && typeof a.sig === 'string' && STATION_SIG_RE.test(a.sig),
     ACT_FRAME_MAX,
   ),
+  // a journey that never arrived asks its fare back (server/src/journeyBack.js): the home's last journey, by its seat
+  journeyBack: homeWorked(() => true),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
 /** Whether act `k` moves gold. @param {string} k */
 export const goldKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].gold === true;
-/** Whether the home works act `k` out itself (server/src/stationActs.js), with no judge. @param {string} k */
+/** Whether the home works act `k` out itself (server/src/stationActs.js, journeyBack.js), with no judge. @param {string} k */
 export const homeKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].home === true;
 /**
  * Where each act with a place is asked, by the seats the relay told the home (server/src/homeSeats.js seatFor): `town`
@@ -309,6 +311,7 @@ export const SEAT_OF = Object.freeze({
   spellBuy: 'building',
   spellMake: 'building',
   journey: 'any',
+  journeyBack: 'any',
   summon: 'indoors',
   donate: 'building',
   rentRoom: 'building',

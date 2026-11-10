@@ -2797,6 +2797,7 @@ travel.held.ground,"μέχρι να εμφανιστεί η προβολή κό�
 travel.held.line,"Περιορισμένο σε ×{n} από ×{of} {why}"
 travel.held.load,"όσο φορτώνει η γη"
 travel.held.town,"στην πόλη"
+travel.journey.back,"Το ταξίδι δεν έφτασε στον προορισμό, οπότε το κόστος του σας επιστράφηκε."
 travel.journey.free,"Το ταξίδι δεν σας κόστισε τίποτα."
 travel.journey.gold,"Δεν έχετε αρκετά για αυτό το ταξίδι."
 travel.journey.paid,"Πληρώσατε {g, number} χρυσά για το ταξίδι."

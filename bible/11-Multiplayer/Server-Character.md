@@ -357,7 +357,7 @@ in the checkpoint's save, as the page will place it, so a change that crosses a 
 never taken twice. The home tells a change again until a checkpoint's `ca` says the page holds it.
 
 **Money acts** (`ACT_KINDS` `gold: true`): `specReset`, `skillSwap`, the six bank acts, the two ship acts, the two
-decor acts, `train`, `spellBuy`, `spellMake`, `journey`, the three paid services and the station's fee and refund. The page mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act
+decor acts, `train`, `spellBuy`, `spellMake`, `journey` and `journeyBack`, the three paid services and the station's fee and refund. The page mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act
 moved. The home places it as a numbered change, so the page's own run of the rule moves no gold that stands
 (`realmActs.js` `lined`). The home keeps the 32 newest answers by id (`held.ma`). An ask again with a kept id gets the
 kept answer, and the act runs once. A checkpoint that spent the coin while the judge ran leaves the save short: the
@@ -377,6 +377,7 @@ record it lends holds the act.
 | `decorPay` | `w` the room; `p` the pieces, each `[now, was]` or `[now, was, station]`; `i` | `bankAccounts`, `sceneDecorPaid` |
 | `decorBack` | `w`; `g`, the gold asked back; `s` 1 for a sale; `i` | `bankAccounts`, `sceneDecorPaid` |
 | `journey` | `to` and `o` map pixels, `sp`, `inn`, `ship`, `w` the way, `rd` riders aboard, `i`; the home adds `rp` | none; the gold, and `hm` |
+| `journeyBack` | `i` | none; the gold the last journey took |
 
 **A station's free work** (`server-account/src/stationVouchers.js` `freeAt`). A station that asks no fee is free
 only in a room the account service's records hold for the character: the account's home or deed, a hall of its
@@ -410,7 +411,7 @@ since. Its next pose inside tells its cell again, past the wait. A cell crossed 
 on the socket's next pose or ping past it (`tellCellDue`). The tells are made in the pose handler, never on the tick.
 
 **The seat an act needs.** Each act with a place names its seat (`actKinds.js` `SEAT_OF`): a ship and a station's fee a town, training, the spell acts, a donation
-and a room a building, a summoning a building or a dungeon, a journey any seat. With no seat told the home answers
+and a room a building, a summoning a building or a dungeon, a journey and its fare given back any seat. With no seat told the home answers
 `again`, and with none of its kind `seat`. The page says "You must be there to do that." The home hands the judge
 the room it read as `at` and strikes the page's own. A seat left while the judge runs makes the act ask again.
 
@@ -427,6 +428,14 @@ from 0 to 8,388,608; the home believes no answer past that. It adds them to the 
 loans and rooms count the trip, and moves the raise's and training's marks on by the same, so the gates do not. A wagon
 rider's `rp` is the home's alone: the page's is struck, and the hub's word sets it (`server/src/journeyRide.js`). A
 journey costs at most one internal ask of the hub, off the room tick.
+
+**A journey's fare given back** (`server/src/journeyBack.js`). The home keeps the last journey it took a fare for
+(`held.jv`): its id, the gold, its minutes, the seat it left from and the time. When a party's arrival fails, the
+page goes back where it stood and asks `journeyBack` (`src/scenes/journeyFares.js` `back`). The home works it out
+with no judge. It gives the fare back once, within `JOURNEY_BACK_MS`, 2 minutes, and only while the character sits
+in the seat the journey left from. Another seat within the time answers `again`, since the relay may still be
+telling the seat. The journey's minutes come off the held clock, and the raise's and training's marks move back by
+the same. A free journey gives nothing back, and any other ask is refused `back`.
 
 **A lent ship.** Through a home a ship a quest lends (Come Sail Away's helm, Warm Ashes' raid) is the page's own
 `lentShip`, never `ownedShip`: it sails, boards and travels free as an owned ship does, no save holds it, and the bank
@@ -1079,6 +1088,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   boot keeps the first 1,024.
 - **A run stops on a climb.** A climb begun at a run counts the climb alone, where DFU tallies both: one body lane.
 - **A journey's swim** counts its real minutes, as its run does, not each game minute the journey passes.
+- **A failed journey's fare.** Only a party's arrival that fails asks its fare back. Any other journey that throws
+  keeps its fare and its minutes, as it does offline. A free journey that fails keeps its minutes too, since it has
+  no fare to ask back.
 - **Intensive training is the room's.** Online the room's rules hold Refined Training's intensive session, so it is
   offered as the hall's window offers it. Its four days pass on the page's own clock. The held clock counts one
   session's three hours, so the twelve-hour gate opens as after any session.
@@ -1152,6 +1164,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   `LONE_POSE_MS`, 60 seconds, and the runtime answers its plain ping without waking the room. So a cell it crossed
   within the wait, or while alone, is told on that next pose. A journey asked from the new cell before then is
   refused "You must be there to do that."
+- **A fare asked back may stay kept.** The page asks `journeyBack` again three times while the home reads another
+  seat. A seat that trails longer, as a lone page's can, runs out of asks, and the fare stays with the record.
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.

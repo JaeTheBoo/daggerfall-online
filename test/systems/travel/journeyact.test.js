@@ -234,3 +234,40 @@ test("JOURNEY through a home the page pays nothing itself: the line says the hom
     setActHome(null);
   }
 });
+
+test("JOURNEY a journey that left and never arrived says its line and asks the realm's fare back, once it took one (mutants: the fare kept)", async () => {
+  const e = { _online: true, goldPieces: 87, items: [] };
+  /** @type {any[]} */
+  const asked = [];
+  let answer = /** @type {any} */ ({ ok: true, set: {}, own: { n: 2, c: 13 } });
+  const home = {
+    lost: null,
+    ca: 0,
+    act: (/** @type {string} */ k, /** @type {any} */ a, /** @type {any} */ settle) => {
+      asked.push({ k, a });
+      return Promise.resolve(settle(answer, false));
+    },
+  };
+  setActHome(home, e);
+  try {
+    const said = [];
+    const fares = createJourneyFares(() => ({ x: 200, y: 150 }), { say: (l) => said.push(l) }, () => null);
+    const settled = () => new Promise((r) => setTimeout(r, 0));
+    fares.back({ paid: true }, 'You return to where you set out.');
+    await settled();
+    assert.deepEqual(asked.map((x) => [x.k, Object.keys(x.a)]), [['journeyBack', ['i']]]);
+    assert.deepEqual(said, ['You return to where you set out.', 'The journey did not arrive, so its fare was given back.']);
+    assert.equal(e.goldPieces, 87, "the session places the home's change; the page's half moves none");
+    // refused: the line alone; a fare the realm never took asks nothing
+    answer = { ok: false, why: 'back' };
+    fares.back({ paid: true }, 'x');
+    await settled();
+    assert.deepEqual([asked.length, said.at(-1)], [2, 'x']);
+    fares.back({ paid: false }, 'y');
+    fares.back(null, 'z');
+    await settled();
+    assert.deepEqual([asked.length, said.slice(-2)], [2, ['y', 'z']]);
+  } finally {
+    setActHome(null);
+  }
+});

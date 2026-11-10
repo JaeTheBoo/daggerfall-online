@@ -120,6 +120,9 @@ export function journeyTrip(entity, a, from, g) {
   return { minutes, ...scaleTripCost(c, roomScale(), entity, { online: true }) };
 }
 
+/** The line a journey's fare given back says: the journey never arrived. */
+export const journeyBackText = () => t('travel.journey.back', 'The journey did not arrive, so its fare was given back.');
+
 /** The line a kept journey says: the gold the record kept. @param {number} g */
 export const journeyPaidText = (g) =>
   g > 0 ? t('travel.journey.paid', 'You paid {g, number} gold for the journey.', { g }) : t('travel.journey.free', 'The journey cost you nothing.');

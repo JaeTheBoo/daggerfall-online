@@ -61,8 +61,8 @@
   {
     "name": "JOURNEY-the-minutes-onto-the-held-clock",
     "file": "server/src/characterHome.js",
-    "old": "        if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));",
-    "new": "        if (false) next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));",
+    "old": "        if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyKept(",
+    "new": "        if (false) next.held = h.heldClock = heldJourneyKept(",
     "tests": [
       "test/server/charhome_changes.test.js"
     ]
@@ -96,5 +96,82 @@
     "old": "  const on = (/** @type {number | null} */ mark) => (mark == null ? null : mark + n);",
     "new": "  const on = (/** @type {number | null} */ mark) => (mark ?? 0) + n;",
     "tests": ["test/net/heldclock.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-twice",
+    "file": "server/src/journeyBack.js",
+    "old": "if (!j || j.r === 1 || !(j.c || j.p)",
+    "new": "if (!j || !(j.c || j.p)",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-the-seat-unread",
+    "file": "server/src/journeyBack.js",
+    "old": "if (j.s !== at) return { ok: false, why: 'again' };",
+    "new": "if (false) return { ok: false, why: 'again' };",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-no-time-limit",
+    "file": "server/src/journeyBack.js",
+    "old": " || now - j.t > JOURNEY_BACK_MS) return",
+    "new": ") return",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-a-free-journey-paid-back",
+    "file": "server/src/journeyBack.js",
+    "old": " || !(j.c || j.p) ||",
+    "new": " ||",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-the-minutes-kept",
+    "file": "src/net/realm/heldClock.js",
+    "old": "minutes: Math.max(0, held.minutes - j.m),",
+    "new": "minutes: held.minutes,",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-the-marks-kept",
+    "file": "src/net/realm/heldClock.js",
+    "old": "raise: off(held.raise),\n    train: off(held.train),",
+    "new": "raise: held.raise,\n    train: held.train,",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-a-seatless-journey-kept",
+    "file": "src/net/realm/heldClock.js",
+    "old": "    e.s.length > 0 &&\n",
+    "new": "",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-no-journey-kept",
+    "file": "server/src/characterHome.js",
+    "old": "next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());",
+    "new": "next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-not-marked-given-back",
+    "file": "server/src/characterHome.js",
+    "old": "m.k === 'journeyBack' ? heldJourneyBack(next.held) : stationKeptMark",
+    "new": "m.k === 'journeyBack' ? next.held : stationKeptMark",
+    "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-the-page-asks-nothing",
+    "file": "src/scenes/journeyFares.js",
+    "old": "doAct(entity, 'journeyBack', {}).then(",
+    "new": "Promise.resolve({ ok: false }).then(",
+    "tests": ["test/systems/travel/journeyact.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-the-host-unwired",
+    "file": "src/scenes/world.js",
+    "old": "journeyFares.back(fare, PARTY_ARRIVAL_TEXT.returned);",
+    "new": "townTalk.say(PARTY_ARRIVAL_TEXT.returned);",
+    "tests": ["test/systems/partyArrivalTransaction.test.js"]
   }
 ]

@@ -5,7 +5,7 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the deeds' crossing (`dx`) and station fees (`sv`). Pure: characterHome.js runs it, saveOwners.js reads it.
+// run once, the deeds' crossing (`dx`), station fees (`sv`), the last journey (`jv`). Pure: characterHome.js runs it.
 import { toldOf } from './homeChange.js';
 import { practiceOf } from './practicePace.js';
 
@@ -60,14 +60,45 @@ const stationKept = (v) => {
     (e.r === undefined || e.r === 1)
   );
 };
+/** The last journey the home kept, which a journey that never arrived asks back: the act's id `i`, the coin `c` and
+ *  paper `p` it took, its minutes `m`, the seat `s` it was asked from, its time `t` in milliseconds, and `r` 1 once
+ *  given back. @typedef {{ i: string, c?: number, p?: number, m: number, s: string, t: number, r?: 1 }} JourneyKept */
+/** `v` as a kept journey, a fresh copy, or null. @param {unknown} v @returns {JourneyKept | null} */
+const journeyKeptOf = (v) => {
+  const e = /** @type {any} */ (v);
+  const paid = (/** @type {unknown} */ n) =>
+    n === undefined || (Number.isSafeInteger(n) && /** @type {number} */ (n) > 0);
+  const ok =
+    !!e &&
+    typeof e === 'object' &&
+    ACT_ID_RE.test(e.i) &&
+    paid(e.c) &&
+    paid(e.p) &&
+    count(e.m) &&
+    typeof e.s === 'string' &&
+    e.s.length > 0 &&
+    e.s.length <= 64 &&
+    count(e.t) &&
+    (e.r === undefined || e.r === 1);
+  if (!ok) return null;
+  return {
+    i: e.i,
+    ...(e.c ? { c: e.c } : {}),
+    ...(e.p ? { p: e.p } : {}),
+    m: e.m,
+    s: e.s,
+    t: e.t,
+    ...(e.r === 1 ? { r: /** @type {1} */ (1) } : {}),
+  };
+};
 
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
  * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace, `ts`
- * the sessions, `ro` the uses a refused raise owes, `ma` the money acts kept and `dx` the crossing, when it wrote any.
+ * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `jv` the last journey, if any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[] }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -102,7 +133,7 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[] }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept }} */
   const out = {};
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
@@ -117,6 +148,8 @@ function sequencesOf(o) {
       ...(e.r === 1 ? { r: /** @type {1} */ (1) } : {}),
     }));
   if (o.dx === 1) out.dx = 1;
+  const jv = journeyKeptOf(o.jv);
+  if (jv) out.jv = jv;
   const pr = practiceOf(o.pr);
   if (pr) out.pr = pr;
   if (count(o.ts) && /** @type {number} */ (o.ts) > 0) out.ts = /** @type {number} */ (o.ts);
@@ -167,6 +200,41 @@ export function heldJourneyed(held, minutes) {
   const n = Math.max(0, Math.floor(minutes) || 0);
   const on = (/** @type {number | null} */ mark) => (mark == null ? null : mark + n);
   return { ...held, minutes: held.minutes + n, raise: on(held.raise), train: on(held.train) };
+}
+
+/**
+ * `held` with journey `i` kept as the last: the coin and paper `gold` took (the home's move), its `minutes`, the seat
+ * it was asked from and the time `now`. @param {Held} held @param {string} i @param {{ c?: number, p?: number } | null} gold
+ * @param {number} minutes @param {string} seat @param {number} now @returns {Held}
+ */
+export function heldJourneyKept(held, i, gold, minutes, seat, now) {
+  const c = -(gold?.c ?? 0);
+  const p = -(gold?.p ?? 0);
+  const jv = journeyKeptOf({
+    i,
+    ...(c > 0 ? { c } : {}),
+    ...(p > 0 ? { p } : {}),
+    m: Math.max(0, Math.floor(minutes) || 0),
+    s: seat,
+    t: now,
+  });
+  const { jv: _was, ...out } = held;
+  return jv ? { ...out, jv } : out;
+}
+
+/** `held` with its last journey given back: its minutes taken off the clock and off the marks heldJourneyed moved, and
+ *  the journey marked given back. @param {Held} held @returns {Held} */
+export function heldJourneyBack(held) {
+  const j = held.jv;
+  if (!j) return held;
+  const off = (/** @type {number | null} */ mark) => (mark == null ? null : Math.max(0, mark - j.m));
+  return {
+    ...held,
+    minutes: Math.max(0, held.minutes - j.m),
+    raise: off(held.raise),
+    train: off(held.train),
+    jv: { ...j, r: 1 },
+  };
 }
 
 /** `held` after a raise: its mark, and nothing owed any more. @param {Held} held @returns {Held} */

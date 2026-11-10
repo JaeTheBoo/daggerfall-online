@@ -33,7 +33,7 @@ function host({ safe = true, target = true, failBuild = false, boat = false, own
     navalStow: no, csaRuntime: { isSailing: () => helmHeld, OnPreFastTravel: () => { helmHeld = false; events.push('pack'); }, StopSailing: () => { helmHeld = false; events.push('stop-sailing'); }, OnPostFastTravel: no },
     csaCall: (f) => f(), deductGoldPieces, deductGold, playerEntity: entity,
     // the fare with no home (scenes/journeyFares.js): the realm takes none, so the page pays it, the inns from coin
-    journeyFares: { ask: async () => ({ paid: false }), pay: (fare, computed) => { if (fare.paid) return; deductGoldPieces(entity, computed.piecesCost ?? 0); deductGold(entity, computed.totalCost - (computed.piecesCost ?? 0)); } },
+    journeyFares: { ask: async () => ({ paid: false }), pay: (fare, computed) => { if (fare.paid) return; deductGoldPieces(entity, computed.piecesCost ?? 0); deductGold(entity, computed.totalCost - (computed.piecesCost ?? 0)); }, back: (fare, line) => { events.push('fare-back'); lines.push(line); } },
     warmAshesOn: () => false, warmAshesPreTravel: no, isOnShip: () => false, cacheExteriorScene: no,
     _teleportToPixel: async (x, y, local, opts) => {
       events.push(`build:${x}`); state.init(x, y);
@@ -98,6 +98,7 @@ for (const options of [{ safe: false }, { target: false }, { failBuild: true }])
     assert.equal(h.counts().advances, 0);
     assert.ok(!h.events.includes('pack') && !h.events.includes('crime-cleared'));
     assert.equal(h.lines.at(-1), PARTY_ARRIVAL_TEXT.returned);
+    assert.equal(h.events.filter((e) => e === 'fare-back').length, 1, "the realm's fare asked back once");
     assert.deepEqual(h.flags(), [false, false, null]);
     assert.equal(h.events.filter((e) => e === 'post').length, 1);
   });
@@ -118,6 +119,7 @@ test('TRANSACTION: ordinary fast travel retains the existing fare and arrival be
   assert.deepEqual(h.commits, [[409, 10, 409]]);
   assert.ok(h.events.indexOf('pack') < h.events.indexOf('build:300'));
   assert.equal(h.counts().waits, 0);
+  assert.ok(!h.events.includes('fare-back'), 'a journey that arrived asks nothing back');
 });
 
 test('RETRY: the cap terminates even with a stalled clock', async () => {

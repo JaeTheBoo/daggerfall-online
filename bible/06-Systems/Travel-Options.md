@@ -53,7 +53,8 @@ a driver's or a captain's trip, a party follower's journey or a wagon rider's. B
 the realm's `journey` act (`src/scenes/journeyFares.js`). The judge runs its rule (`src/systems/travel/journeyAct.js`)
 on the server's copy of the character. It sets out from the seat the relay told the home: a town's, a building's or a
 dungeon's own pixel, or the page's origin checked inside the world cell the character stands in. An origin outside that
-cell is refused. The page's line says the gold the record kept. Offline the window pays as Daggerfall pays.
+cell is refused. The page's line says the gold the record kept. A party's arrival that fails asks the fare back
+(`journeyBack`). Offline the window pays as Daggerfall pays.
 
 **What the judge reads.** The fare is the travel window's: the trip's time and cost, the Temple of Akatosh's blessing,
 a knight's free rooms and ship, the room's fare scales and then the online half. A driver's or a captain's trip takes

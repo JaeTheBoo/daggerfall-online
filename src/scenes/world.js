@@ -14094,7 +14094,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         });
         if (departure.boat) csaAboard.board(departure.boat, CSA_ABOARD_GRACE);
         hudFade.clearFade();
-        townTalk.say(PARTY_ARRIVAL_TEXT.returned);
+        journeyFares.back(fare, PARTY_ARRIVAL_TEXT.returned);   // the realm's fare asked back (scenes/journeyFares.js)
         if (!(error instanceof PartyArrivalUnavailable)) console.warn('[party-travel] arrival failed:', error);
         return false;
       }

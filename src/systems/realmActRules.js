@@ -37,6 +37,8 @@ export const ACT_RULES = Object.freeze({
   ...BANK_RULES,
   ...DECOR_RULES,
   journey: (entity, a) => journeyRule(entity, a),
+  // the home gives the fare back as its own change; the page's half moves nothing
+  journeyBack: () => ({ ok: true, text: '' }),
   ...SERVICE_RULES,
   ...STATION_RULES,
 });
