@@ -121,5 +121,5 @@ Each stream must measure its fixes with `tools/sprite-forge/clipcheck.py` (and w
 6. **Ship:**
    - Remove HANDOFF.md and handoff/.
    - Push to `ccr-6ba9dd61-62ihj7`.
-   - Update #1614's patch notes in STE (`ste-notes` skill, `node scripts/steNotes.mjs`).
+   - Update #1614's patch notes in STE (`ste-notes` skill, `node scripts/steNotes.mjs`), starting with `handoff/pr1614-notes-addition.md` (the art switch and dressed players, already on the PR's head but not yet in its description).
    - Watch CI, then refresh the preview deploy.
