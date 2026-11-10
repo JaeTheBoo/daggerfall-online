@@ -214,8 +214,8 @@ test('ROADS 3: the network rides both terrain kernels and the world host builds 
   assert.match(worker, /generatePixelTerrain\(\{ \.\.\.m, woods, roads, sites, beyond, climates \}\)/, 'and hands it to the kernel on every job');   // LANDFORM4: beside the sites
   const client = fs.readFileSync('src/world/terrain/terrainGenClient.js', 'utf8');
   assert.match(client, /setRoads\(settlements, onStats = null, switches = null\)/, 'the client has the door (ROADS 24: the switches ride it)');
-  assert.equal((client.match(/roads: this\._roads \?\? null/g) || []).length, 6,   // LANDFORM1-3: and the three paths a promotion's grid takes here - its ghost rows are cut along the same network
-    'every same-thread path - direct, worker-error, and dying-worker drain - carries it');
+  assert.equal((client.match(/roads: this\._roads \?\? null/g) || []).length, 7,   // LANDFORM1-3: and the three paths a promotion's grid takes here - its ghost rows are cut along the same network; and a neighbour's ground under a massif's foot (groundKernel)
+    'every same-thread path - direct, worker-error, dying-worker drain and a neighbour\'s kernel - carries it');
   // AUDIT ROADS F2: the worker BUILDS; this thread builds only on a
   // fallback path, and every one of the three calls _roadsFallback first.
   assert.equal((client.match(/this\._roadsFallback\(\);/g) || []).length, 4,
