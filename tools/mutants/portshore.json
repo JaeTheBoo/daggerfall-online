@@ -101,7 +101,7 @@
   {
     "name": "PORT-STAND-the-keep-unfiled",
     "file": "src/scenes/portShoreStand.js",
-    "old": "  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [\n    ...standing.map((site) => site.shore.rect),\n    ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),\n    ...(plaza ? [[plaza.at[0] - plaza.r, plaza.at[1] - plaza.r, plaza.at[0] + plaza.r, plaza.at[1] + plaza.r]] : []),\n  ]);",
+    "old": "  if (file) registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, keepRects, keepPart(toward));",
     "new": "",
     "tests": [
       "test/world/portshore.test.js"
@@ -222,8 +222,8 @@
   {
     "name": "HARBOUR-STAND-the-quarter-unlaid",
     "file": "src/scenes/portShoreStand.js",
-    "old": "  const harbour = harbourOf({ grid, land, placed, moved, town, seaY, dfLocation });",
-    "new": "  const harbour = null;",
+    "old": "harbourOf({ grid, land, placed, moved, town, seaY, dfLocation, toward })",
+    "new": "null",
     "tests": [
       "test/world/portshore.test.js"
     ]
@@ -303,8 +303,8 @@
   {
     "name": "PORT-LANE-the-street-unasked",
     "file": "src/scenes/portShoreStand.js",
-    "old": "const way = gateWay(from, open, (i) => !!paths?.[i] || street(i), PORT_LANE.reach) ?? ",
-    "new": "const way = ",
+    "old": ": gateWay(from, open, (i) => !!paths?.[i] || street(i), PORT_LANE.reach) ?? ",
+    "new": ": ",
     "tests": [
       "test/world/portshore.test.js"
     ]

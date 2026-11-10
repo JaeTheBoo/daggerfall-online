@@ -28,7 +28,7 @@ export const PORT_LANE = Object.freeze({ tile: 6.4, half: 1.1, margin: 1.5, reac
  * @typedef {{ sites: any[], ground?: ?{ width: number, height: number, blocked: Uint8Array, road: Uint8Array },
  *   dfLocation: any, locOrigin: number[], samples: any, tilemap: Uint8Array, paths: ?Uint8Array, roadLine: ?Uint32Array,
  *   seaY: number, rects?: number[][], keep?: ?((x: number, z: number) => boolean), pinned?: boolean,
- *   toward?: ?number[] }} ShoreStand
+ *   toward?: ?number[], file?: boolean }} ShoreStand
  */
 const DIM = 128;
 /** A town's street's tiles: its paving and its dirt. */
@@ -77,13 +77,14 @@ const townHeld = (/** @type {{ width: number, height: number, blocked: Uint8Arra
  * The port's places moved to the water, and what that asks of the pixel: `sites` the town ground's, `ground` what is
  * left of it, `samples`, `tilemap`, `paths` its ground, tiles and roads, `rects` a camp's or grown town's, `keep(x, z)`
  * its wall's, `pinned` a row's town; `toward` a hamlet's seam (location frame), where its lanes and its quarter's way to
- * the town run in place of the town's roads (scenes/portHamletStand.js). Answers `{ sites, clear, lanes, starts, ends,
- * harbour, townward, dry }`: `clear(x, z)` a point kept clear, `lanes` the stretches stamped, `starts` and `ends` each
- * lane's start, tiles and what its last is on (`road`, `street`, `seam`, else `town`), `harbour` the quarter's places,
- * `townward` where the plaza's lane begins, `dry` the port's places where no shore here takes its yard (none stands).
+ * the town run in place of the town's roads (scenes/portHamletStand.js); `file` false answers the keep's rects in place of
+ * filing them. Answers `{ sites, clear, lanes, starts, ends, harbour, townward, dry, keep }`: `clear(x, z)` a point kept
+ * clear, `lanes` the stretches stamped, `starts` and `ends` each lane's start, tiles and what its last is on (`road`,
+ * `street`, `seam`, else `town`), `harbour` the quarter's places, `townward` where the plaza's lane begins, `dry` the
+ * port's places where no shore here takes its yard (none of them stands here), `keep` the rects unfiled.
  * @param {ShoreStand} o
  */
-export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY, rects = [], keep = null, pinned = false, toward = null }) {
+export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY, rects = [], keep = null, pinned = false, toward = null, file = true }) {
   const exterior = dfLocation?.exterior?.exteriorData,
     block = NAV_CELL * NAV_CELLS_PER_BLOCK;
   if (!sites?.length || !exterior || !locOrigin) return { sites, clear: null, lanes: 0 };
@@ -132,11 +133,12 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
   const harbour = dry ? null : harbourOf({ grid, land, placed, moved, town, seaY, dfLocation, toward });
   const standing = [...moved, ...(harbour?.buildings ?? [])],
     plaza = harbour?.plan.plaza ?? null;
-  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [
+  const keepRects = [
     ...standing.map((site) => site.shore.rect),
     ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),
     ...(plaza ? [[plaza.at[0] - plaza.r, plaza.at[1] - plaza.r, plaza.at[0] + plaza.r, plaza.at[1] + plaza.r]] : []),
-  ], keepPart(toward));
+  ];
+  if (file) registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, keepRects, keepPart(toward));
   // each place's ground, its trees kept off, stamped into the lines; a lane from each port place's gate to the town's roads
   const margin = PORT_LANE.margin,
     feet = [
@@ -188,7 +190,7 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     lanes = lanesOut.length;
     stampWays(roadLine, { lanes: lanesOut, fields, squares: plaza ? [[(originX + plaza.at[0]) / tileM, (originZ + plaza.at[1]) / tileM, plaza.r / tileM, 0]] : [] });
   }
-  return { sites: placed, clear, lanes, starts, ends, harbour: harbour?.sites ?? null, townward: harbour?.townward ?? null, dry };
+  return { sites: placed, clear, lanes, starts, ends, harbour: harbour?.sites ?? null, townward: harbour?.townward ?? null, dry, keep: file ? null : keepRects };
 }
 
 /** The harbour keep's part a stand files its places under: a hamlet's apart from its town's own shore's. */

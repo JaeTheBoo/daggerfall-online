@@ -54,6 +54,7 @@ import { hasPort } from '../systems/travel/travelPorts.js';
 import { portIdOf } from '../world/worldWide/worldPorts.js';   // WW3: a port's one number
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE, SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE } from '../world/terrain/terrainSampler.js';
 import { standPortsOnShore } from './portShoreStand.js';   // a port's places at the water
+import { hamletWantOf, standHamletsOn, hamletPublished, writeLines } from './portHamletStand.js';   // and a harbour hamlet's, where its own pixel's shore took no yard
 import { townOwnKeep } from '../systems/naval/harbourKeep.js';
 import { PORT_PLACES_NEAR } from '../world/portSites.js';
 import { HOLD_FLATS, HOLD_MODELS, holdFireLights, holdModelMatrix, PRIVATEERS_HOLD_BLOCK } from '../world/worldOfDaggerfall/wodPrivateersHold.js';
@@ -520,6 +521,7 @@ export function createPixelBuild(host) {
     let portSites = null;    // SHIPYARDS: a port town's shipyard and lighthouse - their sites in the location frame, null in any other place
     let portGround = null;   // and what is left of its town's ground, the cells a moved place may stand on (scenes/portShoreStand.js)
     let portShore = null;   // and their stand at the water: their platforms' ground, which the trees keep off
+    const portRects = [...(wodPicks ?? []).map((pick) => [pick.rect.x - 1, pick.rect.y - 1, pick.rect.x + pick.rect.width + 1, pick.rect.y + pick.rect.height + 1]), ...(settlement?.rect ? [[settlement.rect.xMin, settlement.rect.yMin, settlement.rect.xMax, settlement.rect.yMax]] : [])];   // a camp's rect holds its rocks, a grown town its ground
     let personBatches = null;
     let locBlocks = null;    // T3d: the layout blocks for the Where-is directory
     let witchFloor = null;   // WITCH1: the town's street, where the Witches' Festival's dressing stands (below)
@@ -560,8 +562,9 @@ export function createPixelBuild(host) {
       // a port town's shipyard and lighthouse moved to the water where its blocks stand back from the shore, on their
       // platforms, a lane to each - before its walkers' grid is carved round them and its trees stand, which keep off
       // their ground (scenes/portShoreStand.js); a camp's rect holds its rocks
-      if (portSites?.length) portShore = standPortsOnShore({ sites: portSites, ground: portGround, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY: deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE, rects: [...(wodPicks ?? []).map((pick) => [pick.rect.x - 1, pick.rect.y - 1, pick.rect.x + pick.rect.width + 1, pick.rect.y + pick.rect.height + 1]), ...(settlement?.rect ? [[settlement.rect.xMin, settlement.rect.yMin, settlement.rect.xMax, settlement.rect.yMax]] : [])], keep: townOwnKeep(dfLocation, { minX: 0, minZ: 0, maxX: 1, maxZ: 1 }), pinned: !!PORT_PLACES_NEAR[(dfLocation?.mapTableData?.mapId ?? 0) >>> 0] });
+      if (portSites?.length) portShore = standPortsOnShore({ sites: portSites, ground: portGround, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY: deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE, rects: portRects, keep: townOwnKeep(dfLocation, { minX: 0, minZ: 0, maxX: 1, maxZ: 1 }), pinned: !!PORT_PLACES_NEAR[(dfLocation?.mapTableData?.mapId ?? 0) >>> 0] });
       if (portShore) { portSites = portShore.sites; if (portShore.lanes) renderer.writeTilemapTexture?.(tilemapTex, tilemapBytes, TERRAIN_TILE_DIM); }
+      if (portShore) hamletWantOf({ dfLocation, px, py, dry: portShore.dry, locOrigin, tilemap, paths, samples, ground: portGround, gates: locationRect?.gateRoads?.gates ?? null, rects: portRects });   // a port whose own shore took no yard: its hamlet's want filed, the town's half of its road laid out (scenes/portHamletStand.js)
       // HOME-LOOK: the town's homes, asked before its buildings are merged (a moment, never long - a town unheard by
       // then is painted when it is heard of)
       homeTown = (dfLocation.mapTableData?.mapId ?? 0) >>> 0;
@@ -1002,6 +1005,11 @@ export function createPixelBuild(host) {
         });
       }
     }
+    // HARBOUR HAMLETS on this pixel (scenes/portHamletStand.js): a neighbour town's places where its own shore took no yard,
+    // each planned and filed; the one that stands here in this ground's lines, its trees kept off with this pixel's port's
+    const hamlets = farView ? null : standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY: deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE, rects: [...portRects, ...(locationRect ? [[locationRect.xMin, locationRect.yMin, locationRect.xMax + 1, locationRect.yMax + 1]] : [])] });
+    if (hamlets?.lanes) renderer.writeTilemapTexture?.(tilemapTex, tilemapBytes, TERRAIN_TILE_DIM);
+    if (hamlets?.clear) { const own = portShore?.clear; portShore = { ...portShore, clear: (x, z) => !!own?.(x, z) || hamlets.clear(x, z) }; }
 
     // WOD2: AddLocation's OBJECT loop (LocationLoader.cs:232-252) through
     // LoadObject (world/worldOfDaggerfall/wodLocationObjects.js): the models with their
@@ -1538,6 +1546,7 @@ export function createPixelBuild(host) {
       merchantYards: yardSites,   // MERCHANT-YARDS: the Stable's and the Wagon Yard's sites, location frame - null off a city or a town
       portSites,   // SHIPYARDS: the shipyard's and the lighthouse's sites, location frame - null off a port town
       harbourSites: portShore?.harbour ?? null,   // a port standing apart from its town: its harbour quarter's places (scenes/portShoreStand.js)
+      hamletTown: portShore?.sites ? (dfLocation?.mapTableData?.mapId ?? 0) >>> 0 : null, hamletRead: hamlets?.read ?? null, hamletDrawn: hamlets?.drawn ?? null,   // a port town's map id (its hamlet joined at the publish); the hamlets' wants this pixel read and drew (scenes/portHamletStand.js)
       wardenTown: dfLocation && isWardenTown(dfLocation.mapTableData?.locationType) ? (dfLocation.mapTableData?.mapId ?? 0) >>> 0 : null,   // WARDEN1: a city's, a hamlet's or a village's map id - its watch throws a wagon parked too long on its road, or past its fourth
       npcs: pixelNpcs,   // AUDIT 26 (F019): RMBLayout's street StaticNPCs, pixel-local
       standFlats,   // STAND-FLAT / STAND-HORSE: the town horses and the people no StaticNPC holds, a batch each (in `batches`), pixel-local
@@ -1624,6 +1633,7 @@ export function createPixelBuild(host) {
       host.hccGroundMoved(t[0], t[2], t[0] + TERRAIN_SIZE, t[2] + TERRAIN_SIZE);
     }
     if (built.has(pkey) && arenaRoadsStale(built.get(pkey), terrainGen.arenaRoadsLanded, arenaRoadsLayer())) _arenaRoadsStale.add(pkey);   // TESA4: posted before a layer that landed while it built
+    hamletPublished({ entry: built.get(pkey), built, stale: (k) => _arenaRoadsStale.add(k), write: writeLines(renderer) });   // a hamlet's plan joined to its town; a pixel built before a want that names it built again
     // AUDIT LANDFORMS II G1/G2: A REBUILD CARRIES WHAT LIES ON ITS GROUND. The road network's landing (ROADS 25) cuts the
     // landforms' roads and channels metres into a pixel built before it - 14% of the network's samples move, up to 30 m
     // on the Menevia escarpment - and a late World of Daggerfall pack or the gate's clearing flattens one. The pools'
