@@ -11,8 +11,8 @@
   {
     "name": "RENAMED-PLACES-any-region",
     "file": "src/systems/quest/renamedPlaces.js",
-    "old": "RENAMED_PLACES.get(site.regionIndex)",
-    "new": "RENAMED_PLACES.get(16)",
+    "old": "Object.hasOwn(RENAMED_PLACES, site?.regionIndex) ? RENAMED_PLACES[site.regionIndex] : null;",
+    "new": "RENAMED_PLACES[16];",
     "tests": [
       "test/systems/quest/renamedPlaces.test.js"
     ]
@@ -49,6 +49,15 @@
     "file": "src/systems/quest/person.js",
     "old": "namedByFaction(record) && typeof record.name === 'string' ? record.name",
     "new": "record && typeof record.name === 'string' ? record.name",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  },
+  {
+    "name": "RENAMED-PLACES-an-inherited-name",
+    "file": "src/systems/quest/renamedPlaces.js",
+    "old": "region && Object.hasOwn(region, site.locationName) ? region[site.locationName] : null;",
+    "new": "region ? region[site.locationName] : null;",
     "tests": [
       "test/systems/quest/renamedPlaces.test.js"
     ]

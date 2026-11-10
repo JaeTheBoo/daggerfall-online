@@ -4,10 +4,11 @@
 // again is read back under the name it has now.
 
 /** By region index, the name a save may hold and the place's name now. */
-const RENAMED_PLACES = new Map([[16, new Map([['Northrock Fort', 'Grayhold']])]]);
+const RENAMED_PLACES = Object.freeze({ 16: Object.freeze({ 'Northrock Fort': 'Grayhold' }) });
 
 /** The site with its place's name now, or the site itself where the place keeps its name. Pure. */
 export function renamedSite(site) {
-  const now = typeof site?.locationName === 'string' ? RENAMED_PLACES.get(site.regionIndex)?.get(site.locationName) : undefined;
+  const region = Object.hasOwn(RENAMED_PLACES, site?.regionIndex) ? RENAMED_PLACES[site.regionIndex] : null;
+  const now = region && Object.hasOwn(region, site.locationName) ? region[site.locationName] : null;
   return now ? { ...site, locationName: now } : site;
 }
