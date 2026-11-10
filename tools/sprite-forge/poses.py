@@ -21,7 +21,6 @@ from rig import Pose, reach, rest, solve_arm
 # swivel ('elbow_L', 'elbow_R', degrees), and the bow's draw ('draw', metres). Keyed '<anim>:<view>:<frame>'.
 FIT = {}
 WEAPON = ['axe']   # the weapon the spec names (load_spec): an axe, a long sword or a staff, each held in two hands to strike
-BODY = ['male']    # the body posed (layers.py load_body): the woman's walk carries her arms and her sword her own way
 # the forge's own carry (layers.py): the walk and the idle hold the weapon as Daggerfall's carriers do, forward and
 # level at the hip, its head or point ahead, its edge (an axe's crescent) down; alike in every view, where a fitted
 # view turned its weapon its own way, so the blade ran through the hips. The fist sits out and ahead of the fitted one,
@@ -291,25 +290,16 @@ def walk(frame, view, yaw):
         x, y, z = legs['foot_R']
         legs['foot_R'] = (x, y, z - 3)
     swing = (16 if frame == 0 else -12 if frame == 2 else 0)
-    woman = BODY[0] == 'female'
-    # her shoulders are narrower than his, so his arm, held out past his bulk, stood out from her like a wing: hers
-    # hangs close and swings forward and back
-    arm = ({'clav_L': (0, -2, 0), 'uarm_L': (swing, -5, 0), 'farm_L': (-20, 0, 6)} if woman else
-           {'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8)})
+    arm = {'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8)}
     p = stance({
         'pelvis': (0, 0, -5 if lead_left else 4), 'spine': (8, 0, 0), 'chest': (3, 0, 3 if lead_left else -2),
         'neck': (6, 0, 0), 'head': (-8, 3, 0), 'clav_R': (0, 4, 0), **arm, **legs}, yaw)
     if WEAPON[0] == 'staff':
         return p, {'axe': staff_at(p, STAFF_WALK[frame])}
     bob = (0.0, 0.015, 0.0, 0.015)[frame]
-    if CARRY[0]:   # the owner's carry; her fist, closer in as her arm hangs, swings against her free arm
+    if CARRY[0]:   # the owner's carry
         (x, y, z), line, edge, pole = WALK_CARRY
-        reach = (-0.05, 0.0, 0.04, 0.0)[frame] if woman else 0.0
-        fist = (x + (0.05 if woman else 0.0), y + reach, z + bob)
-        return p, {'axe': axe_at(p, fist, line, edge, pole_r=pole)}
-    if woman:   # what she carries held low, its point forward and down, the fist swinging against the free arm
-        reach = (-0.05, 0.0, 0.04, 0.0)[frame]
-        return p, {'axe': axe_at(p, (-0.27, -0.08 + reach, 0.84 + bob), (-0.12, -0.85, -0.5), (-0.7, 0.1, 0.7))}
+        return p, {'axe': axe_at(p, (x, y, z + bob), line, edge, pole_r=pole)}
     axe = axe_at(p, (-0.31, -0.10, 0.86 + bob), (-0.10, -1.0, 0.02), (-0.7, 0.1, 0.7))
     return p, {'axe': axe}
 
