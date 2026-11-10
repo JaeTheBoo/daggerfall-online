@@ -91,7 +91,14 @@ function measure(track) {
     map: peakBetween(48.47, 48.92),
     title: peakBetween(52.71, 53.16),
   };
-  const cue = { clouds: CLOUD_REVEAL_TIME, crest: CREST_TIME, districts: DISTRICTS_TIME, ascent: ASCENT_TIME, map: MAP_TIME, title: TITLE_IMPACT_TIME };
+  const cue = {
+    clouds: CLOUD_REVEAL_TIME,
+    crest: CREST_TIME,
+    districts: DISTRICTS_TIME,
+    ascent: ASCENT_TIME,
+    map: MAP_TIME,
+    title: TITLE_IMPACT_TIME,
+  };
   return {
     file: track.slice(root.length),
     sha256: createHash('sha256').update(readFileSync(track)).digest('hex'),

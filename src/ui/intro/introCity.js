@@ -77,7 +77,9 @@ export const ARENA_MATERIAL = Object.freeze({
 /** The arena's floor (archive 109's record 4) is its sand. */
 export const ARENA_SAND = CAPITAL_ART.ochre;
 const arenaMaterial = (s) =>
-  s.textureArchive === 109 && s.textureRecord === 4 ? ARENA_SAND : (ARENA_MATERIAL[s.textureArchive] ?? CAPITAL_ART.wallStone);
+  s.textureArchive === 109 && s.textureRecord === 4
+    ? ARENA_SAND
+    : (ARENA_MATERIAL[s.textureArchive] ?? CAPITAL_ART.wallStone);
 
 /** Daggerfall's arena in the city's frame: its model space is DFU's (x east, y up, z north), stood at `at`. Each of its
  *  pictures gets vertices of its own, since the film paints a material a vertex and the model shares vertices between
@@ -93,7 +95,12 @@ export function introArena(bin, at) {
     subMeshes = [];
   let o = 0;
   for (const s of m.subMeshes) {
-    subMeshes.push({ textureArchive: s.textureArchive, textureRecord: arenaMaterial(s), startIndex: o, primitiveCount: s.primitiveCount });
+    subMeshes.push({
+      textureArchive: s.textureArchive,
+      textureRecord: arenaMaterial(s),
+      startIndex: o,
+      primitiveCount: s.primitiveCount,
+    });
     for (let k = 0; k < s.primitiveCount * 3; k++, o++) {
       const v = m.indices[s.startIndex + k];
       positions[o * 3] = m.positions[v * 3] + at[0];
@@ -168,7 +175,14 @@ export function buildIntroBuildings(set) {
     if (B.flags[i] & BLOCK_NEAR) {
       for (let j = B.plotStart[i]; j < B.plotStart[i] + B.plots[i]; j++) {
         const q = Array.from(P.corners.subarray(j * 8, j * 8 + 8));
-        push(q, P.eave[j], P.roof[j] === ROOF_FLAT ? 0 : P.rise[j], P.roof[j] === ROOF_RIDGE_T ? 1 : 0, P.wall[j], P.roofTex[j]);
+        push(
+          q,
+          P.eave[j],
+          P.roof[j] === ROOF_FLAT ? 0 : P.rise[j],
+          P.roof[j] === ROOF_RIDGE_T ? 1 : 0,
+          P.wall[j],
+          P.roofTex[j],
+        );
       }
       continue;
     }

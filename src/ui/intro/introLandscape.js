@@ -72,8 +72,8 @@ export function introGroundGrid(n = 256, reach = GROUND_REACH, power = 2.3) {
  *  long sides up to the ridge, two gables. */
 export const BUILDING_TEMPLATE = new Float32Array([0, 0, 1, 0, 2, 0, 3, 0, 0, 1, 1, 1, 2, 1, 3, 1, 4, 2, 5, 2]);
 export const BUILDING_INDEX = new Uint16Array([
-  0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7, 4, 5, 9, 4, 9, 8, 6, 7, 8, 6, 8, 9, 5, 6, 9, 7, 4,
-  8,
+  0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7, 4, 5, 9, 4, 9, 8, 6, 7, 8, 6, 8, 9, 5, 6, 9,
+  7, 4, 8,
 ]);
 /** A tree: a rounded crown of two five-sided rings on a three-sided trunk (26 triangles - a city holds thirty thousand). */
 const TREE = (() => {
