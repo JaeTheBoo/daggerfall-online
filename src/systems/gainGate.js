@@ -38,6 +38,13 @@ let gate = null;
 /** How many `toldWhile` runs are open. */
 let told = 0;
 
+/** A wait that never keeps a process open by itself. @param {() => void} fn @param {number} ms */
+const waitFor = (fn, ms) => {
+  const t = /** @type {any} */ (setTimeout(fn, ms));
+  t?.unref?.();
+  return t;
+};
+
 /**
  * `fn` run with every gain inside it taken as the server's own, so none is claimed: the page's half of a home's act,
  * and what an account-service act answers. Answers what `fn` answers.
@@ -61,11 +68,7 @@ const idOf = (/** @type {() => number} */ rand) =>
  * @param {any} session @param {any} [entity]
  * @param {{ later?: (fn: () => void, ms: number) => unknown, rand?: () => number }} [o]
  */
-export function setGainHome(
-  session,
-  entity = null,
-  { later = (fn, ms) => setTimeout(fn, ms), rand = Math.random } = {},
-) {
+export function setGainHome(session, entity = null, { later = waitFor, rand = Math.random } = {}) {
   gate =
     session && entity
       ? {
@@ -81,6 +84,11 @@ export function setGainHome(
           rand,
         }
       : null;
+}
+
+/** `session` has left: nothing more is asked through it. @param {any} session */
+export function gainLeft(session) {
+  if (gate?.session === session) setGainHome(null);
 }
 
 /** The gold in `entity`'s purse that waits for the home's answer: a save leaves it out. @param {any} entity */

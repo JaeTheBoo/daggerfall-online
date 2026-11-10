@@ -33,6 +33,13 @@ export const PACK_WAIT_TRIES = 72;
  *   later: (fn: () => void, ms: number) => unknown, rand: () => number, onTaken: ((n: number) => void) | null } | null}
  */
 let watch = null;
+/** A wait that never keeps a process open by itself. @param {() => void} fn @param {number} ms */
+const waitFor = (fn, ms) => {
+  const t = /** @type {any} */ (setTimeout(fn, ms));
+  t?.unref?.();
+  return t;
+};
+
 /** What the player put down for others since the last read (packPut): told to the home with the next frame.
  *  @type {{ uid?: string, key?: string, n?: number, g?: number }[]} */
 let offers = [];
@@ -88,11 +95,7 @@ function rebase(w) {
  * @param {any} session @param {any} [entity]
  * @param {{ later?: (fn: () => void, ms: number) => unknown, rand?: () => number, onTaken?: ((n: number) => void) | null }} [o]
  */
-export function setPackHome(
-  session,
-  entity = null,
-  { later = (fn, ms) => setTimeout(fn, ms), rand = Math.random, onTaken = null } = {},
-) {
+export function setPackHome(session, entity = null, { later = waitFor, rand = Math.random, onTaken = null } = {}) {
   watch =
     session && entity
       ? {
@@ -121,6 +124,11 @@ export function setPackHome(
     void packRead().finally(() => w.later(again, PACK_WATCH_MS));
   };
   w.later(again, PACK_WATCH_MS);
+}
+
+/** `session` has left: its watch reads no more. @param {any} session */
+export function packLeft(session) {
+  if (watch?.session === session) setPackHome(null);
 }
 
 /** A change the home told took pieces out or put them back (pieceBook.js placePieces): the watch reads the lists anew. */

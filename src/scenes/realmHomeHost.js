@@ -20,8 +20,8 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
-import { setGainHome, goldPlaced } from '../systems/gainGate.js';
-import { setPackHome, packTold } from '../systems/packWatch.js';
+import { setGainHome, goldPlaced, gainLeft } from '../systems/gainGate.js';
+import { setPackHome, packTold, packLeft } from '../systems/packWatch.js';
 import { placePieces } from '../net/realm/pieceBook.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
@@ -159,6 +159,9 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setActHome(s, entity);
   setGainHome(s, entity);
   setPackHome(s, entity);
+  // the watch and the gate end with their session, once its last save has gone
+  const left = s.leave;
+  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); });
   setPracticeHome(true);
   // a quest's lesson the last session could not take is asked of this one
   askLessons(entity, true);
