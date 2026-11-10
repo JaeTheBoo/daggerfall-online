@@ -68,8 +68,12 @@ sends that factor as `f`. The game server reads the same sheet at start and ever
 the room tick, through a door signed with its grant key (`/v1/gs/chapters`, `src/net/gsChaptersLaw.js`). It posts each
 read to every judge thread, and a thread started again gets the last read first. The judge finds the hall by the
 seat's place: the hall's faction and the seat's region, any of 0..70. An `f` that is not that hall's factor is refused,
-and the player opens the window again. A shut hall refuses. A thread with no sheet yet answers `sheet`; the page asks
-again. The page's own run keeps its own `f`.
+and the player opens the window again. A shut hall refuses. The page's own run keeps its own `f`.
+
+**A judge with no sheet.** A thread that has held no sheet yet answers `sheet`. The page asks again up to three times,
+as it does for any act the realm did not keep. If the answer is still `sheet`, the window says the realm has not read
+the hall's prices yet (`noSheetText` in `src/systems/realmActs.js`). A game server with no grant key reads no sheet, so
+every seated training and spell ask ends with that line.
 
 **What the judge takes.** With the Chapters shut it takes DFU's price; while they are a developer's alone, DFU's or the
 sheet's. Until the home names the player's guild, a patron's chapter takes the band's price or the patron member's. A

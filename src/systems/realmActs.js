@@ -84,6 +84,9 @@ const moneyWaitText = () => t('realm.act.moneyWait', 'The realm has not answered
 const seatText = () => t('realm.act.seat', 'You must be there to do that.');
 const waitingText = () => t('realm.act.waiting', 'The realm has not answered yet.');
 const refusedText = () => t('realm.act.refused', 'The realm refused this change. Try again later.');
+/** A judge that still holds no chapter sheet (chapterAct.js SHEET_WAIT) after the page's asks again: with no grant key
+ *  it never will, so the page says why instead of the away words. */
+const noSheetText = () => t('realm.act.noSheet', "The realm has not read this hall's prices yet. Try again in a few minutes.");
 /** The server made the change, and the page's own half of it could not run. */
 const partlyText = () => t('realm.act.partly', 'The realm made this change, but part of it could not be applied.');
 /** A second act pressed while one waits. */
@@ -134,7 +137,8 @@ const codeText = (why, money = false) =>
   why === 'timeout' ? (money ? moneyWaitText() : waitingText())
     : why === 'unanswered' ? oneText()
       : why === 'seat' ? seatText()
-        : why === 'offline' || ACT_NOT_KEPT.includes(/** @type {string} */ (why)) ? awayText() : refusedText();
+        : why === 'sheet' ? noSheetText()
+          : why === 'offline' || ACT_NOT_KEPT.includes(/** @type {string} */ (why)) ? awayText() : refusedText();
 
 /** The rule run here, and the mods folded at once when it went through. @param {any} entity @param {string} k @param {any} a */
 function runHere(entity, k, a) {

@@ -156,6 +156,9 @@ test("a refusal says the rule's own words first, then the server's, then a short
   }
   why = 'unanswered';
   assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Wait for the realm to answer your last change.' }, 'one ahead of it has no answer yet');
+  // a judge that holds no chapter sheet after the asks again: the page says what is missing, not the away words
+  why = 'sheet';
+  assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: "The realm has not read this hall's prices yet. Try again in a few minutes." });
   why = null;
   assert.equal((await doAct(e, 'master', { id: LB })).text, 'The realm refused this change. Try again later.');
   why = 'timeout';

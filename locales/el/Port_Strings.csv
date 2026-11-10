@@ -2581,6 +2581,7 @@ realm.act.levelUp.none,"Δεν σας οφείλεται ακόμη επίπεδ
 realm.act.levelUp.to,"Το επόμενο επίπεδό σας είναι το {next, number}."
 realm.act.levelUp.virtue,"Αυτός ο χαρακτήρας ανεβαίνει επίπεδο με άλλον τρόπο."
 realm.act.moneyWait,"Το βασίλειο δεν έχει απαντήσει ακόμη. Περιμένετε πριν δοκιμάσετε ξανά."
+realm.act.noSheet,"Το βασίλειο δεν έχει διαβάσει ακόμη τις τιμές αυτής της αίθουσας. Δοκιμάστε ξανά σε λίγα λεπτά."
 realm.act.oghma.done,"Διαβάσατε το Oghma Infinium."
 realm.act.oghma.none,"Δεν έχετε μαζί σας το Oghma Infinium."
 realm.act.oghma.pack,"Βάλτε το Oghma Infinium στο σακίδιό σας για να το διαβάσετε."

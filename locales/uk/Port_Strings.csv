@@ -1011,6 +1011,7 @@ realm.act.levelUp.none,"Новий рівень вам ще не належит�
 realm.act.levelUp.to,"Ваш наступний рівень: {next, number}."
 realm.act.levelUp.virtue,"Цей персонаж підвищує рівень інакше."
 realm.act.moneyWait,"Королівство ще не відповіло. Зачекайте, перш ніж спробувати знову."
+realm.act.noSheet,"Світ ще не прочитав ціни цієї зали. Спробуйте ще раз за кілька хвилин."
 realm.act.oghma.done,"Ви прочитали Oghma Infinium."
 realm.act.oghma.none,"У вас немає з собою Oghma Infinium."
 realm.act.oghma.pack,"Покладіть Oghma Infinium у наплічник, щоб прочитати його."

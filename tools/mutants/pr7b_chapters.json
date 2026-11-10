@@ -1,5 +1,13 @@
 [
   {
+    "name": "PR7B-CHAP-no-sheet-said-as-away",
+    "file": "src/systems/realmActs.js",
+    "old": ": why === 'sheet' ? noSheetText()",
+    "new": ": why === 'sheet' ? awayText()",
+    "tests": ["test/systems/realmActs.test.js"],
+    "why": "a judge that never reads a sheet tells the player to try again in a moment, for ever"
+  },
+  {
     "name": "PR7B-CHAP-f-from-the-page",
     "file": "src/systems/chapterAct.js",
     "old": "return factorsOf(held, chapter, service, guild).includes(a?.f) ? null : movedText();",
