@@ -2794,7 +2794,16 @@ export class Renderer {
   shadowReachSphere(x, y, z, r) { return this._casting && this._shadows.reachesSphere(x, y, z, r); }
   /** SHADOW-REACH: record a caster for the maps WITHOUT drawing it - the seams drawMesh, drawTerrain and drawBillboards
    *  record through, with none of their draw. The billboards take the frame's wind as drawBillboards does. */
-  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (this._casting && mesh?.vao) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1)); }   // AUDIT BAY A12: a fading ship's share
+  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (mesh?.lodFar) mesh = this._lodOf(mesh, modelMatrix); if (this._casting && mesh?.vao) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1)); }
+  /** WOD-MASSIF: a mesh's far twin (`lodFar`: its mesh, its middle in the model's frame `at`, the squared distance `d2`
+   *  past which it stands) where the camera stands that far from the middle - one form drawn, never both. */
+  _lodOf(mesh, m) {
+    const f = mesh.lodFar, c = f.at, p = this._camPos;
+    const x = m[0] * c[0] + m[4] * c[1] + m[8] * c[2] + m[12] - p[0];
+    const y = m[1] * c[0] + m[5] * c[1] + m[9] * c[2] + m[13] - p[1];
+    const z = m[2] * c[0] + m[6] * c[1] + m[10] * c[2] + m[14] - p[2];
+    return x * x + y * y + z * z > f.d2 && f.mesh?.vao ? f.mesh : mesh;
+  }   // AUDIT BAY A12: a fading ship's share
   recordShadowTerrain(surface, modelMatrix, arrayTex, tilemapTex, tileSize) { if (this._casting && surface?.vao) this._shadows.recordTerrain(surface, modelMatrix, arrayTex, tilemapTex, tileSize); }
   recordShadowBillboards(batches, camRight, camUp) { if (this._casting && batches?.length) this._shadows.recordBillboards(batches, this._flatWind, camRight, camUp, this._windfall); }
   /** MWNPC16: A MORROWIND BODY'S OWN SHADOW - its mesh (GPU-skinned or packed), its world model matrix and a world
@@ -9332,6 +9341,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  noShadow are off). */
   drawMesh(mesh, modelMatrix, texRemap = null, { noShadow = false, translucent = 0 } = {}) {
     this._close2D();   // PERF-2D: the baseline back, before anything that needs it
+    if (mesh?.lodFar && modelMatrix) mesh = this._lodOf(mesh, modelMatrix);   // WOD-MASSIF: its far form past its distance
     if (this._rwOutside && this._rwSkips(mesh)) return;   // RW1: the view out leaves out what a context asked it to (outsideViewSkip)
     // POI-2 (render/meshAlpha.js): A TRANSLUCENT DRAW - its texels' alpha times `translucent` over what is drawn, depth
     // tested and never written, no shadow cast; the caller draws it after the opaque world, back to front

@@ -272,14 +272,19 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // WOD-PEAKS (2026-10-09, the owner of the pyramid massifs in the Wrothgarian Mountains: "i actually would prefer
-      // [them removed everywhere] BUT can you place more rounded not SUPER HUGE mountains?"): the port's own switch, off -
-      // the mod's Mountains layouts are ARCH3D pebbles stretched by hundreds and thousands into faceted spires up to 1.4 km
-      // tall (world/worldOfDaggerfall/wodRockUv.js). The rounded mountains the land stands instead are the landforms' (world/landforms.js
-      // LANDFORM8). Online the room's (onlineLane.js): the layouts level the ground and stand collidable rock.
+      // WOD-PEAKS: the port's own switch, off - the land's rounded mountains are the landforms' (world/landforms.js
+      // LANDFORM8). On, each of the mod's Mountains layouts stands as one rock massif, as tall as the landforms' peaks at
+      // most (world/worldOfDaggerfall/wodMassif.js). Online the room's (onlineLane.js): the layouts level the ground and
+      // stand collidable rock.
       Mountains: Object.freeze({
         default: false,
-        description: 'Adds the mod’s mountains: giant, sharp rock spires. Off, the land has rounded mountains instead.',
+        get description() {
+          return t(
+            'mods.worldOfDaggerfall.Mountains.description',
+            'Adds the mod’s mountains as rock massifs with ridges, crags and ledges, no taller than the land’s own peaks. ' +
+              'Off, the land has its rounded mountains alone.',
+          );
+        },
       }),
     }),
   }),
