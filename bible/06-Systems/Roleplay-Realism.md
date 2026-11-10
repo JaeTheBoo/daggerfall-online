@@ -60,6 +60,9 @@ Brannoc Hale. The world is ours (`src/systems/roleplayRealism/rrWorld.js`), thro
 - **The keep.** Grayhold, at the release's pixel (938, 51, beside the Aldleigh its logic names), a wealthy home on the
   map. Its block is the player's own PALAGA04.RMB, the court stood down and fourteen quest markers where the court
   stood (`rrKeepMarkers`). The building is House6, Lord Vane's, quality 16.
+- **A save under the release's names.** A quest saved while the keep was Northrock Fort reads its site back as
+  Grayhold (`src/systems/quest/renamedPlaces.js`), so its reveal finds the keep. A person named by a faction record
+  reads back under the record's name now, the name talk knows the person by (`Person.restoreSaveData`).
 - **The armory.** The player's own ARMRAM03 record 14, an Armorer of faction 1022, quality 18, seed 1022, with Brannoc
   Hale at its quest marker. Kept as facts: the location and faction ids, the files' DFU names and the three towns the
   logic sends the smith to. BAY-OWN: the logic sets the line in the Wrothgarian Mountains.
