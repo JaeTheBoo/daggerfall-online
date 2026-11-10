@@ -55,6 +55,9 @@ for (const [where, px, py, cell] of /** @type {const} */ ([
     tellCell(room, ws, a, poseAt(px - 16, py), 1000 + SEAT_CELL_MS);
     await settle();
     assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: west, on: true }, 'past the wait, the cell it stands in now is told');
+    tellCell(room, ws, a, poseAt(px - 16, py), 1000 + 3 * SEAT_CELL_MS);
+    await settle();
+    assert.equal(asks.length, 2, 'a page standing in its cell tells it no more, however long it stands');
     tellCell(room, ws, a, poseAt(px + 160, py), 1000 + 4 * SEAT_CELL_MS);
     await settle();
     assert.equal(asks.length, 2, 'a cell outside the cover is never told');
