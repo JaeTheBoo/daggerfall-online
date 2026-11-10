@@ -6,9 +6,10 @@ no conflict.
     python -I tools/sprite-forge/bulk.py run --plan plan.json --slice 3 [--only 0] [--samples 64]
     python -I tools/sprite-forge/bulk.py merge --plan plan.json --into . --slice-dirs a b c ...
 
-`want.json` names what is drawn: by body, by set (`classic`, `wardrobe`, `armour`, `beast`), each layer's animations.
-`run` draws a slice's sets in order, the classic set first, since its run sets an animation's cell and every later
-set keeps it (`layers.py`). `merge` lays each slice's animations from its own copy of the repo over this one: their
+`want.json` names what is drawn: by body, by set (`classic`, `wardrobe`, `armour`, `beast`, `hair`), each layer's
+animations; `frames`, each animation's frames; and by body `new`, the animations the index has no cell for yet. `run`
+draws a slice's sets in order, the classic set first, since its run sets an animation's cell and every later set keeps
+it (`layers.py`); a new animation's classic run draws every classic layer, so its cell holds them all. `merge` lays each slice's animations from its own copy of the repo over this one: their
 strips, index entries (src/systems/studioArt/forgeLooks.json) and fitted lists (fitted/<body>.json)."""
 import argparse
 import json
@@ -22,21 +23,25 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 LOOKS = os.path.join('src', 'systems', 'studioArt', 'forgeLooks.json')
 LAYERS = os.path.join('public', 'art', 'studio', 'forge', 'layers')
 FITTED = os.path.join('tools', 'sprite-forge', 'fitted')
-SETS = ('classic', 'wardrobe', 'armour', 'beast')   # the order a slice draws them in
+SETS = ('classic', 'wardrobe', 'armour', 'beast', 'hair')   # the order a slice draws them in
 SECONDS = {'frame': 1.0, 'run': 90.0}   # a frame of a layer in one view, and a run's setting up, as measured
 MOST = 4000   # the most frames (a layer's, in a view) one run draws: about an hour, well inside a machine's command
 
 
-def frames_of(index, body, anim):
-    return index['bodies'][body]['anims'][anim]['frames']
+def frames_of(index, body, anim, want=None):
+    own = index['bodies'][body]['anims'].get(anim)
+    return own['frames'] if own else want['frames'][anim]
 
 
 def runs_of(want, body, anim):
-    """The runs that draw one animation of a body: (set, layers), the classic set first."""
+    """The runs that draw one animation of a body: (set, layers), the classic set first; a new animation's classic run
+    every classic layer (`None`)."""
     out = []
     for s in SETS:
         names = sorted(n for n, anims in want.get(body, {}).get(s, {}).items() if anim in anims)
-        if names:
+        if s == 'classic' and anim in want.get('new', {}).get(body, []):
+            out.append((s, None))
+        elif names:
             out.append((s, names))
     return out
 
@@ -45,12 +50,14 @@ def plan(want, index, slices):
     """Each (body, animation) a unit, weighed by its frames and layers; units dealt to the lightest slice, heaviest
     first. Within a slice, a body's animations whose runs name the same layers are drawn by one run."""
     units = []
-    for body in want:
-        anims = sorted({a for s in want[body].values() for anims in s.values() for a in anims})
+    bodies = [b for b in want if b in index['bodies']]
+    for body in bodies:
+        anims = sorted({a for s in want[body].values() for anims in s.values() for a in anims} | set(want.get('new', {}).get(body, [])))
         for anim in anims:
             runs = runs_of(want, body, anim)
-            n = frames_of(index, body, anim) * 5
-            cost = sum(SECONDS['run'] + n * len(names) * SECONDS['frame'] for _, names in runs)
+            n = frames_of(index, body, anim, want) * 5
+            every = len(want[body].get('classic', {}))   # a new animation's classic run: at most every classic layer
+            cost = sum(SECONDS['run'] + n * (every if names is None else len(names)) * SECONDS['frame'] for _, names in runs)
             units.append({'body': body, 'anim': anim, 'cost': cost, 'runs': runs})
     units.sort(key=lambda u: -u['cost'])
     out = [{'units': [], 'cost': 0.0} for _ in range(slices)]
@@ -62,11 +69,14 @@ def plan(want, index, slices):
         groups = {}
         for u in s['units']:
             for st, names in u['runs']:
-                groups.setdefault((u['body'], st, tuple(names)), []).append(u['anim'])
-        order = sorted(groups.items(), key=lambda kv: (kv[0][0], SETS.index(kv[0][1])))
+                groups.setdefault((u['body'], st, None if names is None else tuple(names)), []).append(u['anim'])
+        order = sorted(groups.items(), key=lambda kv: (kv[0][0], SETS.index(kv[0][1]), kv[0][2] is not None))
         s['runs'] = []
         for (b, st, names), anims in order:
-            per = sum(frames_of(index, b, a) * 5 for a in anims)   # one layer's frames over the run's animations
+            if names is None:   # a new animation's cell set by every classic layer at once: never split
+                s['runs'].append({'body': b, 'set': st, 'layers': None, 'anims': anims})
+                continue
+            per = sum(frames_of(index, b, a, want) * 5 for a in anims)   # one layer's frames over the run's animations
             step = max(1, MOST // per)
             for i in range(0, len(names), step):
                 s['runs'].append({'body': b, 'set': st, 'layers': list(names[i:i + step]), 'anims': anims})
@@ -93,11 +103,12 @@ def run(the_plan, k, samples, out, only=None):
         if only is not None and i != only:
             continue
         cmd = [sys.executable, '-I', os.path.join(HERE, 'layers.py'), '--body', r['body'], '--out', out,
-               '--set', r['set'], '--anims', ','.join(r['anims']), '--layers', ','.join(r['layers']),
-               '--samples', str(samples)]
+               '--set', r['set'], '--anims', ','.join(r['anims']), '--samples', str(samples)]
+        if r['layers'] is not None:
+            cmd += ['--layers', ','.join(r['layers'])]
         if r['set'] == 'armour':
             cmd += ['--materials', ','.join(armour_materials(r['layers']))]
-        print(' '.join(cmd[2:5] + cmd[6:12]) + f' ({len(r["layers"])} layers)', flush=True)
+        print(f"{r['body']} {r['set']} {','.join(r['anims'])}: {len(r['layers'] or []) or 'every'} layers", flush=True)
         subprocess.run(cmd, check=True, cwd=ROOT)
 
 
