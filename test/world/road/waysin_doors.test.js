@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { layWaysIn, WAY_IN, WAY_DOOR } from '../../../src/world/road/waysIn.js';
+import { layWaysIn, doorTiles, WAY_IN, WAY_DOOR } from '../../../src/world/road/waysIn.js';
 import { placeMainDoors, MAIN_DOOR_PLACES } from '../../../src/world/placeDoors.js';
 import { GATE_BLOCK } from '../../../src/world/road/gateRoads.js';
 import { TILE } from '../../../src/world/road/roadPainter.js';
@@ -91,11 +91,22 @@ test('WAYS-IN DOORS never across a flat or a model: the way round it; a flat at 
   layWaysIn(shut.tilemap, shut.paths, shut.blocked, shut.rect, shut.corners);
   layWaysIn(was.tilemap, was.paths, was.blocked, { ...was.rect, doors: null }, was.corners);
   assert.deepEqual(shut.paths, was.paths, 'no front, no way to it');
-  // a house deep past the door: its front WAY_DOOR.out at the most
-  const deep = farm({ doors: [{ x: 57, y: 61, normalX: 0, normalY: -1 }] }), plain = farm({ doors: null });
-  layWaysIn(deep.tilemap, deep.paths, deep.blocked, deep.rect, deep.corners);
+  // a door deep in its house's lot (a big house's automap holds its own yard): its front past the lot, WAY_DOOR.out at
+  // the most; a flat and then a house, or two flats, no front
+  const plain = farm({ doors: null });
   layWaysIn(plain.tilemap, plain.paths, plain.blocked, plain.rect, plain.corners);
-  assert.deepEqual(deep.paths, plain.paths, `a front ${61 - 57} tiles out is past WAY_DOOR.out (${WAY_DOOR.out})`);
+  const yard = farm({ doors: [{ x: 57, y: 61, normalX: 0, normalY: -1 }] });
+  layWaysIn(yard.tilemap, yard.paths, yard.blocked, yard.rect, yard.corners);
+  assert.ok(yard.paths[FRONT], `past its lot to the first open tile, ${61 - 57} tiles out`);
+  const deep = farm({ doors: [{ x: 57, y: 63.5, normalX: 0, normalY: -1 }] });
+  layWaysIn(deep.tilemap, deep.paths, deep.blocked, deep.rect, deep.corners);
+  assert.deepEqual(deep.paths, plain.paths, `a front ${63.5 - 57} tiles out is past WAY_DOOR.out (${WAY_DOOR.out})`);
+  const fenced = farm(), two = farm();
+  fenced.blocked[FRONT] = GATE_BLOCK.soft;
+  fenced.blocked[56 * D + 57] = GATE_BLOCK.hard;
+  two.blocked[FRONT] = two.blocked[56 * D + 57] = GATE_BLOCK.soft;
+  for (const t of [fenced, two]) layWaysIn(t.tilemap, t.paths, t.blocked, t.rect, t.corners);
+  assert.deepEqual([fenced.paths, two.paths], [plain.paths, plain.paths], `a flat then a house, or more than WAY_DOOR.past (${WAY_DOOR.past}) flats: no front`);
   const eaves = farm({ doors: [{ x: 57, y: 59, normalX: 0, normalY: -1 }] });
   layWaysIn(eaves.tilemap, eaves.paths, eaves.blocked, eaves.rect, eaves.corners);
   assert.ok(eaves.paths[FRONT], 'past a house\'s tile in front of the door (its eaves) to the first open one');
@@ -192,14 +203,8 @@ test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game bui
   const { inBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const g = await loadOnlineGround(process.env.ARENA2_PATH);
   const front = (door, blocked) => {
-    const tile = (distance) => Math.floor(door.x + door.normalX * distance) + Math.floor(door.y + door.normalY * distance) * D;
-    const under = tile(-WAY_DOOR.step);
-    for (let distance = WAY_DOOR.step; distance <= WAY_DOOR.out; distance += WAY_DOOR.step) {
-      const j = tile(distance);
-      if (j === under || blocked[j] === GATE_BLOCK.hard) continue;
-      return blocked[j] ? null : { j, under };
-    }
-    return null;
+    const { under, front: j } = doorTiles(door, blocked);
+    return j >= 0 ? { j, under } : null;
   };
   /** A place as built: whether a road comes to its ground with no street on it, whether its door is reached and whether
    *  a road runs under it; no road on a house. */

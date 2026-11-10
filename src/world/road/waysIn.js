@@ -19,9 +19,33 @@ const SIDE = 128, CORNERS = 129;
  *  patch holds to end a way (a block's lone dirt tile is none); and how far a way joining two of the town's parts
  *  reaches - across a village whose roads in end on its two far sides, round its houses. */
 export const WAY_IN = Object.freeze({ margin: 3, outline: 2, reach: 60, door: 60, street: 8, join: 120 });
-/** How a door's front tile is found, in tiles: stepped along its outward normal from its middle, past the tile under it
- *  and any house's, model's or flat's tile, as far as `out`. */
-export const WAY_DOOR = Object.freeze({ step: 0.25, out: 2 });
+/** How a door's front tile is found, in tiles: stepped along its outward normal from its middle, as far as `out` - past
+ *  its house's lot (a big house's automap holds its own yard) and then at most `past` tiles of a flat or a model. */
+export const WAY_DOOR = Object.freeze({ step: 0.25, out: 4, past: 1 });
+const NO_DOOR = Object.freeze({ under: -1, front: -1 });
+
+/** A door's tiles (`{ x, y, normalX, normalY }`, placeDoors.js), `blocked` its town's: the tile under it, just inside
+ *  its face, and its front tile - the first open one past it, its house's tiles and at most WAY_DOOR.past of a flat's
+ *  or a model's (its steps, its lamp), never past a house's tile after those; -1 for none. */
+export function doorTiles(door, blocked) {
+  const along = (/** @type {number} */ distance) => {
+    const x = Math.floor(door.x + door.normalX * distance), y = Math.floor(door.y + door.normalY * distance);
+    return x >= 0 && y >= 0 && x < SIDE && y < SIDE ? x + y * SIDE : -1;
+  };
+  const under = along(-WAY_DOOR.step);
+  if (under < 0) return NO_DOOR;
+  let passed = 0, last = under;
+  for (let distance = WAY_DOOR.step; distance <= WAY_DOOR.out; distance += WAY_DOOR.step) {
+    const j = along(distance);
+    if (j < 0) break;
+    if (j === last) continue;
+    last = j;
+    if (blocked[j] === GATE_BLOCK.hard) { if (passed) break; continue; }
+    if (blocked[j]) { if (++passed > WAY_DOOR.past) break; continue; }
+    return { under, front: j };
+  }
+  return { under, front: -1 };
+}
 const NEAR = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]);
 
 /** Whether a laid tile is water or a river's: never a way's (an unlaid one, a track's mark, is the land's).
@@ -64,21 +88,13 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
   // the roads joined to the town's streets: a way may end on one, and cross none other
   const net = new Uint8Array(SIDE * SIDE);
   const open = (/** @type {number} */ i) => (blocked[i] === GATE_BLOCK.hard ? Infinity : net[i] ? GATE_ROAD.paved : bare(i) ? (rect.mask?.[i] ? WAY_IN.outline : WAY_IN.margin) : !town(i) ? Infinity : blocked[i] === GATE_BLOCK.soft ? GATE_ROAD.flat : paving(i) ? GATE_ROAD.paved : 1);
-  // a place with no street: each door's front tile, the first along its normal past the tile under it and any house's,
-  // model's or flat's tile (a door's steps, its lamp), open and on the place's ground; the tiles under doors never paved
+  // a place with no street: each door's front tile (doorTiles), on the place's ground; the tiles under doors never paved
   const fronts = new Set(), under = new Set();
   if (!sizes.some((size) => size >= WAY_IN.street))
     for (const door of rect.doors ?? []) {
-      const along = (/** @type {number} */ distance) => { const x = Math.floor(door.x + door.normalX * distance), y = Math.floor(door.y + door.normalY * distance); return x >= 0 && y >= 0 && x < SIDE && y < SIDE ? x + y * SIDE : -1; };
-      const inside = along(-WAY_DOOR.step);
+      const { under: inside, front } = doorTiles(door, blocked);
       if (inside >= 0) under.add(inside);
-      for (let distance = WAY_DOOR.step; distance <= WAY_DOOR.out; distance += WAY_DOOR.step) {
-        const j = along(distance);
-        if (j < 0) break;
-        if (j === inside || blocked[j]) continue;
-        if (town(j) || bare(j) || arm(j)) fronts.add(j);
-        break;
-      }
+      if (front >= 0 && (town(front) || bare(front) || arm(front))) fronts.add(front);
     }
   for (const i of under) fronts.delete(i);
   // the painted runs: each one's tiles, whether it is a road, and its tips (its tiles beside the town's stamped tiles) and

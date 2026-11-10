@@ -83,17 +83,35 @@
   {
     "name": "DOORS-the-front-on-a-flat",
     "file": "src/world/road/waysIn.js",
-    "old": "        if (j === inside || blocked[j]) continue;",
-    "new": "        if (j === inside || blocked[j] === GATE_BLOCK.hard) continue;",
+    "old": "    if (blocked[j]) { if (++passed > WAY_DOOR.past) break; continue; }",
+    "new": "    if (blocked[j]) { if (++passed > WAY_DOOR.past) break; }",
     "tests": [
       "test/world/road/waysin_doors.test.js"
     ]
   },
   {
-    "name": "DOORS-the-front-never-past-a-flats-or-a-houses-tile",
+    "name": "DOORS-the-front-never-past-a-houses-tile",
     "file": "src/world/road/waysIn.js",
-    "old": "        if (j === inside || blocked[j]) continue;",
-    "new": "        if (j === inside) continue;",
+    "old": "    if (blocked[j] === GATE_BLOCK.hard) { if (passed) break; continue; }",
+    "new": "    if (blocked[j] === GATE_BLOCK.hard) break;",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-a-house-past-a-flat",
+    "file": "src/world/road/waysIn.js",
+    "old": "    if (blocked[j] === GATE_BLOCK.hard) { if (passed) break; continue; }",
+    "new": "    if (blocked[j] === GATE_BLOCK.hard) { continue; }",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-flats-passed-without-end",
+    "file": "src/world/road/waysIn.js",
+    "old": "    if (blocked[j]) { if (++passed > WAY_DOOR.past) break; continue; }",
+    "new": "    if (blocked[j]) { continue; }",
     "tests": [
       "test/world/road/waysin_doors.test.js"
     ]
@@ -101,8 +119,8 @@
   {
     "name": "DOORS-the-front-past-its-reach",
     "file": "src/world/road/waysIn.js",
-    "old": "export const WAY_DOOR = Object.freeze({ step: 0.25, out: 2 });",
-    "new": "export const WAY_DOOR = Object.freeze({ step: 0.25, out: 4 });",
+    "old": "export const WAY_DOOR = Object.freeze({ step: 0.25, out: 4, past: 1 });",
+    "new": "export const WAY_DOOR = Object.freeze({ step: 0.25, out: 8, past: 1 });",
     "tests": [
       "test/world/road/waysin_doors.test.js"
     ]
