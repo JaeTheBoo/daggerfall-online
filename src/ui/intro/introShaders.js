@@ -176,9 +176,8 @@ ${COMMON}
 ${CLOUD_PAINT}
 uniform sampler2D uField; uniform sampler2D uBorder;
 uniform vec2 uUnits; uniform float uUnitM; uniform float uByteM; uniform float uExag; uniform float uBorders;
-uniform vec2 uIC; uniform float uMarker; uniform vec4 uRivers[32]; uniform int uRiverCount; uniform vec2 uCities[80]; uniform int uCityCount;
+uniform vec2 uIC; uniform float uMarker; uniform vec2 uCities[80]; uniform int uCityCount;
 in vec2 vUv; in vec3 vW; out vec4 o;
-float segDist(vec2 p, vec2 a, vec2 b){ vec2 ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0); return length(p - a - ab * t); }
 void main(){
   vec4 f = texture(uField, vUv);
   if (f.a * 255.0 < 2.5) discard;
@@ -194,20 +193,9 @@ void main(){
   n = normalize(n + vec3(vnoise(vW.xz / 7000.0) - 0.5, 0.0, vnoise(vW.zx / 7000.0 + 5.0) - 0.5) * 0.35 * (1.0 - smoothstep(4e5, 2e6, uEye.y)));
   vec3 c = shade(alb, n, 1.0, 1.0);
   c = paintClouds(c, vW.xz);
-  // the rivers: a meandering stroke a kilometre and more wide, the sea's own water
+  // the map's own water - its lakes, the Niben, the Inner Sea - is the field's sea; no stroke of a river is drawn over it
   vec2 pic = vUv * uUnits;
-  vec2 wob = (vec2(fbm3(pic * 0.9), fbm3(pic * 0.9 + 7.0)) - 0.5) * 0.7;
-  float rd = 1e9;
-  vec2 q = pic + wob;
-  for (int i = 0; i < 32; i++) {
-    if (i >= uRiverCount) break;
-    vec4 sg = uRivers[i];
-    if (q.x < min(sg.x, sg.z) - 0.5 || q.x > max(sg.x, sg.z) + 0.5 || q.y < min(sg.y, sg.w) - 0.5 || q.y > max(sg.y, sg.w) + 0.5) continue;   // the segment's box first
-    rd = min(rd, segDist(q, sg.xy, sg.zw));
-  }
   float px = length(fwidth(pic));
-  float river = 1.0 - smoothstep(0.07, 0.07 + max(px, 0.02), rd);
-  c = mix(c, (uSkyAmb * 0.9 + uSunCol * max(uSun.y, 0.0) * 0.25) * toLinear(vec3(0.16, 0.3, 0.38)) * 2.0, river * 0.92);
   // the cities of the geography: a speck of stone and roofs each, a few kilometres across
   float town = 0.0;
   float speck = max(0.1, px * 1.6);   // never under a couple of pixels: on the last frame they are the map's dots

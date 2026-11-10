@@ -110,8 +110,8 @@
   {
     "name": "BOOT-CACHE-the-kept-trace-unread",
     "file": "src/ui/tamrielTrace.js",
-    "old": "  if (kept && key) return keepsFits(kept, store, key);",
-    "new": "",
+    "old": "  if (kept && key) {",
+    "new": "  if (kept && key && false) {",
     "tests": [
       "test/world/bootcache.test.js"
     ]
@@ -119,7 +119,7 @@
   {
     "name": "BOOT-CACHE-the-trace-unkept",
     "file": "src/ui/tamrielTrace.js",
-    "old": "  keepTrace(store, key, trace);",
+    "old": "  keepTrace(store, key, trace).then(() => markLatest(store, key));",
     "new": "",
     "tests": [
       "test/world/bootcache.test.js"

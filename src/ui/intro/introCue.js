@@ -46,7 +46,7 @@ export const INTRO_NARRATION = Object.freeze([
   Object.freeze({ key: 'narration2', get text() { return t('menu.intro.narration2', 'From the White-Gold Tower, the Emperor holds nine provinces as one.'); }, start: 16.1, up: 16.8, out: 23.5, end: 24.25 }),
   Object.freeze({ key: 'narration3', get text() { return t('menu.intro.narration3', 'But in the west, a murdered king walks the streets of Daggerfall, and the Iliac Bay drifts toward war.'); }, start: 26.35, up: 27.05, out: 32.4, end: 33.15 }),
   Object.freeze({ key: 'narration4', get text() { return t('menu.intro.narration4', 'Beneath its waters, a power that once broke kingdoms waits for a hand to wake it.'); }, start: 34.85, up: 35.55, out: 40.85, end: 41.6 }),
-  Object.freeze({ key: 'narration5', get text() { return t('menu.intro.narration5', 'Nine provinces. A thousand roads. The story of this age is yours to write.'); }, start: 43.3, up: 44.0, out: 49.35, end: 50.1 }),
+  Object.freeze({ key: 'narration5', get text() { return t('menu.intro.narration5', 'Nine provinces. A thousand roads. The story of this age is yours to write.'); }, start: 43.2, up: 43.9, out: 48.3, end: 49.0 }),
 ]);
 
 export function introNarrationOpacity(line, time) {

@@ -4,7 +4,8 @@
 // page's thread. The set itself is test/ui/intro5_set.test.js's. Mutants: tools/mutants/intro4.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
   CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, LANDSCAPE_HOLD_TIME,
@@ -16,16 +17,20 @@ import {
 } from '../../src/ui/intro/introCity.js';
 import { decodeSet, setTreeAt, BLOCK_NEAR, BLOCK_COURT, GROUND_STREET, GROUND_STONE } from '../../src/ui/intro/introSet.js';
 import {
-  buildTamrielField, fillRing, pictureToFilm, INTRO_MAP_LABELS, IMPERIAL_CITY_AT, RIVER_SEGMENTS, BAY_RECT, UNIT_M,
+  buildTamrielField, loadTamrielField, fillRing, pictureToFilm, isPictureTrace, INTRO_MAP_LABELS, IMPERIAL_CITY_AT, RELIEF_SEA, UNIT_M,
+  SEA_LETTER, PROVINCE_LETTER, WORD_GAP,
 } from '../../src/ui/intro/introTamriel.js';
+import { PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
+import { decodeRelief } from '../../src/world/tamriel/tamrielRelief.js';
+import { RELIEF_DATA } from '../../src/world/tamriel/tamrielReliefData.js';
 import { startIntroBuild } from '../../src/ui/intro/introBuild.js';
 import * as CITY from '../../src/world/capitalImperial.js';
 import { IMPERIAL, imperialArenaAt, imperialGeo } from '../../src/world/imperialCity.js';
-import { PROVINCES, RIVERS, SEAS, provinceRings } from '../../src/world/tamriel/tamrielGeography.js';
-import { BALFIERA } from '../../src/ui/intro/introMap.js';
+import { PROVINCES, SEAS, provinceRings } from '../../src/world/tamriel/tamrielGeography.js';
 import { lookAt, perspective, multiply } from '../../src/world/mat4.js';
 
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const RELIEF = decodeRelief(RELIEF_DATA);
 const SET = decodeSet(new Uint8Array(gunzipSync(readFileSync(new URL('../../src/assets/intro/imperialSet.bin', import.meta.url)))));
 const ARENA_BIN = new Uint8Array(readFileSync(new URL('../../vendor/daggerfall-arena/Models/864102.bin', import.meta.url)));
 
@@ -59,6 +64,7 @@ test('INTRO5: the narrator - five lines in the player’s language, one at a tim
     if (i > 0) assert.ok(INTRO_NARRATION[i - 1].end <= line.start, 'no two lines at once');
     for (const cut of [CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(!(line.start < cut && cut < line.end), `${line.key} does not run across the cut at ${cut}`);
     assert.ok(line.end <= TITLE_ENTER_TIME, 'gone before the mark moves');
+    assert.ok(line.out <= MAP_TIME, 'fading before the map’s words come up');
     const st = introFrameAt((line.up + line.out) / 2);
     assert.deepEqual(st.narration.filter((n) => n.opacity > 0).map((n) => n.key), [line.key]);
     assert.equal(introNarrationOpacity(line, (line.up + line.out) / 2), 1);
@@ -210,25 +216,124 @@ test('INTRO5: the trees stand on the set’s tiles, and the ground is its tiles 
   assert.deepEqual(city.layout.wall, [IMPERIAL.cityWall.r, IMPERIAL.cityWall.h]);
 });
 
-test('INTRO4: the continent - the geography’s provinces on their own ground, the Imperial City on land, the seas sea, INTRO2’s bay with Balfiera inside the Bay’s hole, borders, rivers, snow on the high ranges', () => {
-  const f = buildTamrielField({ w: 640, h: 400 }), px = f.w / 320;
-  const at = (ux, uy) => { const x = Math.floor(ux * px), y = Math.floor(uy * px), i = y * f.w + x; return { h: f.rgba[i * 4 + 3], p: f.province[i], rgb: [f.rgba[i * 4], f.rgba[i * 4 + 1], f.rgba[i * 4 + 2]] }; };
-  PROVINCES.forEach((p, k) => assert.equal(at(...p.label).p, k + 1, `${p.name}'s own ground under its name`));
-  assert.ok(at(...IMPERIAL_CITY_AT).h > 0, 'the Imperial City stands on land');
-  for (const sea of SEAS) assert.equal(at(...sea.at).h, 0, `${sea.name} is sea`);
-  const B = BAY_RECT;
-  assert.ok(at(B.x0 + BALFIERA.x * (B.x1 - B.x0), B.y0 + BALFIERA.y * (B.y1 - B.y0)).h > 0, 'Balfiera, in the Bay');
-  assert.equal(at(B.x0 + 0.3 * (B.x1 - B.x0), B.y0 + 0.49 * (B.y1 - B.y0)).h, 0, 'the Bay’s own water, west of Balfiera');
+/** A trace on the picture's grid painted from the authored rings - a stand-in for the player's, which never ships. */
+function ringTrace() {
+  const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
+  const idOf = Object.fromEntries(Object.entries(PROVINCE_OF_ID).map(([id, key]) => [key, Number(id)]));
+  for (const p of provinceRings()) {
+    const one = new Uint8Array(w * h);
+    for (const r of p.rings) fillRing(one, w, h, r, 1, 1);
+    for (let i = 0; i < one.length; i++) if (one[i]) { land[i] = 1; province[i] = idOf[p.key]; }
+  }
+  return { w, h, land, province };
+}
+/** How the field reads at each picture pixel's centre: its land against a mask, its provinces against a trace's. */
+function agreement(f, land, province = null) {
+  const px = f.w / 320, idOf = new Map(PROVINCES.map((p, k) => [p.key, k + 1]));
+  let both = 0, either = 0, same = 0;
+  for (let y = 0; y < 200; y++) for (let x = 0; x < 320; x++) {
+    const i = y * 320 + x, j = Math.floor((y + 0.5) * px) * f.w + Math.floor((x + 0.5) * px);
+    const a = land[i] > 0, b = f.rgba[j * 4 + 3] > 0;
+    if (a || b) either++;
+    if (a && b) { both++; if (province && idOf.get(PROVINCE_OF_ID[province[i]]) === f.province[j]) same++; }
+  }
+  return { land: both / either, province: province ? same / both : null };
+}
+/** The words stand right on a field: each province's on its own land, each sea's at sea, the Imperial City at its seat. */
+function wordsStand(f) {
+  const px = f.w / 320, at = ([ux, uy]) => Math.floor(uy * px) * f.w + Math.floor(ux * px);
+  assert.deepEqual(f.labels.map((l) => [l.kind, l.name]), INTRO_MAP_LABELS.map((l) => [l.kind, l.name]), 'the same words, in the same order');
+  f.labels.filter((l) => l.kind === 'province').forEach((l, k) => assert.equal(f.province[at(l.at)], k + 1, `${l.name}'s name on its own land`));
+  for (const l of f.labels.filter((q) => q.kind === 'sea')) assert.equal(f.rgba[at(l.at) * 4 + 3], 0, `${l.name} at sea`);
+  assert.deepEqual(f.labels.at(-1).at, [...IMPERIAL_CITY_AT]);
+  assert.ok(f.rgba[at(IMPERIAL_CITY_AT) * 4 + 3] > 0, 'the Imperial City stands on land');
+  // no sea's name meets a province's
+  const provinces = f.labels.filter((l) => l.kind === 'province');
+  for (const sea of f.labels.filter((q) => q.kind === 'sea'))
+    for (const p of provinces) {
+      const apart = Math.abs(sea.at[0] - p.at[0]) >= ((sea.name.length * SEA_LETTER + p.name.length * PROVINCE_LETTER) / 2) || Math.abs(sea.at[1] - p.at[1]) >= WORD_GAP;
+      assert.ok(apart, `${sea.name} clear of ${p.name}`);
+    }
+}
+/** Skyrim's highest land is white with snow. */
+function snowOnSkyrim(f) {
+  const k = PROVINCES.findIndex((p) => p.key === 'Skyrim') + 1;
+  let top = -1;
+  for (let i = 0; i < f.province.length; i++) if (f.province[i] === k && (top < 0 || f.rgba[i * 4 + 3] > f.rgba[top * 4 + 3])) top = i;
+  assert.ok(f.rgba[top * 4 + 3] > 150 && [0, 1, 2].every((c) => f.rgba[top * 4 + c] > 180), `Skyrim's peak stands high and white (${f.rgba[top * 4 + 3]})`);
+}
+
+test('INTRO5: the continent from the player’s own trace - its land and its nine provinces to the trace’s pixel, smoothed between them, the heights the heightmap’s, the words where its land puts them', () => {
+  const trace = ringTrace(), f = buildTamrielField({ w: 640, h: 400, trace, relief: RELIEF });
+  assert.equal(f.traced, true);
+  const a = agreement(f, trace.land, trace.province);
+  assert.ok(a.land > 0.97, `the trace's land (${a.land.toFixed(3)})`);
+  assert.ok(a.province > 0.99, `the trace's provinces (${a.province.toFixed(3)})`);
+  wordsStand(f);
+  snowOnSkyrim(f);
   assert.ok(f.border.some((v) => v === 255), 'the provinces’ borders are inked');
-  const throat = at(164, 42);
-  assert.ok(throat.h > 120 && throat.rgb.every((c) => c > 180), `the Throat of the World stands high and white (${throat.h}, ${throat.rgb})`);
-  assert.equal(RIVER_SEGMENTS.length, RIVERS.reduce((n, r) => n + r.pts.length - 1, 0));
-  const again = buildTamrielField({ w: 320, h: 200 }), once = buildTamrielField({ w: 320, h: 200 });
+  // a trace that is not of the picture's grid is no trace
+  assert.equal(isPictureTrace({ ...trace, w: 321 }), false);
+  assert.equal(buildTamrielField({ w: 320, h: 200, trace: { w: 10, h: 10, land: new Uint8Array(100), province: new Uint8Array(100) }, relief: RELIEF }).traced, false);
+});
+
+test('INTRO5: the continent without a trace - the owner’s heightmap above its waterline, the rings’ provinces spread over its land, every province with land and every word where it stands; the heightmap’s data fetched as its own chunk', async () => {
+  const f = buildTamrielField({ w: 640, h: 400, relief: RELIEF });
+  assert.equal(f.traced, false);
+  const cells = RELIEF, mask = new Uint8Array(320 * 200);
+  for (let y = 0; y < 200; y++) for (let x = 0; x < 320; x++) mask[y * 320 + x] = cells[(y * 2 + 1) * 640 + x * 2 + 1] >= RELIEF_SEA ? 1 : 0;
+  const a = agreement(f, mask);
+  assert.ok(a.land > 0.95, `the heightmap's land (${a.land.toFixed(3)})`);
+  wordsStand(f);
+  snowOnSkyrim(f);
+  const once = buildTamrielField({ w: 320, h: 200, relief: RELIEF }), again = buildTamrielField({ w: 320, h: 200, relief: RELIEF });
+  assert.throws(() => buildTamrielField({ w: 320, h: 200 }), /heightmap/, 'no field without the heightmap’s cells');
+  assert.deepEqual((await loadTamrielField()).rgba, buildTamrielField({ relief: RELIEF }).rgba, 'the loader’s continent is the shipped cells’');
   assert.deepEqual(again.rgba, once.rgba, 'the same continent every boot');
   // the scanline fill: a square ring fills exactly its texels
   const out = new Uint8Array(16);
   fillRing(out, 4, 4, [{ x: 1, y: 1 }, { x: 3, y: 1 }, { x: 3, y: 3 }, { x: 1, y: 3 }], 7, 1);
   assert.deepEqual(Array.from(out), [0, 0, 0, 0, 0, 7, 7, 0, 0, 7, 7, 0, 0, 0, 0, 0]);
+});
+
+test('INTRO5: the continent without a trace - an island is its island ring’s, all its land named, the borders settled on the ridges between the rings’ provinces, and a sea named where the game names it', async () => {
+  const f = buildTamrielField({ w: 640, h: 400, relief: RELIEF }), w = 640, h = 400;
+  const cell = (i) => RELIEF[Math.floor(((Math.floor(i / w) + 0.5) / 2) * 2) * 640 + Math.floor((((i % w) + 0.5) / 2) * 2)];
+  for (let i = 0; i < w * h; i++) if (f.rgba[i * 4 + 3] > 0) assert.ok(f.province[i] > 0, `land texel ${i} named`);
+  // the heightmap's Summerset and its eastern isles, which Valenwood's mainland ring reaches over the strait
+  const sumurset = PROVINCES.findIndex((p) => p.key === 'Sumurset') + 1;
+  for (const [ux, uy] of [[45, 150], [88, 150], [80, 132], [80, 172]]) assert.equal(f.province[Math.floor(uy * 2) * w + Math.floor(ux * 2)], sumurset, `Summerset at ${ux}, ${uy}`);
+  // the inked borders stand higher than the rings' own lines: a front climbs slowly, so two meet on the ridge
+  const ring = new Uint8Array(w * h);
+  provinceRings().forEach((p, k) => p.rings.forEach((r) => fillRing(ring, w, h, r, k + 1, 2)));
+  let inked = 0, inkedN = 0, ruled = 0, ruledN = 0;
+  for (let i = 0; i < w * h - w - 1; i++) {
+    if (f.border[i] === 255) { inked += cell(i); inkedN++; }
+    const meets = ring[i] && ((ring[i + 1] && ring[i + 1] !== ring[i]) || (ring[i + w] && ring[i + w] !== ring[i]));
+    if (meets && cell(i) >= RELIEF_SEA) { ruled += cell(i); ruledN++; }
+  }
+  assert.ok(inked / inkedN > ruled / ruledN + 2, `the borders on the ridges (${(inked / inkedN).toFixed(1)} against ${(ruled / ruledN).toFixed(1)})`);
+  // a sea's name starts where the game names its water and stays near it; the loader gives the game's own
+  const abecean = (field) => field.labels.find((l) => l.name === 'Abecean Sea').at;
+  const moved = abecean(buildTamrielField({ w: 640, h: 400, relief: RELIEF, namedWaters: [{ name: 'Abecean Sea', at: [70, 190] }] }));
+  assert.ok(Math.hypot(moved[0] - 70, moved[1] - 190) <= 15, `the Abecean named at its water (${moved})`);
+  const { NAMED_WATERS } = await import('../../src/world/tamriel/tamrielWaters.js');
+  const game = NAMED_WATERS.find((water) => water.name === 'Abecean Sea').at, loaded = abecean(await loadTamrielField());
+  assert.ok(Math.hypot(loaded[0] - game[0], loaded[1] - game[1]) <= 15, `the loader names the Abecean where the game does (${loaded})`);
+});
+
+const ARENA2 = process.env.ARENA2_PATH;
+const HAVE_MAP = !!ARENA2 && ['TAMRIEL2.IMG', 'TMAP00I0.IMG', 'ART_PAL.COL'].every((n) => existsSync(join(ARENA2, n)));
+test('INTRO5 with ARENA2: on the freeware’s own map the film’s continent is the trace’s, and the continent drawn without one stands near it', { skip: HAVE_MAP ? false : 'ARENA2_PATH not set' }, async () => {
+  const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
+  const { DFPalette } = await import('../../src/formats/dfPalette.js');
+  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
+  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null });
+  const traced = agreement(buildTamrielField({ w: 640, h: 400, trace, relief: RELIEF }), trace.land, trace.province);
+  assert.ok(traced.land > 0.98 && traced.province > 0.99, `the trace's map (${traced.land.toFixed(3)}, ${traced.province.toFixed(3)})`);
+  const bare = agreement(buildTamrielField({ w: 640, h: 400, relief: RELIEF }), trace.land, trace.province);
+  assert.ok(bare.land > 0.86 && bare.province > 0.83, `the heightmap's coast near the map's (${bare.land.toFixed(3)}, ${bare.province.toFixed(3)})`);
 });
 
 test('INTRO4: the map’s words are the geography’s own - the nine provinces at their labels, the seas, and the Imperial City where the film’s city stands', () => {
@@ -242,6 +347,7 @@ test('INTRO4: the map’s words are the geography’s own - the nine provinces a
   const screen = read('src/ui/intro/introScreen.js');
   assert.match(screen, /const map = make\(doc, 'div', 'intro-map'\); map\.setAttribute\('aria-hidden', 'true'\);/);
   assert.match(screen, /narrationLine\.textContent = INTRO_NARRATION\.find\(\(n\) => n\.key === line\.key\)\.text;/);
+  assert.match(screen, /landscape\.mapLabels\?\.forEach\(\(entry, k\) => \{ if \(labels\[k\]\) labels\[k\]\.at = \[\.\.\.pictureToFilm\(entry\.at\[0\], entry\.at\[1\]\)\]; \}\);/, 'the words move to where the continent that arrived puts them');
 });
 
 /** A fake worker: what it posts, when asked. */
@@ -257,7 +363,7 @@ test('INTRO4: the build - the worker’s city then its continent; a worker that 
   const ok = startIntroBuild({ factory: () => (worker = fakeWorker((w) => { w.onmessage({ data: { t: 'city', city: 'C' } }); w.onmessage({ data: { t: 'field', field: 'F' } }); })), here: () => { throw new Error('not on this thread'); } });
   assert.equal(await ok.city, 'C'); assert.equal(await ok.field, 'F');
   assert.deepEqual(worker.posted, [{ t: 'build' }]); assert.equal(worker.terminated, true, 'let go once the continent is in');
-  const here = async () => ({ loadIntroCity: async () => 'c', buildTamrielField: () => 'f' });
+  const here = async () => ({ loadIntroCity: async () => 'c', loadTamrielField: async () => 'f' });
   const noWorker = startIntroBuild({ factory: () => { throw new Error('no Worker'); }, here });
   assert.deepEqual([await noWorker.city, await noWorker.field], ['c', 'f']);
   const errs = startIntroBuild({ factory: () => fakeWorker((w) => w.onmessage({ data: { t: 'error', message: 'x' } })), here });

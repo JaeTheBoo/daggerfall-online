@@ -6,7 +6,6 @@ import { readFileSync } from 'node:fs';
 import { IntroTheme, audibleContextTime, themeSources, INTRO_THEME_GAIN, MENU_THEME_GAIN, THEME_URL, THEME_FALLBACK_URL } from '../../src/systems/introTheme.js';
 import { introTitleAt, introFrameAt, introCameraAt, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, TITLE_READY_TIME, LANDSCAPE_HOLD_TIME, TITLE_DEPTH, TITLE_BLUR, CREST_TIME } from '../../src/ui/intro/introCue.js';
 import { introTerrainGrid, introGroundGrid } from '../../src/ui/intro/introLandscape.js';
-import { seaDistance, BALFIERA } from '../../src/ui/intro/introMap.js';
 import { brandMark } from '../../src/ui/brandMark.js';
 
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url));
@@ -123,8 +122,6 @@ test('INTRO2: generated mesh indices remain within the grid; INTRO4: the city\u2
   const xs = [...new Set(Array.from(ground.vertices.filter((_, i) => i % 2 === 0)))].sort((a, b) => a - b);
   assert.deepEqual([xs[0], xs.at(-1)], [-1000, 1000]);
   assert.ok(xs[9] - xs[8] < xs[16] - xs[15], 'the middle\u2019s cells are the small ones');
-  // INTRO2's bay shape stays authored (it is drawn inside the continent now): Balfiera is still land
-  assert.ok(seaDistance(BALFIERA.x, BALFIERA.y) > 0);
 });
 
 test('INTRO-REVERT II: the theme plays on an interactive context, one decoded source as INTRO2 built it', () => {
