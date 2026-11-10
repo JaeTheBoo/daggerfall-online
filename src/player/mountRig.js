@@ -41,6 +41,7 @@ import { ridingFrame } from '../systems/horse/rideForge.js';
 import { createRideHands } from '../systems/horse/rideHands.js';   // the rider's hands on the reins, over the forged ride
 import { createRideMotion } from '../systems/horse/rideMotion.js';   // the forged ride's stride, turns and fidgets
 import { createBenchView } from '../systems/horse/benchView.js';   // a bench wagon's pair, its lines and the hands, from the bench
+import { createTouchView } from '../systems/horse/touchView.js';   // a pet's or a feed's moment: its sounds
 import { fistArmourOf } from '../combat/fistArmour.js';   // the forged ride's frame for the gait, or the classic picture's
 import { riddenHorseLook } from '../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look, which the sprite wears
 import { ownMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the mount look I wear over it
@@ -153,6 +154,7 @@ export function createMountRig({
   const gaitNow = () => ({ ...motion.now(), standing: !!player.standing, walking: !!player.rideWalking });
   const reins = createRideHands({ renderer, palette });
   const bench = createBenchView({ renderer, palette });
+  const touch = createTouchView();
   /** The bench's view in the riding picture's place: on a bench wagon's bench in first person, its pair, its lines and
    *  the hands (systems/horse/benchView.js), in my horses' look. Answers whether it drew. */
   function drawBench(dt, ride, ridePaused) {
@@ -279,6 +281,7 @@ export function createMountRig({
       });
       motion.step(dt, { frame: r.frame, standing: !!player.standing, yaw: lookYaw?.() ?? null, paused: ridePaused, walking: !!player.rideWalking });
       const horse = horseVolume();   // HORSE-VOL: the Audio tab's Horse Volume - the neigh, the voices and the hooves alike
+      touch.step(dt, { audio, soundsOn, volume: horseVolume });   // a pet's nicker, a feed's bite and chewing
       // HORSE-VOICE: with the port's own sounds on, the neigh's moment says a voice of the horse's mood and the hooves
       // follow the ground - off, DFU's neigh and clop exactly
       const voiced = !!soundsOn() && isHorseRide(player.transportMode);

@@ -105,7 +105,8 @@ import { validWagonKind, wagonHitchOf, WAGON_KINDS, wagonHorsesOf } from '../sys
 import { CARAVAN_TEXT } from '../systems/caravanRoom.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from '../systems/horse/horseCoats.js';   // COATS1: the horses' looks, dyed as they upload
 import { ownMountLook, peerMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the owners' mount looks over them
-import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';   // the bench's forged view: my team told, and stood down under it
+import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';
+import { horseTouchRows, isTouchRow, touchHorse } from '../systems/horse/horseTouch.js';   // Pet and the feeds over my horse   // the bench's forged view: my team told, and stood down under it
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // PERF-TEAMS: the host's view verdict (world.js yardCull), as the merchant yards' wagons take it; PERF-WAGON: and the one maps-alone renderer
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 
@@ -1418,6 +1419,8 @@ export function createHorseCartPool({
   const withEntryRow = (named, parked = true) => { const label = parked && WAGON_KINDS[myKind()]?.enterable ? caravanEntry?.row?.() ?? null : null; return label ? { ...named, actions: [...(named.actions ?? []), { id: CARAVAN_ENTRY_ROW, label }] } : named; };
   /** WAGONS2-VISIT: "Step inside" over another player's parked caravan whose door is open to me (the host's word). */
   const caravanVisitRows = (owner) => { const t = visit?.may ? visitTarget(owner) : null; return t && visit.may(t) ? [{ id: CARAVAN_VISIT_ROW, label: CARAVAN_TEXT.enter }] : []; };
+  /** My horse's Pet and feeds (systems/horse/horseTouch.js) after the mod's own rows. */
+  const withTouchRows = (named) => { const rows = horseTouchRows(); return rows.length ? { ...named, actions: [...(named.actions ?? []), ...rows] } : named; };
   /** WORLD-HOVER: the plaque's word - the horse's name or "Horse" (HorseTargetLabel), "Wagon", and a peer's by whose it is. */
   function hoverName(key) {
     if (typeof key !== 'string') return null;
@@ -1426,7 +1429,7 @@ export function createHorseCartPool({
     if ((key === KEY_WAGON || key === KEY_FOLLOWING_WAGON) && myKind() !== 'cart') return withEntryRow(withCaravanRow(withActions({ title: wagonTitle(myKind()) }, key === KEY_WAGON ? 'deployedWagon' : 'followingWagon'), key === KEY_WAGON), key === KEY_WAGON);   // WAGONS1: a bigger wagon by its own name, the caravan's door on the parked one
     if (key === KEY_WAGON) return withActions({ title: WAGON_HOVER_TEXT }, 'deployedWagon');
     if (key === KEY_FOLLOWING_WAGON) return withActions({ title: WAGON_HOVER_TEXT }, 'followingWagon');
-    if (key === KEY_HORSE) return withActions({ title: runtime ? runtime.horseTargetLabel : horseTargetLabel('') }, 'horse');
+    if (key === KEY_HORSE) return withTouchRows(withActions({ title: runtime ? runtime.horseTargetLabel : horseTargetLabel('') }, 'horse'));
     const pk = peerOfKey(key);
     if (!pk) return null;
     const p = _peers.get(pk.owner);
@@ -1472,6 +1475,11 @@ export function createHorseCartPool({
     }
     if (key === KEY_WAGON) return runtime.handleDeployedWagonActivation(distance, mode);
     if (key === KEY_FOLLOWING_WAGON) return runtime.handleFollowingWagonActivation(distance, mode);
+    if (key === KEY_HORSE && isTouchRow(mode)) {   // a pet or a feed, at the mod's own reach, in the horse's name
+      if (!(distance <= ACTIVATION_REACH)) { tooFar?.(); return true; }
+      const name = runtime.horseTargetLabel;
+      return touchHorse(mode, say, name && name !== horseTargetLabel('') ? name : 'Your horse');
+    }
     if (key === KEY_HORSE) return runtime.handleStationaryHorseActivation(distance, mode);
     const pk = peerOfKey(key);
     if (!pk || !_peers.has(pk.owner)) return false;

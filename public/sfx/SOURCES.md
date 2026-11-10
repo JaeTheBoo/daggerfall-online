@@ -39,7 +39,7 @@ own sounds - ash falling away, the void tearing, a pyre, a Dwemer resonance brea
 (bible/06-Systems/Battle-Pass.md section 6), built by `tools/storefrontSfx.mjs` from the same kit and the same bake.
 DAGGER.SND has no body turning to ash, no gate of stone or brass and no earthquake.
 
-The `horse-*.wav` files are ours outright as well: the horse's snorts, blows, breaths and spook, and its hooves on grass,
+The `horse-*.wav` files are ours outright as well: the horse's snorts, blows, breaths, spook, nicker, bite and chewing, and its hooves on grass,
 in snow and in water (bible/08-Audio/Audio.md HORSE-VOICE), built by `tools/horseSfx.mjs` from the same kit and the same
 bake. DAGGER.SND has one neigh, two clops on hard ground and the cart; it has no snort, no breath and no hoof on soft
 ground.
@@ -162,6 +162,9 @@ over 5 kHz, which DAGGER.SND's format cannot hold. **Source and license: to be f
 | `horse-breath-2.wav` | horse: a gallop's breath | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - the same, lower |
 | `horse-breath-3.wav` | horse: a gallop's breath | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - the same, higher and shorter |
 | `horse-spook.wav` | horse: the spook | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a sharp snort and a harder one on its heels, higher and quicker in the flutter |
+| `horse-nicker.wav` | horse: the nicker | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a low voice through the closed mouth, ~120 Hz falling, in four soft breaths |
+| `horse-bite.wav` | horse: an apple's bite | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a bright burst under the teeth and its splinters, the jaw's low knock under it |
+| `horse-chew.wav` | horse: chewing | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - five grinding chews: the teeth meeting, a little crunch and a wet rub |
 | `horse-soft-slow.wav` | horse: hooves on grass, slow | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a dull thump, the turf's swish, a clod; HorseClop's own 1.508 s and four falls |
 | `horse-soft-fast.wav` | horse: hooves on grass, fast | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - the same on HorseClop2's 2.606 s and its falls |
 | `horse-snow-slow.wav` | horse: hooves in snow, slow | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a crackle of grains packing (1.2-3.5 kHz) over a muffled thump; HorseClop's cadence |
