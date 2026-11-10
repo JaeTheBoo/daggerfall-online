@@ -264,7 +264,10 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
     // so its arch stands on paving
     if (outer < 0) {
       if (far)
-        for (const i of [...passage, ...(inner >= 0 ? (gateWay(inner, away, (j) => paving(j) && !paths[j]) ?? []).slice(0, -1) : [])]) {
+        for (const i of [
+          ...passage,
+          ...(inner >= 0 ? (gateWay(inner, away, (j) => paving(j) && !paths[j]) ?? []).slice(0, -1) : []),
+        ]) {
           ways.push(i);
           if (paving(i)) continue;
           tilemap[i] = TILE.road;
@@ -283,12 +286,9 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
           }
         : away;
     // a gate `alone` (no road reaches it) keeps its passage, its mouth and its way in, and lays no way out
-    const out = alone ? [] : gateWay(
-      outer,
-      cost,
-      (i) => !!paths[i] && !passage.has(i) && !wet(tilemap, tileData, i) && ahead(i),
-      reach,
-    );
+    const out = alone
+      ? []
+      : gateWay(outer, cost, (i) => !!paths[i] && !passage.has(i) && !wet(tilemap, tileData, i) && ahead(i), reach);
     if (!out) return false;
     // on the town's ground the way is laid over its lanes in the kind of the road it meets, as a way in is: a road's
     // paved, a track's one dirt tile wide - the lane become the road, never a second one beside it
@@ -315,7 +315,12 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
       widen(bx + dy, by - dx);
     }
     const farm = new Set(out.filter(track));
-    for (const i of [...passage, ...(alone ? [outer] : out.slice(0, -1)), ...beside, ...(into ? into.slice(0, -1) : [])]) {
+    for (const i of [
+      ...passage,
+      ...(alone ? [outer] : out.slice(0, -1)),
+      ...beside,
+      ...(into ? into.slice(0, -1) : []),
+    ]) {
       ways.push(i);
       if (paving(i)) continue; // a road there already - the town's own paving, or the painter's - kept as it lies
       tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;

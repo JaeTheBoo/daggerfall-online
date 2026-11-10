@@ -1158,7 +1158,7 @@ export function registerTownWall(dfLocation, templateNames, io, open, made = und
   const rmbOf = (n) => (isWallCarrier(n) ? null : servedOf(n)?.rmbBlock ?? null);
   // the model registered when the wall is made - never one built off a wall still waiting (its mesh is kept by its id)
   const model = () => registerCustomModel(modelId, (ctx) => townWallModel(kept.wall?.pieces ?? [], (id) => ctx?.classicModel?.(id) ?? null), () => true, {
-    needs: Object.values(WALL_MODELS),
+    needs: [WALL_MODELS.tower, WALL_MODELS.wall, WALL_MODELS.gate],   // the pieces it draws: never the shut gate
     buildSliced: (ctx, breathe) => townWallModelSliced(kept.wall?.pieces ?? [], (id) => ctx?.classicModel?.(id) ?? null, breathe),   // WALL-FLICKER: a breath at a time
   });
   // ROAD-FOLLOW: made when first read with its pixel's roads known (its gates where they come in - townWall's `paths`);

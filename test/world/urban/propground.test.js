@@ -177,7 +177,7 @@ test('PROP-GROUND the faces and the lift: each cell\'s face as the model lays it
 test('PROP-GROUND the host: the pixel build stands every block flat but the nature\'s - its misc flats, its StaticNPCs, its town horses and people, its animals\' and springs\' places - on the street its fabric lays (mutants: a flat unlifted; a StaticNPC unlifted)', () => {
   const pb = readFileSync(new URL('../../../src/scenes/pixelBuild.js', import.meta.url), 'utf8');
   assert.ok(pb.includes('const lift = fabricLift(fabric, b.originX + flat.x, b.originZ + flat.z);'));
-  assert.equal(pb.split('blockY + flat.y + lift').length - 1, 4, 'the animals, the springs, the stand flats, the drawn flats');
+  assert.equal(pb.split('blockY + flat.y + lift').length - 1, 5, 'the animals, the springs, the stand flats, a field\'s crops, the drawn flats');
   assert.equal((pb.match(/blockY \+ flat\.y(?! \+ lift)/g) ?? []).length, 0, 'no block flat stood on the land past it');
   assert.ok(pb.includes('y: blockY + npc.y + fabricLift(fabric, b.originX + npc.x, b.originZ + npc.z),'));
   assert.ok(pb.includes('locLocal[1] + flat.y + off'), 'the nature\'s flats keep their ground (NATURE-GROUND)');

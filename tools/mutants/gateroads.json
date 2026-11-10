@@ -101,8 +101,8 @@
   {
     "name": "GATE-ROADS-a-street-widened",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (paving(out[k]) || track(out[k])) continue;\n      const ax = out[k - 1] % D,",
-    "new": "      if (track(out[k])) continue;\n      const ax = out[k - 1] % D,",
+    "old": "      if (paving(out[k]) || track(out[k])) continue;",
+    "new": "      if (track(out[k])) continue;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -353,8 +353,8 @@
   {
     "name": "GATE-ROADS-far-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "while (far && left.length)",
-    "new": "while (false && left.length)",
+    "old": "  while (far && left.length) {",
+    "new": "  while (false && left.length) {",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -362,8 +362,8 @@
   {
     "name": "GATE-ROADS-far-reach",
     "file": "src/world/road/gateRoads.js",
-    "old": "layGate(gate, GATE_ROAD.far, true)",
-    "new": "layGate(gate, GATE_ROAD.reach, true)",
+    "old": "    const still = left.filter((gate) => !layGate(gate, GATE_ROAD.far, true));",
+    "new": "    const still = left.filter((gate) => !layGate(gate, GATE_ROAD.reach, true));",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -380,8 +380,8 @@
   {
     "name": "GATE-ROADS-diagonal-corner",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (dx && dy) widen(dx * dy > 0 ? ax + dx : ax, dx * dy > 0 ? ay : ay + dy);\n",
-    "new": "",
+    "old": "      if (dx && dy) widen(dx * dy > 0 ? ax + dx : ax, dx * dy > 0 ? ay : ay + dy);\n      widen(bx + dy, by - dx);",
+    "new": "      widen(bx + dy, by - dx);",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -398,8 +398,8 @@
   {
     "name": "GATE-ROADS-OUT-no-road-ahead-asked",
     "file": "src/world/road/gateRoads.js",
-    "old": "!outward ||",
-    "new": "true ||",
+    "old": "      !outward || ((i % D) - g.x) * ox + (Math.floor(i / D) - g.y) * oy >= GATE_ROAD.ahead;",
+    "new": "      true || ((i % D) - g.x) * ox + (Math.floor(i / D) - g.y) * oy >= GATE_ROAD.ahead;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -407,8 +407,8 @@
   {
     "name": "GATE-ROADS-OUT-the-skirts-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
-    "new": "return w <= 1 && townWay(i) ? GATE_ROAD.lane : w;",
+    "old": "            return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
+    "new": "            return w <= 1 && townWay(i) ? GATE_ROAD.lane : w;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -416,8 +416,8 @@
   {
     "name": "GATE-ROADS-OUT-the-near-pass-round-the-wall",
     "file": "src/world/road/gateRoads.js",
-    "old": "!layGate(gate, GATE_ROAD.reach, far)",
-    "new": "!layGate(gate, GATE_ROAD.reach)",
+    "old": "  let left = gates.filter((gate) => !layGate(gate, GATE_ROAD.reach, far));",
+    "new": "  let left = gates.filter((gate) => !layGate(gate, GATE_ROAD.reach));",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -425,8 +425,8 @@
   {
     "name": "GATE-ROADS-LANE-the-lanes-not-walked",
     "file": "src/world/road/gateRoads.js",
-    "old": "return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
-    "new": "return w * (near[i] ? GATE_ROAD.hug : 1);",
+    "old": "            return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
+    "new": "            return w * (near[i] ? GATE_ROAD.hug : 1);",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -434,8 +434,8 @@
   {
     "name": "GATE-ROADS-LANE-the-roads-kind-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "const toTrack = outward && out.length > 0 && !paving(out[out.length - 1]);",
-    "new": "const toTrack = outward && out.length > 0;",
+    "old": "    const toTrack = outward && out.length > 0 && !paving(out[out.length - 1]);",
+    "new": "    const toTrack = outward && out.length > 0;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -443,8 +443,8 @@
   {
     "name": "GATE-ROADS-LANE-the-track-paved",
     "file": "src/world/road/gateRoads.js",
-    "old": "tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;",
-    "new": "tilemap[i] = TILE.road;",
+    "old": "      tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;",
+    "new": "      tilemap[i] = TILE.road;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -452,8 +452,8 @@
   {
     "name": "GATE-ROADS-LANE-the-track-widened",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (paving(out[k]) || track(out[k])) continue;\n",
-    "new": "      if (paving(out[k])) continue;\n",
+    "old": "      if (paving(out[k]) || track(out[k])) continue;",
+    "new": "      if (paving(out[k])) continue;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -471,8 +471,8 @@
   {
     "name": "GATE-ROADS-FLOOR-its-depth-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "for (let depth = 0; depth <= GATE_ROAD.floor; depth += 0.25) {",
-    "new": "for (let depth = 0; depth <= 0; depth += 0.25) {",
+    "old": "        for (let depth = 0; depth <= GATE_ROAD.floor; depth += 0.25) {",
+    "new": "        for (let depth = 0; depth <= 0; depth += 0.25) {",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -480,8 +480,8 @@
   {
     "name": "GATE-ROADS-FLOOR-its-depth-the-passages",
     "file": "src/world/road/gateRoads.js",
-    "old": "for (let depth = 0; depth <= GATE_ROAD.floor; depth += 0.25) {",
-    "new": "for (let depth = 0; depth <= GATE_ROAD.through; depth += 0.25) {",
+    "old": "        for (let depth = 0; depth <= GATE_ROAD.floor; depth += 0.25) {",
+    "new": "        for (let depth = 0; depth <= GATE_ROAD.through; depth += 0.25) {",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -489,8 +489,8 @@
   {
     "name": "GATE-ROADS-FLOOR-its-width-the-passages",
     "file": "src/world/road/gateRoads.js",
-    "old": "for (const across of [0, -h, h, -2 * h, 2 * h])",
-    "new": "for (const across of [0, -h, h])",
+    "old": "      for (const across of [0, -h, h, -2 * h, 2 * h])",
+    "new": "      for (const across of [0, -h, h])",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -525,8 +525,8 @@
   {
     "name": "GATE-ROADS-ALONE-its-mouth-left-out",
     "file": "src/world/road/gateRoads.js",
-    "old": "...(alone ? [outer] : out.slice(0, -1))",
-    "new": "...(alone ? [] : out.slice(0, -1))",
+    "old": "    for (const i of [\n      ...passage,\n      ...(alone ? [outer] : out.slice(0, -1)),\n      ...beside,\n      ...(into ? into.slice(0, -1) : []),\n    ]) {",
+    "new": "    for (const i of [...passage, ...(alone ? [] : out.slice(0, -1)), ...beside, ...(into ? into.slice(0, -1) : [])]) {",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -588,8 +588,8 @@
   {
     "name": "GATE-ROADS-BLOCKED-the-blocked-gate-unpaved",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (far)\n        for (const i of [...passage,",
-    "new": "      if (false)\n        for (const i of [...passage,",
+    "old": "      if (far)",
+    "new": "      if (false)",
     "tests": [
       "test/world/gateroads.test.js"
     ]
