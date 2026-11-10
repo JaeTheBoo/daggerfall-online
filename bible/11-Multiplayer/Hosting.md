@@ -102,6 +102,15 @@ up, and skips a cron that is still running. It fires through the worker's contro
 port and needs a key made at each start. `run.mjs fire "<cron>"` fires one by hand. `METRICS` points stay in each
 worker; `run.mjs metrics` sums them by route.
 
+**Plain Node on one database.** With `ACCOUNT_HOST=node`, `vault-stack.sh` runs `infra/accounts/node/serve.mjs`
+instead: `ACCOUNT_PROCS` Node processes of the same service code, each with the one SQLite file
+`$BETA/data/game.sqlite` open, and the saved objects as files under their keys in `$BETA/data/objects`. There is no
+store process: the write-ahead log lets every process read while one writes, and a batch is one transaction. The
+supervisor applies the migrations from their ledger, keeps the one sign-in line, fires the crons, and checkpoints the
+log each second, which is the most a power cut can lose. The first run takes the data over from miniflare's files
+with `takeOver.mjs` and leaves those files as they were. `serve.mjs fire` and `serve.mjs metrics` work as `run.mjs`'s
+do. It uses nothing of wrangler, miniflare or workerd.
+
 **The client's address.** The sign-in line and the address buckets key on `CF-Connecting-IP`. Nothing sets it but
 the dedicated box's Caddy, so it must set it to the client's address on every request. The VPS's Caddy keeps it, and
 only the dedicated box can reach that Caddy. Only the load bots' box, `LOAD_FROM` in `beta-stack.sh`, may name

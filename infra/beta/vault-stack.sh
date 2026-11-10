@@ -11,6 +11,15 @@ LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
 # The homes' door: refuse refuses what goes around a character's home, measure logs it (src/net/realm/vaultWire.js).
 HOME_DOOR=${HOME_DOOR:-refuse}
+# How the service runs. workerd: Cloudflare's runtime over its own state. node: plain Node over one database file in
+# $BETA/data (infra/accounts/node), taken over from that state the first time. The state is left as it was, so
+# workerd runs again on what it held at the switch.
+ACCOUNT_HOST=${ACCOUNT_HOST:-workerd}
+case "$ACCOUNT_HOST" in
+  workerd) RUNNER=infra/accounts/run.mjs; RUNS="a store and $ACCOUNT_PROCS workers" ;;
+  node) RUNNER=infra/accounts/node/serve.mjs; RUNS="$ACCOUNT_PROCS processes of Node on one database" ;;
+  *) echo "ACCOUNT_HOST=$ACCOUNT_HOST: workerd or node"; exit 1 ;;
+esac
 
 [ -f "$BETA/secrets/account.env" ] || { echo "no $BETA/secrets/account.env: move it from the dedicated box first"; exit 1; }
 grep -q '^VAULT_KEY=.' "$BETA/secrets/account.env" || { echo "account.env has no VAULT_KEY: the relay's homes could not reach the vault"; exit 1; }
@@ -32,10 +41,16 @@ fi
 node infra/beta/betaConfigs.mjs
 AS_DFO
 
+if [ "$ACCOUNT_HOST" = node ] && [ ! -f "$BETA/data/game.sqlite" ] && [ -d "$BETA/state/v3/d1" ]; then
+  echo "== taking the data over"
+  systemctl stop dfo-beta-accounts 2>/dev/null || true
+  sudo -u dfo -H node "$APP/infra/accounts/node/takeOver.mjs" --state "$BETA/state" --data "$BETA/data"
+fi
+
 echo "== the service"
 cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
 [Unit]
-Description=DFO beta: the account service, a store and $ACCOUNT_PROCS workers
+Description=DFO beta: the account service, $RUNS
 After=network-online.target wg-quick@wg0.service
 Wants=network-online.target wg-quick@wg0.service
 
@@ -47,11 +62,12 @@ Environment=NODE_ENV=production
 Environment=ACCOUNT_PROCS=$ACCOUNT_PROCS
 Environment=ACCOUNT_CONFIG=server-account/wrangler.beta.toml
 Environment=ACCOUNT_STATE=$BETA/state
+Environment=ACCOUNT_DATA=$BETA/data
 Environment=ACCOUNT_RUN_DIR=$BETA/run/accounts
 Environment=ACCOUNT_ENV_FILE=$BETA/secrets/account.env
 Environment=ACCOUNTS_RELAY_URL=http://$RELAY_AT
 Environment=ACCOUNT_MIGRATE=on
-ExecStart=/usr/local/bin/node infra/accounts/run.mjs
+ExecStart=/usr/local/bin/node $RUNNER
 KillMode=control-group
 TimeoutStopSec=20
 Restart=always
