@@ -8,6 +8,7 @@
 // run once, the deeds' crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim book (`cb`). Pure.
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
+import { pieceBookOf } from './pieceBookShape.js';
 import { practiceOf } from './practicePace.js';
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
@@ -138,6 +139,8 @@ function sequencesOf(o) {
   const out = {};
   const cb = claimBookOf(o.cb);
   if (cb) out.cb = cb;
+  const pb = pieceBookOf(o.pb);
+  if (pb) /** @type {any} */ (out).pb = pb;
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
   const sv = Array.isArray(o.sv) ? o.sv.filter(stationKept).slice(-STATION_KEPT_MAX) : [];

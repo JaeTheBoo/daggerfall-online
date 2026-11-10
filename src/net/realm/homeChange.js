@@ -48,11 +48,19 @@ const goldMove = (v) => Number.isSafeInteger(v) && v !== 0 && Math.abs(/** @type
 /** Whether `ch` moves gold. @param {any} ch */
 export const goldIn = (ch) => record(ch) && (goldMove(ch.c) || goldMove(ch.p));
 
-/** Whether `ch` is a told change: its number, and uses, shifts or gold. @param {any} ch */
+/** The most pieces one change names: ids dropped, pieces put back (pieceBook.js placePieces). */
+export const CHANGE_PIECES_MOST = 32;
+/** Pieces a change drops by id, or puts back as the home holds them. @param {unknown} v @param {(e: any) => boolean} each */
+const piecesPart = (v, each) => Array.isArray(v) && v.length > 0 && v.length <= CHANGE_PIECES_MOST && v.every(each);
+const idOk = (/** @type {unknown} */ u) => typeof u === 'string' && /^[0-9a-f]{16}$/.test(u);
+
+/** Whether `ch` is a told change: its number, and uses, shifts, gold or pieces. @param {any} ch */
 export function changeValid(ch) {
   if (!record(ch) || !whole(ch.n) || ch.n < 1) return false;
-  if (ch.u === undefined && ch.d === undefined && ch.c === undefined && ch.p === undefined) return false;
+  if (ch.u === undefined && ch.d === undefined && ch.c === undefined && ch.p === undefined && ch.x === undefined && ch.b === undefined) return false;
   return (
+    (ch.x === undefined || piecesPart(ch.x, idOk)) &&
+    (ch.b === undefined || piecesPart(ch.b, (it) => record(it) && idOk(it.uid))) &&
     (ch.u === undefined || usesValid(ch.u)) &&
     (ch.d === undefined || shiftsValid(ch.d)) &&
     (ch.c === undefined || goldMove(ch.c)) &&
