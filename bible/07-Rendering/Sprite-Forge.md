@@ -359,7 +359,9 @@ already calls): its rolled pieces as rolled, and its class's own clothes in ever
 glance: a mage's hooded robe, a knight's surcoat and cloak, a ranger's hooded cloak, a bard's tunic. The roll and the
 loot stay Daggerfall Unity's, which dresses every class alike (`enemyEquipment.js`). A foe of no class takes the
 shirt, legs and shoes the Morrowind lane gives it (`FOE_WARDROBE`). Its race is a Bay person's, seeded by its kind and
-its pieces. A dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`).
+its pieces. A dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`), and a posted watchman in his
+(`cityGuards.js`). A fallen peer lies as its class sprite's own body, fallen (`remotePlayers.js` `corpseTextureFor`).
+Each keeps Daggerfall's corpse only where the studio has no fall for it.
 
 ## The wardrobe and the armour sets in layers
 
