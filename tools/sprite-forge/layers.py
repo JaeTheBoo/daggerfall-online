@@ -63,7 +63,8 @@ FITTED = os.environ.get('FORGE_FITTED') or os.path.join(HERE, 'fitted')
 FACE_SKIN = (132, 98, 64)
 # and under a hood, deep in its shade: Daggerfall's hooded mages' faces run from (35, 23, 11) to (59, 39, 19), a
 # lit tip at most (109, 85, 54) (TEXTURE.486, 485)
-FACE_HOOD = (62, 42, 22)
+FACE_HOOD = (54, 36, 18)
+HOOD_NECK_Z = 1.49   # a hood's shade runs down the neck to its collar, as Daggerfall's throats are dark under it
 # an armour piece over what is worn under it on the torso: a belt or a sash stands 4 cm off the body, and under a
 # cuirass its own belt lies over it (forgeLayers.js `cover`)
 ARMOUR_COVER = 0.07
@@ -285,7 +286,7 @@ class Bare(forge.Fighter):
         self.skins.append(b.shell('hood', self.M['plate'], (z > model.HOOD_Z) & (y > model.FACE_Y), 0.003))
         # a face in a hood's shade, painted as Daggerfall paints its hooded and helmed faces (`painted_face`)
         self.skins.append(b.shell('paint.face_hooded', painted_face(b, 'hooded', body == 'female', FACE_HOOD),
-                                  z > model.FACE_Z, 0.0015))
+                                  z > HOOD_NECK_Z, 0.0015))
         self.axe = build_weapon(self.M, weapon)
         self.off = []   # what the left hand holds besides (onehand.py): a shield or a second sword, set by a layer
         self.bow = build_bow(self.M)

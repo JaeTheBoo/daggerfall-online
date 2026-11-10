@@ -405,7 +405,8 @@ def beast_layers(body, classify):
             for name, skin in zip((f'face_{race}', f'face_hooded_{race}'), face_skins(race, body)):
                 face = b.skins[0].shell(f'paint.{name}', layers.painted_face(b.skins[0], name, woman, skin,
                                                                              front=BEAST_FRONT),
-                                        b.skins[0].rest[:, 2] > model.FACE_Z, 0.0015)
+                                        b.skins[0].rest[:, 2] > (layers.HOOD_NECK_Z if 'hooded' in name
+                                                                 else model.FACE_Z), 0.0015)
                 attrs = face.me.attributes   # its paint read off the shaped head it was placed on
                 if 'rest.001' in attrs:
                     attrs.remove(attrs['rest'])
