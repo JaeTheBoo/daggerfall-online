@@ -11,7 +11,7 @@ const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: 
 
 test('stock book: a source and a frame are held to their shape', () => {
   const shelf = { k: 'shelf', i: 0, bt: 9 };
-  const house = { k: 'house', i: 3, bt: 17, r: 12 };
+  const house = { k: 'house', i: 3, bt: 17 };
   const cases = /** @type {[any, boolean][]} */ ([
     [shelf, true],
     [house, true],
@@ -19,6 +19,7 @@ test('stock book: a source and a frame are held to their shape', () => {
     [{ ...shelf, i: 24 }, false],
     [{ ...shelf, r: 2 }, false],
     [{ ...house, ql: 5 }, false],
+    [{ ...house, r: 12 }, false],
     [{ ...house, i: 96 }, false],
     [{ ...shelf, k: 'pile' }, false],
     [{ ...shelf, bt: -1 }, false],

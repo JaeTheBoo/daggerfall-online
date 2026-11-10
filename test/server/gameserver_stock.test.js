@@ -8,7 +8,7 @@ import { STOCK_PATH, stockAskOf } from '../../src/net/realm/stockBook.js';
 import { stacks } from '../../src/net/realm/pieceBook.js';
 import { createActJudge } from '../../game-server/src/actJudge.js';
 import { createStock } from '../../game-server/src/stock.js';
-import { shopQuality, STOCK_QUALITY_MID, STOCK_QUALITY_SPREAD } from '../../game-server/src/stockRolls.js';
+import { shopQuality, cupboardRecord, CUPBOARD_RECORDS, STOCK_QUALITY_MID, STOCK_QUALITY_SPREAD } from '../../game-server/src/stockRolls.js';
 
 const KEY = '7c'.repeat(32);
 const SEAT = 'interior:m99.3';
@@ -76,4 +76,11 @@ test('stock: a shop\'s quality is the stock\'s own - the middle on most days, no
   const middle = seen.get(STOCK_QUALITY_MID) / 4000;
   assert.ok(middle > 0.7 && middle < 0.85, `most days are middle days: ${middle}`);
   assert.equal(seen.size, 2 * STOCK_QUALITY_SPREAD + 1, 'and every step either side is met');
+  // a cupboard's loot table is the stock's pick too: one of the five, the same one every time it is asked
+  const tables = new Set();
+  for (let i = 0; i < 96; i++) {
+    assert.equal(cupboardRecord(SEAT, i), cupboardRecord(SEAT, i));
+    tables.add(cupboardRecord(SEAT, i));
+  }
+  assert.deepEqual([...tables].sort((a, b) => a - b), [...CUPBOARD_RECORDS]);
 });

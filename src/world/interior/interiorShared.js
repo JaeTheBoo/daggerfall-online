@@ -54,7 +54,6 @@ import { clearStolen } from '../../systems/stolenGoods.js'; // STOLEN-GOODS AUDI
 import { mintSharedStamp } from '../../net/wire.js'; // AUDIT WORLD6a B7: one stamp mint at the wire, twelve digits always
 import { stockServed, stockEnter, stockMount, stockFor, stockPending, stockType } from '../../systems/stockLists.js';
 import { isShop } from '../../systems/shopStock.js';
-import { containerTextureRecord } from '../../systems/containers.js';
 import { BUILDING_TYPES } from '../buildingNames.js';
 import { createInteriorRoomLoot } from './interiorRoomLoot.js'; // OUTDOOR-LOOT: the cupboards' room law
 
@@ -417,11 +416,7 @@ export function interiorLootAside(ctx, bag) {
   const type = stockType();
   // the building's lists are asked for as it is mounted, ahead of the first open
   if (bag?.locationKey && type !== null)
-    stockMount(ctx, {
-      shop: isShop(type),
-      cupboards: !bag.home && type <= BUILDING_TYPES.Town23,
-      record: (c) => containerTextureRecord(c?.modelIdNum ?? 0),
-    });
+    stockMount(ctx, { shop: isShop(type), cupboards: !bag.home && type <= BUILDING_TYPES.Town23 });
   bag?.room?.aside(ctx);
 }
 

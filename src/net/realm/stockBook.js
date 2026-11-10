@@ -33,14 +33,14 @@ const whole = (/** @type {unknown} */ v, /** @type {number} */ lo, /** @type {nu
 
 /**
  * A source as a page names it: its kind `k`, its place among the building's own (`i`), the building's type (`bt`),
- * and a container's model record (`r`). A shop's quality is never the page's to name: the stock picks it.
+ * and no more. A shop's quality and a cupboard's loot table are never the page's to name: the stock picks them.
  * @param {any} s
  */
 export function stockSourceOk(s) {
   if (!record(s) || typeof s.k !== 'string' || !Object.hasOwn(STOCK_KINDS, s.k)) return false;
   const kind = STOCK_KINDS[/** @type {keyof typeof STOCK_KINDS} */ (s.k)];
   if (!whole(s.i, 0, kind.most - 1) || !whole(s.bt, 0, TYPE_MOST)) return false;
-  return s.ql === undefined && (s.k === 'shelf' ? s.r === undefined : whole(s.r, 0, 99));
+  return s.ql === undefined && s.r === undefined;
 }
 
 /** A page's frame that asks for stock: `{ t: 'roll', q, s: [source, ...], g? }`, `g` the character's gender. @param {any} m */

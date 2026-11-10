@@ -17,6 +17,12 @@ const STOCK_LUCK = 50;
 export const STOCK_QUALITY_MID = 10;
 export const STOCK_QUALITY_SPREAD = 5;
 export const STOCK_QUALITY_ODD_DAYS = 4;
+/** One model record for each of a house container's five loot tables (shopStock.js stockHouseContainer). */
+export const CUPBOARD_RECORDS = Object.freeze([0, 2, 4, 11, 15]);
+/** The table of cupboard `i` in the building at `seat`: the stock's own pick, the same every day. @param {string} seat @param {number} i */
+export function cupboardRecord(seat, i) {
+  return CUPBOARD_RECORDS[Math.floor(seededRolls(`stock|table|${seat}|${i}`)() * CUPBOARD_RECORDS.length)];
+}
 /** The quality of the shop at `seat` on the stock's day `day`. @param {string} seat @param {number} day */
 export function shopQuality(seat, day) {
   const rolls = seededRolls(`stock|quality|${seat}|${day}`);
@@ -58,7 +64,7 @@ export function rollStock(m) {
       const shelf = m.s.k === 'shelf';
       const made = shelf
         ? stockShopShelf({ buildingType: type, quality }, sheet, { rolls: dice, shelfIndex: m.s.i })
-        : stockHouseContainer({ buildingType: type, record: m.s.r }, sheet, { rolls: dice, contRand: () => Math.floor(rolls() * 0x7fff) });
+        : stockHouseContainer({ buildingType: type, record: cupboardRecord(m.seat, m.s.i) }, sheet, { rolls: dice, contRand: () => Math.floor(rolls() * 0x7fff) });
       const containerType = shelf ? LOOT_CONTAINER_TYPES.ShopShelves : LOOT_CONTAINER_TYPES.HouseContainers;
       return raiseContainerLootSpawned({ containerType, items: made, buildingType: type, quality, luck: STOCK_LUCK, rolls });
     }),

@@ -131,11 +131,11 @@ function came(/** @type {NonNullable<typeof at>} */ a, /** @type {string} */ nam
 
 /**
  * The building's shelves and cupboards as the game built them: each is named, and its list asked for ahead of its
- * first open. `record` answers a cupboard's model record. A home's cupboards are its owner's, and never asked.
+ * first open. A home's cupboards are its owner's, and never asked.
  * @param {{ shelves?: any[], containers?: any[] } | null} ctx
- * @param {{ shop?: boolean, cupboards?: boolean, record?: (c: any) => number }} [o]
+ * @param {{ shop?: boolean, cupboards?: boolean }} [o]
  */
-export function stockMount(ctx, { shop = false, cupboards = false, record = () => 0 } = {}) {
+export function stockMount(ctx, { shop = false, cupboards = false } = {}) {
   const a = at;
   if (!a || !ctx) return;
   const fresh = [];
@@ -148,9 +148,7 @@ export function stockMount(ctx, { shop = false, cupboards = false, record = () =
     fresh.push(name);
   };
   if (shop) for (const [i, shelf] of (ctx.shelves ?? []).entries()) note(shelf, { k: 'shelf', i, bt: a.type });
-  if (cupboards)
-    for (const [i, c] of (ctx.containers ?? []).entries())
-      note(c, { k: 'house', i, bt: a.type, r: Math.max(0, Math.min(99, Math.trunc(record(c)) || 0)) });
+  if (cupboards) for (const [i, c] of (ctx.containers ?? []).entries()) note(c, { k: 'house', i, bt: a.type });
   ask(fresh);
 }
 
