@@ -207,7 +207,7 @@ export const DRESS_LAW = Object.freeze({
   houses: 60,
   beside: 1.5,
 });
-/** The door's front kept clear, [across, out] metres from its face; how far out a door's dressing stands from the face. */
+/** A door's front kept clear, [across, out] metres from its face. */
 export const DOOR_FRONT = Object.freeze([2.8, 3.2]);
 const FACE_GAP = 0.25,
   BUILDING_PAD = 0.15,
@@ -284,9 +284,10 @@ function insideConvex(poly, x, y) {
 
 /**
  * A TOWN'S DRESSING PLACED: each `{ kind: 'dress', id, at: [x, y] world pixels, z: metres over the sea, dir: map, dress,
- * mode }` - the model's anchor (its footprint's middle) and its frame's -z, `mode` 'ground', 'deck' (a stilt house's) or
- * 'hung' (on a building's face, its back to it). `ground(x, y)` and `water(x, y)` the town's region's; `placed` its
- * features (settle2Features.js), kept clear of.
+ * mode, site, building }` - the model's anchor (its footprint's middle) and its frame's -z; `mode` 'ground', 'deck' (a
+ * stilt house's) or 'hung' (on a building's face, its back to it); `site` centre, gate, wayIn, rim, door, dock, field or
+ * street; a door's `building` its index. `ground(x, y)` and `water(x, y)` the town's region's; `placed` its features
+ * (settle2Features.js), kept clear of.
  * @param {any} town @param {(x: number, y: number) => number} ground @param {(x: number, y: number) => any} water @param {any[]} placed
  */
 export function settle2Dressing(town, ground, water, placed) {
