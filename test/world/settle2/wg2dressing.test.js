@@ -207,6 +207,7 @@ test('WG2-DRESS DETERMINISTIC: a town is dressed the same however often and in w
     assert.deepEqual(reversed[k], one.props, `${one.town.id}: the same props`);
     assert.equal(JSON.stringify(one.town), before[k], `${one.town.id}: its record untouched`);
   });
+  for (const one of ALL) for (const prop of one.props) assert.ok(featureShapeOf(prop.id).variant < DRESS_KINDS[DRESS_INDEX[prop.dress]].variants, `${prop.dress}: a look of its own`);
   const ids = new Set(SHIPPED.flatMap((one) => one.props.map((prop) => prop.id)));
   assert.ok([...ids].every((id) => id < 2 ** 31 && isSettle2ModelId(id)), 'each a model of the lane');
 });

@@ -6,14 +6,7 @@
 // client stands the same props and no bake moves. Each keeps off every way's running width, a door's front, stairs,
 // paths, walls, gates, yards, terraces, platforms, docks, bridges, fields, the water and every other prop, and stands on
 // the ground the stream draws (padLaw.js drawnAt) or a stilt house's deck, its footing down to the lowest of it.
-import {
-  DRESS_KINDS,
-  DRESS_INDEX,
-  DRESS_STEP_M,
-  DRESS_FOOT_STEPS,
-  DRESS_VARIANTS,
-  dressCode,
-} from './settle2DressModels.js';
+import { DRESS_KINDS, DRESS_INDEX, DRESS_STEP_M, DRESS_FOOT_STEPS, dressCode } from './settle2DressModels.js';
 import { dressId, featureShapeOf, FEATURE_M } from './settle2Features.js';
 import {
   townRectOf,
@@ -355,7 +348,7 @@ export function settle2Dressing(town, ground, water, placed) {
     const variant =
       (TOWN_VARIANT.has(key)
         ? hash32(ordinal, 0x7e1d)
-        : hash32(ordinal, 0x7e1e, Math.round(centre[0] * 8), Math.round(centre[1] * 8))) % DRESS_VARIANTS;
+        : hash32(ordinal, 0x7e1e, Math.round(centre[0] * 8), Math.round(centre[1] * 8))) % kind.variants;
     const prop = {
       kind: 'dress',
       id: dressId(dressCode(index, footSteps, variant)),

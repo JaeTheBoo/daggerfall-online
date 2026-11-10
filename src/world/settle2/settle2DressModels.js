@@ -1679,7 +1679,10 @@ function ironLamp(builder, low) {
   frustum(builder, PAINT.iron, [0, 3.1, 0], 0.12, 0.04, 0, 6, null);
 }
 
-/** Every kind, in its codes' order: { key, size: [across, along] metres, tall, hung, build }. */
+/** The kinds that come in more than one look, and how many: a jar's count, a shield's paint, a banner's device, a
+ *  carpet's cloth. */
+const VARIANTS = Object.freeze({ waterJars: 2, shield: SHIELD_PAINT.length, heraldicBanner: 3, carpetLine: 4 });
+/** Every kind, in its codes' order: { key, size: [across, along] metres, tall, hung, variants, build }. */
 export const DRESS_KINDS = Object.freeze(
   [
     ['obelisk', [2.4, 2.4], 6.9, obelisk],
@@ -1738,7 +1741,9 @@ export const DRESS_KINDS = Object.freeze(
     ['legionStandard', [0.8, 0.5], 3.85, legionStandard],
     ['amphorae', [1.4, 0.7], 1.21, amphorae],
     ['ironLamp', [0.5, 0.5], 3.22, ironLamp],
-  ].map(([key, size, tall, build, hung = false]) => Object.freeze({ key, size, tall, hung, build })),
+  ].map(([key, size, tall, build, hung = false]) =>
+    Object.freeze({ key, size, tall, hung, variants: VARIANTS[key] ?? 1, build }),
+  ),
 );
 /** A kind's index by its key. */
 export const DRESS_INDEX = Object.freeze(Object.fromEntries(DRESS_KINDS.map((kind, index) => [kind.key, index])));

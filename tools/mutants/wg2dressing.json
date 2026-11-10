@@ -121,8 +121,8 @@
   {
     "name": "WG2DRESS-variant-counted",
     "file": "src/world/settle2/settle2Dressing.js",
-    "old": "        : hash32(ordinal, 0x7e1e, Math.round(centre[0] * 8), Math.round(centre[1] * 8))) % DRESS_VARIANTS;",
-    "new": "        : (globalThis.__dressCount = (globalThis.__dressCount ?? 0) + 1)) % DRESS_VARIANTS;",
+    "old": "        : hash32(ordinal, 0x7e1e, Math.round(centre[0] * 8), Math.round(centre[1] * 8))) % kind.variants;",
+    "new": "        : (globalThis.__dressCount = (globalThis.__dressCount ?? 0) + 1)) % kind.variants;",
     "tests": [
       "test/world/settle2/wg2dressing.test.js"
     ]
