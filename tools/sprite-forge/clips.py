@@ -46,6 +46,23 @@ class Strips:
         self.drawn = looks['bodies'][body]['layers']
         self.cache = {}
 
+    def cell_of(self, layer, anim):
+        """A layer's cell in `anim` and its root: its own where it is drawn past the animation's (forgeLayers.js
+        `layerCellOf`)."""
+        B = self.looks['bodies'][self.body]
+        c = B.get('cells', {}).get(layer, {}).get(anim) or B['anims'][anim]
+        return c['cell'], c['root']
+
+    def frame(self, anim):
+        """The box every layer of `anim` fills about the body's root, its cell and its root: the animation's cell grown
+        round each layer's own, so strips drawn in cells of their own are laid on one another pixel for pixel."""
+        B = self.looks['bodies'][self.body]
+        boxes = [B['anims'][anim]] + [c[anim] for c in B.get('cells', {}).values() if anim in c]
+        left, top = max(b['root'][0] for b in boxes), max(b['root'][1] for b in boxes)
+        right = max(b['cell'][0] - b['root'][0] for b in boxes)
+        low = max(b['cell'][1] - b['root'][1] for b in boxes)
+        return [left + right, top + low], [left, top]
+
     def get(self, layer, anim):
         key = (layer, anim)
         if key not in self.cache:
@@ -55,10 +72,26 @@ class Strips:
                 if os.path.exists(p):
                     c = np.array(Image.open(p).convert('RGBA'))
                     z = np.array(Image.open(p[:-4] + '_z.png').convert('RGBA')).astype(np.int32)
+                    c, z = (self.relaid(a, layer, anim) for a in (c, z))
                     depth = z[..., 0] * 256 + z[..., 1]
                     self.cache[key] = (c, depth, c[..., 3] > 0, z[..., 2])
                     break
         return self.cache[key]
+
+    def relaid(self, strip, layer, anim):
+        """A strip laid cell by cell on the animation's whole box (`frame`), each cell's root on the box's."""
+        (cw, ch), (rx, ry) = self.cell_of(layer, anim)
+        (fw, fh), (fx, fy) = self.frame(anim)
+        if (cw, ch) == (fw, fh):
+            return strip
+        rows, cols = strip.shape[0] // ch, strip.shape[1] // cw
+        out = np.zeros((rows * fh, cols * fw) + strip.shape[2:], strip.dtype)
+        dx, dy = fx - rx, fy - ry
+        for v in range(rows):
+            for f in range(cols):
+                out[v * fh + dy:v * fh + dy + ch, f * fw + dx:f * fw + dx + cw] = \
+                    strip[v * ch:(v + 1) * ch, f * cw:(f + 1) * cw]
+        return out
 
     def bias(self, layer):
         return round(self.order.get(layer, 0.0) * self.scale)
@@ -211,7 +244,7 @@ def main():
             if touch:
                 CONTACT[0] += touch
             if n:
-                cw, ch = S.looks['bodies'][args.body]['anims'][anim]['cell']
+                cw, ch = S.frame(anim)[0]
                 per = bad.reshape(bad.shape[0] // ch, ch, bad.shape[1] // cw, cw).sum(axis=(1, 3))
                 v, f = np.unravel_index(per.argmax(), per.shape)
                 rows.append({'under': under, 'over': over, 'anim': anim, 'pixels': n, 'clip': int(clip.sum()),
@@ -236,7 +269,7 @@ def show(S, rows, path):
     from PIL import ImageDraw
     tiles = []
     for r in rows:
-        cw, ch = S.looks['bodies'][S.body]['anims'][r['anim']]['cell']
+        cw, ch = S.frame(r['anim'])[0]
         v, f, _ = r['worst']
         cell = (slice(v * ch, (v + 1) * ch), slice(f * cw, (f + 1) * cw))
         best = np.full((ch, cw), 1 << 30)

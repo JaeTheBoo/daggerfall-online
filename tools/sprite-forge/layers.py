@@ -320,12 +320,15 @@ class Dressed(Bare):
         self.W = {j: np.array(m) for j, m in pose.world().items()}
 
 
+ENVELOPE = ('cuirass', 'pauldrons', 'greaves', 'boots')   # what a drape over armour hangs clear of: never the arms'
+
+
 def envelope(body):
-    """A fighter wearing every armour set at once over the body: what a drape worn over armour hangs clear of."""
+    """A fighter wearing every armour set at once over the body, the guilds' included: what a drape worn over armour
+    hangs clear of, its pauldrons too, so a cloak falls from over the broadest of them."""
     E = Dressed(body)
-    for m in armour.MATERIALS:
-        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'),
-                                woman=body == 'female')
+    for m in armour.SETS:
+        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=ENVELOPE, woman=body == 'female')
         for sk in skins:
             bpy.data.objects.remove(sk.ob, do_unlink=True)
     for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
@@ -895,11 +898,11 @@ def main():
             cell, root = cells[anim]['cell'], cells[anim]['root']
         cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
         own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
-        # a worn weapon past the animation's cell (a staff's head over the body's) has a cell of its own, round it, and
-        # so has a held one (a warhammer's head carried out past the cell the class weapons set)
-        worn = beastfolk.own_cells({n: rows for n, rows in works.items() if n in SHEATH_LAYERS or n in HELD}, cell,
-                                   root)
-        own.update({n: got for n, got in worn.items() if list(got) != [cell, root]})
+        # any layer drawn past the animation's cell has a cell of its own, round it, so nothing of it is cut: a staff's
+        # head over the body's, a warhammer's carried out past the class weapons, a helm's crest or a hood over the
+        # head the classic layers set
+        grown = beastfolk.own_cells(works, cell, root)
+        own.update({n: got for n, got in grown.items() if list(got) != [cell, root]})
         for name, rows in works.items():
             rgba, zimg = strip(rows, *own.get(name, (cell, root)))
             mine_cells = index['bodies'][args.body].setdefault('cells', {})
