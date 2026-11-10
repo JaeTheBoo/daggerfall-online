@@ -2552,6 +2552,10 @@ export function accountSeats({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   };
 }
 
+/** A station's word as a work's body carries it: its voucher (`v`), or `free` 1 where the station asks no fee.
+ *  @param {any} st */
+const stationWord = (st) => (typeof st?.v === 'string' ? { v: st.v } : st?.free === 1 ? { free: 1 } : {});
+
 /**
  * PROF1: THE PROFESSIONS (server-account/src/professions.js) through the one door - a character's state, its streamed
  * pixels' states, a harvest, a specialisation, a withdrawal to the pack, a region's Court writs and a delivery. Every
@@ -2559,9 +2563,6 @@ export function accountSeats({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
  * answer is `call`'s shape; each is waited for ACCOUNT_ACT_WAIT_MS at most. `account()` - the account this device is
  * signed in as (a kept act is asked again only under the account that made it).
  */
-/** A station's word as a work's body carries it: its voucher (`v`), or `free` 1 where the station asks no fee.
- *  @param {any} st */
-const stationWord = (st) => (typeof st?.v === 'string' ? { v: st.v } : st?.free === 1 ? { free: 1 } : {});
 
 export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);   // every ask given up after the wait, never wedged (AUDIT 28 M6's law)

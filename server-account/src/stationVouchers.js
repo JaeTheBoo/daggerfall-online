@@ -8,13 +8,13 @@ import { REALM_ID_RE } from './realm.js';
 import { mintId } from './accounts.js';
 import { WORK_ID_RE, refusalSig, voucherTrue, workStation } from '../../src/net/stationLaw.js';
 
-/** A work's nonce as the routes mint it (accounts.js mintId): written into the claim's guard as it stands. */
-const NONCE_RE = /^[A-Za-z0-9_-]{8,64}$/;
-
 /**
  * @typedef {{ ci: string, player: string, w: string, f: string, g: number }} Claim
  * A voucher the home signed for character `ci`'s work `w` at station `f`, fee `g`, asked by account `player`.
  */
+
+/** A work's nonce as the routes mint it (accounts.js mintId): written into the claim's guard as it stands. */
+const NONCE_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
 /**
  * The station word work `kind` with body `b` carries: `{ claim }` (null with no voucher) or `{ error }`. A voucher

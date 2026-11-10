@@ -5,8 +5,7 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the deeds' crossing done once (`dx`) and the station fees paid (`sv`), each refunded once at most. Pure:
-// characterHome.js runs it, saveOwners.js reads it.
+// run once, the deeds' crossing (`dx`) and station fees (`sv`). Pure: characterHome.js runs it, saveOwners.js reads it.
 import { toldOf } from './homeChange.js';
 import { practiceOf } from './practicePace.js';
 
