@@ -2,14 +2,31 @@
 // A crafting station's fee while a home holds the character and the account service checks vouchers (its state says
 // `stations`). The home takes the fee (actKinds.js stationFee) and answers a voucher, and the work carries it. A work
 // the service did not make comes back with its signed refusal, and the home gives the fee back once. A free station's
-// work says it is free. Elsewhere, and offline, the page pays the fee itself on the work's answer, as before.
+// work names its room, where the service's records hold it; any other pays the station's fee. Elsewhere, and offline,
+// the page pays the fee itself on the work's answer, as before.
 import { accountRefusalText } from '../net/accountClient.js';
 import { actEntity, actThroughHome, doAct } from '../systems/realmActs.js';
 import { t } from '../systems/textManager.js';
+import { stationOk } from '../net/stationLaw.js';
+import { BUILDING_TYPES } from '../world/buildingNames.js';
 
 /** A work's refusal in words: a fee the home would not take says its own, every other the service's. @param {any} r */
 export const workRefusalText = (r) =>
   r?.error === 'station-fee' && typeof r.text === 'string' && r.text ? r.text : accountRefusalText(r?.error);
+
+/**
+ * The room a free station stands in, as the account service finds it in its records: the house the player stands in
+ * when it is an online home, a hall or a deed (worldModes portalBookHere), or the palace the player stands in. A cabin,
+ * a caravan and a private visit name none. Asked only where the page found the station free.
+ * @param {any} modes @returns {[number, number] | null}
+ */
+export function stationRoomOf(modes) {
+  const b = modes?.interiorBuilding;
+  if (!b) return null;
+  const h = modes.portalBookHere?.() ?? null;
+  if (h && (h.home || h.deed)) return [h.mapId, h.buildingKey];
+  return b.buildingType === BUILDING_TYPES.Palace && b.townMapId > 0 ? [b.townMapId, b.buildingKey] : null;
+}
 
 /** A work's id: 16 hex digits from the platform's random source. */
 const workId = () =>
@@ -17,10 +34,11 @@ const workId = () =>
 
 /**
  * The stations' fees for the professions host. `book` is the professions book (net/profBook.js): it asks `pay` once a
- * work and hands back a refusal's signature. `say` puts a line on the HUD.
- * @param {{ book: any, say?: (text: string) => void }} host
+ * work and hands back a refusal's signature. `say` puts a line on the HUD. `freeRoom(f)` is the room whose station `f`
+ * the player works free and the service can find, `[mapId, buildingKey]`, or null.
+ * @param {{ book: any, say?: (text: string) => void, freeRoom?: (f: string) => [number, number] | null }} host
  */
-export function createStationFees({ book, say = () => {} }) {
+export function createStationFees({ book, say = () => {}, freeRoom = () => null }) {
   /** Whether a fee goes through the home now: a home holds the character, and the service checks vouchers. */
   const viaHome = () => actThroughHome() && book?.state?.stations === true;
   /** The fee of the work voucher `v` paid for, given back on the service's refusal `rs`. @param {string} v @param {string} rs */
@@ -34,14 +52,16 @@ export function createStationFees({ book, say = () => {} }) {
   return {
     /**
      * A press at station `f` whose fee is `fee` (0 at a free one): `home` whether the home takes the fee, and `pay`,
-     * which the book asks once for the work's word. Through the home it answers the voucher, or the refusal's words.
+     * which the book asks once for the work's word. Through the home it answers the free room, the voucher, or the
+     * refusal's words. A free station in a room the service cannot find pays the station's fee.
      * @param {string} f @param {number} fee
      */
     press(f, fee) {
       const home = viaHome();
       const pay = async () => {
-        if (!home) return { ok: true, st: null };
-        if (!(fee > 0)) return { ok: true, st: { free: 1 } };
+        if (!home || !stationOk(f)) return { ok: true, st: null };
+        const room = fee > 0 ? null : freeRoom(f);
+        if (room) return { ok: true, st: { free: room } };
         const r = await doAct(actEntity(), 'stationFee', { w: workId(), f });
         if (r.ok && typeof r.v === 'string') return { ok: true, st: { v: r.v } };
         return { ok: false, text: r.text || t('realm.act.refused', 'The realm refused this change. Try again later.') };

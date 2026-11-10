@@ -206,6 +206,22 @@ test('CRAFT1 book: the craft asks the chain\'s works first, each kept in the Sto
   assert.deepEqual(r.refined, [{ id: 'ingot:iron', count: 3, xp: 10, made: 3 }, { id: 'burn:pine', count: 3, xp: 0, made: 3 }, { id: 'ingot:steel', count: 3, xp: 10, made: 3 }, { id: 'cure:rat', count: 1, xp: 0, made: 1 }], 'each work\'s made the service\'s own and bought (AUDIT CRAFT1 F4)');
 });
 
+test("the book: through a home each chain work names its own station's word, as the craft does; a word refused stops the craft (mutants: a chain work free on the page's word)", async () => {
+  const stores = new Map(Object.entries(RAW));
+  const { door, asked } = standIn(stores);
+  /** @type {any[]} */
+  const words = [];
+  const smelt = door.smelt;
+  door.smelt = async (c, recipe, count, rid, clean, st) => { words.push([recipe, st]); return smelt(c, recipe, count, rid); };
+  const book = createProfBook({ door, storage: memStorage(), character: () => 'c', sleep: noWait });
+  await book.refresh();
+  const payAt = (/** @type {string} */ w) => async () => (w === 'cure:rat' ? { ok: false, text: 'poor' } : { ok: true, st: { v: `v:${w}` } });
+  const r = await book.craft('longsword:steel', { pay: async () => ({ ok: true, st: { v: 'v:craft' } }), payAt }, () => {});
+  assert.deepEqual([r.ok, r.error, r.stopped], [false, 'station-fee', 'cure:rat']);
+  assert.deepEqual(words, [['ingot:iron', { v: 'v:ingot:iron' }], ['burn:pine', { v: 'v:burn:pine' }], ['ingot:steel', { v: 'v:ingot:steel' }]]);
+  assert.equal(asked.filter(([k]) => k === 'craft').length, 0, 'no craft after a work its station refused');
+});
+
 test('CRAFT1 book: a plan that cannot cover the inputs asks no work - the craft is asked as before, and the service says what is short (the book\'s view is not the service\'s); a work refused stops the craft - the works before it done, said, and no craft kept', async () => {
   const stores = new Map(Object.entries({ ...RAW, 'metal:iron': 4 }));
   const { door, asked } = standIn(stores);

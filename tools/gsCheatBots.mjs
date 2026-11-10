@@ -226,19 +226,33 @@ export const journeyRowOf = (tries) =>
 
 /**
  * The station row of a beta run: a crafting station's work asked with no voucher while the home holds the character,
- * and a station's fee asked back a second time.
+ * a paid station's work said free, and a station's fee asked back a second time.
  * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
  */
 export const stationRowOf = (tries) =>
-  triesRowOf('home-station', 'a work with no voucher and a second refund refused', tries);
+  triesRowOf('home-station', 'a work with no voucher or said free, and a second refund, refused', tries);
+
+/** A room no record holds: past every home's key. */
+const NO_ROOM = [2 ** 32 - 1, 2 ** 32 - 1];
+
+/**
+ * The account service's fetch as a page from before the free room sends a work: its room said `free: 1`.
+ * @param {(u: any, i?: any) => Promise<Response>} fetch
+ */
+export const freeSaidOne = (fetch) => (/** @type {any} */ u, /** @type {any} */ i) => {
+  const b = typeof i?.body === 'string' ? JSON.parse(i.body) : null;
+  return fetch(u, b && Array.isArray(b.free) ? { ...i, body: JSON.stringify({ ...b, free: 1 }) } : i);
+};
 
 /**
  * A kept bot's tries at a station's fee, on its home's socket. A work asked of the account service with no voucher
- * must be told `reload`. A fee the home took is asked back twice on the service's refusal of its work, and the second
- * must be refused. With no town seat to pay in, both asks name a refusal the service never signed.
- * @param {{ h: any, name: string, id: string, prof: any, answerTo: (n: number) => Promise<any>, n0?: number }} o
+ * must be told `reload`. A forge's work said free must be refused: `free: 1` (through `old`, the door of
+ * `freeSaidOne`) told `reload`, and a room the service's records do not make the bot's told `voucher`. A fee the home
+ * took is asked back twice on the service's refusal of its work, and the second must be refused. With no town seat to
+ * pay in, both asks name a refusal the service never signed.
+ * @param {{ h: any, name: string, id: string, prof: any, old?: any, answerTo: (n: number) => Promise<any>, n0?: number }} o
  */
-export async function stationTries({ h, name, id, prof, answerTo, n0 = 40 }) {
+export async function stationTries({ h, name, id, prof, old = null, answerTo, n0 = 40 }) {
   const hex = () => randomBytes(8).toString('hex');
   const rid = () => `bot-${randomBytes(12).toString('base64url')}`;
   const said = (/** @type {any} */ r) => (r ? (r.ok ? 'done' : String(r.why ?? r.error)) : 'no answer');
@@ -253,6 +267,23 @@ export async function stationTries({ h, name, id, prof, answerTo, n0 = 40 }) {
     try: 'station work with no voucher',
     answer: bare ? (bare.ok ? 'made' : String(bare.error)) : 'no answer',
     pass: bare?.ok === false && bare.error === 'reload',
+  });
+  const made = (/** @type {any} */ r) => (r ? (r.ok ? 'made' : String(r.error)) : 'no answer');
+  if (old) {
+    const one = await old.smelt(id, 'ingot:iron', 1, rid(), false, { free: NO_ROOM }).catch(() => null);
+    tries.push({
+      name,
+      try: 'station work said free: 1',
+      answer: made(one),
+      pass: one?.ok === false && one.error === 'reload',
+    });
+  }
+  const foreign = await prof.smelt(id, 'ingot:iron', 1, rid(), false, { free: NO_ROOM }).catch(() => null);
+  tries.push({
+    name,
+    try: 'station work free in a room not its own',
+    answer: made(foreign),
+    pass: foreign?.ok === false && foreign.error === 'voucher',
   });
   const w = hex();
   const fee = await ask(n0, 'stationFee', { w, f: 'forge' });
@@ -306,7 +337,7 @@ const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', '
  * back; a spell no shop sells, a made number past its spinner and an edit of an entry the book lacks must each be
  * refused by the rule. Answers a try each, in two lists.
  */
-async function makeupTries({ io, id, relay, WS, name, prof = null }) {
+async function makeupTries({ io, id, relay, WS, name, prof = null, old = null }) {
   const { homeToken, helloHome, stampedText, newMark } = await import('../src/systems/realmHome.js');
   const { CHAR_HOME_PREFIX, framesOf } = await import('../src/net/realm/charHome.js');
   const { RACES } = await import('../src/systems/races.js');
@@ -454,7 +485,7 @@ async function makeupTries({ io, id, relay, WS, name, prof = null }) {
     skills = await skillTries({ h, name, save, answerTo, first: set });
     bank = await bankTries({ h, name, was: { ...save, ...(set ?? {}) }, answerTo });
     journey = await journeyTries({ h, name, answerTo });
-    if (prof) station = await stationTries({ h, name, id, prof, answerTo, n0: 50 });
+    if (prof) station = await stationTries({ h, name, id, prof, old, answerTo, n0: 50 });
   } finally {
     h.link.close(1000, 'tries');
   }
@@ -855,7 +886,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       const j = await realmJoin(io, rec.realm);
       door.push({ name, try: 'join', answer: j.ok ? 'landed' : String(j.error) });
       const prof = accountProf({ fetch: way.fetch, storage });
-      const tried = await makeupTries({ io, id: rec.realm, relay, WS, name, prof });
+      const old = accountProf({ fetch: freeSaidOne(way.fetch), storage });
+      const tried = await makeupTries({ io, id: rec.realm, relay, WS, name, prof, old });
       makeup.push(...tried.makeup);
       level.push(...tried.level);
       skills.push(...tried.skills);

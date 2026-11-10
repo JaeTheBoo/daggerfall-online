@@ -514,7 +514,7 @@ test('PROF11 wiring: the mason\'s bench a General Store\'s (open for trade) or a
   assert.match(w, /const xpWord = professionName\(smeltRecipe\(r\.data\.recipe\)\?\.xp \?\? 'smithing'\);/);
   assert.match(w, /: id\.startsWith\('cut:'\) \? 'Cut' : id\.startsWith\('mix:'\) \? 'Mixed' : alch \? 'Transmuted into' : 'Smelted';/);   // PIN MOVED (PROF12): the Transmuter's word between
   const b = src('src/net/profBook.js');
-  assert.match(b, /const r = await ask\(\(\) => door\.smelt\(c, recipe, count, m\.id, clean === true, stay === true \? \{ free: 1 \} : \(m\.st \?\? null\)\)\);/);
+  assert.match(b, /const r = await ask\(\(\) => door\.smelt\(c, recipe, count, m\.id, clean === true, m\.st \?\? null\)\);/);
   const svc = src('server-account/src/professions.js');
   assert.match(svc, /export async function smeltAtForge\(ctx, player, env, \{ character, recipe: id, count, clean = false, rid \} = \{\}, claim = null\)/);
   assert.match(svc, /if \(!workOpen\(r, rank\)\) return \{ error: 'prof-rank' \};/);

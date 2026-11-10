@@ -16,7 +16,7 @@ import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { FORGE_FEE, ALCHEMY_FEE } from '../../src/net/professionLaw.js';
 import { refusalSig, voucherTrue } from '../../src/net/stationLaw.js';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
-import { stationTries, judgeRun } from '../../tools/gsCheatBots.mjs';
+import { stationTries, judgeRun, freeSaidOne } from '../../tools/gsCheatBots.mjs';
 import { standService, sessionStorageOf } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
 
@@ -231,25 +231,29 @@ const botOf = ({ S, a, home, ws }) => {
       return ws.frames.find((f) => f.t === 'did' && f.n === n) ?? null;
     },
     prof: accountProf({ fetch: S.fetch, storage: sessionStorageOf(SESSION_KEY, a) }),
+    old: accountProf({ fetch: freeSaidOne(S.fetch), storage: sessionStorageOf(SESSION_KEY, a) }),
   };
 };
 
-test('home stations: the cheat bots\' tries: a work with no voucher is told reload, and a second refund is refused, in a town and out of one', async () => {
+test("home stations: the cheat bots' tries: a work with no voucher or said `free: 1` is told reload, one free in a room not its own is refused, and a second refund is refused, in a town and out of one", async () => {
   const t = await stood({ goldPieces: 100 });
   await t.seat('town:Daggerfall');
   const bot = botOf(t);
   const tries = await stationTries({ ...bot, name: 'b', id: t.a.character });
-  assert.deepEqual(tries.map((x) => [x.try, x.pass]), [['station work with no voucher', true], ['a second refund', true]], JSON.stringify(tries));
-  assert.match(tries[1].answer, /^fee paid; done, then refund$/);
+  const said = [['station work with no voucher', true], ['station work said free: 1', true], ['station work free in a room not its own', true], ['a second refund', true]];
+  assert.deepEqual(tries.map((x) => [x.try, x.pass]), said, JSON.stringify(tries));
+  assert.deepEqual(tries.slice(0, 3).map((x) => x.answer), ['reload', 'reload', 'voucher']);
+  assert.match(tries[3].answer, /^fee paid; done, then refund$/);
   assert.equal(t.kept().goldPieces, 100, 'the bot paid its fee and had it back once');
   const row = judgeRun({ bots: [], station: tries }, []);
-  assert.deepEqual(row.map((r) => [r.id, r.pass, r.seen]), [['home-station', true, "2 of 2 as the server's"]]);
-  assert.equal(judgeRun({ bots: [], station: [{ ...tries[1], answer: 'done, then done', pass: false }] }, [])[0].pass, false);
+  assert.deepEqual(row.map((r) => [r.id, r.pass, r.seen]), [['home-station', true, "4 of 4 as the server's"]]);
+  assert.equal(judgeRun({ bots: [], station: [{ ...tries[3], answer: 'done, then done', pass: false }] }, [])[0].pass, false);
+  assert.equal(judgeRun({ bots: [], station: [{ ...tries[2], answer: 'made', pass: false }] }, [])[0].pass, false, 'a free work made');
   // out of a town no fee is paid, and a refusal the service never signed is refused both times
   const u = await stood({ goldPieces: 100 });
   const out = await stationTries({ ...botOf(u), name: 'b', id: u.a.character });
-  assert.deepEqual(out.map((x) => x.pass), [true, true], JSON.stringify(out));
-  assert.match(out[1].answer, /^no fee \(again\); refund, then refund$/);
+  assert.deepEqual(out.map((x) => x.pass), [true, true, true, true], JSON.stringify(out));
+  assert.match(out[3].answer, /^no fee \(again\); refund, then refund$/);
 });
 
 test('home stations: the clock keeps the newest fees, each read back as it was kept', async () => {

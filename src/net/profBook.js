@@ -932,10 +932,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * first by the works chainLaw plans from what is held, each the service's own smelt kept in the Stores (`stay`), in
      * the plan's order; a plan that cannot cover them asks no work (the craft is asked as before - the book's view of the
      * Stores is not the service's, and the service says what is short), and a work refused stops the craft with the
-     * works before it done (`refined`). `chain: false` asks none.
+     * works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean, refined?: { id: string, count: number, xp: number, made: number }[] }>}
      */
-    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, cracked = false, chain = true, master = null, pay = null } = {}, mint) {
+    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, cracked = false, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };
       const key = slot();
       const c = character();
@@ -955,7 +955,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
           const plan = chainPlan(inputs, (k) => book.workable(k), { track: (p) => book.track(p), room: (k) => storesRoom(book.store(k)) });
           // a plan that cannot cover them asks no work - the craft is asked as ever, and the service says what is short
           if (plan.ok) for (const w of plan.works) {
-            const s = await book.smelt(w.id, w.count, { stay: true });
+            const s = await book.smelt(w.id, w.count, { stay: true, pay: payAt?.(w.id) ?? null });
             if (!s?.ok) {
               // AUDIT CRAFT1 F2: a work refused for what the Stores hold says the book's view is not the service's (an answer
               // lost, a press elsewhere) - read again, so the page stops offering the plan it cannot make
@@ -1267,13 +1267,13 @@ export function createProfBook({ door, storage = null, character = () => null, n
         // again is answered `repeat`, and takes them then)
         const took = embers > 0 && pack ? pack.take(embers) : null;
         if (took && took.taken < embers) { took.back(); m.promise = null; return { ok: false, error: 'embers', need: embers, have: pack?.held() ?? 0 }; }
-        // a chain's work rides the craft it serves, which pays its own station's fee
-        if (stay !== true && !m.st) {
+        // a chain's work names its own station's word, as any work: the service can tie no work to the craft it serves
+        if (!m.st) {
           const paid = pay ? await pay() : NO_FEE;
           if (!paid.ok) { took?.back(); m.promise = null; return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 }; }
           m.st = paid.st;
         }
-        const r = await ask(() => door.smelt(c, recipe, count, m.id, clean === true, stay === true ? { free: 1 } : (m.st ?? null)));
+        const r = await ask(() => door.smelt(c, recipe, count, m.id, clean === true, m.st ?? null));
         if (!r?.ok) took?.back();
         m.promise = null;
         stationBack(m.st, r);

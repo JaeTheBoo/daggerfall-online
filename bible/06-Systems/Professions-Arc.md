@@ -85,9 +85,10 @@ brew, disenchant, temper, reforge, smelt and Master's work.
 
 **A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
 with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A
-free station's work says it is free. A held character's work with neither word comes from an older page: the service
-answers `reload`, and nothing is made or paid. Offline, or against a service from before vouchers (its state has no
-`stations`), the page pays the fee itself on the work's answer.
+free station's work names its room, and the service makes it free only where its records hold that room
+(`11-Multiplayer/Server-Character.md`). A held character's work with neither word comes from an older page: the
+service answers `reload`, and nothing is made or paid. Offline, or against a service from before vouchers (its state
+has no `stations`), the page pays the fee itself on the work's answer.
 
 **Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
 held. If an input is missing, the station plans the refining chain from what is held and runs those works first
@@ -201,6 +202,4 @@ This is a departure.
 ## Open
 
 - Couturier (two-colour dyes) and Saddler (a wagon upgrade) wait for their systems and cannot be chosen.
-- A free station is the page's word (`free: 1`): the service cannot yet see whose station the character stands at.
-  A chain's smelts say it too, since the craft they serve pays its own fee.
 - A fee paid for a work that never reaches the service, and is never asked again, stays paid.

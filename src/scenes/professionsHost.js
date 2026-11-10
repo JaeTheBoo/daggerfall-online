@@ -57,7 +57,7 @@ import { SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE } from '../world/terrai
 import { setFeastShare, shareFeastWith } from '../systems/cookItems.js';
 import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
-import { createStationFees, workRefusalText } from './stationFeeHost.js';
+import { createStationFees, stationRoomOf, workRefusalText } from './stationFeeHost.js';
 import { treeKind } from './treeHost.js';
 import { trophyDoor } from '../systems/hunt/trophies.js';
 import { utcDayOfMs } from '../net/nodeLaw.js';
@@ -163,7 +163,7 @@ export function createProfessionsHost(host) {
       const myHall = (profession) => hallStepsFor(seatHere(host._musicLoc?.mapTableData?.mapId), host.guildBook?.guild?.id ?? null, profession);
       const alchemyHall = () => myHall('alchemy');
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
-      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text) });
+      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: () => stationRoomOf(host.modes) });
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture
@@ -200,7 +200,8 @@ export function createProfessionsHost(host) {
           // step this craft (fortLaw.js hallStepsFor) - the service asks the Charter again (professions.js seatStepsFor)
           const { seat } = myHall(recipeById(recipe)?.profession);
           const press = fees.press(workStation('craft', { recipe }) ?? '', f.fee > 0 ? f.fee : 0);   // through the home, the fee is the home's
-          const r = await profBook.craft(recipe, { clean, heartwood, dye, cracked, fee: f.fee > 0 && !press.home ? f.fee : 0, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay }, profMintCraft);   // PROF10: a Lapidary's cracked gem
+          const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;   // a chain's work, its own station's
+          const r = await profBook.craft(recipe, { clean, heartwood, dye, cracked, fee: f.fee > 0 && !press.home ? f.fee : 0, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);   // PROF10: a Lapidary's cracked gem
           // CRAFT1 (bible/06-Systems/Professions-Arc.md 41): the chain's works the craft ran first - said, made or refused
           // AUDIT CRAFT1 F3: a kept craft says it too; F4: and a refused one where the chain stopped
           const chain = [refinedText(r?.refined, materialLabel, (prof) => profBook.track(prof)), r?.ok ? '' : chainStopText(r?.stopped, r?.material, materialLabel)].filter(Boolean).join(' ');

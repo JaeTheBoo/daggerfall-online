@@ -538,8 +538,8 @@
   {
     "name": "SEAT2b2-host-craft-no-town",
     "file": "src/scenes/professionsHost.js",
-    "old": "name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay }, profMintCraft);",
-    "new": "name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, ...more, pay: press.pay }, profMintCraft);",
+    "old": "name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);",
+    "new": "name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, ...more, pay: press.pay, payAt }, profMintCraft);",
     "tests": [
       "test/ui/seat2b_peace_client.test.js"
     ]

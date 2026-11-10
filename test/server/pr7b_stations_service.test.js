@@ -19,6 +19,9 @@ const SWORD = 'longsword:steel';
 const W1 = '00000000000000a1';
 const W2 = '00000000000000b2';
 const W3 = '00000000000000c3';
+/** A town's map id, and a palace seat's. */
+const MAP = 1050578;
+const PALACE = 2000123;
 let _rid = 0;
 const rid = () => `stations-${String(++_rid).padStart(6, '0')}`;
 
@@ -118,16 +121,48 @@ test('service stations: a forged voucher, another character\'s, a wrong fee and 
   assert.equal(t.held(), 8);
 });
 
-test('service stations: a held character\'s work with no voucher is told reload; a free station\'s passes (old page, new service)', async () => {
+test("service stations: a held character's work with no voucher, or a bare `free`, is told reload (old page, new service; mutants: free on the page's word)", async () => {
   const t = await stood({ hold: true });
-  const bare = await t.temper({ rid: rid() });
-  assert.deepEqual([bare.status, bare.body.error], [409, 'reload']);
+  for (const body of [{}, { free: 1 }, { free: [MAP] }, { free: 'home' }]) {
+    const bare = await t.temper({ rid: rid(), ...body });
+    assert.deepEqual([bare.status, bare.body.error], [409, 'reload'], JSON.stringify(body));
+  }
   assert.equal(t.held(), 8, 'no work and no fee: the old page pays only on an answer');
-  const free = await t.temper({ rid: rid(), free: 1 });
-  assert.equal(free.status, 200, JSON.stringify(free.body));
   const paid = await t.temper({ rid: rid(), v: await t.voucher(W1) });
   assert.equal(paid.status, 200, JSON.stringify(paid.body));
-  assert.equal(t.held(), 8 - 4);
+  assert.equal(t.held(), 8 - 2);
+});
+
+test("service stations: a free station's work names its room, and is free only where the service's records hold it: the account's home, its guild's hall or palace, with a forge (mutants: a room's records unread)", async () => {
+  const t = await stood({ hold: true });
+  const { raw, mac } = t;
+  const ann = await t.S.seated('Ann', { save: freshSave({ name: 'Ann', level: 9 }) });
+  const home = (/** @type {number} */ m, /** @type {number} */ b, /** @type {string} */ player, guild = null) =>
+    raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, price, bought_at, guild_id)
+      VALUES (?, ?, ?, ?, 'x', 17, 1, 1, ?)`).run(m, b, player, player === mac.id ? mac.character : ann.character, guild);
+  const piece = (/** @type {string} */ table, /** @type {number} */ m, /** @type {number} */ b, /** @type {string} */ station) =>
+    raw.prepare(`INSERT INTO ${table} (map_id, building_key, id, place, placed_at) VALUES (?, ?, ?, ?, 1)`).run(m, b, `p${m}.${b}.${station}`, JSON.stringify({ pos: [0, 0, 0], station }));
+  raw.prepare("INSERT INTO guilds (id, name, name_key, tag, ranks, founded_at) VALUES ('g1', 'Smiths', 'smiths', 'SMT', '[]', 1), ('g2', 'Others', 'others', 'OTH', '[]', 1)").run();
+  raw.prepare("INSERT INTO guild_members (player, char_id, guild_id, rank, name, joined_at) VALUES (?, ?, 'g1', 0, 'Mac', 1)").run(mac.id, mac.character);
+  home(MAP, 1, mac.id);
+  piece('home_decor', MAP, 1, 'forge');
+  home(MAP, 2, mac.id);
+  piece('home_decor', MAP, 2, 'loom');
+  home(MAP, 3, ann.id);
+  piece('home_decor', MAP, 3, 'forge');
+  home(MAP, 4, ann.id, 'g1');
+  piece('home_decor', MAP, 4, 'forge');
+  home(MAP, 5, ann.id, 'g2');
+  piece('home_decor', MAP, 5, 'forge');
+  raw.prepare("INSERT INTO town_seat_holds (key, guild_id, region, tier, since_week, at) VALUES (?, 'g1', 17, 'palace', 1, 1), (?, 'g2', 17, 'palace', 1, 1)").run(PALACE, PALACE + 1);
+  piece('seat_hall_decor', PALACE, 9, 'forge');
+  piece('seat_hall_decor', PALACE + 1, 9, 'forge');
+  const work = async (/** @type {any} */ room) => (await t.temper({ rid: rid(), free: room })).body.error ?? 'made';
+  assert.equal(await work([MAP, 1]), 'made', 'his own home, a forge in it');
+  assert.equal(await work([PALACE, 9]), 'made', "his guild's palace, a forge in its Charter Room");
+  assert.equal(await work([MAP, 4]), 'made', "his guild's hall");
+  for (const room of [[MAP, 2], [MAP, 3], [MAP, 5], [MAP, 6], [PALACE + 1, 9]]) assert.equal(await work(room), 'voucher', JSON.stringify(room));
+  assert.equal(t.held(), 8 - 6, 'three free works, and nothing for the rooms that are not his');
 });
 
 test('service stations: a character no home holds works with no voucher, as before', async () => {

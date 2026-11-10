@@ -378,6 +378,13 @@ record it lends holds the act.
 | `decorBack` | `w`; `g`, the gold asked back; `s` 1 for a sale; `i` | `bankAccounts`, `sceneDecorPaid` |
 | `journey` | `to` and `o` map pixels, `sp`, `inn`, `ship`, `w` the way, `rd` riders aboard, `i`; the home adds `rp` | none; the gold, and `hm` |
 
+**A station's free work** (`server-account/src/stationVouchers.js` `freeAt`). A station that asks no fee is free
+only in a room the account service's records hold for the character: the account's home or deed, a hall of its
+guild, or the palace its guild holds, with a piece made that station. The work names the room, `free: [map, key]`
+(`src/net/stationLaw.js` `freeRoomOk`). The page names the house or palace it stands in
+(`src/scenes/stationFeeHost.js` `stationRoomOf`). The service refuses any other room `voucher`, and tells a bare
+`free: 1` from an older page `reload`. A craft's chain works each name their own station's word.
+
 **The bank online** (`src/systems/bankActs.js`, `banking.js`). Every act takes any of Tamriel's 71 regions, and online
 the gold moves in the Empire's account (region 17). The Empire lends a tenth of the classic cap: the level times 5,000.
 A character holds one loan. A loan falls due 518,400 held minutes after it is taken, a year of 360 days on the held
@@ -1121,6 +1128,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   its first bed.
 - **A new room's end** on the character's clock starts from the save's minute, which may trail the page's by a
   checkpoint.
+- **A free station in a cabin, a caravan or a private visit pays its fee online.** The service's records hold no
+  such room, so the page pays the station's fee through the home, and the work carries the voucher. Offline it is free.
+- **A chain's works each pay their own station's fee online**, or work free where the room holds that station.
+  Offline they ride the craft's fee. The service cannot tie a work to the craft it serves.
 - **A room carries no town layout.** It is honoured at any inn of its town, as a page's room is (`findRentedRoom`).
 
 ## Open

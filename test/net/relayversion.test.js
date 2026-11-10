@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world313: 'f9d75bf048c625f635e402038b78985a793f79b77775d4bc070494e15de8823c',   // world312's relay whose homes judge training, spells, services, journeys and station fees as paid acts, tell a world cell as a seat, and close a page from before that law
+  world313: '4a9aec3024ddef463364815e8274add4618d81fbf3257da3cda822c67a475263',   // world312's relay whose homes judge training, spells, services, journeys and station fees as paid acts, tell a world cell as a seat, and close a page from before that law
   world312: '7c0af63b7e76e29697e1a6c9b65cb477c6b34ca51d787526a028b3368e33b321',   // world311's relay whose homes keep a realm character's gold as numbered changes, judge the bank and the ship, hear its seats and falls, and close a page from before that law
   world311: 'd9c0702d95001d245f8f504775460ea0af7c63d981eba1207ae70f97d9df7f6a',   // world310's relay whose rooms tell a home whether a mentor of its party stands by a pupil outside the game server's rooms
   world310: '19626f95c937ea82cc3c05324cc83e1e585e52b2592f4e1d1dbe6723d46c41da',   // world309's relay whose homes let a pupil state go at a new seat's read or with that seat quiet, and a quest foe's Stealth sent to the game server

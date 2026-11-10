@@ -364,8 +364,8 @@
   {
     "name": "MASTER-ART-door-asks-dropped",
     "file": "src/scenes/professionsHost.js",
-    "old": "seat, ...more, pay: press.pay }, profMintCraft);",
-    "new": "seat, pay: press.pay }, profMintCraft);",
+    "old": "seat, ...more, pay: press.pay, payAt }, profMintCraft);",
+    "new": "seat, pay: press.pay, payAt }, profMintCraft);",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]

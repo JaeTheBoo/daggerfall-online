@@ -2552,9 +2552,9 @@ export function accountSeats({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   };
 }
 
-/** A station's word as a work's body carries it: its voucher (`v`), or `free` 1 where the station asks no fee.
+/** A station's word as a work's body carries it: its voucher (`v`), or `free` the room whose station asks no fee.
  *  @param {any} st */
-const stationWord = (st) => (typeof st?.v === 'string' ? { v: st.v } : st?.free === 1 ? { free: 1 } : {});
+const stationWord = (st) => (typeof st?.v === 'string' ? { v: st.v } : Array.isArray(st?.free) ? { free: st.free } : {});
 
 /**
  * PROF1: THE PROFESSIONS (server-account/src/professions.js) through the one door - a character's state, its streamed

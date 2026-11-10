@@ -1,12 +1,12 @@
 // @ts-check
 // A crafting station's work for a realm character (src/net/stationLaw.js). Where a home holds the character, its page
-// pays the fee through the home and the work carries the home's voucher, or says its station is free. The voucher is
-// claimed in the work's own batch, so one voucher makes one work. A voucher the work did not spend is burnt and
-// answered with the service's signed refusal (`rs`), and the home gives the fee back once on it. A held character's
+// pays the fee through the home and the work carries the home's voucher, or names the room whose station is free. The
+// voucher is claimed in the work's own batch, so one voucher makes one work. A voucher the work did not spend is burnt
+// and answered with the service's signed refusal (`rs`), and the home gives the fee back once on it. A held character's
 // fee-bearing work that carries neither word comes from a page older than the home's law: it is answered `reload`.
 import { REALM_ID_RE } from './realm.js';
 import { mintId } from './accounts.js';
-import { WORK_ID_RE, refusalSig, voucherTrue, workStation } from '../../src/net/stationLaw.js';
+import { WORK_ID_RE, decorStationOf, freeRoomOk, refusalSig, voucherTrue, workStation } from '../../src/net/stationLaw.js';
 
 /**
  * @typedef {{ ci: string, player: string, w: string, f: string, g: number }} Claim
@@ -17,9 +17,31 @@ import { WORK_ID_RE, refusalSig, voucherTrue, workStation } from '../../src/net/
 const NONCE_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
 /**
+ * Whether station `f` in room `[m, b]` is free to character `ci` of account `player` by the service's own records: the
+ * account's home, a hall of the character's guild, or the palace its guild holds, with a piece made that station.
+ * @param {any} db @param {string} player @param {string} ci @param {[number, number]} room @param {string} f
+ */
+async function freeAt(db, player, ci, [m, b], f) {
+  const row = await db
+    .prepare(
+      `SELECT EXISTS (SELECT 1 FROM homes h WHERE h.map_id = ?1 AND h.building_key = ?2
+          AND ((h.guild_id IS NULL AND h.player = ?3) OR (h.guild_id IS NOT NULL AND EXISTS (SELECT 1 FROM guild_members g
+            WHERE g.guild_id = h.guild_id AND g.player = ?3 AND g.char_id = ?4)))
+          AND EXISTS (SELECT 1 FROM home_decor d WHERE d.map_id = ?1 AND d.building_key = ?2 AND json_extract(d.place, '$.station') = ?5))
+        OR EXISTS (SELECT 1 FROM town_seat_holds t WHERE t.key = ?1 AND t.tier = 'palace'
+          AND EXISTS (SELECT 1 FROM guild_members g WHERE g.guild_id = t.guild_id AND g.player = ?3 AND g.char_id = ?4)
+          AND EXISTS (SELECT 1 FROM seat_hall_decor d WHERE d.map_id = ?1 AND json_extract(d.place, '$.station') = ?5)) AS free`,
+    )
+    .bind(m, b, player, ci, decorStationOf(f))
+    .first();
+  return Number(row?.free) === 1;
+}
+
+/**
  * The station word work `kind` with body `b` carries: `{ claim }` (null with no voucher) or `{ error }`. A voucher
- * whose signature is not the home's is refused (`voucher`). A held character's fee-bearing work with no voucher, and
- * not said free, is refused `reload`.
+ * whose signature is not the home's is refused (`voucher`). A held character's fee-bearing work is free only in a room
+ * the service's records make free (`free: [m, b]`), else refused `voucher`; one with no word, or a page's `free: 1`
+ * from before the room, is refused `reload`.
  * @param {{ db: any }} ctx @param {{ id: string }} player @param {any} env @param {string} kind @param {any} b
  * @returns {Promise<{ claim: (Claim & { fits: boolean }) | null } | { error: string }>}
  */
@@ -31,12 +53,15 @@ export async function stationAsk({ db }, player, env, kind, b) {
     if (!p) return { error: 'voucher' };
     return { claim: { ci, player: player.id, w: p.w, f: p.f, g: p.g, fits: workStation(kind, b) === p.f } };
   }
-  if (b?.free === 1 || !workStation(kind, b)) return { claim: null };
+  const f = workStation(kind, b);
+  if (!f) return { claim: null };
   const row = await db
     .prepare('SELECT lease IS NOT NULL AND lease_home = 1 AS held FROM realm_characters WHERE id = ?1 AND player = ?2')
     .bind(ci, player.id)
     .first();
-  return Number(row?.held) === 1 ? { error: 'reload' } : { claim: null };
+  if (Number(row?.held) !== 1) return { claim: null };
+  if (!freeRoomOk(b?.free)) return { error: 'reload' };
+  return (await freeAt(db, player.id, ci, b.free, f)) ? { claim: null } : { error: 'voucher' };
 }
 
 /**

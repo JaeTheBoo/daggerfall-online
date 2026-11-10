@@ -20,6 +20,17 @@ export const STATION_FEES = Object.freeze({
 });
 /** Whether `f` names a station that asks a fee. @param {unknown} f */
 export const stationOk = (f) => typeof f === 'string' && Object.hasOwn(STATION_FEES, f);
+/** The decor piece's name for a station, where it is not the voucher's. */
+const DECOR_STATIONS = Object.freeze({ jewel: 'jeweller' });
+/** The name a room's decor piece gives station `f` (`place.station`). @param {string} f */
+export const decorStationOf = (f) => (Object.hasOwn(DECOR_STATIONS, f) ? DECOR_STATIONS[/** @type {keyof typeof DECOR_STATIONS} */ (f)] : f);
+/** A whole number from `least` to `most`. @param {unknown} v @param {number} least @param {number} most */
+const whole = (v, least, most) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= least && /** @type {number} */ (v) <= most;
+/**
+ * A free station's word: the room it stands in, `[mapId, buildingKey]`, which the service finds in its own records
+ * (the account's home, its guild's hall, its guild's palace). @param {unknown} v
+ */
+export const freeRoomOk = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], -(2 ** 31), 2 ** 32 - 1) && whole(v[1], 0, 2 ** 32 - 1);
 /** A work's id, which the page mints: 16 hex digits. */
 export const WORK_ID_RE = /^[0-9a-f]{16}$/;
 /** A voucher's or a refusal's signature: a hex HMAC. */
