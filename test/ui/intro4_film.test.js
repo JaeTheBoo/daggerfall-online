@@ -1,49 +1,53 @@
-// INTRO4 (2026-10-26, the owner: "Overhaul the main intro sequence to be more in line with the elder scrolls game
-// oblivion and still zoom out into the entire map of tamriel. Utilize the imperial city we have built for this. I want
-// this to be as detailed as possible"; bible/10-UI/UI-Arc.md INTRO4): the film's cut on the recording's bars, its
-// narrator, its flight clear of the city it flies over, its last frame holding the whole continent, its morning; the city
-// it draws being TESA's own (the landmarks' meshes, the plan's cells, the tile and tree laws); the continent's field; the
-// map's words; the build off the page's thread. Mutants: tools/mutants/intro4.json.
+// The film: cut on the recording's bars, its narrator, its flight clear of the city it flies over, its last frame holding
+// the whole continent, its morning; the city it draws being the game's own (the landmarks' builders, Daggerfall's arena
+// where the game stands it, the streets off the baked set); the continent's field; the map's words; the build off the
+// page's thread. The set itself is test/ui/intro5_set.test.js's. Mutants: tools/mutants/intro4.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import {
   CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, LANDSCAPE_HOLD_TIME,
-  INTRO_NARRATION, INTRO_KEYS, introCameraAt, introFrameAt, introSunAt, introAtmosphereAt, introNarrationOpacity,
+  INTRO_BAR_SECONDS, INTRO_NARRATION, INTRO_KEYS, introCameraAt, introFrameAt, introSunAt, introAtmosphereAt, introNarrationOpacity,
 } from '../../src/ui/intro/introCue.js';
 import {
-  buildIntroLandmarks, buildIntroDistricts, buildIntroTrees, buildIntroGround, buildIntroPlan, introCityTransfers, buildIntroCity,
-  INTRO_LANDMARKS, BUILDING_FLOATS, TREE_FLOATS, GROUND_SPAN, GROUND_TEXELS, WOODS_REACH,
+  buildIntroLandmarks, buildIntroBuildings, buildIntroTrees, buildIntroGround, introCityTransfers, buildIntroCity, introArena,
+  towerProfile, INTRO_LANDMARKS, BUILDING_FLOATS, TREE_FLOATS,
 } from '../../src/ui/intro/introCity.js';
+import { decodeSet, setTreeAt, BLOCK_NEAR, BLOCK_COURT, GROUND_STREET, GROUND_STONE } from '../../src/ui/intro/introSet.js';
 import {
   buildTamrielField, fillRing, pictureToFilm, INTRO_MAP_LABELS, IMPERIAL_CITY_AT, RIVER_SEGMENTS, BAY_RECT, UNIT_M,
 } from '../../src/ui/intro/introTamriel.js';
 import { startIntroBuild } from '../../src/ui/intro/introBuild.js';
-import { IMPERIAL, IMPERIAL_CELLS, IMPERIAL_CITY_PLAN, imperialTile, imperialTree } from '../../src/ui/intro/set/imperialCity.js';   // PIN MOVED (the merge of main into TESA): the film's own set, the city it was shot on
-import { BLOCK_M } from '../../src/world/spawnedDungeons.js';
+import * as CITY from '../../src/world/capitalImperial.js';
+import { IMPERIAL, imperialArenaAt, imperialGeo } from '../../src/world/imperialCity.js';
 import { PROVINCES, RIVERS, SEAS, provinceRings } from '../../src/world/tamriel/tamrielGeography.js';
 import { BALFIERA } from '../../src/ui/intro/introMap.js';
 import { lookAt, perspective, multiply } from '../../src/world/mat4.js';
 
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
-const BAR = 1.888;
+const SET = decodeSet(new Uint8Array(gunzipSync(readFileSync(new URL('../../src/assets/intro/imperialSet.bin', import.meta.url)))));
+const ARENA_BIN = new Uint8Array(readFileSync(new URL('../../vendor/daggerfall-arena/Models/864102.bin', import.meta.url)));
 
-test('INTRO4: the film is cut on the recording’s own downbeats - bars 4, 8, 14 and 16 after the 19 s beat, each a decoded sample', () => {
-  assert.equal(DISTRICTS_TIME, 320512 / 12000);
-  assert.equal(ASCENT_TIME, 410880 / 12000);
-  assert.equal(MAP_TIME, 546816 / 12000);
-  assert.equal(TITLE_IMPACT_TIME, 592128 / 12000);
-  for (const [at, bars] of [[DISTRICTS_TIME, 4], [ASCENT_TIME, 8], [MAP_TIME, 14], [TITLE_IMPACT_TIME, 16]]) {
-    assert.ok(Math.abs((at - CREST_TIME) / bars - BAR) < 0.012, `${at} is ${bars} bars of ${BAR} s after the 19 s beat`);
+test('INTRO5: the film is cut on the recording’s own downbeats - bars 7, 12, 16, 20, 23 and 25, each a decoded sample', () => {
+  assert.equal(CLOUD_REVEAL_TIME, 178048 / 12000);
+  assert.equal(CREST_TIME, 305024 / 12000);
+  assert.equal(DISTRICTS_TIME, 406656 / 12000);
+  assert.equal(ASCENT_TIME, 508288 / 12000);
+  assert.equal(MAP_TIME, 584576 / 12000);
+  assert.equal(TITLE_IMPACT_TIME, 635392 / 12000);
+  for (const [at, bars] of [[CREST_TIME, 5], [DISTRICTS_TIME, 9], [ASCENT_TIME, 13], [MAP_TIME, 16], [TITLE_IMPACT_TIME, 18]]) {
+    assert.ok(Math.abs((at - CLOUD_REVEAL_TIME) / bars - INTRO_BAR_SECONDS) < 0.006, `${at} is ${bars} bars of ${INTRO_BAR_SECONDS} s after the theme enters`);
   }
-  // the keyed shots change on those landmarks, and the camera is at rest before the mark moves (INTRO2b's law)
+  assert.ok(Math.abs(INTRO_BAR_SECONDS - 4 * 60 / 113.33) < 0.001, '113.33 beats a minute, four to the bar');
+  // the keyed shots change on those landmarks, and the camera is at rest before the mark moves
   const keyTimes = INTRO_KEYS.map((k) => k[0]);
   for (const at of [CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(keyTimes.includes(at), `a key on ${at}`);
   assert.ok(LANDSCAPE_HOLD_TIME < TITLE_ENTER_TIME - 0.5);
   assert.deepEqual(introCameraAt(TITLE_IMPACT_TIME + 5), introCameraAt(LANDSCAPE_HOLD_TIME));
 });
 
-test('INTRO4: the narrator - five lines in the player’s language, one at a time, readable, between the cuts and clear of the mark', () => {
+test('INTRO5: the narrator - five lines in the player’s language, one at a time, readable, between the cuts and clear of the mark', () => {
   assert.equal(INTRO_NARRATION.length, 5);
   const cue = read('src/ui/intro/introCue.js');
   INTRO_NARRATION.forEach((line, i) => {
@@ -62,27 +66,38 @@ test('INTRO4: the narrator - five lines in the player’s language, one at a tim
   for (const t of [0, TITLE_IMPACT_TIME, 600]) assert.ok(introFrameAt(t).narration.every((n) => n.opacity === 0));
 });
 
-/** The Tower's girth at a height (world/capitalImperial.js buildImperialTower's measures). */
-function towerRadius(y, T = IMPERIAL.tower) {
-  if (y < T.finTop) return T.finR;
+/** How far out the Tower and the palace round its foot stand at a height (world/capitalImperial.js's measures). */
+function towerRadius(y, I = IMPERIAL) {
+  const T = I.tower, P = I.palace;
+  if (y < P.pavilionH) return P.r1 / Math.cos(Math.PI / P.sides) + P.pavilionR + P.terrace;
+  if (y < T.plinthH + T.domeH) return T.plinthR;
   if (y < T.galleryTop) return T.galleryR;
   if (y < T.crownTop) return T.crownR0;
   return y < T.spireTop ? T.crownR1 : 0;
 }
 
-test('INTRO4: every frame of the flight keeps clear of the city it flies over - the water, the Tower, the walls and their towers, the Colosseum', () => {
-  const I = IMPERIAL, C = I.colosseum, cc = [C.r * Math.sin((C.b * Math.PI) / 180), -C.r * Math.cos((C.b * Math.PI) / 180)];
+test('INTRO5: every frame of the flight keeps clear of the city it flies over - the water, the Tower, the walls and their towers, the streets, the arena, the Temple', () => {
+  const I = IMPERIAL, G = imperialGeo(), arena = imperialArenaAt();
+  const tall = [[arena, 80, SET.arena[1] + 26], [G.temple, 160, I.temple.towerH + 30], [G.uniTower, 120, I.university.spireH], [G.prison, 160, I.prison.bastionH]];
   for (let i = 0; i <= Math.ceil(ASCENT_TIME * 60); i++) {
     const t = Math.min(ASCENT_TIME, i / 60), [x, y, z] = introCameraAt(t).eye, r = Math.hypot(x, z);
     assert.ok(y > 10, `above the water and the ground at ${t.toFixed(2)} s (${y.toFixed(1)} m)`);
+    if (r < I.isle) assert.ok(y > 60, `over the isle's streets and trees at ${t.toFixed(2)} s (${y.toFixed(0)} m)`);
     assert.ok(y > I.tower.spireTop + 40 || r > towerRadius(y) + 120, `clear of the Tower at ${t.toFixed(2)} s (${r.toFixed(0)} m out at ${y.toFixed(0)} m)`);
-    if (Math.abs(r - I.cityWall.r) < I.cityWall.towerR + 30) assert.ok(y > I.cityWall.watchH + 20, `over the city wall and its towers at ${t.toFixed(2)} s (${y.toFixed(0)} m)`);
+    if (Math.abs(r - I.cityWall.r) < I.cityWall.watchR + 30) assert.ok(y > I.cityWall.watchH + 20, `over the city wall and its towers at ${t.toFixed(2)} s (${y.toFixed(0)} m)`);
     if (Math.abs(r - I.palaceWall.r) < 30) assert.ok(y > I.palaceWall.towerH + 20, `over the palace wall at ${t.toFixed(2)} s`);
-    if (((x - cc[0]) / (C.rx + 30)) ** 2 + ((z - cc[1]) / (C.rz + 30)) ** 2 < 1) assert.ok(y > C.h + 40, `over the Colosseum at ${t.toFixed(2)} s`);
+    for (const [[px, pz], reach, h] of tall) if (Math.hypot(x - px, z - pz) < reach) assert.ok(y > h + 40, `over a landmark at ${t.toFixed(2)} s`);
+  }
+  // and the ascent never moves the eye more than a tenth of its height a frame
+  let prev = introCameraAt(ASCENT_TIME).eye;
+  for (let t = ASCENT_TIME + 1 / 60; t <= LANDSCAPE_HOLD_TIME; t += 1 / 60) {
+    const eye = introCameraAt(t).eye;
+    assert.ok(Math.hypot(...eye.map((v, k) => v - prev[k])) < Math.max(15, 0.1 * prev[1]), `a smooth climb at ${t.toFixed(2)} s`);
+    prev = eye;
   }
 });
 
-test('INTRO4: the last frame holds the whole of Tamriel inside the letterbox, north up, on a wide screen and a narrow one', () => {
+test('INTRO5: the last frame holds the whole of Tamriel inside the letterbox, north up, on a wide screen and a narrow one', () => {
   for (const aspect of [16 / 9, 21 / 9, 4 / 3]) {
     const cam = introCameraAt(LANDSCAPE_HOLD_TIME, aspect);
     const vp = multiply(perspective(cam.fov, aspect, 1000, 4e7), lookAt(cam.eye, cam.aim, [0, 1, 0]));
@@ -101,7 +116,7 @@ test('INTRO4: the last frame holds the whole of Tamriel inside the letterbox, no
   }
 });
 
-test('INTRO4: the morning - night under the credits, the sun up as the mist breaks and climbing through the film; the windows go dark, the mist lifts, the map is inked last', () => {
+test('INTRO5: the morning - night over the dark opening, the sun up as the mist breaks and climbing through the film; the windows go dark, the mist lifts, the map is inked last', () => {
   assert.ok(introSunAt(0).elevation < 0 && introSunAt(CLOUD_REVEAL_TIME - 1).elevation < 0.02);
   assert.ok(introSunAt(CLOUD_REVEAL_TIME + 0.5).elevation > 0);
   let last = -Infinity;
@@ -112,14 +127,19 @@ test('INTRO4: the morning - night under the credits, the sun up as the mist brea
   assert.ok(Math.abs(Math.hypot(...a1.sun) - 1) < 1e-9);
   assert.ok(a0.sunCol.every((v) => v < 0.05), 'no sunlight before the sun is up');
   assert.equal(introAtmosphereAt(MAP_TIME - 0.7).borders, 0); assert.equal(aEnd.borders, 1); assert.equal(aEnd.marker, 1);
-  assert.ok(introAtmosphereAt(CREST_TIME).flare > 0.99 && introAtmosphereAt(CREST_TIME + 2).flare < 0.01, 'the flare is the 19 s beat’s');
+  assert.ok(introAtmosphereAt(CREST_TIME).flare > 0.99 && introAtmosphereAt(CREST_TIME + 2).flare < 0.01, 'the flare is the crest’s');
   assert.ok(aEnd.clouds < a1.clouds, 'the clouds thin for the map');
 });
 
-test('INTRO4: the city in the film is the city TESA built - every landmark’s own mesh, each vertex its own picture’s material', () => {
-  const L = buildIntroLandmarks();
-  const meshes = INTRO_LANDMARKS.map((b) => b());
-  assert.equal(INTRO_LANDMARKS.length, 13, 'the Tower, the palace wall, the tombs, the city wall, the district walls, the Colosseum, the Temple, Talos, the Divines, the Prison, the University, the Waterfront, the bridge');
+test('INTRO5: the city in the film is the game’s own - every landmark built by the game’s builder, each vertex its own picture’s material, and Daggerfall’s arena after them', () => {
+  assert.deepEqual(INTRO_LANDMARKS, [
+    CITY.buildImperialTower, CITY.buildImperialPalace, CITY.buildPalaceWall, CITY.buildPalaceGardens, CITY.buildEmperorsTombs,
+    CITY.buildCityWall, CITY.buildDistrictWalls, CITY.buildTempleOfTheOne, CITY.buildTalosStatue, CITY.buildNineDivines,
+    CITY.buildImperialPrison, CITY.buildArcaneUniversity, CITY.buildWaterfront, CITY.buildTalosBridge,
+  ]);
+  const arena = introArena(ARENA_BIN, SET.arena);
+  const L = buildIntroLandmarks(INTRO_LANDMARKS, [arena]);
+  const meshes = [...INTRO_LANDMARKS.map((b) => b()), arena];
   assert.equal(L.positions.length, meshes.reduce((n, m) => n + m.positions.length, 0));
   assert.equal(L.indices.length, meshes.reduce((n, m) => n + m.indices.length, 0));
   let v = 0, i = 0;
@@ -134,61 +154,60 @@ test('INTRO4: the city in the film is the city TESA built - every landmark’s o
     }
     v += m.positions.length / 3; i += m.indices.length;
   }
+  // the arena stands in its own cell, on its ground, its bowl round the cell's middle
+  const [ax, az] = imperialArenaAt();
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let k = 0; k < arena.positions.length; k += 3) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], arena.positions[k + j]); hi[j] = Math.max(hi[j], arena.positions[k + j]); }
+  assert.ok(Math.abs((lo[0] + hi[0]) / 2 - ax) < 12 && Math.abs((lo[2] + hi[2]) / 2 - az) < 12, `the arena's middle (${(lo[0] + hi[0]) / 2}, ${(lo[2] + hi[2]) / 2}) by its cell's (${ax}, ${az})`);
+  assert.ok(lo[1] < 1 && lo[1] > -2 && hi[1] > 20 && hi[1] < 30, `the arena on its ground, ${hi[1].toFixed(1)} m tall`);
+  assert.equal(introArena(null, SET.arena), null, 'no binary, no arena');
+  // the lake's mirror reads the Tower's own profile
+  const T = IMPERIAL.tower, prof = towerProfile();
+  assert.deepEqual(prof[0], [0, T.plinthH, T.plinthR, T.plinthR]);
+  assert.deepEqual(prof.at(-1), [T.crownTop, T.spireTop, T.crownR1, 0]);
+  for (let k = 1; k < prof.length; k++) assert.equal(prof[k][0], prof[k - 1][1], 'the runs meet');
 });
 
-test('INTRO4: the houses stand only on the cells where the plan lays one of Daggerfall’s blocks - every such cell built on, the lake, the far shore, gardens and the city’s own ground not', () => {
-  const { buildings, count, gardens } = buildIntroDistricts();
+test('INTRO5: the streets - a block the flight passes low stands building by building, every other as the far view’s masses', () => {
+  const { buildings, count, masses, plots } = buildIntroBuildings(SET);
   assert.equal(buildings.length, count * BUILDING_FLOATS);
-  assert.ok(count > 3000);
-  const built = new Set();
-  const cellAt = (x, z) => [Math.floor(z / BLOCK_M + IMPERIAL_CELLS / 2), Math.floor(x / BLOCK_M + IMPERIAL_CELLS / 2)];
+  assert.equal(count, masses + plots);
+  assert.equal(plots, SET.plots.count);
+  let expectMasses = 0;
+  for (let i = 0; i < SET.blocks.count; i++)
+    if (!(SET.blocks.flags[i] & BLOCK_NEAR) && SET.blocks.h[i] > 0) expectMasses += SET.blocks.flags[i] & BLOCK_COURT ? 4 : 1;
+  assert.equal(masses, expectMasses);
+  assert.ok(plots > 30000 && masses > 50000, `${plots} buildings, ${masses} masses`);
   for (let k = 0; k < count; k++) {
-    const [r, c] = cellAt(buildings[k * BUILDING_FLOATS], buildings[k * BUILDING_FLOATS + 1]);
-    const cell = IMPERIAL_CITY_PLAN[r][c];
-    assert.ok(!/^(L|O|G|I.*)$/.test(cell), `a house on ${cell} at row ${r}, column ${c}`);
-    built.add(`${r},${c}`);
+    const b = buildings.subarray(k * BUILDING_FLOATS, (k + 1) * BUILDING_FLOATS);
+    assert.ok(b[8] > 2 && b[8] < 60, `an eave of ${b[8]} m`);
+    assert.ok(b[9] >= 0 && b[9] < 30 && (b[10] === 0 || b[10] === 1));
+    assert.ok(b.subarray(0, 8).every((c) => Math.abs(c) < IMPERIAL.lake), 'on the isle or its quays');
   }
-  for (let r = 0; r < IMPERIAL_CELLS; r++) for (let c = 0; c < IMPERIAL_CELLS; c++) {
-    const cell = IMPERIAL_CITY_PLAN[r][c];
-    if (!/^(L|O|G|I.*)$/.test(cell)) assert.ok(built.has(`${r},${c}`), `${cell} at ${r},${c} stands empty`);
-  }
-  assert.equal(gardens.length, IMPERIAL_CITY_PLAN.flat().filter((c) => c === 'G').length);
 });
 
-test('INTRO4: the trees are the city’s own (imperialTree, tile by tile), a garden’s, and the woods past Lake Rumare out to their reach', () => {
-  const trees = buildIntroTrees([]), TILE = 6.4;
+test('INTRO5: the trees stand on the set’s tiles, and the ground is its tiles one-hot with the streets’ paving marked', () => {
+  const trees = buildIntroTrees(SET);
   assert.equal(trees.length % TREE_FLOATS, 0);
-  let city = 0, woods = 0;
-  for (let k = 0; k < trees.length; k += TREE_FLOATS) {
-    const x = trees[k], z = trees[k + 1], r = Math.hypot(x, z);
-    if (r <= IMPERIAL.isle + 40) {
-      // back to its tile's centre (each is set off its centre by up to 1.5 m)
-      const tx = Math.floor((x + IMPERIAL.isle + 20) / TILE) * TILE - IMPERIAL.isle - 20 + TILE / 2, tz = Math.floor((z + IMPERIAL.isle + 20) / TILE) * TILE - IMPERIAL.isle - 20 + TILE / 2;
-      assert.ok(imperialTree(tx, tz) >= 0, `a tree off the city's own law at ${x.toFixed(1)}, ${z.toFixed(1)}`);
-      city++;
-    } else {
-      assert.ok(r > IMPERIAL.lake + 40 - 18 && r < WOODS_REACH + 18, `a wood's tree at ${r.toFixed(0)} m`);
-      woods++;
-    }
+  let mask = 0;
+  for (let j = -SET.treeR; j < SET.treeR; j++) for (let i = -SET.treeR; i < SET.treeR; i++) mask += setTreeAt(SET, i, j);
+  assert.equal(trees.length / TREE_FLOATS, mask);
+  assert.ok(mask > 100000, `${mask} trees`);
+  // each set at most 1.5 m off its tile's centre, so it stands on its own tile
+  for (let k = 0; k < trees.length; k += TREE_FLOATS * 97)
+    assert.equal(setTreeAt(SET, Math.floor(trees[k] / SET.treeTile), Math.floor(trees[k + 1] / SET.treeTile)), 1, 'a tree on its tile');
+  const { hot, street } = buildIntroGround(SET);
+  for (let k = 0; k < SET.ground.length; k += 1013) {
+    const c = SET.ground[k];
+    assert.equal(street[k] > 0, c === GROUND_STREET);
+    const sum = hot[k * 4] + hot[k * 4 + 1] + hot[k * 4 + 2] + hot[k * 4 + 3];
+    assert.equal(sum, c === 4 ? 0 : 255, `tile ${k} (${c})`);
+    if (c === GROUND_STREET || c === GROUND_STONE) assert.equal(hot[k * 4 + 3], 255);
   }
-  assert.ok(city > 10000 && woods > 3000, `${city} in the city, ${woods} in the woods`);
-});
-
-test('INTRO4: the ground is the city’s own tile law, and the plan’s picture its cells', () => {
-  const g = buildIntroGround(), m = GROUND_SPAN / GROUND_TEXELS;
-  for (let k = 0; k < 400; k++) {
-    const x = (k * 37) % GROUND_TEXELS, y = (k * 101) % GROUND_TEXELS;
-    const t = imperialTile((x + 0.5) * m - GROUND_SPAN / 2, (y + 0.5) * m - GROUND_SPAN / 2);
-    assert.equal(g[y * GROUND_TEXELS + x], t > 3 ? 4 : t);
-  }
-  const plan = buildIntroPlan();
-  for (let r = 0; r < IMPERIAL_CELLS; r += 5) for (let c = 0; c < IMPERIAL_CELLS; c += 3) {
-    const cell = IMPERIAL_CITY_PLAN[r][c];
-    assert.equal(plan[r * IMPERIAL_CELLS + c], cell === 'L' ? 0 : cell === 'O' ? 1 : /^I/.test(cell) ? 2 : cell === 'G' ? 4 : 3);
-  }
-  const city = buildIntroCity();
-  assert.equal(new Set(introCityTransfers(city)).size, 9, 'every array its own buffer, all of them handed over');
-  assert.deepEqual(city.layout.cells, IMPERIAL_CELLS);
+  const city = buildIntroCity({ set: SET, arenaBin: ARENA_BIN });
+  assert.equal(new Set(introCityTransfers(city)).size, 8, 'every array its own buffer, all of them handed over');
+  assert.equal(city.layout.groundN, SET.groundN);
+  assert.deepEqual(city.layout.wall, [IMPERIAL.cityWall.r, IMPERIAL.cityWall.h]);
 });
 
 test('INTRO4: the continent - the geography’s provinces on their own ground, the Imperial City on land, the seas sea, INTRO2’s bay with Balfiera inside the Bay’s hole, borders, rivers, snow on the high ranges', () => {
@@ -238,7 +257,7 @@ test('INTRO4: the build - the worker’s city then its continent; a worker that 
   const ok = startIntroBuild({ factory: () => (worker = fakeWorker((w) => { w.onmessage({ data: { t: 'city', city: 'C' } }); w.onmessage({ data: { t: 'field', field: 'F' } }); })), here: () => { throw new Error('not on this thread'); } });
   assert.equal(await ok.city, 'C'); assert.equal(await ok.field, 'F');
   assert.deepEqual(worker.posted, [{ t: 'build' }]); assert.equal(worker.terminated, true, 'let go once the continent is in');
-  const here = async () => ({ buildIntroCity: () => 'c', buildTamrielField: () => 'f' });
+  const here = async () => ({ loadIntroCity: async () => 'c', buildTamrielField: () => 'f' });
   const noWorker = startIntroBuild({ factory: () => { throw new Error('no Worker'); }, here });
   assert.deepEqual([await noWorker.city, await noWorker.field], ['c', 'f']);
   const errs = startIntroBuild({ factory: () => fakeWorker((w) => w.onmessage({ data: { t: 'error', message: 'x' } })), here });

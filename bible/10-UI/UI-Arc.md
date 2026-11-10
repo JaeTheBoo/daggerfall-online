@@ -73,8 +73,16 @@ page and the desktop launcher from that one file. Every box that draws it keeps 
 `min(347px, 53.9vw)`, a short landscape screen `min(253px, 35.9vw)`, the masthead `64.2%`, the film `min(61vw, 880px)`
 and `min(52.5vw, 709px)`, the landing page `min(347px, 69.1vw)`; a phone's film box is held to `90vw`. A centred mark is
 drawn back by `BRAND_LOGO_OPTICAL_SHIFT` (LOGO-CENTRE, Mac), how far its paint's centre stands from the file's: the
-wordmark weighs on the file's own centre, so the shift is 0, which `test/ui/brand.test.js` measures. The intro film
-lives in `src/ui/intro/`.
+wordmark weighs on the file's own centre, so the shift is 0, which `test/ui/brand.test.js` measures.
+
+**The intro film** (`src/ui/intro/`). The front door opens on a film of the game's own Imperial City at its own scale,
+cut to the main theme (`src/assets/intro/theme.ogg`, with an MP3 of it for a browser that cannot play Vorbis -
+`src/systems/introTheme.js`). Every cut is a downbeat measured off the decoded recording (`introCue.js`,
+`tools/introAudioCheck.mjs`): the mist breaks as the theme enters on bar 7, the camera crests the White-Gold Tower on bar
+12, dives over the Arena District on bar 16, climbs to all of Tamriel from bar 20, the map's words come up on bar 23 and
+the wordmark lands on bar 25. The landmarks are the game's own meshes and Daggerfall's arena its vendored model. The
+streets, ground and trees are the game's laws baked into `src/assets/intro/imperialSet.bin` by `tools/introSet.mjs`:
+masses where the camera flies high, each building where it flies low.
 
 **No credits** (CREDITS-OUT, the owner; `01-Overview/Port-Doctrine.md`). No screen credits a work or names its author:
 there is no About pane card, no logo card in the intro and no "by" on a Features row, which carries the mod's name
@@ -97,6 +105,8 @@ require ship in the build as plain files, shown and linked nowhere (`vite.config
   database name, the Patreon key-derivation salt, the repository, the domain, the appId, the userData folder and the
   storage keys.
 - The DFO Online wordmark is the logo on the website, the intro and the main menu (Mac).
+- The intro is the game's own Imperial City at its own scale and render, to the main theme, every cut on its downbeats
+  (Mac).
 - The player's choice of words face covers every enhanced surface; the default must be readable without it.
 
 ## Daggerfall Unity
@@ -120,5 +130,6 @@ collection in the order `ItemCollection` holds it and offers no sort; the Sort p
 - `test/ui/enhancedNotice.test.js` - the notice panel
 - `test/ui/packsort.test.js`, `test/ui/fb1031iii_items.test.js` - the Sort press, the quickslots' records
 - `test/ui/hud/audit39_uicore.test.js`, `test/ui/hud/audit64_hud.test.js` - HUD and native core
-- `test/ui/brand.test.js`, `test/ui/intro.test.js` - the brand and the intro's logo
+- `test/ui/brand.test.js`, `test/ui/intro.test.js` - the brand, the intro's logo and its theme
+- `test/ui/intro4_film.test.js`, `test/ui/intro5_set.test.js` - the intro film and its baked set
 - `test/ui/pad1.test.js`, `test/ui/font3_readable.test.js` - the pad pass and readable type

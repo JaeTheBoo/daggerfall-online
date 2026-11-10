@@ -2,8 +2,8 @@
   {
     "name": "INTRO4-TITLE-OFF-ITS-BAR",
     "file": "src/ui/intro/introCue.js",
-    "old": "export const TITLE_IMPACT_TIME = 592128 / 12000;",
-    "new": "export const TITLE_IMPACT_TIME = 590000 / 12000;",
+    "old": "export const TITLE_IMPACT_TIME = 635392 / 12000;",
+    "new": "export const TITLE_IMPACT_TIME = 633000 / 12000;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "INTRO4-ASCENT-OFF-ITS-BAR",
     "file": "src/ui/intro/introCue.js",
-    "old": "export const ASCENT_TIME = 410880 / 12000;",
-    "new": "export const ASCENT_TIME = 411880 / 12000;",
+    "old": "export const ASCENT_TIME = 508288 / 12000;",
+    "new": "export const ASCENT_TIME = 509288 / 12000;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "INTRO4-TWO-LINES-AT-ONCE",
     "file": "src/ui/intro/introCue.js",
-    "old": "start: 27.05, up: 27.75",
-    "new": "start: 25.9, up: 27.75",
+    "old": "start: 26.35, up: 27.05",
+    "new": "start: 23.9, up: 27.05",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "INTRO4-INTO-THE-WALL",
     "file": "src/ui/intro/introCue.js",
-    "old": "[14.0, [-1985, 112, -84]",
-    "new": "[14.0, [-1985, 40, -84]",
+    "old": "[18.2, [-6950, 210, -100]",
+    "new": "[18.2, [-6950, 40, -100]",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "INTRO4-THE-WINDOWS-STAY-LIT",
     "file": "src/ui/intro/introCue.js",
-    "old": "    night: 1 - between(tt, 9.5, 22),",
-    "new": "    night: 1 - between(tt, 9.5, 32),",
+    "old": "    night: 1 - between(tt, 12.5, 26),",
+    "new": "    night: 1 - between(tt, 12.5, 32),",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -90,10 +90,10 @@
     ]
   },
   {
-    "name": "INTRO4-HOUSES-ON-THE-CITYS-OWN-GROUND",
+    "name": "INTRO5-NEAR-BLOCKS-AS-MASSES",
     "file": "src/ui/intro/introCity.js",
-    "old": "      if (cell === 'L' || cell === 'O' || /^I/.test(cell)) continue;",
-    "new": "      if (cell === 'L' || cell === 'O') continue;",
+    "old": "    if (B.flags[i] & BLOCK_NEAR) {",
+    "new": "    if (B.flags[i] & 0) {",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -108,19 +108,19 @@
     ]
   },
   {
-    "name": "INTRO4-A-TREE-ON-EVERY-TILE",
+    "name": "INTRO5-A-TREE-ON-EVERY-TILE",
     "file": "src/ui/intro/introCity.js",
-    "old": "      if (imperialTree(cx, cz, I) < 0) continue;",
-    "new": "      if (imperialTree(cx, cz, I) < -1) continue;",
+    "old": "      if (!setTreeAt(set, i, j)) continue;",
+    "new": "      if (setTreeAt(set, i, j) < 0) continue;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
   },
   {
-    "name": "INTRO4-STONE-IS-OPEN-LAND",
+    "name": "INTRO5-STONE-IS-OPEN-LAND",
     "file": "src/ui/intro/introCity.js",
-    "old": "      out[y * GROUND_TEXELS + x] = t > 3 ? 4 : t;",
-    "new": "      out[y * GROUND_TEXELS + x] = t > 2 ? 4 : t;",
+    "old": "[GROUND_STONE]: 3, ",
+    "new": "",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -175,6 +175,42 @@
     "file": "src/systems/introTheme.js",
     "old": "      return Ctor ? new Ctor({ latencyHint: 'interactive' }) : null;",
     "new": "      return Ctor ? new Ctor({ latencyHint: 'playback' }) : null;",
+    "tests": [
+      "test/ui/intro.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-ARENA-FACING-SOUTH",
+    "file": "src/ui/intro/introCity.js",
+    "old": "      positions[o * 3 + 2] = at[2] - m.positions[v * 3 + 2];",
+    "new": "      positions[o * 3 + 2] = at[2] + m.positions[v * 3 + 2];",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-SET-LOSES-ITS-SIGN",
+    "file": "src/ui/intro/introSet.js",
+    "old": "      const zig = values[i] >= 0 ? values[i] * 2 : -values[i] * 2 - 1;",
+    "new": "      const zig = values[i] >= 0 ? values[i] * 2 : -values[i] * 2;",
+    "tests": [
+      "test/ui/intro5_set.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-NEAR-BEYOND-THE-FLIGHT",
+    "file": "tools/introSet.mjs",
+    "old": "  NEAR_REACH = 300,",
+    "new": "  NEAR_REACH = 340,",
+    "tests": [
+      "test/ui/intro5_set.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-OGG-NEVER-TRIED",
+    "file": "src/systems/introTheme.js",
+    "old": "  return ogg ? [THEME_URL, THEME_FALLBACK_URL] : [THEME_FALLBACK_URL];",
+    "new": "  return [THEME_FALLBACK_URL];",
     "tests": [
       "test/ui/intro.test.js"
     ]

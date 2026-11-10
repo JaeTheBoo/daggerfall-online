@@ -718,7 +718,6 @@ const HARDCODED = {
   'src/ui/inputMessageBox.js': 1,
   'src/ui/intro/introScreen.js': 1,   // The two logo cards' alt names left with them
   'src/ui/intro/introShaders.js': 2,   // introLandscape.js's 6 moved with its shaders - two GLSL sources the scan reads as words
-  'src/ui/intro/set/imperialCity.js': 23,   // INTRO4's set (at the merge of main into #1184): main's world/imperialCity.js as the film was shot on it, kept as shot - TOWN-SHAPES TS5's lake and the districts' proper names
   'src/ui/inventoryDoor.js': 1,
   'src/ui/joystickControlsWindow.js': 1,
   'src/ui/legacy/legacyModelChoice.js': 25,

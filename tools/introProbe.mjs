@@ -376,17 +376,16 @@ try {
     await p.goto(`${base}?introdebug&introat=0`);
     await ready(p);
     if (name === 'desktop') {
-      // INTRO4: the film's shots - the credits over the lake before dawn, the mist breaking, the crest on the 19 s beat,
-      // the wheel of the districts, the dive over the Arena, the ascent, and the map of Tamriel with its words
+      // the film's shots - the lake before dawn, the mist breaking, the crest, the wheel of the districts, the dive over
+      // the arena, the ascent, and the map of Tamriel with its words
       for (const [t, label] of [
-        [3, '02-interkarma'],
-        [7, '03-nexus'],
-        [13.5, '04-the-reveal'],
+        [6, '02-the-lake'],
+        [16.4, '04-the-reveal'],
         [CREST_TIME, '05-the-crest'],
-        [23, '05b-the-wheel'],
-        [30, '05c-the-arena'],
-        [38, '05d-the-ascent'],
-        [47, '05e-tamriel'],
+        [28, '05b-the-wheel'],
+        [38.4, '05c-the-arena'],
+        [45, '05d-the-ascent'],
+        [50, '05e-tamriel'],
       ]) {
         await seek(p, t);
         await shot(p, label);
@@ -485,7 +484,7 @@ try {
   const failure = await browser.newContext(),
     fp = await failure.newPage();
   follow(fp);
-  await fp.route('**/theme.mp3*', (route) => route.abort());
+  await fp.route(/\/theme\.(ogg|mp3)/, (route) => route.abort());
   await fp.goto(`${base}?introdebug`);
   await ready(fp);
   await fp.locator('.intro-begin').click();
@@ -505,7 +504,7 @@ try {
   const blocked = new Promise((resolve) => {
     release = resolve;
   });
-  await sp.route('**/theme.mp3*', async (route) => {
+  await sp.route(/\/theme\.(ogg|mp3)/, async (route) => {
     await blocked;
     await route.continue().catch(() => {});
   });
