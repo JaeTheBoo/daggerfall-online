@@ -398,22 +398,15 @@ def render_set(A, by, f, samples):
     hidden."""
     import bpy
     _stage(f, samples, MARGIN)
-    body = [A.skins[0].ob] + [ob for kinds in A.hands.values() for ob in kinds.values()]
-    shells = [sk.ob for sk in A.skins[1:4]]   # the face's painted shells: not drawn, the doll has its own head
-    for ob in body:
-        ob.is_holdout = True
-    for ob in shells:
+    for ob in [sk.ob for sk in A.skins[1:4]]:   # the face's painted shells: not drawn, the doll has its own head
         ob.hide_render = True
     every = [ob for obs in by.values() for ob in obs]
-    posed_out = {ob.name for ob in every if ob.hide_render}
+    A.posed_out = {ob.name for ob in every if ob.hide_render}
+    body = _body(A)
     for ob in bpy.context.scene.objects:   # anything else the body carries (its weapon, its bow) is not drawn
         if ob.type == 'MESH' and ob not in body and ob not in every:
             ob.hide_render = True
-    out = {}
-    for piece, obs in by.items():
-        for ob in every:
-            ob.hide_render = ob not in obs or ob.name in posed_out
-        out[piece] = (_render(), _ids(obs))
+    out = {piece: draw_piece(A, by, piece) for piece in by}
     for ob in every:
         ob.hide_render = True
     for ob in body:
@@ -425,6 +418,75 @@ def render_set(A, by, f, samples):
     finally:
         sc.cycles.samples = keep
     return out, outline
+
+
+def _body(A):
+    """The body and its bare hands, held out of every piece's render."""
+    return [A.skins[0].ob] + [ob for kinds in A.hands.values() for ob in kinds.values()]
+
+
+def draw_piece(A, by, piece):
+    """One piece of the worn set alone over the canvas, the body held out: ((H, W, 4) uint8, its classes)."""
+    for ob in _body(A):
+        ob.is_holdout = True
+    for ob in (ob for obs in by.values() for ob in obs):
+        ob.hide_render = ob not in by[piece] or ob.name in A.posed_out
+    return _render(), _ids(by[piece])
+
+
+def helm_width(classes, rows):
+    """How wide a picture's texels (`classes`, a mask) stand across `rows` (`helm_rows`): the middle of its rows'
+    widths, so a helm is measured where it wraps the head, never at a brim, a crest or a horn."""
+    widths = [int(np.ptp(np.flatnonzero(classes[y]))) + 1 for y in rows if classes[y].any()]
+    return float(np.median(widths)) if widths else 0.0
+
+
+HELM_BAND = (0.25, 0.75)   # the middle of the head, crown to chin, a helm's width is read over
+
+
+def helm_rows(head, face, band=HELM_BAND):
+    """The doll's head's rows over the middle of its height, from its crown (its hair's top) to its chin (its face's
+    foot): where a helm wraps the head."""
+    top = int(np.flatnonzero(head.any(axis=1)).min())
+    chin = int(np.flatnonzero(face.any(axis=1)).max()) + 1
+    return range(top + int((chin - top) * band[0]), top + int((chin - top) * band[1]))
+
+
+def classic_helm_width(ref, archive, rows):
+    """How wide Daggerfall's own helms stand across the head on this body: the middle of its helm records' widths,
+    their hair masks not counted."""
+    import dollarmour as D
+    widths = []
+    for rec in D.RECORDS['helm'][0]:
+        r = ref[str(archive)][str(rec)]
+        x0, y0 = r['offset']['x'] - D.ORIGIN[0] + MARGIN, r['offset']['y'] - D.ORIGIN[1] + MARGIN
+        m = np.zeros((D.CANVAS[1] + 2 * MARGIN, D.CANVAS[0] + 2 * MARGIN), dtype=bool)
+        m[y0:y0 + r['height'], x0:x0 + r['width']] = [[c not in '09' for c in row] for row in r['rows']]
+        widths.append(helm_width(m, rows))
+    widths = [w for w in widths if w]
+    return float(np.median(widths)) if widths else 0.0
+
+
+def fit_helm(A, by, pic, ids, field, want, rows):
+    """The helm drawn no wider across the head than Daggerfall's (`want`): measured as the doll draws it (warped, its
+    horns and crests not counted), and if wider, narrowed about its middle in the scene and drawn again, its height
+    kept so it still crowns the head. The forge sizes a helm for its own head, and Daggerfall's doll heads are narrow
+    for their bodies, so a helm drawn full on would stand wider than the doll's own helms."""
+    from mathutils import Matrix, Vector
+    plate = np.isin(clean_ids(pic, ids), [CLASSES.index(c) + 1 for c in ('metal', 'armourmail', 'leather')])
+    have = helm_width(plate & (pic[..., 3] > 0), rows)
+    if not have or not want or have <= want:
+        return pic, ids
+    k = want / have
+    print(f'helm {have:g} texels across the head, Daggerfall\'s {want:g}: drawn at {k:.2f}', flush=True)
+    pts = np.concatenate([np.array([tuple(ob.matrix_world @ v.co) for v in ob.data.vertices]) for ob in by['helm']
+                          if ob.type == 'MESH' and len(ob.data.vertices)])
+    mid = Vector(tuple((pts.min(axis=0) + pts.max(axis=0)) / 2))
+    shrink = Matrix.Translation(mid) @ Matrix.Diagonal((k, 1.0, 1.0, 1.0)) @ Matrix.Translation(-mid)   # across alone
+    for ob in by['helm']:
+        ob.matrix_world = shrink @ ob.matrix_world
+    pic, ids = draw_piece(A, by, 'helm')
+    return warp(pic, field), warp(ids, field)
 
 
 WARP = {'iters': 600, 'sigma': 2.0, 'reach': 24.0, 'most': 24.0}   # the warp's steps, its smoothing (texels), how far an
@@ -526,11 +588,26 @@ def doll_hair(ref, key, forge):
     return past | np.isin(parts, joined[joined > 0])
 
 
-def hair_mask(head, helm, skin, hair):
-    """Where a helm hides the doll's head: the hair (`doll_hair`) and any texel of the head the helm (`helm`) and the
-    forge's bare face under it (`skin`, the body's outline as warped) leave uncovered - the hair past the helm, which
-    Daggerfall's helm records mask too."""
-    return (hair | (head & ~skin)) & ~helm
+def doll_face(ref, archive, head):
+    """The doll's face on the render's canvas: the texels of its head that any of Daggerfall's helm records for this
+    body leaves showing - neither hidden by its hair mask (palette 255) nor under the helm itself. A circlet or the
+    hair on the crown every helm hides is no face."""
+    import dollarmour as D
+    face = np.zeros(head.shape, dtype=bool)
+    for rec in D.RECORDS['helm'][0]:
+        r = ref[str(archive)][str(rec)]
+        x0, y0 = r['offset']['x'] - D.ORIGIN[0] + MARGIN, r['offset']['y'] - D.ORIGIN[1] + MARGIN
+        unseen = np.zeros(head.shape, dtype=bool)
+        unseen[y0:y0 + r['height'], x0:x0 + r['width']] = [[c != '0' for c in row] for row in r['rows']]
+        face |= head & ~unseen
+    return face
+
+
+def hair_mask(head, helm, face):
+    """Where a helm hides the doll's head: every texel of the head the helm (`helm`) leaves uncovered but its face
+    (`doll_face`) - the hair, a circlet, the scalp past a helm drawn to the head's size - as Daggerfall's helm records
+    mask all of the head but the face."""
+    return head & ~helm & ~face
 
 
 COVER = 3   # texels: how far past its edge a piece is carried over the doll's body where Daggerfall's record covers it
@@ -599,13 +676,17 @@ def render_all(out, ref, spec, keys, sets, samples, shields=True):
             if field is None:   # the same body in the same pose under every set
                 body = doll_outline(ref, key, outline)
                 field = warp_field(outline, body)
-                skin, head, hair = warp(outline, field), doll_head(ref, key), doll_hair(ref, key, outline)
+                head, hair = doll_head(ref, key), doll_hair(ref, key, outline)
+                face = doll_face(ref, archive, head)
             pics = {p: (warp(pic, field), warp(ids, field)) for p, (pic, ids) in pics.items() if p in D.RECORDS}
+            if 'helm' in pics:
+                rows = helm_rows(head, head & ~hair)   # crown to chin, never the braids below it
+                pics['helm'] = fit_helm(A, by, *pics['helm'], field, classic_helm_width(ref, archive, rows), rows)
             for piece, (pic, ids) in pics.items():
                 # each piece as Daggerfall shades its own records: a helm under the top light stays the helms' grey
                 pic = finish(pic, ids, material, targets(ref, archive, D.RECORDS[piece]))
                 pic = unhair(pic)
-                hidden = hair_mask(head, pic[..., 3] > 0, skin, hair) if piece == 'helm' else None
+                hidden = hair_mask(head, pic[..., 3] > 0, face) if piece == 'helm' else None
                 todo, dye = records_for(piece, material)
                 if not pic[..., 3].any():
                     continue

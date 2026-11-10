@@ -896,14 +896,14 @@ async function pictureColor32(entry, decode) {
   }
   const bytes = await (entry.load ?? _load)(entry.fileName);
   if (!bytes || !bytes.byteLength) return null;
-  const picture = await decode(bytes);
+  let picture = await decode(bytes);
   if (entry.placed) {   // drawn whole at its own place, as a paperdoll xml's <rect> is
     const at = pngOffset(bytes);
     entry.rect = at && picture ? { x: at.x, y: at.y, width: picture.width, height: picture.height } : null;
   }
+  if (entry.tint) picture = entry.tint(picture);   // laid on before the snap: a forge doll's dye
   // `look`: a render (the sprite forge's) is snapped to the player's palette as a classic sprite was; no grain
-  const shown = entry.tint ? entry.tint(picture) : picture;
-  return withRecordScale(toColor32(entry.look ? dfLook(shown, 0, 0) : shown), entry);
+  return withRecordScale(toColor32(entry.look ? dfLook(picture, 0, 0) : picture), entry);
 }
 
 /** The browser decode. Injectable because node has none of this, and

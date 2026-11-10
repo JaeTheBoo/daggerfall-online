@@ -47,8 +47,8 @@
   {
     "name": "FORGE-DOLL-no-tint-on-the-door",
     "file": "src/systems/textureReplacement.js",
-    "old": "  const shown = entry.tint ? entry.tint(picture) : picture;",
-    "new": "  const shown = picture;",
+    "old": "  if (entry.tint) picture = entry.tint(picture);   // laid on before the snap: a forge doll's dye",
+    "new": "",
     "tests": [
       "test/systems/studioArt/forgedollask.test.js"
     ]

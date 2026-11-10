@@ -41,7 +41,10 @@ the forge body's outline onto the doll's (`warp_field`: demons on their signed d
 it, so a shoulder or a splayed foot lands where the doll's is. The doll's hair is left out of that outline.
 
 **Armour: the head.** The head is turned square to the camera (`facing`). Daggerfall's doll turns its body but looks
-straight at the viewer, so a helm shows its face full on, its visor over the doll's face.
+straight at the viewer, so a helm shows its face full on, its visor over the doll's face. Daggerfall's doll heads are
+narrow for their bodies, so a helm is measured across the middle of the head, crown to chin, as the doll draws it
+(horns and crests not counted), against the middle width of Daggerfall's own helm records for that body. A wider helm
+is narrowed across, its height kept, and drawn again (`fit_helm`).
 
 **Armour: the light.** Each piece is rendered grey on the forge's own lights, its fine detail averaged into its texels.
 Every texel's material is read by a second render (`_ids`): plate, mail, leather or other. Plate and mail are graded
@@ -54,11 +57,13 @@ light across its own ramp, never grey, so no dye touches it.
 **Armour: the cut.** A sliver of one material a texel wide inside another is drawn as the one round it, and a lit line
 a texel thin takes its neighbour's colour (`unglint`), so no rim reads as stitching. Where Daggerfall's record covers
 the doll's body and the forge's piece misses it by a few texels, the nearest texel carries over it (`cover`). Each
-record's picture is then written whole and placed (`write_placed`). A helm's records each have a mask (`_Mask`), at its
-picture's own size and place, over the doll's hair: the head's texels past
-the forge's bare head, and those in the same palette ramp joined to them (`doll_hair`). The cuirass's arm plates go to
+record's picture is then written whole and placed (`write_placed`). The cuirass's arm plates go to
 the pauldrons and its hip plates and mail skirt to the greaves, as Daggerfall draws them. The shields are fitted to
 their records by outline and graded the same way.
+
+**Armour: the helm's mask.** A helm's records each have a mask (`_Mask`), at its picture's own size and place: every
+texel of the doll's head the helm leaves bare but its face (`doll_face`, what one of Daggerfall's helm records for the
+body leaves showing), so hair, a circlet or the scalp never shows past a helm.
 
 ## Rules
 

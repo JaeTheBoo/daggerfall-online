@@ -1,7 +1,7 @@
 // The paper doll's reference: the weapon (TEXTURE.233 a woman's, 234 a man's) and armour (245-252) records and the doll's bodies, read from the
 // player's own ARENA2 and written to a file outside the repo for dollweapons.py and dollarmour.py to fit the forge's
-// pieces to. Each texel is a digit: 0 clear, 5 metal (the palette band a metal's dye swaps), 6 tan, 7 red-brown, 1
-// other; each record's palette indices too (`index`, base64) and the palette's colours, which the armour's grade reads
+// pieces to. Each texel is a digit: 0 clear, 5 metal (the palette band a metal's dye swaps), 6 tan, 7 red-brown, 9 the
+// hair a helm hides (palette index 255, paperDoll.js blit), 1 other; each record's palette indices too (`index`, base64) and the palette's colours, which the armour's grade reads
 // its shading from. All of it is game data: it never enters the repo.
 //   ARENA2_PATH=... node tools/sprite-forge/dollReference.mjs /tmp/doll-ref.json [archive ...]
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -29,6 +29,19 @@ if (!root || !out) {
   console.error('usage: ARENA2_PATH=... node tools/sprite-forge/dollReference.mjs <out.json> [archive ...]');
   process.exit(1);
 }
+/** A bitmap's texels as rows of class digits, and 9 for palette index 255 (a helm's mask, paperDoll.js blit). */
+const rowsOf = (bitmap, width, height) => {
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    let row = '';
+    for (let x = 0; x < width; x++) {
+      const v = bitmap.data[y * width + x];
+      row += v === 255 ? 9 : classOf(v);
+    }
+    rows.push(row);
+  }
+  return rows;
+};
 const archives = asked.length ? asked.map(Number) : ARCHIVES;
 const result = {};
 for (const archive of archives) {
@@ -45,30 +58,11 @@ for (const archive of archives) {
     if (!size?.width) break;
     const { width, height } = size;
     const bitmap = file.getDFBitmap(record, 0);
-    const rows = [];
-    for (let y = 0; y < height; y++) {
-      let row = '';
-      for (let x = 0; x < width; x++) row += classOf(bitmap.data[y * width + x]);
-      rows.push(row);
-    }
     const index = Buffer.from(bitmap.data.subarray(0, width * height)).toString('base64');
-    records[record] = { width, height, offset: file.getOffset(record), rows, index };
+    records[record] = { width, height, offset: file.getOffset(record), rows: rowsOf(bitmap, width, height), index };
   }
   result[archive] = records;
 }
-/** A bitmap's texels as rows of class digits, and 9 for palette index 255 (a helm's mask, paperDoll.js blit). */
-const rowsOf = (bitmap, width, height) => {
-  const rows = [];
-  for (let y = 0; y < height; y++) {
-    let row = '';
-    for (let x = 0; x < width; x++) {
-      const v = bitmap.data[y * width + x];
-      row += v === 255 ? 9 : classOf(v);
-    }
-    rows.push(row);
-  }
-  return rows;
-};
 if (!asked.length) {
   result.bodies = {};
   for (const [g, gender] of [[0, 'male'], [1, 'female']]) {
