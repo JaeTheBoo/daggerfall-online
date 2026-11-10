@@ -26,7 +26,8 @@ const NO_DOOR = Object.freeze({ under: -1, front: -1 });
 
 /** A door's tiles (`{ x, y, normalX, normalY }`, placeDoors.js), `blocked` its town's: the tile under it, just inside
  *  its face, and its front tile - the first open one past it, its house's tiles and at most WAY_DOOR.past of a flat's
- *  or a model's (its steps, its lamp), never past a house's tile after those; -1 for none. */
+ *  or a model's (its steps, its lamp), never past a house's tile after those; -1 for none.
+ *  @param {{ x: number, y: number, normalX: number, normalY: number }} door @param {Uint8Array} blocked */
 export function doorTiles(door, blocked) {
   const along = (/** @type {number} */ distance) => {
     const x = Math.floor(door.x + door.normalX * distance), y = Math.floor(door.y + door.normalY * distance);
