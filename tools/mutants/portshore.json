@@ -101,7 +101,7 @@
   {
     "name": "PORT-STAND-the-keep-unfiled",
     "file": "src/scenes/portShoreStand.js",
-    "old": "  if (file) registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, keepRects, keepPart(toward));",
+    "old": "  if (file) registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, keepRects);",
     "new": "",
     "tests": [
       "test/world/portshore.test.js"
