@@ -174,3 +174,44 @@ export function saveOf(rows) {
   }
   return { save, strays };
 }
+
+/** The fields of `rest` that are large and change apart from one another: each is kept as a part of its own. */
+export const OWN_PARTS = Object.freeze(['quest', 'automap', 'discovery', 'talk', 'sceneCache', 'world']);
+/** The part that holds every small field together. */
+export const MISC_PART = 'misc';
+/** A mod's own record is a part of its own, named by the mod. */
+const MOD_PART = 'mod:';
+
+/**
+ * `rest` as parts: each large field by its name, each mod's record under `mod:<name>`, and the small fields together
+ * as `misc`. A part is what changes together, so a save writes only the parts that moved. @param {Record<string, any>} rest
+ * @returns {Record<string, unknown>}
+ */
+export function partsOf(rest) {
+  /** @type {Record<string, unknown>} */
+  const parts = {};
+  /** @type {Record<string, unknown>} */
+  const misc = {};
+  for (const [k, v] of Object.entries(rest)) {
+    if (OWN_PARTS.includes(k)) parts[k] = v;
+    else if (k === 'modData' && record(v)) {
+      // the mods' shell stays with the small fields, so a save with no mod still has its `modData`
+      misc.modData = {};
+      for (const [mod, data] of Object.entries(v)) parts[`${MOD_PART}${mod}`] = data;
+    } else misc[k] = v;
+  }
+  parts[MISC_PART] = misc;
+  return parts;
+}
+
+/** `partsOf` undone: the parts as one `rest`. @param {Record<string, any>} parts */
+export function restOf(parts) {
+  /** @type {Record<string, any>} */
+  const rest = { ...(record(parts[MISC_PART]) ? parts[MISC_PART] : {}) };
+  for (const [name, v] of Object.entries(parts)) {
+    if (name === MISC_PART) continue;
+    if (name.startsWith(MOD_PART)) (rest.modData ??= {})[name.slice(MOD_PART.length)] = v;
+    else rest[name] = v;
+  }
+  return rest;
+}

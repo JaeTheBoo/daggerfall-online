@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { possessedItemLists } from '../../src/systems/item/possessedItems.js';
-import { rowsOf, saveOf, placesOf, PURSE_KIND } from '../../game-server/src/store/characterRows.js';
-import { characterTables, writeCharacter, readCharacter, packedRest, openedRest } from '../../game-server/src/store/characterStore.js';
+import { rowsOf, saveOf, placesOf, partsOf, restOf, PURSE_KIND } from '../../game-server/src/store/characterRows.js';
+import { characterTables, writeCharacter, readCharacter } from '../../game-server/src/store/characterStore.js';
 import { importCharacters, sameShape } from '../../tools/importCharacters.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -81,6 +81,10 @@ test('character rows: a save taken apart and put back is the same save, and the 
   assert.deepEqual([back.strays, sameShape(back.save)], [0, sameShape(save)]);
   assert.equal(back.save.items[0].uid, U(1));
   assert.equal(back.save.items[4], null, 'even what is no item stands where it stood');
+  // the rest as parts and back: a save with no mod keeps its empty shell
+  assert.deepEqual(restOf(partsOf(rows.rest)), rows.rest);
+  assert.deepEqual(restOf(partsOf({ a: 1, modData: {} })), { a: 1, modData: {} });
+  assert.deepEqual(Object.keys(partsOf({ a: 1, quest: { x: 1 }, modData: { snowfall: [1] } })).sort(), ['misc', 'mod:snowfall', 'quest']);
 });
 
 test('character store: an item id is one character\'s alone, a save written again replaces its rows, and a row whose place is gone lands in the pack', () => {
@@ -88,7 +92,9 @@ test('character store: an item id is one character\'s alone, a save written agai
   characterTables(db);
   const mint = minter();
   const a = writeCharacter(db, { charId: 'a', player: 'p1', save: richSave(), seq: 4 }, { mint });
-  assert.deepEqual([a.minted, a.items], [1, 12]);
+  assert.deepEqual([a.minted, a.items, a.partsWritten], [1, 12, a.parts]);
+  // the player's own things are parts: the quests, the maps, each mod's record, and the small fields together
+  assert.deepEqual(db.prepare('SELECT part FROM character_parts WHERE char_id = ? ORDER BY part').all('a').map((/** @type {any} */ r) => r.part), ['discovery', 'misc', 'mod:NavalCombat', 'mod:Revenant', 'mod:come-sail-away', 'quest', 'sceneCache', 'world']);
   // another character whose save names the same ids: its pieces are given ids of their own
   const b = writeCharacter(db, { charId: 'b', player: 'p2', save: { name: 'Brenna', level: 2, goldPieces: 1, items: [sword({ uid: U(1) }), sword({ uid: U(1) }), sword({ uid: U(500) })] } }, { mint });
   assert.equal(b.minted, 2);
@@ -101,13 +107,17 @@ test('character store: an item id is one character\'s alone, a save written agai
   // written again with the wagon's sword moved to the pack, and its own ids standing
   const moved = read.save;
   moved.items.push(moved.wagonItems.shift());
-  assert.equal(writeCharacter(db, { charId: 'a', player: 'p1', save: moved, seq: 5 }, { mint }).minted, 0);
+  const again = writeCharacter(db, { charId: 'a', player: 'p1', save: moved, seq: 5 }, { mint });
+  assert.deepEqual([again.minted, again.partsWritten], [0, 0], 'only the rows moved: no part is written again');
+  // a quest moves on: that one part is written, and no other
+  moved.quest.machine.quests.push({ id: 4 });
+  assert.equal(writeCharacter(db, { charId: 'a', player: 'p1', save: moved, seq: 6 }, { mint }).partsWritten, 1);
   assert.equal(db.prepare('SELECT place FROM character_items WHERE uid = ?').get(U(2)).place, 'pack');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM character_items WHERE char_id = ?').get('a').n, 12);
   // the caravan's room gone from the rest: what was in it is not lost
-  const rest = openedRest(db.prepare('SELECT rest FROM characters WHERE char_id = ?').get('a').rest);
-  rest.sceneCache.scenes = rest.sceneCache.scenes.filter((/** @type {any} */ s) => !s.sceneName.startsWith('Caravan'));
-  db.prepare('UPDATE characters SET rest = ? WHERE char_id = ?').run(packedRest(rest), 'a');
+  const scenes = JSON.parse(gunzipSync(db.prepare("SELECT data FROM character_parts WHERE char_id = 'a' AND part = 'sceneCache'").get().data).toString('utf8'));
+  scenes.scenes = scenes.scenes.filter((/** @type {any} */ s) => !s.sceneName.startsWith('Caravan'));
+  db.prepare("UPDATE character_parts SET data = ? WHERE char_id = 'a' AND part = 'sceneCache'").run(gzipSync(Buffer.from(JSON.stringify(scenes))));
   const stray = readCharacter(db, 'a');
   assert.deepEqual([stray.strays, stray.save.items.some((/** @type {any} */ it) => it?.uid === U(4))], [2, true]);
   assert.equal(readCharacter(db, 'nobody'), null);
