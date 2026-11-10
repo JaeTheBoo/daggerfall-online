@@ -130,11 +130,10 @@ export function garmentsOf(item) {
 
 /**
  * What is worn, as layers and dyes (armour's its metal's) and the right hand's weapon on the body (`sheathOf`). A helm
- * lays a hood down; a drape hangs over armour, a full skirt in its own drape over hidden greaves; padding under plate.
- * @param {any} slots an equip table's slots
- * @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json `bodies.<body>.layers`)
+ * lays a hood down; a drape hangs over armour (`plated`), a full skirt in its own over hidden greaves; padding under plate.
+ * @param {any} slots an equip table's slots @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json)
  * @param {boolean} [drawnOut] the right hand's weapon is drawn: its empty sheath is worn, not the sheathed weapon
- * @returns {{ gear: string[], dyes: Record<string, number> }}
+ * @returns {{ gear: string[], dyes: Record<string, number>, plated: boolean, pauldrons: boolean }}
  */
 export function wornLook(slots, drawn, drawnOut = false) {
   const items = WORN.map((slot) => slots?.[slot]).filter(Boolean);
@@ -172,5 +171,6 @@ export function wornLook(slots, drawn, drawnOut = false) {
     const held = layer.replace(/^sheath_/, '');   // a metal's own bow or staff dyed as the one in the hand is
     add(layer, forgeBowDye(held) ?? forgeStaffDye(held));
   }
-  return { gear, dyes };
+  const pauldrons = armour.some((it) => ARMOUR_PIECE[it.templateIndex] === 'pauldrons');
+  return { gear, dyes, plated, pauldrons };
 }

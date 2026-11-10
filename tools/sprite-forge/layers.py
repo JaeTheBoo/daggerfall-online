@@ -718,6 +718,8 @@ def render(layer, anim, frame, view, per, tmp, names):
         near = hole & (dist <= (np.inf if layer.name in riding.LAYERS else 3))
         zs, part = np.where(near, zs[iy, ix], zs), np.where(near, part[iy, ix], part)
     part = np.where(on & np.isinf(zs), fit.WEAPON_PIECE, part)
+    if layer.dye == 'hair':   # a part of its own: no order weighs between it and the head or the armour it lies on
+        part = np.where(on, fit.HAIR_PIECE, part)
     zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
     ys, xs = np.nonzero(on)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
@@ -881,7 +883,7 @@ def main():
         layers = beastfolk.beast_layers(args.body, classify)
         forge.GRADE.update(beastfolk.grades(args.body))   # each hide onto its race's own colours
     elif args.set == 'hair':
-        layers = [ly for ly in hair.hair_layers(args.body, classify) if not want_layers or ly.name in want_layers]
+        layers = hair.hair_layers(args.body, classify, want_layers)
         RAW['cloth'] = args.ungraded
         if not args.ungraded:
             forge.GRADE[hair.MATERIAL] = hair.GRADE   # its light evenly on its steps

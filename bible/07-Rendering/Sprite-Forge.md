@@ -877,6 +877,16 @@ Khajiit faces show hair, so a Khajiit wears it over its own head, its ears stand
   the other, longer behind than beside the face. A tail (`Tail`) is a tube tied at its root: a ponytail, a braid, or
   two tails behind the ears. Each is made again every frame. It falls down the world from the head as it stands, and
   at each height lies clear of the body's reach, as a skirt does (`drape.py`). It never draws in faster than hair falls.
+- **Over armour.** Each style that hangs is drawn four ways (`VARIANTS`). `_plated` hangs clear of every armour set's
+  cuirass and pauldrons at once (`armour_envelope`), up to the jaw, as a garment's `_plated` drapes hang clear of
+  armour. A pauldron lifted over the head by its arm is left out. A look wears it with a cuirass, greaves, boots or
+  pauldrons (`wornLook`'s `plated`, `pauldrons`).
+- **Over a cloak.** `_cloaked` hangs a cloak's ease and thickness farther out (`CLOAK`) and straight down from the
+  shoulder blades, as the cloak does; `_plated_cloaked` does both. A look wears it with a cloak whose hood is down.
+  Hair is drawn over the cloak wherever it lies over the body, and past the body's outline within 3 cm, as a worn
+  weapon is (`order`, `under`).
+- **Its own part.** Hair's depth names a part of its own (`fit.py` `HAIR_PIECE`, `PART.hair`). So against the head,
+  the body and armour depth alone decides, and no armour's order reaches over it.
 - **Its motion.** Carried through the animation's keys, each hang trails the head's way a little (`LAG`, at most
   5 cm) and blows back on a walk or a gallop (`WIND`). It hangs from the head, never near the horse, so it is drawn
   mounted too.
@@ -886,7 +896,9 @@ Khajiit faces show hair, so a Khajiit wears it over its own head, its ears stand
 - **The colours.** `tools/sprite-forge/haircolours.mjs` reads them off the faces. A face's hair is its texels in its
   colour's runs of the palette, less the race's skin. A race's faces of one colour are pooled and taken at 16 even
   shares (`forgeHairColours.json`); only those ramps are kept. A race whose faces never show a colour takes its
-  body's own, pooled over every race.
+  body's own, pooled over every race. Where the skin is drawn in the hair's own colours, the Dark Elf's grey skin
+  and white hair, the skin takes the hair's middle light. That ramp keeps its own darkest and brightest and takes the
+  other races' spread between (`filled`).
 - **Covered.** No hair is drawn under a helm or a hood that is up (`hairCovered`). Daggerfall's helmed women
   (TEXTURE.487, 481) show no hair below the helm, so no style hangs below one. The class looks keep their gear: each
   wears a helm or a hood.
@@ -1065,9 +1077,9 @@ cells the classic layers set. `--set beast` renders the Khajiit's and the Argoni
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length, and
 the death and the fall with room under the ground (`BELOW`). Every run lists what it drew in `fitted/<body>.json`.
 
-`--set hair` renders the hair's styles, every animation unless `--anims` names some. Draw it after the bodies, and
-again after the body strips are drawn again. `ARENA2_PATH=... node tools/sprite-forge/haircolours.mjs` reads the
-hair's colours again.
+`--set hair` renders the hair's seven styles, each that hangs four ways: 25 layers on the two bodies, in every
+animation unless `--anims` names some. Draw it after the bodies, and again after the body strips are drawn again.
+`ARENA2_PATH=... node tools/sprite-forge/haircolours.mjs` reads the hair's colours again.
 
 `ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/horse-ref.json TEXTURE.201:0`, then
 `python -I tools/sprite-forge/horsegrade.py --reference /tmp/horse-ref.json`, fits the horse's grade again.

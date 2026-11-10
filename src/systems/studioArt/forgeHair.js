@@ -4,7 +4,8 @@
 // (tools/sprite-forge/hair.py), each a layer in a grey, and colours it as a frame is composed: the grey's step on the
 // race's own hair colour, read off those faces (forgeHairColours.json, tools/sprite-forge/haircolours.mjs). A face
 // picks its style and its colour. No hair is drawn under a helm or a hood, as Daggerfall's helmed women (TEXTURE.487,
-// 481) show none, and the Argonian has none.
+// 481) show none, and the Argonian has none. Hair that hangs is hung clear of armour where armour is worn, and over a
+// cloak's back where a cloak is.
 import COLOURS from './forgeHairColours.json' with { type: 'json' };
 
 /** Each body's styles: his cropped, to the shoulders, or tied back; hers long, short, in a braid or in two tails. */
@@ -16,8 +17,13 @@ export const HAIR_STYLES = Object.freeze({
 export const HAIR_COLOURS = Object.freeze(['black', 'grey', 'white', 'brown', 'auburn', 'red', 'blond', 'teal', 'green']);
 /** A style's layer. @param {string} style */
 export const hairLayerOf = (style) => `hair_${style}`;
+/** The styles that hang (tools/sprite-forge/hair.py HANGING): each drawn hung clear of the body or of the armour
+ *  (`_plated`), and over a cloak or not (`_cloaked`). A crop has nothing to hang. */
+export const HANGING = Object.freeze(['braid', 'long', 'short', 'shoulder', 'tails', 'tied']);
+const HUNG = Object.freeze(['', '_plated', '_cloaked', '_plated_cloaked']);
 /** Every hair layer of either body. */
-export const HAIR_LAYERS = Object.freeze([...new Set(Object.values(HAIR_STYLES).flat().map(hairLayerOf))].sort());
+export const HAIR_LAYERS = Object.freeze([...new Set(Object.values(HAIR_STYLES).flat()
+  .flatMap((style) => (HANGING.includes(style) ? HUNG : ['']).map((way) => `${hairLayerOf(style)}${way}`)))].sort());
 /** The faces each race and gender has: FACE<gender><race>I0.CIF's records. */
 export const FACES = 10;
 
@@ -80,6 +86,19 @@ export function forgeHairOf(body, race, face) {
  * @param {ReadonlyArray<string>} gear a look's gear layers
  */
 export const hairCovered = (gear) => gear.some((layer) => /^(face|helm|hood)(_|$)/.test(layer) || /_hooded(_|$)/.test(layer));
+
+/** Whether a cloak is worn: its layers (a hooded one up covers the hair). @param {ReadonlyArray<string>} gear */
+export const hairCloaked = (gear) => gear.some((layer) => /(^|_)cloak(_|$)/.test(layer));
+
+/**
+ * The layer a style's hair is drawn as with what is worn: hung clear of the armour where `plated` (wornLook's: a
+ * cuirass, greaves or boots, or pauldrons), and over a cloak's back where `cloaked`. A crop is its own layer always.
+ * @param {string} layer a style's layer (hairLayerOf) @param {{ plated?: boolean, cloaked?: boolean }} worn
+ */
+export function hairHung(layer, { plated = false, cloaked = false } = {}) {
+  if (!HANGING.includes(layer.replace(/^hair_/, ''))) return layer;
+  return `${layer}${plated ? '_plated' : ''}${cloaked ? '_cloaked' : ''}`;
+}
 
 /**
  * A hair colour's ramp on a body, for a race: 16 colours darkest first, at even shares of the hair Daggerfall draws

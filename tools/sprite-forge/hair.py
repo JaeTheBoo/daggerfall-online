@@ -8,22 +8,26 @@ game lays the race's hair colour on as a frame is composed.
 - what hangs (`Fall`, `Tail`): made again each frame from the head as it stands, falling down the world and laid
   clear of the body at each height, as a skirt is (drape.py); carried through the animation's keys, it trails the
   head's way a little and blows back on a walk
+- each style that hangs is four layers (`VARIANTS`): hung clear of the body, or of every armour set's cuirass and
+  pauldrons (`_plated`), and lying over a cloak's back (`_cloaked`) or not
 - the grey: graded so its light falls evenly on SHARES steps, each step the share of Daggerfall's hair at that light
 
     python -I tools/sprite-forge/layers.py --body female --set hair --out public/art/studio/forge/layers"""
 import math
 
+import bpy
 import numpy as np
 
 import anatomy
+import armour
 import drape
 import materials
 import shape
+from body import coords
 from drape import Drape, Frame, blur, hull_reach, posed_points
 from rig import rest
 
 STYLES = {'male': ('crop', 'shoulder', 'tied'), 'female': ('long', 'short', 'braid', 'tails')}
-LAYERS = tuple(sorted({f'hair_{s}' for styles in STYLES.values() for s in styles}))
 MATERIAL = 'hair'
 SHARES = 16
 BAND = tuple(k * 16 + 8 for k in range(SHARES))   # a step's grey, which the game reads its share off
@@ -33,7 +37,9 @@ GRADE = {'lum': [[0.0, 28.0, 49.0, 85.0, 108.0, 122.0, 131.0, 138.0, 145.0, 150.
                   190.0, 255.0],
                  [0.0, 16.0, 32.0, 48.0, 64.0, 80.0, 96.0, 112.0, 128.0, 144.0, 160.0, 176.0, 192.0, 208.0, 224.0,
                   240.0, 255.0]]}
-ORDER = 0.006   # over a shirt or a vest it lies on, as a garment's band over the one under it (clothes.py ORDER)
+# over a cloak where it lies over the body, past its outline within UNDER, as a worn weapon is (forgeLooks.json
+# `order`, `under`); it is a part of its own (fit.py HAIR_PIECE), so against the body and armour depth alone decides
+ORDER, UNDER = 0.07, 0.03
 CRANIUM = (0.0, -0.03, 1.69)   # the bald head's cranium at rest (anatomy.HEAD): its middle
 # the hairline: its height at rest round the head, from the brow (0) past the temple and over the ear to the nape (pi)
 HAIRLINE = ([0.0, 0.55, 0.95, 1.35, 1.7, 2.1, 2.6, math.pi], [1.706, 1.7, 1.68, 1.668, 1.655, 1.63, 1.596, 1.586])
@@ -53,6 +59,14 @@ STYLE = {
                                                 'braid': 0.0, 'kick': 0.004} for a in (1.4, -1.4)]},
 }
 EASE = 0.014   # what hangs lies this far clear of the body
+CLOAK = 0.018   # and this much farther over a cloak, which lies a cloth's ease and thickness off what it hangs over
+# each hanging style's layers: its suffix, hung clear of the armour, over a cloak
+VARIANTS = (('', False, False), ('_plated', True, False), ('_cloaked', False, True), ('_plated_cloaked', True, True))
+HANGING = tuple(sorted(s for s, v in STYLE.items() if 'fall' in v or 'tails' in v))
+LAYERS = tuple(sorted(f'hair_{s}{v}' for styles in STYLES.values() for s in styles
+                      for v, _, _ in (VARIANTS if s in HANGING else VARIANTS[:1])))
+ARMOURED = ('pelvis', 'spine', 'chest', 'neck', 'clav_L', 'clav_R')   # the joints carrying what the hair lies over
+NAPE = 0.13   # how far either side of the neck the armour lies under the hair
 STREAK = 0.04   # a streak of the hair's shading across, about three pixels: finer only speckles at a sprite's size
 # how far a hang's tip trails the head's way between keys, the most it trails, and how far it blows back by animation
 LAG, LAG_MAX = 0.45, 0.05
@@ -112,14 +126,48 @@ def head_reach(points, c, z, way, band=0.014, cone=0.3):
     return np.array(out)
 
 
-class Hang:
-    """What a hang shares: its root's place on the head, carried through the animation's keys (`carry`), the body's
-    reach at each height (`reach`), its streaks laid along it (`strands`)."""
+def armour_envelope(body):
+    """The bare body wearing every armour set's cuirass and pauldrons at once, hidden: what hair over armour clears."""
+    import layers
+    E = layers.Dressed(body)
+    for m in armour.SETS:
+        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'pauldrons'), woman=body == 'female')
+        for sk in skins:   # the under-suit, inside the plate
+            bpy.data.objects.remove(sk.ob, do_unlink=True)
+    for ob, _ in E.parts:
+        ob.hide_render = True
+    return E
 
-    def setup(self, c):
+
+def clear_of(fighter, plated):
+    """The posed points a hang clears: the body without its arms, and over armour (`plated`) the plate the trunk and
+    the shoulders carry within NAPE of the neck either side, up to the jaw. Hair falls behind the shoulders and lies on
+    a pauldron's inner edge, never out over the whole of every set's at once; an arm raised over the head lifts its
+    pauldron out of the way. Thinned to one point in each 6 mm cell."""
+    pts = [posed_points(fighter, ('body',))]
+    if plated:
+        C = fighter.W['chest'][:3, :3]
+        neck, side, up = fighter.W['neck'][:3, 3], C @ np.array([1.0, 0.0, 0.0]), C @ np.array([0.0, 0.0, 1.0])
+        for ob, joint in fighter.parts:
+            if joint in ARMOURED and ob.name.startswith('armour_'):
+                M = np.array(ob.matrix_world)
+                q = coords(ob.data) @ M[:3, :3].T + M[:3, 3]
+                pts.append(q[((q - neck) @ up < 0.06) & (np.abs((q - neck) @ side) < NAPE)])
+    pts = np.concatenate(pts)
+    _, keep = np.unique(np.floor(pts / 0.006).astype(np.int64), axis=0, return_index=True)
+    return pts[keep]
+
+
+class Hang:
+    """What a hang shares: its root's place on the head, carried through the animation's keys (`carry`), the reach at
+    each height of what it hangs over (`reach`, the body's or the armour's), its streaks laid along it (`strands`)."""
+
+    def setup(self, c, plated=False, cloaked=False):
         self.c = np.asarray(c, float)   # the head's middle at rest, shaped
         self.head = np.array(rest('head'))
         self.lags, self.frame = None, 0
+        self.plated, self.ease = plated, EASE + (CLOAK if cloaked else 0.0)
+        self.fall = 1.0 if cloaked else 0.97   # over a cloak it hangs straight from the shoulder blades, as the cloak
 
     def strands(self, across, down):
         """Its pattern's place (the `rest` the material reads): `across` metres round it, `down` along it, so its
@@ -165,10 +213,10 @@ class Hang:
         return self.lags[self.frame] if self.lags and self.frame < len(self.lags) else np.zeros(3)
 
     def reach(self, fighter, F, mid, heights, ways):
-        """How far the body reaches from `mid` along each way (radians round in F's frame) at each height (along
-        F.up), `heights` and `ways` alike in shape: read off its slices a cm apart, each the widest of it and its
+        """How far what it hangs over reaches from `mid` along each way (radians round in F's frame) at each height
+        (along F.up), `heights` and `ways` alike in shape: read off its slices a cm apart, each the widest of it and its
         neighbours, so a hang never tucks in between two."""
-        pts = posed_points(fighter, ('body',))
+        pts = clear_of(fighter, self.plated)
         q2, qh = F.to2(pts, mid)
         lo, hi = float(heights.min()) - 0.02, float(heights.max()) + 0.02
         levels = np.arange(hi, lo - 0.01, -0.01)
@@ -191,8 +239,9 @@ class Fall(Hang, Drape):
     widest girth, falling down the world to its length (longer behind, shorter beside the face), flared a little,
     and at each height laid clear of the body's reach. It never draws in faster than hair falls."""
 
-    def __init__(self, name, mat, skull, c, back, side, span, flare, crown, rows=16, cols=29, thick=0.008):
-        self.setup(c)
+    def __init__(self, name, mat, skull, c, back, side, span, flare, crown, plated=False, cloaked=False, rows=16,
+                 cols=29, thick=0.008):
+        self.setup(c, plated, cloaked)
         self.span = span
         self.phi = np.linspace(-span, span, cols)
         reach = head_reach(skull, self.c, self.c[2], self.phi)
@@ -218,10 +267,10 @@ class Fall(Hang, Drape):
         q2, qh = q2.reshape(rows, cols, 2), qh.reshape(rows, cols)
         way = np.arctan2(q2[..., 1], q2[..., 0])
         rad = np.linalg.norm(q2, axis=2) + self.spread[None, :] * T[:, None] ** 1.3
-        need = self.reach(fighter, F, mid, qh, way) + EASE
+        need = self.reach(fighter, F, mid, qh, way) + self.ease
         R = np.maximum(rad, need)
         for i in range(1, rows):   # it hangs: never drawn in under the row above faster than hair falls
-            R[i] = np.maximum(R[i], R[i - 1] * 0.97)
+            R[i] = np.maximum(R[i], R[i - 1] * self.fall)
         R = np.maximum(blur(R, 2, 1, 'edge'), need)
         out = np.cos(way)[..., None] * F.x + np.sin(way)[..., None] * F.y
         grid = mid + out * R[..., None] + F.up * qh[..., None]
@@ -234,8 +283,8 @@ class Tail(Hang, Drape):
     tied there, falling down the world to its length, its girth tapering, a braid's swelling and narrowing along it;
     at each height laid clear of the body's reach."""
 
-    def __init__(self, name, mat, skull, c, tails, rows=18, cols=10, thick=0.002):
-        self.setup(c)
+    def __init__(self, name, mat, skull, c, tails, plated=False, cloaked=False, rows=18, cols=10, thick=0.002):
+        self.setup(c, plated, cloaked)
         self.tails = []
         for t in tails:
             at = t['at']
@@ -268,10 +317,10 @@ class Tail(Hang, Drape):
             girth[1] *= 1.25   # the tie
             q2, qh = F.to2(line, mid)
             way = np.arctan2(q2[:, 1], q2[:, 0])
-            need = self.reach(fighter, F, mid, qh, way) + EASE + girth
+            need = self.reach(fighter, F, mid, qh, way) + self.ease + girth
             R = np.maximum(np.linalg.norm(q2, axis=1), need)
             for i in range(1, rows):
-                R[i] = max(R[i], R[i - 1] * 0.97)
+                R[i] = max(R[i], R[i - 1] * self.fall)
             centre = mid + (np.cos(way)[:, None] * F.x + np.sin(way)[:, None] * F.y) * R[:, None] + F.up * qh[:, None]
             centre[:, 2] = np.maximum(centre[:, 2], 0.004 + girth)
             along = np.gradient(centre, axis=0)
@@ -295,8 +344,9 @@ class Tail(Hang, Drape):
         self.set(grid, outv)
 
 
-def hair_layers(body, classify):
-    """Each style of `body` a layer: its cap over the head and what of it hangs, in the hair's grey."""
+def hair_layers(body, classify, want=None):
+    """Each style of `body` its layers (those `want` names, or every one): its cap over the head and what of it hangs,
+    in the hair's grey, a hanging style's four ways (`VARIANTS`)."""
     import layers
 
     class Haired(layers.Dressed):
@@ -319,18 +369,25 @@ def hair_layers(body, classify):
     b = B.skins[0]
     skull = b.rest[np.argmax(b.alpha, axis=1) == anatomy.PIECES.index('skull')]   # shaped
     c = shape.transform('skull', np.array([CRANIUM]))[0]
+    E = None
     out = []
     for style in STYLES[body]:
         s = STYLE[style]
-        name = f'hair_{style}'
-        hangs = []
-        if 'fall' in s:
-            f = s['fall']
-            hangs.append(Fall(f'{name}_fall', B.M[MATERIAL], skull, c, f['back'], f['side'], f['span'], f['flare'],
-                              s['cap'][0]))
-        if 'tails' in s:
-            hangs.append(Tail(f'{name}_tail', B.M[MATERIAL], skull, c, s['tails']))
-        ly = layers.Layer(name, B, [B.caps[style].ob], classify, hangs, dye='hair', order=ORDER)
-        ly.rides = True   # it hangs from the head, never near the horse
-        out.append(ly)
+        for suffix, plated, cloaked in VARIANTS if style in HANGING else VARIANTS[:1]:
+            name = f'hair_{style}{suffix}'
+            if want and name not in want:
+                continue
+            if plated and E is None:
+                E = armour_envelope(body)
+            hangs = []
+            if 'fall' in s:
+                f = s['fall']
+                hangs.append(Fall(f'{name}_fall', B.M[MATERIAL], skull, c, f['back'], f['side'], f['span'], f['flare'],
+                                  s['cap'][0], plated, cloaked))
+            if 'tails' in s:
+                hangs.append(Tail(f'{name}_tail', B.M[MATERIAL], skull, c, s['tails'], plated, cloaked))
+            ly = layers.Layer(name, B, [B.caps[style].ob], classify, hangs, over=E if plated else None, dye='hair',
+                              order=ORDER, under=UNDER)
+            ly.rides = True   # it hangs from the head, never near the horse
+            out.append(ly)
     return out

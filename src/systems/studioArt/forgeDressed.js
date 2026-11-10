@@ -12,7 +12,7 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { forgeHairOf, hairCovered } from './forgeHair.js';
+import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
 import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
@@ -47,7 +47,7 @@ export function heldWeaponLayer(item, drawn) {
  * (wornLook, the weapon in hand drawn out of its sheath), each dyed as its piece is; the right hand's bow, crossbow,
  * staff or blade. A blade in an archive whose class swings an axe is swung as the sword swings, in the axe's records
  * (their canvases hold the swing). `race` the forge's race (forgeRaces.js), `face` its face (0..9): the hair its face
- * has (forgeHair.js), where no helm or hood covers it and the body draws it. Null for an archive with no class look.
+ * has (forgeHair.js), hung for the armour and cloak worn, where uncovered and drawn. Null for no class look.
  * @param {number} base @param {any} slots an equip table's slots @param {{ race?: string | null, face?: number | null, looks?: any }} [o]
  */
 export function dressedLook(base, slots, { race = null, face = null, looks = LOOKS } = {}) {
@@ -58,7 +58,8 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
   /** @type {any} */
   const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: look.own };
   if (race) out.race = race;
-  const hair = hairCovered(worn.gear) ? null : forgeHairOf(look.body, race, face);
+  const own = hairCovered(worn.gear) ? null : forgeHairOf(look.body, race, face);
+  const hair = own && { ...own, layer: hairHung(own.layer, { plated: worn.plated || worn.pauldrons, cloaked: hairCloaked(worn.gear) }) };
   if (hair && drawn[hair.layer]) out.hair = hair;
   const right = slots?.[EQUIP_SLOTS.RightHand] ?? null;
   const bow = forgeBowLayerOf(right) ?? forgeCrossbowLayerOf(right);

@@ -149,9 +149,9 @@ const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0)
  *  weapon covers it seen from the side round to the back, or from ahead where it lies over the body. */
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
-/** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
- *  weapon, what hangs free, the horse under a rider. Every other number is one of the body's own parts. */
-export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11 });
+/** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the head, the
+ *  feet, a weapon, what hangs free, the horse under a rider, hair. Every other number is one of the body's own parts. */
+export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, head: 6, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11, hair: 12 });
 const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
 
 /**
