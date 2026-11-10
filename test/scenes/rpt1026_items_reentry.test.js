@@ -61,6 +61,8 @@ import { keepRebuiltSpawn } from '../../src/characters/enemy/enemyAnchor.js';
 import { copyEffectEntry } from '../../src/systems/save/save.js';
 import { withoutCarried } from '../../src/world/interior/interiorShared.js';
 import * as RL from '../../src/systems/roomLoot.js';
+import { pileFrom } from '../../src/systems/pileFrom.js';
+import { packPut } from '../../src/systems/packWatch.js';
 import '../../src/systems/card/cardSources.js';   // CARDS9's death handler registers at import, as the hosts load it
 import '../../src/scenes/physicalItemsLayer.js';   // PI1's
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';
@@ -165,7 +167,7 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     opts: { selfId: () => id, onActions: (data) => net.send(id, data), onLootClaimed: () => {}, partyLevels: () => partners, roomHost: () => seat.id },
     _foesFrom: host ? null : seat.id, _sharedStamp: `${id}:${seed}`, _sharedApplied: false, _foesSeqIn: -1, clearSurplus: () => {}, ...TRAIT_DOORS,
     calmPuppet, handBackCalm,   // the calm doors applyFoeRecord and setAuthority call
-    addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,
+    packPut, pileFrom, addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),

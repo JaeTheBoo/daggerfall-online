@@ -50,6 +50,8 @@ import { keepRebuiltSpawn } from '../../src/characters/enemy/enemyAnchor.js';
 import { copyEffectEntry } from '../../src/systems/save/save.js';
 import { withoutCarried } from '../../src/world/interior/interiorShared.js';
 import * as RL from '../../src/systems/roomLoot.js';
+import { pileFrom } from '../../src/systems/pileFrom.js';
+import { packPut } from '../../src/systems/packWatch.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 
 setPref(LOOT_RARITY_KEY, true);   // the loot ladder - forced on online (OL1)
@@ -112,7 +114,7 @@ function entry({ id, seed, characterId, player, authority, clock }) {
     SUPER_LOOT_DROP_MULT: 1.5, ELITE_LOOT_DROP_MULT: 1.2, SUPER_LOOT_QUALITY_MULT: 1.5, ELITE_LOOT_QUALITY_MULT: 1.2,
     opts: { selfId: () => id, onActions: () => true, onLootClaimed: () => {}, partyLevels: () => [], roomHost: () => null },
     _foesFrom: null, _sharedStamp: `${id}:${seed}`, _sharedApplied: false, _eliteOnline: true, _foesSeqIn: -1, clearSurplus: () => {},
-    addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,
+    packPut, pileFrom, addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, championTraitFor, _retyping: new Set(),

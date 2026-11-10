@@ -56,6 +56,8 @@ import { hoverLines } from '../../src/systems/worldHover.js';
 import { asTheRoom, rollingAsTheRoom } from '../../src/systems/online/onlineLane.js';
 import { modSaveRecords, restoreModSaveRecords } from '../../src/systems/modSaveData.js';
 import * as RL from '../../src/systems/roomLoot.js';
+import { pileFrom } from '../../src/systems/pileFrom.js';
+import { packPut } from '../../src/systems/packWatch.js';
 import { ITEM_TEMPLATES } from '../../src/characters/paperdoll/paperdoll.js';
 import { planTake, applyTransfer } from '../../src/systems/item/itemTransfer.js';
 import { runBulk, bulkVerdict } from '../../src/ui/storeBulk.js';
@@ -195,7 +197,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, lootOff = fa
     SUPER_LOOT_DROP_MULT: 1.5, ELITE_LOOT_DROP_MULT: 1.2, SUPER_LOOT_QUALITY_MULT: 1.5, ELITE_LOOT_QUALITY_MULT: 1.2,
     opts: { selfId: () => id, onActions: (data) => net.send(id, data), onLootClaimed: () => {}, partyLevels: () => partners, roomHost: () => seat.id },
     _foesFrom: host ? null : seat.id, _sharedStamp: `st${seed}`, _foesSeqIn: -1, clearSurplus: () => {}, calmPuppet, handBackCalm, ...TRAIT_DOORS,   // WORLD2: the host this client follows, and the seat's handover
-    addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (offline here: no filter)
+    packPut, pileFrom, addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (offline here: no filter)
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus: (args) => { bonusCalls.push(args); return rollRoomBonus(args); }, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),   // CHAMP-BASE: the build's champion and elite arms (wearDungeonMarks) and the base's
@@ -854,7 +856,7 @@ test('PARTY-LOOT by source: no Math.random in the room\'s law (systems/roomLoot.
   assert.match(SRC, /respawnSweep\(_ecvT\);[^\n]*\n\s*roomClaimTick\(_ecvT \* 1000\);/);
   assert.match(fnSrc('setAuthority'), /clearSurplus\(\);[^\n]*\n\s*if \(on\) roomTakeSeat\(\);/);
   assert.match(SRC, /droppedLoot\.physical\.destroy\(\);[^\n]*\n\s*roomLeave\(\);/);
-  assert.match(modFn('roomLeave'), /for \(const m of _roomMine\.values\(\)\) if \(m\.claim && !m\.lapsed && !gsJudges\(m\.canon\)\) roomGive\(m\.item, m\.give\);/);
+  assert.match(modFn('roomLeave'), /for \(const m of _roomMine\.values\(\)\) if \(m\.claim && !m\.lapsed && !gsJudges\(m\.canon\)\) roomGive\(m\.item, m\.give, putterOf\(m\.claim\.sp\)\);/);
 });
 
 test('PARTY-LOOT: the word and its merge - projected and bounded; takes merge the same in either order and never come back; a WORLD4 list (an older build\'s, a memory from before) is migrated on every machine alike, never landed over the base', () => {
