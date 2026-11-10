@@ -1,7 +1,8 @@
 // The forge's doll pictures as the game wears them: a leather or chain piece asks its picture by its set's name, since
 // Daggerfall asks leather, chain and silver by one dye; the studio reads a set's name only in the forge's doll folder;
 // an armour picture's grey is dyed at decode as ChangeDye dyes the classic band, by its place in the dye's table; the
-// weapons' pictures are their metals' own colours and stay as drawn.
+// weapons' pictures are their metals' own colours and stay as drawn; a clothing picture is drawn once, grey, and
+// answers every dye a clothing item asks by, dyed on the clothing band, its hood's mask beside it under every dye.
 //
 // The pictures and the palette are the test's own (tools/pngIO.mjs): no game data (Port-Doctrine).
 import '../../modsOff.js';
@@ -16,7 +17,7 @@ import {
 } from '../../../src/systems/textureReplacement.js';
 import { pngOffset } from '../../../src/formats/pngOffset.js';
 import { studioFile, studioUrl, installStudioArt, dyeForgeDoll, _resetStudioArt, STUDIO_INDEX } from '../../../src/systems/studioArt/studioArt.js';
-import { dollAsk, dollSetOf, holdDollSets } from '../../../src/systems/studioArt/forgeDollAsk.js';
+import { dollAsk, dollSetOf, holdDollSets, dollDyeEntries, CLOTHING_DYES, isClothingArchive } from '../../../src/systems/studioArt/forgeDollAsk.js';
 import { setDfLookPalette } from '../../../src/world/dfLook.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
@@ -157,4 +158,57 @@ test('a forge doll picture is drawn whole at its own place: the door answers its
     assert.equal(textureReplacementRect(251, 5, 0, 'Albedo', 'Steel'), null, 'no place: the classic box');
     assert.equal(textureReplacementRect(251, 6, 0, 'Albedo', 'Steel'), null, 'an artist\'s picture is drawn in the record\'s box');
   } finally { reset(); }
+});
+
+test('a forge clothing picture, its mask too, answers every dye a clothing item is asked by; an armour, a weapon or an artist\'s picture only its own (mutants: no fan-out; a dye left out; armour fanned)', () => {
+  assert.deepEqual([...CLOTHING_DYES].sort(), Object.entries(DYE_COLORS).filter(([, v]) => v < 10).map(([n]) => n).sort(),
+    'the ten clothing dyes, each as the game asks it');
+  assert.ok(isClothingArchive(235) && isClothingArchive(242) && !isClothingArchive(234) && !isClothingArchive(245));
+  const e = (path, archive, map = 'Albedo', dye = null) => ({ path, archive, record: 23, frame: 0, map, dye });
+  const out = dollDyeEntries([e('forge/doll/241_23-0.png', 241), e('forge/doll/241_23-0_Mask.png', 241, 'Mask'),
+    e('forge/doll/251_4-0_Orcish.png', 251, 'Albedo', 'Orcish'), e('forge/doll/234_2-0.png', 234),
+    e('artist/241_23-0.png', 241)]);
+  for (const map of ['Albedo', 'Mask']) {
+    const dyes = out.filter((x) => x.path.startsWith('forge/doll/241_') && x.map === map).map((x) => x.dye);
+    assert.deepEqual(dyes, [null, ...CLOTHING_DYES], `${map}: the bare name, then every dye`);
+  }
+  assert.equal(out.filter((x) => x.archive === 251).length, 1, 'an armour picture stays its metal\'s');
+  assert.equal(out.filter((x) => x.archive === 234).length, 1, 'a weapon\'s stays one');
+  assert.equal(out.filter((x) => x.path.startsWith('artist/')).length, 1, 'an artist\'s stays one');
+});
+
+test('a clothing picture\'s grey is dyed on the clothing band, by its place in the dye\'s clothing table (mutants: the armour\'s table; the steps counted from the bright end)', () => {
+  setDfLookPalette(PALETTE);
+  try {
+    for (const [token, dye] of [['Red', DYE_COLORS.Red], ['Blue', DYE_COLORS.Blue], [null, DYE_COLORS.Unchanged]]) {
+      const run = getDyeColorTable(dye, DYE_TARGETS.Clothing);
+      const out = dyeForgeDoll(bandPicture(), token, DYE_TARGETS.Clothing);
+      for (let k = 0; k < 16; k++) assert.deepEqual([...out.data.subarray(k * 4, k * 4 + 3)], colourOf(run[15 - k]), `${token}: step ${k}`);
+      assert.deepEqual([...out.data.subarray(64, 67)], [90, 60, 30], `${token}: a trim as drawn`);
+    }
+    assert.notDeepEqual(getDyeColorTable(DYE_COLORS.Red, DYE_TARGETS.Clothing), getDyeColorTable(DYE_COLORS.Red, DYE_TARGETS.WeaponsAndArmor));
+  } finally { setDfLookPalette(null); }
+});
+
+test('the studio dyes a clothing record\'s one forge picture for whichever dye is asked, and its hood\'s mask answers under every dye, undyed (mutants: the armour\'s table; one dye only; the mask missing)', async () => {
+  reset();
+  setDfLookPalette(PALETTE);
+  try {
+    const mask = { width: 1, height: 1, data: new Uint8Array([0, 0, 0, 255]) };
+    const files = { 'forge/doll/241_23-0.png': bandPicture(), 'forge/doll/241_23-0_Mask.png': mask };
+    assert.ok(await installStudioArt({ fetch: served(files).fetch, decode }) >= 2);
+    const near = (got, want) => got.every((v, c) => Math.abs(v - want[c]) <= 2);
+    for (const token of ['Red', 'Green', null]) {
+      await preloadTextureRecord(241, 23, 0, 'Albedo', token, { decode });
+      const pic = decodedTextureTopDown(241, 23, 0, 'Albedo', token);
+      assert.ok(pic, `${token}: answered`);
+      const run = getDyeColorTable(token ? DYE_COLORS[token] : DYE_COLORS.Unchanged, DYE_TARGETS.Clothing);
+      for (const k of [0, 7, 15]) {
+        const got = [...pic.rgba.subarray(k * 4, k * 4 + 3)];
+        assert.ok(near(got, colourOf(run[15 - k])), `${token}: step ${k} on the clothing table's place ${15 - k}: ${got}`);
+      }
+      assert.ok(await preloadTextureRecord(241, 23, 0, 'Mask', token, { decode }), `${token}: its mask`);
+      assert.equal(decodedTextureTopDown(241, 23, 0, 'Mask', token).rgba[3], 255, `${token}: the mask as drawn`);
+    }
+  } finally { setDfLookPalette(null); reset(); }
 });

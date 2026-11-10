@@ -56,8 +56,8 @@
   {
     "name": "FORGE-DOLL-the-weapons-dyed",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "&& e.map === 'Albedo' && isArmourArchive(e.archive) ?",
-    "new": "&& e.map === 'Albedo' ?",
+    "old": "&& e.map === 'Albedo' && (isArmourArchive(e.archive) || isClothingArchive(e.archive))",
+    "new": "&& e.map === 'Albedo'",
     "tests": [
       "test/systems/studioArt/forgedollask.test.js"
     ]
@@ -103,6 +103,33 @@
     "file": "src/formats/pngOffset.js",
     "old": "      return bytes[at + 16] === 0 ? { x:",
     "new": "      return true ? { x:",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-clothing-on-the-armour-table",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "isClothingArchive(e.archive) ? DYE_TARGETS.Clothing : DYE_TARGETS.WeaponsAndArmor",
+    "new": "DYE_TARGETS.WeaponsAndArmor",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-clothing-one-dye-only",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "...dollDyeEntries(_worn).map(",
+    "new": "..._worn.map(",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-clothing-a-dye-left-out",
+    "file": "src/systems/studioArt/forgeDollAsk.js",
+    "old": "'Aquamarine', 'Yellow', 'Green']",
+    "new": "'Aquamarine', 'Yellow']",
     "tests": [
       "test/systems/studioArt/forgedollask.test.js"
     ]

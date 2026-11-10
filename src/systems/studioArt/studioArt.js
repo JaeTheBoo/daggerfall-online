@@ -34,7 +34,7 @@ import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries, forgeStripsOf } from './forgeLayers.js';
-import { DOLL_SETS, holdDollSets, isForgeDollPath } from './forgeDollAsk.js';
+import { DOLL_SETS, dollDyeEntries, holdDollSets, isClothingArchive, isForgeDollPath } from './forgeDollAsk.js';
 import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
 
@@ -287,10 +287,11 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
   _composedArchives = new Set(_composed.map((e) => e.archive));
   holdDollSets(_worn.filter((e) => isForgeDollPath(e.path)));
-  const n = addVendorTextures([...composed, ..._worn.map((e) => ({
+  const n = addVendorTextures([...composed, ...dollDyeEntries(_worn).map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
-    tint: isForgeDollPath(e.path) && e.map === 'Albedo' && isArmourArchive(e.archive) ? (/** @type {any} */ pic) => dyeForgeDoll(pic, e.dye) : null,
+    tint: isForgeDollPath(e.path) && e.map === 'Albedo' && (isArmourArchive(e.archive) || isClothingArchive(e.archive))
+      ? (/** @type {any} */ pic) => dyeForgeDoll(pic, e.dye, isClothingArchive(e.archive) ? DYE_TARGETS.Clothing : DYE_TARGETS.WeaponsAndArmor) : null,
     placed: isForgeDollPath(e.path),   // a forge doll picture is the whole piece, at the place its PNG names
     // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
     // as the class records do
@@ -309,16 +310,16 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
 const isArmourArchive = (archive) => archive >= FIRST_FEMALE_ARCHIVE && archive < FIRST_MALE_ARCHIVE + 4;
 
 /**
- * A forge doll picture (tools/sprite-forge/dollarmour.py) with its grey dyed as ChangeDye dyes the classic record's
- * metal band: the forge lays plate and mail grey on the band's steps (`(grey * 16) >> 8`, darkest 0), and step `k`
- * stands for band index 0x7f - k, which the dye's table recolours by its place. A set named for itself (`Leather`,
- * `Chain`) and the bare name take Silver's dye, as their items do. Every other colour (a strap, elven gold) is never
- * grey, and stays as drawn. With no palette laid on yet, the picture as it is.
- * @param {{ width: number, height: number, data: Uint8Array }} pic @param {string | null} token
+ * A forge doll picture (dollarmour.py, dollclothes.py) with its grey dyed as ChangeDye dyes the classic band, the
+ * metal's or with `target` Clothing the cloth's: the forge lays it grey on the band's steps (`(grey * 16) >> 8`,
+ * darkest 0), and step `k` takes the dye table's place 15 - k. A set named for itself (`Leather`, `Chain`) and the bare
+ * name take Unchanged's dye, as their items do. Every other colour (a strap, elven gold) is never grey, and stays as
+ * drawn. With no palette laid on yet, the picture as it is.
+ * @param {{ width: number, height: number, data: Uint8Array }} pic @param {string | null} token @param {number} [target]
  */
-export function dyeForgeDoll(pic, token) {
+export function dyeForgeDoll(pic, token, target = DYE_TARGETS.WeaponsAndArmor) {
   const dye = token && Object.hasOwn(DYE_COLORS, token) ? DYE_COLORS[token] : DYE_COLORS.Unchanged;
-  const run = getDyeColorTable(dye, DYE_TARGETS.WeaponsAndArmor), rgb = dfLookPaletteRgb();
+  const run = getDyeColorTable(dye, target), rgb = dfLookPaletteRgb();
   if (!run || !rgb || !pic?.data) return pic;
   const data = new Uint8Array(pic.data);
   for (let i = 0; i < data.length; i += 4) {

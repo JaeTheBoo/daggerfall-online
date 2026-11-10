@@ -13,6 +13,8 @@ import { pngOffset } from '../../../src/formats/pngOffset.js';
 import { DYE_COLORS, dyeToken } from '../../../src/characters/dyes.js';
 import TEMPLATES from '../../../src/characters/itemTemplates.json' with { type: 'json' };
 import { WEAPON_HANDS } from '../../../src/characters/equipRules.js';
+import { GARMENTS_OF_TEMPLATE, garmentsOf } from '../../../src/systems/studioArt/forgeWardrobe.js';
+import { isCloak, resolvePaperdollRecord } from '../../../src/characters/paperdoll/paperdollArt.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const DIR = 'public/art/studio/forge/doll';
@@ -88,11 +90,37 @@ test('every armour piece\'s doll records in every body hold the forge\'s whole p
   }
 });
 
+test('every clothing template\'s doll records in every body hold the forge\'s garments for that variant, placed on the doll, by the bare name the studio dyes for every dye; a cloak\'s inside too; a mask beside each record whose hood is up, at its size and place, and none past them (mutants: a body not rendered; a variant left classic; a cloak\'s inside missing; a hood with no mask; a mask on a bare head)', () => {
+  let records = 0;
+  for (const [index, lists] of Object.entries(GARMENTS_OF_TEMPLATE)) {
+    const t = TEMPLATES.find((row) => row.index === Number(index));
+    assert.ok(t && [235, 239].includes(t.playerTextureArchive), `${index}: a clothing template`);
+    const variants = Math.max(1, t.variants);
+    for (let morph = 0; morph < 4; morph++) {
+      const archive = t.playerTextureArchive + morph;
+      const want = Array.from({ length: variants }, (_, variant) => [resolvePaperdollRecord(t, variant), garmentsOf({ templateIndex: t.index, variant })]);
+      if (isCloak(t)) want.push([t.playerTextureRecord, null]);   // its inside, drawn behind the body
+      for (const [record, garments] of want) {
+        const file = nameOf(archive, record, '');
+        assert.ok(FILES.has(file), `${t.name} (${index}) record ${record}: ${file}`);
+        const rect = rectOf(file);
+        assert.ok(rect && onDoll(rect), `${file}: placed on the doll (${rect})`);
+        const mask = nameOf(archive, record, '', 'Mask');
+        const hood = !!garments?.some((g) => g.includes('hooded'));
+        assert.equal(FILES.has(mask), hood, `${file}: ${hood ? 'its hood\'s mask' : 'no mask, its head bare'}`);
+        if (hood) assert.deepEqual(rectOf(mask), rect, `${mask}: its picture's size and place`);
+        records++;
+      }
+    }
+  }
+  assert.equal(records, 808, 'every clothing record of every body');
+});
+
 test('every doll picture is one the studio wears: a forge render keyed by its archive, record and dye, nothing else in the folder', () => {
   for (const file of FILES) {
     const e = studioFile(`forge/doll/${file}`);
     assert.ok(e, `${file} is a picture the studio reads`);
-    assert.ok([233, 234, 245, 246, 247, 248, 249, 250, 251, 252].includes(e.archive), `${file}: a doll archive`);
+    assert.ok([233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 245, 246, 247, 248, 249, 250, 251, 252].includes(e.archive), `${file}: a doll archive`);
     assert.equal(e.frame, 0);
   }
 });

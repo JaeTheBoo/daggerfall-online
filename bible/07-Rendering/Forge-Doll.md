@@ -1,10 +1,10 @@
 # Forge Doll
 
-The paper doll and the pack show the weapons and armour the sprite forge made. Every metal's sword, dagger, mace,
-flail, warhammer, battleaxe, staff and bow, and every armour set's helm, cuirass, pauldrons, gauntlets, greaves, boots
-and shields, is rendered from the forge's own models into Daggerfall's doll records. Since a weapon's or a piece's pack
-icon is its doll record, the pack shows the same picture. A weapon is drawn in its metal's own colours, an armour
-piece in the shading and the dye of Daggerfall's own doll.
+The paper doll and the pack show the weapons, armour and clothes the sprite forge made. Every metal's sword, dagger,
+mace, flail, warhammer, battleaxe, staff and bow, every armour set's helm, cuirass, pauldrons, gauntlets, greaves,
+boots and shields, and every clothing item in each of its variants, is rendered from the forge's own models into
+Daggerfall's doll records. Since an item's pack icon is its doll record, the pack shows the same picture. A weapon is
+drawn in its metal's own colours; armour and clothes in the shading and the dye of Daggerfall's own doll.
 
 ## How it works
 
@@ -73,6 +73,24 @@ their records by outline and graded the same way.
 texel of the doll's head the helm leaves bare but its face (`doll_face`, what one of Daggerfall's helm records for the
 body leaves showing), so hair, a circlet or the scalp never shows past a helm.
 
+**Clothing** (`tools/sprite-forge/dollclothes.py`). A clothing item's records are its template's archive plus the body
+shape (235-238 a woman's, 239-242 a man's), one a variant. Each variant is drawn as the garments the wardrobe makes for
+it (`forgeWardrobe.js` `GARMENTS_OF_TEMPLATE`), the ones characters wear in the world (`Sprite-Forge.md`). Every garment
+a body's items name is worn at once by the fitted body, posed, its drapes hung over it. Each variant's garments are
+rendered together, the body held out, and warped onto the doll's outline as the armour is.
+
+**Clothing: the dye.** The cloth and its leather are graded share for share onto the cloth band (0x60) of Daggerfall's
+own record, or its archive's where a record has little, and laid grey on that band's steps. Gilt, fur, trim and soles
+keep their own colours. A clothing record is drawn once, under its bare name (`<archive>_<record>-0.png`). The studio
+registers it again under every clothing dye (`forgeDollAsk.js` `CLOTHING_DYES`, `dollDyeEntries`). It dyes each on
+the clothing band as it decodes (`dyeForgeDoll`, the Clothing table), as ChangeDye dyes Daggerfall's.
+
+**Clothing: cloaks and hoods.** A cloak's first record is its inside, drawn behind the body: the cloak rendered with the
+body hidden. A record whose hood is up (a hooded cloak, the hooded robe) has a mask, as a helm's has, so the doll's
+hair never shows past the hood. A cloak's variants start past its inside's record. Daggerfall's casual cloak is hooded
+at its second, third and sixth variant, the man's robe at its first and the woman's at its second, as their hair
+masks show.
+
 ## Rules
 
 - A picture is rendered from the forge's models. Only where Daggerfall's hand, body and head stand, and how its records
@@ -80,7 +98,11 @@ body leaves showing), so hair, a circlet or the scalp never shows past a helm.
 - Every weapon template's records, every armour piece's records in every body and every shield's, in every metal,
   hold a whole picture placed on the doll, and every helm record its mask at its size and place:
   `test/systems/studioArt/forgedoll.test.js`.
-- An armour picture's grey is the dye's. A weapon's picture is its metal's own colours and takes no dye.
+- Every clothing template's records in every body hold a whole picture placed on the doll, a cloak's inside too, and
+  a hooded record its mask: `test/systems/studioArt/forgedoll.test.js`.
+- An armour or a clothing picture's grey is the dye's. A weapon's picture is its metal's own colours and takes no dye.
+- A clothing variant shows the garments the world sprite wears for it. Where Daggerfall draws several designs for one
+  item (the formal brassiere's five), the forge draws its one garment in each.
 - Elves wear the human body, fitted to the elves' doll. Khajiit and Argonians wear it too, fitted to their doll's
   outline, since the forge builds no armour on a beast body yet.
 
@@ -93,7 +115,10 @@ python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --face
 python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
 python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --fit
 python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
+python -I tools/sprite-forge/dollclothes.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
 ```
+
+`dollclothes.py --bodies male:2 --templates 165,166` renders those again; all eight bodies take about half an hour.
 
 ## Code and tests
 
@@ -101,7 +126,10 @@ python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --out public
 - `tools/sprite-forge/dollweapons.py`, `dollrender.py` - the weapons' fit and render; `specs/doll-weapons.json`
 - `tools/sprite-forge/dollarmour.py`, `dollarmourrender.py` - the bodies' fit and the armour's render;
   `specs/doll-bodies.json`
+- `tools/sprite-forge/dollclothes.py` - the clothes' render, from the wardrobe's garments
 - `public/art/studio/forge/doll/` - the pictures
-- `src/systems/studioArt/forgeDollAsk.js` - the set's name a leather or chain piece is asked by
+- `src/systems/studioArt/forgeDollAsk.js` - the set's name a leather or chain piece is asked by; the clothing dyes a
+  clothing picture answers
 - `test/systems/studioArt/forgedoll.test.js` - every record covered, at its size, named as the door asks
-- `test/systems/studioArt/forgedollask.test.js` - the set's ask, the doll folder's names, the dye at decode
+- `test/systems/studioArt/forgedollask.test.js` - the set's ask, the doll folder's names, the dye at decode, a
+  clothing picture under every dye
