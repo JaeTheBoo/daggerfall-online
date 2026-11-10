@@ -44,13 +44,12 @@ export function heldWeaponLayer(item, drawn) {
 }
 
 /**
- * The look of what a character wears and holds, on class archive `base`'s body and records: the armour and clothes
- * (wornLook, the weapon in hand drawn out of its sheath), each dyed as its piece is; the right hand's bow, crossbow,
- * staff or blade. A bow or a crossbow is held at rest in the left fist where the body draws it so: its records and own
- * moves play their twins (AT_REST). A blade where the class swings an axe is swung as the sword swings, in the axe's
- * records. `race` the forge's race (forgeRaces.js), `face` its face (0..9): the hair its face has (forgeHair.js), hung
- * for the armour and cloak worn, where uncovered and drawn. Null for an archive with no class look.
- * @param {number} base @param {any} slots an equip table's slots @param {{ race?: string | null, face?: number | null, looks?: any }} [o]
+ * What a character wears and holds, on class archive `base`'s body and records: the armour and clothes (wornLook),
+ * each dyed as its piece is; the right hand's bow, crossbow, staff or blade. A bow at rest is in the left fist, its
+ * records' twins played (AT_REST); a blade in an axe's class swings as the sword does. `race` the forge's race,
+ * `face` its face (0..9): its hair (forgeHair.js), hung for the armour and cloak worn. Null with no class look.
+ * @param {number} base @param {any} slots an equip table's slots
+ * @param {{ race?: string | null, face?: number | null, looks?: any }} [o]
  */
 export function dressedLook(base, slots, { race = null, face = null, looks = LOOKS } = {}) {
   const look = looks.looks?.[base];
