@@ -202,7 +202,8 @@ export function trainingOffer(entity, guild, membership, nowClassicMinutes, pric
   };
 }
 /** A session's price at a hall whose chapter's factor is `f`: the realm's training act prices it so too. */
-export const trainingPriceAt = (/** @type {any} */ membership, /** @type {number} */ level, f = 1) => factored(trainingPrice(membership, level), f);
+export const trainingPriceAt = (/** @type {any} */ membership, /** @type {number} */ level, f = 1) =>
+  factored(trainingPrice(membership, level), f);
 /** CHAP3c (Chapters-Arc 5.2): a price with the hall's chapter's factor laid over it (npcChapterLaw.js chapterPriced's
  *  law, here so DFU's service law reads no network module) - DFU's own at 1. */
 const factored = (/** @type {number} */ price, /** @type {number} */ f) =>

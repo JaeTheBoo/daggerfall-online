@@ -161,7 +161,11 @@ export const ACT_KINDS = Object.freeze({
   // shop's quality, `f` the hall's band and `g` its hall, which the judge ties to the seat's building
   spellBuy: money(
     ['spells'],
-    (a) => whole(a?.s, -1_000_000, 1_000_000) && whole(a.q, 0, QUALITY_MAX) && band(a.f) && (a.g === undefined || hallWord(a.g)),
+    (a) =>
+      whole(a?.s, -1_000_000, 1_000_000) &&
+      whole(a.q, 0, QUALITY_MAX) &&
+      band(a.f) &&
+      (a.g === undefined || hallWord(a.g)),
     ACT_FRAME_MAX,
   ),
   spellMake: money(

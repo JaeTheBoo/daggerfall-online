@@ -495,7 +495,7 @@ export class SpellMakerWindow {
     this.onClose = onClose;
     /** @type {(() => number) | null} CHAP3c: the hall's chapter's price factor, the host's (none offline) */
     this.priceFactor = priceFactor;
-    this.hall = hall;   // the hall's key, which the realm ties to the building the act is asked in
+    this.hall = hall; // the hall's key, which the realm ties to the building the act is asked in
     this.done = false;
     this.isChoiceWindow = true;
     this.iconPicker = null;

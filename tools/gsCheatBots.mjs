@@ -427,7 +427,19 @@ async function makeupTries({ io, id, relay, WS, name, prof = null }) {
     // a spell no shop sells, a made number past its spinner (the top base magnitude at 200), an entry the book lacks
     for (const [n, k, a] of /** @type {const} */ ([
       [6, 'spellBuy', { s: 4321, q: 0, f: 1, i: randomBytes(8).toString('hex') }],
-      [7, 'spellMake', { e: [[4, 0, 1, 1, 1, 1, 1, 1, 1, 200, 1, 1, 1]], r: 2, l: 0, m: 'Too Much', c: 5, f: 1, i: randomBytes(8).toString('hex') }],
+      [
+        7,
+        'spellMake',
+        {
+          e: [[4, 0, 1, 1, 1, 1, 1, 1, 1, 200, 1, 1, 1]],
+          r: 2,
+          l: 0,
+          m: 'Too Much',
+          c: 5,
+          f: 1,
+          i: randomBytes(8).toString('hex'),
+        },
+      ],
       [8, 'spellEdit', { x: 9999, m: 'Mine' }],
     ])) {
       h.link.send({ t: 'do', n, k, a });
