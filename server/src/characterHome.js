@@ -49,6 +49,8 @@ import {
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
+import { askStock, stockAsksOf } from './homeStock.js';
+import { stockFrameOk } from '../../src/net/realm/stockBook.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -932,8 +934,26 @@ export class Character {
           if ((await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it) }))?.ok) granted.add(a.it.uid);
         }
       }
+      // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js)
+      const seat = seatFor(h.owned.rooms ?? [], 'building');
+      const wants = seat ? stockAsksOf(m.as ?? [], held, book, this.arrived) : [];
+      const got = wants.length ? ((await askStock(this.env, { id: h.id, seat, take: wants.map((w) => w.ask) }))?.got ?? null) : null;
+      /** @type {Set<string>} */
+      const stocked = new Set();
+      for (const [n, w] of wants.entries()) {
+        if (!Array.isArray(got) || got[n] !== true) continue;
+        const k = w.ask.s;
+        if (k) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + (w.ask.n ?? 0) } });
+        else stocked.add(w.i);
+      }
+      // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
+      const waits = new Set(wants.length && !Array.isArray(got) && !log ? wants.map((w) => w.i) : []);
       for (const a of m.as ?? []) {
-        const v = arrivalVerdict(book, a, { held, granted, lawful: lawfulItem, mint: mintItemId, log });
+        if (waits.has(a.i)) {
+          rs.push({ i: a.i, no: 'wait' });
+          continue;
+        }
+        const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log });
         book = v.book;
         const said = v.no ?? v.why;
         if (said) {
@@ -972,6 +992,31 @@ export class Character {
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us });
       if (moved) await this._arm();
     });
+  }
+
+  /**
+   * The stock of the building the character stands in (stockBook.js). The page names the lists; the home names the
+   * seat, the character and its level; the game server's stock answers each list as it stands now. Nothing of the
+   * home's changes, so it waits behind no save. Answers `rolled`.
+   * @param {any} ws @param {any} m
+   */
+  async _roll(ws, m) {
+    await this._ready();
+    const h = this.held;
+    const q = Number.isSafeInteger(m.q) ? m.q : null;
+    const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'rolled', q, ok: false, why });
+    if (!h?.owned || !saidHello(ws)) return no('hello');
+    if (claimModeNow(this.env) === 'off') return no('off');
+    if (!stockFrameOk(m)) return no('shape');
+    if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
+    if (!this.gains.take()) return no('busy');
+    // the building is the relay's word, never the page's: until the relay told one, the page asks again
+    const seat = seatFor(h.owned.rooms ?? [], 'building');
+    if (!seat) return no('seat');
+    const lv = this._fieldsOf(h).level;
+    const out = await askStock(this.env, { id: h.id, seat, lv: Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, g: m.g === 'female' ? 'female' : 'male', asks: m.s });
+    if (!Array.isArray(out?.lists)) return no('stock');
+    return this._tellOne(ws, { t: 'rolled', q, ok: true, seat, ls: out.lists });
   }
 
   /**
@@ -1122,6 +1167,7 @@ export class Character {
     if (m.t === 'do') return this._do(ws, m, raw);
     if (m.t === 'gain') return this._gain(ws, m);
     if (m.t === 'pack') return this._pack(ws, m);
+    if (m.t === 'roll') return this._roll(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {

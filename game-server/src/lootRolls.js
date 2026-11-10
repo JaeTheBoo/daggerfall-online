@@ -75,6 +75,21 @@ export function lootReady({ arena2 = process.env.ARENA2_PATH ?? '' } = {}) {
 }
 
 /**
+ * The page's loot hooks and the books' prices alone, for a thread that reads the magic tables its own way
+ * (magicFiles.js): a judge's, which rolls a place's stock (stockRolls.js).
+ * @param {{ arena2?: string }} [opts]
+ */
+export async function stockReady({ arena2 = process.env.ARENA2_PATH ?? '' } = {}) {
+  if (!installed) {
+    installed = true;
+    installSmithing();
+    installHealingSupply();
+    installRestItemLoot();
+  }
+  await loadBookPrices(gameFiles(arena2)).catch(() => 0);
+}
+
+/**
  * Runs `fn` as an online page: `location` reads `?online`, and the sigils are awake at `renown` (null while the page
  * knows none). Both are put back after, whatever `fn` does.
  * @template T @param {() => T} fn @param {number|null} [renown]

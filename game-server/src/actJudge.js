@@ -7,6 +7,8 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX } from '../../src/net/realm/actKinds.js';
 import { createActPool, BUSY } from './actPool.js';
 import { chapterPullFromEnv } from './chapterPull.js';
+import { STOCK_PATH, STOCK_BODY_MAX } from '../../src/net/realm/stockBook.js';
+import { createStock } from './stock.js';
 
 /** The one address the judge listens on: its key is all that stands before it. */
 export const JUDGE_HOST = '127.0.0.1';
@@ -67,11 +69,27 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
   if (typeof key !== 'string' || !KEY_SHAPE.test(key)) throw new Error('GS_JUDGE_KEY must be at least 32 characters, none of them a space');
   const keyOk = keyCheck(key);
   const pool = createActPool({ count: workers, arena2, log, ...pooled });
+  // the places' stock, rolled on the same threads and kept here (stock.js)
+  const stock = createStock({ run: (bytes) => pool.run(bytes) });
+  const stocked = (req, res) =>
+    readBody(req, STOCK_BODY_MAX)
+      .then(async (bytes) => {
+        let m = null;
+        try {
+          m = bytes ? JSON.parse(Buffer.from(bytes).toString('utf8')) : null;
+        } catch {
+          m = null;
+        }
+        const a = bytes ? await stock.ask(m) : SIZE;
+        return res.writeHead(a.status, { 'content-type': 'application/json' }).end(JSON.stringify(a.body));
+      })
+      .catch(() => res.destroy());
   const said = (a) => {
     if (!a.body.ok) log(`judge: ${a.k ?? '?'} for ${a.id ?? '-'}: ${a.refused ? 'refused' : a.body.why}${a.note ? ` (${a.note})` : ''}`);
   };
   const server = createServer({ requestTimeout: REQUEST_MS, headersTimeout: REQUEST_MS }, (req, res) => {
     const path = (req.url ?? '').split('?', 1)[0];
+    if (req.method === 'POST' && path === STOCK_PATH && keyOk(req.headers[JUDGE_KEY_HEADER])) return stocked(req, res);
     if (req.method !== 'POST' || path !== JUDGE_PATH || !keyOk(req.headers[JUDGE_KEY_HEADER])) return shut(res, 404);
     const length = req.headers['content-length'];
     if (length !== undefined && !(Number(length) <= bodyMax)) {

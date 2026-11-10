@@ -1,0 +1,55 @@
+// A place's stock (src/net/realm/stockBook.js): the shapes a page and a home may send, and a list that gives each
+// piece up once.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { WEAPONS } from '../../src/characters/weapons.js';
+import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
+import { stockSourceOk, stockFrameOk, stockKey, stockEntry, stockShown, stockTake, stockAskOf, stockAskOk, STOCK_ASKS_MAX } from '../../src/net/realm/stockBook.js';
+
+const sword = (more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1, ...more });
+const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: ARROW_TEMPLATE, stackCount: n });
+
+test('stock book: a source and a frame are held to their shape', () => {
+  const shelf = { k: 'shelf', i: 0, bt: 9, ql: 12 };
+  const house = { k: 'house', i: 3, bt: 17, r: 12 };
+  const cases = /** @type {[any, boolean][]} */ ([
+    [shelf, true],
+    [house, true],
+    [{ ...shelf, ql: 21 }, false],
+    [{ ...shelf, ql: undefined }, false],
+    [{ ...shelf, r: 2 }, false],
+    [{ ...house, ql: 5 }, false],
+    [{ ...house, i: 96 }, false],
+    [{ ...shelf, k: 'pile' }, false],
+    [{ ...shelf, bt: -1 }, false],
+    [null, false],
+  ]);
+  for (const [s, want] of cases) assert.equal(stockSourceOk(s), want, JSON.stringify(s));
+  assert.equal(stockFrameOk({ t: 'roll', q: 1, s: [shelf, house], g: 'female' }), true);
+  assert.equal(stockFrameOk({ t: 'roll', q: 1, s: [] }), false);
+  assert.equal(stockFrameOk({ t: 'roll', q: 1, s: Array(STOCK_ASKS_MAX + 1).fill(shelf) }), false);
+  assert.equal(stockFrameOk({ t: 'roll', q: 1, s: [shelf], g: 'other' }), false);
+  assert.equal(stockKey('interior:m1.2', 77, shelf), 'shelf|interior:m1.2|0|77');
+});
+
+test('stock book: a list gives a piece up once, a stack by its count, and a piece that never sells out always', () => {
+  const blade = sword();
+  const other = sword({ material: 7 });
+  const e = stockEntry([blade, arrows(20), arrows(5), other, { ...arrows(40), material: 3 }], (_, i) => i === 4);
+  assert.deepEqual([stockAskOk(stockAskOf(blade)), stockAskOk(stockAskOf(arrows(3), 3)), stockAskOk({ p: 'x', n: 1 }), stockAskOk({ s: 'x' })], [true, true, false, false]);
+  // a single piece: once, and never one the list does not hold
+  assert.deepEqual([stockTake(e, stockAskOf(blade)), stockTake(e, stockAskOf(blade)), stockTake(e, stockAskOf(sword({ material: 9 })))], [true, false, false]);
+  // the page's own marks do not change which piece it is
+  assert.equal(stockTake(e, stockAskOf({ ...other, counterBought: true, counterPaid: 40, stolen: true })), true);
+  // a stack: over its pieces, never more than is left, and nothing taken when it does not all fit
+  assert.deepEqual([stockTake(e, stockAskOf(arrows(1), 22)), stockTake(e, stockAskOf(arrows(1), 4)), stockTake(e, stockAskOf(arrows(1), 3))], [true, false, true]);
+  assert.deepEqual(e.left.slice(0, 4), [0, 0, 0, 0]);
+  // what never sells out is given again and again, and shown whole
+  const endless = { ...arrows(1), material: 3 };
+  assert.deepEqual([stockTake(e, stockAskOf(endless, 500)), stockTake(e, stockAskOf(endless, 500))], [true, true]);
+  assert.deepEqual(stockShown(e), [{ ...arrows(40), material: 3 }]);
+  // a stack partly taken is shown with what is left
+  const f = stockEntry([arrows(20)]);
+  stockTake(f, stockAskOf(arrows(1), 8));
+  assert.deepEqual(stockShown(f), [arrows(12)]);
+});

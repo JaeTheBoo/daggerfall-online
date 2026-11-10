@@ -1,0 +1,65 @@
+// One list of a place's stock, rolled on a judge's thread (actWorker.js) with the game's own code: a shop's shelf or a
+// house's container, as an online page stocks it, on dice seeded by the list's name. The building's type is the
+// files' own where the judge can read it (judgePlaces.js), else the one the page named. Luck is the room's 50, as a
+// dungeon's shared roll reads it.
+import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt } from '../../src/systems/shopStock.js';
+import { raiseContainerLootSpawned } from '../../src/systems/containerLoot.js';
+import { LOOT_CONTAINER_TYPES } from '../../src/systems/sceneCache.js';
+import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
+import { seededRolls } from '../../src/systems/seededRolls.js';
+import { actPlaceOf } from '../../src/systems/actPlace.js';
+import { stockSourceOk, STOCK_LIST_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
+import { asOnlinePage } from './lootRolls.js';
+
+const STOCK_LUCK = 50;
+const SHAPE = Object.freeze({ ok: false, why: 'shape' });
+const FAILED = Object.freeze({ ok: false, why: 'error' });
+
+/** `fn` run with every stray draw on `rolls`, so a list's roll is its name's alone. */
+function withDice(rolls, fn) {
+  const was = Math.random;
+  Math.random = rolls;
+  try {
+    return fn();
+  } finally {
+    Math.random = was;
+  }
+}
+
+/** Whether a shelf's piece never sells out: the bag, the kits, rations and picks, and a General Store's arrows. */
+const neverOut = (type, s) => (it) => isEndlessStock(it) || (s.k === 'shelf' && s.i === 0 && endlessArrowsAt(type) && it?.group === 'Weapons' && it.templateIndex === ARROW_TEMPLATE);
+
+/**
+ * The list `m` names: `{ key, seat, s, lv, g }`, the source `s` as the page named it, the character's level and
+ * gender as its home holds them. Answers the pieces and which of them never sell out.
+ * @param {any} m
+ */
+export function rollStock(m) {
+  const rolls = seededRolls(`stock|${m.key}`);
+  const place = actPlaceOf({ at: m.seat });
+  const type = (place ? place.building?.type : null) ?? m.s.bt;
+  const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
+  const items = asOnlinePage(() =>
+    withDice(rolls, () => {
+      const shelf = m.s.k === 'shelf';
+      const made = shelf
+        ? stockShopShelf({ buildingType: type, quality: m.s.ql }, sheet, { rolls, shelfIndex: m.s.i })
+        : stockHouseContainer({ buildingType: type, record: m.s.r }, sheet, { rolls, contRand: () => Math.floor(rolls() * 0x7fff) });
+      const containerType = shelf ? LOOT_CONTAINER_TYPES.ShopShelves : LOOT_CONTAINER_TYPES.HouseContainers;
+      return raiseContainerLootSpawned({ containerType, items: made, buildingType: type, quality: m.s.ql, luck: STOCK_LUCK, rolls });
+    }),
+  );
+  const list = items.slice(0, STOCK_LIST_MAX);
+  return { items: list, endless: list.map(neverOut(type, m.s)) };
+}
+
+/** The answer to a roll's body, as a judge's thread answers an act's. @param {any} m */
+export function stockRolledBody(m) {
+  const said = { k: STOCK_ROLL_KIND, id: '-' };
+  if (typeof m?.key !== 'string' || typeof m.seat !== 'string' || !stockSourceOk(m.s)) return { status: 400, body: SHAPE, ...said };
+  try {
+    return { status: 200, body: { ok: true, ...rollStock(m) }, ...said };
+  } catch (e) {
+    return { status: 500, body: FAILED, ...said, note: e?.name ?? 'Error' };
+  }
+}

@@ -14,7 +14,9 @@ import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/ac
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { forgiveLoans, foldEmpireAccounts, callInEmpireDebt, settleOverdueLoan, calculateMaxBankLoan, hasLoan } from '../../src/systems/banking.js';
 import { accountsOf, bankPurseOf } from '../../src/systems/bankActs.js';
-import { asOnlinePage } from './lootRolls.js';
+import { asOnlinePage, stockReady } from './lootRolls.js';
+import { stockRolledBody } from './stockRolls.js';
+import { STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
 import { runActRule } from '../../src/systems/realmActRules.js';
 import { snapshotPlayer, SAVE_VERSION } from '../../src/systems/save/save.js';
 import { crossLeveling, crossDeeds } from '../../src/systems/realmCustoms.js';
@@ -127,6 +129,8 @@ export async function judgeSetup({ arena2 = null } = {}) {
   const spellsByIndex = (await magicFiles({ arena2 }))?.spellsByIndex ?? null;
   setShopSky(() => skyClassicMinutes(Date.now()));
   const places = judgePlacesSetup({ arena2 });
+  // a place's stock is rolled with the page's loot hooks and the books' prices (stockRolls.js)
+  if (arena2) await stockReady({ arena2 });
   return { spellsByIndex, places };
 }
 
@@ -162,6 +166,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   } catch {
     m = null;
   }
+  // a place's stock, which reads no save
+  if (record(m) && m.k === STOCK_ROLL_KIND && m.save === undefined) return stockRolledBody(m);
   if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
   const k = kindOf(m.k);
   const id = idOf(m.id);

@@ -1,0 +1,123 @@
+// @ts-check
+// A place's stock. What a shop's shelf or a house's container holds today is rolled by the game server, once for
+// everyone, and a piece leaves it once. A page asks its home for the lists of the building it stands in. The home
+// adds what only it knows (the seat, the character and its level) and asks the game server's stock
+// (game-server/src/stock.js), which keeps each list and what was taken from it until its day ends. A piece that
+// arrives in a pack is the character's once the stock gives it up (server/src/homeStock.js).
+import { stacks, stackKeyOf, printOf, countOf } from './pieceBook.js';
+
+/** The path the stock answers on, beside the judge's and under the judge's key (actKinds.js JUDGE_PATH). */
+export const STOCK_PATH = '/v1/stock';
+/** The kind a roll names on a judge's thread (game-server/src/stockRolls.js). */
+export const STOCK_ROLL_KIND = 'stock';
+/** The longest body the stock reads, and how long a home waits for its answer. */
+export const STOCK_BODY_MAX = 8192;
+export const STOCK_WAIT_MS = 4000;
+/** The sources one frame may ask, and the most pieces one list holds. */
+export const STOCK_ASKS_MAX = 24;
+export const STOCK_LIST_MAX = 128;
+/** The asks and the takes a home sends the stock in a minute for one character. */
+export const STOCKS_PER_MINUTE = 240;
+/** A building type as the game numbers them, and a shop's quality. */
+const TYPE_MOST = 255;
+const QUALITY_MOST = 20;
+
+/** Each kind of stock, and how many of it one building may hold. */
+export const STOCK_KINDS = Object.freeze({
+  shelf: Object.freeze({ most: 24 }),
+  house: Object.freeze({ most: 96 }),
+});
+
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const whole = (/** @type {unknown} */ v, /** @type {number} */ lo, /** @type {number} */ hi) =>
+  Number.isSafeInteger(v) && /** @type {number} */ (v) >= lo && /** @type {number} */ (v) <= hi;
+
+/**
+ * A source as a page names it: its kind `k`, its place among the building's own (`i`), the building's type (`bt`),
+ * and a shelf's shop quality (`ql`) or a container's model record (`r`).
+ * @param {any} s
+ */
+export function stockSourceOk(s) {
+  if (!record(s) || typeof s.k !== 'string' || !Object.hasOwn(STOCK_KINDS, s.k)) return false;
+  const kind = STOCK_KINDS[/** @type {keyof typeof STOCK_KINDS} */ (s.k)];
+  if (!whole(s.i, 0, kind.most - 1) || !whole(s.bt, 0, TYPE_MOST)) return false;
+  return s.k === 'shelf' ? whole(s.ql, 1, QUALITY_MOST) && s.r === undefined : whole(s.r, 0, 99) && s.ql === undefined;
+}
+
+/** A page's frame that asks for stock: `{ t: 'roll', q, s: [source, ...], g? }`, `g` the character's gender. @param {any} m */
+export const stockFrameOk = (m) =>
+  m?.t === 'roll' &&
+  Number.isSafeInteger(m.q) &&
+  Array.isArray(m.s) &&
+  m.s.length > 0 &&
+  m.s.length <= STOCK_ASKS_MAX &&
+  (m.g === undefined || m.g === 'male' || m.g === 'female') &&
+  m.s.every(stockSourceOk);
+
+/** The name of one list: its kind and place in the building at `seat`, on the stock's day `day`. @param {string} seat @param {number} day @param {any} s */
+export const stockKey = (seat, day, s) => `${s.k}|${seat}|${s.i}|${day}`;
+
+/**
+ * A list as the stock keeps it: its pieces as rolled, how many of each are left, which never sell out, and each
+ * piece's print or stack kind, by which a take finds it.
+ * @param {any[]} items @param {(it: any, i: number) => boolean} [endless]
+ */
+export function stockEntry(items, endless = () => false) {
+  const list = items.slice(0, STOCK_LIST_MAX);
+  return {
+    items: list,
+    left: list.map(countOf),
+    endless: list.map((it, i) => !!endless(it, i)),
+    prints: list.map((it) => (stacks(it) ? null : printOf(it))),
+    kinds: list.map((it) => (stacks(it) ? stackKeyOf(it) : null)),
+  };
+}
+/** @typedef {ReturnType<typeof stockEntry>} StockEntry */
+
+/** What is left of a list, to show: each piece with the count it has left, a taken one left out. @param {StockEntry} e */
+export function stockShown(e) {
+  const out = [];
+  for (const [i, it] of e.items.entries()) {
+    if (e.left[i] <= 0) continue;
+    out.push(e.kinds[i] !== null && e.left[i] !== countOf(it) ? { ...it, stackCount: e.left[i] } : it);
+  }
+  return out;
+}
+
+/**
+ * What a home asks the stock to give up: a single piece by its print (`p`), or `n` of a stack kind (`s`).
+ * @param {any} it the piece as it arrived @param {number} [n]
+ */
+export const stockAskOf = (it, n) => (stacks(it) ? { s: stackKeyOf(it), n: n ?? countOf(it) } : { p: printOf(it) });
+
+/** Whether `a` is an ask a list can be searched for. @param {any} a */
+export const stockAskOk = (a) =>
+  record(a) &&
+  (typeof a.p === 'string'
+    ? a.s === undefined && a.n === undefined
+    : typeof a.s === 'string' && whole(a.n, 1, 1_000_000));
+
+/**
+ * Takes `ask` out of the list, or answers false and takes nothing: a single piece that is left, or the whole count
+ * of a stack kind over the pieces of it. A piece that never sells out stays as it was.
+ * @param {StockEntry} e @param {{ p?: string, s?: string, n?: number }} ask
+ */
+export function stockTake(e, ask) {
+  if (typeof ask.p === 'string') {
+    const i = e.prints.findIndex((p, at) => p === ask.p && e.left[at] > 0);
+    if (i < 0) return false;
+    if (!e.endless[i]) e.left[i] = 0;
+    return true;
+  }
+  const at = e.kinds.flatMap((k, i) => (k === ask.s && e.left[i] > 0 ? [i] : []));
+  let need = ask.n ?? 0;
+  if (!(need > 0) || !at.length) return false;
+  if (at.some((i) => e.endless[i])) return true;
+  if (at.reduce((n, i) => n + e.left[i], 0) < need) return false;
+  for (const i of at) {
+    const took = Math.min(need, e.left[i]);
+    e.left[i] -= took;
+    need -= took;
+  }
+  return true;
+}

@@ -180,10 +180,10 @@ export const packFrameOk = (m) => {
  * answers `uid`, accepted under that id, or `has`. A stacking kind says how many the page holds (`n`) and answers
  * `most`, how many the home allows. `no` is a refusal's reason; `why` an unchecked kind let in under `log`.
  * @param {PieceBook | null} book @param {{ i: string, k: string, it: any, n?: number }} a
- * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean }} at
+ * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, stocked?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean }} at
  * @returns {{ book: PieceBook | null, uid?: string, most?: number, has?: true, no?: string, why?: string }}
  */
-export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, mint, log = false }) {
+export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = new Set(), lawful, mint, log = false }) {
   const b = pieceBookOf(book) ?? {};
   const done = () => pieceBookOf(b);
   const kind = Object.hasOwn(PIECE_KINDS, a.k) ? PIECE_KINDS[a.k] : null;
@@ -228,7 +228,8 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, min
     );
     return { book: done(), uid: /** @type {string} */ (uid), ...(away[1] !== print ? { why: 'changed' } : {}) };
   }
-  const proved = !!uid && granted.has(uid);
+  // its giver's home gave it up, or a place's stock did (stockBook.js): the arrival is named by its ask
+  const proved = (!!uid && granted.has(uid)) || stocked.has(a.i);
   if (!open(proved)) return { book: done(), no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
   const id = uid ?? mint();
   b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([id, print])].slice(-ACCEPTED_MAX);

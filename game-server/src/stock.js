@@ -1,0 +1,79 @@
+// The stock of the realm's places (src/net/realm/stockBook.js), kept in memory on the judge's main thread. A list is
+// rolled once, on a judge's thread (stockRolls.js), the first time a home asks for it, and it is the same list for
+// every character until the sky's day ends. A piece leaves a list once, whoever takes it. Nothing is written: a
+// server that starts again stocks every place anew, as a new day does.
+import { TextEncoder } from 'node:util';
+import { skyClassicMinutes } from '../../src/net/skyLaw.js';
+import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, STOCK_ASKS_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
+
+/** The buildings whose lists are kept, the ones asked longest ago let go first. */
+export const STOCK_SEATS_MAX = 4000;
+const DAY_MINUTES = 1440;
+/** A building's seat as the relay keys it (server/src/homeSeats.js). */
+const SEAT_RE = /^interior:[\w.:~-]{1,160}$/;
+const SHAPE = Object.freeze({ status: 400, body: Object.freeze({ ok: false, why: 'shape' }) });
+const encoder = new TextEncoder();
+
+/**
+ * The stock over `run`, which answers a roll's body on a judge's thread (actPool.js run). `ask(m)` answers one
+ * request of a home: `{ seat, lv, g, asks }` the lists it asks to see, or `{ seat, take }` the pieces it asks the
+ * building's lists to give up.
+ * @param {{ run: (bytes: Uint8Array) => Promise<any>, clock?: () => number, seatsMax?: number }} deps
+ */
+export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX }) {
+  /** seat -> its lists by name, each `{ day, entry }` once rolled and `{ day, rolling }` until then. @type {Map<string, Map<string, any>>} */
+  const seats = new Map();
+  const dayNow = () => Math.floor(skyClassicMinutes(clock()) / DAY_MINUTES);
+
+  /** The seat's lists, yesterday's and today's, the seat marked as the newest asked. */
+  const listsOf = (/** @type {string} */ seat, /** @type {number} */ day) => {
+    const lists = seats.get(seat) ?? new Map();
+    seats.delete(seat);
+    for (const [key, list] of lists) if (list.day < day - 1) lists.delete(key);
+    seats.set(seat, lists);
+    while (seats.size > seatsMax) seats.delete(/** @type {string} */ (seats.keys().next().value));
+    return lists;
+  };
+
+  /** The list `s` names at `seat` today, rolled if nobody asked for it yet; null when the roll failed. */
+  const listOf = async (/** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists) => {
+    const key = stockKey(m.seat, day, s);
+    const had = lists.get(key);
+    if (had) return had.entry ?? had.rolling;
+    const rolling = run(encoder.encode(JSON.stringify({ k: STOCK_ROLL_KIND, key, seat: m.seat, s, lv: m.lv, g: m.g }))).then(
+      (a) => {
+        const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true) : null;
+        if (entry) lists.set(key, { day, entry });
+        else lists.delete(key);
+        return entry;
+      },
+      () => {
+        lists.delete(key);
+        return null;
+      },
+    );
+    lists.set(key, { day, rolling });
+    return rolling;
+  };
+
+  return {
+    /** @param {any} m */
+    async ask(m) {
+      if (typeof m?.seat !== 'string' || !SEAT_RE.test(m.seat)) return SHAPE;
+      const day = dayNow();
+      const lists = listsOf(m.seat, day);
+      if (Array.isArray(m.take)) {
+        if (!m.take.length || m.take.length > STOCK_ASKS_MAX || !m.take.every(stockAskOk)) return SHAPE;
+        // the newest lists first: a piece bought as the day turned is still yesterday's
+        const rolled = [...lists.values()].filter((l) => l.entry).sort((a, b) => b.day - a.day);
+        const got = m.take.map((/** @type {any} */ t) => rolled.some((l) => stockTake(l.entry, t)));
+        return { status: 200, body: { ok: true, got } };
+      }
+      if (!Array.isArray(m.asks) || !m.asks.length || m.asks.length > STOCK_ASKS_MAX || !m.asks.every(stockSourceOk)) return SHAPE;
+      const found = await Promise.all(m.asks.map((/** @type {any} */ s) => listOf(m, s, day, lists)));
+      return { status: 200, body: { ok: true, day, lists: found.map((e) => (e ? stockShown(e) : null)) } };
+    },
+    /** How many buildings and lists are kept, for the log. */
+    size: () => ({ seats: seats.size, lists: [...seats.values()].reduce((n, l) => n + l.size, 0) }),
+  };
+}
