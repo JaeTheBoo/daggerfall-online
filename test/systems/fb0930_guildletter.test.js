@@ -144,7 +144,7 @@ test('GUILD-LETTER one letter: the realm\'s maker, which the Worker bundles, is 
 
 test('GUILD-LETTER the host: the world\'s guild wallet weighs a withdrawal by the real carried weight against the real max encumbrance, and writes the realm\'s letter at the front of the pack or the coins (mutants: the weight unread; the ceiling unread; the host pays coins)', () => {
   const w = src('src/scenes/world.js');
-  assert.match(w, /credit: \(n, \{ letter = false \} = \{\}\) => \{ if \(letter\) \(playerEntity\.items \?\?= \[\]\)\.unshift\(realmLetterOfCredit\(n\)\); else addGold\(playerEntity, n\); \},/);
+  assert.match(w, /credit: \(n, \{ letter = false \} = \{\}\) => \{ if \(letter\) \(playerEntity\.items \?\?= \[\]\)\.unshift\(realmLetterOfCredit\(n\)\); else addGold\(playerEntity, n, 'told'\); \},/);
   assert.match(w, /paper: \(n\) => sellProceeds\(n, \{ carriedWeightKg: carriedWeight\(playerEntity\), maxEncumbranceKg: entityMaxEncumbrance\(playerEntity\) \}\)\.kind === 'letterOfCredit',/);
 });
 

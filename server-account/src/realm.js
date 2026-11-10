@@ -1033,17 +1033,16 @@ export async function planCheckpoint(
       ),
     mustChange(db),
     ...v.steps,
-    // a home's flags (claimBook.js): the rules its gains met since its last commit, filed with the row's move
-    ...(flags
-      ? [
-          db
-            .prepare('INSERT INTO claim_flags (player, char_id, seq, at, detail) VALUES (?, ?, ?, ?, ?)')
-            .bind(playerId, id, at.seq, nowS, JSON.stringify(flags)),
-        ]
-      : []),
     // SEA-SEASON (seaSeason.js): a clean checkpoint's season figures - after the verdict's write, so a hold it lays counts
     ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),
   ];
+  // a home's flags (claimBook.js): the rules its gains met since its last commit, filed with the row's move
+  if (flags)
+    steps.push(
+      db
+        .prepare('INSERT INTO claim_flags (player, char_id, seq, at, detail) VALUES (?, ?, ?, ?, ?)')
+        .bind(playerId, id, at.seq, nowS, JSON.stringify(flags)),
+    );
   return { steps, key, row, v, at };
 }
 
