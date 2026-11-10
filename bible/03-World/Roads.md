@@ -39,9 +39,11 @@ on the travel map and in the Overworld.
   ground has no street leads its roads to its main building's door: the place's own (its temple, its tavern, its manor
   house), else its largest house with a door. The doors are DFU's static doors, read off the place's blocks with exact
   arithmetic. Once the roads are joined, the nearest of them runs on to the tile in front of the nearest door, within
-  `WAY_IN.door` (60). That tile is the first open one along the door's normal past the tile under it, a house's tile and
-  a flat or a model at the door (its steps, its lamp), within `WAY_DOOR.out` (2). The way goes round the houses, never across a flat, a model or a field's crops, and never
-  under the door: a road's paved two tiles wide, a track's one dirt tile. A place with no road keeps none.
+  `WAY_IN.door` (60).
+- **The door's front tile** is the first open one along its normal past the tile under it, a house's tile and a flat or
+  a model at the door (its steps, its lamp), within `WAY_DOOR.out` (2). The way goes round the houses, never across a
+  flat, a model or a field's crops, and never under the door: a road's paved two tiles wide, a track's one dirt tile. A
+  place with no road keeps none.
 - **The map** draws the network as lines on the travel map.
 - **Cut into the land.** With Landforms on, roads and rivers are graded and cut in (`Landforms.md`).
 - **Clear roadsides** (`src/world/road/roadVerge.js`). Every placer of the wild's flats and trees asks whether the
