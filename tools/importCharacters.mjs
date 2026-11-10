@@ -6,9 +6,10 @@
 //
 //   node tools/importCharacters.mjs --src <dir> --out <file>
 //
-// <dir> holds `accounts.sqlite` (the account database), `objects.sqlite` (the object store's index) and `blobs/`
-// (its objects), as a snapshot of the service's state lays them out. Prints one line of counts as JSON.
-import { copyFileSync, readFileSync, rmSync, statSync } from 'node:fs';
+// <dir> holds `accounts.sqlite` (the account database) and the saved objects, in either of two layouts: as the
+// service keeps them on disk (`objects.sqlite`, the store's index, and `blobs/`), or as files under their own keys
+// (`objects/<key>`, what a copy taken from Cloudflare holds). Prints one line of counts as JSON.
+import { copyFileSync, existsSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
@@ -49,19 +50,28 @@ export function importCharacters({ src, out, log = () => {} }) {
   const db = new DatabaseSync(out);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');
   characterTables(db);
-  const objects = new DatabaseSync(join(src, 'objects.sqlite'), { readOnly: true });
-  const blobOf = objects.prepare('SELECT blob_id FROM _mf_objects WHERE key = ?');
+  // the saved objects: by the store's index where there is one, else as files under their keys
+  const objects = existsSync(join(src, 'objects.sqlite')) ? new DatabaseSync(join(src, 'objects.sqlite'), { readOnly: true }) : null;
+  const blobOf = objects?.prepare('SELECT blob_id FROM _mf_objects WHERE key = ?') ?? null;
+  const fileOf = (/** @type {string} */ key) => {
+    if (blobOf) {
+      const blob = blobOf.get(key)?.blob_id;
+      return blob ? join(src, 'blobs', String(blob)) : null;
+    }
+    const file = key.includes('..') ? null : join(src, 'objects', ...key.split('/'));
+    return file && existsSync(file) ? file : null;
+  };
   const rows = db.prepare('SELECT id, player, seq, obj, dead_at, updated_at FROM realm_characters ORDER BY updated_at').all();
   const counts = { characters: rows.length, imported: 0, empty: 0, unread: 0, items: 0, stacks: 0, minted: 0, strays: 0, differ: 0, saveBytes: 0 };
   for (const c of rows) {
-    const blob = typeof c.obj === 'string' ? blobOf.get(c.obj)?.blob_id : null;
-    if (!blob) {
+    const file = typeof c.obj === 'string' ? fileOf(c.obj) : null;
+    if (!file) {
       counts.empty++;
       continue;
     }
     let save = null;
     try {
-      const bytes = readFileSync(join(src, 'blobs', String(blob)));
+      const bytes = readFileSync(file);
       counts.saveBytes += bytes.byteLength;
       save = openedSave(bytes);
     } catch {
@@ -87,7 +97,7 @@ export function importCharacters({ src, out, log = () => {} }) {
   const unique = db.prepare('SELECT COUNT(*) AS n, COUNT(DISTINCT uid) AS u FROM character_items').get();
   db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
   db.close();
-  objects.close();
+  objects?.close();
   return { ...counts, ids: Number(unique.n), idsUnique: Number(unique.u), outBytes: statSync(out).size, ms: Math.round(performance.now() - t0) };
 }
 
