@@ -135,7 +135,8 @@ and the page writes the answer before it shows anything (`SET_FIRST`).
 **The held gates.** Before the judge, the home asks the held clock. A raise needs more than 360 held minutes since the
 last raise. A session and a lesson share training's gate, 720 minutes since the last. A kept raise stamps its mark. A
 kept session or lesson stamps training's, adds 180 minutes for its three hours, and counts one more session (`ts`). A
-gate that is shut answers `soon`, with the waits. A session's and a lesson's roll is seeded by the home: an HMAC of the
+gate that is shut answers `soon`, with the waits. A kept journey moves the raise's and training's marks on by its
+minutes, so the gates count live time and nights alone. A session's and a lesson's roll is seeded by the home: an HMAC of the
 act, the character and `ts` under the vault's key (`server/src/homeActs.js` `seededArgs`), written over any seed the
 page sends. So waiting, moving a clock or practising rolls nothing again.
 
@@ -410,7 +411,8 @@ word.
 **A journey** (`src/systems/travel/journeyAct.js`, `06-Systems/Travel-Options.md`) takes any seat: a place room, or the
 world cell the relay told. The judge prices it from that seat, never the page's pixel. Each thread reads the places and
 the ground once off the game's files (`game-server/src/judgePlaces.js`). The judge answers the trip's minutes as `hm`,
-from 0 to 8,388,608; the home believes no answer past that. It adds them to the held clock as it keeps the gold. A wagon
+from 0 to 8,388,608; the home believes no answer past that. It adds them to the held clock as it keeps the gold, so
+loans and rooms count the trip, and moves the raise's and training's marks on by the same, so the gates do not. A wagon
 rider's `rp` is the home's alone: the page's is struck, and the hub's word sets it (`server/src/journeyRide.js`). A
 journey costs at most one internal ask of the hub, off the room tick.
 

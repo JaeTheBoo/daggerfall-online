@@ -160,12 +160,14 @@ export const heldTrained = (held) => ({
   ts: (held.ts ?? 0) + 1,
 });
 
-/** `held` after a journey the home kept: the trip's minutes pass, as they pass on the traveller's own clock.
- *  @param {Held} held @param {number} minutes @returns {Held} */
-export const heldJourneyed = (held, minutes) => ({
-  ...held,
-  minutes: held.minutes + Math.max(0, Math.floor(minutes) || 0),
-});
+/** `held` after a journey the home kept: the trip's minutes pass, as they pass on the traveller's own clock. The
+ *  raise's and training's marks move on with them, since a page names its own trip: the gates count live time and
+ *  nights alone. @param {Held} held @param {number} minutes @returns {Held} */
+export function heldJourneyed(held, minutes) {
+  const n = Math.max(0, Math.floor(minutes) || 0);
+  const on = (/** @type {number | null} */ mark) => (mark == null ? null : mark + n);
+  return { ...held, minutes: held.minutes + n, raise: on(held.raise), train: on(held.train) };
+}
 
 /** `held` after a raise: its mark, and nothing owed any more. @param {Held} held @returns {Held} */
 export function heldRaised(held) {

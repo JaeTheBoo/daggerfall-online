@@ -9,6 +9,8 @@ import {
   heldNight,
   heldTrained,
   heldRaised,
+  heldJourneyed,
+  heldGateOpen,
   heldWaits,
   nightHeldOpen,
   HELD_MINUTES_PER_REAL_MINUTE,
@@ -79,6 +81,22 @@ test('held clock: a raise opens past six held hours since the last', () => {
   assert.equal(heldWaits(at(HELD_RAISE_MINUTES + 1)).raise, 0);
   assert.equal(heldWaits(raised).raise, (HELD_RAISE_MINUTES + 1) * 5 - (raised.seconds % 5));
   assert.equal(heldWaits(heldNight(raised)).raise, 0, 'a night is eight hours: the next pass is open');
+});
+
+test("held clock: a journey's minutes pass, but the raise's and training's gates stand as they were; a night still opens them (mutants: the marks left behind)", () => {
+  const marked = heldRaised(heldTrained(heldTicked(newHeld(), 100)));
+  const far = heldJourneyed(marked, 6240);
+  assert.equal(far.minutes, marked.minutes + 6240, 'loans and rooms see the trip');
+  assert.deepEqual([far.raise, far.train], [marked.raise + 6240, marked.train + 6240]);
+  assert.deepEqual(heldWaits(far), heldWaits(marked));
+  for (const k of ['raise', 'train', 'lesson']) assert.equal(heldGateOpen(far, k), false, k);
+  assert.deepEqual(heldOf(far), far, 'the marks stay within the clock');
+  // a night and five live minutes open both, as with no journey
+  const slept = heldNight(heldTicked(far, 300));
+  assert.deepEqual([heldGateOpen(slept, 'raise'), heldGateOpen(slept, 'train')], [true, true]);
+  const fresh = heldJourneyed(newHeld(), 600);
+  assert.deepEqual([fresh.minutes, fresh.raise, fresh.train], [600, null, null], 'a mark never set stays unset');
+  assert.deepEqual(heldJourneyed(marked, -5), marked, 'no minutes, no move');
 });
 
 test('held clock: only a whole clock with marks within it is one', () => {
