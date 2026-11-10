@@ -9,7 +9,9 @@
 //   - the install: a look whose strips are all listed paints its archive's records and its own archive's, which stand
 //     by the class records' scale
 //   - the order: a layer drawn nearer by its order where layers meet (armour over the clothes it lies on, a cloak
-//     over the armour), never over what lies farther than that in front of it; on the torso armour by its cover; a
+//     over the armour), never over what lies farther than that in front of it; armour by its cover over what is
+//     worn under it, on the torso and wherever it lies over the bare body; a beast's tail under what is worn within
+//     its reach and under a drape from the side round to the back; a
 //     worn weapon over a cloak or a skirt wherever it lies over the body, never through it
 //   - the dye: a dyeable layer's grey laid on its dye's clothing ramp by brightness, its other colours kept; an
 //     armour's grey laid on its metal's ramp
@@ -24,7 +26,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { forgeLayerFile, layerPath, layersOf, layerCellOf, lookCell, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, layerPath, layersOf, layerCellOf, lookCell, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet, coverWeighs, TAIL_UNDER } from '../../../src/systems/studioArt/forgeLayers.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
@@ -191,13 +193,13 @@ test('FL10: an order weighs only on one part of the body, or a drape over what i
   // one part, the cuirass's order over the shirt poking 5 mm out of it; two parts, the sleeve in front stays
   const same = strips([['body', 30000, [10, 10, 10], 1], ['shirt', 29900, [120, 0, 0], 1], ['cuirass', 29950, [0, 0, 200], 1]]);
   assert.deepEqual(await top(same, ['shirt', 'cuirass']), [0, 0, 200, 255]);
-  const sleeve = strips([['body', 30000, [10, 10, 10], 1], ['shirt', 29900, [120, 0, 0], PART.armR], ['cuirass', 29950, [0, 0, 200], 1]]);
+  const sleeve = strips([['body', 29910, [10, 10, 10], PART.armR], ['shirt', 29900, [120, 0, 0], PART.armR], ['cuirass', 29950, [0, 0, 200], 1]]);
   assert.deepEqual(await top(sleeve, ['shirt', 'cuirass']), [120, 0, 0, 255], 'an arm against the side is drawn as it lies');
   assert.equal(ordersMeet(PART.weapon, 1), false);
   assert.equal(ordersMeet(PART.none, PART.armL), true, 'a strip naming no part weighs as before');
 });
 
-test('FL12: on the torso an armour piece is drawn over what is worn under it by its cover; never on a limb, nor over a layer of higher order', async () => {
+test('FL12: on the torso an armour piece is drawn over what is worn under it by its cover; on a limb only where it lies over the bare arm; never over a layer of higher order', async () => {
   const at = (part) => (d) => [d >> 8, d & 255, part, 255];
   const strips = (layers) => {
     const S = {};
@@ -214,10 +216,83 @@ test('FL12: on the torso an armour piece is drawn over what is worn under it by 
   assert.deepEqual(await top(sash, ['shirt', 'cuirass']), [0, 0, 200, 255], 'the cuirass over the sash');
   assert.deepEqual(await top(sash, ['cuirass', 'shirt']), [0, 0, 200, 255], 'whichever is laid first');
   assert.deepEqual(await top(sash, ['shirt', 'cuirass'], LAYERED), [120, 0, 0, 255], 'no cover: the order alone');
-  const arm = strips([['body', 30500, [10, 10, 10], PART.armL], ['shirt', 29600, [120, 0, 0], PART.armL], ['cuirass', 30000, [0, 0, 200], PART.armL]]);
-  assert.deepEqual(await top(arm, ['shirt', 'cuirass']), [120, 0, 0, 255], 'a sleeve on the arm is drawn as its order says');
+  // a forearm's armour behind the upper arm, its sleeve 4 cm in front: the bare arm is nearer, so the order alone
+  const arm = strips([['body', 29610, [10, 10, 10], PART.armL], ['shirt', 29600, [120, 0, 0], PART.armL], ['cuirass', 30000, [0, 0, 200], PART.armL]]);
+  assert.deepEqual(await top(arm, ['shirt', 'cuirass']), [120, 0, 0, 255], 'a sleeve on the arm in front is drawn as its order says');
   const cloak = strips([['body', 30500, [10, 10, 10], PART.torso], ['cloak', 29700, [0, 150, 0], PART.torso], ['cuirass', 30000, [0, 0, 200], PART.torso]]);
   assert.deepEqual(await top(cloak, ['cuirass', 'cloak']), [0, 150, 0, 255], 'what is worn over the armour stays over it');
+});
+
+test('FL14: armour lies over what is worn under it on every part it lies over the bare body on, the two parts the same or not; where the bare body is nearer, as it lies', async () => {
+  const at = (part) => (d) => [d >> 8, d & 255, part, 255];
+  const strips = (layers, body = 'male') => {
+    const S = {};
+    for (const [name, d, rgb, part] of layers) {
+      S[layerPath(body, name, 'idle')] = tinyStrip(1, () => [...rgb, 255]);
+      S[layerPath(body, name, 'idle', true)] = tinyStrip(1, () => at(part)(d));
+    }
+    return async (p) => S[p] ?? null;
+  };
+  const looks = { ...LAYERED, cover: { cuirass: 0.05 } };
+  const top = async (S, gear, L = looks, race) => [...(await composeFrame({ body: 'male', gear, weapon: 'none', race }, 'idle', 0, 0, [3, 3], [1, 2], S, L)).data.subarray(0, 4)];
+  const cuirass = [0, 0, 200, 255], shirt = [120, 0, 0, 255];
+  // a sleeve at the shoulder 1 cm out of the breastplate over the torso: the two name different parts on one spot
+  const seam = strips([['body', 30500, [10, 10, 10], PART.torso], ['shirt', 29900, [120, 0, 0], PART.armR], ['cuirass', 30000, [0, 0, 200], PART.torso]]);
+  assert.deepEqual(await top(seam, ['shirt', 'cuirass']), cuirass, 'the breastplate over the sleeve at the shoulder');
+  assert.deepEqual(await top(seam, ['cuirass', 'shirt']), cuirass, 'whichever is laid first');
+  // breeches on the thigh under a mail skirt cut from the hips; a shirt's long hem under the greaves
+  const thigh = strips([['body', 30500, [10, 10, 10], PART.legL], ['shirt', 29950, [120, 0, 0], PART.legL], ['cuirass', 30000, [0, 0, 200], PART.torso]]);
+  assert.deepEqual(await top(thigh, ['shirt', 'cuirass']), cuirass, 'the mail skirt over the breeches');
+  const hem = strips([['body', 30500, [10, 10, 10], PART.legL], ['shirt', 29950, [120, 0, 0], PART.torso], ['cuirass', 30000, [0, 0, 200], PART.legL]]);
+  assert.deepEqual(await top(hem, ['cuirass', 'shirt']), cuirass, 'the greaves over the hem');
+  // its cover on a limb, where it lies over the bare arm
+  const sleeve = strips([['body', 30500, [10, 10, 10], PART.armL], ['shirt', 29600, [120, 0, 0], PART.armL], ['cuirass', 30000, [0, 0, 200], PART.armL]]);
+  assert.deepEqual(await top(sleeve, ['shirt', 'cuirass']), cuirass, 'the vambrace over the sleeve under it');
+  // between the legs no body: a hem there lies under the mail skirt
+  const between = strips([['shirt', 29950, [120, 0, 0], PART.torso], ['cuirass', 30000, [0, 0, 200], PART.legL]]);
+  assert.deepEqual(await top(between, ['shirt', 'cuirass']), cuirass, 'no body there');
+  // a forearm crossing the breastplate: the bare arm is nearer than the armour, so its sleeve is drawn as it lies
+  const crossing = strips([['body', 29910, [10, 10, 10], PART.armR], ['shirt', 29900, [120, 0, 0], PART.armR], ['cuirass', 29950, [0, 0, 200], PART.torso]]);
+  assert.deepEqual(await top(crossing, ['shirt', 'cuirass']), shirt, 'the sleeve on the forearm in front');
+  assert.deepEqual(await top(crossing, ['cuirass', 'shirt']), shirt, 'whichever is laid first');
+  // no cover: the order alone, the parts apart
+  assert.deepEqual(await top(seam, ['shirt', 'cuirass'], LAYERED), shirt, 'no cover: depth alone');
+  // a beast's own body is the bare body it reads: the Khajiit's forearm in front
+  const beastLooks = { ...looks, bodies: { male: { ...LAYERED.bodies.male, layers: { ...LAYERED.bodies.male.layers, body_khajiit: ['idle'] } } } };
+  const beast = strips([['body_khajiit', 29910, [10, 10, 10], PART.armR], ['shirt', 29900, [120, 0, 0], PART.armR], ['cuirass', 29950, [0, 0, 200], PART.torso]]);
+  assert.deepEqual(await top(beast, ['shirt', 'cuirass'], beastLooks, 'khajiit'), shirt, 'the Khajiit\'s forearm in front');
+  assert.equal(coverWeighs(PART.armR, PART.torso, 29950, 29910), false);
+  assert.equal(coverWeighs(PART.torso, PART.armR, 30000, 30500), true);
+  assert.equal(coverWeighs(PART.torso, PART.torso, 30000, 29000), true, 'on the torso always');
+  assert.equal(coverWeighs(PART.torso, PART.drape, 30000, 30500), false, 'never over a drape');
+  assert.equal(coverWeighs(PART.torso, PART.hair, 30000, 30500), false, 'nor hair');
+});
+
+test('FL15: a beast\'s tail lies under what is worn on the body within TAIL_UNDER, and under a drape from the side round to the back; never under a sleeve', async () => {
+  const at = (part) => (d) => [d >> 8, d & 255, part, 255];
+  const strips = (layers) => {
+    const S = {};
+    for (const [name, d, rgb, part] of layers) {
+      S[layerPath('male', name, 'idle')] = tinyStrip(1, () => [...rgb, 255]);
+      S[layerPath('male', name, 'idle', true)] = tinyStrip(1, () => at(part)(d));
+    }
+    return async (p) => S[p] ?? null;
+  };
+  const looks = { ...LAYERED, bodies: { male: { ...LAYERED.bodies.male, layers: { ...LAYERED.bodies.male.layers, body_khajiit: ['idle'] } } } };
+  const top = async (S, gear, view = 0, race = 'khajiit') => [...(await composeFrame({ body: 'male', gear, weapon: 'none', race }, 'idle', view, 0, [3, 3], [1, 2], S, looks)).data.subarray(0, 4)];
+  const tail = (d) => ['body_khajiit', d, [10, 10, 10], PART.drape];
+  const reach = TAIL_UNDER * 10000;
+  // the shirt over the small of the back, the tail's root standing out of it: under it within its reach
+  const root = strips([tail(30000 - reach + 50), ['shirt', 30000, [120, 0, 0], PART.torso]]);
+  assert.deepEqual(await top(root, ['shirt']), [120, 0, 0, 255], 'the root under the shirt');
+  const out = strips([tail(30000 - reach - 50), ['shirt', 30000, [120, 0, 0], PART.torso]]);
+  assert.deepEqual(await top(out, ['shirt']), [10, 10, 10, 255], 'past its reach the tail is seen leaving it');
+  const sleeve = strips([tail(29900), ['shirt', 30000, [120, 0, 0], PART.armL]]);
+  assert.deepEqual(await top(sleeve, ['shirt']), [10, 10, 10, 255], 'a sleeve behind the tail stays behind');
+  // a cloak behind the tail: seen from behind it covers it, however far out; from ahead, as they lie
+  const cloak = strips([tail(28000), ['cloak', 30000, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(cloak, ['cloak'], 4), [0, 150, 0, 255], 'from behind, the tail under the cloak');
+  assert.deepEqual(await top(cloak, ['cloak'], 0), [10, 10, 10, 255], 'from ahead, the tail inside the cloak');
 });
 
 test('FL13: a worn weapon and a drape, the outer by order over the other: a weapon over a cloak or a skirt wherever it lies over the body, past its outline within its reach, never through the body; a cloak over a weapon however far out it rides, never from its far side', async () => {

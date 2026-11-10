@@ -173,6 +173,7 @@ def build_body(M, outfit='medium'):
         layer('coif_neck', M['coif'], torso & band(COIF_Z, 9), COIF)
         layer('mail', M['mail'], (torso & band(0, MAIL_Z)) | (leg & band(CUFF_Z[1], 9)),
               np.where(leg, MAIL_LEGS, MAIL_HIPS))
+    uncut = skin_of(body)   # the whole skin, which the coif is opened against
     # the skin under the layers and the boots goes; a margin of it stays under each layer's edge
     under = torso | (leg & ~band(*CUFF_Z[::2])) | np.char.startswith(piece, 'barefoot_')
     if bare:   # only the boots hide him
@@ -188,12 +189,13 @@ def build_body(M, outfit='medium'):
 
     gear.boots(parts, M['leatherboot' if guard else 'boot'])
 
-    # head: the mail coif over the body's own head (none on the archer), the helm with its nasal and cheek guards
+    # head: the mail coif over the body's own head (none on the archer), open where the face comes through it; the
+    # helm with its nasal and cheek guards
     if not bare:
-        hang(parts, loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
+        hang(parts, opened(loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
             (0.0, 0.10, 0.10, 0, 0.018), (0.25, 0.108, 0.112, 0, 0.022), (0.55, 0.10, 0.10, 0, 0.03),
             (0.8, 0.088, 0.088, 0, 0.026), (1.0, 0.075, 0.075, 0, 0.02)],
-            M['coif'], cap=(True, False)), 'head')
+            M['coif'], cap=(True, False)), *uncut), 'head')
     gear.pointed_helm(parts, M['plate'] if bare else M['silver'])   # the archer's helm is dark
 
     # shoulders and waist: the pauldrons hugging the shoulder, a silver rim under the collar, belt and loincloth
@@ -208,6 +210,39 @@ def build_body(M, outfit='medium'):
                       M['leather'], subsurf=1, cap=(False, False)), 'pelvis')
     gear.loincloth(parts, M['cloth'])
     return parts, skins, hands
+
+
+def skin_of(body):
+    """The body's skin at rest as it stands: its points, their normals and a tree to find the nearest."""
+    from scipy.spatial import cKDTree
+    from clothkit import triangles, vertex_normals
+    co = body.rest.copy()
+    return co, vertex_normals(co, triangles(body.me)), cKDTree(co)
+
+
+def opened(ob, co, n, tree):
+    """`ob` (made in rest space, its smoothing laid on) without the faces that lie inside the skin (`skin_of`) at rest:
+    a closed coif opened where the face and the neck come through it, so nothing of it lies under the skin."""
+    import bmesh
+    import bpy
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    for m in list(ob.modifiers):
+        ob.modifiers.remove(m)
+    old, ob.data = ob.data, me
+    me.materials.clear()
+    for mat in old.materials:
+        me.materials.append(mat)
+    bpy.data.meshes.remove(old)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    centres = np.array([f.calc_center_median()[:] for f in bm.faces])
+    i = tree.query(centres)[1]
+    inside = ((centres - co[i]) * n[i]).sum(axis=1) < 0
+    bmesh.ops.delete(bm, geom=[f for f, gone in zip(bm.faces, inside) if gone], context='FACES')
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    return ob
 
 
 def _medium_f(M, body, parts, hands):

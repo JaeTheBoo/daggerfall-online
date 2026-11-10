@@ -3,7 +3,9 @@ hands, feet and a tail of its own, in Daggerfall's own colours (specs/beast-skin
 bodies BODY<gender>6I0.IMG and BODY<gender>7I0.IMG). Each is one layer, `body_<race>`, drawn in place of the bare body.
 
 - the head: the Khajiit's ears and short muzzle, the Argonian's long snout and the frills swept back off its skull
-- the legs: digitigrade, the heel raised high behind a long instep, the weight on the toes; claws on toes and fingers
+- the legs: digitigrade, the heel raised high behind a long instep, the weight on the toes; claws on toes and fingers.
+  In what is worn on its feet or down to its ankles it stands on the bare body's own legs and feet (`shod`), so a
+  boot or a cuff fits it as it fits the bare body
 - the tail: hung off the small of the back, swung each frame by the hips' turn and the legs' stride, and laid down
   with the body when it falls (`Beast.place`)
 - the hide: the Khajiit's fur flecked, the Argonian's scales, its belly in yellow ribs from the throat to the groin"""
@@ -30,9 +32,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKINS = os.path.join(HERE, 'specs', 'beast-skins.json')
 RACES = ('khajiit', 'argonian')
 # each race's body; its body under a helm or a raised hood, no ear standing through it and its frills laid close
-# under it; and its own face in a helm's shade and in a hood's, in place of a man's (forgeLayers.js `beastOf`)
+# under it; each on the bare body's own legs and feet, shod; and its own face in a helm's shade and in a hood's, in
+# place of a man's (forgeLayers.js `beastOf`)
 LAYERS = tuple(name for race in RACES
-               for name in (f'body_{race}', f'body_{race}_helmed', f'face_{race}', f'face_hooded_{race}'))
+               for name in (f'body_{race}', f'body_{race}_helmed', f'body_{race}_shod', f'body_{race}_helmed_shod',
+                            f'face_{race}', f'face_hooded_{race}'))
 FRILL_HELMED = 0.3   # an Argonian's frills under a helm: a stub of their length, so none stands out of its back
 F = -1   # a painted mark on the body's front (materials.py `paint`)
 
@@ -216,10 +220,19 @@ def _patterned(m, race):
     nt.links.new(pattern, scale.inputs[0] if scale else b.inputs['Base Color'])
 
 
+def shod(layer):
+    """Whether a beast wears its body shod under `layer`: footwear, an armour's boots, greaves or padding, and what
+    runs down the legs to the ankle (clothes.py `ANKLE_LENGTH`), where a digitigrade hock would stand through it."""
+    import clothes
+    return (layer.startswith(('boots_', 'greaves_', 'under_')) or clothes.BAND_OF.get(layer) == 'feet'
+            or layer in clothes.ANKLE_LENGTH)
+
+
 @contextlib.contextmanager
-def built_as(race, body, helmed=False):
-    """Build the bare body as `race`'s: its head (`helmed`, as it lies under a helm or a hood), its legs' feet, no
-    man's ears, its hide in place of the skin and its own painted lines. Everything put back after."""
+def built_as(race, body, helmed=False, shod=False):
+    """Build the bare body as `race`'s: its head (`helmed`, as it lies under a helm or a hood), its legs' feet (the
+    bare body's own where `shod`, and no toes' claws), no man's ears, its hide in place of the skin and its own
+    painted lines. Everything put back after."""
     use, pal, foot = anatomy.use, materials.palette, anatomy.foot
     h = HIDE[race]
     woman = body == 'female'
@@ -229,9 +242,9 @@ def built_as(race, body, helmed=False):
         frill = (0.7 if woman else 1.0) * (FRILL_HELMED if helmed else 1.0)
         anatomy.HEAD[:] = (khajiit_head(0.94 if woman else 1.0, ears=not helmed) if race == 'khajiit'
                            else argonian_head(0.94 if woman else 1.0, frill))
-        # the shin thins to the hock, which the foot carries: the ankle's column under it goes
-        anatomy.LEG[:] = [(z, a * k, f * k, bb * k) for z, a, f, bb in anatomy.LEG
-                          for k in [float(np.interp(z, [0.05, 0.09, 0.14, 0.24], [0.3, 0.45, 0.8, 1.0]))]]
+        if not shod:   # the shin thins to the hock, which the foot carries: the ankle's column under it goes
+            anatomy.LEG[:] = [(z, a * k, f * k, bb * k) for z, a, f, bb in anatomy.LEG
+                              for k in [float(np.interp(z, [0.05, 0.09, 0.14, 0.24], [0.3, 0.45, 0.8, 1.0]))]]
         if race == 'khajiit':
             anatomy.PAINT_NOW[:] = list(anatomy.PAINT_NOW) + KHAJIIT_PAINT
 
@@ -239,8 +252,8 @@ def built_as(race, body, helmed=False):
         M = pal()
         M['skin'] = materials.plain(h['name'], h['rgb'], rough=0.95, spec=0.05)
         return M
-    toes = (4, 0.04, 0.024) if race == 'khajiit' else (3, 0.075, 0.024)
-    anatomy.use, materials.palette, anatomy.foot = use_beast, palette, paw(*toes)
+    toes = None if shod else (4, 0.04, 0.024) if race == 'khajiit' else (3, 0.075, 0.024)
+    anatomy.use, materials.palette, anatomy.foot = use_beast, palette, foot if shod else paw(*toes)
     anatomy.EARS[0] = False
     try:
         yield toes
@@ -315,6 +328,8 @@ class Beast:
                 me.vertices.foreach_set('co', p.ravel())
                 _merge(self.hands[s][kind], me, claw)
                 bpy.data.meshes.remove(me)
+            if toes is None:   # shod: the bare body's foot, no claw through what is worn on it
+                continue
             # the toes' claws, on the foot
             blobs = []
             for tip, way in toe_tips(*toes, x):
@@ -386,20 +401,22 @@ def face_skins(race, body):
 
 def beast_layers(body, classify):
     """The beast races' layers on `body`: each race's bare body, hands, toes' claws and tail; the same body as it lies
-    under a helm or a hood (`built_as` helmed), and its own face painted there in the helm's shade and the hood's."""
+    under a helm or a hood (`built_as` helmed), each also shod (`built_as` shod), and its own face painted under the
+    helm in its shade and the hood's."""
     import layers
     import clothes
     out = []
     for race in RACES:
         cls = type(f'Bare_{race}', (Beast, layers.Bare), {})
-        for helmed in (False, True):
-            with built_as(race, body, helmed) as toes:
+        for helmed, shod_ in ((False, False), (True, False), (False, True), (True, True)):
+            with built_as(race, body, helmed, shod_) as toes:
                 b = cls(body, 'axe')
             b.beast(race, body, toes)
             obs = [b.skins[0].ob, b.tail, *[ob for kinds in b.hands.values() for ob in kinds.values()],
                    *[ob for ob, _ in b.parts if ob.name.startswith('toeclaws_')]]
-            out.append(layers.Layer(f'body_{race}_helmed' if helmed else f'body_{race}', b, obs, classify))
-            if not helmed:
+            name = f"body_{race}{'_helmed' if helmed else ''}{'_shod' if shod_ else ''}"
+            out.append(layers.Layer(name, b, obs, classify))
+            if not helmed or shod_:
                 continue
             woman = body == 'female'
             for name, skin in zip((f'face_{race}', f'face_hooded_{race}'), face_skins(race, body)):

@@ -80,15 +80,21 @@ const SHADED_FACE = /^face_/;
 /**
  * The beast race a look wears its own body in, in `anim`, or null; and its head under a helm or a raised hood: its
  * body drawn helmed (`body_<race>_helmed`: no ear stands through the helm, no frill through its back) where the body
- * draws it, and its own face in the shade (`face_<race>`, `face_hooded_<race>`) in place of a man's.
+ * draws it, and its own face in the shade (`face_<race>`, `face_hooded_<race>`) in place of a man's. In what is worn
+ * on its feet or down to its ankles (forgeLooks.json `shod`) it stands on the bare body's own legs and feet
+ * (`body_<race>_shod`, `body_<race>_helmed_shod`), so no hock or claw stands through a boot or a cuff fitted to them.
  * @returns {{ race: string, body: string, face: (layer: string) => string } | null}
  */
 export function beastOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const race = look.race && drawn[`body_${look.race}`]?.includes(anim) ? look.race : null;
   if (!race) return null;
-  const covered = look.gear.some((layer) => SHADED_FACE.test(layer)) && drawn[`body_${race}_helmed`]?.includes(anim);
-  return { race, body: covered ? `body_${race}_helmed` : `body_${race}`,
+  const covered = look.gear.some((layer) => SHADED_FACE.test(layer));
+  const shodIn = new Set(looks.shod ?? []);
+  const shod = look.gear.some((layer) => shodIn.has(layer));
+  const body = [covered && shod && '_helmed_shod', covered && '_helmed', shod && '_shod', '']
+    .filter((own) => own !== false).map((own) => `body_${race}${own}`).find((name) => drawn[name]?.includes(anim));
+  return { race, body: body ?? `body_${race}`,
     face: (layer) => (layer === 'face_hooded' ? `face_hooded_${race}` : SHADED_FACE.test(layer) ? `face_${race}` : layer) };
 }
 
@@ -168,8 +174,8 @@ const WIELDED = Object.freeze([
 /** How much nearer than it lies each layer is drawn, in depth's units: armour over the clothes it lies on, what hangs
  *  over the armour (forgeLooks.json `order`, metres). @param {string} layer */
 const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
-/** How much nearer an armour piece is drawn over a layer of lower order on the torso (forgeLooks.json `cover`): a
- *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
+/** How much nearer an armour piece is drawn over a layer of lower order where it lies over the bare body
+ *  (forgeLooks.json `cover`): a belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
 const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 /** A weapon worn on the body (forgeLooks.json `under`, its reach) and a drape, the outer of them by order over the
  *  other. A worn weapon over a cloak or a skirt is drawn over it wherever the weapon lies over the body, however far
@@ -177,10 +183,27 @@ const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0)
  *  weapon covers it seen from the side round to the back, or from ahead where it lies over the body. */
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
+/** How far a beast's tail may stand out of what is worn on the body and still lie under it (metres): its root comes
+ *  out of the small of the back under the cloth, so the tail is seen leaving it. */
+export const TAIL_UNDER = 0.05;
+
 /** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the head, the
  *  feet, a weapon, what hangs free, the horse under a rider, hair. Every other number is one of the body's own parts. */
-export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, head: 6, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11, hair: 12 });
+export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, legL: 4, legR: 5, head: 6, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11, hair: 12 });
 const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
+/** One of the body's own parts, the torso to the feet: what a shell worn on the skin names. @param {number} part */
+const ownPart = (part) => part >= PART.torso && part <= PART.footR;
+
+/**
+ * Whether an armour piece's texel (`armour`, its depth) is drawn by its cover over a lower layer's: on the torso
+ * always, and on any other of the body's own parts wherever the armour lies over the bare body (`bare`, its depth
+ * there, or none). The two may name different parts on one spot: a shirt's sleeve at the shoulder under the
+ * breastplate, breeches under a mail skirt cut from the hips. Where the bare body is nearer, as a forearm crossing a
+ * breastplate, the sleeve on it is drawn as it lies.
+ * @param {number} armourPart @param {number} otherPart @param {number} armour @param {number} bare
+ */
+export const coverWeighs = (armourPart, otherPart, armour, bare) => (armourPart === PART.torso && otherPart === PART.torso)
+  || (ownPart(armourPart) && ownPart(otherPart) && armour < bare);
 
 /**
  * Whether two layers' orders weigh where their texels meet, by the parts of the body they show there: on one part (a
@@ -214,10 +237,10 @@ export const forgeLookAnims = (look) => [...new Set([...look.records, ...look.ow
 
 /**
  * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
- * root on the record's place, the nearest surface at each pixel, each layer drawn nearer by its order where it meets
- * another on one part (`ordersMeet`; on the torso, armour by its `cover`). A dyeable layer's grey is laid on its
- * dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps down (negative, up), the hair's on its
- * colour's (forgeHair.js); the skin takes the look's `race` (forgeRaces.js). Snapped to the palette (dfLook, grain 0).
+ * root on the record's place, the nearest surface at each pixel, each drawn nearer by its order where it meets another
+ * on one part (`ordersMeet`; armour by its cover, `coverWeighs`; a beast's tail under what is worn, `TAIL_UNDER`). A
+ * dyeable layer's grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's), `shade` steps down
+ * (up, negative), hair's on its colour's (forgeHair.js); the skin takes the `race` (forgeRaces.js); palette snapped.
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
@@ -226,7 +249,11 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const best = new Int32Array(width * height).fill(0x7fffffff);   // the nearest texel's depth as it lies
   const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
   const bestUnder = new Int32Array(width * height);
+  const bestTail = new Uint8Array(width * height);   // the bare body's own texel hanging free there: a beast's tail
+  const tailUnder = Math.round(TAIL_UNDER * (looks.depth?.scale ?? 10000));
   const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
+  const bareAt = new Int32Array(width * height).fill(0x7fffffff);   // the bare body's own parts alone
+  const bareLayer = beastOf(look, anim, looks)?.body ?? 'body';
   const outside = view >= 2;   // from the side round to the back a drape shows only its outside
   const onBody = (at, texelDepth) => worn[at] !== 0x7fffffff && texelDepth < worn[at];   // in front of the body there
   const over = (at, texelDepth) => outside || onBody(at, texelDepth);   // a drape there lies over the body
@@ -234,7 +261,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
-    const inHand = layer === hand ? 1 : 0;
+    const inHand = layer === hand ? 1 : 0, isBare = layer === bareLayer;
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
     const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
@@ -257,15 +284,25 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (!colour.data[src + 3]) continue;
         const at = y * width + x, lies = depth.data[src] * 256 + depth.data[src + 1], part = depth.data[src + 2];
         if (part !== PART.drape && part !== PART.horse && !under && lies < worn[at]) worn[at] = lies;
+        if (isBare && ownPart(part) && lies < bareAt[at]) bareAt[at] = lies;
         if (best[at] !== 0x7fffffff) {
           const meet = ordersMeet(part, bestPart[at]);
           let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;
-          if (part === PART.torso && bestPart[at] === PART.torso) {   // armour over the clothes under it
-            if (cover && bestBias[at] < bias) mine = cover;
-            else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
+          // armour over the clothes under it (`coverWeighs`)
+          if (cover && bestBias[at] < bias && coverWeighs(part, bestPart[at], lies, bareAt[at])) {
+            mine = cover;
+            theirs = bestBias[at];
+          } else if (bestCover[at] && bias < bestBias[at] && coverWeighs(bestPart[at], part, best[at], bareAt[at])) {
+            mine = bias;
+            theirs = bestCover[at];
           }
           let wins = null;   // a drape and a worn weapon: whether this texel is drawn, whatever the depths
           const bare = worn[at] === 0x7fffffff;   // no body here: the weapon past its outline, as a skirt's flare is
+          if (bestTail[at] && bias > 0) {   // over a beast's tail: its root under what is worn, the whole under a drape
+            if (part === PART.drape) {
+              if (over(at, best[at])) wins = true;
+            } else if (meet) mine = Math.max(mine, tailUnder);
+          }
           if (part === PART.drape && bestUnder[at]) {   // the drape after the worn weapon
             if (bias <= bestBias[at]) {
               if (onBody(at, best[at])) wins = false;
@@ -285,6 +322,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         bestCover[at] = cover;
         bestUnder[at] = under;
         bestPart[at] = part;
+        bestTail[at] = isBare && part === PART.drape ? 1 : 0;
         held[at] = inHand;
         rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
         if (skin) skin(rgb);

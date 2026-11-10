@@ -582,8 +582,8 @@ def build_layers(body, classify, want=None):
     skins = {sk.ob.name: sk.ob for sk in naked['axe'].skins}
     out = [Layer('body', naked['axe'], [skins['body']]
                  + [ob for kinds in naked['axe'].hands.values() for ob in kinds.values()], classify),
-           Layer('face', naked['axe'], [skins['face']], classify),
-           Layer('hood', naked['axe'], [skins['hood']], classify),
+           Layer('face', naked['axe'], [skins['face']], classify, order=clothes.ORDER['skin']),
+           Layer('hood', naked['axe'], [skins['hood']], classify, order=clothes.ORDER['armour'], cover=ARMOUR_COVER),
            Layer('face_hooded', naked['axe'], [skins['paint.face_hooded']], classify, order=clothes.ORDER['skin']),
            Layer('axe', naked['axe'], naked['axe'].axe, classify),
            Layer('sword', naked['sword'], naked['sword'].axe, classify),
@@ -636,13 +636,14 @@ def build_layers(body, classify, want=None):
         made = {metal: build_metal_bow(archer.M, metal, kind) for metal in bows.METALS}
         archer.arm_bows([ob for obs in made.values() for ob in obs], kind)
         out += [Layer(f'bow_{kind}_{metal.lower()}', archer, obs, classify, dye='metal') for metal, obs in made.items()]
-    for outfit, groups in BODIES[body]['gear'].items():
+    for outfit, groups in BODIES[body]['gear'].items():   # each over the bare body as armour lies, its skin uncut here
         f = forge.Fighter(outfit, body, 'axe')
         by_name = {}
         for ob in [sk.ob for sk in f.skins] + [ob for ob, _ in f.parts]:
             by_name.setdefault(ob.name.split('.')[0], []).append(ob)
         for layer, names in groups.items():
-            out.append(Layer(layer, f, [ob for n in names for ob in by_name.get(n, [])], classify))
+            out.append(Layer(layer, f, [ob for n in names for ob in by_name.get(n, [])], classify,
+                             order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
     return out
 
 
@@ -987,6 +988,10 @@ def main():
                 index.setdefault('cover', {})[name] = ly.cover
             if ly.under:   # and under a drape this far behind it (a worn weapon under a cloak)
                 index.setdefault('under', {})[name] = ly.under
+            if beastfolk.shod(name):   # a beast wears its body shod under it (forgeLayers.js `beastOf`)
+                index.setdefault('shod', [])
+                if name not in index['shod']:
+                    index['shod'].append(name)
             # its grey is cloth, which a look dyes; an armour's is metal, dyed on a metal's ramp; hair's, its own
             if ly.dye:
                 for key in ('dye', 'metal') if ly.dye == 'metal' else () if ly.dye == 'hair' else ('dye',):
@@ -1091,7 +1096,7 @@ def write_fitted(fitted, body):
 def write_index(index, body, drew):
     """The index written with what this run drew (`drew`, layer and animation) laid over the index as it stands now,
     under a lock, so another run at the same time, on either body, keeps its own: the animations' cells, each layer's
-    animations and own cells, the body's archives' looks, the order and dye."""
+    animations and own cells, the body's archives' looks, the order, the dye and what a beast is shod in."""
     import fcntl
     with open(LOOKS + '.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -1119,7 +1124,7 @@ def write_index(index, body, drew):
         for key in ('order', 'cover', 'under'):
             if index.get(key):
                 now.setdefault(key, {}).update(index[key])
-        for key in ('dye', 'metal'):
+        for key in ('dye', 'metal', 'shod'):
             if index.get(key):
                 now[key] = sorted(set(now.get(key, [])) | set(index[key]))
         tmp = LOOKS + '.tmp'

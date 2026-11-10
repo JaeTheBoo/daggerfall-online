@@ -285,6 +285,12 @@ paint under a helm is two shells of its own, the face's shadow (`face`) and the 
 A layer's name is its strips' name, so no gear group takes a wardrobe garment's: the fighters wear `cuffed_boots`,
 `war_belt`, `loin_panels` and `leggings` (`layers.py` `class_names`).
 
+A class render cuts the skin under its gear (`model.py` `build_body`), but the layers keep the whole bare body under
+it. So each gear group lies over the bare body as armour does, by the armour's order and cover, and the face's shadow
+by the skin's (`layers.py` `build_layers`). A calf swelling against a boot's cuff or a belly against the war belt
+stays under it. The coif is open where the face and the neck come through it (`model.py` `opened`), so its order
+never hides the face.
+
 The woman's walk is posed as keyed in every view, never by 487's fit (`layers.py` `KEYED`): that fit turned each view
 its own way, an arm flung out in one and a knee buckled in the next. Her free arm hangs close and swings forward and
 back, as her shoulders are narrower than the man's (`poses.py` `BODY`). What she carries she holds low, its point
@@ -841,9 +847,12 @@ over what it hangs over, never over an arm, a foot or a weapon (`forgeLayers.js`
 3.5 cm over the cloth under it while a hand in front of a cloak stays in front. A strip naming no part weighs as
 before.
 
-On the torso an armour piece is drawn 7 cm nearer over a layer of lower order (`cover`). A belt or a sash stands
-4 cm off the body, and the cuirass's own belt lies over it. On a limb, where a forearm can pass behind an upper
-arm, the order alone weighs.
+An armour piece is drawn 7 cm nearer over a layer of lower order (`cover`): on the torso, and on every other part
+where it lies over the bare body (`forgeLayers.js` `coverWeighs`). A belt or a sash stands 4 cm off the body, and
+the cuirass's own belt lies over it. The two need not name one part. A sleeve at the shoulder lies under the
+breastplate, breeches under a mail skirt cut from the hips, and a shirt's long hem under the greaves. Where the bare
+body lies nearer than the armour, as a forearm crossing a breastplate or an upper arm in front of a vambrace, the
+order alone weighs, so the sleeve on it stays in front.
 
 A garment's cloth is drawn in a dye's grey, and every other colour of it never quite grey (`layers.py` `dyeable`).
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
@@ -924,15 +933,24 @@ ears and a short muzzle. The Argonian has a long snout, frills swept back off it
 Both stand digitigrade: the heel is raised to a hock and the weight is on the toes.
 
 The tail hangs from the small of the back. Each frame it turns with the hips and swings against their turn and with
-the stride, more toward its end. When the body falls it lies down with it. Each hide is graded onto Daggerfall's own
+the stride, more toward its end. When the body falls it lies down with it. Its root comes out under what is worn on
+the body: within 5 cm of a garment or a piece of armour it lies under it (`forgeLayers.js` `TAIL_UNDER`), so the tail
+is seen leaving the cloth. A robe, a skirt or a cloak covers it as it covers a worn weapon: from the side round to the
+back, and from ahead where the tail lies over the body. Each hide is graded onto Daggerfall's own
 colours (`specs/beast-skins.json`, written by `raceskins.mjs`). The Khajiit's fur is flecked and paler down its
 front. The Argonian's scales are green, and its belly has yellow ribs from the throat to the groin.
 
-Gear is drawn over a beast as over the bare body. A boot keeps its own shape over the raised heel. Under a helm or a
-raised hood a beast wears its body helmed (`body_<race>_helmed`): the Khajiit has no ears, so none stands through the
+Gear is drawn over a beast as over the bare body. In what is worn on its feet or down to its ankles it wears its
+body shod (`body_<race>_shod`): the bare body's own legs and feet, with no claws on the toes. Footwear, an armour's
+boots, greaves and padding, trousers, tights and the Khajiit suit are fitted to those, so no hock or claw stands
+through them (`forgeLooks.json` `shod`, written by `layers.py` from `beastfolk.py` `shod`).
+
+Under a helm or a raised hood a beast wears its body helmed (`body_<race>_helmed`): the Khajiit has no ears, so none stands through the
 helm, and the Argonian's frills are cut to stubs, so none stands out of its back. Its own face is painted in the
 shade, in its hide's colour (`face_<race>`, `face_hooded_<race>`, `beastfolk.py` `face_skins`), in place of the
-man's face the look names (`forgeLayers.js` `beastOf`). Its muzzle stands out of an open helm.
+man's face the look names (`forgeLayers.js` `beastOf`). Its muzzle stands out of an open helm. Under a helm and in
+boots it wears its body helmed and shod at once (`body_<race>_helmed_shod`). Where a body is not yet drawn, the look
+falls back to one that is, the helmed before the shod.
 
 A beast draws past the bare body's cell: its ears rise over the top and its tail reaches past a side. So each beast
 layer has a cell of its own in each animation, the animation's grown round every frame it draws (`beastfolk.py`
@@ -1163,7 +1181,7 @@ animation's cell is set by its first run, so that run holds the widest layers: t
 which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. `--set beast` renders the Khajiit's and the Argonian's bodies, bare-headed and helmed,
-and their faces under a helm and a hood, about forty minutes a body. The layers
+each also shod, and their faces under a helm and a hood, about an hour and a quarter a body. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length, and
 the death and the fall with room under the ground (`BELOW`). Every run lists what it drew in `fitted/<body>.json`.
 
@@ -1189,6 +1207,34 @@ the layers do, and their colours (the spec's `colours`).
 `ARENA2_PATH=... node tools/weaponReview.mjs longblade` draws a weapon in every metal on one sheet, as the game draws
 it: its first-person frames dyed and its third-person layer in the man's hands. `--metals Iron` draws one metal's
 every record, both bodies and every view.
+
+### The clip check
+
+`tools/sprite-forge/clipcheck.py` finds where one layer pokes through another in a composed frame, from the strips
+alone. It lays each pair a look can wear on one canvas by their roots and weighs them as `composeFrame` does: the
+orders, the cover and the tail. Where the layer meant to lie outside loses with its surface under 3 cm behind the
+inner's (`GAP`), the inner pokes through. A surface farther behind is the far side of a form. So is the inner's own
+edge where it passes in front of more of itself (`JUMP`), as an arm's in front of the torso. A part of the body lies
+under a layer only where that layer lies on the same part, or on one it meets at a seam (`UNDER`). A hand resting on
+a mail skirt lies on it.
+
+The pairs are those a look can wear (`pairs_of`). The bare body and each beast's lie under everything; a beast's
+helmed and shod bodies under what they are worn in. A held or worn weapon must not pass within 1.5 cm of the body
+(`TOUCH`). What hangs lies over armour, and hair over armour and cloaks. What is worn under armour lies under each
+piece but the helm, never footwear under an armour's boots (one slot) nor a skirt to the ankles over greaves. A
+set's padding lies under its pieces and its painted face under its helm. Each class look's gear lies over its
+lower orders.
+
+`--write` keeps what it measured in `tools/sprite-forge/clipped/<body>.json`. By animation, it holds a mark of the
+strips it read, and each pair whose worst frame pokes through more than the threshold (`tools/clipBaseline.json`,
+texels a frame). `test/systems/studioArt/forge_clips.test.js` reads bytes alone. It fails until every animation's
+record is measured on its strips as they stand, and while a pair pokes through more than its baseline. A pair that
+pokes through less lowers the baseline (`--lower`). The baseline only goes down; `--seed` admits a new pair, by the
+owner's word.
+
+After a bulk render, run `python -I tools/sprite-forge/clipcheck.py --write`, then `--lower`: CLIPTIME.
+`--anims walk,idle` measures those again. `--sheet worst.png` draws the worst frames, the texels poking through in
+magenta. `--strips` and `--looks` measure test renders elsewhere, and `--layers` the pairs that name those layers.
 
 ## Rules
 
@@ -1282,6 +1328,9 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   and the dye, the looks installed, and a look composed from the real layers
 - `tools/sprite-forge/fitted/<body>.json` - each strip listed under the body it was drawn over;
   `test/systems/studioArt/forge_fitted.test.js` - every strip drawn over the body strips that stand now
+- `tools/sprite-forge/clipcheck.py` - where one layer pokes through another; `tools/sprite-forge/clipped/<body>.json`
+  - what it measured; `tools/clipBaseline.json` - the baseline; `test/systems/studioArt/forge_clips.test.js` - the
+  record on the strips as they stand, and the ratchet
 - `test/systems/studioArt/forge_moves.test.js` - the own table, the archive block and views, which body a foe lies as,
   the fall played once, the class scale through the texture door, the drive's stamp, and (ARENA2) the class records'
   scale

@@ -10,7 +10,8 @@
 //   - the stack: a look's race lays its skin on the body and a painted face, never on gear; no race, no change
 //   - the beasts: a Khajiit or an Argonian stacks its own body where its body draws it, in every animation, in a cell
 //     of its own round the animation's, placed by its own root; a look's canvas holds every layer it stacks; under a
-//     helm or a raised hood its body drawn helmed and its own face in the shade, never a man's
+//     helm or a raised hood its body drawn helmed and its own face in the shade, never a man's; shod, on the bare
+//     body's own legs and feet, in what is worn on its feet or down to its ankles
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -155,6 +156,25 @@ test('FR6b: under a helm or a raised hood a beast wears its body helmed and its 
   assert.ok(dressedWhole(helmed, listed, looks) && dressedWhole(argonian, listed, looks), 'whole: every layer it stacks listed');
   listed.delete(layerPath('male', 'face_khajiit', 'idle'));
   assert.ok(!dressedWhole(helmed, listed, looks), 'its own face drawn but not listed: the look waits');
+});
+
+test('FR6c: in what is worn on its feet or down to its ankles a beast stands on the bare body\'s legs and feet, helmed too; drawn where its body draws it', () => {
+  const layers = Object.fromEntries(['body', 'body_khajiit', 'body_khajiit_helmed', 'body_khajiit_shod', 'body_khajiit_helmed_shod',
+    'face_khajiit', 'face_iron', 'helm_iron', 'shoes', 'greaves_iron', 'breeches', 'axe'].map((n) => [n, ['idle']]));
+  const looks = { bodies: { male: { layers } }, shod: ['shoes', 'greaves_iron'] };
+  const look = (race, gear) => ({ body: 'male', gear, weapon: 'axe', race, records: [{ anim: 'idle' }], own: [] });
+  assert.deepEqual(layersOf(look('khajiit', ['shoes']), 'idle', looks), ['body_khajiit_shod', 'shoes', 'axe']);
+  assert.deepEqual(layersOf(look('khajiit', ['greaves_iron']), 'idle', looks)[0], 'body_khajiit_shod', 'greaves to the ankle');
+  assert.deepEqual(layersOf(look('khajiit', ['breeches']), 'idle', looks)[0], 'body_khajiit', 'breeches to the calf: its own feet');
+  assert.deepEqual(layersOf(look('khajiit', ['face_iron', 'helm_iron', 'shoes']), 'idle', looks),
+    ['body_khajiit_helmed_shod', 'face_khajiit', 'helm_iron', 'shoes', 'axe']);
+  assert.deepEqual(layersOf(look('nord', ['shoes']), 'idle', looks)[0], 'body', 'a man keeps the bare body');
+  delete layers.body_khajiit_helmed_shod;
+  assert.equal(layersOf(look('khajiit', ['face_iron', 'helm_iron', 'shoes']), 'idle', looks)[0], 'body_khajiit_helmed', 'not drawn: helmed alone');
+  delete layers.body_khajiit_shod;
+  assert.equal(layersOf(look('khajiit', ['shoes']), 'idle', looks)[0], 'body_khajiit', 'not drawn: its own feet');
+  assert.ok(LOOKS.shod.includes('shoes') && LOOKS.shod.includes('boots_iron') && LOOKS.shod.includes('khajiit_suit'));
+  assert.ok(!LOOKS.shod.includes('breeches') && !LOOKS.shod.includes('cuirass_iron'), 'the index: what reaches the ankle alone');
 });
 
 test('FR7: a beast\'s body has a cell of its own round the animation\'s, placed by its own root; a look\'s canvas holds every layer it stacks', async () => {

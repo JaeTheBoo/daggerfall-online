@@ -962,6 +962,9 @@ BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'br
            'armbands': 'belt', 'fancy_armbands': 'belt', 'eodoric': 'belt', 'formal_eodoric': 'belt', 'vest': 'over',
            'mage_belt': 'pouch', 'mage_gloves': 'shirt', 'mage_top': 'shirt', 'mage_loincloth': 'legs',
            'open_tunic': 'over', 'toga': 'over', 'kimono': 'over', 'brassiere': 'shirt', 'formal_brassiere': 'shirt'}
+# the garments that run down the legs to the ankle (`pants` to the ankle, `tights`, `suit`): a beast wears its body
+# shod in them (beastfolk.py `shod`)
+ANKLE_LENGTH = ('casual_pants', 'tights', 'khajiit_suit')
 
 
 def drape_order(name):

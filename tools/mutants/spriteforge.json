@@ -83,8 +83,8 @@
   {
     "name": "FORGE-layers-no-cover",
     "file": "src/systems/studioArt/forgeLayers.js",
-    "old": "            if (cover && bestBias[at] < bias) mine = cover;",
-    "new": "            if (cover && bestBias[at] < bias) mine = bias;",
+    "old": "            mine = cover;",
+    "new": "            mine = bias;",
     "tests": [
       "test/systems/studioArt/forge_layers.test.js"
     ]
