@@ -479,7 +479,7 @@ const HARDCODED = {
   'src/systems/map/mapWaypoints.js': 6,
   'src/systems/masterSkills.js': 52,
   'src/systems/merchantYards.js': 9,
-  'src/systems/modSettings.js': 229,   // The town packs' settings left with them
+  'src/systems/modSettings.js': 228,   // The town packs' settings left with them
   'src/systems/musicSheetRow.js': 1,   // The row's name, its catalogue column - each sheet carries its own name through t()
   'src/systems/mysticism.js': 1,
   'src/systems/naval/captainLedger.js': 15,
