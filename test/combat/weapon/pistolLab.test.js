@@ -51,25 +51,26 @@ test('what it borrows is RUN, not restated: the game’s frame and the Two-Hands
   }
 });
 
-test('the strip is the owner’s six frames, 88x113 each, side by side', () => {
+test('the strip is the forge’s six frames, 200x150 each, side by side: the rest, the shot and its flash, the settling', () => {
   const png = readPng(readFileSync(`public/art/${PISTOL_STRIP.file}`));
   assert.equal(png.width, PISTOL_STRIP.cellW * PISTOL_STRIP.frames);
   assert.equal(png.height, PISTOL_STRIP.cellH);
-  assert.deepEqual([PISTOL_STRIP.frames, PISTOL_STRIP.cellW, PISTOL_STRIP.cellH], [6, 88, 113]);
-  assert.deepEqual(Array.from({ length: 6 }, (_, i) => stripCellRect(i).x), [0, 88, 176, 264, 352, 440]);
+  assert.deepEqual([PISTOL_STRIP.frames, PISTOL_STRIP.cellW, PISTOL_STRIP.cellH], [6, 200, 150]);
+  assert.deepEqual(Array.from({ length: 6 }, (_, i) => stripCellRect(i).x), [0, 200, 400, 600, 800, 1000]);
+  const W = PISTOL_STRIP.cellW;
   const cell = (i) => {
     const out = [];
-    for (let y = 0; y < png.height; y++) out.push(...png.data.subarray((y * png.width + i * 88) * 4, (y * png.width + i * 88 + 88) * 4));
+    for (let y = 0; y < png.height; y++) out.push(...png.data.subarray((y * png.width + i * W) * 4, (y * png.width + i * W + W) * 4));
     return out;
   };
-  // the art's own timing, which the lab plays as given: 3 = 6, 4 = 5
-  assert.deepEqual(cell(2), cell(5), 'frames 3 and 6 are one picture (settling)');
-  assert.deepEqual(cell(3), cell(4), 'frames 4 and 5 are one picture (the hold, muzzle up)');
+  const hot = (c) => { let n = 0; for (let p = 0; p < c.length; p += 4) if (c[p + 3] && c[p] * 0.299 + c[p + 1] * 0.587 + c[p + 2] * 0.114 >= 215) n++; return n; };
   assert.notDeepEqual(cell(0), cell(1), 'the shot is its own picture');
+  assert.equal(hot(cell(0)), 0, 'the rest frame burns nothing');
+  assert.ok(hot(cell(1)) > 100, `the shot's flash is white-hot (${hot(cell(1))})`);
   // REGISTERED BY THE CANVAS: the forearm leaves every frame through the
   // bottom-right corner, so one corner anchors all six
   for (let i = 0; i < 6; i++) {
-    const p = ((png.height - 1) * png.width + i * 88 + 87) * 4;
+    const p = ((png.height - 1) * png.width + i * W + W - 1) * 4;
     assert.equal(png.data[p + 3], 255, `frame ${i + 1}: the arm is cut on the canvas corner`);
   }
   // public/ is the static root: the file is on the doctrine's allow-list
@@ -82,12 +83,11 @@ test('the 1-bit cut: the screen quad’s 0.5, nothing between 0 and 255', () => 
   assert.deepEqual([3, 7, 11, 15, 19, 23].map((i) => data[i]), [0, 0, 0, 255, 255, 255], 'the default cut is 128 - drawScreenQuad’s 0.5');
   assert.equal(cleared, 2, 'it counts the soft texels it took');
   assert.equal(PISTOL_OPENING.alphaCut, 128);
-  // the real art is soft (an antialiased fringe, the flash's glow), so the cut is not a no-op on it
+  // the forge's strip is laid at the same cut already (gun/gunForge.js), so the lab's cut leaves it as drawn
   const png = readPng(readFileSync(`public/art/${PISTOL_STRIP.file}`));
   const soft = () => { let n = 0; for (let p = 3; p < png.data.length; p += 4) if (png.data[p] && png.data[p] !== 255) n++; return n; };
-  assert.ok(soft() > 1000, `the file keeps the art's own soft alpha (${soft()} texels) - the lab cuts it live`);
-  hardenAlpha(png);
-  assert.equal(soft(), 0);
+  assert.equal(soft(), 0, 'laid hard');
+  assert.equal(hardenAlpha(png), 0, 'nothing to cut');
 });
 
 test('native size: one art pixel is one design pixel at scale 1', () => {
@@ -169,10 +169,10 @@ test('the resting pistol lowers a share of its height while the other fires (han
 });
 
 test('the owner\u2019s numbers, exactly (PISTOL-LAB 2: "Must be these values/sounds exactly")', () => {
-  // read off the owner's two screenshots of the panel, 2026-10-21 - a
-  // change here is the owner's to make, and must be made on purpose
+  // a change here is the owner's to make, and must be made on purpose: the forge's frames are drawn at their own
+  // size on the 320 x 200 screen, so they sit at it, sunk the kick's height
   assert.deepEqual({ ...PISTOL_OPENING, widget: { ...PISTOL_OPENING.widget } }, {
-    scale: 1.05, raise: -60, offset: 0,
+    scale: 1, raise: -3, offset: 0,
     fps: 12, reloadMs: 1400, hitFrame: 1,
     kick: 3, back: 0, stiff: 400, damp: 36,
     shake: 20, shakeRot: 2.5, shakeFreq: 60, shakeDecay: 5,
@@ -206,7 +206,7 @@ test('the page opens on the row: state is read from it, and every control is set
   // the sync runs before the binding - the markup's value= cannot win
   assert.ok(html.indexOf("el.checked = !!state[id]; else el.value = String(state[id]);") < html.indexOf('for (const id of CONTROLS) bind(id);'));
   // and the markup agrees anyway, so a reader of the HTML is not misled
-  for (const [id, v] of [['scale', 1.05], ['raise', -60], ['bobLength', 146], ['bobSizeY', 0.7], ['inScale', 2], ['inSpeed', 2], ['inFwd', 0]]) {
+  for (const [id, v] of [['scale', 1], ['raise', -3], ['bobLength', 146], ['bobSizeY', 0.7], ['inScale', 2], ['inSpeed', 2], ['inFwd', 0]]) {
     assert.match(html, new RegExp(`id="${id}"[^>]*value="${v}"`), `the ${id} slider's markup says ${v}`);
   }
 });

@@ -46,6 +46,7 @@ import { spriteGlow, meshGlow, fistGlow } from '../../systems/weaponGlow.js';   
 import { loadThunderlockArt } from '../thunderlockArt.js';
 import { THUNDERLOCK_NUM_FRAMES } from '../../characters/weaponStates.js';   // THUNDERLOCK-ART2's audit: the cycle's length, never a literal six
 import { loadPistoletArt } from '../gun/pistoletArt.js';   // PISTOLET: the second gun's strip
+import { createGunSprint } from '../gun/gunSprint.js';   // a gun carried at a run: the rifle across the chest, the pistol up
 import { loadCrossbowArt } from '../crossbowArt.js';   // the crossbow's own strips, one a metal
 import { CROSSBOW_FEEL, CROSSBOW_SFX } from '../crossbowFeel.js';
 import { createPistolLane } from '../gun/pistolLane.js';   // PISTOL-PORT: one Pistolet or a pair on the pistol lab's own frame, the module the rig wires (HOST-SPLIT)
@@ -661,6 +662,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     return { armItem, offItem };
   }
   let _runAir = 0, _runWanted = false;   // AUDIT 2: seconds off the ground on a run, and last frame's answer (runHandsKept)
+  const gunSprint = createGunSprint();   // a gun's carry at a run (gun/gunSprint.js)
   function stepTwoHands(dt, mv, localVel, { climbing = false, handsLane = false } = {}) {
     const speed = Math.hypot(localVel[0], localVel[2]);
     const attacking = playerWeapon.machine.state !== 'Idle';
@@ -678,6 +680,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       leftHanded: handedFlip(), standing: !!mv.standing, run: { wanted: wanted && handsLane, punching: attacking, speed, bob: mv.bobTimer },
     });
     fpArm.setRunHands?.(wanted, { speed, phase: Number.isFinite(mv.bobTimer) ? runPhaseOfBob(mv.bobTimer) : null });   // AUDIT: the arms on the head bob's clock too
+    gunSprint.step(dt, { running: body.running && speed > 0.5, grounded: body.grounded, idle: !attacking && !(playerWeapon.machine.now < playerWeapon.machine.cooldownUntil), phase: Number.isFinite(mv.bobTimer) ? runPhaseOfBob(mv.bobTimer) : null });
   }
   const widgetOn = () => modSetting('weapon-widget', 'Enabled');
   // SW1: the shield's own component. Its sprites come from the player's
@@ -1032,9 +1035,9 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       (isCrossbowType(type)
         ? loadCrossbowArt(renderer, { material: item?.material ?? 1, magic: type === WEAPON_TYPES.Crossbow_Magic })   // its metal's own strip, undyed
         : isPistoletType(type)
-        ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
+        ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded, hand, handDye: gauntlets?.dye ?? null, palette })   // PISTOLET: its own strip, the hand in the gauntlets worn
         : thunderlock
-        ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
+        ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded, hand, handDye: gauntlets?.dye ?? null, palette })
         : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn), hand, handDye: gauntlets?.dye ?? null, wear }))
         .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
@@ -1395,7 +1398,9 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // left in the mirror. With no Pistolet up, the Thunderlock, exactly as it was.
     const ph = hand ? pistols.hands[hand] : null;
     if (ph) art = pistols.artOf(playerWeapon.pistols, art);   // a pair's crossbow: its own smaller strip, clear of the other hand
-    const shot = ph ? { record: ph.firing ? 1 : 0, frame: ph.frame } : { record: m.state === 'Idle' ? 0 : 1, frame: m.frame };
+    const run = gunSprint.shot(art), carried = !!run.carry && (ph ? !ph.firing : m.state === 'Idle');   // the carry at a run
+    if (carried) art = run.carry;
+    const shot = carried ? { record: 0, frame: run.frame } : ph ? { record: ph.firing ? 1 : 0, frame: ph.frame } : { record: m.state === 'Idle' ? 0 : 1, frame: m.frame };
     const rec = art.records[shot.record];
     if (!rec) return;
     const tex = rec.frames[Math.min(Math.max(0, shot.frame), rec.frames.length - 1)];
@@ -1416,6 +1421,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // exactly this reader; null is the full canvas, which is what
     // every host without a docked large HUD hands back.
     // RETRO-UI: drawn on the UI canvas, measured on the real one - the muzzle is a canvas pixel the world ray reads
+    rect.y += run.dip * (canvas.height / 200);   // into and out of the carry, below the view
     const [rx, ry] = fromUiPoint(canvas, rect.x, rect.y), real = canvas.canvas ?? canvas;
     const drawn = { rect: { ...rect, x: rx, y: ry }, canvasW: real.width, canvasH: real.height, muzzle: art.muzzle ?? null, flip, viewport: renderer.worldViewportRect ?? null, aspect: renderer.worldProjAspect ?? null };   // RETRO1: and the lens's aspect
     if (_dipPx) drawn.rect.y += _dipPx;
