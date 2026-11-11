@@ -170,9 +170,9 @@ function openGame() {
  *  what a release is compared against, and what Play keeps as the last played. */
 const gameVersion = () => gameStore?.version() ?? app.getVersion();
 
-// SHADER-EASE CACHE-TURN (2026-10-29): the store opens before ready, so the GPU caches are turned for the game this
-// launch plays - the channel brings new shaders without a new shell - before Chromium opens them (lib/gpuCacheTurn.cjs).
-if (isSingleInstance) { openGame(); turnGpuCache({ userData: app.getPath('userData'), version: `${app.getVersion()}/${gameVersion()}` }); }
+// The store opens before ready, and the GPU caches are turned here, before Chromium opens them, when they have grown
+// past their limit - never for an update alone (lib/gpuCacheTurn.cjs).
+if (isSingleInstance) { openGame(); turnGpuCache({ userData: app.getPath('userData') }); }
 
 // ---- config.json: { arena2Path } ----------------------------------
 function loadConfig() {

@@ -1,19 +1,18 @@
 [
  {
-  "name": "SEC1-same-version-clears-anyway",
+  "name": "SEC1-under-the-limit-cleared-anyway",
   "file": "app/lib/gpuCacheTurn.cjs",
-  "old": "  if (from === version) return { turned: false, from, failed: [] };",
+  "old": "  if (!(bytes > limit)) return { turned: false, bytes, failed: [] };",
   "new": "",
   "tests": ["test/tooling/shaderease_cacheturn.test.js"],
   "note": "a turn every launch would compile every program again - GPU-CACHE's bug back"
  },
  {
-  "name": "SEC2-the-turn-never-recorded",
+  "name": "SEC1-cleared-at-the-limit-itself",
   "file": "app/lib/gpuCacheTurn.cjs",
-  "old": "    fs.writeFileSync(path.join(userData, RECORD_NAME), JSON.stringify({ version }));",
-  "new": "    void version;",
-  "tests": ["test/tooling/shaderease_cacheturn.test.js"],
-  "note": "unrecorded, every launch clears again"
+  "old": "  if (!(bytes > limit)) return { turned: false, bytes, failed: [] };",
+  "new": "  if (!(bytes >= limit)) return { turned: false, bytes, failed: [] };",
+  "tests": ["test/tooling/shaderease_cacheturn.test.js"]
  },
  {
   "name": "SEC2-GPUCache-not-named",
@@ -31,18 +30,27 @@
   "tests": ["test/tooling/shaderease_cacheturn.test.js"]
  },
  {
-  "name": "SEC4-a-new-userData-not-made",
+  "name": "SEC3-a-folder-down-uncounted",
   "file": "app/lib/gpuCacheTurn.cjs",
-  "old": "    fs.mkdirSync(userData, { recursive: true });",
-  "new": "",
+  "old": "total += e.isDirectory() ? bytesUnder(p, fs) : fs.statSync(p).size;",
+  "new": "total += e.isDirectory() ? 0 : fs.statSync(p).size;",
+  "tests": ["test/tooling/shaderease_cacheturn.test.js"],
+  "note": "Chromium's simple cache keeps its index a folder down"
+ },
+ {
+  "name": "SEC3-one-cache-counted-alone",
+  "file": "app/lib/gpuCacheTurn.cjs",
+  "old": "  return CACHE_DIRS.reduce((total, name) => total + bytesUnder(path.join(userData, name), fs), 0);",
+  "new": "  return bytesUnder(path.join(userData, CACHE_DIRS[0]), fs);",
   "tests": ["test/tooling/shaderease_cacheturn.test.js"]
  },
  {
-  "name": "SEC4-a-record-not-a-string-read",
+  "name": "SEC4-a-missing-folder-thrown-out",
   "file": "app/lib/gpuCacheTurn.cjs",
-  "old": "    return typeof v === 'string' ? v : null;",
-  "new": "    return v ?? null;",
-  "tests": ["test/tooling/shaderease_cacheturn.test.js"]
+  "old": "  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return 0; }",
+  "new": "  entries = fs.readdirSync(dir, { withFileTypes: true });",
+  "tests": ["test/tooling/shaderease_cacheturn.test.js"],
+  "note": "a first launch has no cache folder: nothing here may stop it"
  },
  {
   "name": "SEC5-an-rm-throw-thrown-out",
@@ -53,33 +61,25 @@
   "note": "a held file must never stop the launch"
  },
  {
-  "name": "SEC5-recorded-after-a-failure",
+  "name": "SEC5-turned-said-with-a-folder-left",
   "file": "app/lib/gpuCacheTurn.cjs",
-  "old": "  if (failed.length) return { turned: false, from, failed };",
-  "new": "",
-  "tests": ["test/tooling/shaderease_cacheturn.test.js"],
-  "note": "recorded, the next launch would not try the held folder again"
- },
- {
-  "name": "SEC5-a-record-write-throw-thrown-out",
-  "file": "app/lib/gpuCacheTurn.cjs",
-  "old": "  } catch (err) { log('[gpu] the cache turn could not be recorded:', err?.message ?? err); }",
-  "new": "  } finally { /* nothing */ }",
+  "old": "  return { turned: failed.length === 0, bytes, failed };",
+  "new": "  return { turned: true, bytes, failed };",
   "tests": ["test/tooling/shaderease_cacheturn.test.js"]
  },
  {
-  "name": "SEC6-keyed-on-the-shell-alone",
-  "file": "app/main.cjs",
-  "old": "version: `${app.getVersion()}/${gameVersion()}` }); }",
-  "new": "version: app.getVersion() }); }",
+  "name": "SEC7-the-limit-at-the-cap",
+  "file": "app/lib/gpuCacheTurn.cjs",
+  "old": "const GPU_CACHE_TURN_BYTES = 64 * 1024 * 1024;",
+  "new": "const GPU_CACHE_TURN_BYTES = 128 * 1024 * 1024;",
   "tests": ["test/tooling/shaderease_cacheturn.test.js"],
-  "note": "the channel brings new shaders with the shell's version unchanged"
+  "note": "at the cap Chromium evicts before the turn is ever reached"
  },
  {
   "name": "SEC6-turned-after-ready",
   "file": "app/main.cjs",
-  "old": "if (isSingleInstance) { openGame(); turnGpuCache({ userData: app.getPath('userData'), version: `${app.getVersion()}/${gameVersion()}` }); }",
-  "new": "app.whenReady().then(() => { if (isSingleInstance) { openGame(); turnGpuCache({ userData: app.getPath('userData'), version: `${app.getVersion()}/${gameVersion()}` }); } });",
+  "old": "if (isSingleInstance) { openGame(); turnGpuCache({ userData: app.getPath('userData') }); }",
+  "new": "app.whenReady().then(() => { if (isSingleInstance) { openGame(); turnGpuCache({ userData: app.getPath('userData') }); } });",
   "tests": ["test/tooling/shaderease_cacheturn.test.js", "test/tooling/da13_gamechannel.test.js"],
   "note": "after ready the GPU process has read the caches already"
  },
@@ -90,5 +90,13 @@
   "new": "if (true) { openGame(); turnGpuCache(",
   "tests": ["test/tooling/shaderease_cacheturn.test.js", "test/tooling/da13_gamechannel.test.js"],
   "note": "a second launch would delete the caches and the game versions under the first"
+ },
+ {
+  "name": "SEC6-turned-for-the-version-again",
+  "file": "app/main.cjs",
+  "old": "turnGpuCache({ userData: app.getPath('userData') }); }",
+  "new": "turnGpuCache({ userData: app.getPath('userData'), limit: gameVersion() === loadConfig().lastPlayed ? undefined : 0 }); }",
+  "tests": ["test/tooling/shaderease_cacheturn.test.js"],
+  "note": "an update alone clears nothing: most change no shader"
  }
 ]

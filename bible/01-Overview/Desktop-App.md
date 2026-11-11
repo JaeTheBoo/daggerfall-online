@@ -176,7 +176,9 @@ All Chromium switches go on before the app is ready.
 - **GPU.** `force_high_performance_gpu` picks the discrete GPU. `js-flags --max-semi-space-size=32` widens V8's young
   generation.
 - **Shader cache.** `gpu-disk-cache-size-kb` raises Chromium's program cache to 128 MiB (`GPU_CACHE_KB`).
-  `app/lib/gpuCacheTurn.cjs` deletes the GPU caches when the shell's or the game's version changes.
+  `app/lib/gpuCacheTurn.cjs` deletes the GPU caches before Chromium opens them when together they pass 64 MiB
+  (`GPU_CACHE_TURN_BYTES`, half the cap), never for an update alone: most updates change no shader, and a launch on
+  kept programs waits about half as long as one on none (`test/tooling/shaderease_cacheturn.test.js`).
 - **Vulkan** (Windows, opt-in): `graphicsBackend` on the `dagger.ui.v1` shelf, set in Settings or the launcher.
   `app/lib/graphicsBackend.cjs` `backendLaunch` adds `use-gl=angle`, `use-angle=vulkan` and `disable-gpu-sandbox`;
   `holdsVSync` keeps VSync on. `watchBackend` fails the launch on a software renderer, a page with no WebGL2 on
