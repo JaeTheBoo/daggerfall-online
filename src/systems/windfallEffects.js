@@ -25,7 +25,7 @@
 // (systems/audio.js `_out`), so a source here takes the mod's product without it - the same loudness.
 
 /** The clips Windfall 1.0.0's WindMod.CreateEnvironmentalEffects loads, by pool, from WINDFALL_CLIP_TABLE below - their
- *  names, rates, frame counts and lengths; the sounds are our own (systems/windfall/windfallSynth.js, OWN-WORK4). */
+ *  names, rates, frame counts and lengths; the sounds are recordings (systems/windfall/windfallClips.js). */
 import { WEATHER_TYPES } from '../world/weather.js';
 import { SEASONS } from './gameDate.js';
 
@@ -443,25 +443,20 @@ export function createWindfallEffects({ sources = null, clips = WINDFALL_CLIPS, 
 }
 
 // ---- the clips, on the port's bus ---------------------------------------------------------------------------------
-// OWN-WORK4: the clips are made here, not fetched - systems/windfall/windfallSynth.js, loaded on the first frame the
-// mod's sound is wanted and never for a player who has it off. A slice of a clip is made a turn, so no frame holds them.
+// The clips are recordings (systems/windfall/windfallClips.js), decoded on the first frame the mod's sound is wanted
+// and never for a player who has it off.
 /** The key a clip registers under (systems/audio.js registerSamples). */
 export const windfallClipKey = (name) => `windfall:${name}`;
-/** The samples made a turn: half a second at the passages' rate, a millisecond or two of work. */
-export const WINDFALL_CLIP_SLICE = 22050;
-const nextTurn = () => new Promise((resolve) => setTimeout(resolve, 0));
-/** The clips each engine holds already: a host built again (the world's, then a city's) makes none twice. */
+/** The clips each engine holds already: a host built again (the world's, then a city's) decodes none twice. */
 const heldBy = new WeakMap();
 async function makeClip(clip) {
-  const { windfallClipMaker } = await import('./windfall/windfallSynth.js');
-  const maker = windfallClipMaker(clip);
-  while (!maker.step(WINDFALL_CLIP_SLICE)) await nextTurn();
-  return maker.samples;
+  const { windfallClip } = await import('./windfall/windfallClips.js');
+  return windfallClip(clip);
 }
 
 /**
  * The mod's three AudioSources on `engine` (systems/audio.js AudioEngine), each playing its clips by name, and the
- * clips' one load. `make(clip)` -> the clip's samples at its rate (our synthesizer; a test's stand-in).
+ * clips' one load. `make(clip)` -> the clip's samples at its rate (its recording; a test's stand-in).
  */
 export function windfallAudio(engine, { make = makeClip } = {}) {
   const wrap = (s) => ({

@@ -123,3 +123,6 @@ Thumbs.db
 desktop.ini
 # the private server bundles (scripts/privateRelay.mjs)
 app/private/
+
+# tools/ownSounds/build.py: the downloaded sound packs
+.cache/

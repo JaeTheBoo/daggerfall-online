@@ -30,10 +30,12 @@ Every frame, outdoors and in, as `WindMod.Update` runs wherever the player is:
 
 - **Sound:** a windy or stormy day plays intermittent wind passages; a gust plays a gust clip; the canopy ruffles where
   there are leaves (not in snow or under a winter set). A clip is never the one before it. Indoors every source fades
-  and stops. The 27 clips are synthesized from seeded noise (`src/systems/windfall/windfallSynth.js`). None clips and
-  none clicks at its ends; a 40 Hz high-pass takes out the gust's DC offset. At the mod's volumes they sit by
-  Daggerfall's own wind: a full gust at 0.44 of the 0.5 default reads -23 on `src/audio/synth/dsp.js` `loudnessOf`,
-  DAGGER.SND's wind -24 to -29.
+  and stops. The 27 clips are public-domain recordings (`src/systems/windfall/windfallClips.js`,
+  `vendor/cc0-sounds`), each at its table's rate and length: gusts from a library's cold and dry gusts, passages of a
+  park's wind with its birds filtered out (one with a faint whistle over it), and dry leaves. A gust and a ruffle are
+  set by their peak, a passage by its RMS. At the mod's volumes they sit by Daggerfall's own wind: a gust at 0.44 of the
+  0.5 default reads -22 to -29 on `src/audio/synth/dsp.js` `loudnessOf`, -23 at the middle, DAGGER.SND's wind -24 to
+  -29.
 - **Pictures:** the leaf sheets and the snow's flake are painted (`src/systems/windfall/windfallPictures.js`).
 - **Particles:** gust leaves blow from upwind, ambient leaves drift down, and in winter under a winter set snow comes
   off the boughs. Each is the mod's emitter, drawn on the CPU as one instanced cutout draw (at most 800, 300 and 1800).

@@ -1,11 +1,12 @@
 // @ts-check
-// COME SAIL AWAY'S FIVE CLIPS, OURS, made as PCM from synth.js on fixed seeds - the five ComeSailAway.Start loads
-// (comeSailAwayBoat.js AUDIO_CLIPS): the boat at rest (water lapping, a slap, a creak), under way (the rush, the spray,
-// the canvas's thump), and a stroke's catch, pull and lift that the rowing clips' events play (comeSailAway.js
-// OarEvent_In/Sweep/Out). Each keeps its clip's rate, the strokes their lengths; the loops are seamless. Made once, at
-// the first boat heard. Not a DFU member.
+// COME SAIL AWAY'S FIVE CLIPS - the five ComeSailAway.Start loads (comeSailAwayBoat.js AUDIO_CLIPS). The two loops are
+// made as PCM from synth.js on fixed seeds: the boat at rest (water lapping, a slap, a creak) and under way (the rush,
+// the spray, the canvas's thump), seamless. The oar is one soft, real stroke (audio/recordedClips.js) on the sweep's
+// event; the catch and the lift (comeSailAway.js OarEvent_In/Out) are silent. Each is had once, at the first boat
+// heard. Not a DFU member.
 import * as synth from './synth.js';
 import { loudnessTo } from '../../../audio/synth/dsp.js';
+import { recordedClip } from '../../../audio/recordedClips.js';
 
 /** Each clip's rate and length in samples: the strokes' Come Sail Away 2.1's own; a loop's its bed's (CSA_LAYERS). */
 export const CSA_CLIP_FORMAT = Object.freeze({
@@ -48,19 +49,9 @@ function splashInto(out, rate, { at, hertz = 1200, quality = 0.8, decay = 0.12, 
   });
   synth.mixInto(out, burst, Math.round(at * rate));
 }
-/** Drips: `count` plips spread from `from` to `to` s, each fainter than the last. */
-function dripsInto(out, rate, { from, to, count, gain = 0.3, seed }) {
-  const die = synth.seededDie(seed);
-  for (let k = 0; k < count; k++) {
-    const at = from + (to - from) * (k / count + die() / count);
-    const drop = synth.plip(rate, { hertz: 900 + die() * 1400, decay: 0.012 + die() * 0.02, seed: seed + k });
-    synth.mixInto(out, drop, Math.round(at * rate), gain * (1 - (0.7 * k) / count) * (0.5 + die() * 0.5));
-  }
-}
-
 /** How loud each is made. A loop by its RMS, at the mod's own loops' -24 dBFS at the helm (the sea's beds are set
- *  under that); a stroke by its loudness (dsp.js loudnessOf) near DAGGER.SND's large splash heard at 0.7 (-15.5). */
-export const CSA_CLIP_LEVEL = Object.freeze({ loopRmsDb: -24, strokeLoudness: -17 });
+ *  under that); the stroke by its loudness (dsp.js loudnessOf), soft and quiet (the owner): a rhythm under the beds. */
+export const CSA_CLIP_LEVEL = Object.freeze({ loopRmsDb: -24, strokeLoudness: -30 });
 /** Each layer's share of its loop's power, in dB: the balance the one-loop mix had (the events 11 to 23 dB under). */
 export const CSA_LAYER_SHARE_DB = Object.freeze({
   SmallShipAmbience: -0.5,
@@ -82,8 +73,6 @@ function rmsTo(pcm, db) {
 /** A layer at its share of the loop's level. @param {Float32Array} pcm @param {string} name */
 const layerLevel = (pcm, name) =>
   rmsTo(pcm, CSA_CLIP_LEVEL.loopRmsDb + /** @type {Record<string, number>} */ (CSA_LAYER_SHARE_DB)[name]);
-const strokeLevel = (/** @type {Float32Array} */ pcm, /** @type {number} */ rate) =>
-  loudnessTo(pcm, rate, CSA_CLIP_LEVEL.strokeLoudness);
 
 /** @typedef {{ rate: number, samples: number }} Format */
 
@@ -188,55 +177,14 @@ const LAYER_MAKE = {
   }),
 };
 
-function oarsIn({ rate, samples }) {
-  const out = new Float32Array(samples);
-  splashInto(out, rate, { at: 0.02, hertz: 1300, quality: 0.7, decay: 0.11, gain: 1, seed: 0x01a1 });
-  splashInto(out, rate, { at: 0.02, hertz: 260, quality: 1.4, decay: 0.07, gain: 0.8, seed: 0x01a2 });
-  dripsInto(out, rate, { from: 0.18, to: 1.6, count: 9, gain: 0.25, seed: 0x01a3 });
-  return strokeLevel(out, rate);
-}
-function oarsSweep({ rate, samples }) {
-  const out = new Float32Array(samples);
-  const count = Math.round(1.2 * rate);
-  const swirl = synth.onePoleLowpass(
-    synth.whiteNoise(count, 0x02a1),
-    rate,
-    (i) => 300 + 650 * Math.sin((Math.PI * i) / count),
-  );
-  synth.onePoleHighpass(swirl, rate, 60); // the low-pass reaches down to 0 Hz: a DC offset without it
-  synth.strikeEnvelope(swirl, rate, { attack: 0.22, decay: 0.32, gain: 1 });
-  synth.mixInto(out, swirl, Math.round(0.03 * rate));
-  const knock = synth.strikeEnvelope(
-    synth.bandpass(synth.whiteNoise(Math.round(0.2 * rate), 0x02a2), rate, 820, 5),
-    rate,
-    { attack: 0.002, decay: 0.025, gain: 2.5 },
-  );
-  synth.mixInto(out, knock, 0);
-  return strokeLevel(out, rate);
-}
-function oarsOut({ rate, samples }) {
-  const out = new Float32Array(samples);
-  splashInto(out, rate, { at: 0.02, hertz: 1800, quality: 0.9, decay: 0.07, gain: 0.7, seed: 0x03a1 });
-  dripsInto(out, rate, { from: 0.08, to: 2.6, count: 22, gain: 0.35, seed: 0x03a2 });
-  return strokeLevel(out, rate);
-}
-
-/** A clip made in one pass, after a turn. @param {(fmt: Format) => Float32Array} make */
-const onePass = (make) =>
-  /** @param {Format} fmt */
-  function* (fmt) {
-    yield;
-    return make(fmt);
-  };
 /** Each clip and layer as passes. @type {Record<string, (fmt: Format) => Generator<undefined, Float32Array>>} */
 const MAKE = Object.freeze({
   SmallShipAmbience: smallShipBed,
   ShipExteriorAmbience2: exteriorBed,
   ...LAYER_MAKE,
-  Oars_In: onePass(oarsIn),
-  Oars_Sweep: onePass(oarsSweep),
-  Oars_Out: onePass(oarsOut),
 });
+/** The oar's three clips: its recording on the sweep, silence on the catch and the lift. */
+export const CSA_OARS = Object.freeze({ Oars_In: null, Oars_Sweep: 'Oars_Sweep', Oars_Out: null });
 /** @param {string} name @returns {Format | undefined} */
 const formatOf = (name) =>
   /** @type {Record<string, Format>} */ (CSA_CLIP_FORMAT)[name] ??
@@ -249,17 +197,34 @@ function finish(passes) {
     if (pass.done) return pass.value;
   }
 }
-/** A clip's or a layer's PCM (mono) and its rate, made once; null for a name that is none of them. */
+/** A loop's or a layer's PCM (mono) and its rate, made once; null for a name that is none of them (an oar is had in
+ *  turns: csaClipInTurns). */
 export function csaClip(name) {
   const fmt = formatOf(name);
-  if (!fmt) return null;
+  if (!fmt || !MAKE[name]) return null;
   if (!_made.has(name)) _made.set(name, { samples: finish(MAKE[name](fmt)), rate: fmt.rate });
   return _made.get(name);
 }
-/** The same clip made a pass a task (a loop's bed is 30 to 120 ms of work); made once, as csaClip. */
-async function csaClipInTurns(name) {
+/** An oar's clip: its recording at its rate and level, or a moment of silence; null while it cannot be had.
+ *  @param {string} name @param {Format} fmt */
+async function oarClip(name, fmt) {
+  const recording = /** @type {Record<string, string | null>} */ (CSA_OARS)[name];
+  if (recording === null) return { samples: new Float32Array(Math.round(fmt.rate / 20)), rate: fmt.rate };
+  const clip = await recordedClip('csa', recording, { rate: fmt.rate });
+  return clip && { samples: Float32Array.from(loudnessTo(clip.samples, fmt.rate, CSA_CLIP_LEVEL.strokeLoudness)), rate: fmt.rate };
+}
+/** The same clip made a pass a task (a loop's bed is 30 to 120 ms of work), an oar decoded; had once, as csaClip.
+ *  @param {string} name */
+export async function csaClipInTurns(name) {
   const fmt = formatOf(name);
   if (!fmt) return null;
+  if (name in CSA_OARS) {
+    if (!_made.has(name)) {
+      const clip = await oarClip(name, fmt);
+      if (clip) _made.set(name, clip);
+    }
+    return _made.get(name) ?? null;
+  }
   if (!_made.has(name)) {
     const passes = MAKE[name](fmt);
     let pass;

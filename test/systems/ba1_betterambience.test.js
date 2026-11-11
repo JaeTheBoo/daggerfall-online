@@ -43,8 +43,7 @@ import { equipTableOf } from '../../src/systems/equip.js';
 import { lookAt, multiply, trs } from '../../src/world/mat4.js';
 import { flashPlayerDamage, setRemoveHealthListener } from '../../src/ui/damageFlash.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
-import { BA_CLIPS, BA_RAIN_CLIP } from '../../src/audio/synth/clips.js';
-import { RAIN_LOOP } from '../../src/audio/synth/rain.js';
+import { BA_CLIPS, BA_RAIN_CLIP, RAIN_LEVEL } from '../../src/audio/synth/clips.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rd = (p) => readFileSync(join(root, p), 'utf8');
@@ -206,7 +205,7 @@ test('BA1: TryImportAudioClips\' names - wood 4, stone 4, armour 11, crunchy-gra
   assert.deepEqual(LIST_VOLUME.FootstepSoundOutside, ['footstepVolume', 0.15]); assert.deepEqual(LIST_VOLUME.FootstepsArmor, ['armorVolume', 0.4]); assert.deepEqual(LIST_VOLUME.FootstepSoundDungeon, ['footstepVolume', 0.3]);
   assert.equal(baSoundKey('x'), 'ba:x'); assert.equal(AMBIENT_RAIN_LOWPASS_HZ, 4236);
   // The rain loop is ours - the mod's length, mono at 22.05 kHz (both of its plays pass the 4,236 Hz low-pass)
-  assert.deepEqual({ ...RAIN_LOOP }, { seconds: 29.546, rate: 22050, rmsDb: -22.2 });
+  assert.deepEqual({ ...RAIN_LEVEL }, { rate: 22050, rmsDb: -22.2 });
 });
 
 // ═══ the laws ═══════════════════════════════════════════════════════════════
@@ -426,10 +425,10 @@ test('BA1: the component - a dungeon transition owes the four-frame wait, then t
   { const r0 = rig({}, { weather: 'sunny' }); r0.c.onTransition({ dungeon: d }); r0.c.settleTransition(); assert.ok(r0.c.dungeonFog(), 'BA2: the port\'s defaults - the fog'); assert.equal(r0.c.dungeonAmbient(), null, 'and no ambient: the host keeps the classic flat 0.12'); }
   assert.deepEqual(r.reverbs, ['Stoneroom'], 'level 1 Medium, on the edge into the dungeon');
   assert.equal(r.c.status().rain, null, 'sunny: the source is there, silent');
-  // OWN-WORK4 audit: the source is two loops, the mod's clip and our eaves (audio/layeredLoop.js) - counted by the clip
+  // the source is the one recorded loop (audio/layeredLoop.js, a bed in one layer)
   const rain3d = () => r.loops3d.filter((l) => l.k === 'ba:AmbientRaining'), rain2d = () => r.loops.filter((l) => l.k === 'ba:AmbientRaining');
   r.w.word = 'rain'; r.c.frame(0.016, r.dungeon());
-  assert.deepEqual(r.loops3d.map((l) => [l.k, l.pos, l.v, l.o.lowpass]), [['ba:AmbientRaining', [1, 2, 3], r.loops3d[0].v, 4236], ['ba:AmbientRaining/eaves', [1, 2, 3], r.loops3d[0].v, 4236]], 'the eaves beside it, at its place, level and low-pass');
+  assert.deepEqual(r.loops3d.map((l) => [l.k, l.pos, l.o.lowpass]), [['ba:AmbientRaining', [1, 2, 3], 4236]], 'the one loop, at its place and low-pass');
   assert.equal(rain3d().length, 1); assert.deepEqual(rain3d()[0].pos, [1, 2, 3]); assert.equal(rain3d()[0].k, 'ba:AmbientRaining'); assert.equal(rain3d()[0].o.lowpass, 4236); assert.equal(rain3d()[0].o.maxDistance, 500);
   r.w.word = 'thunder'; r.c.frame(0.016, r.dungeon()); assert.equal(rain3d().length, 1, 'thunder is rain too: no restart'); assert.equal(rain3d()[0].stopped, false, 'and no stop (campaign survivor `thunder-not-rain`)');
   r.w.word = 'overcast'; r.c.frame(0.016, r.dungeon()); assert.equal(rain3d()[0].stopped, true, 'dry: Stop');

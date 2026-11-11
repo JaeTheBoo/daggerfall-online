@@ -19,11 +19,12 @@ our own, under the mod's names, places, rates and lengths (OWN-WORK, the owner);
   places, so the foam churns as the frames turn (`wavePaint`). The breakers lie over our own foam. A paint is one
   front laid five times (`WAVE_FRONTS`), and a loop scrolls it one front's spacing and walks the foam one tile
   (`waveSpecs`), so the last frame steps into the first as any frame into the next.
-- **Our sounds** (`src/systems/comeSailAway/csaSynth/`): the five clips at the mod's rates and lengths. Each of the two
-  loops is three layers (`CSA_LAYERS`, `src/audio/layeredLoop.js`): the bed, and each kind of event on its own loop,
+- **The sounds** (`src/systems/comeSailAway/csaSynth/`): the five clips at the mod's rates. Each of the two loops is
+  made by our synth in three layers (`CSA_LAYERS`, `src/audio/layeredLoop.js`): the bed, and each kind of event on its own loop,
   29, 41 and 37 s at rest and 31, 43 and 47 s under way, so they come round together only after 12 and 17 hours. The
-  layers together sit at the mod's own loops' -24 dBFS at the helm, and a stroke at -17 (`src/audio/synth/dsp.js`
-  `loudnessOf`), by Daggerfall's large splash heard at 0.7.
+  layers together sit at the mod's own loops' -24 dBFS at the helm. The oar is one soft, real stroke on the sweep's
+  event (`vendor/cc0-sounds`), at -30 (`src/audio/synth/dsp.js` `loudnessOf`), a rhythm under the beds; the catch and
+  the lift are silent.
 - **The boats built** (`src/systems/comeSailAway/comeSailAwayModels.js`, `comeSailAwayHulls.js`). Five hulls: Rowboat
   (0), Large Boat (1), Small Ship (2), Large Galley (3), Carrack (4). The prefab is instanced and walked by name
   (variants, sails, lanterns, crew, trigger boxes), every face in the player's own textures, the sails baked and checked.

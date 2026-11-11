@@ -2219,7 +2219,7 @@
  "src/systems/wind/windAudio.js": 8,
  "src/systems/wind/windDrive.js": 6,
  "src/systems/windfall.js": 1,
- "src/systems/windfallEffects.js": 3,
+ "src/systems/windfallEffects.js": 2,
  "src/systems/worldDataVariants.js": 5,
  "src/systems/worldHover.js": 31,
  "src/systems/worldTick.js": 221,

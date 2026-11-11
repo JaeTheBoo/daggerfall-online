@@ -11,6 +11,9 @@ still carries and why, the record of every folder that left, and the questions o
 - **Kamer's and Kamer & Kab's work** (the owner: "Counts as ours - keep"): `world-of-daggerfall`, `windmills-kamer`,
   `daggerfall-arena`, `world-events-raiding-parties`, `warm-ashes-ships`, `low-poly-trees` and
   `daggerfall-enemy-expansion`. They made it for this game.
+- **Public-domain recordings** (the owner chose recordings in the public domain, and approved each by ear):
+  `cc0-sounds`, the footsteps, indoor steps and rain, wind and oar stroke, cut from packs marked CC0 or with the Public
+  Domain Mark (`vendor/cc0-sounds/README.md`, `tools/ownSounds/build.py`). They need no permission and no credit.
 - **GrimoireUI** (the owner: "Grimoire ui can stay"): `grimoire-ui`, its 93 screens, 38 buttons and 2 fonts under
   `public/art/grimoire-ui/`, as the pack ships them, on its author's permission.
 - **DFO's and Mac's own work**: `project-legacy`, `raum-book`, `pixelify-glyphs` and `layered-armor` (the owner:
@@ -31,9 +34,11 @@ source and terms, and every key retired below to no folder.
   pixel and never an edit (`tools/classicDerive.mjs` writes them, `src/formats/classicPictures.js` builds them through
   `src/systems/classicArt.js`). A player without ARENA2 stored sees one as a failed load. Each folder holds a picture as
   a file or a spec, never both (`test/tooling/doctrine.test.js`).
-- **Sounds** are made by our synth at runtime (`src/audio/synth/`), seeded, at each clip's name, length and rate.
-  Each is set by its loudness (`src/audio/synth/dsp.js` `loudnessOf`) against Daggerfall's own sounds. A long bed is
-  layered loops of different lengths (`src/audio/layeredLoop.js`), so it comes round only after hours.
+- **Sounds**: the footsteps, the indoor steps and rain, the wind and the oar stroke are public-domain recordings
+  (`vendor/cc0-sounds`), decoded at each clip's name and rate (`src/audio/recordedClips.js`). The ship's two loops are
+  made by our synth (`src/systems/comeSailAway/csaSynth/`). Each is set by its loudness (`src/audio/synth/dsp.js`
+  `loudnessOf`) against Daggerfall's own sounds. A long bed is layered loops of different lengths
+  (`src/audio/layeredLoop.js`), so it comes round only after hours.
 - **Models** are built by our mesh builders: Come Sail Away's boats (`src/world/ships/ownBoats/`), Weapon Sheathing's
   scabbards (`src/systems/ownSheathing.js`).
 - **Data and words** are our own tables and text, under the keys a save or a setting names.
@@ -121,7 +126,7 @@ An open record stays open here.
 | `roleplay-realism-items` | Roleplay & Realism: Items 1.3 | Hazelnut and Ralzar | code MIT (every script's header); the sprites carried no licence text - granted (Mac handed the zip over 2026-09-23) - **RECORD OPEN** | 230 sprites, `derived-art.json` (50 specs), the listing of 280 names, README, its tool rriExtract.mjs | `systems/roleplayRealismItems/rriArt.js`, `systems/roleplayRealismItems/rriInstall.js`, `systems/roleplayRealismItems/rriIndex.js` | `cc44705af` |
 | `iliac-puddle-no-more` | Iliac Puddle No More 1.2.2 | jet082 | "**Permission: granted (Mac handed the archive over 2026-09-25) - the archive carries no licence text and no readme.**" - **RECORD OPEN** | 7 fish pictures, the listing, README | `systems/deepWater/fishArt.js`, `systems/deepWater/deepWatersFishItems.js`, `scenes/deepWater/deepWatersFish.js` | `cc44705af` |
 | `handheld-torches` | Handheld Torches 1.4.1 | RedRoryOTheGlen | granted (Mac: "Next mod to integrate 1:1 is this.") - **RECORD OPEN** | manifest, settings (52 keys), 17 textures, `derived.json` (22 specs), README | `systems/handheldTorchesArt.js`, `systems/handheldTorches.js`, `scenes/droppedTorches.js`, `systems/handheldTorchesDerived.json` | `cc44705af` |
-| `windfall` | Windfall 1.0.0 | demifiend000 | granted (Mac, 2026-10-08: "We have permission to use and implement everything into the codebase") - **RECORD OPEN**; the bundle states no licence | manifest, settings (56 keys), `Windfall.dll` and its IL, 2 shaders, 3 pictures, 27 clips, README | `systems/windfall/windfallSynth.js`, `systems/windfall/windfallPictures.js`, `render/windfallSway.js`, `systems/windfallEffects.js`, `scenes/windfallHost.js` | `cc44705af` |
+| `windfall` | Windfall 1.0.0 | demifiend000 | granted (Mac, 2026-10-08: "We have permission to use and implement everything into the codebase") - **RECORD OPEN**; the bundle states no licence | manifest, settings (56 keys), `Windfall.dll` and its IL, 2 shaders, 3 pictures, 27 clips, README | `systems/windfall/windfallClips.js`, `systems/windfall/windfallPictures.js`, `render/windfallSway.js`, `systems/windfallEffects.js`, `scenes/windfallHost.js` | `cc44705af` |
 | `better-ambience` | Better Ambience 0.1.4 | Joshua Steinhauer (joshcamas) | MIT ("Copyright (c) 2020 Josh Steinhauer"; the full notice is in `LICENSE`) | manifest, settings (20 keys), 16 C# sources, the LICENSE, 29 WAV clips, README | `systems/betterAmbience.js`, `systems/reverbPresets.js`, `audio/synth/` | `cc44705af` |
 | `immersive-footsteps` | Immersive Footsteps 1.01 | Kirk.O | MIT ("Copyright (C) 2024 Kirk.O"; the full notice is in `LICENSE`) - **RECORD OPEN** | manifest, settings (10 keys), 2 C# sources, 210 MP3 clips, README | `systems/immersiveFootsteps.js`, `audio/synth/` | `cc44705af` |
 | `dynamic-skies` | Dynamic Skies 2.3.4 | BadLuckBurt and carademono | "**Permission: granted by the authors to Mac (Lattymoy), 2026-09-04.**" - **RECORD OPEN** | manifest, settings (5 keys), 7 sky and 5 fog presets, the light curve, 19 textures, the shader and two include files, README | `systems/dynamicSkies/dynamicSkies.js`, `systems/dynamicSkies/dynamicSkiesRuntime.js`, `systems/dynamicSkies/dynamicSkiesAssets.js`, `render/dynamicSkiesRenderer.js`, `render/dynamicSkiesBridge.js` | `cc44705af` |
