@@ -5,6 +5,7 @@ equal cost, each shard run by as many processes as its machine has room for, and
                                                                                    --plan), each with its cost
     python3 fanout.py shard --plan plan.json --shards N --out <dir>                 N shard files of about equal cost
     python3 fanout.py run   --shard <dir>/shard-K.json [--jobs J] [--out <strips>]  one shard, J processes at once
+                            [--until M]                                            none started after M minutes
     python3 fanout.py merge --branches b1,b2,...                                    each shard branch's strips, keys
                                                                                    and index laid over this checkout
 
@@ -13,12 +14,17 @@ body is drawn first, alone (`FIRST`): it sets each animation's cell, which every
 processes and machines after it never set one apart. A cloth frame costs about nine solid ones (`COST`).
 
 Across machines: run `plan` and `shard` here, draw the shard of `FIRST` here and commit it, then give each shard to a
-session on its own branch from that commit (`run`, then commit and push), and `merge` their branches back here."""
+session on its own branch from that commit (`run`, then commit and push), and `merge` their branches back here.
+
+A run is drawn in groups of its animations, each by a process of its own (`GROUP`): layers.py lists a strip in the
+index only as its process ends, and a strip not listed is drawn again. So a run stopped part way keeps each group that
+ended. A machine that stops a command after a time runs `run --until M` in chunks: it exits 3 while groups are left."""
 import argparse
 import json
 import os
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +34,8 @@ LOOKS = os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
 KEYS = os.path.join(HERE, 'keys')
 SETS = ('classic', 'wardrobe', 'armour', 'beast')
 COST = {'solid': 0.45, 'cloth': 4.0}   # seconds a frame on one machine, measured
+GROUP = 1200   # seconds of one machine's work a process draws at most, against the minute or so each takes to start
+LEFT = 3       # run's exit when --until left groups undrawn
 FIRST = 'body'
 
 
@@ -94,22 +102,37 @@ def shard(args):
         print(f'shard {k}: {len(sh)} strips, {loads[k] / 3600:.1f} h on one machine')
 
 
+def groups(r, budget=GROUP):
+    """Run `r` cut into runs of a few of its animations each, of about `budget` seconds' work."""
+    anims = r['anims']
+    size = -(-len(anims) // max(1, min(len(anims), round(r['cost'] / budget))))
+    return [{**r, 'anims': anims[i:i + size], 'cost': r['cost'] * len(anims[i:i + size]) / len(anims)}
+            for i in range(0, len(anims), size)]
+
+
 def run(args):
     sh = json.load(open(args.shard))
     jobs = 1 if sh.get('first') else max(1, args.jobs)
     threads = max(1, (os.cpu_count() or 1) // jobs)
     env = {**os.environ, 'FORGE_THREADS': str(threads)}
+    until = time.monotonic() + args.until * 60 if args.until else None
 
     def one(r):
+        if until is not None and time.monotonic() > until:
+            return None
         cmd = layers_py(r['body'], r['set'], r['anims'], args.out, r['layers'], r.get('material'))
         print(' '.join(cmd[2:]), flush=True)
         return subprocess.run(cmd, env=env).returncode
-    runs = sorted(sh['runs'], key=lambda r: -r['cost'])
+    runs = sorted((g for r in sh['runs'] for g in groups(r)), key=lambda r: -r['cost'])
     with ThreadPoolExecutor(jobs) as pool:
         codes = list(pool.map(one, runs))
     bad = [r for r, c in zip(runs, codes) if c]
     if bad:
         sys.exit(f'{len(bad)} runs failed')
+    left = [r for r, c in zip(runs, codes) if c is None]
+    if left:
+        print(f'{len(left)} of {len(runs)} runs left at --until: run again', flush=True)
+        sys.exit(LEFT)
 
 
 def _git(*a):
@@ -184,6 +207,7 @@ def main():
     p.add_argument('--shard', required=True)
     p.add_argument('--jobs', type=int, default=2)
     p.add_argument('--out', default=STUDIO)
+    p.add_argument('--until', type=float, default=0, help='minutes after which no process starts')
     p = sub.add_parser('merge')
     p.add_argument('--branches', required=True)
     args = ap.parse_args()
