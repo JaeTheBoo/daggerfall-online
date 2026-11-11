@@ -29,6 +29,8 @@
 // The law is pure (`rangeDrawn`); `createPeerRange` keeps the held set between frames for the host (scenes/world.js,
 // the online frame's drawn peers). Not a DFU member: Daggerfall has no other players. Ledger A (PEER-RANGE).
 
+import { createPeerArrival } from './peerArrival.js';
+
 /** The Other players card's choices, metres on the ground from me (0: everyone the relay sends). Ascending, so the
  *  card's row steps outward; the default is the law's, not the first. */
 export const PEER_RANGE_TIERS = Object.freeze([150, 300, 600, 0]);
@@ -84,7 +86,8 @@ export function rangeDrawn(
  * refilled each frame; off (`o.on` false - the travel view) or with no range, every peer, and the held set forgotten.
  * `shows(id)`: false only for a player the last cut left out for distance - one it never saw (filtered before it, or
  * not in the room) is not its to answer for. The doors that answer a player on this screen ask it, as they ask
- * GATE-CROWD's (the crosshair's pick and a gift's aim, a blow's spark and a cry).
+ * GATE-CROWD's (the crosshair's pick and a gift's aim, a blow's spark and a cry). A crowd's newcomers pass the door
+ * of net/peer/peerArrival.js after the distance, on or off: one it keeps waiting is left out as the far are.
  */
 export function createPeerRange() {
   let held = new Set(),
@@ -93,6 +96,7 @@ export function createPeerRange() {
   const gone = new Set();
   /** @type {any[]} */
   const drawn = [];
+  const arrival = createPeerArrival();
   return {
     /**
      * @template {{ id: any }} P
@@ -104,21 +108,22 @@ export function createPeerRange() {
       gone.clear();
       live = !!on && range > 0 && !!me;
       if (!live) {
+        peers = arrival.admit(peers, me, at, gone);
         held.clear();
         return peers;
       }
       const now = rangeDrawn(peers, me, { at, range, mate, was: held }, spare);
       spare = held;
       held = now;
-      if (held.size === peers.length) return peers;
+      if (held.size === peers.length) return arrival.admit(peers, me, at, gone);
       drawn.length = 0;
       for (const p of peers) {
         if (held.has(p.id)) drawn.push(p);
         else gone.add(p.id);
       }
-      return drawn;
+      return arrival.admit(drawn, me, at, gone);
     },
-    /** Whether the last cut left `id` drawn - true for every player it did not cut for distance. */
+    /** Whether the last cut left `id` drawn - true for every player it neither cut for distance nor keeps waiting. */
     shows: (id) => !gone.has(id),
     /** The ids drawn by the last cut while it was live (the tests' window on the held set). */
     held: () => held,

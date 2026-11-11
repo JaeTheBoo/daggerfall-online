@@ -561,6 +561,7 @@
 !/src/net/patronLaw.js
 !/src/net/peer/
 /src/net/peer/*
+!/src/net/peer/peerArrival.js
 !/src/net/peer/peerBodies.js
 !/src/net/peer/peerClimb.js
 !/src/net/peer/peerFx.js

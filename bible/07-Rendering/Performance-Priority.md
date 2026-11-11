@@ -71,6 +71,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - **Peer range.** Past a distance the player chooses (`src/net/peer/peerRange.js` `PEER_RANGE_TIERS` 150, 300, 600 or
   all; default 300 m) another player is neither stepped nor drawn. **Players shown at once** can cap a crowd to the
   nearest 12 or 24 (`src/net/gate/gateCrowd.js`).
+- **Arrivals.** A crowd met all at once is let onto the screen eight players a frame, the nearest first
+  (`src/net/peer/peerArrival.js`), so their figures are not all built in one frame.
 - **Others' things.** Another player's team, the road's teams and the town's wagons are culled
   (`src/scenes/horseCartPool.js`, `src/world/road/roadTeams.js` `WAGONS_DRAWN`); a standing team's harness rests; a
   far ship stands no hull, whether another player's or my own sea's (`src/scenes/naval/navalHost.js`).

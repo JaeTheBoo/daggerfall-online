@@ -63,6 +63,12 @@ PvP skull or bar and the player I look at are always named (`nearestNames`). A n
 place against one a little nearer. A label's text size is in whole pixels (`src/ui/nameLayer.js`). A step of the size,
 and each label, costs the browser a layout (`test/net/namecap.test.js`).
 
+A crowd met all at once comes onto the screen a few players a frame, the nearest first
+(`src/net/peer/peerArrival.js` `ARRIVALS_A_FRAME`, 8), so no one frame builds every figure. A player not yet let in
+stands nowhere on this screen, as one past the draw distance does. A frame with no more newcomers than the count lets
+every one in at once. The range's cut passes its list through this door, with the cut on or off
+(`src/net/peer/peerRange.js`, `test/net/peer/peerarrival.test.js`).
+
 ### A room's memory and its foes
 
 Each world room has a host, chosen by the relay (`{t:'host'}`). The host:
