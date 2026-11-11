@@ -33,8 +33,8 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   of the eye. So the walk leaves out of those two cascades a caster whose bound lies wholly past the radius across the
   light (`_sunReachFor`). A mesh's bound is its sphere through its matrix's largest stretch (`stretchBound`). A flat's
   bound takes its quad and the wind's lean. A rig, a mesh whose vertices were written again and a flat with its own
-  scale are always kept. The far cascade keeps every caster its box takes: with Steady shadows off, its map is held a
-  frame and read about the next frame's eye.
+  scale are always kept. The far cascade keeps every caster its box takes: its map is held some frames and
+  read about a later frame's eye.
 - A candidate list keeps its arrays from frame to frame. A slot counts its flats, and `discard()` sets them to null and
   the counts to zero.
 - A recorded mesh's matrix scale is computed once; the lanterns' face matrices and cube walk are made in place.

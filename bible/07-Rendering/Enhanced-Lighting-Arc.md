@@ -54,8 +54,13 @@ terrain, billboard batches) and replays it depth-only from the light at the star
   top, drawn again only when a mover in its reach changed, so a tavern where nothing moved pays almost nothing.
   `?shadowcache=off` turns the cache off.
 - **Reach.** Casters the view cull rejects still cast (a tree behind the camera shadows the view).
-- **Steady shadows** (a part of the row, on by default): no frame-skipping cadence and a stickier caster hold, at some
-  frame-rate cost. Off is the cheaper schedule, where shadows can pop.
+- **Steady shadows** (a part of the row, on by default): the lanterns and the two near sun cascades are drawn every
+  frame, with a stickier caster hold, at some frame-rate cost. Off is the cheaper schedule, where shadows can pop.
+- **The far cascade's hold.** Under Steady shadows the far sun cascade (past the street, out to 240 units) is drawn
+  once in four frames (`SHADOW_FAR_HOLD_FRAMES`). Its map keeps the matrix it was drawn with, so a kept shadow stands
+  where it was drawn. It is drawn at once when the eye has gone 8 units, the sun has turned, or a caster has come into
+  its box or gone from it (`_farHeld`). A mover past the street lags its far shadow by a texel or two.
+  `window.__DF_SHADOW_TUNING.farHold = 1` draws it every frame.
 
 ### The air (`src/render/airPass.js`)
 

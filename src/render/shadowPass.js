@@ -86,6 +86,15 @@ export const SHADOW_CASTER_TABLE = 48;
  *  not. */
 export const SHADOW_FAR_CASCADE_EVERY = 2;
 export const SHADOW_FAR_CASTER_EVERY = 3;
+/** Under Steady shadows the far cascade (the town past the street) is drawn once in this many frames, its map kept
+ *  with its matrix between. It is drawn at once when the eye has gone SHADOW_FAR_HOLD_MOVE from where the map was
+ *  drawn (times the cascades' scale: the map's box stands 24 units past the last point read from it) or the sun has
+ *  turned past SHADOW_FAR_HOLD_TURN, or a caster has come into the map's box or gone from it. A mover past the street
+ *  lags its far shadow by a texel or two; the two near cascades are drawn every frame. 1 draws the far cascade every
+ *  frame too. */
+export const SHADOW_FAR_HOLD_FRAMES = 4;
+export const SHADOW_FAR_HOLD_MOVE = 8;
+export const SHADOW_FAR_HOLD_TURN = 0.002;
 /**
  * PERF-FLICKER (2026-09-19, Mac: "Online mode needs further performance
  * improvements", 51 fps with script at 23.3 ms): THE FLICKER WAS
@@ -350,7 +359,7 @@ export const SHADOW_SWAY_EVERY = 4;
  *  shadow map (with dynamic shadows) for the lo map (static only) from one frame to the next, and (b) lifts the lo
  *  tier's rebuild budget. Costs GPU time; turn off Settings > Features > Steady shadows (or from the console,
  *  window.__DF_SHADOW_TUNING.override = false; null hands it back to the row) to get EL8's schedule back. */
-export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, sunReach: true, moverHold: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
+export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, sunReach: true, moverHold: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true, farHold: null };
 // LIGHT-ID: `moverDirect` false draws a light that moved through its static cache, as before (every slot the cached
 // path), and `loUnread` false draws the lo map of a light that holds a 512 slot, as DISC15 first did - the pins' oracles
 // and an A/B's off arms (window.__DF_SHADOW_TUNING.moverDirect = false). Neither changes a map: the same casters reach the
@@ -362,6 +371,7 @@ export const SHADOW_TUNING = { steady: true, override: null, debug: false, debug
 // PERF-VOL: `volumeMemo` false asks every placed batch of every replay afresh, as before the planes were named (bounds.js
 // volumeName) - the pins' oracle and an A/B's off arm (window.__DF_SHADOW_TUNING.volumeMemo = false).
 // `moverHold` false redraws every due mover face, the pins' oracle. Each switch is declared here, for the console.
+// `farHold` is the far cascade's hold in frames (null: SHADOW_FAR_HOLD_FRAMES; 1: every frame, an A/B's off arm).
 /** STEADY-BALANCE (2026-10-04, Discord: "shadows too dark and too light where they should be normal ... light of candles too
  *  bright ... it fixed the flickering tho"): THE PLAYER'S OWN CARD CASTS INTO THE TWO LAMPS NEAREST IT AGAIN, steady or not.
  *  FLICKER-FIX had cast it into EVERY lamp with a full map under Steady shadows (twelve): in first person the card
@@ -499,6 +509,12 @@ const identityOf = (obj) => {
   return id;
 };
 
+/** How many casters a cascade's candidate list holds: its records, and the flats of its flat records. */
+function farSetOf(list) {
+  let flats = 0;
+  for (let j = 0; j < list.n; j++) flats += list.bn[j];
+  return list.n * 65536 + flats;
+}
 const Y_UP = [0, 1, 0];
 const Z_UP = [0, 0, 1];
 const ORIGIN = Object.freeze([0, 0, 0]);
@@ -1223,6 +1239,9 @@ export class ShadowPass {
     this._sunDrawn = new Uint8Array(SHADOW_CASCADES.length);
     this._sunAnchor = new Float64Array([NaN, NaN, NaN]);   // LA-SHADOW1: the texel grid's snapped point (none yet)
     this._sunScaleK = 1;   // AUDIT DEEP R-3: the cascades' scale the maps were last drawn at
+    this._farFrame = -1;   // the frame the far cascade was last drawn on
+    this._farAt = new Float64Array(6);   // the eye it was drawn about, and the sun it was drawn from
+    this._farSet = -1;   // and how many casters it was drawn of
     this.kind = null;
     /** per-frame counts, for a probe */
     this.stats = { records: 0, sunDraws: 0, pointDraws: 0, culled: 0, cascadesDrawn: 0, facesDrawn: 0, staticFaces: 0, dynFaces: 0, moverFaces: 0, blits: 0, cachedSlots: 0, loSlots: 0, loFaces: 0, selfLamps: 0 };   // SC1: the faces split, the blits, the slots served from the cache; DISC15: the lo tier's slots and faces; LIGHT-ID: the faces of lights that moved, drawn whole
@@ -1507,6 +1526,39 @@ export class ShadowPass {
       for (let c = 0; c < SHADOW_CASCADES.length; c++) if (sphereInPlanes(this._sunPlanes[c], x, y, z, r)) return true;
     }
     return false;
+  }
+  /** Is the far cascade's map kept this frame: drawn fewer than the hold's frames ago, of as many casters as the frame
+   *  has for it now (`set`, farSetOf: a caster come or gone is drawn at once), about an
+   *  eye this frame's has not left by the hold's move, from a sun not turned past the hold's turn. A NaN answers no. */
+  _farHeld(eye, dir, k, set) {
+    const frames = SHADOW_TUNING.farHold ?? SHADOW_FAR_HOLD_FRAMES, at = this._farAt;
+    if (!(frames > 1) || !(this.frameNo - this._farFrame < frames) || set !== this._farSet) return false;
+    const dx = eye[0] - at[0], dy = eye[1] - at[1], dz = eye[2] - at[2], move = SHADOW_FAR_HOLD_MOVE * k;
+    if (!(dx * dx + dy * dy + dz * dz < move * move)) return false;
+    const length = Math.hypot(dir[0], dir[1], dir[2]);
+    const tx = dir[0] / length - at[3], ty = dir[1] / length - at[4], tz = dir[2] / length - at[5];
+    return tx * tx + ty * ty + tz * tz < SHADOW_FAR_HOLD_TURN * SHADOW_FAR_HOLD_TURN;
+  }
+  /** farSetOf's count of the far cascade's casters where no candidate lists were made (the sun's pre-pass off): the
+   *  questions its walk asks, so the hold is the same either way. */
+  _farSetWalk(vp) {
+    const planes = spherePlanes(vp, this._sunCandPlanes[SHADOW_CASCADES.length - 1]);
+    let records = 0, flats = 0;
+    for (let i = 0; i < this.count; i++) {
+      const r = this.records[i];
+      if (r.kind !== REC_BB) { if (recordVisible(planes, r)) records++; continue; }
+      let any = false;
+      for (const b of r.batches) if (b && batchVisible(planes, b)) { flats++; any = true; }
+      if (any) records++;
+    }
+    return records * 65536 + flats;
+  }
+  /** The far cascade was drawn this frame: what its hold is measured from. */
+  _farDrawn(eye, dir, set) {
+    const at = this._farAt, length = Math.hypot(dir[0], dir[1], dir[2]);
+    this._farSet = set;
+    at[0] = eye[0]; at[1] = eye[1]; at[2] = eye[2]; at[3] = dir[0] / length; at[4] = dir[1] / length; at[5] = dir[2] / length;
+    this._farFrame = this.frameNo;
   }
   _ensureSunPlanes() {
     if (this._sunPlanesFrame === this.frameNo) return;
@@ -1930,8 +1982,10 @@ export class ShadowPass {
       const last = SHADOW_CASCADES.length - 1;
       this._sunReachOn = this._sunReachFor(f.eye, sunDir, k);   // the near cascades' read reach, for the walk below
       const sunCand = SHADOW_TUNING.sunPrepass !== false ? this._sunCandidates(this._sunVPNew) : null;   // PERF-SUN3
+      const farSet = sunCand ? farSetOf(sunCand[last]) : this._farSetWalk(this._sunVPNew[last]);
       for (let c = 0; c < SHADOW_CASCADES.length; c++) {
         // EL8: the far cascade every other frame (its map keeps its matrix until it is drawn again); a cascade never drawn is drawn now
+        if (c === last && this._sunDrawn[c] && SHADOW_TUNING.steady && this._farHeld(f.eye, sunDir, k, farSet)) continue;   // Steady shadows: the far map kept a few frames
         if (c === last && this._sunDrawn[c] && !SHADOW_TUNING.steady && this.frameNo % SHADOW_FAR_CASCADE_EVERY !== 0) continue;
         this.sunVP[c].set(this._sunVPNew[c]);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunFbos[c]);
@@ -1939,6 +1993,7 @@ export class ShadowPass {
         gl.clear(gl.DEPTH_BUFFER_BIT);
         this.stats.sunDraws += this.replay(f, this.sunVP[c], null, false, SHADOW_CASCADE_MIN_RADIUS_TEXELS * sunTexelWorld(c, k), sunTexelWorld(c, k), REPLAY_ALL, true, sunCand ? sunCand[c] : null);   // F5: the small solids; WEEDS1: and the small SPRITES, which F5's sphere test cannot see casters skipped by the cascade's texel
         this._sunDrawn[c] = 1; this.stats.cascadesDrawn++;
+        if (c === last) this._farDrawn(f.eye, sunDir, farSet);
       }
       for (let c = 0; c < SHADOW_CASCADES.length; c++) { this.sunParams[c] = SHADOW_CASCADES[c] * k; this.sunTexel[c] = sunTexelWorld(c, k); this._sunVPFlat.set(this.sunVP[c], c * 16); }
       this.sunParams[3] = 1;
