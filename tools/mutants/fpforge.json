@@ -29,7 +29,7 @@
   {
     "name": "FPFORGE-any-size-worn",
     "file": "src/combat/forgeFrames.js",
-    "old": "  if (!placed.length) return row.map((pic) => (pic && pic.width === width && pic.height === height ? pic : null));",
+    "old": "  if (!placed.length) return row.map((pic) => (pic && !pic.place && pic.width === width && pic.height === height ? pic : null));",
     "new": "  if (!placed.length) return row.map((pic) => pic);",
     "tests": [
       "test/combat/forge_firstperson.test.js"
@@ -137,8 +137,8 @@
   {
     "name": "HANDLAYERS-half-a-pair",
     "file": "src/combat/handLayers.js",
-    "old": "  const drawn = placedRow(pairs.map((pair) => (pair && whole(pair[0]) && whole(pair[1]) && same(pair[0].colour, pair[1].colour)",
-    "new": "  const drawn = placedRow(pairs.map((pair) => (pair && whole(pair[0]) && same(pair[0].colour, (pair[1] ?? pair[0]).colour)",
+    "old": "whole(pair[0]) && whole(pair[1]) && oneCanvas(pair[0].colour, pair[1].colour)",
+    "new": "whole(pair[0]) && oneCanvas(pair[0].colour, (pair[1] ?? pair[0]).colour)",
     "tests": [
       "test/combat/hand_layers.test.js"
     ]

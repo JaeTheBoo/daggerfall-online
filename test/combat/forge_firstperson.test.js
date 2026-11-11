@@ -116,12 +116,14 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
         assert.ok(Number.isFinite(more) && more > 0, `${at}: weighs ${more} more`);
       }
       const art = { weaponType: W.type, anims, records: [] };
-      // a placed record is drawn at its drawn rect: its canvas grown to all its frames draw, whole on the screen and on
-      // its foot, as every first-person frame stands
-      const [x, y, w, h] = spec.placed ? rec.drawn : [...rec.screen, ...rec.canvas];
-      art.records[r] = { width: w, height: h, frames: [null], ...(spec.placed ? { place: [x, y] } : {}) };
-      if (spec.placed) {
-        assert.ok(x >= 0 && x + w <= NATIVE_W && y >= 0, `${at}: on the screen`);
+      // a record drawn on its own canvas (`placed`) or grown past Daggerfall's box (`grown`) is drawn at its drawn rect:
+      // the canvas grown to all its frames draw (fpgrow.py), on the screen's foot, as every first-person frame stands; a
+      // grown one says where the box lies in it, and the box is laid out as the classic frame
+      const own = spec.placed || spec.grown;
+      const [x, y, w, h] = own ? rec.drawn : [...rec.screen, ...rec.canvas];
+      const box = spec.grown ? [rec.screen[0] - x, rec.screen[1] - y, ...rec.canvas] : null;
+      art.records[r] = { width: w, height: h, frames: [null], ...(own ? { place: [x, y] } : {}), ...(box ? { box } : {}) };
+      if (own) {
         assert.equal(y + h, NATIVE_H, `${at}: on the screen's foot`);
         assert.ok(x <= rec.screen[0] && y <= rec.screen[1] && x + w >= rec.screen[0] + rec.canvas[0], `${at}: round its canvas`);
       }
@@ -152,7 +154,7 @@ test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey
     spec.records.forEach((rec, r) => {
       for (let f = 0; f < rec.frames; f++) {
         const p = read(spec, r, f), at = frameFile(spec, r, f);
-        assert.deepEqual([p.width, p.height], spec.placed ? rec.drawn.slice(2) : rec.canvas, at);
+        assert.deepEqual([p.width, p.height], spec.placed || spec.grown ? rec.drawn.slice(2) : rec.canvas, at);
         let opaque = 0;
         for (let i = 0; i < p.data.length; i += 4) {
           assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
@@ -179,17 +181,25 @@ test('FP3: a mirrored record is its source\'s screen flipped, as Daggerfall\'s o
       // both stand on the screen's foot: the shorter loses rows at its top, or (dropped as low) at its foot
       const cut = src.canvas[1] - rec.canvas[1] - (rec.drop ?? 0);
       assert.ok(cut >= 0 && (rec.drop ?? 0) >= 0);
+      // texel by texel on the screen, each picture where it is drawn (its place, or its record's classic one): the
+      // flip's texel at x is its source's at the screen's far side, shifted along and dropped as Daggerfall drew it
+      const placeOf = (pic, own) => pic.place ?? own.screen;
+      let seen = 0;
       for (let f = 0; f < rec.frames; f++) {
         const a = read(spec, r, f), b = read(spec, rec.mirror, f);
+        const [ax, ay] = placeOf(a, rec), [bx0, by0] = placeOf(b, src);
         for (let y = 0; y < a.height; y++) {
           for (let x = 0; x < a.width; x++) {
-            const bx = b.width - 1 - x + (rec.shift ?? 0);   // shifted along where Daggerfall drew the flip so
-            if (bx < 0 || bx >= b.width) continue;
-            const i = (y * a.width + x) * 4, j = ((y + cut) * b.width + bx) * 4;
+            const sx = NATIVE_W - 1 - (ax + x - (rec.shift ?? 0)), sy = ay + y - (rec.drop ?? 0);
+            const bx = sx - bx0, by = sy - by0;
+            if (bx < 0 || bx >= b.width || by < 0 || by >= b.height) continue;
+            const i = (y * a.width + x) * 4, j = (by * b.width + bx) * 4;
             assert.deepEqual([...a.data.subarray(i, i + 4)], [...b.data.subarray(j, j + 4)], `${frameFile(spec, r, f)} at ${x},${y}`);
+            seen++;
           }
         }
       }
+      assert.ok(seen > rec.frames * 1000, `${spec.archive} record ${r}: ${seen} texels laid side by side`);
     });
   }
 });
@@ -463,6 +473,7 @@ test('FP11 (ARENA2): each spec\'s canvases and frame counts are its archive\'s o
       assert.equal(cif.getFrameCount(r), rec.frames, `${spec.archive} record ${r}`);
       const { width, height } = cif.getSize(r);
       if (!spec.placed) assert.deepEqual([width, height], rec.canvas, `${spec.archive} record ${r}`);   // a placed one is its own
+      if (spec.grown) assert.ok(rec.drawn[2] >= width && rec.drawn[3] >= height, `${spec.archive} record ${r}: grown round its box`);
     });
   }
 });
@@ -522,15 +533,17 @@ test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the c
     const want = frameToColor32(snapForgeFrame(read(spec, R, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron));
     // a record the forge drew on its own canvas is drawn whole or not at all: a mod's frame in it brings back the
     // classic frames and box, so the forge's frame is read from a load without the mod
-    const forged = spec.placed
+    const forged = spec.placed || spec.grown
       ? await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: async () => null, forgeImage })
       : art;
     assert.equal(forged.records[R].frames[2], `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`);
     assert.deepEqual(uploads.get(forged.records[R].frames[2]).colors, want.colors, `${spec.archive}: the forge's frame, snapped and dyed iron`);
-    if (spec.placed) {
+    if (spec.placed || spec.grown) {
       const [x, y, w, h] = spec.records[R].drawn;
       assert.deepEqual([forged.records[R].width, forged.records[R].height, forged.records[R].place], [w, h, [x, y]],
         `${spec.archive}: at its own canvas and place`);
+      const box = spec.grown ? [spec.records[R].screen[0] - x, spec.records[R].screen[1] - y, ...spec.records[R].canvas] : undefined;
+      assert.deepEqual(forged.records[R].box, box, `${spec.archive}: grown, the classic box in it`);
       assert.equal(art.records[R].frames[2], `fpw:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`, 'beside a mod\'s frame, the classic one');
       assert.equal(art.records[R].place, undefined, 'in the classic box');
     }

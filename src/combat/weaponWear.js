@@ -10,7 +10,7 @@ import { conditionRung } from '../systems/item/itemInfo.js';
 import { METAL_DYE_BAND } from '../characters/dyes.js';
 import { oklab, HUE_WEIGHT } from '../world/dfLook.js';
 import { forgeWearPicture } from '../systems/studioArt/studioArt.js';
-import { LEFT_HAND } from './forgeFrames.js';
+import { LEFT_HAND, placeOf } from './forgeFrames.js';
 
 /**
  * The wear tiers, none first and the worst last. `fromRung` is the lowest rung of the condition's ladder the tier covers
@@ -67,7 +67,7 @@ const bandStep = (index) => (index >= METAL_DYE_BAND && index < METAL_DYE_BAND +
 
 /** @typedef {{ getRed(i: number): number, getGreen(i: number): number, getBlue(i: number): number }} Palette */
 /** @typedef {{ lab: Float32Array, top: number, bottom: number, step: number, memo: Map<string, number> }} Shades */
-/** @typedef {{ width: number, height: number, data: Uint8Array, worn?: number, place?: number[] }} Bitmap */
+/** @typedef {{ width: number, height: number, data: Uint8Array, worn?: number, place?: number[], box?: number[] }} Bitmap */
 /** @typedef {{ width: number, height: number, data: Uint8Array | Uint8ClampedArray }} WearMap */
 /** @typedef {(file: string, record: number, frame: number, metal?: string | null, how?: { exact?: boolean, layer?: boolean }) => Promise<WearMap | null>} AskWear */
 /** @type {WeakMap<object, Shades>} */
@@ -188,7 +188,7 @@ export function wearFrame(bitmap, map, { tier, metal = null, palette }) {
       out[texel] = 'stain' in look ? stained(shades, index, look.stain) : stepped(shades, index, -look.chip);
     } else if (law.dull) out[texel] = dulled(shades, index, law.dull);
   }
-  return { width, height, data: out, worn: tier, ...(bitmap.place ? { place: bitmap.place } : {}) };   // a placed record's stays placed
+  return { width, height, data: out, worn: tier, ...placeOf(bitmap) };   // a placed or grown record's stays so
 }
 
 /**

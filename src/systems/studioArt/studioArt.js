@@ -28,7 +28,7 @@ import {
   holdTextureTiers, PRELOAD_CONCURRENCY,
 } from '../textureReplacement.js';
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
-import { pngOffset } from '../../formats/pngOffset.js';
+import { pngBox, pngOffset } from '../../formats/pngOffset.js';
 import { DYE_COLORS, DYE_TARGETS, dyeToken, getDyeColorTable } from '../../characters/dyes.js';
 import { dfLookPaletteRgb } from '../../world/dfLook.js';
 import { APP_ROOT } from '../appRoot.js';
@@ -351,11 +351,14 @@ export const studioForgeStrips = () => _forgeStrips;
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
 /** A first-person picture decoded with its own place on the 320 x 200 screen (`place`, [x, y]), where its PNG names
- *  one: a frame the forge drew on a canvas of its own (fpforge.py, a spec's `placed`). @param {Uint8Array} bytes */
+ *  one: a frame the forge drew on a canvas of its own (fpforge.py, a spec's `placed`), or grown past Daggerfall's box
+ *  (a spec's `grown`), and then where that box lies in it (`box`, [x, y, width, height]). @param {Uint8Array} bytes */
 async function decodePlaced(bytes) {
   const picture = await _decode(bytes);
   const at = pngOffset(bytes);
-  return picture && at ? { ...picture, place: [at.x, at.y] } : picture;
+  if (!picture || !at) return picture;
+  const box = pngBox(bytes);   // grown past Daggerfall's box: where the box lies in it
+  return { ...picture, place: [at.x, at.y], ...(box ? { box: [box.x, box.y, box.width, box.height] } : {}) };
 }
 
 /**

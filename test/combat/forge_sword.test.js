@@ -50,11 +50,12 @@ test('SW1: each record\'s canvas is Diverse Weapons\' longsword\'s, where its We
     const x = ['StrikeDown', 'StrikeUp'].includes(rec.state) ? NATIVE_W / 2
       : anim.Alignment === ALIGN.Left ? NATIVE_W * anim.Offset : NATIVE_W * (1 - anim.Offset) - w;
     assert.deepEqual(rec.screen, [x, NATIVE_H - h], `${at}: where the preset draws it`);
-    // its frames are cut to its canvas grown to all its frames draw in every metal (fpforge.py `drawn_rects`): never
-    // short inside the screen, on its foot
+    // its frames are cut to its canvas grown to all its pictures draw (fpgrow.py): never short, on its foot; a strike
+    // within the screen, the idle on into its room past it, where the Weapon Widget's bob and inertia move it
     const [dx, dy, dw, dh] = rec.drawn;
     assert.ok(dx <= rec.screen[0] && dy <= rec.screen[1] && dx + dw >= rec.screen[0] + w && dy + dh === NATIVE_H, `${at}: drawn round it`);
-    assert.ok(dx >= 0 && dy >= 0 && dx + dw <= NATIVE_W, `${at}: drawn on the screen`);
+    if (rec.state !== 'Idle') assert.ok(dx >= 0 && dy >= 0 && dx + dw <= NATIVE_W, `${at}: drawn on the screen`);
+    else assert.ok(dy < 0 && dx + dw > NATIVE_W, `${at}: its point on past the screen's top, its hand past its side`);
   });
 });
 

@@ -149,8 +149,22 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The sword's canvases.** Each record is fitted on the mod's canvas, where the mod's Weapon Widget preset draws it: at
   its own size on the screen's foot, a strike down's and a strike up's inner edge on the screen's middle (`placed`).
   Where the mod's painting runs into its canvas's edge, the sword goes on past it, as a classic frame's does. Its
-  frames are cut to that canvas grown to all every metal's sword draws in the record (`drawn`, `fpforge.py --drawn`),
-  so nothing is cut short inside the screen, where the mod's own strike down is.
+  frames are cut to that canvas grown to all its pictures draw in the record (`drawn`, `fpgrow.py`), so nothing is cut
+  short inside the screen, where the mod's own strike down is.
+- **Grown canvases.** Daggerfall cut each frame to a box no larger than its painting, and a weapon fitted to that
+  painting often runs on past the box: the battleaxe's blade, a hammer's head, a bow's tip. So every weapon file but
+  the sword's is grown (`grown`): each record's pictures, every metal's, set's, left twin's and layer's, are cut to the
+  rect they all draw in, round Daggerfall's box and on the screen's foot (`fpgrow.py`). Each PNG carries its place
+  (`oFFs`) and where the box lies in it (`boXs`). The game lays the box out as it lays the classic frame, in the plain
+  rig and the Weapon Widget, with their alignment, flip and lift, and draws the picture round it (`fpsWeapon.js`
+  `fpsWeaponQuad`, `weaponWidget.js` `grown`). So no frame moves, and none is cut short. Departure, named (the
+  owner): Daggerfall's frames end at their boxes.
+- **Room past the screen.** The Weapon Widget moves a resting frame: its bob and look lower the idle and the bow's
+  draw up to 16 pixels, and its inertia drags them sideways, up to 94 pixels on a fast turn (`weaponWidgetMotion.js`).
+  So those records are rendered with room past the screen's top and sides (`fpforge.py` `ROOM`, `room_of`;
+  `fpstage.py` `bleed`), and the weapon runs on into it, the sword's idle too. The camera widens and shifts, so the
+  screen's pixels stay where they were, and the screen is rendered again alone and laid over (`Eye.screen`): Cycles
+  seeds a pixel's noise by where it lies. There is no room below: the game never lifts a frame off the screen's foot.
 - **The back of the hand.** A blade reads the same from either flat, so its outline cannot tell which side of the fist
   faces the eye. The fit costs a pose that turns the palm toward the eye (`facing`, `penalty`, `FACE`): the back of
   the hand is seen, as the eye sees its own hand on a sword, and as the mod's gauntlet is.
@@ -1299,7 +1313,21 @@ python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPO
 
 `fpfit.py --report` prints each frame's score. `--own` fits each frame again from its own pose alone, after a rule
 moves. `--records 2` limits a run; `fpforge.py --work` writes whole screens and
-`--samples` sets Cycles' samples a pixel (128 keeps a hollow's shadow clean). Fit the poses again after the shape or the
+`--samples` sets Cycles' samples a pixel (128 keeps a hollow's shadow clean).
+
+Every weapon file's pictures are cut by one step after them all. Its runs above write whole canvases with
+`FORGE_WHOLE=1` (each with its room past the screen), then `fpgrow.py` cuts every picture of a record, its maps and
+depths with them, to the rect they all draw in and writes it into the spec (`drawn`). `--keep` names the pictures as
+they were cut before: inside the rect each was cut to, its pixels are kept, so growing never changes what a frame
+already showed. The sword's runs take `--records 0` for its idle alone:
+
+```
+FORGE_WHOLE=1 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON08.json \
+  --out <dir>/WEAPON08 --samples 128
+FORGE_WHOLE=1 python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out <dir>/WEAPON08
+python -I tools/sprite-forge/fpgrow.py --spec tools/sprite-forge/specs/WEAPON08.json --dir <dir>/WEAPON08 \
+  --keep public/art/studio/forge/WEAPON08
+``` Fit the poses again after the shape or the
 lights move, and the lights again after the poses.
 
 The sword's reference is Diverse Weapons' longsword, read from the shipped pictures with no ARENA2. Its poses are
@@ -1310,8 +1338,6 @@ rendered; the wear maps are `fpwear.py`'s:
 node tools/sprite-forge/dwReference.mjs tools/sprite-forge/specs/WEAPON04.json /tmp/ref-SWORD.json
 python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/WEAPON04.json --ref /tmp/ref-SWORD.json \
   --iters 150
-python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json \
-  --drawn Iron,Steel,Silver,Elven,Dwarven,Mithril,Adamantium,Ebony,Orcish,Daedric
 python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/WEAPON04.json --ref /tmp/ref-SWORD.json \
   --frames
 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json \
@@ -1450,6 +1476,9 @@ Weapons' preset would draw the mod's. Departures: DFU has no art of its own betw
 the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idle swings its chain as its bearer walks
 (the owner), a frame of the forge's swing a step.
 
+Departure, named (the owner): every other forged frame is grown past the classic box, which is laid out where DFU
+lays it, and the resting ones run on past the screen's edge.
+
 DFU's `FPSWeapon` draws a weapon the same at every condition and loads its atlas again only for a new `WeaponType` or
 `MetalType`. The port shows the condition's wear on the forge's frames and loads the atlas again for a new wear tier
 too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shield's art follows its own thresholds
@@ -1492,6 +1521,8 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   `specs/WEAPON04.json`, `specs/WEAPON05.json`, `specs/WEAPON06.json`, `specs/WEAPON07.json`, `specs/WEAPON08.json`,
   `specs/WEAPON09.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among
   them); `reference.mjs` reads an archive or a spec's pictures, `dwReference.mjs` the sword's mod
+- `tools/sprite-forge/fpgrow.py` - every picture of a record cut to the rect they all draw in, its place and box
+  written in; `fpstage.py` `bleed` and `fpforge.py` `ROOM` - the room past the screen a resting frame is rendered with
 - `public/art/studio/forge/WEAPON01/`, `WEAPON02/`, `WEAPON04/`, `WEAPON05/`, `WEAPON06/`, `WEAPON07/`, `WEAPON08/`,
   `WEAPON09/` and `WEAPON10/` - the frames; `public/art/studio/forge/WEAPON02/layers/` and `WEAPON04/layers/` - the
   dagger's and the sword's layers;
@@ -1519,7 +1550,10 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - `test/combat/forge_sword.test.js` - the sword's canvases and places against Diverse Weapons' preset, every pose
   showing the back of the hand, its frames and layers on their own canvases, each metal's blade and hilt;
   `test/combat/forge_placed.test.js` - a record drawn on its own canvas, whole or not at all, in either lane, and the
-  left hand's layers
+  left hand's layers; `test/combat/forge_grown.test.js` - a grown record's box laid out as the classic frame in every
+  state, either hand and either lane, its rows, swing and PNG; `test/combat/forge_clip.test.js` - every forged picture
+  holding all its weapon draws, cut only at the screen's foot, a strike's screen edge or a resting frame's room;
+  `tools/mutants/fpplaced.json`
 - `test/combat/forge_metals.test.js` - each metal's own frames of the battleaxe, the mace, the staff,
   the flail and the warhammer, the studio serving a metal its own or the shared one, and (ARENA2) the first-person
   weapon asking for its metal

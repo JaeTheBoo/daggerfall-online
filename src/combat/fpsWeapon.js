@@ -38,7 +38,7 @@ import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the 
 import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-ART2: each gun's cycle its strip's own frame count - leaves both
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
-import { forgeBitmaps, LEFT_HAND, rowPlace } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
+import { forgeBitmaps, LEFT_HAND, oneCanvas, rowPlace } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
 import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
 import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
 import { weaponWearer, wearMark } from './weaponWear.js'; // the forge frames worn as the weapon's condition falls
@@ -542,7 +542,8 @@ export async function loadFpsWeaponArt(
       const laid = custom ? null : drawn(layered?.[r]?.[f]);
       const own = laid ? null : drawn(forged[r][f]);
       const seen = own ? lookOf(r) : null;
-      const over = seen?.over ? (overs?.[r]?.[f] ?? null) : null;
+      const top = seen?.over ? overs?.[r]?.[f] : null;
+      const over = top && oneCanvas(own, top) ? top : null;   // laid texel on texel: only on the frame's own canvas
       const c32 =
         custom ??
         laid ??
@@ -572,7 +573,9 @@ export async function loadFpsWeaponArt(
       );
     }
     records.push({
-      ...(place ? { width: place.width, height: place.height, place: place.at } : { width: size.width, height: size.height }),
+      ...(place
+        ? { width: place.width, height: place.height, place: place.at, ...(place.box ? { box: place.box } : {}) }
+        : { width: size.width, height: size.height }),
       frames,
       ...(mirrored.some(Boolean) ? { mirrored } : {}),
     });
@@ -603,11 +606,12 @@ export async function loadFpsWeaponArt(
 export const frameName = (askName, record, frame, metal) => `${askName}_${record}-${frame}${metal ? `_${metal}` : ''}`;
 
 /**
- * Where a record is drawn when the forge drew it on a canvas of its own: `{ width, height, at }` (`at` its place on the
- * 320 x 200 screen), or null - the classic frame's box. Only a record whose every frame is the forge's (its layers, or
- * else its frame), none a mod's, and all on one canvas at one place.
+ * Where a record is drawn when the forge drew it on a canvas of its own or grew it past the classic box: `{ width,
+ * height, at, box? }` (`at` its place on the 320 x 200 screen; `box` where the classic box lies in it, laid out as the
+ * classic frame is), or null - the classic frame's box. Only a record whose every frame is the forge's (its layers, or
+ * else its frame), none a mod's, and all on one canvas.
  * @param {number} record @param {any[]} customs @param {any[] | null | undefined} layered @param {any[]} forged
- * @returns {{ width: number, height: number, at: number[] } | null}
+ * @returns {{ width: number, height: number, at: number[], box?: number[] } | null}
  */
 export function recordPlace(record, customs, layered, forged) {
   if (customs.some(Boolean)) return null;
@@ -615,14 +619,13 @@ export function recordPlace(record, customs, layered, forged) {
   const at = rowPlace(chosen);
   if (!at) return null;
   const [first] = chosen;
-  const one = chosen.every((pic) => pic.width === first.width && pic.height === first.height && pic.place[0] === at[0] && pic.place[1] === at[1]);
-  return one ? { width: first.width, height: first.height, at } : null;
+  if (!chosen.every((pic) => oneCanvas(pic, first))) return null;
+  return { width: first.width, height: first.height, at, ...(first.box ? { box: first.box } : {}) };
 }
 
 /** `left` where it lies on `own`'s canvas (the left hand's frame of a placed record is placed alike), else null. */
 const sameCanvas = (/** @type {any} */ own, /** @type {any} */ left) =>
-  !left ? null : own.width === left.width && own.height === left.height && own.place?.[0] === left.place?.[0] && own.place?.[1] === left.place?.[1]
-    ? left : null;
+  (oneCanvas(own, left) ? left : null);
 
 /** AUDIT-DW F2: the atlas's custom frames by TryImportCifRci's spelling,
  *  `<FILE>_<record>-<frame>[_<Metal>]`, asked all at once - answers
@@ -746,23 +749,27 @@ export function fpsWeaponQuad(
   const scaleY = canvas.height / NATIVE_H;
   const w = rec.width * scaleX;
   const h = rec.height * scaleY;
-  if (rec.place) {   // a record the forge drew on a canvas of its own: at its own place, mirrored where the frame is
+  if (rec.place && !rec.box) {   // a record the forge drew on a canvas of its own: at its own place, mirrored with it
     const x = (flip ? NATIVE_W - rec.place[0] - rec.width : rec.place[0]) * scaleX;
     const src = flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined;
     return { tex, rect: { x, y: rec.place[1] * scaleY - offsetHeight, w, h }, uv: src, rec, frame: f };
   }
+  // a record grown past the classic box: the box is laid out as the classic frame, the picture drawn round it
+  const [bx, by, bw, bh] = rec.box ?? [0, 0, rec.width, rec.height];
+  const boxW = bw * scaleX;
   let x;
   // AlignRight's flip arm (:459-464) is AlignLeft; AlignLeft itself is
   // not swapped (:439-446).
   const alignment = flip && anim.Alignment === ALIGN.Right ? ALIGN.Left : anim.Alignment;
   if (alignment === ALIGN.Left) x = canvas.width * anim.Offset;
-  else if (alignment === ALIGN.Center) x = canvas.width / 2 - w / 2;
-  else x = canvas.width * (1 - anim.Offset) - w;
+  else if (alignment === ALIGN.Center) x = canvas.width / 2 - boxW / 2;
+  else x = canvas.width * (1 - anim.Offset) - boxW;
   // OnGUI's rect (:388): `screenRect.height - height - weaponOffsetHeight`.
-  const y = canvas.height - h - offsetHeight;
+  const y = canvas.height - bh * scaleY - offsetHeight;
   // The mirror: rect.xMax .. -width (:388), i.e. u from 1 to 0.
   const src = flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined;
-  return { tex, rect: { x, y, w, h }, uv: src, rec, frame: f };
+  const grownX = x - (flip ? rec.width - bx - bw : bx) * scaleX;
+  return { tex, rect: { x: grownX, y: y - by * scaleY, w, h }, uv: src, rec, frame: f };
 }
 
 /** A record's frame `f` as it is drawn mirrored: the forge's left-hand frame where it has one (loadFpsWeaponArt), else

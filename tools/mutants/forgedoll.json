@@ -92,8 +92,8 @@
   {
     "name": "FORGE-DOLL-the-place-read-unsigned",
     "file": "src/formats/pngOffset.js",
-    "old": "{ x: view.getInt32(at + 8), y: view.getInt32(at + 12) }",
-    "new": "{ x: view.getUint32(at + 8), y: view.getUint32(at + 12) }",
+    "old": "{ x: chunk.view.getInt32(chunk.at), y: chunk.view.getInt32(chunk.at + 4) }",
+    "new": "{ x: chunk.view.getUint32(chunk.at), y: chunk.view.getUint32(chunk.at + 4) }",
     "tests": [
       "test/systems/studioArt/forgedollask.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "FORGE-DOLL-the-unit-ignored",
     "file": "src/formats/pngOffset.js",
-    "old": "      return bytes[at + 16] === 0 ? { x:",
-    "new": "      return true ? { x:",
+    "old": "return chunk && chunk.bytes[chunk.at + 8] === 0 ? {",
+    "new": "return chunk && true ? {",
     "tests": [
       "test/systems/studioArt/forgedollask.test.js"
     ]

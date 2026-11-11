@@ -2,8 +2,8 @@
   {
     "name": "FORGE-PLACED-a-record-placed-in-part",
     "file": "src/combat/forgeFrames.js",
-    "old": "  const one = placed.length === row.length && placed.every((pic) => pic && pic.width === first?.width",
-    "new": "  const one = placed.every((pic) => pic && pic.width === first?.width",
+    "old": "  const one = placed.length === row.length && placed.every((pic) => oneCanvas(pic, first));",
+    "new": "  const one = placed.every((pic) => oneCanvas(pic, first));",
     "tests": [
       "test/combat/forge_placed.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "FORGE-PLACED-two-places-one-record",
     "file": "src/combat/forgeFrames.js",
-    "old": "    && pic.height === first?.height && pic.place?.[0] === first?.place?.[0] && pic.place?.[1] === first?.place?.[1]);",
-    "new": "    && pic.height === first?.height);",
+    "old": "  && a.place?.[0] === b.place?.[0] && a.place?.[1] === b.place?.[1] && String(a.box ?? '') === String(b.box ?? '');",
+    "new": "  && String(a.box ?? '') === String(b.box ?? '');",
     "tests": [
       "test/combat/forge_placed.test.js"
     ]
@@ -29,7 +29,7 @@
   {
     "name": "FORGE-PLACED-the-place-dropped-in-the-snap",
     "file": "src/combat/forgeFrames.js",
-    "old": "        if (pic) row[frame] = pic.place ? { ...snapForgeFrame(pic, palette), place: pic.place } : snapForgeFrame(pic, palette);",
+    "old": "        if (pic) row[frame] = { ...snapForgeFrame(pic, palette), ...placeOf(pic) };",
     "new": "        if (pic) row[frame] = snapForgeFrame(pic, palette);",
     "tests": [
       "test/combat/forge_placed.test.js"
@@ -47,8 +47,8 @@
   {
     "name": "FORGE-PLACED-drawn-in-the-classic-box",
     "file": "src/combat/fpsWeapon.js",
-    "old": "  if (rec.place) {   // a record the forge drew on a canvas of its own: at its own place, mirrored where the frame is",
-    "new": "  if (false) {   // a record the forge drew on a canvas of its own: at its own place, mirrored where the frame is",
+    "old": "  if (rec.place && !rec.box) {",
+    "new": "  if (false) {",
     "tests": [
       "test/combat/forge_placed.test.js"
     ]
@@ -74,7 +74,7 @@
   {
     "name": "FORGE-PLACED-the-widget-aligns-it",
     "file": "src/combat/weapon/weaponWidget.js",
-    "old": "    if (!custom && rec.place) placed(rec, mirrored);",
+    "old": "    if (!custom && rec.place && !box) placed(rec, mirrored);",
     "new": "    if (false) placed(rec, mirrored);",
     "tests": [
       "test/combat/forge_placed.test.js"
@@ -83,8 +83,8 @@
   {
     "name": "FORGE-PLACED-layers-on-two-canvases",
     "file": "src/combat/handLayers.js",
-    "old": "      && a.place?.[0] === b.place?.[0] && a.place?.[1] === b.place?.[1];",
-    "new": "      ;",
+    "old": "&& oneCanvas(pair[0].colour, pair[1].colour)",
+    "new": "&& !!pair[1].colour",
     "tests": [
       "test/combat/forge_placed.test.js"
     ]
@@ -110,7 +110,7 @@
   {
     "name": "FORGE-PLACED-the-worn-place-lost",
     "file": "src/combat/weaponWear.js",
-    "old": "  return { width, height, data: out, worn: tier, ...(bitmap.place ? { place: bitmap.place } : {}) };",
+    "old": "  return { width, height, data: out, worn: tier, ...placeOf(bitmap) };",
     "new": "  return { width, height, data: out, worn: tier };",
     "tests": [
       "test/combat/forge_placed.test.js"
@@ -128,7 +128,7 @@
   {
     "name": "FORGE-PLACED-the-png-place-unread",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "  return picture && at ? { ...picture, place: [at.x, at.y] } : picture;",
+    "old": "  if (!picture || !at) return picture;",
     "new": "  return picture;",
     "tests": [
       "test/combat/forge_placed.test.js"
@@ -186,6 +186,159 @@
     "new": "export const isEnchantedSheet = (type) => /^WEAPO/.test(WEAPON_FILE[type] ?? '');",
     "tests": [
       "test/systems/weaponglow1.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-pad-never-mirrored",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  const grownX = x - (flip ? rec.width - bx - bw : bx) * scaleX;",
+    "new": "  const grownX = x - bx * scaleX;",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-box-row-lost",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  return { tex, rect: { x: grownX, y: y - by * scaleY, w, h }, uv: src, rec, frame: f };",
+    "new": "  return { tex, rect: { x: grownX, y, w, h }, uv: src, rec, frame: f };",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-centred-on-the-picture",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  else if (alignment === ALIGN.Center) x = canvas.width / 2 - boxW / 2;",
+    "new": "  else if (alignment === ALIGN.Center) x = canvas.width / 2 - w / 2;",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-right-aligned-on-the-picture",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  else x = canvas.width * (1 - anim.Offset) - boxW;",
+    "new": "  else x = canvas.width * (1 - anim.Offset) - w;",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-foot-off-the-box",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  const y = canvas.height - bh * scaleY - offsetHeight;",
+    "new": "  const y = canvas.height - h - offsetHeight;",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-record-forgets-its-box",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  return { width: first.width, height: first.height, at, ...(first.box ? { box: first.box } : {}) };",
+    "new": "  return { width: first.width, height: first.height, at };",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-loader-forgets-its-box",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "        ? { width: place.width, height: place.height, place: place.at, ...(place.box ? { box: place.box } : {}) }",
+    "new": "        ? { width: place.width, height: place.height, place: place.at }",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-widget-aligns-the-picture",
+    "file": "src/combat/weapon/weaponWidget.js",
+    "old": "    let width = box ? box[2] : rec.width,",
+    "new": "    let width = rec.width,",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-widget-pad-never-mirrored",
+    "file": "src/combat/weapon/weaponWidget.js",
+    "old": "      x: p.x - (mirrored ? rec.width - bx - bw : bx) * w.weaponScaleX,",
+    "new": "      x: p.x - bx * w.weaponScaleX,",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-widget-never-grows",
+    "file": "src/combat/weapon/weaponWidget.js",
+    "old": "    if (box) grown(rec, box, mirrored);",
+    "new": "    if (false) grown(rec, box, mirrored);",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-any-box-size",
+    "file": "src/combat/forgeFrames.js",
+    "old": "(!pic.box || (pic.box[2] === width && pic.box[3] === height))",
+    "new": "true",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-one-canvas-two-boxes",
+    "file": "src/combat/forgeFrames.js",
+    "old": "a.place?.[1] === b.place?.[1] && String(a.box ?? '') === String(b.box ?? '');",
+    "new": "a.place?.[1] === b.place?.[1];",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-box-dropped",
+    "file": "src/combat/forgeFrames.js",
+    "old": "export const placeOf = (pic) => (pic?.place ? { place: pic.place, ...(pic.box ? { box: pic.box } : {}) } : {});",
+    "new": "export const placeOf = (pic) => (pic?.place ? { place: pic.place } : {});",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-swing-loses-its-place",
+    "file": "src/combat/forgeSway.js",
+    "old": "  Object.assign(idle, placeOf(sway));",
+    "new": "  void placeOf;",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-a-stale-swing-box",
+    "file": "src/combat/forgeSway.js",
+    "old": "  delete idle.box;\n",
+    "new": "",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-box-unread",
+    "file": "src/formats/pngOffset.js",
+    "old": "  const box = { x: view.getInt32(at), y: view.getInt32(at + 4), width: view.getInt32(at + 8), height: view.getInt32(at + 12) };",
+    "new": "  const box = { x: view.getInt32(at + 4), y: view.getInt32(at), width: view.getInt32(at + 8), height: view.getInt32(at + 12) };",
+    "tests": [
+      "test/combat/forge_grown.test.js"
+    ]
+  },
+  {
+    "name": "GROWN-the-studio-drops-the-box",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  return { ...picture, place: [at.x, at.y], ...(box ? { box: [box.x, box.y, box.width, box.height] } : {}) };",
+    "new": "  return { ...picture, place: [at.x, at.y] };",
+    "tests": [
+      "test/combat/forge_grown.test.js"
     ]
   }
 ]
