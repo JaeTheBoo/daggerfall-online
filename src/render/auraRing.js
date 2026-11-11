@@ -203,6 +203,8 @@ import { FOG_FACTOR_GLSL } from './labGrass.js';
 import { AURA_PIXEL_GLSL } from './auraPixel.js';   // every look in Daggerfall's pixels
 import { buildProgram, compiledPass } from './glProgram.js';
 import { wrapAngle } from '../world/mat4.js';
+import { forgeBodyPoint, forgeOnRay } from './forgeBody.js';   // a forge picture's points where its body holds them
+import { BODY_DEPTH_GLSL, BODY_DEPTH_UNIFORMS, bindBodyDepth, releaseBodyDepth } from './bodyDepth.js';   // what a forge picture's body hides
 import { GLYPH_PATH, GLYPH_DETAIL, CRYSTAL_PURPLE, HOUR_BRASS, HOUR_GOLD, HOUR_LIGHT, HOUR_DAWN, HOUR_PEARL, HOUR_SUN, COIL_SEA, COIL_TIDE, COIL_FOAM, SPIRE_BEACON, SPIRE_BEACON_WHITE, SPIRE_EMBER, SPIRE_COAL, SPIRE_DAWN, SPIRE_DAWN_GOLD, SPIRE_DAWN_ROSE, WARREN_AMETHYST, WARREN_LILAC, WARREN_BLUSH, WARREN_FRILL, WARREN_PLUM, WITCH_MOSS, WITCH_FIRE, WITCH_GLOW, WITCH_VIOLET, HEARTH_TALLOW, NIRN_LEAF, NIRN_GLOW, NIRN_HAZE, NIRN_DEEP, NIRN_SMOKE, COLD_LAVENDER, COLD_VIOLET, COLD_CRIMSON, COLD_BLOOD, COLD_ROSE, COLD_SMOKE, COLD_MAGENTA, GENESIS_DEEP, GENESIS_ROOT, GENESIS_BLUE, GENESIS_VIOLET, GENESIS_HEART, GENESIS_CORE } from '../ui/playerBadge.js';   // SHADOW-CLOAK: the wearer's own glyph, its emblem; CRYSTAL-FIST AUDIT: the Crystal Fist's purple, the resonance's one colour; WIKIMAID: the warren's five
 
 /** The ring's radius about the feet (m), the ground quad's half-width, the flames' height, and the ground's lift. */
@@ -3342,7 +3344,7 @@ uniform vec2 uFogRange;
 uniform vec3 uCamPos;
 uniform float uPixel;   // 1 the look in Daggerfall's pixels, 2 the levels alone (a probe's) - the pass sets it; 0 per pixel
 out vec4 o;
-${FOG_FACTOR_GLSL}${AURA_NOISE_GLSL}${AURA_PIXEL_GLSL}
+${FOG_FACTOR_GLSL}${AURA_NOISE_GLSL}${AURA_PIXEL_GLSL}${BODY_DEPTH_GLSL}
 const float TAU = 6.283185307179586;
 ${WARD_GLSL}${RADIANCE_GLSL}${RESONANCE_GLSL}${TURNING_GLSL}${MAELSTROM_GLSL}${SPIRE_GLSL}${CLOAK_SHAPE_GLSL}${CLOAK_FS_GLSL}${ETERNAL_SHAPE_GLSL}${ETERNAL_FS_GLSL}${WING_SHARED_GLSL}${WING_FS_GLSL}${WARREN_GLSL}${WITCH_GLSL}${SAGE_GLSL}${HAZE_GLSL}${DOMINION_GLSL}${HELIX_GLSL}
 void auraLook(vec2 vP) {   // vP the surface's point the look answers - its texel's middle, or the fragment's
@@ -3456,6 +3458,7 @@ vec2 auraSnapOf() {
   return auraTexel(vP, vWorld, AURA_TEXEL, vec2(1.0));
 }
 void main() {
+  if (bodyHides(vWorld)) discard;   // behind the painted body, where a forge picture says how deep it stands
   if (uPixel > 0.5) {
     vec2 t = vP;
     auraCell = floor(gl_FragCoord.xy);
@@ -3603,24 +3606,32 @@ export function auraSpriteBones(fig) {
     'bip01 l calf': null, 'bip01 r calf': null, sunk: at(EOTB_FIGURE.shoulder) < CLOAK_SHOULDER_Y * 0.4, wingBack: WING_SPRITE_BACK * m / EOTB_FIGURE.mpp,
   };
 }
-/** THE BONES A FORGE PICTURE STANDS FOR (`src` armoryPose.js poseFromForge's: its points in its pixels, its
- *  metres a pixel, its body's scale) - the shoulders, the neck, the head and the chest at the heights the forge drew them
- *  this frame, a crouch, a swing and a fall included; across them the rest shoulders at its body's size. Null without
- *  points. Pure. */
-export function auraForgeBones(src) {
-  const points = src?.pts, metres = src?.mpp, height = src?.h;
-  if (!points || !(metres > 0) || !(height > 0)) return null;
-  const y = (/** @type {number} */ k) => (height - points[k * 4 + 1]) * metres, bodyScale = src.scale > 0 ? src.scale : 1, half = CLOAK_SHOULDER_HALF * bodyScale;
-  const shoulderY = (y(5) + y(6)) / 2;   // POSE_POINTS: head 0, neck 2, chest 3, the shoulders 5 and 6
+/** THE BONES A FORGE PICTURE STANDS FOR (`src` forgePoints.js forgeFramePoints': its points in its pixels and depth,
+ *  its view, its painted feet, its metres a pixel, its body's scale) - each where the body held it as the forge drew
+ *  this frame (forgeBody.js forgeBodyPoint: the eye's tilt and the view's turn undone, a mirrored picture's sides
+ *  swapped), from the painted feet (auraForgeAcross): the shoulders, the neck, the head, the knees, and the upper
+ *  spine on the line from the pelvis to the neck. Turned by its card's yaw (forgeBody.js auraCardYaw) each lands on its
+ *  own pixel in every view; `rays` - the painted `feet`, the `yaw`, the `eye` and the card's forward `fwd` - stands each
+ *  on the eye's ray through its pixel (forgeBody.js forgeOnRay). Null without points. Pure. */
+export function auraForgeBones(src, rays = null) {
+  if (!src?.pts || !(src.mpp > 0) || !(src.h > 0) || !(src.w > 0)) return null;
+  const at = (/** @type {number} */ k, partner = k) => {   // POSE_POINTS' order
+    const b = forgeBodyPoint(src, k, partner, [0, 0, 0]);
+    return rays ? forgeOnRay(b, rays.feet, rays.yaw, rays.eye, rays.fwd) : b;
+  };
+  const neck = at(2), pelvis = at(4), spine = neck.map((v, i) => pelvis[i] + (v - pelvis[i]) * FORGE_SPINE_AT);
   return {
-    'bip01 l upperarm': [-half, shoulderY, 0], 'bip01 r upperarm': [half, shoulderY, 0], 'bip01 neck': [0, y(2), 0], 'bip01 head': [0, y(0), 0],
-    'bip01 spine2': [0, y(3), 0], 'bip01 l calf': null, 'bip01 r calf': null, sunk: false, wingBack: WING_SPRITE_BACK * bodyScale,
+    'bip01 l upperarm': at(5, 6), 'bip01 r upperarm': at(6, 5), 'bip01 neck': neck, 'bip01 head': at(0),
+    'bip01 spine2': spine, 'bip01 l calf': at(13, 14), 'bip01 r calf': at(14, 13), sunk: false,
+    wingBack: 0,   // rooted on the back itself: its painted depth hides what stands behind the body (bodyDepth.js)
   };
 }
-/** Where a forge picture's painted body stands along the view's right from its feet (m) - its chest's offset
- *  across the picture (auraSpriteAcross's law, off the forge's own point). Pure. */
+/** How far up the line from the pelvis to the neck the upper spine stands: the torso's axis, never the chest's face. */
+export const FORGE_SPINE_AT = 0.6;
+/** Where a forge picture's painted feet stand along the view's right from the card's own feet (m): its root's offset
+ *  across the picture, mirrored as drawn. The bones (auraForgeBones) stand from there. Pure. */
 export const auraForgeAcross = (src) => (src?.pts && src.mpp > 0 && src.w > 0
-  ? (src.pts[3 * 4] - src.w / 2) * src.mpp * (src.flip ? -1 : 1) : 0);
+  ? ((Number.isFinite(src.rootX) ? src.rootX : src.w / 2) - src.w / 2) * src.mpp * (src.flip ? -1 : 1) : 0);
 /** BACK-HOLSTER (2026-10-30, Mac: "Why is the cape backwards on the side facing?"): where a sprite's PAINTED body stands
  *  along the view's right from its feet (m) - the quad's offset and the picture's chest mark (armoryPose.js poseFromFigure's
  *  `dx`, one law) - or 0. A side view's sword held out stands the body a third of a metre off its feet, and a cape hung
@@ -3787,7 +3798,7 @@ export function auraBeastStep(w, beast, t) {
 /** AURA-SPLIT (#1143, bible/07-Rendering/Performance-Priority.md): every look's kind, once each. */
 export const AURA_KINDS = Object.freeze([...new Set(Object.values(AURA_LOOK).map((l) => l.kind))]);
 /** AURA-SPLIT: the uniforms a look's program is handed (`uAura` is its constant, not one of them). */
-const AURA_UNIFORMS = Object.freeze(['uVP', 'uKind', 'uAt', 'uGroundR', 'uRingR', 'uFlameH', 'uLift', 'uTime', 'uSeed', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uCamPos', 'uFocus', 'uJungleHaze', 'uYaw', 'uSide', 'uTorn', 'uSwing', 'uCapeS', 'uCapeH', 'uKneeL', 'uKneeR', 'uTorsoU', 'uTorsoF', 'uWingBack', 'uResLit', 'uResCap', 'uWarren', 'uWarrenPrint', 'uSage', 'uSageLook', 'uPixel']);   // and the pixel law's switch
+const AURA_UNIFORMS = Object.freeze(['uVP', 'uKind', 'uAt', 'uGroundR', 'uRingR', 'uFlameH', 'uLift', 'uTime', 'uSeed', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uCamPos', 'uFocus', 'uJungleHaze', 'uYaw', 'uSide', 'uTorn', 'uSwing', 'uCapeS', 'uCapeH', 'uKneeL', 'uKneeR', 'uTorsoU', 'uTorsoF', 'uWingBack', 'uResLit', 'uResCap', 'uWarren', 'uWarrenPrint', 'uSage', 'uSageLook', 'uPixel', ...BODY_DEPTH_UNIFORMS]);   // and the pixel law's switch, and what a forge picture's body hides
 const _lookPrograms = new Map();
 /** AURA-SPLIT (#1143): ONE PROGRAM A LOOK - AURA_VS and AURA_FS with `uAura` declared a constant, so the compiler drops
  *  every other look's code. The whole source (every look, 81 KB of fragment shader) compiled 8.5-11 s on D3D11; a look
@@ -3953,6 +3964,7 @@ export class AuraRingRenderer {
         const torso = pose.torso ?? CLOAK_REST_POSE.torso;   // SERAPH-WINGS: the back the wings grow from
         gl.uniform3f(U.uTorsoU, torso[0], torso[1], torso[2]); gl.uniform3f(U.uTorsoF, torso[3], torso[4], torso[5]);
         gl.uniform1f(U.uWingBack, Number.isFinite(pose.wingBack) ? pose.wingBack : 0);   // WINGS-FIT: a sprite's wings rooted further back
+        bindBodyDepth(gl, U, w.bodyDepth ?? null);   // a forge picture's body: what it hides of the aura
         // CRYSTAL-FIST AUDIT: the resonance's counts, node's law on the wearer's own clock - the GPU lights exactly these
         if (look === AURA_LOOK.resonance) {
           const t = resonanceClock(seconds, w.seed), kin = Math.max(0, Math.min(1, Number.isFinite(w.kindle) ? w.kindle : 1));
@@ -4000,6 +4012,7 @@ export class AuraRingRenderer {
         this.drawn++;
       }
     } finally {   // SHADOW-CLOAK (AUDIT): the frame's state handed back whatever a wearer did mid-pass
+      releaseBodyDepth(gl);
       gl.bindVertexArray(null);
       gl.cullFace(gl.BACK);
       gl.disable(gl.POLYGON_OFFSET_FILL);

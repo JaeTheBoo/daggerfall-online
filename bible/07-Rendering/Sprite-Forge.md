@@ -277,7 +277,9 @@ bound keep the record's size. Run the tool again when new strips land: `forge_ca
 is stale.
 
 A composed frame also marks the pixels its weapon in hand wins (`composeFrame`'s `held`; `heldLayerOf` names the
-layer), and the texture door's build keeps that mask by archive, record and frame (`forgeHeld.js`). The weapon glow
+layer), and the texture door's build keeps that mask by archive, record and frame (`forgeHeld.js`). It keeps the
+drawn texel's depth at each pixel too, a byte a pixel along the forge eye's line from the feet (`forgeDepth.js`), so
+what a peer wears stands before or behind its painted body (Aura-Armory). The weapon glow
 outlines it on a peer drawn as the class sprite (Weapon-Glow). The forge also writes where each of the Aura Armory's
 seventeen points stands in every frame it draws (`tools/sprite-forge/forgepoints.py`). It poses each frame as the
 layers do, projects the rig's joints, and marks a point hidden where the bare body lies 9 cm nearer the eye. Each
@@ -1288,6 +1290,7 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   weapon, the look, its gate, its archives, a foe dressed and its fall
 - `test/systems/studioArt/forge_held.test.js` - each metal's sword and axe drawn on both bodies, in the class
   weapon's animations and undyed; `tools/weaponReview.mjs` - a weapon's review sheet
+- `src/systems/studioArt/forgeDepth.js` - each built frame's body depth; `test/render/bodydepth.test.js`
 - `src/systems/studioArt/forgeHeld.js` - each built frame's weapon mask; `src/net/peer/peerForge.js` - a forge-drawn
   class sprite's glow and points; `test/systems/studioArt/forge_glowmask.test.js` - the mask, its store and the glow
 - `tools/sprite-forge/forgepoints.py`, `src/systems/studioArt/forgePoints.js` and `forgePoints-<body>.json` - each

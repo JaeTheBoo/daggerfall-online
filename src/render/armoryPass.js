@@ -12,6 +12,7 @@ import { AURA_NOISE_GLSL, auraClock, AURA_CLOCK_PERIOD, ETERNAL_RGB } from './au
 import { AURA_PIXEL_GLSL } from './auraPixel.js';   // the levels the auras are cut to
 import { ARMORY_PIECES, ARMORY_SLOTS, armoryKitPieces } from '../net/armoryLaw.js';
 import { POSE_AT, poseWorld, ARM_BAND, limbHidden } from './armoryPose.js';
+import { BODY_DEPTH_GLSL, BODY_DEPTH_UNIFORMS, bindBodyDepth, releaseBodyDepth } from './bodyDepth.js';   // what a forge picture's body hides
 import { heraldryOf, heraldryColourOf, heraldryInk } from '../net/heraldryLaw.js';   // GUILD-SHOP: the Insignia Armlet wears its wearer's guild's arms
 import { armsKey, ownGuildArms } from '../net/guild/guildArmsBook.js';
 import { paintCrest, CREST_PX } from '../ui/guild/guildCrestArt.js';
@@ -420,7 +421,7 @@ uniform vec3 uCamPos;
 uniform float uPixel;   // 1 the light cut to the auras' levels - the pass sets it; 0 as drawn
 uniform vec4 uClip;     // a sprite's arm piece kept where uClip.xyz . p + uClip.w >= 0 (armClip) - 0 keeps all
 out vec4 o;
-${FOG_FACTOR_GLSL}${AURA_NOISE_GLSL}${AURA_PIXEL_GLSL}${SHARED}${LOOKS_GLSL}
+${FOG_FACTOR_GLSL}${AURA_NOISE_GLSL}${AURA_PIXEL_GLSL}${BODY_DEPTH_GLSL}${SHARED}${LOOKS_GLSL}
 /** GUILD-SHOP: the Insignia Armlet - a gilt band with the guild's field enamelled between its rims and its ink run round
  *  the middle, the crest (the arms on a gilt shield, uArms) on the band's outer face, and a soft glow of the ink behind
  *  it. Colour over what is behind (alpha), the glow alone added (alpha 0). */
@@ -470,6 +471,7 @@ void armoryLook() {
 // the armlet covers (its crest's colour kept, its cover cut); every other piece adds light
 void main() {
   if (dot(uClip.xyz, vWorld) + uClip.w < 0.0) discard;   // past the painted arm's inner edge
+  if (bodyHides(vWorld)) discard;   // behind the painted body, where a forge picture says how deep it stands
   vP = vArm;
   armoryLook();
   // a piece is a hand's breadth of fine work (links, veins, facets) - snapped even to half a flat's pixel its detail was
@@ -493,7 +495,7 @@ export function armoryPrograms(piece) {
 export const ARMORY_BODY_PIECES = Object.freeze(ARMORY_PIECES.filter((p) => p.slot !== 'weapon').map((p) => p.key));
 /** Every body piece's program - what the boot's idle starts (render/playPrograms.js). */
 export const ARMORY_PROGRAMS = /** @type {ReadonlyArray<readonly [string, string]>} */ (Object.freeze(ARMORY_BODY_PIECES.flatMap((k) => armoryPrograms(ARMORY_PIECES.findIndex((p) => p.key === k)))));
-const UNIFORMS = Object.freeze(['uVP', 'uCamPos', 'uCamRight', 'uCamUp', 'uLift', 'uTrail', 'uMesh', 'uPart', 'uA', 'uB', 'uN', 'uU', 'uVel', 'uR', 'uTime', 'uSeed', 'uScale', 'uSize', 'uGain', 'uFace', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uFocus', 'uJungleHaze', 'uArms', 'uInk', 'uField', 'uMirror', 'uPixel', 'uClip']);   // GUILD-SHOP: the armlet's crest and colours
+const UNIFORMS = Object.freeze(['uVP', 'uCamPos', 'uCamRight', 'uCamUp', 'uLift', 'uTrail', 'uMesh', 'uPart', 'uA', 'uB', 'uN', 'uU', 'uVel', 'uR', 'uTime', 'uSeed', 'uScale', 'uSize', 'uGain', 'uFace', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uFocus', 'uJungleHaze', 'uArms', 'uInk', 'uField', 'uMirror', 'uPixel', 'uClip', ...BODY_DEPTH_UNIFORMS]);   // GUILD-SHOP: the armlet's crest and colours
 
 /** A tube's grid: `round` steps round by `along` along, two triangles a cell, as (round, along) pairs. Pure. */
 export function armoryTubeGrid(round = ARMORY_ROUND, along = ARMORY_ALONG) {
@@ -924,6 +926,7 @@ export class ArmoryRenderer {
           gl.uniform1f(U.uLift, w.pose.card ? ARMORY_LIFT_M * (w.pose.scale > 0 ? w.pose.scale : 1) : 0);
           gl.uniform1f(U.uScale, w.pose.scale > 0 ? w.pose.scale : 1);
           gl.uniform3f(U.uVel, w.vel?.[0] ?? 0, w.vel?.[1] ?? 0, w.vel?.[2] ?? 0);
+          bindBodyDepth(gl, U, w.bodyDepth ?? null);   // a forge picture's body: what it hides of the pieces
           if (key === 'cinderstride') gl.uniform4fv(U.uTrail, this._trailOf(w, seconds));
           for (const d of draws) {
             if (key === 'insigniaarmlet' && d.mesh === DECAL && d.part === 1 && !crest) continue;   // no crest painted: the band and its glow
@@ -941,6 +944,7 @@ export class ArmoryRenderer {
       }
       this._pruneCrests(seconds);
     } finally {   // the frame's state handed back whatever a piece did mid-pass
+      releaseBodyDepth(gl);
       gl.bindVertexArray(null);
       if (this._crestBound) { gl.bindTexture(gl.TEXTURE_2D, null); this._crestBound = false; }   // GUILD-SHOP: a crest's texture let go
       gl.enable(gl.CULL_FACE);

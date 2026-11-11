@@ -7,9 +7,10 @@ import { forgeFramePoints, isForgeArchive, REST_CROWN_M } from '../../src/system
 import { forgeMovesArchive } from '../../src/systems/studioArt/forgeMoves.js';
 import { recordCanvas } from '../../src/systems/studioArt/forgeLayers.js';
 import LOOKS from '../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { POSE_POINTS, POSE_AT, SPRITE_ROWS, newPose, poseFromForge, poseAtRest, limbHidden } from '../../src/render/armoryPose.js';
+import { POSE_POINTS, POSE_AT, POSE_MIRROR, SPRITE_ROWS, newPose, poseFromForge, poseAtRest, limbHidden } from '../../src/render/armoryPose.js';
 import { armSide, armWornSide } from '../../src/render/armoryPass.js';
-import { auraForgeBones, auraForgeAcross, CLOAK_BONES } from '../../src/render/auraRing.js';
+import { auraForgeBones, auraForgeAcross, CLOAK_BONES, FORGE_SPINE_AT } from '../../src/render/auraRing.js';
+import { forgeBodyPoint } from '../../src/render/forgeBody.js';
 
 const NAME = Object.fromEntries(POSE_POINTS.map((n, i) => [n, i]));
 /** Wait for a body's table to be read, as the first frame that asks it does. */
@@ -55,7 +56,7 @@ const SRC = (o = {}) => {
   return { pts, w: 100, h: 200, mpp: 0.01, flip: !!o.flip, scale: 1.1 };
 };
 
-test('FP2: the pose off a forge frame stands each point at its height over the feet and across the card, mirrored as drawn; it is a card with its own limbs', () => {
+test('FP2: the pose off a forge frame stands each point at its height over the feet and across the card, mirrored as drawn with its sides swapped; it is a card with its own limbs', () => {
   const p = newPose();
   assert.equal(poseFromForge(SRC(), p), true);
   POSE_POINTS.forEach((n, k) => {
@@ -66,7 +67,8 @@ test('FP2: the pose off a forge frame stands each point at its height over the f
   assert.deepEqual([p.card, p.limbs, p.armsTurned, p.scale, p.hidden, p.bands], [true, 'full', true, 1.1, 0, null]);
   const m = newPose();
   poseFromForge(SRC({ flip: true }), m);
-  assert.ok(Math.abs(m.dx[NAME.shL] + NAME.shL * 0.01) < 1e-6, 'mirrored');
+  assert.ok(Math.abs(m.dx[NAME.shL] + NAME.shR * 0.01) < 1e-6, 'mirrored: its left shoulder its source\'s right, drawn across');
+  assert.ok(Math.abs(m.dx[NAME.head] + NAME.head * 0.01) < 1e-6, 'the middle its own');
   assert.equal(poseFromForge(null, newPose()), false);
   assert.equal(poseFromForge({ ...SRC(), mpp: 0 }, newPose()), false);
   assert.equal(poseFromForge({ ...SRC(), pts: new Float32Array(8) }, newPose()), false);
@@ -108,19 +110,20 @@ test('FP4: on a forge pose an arm wears its own side wherever the eye stands, an
   assert.equal(armSide(seen, fwd, chest, past, 'left'), 'L', 'the forge\'s: as it drew it');
 });
 
-test('FP5: a forge picture\'s cape hangs from the shoulders, neck, head and chest the forge drew, at its size; it stands across at the picture\'s chest', () => {
-  const src = SRC();
+test('FP5: a forge picture\'s cape hangs from the bones the forge drew - each where the body held it (forgeBody.js), the upper spine on the line from the pelvis to the neck - and stands across at the picture\'s painted feet', () => {
+  const src = { ...SRC(), view: 0, rootX: 40, rootY: 200 };
   const b = auraForgeBones(src);
-  const at = (n) => (200 - (10 + NAME[n] * 10)) * 0.01;
-  assert.ok(Math.abs(b['bip01 l upperarm'][1] - (at('shL') + at('shR')) / 2) < 1e-6);
-  assert.ok(b['bip01 l upperarm'][0] < 0 && b['bip01 r upperarm'][0] > 0, 'the shoulders across');
-  assert.ok(Math.abs(b['bip01 r upperarm'][0] / 1.1 - -b['bip01 l upperarm'][0] / 1.1) < 1e-9);
-  assert.ok(Math.abs(b['bip01 neck'][1] - at('neck')) < 1e-6);
-  assert.ok(Math.abs(b['bip01 head'][1] - at('head')) < 1e-6);
-  assert.ok(Math.abs(b['bip01 spine2'][1] - at('chest')) < 1e-6);
+  for (const [bone, n] of [['bip01 l upperarm', 'shL'], ['bip01 r upperarm', 'shR'], ['bip01 neck', 'neck'], ['bip01 head', 'head'], ['bip01 l calf', 'knL'], ['bip01 r calf', 'knR']]) {
+    const want = forgeBodyPoint(src, NAME[n], POSE_MIRROR[NAME[n]], [0, 0, 0]);
+    b[bone].forEach((v, i) => assert.ok(Math.abs(v - want[i]) < 1e-9, `${bone} the body's own`));
+    assert.ok(Math.abs(b[bone][1] - (200 - src.pts[NAME[n] * 4 + 1]) * 0.01) < 1e-9, `${bone} at its height`);
+  }
+  const neck = b['bip01 neck'], pelvis = forgeBodyPoint(src, NAME.pelvis, NAME.pelvis, [0, 0, 0]);
+  b['bip01 spine2'].forEach((v, i) => assert.ok(Math.abs(v - (pelvis[i] + (neck[i] - pelvis[i]) * FORGE_SPINE_AT)) < 1e-9, 'the upper spine'));
   for (const bone of CLOAK_BONES) assert.ok(bone in b, `${bone} named`);
   assert.equal(auraForgeBones(null), null);
-  assert.ok(Math.abs(auraForgeAcross(src) - (50 + NAME.chest - 50) * 0.01) < 1e-9, 'at the chest');
-  assert.ok(Math.abs(auraForgeAcross(SRC({ flip: true })) + NAME.chest * 0.01) < 1e-9, 'mirrored');
+  assert.ok(Math.abs(auraForgeAcross(src) - (40 - 50) * 0.01) < 1e-9, 'at the painted feet');
+  assert.ok(Math.abs(auraForgeAcross({ ...src, flip: true }) - (50 - 40) * 0.01) < 1e-9, 'mirrored');
+  assert.equal(auraForgeAcross(SRC()), 0, 'no feet said: the card\'s own');
   assert.equal(auraForgeAcross(null), 0);
 });
