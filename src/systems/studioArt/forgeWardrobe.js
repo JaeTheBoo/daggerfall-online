@@ -11,6 +11,7 @@ import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { DYE_COLORS } from '../../characters/dyes.js';
 import { forgeBowDye, forgeBowLayerOf } from './forgeBows.js';
 import { forgeStaffDye, forgeStaffLayerOf } from './forgeStaffs.js';
+import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../characters/thunderlockIds.js';
 
 /** The armour templates and the piece each is drawn as. Both pauldrons are one piece, worn as either is. */
 export const ARMOUR_PIECE = Object.freeze({ 102: 'cuirass', 103: 'gauntlets', 104: 'greaves', 105: 'pauldrons',
@@ -66,30 +67,38 @@ export const FULL_SKIRT = new Set(['evening_gown', 'day_gown', 'casual_dress', '
 export const HOOD_DOWN = Object.freeze({ casual_cloak_hooded: 'casual_cloak', formal_cloak_hooded: 'formal_cloak',
   plain_robes_hooded: 'plain_robes' });
 
-/** Each weapon template's place on the body while it is not in the hand (tools/sprite-forge/sheaths.py): a dagger or a
- *  sword at the left hip, a great sword, an axe, a staff or a bow on the back. Maces, flails and hammers have none. */
+/** Each weapon template's place on the body while it is not in the hand (tools/sprite-forge/sheaths.py): a dagger, a
+ *  sword or a Pistolet at the hip across from its hand, a great sword, an axe, a staff, a bow or the Thunderlock on the
+ *  back. Maces, flails and hammers have none. */
 export const SHEATH_OF_TEMPLATE = Object.freeze({ 113: 'dagger', 114: 'dagger', 115: 'staff', 116: 'sword', 117: 'sword',
   118: 'sword', 119: 'sword', 120: 'sword', 121: 'sword', 122: 'greatsword', 123: 'greatsword', 127: 'axe', 128: 'axe',
-  129: 'bow', 130: 'bow' });
+  129: 'bow', 130: 'bow', [THUNDERLOCK_TEMPLATE]: 'thunderlock', [PISTOLET_TEMPLATE]: 'pistolet' });
+
+/** The kinds the left hand's weapon is worn as, at the right hip: what it may hold alone. */
+const LEFT_WORN = new Set(['dagger', 'sword', 'pistolet']);
 
 /**
- * The layers the weapon in the right hand is worn as on the body: a sword or a dagger in its sheath, or the sheath
- * empty while it is drawn (the metal's own dagger's, `<state>_dagger_<metal>`); an axe or
- * the metal's own staff (`sheath_staff_<metal>`) on the back while sheathed; the metal's own bow of its type
- * (`sheath_bow_<type>_<metal>`) while sheathed, and its quiver whether or not. Only layers the body has.
+ * The layers a hand's weapon is worn as: a sword or a dagger sheathed or its sheath empty while drawn (the metal's own
+ * dagger's, `<state>_dagger_<metal>`); a Pistolet holstered or its holster empty; an axe, the metal's own staff or the
+ * Thunderlock on the back while sheathed; the metal's own bow while sheathed, and its quiver whether or not. A gun keeps
+ * its finish (`_gilded`); the left hand's (`left`) is a blade or a Pistolet at the right hip (`_l`). Only layers drawn.
  * @param {any} weapon @param {boolean} drawnOut @param {Record<string, string[]>} drawn the body's layers
- * @returns {string[]}
+ * @param {boolean} [left] @returns {string[]}
  */
-export function sheathOf(weapon, drawnOut, drawn) {
+export function sheathOf(weapon, drawnOut, drawn, left = false) {
   const kind = SHEATH_OF_TEMPLATE[weapon?.templateIndex];
+  if (left && !LEFT_WORN.has(kind)) return [];
   const metal = (MATERIAL_NAMES[weapon?.material ?? 0] ?? '').toLowerCase();
   const state = drawnOut ? 'scabbard' : 'sheath';
+  const hand = left ? '_l' : '', finish = weapon?.rarity === 'gilded' ? '_gilded' : '';
   let layers = [];
   if (kind === 'bow') layers = [drawnOut ? null : `sheath_${forgeBowLayerOf(weapon)}`, 'quiver'];
   else if (kind === 'staff') layers = [drawnOut ? null : `sheath_${forgeStaffLayerOf(weapon)}`];
   else if (kind === 'axe') layers = [drawnOut ? null : 'sheath_axe'];
-  else if (kind === 'dagger') layers = [`${state}_dagger_${metal}`];
-  else if (kind) layers = [`${state}_${kind}`];
+  else if (kind === 'thunderlock') layers = [drawnOut ? null : `sheath_thunderlock${finish}`];
+  else if (kind === 'pistolet') layers = [drawnOut ? `scabbard_pistolet${hand}` : `sheath_pistolet${finish}${hand}`];
+  else if (kind === 'dagger') layers = [`${state}_dagger_${metal}${hand}`];
+  else if (kind) layers = [`${state}_${kind}${hand}`];
   return layers.filter((layer) => layer && drawn[layer]);
 }
 
@@ -129,14 +138,14 @@ export function garmentsOf(item) {
 }
 
 /**
- * What is worn, as layers and dyes (armour's its metal's) and the right hand's weapon on the body (`sheathOf`). A helm
- * lays a hood down; a drape hangs over armour, a full skirt in its own drape over hidden greaves; padding under plate.
- * @param {any} slots an equip table's slots
- * @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json `bodies.<body>.layers`)
+ * What is worn, as layers and dyes (armour's its metal's) and each hand's weapon on the body (`sheathOf`). A helm lays
+ * a hood down; a drape hangs over armour, a full skirt in its own drape over hidden greaves; padding under plate.
+ * @param {any} slots an equip table's slots @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json)
  * @param {boolean} [drawnOut] the right hand's weapon is drawn: its empty sheath is worn, not the sheathed weapon
+ * @param {boolean} [leftOut] the left hand's is, as the right's unless said
  * @returns {{ gear: string[], dyes: Record<string, number> }}
  */
-export function wornLook(slots, drawn, drawnOut = false) {
+export function wornLook(slots, drawn, drawnOut = false, leftOut = drawnOut) {
   const items = WORN.map((slot) => slots?.[slot]).filter(Boolean);
   const armour = items.filter((it) => ARMOUR_PIECE[it.templateIndex] && armourSet(it));
   const clothes = items.filter((it) => GARMENTS_OF_TEMPLATE[it.templateIndex]);
@@ -172,5 +181,6 @@ export function wornLook(slots, drawn, drawnOut = false) {
     const held = layer.replace(/^sheath_/, '');   // a metal's own bow or staff dyed as the one in the hand is
     add(layer, forgeBowDye(held) ?? forgeStaffDye(held));
   }
+  for (const layer of sheathOf(slots?.[EQUIP_SLOTS.LeftHand], leftOut, drawn, true)) add(layer);   // never dyed
   return { gear, dyes };
 }
