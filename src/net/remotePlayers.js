@@ -591,6 +591,7 @@ export class RemotePlayers {
     this._destroyed = false;
     this._now = now;
     this._dolls = new Map();     // lookKey -> { rec, w, h } ready | Promise composing | { failedUntil } (insertion-ordered: the oldest first)
+    this._named = new Set();   // the ids the last name frame named (nearestNames holds their place a little)
     this._footsteps = new Map(); // PEER-FS1: peer id -> FootstepMachine (the stride timing off their own pose)
     this._attackAn = new Map();  // PEER-FS2: peer id -> the last `an` heard, so a new swing count is a swing
     this._climbSounds = new PeerClimbSounds({ audio: deps?.audio ?? null, profile: PEER_SOUND_PROFILE });   // CLIMB5: peer id -> their climb's last state and place, heard at them
@@ -1560,7 +1561,7 @@ export class RemotePlayers {
       if (tints) { const base = colorOf, tinted = tints; colorOf = (id) => tinted.get(id) ?? base?.(id) ?? null; }
     }
     // a crowd: the nearest NAMES_SHOWN, and those always named (after the mask, which says who they are)
-    const named = (this._named ??= new Set());
+    const named = this._named;
     points = nearestNames(points, NAMES_SHOWN, named);
     named.clear();
     for (const p of points) named.add(p.id);
