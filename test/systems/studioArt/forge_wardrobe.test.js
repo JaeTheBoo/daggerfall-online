@@ -4,7 +4,8 @@
 //   - the table: every clothing template of Daggerfall's has its garments, each a garment the wardrobe makes
 //   - the variants: a variant picks its garments, past the list in turn
 //   - the armour: a piece's set by its material, leather and chain and each plate metal, none past them
-//   - the look: the worn layers and their dyes; a hood down under a helm, the face painted in its shade; drapes over armour when armour is worn;
+//   - the look: the worn layers and their dyes; a hood down under a helm, the face painted in its shade; a raised hood's
+//     face in the hood's shade; drapes over armour when armour is worn;
 //     a cloak clear of a skirt to the ankles; the padding under armour with nothing over the chest; only layers the
 //     body has
 //   - the names: no class look's gear is named as a wardrobe layer, whose strips would overwrite its own
@@ -95,6 +96,26 @@ test('FW4: the worn look - dyed garments, a hood down under a helm, drapes over 
   const shirted = wornLook(slots, drawn);
   assert.ok(shirted.gear.includes('shirt_long_v') && !shirted.gear.includes('under_steel'), 'a shirt under the plate instead');
   assert.equal(wornLook([], drawn).gear.length, 0);
+});
+
+test('FW4b: a raised hood paints the face deep in its shade, as Daggerfall\'s hooded faces; a helm lays it down and paints the helm\'s', () => {
+  const drawn = Object.fromEntries(['face_hooded', 'face_steel', 'helm_steel', 'casual_cloak_drape', 'casual_cloak_hooded_drape',
+    'plain_robes_hooded', 'plain_robes_hooded_drape', 'plain_robes', 'formal_cloak_hooded_drape'].map((n) => [n, ['idle']]));
+  const slots = [];
+  slots[EQUIP_SLOTS.Cloak1] = piece(154, { variant: 2, dye: DYE_COLORS.Green });
+  assert.deepEqual(wornLook(slots, drawn).gear.sort(), ['casual_cloak_hooded_drape', 'face_hooded']);
+  assert.ok(!('face_hooded' in wornLook(slots, drawn).dyes), 'the face keeps its own colours');
+  slots[EQUIP_SLOTS.Cloak1] = piece(155, { variant: 1 });
+  assert.ok(wornLook(slots, drawn).gear.includes('face_hooded'), 'a hood of fur too');
+  slots[EQUIP_SLOTS.Cloak1] = piece(154, { variant: 0 });
+  assert.deepEqual(wornLook(slots, drawn).gear, ['casual_cloak_drape'], 'no hood: no shade');
+  delete slots[EQUIP_SLOTS.Cloak1];
+  slots[EQUIP_SLOTS.ChestClothes] = piece(163, { variant: 0, dye: DYE_COLORS.Aquamarine });
+  assert.deepEqual(wornLook(slots, drawn).gear.sort(), ['face_hooded', 'plain_robes_hooded', 'plain_robes_hooded_drape']);
+  slots[EQUIP_SLOTS.Head] = piece(107, { material: ARMOR_MATERIAL.Steel });
+  const helmed = wornLook(slots, drawn).gear;
+  assert.ok(helmed.includes('face_steel') && !helmed.includes('face_hooded') && helmed.includes('plain_robes'), 'under a helm: its hood down');
+  assert.ok(!wornLook(slots, { plain_robes_hooded: ['idle'] }).gear.includes('face_hooded'), 'only a layer the body has');
 });
 
 test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body has that layer, and over armour clear of both', () => {

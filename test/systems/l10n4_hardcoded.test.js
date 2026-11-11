@@ -575,7 +575,7 @@ const HARDCODED = {
   'src/systems/survival/tavernMenu.js': 129,
   'src/systems/survival/temperature.js': 13,
   'src/systems/talk/talk.js': 2,
-  'src/systems/testRoom.js': 59,   // PISTOLET: +2, the test room's two Dwarven Pistolet rows (the Thunderlock's own were counted)
+  'src/systems/testRoom.js': 58,
   'src/systems/thunderlock.js': 11,   // KETCH: +3, the Thunderlock's, the Pistolet's and the Pellet's descriptions, their lore through the dweamer - an item's own record, as its name and power are; the Last Lock's hint 'No longer found' (no gun drops) in its old one's place, no count (AUDIT KETCH L5-10: the reason counted the hint among the three)
   'src/systems/pistolet.js': 1,   // PISTOLET: the template row's name, 'Dwarven Pistolet' - the Thunderlock's row's is counted the same way
   'src/systems/pass/resonantMaul.js': 5,   // STOREFRONT: the Resonant Maul's record - its name, lore, power and hint, an item's own record as the Thunderlock's and every Legendary's in lootRarity.js

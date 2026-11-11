@@ -3,20 +3,22 @@
 // settled names by value at construction, every live one (a `let` someone writes, a `const` made below) read at its
 // use as `boot.<name>` - as the code read them where it was.
 import { applyHeadlessChargen, createChargenFlow, createChargenWindow, finishChargen, loadSpellIndex } from '../systems/chargenSession.js';
-import { applyTestCharacter, seedTestLoot, seedTestMount } from '../systems/testRoom.js';
+import { applyTestCharacter, seedTestLoot, seedTestMount, seedTestCart, seedTestInstruments, seedTestWeapons, enableTestSea, testDoorBeginsNoStory } from '../systems/testRoom.js';
+import { wantTestRoomDoors } from './testRoomDoors.js';
 import { autoBuildArms, buildArmsFor } from '../combat/weapon/weaponRig.js';
 import { enumerateSaves } from '../systems/save/saveSlots.js';
 import { exitToTitleMenu, fetchBytes } from './shared.js';
 import { loadSearch } from '../systems/legacy/places.js';
 import { morrowindDataCount } from './dataSource.js';
 import { newestSaveOf } from '../systems/legacy/store.js';
-import { ownMinutes, sharedClockOn } from '../systems/worldTick.js';
+import { ownMinutes, sharedClockOn, setWorldMinutes, worldMinutes } from '../systems/worldTick.js';
 import { peekPendingClassicSave } from '../systems/classicSave.js';
 import { playerEntity, surfacePlayer } from '../characters/playerEntity.js';
 import { preloadPaperDollArt } from '../ui/paperDoll.js';
 import { releaseUnloadGuard } from '../systems/unloadGuard.js';
 import { setLoadingAside } from '../ui/loadingScreen.js';
 import { setRealmNotice } from '../systems/realmSaves.js';
+import { tabStorage } from '../systems/appStorage.js';   // the tab's storage the menu reads the notice from (a preview build's prefixed)
 
 /** @param {any} boot */
 export function createTestPreset(boot) {
@@ -24,6 +26,14 @@ export function createTestPreset(boot) {
     farStart, getTexture, legacyReady, legacyRealmBirth, palette, params, questInitAtGameStart, realmBirth,
     realmLost, realmNew, renderer, starts, testEntry, testPreset, townTalk
   } = boot;
+  // the sea battle's two switches, turned on before Come Sail Away's latch reads its own at this load (the host calls
+  // this well above the latch)
+  if (testEntry?.sea) enableTestSea();
+  // the music door's evening, set before the world's first frame reads the clock (the boot read `?tod=` above it)
+  if (Number.isFinite(testEntry?.tod) && !params.has('tod') && !sharedClockOn()) setWorldMinutes(Math.floor(worldMinutes() / 1440) * 1440 + testEntry.tod);
+  // A door begins no story: the start's `begin` runs once a character, so the game start below starts no quest and no
+  // welcome tour, whose popups took the door's first key presses
+  if (testDoorBeginsNoStory(testEntry)) starts?.begin?.(() => {});
   if (testPreset) {
     (async () => {
       const preset = testPreset;
@@ -37,7 +47,10 @@ export function createTestPreset(boot) {
       console.log(`[testroom] ${preset.label}: ${added} armory items in the pack`);
       // TSR4: the horse in the pack now; the landing and the mount wait
       // for the first stand (the frame loop's spawn gate calls rideOut).
-      if (testEntry.ride) { seedTestMount(playerEntity); boot.rideOutWanted = true; }
+      if (testEntry.ride) { seedTestMount(playerEntity); seedTestCart(playerEntity); boot.rideOutWanted = true; }
+      if (testEntry.music) console.log(`[testroom] music: ${seedTestInstruments(playerEntity).length} instruments on the hotbar`);
+      if (testEntry.weapons) console.log(`[testroom] weapons: ${seedTestWeapons(playerEntity).length} in the pack`);
+      wantTestRoomDoors(testEntry);   // the songs, the tavern and the forge hall, once the player stands (testRoomDoors.js)
       if (testEntry.sea) boot.seaTestWanted = true;   // FIELD BUGS 2026-09-29 (the sea) #5: the Bay, her helm and a pirate wait for the first stand
       if (testEntry.loot) console.log(`[testroom] loot ladder: ${seedTestLoot(playerEntity).length} rolled items in the pack`);   // LR3
       // The Morrowind rigs, WITHOUT the trip to the pause card - the
@@ -57,7 +70,7 @@ export function createTestPreset(boot) {
     // whose files would not load goes back to the title menu, SAID - never to a stranger's wizard: the line waits on the
     // record (its heir chosen, unborn), and the fallen's save asks again. BAY-LEFT-B: a seat past the Bay is reached
     // first (`farStart`, scenes/bootStartHost.js), so the heir is made, and first saved, there.
-    const legacyBirthFailed = (why) => { console.warn(`[legacy] the birth did not take: ${why}`); setRealmNotice(globalThis.sessionStorage, `The heir could not be born: ${why}. The house waits. ${realmNew ? 'Choose who carries it on from the Online page' : 'Load the fallen\'s save to try again'}.`); releaseUnloadGuard(); exitToTitleMenu(); };   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): online the fallen is a tombstone - the Online page names the waiting house
+    const legacyBirthFailed = (why) => { console.warn(`[legacy] the birth did not take: ${why}`); setRealmNotice(tabStorage(), `The heir could not be born: ${why}. The house waits. ${realmNew ? 'Choose who carries it on from the Online page' : 'Load the fallen\'s save to try again'}.`); releaseUnloadGuard(); exitToTitleMenu(); };   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): online the fallen is a tombstone - the Online page names the waiting house
     Promise.all([createChargenFlow(fetchBytes), legacyReady, farStart]).then(([{ careers, spellsByIndex: sbi, factionDict }, host]) => {
       boot.spellsByIndex = sbi;
       const r = host?.bornResult({ careers, factionDict });

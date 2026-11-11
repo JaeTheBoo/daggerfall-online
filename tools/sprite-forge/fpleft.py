@@ -4,7 +4,7 @@ hand's weapon lit from the same side as the right's. Daggerfall draws the left h
 flipping a frame flips its light too, and two blades lit from two sides read as two lamps.
 
     python -I tools/sprite-forge/fpleft.py --spec tools/sprite-forge/specs/WEAPON04.json \\
-        --out public/art/studio/forge/WEAPON04 [--sets Iron,Daedric] [--samples 128]
+        --out public/art/studio/forge/WEAPON04 [--sets Iron,Daedric] [--samples 128] [--records 0,6]
 
 Writes each frame beside its right-hand one with `Left` after its name: `WEAPON04.CIF_1-2_Left.png` for the frame every
 metal shares, `WEAPON04.CIF_1-2_IronLeft.png` for a metal's own, `WEAPON10.CIF_0-0_DaedricLeft.png` for an armour

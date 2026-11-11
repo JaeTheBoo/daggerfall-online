@@ -464,6 +464,11 @@ export function createHorseCartPool({
   }
   /** The runtime's `presentation.wagonParts()`: the pivots, the radius and the bounds once the mesh is up, else null (it retries every second). */
   function wagonParts() { return partsOf(myKind()); }
+  /** The runtime's `presentation.wagonFailed()`: why my wagon's mesh will never build, or null while it is up or still on its way. */
+  function wagonFailed() {
+    const k = myKind();
+    return bakedWagon && !_baked.get(k)?.failed ? null : _partsFailed;
+  }
 
   // ── the horse art (HorseTextureSet.TryLoad / HorseWalkAnimationSet.TryLoad)
   function ensureStationary() {
@@ -1853,7 +1858,7 @@ export function createHorseCartPool({
     // LW10 (bible/06-Systems/Living-World-II.md): the living world's teams draw with the pool's own pieces - its wagon's
     // draw and its horse's pose, one home for both (ONE MEMBER, ONE EXPORT; world/road/roadTeams.js); WAGONS1 x LW10: a
     // wagon of a KIND - its parts (`partsOf`) and its hitch (`hitchOfKind`) - never the player's driven one (`hitchOf`)
-    presentation: { wagonParts, horseArt, hitchOf: () => hitchOf(myKind()), onChanged: () => onChanged?.(), drawWagon, drawWagonSeen, poseHorse: poseHorseBatch, partsOf, hitchOfKind: hitchOf },   // PERF-WAGON: the road's teams by the one verdict
+    presentation: { wagonParts, wagonFailed, horseArt, hitchOf: () => hitchOf(myKind()), onChanged: () => onChanged?.(), drawWagon, drawWagonSeen, poseHorse: poseHorseBatch, partsOf, hitchOfKind: hitchOf },   // PERF-WAGON: the road's teams by the one verdict
     phys,
     frame, batches, draw, draw3d, drawVeiled3d, targets, hoverName, tooltipText, activate, offsetAll, destroyAll, clearPeers, shown, groundMoved,
     wireRecord, applyOwner, sweepOwners, applyKept, replaceKept, pruneKept, parkWord, parkedDoor, mySeat, peerSeat, peerRide, mySeatCount, mySeatsKnown, carriesCompanions,

@@ -40,7 +40,8 @@ S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN, S_SH
 # the keel down their middle, their gap off the body and thickness, how many lames, their rolled edges, and what it
 # lays on - straps, fur, a gorget, a boss, ribs, spikes, glowing seams, a plackart, a mail skirt, big studs, broad
 # strips, leather strips; what it wears under (mail, or a padded cloth of a colour); its sabatons' toes; its helm;
-# its pauldrons. The padding's and the panels' cloth is in the greens, teals and browns Daggerfall dresses them in
+# its pauldrons. The padding's and the panels' cloth is in the greens, teals and browns Daggerfall dresses them in;
+# the mail's padding is grey, as the mail itself reads
 STYLE = {
     'Leather': {'kind': 'leather', 'under': ('cloth', (58, 44, 30)), 'gap': 0.008, 'thick': 0.005, 'lames': 1,
                 'edge': 0.005, 'straps': True, 'fur': 'collar', 'muscle': 0.9, 'helm': 'cap', 'fleece': True,
@@ -427,7 +428,7 @@ FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
 # his armour's greys at (TEXTURE.399's walk): half of it in the blacks under the metal band, a tenth climbing past
 # the band's middle, its brightest tops near white
-METAL_GRADE = {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 19.0, 19.0, 38.0, 67.0, 119.0, 220.0]]}
+METAL_GRADE = {'lum': [[37.0, 81.0, 135.0, 169.0, 195.0, 213.0, 255.0], [19.0, 19.0, 19.0, 38.0, 67.0, 119.0, 220.0]]}
 # the steel band's sixteen steps, darkest first (ART_PAL.COL 0x7f..0x70): the band the game lays a metal's ramp on.
 # A texel lands on its nearest step, drawn grey at that step (16 of grey a step) for the dye to read; darker than the
 # band's foot it is shadow, kept at its own brightness in the palette's blacks, which no dye touches
@@ -436,13 +437,13 @@ METAL_SHADOW = 41
 # the armour's mail's light (`armourmail`) share for share onto the greys Daggerfall's medium fighter's mail legs are
 # drawn in (TEXTURE.488): its rings bright, the gaps between them dark, never half lost in shadow as the plate's grade
 # would leave it
-MAIL_GRADE = {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
+MAIL_GRADE = {'lum': [[16.0, 54.0, 74.0, 99.0, 128.0, 164.0, 255.0], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
 # a set's own grades, by class, over those for its layers alone (layers.py). Silver's ramp starts at a light blue-grey,
 # so what the grades leave under the band would jump from light silver to black: its mail is kept on the band, and its
 # plate's mid shade, so only its deepest shadow is black
 SET_GRADE = {'Silver': {
-    'armourmail': {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 44.0, 51.0, 67.0, 110.0, 162.0, 220.0]]},
-    'metal': {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 19.0, 44.0, 58.0, 87.0, 147.0, 220.0]]}},
+    'armourmail': {'lum': [[16.0, 54.0, 74.0, 99.0, 128.0, 164.0, 255.0], [19.0, 44.0, 51.0, 67.0, 110.0, 162.0, 220.0]]},
+    'metal': {'lum': [[37.0, 81.0, 135.0, 169.0, 195.0, 213.0, 255.0], [19.0, 19.0, 44.0, 58.0, 87.0, 147.0, 220.0]]}},
     # elven gold in its own colours (ELVEN_GOLD), not the dye's: Daggerfall's elven ramp is silver's pale white.
     # Never grey, so the game lays no dye on it
     'Elven': {'metal': {'ramp': ELVEN_GOLD},

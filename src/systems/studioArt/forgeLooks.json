@@ -257,6 +257,30 @@
     }
    },
    "cells": {
+    "axe": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
     "axe_adamantium": {
      "attack_axe": {
       "cell": [
@@ -267,6 +291,28 @@
       "root": [
        82,
        146
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -315,10 +361,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        310,
-       49
+       54
       ],
       "frames": 1,
       "root": [
@@ -405,6 +462,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        142,
@@ -451,10 +530,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        310,
-       49
+       53
       ],
       "frames": 1,
       "root": [
@@ -508,10 +598,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        311,
-       49
+       53
       ],
       "frames": 1,
       "root": [
@@ -576,6 +677,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        144,
@@ -620,6 +743,28 @@
       "root": [
        50,
        112
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -668,6 +813,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        144,
@@ -714,6 +881,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        144,
@@ -747,6 +936,28 @@
       "root": [
        82,
        146
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -1216,6 +1427,1086 @@
       ]
      }
     },
+    "boots": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       137
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_adamantium": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       142
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       138
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_chain": {
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_daedric": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       142
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       139
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       162
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_dwarven": {
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_ebony": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       142
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       138
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_elven": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       142
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       138
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_iron": {
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_laced": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       137
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_leather": {
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_mithril": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       142
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       138
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_orcish": {
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_silver": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       142
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       138
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "boots_steel": {
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "flail_adamantium": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_daedric": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_dwarven": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_ebony": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_elven": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_iron": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_mithril": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_orcish": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_silver": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "flail_steel": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_adamantium": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_daedric": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_dwarven": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_ebony": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_elven": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_iron": {
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_mithril": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_orcish": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_silver": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "mace_steel": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
     "sheath_bow_long_adamantium": {
      "idle": {
       "cell": [
@@ -1782,6 +3073,351 @@
       ]
      }
     },
+    "shoes": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       137
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
+    "staff": {
+     "death": {
+      "cell": [
+       317,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       117
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_adamantium": {
+     "death": {
+      "cell": [
+       317,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       119
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_daedric": {
+     "death": {
+      "cell": [
+       317,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       119
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_dwarven": {
+     "death": {
+      "cell": [
+       317,
+       132
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       114
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_ebony": {
+     "death": {
+      "cell": [
+       317,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       119
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_elven": {
+     "death": {
+      "cell": [
+       317,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       117
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       56
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_iron": {
+     "death": {
+      "cell": [
+       317,
+       133
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       116
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_mithril": {
+     "death": {
+      "cell": [
+       317,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       119
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_orcish": {
+     "death": {
+      "cell": [
+       317,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       56
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_silver": {
+     "death": {
+      "cell": [
+       317,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       119
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "staff_steel": {
+     "death": {
+      "cell": [
+       317,
+       135
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
+    "sword": {
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
     "sword_adamantium": {
      "attack_sword": {
       "cell": [
@@ -1794,10 +3430,21 @@
        135
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        312,
-       49
+       53
       ],
       "frames": 1,
       "root": [
@@ -1884,10 +3531,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        310,
-       49
+       52
       ],
       "frames": 1,
       "root": [
@@ -1941,6 +3599,28 @@
      }
     },
     "sword_dwarven": {
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        143,
@@ -1987,10 +3667,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        311,
-       49
+       52
       ],
       "frames": 1,
       "root": [
@@ -2044,6 +3735,28 @@
      }
     },
     "sword_elven": {
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        147,
@@ -2089,11 +3802,46 @@
       ]
      }
     },
+    "sword_iron": {
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     }
+    },
     "sword_mithril": {
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        311,
-       49
+       52
       ],
       "frames": 1,
       "root": [
@@ -2180,6 +3928,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       124
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "hurt": {
       "cell": [
        117,
@@ -2237,10 +4007,21 @@
      }
     },
     "sword_silver": {
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
      "fallen": {
       "cell": [
        310,
-       49
+       52
       ],
       "frames": 1,
       "root": [
@@ -2272,6 +4053,28 @@
      }
     },
     "sword_steel": {
+     "death": {
+      "cell": [
+       317,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        147,
@@ -2295,6 +4098,63 @@
       ]
      }
     },
+    "tall_boots": {
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       137
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     }
+    },
     "warhammer_adamantium": {
      "attack_axe": {
       "cell": [
@@ -2305,6 +4165,28 @@
       "root": [
        82,
        143
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       128
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -2340,6 +4222,28 @@
       "root": [
        82,
        143
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -2388,6 +4292,28 @@
        142
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       128
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        138,
@@ -2421,6 +4347,28 @@
       "root": [
        82,
        144
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -2458,6 +4406,28 @@
        145
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        140,
@@ -2493,6 +4463,28 @@
        142
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        140,
@@ -2517,6 +4509,28 @@
      }
     },
     "warhammer_mithril": {
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        140,
@@ -2550,6 +4564,28 @@
       "root": [
        82,
        143
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -2587,6 +4623,28 @@
        142
       ]
      },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -2620,6 +4678,28 @@
       "root": [
        82,
        143
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
       ]
      },
      "idle": {
@@ -2846,11 +4926,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "bodice": [
      "walk",
@@ -2948,24 +5033,34 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_brotherhood": [
      "walk",
@@ -2975,67 +5070,92 @@
     "boots_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_fighters": [
      "walk",
@@ -3045,15 +5165,20 @@
     "boots_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_knights": [
      "walk",
@@ -3067,24 +5192,34 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_mages": [
      "walk",
@@ -3094,54 +5229,74 @@
     "boots_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_thieves": [
      "walk",
@@ -3416,11 +5571,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "challenger_straps": [
      "walk",
@@ -3503,15 +5663,20 @@
     "cuirass_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_brotherhood": [
      "walk",
@@ -3521,67 +5686,92 @@
     "cuirass_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_fighters": [
      "walk",
@@ -3591,15 +5781,20 @@
     "cuirass_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_knights": [
      "walk",
@@ -3609,15 +5804,20 @@
     "cuirass_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_mages": [
      "walk",
@@ -3627,54 +5827,74 @@
     "cuirass_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_thieves": [
      "walk",
@@ -3944,15 +6164,20 @@
     "face_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_brotherhood": [
      "walk",
@@ -3962,67 +6187,92 @@
     "face_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_fighters": [
      "walk",
@@ -4054,15 +6304,20 @@
     "face_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_knights": [
      "walk",
@@ -4072,15 +6327,20 @@
     "face_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_mages": [
      "walk",
@@ -4090,54 +6350,74 @@
     "face_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_thieves": [
      "walk",
@@ -4430,15 +6710,15 @@
     "gauntlets_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_brotherhood": [
      "walk",
@@ -4448,67 +6728,67 @@
     "gauntlets_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_fighters": [
      "walk",
@@ -4518,15 +6798,15 @@
     "gauntlets_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_knights": [
      "walk",
@@ -4536,15 +6816,15 @@
     "gauntlets_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_mages": [
      "walk",
@@ -4554,54 +6834,54 @@
     "gauntlets_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_thieves": [
      "walk",
@@ -4611,15 +6891,20 @@
     "greaves_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_brotherhood": [
      "walk",
@@ -4629,67 +6914,92 @@
     "greaves_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_fighters": [
      "walk",
@@ -4699,15 +7009,20 @@
     "greaves_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_knights": [
      "walk",
@@ -4717,15 +7032,20 @@
     "greaves_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_mages": [
      "walk",
@@ -4735,54 +7055,74 @@
     "greaves_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_thieves": [
      "walk",
@@ -4812,15 +7152,20 @@
     "helm_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_brotherhood": [
      "walk",
@@ -4830,67 +7175,92 @@
     "helm_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_fighters": [
      "walk",
@@ -4920,15 +7290,20 @@
     "helm_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_knights": [
      "walk",
@@ -4938,15 +7313,20 @@
     "helm_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_mages": [
      "walk",
@@ -4956,54 +7336,74 @@
     "helm_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_thieves": [
      "walk",
@@ -5198,11 +7598,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "long_skirt_drape": [
      "walk",
@@ -5211,11 +7616,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "long_skirt_plated": [
      "walk",
@@ -5226,9 +7636,9 @@
      "bow",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "long_skirt_slit": [
      "walk",
@@ -5237,11 +7647,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "long_skirt_slit_drape": [
      "walk",
@@ -5250,11 +7665,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "long_skirt_slit_plated": [
      "walk",
@@ -5265,9 +7685,9 @@
      "bow",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "lute": [
      "play_lute"
@@ -5425,15 +7845,20 @@
     "pauldrons_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_brotherhood": [
      "walk",
@@ -5443,54 +7868,74 @@
     "pauldrons_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_fighters": [
      "walk",
@@ -5500,15 +7945,20 @@
     "pauldrons_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_knights": [
      "walk",
@@ -5518,15 +7968,20 @@
     "pauldrons_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_mages": [
      "walk",
@@ -5536,54 +7991,74 @@
     "pauldrons_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_thieves": [
      "walk",
@@ -5597,11 +8072,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "plain_robes": [
      "walk",
@@ -6020,11 +8500,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shirt_long_long_hem": [
      "walk",
@@ -6033,11 +8518,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shirt_long_round": [
      "walk",
@@ -6046,11 +8536,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shirt_long_v": [
      "walk",
@@ -6059,11 +8554,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shirt_short_deep": [
      "walk",
@@ -6072,11 +8572,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shirt_short_long_hem": [
      "walk",
@@ -6085,11 +8590,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shirt_short_round": [
      "walk",
@@ -6098,11 +8608,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shirt_short_v": [
      "walk",
@@ -6111,11 +8626,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "shoes": [
      "walk",
@@ -6124,11 +8644,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "short_skirt_drape": [
      "walk",
@@ -6514,11 +9039,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "tambourine": [
      "play_tambourine"
@@ -6611,15 +9141,15 @@
     "under_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_brotherhood": [
      "walk",
@@ -6629,67 +9159,67 @@
     "under_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_fighters": [
      "walk",
@@ -6699,15 +9229,15 @@
     "under_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_knights": [
      "walk",
@@ -6717,15 +9247,15 @@
     "under_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_mages": [
      "walk",
@@ -6735,54 +9265,54 @@
     "under_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_thieves": [
      "walk",
@@ -6796,11 +9326,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "waist_sash": [
      "walk",
@@ -6809,11 +9344,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "warhammer_adamantium": [
      "walk",
@@ -7214,6 +9754,30 @@
     }
    },
    "cells": {
+    "axe": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
     "axe_adamantium": {
      "attack_axe": {
       "cell": [
@@ -7224,6 +9788,28 @@
       "root": [
        82,
        148
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -7261,10 +9847,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
      "fallen": {
       "cell": [
        312,
-       45
+       50
       ],
       "frames": 1,
       "root": [
@@ -7351,6 +9948,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        144,
@@ -7384,6 +10003,28 @@
       "root": [
        50,
        112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -7421,10 +10062,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
      "fallen": {
       "cell": [
        313,
-       45
+       49
       ],
       "frames": 1,
       "root": [
@@ -7500,6 +10152,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        146,
@@ -7533,6 +10207,28 @@
       "root": [
        49,
        112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -7570,6 +10266,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        145,
@@ -7605,6 +10323,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        146,
@@ -7638,6 +10378,28 @@
       "root": [
        49,
        112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -8096,6 +10858,976 @@
       ]
      }
     },
+    "boots": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_adamantium": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_chain": {
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_daedric": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       135
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       159
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_dwarven": {
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_ebony": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_elven": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       135
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_iron": {
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_laced": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_leather": {
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_mithril": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       135
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_orcish": {
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_silver": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "boots_steel": {
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
+    "flail_adamantium": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_daedric": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_dwarven": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_ebony": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_elven": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_iron": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_mithril": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       48
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_orcish": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_silver": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "flail_steel": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_adamantium": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_daedric": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_dwarven": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_ebony": {
+     "death": {
+      "cell": [
+       319,
+       123
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_elven": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_iron": {
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_mithril": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_orcish": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_silver": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "mace_steel": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
     "sheath_bow_long_adamantium": {
      "idle": {
       "cell": [
@@ -8816,6 +12548,294 @@
       ]
      }
     },
+    "staff": {
+     "death": {
+      "cell": [
+       319,
+       135
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_adamantium": {
+     "death": {
+      "cell": [
+       319,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       120
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_daedric": {
+     "death": {
+      "cell": [
+       319,
+       139
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       121
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_dwarven": {
+     "death": {
+      "cell": [
+       319,
+       133
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       115
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_ebony": {
+     "death": {
+      "cell": [
+       319,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       120
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_elven": {
+     "death": {
+      "cell": [
+       319,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_iron": {
+     "death": {
+      "cell": [
+       319,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       117
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_mithril": {
+     "death": {
+      "cell": [
+       319,
+       140
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       121
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_orcish": {
+     "death": {
+      "cell": [
+       319,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_silver": {
+     "death": {
+      "cell": [
+       319,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       120
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "staff_steel": {
+     "death": {
+      "cell": [
+       319,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       119
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
+    "sword": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       48
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
     "sword_adamantium": {
      "breathe": {
       "cell": [
@@ -8828,10 +12848,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
      "fallen": {
       "cell": [
        314,
-       45
+       49
       ],
       "frames": 1,
       "root": [
@@ -8907,10 +12938,21 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
      "fallen": {
       "cell": [
        312,
-       45
+       48
       ],
       "frames": 1,
       "root": [
@@ -8964,6 +13006,28 @@
      }
     },
     "sword_dwarven": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       48
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        145,
@@ -8997,6 +13061,28 @@
       "root": [
        50,
        112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       48
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "hurt": {
@@ -9045,6 +13131,28 @@
      }
     },
     "sword_elven": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       48
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        150,
@@ -9079,11 +13187,46 @@
       ]
      }
     },
+    "sword_iron": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       48
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     }
+    },
     "sword_mithril": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
      "fallen": {
       "cell": [
        313,
-       45
+       48
       ],
       "frames": 1,
       "root": [
@@ -9148,6 +13291,28 @@
        112
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       47
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "hurt": {
       "cell": [
        127,
@@ -9194,10 +13359,21 @@
      }
     },
     "sword_silver": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
      "fallen": {
       "cell": [
        312,
-       45
+       48
       ],
       "frames": 1,
       "root": [
@@ -9229,6 +13405,28 @@
      }
     },
     "sword_steel": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       48
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        150,
@@ -9252,6 +13450,41 @@
       ]
      }
     },
+    "tall_boots": {
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     }
+    },
     "warhammer_adamantium": {
      "attack_axe": {
       "cell": [
@@ -9262,6 +13495,28 @@
       "root": [
        81,
        146
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       123
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -9286,6 +13541,28 @@
       "root": [
        80,
        146
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -9323,6 +13600,28 @@
        145
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       123
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        141,
@@ -9345,6 +13644,28 @@
       "root": [
        80,
        147
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -9371,6 +13692,28 @@
        147
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        143,
@@ -9395,6 +13738,28 @@
        145
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        143,
@@ -9408,6 +13773,28 @@
      }
     },
     "warhammer_mithril": {
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        143,
@@ -9432,6 +13819,28 @@
        146
       ]
      },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
      "idle": {
       "cell": [
        144,
@@ -9454,6 +13863,28 @@
       "root": [
        80,
        145
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -9489,6 +13920,28 @@
       "root": [
        49,
        112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
       ]
      },
      "idle": {
@@ -9696,6 +14149,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -9778,6 +14236,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -9787,15 +14250,20 @@
     "boots_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_brotherhood": [
      "walk",
@@ -9805,67 +14273,92 @@
     "boots_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_fighters": [
      "walk",
@@ -9875,15 +14368,20 @@
     "boots_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_knights": [
      "walk",
@@ -9897,6 +14395,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -9910,6 +14413,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -9931,54 +14439,74 @@
     "boots_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_thieves": [
      "walk",
@@ -10083,6 +14611,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -10216,6 +14749,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -10359,15 +14897,20 @@
     "cuirass_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_brotherhood": [
      "walk",
@@ -10377,67 +14920,92 @@
     "cuirass_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_fighters": [
      "walk",
@@ -10447,15 +15015,20 @@
     "cuirass_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_knights": [
      "walk",
@@ -10465,15 +15038,20 @@
     "cuirass_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_mages": [
      "walk",
@@ -10483,54 +15061,74 @@
     "cuirass_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "cuirass_thieves": [
      "walk",
@@ -10781,15 +15379,20 @@
     "face_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_brotherhood": [
      "walk",
@@ -10799,67 +15402,92 @@
     "face_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_fighters": [
      "walk",
@@ -10891,15 +15519,20 @@
     "face_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_knights": [
      "walk",
@@ -10909,15 +15542,20 @@
     "face_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_mages": [
      "walk",
@@ -10927,54 +15565,74 @@
     "face_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "face_thieves": [
      "walk",
@@ -11235,15 +15893,15 @@
     "gauntlets_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_brotherhood": [
      "walk",
@@ -11253,67 +15911,67 @@
     "gauntlets_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_fighters": [
      "walk",
@@ -11323,15 +15981,15 @@
     "gauntlets_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_knights": [
      "walk",
@@ -11341,15 +15999,15 @@
     "gauntlets_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_mages": [
      "walk",
@@ -11359,54 +16017,54 @@
     "gauntlets_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "gauntlets_thieves": [
      "walk",
@@ -11416,15 +16074,20 @@
     "greaves_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_brotherhood": [
      "walk",
@@ -11434,67 +16097,92 @@
     "greaves_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_fighters": [
      "walk",
@@ -11504,15 +16192,20 @@
     "greaves_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_knights": [
      "walk",
@@ -11522,15 +16215,20 @@
     "greaves_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_mages": [
      "walk",
@@ -11540,54 +16238,74 @@
     "greaves_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "greaves_thieves": [
      "walk",
@@ -11617,15 +16335,20 @@
     "helm_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_brotherhood": [
      "walk",
@@ -11635,28 +16358,38 @@
     "helm_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_dark": [
      "walk",
@@ -11681,41 +16414,56 @@
     "helm_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_fighters": [
      "walk",
@@ -11725,15 +16473,20 @@
     "helm_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_knights": [
      "walk",
@@ -11743,15 +16496,20 @@
     "helm_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_mages": [
      "walk",
@@ -11761,54 +16519,74 @@
     "helm_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "helm_thieves": [
      "walk",
@@ -12166,15 +16944,20 @@
     "pauldrons_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_brotherhood": [
      "walk",
@@ -12184,54 +16967,74 @@
     "pauldrons_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_fighters": [
      "walk",
@@ -12241,15 +17044,20 @@
     "pauldrons_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_knights": [
      "walk",
@@ -12259,15 +17067,20 @@
     "pauldrons_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_mages": [
      "walk",
@@ -12277,54 +17090,74 @@
     "pauldrons_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "pauldrons_thieves": [
      "walk",
@@ -12742,6 +17575,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12755,6 +17593,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12768,6 +17611,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12781,6 +17629,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12794,6 +17647,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12807,6 +17665,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12820,6 +17683,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12833,6 +17701,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12880,6 +17753,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12893,6 +17771,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -12906,6 +17789,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -13234,6 +18122,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -13278,15 +18171,15 @@
     "under_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_brotherhood": [
      "walk",
@@ -13296,67 +18189,67 @@
     "under_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_fighters": [
      "walk",
@@ -13366,15 +18259,15 @@
     "under_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_knights": [
      "walk",
@@ -13384,15 +18277,15 @@
     "under_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_mages": [
      "walk",
@@ -13402,54 +18295,54 @@
     "under_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "under_thieves": [
      "walk",
@@ -13463,6 +18356,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -13476,6 +18374,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -14052,11 +18955,11 @@
   "381": [
    [
     23,
-    11
+    12
    ],
    [
     46,
-    7
+    8
    ],
    [
     39,
@@ -14068,7 +18971,7 @@
    ],
    [
     26,
-    13
+    12
    ],
    [
     8,
@@ -14078,11 +18981,11 @@
   "382": [
    [
     23,
-    11
+    12
    ],
    [
     46,
-    7
+    8
    ],
    [
     39,
@@ -14094,7 +18997,7 @@
    ],
    [
     26,
-    13
+    12
    ],
    [
     5,
@@ -14104,11 +19007,11 @@
   "383": [
    [
     23,
-    11
+    12
    ],
    [
     46,
-    7
+    8
    ],
    [
     39,
@@ -14120,7 +19023,7 @@
    ],
    [
     25,
-    13
+    12
    ],
    [
     7,
@@ -14130,11 +19033,11 @@
   "384": [
    [
     23,
-    11
+    12
    ],
    [
     46,
-    7
+    8
    ],
    [
     39,
@@ -14146,7 +19049,7 @@
    ],
    [
     26,
-    13
+    12
    ],
    [
     9,
@@ -14156,11 +19059,11 @@
   "385": [
    [
     22,
-    12
+    13
    ],
    [
     44,
-    7
+    8
    ],
    [
     37,
@@ -14172,7 +19075,7 @@
    ],
    [
     24,
-    13
+    12
    ],
    [
     13,
@@ -14182,11 +19085,11 @@
   "386": [
    [
     23,
-    11
+    12
    ],
    [
     46,
-    7
+    8
    ],
    [
     38,
@@ -14198,7 +19101,7 @@
    ],
    [
     25,
-    13
+    12
    ],
    [
     10,
@@ -14208,11 +19111,11 @@
   "387": [
    [
     23,
-    11
+    12
    ],
    [
     46,
-    7
+    8
    ],
    [
     38,
@@ -14224,7 +19127,7 @@
    ],
    [
     25,
-    13
+    12
    ],
    [
     10,
@@ -14234,11 +19137,11 @@
   "388": [
    [
     22,
-    12
+    13
    ],
    [
     46,
-    7
+    8
    ],
    [
     38,
@@ -14250,7 +19153,7 @@
    ],
    [
     25,
-    12
+    11
    ],
    [
     5,
@@ -14260,11 +19163,11 @@
   "389": [
    [
     23,
-    10
+    11
    ],
    [
     46,
-    6
+    7
    ],
    [
     38,
@@ -14276,7 +19179,7 @@
    ],
    [
     25,
-    12
+    11
    ],
    [
     7,
@@ -14286,11 +19189,11 @@
   "390": [
    [
     23,
-    11
+    12
    ],
    [
     46,
-    7
+    8
    ],
    [
     38,
@@ -14302,7 +19205,7 @@
    ],
    [
     25,
-    13
+    12
    ],
    [
     7,
@@ -14312,11 +19215,11 @@
   "391": [
    [
     20,
-    12
+    13
    ],
    [
     42,
-    7
+    8
    ],
    [
     36,
@@ -14328,7 +19231,7 @@
    ],
    [
     23,
-    13
+    12
    ],
    [
     9,
@@ -14338,23 +19241,23 @@
   "392": [
    [
     18,
-    6
-   ],
-   [
-    48,
     9
    ],
    [
+    48,
+    12
+   ],
+   [
     35,
-    10
+    12
    ],
    [
     25,
-    8
+    11
    ],
    [
     20,
-    5
+    7
    ],
    [
     0,
@@ -14364,23 +19267,23 @@
   "393": [
    [
     20,
-    12
+    15
    ],
    [
     53,
-    15
+    18
    ],
    [
     54,
-    17
+    18
    ],
    [
     27,
-    15
+    18
    ],
    [
     23,
-    14
+    16
    ],
    [
     0,
@@ -14390,11 +19293,11 @@
   "394": [
    [
     22,
-    13
+    14
    ],
    [
     46,
-    8
+    9
    ],
    [
     38,
@@ -14406,7 +19309,7 @@
    ],
    [
     25,
-    13
+    12
    ],
    [
     0,
@@ -14416,23 +19319,23 @@
   "395": [
    [
     22,
-    7
-   ],
-   [
-    48,
     10
    ],
    [
+    48,
+    13
+   ],
+   [
     36,
-    12
+    14
    ],
    [
     26,
-    9
+    12
    ],
    [
     23,
-    7
+    9
    ],
    [
     0,
@@ -14442,23 +19345,23 @@
   "396": [
    [
     23,
-    8
-   ],
-   [
-    49,
     11
    ],
    [
+    49,
+    14
+   ],
+   [
     35,
-    12
+    14
    ],
    [
     25,
-    10
+    13
    ],
    [
     25,
-    7
+    9
    ],
    [
     7,
@@ -14468,23 +19371,23 @@
   "397": [
    [
     20,
-    12
+    15
    ],
    [
     53,
-    15
+    18
    ],
    [
     54,
-    17
+    18
    ],
    [
     28,
-    15
+    18
    ],
    [
     23,
-    13
+    15
    ],
    [
     7,
@@ -14494,23 +19397,23 @@
   "398": [
    [
     21,
-    12
+    15
    ],
    [
     46,
-    14
+    17
    ],
    [
     42,
-    16
+    18
    ],
    [
     19,
-    14
+    17
    ],
    [
     23,
-    12
+    14
    ],
    [
     8,
@@ -14520,11 +19423,11 @@
   "399": [
    [
     15,
-    9
+    8
    ],
    [
     20,
-    4
+    2
    ],
    [
     16,
@@ -14532,27 +19435,27 @@
    ],
    [
     11,
-    12
+    11
    ],
    [
     18,
-    16
+    12
    ],
    [
     7,
-    3
+    2
    ],
    [
     11,
-    9
+    10
    ],
    [
     20,
-    4
+    3
    ],
    [
     24,
-    12
+    9
    ],
    [
     12,
@@ -14560,7 +19463,7 @@
    ],
    [
     13,
-    11
+    10
    ],
    [
     14,
@@ -14572,19 +19475,19 @@
    ],
    [
     9,
-    13
+    12
    ],
    [
     15,
-    7
+    12
    ],
    [
     24,
-    11
+    9
    ],
    [
     26,
-    8
+    7
    ],
    [
     18,
@@ -14592,33 +19495,33 @@
    ],
    [
     21,
-    6
+    7
    ],
    [
     8,
-    11
+    13
    ]
   ],
   "451": [
    [
     20,
-    13
+    16
    ],
    [
     53,
-    15
+    18
    ],
    [
     54,
-    17
+    18
    ],
    [
     27,
-    15
+    18
    ],
    [
     23,
-    13
+    15
    ],
    [
     0,
@@ -14628,23 +19531,23 @@
   "452": [
    [
     18,
-    7
-   ],
-   [
-    48,
     10
    ],
    [
+    48,
+    13
+   ],
+   [
     35,
-    11
+    13
    ],
    [
     25,
-    9
+    12
    ],
    [
     21,
-    6
+    8
    ],
    [
     0,
@@ -14654,23 +19557,23 @@
   "453": [
    [
     21,
-    8
-   ],
-   [
-    49,
     11
    ],
    [
+    49,
+    14
+   ],
+   [
     33,
-    12
+    14
    ],
    [
     25,
-    10
+    13
    ],
    [
     23,
-    7
+    9
    ],
    [
     2,
@@ -14680,23 +19583,23 @@
   "454": [
    [
     20,
-    17
-   ],
-   [
-    53,
-    18
-   ],
-   [
-    53,
     20
    ],
    [
+    53,
+    21
+   ],
+   [
+    53,
+    22
+   ],
+   [
     27,
-    19
+    22
    ],
    [
     22,
-    18
+    20
    ],
    [
     2,
@@ -14706,23 +19609,23 @@
   "455": [
    [
     20,
-    12
+    15
    ],
    [
     53,
-    15
+    18
    ],
    [
     54,
-    17
+    18
    ],
    [
     27,
-    15
+    18
    ],
    [
     23,
-    13
+    15
    ],
    [
     0,
@@ -14732,23 +19635,23 @@
   "456": [
    [
     17,
-    6
-   ],
-   [
-    48,
     9
    ],
    [
+    48,
+    12
+   ],
+   [
     33,
-    10
+    12
    ],
    [
     25,
-    8
+    11
    ],
    [
     20,
-    5
+    7
    ],
    [
     0,
@@ -14758,11 +19661,11 @@
   "475": [
    [
     19,
-    12
+    13
    ],
    [
     34,
-    14
+    16
    ],
    [
     28,
@@ -14770,39 +19673,39 @@
    ],
    [
     24,
-    18
+    17
    ],
    [
     22,
-    16
+    14
    ],
    [
     12,
-    10
+    36
    ],
    [
     24,
-    21
+    29
    ],
    [
     18,
-    21
+    23
    ],
    [
-    8,
-    16
+    19,
+    24
    ],
    [
-    4,
-    6
+    9,
+    25
    ],
    [
     11,
-    3
+    7
    ],
    [
     12,
-    6
+    4
    ],
    [
     17,
@@ -14810,23 +19713,23 @@
    ],
    [
     11,
-    4
+    7
    ],
    [
     15,
-    1
+    2
    ],
    [
     6,
-    14
+    13
    ],
    [
     25,
-    13
+    15
    ],
    [
     19,
-    13
+    15
    ],
    [
     12,
@@ -14834,27 +19737,27 @@
    ],
    [
     16,
-    9
-   ],
-   [
-    0,
-    13
-   ],
-   [
-    4,
-    17
-   ],
-   [
-    20,
-    19
-   ],
-   [
-    26,
     11
    ],
    [
+    0,
+    12
+   ],
+   [
+    4,
+    16
+   ],
+   [
+    20,
+    15
+   ],
+   [
+    26,
+    8
+   ],
+   [
     5,
-    10
+    9
    ],
    [
     22,
@@ -14866,61 +19769,61 @@
    ],
    [
     5,
-    6
-   ],
-   [
-    4,
     4
    ],
    [
+    4,
+    1
+   ],
+   [
     24,
-    5
+    6
    ]
   ],
   "476": [
    [
     16,
-    9
+    8
    ],
    [
     21,
-    5
+    4
    ],
    [
     18,
-    11
+    10
    ],
    [
     9,
-    15
-   ],
-   [
-    19,
-    14
-   ],
-   [
-    16,
-    6
-   ],
-   [
-    16,
-    14
-   ],
-   [
-    17,
     12
    ],
    [
-    6,
-    15
+    19,
+    12
    ],
    [
-    0,
-    9
+    16,
+    37
+   ],
+   [
+    16,
+    31
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    12,
+    27
    ],
    [
     14,
-    1
+    4
    ],
    [
     14,
@@ -14932,19 +19835,19 @@
    ],
    [
     12,
-    4
+    3
    ],
    [
     17,
-    2
+    4
    ],
    [
     27,
-    10
+    9
    ],
    [
     28,
-    9
+    8
    ],
    [
     12,
@@ -14956,7 +19859,7 @@
    ],
    [
     9,
-    13
+    14
    ],
    [
     1,
@@ -14964,11 +19867,11 @@
    ],
    [
     2,
-    16
+    14
    ],
    [
     18,
-    13
+    10
    ],
    [
     18,
@@ -14976,17 +19879,17 @@
    ],
    [
     5,
-    12
+    10
    ]
   ],
   "477": [
    [
     19,
-    12
+    13
    ],
    [
     34,
-    14
+    16
    ],
    [
     28,
@@ -14994,39 +19897,39 @@
    ],
    [
     24,
-    18
+    17
    ],
    [
     22,
-    16
+    14
    ],
    [
     12,
-    10
+    36
    ],
    [
     24,
-    21
+    29
    ],
    [
     18,
-    21
+    23
    ],
    [
-    8,
-    16
+    19,
+    24
    ],
    [
-    4,
-    6
+    9,
+    25
    ],
    [
     11,
-    3
+    7
    ],
    [
     12,
-    6
+    4
    ],
    [
     17,
@@ -15034,23 +19937,23 @@
    ],
    [
     11,
-    4
+    7
    ],
    [
     15,
-    1
+    2
    ],
    [
     6,
-    14
+    13
    ],
    [
     25,
-    13
+    15
    ],
    [
     19,
-    13
+    15
    ],
    [
     12,
@@ -15058,7 +19961,7 @@
    ],
    [
     16,
-    9
+    11
    ],
    [
     22,
@@ -15070,61 +19973,61 @@
    ],
    [
     5,
-    6
-   ],
-   [
-    4,
     4
    ],
    [
+    4,
+    1
+   ],
+   [
     24,
-    5
+    6
    ]
   ],
   "478": [
    [
     16,
-    9
+    8
    ],
    [
     21,
-    5
+    4
    ],
    [
     18,
-    11
+    10
    ],
    [
     9,
-    15
-   ],
-   [
-    19,
-    14
-   ],
-   [
-    16,
-    6
-   ],
-   [
-    16,
-    14
-   ],
-   [
-    17,
     12
    ],
    [
-    6,
-    15
+    19,
+    12
    ],
    [
-    0,
-    9
+    16,
+    37
+   ],
+   [
+    16,
+    31
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    12,
+    27
    ],
    [
     14,
-    1
+    4
    ],
    [
     14,
@@ -15136,19 +20039,19 @@
    ],
    [
     12,
-    4
+    3
    ],
    [
     17,
-    2
+    4
    ],
    [
     27,
-    10
+    9
    ],
    [
     28,
-    9
+    8
    ],
    [
     12,
@@ -15160,7 +20063,7 @@
    ],
    [
     9,
-    13
+    14
    ],
    [
     19,
@@ -15186,11 +20089,11 @@
   "479": [
    [
     19,
-    12
+    13
    ],
    [
     34,
-    14
+    16
    ],
    [
     28,
@@ -15198,39 +20101,39 @@
    ],
    [
     24,
-    18
+    17
    ],
    [
     22,
-    16
+    14
    ],
    [
     12,
-    10
+    36
    ],
    [
     24,
-    21
+    29
    ],
    [
     18,
-    21
+    23
    ],
    [
-    8,
-    16
+    19,
+    24
    ],
    [
-    4,
-    6
+    9,
+    25
    ],
    [
     11,
-    3
+    7
    ],
    [
     12,
-    6
+    4
    ],
    [
     17,
@@ -15238,23 +20141,23 @@
    ],
    [
     11,
-    4
+    7
    ],
    [
     15,
-    1
+    2
    ],
    [
     6,
-    14
+    13
    ],
    [
     25,
-    13
+    15
    ],
    [
     19,
-    13
+    15
    ],
    [
     12,
@@ -15262,7 +20165,7 @@
    ],
    [
     16,
-    9
+    11
    ],
    [
     22,
@@ -15274,61 +20177,61 @@
    ],
    [
     5,
-    6
-   ],
-   [
-    4,
     4
    ],
    [
+    4,
+    1
+   ],
+   [
     24,
-    5
+    6
    ]
   ],
   "480": [
    [
     16,
-    9
+    8
    ],
    [
     21,
-    5
+    4
    ],
    [
     18,
-    11
+    10
    ],
    [
     9,
-    15
-   ],
-   [
-    19,
-    14
-   ],
-   [
-    16,
-    6
-   ],
-   [
-    16,
-    14
-   ],
-   [
-    17,
     12
    ],
    [
-    6,
-    15
+    19,
+    12
    ],
    [
-    0,
-    9
+    16,
+    37
+   ],
+   [
+    16,
+    31
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    12,
+    27
    ],
    [
     14,
-    1
+    4
    ],
    [
     14,
@@ -15340,19 +20243,19 @@
    ],
    [
     12,
-    4
+    3
    ],
    [
     17,
-    2
+    4
    ],
    [
     27,
-    10
+    9
    ],
    [
     28,
-    9
+    8
    ],
    [
     12,
@@ -15364,7 +20267,7 @@
    ],
    [
     9,
-    13
+    14
    ],
    [
     19,
@@ -15390,11 +20293,11 @@
   "481": [
    [
     19,
-    12
+    13
    ],
    [
     34,
-    14
+    16
    ],
    [
     28,
@@ -15402,39 +20305,39 @@
    ],
    [
     24,
-    18
+    17
    ],
    [
     22,
-    16
+    14
    ],
    [
     12,
-    10
+    36
    ],
    [
     24,
-    21
+    29
    ],
    [
     18,
-    21
+    23
    ],
    [
-    8,
-    16
+    19,
+    24
    ],
    [
-    4,
-    6
+    9,
+    25
    ],
    [
     11,
-    3
+    7
    ],
    [
     12,
-    6
+    4
    ],
    [
     17,
@@ -15442,23 +20345,23 @@
    ],
    [
     11,
-    4
+    7
    ],
    [
     15,
-    1
+    2
    ],
    [
     6,
-    14
+    13
    ],
    [
     25,
-    13
+    15
    ],
    [
     19,
-    13
+    15
    ],
    [
     12,
@@ -15466,7 +20369,7 @@
    ],
    [
     16,
-    9
+    11
    ],
    [
     22,
@@ -15478,61 +20381,61 @@
    ],
    [
     5,
-    6
-   ],
-   [
-    4,
     4
    ],
    [
+    4,
+    1
+   ],
+   [
     24,
-    5
+    6
    ]
   ],
   "482": [
    [
     16,
-    9
+    8
    ],
    [
     21,
-    5
+    4
    ],
    [
     18,
-    11
+    10
    ],
    [
     9,
-    15
-   ],
-   [
-    19,
-    14
-   ],
-   [
-    16,
-    6
-   ],
-   [
-    16,
-    14
-   ],
-   [
-    17,
     12
    ],
    [
-    6,
-    15
+    19,
+    12
    ],
    [
-    0,
-    9
+    16,
+    37
+   ],
+   [
+    16,
+    31
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    12,
+    27
    ],
    [
     14,
-    1
+    4
    ],
    [
     14,
@@ -15544,19 +20447,19 @@
    ],
    [
     12,
-    4
+    3
    ],
    [
     17,
-    2
+    4
    ],
    [
     27,
-    10
+    9
    ],
    [
     28,
-    9
+    8
    ],
    [
     12,
@@ -15568,7 +20471,7 @@
    ],
    [
     9,
-    13
+    14
    ],
    [
     19,
@@ -15594,11 +20497,11 @@
   "483": [
    [
     19,
-    12
+    13
    ],
    [
     34,
-    14
+    16
    ],
    [
     28,
@@ -15606,39 +20509,39 @@
    ],
    [
     24,
-    18
+    17
    ],
    [
     22,
-    16
+    14
    ],
    [
     12,
-    10
+    36
    ],
    [
     24,
-    21
+    29
    ],
    [
     18,
-    21
+    23
    ],
    [
-    8,
-    16
+    19,
+    24
    ],
    [
-    4,
-    6
+    9,
+    25
    ],
    [
     11,
-    3
+    7
    ],
    [
     12,
-    6
+    4
    ],
    [
     17,
@@ -15646,23 +20549,23 @@
    ],
    [
     11,
-    4
+    7
    ],
    [
     15,
-    1
+    2
    ],
    [
     6,
-    14
+    13
    ],
    [
     25,
-    13
+    15
    ],
    [
     19,
-    13
+    15
    ],
    [
     12,
@@ -15670,7 +20573,7 @@
    ],
    [
     16,
-    9
+    11
    ],
    [
     22,
@@ -15682,61 +20585,61 @@
    ],
    [
     5,
-    6
-   ],
-   [
-    4,
     4
    ],
    [
+    4,
+    1
+   ],
+   [
     24,
-    5
+    6
    ]
   ],
   "484": [
    [
     16,
-    9
+    8
    ],
    [
     21,
-    5
+    4
    ],
    [
     18,
-    11
+    10
    ],
    [
     9,
-    15
-   ],
-   [
-    19,
-    14
-   ],
-   [
-    16,
-    6
-   ],
-   [
-    16,
-    14
-   ],
-   [
-    17,
     12
    ],
    [
-    6,
-    15
+    19,
+    12
    ],
    [
-    0,
-    9
+    16,
+    37
+   ],
+   [
+    16,
+    31
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    12,
+    27
    ],
    [
     14,
-    1
+    4
    ],
    [
     14,
@@ -15748,19 +20651,19 @@
    ],
    [
     12,
-    4
+    3
    ],
    [
     17,
-    2
+    4
    ],
    [
     27,
-    10
+    9
    ],
    [
     28,
-    9
+    8
    ],
    [
     12,
@@ -15772,7 +20675,7 @@
    ],
    [
     9,
-    13
+    14
    ],
    [
     19,
@@ -15797,7 +20700,7 @@
   ],
   "485": [
    [
-    1,
+    10,
     4
    ],
    [
@@ -15806,15 +20709,15 @@
    ],
    [
     19,
-    28
+    26
    ],
    [
     16,
-    0
+    2
    ],
    [
-    3,
-    16
+    9,
+    9
    ],
    [
     8,
@@ -15834,31 +20737,31 @@
    ],
    [
     4,
-    2
+    0
    ],
    [
     9,
     2
    ],
    [
-    5,
+    8,
     2
    ],
    [
-    4,
+    13,
     2
    ],
    [
     27,
-    2
+    3
    ],
    [
     11,
     1
    ],
    [
-    0,
-    0
+    2,
+    4
    ],
    [
     13,
@@ -15866,65 +20769,65 @@
    ],
    [
     18,
-    1
+    4
    ],
    [
     24,
     10
    ],
    [
-    0,
-    0
+    10,
+    5
    ],
    [
     0,
-    13
+    12
    ],
    [
     4,
-    17
+    16
    ],
    [
     20,
-    19
+    15
    ],
    [
     26,
-    11
+    8
    ],
    [
     5,
-    10
+    9
    ]
   ],
   "486": [
    [
-    0,
-    1
+    5,
+    0
    ],
    [
     7,
-    11
+    9
    ],
    [
     6,
-    24
+    22
    ],
    [
     5,
-    13
+    9
    ],
    [
-    2,
-    15
+    4,
+    10
    ],
    [
     1,
-    1
+    0
    ],
    [
     0,
-    3
+    1
    ],
    [
     16,
@@ -15932,22 +20835,22 @@
    ],
    [
     5,
-    25
-   ],
-   [
-    4,
-    1
-   ],
-   [
-    7,
-    1
+    24
    ],
    [
     4,
     0
    ],
    [
-    3,
+    7,
+    1
+   ],
+   [
+    8,
+    0
+   ],
+   [
+    9,
     0
    ],
    [
@@ -15959,12 +20862,12 @@
     0
    ],
    [
-    1,
-    1
+    2,
+    2
    ],
    [
     1,
-    2
+    1
    ],
    [
     8,
@@ -15975,8 +20878,8 @@
     6
    ],
    [
-    3,
-    0
+    6,
+    3
    ],
    [
     1,
@@ -15984,11 +20887,11 @@
    ],
    [
     2,
-    16
+    14
    ],
    [
     18,
-    13
+    10
    ],
    [
     18,
@@ -15996,33 +20899,33 @@
    ],
    [
     5,
-    12
+    10
    ]
   ],
   "487": [
    [
     19,
-    11
+    13
    ],
    [
     34,
-    15
+    16
    ],
    [
     28,
-    18
-   ],
-   [
-    22,
-    18
-   ],
-   [
-    23,
     17
    ],
    [
+    22,
+    17
+   ],
+   [
+    23,
+    14
+   ],
+   [
     14,
-    12
+    11
    ],
    [
     20,
@@ -16030,7 +20933,7 @@
    ],
    [
     25,
-    10
+    8
    ],
    [
     38,
@@ -16038,11 +20941,11 @@
    ],
    [
     14,
-    10
+    9
    ],
    [
     11,
-    12
+    11
    ],
    [
     10,
@@ -16054,7 +20957,7 @@
    ],
    [
     8,
-    14
+    15
    ],
    [
     15,
@@ -16090,21 +20993,21 @@
    ],
    [
     4,
-    6
+    4
    ],
    [
     5,
-    2
+    0
    ],
    [
     23,
-    7
+    5
    ]
   ],
   "488": [
    [
     17,
-    9
+    8
    ],
    [
     20,
@@ -16112,15 +21015,15 @@
    ],
    [
     18,
-    11
+    10
    ],
    [
     11,
-    15
+    12
    ],
    [
     19,
-    14
+    12
    ],
    [
     12,
@@ -16128,19 +21031,19 @@
    ],
    [
     10,
-    8
+    9
    ],
    [
     22,
-    8
+    7
    ],
    [
     39,
-    10
+    9
    ],
    [
     14,
-    8
+    7
    ],
    [
     14,
@@ -16160,11 +21063,11 @@
    ],
    [
     17,
-    11
+    12
    ],
    [
     27,
-    8
+    9
    ],
    [
     28,
@@ -16206,11 +21109,11 @@
   "489": [
    [
     19,
-    12
+    13
    ],
    [
     34,
-    14
+    16
    ],
    [
     28,
@@ -16218,39 +21121,39 @@
    ],
    [
     24,
-    18
+    17
    ],
    [
     22,
-    16
+    14
    ],
    [
     12,
-    10
+    36
    ],
    [
     24,
-    21
+    29
    ],
    [
     18,
-    21
+    23
    ],
    [
-    8,
-    16
+    19,
+    24
    ],
    [
-    4,
-    6
+    9,
+    25
    ],
    [
     11,
-    3
+    7
    ],
    [
     12,
-    6
+    4
    ],
    [
     17,
@@ -16258,23 +21161,23 @@
    ],
    [
     11,
-    4
+    7
    ],
    [
     15,
-    1
+    2
    ],
    [
     6,
-    14
+    13
    ],
    [
     25,
-    13
+    15
    ],
    [
     19,
-    13
+    15
    ],
    [
     12,
@@ -16282,27 +21185,27 @@
    ],
    [
     16,
-    9
-   ],
-   [
-    0,
-    13
-   ],
-   [
-    4,
-    17
-   ],
-   [
-    20,
-    19
-   ],
-   [
-    26,
     11
    ],
    [
+    0,
+    12
+   ],
+   [
+    4,
+    16
+   ],
+   [
+    20,
+    15
+   ],
+   [
+    26,
+    8
+   ],
+   [
     5,
-    10
+    9
    ],
    [
     22,
@@ -16314,61 +21217,61 @@
    ],
    [
     5,
-    6
-   ],
-   [
-    4,
     4
    ],
    [
+    4,
+    1
+   ],
+   [
     24,
-    5
+    6
    ]
   ],
   "490": [
    [
     16,
-    9
+    8
    ],
    [
     21,
-    5
+    4
    ],
    [
     18,
-    11
+    10
    ],
    [
     9,
-    15
-   ],
-   [
-    19,
-    14
-   ],
-   [
-    16,
-    6
-   ],
-   [
-    16,
-    14
-   ],
-   [
-    17,
     12
    ],
    [
-    6,
-    15
+    19,
+    12
    ],
    [
-    0,
-    9
+    16,
+    37
+   ],
+   [
+    16,
+    31
+   ],
+   [
+    17,
+    24
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    12,
+    27
    ],
    [
     14,
-    1
+    4
    ],
    [
     14,
@@ -16380,19 +21283,19 @@
    ],
    [
     12,
-    4
+    3
    ],
    [
     17,
-    2
+    4
    ],
    [
     27,
-    10
+    9
    ],
    [
     28,
-    9
+    8
    ],
    [
     12,
@@ -16404,7 +21307,7 @@
    ],
    [
     9,
-    13
+    14
    ],
    [
     1,
@@ -16412,11 +21315,11 @@
    ],
    [
     2,
-    16
+    14
    ],
    [
     18,
-    13
+    10
    ],
    [
     18,
@@ -16424,7 +21327,7 @@
    ],
    [
     5,
-    12
+    10
    ],
    [
     19,
@@ -16457,6 +21360,7 @@
     "shoes": 5
    },
    "gear": [
+    "face_hooded",
     "plain_robes_hooded",
     "plain_robes_hooded_drape",
     "shoes"
@@ -18504,11 +23408,12 @@
   "390": {
    "body": "male",
    "dyes": {
-    "boots": 3,
     "plain_robes_hooded": 1,
-    "plain_robes_hooded_drape": 1
+    "plain_robes_hooded_drape": 1,
+    "boots": 3
    },
    "gear": [
+    "face_hooded",
     "plain_robes_hooded",
     "plain_robes_hooded_drape",
     "boots"
@@ -20326,12 +25231,13 @@
   "398": {
    "body": "female",
    "dyes": {
+    "shirt_long_deep": 6,
     "long_skirt": 8,
     "long_skirt_drape": 8,
-    "shirt_long_deep": 6,
     "shoes": 5
    },
    "gear": [
+    "face_hooded",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
@@ -20999,12 +25905,13 @@
   "451": {
    "body": "female",
    "dyes": {
-    "boots": 3,
+    "shirt_long_deep": 0,
     "long_skirt": 3,
     "long_skirt_drape": 3,
-    "shirt_long_deep": 0
+    "boots": 3
    },
    "gear": [
+    "face_hooded",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
@@ -22139,12 +27046,13 @@
   "456": {
    "body": "female",
    "dyes": {
+    "shirt_long_deep": 6,
     "long_skirt": 2,
     "long_skirt_drape": 2,
-    "shirt_long_deep": 6,
     "shoes": 3
    },
    "gear": [
+    "face_hooded",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
@@ -22366,7 +27274,11 @@
   },
   "475": {
    "body": "female",
-   "gear": [],
+   "gear": [
+    "cuirass_chain",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -22886,11 +27798,20 @@
      "view": 4
     }
    ],
-   "weapon": "sword"
+   "weapon": "sword",
+   "dyes": {
+    "cuirass_chain": 16,
+    "casual_pants": 3,
+    "tall_boots": 3
+   }
   },
   "476": {
    "body": "male",
-   "gear": [],
+   "gear": [
+    "cuirass_chain",
+    "breeches",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -23345,7 +28266,12 @@
      "view": 4
     }
    ],
-   "weapon": "sword"
+   "weapon": "sword",
+   "dyes": {
+    "cuirass_chain": 16,
+    "breeches": 3,
+    "tall_boots": 3
+   }
   },
   "477": {
    "body": "female",
@@ -27109,6 +32035,8 @@
   "485": {
    "body": "female",
    "gear": [
+    "face_hooded",
+    "shoes",
     "spark"
    ],
    "own": [
@@ -27600,7 +32528,10 @@
      "view": 4
     }
    ],
-   "weapon": "staff"
+   "weapon": "staff",
+   "dyes": {
+    "shoes": 3
+   }
   },
   "486": {
    "body": "male",
@@ -27610,6 +32541,7 @@
     "shoes": 3
    },
    "gear": [
+    "face_hooded",
     "plain_robes_hooded",
     "plain_robes_hooded_drape",
     "shoes",
@@ -29023,7 +33955,11 @@
   },
   "489": {
    "body": "female",
-   "gear": [],
+   "gear": [
+    "cuirass_steel",
+    "casual_pants",
+    "boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -29543,11 +34479,20 @@
      "view": 4
     }
    ],
-   "weapon": "sword"
+   "weapon": "sword",
+   "dyes": {
+    "cuirass_steel": 16,
+    "casual_pants": 1,
+    "boots": 3
+   }
   },
   "490": {
    "body": "male",
-   "gear": [],
+   "gear": [
+    "cuirass_steel",
+    "breeches",
+    "boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -30067,7 +35012,12 @@
      "view": 4
     }
    ],
-   "weapon": "sword"
+   "weapon": "sword",
+   "dyes": {
+    "cuirass_steel": 16,
+    "breeches": 1,
+    "boots": 3
+   }
   }
  },
  "metal": [

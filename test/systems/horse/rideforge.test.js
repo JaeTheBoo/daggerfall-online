@@ -423,3 +423,60 @@ test('RIDE-FORGE the law: drawn as the classic picture is, on the screen\'s foot
   const forge = rd('tools/sprite-forge/fpride.py').toString();
   assert.equal(Number(/^TEXEL_X = ([\d.]+)/m.exec(forge)[1]), SCALE_FACTOR_X, 'rendered at the texels the law draws');
 });
+
+test('RIDE-FORGE the mane: a mount look paints the frame\'s mane as the 3D horse\'s hair is painted - the bridle\'s leather and the coat as they were', async () => {
+  const { rideManeMask, dyeRideMane } = await import('../../../src/systems/horse/rideForge.js');
+  const { HORSE_MOUNTS } = await import('../../../src/systems/horse/horseCoats.js');
+  const sat = (d, k) => { const hi = Math.max(d[k], d[k + 1], d[k + 2]); return hi ? (hi - Math.min(d[k], d[k + 1], d[k + 2])) / hi : 0; };
+  for (const [gait, n] of Object.entries(RIDE_GAITS)) {
+    for (let k = 0; k < n; k++) {
+      const pic = png(rideFrameFile(rideShotKey(gait, k))), map = png(rideCoatFile(rideShotKey(gait, k)));
+      const mask = rideManeMask(pic, map);
+      let hair = 0, leather = 0, offMap = 0;
+      for (let i = 0; i < mask.length; i++) {
+        if (!mask[i]) continue;
+        hair++;
+        if (sat(pic.data, i * 4) >= 0.45) leather++;
+        if (map.data[i * 4 + 3]) offMap++;
+      }
+      assert.ok(hair > 2000, `${gait}-${k}: the mane found (${hair})`);
+      assert.equal(offMap, 0, `${gait}-${k}: never a coat pixel`);
+      assert.ok(leather < hair * 0.01, `${gait}-${k}: hardly a fleck of the bridle (${leather})`);
+    }
+  }
+  const pic = png(rideFrameFile(rideShotKey('stand', 0))), map = png(rideCoatFile(rideShotKey('stand', 0)));
+  const mask = rideManeMask(pic, map);
+  for (const look of ['warhorse', 'spectral', 'dawnfire', 'automaton']) {
+    const mount = HORSE_MOUNTS.indexOf(look);
+    assert.ok(mount > 0, look);
+    const out = dyeRideMane(pic, map, mount).data;
+    let changed = 0, kept = true;
+    for (let i = 0; i < mask.length; i++) {
+      const same = out[i * 4] === pic.data[i * 4] && out[i * 4 + 1] === pic.data[i * 4 + 1] && out[i * 4 + 2] === pic.data[i * 4 + 2] && out[i * 4 + 3] === pic.data[i * 4 + 3];
+      if (mask[i]) changed += same ? 0 : 1;
+      else kept &&= same;
+    }
+    assert.ok(changed > mask.reduce((a, b) => a + b, 0) * 0.8, `${look}: its mane painted (${changed})`);
+    assert.ok(kept, `${look}: the coat and the bridle as they were`);
+  }
+  assert.match(rd('src/systems/horse/rideForge.js').toString(), /if \(dye && dyesPoints\(mount\)\) own = dyeRideMane\(own, maps\[i\]\.pic, mount\);/, 'the loader paints a mount look\'s mane');
+});
+
+test('RIDE-FORGE the gallop eased: each gait\'s frames sunk toward its lowest-eared by its share - the gallop\'s leap halved, the stand and the walk as drawn; the classic picture never sunk', async () => {
+  const { RIDE_EASE, topRowOf, rideSinks, ridingSink } = await import('../../../src/systems/horse/rideForge.js');
+  assert.deepEqual({ ...RIDE_EASE }, { stand: 0, walk: 0, gallop: 0.5 });
+  const tops = Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => topRowOf(png(rideFrameFile(rideShotKey(gait, k))))));
+  const sinks = rideSinks(tops);
+  assert.deepEqual(sinks.stand, [0]);
+  assert.ok(sinks.walk.every((s) => s === 0));
+  const gallop = tops.slice(RIDE_GAITS.stand + RIDE_GAITS.walk);
+  const leap = (rows) => Math.max(...rows.map((r, k) => Math.abs(r - rows[(k + 1) % rows.length])));
+  const eased = gallop.map((top, k) => top + sinks.gallop[k]);
+  assert.ok(leap(eased) <= Math.ceil(leap(gallop) / 2) + 1, `eased by half (${leap(eased)} rows)`);
+  assert.ok(sinks.gallop.every((s) => s >= 0), 'only ever down: no gap under the neck');
+  const art = { sinks };
+  assert.equal(ridingSink(art, 0, { standing: true }), 0);
+  assert.equal(ridingSink(art, 4, {}), sinks.gallop[0], 'the animator\'s frame, round its strip');
+  assert.equal(ridingSink({ frames: [] }, 2, {}), 0, 'the classic picture');
+  assert.match(rd('src/player/mountRig.js').toString(), /rect\.y \+= \(ridingSink\(art, r\.frame, gaitNow\(\)\) \* rect\.h\) \/ art\.height;[^\n]*\n\s+\/\/ HORSE-LIT/, 'drawn sunk, the reins with it');
+});

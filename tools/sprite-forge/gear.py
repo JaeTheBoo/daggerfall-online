@@ -176,6 +176,9 @@ def build_sword(M, metal='Steel'):
 # of each metal is seen from either view
 AXE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON08-shape.json')
 AXE_BUTT = 0.12   # the haft past the hand, to its butt
+# metres further up the haft than the first-person hand the third person's fist holds a metal's battleaxe: so its
+# head's middle lies where Daggerfall's war axe's does (gear.py `WAR_AXE`, poses.py `AXE_REACH`), its far end no farther
+AXE_HOLD = 0.10
 AXE_FLATS_LIFT = {'Ebony': 0.45, 'Daedric': 0.3}   # an axe's dark flats, this share of the way to its blade
 AXE_THONG = (104, 74, 46)   # a wound haft's leather thongs, paler than its wood
 # each metal's grip at the hand: its section's wrap (metals.grip) and its butt cap's profile (radius, height over
@@ -209,18 +212,81 @@ def build_axe(M, metal=None):
     in the metal's colours (metals.py `LOOK`), its grip wrapped and its butt capped in the metal's own language."""
     if metal is not None:
         return _battleaxe(M, metal)
-    obs = [tube_path('axe_haft', [(0, 0, -0.12), (0, 0, 0.4), (0, 0, 0.80)], 0.019, M['haft'])]
-    obs.append(loft('axe_socket', (0, 0, 0.48), (0, 0, 0.77), [(0, 0.03, 0.03), (1, 0.03, 0.03)],
+    lo, hi = WAR_AXE['root']
+    obs = [tube_path('axe_haft', [(0, 0, -0.12), (0, 0, 0.4), (0, 0, WAR_AXE['top'])], 0.019, M['haft'])]
+    obs.append(loft('axe_socket', (0, 0, lo - 0.03), (0, 0, hi + 0.03), [(0, 0.03, 0.03), (1, 0.03, 0.03)],
                     M['blade'], subsurf=0))
-    for x in (1.0, -1.0):
-        pts = [(0.025, 0.51), (0.07, 0.54), (0.135, 0.475), (0.195, 0.495), (0.215, 0.62), (0.195, 0.745),
-               (0.135, 0.765), (0.07, 0.70), (0.025, 0.73)]
-        obs.append(plate('axe_blade', [(a * x, b) for a, b in pts], 0.02, M['blade'], 'XZ'))
-        obs.append(plate('axe_edge', [(a * x, b) for a, b in
-                                      ((0.19, 0.492), (0.222, 0.62), (0.19, 0.748), (0.205, 0.62))],
-                         0.022, M['edge'], 'XZ'))
-    obs.append(plate('axe_spike', [(-0.022, 0.77), (0.022, 0.77), (0.0, 0.92)], 0.02, M['blade'], 'XZ'))
+    obs.append(_war_axe_bits(M))
+    obs.append(loft('axe_spike', (0, 0, hi + 0.02), (0, 0, WAR_AXE['tip']), [(0, 0.022, 0.016), (1, 0.002, 0.002)],
+                    M['blade'], n=8, subsurf=0))
     return obs
+
+
+# Daggerfall's war axe (TEXTURE.488, 487, 399), measured on its side views: two broad bits, each a crescent from the
+# socket out to a curved edge, from 0.42 to 0.82 m up the haft at its horns and reaching 0.195 m out. Each bit is
+# thicker at its cheek than at its edge and swells in its middle, so its faces turn through the light: a flat plate
+# takes one light all over and, square to the key light, goes white
+WAR_AXE = {'root': (0.47, 0.77), 'horns': (0.42, 0.82), 'reach': 0.195, 'horn_out': 0.135, 'cheek': 0.024,
+           'thick': (0.013, 0.003), 'swell': 0.010, 'crescent': 0.035, 'edge': 0.84, 'top': 0.80, 'tip': 0.84}
+
+
+def _war_axe_bits(M, nu=17, ns=8):
+    """The war axe's two bits (`WAR_AXE`) as one mesh: each a grid from its cheek on the socket (s 0) out to its edge
+    (s 1), along the haft from its foot to its top (u), its faces apart by the bit's thickness there. The outer band
+    of each face is the edge's bright metal."""
+    import bpy
+    A = WAR_AXE
+    (r0, r1), (h0, h1) = A['root'], A['horns']
+    half, mid = (h1 - h0) / 2, (h0 + h1) / 2
+    sweep = np.radians(70.0)   # the edge an arc of an ellipse from horn to horn
+    b = half / np.sin(sweep)
+    a = (A['reach'] - A['horn_out']) / (1 - np.cos(sweep))
+    cx = A['reach'] - a
+    u = np.linspace(0.0, 1.0, nu)
+    s = np.linspace(0.0, 1.0, ns)
+    th = (u * 2 - 1) * sweep
+    edge = np.stack([cx + a * np.cos(th), mid + b * np.sin(th)], 1)
+    root = np.stack([np.full(nu, A['cheek']), r0 + (r1 - r0) * u], 1)
+    P = root[:, None, :] + s[None, :, None] * (edge - root)[:, None, :]          # (nu, ns, 2): out, up
+    # its sides drawn in toward its middle, so its horns stand out from the socket as a crescent's
+    P[..., 1] += A['crescent'] * np.sin(np.pi * s)[None, :] * ((1 - 2 * u) * np.abs(1 - 2 * u))[:, None]
+    t0, t1 = A['thick']
+    H = t0 + (t1 - t0) * s[None, :] + A['swell'] * np.sin(np.pi * u)[:, None] * np.sin(np.pi * s)[None, :]
+    verts, faces, mats, smooth = [], [], [], []
+    for side in (1.0, -1.0):
+        for face in (-1.0, 1.0):   # a face toward -Y and one toward +Y
+            base = len(verts)
+            for i in range(nu):
+                for j in range(ns):
+                    verts.append((side * P[i, j, 0], face * H[i, j], P[i, j, 1]))
+            for i in range(nu - 1):
+                for j in range(ns - 1):
+                    q = [base + i * ns + j, base + (i + 1) * ns + j, base + (i + 1) * ns + j + 1, base + i * ns + j + 1]
+                    faces.append(q if side * face > 0 else q[::-1])
+                    mats.append(1 if s[j] >= A['edge'] else 0)
+                    smooth.append(True)
+        # the rim round the bit: its edge, its two sides and its cheek, flat between its faces
+        ring = ([(i, ns - 1) for i in range(nu)] + [(nu - 1, j) for j in range(ns - 2, -1, -1)]
+                + [(i, 0) for i in range(nu - 2, -1, -1)] + [(0, j) for j in range(1, ns)])
+        for (i, j), (k, m) in zip(ring, ring[1:] + ring[:1]):
+            base = len(verts)
+            for (x, y), f in (((i, j), -1.0), ((k, m), -1.0), ((k, m), 1.0), ((i, j), 1.0)):
+                verts.append((side * P[x, y, 0], f * H[x, y], P[x, y, 1]))
+            q = [base, base + 1, base + 2, base + 3]
+            faces.append(q if side < 0 else q[::-1])
+            mats.append(1 if j == ns - 1 and m == ns - 1 else 0)
+            smooth.append(False)
+    me = bpy.data.meshes.new('axe_bits')
+    me.from_pydata(verts, [], faces)
+    me.materials.append(M['blade'])
+    me.materials.append(M['edge'])
+    me.polygons.foreach_set('material_index', mats)
+    me.polygons.foreach_set('use_smooth', smooth)
+    me.update()
+    rest_attr(me)
+    ob = bpy.data.objects.new('axe_bits', me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
 
 
 def _battleaxe(M, metal):
@@ -228,6 +294,7 @@ def _battleaxe(M, metal):
     P = metals.palette(metal)
     S = axes.shape(axe_shape(), metal)
     v, faces, mats = axes.battleaxe(S)
+    v = v - (0.0, 0.0, AXE_HOLD)
     me = bpy.data.meshes.new('axe_head')
     me.from_pydata(v.tolist(), [], faces.tolist())
     steel = metal == 'Steel'
@@ -281,7 +348,7 @@ BOW_GRIP = 0.045   # metres of the stave either side of the grip that are the wr
 # a bow's metal (`bowmetal`) onto the steel band from its foot to its top, share for share as the armour's metal is
 # rendered (armour.py METAL_GRADE's): a limb is too thin to lose its shaded half to the blacks under the band, as plate
 # does, so its shade stays the metal's own colour
-BOW_METAL_GRADE = {'lum': [[37.0, 73.3, 103.3, 159.3, 188.0, 212.3, 255.0], [44.0, 52.0, 64.0, 100.0, 130.0, 160.0, 220.0]]}
+BOW_METAL_GRADE = {'lum': [[35.6, 63.4, 103.0, 150.8, 189.0, 211.0, 255.0], [44.0, 52.0, 64.0, 100.0, 130.0, 160.0, 220.0]]}
 
 
 def build_metal_bow(M, metal, kind):
@@ -358,22 +425,48 @@ def build_crossbow(metal):
     return obs
 
 
+def crossbow_frame(at, aim, up, hold=CROSSBOW_HOLD, rise=CROSSBOW_RISE):
+    """The crossbow's matrix in a fist at `at` (world): aimed along `aim`, its up `up` as near as the aim allows, the
+    fist `hold` of its length back from the prod's front, the stock `rise` over it. The model scaled to
+    CROSSBOW_LEN."""
+    aim = Vector(aim).normalized()
+    up = Vector(up)
+    up = (up - up.project(aim)).normalized()
+    k = CROSSBOW_LEN / CROSSBOW_MODEL_LEN
+    front = CROSSBOW_MODEL_HOLD * CROSSBOW_MODEL_LEN * k   # the model's origin to the prod's front, scaled
+    origin = Vector(at) - aim * (front - hold * CROSSBOW_LEN) + up * rise
+    R = Matrix((aim, up.cross(aim), up)).transposed().to_4x4()
+    R.translation = origin
+    return R @ Matrix.Scale(k, 4)
+
+
 def crossbow_at(bow_m, elbow, wrist):
     """The crossbow held in the bow's frames: on the bow arm's fist (the bow's grip, `bow_m`'s origin), aimed along
     that forearm (`elbow` to `wrist`, world points) - down the shot drawn, toward the ground lowered - its up the
-    world's as near as the aim allows. Answers its matrix, the model scaled to CROSSBOW_LEN."""
+    world's as near as the aim allows."""
     M = Matrix(bow_m)
     aim = (Vector(wrist) - Vector(elbow)).normalized()
     up = Vector((0.0, 0.0, 1.0))
-    up = (up - up.project(aim)).normalized() if abs(aim.dot(up)) < 0.99 else Vector(M.col[0][:3]).normalized()
-    across = up.cross(aim)
-    k = CROSSBOW_LEN / CROSSBOW_MODEL_LEN
-    front = CROSSBOW_MODEL_HOLD * CROSSBOW_MODEL_LEN * k   # the model's origin to the prod's front, scaled
-    hold = front - CROSSBOW_HOLD * CROSSBOW_LEN            # the model's origin to the fist's place, along the aim
-    origin = M.translation - aim * hold + up * CROSSBOW_RISE
-    R = Matrix((aim, across, up)).transposed().to_4x4()
-    R.translation = origin
-    return R @ Matrix.Scale(k, 4)
+    up = up if abs(aim.dot(up)) < 0.99 else Vector(M.col[0][:3])
+    return crossbow_frame(M.translation, aim, up)
+
+
+def crossbow_fallen(weapon_m, hold=0.45):
+    """The crossbow where a held weapon's frame (`weapon_m`, poses.py `held`, `dropped`) puts it: aimed along its
+    line, held by its stock, its up the world's, so it lies flat once let fall."""
+    M = Matrix(weapon_m)
+    return crossbow_frame(M.translation, M.col[2].xyz, Vector((0.0, 0.0, 1.0)), hold=hold, rise=0.0)
+
+
+def bow_fallen(weapon_m, lying):
+    """The bow where a held weapon's frame (`weapon_m`) puts it: its limbs along the weapon's line, its grip in the
+    fist; `lying`, let fall past the hand, flat on the ground."""
+    import poses
+    M = Matrix(weapon_m)
+    z = M.col[2].xyz.normalized()
+    if not lying:
+        return poses.frame_matrix(M.translation, z, M.col[0].xyz)
+    return poses.frame_matrix(M.translation + z * BOW_HALF, z, Vector((0.0, 0.0, 1.0)))
 
 
 STAFF_POLE = 1.91       # the pole, foot to head
@@ -384,14 +477,14 @@ STAFF_FIST = -0.50      # the attack's right fist up the pole from the carrying 
 STAFF_HANDS = 0.45      # the attack's left fist up the pole from the right
 STAFF_SHOE = 0.04       # the ferrule's length
 STAFF_REACH = STAFF_TOP - STAFF_FIST + 0.14   # the attack's right fist to the knob's spike
-# Daggerfall's staff's own colours (sRGB): its brown pole, its pale knob, its dark collar, spike and ferrule
-STAFF_WOOD, STAFF_KNOB, STAFF_DARK = (96, 64, 38), (214, 212, 200), (40, 38, 36)
+STAFF_WOOD = (96, 64, 38)   # Daggerfall's staff's brown pole (sRGB)
 
 
 def build_staff(M, metal=None):
     """A staff in its own frame: the carrying right fist at the origin, the head up +Z, the foot 1.25 m below. With
-    no `metal` it is the class's staff, Daggerfall's: a plain pole, a pale knob and a dark spike and ferrule. A
-    metal's is the first-person forge's design (staffs.py), its metal grey for the game to dye as a bow's is."""
+    no `metal` it is the class's staff, Daggerfall's: a plain pole under an iron knob (staffs.py `knob`), on an iron
+    ferrule. A metal's is the first-person forge's design (staffs.py), its metal grey for the game to dye as a bow's
+    is."""
     import bpy
     import armour
     import bows
@@ -408,9 +501,10 @@ def build_staff(M, metal=None):
                   'metal': materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6),
                   'cord': A['strap'], 'vein': A['glow']}
     else:
-        stuffs = {'wood': materials.plain('staffwood', metals._linear(STAFF_WOOD), rough=0.55),
-                  'metal': _glow('staffknob', STAFF_KNOB, 0.35),   # pale, and a little alight, as Daggerfall's is
-                  'cord': materials.plain('haft', metals._linear(STAFF_DARK), rough=0.5), 'vein': M['wood']}
+        plate, rough = armour.FINISH['Iron'][:2]   # its head and ferrule iron, the metal a metal staff's is made of
+        iron = materials.plain('bowmetal.class', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6)
+        stuffs = {'wood': materials.plain('staffwood', metals._linear(STAFF_WOOD), rough=0.55), 'metal': iron,
+                  'cord': iron, 'vein': M['wood']}
     names = list(stuffs)
     vs, fs, ms, base = [], [], [], 0
     for v, q, stuff in pieces:

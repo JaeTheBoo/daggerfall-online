@@ -17,7 +17,7 @@ import {
 } from '../../../src/systems/livingWorld/trips.js';
 import { troubleOf, troubledTrip } from '../../../src/systems/livingWorld/trouble.js';
 import { HAZARD, ROAD_HAZARD, hazardOf, roadHits } from '../../../src/systems/livingWorld/lives.js';
-import { DAY_MIN, dayPlan, MARKET_STALL_H, MINSTREL_PLAY_H } from '../../../src/systems/livingWorld/dayPlan.js';
+import { DAY_MIN, dayPlan, MARKET_STALL_H, MINSTREL_PLAY_H, MINSTREL_BUSK_H, MINSTREL_BUSK_MIN } from '../../../src/systems/livingWorld/dayPlan.js';
 import { campGroups, passingPairs, partyPlaces, partyLabel, CAMP_SHARE_N, PASS_N, CAMP_RING_N, CAMP_RING_STEP_N, createLivingRoads } from '../../../src/scenes/livingWorld/livingRoads.js';
 import { campTurn } from '../../../src/systems/livingWorld/wagons.js';
 import { createRoadStands } from '../../../src/scenes/roadStands.js';
@@ -416,6 +416,16 @@ test('LW9 the days: a carter come to market keeps a stall from MARKET_STALL_H; a
   assert.deepEqual(at('patrol'), dayPlan(as('mercenary'), places, day, { mpm }).map((e) => e.kind), 'a patrol\'s a sellsword\'s day');
   assert.deepEqual(at('noble'), dayPlan(as('courtier'), places, day, { mpm }).map((e) => e.kind), 'a noble a courtier\'s');
   assert.ok(at('minstrel').includes('tavern'));
+  // INSTRUMENTS: a minstrel's day at the market, busking, before the tavern's evening
+  assert.deepEqual([...MINSTREL_BUSK_H], [11, 16]);
+  assert.deepEqual([...MINSTREL_BUSK_MIN], [180, 300]);
+  for (const plan of [dayPlan(as('minstrel'), places, day, { mpm }), visit('minstrel')]) {
+    const busk = plan.filter((e) => e.kind === 'market');
+    assert.ok(busk.length, 'a minstrel busks at the market');
+    const from = Math.min(...busk.map((e) => e.t0)), to = Math.max(...busk.map((e) => e.t1));
+    assert.ok(from >= D0 + 7 * 60 && to <= D0 + 12 * 60, 'from 11:00, done by 16:00');
+    assert.ok(busk.reduce((n, e) => n + e.t1 - e.t0, 0) >= 150, 'a stretch of the day, not a turn about it');
+  }
   // the song
   assert.equal(MINSTREL_EVERY_MIN, 4); assert.equal(MINSTREL_UP_MIN, 1.5);
   const res = { id: 'L1.t20' };

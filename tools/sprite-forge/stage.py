@@ -98,12 +98,13 @@ def aim(cam):
     cam.location = centre - fwd * 12
 
 
-def resize(w, h):
+def resize(w, h, below=12):
     """A work frame of `w` x `h` at the same scale, for records that reach further than Daggerfall's: a body fallen
-    its length along the ground, a weapon raised overhead (the forge's own animations)."""
+    its length along the ground, a weapon raised overhead (the forge's own animations). `below`: the rows under the
+    ground, room for what lies on it nearer the eye (a dropped weapon seen past a fallen body)."""
     global WORK_W, WORK_H, ROOT_PX
     WORK_W, WORK_H = w, h
-    ROOT_PX = (w // 2, h - 12)
+    ROOT_PX = (w // 2, h - below)
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = w, h
     aim(sc.camera)

@@ -135,6 +135,14 @@ Production is GitHub Pages via `.github/workflows/deploy.yml`, gated on CI's `ve
 At runtime `src/scenes/dataSource.js` resolves files from memory, then IndexedDB, then `./arena2/`. On the deployed
 site a boot overlay asks once for the player's ARENA2 folder and keeps it in IndexedDB.
 
+A preview build is built with `VITE_OFFLINE_ONLY=1 npm run build` and served at `/preview/next/`, on the live game's
+origin. `src/world/offlineOnly.js` holds the flag. The build plays offline only: the boot drops the `online`,
+`realm`, `realmnew` and `server` keys from its URL, the account service and the relay resolve to no address, and the
+front menu shows a note where the Online door stands. It also keeps storage of its own, since a browser gives an origin
+one set: each localStorage and sessionStorage key, IndexedDB database, Cache Storage box and BroadcastChannel takes
+the prefix `preview.next.` (`appStorage`, `storeName`). The live game's saves and settings stay out of its sight, so
+the preview asks for the ARENA2 folder once on its own. Without the variable the build is the live one.
+
 ## Repo layout
 
 `01-Overview/Code-Map.md` maps every directory, where a new file goes, and how a file moves (`tools/moveModule.mjs`).

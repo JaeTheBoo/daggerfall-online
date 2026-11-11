@@ -594,7 +594,9 @@ function paint() {
   }
   const on = hotbarMode();
   const dropping = on && dropOwners.size > 0;
-  const shown = on && (dropping || !lastHidden);
+  // a raised instrument lies across the bar's place and its keys are the notes (a song's lane names them),
+  // so the bar stands down while one is up; a drop still finds it
+  const shown = on && (dropping || (!lastHidden && !instrumentHoldsKeys()));
   if (dropping) {
     if (!dropLayer) {
       dropLayer = el('div', 'hb-droplayer');

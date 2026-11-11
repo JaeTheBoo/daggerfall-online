@@ -155,8 +155,8 @@
   {
     "name": "FBSEA-5-the-sea-to-the-classic-start",
     "file": "src/systems/testRoom.js",
-    "old": "export const testStartsOutdoors = (id) => id === TEST_RIDE.id || id === TEST_SEA.id;",
-    "new": "export const testStartsOutdoors = (id) => id === TEST_RIDE.id;",
+    "old": "export const testStartsOutdoors = (id) => id === TEST_RIDE.id || id === TEST_SEA.id || id === TEST_MUSIC.id || id === TEST_HALL.id;",
+    "new": "export const testStartsOutdoors = (id) => id === TEST_RIDE.id || id === TEST_MUSIC.id || id === TEST_HALL.id;",
     "tests": [
       "test/systems/fbsea_testroom.test.js"
     ]

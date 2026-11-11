@@ -576,9 +576,13 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     if (spellArmed() || fpsSpellCasting.isPlayingAnim || actTool() || sheetWindowUp()) return false;
     return (entity.equipCountdown ?? 0) <= 0;
   };
-  /** The sides of the screen this frame's held things take: a mount's reins are held by the others (rideHands.js). */
+  /** The sides of the screen this frame's held things take: a mount's reins are held by the others (rideHands.js). An
+   *  instrument, an act's tool or a tool's clip is held in both hands (drawLayer's toolHands): no rein under it. An
+   *  instrument may be raised in the saddle, as DFU draws a weapon over the horse (TransportManager.cs:299) and hides it
+   *  only for paralysis or a climb (WeaponManager.cs:236). */
   const handsBusyNow = () => handsBusyOf({
-    arm: fpArm.active() || eotbHidesWeapon(), weapon: shown() || (gunUp() && thunderlockSliding()), pair: pairUp() && shown(),
+    arm: fpArm.active() || eotbHidesWeapon() || heldInstrument() != null || actTool() != null || toolClipHand() != null,
+    weapon: shown() || (gunUp() && thunderlockSliding()), pair: pairUp() && shown(),
     spell: spellArmed() || fpsSpellCasting.isPlayingAnim, light: lightInHand(), shield: shieldOn() && !!shield.drawRect(), leftHanded: handedFlip(),
   });
   /** SPELL-HAND (combat/twoHands/spellHand.js spellHandOf): the hands allow a spell beside the weapon - a one-handed weapon

@@ -136,6 +136,10 @@ function buildTagMeta() {
 // custom domain (daggerfalljs.dev, U64) without a rebuild.
 export default defineConfig({
   base: './',
+  // the dev server's watcher reloads on a module's change; the forge's renders are some 24,000 pictures no module imports,
+  // and watching them ran a machine out of file watchers. The studio's listing is read at every ask
+  // (scripts/studioArtIndex.mjs), so a picture dropped in there is still served on the next load.
+  server: { watch: { ignored: ['**/public/art/studio/forge/**'] } },
   build: {
     target: 'es2022',
     // AUDIT DEPS1 (the review): Vite 8 minifies CSS with Lightning CSS -

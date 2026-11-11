@@ -174,7 +174,7 @@ test('RIDE-HANDS the draw: each free hand\'s rein and then its fist, on the ride
 
 test('RIDE-HANDS the wiring: the weapon\'s rig says which hands it takes, and the mount draws the reins over its ride', () => {
   const rig = rd('src/combat/weapon/weaponRig.js').toString();
-  assert.match(rig, /const handsBusyNow = \(\) => handsBusyOf\(\{\n\s*arm: fpArm\.active\(\) \|\| eotbHidesWeapon\(\), weapon: shown\(\)/);
+  assert.match(rig, /const handsBusyNow = \(\) => handsBusyOf\(\{\n\s*arm: fpArm\.active\(\) \|\| eotbHidesWeapon\(\) \|\| heldInstrument\(\) != null \|\| actTool\(\) != null \|\| toolClipHand\(\) != null,\n\s*weapon: shown\(\)/, 'an instrument or a tool in both hands takes both reins');
   assert.match(rig, /bowArrowGuard\(\);\n\s*noteHandsBusy\(handsBusyNow\(\)\);/, 'said at the top of every draw, before any way out of it');
   const mount = rd('src/player/mountRig.js').toString();
   assert.match(mount, /motion\.step\(dt, \{ frame: r\.frame, standing: !!player\.standing, yaw: lookYaw\?\.\(\) \?\? null, paused: ridePaused, walking: !!player\.rideWalking \}\)/, 'the animator\'s frame, its clock');

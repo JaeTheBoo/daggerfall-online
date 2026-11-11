@@ -36,6 +36,7 @@ import { renownText, renownProgressText, renownProgress } from '../../net/renown
 import { gateRecordText } from '../../net/gate/gateClaims.js';   // WB5b: and its gates-closed row
 import { marksText } from '../../net/marksLaw.js';   // MARKS1: and its Marks row
 import { raidRecordText } from '../../net/raid/raidClaims.js';   // RAID4: and its towns-defended row
+import { getPref, setPref } from '../../systems/uiPrefs.js';   // the forge's art, this device's own switch
 import { t, localizedTable, intlLocale } from '../../systems/textManager.js';   // L10N4: the card's words in the player's language, read when it is drawn
 import { serpentRecordText } from '../../net/serpent/serpentClaims.js';   // AUDIT SERPENT D4: and its serpents-slain row
 import { dragonRecordText } from '../../net/dragon/dragonClaims.js';   // AUDIT DRAGON: and its dragons-slain row
@@ -90,6 +91,7 @@ export const GLYPH_LABEL = localizedTable({   // L10N4: each word a getter, read
   wikimaid: () => t('account.glyph.wikimaid', 'WikiMaid'),   // WIKIMAID: the rabbit in its maid's headdress, beside SylviaBun's name
   nirnrootsage: () => t('account.glyph.nirnrootsage', 'Nirnroot Sage'),   // NIRNROOT-SAGE: the nirnroot sprig, beside Blob-Marley's name
   coldharbour: () => t('account.glyph.coldharbour', 'Blood of Coldharbour'),   // BLOOD-OF-COLDHARBOUR: the rose in its ring of thorns, beside Trakel's name
+  worldturtle: () => t('account.glyph.worldturtle', 'World Turtle'),   // the turtle, beside Eterna's name
   origin: () => t('account.glyph.origin', 'Origin'),   // SHOP: the ouroboros dragon, the shop's pre-alpha glyph
   oblivion: () => t('account.glyph.oblivion', 'Oblivion Sigil'),   // STOREFRONT: the bundles' three
   gatesigil: () => t('account.glyph.gatesigil', 'Gate Sigil'),
@@ -414,6 +416,29 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   }
 
   /**
+   * The forge's weapons and characters (the `forgeArt` pref, systems/features.js `forge-art`), on or off: this device's
+   * switch, on unless the player turns it off, and read as the game loads, so a change shows the next time it loads.
+   * The same switch stands in the settings (Graphics, Textures & looks), for a build or a player with no account card.
+   */
+  function artRow() {
+    const on = getPref('forgeArt') !== false;
+    const box = el('div', 'acctwear');
+    box.append(el('span', 'fieldlabel', t('account.card.art', 'DFO Online art')));
+    const row = el('div', 'acctwearrow');
+    for (const [want, label] of [[true, t('account.card.artOn', 'On')], [false, t('account.card.artOff', 'Off')]]) {
+      const b = keyedAs(el('button', `acttitle${on === want ? ' worn' : ''}`), `art:${want ? 'on' : 'off'}`);
+      b.append(el('span', 'acttitleword', label));
+      b.type = 'button';
+      b.setAttribute?.('aria-pressed', on === want ? 'true' : 'false');
+      b.onclick = () => { setPref('forgeArt', want); paint(); };
+      row.append(b);
+    }
+    box.append(row);
+    box.append(el('p', 'meta', t('account.card.artNote', 'Our new weapons, armour and characters. A change shows the next time the game loads.')));
+    host.append(box);
+  }
+
+  /**
    * PATREON-LINK — THE PATRON'S OWN LINK (Mac: "having to manually hand out titles ... its really hard to keep up with
    * it"). A registered account, on a service with linking on, gets one row: Link Patreon, or Linked with what the
    * pledge holds, a Refresh (the same link - Patreon asked again) and an Unlink.
@@ -635,6 +660,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       nameAsRow();   // NAME-AS: the name the room reads - the account's own section, beside the name it goes by
       patreonRow();   // PATREON-LINK
       recoveryRow();   // RECOVERY-SET
+      artRow();   // the forge's art, on or off
       if (!flow.account.handle) {
         account.append(el('p', 'meta', t('account.card.guestNote', 'Adding a username keeps everything this account already has.')));
       }

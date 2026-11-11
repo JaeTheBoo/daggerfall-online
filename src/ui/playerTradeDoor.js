@@ -10,9 +10,11 @@
 import { mountEnhancedChunk } from './enhanced/enhancedChunk.js';
 import { registerOverlay } from './enhanced/enhancedOverlays.js';
 import { noteFirstUse } from '../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
+import { playerEntity } from '../characters/playerEntity.js';
 
-/** Can this page draw the window? It reads no ARENA2 at all, as the enhanced shop counter's does not. */
-export const playerTradeReady = () => typeof document !== 'undefined'; // OVH3: an online window - it keeps its own face over either skin
+/** Can this page draw the window? It reads no ARENA2 at all, as the enhanced shop counter's does not. A Test Room
+ *  character (on a private server) never trades: its armory must not reach a character that can go to the live realm. */
+export const playerTradeReady = (entity = playerEntity) => typeof document !== 'undefined' && entity?.testRoom !== true; // OVH3: an online window - it keeps its own face over either skin
 
 /**
  * Build the window over `session`. `deps`: `{ items(), entity, gold() }` - the live pack, the player entity, the purse.

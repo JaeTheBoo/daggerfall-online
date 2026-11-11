@@ -2534,6 +2534,7 @@
 !/src/world/npcFlatArchives.js
 !/src/world/oceanHoles.js
 !/src/world/oceanHolesMiasma.js
+!/src/world/offlineOnly.js
 !/src/world/outdoors.js
 !/src/world/passiveFish.js
 !/src/world/pastBayPlaces.js

@@ -632,7 +632,8 @@ import { CONTAINER_IMAGES } from '../ui/targetIconPanel.js';   // DW-E3: a fish'
 import { preloadPaperDollArt } from '../ui/paperDoll.js';   // U8f: the avatar base
 import { seedStartingEquipment } from '../systems/equip.js';   // U8h: the worn-weapon binding
 import { loadSpellIndex, handHeroGenderToGrammar } from '../systems/chargenSession.js';   // S3c/U9; L10N3g: the hero's gender to the grammar
-import { testEntryById, testRoomOnlineRefused, TEST_ROOM_OFFLINE_TEXT, TEST_SEA, TEST_SEA_TEXT, enableTestSea } from '../systems/testRoom.js';   // TR3: the Test Room's one home; TSR4: the ride; AUDIT SET D4: its character's online refusal
+import { testEntryById, testRoomOnlineRefused, TEST_ROOM_OFFLINE_TEXT, TEST_SEA, TEST_SEA_TEXT } from '../systems/testRoom.js';   // TR3: the Test Room's one home; TSR4: the ride; AUDIT SET D4: its character's online refusal
+import { testRoomFrame } from './testRoomDoors.js';
 import { publishBootParams, refuseOnlinePowerFlags, BOOT_DOOR_KEYS } from '../systems/online/onlineLane.js';   // AUDIT SET D4: a refused Test Room boot drops `online` from the URL the lane reads; REALM P0.1: the URL's powers stay offline
 import { preloadChargenArt } from '../ui/chargenArt.js';   // U10
 import { preloadMessageBoxArt } from '../ui/messageBox.js';   // U11
@@ -6641,9 +6642,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   if (!playerEntity.chargenDone && params.has('test') && !testPreset) {
     console.warn(`[testroom] no preset "${params.get('test')}" - the wizard stands`);
   }
-  // FIELD BUGS 2026-09-29 (the sea) #5: the sea battle's two switches, turned on before Come Sail Away's latch below
-  // reads its own at this load (systems/testRoom.js enableTestSea)
-  if (testEntry?.sea) enableTestSea();
   // TSR4: RIDE OUT. Runs from the frame loop's spawn gate and never
   // before the player stands: re-lands at the location's EDGE (the
   // fast-travel arrival's own law - outside the walls, facing in; a
@@ -30393,6 +30391,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       }
       if (rideOutWanted && playerSpawned) rideOut();   // TSR4: after the first stand, whichever of the two came second
       if (seaTestWanted && playerSpawned) seaTest();   // FIELD BUGS 2026-09-29 (the sea) #5: the same gate, a stage a frame
+      testRoomFrame(playerSpawned, modes, exteriorFoes, player, cam, building || queue.length || inFlight.size, townTalk);   // the music door's songs and tavern, the forge hall (testRoomDoors.js)
       if (playerSpawned) {
         const jumpHeld = held(keys, 'Jump');
         const swingKey = swingKeyHeld(keys);   // MAC-SWING1: a swing bound to a KEY or pad code has no mousedown - the latch is polled here, and fed to the rig on the change

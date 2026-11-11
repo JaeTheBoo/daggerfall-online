@@ -1,0 +1,23 @@
+[
+  {
+    "name": "FORGE-ART-the-switch-unread",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "    if (!forgeArtOn() && Array.isArray(files)) files = files.filter((path) => !isForgeCharacterArt(path));\n",
+    "new": "",
+    "tests": ["test/systems/studioArt/forge_art_toggle.test.js"]
+  },
+  {
+    "name": "FORGE-ART-the-forge-behind-the-shipped-set",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "    for (let record = 0; record < cif.recordCount; record++)\n      if (forged[record].some(Boolean) || layered?.[record]?.some(Boolean)) customs[record] = attached[record];\n",
+    "new": "",
+    "tests": ["test/combat/forge_firstperson.test.js", "test/combat/forge_sway.test.js"]
+  },
+  {
+    "name": "FORGE-ART-an-attached-mod-behind-the-forge",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "    const attached = await customFrames(askName, metal, cif, attachedImage);\n",
+    "new": "    const attached = cif.recordCount ? Array.from({ length: cif.recordCount }, (_, r) => Array.from({ length: cif.getFrameCount(r) }, () => null)) : [];\n",
+    "tests": ["test/combat/forge_firstperson.test.js", "test/combat/forge_sway.test.js"]
+  }
+]

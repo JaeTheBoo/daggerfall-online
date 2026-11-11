@@ -3,23 +3,29 @@
 // forge layer can reach past it: a longer stride, a weapon carried forward, a staff over the head. This measures how
 // far every layer the body draws in a record's animation reaches past that canvas, frame by frame, and writes the
 // growth into forgeLooks.json `grow`: for each archive, one [side, top] a record, in pixels. The canvas grows by
-// `side` on both sides, so its middle stays where Daggerfall's is, and by `top` over the head; the feet stay on its
-// bottom (forgeLayers.js recordCanvas). Run it again after new strips land; `--check` fails where the table is stale.
+// `side` on both sides, so its middle stays where Daggerfall's is, and by `top` over the head; each frame is moved so
+// its bare body's soles stand on the bottom row (forgeLayers.js recordCanvas, groundLift), and is measured so moved.
+// Run it again after new strips land; `--check` fails where the table is stale.
 //   node tools/forgeCanvas.mjs [--check]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng } from './pngIO.mjs';
 import { isMain } from './lib/isMain.mjs';
-import { layerCellOf, layerPath } from '../src/systems/studioArt/forgeLayers.js';
+import { layerCellOf, layerPath, solesOf, groundLift, AT_REST } from '../src/systems/studioArt/forgeLayers.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX = join(ROOT, 'src/systems/studioArt/forgeLooks.json');
 const STUDIO = join(ROOT, 'public/art/studio');
 
-/** The animations a record's canvas holds: its own, and the sword's swing where a dressed blade swings in an axe's
- *  records (forgeDressed.js dressedLook). */
-export const recordAnims = (look, rec) => (look.weapon === 'axe' && rec.anim === 'attack_axe' ? ['attack_axe', 'attack_sword'] : [rec.anim]);
+/** The bare bodies, whose soles stand a frame on the ground. */
+const BODY = /^body(_[a-z]+)?$/;
+
+/** The animations a record's canvas holds: its own, the other swing where a dressed weapon swings in a class's attack
+ *  records (forgeDressed.js dressedLook: a blade or a mace in an axe's, an axe, a flail or a warhammer in a sword's),
+ *  and its twin with a bow at rest (forgeLayers.js AT_REST). */
+export const recordAnims = (look, rec) => (/^attack_(axe|sword)$/.test(rec.anim) && /^(axe|sword)$/.test(look.weapon) ? ['attack_axe', 'attack_sword']
+  : AT_REST[rec.anim] ? [rec.anim, AT_REST[rec.anim]] : [rec.anim]);
 
 /**
  * Each look's growth, [side, top] a record, from the strips `strip(path)` reads (null where there is none).
@@ -54,6 +60,16 @@ export function measureGrowth(looks, strip) {
     boxes.set(path, out);
     return out;
   };
+  /** @type {Map<string, Int16Array | null>} each bare body strip's soles (forgeLayers.js solesOf) */
+  const soles = new Map();
+  const solesAt = (body, layer, anim) => {
+    const path = layerPath(body, layer, anim);
+    if (!soles.has(path)) {
+      const colour = strip(path), { cell } = layerCellOf(looks, body, layer, anim);
+      soles.set(path, colour ? solesOf(colour, strip(layerPath(body, layer, anim, true)), cell[0], cell[1]) : null);
+    }
+    return soles.get(path);
+  };
   /** @type {Record<string, number[][]>} */
   const grow = {};
   let bottom = 0;
@@ -63,6 +79,19 @@ export function measureGrowth(looks, strip) {
       let side = 0, top = 0;
       const [width, height] = rec.canvas;
       for (const anim of recordAnims(look, rec)) {
+        // each frame is moved to stand its bare body's soles on the bottom row (forgeLayers.js groundLift): every
+        // body a look may wear here gives a lift, and every other layer is measured at each of them
+        const lifts = new Map();
+        for (const [layer, anims] of Object.entries(drawn)) {
+          const feet = BODY.test(layer) && anims.includes(anim) ? solesAt(look.body, layer, anim) : null;
+          if (!feet) continue;
+          const { root } = layerCellOf(looks, look.body, layer, anim), frames = feet.length / 5;
+          lifts.set(layer, Array.from({ length: rec.frames }, (_, frame) => {
+            const key = rec.keys?.[frame] ?? frame;
+            return key < frames ? groundLift({ ...rec, anim }, root, feet[rec.view * frames + key]) : 0;
+          }));
+        }
+        const every = Array.from({ length: rec.frames }, (_, frame) => [...new Set([...lifts.values()].map((l) => l[frame]))]);
         for (const [layer, anims] of Object.entries(drawn)) {
           if (!anims.includes(anim)) continue;
           const box = boxOf(look.body, layer, anim);
@@ -73,8 +102,10 @@ export function measureGrowth(looks, strip) {
             const key = rec.keys?.[frame] ?? frame, at = (rec.view * box.frames + key) * 4;
             if (key >= box.frames || box[at] < 0) continue;
             side = Math.max(side, dx - box[at], box[at + 1] - dx - (width - 1));
-            top = Math.max(top, dy - box[at + 2]);
-            bottom = Math.max(bottom, box[at + 3] - dy - (height - 1));
+            for (const lift of lifts.has(layer) ? [lifts.get(layer)[frame]] : every[frame].length ? every[frame] : [0]) {
+              top = Math.max(top, dy - lift - box[at + 2]);
+              bottom = Math.max(bottom, box[at + 3] - dy + lift - (height - 1));
+            }
           }
         }
       }

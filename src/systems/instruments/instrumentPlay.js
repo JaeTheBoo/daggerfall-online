@@ -9,7 +9,8 @@ import { audio } from '../audio.js';
 import { HOTBAR_SLOT_ACTIONS } from '../inputActions.js';
 import { instrumentKind, INSTRUMENT_FRAMES, INSTRUMENT_KINDS } from './instrumentIds.js';
 export { INSTRUMENT_FRAMES };
-import { registeredVoice, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
+import { registeredVoice, warmVoices, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
+export { warmVoices };
 import { createPerformance, judgePress, sweepMisses, performanceQuality, performanceDone } from './performance.js';
 import { songIndexOf, SONG_PARTS } from './songScores.js';
 import { sharedNowMs } from '../../net/sharedClock.js';
@@ -68,6 +69,7 @@ export function raiseInstrument(item) {
   held = { kind, item, note: 0, at: -Infinity, sheathe: true };
   perf = null;   // a song is the instrument's that began it: another raised takes the hands, and the song stops
   freeSaid = false;
+  warmVoices(kind);
   return kind;
 }
 
@@ -159,13 +161,17 @@ export const instrumentKeyOfAction = (action) =>
   noteOfAction(action) || (action === SONGBOOK_ACTION ? SONGBOOK_KEY : action === STOP_ACTION ? STOP_KEY : 0);
 
 /** Key `n` pressed while an instrument is up: the open songbook's, else a note played, else the songbook's door's
- *  (the songbook opened, the song stopped). Whether it was taken. */
+ *  (the songbook opened, the song stopped). With no song and no songbook, the stop lowers the instrument: the hotbar's
+ *  keys are its notes while it is up, so the hotbar cannot Use it again. Whether it was taken. */
 export function instrumentKey(n, now = nowS(), sound = soundNote) {
   if (!held || !n) return false;
   if (menu?.open()) return menu.key(n);
   if (n <= NOTES) return playNote(n, now, sound);
   if (n === STOP_KEY && stopPerformance()) return true;
-  return menu?.key(n) ?? false;
+  if (menu?.key(n)) return true;
+  if (n !== STOP_KEY) return false;
+  lowerInstrument();
+  return true;
 }
 
 /** An action pressed while an instrument may be up (ui/input.js routeAction): a note key plays its note and is spent;

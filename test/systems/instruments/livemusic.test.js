@@ -342,6 +342,7 @@ test('WIRE2: the clock\'s ping and its answer, bounded; a relay before CLOCK_REL
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN - 1}`), false);
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN}`), true);
   assert.equal(relaySupportsClock(RELAY_VERSION), true);
+  for (const before of ['world306', 'world307']) assert.equal(relaySupportsClock(before), false, `${before} (main's hub book, the World Turtle) never answers it`);
 });
 
 // ── MY OWN SONG ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -575,4 +576,20 @@ test('NPC4: a minstrel does not sell again a sheet the player carries unread', (
   minstrelOffers({ living: { res } }, () => {}, deps);
   assert.match(opened.lines[0], new RegExp(`I can teach you ${book[1].title}`), 'the next song, not the one in the pack');
   _resetSongbookForTests();
+});
+
+test('WARM: a band\'s voices are made as it is placed, not on its first bar - a source new to the songs warms its part, each kind once', async () => {
+  const { warmVoices } = await import('../../../src/systems/instruments/instrumentVoices.js');
+  const { readFileSync } = await import('node:fs');
+  const queued = [];
+  warmVoices('tambourine', (fn) => queued.push(fn));
+  let steps = 0;
+  while (queued.length && steps++ < 20) queued.shift()();
+  const again = [];
+  warmVoices('tambourine', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'a kind warmed once');
+  warmVoices('kazoo', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'no such kind');
+  const live = readFileSync(new URL('../../../src/systems/instruments/liveMusic.js', import.meta.url), 'utf8');
+  assert.match(live, /if \(!_sources\.has\(id\)\) warmVoices\(src\.part\);/, 'a source new to the songs warms its part');
 });

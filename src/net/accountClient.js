@@ -39,6 +39,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { privateRunOn, privateRunMinter } from './privateServer.js';   // a private run reaches no account service (serviceBase)
+import { OFFLINE_ONLY } from '../world/offlineOnly.js';   // nor does a preview build (serviceBase)
 import { HANDLE_RE } from './handleShape.js';
 import { GUILD_RENAME_SILVER } from './guild/guildShopLaw.js';
 import { noteHallArms } from './guild/guildArmsBook.js';   // GUILD-SHOP: a hall's arms, read with its pieces   // GUILD-SHOP: a new name's price, in silver
@@ -1189,7 +1190,7 @@ function heardHomeOrders(/** @type {any} */ data) {
   }
 }
 
-export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = null, keepalive = false, now = Date.now, rand = Math.random, hold = holdFor }, path, body = null) {
+export async function call({ fetch, base = OFFLINE_ONLY ? PRIVATE_NO_SERVICE : DEFAULT_ACCOUNT_SERVICE, secret = null, keepalive = false, now = Date.now, rand = Math.random, hold = holdFor }, path, body = null) {
   const headers = { accept: 'application/json' };
   if (body) headers['content-type'] = 'application/json';
   // THE ONE PLACE A CREDENTIAL IS SENT. There is no `?secret=` branch
@@ -2611,6 +2612,7 @@ export function accountMarket({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) 
   return {
     account: () => storedSession(storage)?.id ?? null,
     read: (req) => post('/v1/market/read', req),
+    stamp: () => post('/v1/market/stamp', {}),
     list: (req) => post('/v1/market/list', req),
     buy: (req) => post('/v1/market/buy', req),
     cancel: (character, listing, rid) => post('/v1/market/cancel', { character, listing, rid }),
@@ -2765,9 +2767,9 @@ export function accountWrits({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
 /** The service this device talks to. Overridable the same way the
  *  relay is, so a test deployment can be pointed at without a build. */
 export function serviceBase(storage) {
-  // A private run (net/privateServer.js) reaches no account service - an address that never answers, so every call
-  // fails as an unreachable service does and nothing of a private server reaches the realm
-  if (privateRunOn()) return PRIVATE_NO_SERVICE;
+  // A private run (net/privateServer.js) and a preview build reach no account service - an address that never answers,
+  // so every call fails as an unreachable service does and nothing of either reaches the realm
+  if (privateRunOn() || OFFLINE_ONLY) return PRIVATE_NO_SERVICE;
   try {
     const v = storage?.getItem?.(SERVICE_KEY);
     return (typeof v === 'string' && /^https:\/\/\S+$/.test(v)) ? v : DEFAULT_ACCOUNT_SERVICE;

@@ -277,6 +277,11 @@ export async function customWeaponImage(name) {
   // (and the port's shipped Diverse Weapons set) would otherwise answer with
   return (await dfmodWeaponImage(name)) ?? (await weaponModImage(name));
 }
+/** What the player attached, alone: a texture mod's frame, then Diverse Weapons' own bundle or loose pictures. The
+ *  forge's frames stand over the set the port ships, never over these (fpsWeapon.js loadFpsWeaponArt). */
+export async function attachedWeaponImage(name) {
+  return (await dfmodWeaponImage(name)) ?? (_names.length ? await attachedImage(name, decodePng) : null);
+}
 /** The two weapon mods' arms, in their order. */
 async function weaponModImage(name) {
   return (await diverseWeaponsImage(name)) ?? (await weaponWidgetImage(name)) ?? null;

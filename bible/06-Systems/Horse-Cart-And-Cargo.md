@@ -20,6 +20,8 @@ has no twin (Unity plumbing, Harmony patches for mods the game does not have, DF
   showing by fullness (25, 50, 75, 90% of capacity).
 - **Dismounting** parks the wagon where its wheels stood, the horse hitched ahead. A parked wagon is a solid box,
   grounded by a two-wheel solve.
+- **Riding the horse alone** parks the wagon where the horse is mounted (`deployWagonBeforeHorseTravel`). The cart goes
+  along only when it is driven, a transport mode of its own.
 - **The horse** is an eight-direction billboard off the mod's PNGs. Talk mode makes a waiting horse follow (path
   following, detours, stuck recovery, and optional evasion away from foes targeting the player) and a following one
   wait. Info mode names it (31 characters). Grab or Steal rides it or mounts the team.
@@ -64,6 +66,9 @@ wagon arm and `StreamingWorld`. Departures, each this game's own:
 - **A dismount never parks at a stale pose**: the cached trailing pose is forgotten whenever the drawn wagon is torn
   down while still driven, so the mod's own fallback (2.5 m behind the player) applies.
 - **The hotkeys** are registry actions, not the mod's text keys.
+- **The wagon's mesh loads after the boot** (`src/scenes/horseCartPool.js`), where DFU makes it at once. Until it is
+  up, no wagon is drawn and nothing is said; the mod's errors are said only once the pool says it will never build
+  (`wagonFailed`).
 - **Everything online**: the shared record, the kept parked teams, the owned line, riders seen, others' wagons not
   blocking.
 

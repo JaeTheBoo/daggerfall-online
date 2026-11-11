@@ -256,10 +256,11 @@ DYED = ('sheath_bow_', 'sheath_staff_')   # a metal's own bow or staff, its meta
 
 ARMS = ('uarm', 'farm', 'hand')   # what swings past a worn weapon, never what it lies on
 # the frames a worn weapon is drawn in: sheathed in the idle and the walk; the empty sheath while its blade is in the
-# hand as well, in the sword's attack (a dagger's and a great sword's too); the quiver in the bow's
+# hand as well, in the sword's attack (a dagger's and a great sword's too); the quiver in the bow's, and in the walk
+# and the idle with the bow at rest in the left fist
 SHEATHED = ('idle', 'walk')
 DRAWN = SHEATHED + ('attack_sword',)
-NOCKED = SHEATHED + ('bow',)
+NOCKED = SHEATHED + ('bow', 'walk_bow', 'idle_bow')
 # the left hand's weapon is in the left fist only in a brace's moves and the twin blades'. So it lies at its hip,
 # sheathed or its sheath empty, through whatever the right hand does
 LEFT = DRAWN + ('attack_axe', *gunplay.PISTOL, *gunplay.BRACE, *onehand.TWIN)

@@ -13,6 +13,7 @@ animation's own size with the ground under the body on the cell's root pixel. Th
 `(depth - DEPTH_BASE) * DEPTH_SCALE` along the camera's forward, nearer smaller. The cells, the roots, the layers and
 each class archive's look go to src/systems/studioArt/forgeLooks.json."""
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -37,9 +38,10 @@ import model  # noqa: E402
 import bows  # noqa: E402
 from gear import (BENT, BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow,  # noqa: E402
                   build_metal_bow, build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
-                  build_weapon)
+                  crossbow_fallen, crossbow_frame, bow_fallen, build_weapon)
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
+import hair  # noqa: E402
 import blunts3p  # noqa: E402
 import daggers3p  # noqa: E402
 import gunplay  # noqa: E402
@@ -60,9 +62,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPECS = os.path.join(HERE, 'specs')
 LOOKS = os.environ.get('FORGE_LOOKS') or os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+# each strip's bare body: the body strips' hash it was drawn to fit, by body (`fitted_mark`); a strip whose body has been
+# drawn again since is stale (test/systems/studioArt/forgeFitted.test.js)
+FITTED = os.environ.get('FORGE_FITTED') or os.path.join(HERE, 'fitted')
 # the skin of a face under a helm, drawn in its own colours and never graded: Daggerfall's helmed faces are drawn in
 # a run of browns from (47, 31, 15) to (173, 127, 78) (TEXTURE.399, 478, 487, 488), far under the bare skin's
 FACE_SKIN = (132, 98, 64)
+# and under a hood, deep in its shade: Daggerfall's hooded mages' faces run from (35, 23, 11) to (59, 39, 19), a
+# lit tip at most (109, 85, 54) (TEXTURE.486, 485)
+FACE_HOOD = (54, 36, 18)
+HOOD_NECK_Z = 1.49   # a hood's shade runs down the neck to its collar, as Daggerfall's throats are dark under it
 # an armour piece over what is worn under it on the torso: a belt or a sash stands 4 cm off the body, and under a
 # cuirass its own belt lies over it (forgeLayers.js `cover`)
 ARMOUR_COVER = 0.07
@@ -137,6 +146,9 @@ def class_records(archive):
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
          **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **people.PEOPLE, **gunplay.GUNPLAY}
+# the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
+BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
+ANIMS.update(BOW_REST)
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # the placed people's props (props3p.py), each a layer drawn in the poses that set it out (people.py `PROPS_OF`)
 PROP_LAYERS = tuple(f'prop_{n}' for n in props3p.LAYERS)
@@ -174,7 +186,11 @@ GUN_LAYERS = guns3p.HELD
 # the weapons worn on the body (sheaths.py): sheathed, and the empty sheath or the quiver worn while one is drawn
 SHEATH_LAYERS = sheaths.LAYERS
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
-RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
+# rows under the ground in the work frame, by animation: a weapon a fallen body drops lies nearer the eye than the body
+# and lower on the screen, seen from behind most of all
+BELOW = {'death': 60, 'fallen': 60}
+RAW = {'cloth': False, 'all': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), or
+# every layer ungraded (--raw), to measure a grade against
 
 
 def held_as(weapon):
@@ -202,7 +218,9 @@ def weapon_anims(weapon):
         return gunplay.anims_of(weapon)
     if weapon == 'sword_l':
         return list(onehand.TWIN)
-    if weapon == 'bow' or weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:
+    if weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:   # in hand at rest too, and let fall as any weapon is
+        return ['bow', *BOW_REST, 'death', 'fallen']
+    if weapon == 'bow':
         return ['bow']
     if weapon == 'spark':
         return ['spell']
@@ -213,7 +231,7 @@ def weapon_anims(weapon):
             and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
             and a not in gunplay.GUNPLAY   # a gun's moves hold the gun alone
-            and a not in riding.RIDE]   # a rider's fists are on the reins
+            and a not in riding.RIDE and a not in BOW_REST]   # a rider's fists are on the reins; at rest, the bow's
 
 
 def anim_of(rec_anim, weapon):
@@ -278,14 +296,16 @@ def pose(anim, key, view, per, weapon=None):
     attack is the sword's, and the sword's reach keeps a carried point off the floor whichever weapon is carried. A
     staff's layer (`weapon`) is held as a staff in the forge's own animations, head up and standing on its foot."""
     fits, keys = per[anim]
-    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own
-    name = anim if anim in playing.PLAY else anim.split('_')[0]
+    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own, and
+    # the bow at rest is posed by its own (poses.py `AT_REST`) on the fit of the one it rests in
+    name = anim if anim in playing.PLAY or anim in BOW_REST else anim.split('_')[0]
     poses.FIT.clear()
     poses.FIT.update(fits)
     poses.KEYS.clear()
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
                        or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
-    order = keys.get((name, view))
+    base = poses.AT_REST.get(name, name)
+    order = keys.get((base, view))
     fitted = order is None or (key < len(order) and order[key] == key)
     return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
 
@@ -305,8 +325,8 @@ class Bare(forge.Fighter):
         self.skins.append(b.shell('face', self.M['face'], z > model.FACE_Z, 0.002))
         self.skins.append(b.shell('hood', self.M['plate'], (z > model.HOOD_Z) & (y > model.FACE_Y), 0.003))
         # a face in a hood's shade, painted as Daggerfall paints its hooded and helmed faces (`painted_face`)
-        self.skins.append(b.shell('paint.face_hooded', painted_face(b, 'hooded', body == 'female'), z > model.FACE_Z,
-                                  0.0015))
+        self.skins.append(b.shell('paint.face_hooded', painted_face(b, 'hooded', body == 'female', FACE_HOOD),
+                                  z > HOOD_NECK_Z, 0.0015))
         self.axe = build_weapon(self.M, weapon)
         self.off = []   # what the left hand holds besides (onehand.py): a shield or a second sword, set by a layer
         self.bow = build_bow(self.M)
@@ -431,7 +451,7 @@ def class_names():
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
             *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS,
-            *PROP_LAYERS, *GUN_LAYERS} | gear
+            *PROP_LAYERS, *GUN_LAYERS, *hair.LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -455,8 +475,14 @@ def wardrobe_layers(body, classify, want=None):
         hangs = [m for m in made if isinstance(m, drape.Drape)]
         under = hang_over(W, name, hangs) if hangs else None
         W.skins += shells
+        gloves = []
+        if name in clothes.GLOVED:   # the hands' covers, shown and moved with each hand as it is drawn (`Dressed`)
+            covers = clothes.glove_covers(W.hands, clothes.garment_mats(name, W.skins[0].woman, grey=True))
+            W.covers += covers
+            gloves = [c for _, c in covers]
         if shells:
-            out.append(Layer(name, W, [s.ob for s in shells], classify, dye=True, order=clothes.order_of(name)))
+            out.append(Layer(name, W, [s.ob for s in shells] + gloves, classify, dye=True,
+                             order=clothes.order_of(name)))
         if hangs:
             out.append(Layer(f'{name}_drape', W, [], classify, hangs, dye=True, order=clothes.drape_order(name)))
             if E is None:
@@ -561,11 +587,12 @@ def armour_layers(body, classify, materials_=None):
     return out
 
 
-def painted_face(b, name, woman):
-    """The skin of a face under a helm painted as Daggerfall's faces read at a sprite's size, placed off this head's
-    own nose: the brim's shade across the brow, the eyes dark under it, the cheeks hollowed, the mouth a line below
-    the nose, the jaw's shadow under it (a man's darker, as a beard's). Painted, not cast: a cast shadow lays the
-    whole face in one flat brown at the skin grade's floor."""
+def painted_face(b, name, woman, skin=FACE_SKIN, front=None):
+    """The skin of a face under a helm (or a hood: `skin`) painted as Daggerfall's faces read at a sprite's size,
+    placed off this head's own nose: the brim's shade across the brow, the eyes dark under it, the cheeks hollowed,
+    the mouth a line below the nose, the jaw's shadow under it (a man's darker, as a beard's). Painted, not cast: a
+    cast shadow lays the whole face in one flat brown at the skin grade's floor. Painted ahead of `front` (rest Y),
+    or of the nose's tip's back: a beast's long muzzle takes its marks back to the brow."""
     piece = np.array(anatomy.PIECES)[np.argmax(b.alpha, axis=1)]
     p = b.rest[piece == 'skull']
     ridge = p[(np.abs(p[:, 0]) < 0.006) & (p[:, 2] > 1.58) & (p[:, 2] < 1.72)]
@@ -581,7 +608,7 @@ def painted_face(b, name, woman):
              (0.046, nz - 0.012, 0.014, 0.024, 0.15), (-0.046, nz - 0.012, 0.014, 0.024, 0.15),   # the cheeks
              (0.0, mouth, 0.021, 0.006, 0.4),                                             # the mouth
              (0.0, mouth - 0.03, 0.042, 0.026, 0.1 if woman else 0.35)]                   # the jaw
-    return materials.painted_face(FACE_SKIN, f'paint.face.{name.lower()}', marks, ny + 0.045)
+    return materials.painted_face(skin, f'paint.face.{name.lower()}', marks, ny + 0.045 if front is None else front)
 
 
 def build_layers(body, classify, want=None):
@@ -782,10 +809,14 @@ def render(layer, anim, frame, view, per, tmp, names):
     """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
     box's corner on the work frame; None where the layer draws nothing."""
     p, gear = pose(anim, frame, view, per, layer.weapon)
-    if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place
+    if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place; at rest, by its stock
         W = p.world()
-        gear = {k: v for k, v in gear.items() if k not in ('bow', 'nock', 'draw', 'arrow')} | {
-            'axe': crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation)}
+        held = (crossbow_frame(*gear['xbow']) if 'xbow' in gear else crossbow_fallen(gear['axe']) if 'axe' in gear
+                else crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation))
+        gear = {k: v for k, v in gear.items() if k not in ('bow', 'nock', 'draw', 'arrow', 'xbow')} | {'axe': held}
+    elif layer.extras and 'axe' in gear:   # a bow let fall as any weapon is, its grip at the fist
+        lying = anim == 'fallen' or frame >= poses.DEATH_DROP
+        gear = {k: v for k, v in gear.items() if k != 'axe'} | {'bow': bow_fallen(gear['axe'], lying)}
     if layer.prop:   # a prop is held in the weapon's place, laid where its pose sets it out (people.py)
         gear = {**gear, 'axe': gear.get('props', {}).get(layer.prop)}
     for ob in layer.obs:
@@ -841,9 +872,11 @@ def render(layer, anim, frame, view, per, tmp, names):
     px, py, depth = fit.project(v, layer.cloud.scale)
     ids, zs = fit.rasterize(px, py, depth, t, c, stage.WORK_W, stage.WORK_H, with_depth=True)
     part = fit.rasterize(px, py, depth, t, pc, stage.WORK_W, stage.WORK_H)   # the part of the body each pixel shows
-    if forge.GRADE:
+    if forge.GRADE and not RAW['all']:
         work = forge.grade_frame(work, ids, names, view)
-    if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
+    if layer.dye == 'hair':   # its grey on its steps, each a share of the hair's light the game colours
+        work = dyeable(work, ids, names, hair.materials_(), band=None if RAW['cloth'] else (hair.BAND, 0))
+    elif layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it not quite grey
         dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
         # a class graded in its set's own colours (armour.SET_GRADE `ramp`: elven gold, daedric black) is never laid
         # grey for the dye, however near grey it runs
@@ -867,10 +900,14 @@ def render(layer, anim, frame, view, per, tmp, names):
         near = hole & (dist <= (np.inf if layer.name in riding.LAYERS else 3))
         zs, part = np.where(near, zs[iy, ix], zs), np.where(near, part[iy, ix], part)
     part = np.where(on & np.isinf(zs), fit.WEAPON_PIECE, part)
-    zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # what neither the raster nor a line holds: drawn over all
+    if layer.dye == 'hair':   # a part of its own: no order weighs between it and the head or the armour it lies on
+        part = np.where(on, fit.HAIR_PIECE, part)
+    zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
     ys, xs = np.nonzero(on)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     cut = (slice(y0, y1), slice(x0, x1))
+    if RAW['all']:   # each texel's material in the depth strip's blue, in place of its part: what a grade is measured on
+        part = ids
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
@@ -897,10 +934,11 @@ def on_lines(hole, lines, scale, reach=1.5):
     return mask, depth
 
 
-def dyeable(work, ids, names, cls=('garb',), banded=True):
+def dyeable(work, ids, names, cls=('garb',), banded=True, band=None):
     """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal' and
-    'mail') laid exactly grey on its band's nearest step (`banded`, else at its own brightness), and every other
-    texel nudged off grey: the game dyes grey and only grey (forgeLayers.js)."""
+    'mail') laid exactly grey on its band's nearest step (`banded`, else at its own brightness; `band` its own steps
+    and shadow, the hair's), and every other texel nudged off grey: the game dyes grey and only grey
+    (forgeLayers.js)."""
     out = work.copy()
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
@@ -909,8 +947,10 @@ def dyeable(work, ids, names, cls=('garb',), banded=True):
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
     # a metal on the steel band, a garment's cloth on Daggerfall's clothing band, each with its shadow under the foot
-    band = ((armour.STEEL_BAND, armour.METAL_SHADOW) if 'metal' in cls else
-            (clothes.CLOTH_BAND, clothes.CLOTH_SHADOW) if 'garb' in cls and banded else None)
+    band = band or ((armour.STEEL_BAND, armour.METAL_SHADOW) if 'metal' in cls else
+                    (clothes.CLOTH_BAND, clothes.CLOTH_SHADOW) if 'garb' in cls and banded else None)
+    if RAW['all']:   # measured in its own light: no step of a band
+        band = None
     if band:
         from scipy import ndimage
         # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint or a
@@ -1009,17 +1049,24 @@ def main():
     ap.add_argument('--anims', default='')
     ap.add_argument('--layers', default='')
     ap.add_argument('--samples', type=int, default=64)
-    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour', 'beast'),
-                    help="the classic outfits' gear, the wardrobe's garments, the armour sets, or the beast races")
+    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour', 'beast', 'hair'),
+                    help="the classic outfits' gear, the wardrobe's garments, the armour sets, the beast races or hair")
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
+    ap.add_argument('--views', default='',
+                    help='only these views (0 the front .. 4 the back); the others are kept from the strips as they stand')
+    ap.add_argument('--raw', action='store_true',
+                    help="every layer in its render's own light, ungraded and off any band, each texel's material in its"
+                         " depth strip's blue, and the index left alone: what skingrade.py and modulegrade.py measure")
     ap.add_argument('--ungraded', action='store_true',
-                    help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
+                    help="the wardrobe's cloth or the hair in its own light, as its grade (clothes.py "
+                         "CLOTH_GRADE, hair.py GRADE) is measured")
     ap.add_argument('--plan', default='',
                     help='the strips stale against their keys written to this JSON (each with its frames), none drawn')
     ap.add_argument('--force', action='store_true', help='every strip drawn again, its key or not')
     ap.add_argument('--index', action='store_true',
                     help="the body's class looks written to the index (class-looks.json changed), nothing rendered")
     args = ap.parse_args()
+    RAW['all'] = args.raw
     body_name = args.body   # the body drawn: a child is built from its grown body (`base`), drawn at a child's make
     args.body = BODIES[body_name].get('base', body_name)
     if args.index:
@@ -1043,7 +1090,7 @@ def main():
     # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, *props3p.materials_(), 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint',
                     'spark', 'staffwood',
-                    'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_(),
+                    'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_(), *hair.materials_(),
                     *riding.horse.MATERIAL_OF.values()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
@@ -1065,6 +1112,11 @@ def main():
     elif args.set == 'beast':
         layers = beastfolk.beast_layers(args.body, classify)
         forge.GRADE.update(beastfolk.grades(args.body))   # each hide onto its race's own colours
+    elif args.set == 'hair':
+        layers = hair.hair_layers(args.body, classify, want_layers)
+        RAW['cloth'] = args.ungraded
+        if not args.ungraded:
+            forge.GRADE[hair.MATERIAL] = hair.GRADE   # its light evenly on its steps
     else:
         layers = build_layers(args.body, classify, want_layers)
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # a worn weapon's sheath, as the armour's leather
@@ -1090,14 +1142,17 @@ def main():
     keys_at = os.environ.get('FORGE_KEYS') or (os.path.join(HERE, 'keys') if studio else args.out)
     manifest = rendercache.Manifest(keys_at, body_name)
     plan, drew = [], []
+    fitted = {}   # the layers drawn this run, by animation (`fitted_mark`)
     for anim in want_anims:
+        stage.resize(*WORK, below=BELOW.get(anim, 12))
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
                                                         *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *PROP_LAYERS,
                                                         *GUN_LAYERS,
                                                         *SHEATH_LAYERS, *riding.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)
-                and not (anim in riding.RIDE and ly.drapes)   # what hangs is not yet hung clear of the horse
+                # what hangs is not yet hung clear of the horse; hair hangs from the head, clear of it
+                and not (anim in riding.RIDE and ly.drapes and not getattr(ly, 'rides', False))
                 # a placed person's pose: the body and what the people wear, hold and set out in it alone
                 and ((anim not in people.PEOPLE and body_name not in CHILDREN) or ly.name == 'body'
                      or anim in PEOPLE_WORN.get(body_name, {}).get('layers', {}).get(ly.name, ()))]
@@ -1117,7 +1172,9 @@ def main():
             print(f'{body_name} {anim}: all {len(kept)} layers kept, their keys unchanged', flush=True)
             continue
         mine = stale
+        views = {int(v) for v in args.views.split(',') if v} or set(range(5))
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
+                           if v in views else kept_view(out, ly.name, anim, v, index['bodies'][body_name])
                            for v in range(5)] for ly in mine}
         boxes = [(x0, y0, x0 + w.shape[1], y0 + w.shape[0]) for rows in works.values() for row in rows
                  for got in row if got for w, _, x0, y0, _ in [got]]
@@ -1160,11 +1217,13 @@ def main():
                 index.setdefault('cover', {})[name] = ly.cover
             if ly.under:   # and under a drape this far behind it (a worn weapon under a cloak)
                 index.setdefault('under', {})[name] = ly.under
-            if ly.dye:   # its grey is cloth, which a look dyes; an armour's is metal, dyed on a metal's ramp
-                for key in ('dye', 'metal') if ly.dye == 'metal' else ('dye',):
+            # its grey is cloth, which a look dyes; an armour's is metal, dyed on a metal's ramp; hair's, its own
+            if ly.dye:
+                for key in ('dye', 'metal') if ly.dye == 'metal' else () if ly.dye == 'hair' else ('dye',):
                     index.setdefault(key, [])
                     if name not in index[key]:
                         index[key].append(name)
+        fitted[anim] = (fitted_mark(out, anim), [n for n in works if not n.startswith('body')], list(works))
         print(f'{body_name} {anim}: {len(works)} layers drawn, {len(kept)} kept, cell {cell}, root {root}', flush=True)
         manifest.write()
     if args.plan:
@@ -1178,7 +1237,13 @@ def main():
     for d in index['bodies'].values():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
+    if RAW['all']:   # the materials a raw run's depth strips name, by number (`render`), and nothing written to the index
+        with open(os.path.join(out, '_materials.json'), 'w') as f:
+            json.dump(names, f)
+        print(f'{body_name}: raw, the index left as it stands')
+        return
     write_index(index, body_name, drew if (want_layers or args.anims) else None)
+    write_fitted(fitted, body_name)
     print(f'{body_name}: the index -> {LOOKS}')
 
 
@@ -1206,6 +1271,69 @@ def class_looks(body, drawn):
             **({'race': race} if race else {}), **({'dyes': dyes} if dyes else {}), 'records': records,
             'own': [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]}
     return out
+
+
+def kept_view(out, name, anim, view, drawn):
+    """View `view` of a layer's strip as it stands in `out`, each frame as `render` gives it (colour, depth, the box's
+    corner on the work frame, parts), placed by the strip's own cell and root: a run of a few views keeps the rest."""
+    from PIL import Image
+    cell = drawn.get('cells', {}).get(name, {}).get(anim) or drawn['anims'][anim]
+    (cw, ch), (rx0, ry0) = cell['cell'], cell['root']
+    rgba = np.asarray(Image.open(os.path.join(out, f'{name}_{anim}.png')).convert('RGBA'))
+    zimg = np.asarray(Image.open(os.path.join(out, f'{name}_{anim}_z.png')).convert('RGBA')).astype(np.int64)
+    rx, ry = stage.ROOT_PX
+    row = []
+    for f in range(ANIMS[anim]):
+        at = (slice(view * ch, (view + 1) * ch), slice(f * cw, (f + 1) * cw))
+        work, z = rgba[at], zimg[at]
+        on = work[..., 3] > 0
+        if not on.any():
+            row.append(None)
+            continue
+        ys, xs = np.nonzero(on)
+        cut = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+        zs = np.where(on, (z[..., 0] * 256 + z[..., 1]) / DEPTH_SCALE + DEPTH_BASE, np.inf)
+        row.append((work[cut].copy(), zs[cut], int(rx - rx0 + xs.min()), int(ry - ry0 + ys.min()),
+                    z[..., 2][cut].astype(np.uint8)))
+    return row
+
+
+def fitted_mark(out, anim):
+    """The bare body's strips in `anim` as they stand in `out` (colour and depth), a short hash of their bytes: the
+    body a layer drawn now is drawn to fit. None where the body has no strip there."""
+    h = hashlib.sha256()
+    for depth in ('', '_z'):
+        path = os.path.join(out, f'body_{anim}{depth}.png')
+        if not os.path.exists(path):
+            return None
+        with open(path, 'rb') as f:
+            h.update(f.read())
+    return h.hexdigest()[:12]
+
+
+def write_fitted(fitted, body):
+    """Each layer drawn this run listed under the body it was drawn to fit, in `FITTED/<body>.json`: by animation, the
+    body's mark and the layers drawn to fit it. A layer leaves the mark it was listed under before."""
+    import fcntl
+    os.makedirs(FITTED, exist_ok=True)
+    path = os.path.join(FITTED, f'{body}.json')
+    with open(LOOKS + '.lock', 'w') as lock:   # the index's lock: a run on the other body writes its own list
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = json.load(open(path)) if os.path.exists(path) else {}
+        for anim, (mark, names, _) in fitted.items():
+            if mark is None:
+                continue
+            marks = now.setdefault(anim, {})
+            for m in list(marks):
+                marks[m] = [n for n in marks[m] if n not in names]
+                if not marks[m]:
+                    del marks[m]
+            marks[mark] = sorted(set(marks.get(mark, [])) | set(names))
+        tmp = path + '.tmp'
+        with open(tmp, 'w') as f:
+            json.dump(now, f, indent=1, sort_keys=True)
+            f.write('\n')
+        os.replace(tmp, path)
 
 
 def write_index(index, body, drew=None):

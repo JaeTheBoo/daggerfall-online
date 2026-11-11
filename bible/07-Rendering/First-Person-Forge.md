@@ -236,6 +236,16 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the idle's own turned about the eye's line of sight, held near the idle's hang (`flails.sway_joints`). So the ball
   keeps its depth and its size, and passes behind the handle as it swings toward it. The canvas holds the whole arc and
   shares the idle's bottom-right corner. Its frames stand as a record past the file's own (`WEAPON06.CIF_7-<k>.png`).
+- **A grown canvas.** A forge weapon may reach past Daggerfall's record where Daggerfall's is whole: each metal's staff
+  head is broader than its plain pole. Such a record's spec has a `grow` (left, top, right), and its frames are cut to
+  its canvas grown so (`fpforge.py` `cut`). The grown canvas keeps the record's foot and the side the game aligns it by,
+  so it grows only leftward for a record aligned right, and evenly for a centred one. The game draws a record whose
+  every frame comes grown at its own size, where the record stands (`src/combat/forgeFrames.js` `FORGE_GROWN`,
+  `forgedRecord`). A record that holds a mod's frame keeps Daggerfall's size, so Daggerfall's frames stand beside it.
+- **The grown records.** WEAPON01's idle grows 30 left and 28 up, its thrust 17 left and 22 up, its strikes 16 to 26
+  away from their aligned side. The battleaxe's idle (WEAPON08) grows to the screen's top, its strike up 39. The
+  warhammer's idle, strikes left and right and strike up (WEAPON07) grow 21 to 25 up. The flail's strikes left and
+  right (WEAPON06) grow 12 up, and its swing canvas is 146 wide, so its far left frame holds the ball.
 - **The life skills' tools.** `tools/sprite-forge/lifetools.py` makes the Wood-Axe, the Pick-Axe, the Sickle, the
   Skinning Knife, the Spade, the Basket and the Fishing Rod, each low and faceted, its iron grey for the dye. Bars are
   forged octagons (`_prism`), each face its own facet: the axe's eye and poll, the pick's head and boss, the knife's
@@ -271,6 +281,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   (`fparmour.py`): `instruments.ARMOUR` names the set, and each hand is solved again in its gauntlet, so no plate passes
   into the wood. The instrument keeps its bare grade (`specs/<KIND>-grade.json`); plate and mail are graded grey for
   the game's dye. Each set renders in a Blender of its own process, as a set's glow hooks the lights to its material.
+- **The instruments' place.** Each is held low before the eye, under about the screen's middle, so the view stays
+  clear while one plays: the Lute's and the Flute's frames start at rows 113 and 98 of 200, the Tambourine's at 111
+  to 118. The Tambourine is held 0.64 m out, its head about 85 pixels across, and fills about a sixth of the screen.
 - **The instruments' shading.** `tools/sprite-forge/fpinstruments.py` grades each instrument on its own render, as
   the tools are graded (`TONES`): dark woods onto the battleaxe's haft, pale woods and the vellum onto the held map's
   parchment, materials graded together sharing one grade. Gut, bone, brass and ebony keep their own colours for the
@@ -800,7 +813,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   in its middle. The look's lift and the neck band under it, the HUD's offset and the room's light apply as to
   Daggerfall's picture. Every shot is cut on one canvas, 152 by 111, centred on the screen's middle, its foot the
   screen's (`fpride.py` `CANVAS`, `rideForge.js` `RIDE_CANVAS`); the cart's blinkers reach widest. A horse past it fails
-  the forge. The horse wears its bridle (`tack.py`).
+  the forge. The horse wears its bridle (`tack.py`). Each gallop frame is sunk half the rows its ears stand above the
+  lowest-eared frame's (`RIDE_EASE`, `ridingSink`), so the head does not leap between frames.
 - **The ride's motion.** `src/systems/horse/rideMotion.js` picks the shot each frame. A stride's frame is the riding
   animator's. A turn is read off the look's yaw, faster than 0.7 radians a second, and held a quarter of a second past
   it. Standing still and not turning, an ear flicks every 3 to 9 seconds, 0.11 seconds a frame. The mount, its neck
@@ -881,6 +895,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The ride's coat.** Each shot has a coat map (`RIDE_<shot>_uv.png`): each coat pixel's texel of the 3D horse's coat,
   its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame lights
   each one as it lights the bay (`rideForge.js` `dyeRideFrame`). A marking sits where the 3D horse wears it.
+  A mount look paints the mane too, as the 3D horse's hair is painted (`dyeRideMane`): the mane is the frame's grey
+  pixels off the coat map in strands of 40 pixels or more (`rideManeMask`), so the bridle's leather keeps its colour.
 - **The hands on the reins.** `tools/sprite-forge/fpreins.py` draws two kinds of frame, the one laid over the other. A
   rein frame is a rein alone, from its fist to the bit, in each of the ride's shots: the fist is hidden from the eye and
   the horse held out, so the head hides the rein where it passes behind the jaw. A fist frame is the fists' own arm
@@ -1176,9 +1192,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   tier too (`src/combat/weapon/weaponRig.js` `artFor`). A tier crossed loads the atlas again. A point lost inside a tier
   does not. Until the new atlas is in, the rig draws the weapon's last one (`createWearHold`). The dagger's hand, a
   bow's hands, the fists, a mod's frame and a classic frame are never worn. A frame with no map is drawn as it is.
-- **Over and under.** A frame a mod answers (Diverse Weapons, Weapon Widget's, an attached texture mod) is worn first.
-  The forge's frame stands under them and over the classic one. A forge picture that is not the classic frame's size is
-  not worn.
+- **Over and under.** A mod the player attached (a texture mod, or Diverse Weapons' own bundle or pictures) is worn
+  first. Where the forge draws a record, its frames come next, over the Diverse Weapons and Weapon Widget sets the port
+  ships, and the classic frame is last (`loadFpsWeaponArt`'s `forgeFirst`, `attachedWeaponImage`). With the forge's art
+  switched off (`07-Rendering/Studio-Art.md`), every mod's frame is worn first again and the forge's not at all. A forge
+  picture that is not the classic frame's size is not worn.
 
 ## Wear maps
 
