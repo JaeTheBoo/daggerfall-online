@@ -6671,15 +6671,33 @@
     "gauntlets_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "gauntlets_mages": [
      "walk",
@@ -6746,15 +6764,33 @@
     "greaves_adamantium": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "greaves_brotherhood": [
      "walk",
@@ -6790,15 +6826,33 @@
     "greaves_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "greaves_ebony": [
      "walk",
@@ -6834,15 +6888,33 @@
     "greaves_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "greaves_knights": [
      "walk",
@@ -6883,28 +6955,64 @@
     "greaves_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "greaves_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "greaves_steel": [
      "walk",
@@ -11834,6 +11942,225 @@
       ]
      }
     },
+    "gauntlets_daedric": {
+     "braceready": {
+      "cell": [
+       66,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       110
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       68,
+       110
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       108
+      ]
+     },
+     "gunshot": {
+      "cell": [
+       97,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       49,
+       109
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       66,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       110
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       66,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       110
+      ]
+     },
+     "slash": {
+      "cell": [
+       79,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       113
+      ]
+     }
+    },
+    "gauntlets_ebony": {
+     "braceready": {
+      "cell": [
+       65,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       110
+      ]
+     },
+     "gunready": {
+      "cell": [
+       62,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "gunshot": {
+      "cell": [
+       95,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       65,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       110
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       65,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
+      ]
+     },
+     "slash": {
+      "cell": [
+       77,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       113
+      ]
+     }
+    },
+    "gauntlets_elven": {
+     "gunreload": {
+      "cell": [
+       68,
+       110
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       108
+      ]
+     },
+     "gunshot": {
+      "cell": [
+       96,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       48,
+       109
+      ]
+     },
+     "slash": {
+      "cell": [
+       78,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       39,
+       113
+      ]
+     }
+    },
+    "gauntlets_mithril": {
+     "gunshot": {
+      "cell": [
+       95,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "slash": {
+      "cell": [
+       77,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       113
+      ]
+     }
+    },
+    "gauntlets_steel": {
+     "gunshot": {
+      "cell": [
+       95,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       47,
+       109
+      ]
+     },
+     "slash": {
+      "cell": [
+       77,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       113
+      ]
+     }
+    },
     "mace_mithril": {
      "guard": {
       "cell": [
@@ -15618,15 +15945,33 @@
     "face_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "face_daedric": [
      "walk",
@@ -16125,15 +16470,33 @@
     "gauntlets_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "gauntlets_dwarven": [
      "walk",
@@ -16151,28 +16514,64 @@
     "gauntlets_ebony": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "gauntlets_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "gauntlets_fighters": [
      "walk",
@@ -16218,15 +16617,33 @@
     "gauntlets_mithril": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "gauntlets_orcish": [
      "walk",
@@ -16257,15 +16674,33 @@
     "gauntlets_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "gauntlets_thieves": [
      "walk",
@@ -17178,15 +17613,33 @@
     "pauldrons_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "pauldrons_mages": [
      "walk",
