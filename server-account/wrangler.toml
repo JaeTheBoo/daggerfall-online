@@ -245,6 +245,11 @@ DISCORD_MODERATORS = "128705730965536768:Lattymoy"
 # server's Discord invite the frozen player's Staff tab shows beside its Copy button (server-account/src/staffFreeze.js
 # discordInvite), so it changes without a game update. An https address; empty, the tab shows none.
 DISCORD_INVITE_URL = "https://discord.gg/QADbZYQ73j"
+# THE DISCORD PDA (src/pdaTerminal.js). Each empty is the default: the Terminal in a #dfo-terminal channel the bot makes
+# and keeps, polls posted beside it, and feedback cards in the moderators' channel. A channel id here overrides one.
+DISCORD_TERMINAL_CHANNEL = ""
+DISCORD_POLL_CHANNEL = ""
+DISCORD_FEEDBACK_CHANNEL = ""
 # FOUNDER5 (2026-10-07, Mac: "Can we grant every account before sept 25th
 # the founder title"): THE FOUNDERS BY NAME. Founder is held by every
 # registered account that first played by the end of 24 September on any

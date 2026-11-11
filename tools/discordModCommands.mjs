@@ -29,7 +29,7 @@
 // (discord.js MOD_CHANNEL_NEEDS); one missing turns the deploy red and is named, where before a card simply never came.
 import { isMain } from './lib/isMain.mjs';
 import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from '../server-account/src/discord.js';
-import { DISCORD_COMMANDS, MOD_COMMAND } from '../server-account/src/discordCommands.js';
+import { DISCORD_COMMANDS, MOD_COMMAND, commandLabel } from '../server-account/src/discordCommands.js';
 
 export { DISCORD_COMMANDS, MOD_COMMAND };
 
@@ -71,6 +71,14 @@ export function channelPermissions({ guildId, roles, memberRoles, userId, overwr
   if (own) apply(BigInt(own.allow), BigInt(own.deny));
   return p;
 }
+
+/** What the PDA does across the server, as Discord's permission bits: make its Terminal's channel, pin the card there,
+ *  and post its cards and direct messages. A gap here is said, never red: the PDA's other screens still work. */
+export const PDA_SERVER_NEEDS = Object.freeze([
+  ['Manage Channels', 1n << 4n],
+  ['Manage Messages', 1n << 13n],
+  ['Send Messages', 1n << 11n],
+]);
 
 /** DISCORD-SETUP: the application pointed at `url`, every command written in the server `channel` is in, and the bot's
  *  permissions there read. Answers `{ app, guild, pointed, commands, missing }` (`pointed`: the URL was changed, not
@@ -153,7 +161,9 @@ export async function discordSetup({
     overwrites: chan.permission_overwrites ?? [],
   });
   const missing = MOD_CHANNEL_NEEDS.filter(([, bit]) => (have & bit) !== bit).map(([name]) => name);
-  return { app: app.id, guild: chan.guild_id, pointed, commands: commands.map((c) => c.name), missing };
+  const base = channelPermissions({ guildId: chan.guild_id, roles: roles ?? [], memberRoles: member?.roles ?? [], userId: app.bot.id, overwrites: [] });
+  const pdaMissing = PDA_SERVER_NEEDS.filter(([, bit]) => (base & bit) !== bit).map(([name]) => name);
+  return { app: app.id, guild: chan.guild_id, pointed, commands: commands.map((c) => c.name), missing, pdaMissing };
 }
 
 /** What the deploy says of a setup: its lines, and what stops it (`error` - the deploy goes red on it): the cards'
@@ -161,7 +171,10 @@ export async function discordSetup({
 export function setupReport(done, url) {
   const lines = [
     `- the Interactions Endpoint URL: \`${url}\` (${done.pointed ? 'set now' : 'already set'})`,
-    `- the commands: ${done.commands.map((n) => `/${n}`).join(', ')}, written in server ${done.guild} for application ${done.app}`,
+    `- the commands: ${done.commands.map((n) => commandLabel(DISCORD_COMMANDS.find((c) => c.name === n) ?? { name: n })).join(', ')}, written in server ${done.guild} for application ${done.app}`,
+    done.pdaMissing?.length
+      ? `- the PDA: the bot lacks ${done.pdaMissing.join(', ')} across the server - the Terminal is not made or pinned until it has them (or DISCORD_TERMINAL_CHANNEL names a channel it can post in)`
+      : '- the PDA: the bot can make, post and pin its Terminal',
   ];
   if (!done.missing.length)
     return {
@@ -214,7 +227,7 @@ async function main() {
     console.error(`Discord said ${res.status}: ${text}`);
     process.exit(1);
   }
-  console.log(`${DISCORD_COMMANDS.map((c) => `/${c.name}`).join(', ')} registered in guild ${guild}.`);
+  console.log(`${DISCORD_COMMANDS.map(commandLabel).join(', ')} registered in guild ${guild}.`);
 }
 
 if (isMain(import.meta.url)) await main();

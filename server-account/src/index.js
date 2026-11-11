@@ -376,7 +376,8 @@ import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
 import { HIDDEN_SEEN_PATH, HIDDEN_SEEN_MAX_BYTES, HIDDEN_SEEN_SIG_HEADER } from '../../src/net/hiddenSeen.js';
 import { discordSigned, discordInteraction, DISCORD_BODY_MAX } from './discord.js';
-import { pdaRouteOf, answerPdaRoute } from './pdaRoutes.js';   // the Discord PDA's routes the game and Discord's picture fetch call
+import { pdaRouteOf, answerPdaRoute } from './pdaRoutes.js';
+import { discordLinkView } from './pdaLink.js';   // the account card's Discord row   // the Discord PDA's routes the game and Discord's picture fetch call
 import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GUILD-SHOP: the guild shop, in silver; every guild's arms by its tag
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
@@ -1440,12 +1441,13 @@ const service = {
         // service's config and clock, which is why it alone takes env.
         // AURA-FAST: every read below is its own and asks D1 in the same breath - one after another they were some twenty
         // round trips, and the account card and the Collections page waited on all of them in turn
-        const [duels, gates, raids, serpents, dragons, sds, stars, ketch, renown, marks, worn, purse, devices, patreon, shop, pass, aurum] = await Promise.all([
+        const [duels, gates, raids, serpents, dragons, sds, stars, ketch, renown, marks, worn, purse, devices, patreon, shop, pass, aurum, discord] = await Promise.all([
           duelRecordOf(ctx, who.player.id), gateRecordOf(ctx, who.player.id), raidRecordOf(ctx, who.player.id), serpentRecordOf(ctx, who.player.id),
           dragonRecordOf(ctx, who.player.id), sdRecordOf(ctx, who.player.id), starRecordOf(ctx, who.player.id), ketchRecordOf(ctx, who.player.id),
           renownTracksOf(ctx, who.player.id), marksCardOf(ctx, who.player, env), withSeatTitles(ctx, who.player, env), insigniaPurse(ctx, who.player),
           devicesOf(ctx, who.player.id), patreonCardOf(who.player, env, { subtle, rand, nowS, origin: url.origin }),
           shopCardOf(who.player, env, { subtle, rand, nowS, origin: url.origin }), passOf(ctx, who.player, env), aurumCardOf(ctx, who.player, env),
+          discordLinkView(ctx, who.player),
         ]);
         return json({
           // DUEL1: and the duelling record, counted off the results (the profile card's K/D); WB5b: and the gates closed
@@ -1461,6 +1463,7 @@ const service = {
           shop,   // SHOP: the wares, what is held, and a Buy link each
           pass: 'error' in pass ? null : pass,   // STOREFRONT: the season's card - a guest's, or none, null
           aurum,   // AURUM: the balance, the day's wares, the week's deeds - a guest's null
+          discord,   // the Discord PDA's link: whether linked, as whom, and whether this account may link
         }, 200, origin);
       }
 

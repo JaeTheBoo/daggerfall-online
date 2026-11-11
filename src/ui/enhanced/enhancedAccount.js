@@ -30,6 +30,7 @@ import { STAGES, FIELDS, FIELD_SPEC, AGREEMENTS, AGREEMENT_SPEC, recoveryCodesTe
 import { profileIconNode, ICON_TEXT } from '../profileIcons.js';   // WITCH1: the profile icons, worn in the portrait well
 import { TITLE_TEXT, glyphBadges, glyphArtNode, badgeClass } from '../playerBadge.js';
 import { characterSlots } from '../characterSlots.js';   // PROFILE-SLOTS: the character on its stage between its slots - the wardrobe's picker now
+import { discordRow } from './discordRow.js';   // the Discord PDA's link row
 import { setTitleFlame } from '../titleFlame.js';   // SHOP: a flame title's plate - a class, as every colour here is   // ACC3c: the SAME table the name over a head reads, so the picker shows what a player will actually wear - the COLOUR is the skin's (this card may not style itself, and a pin holds that)
 import { duelRecordText } from '../../net/duel/duelRecord.js';   // DUEL1: the account card's K/D row
 import { renownText, renownProgressText, renownProgress } from '../../net/renown.js';   // RENOWN1: Renown, left of the name and in its rows
@@ -635,6 +636,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       host = account;
       nameAsRow();   // NAME-AS: the name the room reads - the account's own section, beside the name it goes by
       patreonRow();   // PATREON-LINK
+      { const d = discordRow({ flow, el, act }); if (d) host.append(d); }   // the Discord PDA's link
       recoveryRow();   // RECOVERY-SET
       if (!flow.account.handle) {
         account.append(el('p', 'meta', t('account.card.guestNote', 'Adding a username keeps everything this account already has.')));

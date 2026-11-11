@@ -1275,6 +1275,12 @@ ${effectInkCss()}
 .card a.act { display: inline-flex; align-items: center; text-decoration: none; }
 .card .acctpatreon .acctwearrow { align-items: center; }
 .card .acctpatreonstate { display: inline-flex; align-items: center; font-size: 12.5px; color: var(--dim); }
+/* The Discord PDA's row: the link state quiet as the patron's, and a live code drawn large and spaced so it reads at a
+   glance when typed into Discord on another device. */
+.card .acctdiscord .acctwearrow { align-items: center; }
+.card .acctdiscordstate { display: inline-flex; align-items: center; font-size: 12.5px; color: var(--dim); }
+.card .acctdiscordcode { display: inline-flex; align-items: center; font: 600 18px/1.2 ui-monospace, monospace; letter-spacing: 0.12em; user-select: all; }
+.card .acctdiscord p.meta { margin: 0; }
 /* NAME-AS - THE NAME THE ROOM READS: two of the wardrobe's own buttons in the card's own colour (the chosen one at full
    strength behind the doubled edge, the other dimmed, as a title worn and held), and one quiet line under them saying
    what the other players see - tight under its buttons, where .meta's own foot would part them. */

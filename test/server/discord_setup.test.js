@@ -51,7 +51,7 @@ test('DISCORD-SETUP: from the token alone - the application read, the server rea
   const d = fakeDiscord();
   const two = [MOD_COMMAND, { name: 'probe', description: 'A second command', type: 1 }];
   const done = await discordSetup(args(d, { commands: two }));
-  assert.deepEqual(done, { app: APP, guild: GUILD, pointed: true, commands: ['mod', 'probe'], missing: [] });
+  assert.deepEqual(done, { app: APP, guild: GUILD, pointed: true, commands: ['mod', 'probe'], missing: [], pdaMissing: ['Manage Channels', 'Manage Messages'] });
   assert.deepEqual(d.calls.map(route),
     ['GET /applications/@me', `GET /channels/${CHANNEL}`, 'PATCH /applications/@me', `PUT /applications/${APP}/guilds/${GUILD}/commands`, `GET /guilds/${GUILD}/roles`, `GET /guilds/${GUILD}/members/${BOT}`]);
   assert.deepEqual(JSON.parse(d.calls[2].body), { interactions_endpoint_url: DOOR }, 'the PATCH carries the URL and nothing else');
@@ -139,9 +139,10 @@ test('DISCORD-CODE: what the cards need and the bot lacks in the moderators\' ch
   assert.ok(mute.calls.some((c) => c.method === 'PATCH') && mute.calls.some((c) => c.method === 'PUT'), 'the URL and the commands were still done');
   const red = setupReport(done, DOOR);
   assert.match(red.error, /^the bot lacks Send Messages, Embed Links in the moderators' channel - give its role those permissions there/);
-  assert.equal(red.lines.length, 2);
+  assert.equal(red.lines.length, 3);
   assert.match(red.lines[0], /set now/);
-  assert.match(red.lines[1], /\/mod, written in server 222222222222222222/);
+  assert.match(red.lines[1], /\/mod, DFO Profile \(Apps menu\), written in server 222222222222222222/);
+  assert.match(red.lines[2], /the PDA: the bot lacks Manage Channels, Manage Messages across the server/, 'the PDA\'s gap is said, never red');
   const green = setupReport({ ...done, missing: [], pointed: false }, DOOR);
   assert.equal(green.error, null);
   assert.match(green.lines[0], /already set/);
@@ -155,7 +156,10 @@ test('DISCORD-CODE: every declared command and subcommand reaches a handler in t
   const troll = await s.registered('Troll');
   const ctx = { db: s.env.DB, nowS: Math.floor(Date.now() / 1000), rand: (b) => { globalThis.crypto.getRandomValues(b); }, subtle: globalThis.crypto.subtle };
   const io = { fetchFn: async () => Response.json({ ok: true }), later: (p) => { p.catch(() => {}); } };
-  const ask = async (data) => (await discordInteraction(ctx, s.env, { type: 2, member: { user: { id: '111111111111111111' } }, data }, io))?.data?.content;
+  const ask = async (data) => {
+    const a = (await discordInteraction(ctx, s.env, { type: 2, member: { user: { id: '111111111111111111' } }, data }, io))?.data;
+    return a?.content ?? (a?.components ? JSON.stringify(a.components) : undefined); // a PDA command answers in layout components
+  };
   const valueOf = (o) => (o.type === 3 ? (o.name === 'player' ? troll.id : 'a reason') : o.type === 4 ? (o.min_value ?? 1) : o.type === 5 ? true : 'x');
   const optionsOf = (opts = []) => opts.filter((o) => o.type !== 1 && o.type !== 2).map((o) => ({ name: o.name, type: o.type, value: valueOf(o) }));
   const nothing = await ask({ name: 'no-such-command' });
