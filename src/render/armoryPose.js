@@ -745,44 +745,44 @@ export function poseFromForgeBody(
     scale = src.scale > 0 ? src.scale : 1;
   // the painted feet off the card's, along its right - in the body's frame (poseWorld's turn undone)
   const across = ((Number.isFinite(src.rootX) ? src.rootX : src.w / 2) - src.w / 2) * src.mpp * way;
-  const c = Math.cos(yaw),
-    sn = Math.sin(yaw),
-    ox = right[0] * across,
-    oz = right[2] * across;
-  const fx = c * ox - sn * oz,
-    fz = sn * ox + c * oz;
+  const cosYaw = Math.cos(yaw),
+    sinYaw = Math.sin(yaw),
+    offsetX = right[0] * across,
+    offsetZ = right[2] * across;
+  const feetX = cosYaw * offsetX - sinYaw * offsetZ,
+    feetZ = sinYaw * offsetX + cosYaw * offsetZ;
   const b = [0, 0, 0];
   POSE_POINTS.forEach((n, k) => {
     forgeBodyPoint(src, k, POSE_MIRROR[k], b);
     const i = POSE_AT[n];
-    out.pts[i] = b[0] + fx;
+    out.pts[i] = b[0] + feetX;
     out.pts[i + 1] = b[1];
-    out.pts[i + 2] = b[2] + fz;
+    out.pts[i + 2] = b[2] + feetZ;
   });
   const chest = POSE_AT.chest / 3,
     surface = paintedLie(src, chest);
   let back = 0;
   if (surface !== null && !points[chest * 4 + 3] && surface * 100 < points[chest * 4 + 2]) {
     forgeBodyPoint(src, chest, chest, b, surface * 100);
-    out.pts[POSE_AT.chest] = b[0] + fx;
+    out.pts[POSE_AT.chest] = b[0] + feetX;
     out.pts[POSE_AT.chest + 1] = b[1];
-    out.pts[POSE_AT.chest + 2] = b[2] + fz;
+    out.pts[POSE_AT.chest + 2] = b[2] + feetZ;
   } else if (surface !== null && points[chest * 4 + 3]) {
-    const face = out.pts[POSE_AT.chest + 2] - fz;
+    const face = out.pts[POSE_AT.chest + 2] - feetZ;
     forgeBodyPoint(src, chest, chest, b, surface * 100);
     if (face - b[2] > 0.08 * scale) back = face - b[2]; // the back the picture shows, behind the chest's face
   }
   if (rays) {
     const fwd = cardForward(right, rays.feet, rays.eye, b);
-    const p = [0, 0, 0];
+    const point = [0, 0, 0];
     for (let i = 0; i < POSE_POINTS.length * 3; i += 3) {
-      p[0] = out.pts[i];
-      p[1] = out.pts[i + 1];
-      p[2] = out.pts[i + 2];
-      forgeOnRay(p, rays.feet, yaw, rays.eye, fwd);
-      out.pts[i] = p[0];
-      out.pts[i + 1] = p[1];
-      out.pts[i + 2] = p[2];
+      point[0] = out.pts[i];
+      point[1] = out.pts[i + 1];
+      point[2] = out.pts[i + 2];
+      forgeOnRay(point, rays.feet, yaw, rays.eye, fwd);
+      out.pts[i] = point[0];
+      out.pts[i + 1] = point[1];
+      out.pts[i + 2] = point[2];
     }
   }
   out.card = false;

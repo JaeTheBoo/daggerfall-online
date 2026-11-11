@@ -31,10 +31,17 @@ export const SPRINT_DIP = 70;
  * @param {any} art
  */
 export function sprintArt(art) {
-  const s = art?.sprint;
-  if (!s) return null;
-  return { ...art, records: [s.record, s.record], anchor: s.anchor, unionBox: s.unionBox, native: s.native, pose: s.pose,
-    muzzle: null };
+  const sprint = art?.sprint;
+  if (!sprint) return null;
+  return {
+    ...art,
+    records: [sprint.record, sprint.record],
+    anchor: sprint.anchor,
+    unionBox: sprint.unionBox,
+    native: sprint.native,
+    pose: sprint.pose,
+    muzzle: null,
+  };
 }
 
 /** The stride's frame at `phase` (radians, a whole stride 2 pi) of `n`. @param {number} phase @param {number} n */
@@ -45,7 +52,7 @@ export const sprintFrameAt = (phase, n) => {
 
 /** The sprint's clock: its weight (0 the gun's own hold, 1 the carry) and the stride's phase. */
 export function createGunSprint() {
-  const st = { w: 0, phase: 0 };
+  const clock = { w: 0, phase: 0 };
   return {
     /**
      * One frame: the carry comes up while `running` on the `grounded` body with the gun `idle`, and goes down else.
@@ -53,24 +60,26 @@ export function createGunSprint() {
      */
     step(dt, { running = false, grounded = true, idle = true, phase = null } = {}) {
       const want = running && grounded && idle;
-      const d = Math.max(0, Math.min(0.1, dt || 0)) * SPRINT_EASE;
-      st.w = Math.max(0, Math.min(1, st.w + (want ? d : -d)));
-      if (Number.isFinite(phase)) st.phase = /** @type {number} */ (phase);
+      const easeStep = Math.max(0, Math.min(0.1, dt || 0)) * SPRINT_EASE;
+      clock.w = Math.max(0, Math.min(1, clock.w + (want ? easeStep : -easeStep)));
+      if (Number.isFinite(phase)) clock.phase = /** @type {number} */ (phase);
     },
-    get weight() { return st.w; },
+    get weight() {
+      return clock.w;
+    },
     /**
      * What to draw this frame: the carry's art and frame once it is past halfway up, else null (the gun's own); and
      * how far to dip it, design pixels - the most at the swap, none at either end.
      * @param {any} art
      */
     shot(art) {
-      const carry = st.w >= 0.5 ? sprintArt(art) : null;
-      const dip = art?.sprint ? SPRINT_DIP * (1 - Math.abs(2 * st.w - 1)) : 0;
-      return { carry, frame: carry ? sprintFrameAt(st.phase, carry.records[0].frames.length) : 0, dip };
+      const carry = clock.w >= 0.5 ? sprintArt(art) : null;
+      const dip = art?.sprint ? SPRINT_DIP * (1 - Math.abs(2 * clock.w - 1)) : 0;
+      return { carry, frame: carry ? sprintFrameAt(clock.phase, carry.records[0].frames.length) : 0, dip };
     },
     reset() {
-      st.w = 0;
-      st.phase = 0;
+      clock.w = 0;
+      clock.phase = 0;
     },
   };
 }
@@ -81,31 +90,53 @@ export function createGunSprint() {
  * @param {{ gilded?: boolean, tint?: ((img: any) => any) | null, key?: string, hand?: string | null,
  *   handDye?: number | null, palette?: any, ask?: any, fetch?: ((file: string) => Promise<Uint8Array>) | null,
  *   decode?: (bytes: Uint8Array) => Promise<any> }} [opts] */
-export async function loadGunSprint(renderer, kind, { gilded = false, tint = null, key = '', hand = null, handDye = null,
-  palette = null, ask = undefined, fetch: fetchStrip = null, decode = decodePng } = {}) {
-  const S = SPRINT_STRIPS[kind];
-  const forged = await forgeGunStrip(kind, S, { gilded, hand, handDye, palette, ask, record: 1 });
+export async function loadGunSprint(
+  renderer,
+  kind,
+  {
+    gilded = false,
+    tint = null,
+    key = '',
+    hand = null,
+    handDye = null,
+    palette = null,
+    ask = undefined,
+    fetch: fetchStrip = null,
+    decode = decodePng,
+  } = {},
+) {
+  const spec = SPRINT_STRIPS[kind];
+  const forged = await forgeGunStrip(kind, spec, { gilded, hand, handDye, palette, ask, record: 1 });
   let strip = forged;
   if (!strip) {
-    const file = `art/${S.file}`;
+    const file = `art/${spec.file}`;
     try {
-      const bytes = fetchStrip ? await fetchStrip(file) : await (async () => {
-        const r = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href);
-        if (!r.ok) throw new Error(`${file}: ${r.status}`);
-        return new Uint8Array(await r.arrayBuffer());
-      })();
+      const bytes = fetchStrip
+        ? await fetchStrip(file)
+        : await (async () => {
+            const response = await fetch(
+              new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href,
+            );
+            if (!response.ok) throw new Error(`${file}: ${response.status}`);
+            return new Uint8Array(await response.arrayBuffer());
+          })();
       strip = await decode(bytes);
     } catch {
-      return null;   // no sprint drawn yet: the gun keeps its own hold at a run
+      return null; // no sprint drawn yet: the gun keeps its own hold at a run
     }
   }
-  if (!strip?.data || strip.width !== S.frames * S.cellW || strip.height !== S.cellH) return null;
-  const frames = Array.from({ length: S.frames }, (_, i) => {
-    const c = cropImage(strip, stripCellRect(i, /** @type {any} */ (S)));
-    hardenAlpha(c, 128);
-    return renderer.uploadTexture('img', `${kind}:sprint${key}:${i}`, toScreenOrder(tint ? tint(c) : c));
+  if (!strip?.data || strip.width !== spec.frames * spec.cellW || strip.height !== spec.cellH) return null;
+  const frames = Array.from({ length: spec.frames }, (_, i) => {
+    const cell = cropImage(strip, stripCellRect(i, /** @type {any} */ (spec)));
+    hardenAlpha(cell, 128);
+    return renderer.uploadTexture('img', `${kind}:sprint${key}:${i}`, toScreenOrder(tint ? tint(cell) : cell));
   });
-  const canvas = { x: 0, y: 0, w: S.cellW, h: S.cellH };
-  return { record: { width: S.cellW, height: S.cellH, frames }, anchor: canvas, unionBox: { ...canvas },
-    native: { w: S.cellW, h: S.cellH }, pose: { widthPct: S.cellW / 320, raise: SPRINT_RAISE, offset: 0 } };
+  const canvas = { x: 0, y: 0, w: spec.cellW, h: spec.cellH };
+  return {
+    record: { width: spec.cellW, height: spec.cellH, frames },
+    anchor: canvas,
+    unionBox: { ...canvas },
+    native: { w: spec.cellW, h: spec.cellH },
+    pose: { widthPct: spec.cellW / 320, raise: SPRINT_RAISE, offset: 0 },
+  };
 }

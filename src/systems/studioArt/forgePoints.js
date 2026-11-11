@@ -21,7 +21,7 @@ const asked = {};
 const readTable = (/** @type {string} */ body) => {
   if (LOCAL_BUILD) {
     const url = body === 'female' ? new URL('./forgePoints-female.json', import.meta.url) : new URL('./forgePoints-male.json', import.meta.url);
-    return fetch(url).then((r) => (r.ok ? r.json() : null));
+    return fetch(url).then((response) => (response.ok ? response.json() : null));
   }
   return body === 'female'
     ? import('./forgePoints-female.json', { with: { type: 'json' } })

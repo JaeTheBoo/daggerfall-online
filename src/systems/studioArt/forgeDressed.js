@@ -15,7 +15,7 @@ import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
 import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, LAYER_DIR, AT_REST } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
-import { forgeGunLayerOf, gunHoldOf, gunLook, offAnims } from './forgeGuns.js';
+import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
 
@@ -58,7 +58,7 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
   if (!look) return null;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const right = slots?.[EQUIP_SLOTS.RightHand] ?? null, left = slots?.[EQUIP_SLOTS.LeftHand] ?? null;
-  const hold = gunHoldOf(right, left);
+  const hold = forgeGunHoldOf(right, left);
   const worn = wornLook(slots, drawn, true, hold === 'brace');
   /** @type {any} */
   const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: look.own };

@@ -1411,7 +1411,7 @@
   {
     "name": "SHADOWCLOAK-the-pose-reads-no-arms",
     "file": "src/render/auraRing.js",
-    "old": "if (s && e && w) { out.set(s, at); out.set(e, at + 3); out.set(w, at + 6); } else out.fill(0, at, at + 9);",
+    "old": "if (shoulder && elbow && wrist) { out.set(shoulder, at); out.set(elbow, at + 3); out.set(wrist, at + 6); } else out.fill(0, at, at + 9);",
     "new": "out.fill(0, at, at + 9);",
     "tests": [
       "test/net/shadowcloak.test.js"

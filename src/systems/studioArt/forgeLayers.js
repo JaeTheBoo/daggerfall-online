@@ -98,7 +98,7 @@ export function beastOf(look, anim, looks = LOOKS) {
 export function beastBodyOf(look, drawn) {
   if (!look.race || !drawn[`body_${look.race}`]) return 'body';
   const helmed = `body_${look.race}_helmed`;
-  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ g) => SHADED_FACE.test(g)) ? helmed : `body_${look.race}`;
+  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ gear) => SHADED_FACE.test(gear)) ? helmed : `body_${look.race}`;
 }
 
 /** The layers a look stacks in `anim`: the bare body (a beast race's own, `beastOf`, where the body draws it), its hair

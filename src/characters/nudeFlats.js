@@ -86,6 +86,6 @@ export const isNudeFlat = (archive, record) => Object.hasOwn(NUDE_FLAT_STAND_INS
  *  where the studio holds their look (forgePeopleIds.js), always clothed. */
 export function drawnFlat(archive, record, show = null, who = null) {
   const s = NUDE_FLAT_STAND_INS[`${archive}_${record}`];
-  const [a, r] = s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];
-  return forgedPerson(who, archive, record) ?? [a, r];
+  const [drawnArchive, drawnRecord] = s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];
+  return forgedPerson(who, archive, record) ?? [drawnArchive, drawnRecord];
 }

@@ -106,15 +106,15 @@ const FOLK_FORGE = Object.freeze({ Breton: 'breton', Redguard: 'redguard', Nord:
   HighElf: 'highelf', WoodElf: 'woodelf', Khajiit: 'khajiit', Argonian: 'argonian', Imperial: 'breton' });
 
 /** A pose's frames as the record's `frames`, spread evenly: null where they are one to one. @param {number} frames @param {number} n */
-export function keysOf(frames, n) {
+export function standingKeysOf(frames, n) {
   if (frames === n) return null;
   return Array.from({ length: frames }, (_, i) => Math.min(n - 1, Math.floor((i * n) / frames)));
 }
 
-function mix(h) {
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return (h ^ (h >>> 16)) >>> 0;
+function mix(hash) {
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
 }
 const pick = (/** @type {any[]} */ list, /** @type {number} */ seed) => list[(seed >>> 0) % list.length];
 
@@ -153,16 +153,16 @@ export function standingKind(who) {
 
 /** A role's outfit for a sex, by seed, as equip-table slots. @param {string} role @param {boolean} female @param {number} seed */
 export function outfitSlots(role, female, seed) {
-  const o = OUTFITS[role] ?? OUTFITS.commoner;
-  const clothes = pick(female ? o.female : o.male, seed);
-  const dye = pick(o.dyes, mix(seed ^ 0xd7e));
+  const outfit = OUTFITS[role] ?? OUTFITS.commoner;
+  const clothes = pick(female ? outfit.female : outfit.male, seed);
+  const dye = pick(outfit.dyes, mix(seed ^ 0xd7e));
   /** @type {any[]} */
   const slots = [];
   for (const [slot, [templateIndex, variant]] of Object.entries(clothes))
     slots[SLOT[/** @type {keyof typeof SLOT} */ (slot)]] = { templateIndex, variant, dye };
-  const material = o.metals ? pick(o.metals, mix(seed ^ 0x3e7)) : null;
-  for (const templateIndex of o.pieces ?? []) {
-    slots[ARMOUR_SLOT[templateIndex]] = o.set ? { templateIndex, set: o.set } : { templateIndex, material };
+  const material = outfit.metals ? pick(outfit.metals, mix(seed ^ 0x3e7)) : null;
+  for (const templateIndex of outfit.pieces ?? []) {
+    slots[ARMOUR_SLOT[templateIndex]] = outfit.set ? { templateIndex, set: outfit.set } : { templateIndex, material };
   }
   return slots;
 }
@@ -176,17 +176,17 @@ export function standingLook(kind, rec, looks = LOOKS) {
   const female = kind.female;
   const body = kind.child ? (female ? 'girl' : 'boy') : female ? 'female' : 'male';
   const drawn = looks.bodies?.[body]?.layers ?? looks.bodies?.[female ? 'female' : 'male']?.layers ?? {};
-  const o = OUTFITS[kind.role] ?? OUTFITS.commoner;
+  const outfit = OUTFITS[kind.role] ?? OUTFITS.commoner;
   const own = rec?.[1] ?? null;
-  const pose = own && !ARMED.has(kind.role) ? own : o.held?.[0]?.startsWith('staff_') ? 'idle_staff' : 'idle';
+  const pose = own && !ARMED.has(kind.role) ? own : outfit.held?.[0]?.startsWith('staff_') ? 'idle_staff' : 'idle';
   const anim = POSE_ANIM[/** @type {keyof typeof POSE_ANIM} */ (pose)] ?? pose;
   const { gear, dyes } = wornLook(outfitSlots(kind.role, female, kind.seed), drawn);
-  const props = (POSE_PROPS[/** @type {keyof typeof POSE_PROPS} */ (pose)] ?? []).map((p) => `prop_${p}`);
+  const props = (POSE_PROPS[/** @type {keyof typeof POSE_PROPS} */ (pose)] ?? []).map((prop) => `prop_${prop}`);
   const held = POSE_PLAYS[/** @type {keyof typeof POSE_PLAYS} */ (pose)]
-    ?? (pose === 'idle' || pose === 'idle_staff' ? (o.held ? pick(o.held, mix(kind.seed ^ 0x4e1d)) : null) : null);
+    ?? (pose === 'idle' || pose === 'idle_staff' ? (outfit.held ? pick(outfit.held, mix(kind.seed ^ 0x4e1d)) : null) : null);
   const frames = rec?.[0] ?? 1;
   return { body, race: kind.race, gear: [...gear, ...props], dyes, weapon: held, records: [], own: [], anim, frames,
-    keys: keysOf(frames, POSE_FRAMES[/** @type {keyof typeof POSE_FRAMES} */ (anim)] ?? 1) };
+    keys: standingKeysOf(frames, POSE_FRAMES[/** @type {keyof typeof POSE_FRAMES} */ (anim)] ?? 1) };
 }
 
 /** Whether the studio holds every strip a look stacks in its pose, a beast's own body among them.
@@ -195,7 +195,7 @@ export function standingWhole(look, listed, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const own = beastBodyOf(look, drawn);
   if ((look.race === 'khajiit' || look.race === 'argonian') && !drawn[own]?.includes(look.anim)) return false;
-  if (!look.gear.every((/** @type {string} */ g) => drawn[g]?.includes(look.anim))) return false;
+  if (!look.gear.every((/** @type {string} */ gear) => drawn[gear]?.includes(look.anim))) return false;
   return layersOf(look, look.anim, looks).every((layer) =>
     listed.has(layerPath(look.body, layer, look.anim)) && listed.has(layerPath(look.body, layer, look.anim, true)));
 }
@@ -230,13 +230,13 @@ export function standingArchive(look, { strips, register, looks = LOOKS }) {
 
 /**
  * The studio's door (forgePeopleIds.js setForgePeopleDoor): a placed person's forged picture, [archive, 0], or null to
- * keep Daggerfall's. @param {{ strips: any, register: (entries: any[]) => number }} io
+ * keep Daggerfall's. @param {{ strips: any, register: (entries: any[]) => number }} studio
  */
-export const standingDoor = (io, looks = LOOKS) => (/** @type {any} */ who, /** @type {number} */ archive, /** @type {number} */ record) => {
+export const standingDoor = (studio, looks = LOOKS) => (/** @type {any} */ who, /** @type {number} */ archive, /** @type {number} */ record) => {
   const kind = standingKind(who);
   if (!kind) return null;
   const rec = /** @type {any} */ (looks).people?.[archive]?.[record];
-  const at = standingArchive(standingLook(kind, rec, looks), { ...io, looks });
+  const at = standingArchive(standingLook(kind, rec, looks), { ...studio, looks });
   return at == null ? null : /** @type {[number, number]} */ ([at, 0]);
 };
 

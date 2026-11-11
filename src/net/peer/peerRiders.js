@@ -262,10 +262,10 @@ function figureLayer(art) {
     /** A walker in the forge's dress: the forge's points of the frame drawn ({ src, at }, as the class sprites' peerForge.js
      *  poseOf answers, its card's feet `at`), each figure its own copy - or null for any other figure. */
     forgePoseOf: (id) => {
-      const r = figs.get(id);
-      if (!r?.batch || r.form !== 'walker' || !r.size || !isForgeArchive(r.sprite?.archive)) return null;
-      const points = forgeFramePoints(r.sprite.archive, r.sprite.record, r.sprite.frame, r.size.w, !!r.mirror);
-      return points ? { src: Object.assign((r.forgeSrc ??= {}), points), at: r.batch.origin, feet: r.feetAt ?? r.batch.origin } : null;
+      const figure = figs.get(id);
+      if (!figure?.batch || figure.form !== 'walker' || !figure.size || !isForgeArchive(figure.sprite?.archive)) return null;
+      const points = forgeFramePoints(figure.sprite.archive, figure.sprite.record, figure.sprite.frame, figure.size.w, !!figure.mirror);
+      return points ? { src: Object.assign((figure.forgeSrc ??= {}), points), at: figure.batch.origin, feet: figure.feetAt ?? figure.batch.origin } : null;
     },
     batches: () => [...figs.values()].map((r) => r.batch).filter(Boolean),
     offsetAll(offset) {

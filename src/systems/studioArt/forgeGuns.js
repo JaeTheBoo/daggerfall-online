@@ -39,7 +39,7 @@ export function forgeGunLayerOf(item, left = false) {
 
 /** How the hands hold guns: the Thunderlock as a rifle, a Pistolet alone, or a Pistolet in each fist as a brace; null
  *  when the right hand holds no gun. @param {any} right @param {any} left */
-export function gunHoldOf(right, left) {
+export function forgeGunHoldOf(right, left) {
   const kind = GUN_KIND_OF_TEMPLATE[/** @type {number} */ (right?.templateIndex)];
   if (kind === 'thunderlock') return 'rifle';
   if (kind !== 'pistolet') return null;
@@ -87,7 +87,7 @@ export function gunLook(look, hold, right, left, looks, cellOf) {
     const frames = GUN_MOVE_FRAMES[/** @type {'gunready'} */ (anim)] ?? looks.bodies?.[look.body]?.anims?.[anim]?.frames ?? rec.frames;
     /** @type {any} */
     const moved = { ...rec, anim };
-    if (rec.frames !== frames || rec.keys) moved.keys = Array.from({ length: rec.frames }, (_, f) => Math.min(rec.keys?.[f] ?? f, frames - 1));
+    if (rec.frames !== frames || rec.keys) moved.keys = Array.from({ length: rec.frames }, (_, frame) => Math.min(rec.keys?.[frame] ?? frame, frames - 1));
     if (looks.bodies?.[look.body]?.anims?.[anim]) moved.grow = gunGrow(rec, cellOf(out, anim, looks), looks.grow?.[look.base]?.[record]);
     return moved;
   });

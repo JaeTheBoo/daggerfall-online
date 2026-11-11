@@ -38,7 +38,7 @@ function racesMean(own, skins) {
   if (skins === SKINS && mixes.has(own)) return mixes.get(own);
   const ramps = Object.values(own.races ?? {});
   const length = ramps[0]?.length ?? 0;
-  const mean = Array.from({ length }, (_, i) => [0, 1, 2].map((c) => ramps.reduce((t, r) => t + r[i][c], 0) / ramps.length));
+  const mean = Array.from({ length }, (_, i) => [0, 1, 2].map((channel) => ramps.reduce((total, ramp) => total + ramp[i][channel], 0) / ramps.length));
   if (skins === SKINS) mixes.set(own, mean);
   return mean;
 }
@@ -50,10 +50,10 @@ const TONE_SPAN = 12;
  *  times. */
 function raceTones(own, ramp, skins) {
   const mean = racesMean(own, skins);
-  const raw = ramp.map((colour, i) => [0, 1, 2].map((c) => colour[c] / Math.max(1, mean[i][c])));
+  const raw = ramp.map((colour, i) => [0, 1, 2].map((channel) => colour[channel] / Math.max(1, mean[i][channel])));
   return raw.map((_, i) => {
     const near = raw.slice(Math.max(0, i - TONE_SPAN), i + TONE_SPAN + 1);
-    return [0, 1, 2].map((c) => Math.max(1 / 3, Math.min(3, near.reduce((t, r) => t + r[c], 0) / near.length)));
+    return [0, 1, 2].map((channel) => Math.max(1 / 3, Math.min(3, near.reduce((total, rawTone) => total + rawTone[channel], 0) / near.length)));
   });
 }
 
@@ -88,7 +88,7 @@ export function raceSkinLut(body, race, view, skins = SKINS) {
       at = i + (span > 0 ? (b - lum[i]) / span : 0);
     }
     const base = along(skin, at), tone = toneAt(at);
-    let colour = base.map((value, c) => value * scale * tone[c]);
+    let colour = base.map((value, channel) => value * scale * tone[channel]);
     // never darker than the texel below it: the palette leaves runs of shares at one light in different hues
     const floor = b ? sum3(lut.subarray(b * 3 - 3, b * 3)) : 0, got = sum3(colour);
     if (got < floor && got > 0) colour = colour.map((value) => value * (floor / got));

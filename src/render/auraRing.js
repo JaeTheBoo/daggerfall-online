@@ -3733,8 +3733,8 @@ export function auraCapePose(bones, out = null) {
  *  joint missing all zero: the cloth passes over no arm there. Pure but for `out`. */
 function cloakArms(out, ...joints) {
   for (let side = 0; side < 2; side++) {
-    const [s, e, w] = joints.slice(side * 3, side * 3 + 3), at = side * 9;
-    if (s && e && w) { out.set(s, at); out.set(e, at + 3); out.set(w, at + 6); } else out.fill(0, at, at + 9);
+    const [shoulder, elbow, wrist] = joints.slice(side * 3, side * 3 + 3), at = side * 9;
+    if (shoulder && elbow && wrist) { out.set(shoulder, at); out.set(elbow, at + 3); out.set(wrist, at + 6); } else out.fill(0, at, at + 9);
   }
   return out;
 }
@@ -3795,7 +3795,7 @@ export function auraForgeBones(src, rays = null) {
     const b = forgeBodyPoint(src, k, partner, [0, 0, 0]);
     return rays ? forgeOnRay(b, rays.feet, rays.yaw, rays.eye, rays.fwd) : b;
   };
-  const neck = at(2), pelvis = at(4), spine = neck.map((v, i) => pelvis[i] + (v - pelvis[i]) * FORGE_SPINE_AT);
+  const neck = at(2), pelvis = at(4), spine = neck.map((neckCoord, i) => pelvis[i] + (neckCoord - pelvis[i]) * FORGE_SPINE_AT);
   return {
     'bip01 l upperarm': at(5, 6), 'bip01 r upperarm': at(6, 5), 'bip01 neck': neck, 'bip01 head': at(0),
     'bip01 spine2': spine, 'bip01 l calf': at(13, 14), 'bip01 r calf': at(14, 13), sunk: false,

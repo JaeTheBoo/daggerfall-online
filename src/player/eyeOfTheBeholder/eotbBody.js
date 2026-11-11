@@ -327,9 +327,9 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   /** The forge's points of the frame drawn, `wide` metres across with its card's feet `at` and the `feet` its facing is
    *  read about, where my sprite wears the forge's dress: what is worn on it stands on the body the forge drew
    *  (scenes/auraHost.js). Null for any other. */
-  const forgeOf = (/** @type {any} */ s, /** @type {number} */ wide, /** @type {number[]} */ at, /** @type {number[]} */ feet) => {
-    if (!isForgeArchive(s?.archive)) return null;
-    const points = forgeFramePoints(s.archive, s.record, s.frame, wide, !!s.mirror);
+  const forgeOf = (/** @type {any} */ sprite, /** @type {number} */ wide, /** @type {number[]} */ at, /** @type {number[]} */ feet) => {
+    if (!isForgeArchive(sprite?.archive)) return null;
+    const points = forgeFramePoints(sprite.archive, sprite.record, sprite.frame, wide, !!sprite.mirror);
     return points ? { src: Object.assign(forgeSrc, points), at, feet: [feet[0], feet[1], feet[2]] } : null;
   };
   let facingDrawn = null;   // SPRITE-FACE: the frame last drawn's facing, as an aura reads it - { yaw, turn } (facing(), below)
