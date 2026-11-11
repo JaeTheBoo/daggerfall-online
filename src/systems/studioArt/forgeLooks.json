@@ -1735,6 +1735,105 @@
        46,
        111
       ]
+     },
+     "guard": {
+      "cell": [
+       67,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "gunready": {
+      "cell": [
+       59,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       67,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       110
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       63,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       111
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       63,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       111
+      ]
+     },
+     "pistolshot": {
+      "cell": [
+       89,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       110
+      ]
+     },
+     "slash": {
+      "cell": [
+       75,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       37,
+       111
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       67,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       73,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       36,
+       109
+      ]
      }
     },
     "bow_long_daedric": {
@@ -2207,6 +2306,28 @@
       "root": [
        31,
        111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       70,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       110
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       74,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       36,
+       109
       ]
      }
     },
@@ -4412,7 +4533,21 @@
      "parry",
      "warcry",
      "breathe",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
      "bracewalk",
      "braceshot"
@@ -4826,7 +4961,21 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
      "bracewalk",
      "braceshot"
@@ -5862,7 +6011,21 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
      "bracewalk",
      "braceshot"
@@ -6006,7 +6169,21 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
      "bracewalk",
      "braceshot"
@@ -6736,7 +6913,21 @@
      "parry",
      "warcry",
      "breathe",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
      "bracewalk",
      "braceshot"
@@ -7307,7 +7498,21 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
      "bracewalk",
      "braceshot"
@@ -7860,7 +8065,21 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
      "bracewalk",
      "braceshot"
@@ -10672,6 +10891,74 @@
       ]
      }
     },
+    "dagger_dwarven": {
+     "guard": {
+      "cell": [
+       70,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       108
+      ]
+     },
+     "march": {
+      "cell": [
+       71,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       109
+      ]
+     },
+     "slash": {
+      "cell": [
+       89,
+       133
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       129
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       71,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       108
+      ]
+     },
+     "twinmarch": {
+      "cell": [
+       74,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       39,
+       109
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       88,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       111
+      ]
+     }
+    },
     "dagger_silver": {
      "chop": {
       "cell": [
@@ -10839,6 +11126,28 @@
        36,
        108
       ]
+     },
+     "twinmarch": {
+      "cell": [
+       93,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       109
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       88,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       110
+      ]
      }
     },
     "flail_adamantium": {
@@ -11002,6 +11311,30 @@
       "root": [
        33,
        108
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       76,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       37,
+       110
+      ]
+     }
+    },
+    "pistolet_l": {
+     "braceshot": {
+      "cell": [
+       120,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       71,
+       118
       ]
      }
     },
@@ -11768,6 +12101,100 @@
       "root": [
        70,
        119
+      ]
+     }
+    },
+    "shield_round_daedric": {
+     "block": {
+      "cell": [
+       80,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       41,
+       111
+      ]
+     },
+     "guard": {
+      "cell": [
+       73,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       108
+      ]
+     },
+     "march": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       109
+      ]
+     },
+     "slash": {
+      "cell": [
+       78,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       39,
+       112
+      ]
+     }
+    },
+    "shield_round_mithril": {
+     "block": {
+      "cell": [
+       78,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       109
+      ]
+     },
+     "guard": {
+      "cell": [
+       72,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       108
+      ]
+     }
+    },
+    "shield_round_steel": {
+     "block": {
+      "cell": [
+       78,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       109
+      ]
+     },
+     "guard": {
+      "cell": [
+       72,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       108
       ]
      }
     },
@@ -12760,6 +13187,74 @@
       "root": [
        33,
        108
+      ]
+     },
+     "twinmarch": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       75,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       37,
+       110
+      ]
+     }
+    },
+    "thunderlock_gilded": {
+     "gunready": {
+      "cell": [
+       66,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       110
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       78,
+       110
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       108
+      ]
+     },
+     "gunshot": {
+      "cell": [
+       127,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       118
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       72,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       109
       ]
      }
     },
@@ -13772,6 +14267,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -14209,7 +14706,14 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "dagger_ebony": [
      "walk",
@@ -14310,6 +14814,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -14414,6 +14920,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -14915,6 +15423,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -15700,6 +16210,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -15875,9 +16387,27 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "open_tunic": [
      "walk",
@@ -16083,6 +16613,11 @@
      "idle",
      "bow"
     ],
+    "pistolet_l": [
+     "braceready",
+     "bracewalk",
+     "braceshot"
+    ],
     "plain_robes": [
      "walk",
      "attack_axe",
@@ -16270,6 +16805,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -16324,6 +16861,18 @@
      "attack_sword",
      "idle"
     ],
+    "scabbard_dagger_ebony_l": [
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
+    ],
     "scabbard_dagger_elven": [
      "walk",
      "attack_sword",
@@ -16333,6 +16882,18 @@
      "walk",
      "attack_sword",
      "idle"
+    ],
+    "scabbard_dagger_iron_l": [
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "scabbard_dagger_mithril": [
      "walk",
@@ -16548,6 +17109,24 @@
      "walk",
      "idle"
     ],
+    "shield_round_daedric": [
+     "guard",
+     "march",
+     "slash",
+     "block"
+    ],
+    "shield_round_mithril": [
+     "guard",
+     "march",
+     "slash",
+     "block"
+    ],
+    "shield_round_steel": [
+     "guard",
+     "march",
+     "slash",
+     "block"
+    ],
     "shirt_long_deep": [
      "walk",
      "attack_axe",
@@ -16656,6 +17235,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -16942,6 +17523,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -17129,6 +17712,8 @@
      "slash",
      "block",
      "twinguard",
+     "twinmarch",
+     "twinslash",
      "horseidle",
      "horsewalk",
      "horsegallop",
@@ -17155,6 +17740,12 @@
     ],
     "tambourine": [
      "play_tambourine"
+    ],
+    "thunderlock_gilded": [
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload"
     ],
     "tights": [
      "walk",
@@ -17930,6 +18521,9 @@
   "sheath_staff_orcish",
   "sheath_staff_silver",
   "sheath_staff_steel",
+  "shield_round_daedric",
+  "shield_round_mithril",
+  "shield_round_steel",
   "shirt_long_deep",
   "shirt_long_long_hem",
   "shirt_long_round",
@@ -36891,6 +37485,9 @@
   "sheath_staff_orcish",
   "sheath_staff_silver",
   "sheath_staff_steel",
+  "shield_round_daedric",
+  "shield_round_mithril",
+  "shield_round_steel",
   "staff_adamantium",
   "staff_daedric",
   "staff_dwarven",
@@ -37135,8 +37732,10 @@
   "scabbard_dagger_daedric_l": 0.066,
   "scabbard_dagger_dwarven": 0.066,
   "scabbard_dagger_ebony": 0.066,
+  "scabbard_dagger_ebony_l": 0.066,
   "scabbard_dagger_elven": 0.066,
   "scabbard_dagger_iron": 0.066,
+  "scabbard_dagger_iron_l": 0.066,
   "scabbard_dagger_mithril": 0.066,
   "scabbard_dagger_orcish": 0.066,
   "scabbard_dagger_silver": 0.066,
@@ -38130,8 +38729,10 @@
   "scabbard_dagger_daedric_l": 0.2,
   "scabbard_dagger_dwarven": 0.2,
   "scabbard_dagger_ebony": 0.2,
+  "scabbard_dagger_ebony_l": 0.2,
   "scabbard_dagger_elven": 0.2,
   "scabbard_dagger_iron": 0.2,
+  "scabbard_dagger_iron_l": 0.2,
   "scabbard_dagger_mithril": 0.2,
   "scabbard_dagger_orcish": 0.2,
   "scabbard_dagger_silver": 0.2,
