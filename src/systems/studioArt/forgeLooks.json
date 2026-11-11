@@ -1292,6 +1292,17 @@
        134
       ]
      },
+     "block": {
+      "cell": [
+       85,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       108
+      ]
+     },
      "bow": {
       "cell": [
        121,
@@ -1301,6 +1312,39 @@
       "root": [
        60,
        134
+      ]
+     },
+     "braceready": {
+      "cell": [
+       81,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       111
+      ]
+     },
+     "braceshot": {
+      "cell": [
+       97,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       46,
+       111
+      ]
+     },
+     "bracewalk": {
+      "cell": [
+       85,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
       ]
      },
      "breathe": {
@@ -1334,6 +1378,61 @@
       "root": [
        154,
        37
+      ]
+     },
+     "guard": {
+      "cell": [
+       83,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "gunready": {
+      "cell": [
+       80,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       84,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       111
+      ]
+     },
+     "gunshot": {
+      "cell": [
+       96,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       46,
+       110
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       85,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
       ]
      },
      "hurt": {
@@ -1380,6 +1479,17 @@
        131
       ]
      },
+     "march": {
+      "cell": [
+       85,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
      "parry": {
       "cell": [
        109,
@@ -1389,6 +1499,50 @@
       "root": [
        48,
        106
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       82,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       111
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       82,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       111
+      ]
+     },
+     "pistolshot": {
+      "cell": [
+       94,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       110
+      ]
+     },
+     "pistolwalk": {
+      "cell": [
+       86,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       110
       ]
      },
      "play_flute": {
@@ -1435,6 +1589,17 @@
        118
       ]
      },
+     "slash": {
+      "cell": [
+       87,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       37,
+       111
+      ]
+     },
      "spell": {
       "cell": [
        171,
@@ -1444,6 +1609,39 @@
       "root": [
        85,
        156
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       83,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "twinmarch": {
+      "cell": [
+       85,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       86,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       36,
+       109
       ]
      },
      "walk": {
@@ -5015,7 +5213,25 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "body_khajiit": [
      "walk",
@@ -7973,15 +8189,33 @@
     "pauldrons_orcish": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "pauldrons_silver": [
      "walk",
