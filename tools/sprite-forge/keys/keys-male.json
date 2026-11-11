@@ -3903,6 +3903,7 @@
  "pauldrons_mithril_twinslash": {"key":"234cf738d41143bd5142780d","cell":[[75,114],[37,110]]},
  "pauldrons_orcish_attack_axe": {"key":"ebef0addcb633bc6577a001a","cell":[[161,147],[80,144]]},
  "pauldrons_orcish_attack_staff": {"key":"46b5b3272ed21e510b65a921","cell":[[181,157],[90,153]]},
+ "pauldrons_orcish_attack_sword": {"key":"620be2fec27bbc30736992c1","cell":[[171,136],[85,132]]},
  "pauldrons_orcish_block": {"key":"0a1e0e0918d642012a7fb415","cell":[[77,111],[38,107]]},
  "pauldrons_orcish_braceready": {"key":"16f169ca70470d38b76685a2","cell":[[63,112],[31,110]]},
  "pauldrons_orcish_braceshot": {"key":"543dc324a0be1ca0a5c536b7","cell":[[97,112],[48,110]]},

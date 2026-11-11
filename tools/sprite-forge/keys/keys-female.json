@@ -4452,6 +4452,7 @@
  "pauldrons_iron_pistolreload": {"key":"f6803d28ed5c03400cd9d300","cell":[[63,113],[31,111]]},
  "pauldrons_iron_pistolshot": {"key":"1ed5174802f2cda802e84756","cell":[[89,113],[44,110]]},
  "pauldrons_iron_pistolwalk": {"key":"c6b0d4ed78def58e45059d1f","cell":[[71,115],[35,110]]},
+ "pauldrons_iron_play_flute": {"key":"61907cf2bc887527793a5c4a","cell":[[83,120],[41,118]]},
  "pauldrons_iron_slash": {"key":"7dd45142c016bf1d1f12e2ea","cell":[[75,115],[37,111]]},
  "pauldrons_iron_twinguard": {"key":"5ddd8bdd4bb30746d78917c6","cell":[[67,111],[33,108]]},
  "pauldrons_iron_twinmarch": {"key":"973a21f4b0aeee1773268c4b","cell":[[69,115],[34,110]]},
