@@ -8,8 +8,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
-  CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, LANDSCAPE_HOLD_TIME,
-  INTRO_BAR_SECONDS, INTRO_NARRATION, INTRO_KEYS, introCameraAt, introFrameAt, introSunAt, introAtmosphereAt, introNarrationOpacity,
+  CLOUD_REVEAL_TIME, FLASH_END_TIME, CREST_TIME, PAN_TIME, DISTRICTS_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME,
+  LANDSCAPE_HOLD_TIME, INTRO_BAR_SECONDS, INTRO_NARRATION, INTRO_KEYS, introCameraAt, introFrameAt, introSunAt, introAtmosphereAt, introNarrationOpacity,
 } from '../../src/ui/intro/introCue.js';
 import {
   buildIntroLandmarks, buildIntroBuildings, buildIntroTrees, buildIntroGround, introCityTransfers, buildIntroCity, introArena,
@@ -34,20 +34,27 @@ const RELIEF = decodeRelief(RELIEF_DATA);
 const SET = decodeSet(new Uint8Array(gunzipSync(readFileSync(new URL('../../src/assets/intro/imperialSet.bin', import.meta.url)))));
 const ARENA_BIN = new Uint8Array(readFileSync(new URL('../../vendor/daggerfall-arena/Models/864102.bin', import.meta.url)));
 
-test('INTRO5: the film is cut on the recording’s own downbeats - bars 7, 12, 16, 20, 23 and 25, each a decoded sample', () => {
-  assert.equal(CLOUD_REVEAL_TIME, 178048 / 12000);
-  assert.equal(CREST_TIME, 305024 / 12000);
-  assert.equal(DISTRICTS_TIME, 406656 / 12000);
-  assert.equal(ASCENT_TIME, 508288 / 12000);
-  assert.equal(MAP_TIME, 584576 / 12000);
-  assert.equal(TITLE_IMPACT_TIME, 635392 / 12000);
-  for (const [at, bars] of [[CREST_TIME, 5], [DISTRICTS_TIME, 9], [ASCENT_TIME, 13], [MAP_TIME, 16], [TITLE_IMPACT_TIME, 18]]) {
-    assert.ok(Math.abs((at - CLOUD_REVEAL_TIME) / bars - INTRO_BAR_SECONDS) < 0.006, `${at} is ${bars} bars of ${INTRO_BAR_SECONDS} s after the theme enters`);
+test('INTRO5: the film is cut on the owner’s phrase marks - bars 9, 17, 25 and 33 - and on the bar grid between them: the crest on bar 15, the dive on bar 21, the map’s words on bar 30; the white flash gone as the theme enters, the crown held to the pan', () => {
+  assert.deepEqual([FLASH_END_TIME, PAN_TIME, ASCENT_TIME, TITLE_IMPACT_TIME], [16.941, 33.882, 50.824, 67.765]);
+  assert.equal(INTRO_BAR_SECONDS, 16.941 / 8);
+  for (const [at, bars] of [[FLASH_END_TIME, 8], [CREST_TIME, 14], [PAN_TIME, 16], [DISTRICTS_TIME, 20], [ASCENT_TIME, 24], [MAP_TIME, 29], [TITLE_IMPACT_TIME, 32]]) {
+    assert.ok(Math.abs(at - bars * INTRO_BAR_SECONDS) < 0.002, `${at} starts bar ${bars + 1}`);
   }
   assert.ok(Math.abs(INTRO_BAR_SECONDS - 4 * 60 / 113.33) < 0.001, '113.33 beats a minute, four to the bar');
+  // the mist's white flash: at its whitest as the mist breaks, gone on the theme's first beat
+  assert.ok(introFrameAt(CLOUD_REVEAL_TIME).cloud > 0.99);
+  assert.equal(introFrameAt(FLASH_END_TIME).cloud, 0);
   // the keyed shots change on those landmarks, and the camera is at rest before the mark moves
   const keyTimes = INTRO_KEYS.map((k) => k[0]);
-  for (const at of [CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(keyTimes.includes(at), `a key on ${at}`);
+  for (const at of [CLOUD_REVEAL_TIME, CREST_TIME, PAN_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(keyTimes.includes(at), `a key on ${at}`);
+  // held on the crown from the crest to the pan: at rest on both, never farther from the crest than the pan's place
+  const eye = (t) => introCameraAt(t).eye, apart = (a, b) => Math.hypot(...a.map((q, j) => q - b[j]));
+  const crest = eye(CREST_TIME), drift = apart(eye(PAN_TIME), crest);
+  assert.ok(drift > 5 && drift < 80, `a breath of drift (${drift.toFixed(1)} m)`);
+  for (let t = CREST_TIME; t <= PAN_TIME; t += 0.25) assert.ok(apart(eye(t), crest) <= drift + 1e-6, `held at ${t.toFixed(2)}`);
+  for (const at of [CREST_TIME, PAN_TIME]) assert.ok(apart(eye(at + 0.05), eye(at - 0.05)) < 1, `at rest on ${at}`);
+  assert.ok(apart(eye(PAN_TIME + 3), eye(PAN_TIME)) > 300, 'then across the city');
+  assert.equal(INTRO_NARRATION[4].start, ASCENT_TIME, 'the last line with the ascent from the coast');
   assert.ok(LANDSCAPE_HOLD_TIME < TITLE_ENTER_TIME - 0.5);
   assert.deepEqual(introCameraAt(TITLE_IMPACT_TIME + 5), introCameraAt(LANDSCAPE_HOLD_TIME));
 });
@@ -62,7 +69,7 @@ test('INTRO5: the narrator - five lines in the player’s language, one at a tim
     assert.ok(line.out - line.up >= 4.3, `${line.key} is up long enough to read`);
     assert.ok(line.text.length / (line.out - line.up) <= 21, `${line.key} reads at ${(line.text.length / (line.out - line.up)).toFixed(1)} characters a second`);
     if (i > 0) assert.ok(INTRO_NARRATION[i - 1].end <= line.start, 'no two lines at once');
-    for (const cut of [CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(!(line.start < cut && cut < line.end), `${line.key} does not run across the cut at ${cut}`);
+    for (const cut of [CLOUD_REVEAL_TIME, CREST_TIME, PAN_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(!(line.start < cut && cut < line.end), `${line.key} does not run across the cut at ${cut}`);
     assert.ok(line.end <= TITLE_ENTER_TIME, 'gone before the mark moves');
     assert.ok(line.out <= MAP_TIME, 'fading before the map’s words come up');
     const st = introFrameAt((line.up + line.out) / 2);
@@ -127,7 +134,7 @@ test('INTRO5: the morning - night over the dark opening, the sun up as the mist 
   assert.ok(introSunAt(CLOUD_REVEAL_TIME + 0.5).elevation > 0);
   let last = -Infinity;
   for (let t = 0; t <= LANDSCAPE_HOLD_TIME; t += 0.25) { const e = introSunAt(t).elevation; assert.ok(e >= last - 1e-12, `the sun never sinks (${t})`); last = e; }
-  const a0 = introAtmosphereAt(0), a1 = introAtmosphereAt(30), aEnd = introAtmosphereAt(LANDSCAPE_HOLD_TIME);
+  const a0 = introAtmosphereAt(0), a1 = introAtmosphereAt(PAN_TIME), aEnd = introAtmosphereAt(LANDSCAPE_HOLD_TIME);
   assert.equal(a0.night, 1); assert.equal(a1.night, 0);
   assert.ok(a0.mist > 0.95 && a1.mist < 0.15);
   assert.ok(Math.abs(Math.hypot(...a1.sun) - 1) < 1e-9);

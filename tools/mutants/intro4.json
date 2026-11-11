@@ -2,8 +2,8 @@
   {
     "name": "INTRO4-TITLE-OFF-ITS-BAR",
     "file": "src/ui/intro/introCue.js",
-    "old": "export const TITLE_IMPACT_TIME = 635392 / 12000;",
-    "new": "export const TITLE_IMPACT_TIME = 633000 / 12000;",
+    "old": "export const TITLE_IMPACT_TIME = 67.765;",
+    "new": "export const TITLE_IMPACT_TIME = 67.565;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "INTRO4-ASCENT-OFF-ITS-BAR",
     "file": "src/ui/intro/introCue.js",
-    "old": "export const ASCENT_TIME = 508288 / 12000;",
-    "new": "export const ASCENT_TIME = 509288 / 12000;",
+    "old": "export const ASCENT_TIME = 50.824;",
+    "new": "export const ASCENT_TIME = 50.904;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "INTRO4-TWO-LINES-AT-ONCE",
     "file": "src/ui/intro/introCue.js",
-    "old": "start: 26.35, up: 27.05",
-    "new": "start: 23.9, up: 27.05",
+    "old": "start: 34.81, up: 35.51",
+    "new": "start: 25.9, up: 35.51",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "INTRO4-INTO-THE-WALL",
     "file": "src/ui/intro/introCue.js",
-    "old": "[18.2, [-6950, 210, -100]",
-    "new": "[18.2, [-6950, 40, -100]",
+    "old": "[19.87, [-6950, 210, -100]",
+    "new": "[19.87, [-6950, 40, -100]",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "INTRO4-THE-WINDOWS-STAY-LIT",
     "file": "src/ui/intro/introCue.js",
-    "old": "    night: 1 - between(tt, 12.5, 26),",
-    "new": "    night: 1 - between(tt, 12.5, 32),",
+    "old": "    night: 1 - between(tt, CLOUD_REVEAL_TIME - 2.57, CREST_TIME + 0.58),",
+    "new": "    night: 1 - between(tt, CLOUD_REVEAL_TIME - 2.57, CREST_TIME + 6),",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -292,6 +292,42 @@
     "file": "src/ui/intro/introTamriel.js",
     "old": "    const own = namedWaters.find((water) => water.name === sea.name)?.at ?? sea.at;",
     "new": "    const own = sea.at;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-CROWN-NOT-HELD",
+    "file": "src/ui/intro/introCue.js",
+    "old": "    const still = K[k][4] === true;",
+    "new": "    const still = false;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-FLASH-PAST-THE-THEME",
+    "file": "src/ui/intro/introCue.js",
+    "old": "(1 - between(tt, CLOUD_REVEAL_TIME, FLASH_END_TIME))",
+    "new": "(1 - between(tt, CLOUD_REVEAL_TIME, FLASH_END_TIME + 0.3))",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-PAN-OFF-ITS-MARK",
+    "file": "src/ui/intro/introCue.js",
+    "old": "export const PAN_TIME = 33.882;",
+    "new": "export const PAN_TIME = 33.682;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-LAST-LINE-LATE",
+    "file": "src/ui/intro/introCue.js",
+    "old": "start: ASCENT_TIME, up: ASCENT_TIME + 0.7,",
+    "new": "start: ASCENT_TIME + 0.85, up: ASCENT_TIME + 1.55,",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]

@@ -16,13 +16,13 @@ test('INTRO5: the logo and the owner\u2019s recording are byte-exact, and the MP
   // The wordmark: its file cut to the paint it covers, then scaled to 1232 x 699.
   assert.equal(createHash('sha256').update(read('src/assets/branding/dfo-online.png')).digest('hex'), '14ef7beef2912014c3a12cdf6fa64f867fd6aeab4ec5345e209434704be5c654');
   // The owner's theme as supplied, every byte: the cue is measured off its decode.
-  assert.equal(createHash('sha256').update(read('src/assets/intro/theme.ogg')).digest('hex'), '9c3bbf737298c57ab493524c34002a161cb0a3a3875128439145b4c242a7a60b');
+  assert.equal(createHash('sha256').update(read('src/assets/intro/theme.ogg')).digest('hex'), '222cb0ce9e2a4988ff47b9161e01f065246bb3f891788e6034189b43aa55e456');
   // The MP3 a browser without Vorbis plays: the same recording, encoded once, titled by the product's name. A re-encode
   // moves the payload's hash, and tools/introAudioCheck.mjs holds its landmarks to the Ogg's.
   const track = read('src/assets/intro/theme.mp3');
-  assert.equal(createHash('sha256').update(track).digest('hex'), 'd9e86824cca8467a787ff47e9185f7bbbaf352782dfe5ea324e883cfccbc0158');
+  assert.equal(createHash('sha256').update(track).digest('hex'), '8d32a91f0e083148dce1758fb4fd307af6abf9e7a7f64a82cbf0b30fcfd09444');
   const tag = 10 + ((track[6] & 0x7f) << 21 | (track[7] & 0x7f) << 14 | (track[8] & 0x7f) << 7 | (track[9] & 0x7f));
-  assert.equal(createHash('sha256').update(track.subarray(tag)).digest('hex'), '8b8d2459c9d565563f6830e22db826bdb3f7d85779ca7f505847f98f743fbcc5');
+  assert.equal(createHash('sha256').update(track.subarray(tag)).digest('hex'), '8fed387e03b67404be8f2be570c99e5f8eb82cfc831f606e47c0f3e3e65d481f');
   const header = track.subarray(0, tag).toString('latin1');
   assert.ok(header.includes('DFO Online Main Theme'), 'the track titles itself by the product\u2019s name');
   // Spelled in parts, so this assertion is not itself a surface the brand sweep must clear.
@@ -35,11 +35,11 @@ test('INTRO5: the logo and the owner\u2019s recording are byte-exact, and the MP
   for (const name of ['Daggerfall', 'Interkarma', 'Nexus']) assert.ok(!ogg.includes(name), name);
 });
 
-test('INTRO5: the logo lands on bar 25\u2019s hit (decoded sample 635392 / 12000), out of the breath of bar 24, and one frame earlier it is still out in front', () => {
-  const measured = 635392 / 12000; // reproduced by tools/introAudioCheck.mjs, independently of the cue
-  assert.ok(measured > 52.9 && measured < 53.0, 'eighteen bars after the theme enters');
-  assert.ok(Math.abs(TITLE_IMPACT_TIME - measured) < 1e-6);
-  assert.ok(Math.abs(CREST_TIME - 305024 / 12000) < 1e-9, 'the crest is bar 12');
+test('INTRO5: the logo lands on the owner\u2019s fourth mark, the start of bar 33 (67.765 s), and one frame earlier it is still out in front', () => {
+  const measured = 67.765; // the owner's mark; tools/introAudioCheck.mjs finds the recording's onset there in both files
+  assert.ok(Math.abs(measured - 32 * 16.941 / 8) < 0.002, 'twenty-four bars after the theme enters');
+  assert.equal(TITLE_IMPACT_TIME, measured);
+  assert.ok(Math.abs(CREST_TIME - 14 * 16.941 / 8) < 1e-9, 'the crest is bar 15');
   const before = introTitleAt(measured - 1 / 60), at = introTitleAt(measured + 1e-8);
   assert.ok(before.scale < 0.95 && before.opacity > 0.9, 'still arriving, and already legible');
   assert.equal(at.scale, 1); assert.equal(at.blur, 0); assert.equal(at.opacity, 1);
@@ -78,7 +78,7 @@ test('INTRO2b: the camera is already at rest before the logo starts moving, so t
 });
 
 test('INTRO2: the final title never auto-dismisses, including after the entire recording loops', () => {
-  for (const time of [TITLE_READY_TIME + 1, 60, 165, 600]) {
+  for (const time of [TITLE_READY_TIME + 1, 120, 165, 600]) {
     const st = introFrameAt(time);
     assert.equal(st.title.opacity, 1); assert.equal(st.title.y, 0);
     assert.equal(st.ready, true); assert.equal(st.prompt, 1);

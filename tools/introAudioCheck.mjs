@@ -1,19 +1,17 @@
 // Decode the ACTUAL shipped recordings and measure their onsets, independently of
 // the cue sheet. No mux correction is allowed to manufacture a passing result.
 // Both recordings are measured: the Ogg master and the MP3 a browser without
-// Vorbis plays. Each landmark must sit within a millisecond of the cue in both.
+// Vorbis plays. The cue is the owner's bar grid: each phrase mark and the map's hit
+// must have the recording's onset within ONSET_MS after or before it, and the MP3's
+// every onset must sit within a millisecond of the Ogg's (one recording, encoded once).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import {
-  TITLE_IMPACT_TIME,
-  CLOUD_REVEAL_TIME,
-  CREST_TIME,
-  DISTRICTS_TIME,
-  ASCENT_TIME,
-  MAP_TIME,
-} from '../src/ui/intro/introCue.js';
+import { TITLE_IMPACT_TIME, FLASH_END_TIME, PAN_TIME, ASCENT_TIME, MAP_TIME } from '../src/ui/intro/introCue.js';
+
+/** How far a mark may stand from its onset, ms: a soft attack peaks a little after the bar line it starts on. */
+const ONSET_MS = 60;
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tracks = [`${root}src/assets/intro/theme.ogg`, `${root}src/assets/intro/theme.mp3`];
@@ -53,8 +51,8 @@ function magnitude(samples, start) {
 function measure(track) {
   const bytes = execFileSync(
     'ffmpeg',
-    ['-v', 'error', '-i', track, '-t', '60', '-ac', '1', '-ar', String(rate), '-f', 'f32le', 'pipe:1'],
-    { maxBuffer: 8e6 },
+    ['-v', 'error', '-i', track, '-t', '72', '-ac', '1', '-ar', String(rate), '-f', 'f32le', 'pipe:1'],
+    { maxBuffer: 1e7 },
   );
   const pcm = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
   const count = 1 + Math.floor((pcm.length - size) / hop);
@@ -79,26 +77,11 @@ function measure(track) {
     }
     return { time: (peak * hop + size / 2) / rate, strength: normalized[peak], analysisSample: peak * hop + size / 2 };
   }
-  // The recording runs at 113.33 BPM, a bar 2.1177 s. The film is cut on the downbeats of six of its bars, each the
-  // peak of the flux inside a window of its bar: bar 7, where the theme enters (the mist breaks); bar 12, the crest;
-  // bar 16, the dive; bar 20, the ascent; bar 23, the map's words; and bar 25, the hit after the breath of bar 24,
-  // where the logo lands.
-  const landmarks = {
-    clouds: peakBetween(14.6, 15.05),
-    crest: peakBetween(25.18, 25.63),
-    districts: peakBetween(33.65, 34.1),
-    ascent: peakBetween(42.12, 42.57),
-    map: peakBetween(48.47, 48.92),
-    title: peakBetween(52.71, 53.16),
-  };
-  const cue = {
-    clouds: CLOUD_REVEAL_TIME,
-    crest: CREST_TIME,
-    districts: DISTRICTS_TIME,
-    ascent: ASCENT_TIME,
-    map: MAP_TIME,
-    title: TITLE_IMPACT_TIME,
-  };
+  // The recording runs at 113.33 BPM, a bar 16.941 / 8 s. The owner's four marks start bars 9, 17, 25 and 33: the
+  // theme's entry (the white flash gone), the pan, the ascent and the logo's landing; the map's words land on bar 30's hit.
+  // Each is the peak of the flux inside a window of a fifth of a second round its mark.
+  const cue = { flash: FLASH_END_TIME, pan: PAN_TIME, ascent: ASCENT_TIME, map: MAP_TIME, title: TITLE_IMPACT_TIME };
+  const landmarks = Object.fromEntries(Object.entries(cue).map(([k, v]) => [k, peakBetween(v - 0.1, v + 0.1)]));
   return {
     file: track.slice(root.length),
     sha256: createHash('sha256').update(readFileSync(track)).digest('hex'),
@@ -106,11 +89,17 @@ function measure(track) {
     errorsMs: Object.fromEntries(Object.entries(cue).map(([k, v]) => [k, (v - landmarks[k].time) * 1000])),
   };
 }
+const recordings = tracks.map(measure);
+const [ogg, mp3] = recordings;
 const report = {
   method: 'Positive spectral flux; Hann 1024; hop 128; mono 12000 Hz; local mean ±0.5 s; peak centre',
   resolutionMs: (hop / rate) * 1000,
-  recordings: tracks.map(measure),
+  onsetMs: ONSET_MS,
+  recordings,
+  mp3AgainstOggMs: Object.fromEntries(Object.keys(ogg.errorsMs).map((k) => [k, (mp3[k].time - ogg[k].time) * 1000])),
 };
 console.log(JSON.stringify(report, null, 2));
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(report, null, 2) + '\n');
-if (report.recordings.some((r) => Object.values(r.errorsMs).some((e) => Math.abs(e) > 1))) process.exitCode = 1;
+const off = recordings.some((r) => Object.values(r.errorsMs).some((e) => Math.abs(e) > ONSET_MS));
+const apart = Object.values(report.mp3AgainstOggMs).some((e) => Math.abs(e) > 1);
+if (off || apart) process.exitCode = 1;

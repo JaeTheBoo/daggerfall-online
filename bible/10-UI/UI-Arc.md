@@ -77,12 +77,15 @@ wordmark weighs on the file's own centre, so the shift is 0, which `test/ui/bran
 
 **The intro film** (`src/ui/intro/`). The front door opens on a film of the game's own Imperial City at its own scale,
 cut to the main theme (`src/assets/intro/theme.ogg`, with an MP3 of it for a browser that cannot play Vorbis -
-`src/systems/introTheme.js`). Every cut is a downbeat measured off the decoded recording (`introCue.js`,
-`tools/introAudioCheck.mjs`): the mist breaks as the theme enters on bar 7, the camera crests the White-Gold Tower on bar
-12, dives over the Arena District on bar 16, climbs to all of Tamriel from bar 20, the map's words come up on bar 23 and
-the wordmark lands on bar 25. The landmarks are the game's own meshes and Daggerfall's arena its vendored model. The
-streets, ground and trees are the game's laws baked into `src/assets/intro/imperialSet.bin` by `tools/introSet.mjs`:
-masses where the camera flies high, each building where it flies low.
+`src/systems/introTheme.js`). The film starts with the music and is cut on the owner's phrase marks (`introCue.js`,
+checked against the decoded recording by `tools/introAudioCheck.mjs`). The mist's white flash is gone as the theme
+enters at 16.941 s. The camera climbs the White-Gold Tower and holds on its crown to 33.882 s, then pans across the city
+and dives over the Arena District. At 50.824 s the last line comes up and the camera pulls slowly back from the coast to
+all of Tamriel. The wordmark lands and stops at 67.765 s.
+
+**The film's city.** The landmarks are the game's own meshes and Daggerfall's arena its vendored model. The streets,
+ground and trees are the game's laws baked into `src/assets/intro/imperialSet.bin` by `tools/introSet.mjs`: masses where
+the camera flies high, each building where it flies low.
 
 **The film's map** (`src/ui/intro/introTamriel.js`). The continent the film pulls back to is the game's own map where the
 player has one: the trace of Daggerfall's map a game kept on this machine (`src/world/tamriel/tamrielBootCache.js`
@@ -117,7 +120,7 @@ require ship in the build as plain files, shown and linked nowhere (`vite.config
   database name, the Patreon key-derivation salt, the repository, the domain, the appId, the userData folder and the
   storage keys.
 - The DFO Online wordmark is the logo on the website, the intro and the main menu (Mac).
-- The intro is the game's own Imperial City at its own scale and render, to the main theme, every cut on its downbeats
+- The intro is the game's own Imperial City at its own scale and render, to the main theme, every cut on its phrase marks
   (Mac).
 - The player's choice of words face covers every enhanced surface; the default must be readable without it.
 
