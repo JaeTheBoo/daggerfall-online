@@ -67,7 +67,8 @@ vista is DFO's own.
 - `src/ui/vista/siteVista.js` - the website's mount and veil
 - `test/ui/vista.test.js` - the grid, layout, clock, palette, uniforms, loop and fallbacks (`tools/mutants/vista.json`)
 - `test/ui/enhanced/landing.test.js` - the website's one script and the vista's reach
-- `tools/vistaProbe.mjs` - the vista in a real browser at several sizes, modes and moments
+- `tools/vistaProbe.mjs` - the vista in a real browser at several sizes, modes and moments, and its worker drawing
+  on while the page's thread is held
 
 ## Open
 

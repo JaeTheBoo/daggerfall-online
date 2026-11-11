@@ -770,7 +770,10 @@ test('AUDIT UI 2: every enhanced window is REACHABLE from a host', () => {
   // The roots are the hosts AND main.js: the cursor and the crash line
   // hang off boot, not off a scene, and the first version of this
   // sweep called them orphans for it.
-  const seen = new Set(['src/main.js', ...files.filter((f) => f.startsWith('src/scenes/'))]);
+  // The website is a host too: the module its page loads (the vista's, index.html) is a root as main.js is.
+  const pages = [...readFileSync(join(root, 'index.html'), 'utf8').matchAll(/<script type="module" src="\.\/(src\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(pages.length > 0, 'the website\'s module found');
+  const seen = new Set(['src/main.js', ...pages, ...files.filter((f) => f.startsWith('src/scenes/'))]);
   const q = [...seen];
   while (q.length) for (const n of edges[q.pop()] ?? []) if (!seen.has(n)) { seen.add(n); q.push(n); }
   const windows = files.filter((f) => /^src\/ui\/(enhanced|pixel|loot)/.test(f)

@@ -2,8 +2,8 @@
 // The vista's own thread. The page hands it an OffscreenCanvas and it draws there on its own clock, so a load holding
 // the page's thread for seconds - the very thing the loading screen covers - never stalls the sky.
 //
-// In: {t: 'init', canvas, w, h, still, at}, {t: 'size', w, h}, {t: 'par', x, y}, {t: 'run', on}.
-// Out: {t: 'ready'} after the first frame lands, {t: 'fail', why} when this thread can draw nothing.
+// In: {t: 'init', canvas, w, h, still, at}, {t: 'size', w, h}, {t: 'par', x, y}, {t: 'run', on}, {t: 'count'}.
+// Out: {t: 'ready'} after the first frame lands, {t: 'fail', why} when this thread can draw nothing, {t: 'count', frames}.
 import { createVistaRenderer } from './vistaGl.js';
 import { createVistaLoop } from './vistaLoop.js';
 
@@ -19,7 +19,7 @@ globalThis.onmessage = (event) => {
       r = null;
     }
     if (!r) {
-      globalThis.postMessage({ t: 'fail', why: 'no WebGL2 in a worker' });
+      globalThis.postMessage({ t: 'fail', why: 'webgl2-unavailable' });
       return;
     }
     loop = createVistaLoop(r, {
@@ -40,4 +40,5 @@ globalThis.onmessage = (event) => {
   if (m.t === 'size') loop.size(m.w, m.h);
   else if (m.t === 'par') loop.aim(m.x, m.y);
   else if (m.t === 'run') loop.run(!!m.on);
+  else if (m.t === 'count') globalThis.postMessage({ t: 'count', frames: loop.frames });
 };

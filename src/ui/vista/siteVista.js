@@ -28,6 +28,7 @@ export function mountSiteVista(doc = globalThis.document) {
   };
   view?.addEventListener('scroll', onScroll, { passive: true });
   paint();
+  globalThis.__vista = vista; // the probes' handle
   return vista;
 }
 

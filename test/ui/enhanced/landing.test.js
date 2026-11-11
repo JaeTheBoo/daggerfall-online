@@ -75,8 +75,9 @@ test('U60: the root document is a page about the game, and the game is at /play/
   assert.ok(!existsSync(join(root, 'tools/siteShots.mjs')), 'the shots tool went with its pictures');
   assert.doesNotMatch(landing.replace(LOGO, '').replace(VISTA, ''), /\/src\//, 'the landing page reaches into no game code - only the logo\'s file and the vista');
   // THE VISTA REACHES NO GAME MODULE: every file its module and its worker import, walked, is the vista's own, the
-  // pixel ground it falls back to, or the one compile seam every pass shares - nothing that reads the player's data.
-  const REACH = new Set(['src/render/glProgram.js', 'src/ui/pixelGround.js']);
+  // pixel ground it falls back to, the one compile seam every pass shares or the intro's full-screen triangle -
+  // nothing that reads the player's data.
+  const REACH = new Set(['src/render/glProgram.js', 'src/ui/pixelGround.js', 'src/ui/intro/introShaders.js']);
   const seen = new Set();
   const walk = (file) => {
     if (seen.has(file)) return;

@@ -3,7 +3,8 @@
 //   2. the worker and the page's thread draw the same pixels at one frozen instant (?vistaat);
 //   3. the ground mode stands in, and ?vista=off leaves the CSS night alone;
 //   4. the front door's section stands on the vista, one element however many rebuilds;
-//   5. desktop, phone upright and an ultrawide each get a picture, kept under PROBE_SHOTS for a person to look at.
+//   5. desktop, phone upright and an ultrawide each get a picture, kept under PROBE_SHOTS for a person to look at;
+//   6. in its worker it keeps drawing while the page's thread is held, as a load holds it; on the page's thread it stops.
 // Boots vite itself:
 //     node tools/vistaProbe.mjs            (CHROMIUM=/path/to/chrome for a browser of the machine's own)
 import { createServer } from 'vite';
@@ -52,6 +53,28 @@ try {
     await ctx.close();
   }
   check('the worker and the page\'s thread draw the same pixels', Buffer.compare(pics.worker, pics.main) === 0);
+
+  // 6: a held thread - a load's - does not stop the worker's sky
+  for (const mode of ['worker', 'main']) {
+    const { page, ctx } = await open(`/?vista=${mode}`);
+    await live(page);
+    // the rate free, then held: a software GPU draws a few frames a second, a real one thirty, so the law is the ratio
+    const { free, held } = await page.evaluate(async () => {
+      const v = globalThis.__vista;
+      const a = await v.frames();
+      await new Promise((f) => setTimeout(f, 3000));
+      const b = await v.frames();
+      const t = Date.now();
+      while (Date.now() - t < 3000) {
+        /* a load's long task */
+      }
+      return { free: b - a, held: (await v.frames()) - b };
+    });
+    const ok = mode === 'worker' ? held > 0 && held >= free * 0.7 : held <= 2;
+    const what = mode === 'worker' ? 'the worker keeps drawing' : 'the page thread waits, as it must';
+    check(`a 3 s held thread: ${what}`, ok, `${free} frames free, ${held} held`);
+    await ctx.close();
+  }
 
   // 3: the fallbacks
   {

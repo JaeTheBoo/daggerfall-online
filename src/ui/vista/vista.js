@@ -80,6 +80,7 @@ export function createVista(opts = {}) {
   let aimed = null;
   let aimPending = false;
   let told = false;
+  const counted = []; // the probes' asks for the frame count, answered by the worker
   const shown = (c) => {
     c.classList.add('on');
     if (told || disposed) return;
@@ -162,6 +163,7 @@ export function createVista(opts = {}) {
       worker.onmessage = (e) => {
         if (e.data?.t === 'ready') shown(c);
         else if (e.data?.t === 'fail') fallBack();
+        else if (e.data?.t === 'count') counted.splice(0).forEach((f) => f(e.data.frames));
       };
       worker.onerror = () => fallBack();
       worker.postMessage({ t: 'init', canvas: off, w: grid.w, h: grid.h, still, at: want.at }, [off]);
@@ -265,6 +267,15 @@ export function createVista(opts = {}) {
       }
     },
     resize,
+    /** How many frames of the scene it has drawn - the probes' proof that it moves while the page's thread is held. */
+    frames() {
+      if (worker) {
+        const answer = new Promise((f) => counted.push(f));
+        worker.postMessage({ t: 'count' });
+        return answer;
+      }
+      return Promise.resolve(loop?.frames ?? 0);
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

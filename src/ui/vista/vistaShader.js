@@ -5,6 +5,7 @@
 // The picture is pixel art by construction. It is drawn at art resolution (vistaLayout.js vistaGrid), every shape is
 // tested at the pixel's centre with no smoothing, and the last step snaps each colour to VISTA_PALETTE through a 4x4
 // Bayer threshold - the same dither the enhanced skin's ground uses - so gradients step and edges stay hard.
+import { FULLSCREEN } from '../intro/introShaders.js';
 
 /** The scene's colours, ramp by ramp. A colour outside this list never reaches the screen. */
 export const VISTA_PALETTE = Object.freeze([
@@ -107,13 +108,8 @@ const N = VISTA_PALETTE.length;
 const PAL_RGB = VISTA_PALETTE.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
 const PAL_LAB = VISTA_PALETTE.map(oklab);
 
-/** A full-screen triangle from the vertex id alone: no buffer to own. */
-export const VISTA_VS = `#version 300 es
-void main() {
-  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}
-`;
+/** The full-screen triangle the intro's passes already draw with, from the vertex id alone: no buffer to own. */
+export const VISTA_VS = FULLSCREEN;
 
 export const VISTA_FS = `#version 300 es
 precision highp float;
