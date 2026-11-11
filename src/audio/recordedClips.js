@@ -4,15 +4,10 @@
 // once it is decoded (audio/synth/clips.js, systems/windfall/windfallClips.js, csaSynth/csaClips.js).
 import CLIPS from '../../vendor/cc0-sounds/clips.json' with { type: 'json' };
 import { crush, filterAll } from './synth/dsp.js';
+import { RECORDED_CLIP_URLS } from './recordedClipUrls.js';
 
 /** @typedef {{ file: string, rate: number, samples: number, sources: string[] }} RecordedClip */
 
-const IN_BROWSER = typeof window !== 'undefined';
-// Vite's glob door, as the vendored packs': each file a URL the build emits beside the bundle. Node sees none.
-const URLS = IN_BROWSER
-  ? // @ts-ignore - Vite rewrites this literal call at build; a cast would hide it from Vite
-    import.meta.glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })
-  : {};
 
 /** The clips by `<mod>/<name>` (if, ba, wind, csa) and the packs they were cut from. */
 export const RECORDED = /** @type {{ clips: Record<string, RecordedClip>, packs: Record<string, { name: string, page: string, licence: string }> }} */ (CLIPS);
@@ -76,7 +71,7 @@ async function decode(bytes, rate) {
  */
 export async function recordedClip(mod, name, { rate, oneShot = true } = {}) {
   const rec = recordedClipOf(mod, name);
-  const url = rec && /** @type {Record<string, string>} */ (URLS)[`../../vendor/cc0-sounds/${rec.file}`];
+  const url = rec && /** @type {Record<string, string>} */ (RECORDED_CLIP_URLS)[`../../vendor/cc0-sounds/${rec.file}`];
   if (!rec || !url) return null;
   try {
     const res = await fetch(url);
