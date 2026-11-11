@@ -787,8 +787,9 @@ template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taki
 is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and chain's mail on steel's ramp, the band
 Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the painted face under it (`face_<set>`).
 Armour with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as either
-is. The right hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty sheath or
-quiver while it is drawn.
+is. Each hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty sheath, holster
+or quiver while it is drawn. A dressed look wears the left hand's sheathed unless its left fist holds it, as a brace
+of Pistolets does.
 
 Armour on the body hangs the drapes over it. A gown, a robe or a long skirt (`FULL_SKIRT`) keeps its own fitted drape
 over armour, since its hang clear of every set reads as a box, and the greaves under it are not drawn. A cloak worn
@@ -810,12 +811,29 @@ or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
 while it is drawn (`scabbard_<kind>`). A bow is worn with the quiver, a layer of its own that stays while the bow is
 drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and crossbows have no worn layer yet.
 
+Each hand's weapon is worn at the other hip, so a pair never shares one. The left hand's sword and each metal's dagger
+hang at the right hip, the left hip's hold mirrored (`hip_r`): `sheath_sword_l`, `scabbard_sword_l`,
+`sheath_dagger_<metal>_l` and `scabbard_dagger_<metal>_l`. The left fist holds a weapon only in a brace's moves and
+the twin blades', so the left's layers are drawn through whatever the right hand does beside them (`LEFT`): the idle,
+the walk, the sword's and the axe's attacks, and the Pistolet's, a brace's and the twin blades' moves.
+
+A Pistolet is holstered at the front of the hip across from its hand (`holster`, `holster_r`), its muzzle down and
+back and its butt forward to the drawing hand: `sheath_pistolet` and `sheath_pistolet_gilded`, the left's with `_l`.
+The holster is leather round the barrel, its mouth and foot in the sheath's metal (`guns3p.py` `build_holster`).
+Drawn, the holster is empty (`scabbard_pistolet`, `scabbard_pistolet_l`), and it stays through the Pistolet's and a
+brace's moves. The Thunderlock is slung across the back (`sling`; `sheath_thunderlock`, `sheath_thunderlock_gilded`),
+its butt at the left hip and its muzzle up past the right shoulder. Drawn, it leaves nothing.
+
 Each piece rides the pelvis, the spine or the chest, so it moves with the body. It is drawn sheathed in the idle and
 the walk, an empty sheath in the sword's attack as well, and the quiver in the bow's. In none of those frames may a surface of it
 cross the body's or any piece of any armour set, the guilds' included (`Envelope`, `clear`). The arms are left out:
 they swing past a sheath, not under it. Where it would cross, it leans out at its foot, as a sheath against a hip
 plate does, and only then is pushed out. A sheath lies where it lay with the sword in it, and the quiver over every
 bow. A worn weapon that passes its animation's cell, as a staff's head does, has a cell of its own.
+
+The frames are taken one at a time (`clear`). Each frame's body and every armour set are posed once for all the pieces
+that frame holds, and let go before the next. A lean's push is the most any of a piece's frames needs. Every set in
+every frame of the left hand's moves would not fit in memory at once.
 
 A worn weapon's order is over a skirt's and a cloak's, so it rides over either, as a belt or a strap does. Where it
 meets a drape it is drawn over it wherever the weapon lies over the body, however far out the drape hangs
@@ -937,6 +955,54 @@ spine, ebony's vee. Its metal is its armour set's, so the layer is graded as tha
 
 A run renders these animations only when `--anims` names them, since no layer draws them yet.
 
+### The guns
+
+The Dwarven Thunderlock and the Dwarven Pistolet are the forge's own models (`tools/sprite-forge/guns3p.py`), Dwemer
+work in brass and dark steel. The Pistolet is the Morrowind model's parts (`tools/modelPistolet.mjs`): an octagonal
+barrel banded in brass, a brass lock with a teal medallion on each side, a curled hammer, a guard, and a teal grip
+raked 12 degrees to a flared brass butt. It is drawn a quarter larger than life, so its bands read on a sprite. The
+Thunderlock is a long gun of the same make, 1.08 m: a long octagonal barrel to a stepped brass muzzle, the tonal coil
+round its breech, a heavy lock under a curled hammer, a raked grip, and a dark steel stock to a brass butt plate. Each
+has a gilded twin in gold leaf, the Hourlock's and the Sovereign's (`FINISH`). Neither is dyed.
+
+Each gun is a layer in the right fist (`thunderlock`, `thunderlock_gilded`, `pistolet`, `pistolet_gilded`), and the
+Pistolet in the left for a brace (`pistolet_l`, `pistolet_gilded_l`), a weapon in its depth strip as the right's is. A
+gun's frame is a held weapon's: the grip's middle at the origin, the muzzle up +Z, the grip and the guard toward +X.
+Each is drawn in its own moves, and in the hurt, the spell and the forge's own as the class weapon is held there.
+
+The moves (`tools/sprite-forge/gunplay.py` `GUNPLAY`) are keyed in body space, the same in every view:
+
+- **The Thunderlock**: port arms, the muzzle up past the left shoulder (`gunready`, 1 frame); the walk at port arms
+  (`gunwalk`, 4); the shot (`gunshot`, 6): brought down, the butt set in the right shoulder's pocket, aimed, fired,
+  kicked back and up, steadied, lowered; the reload (`gunreload`, 4): across the right hip on the left fist while the
+  right winds the coil's crank, as the lore says.
+- **The Pistolet**: up by the right shoulder, its muzzle to the sky (`pistolready`, 1); the walk so (`pistolwalk`, 4);
+  the duellist's shot (`pistolshot`, 6): the right shoulder turned to the foe, aimed down the straight arm, fired,
+  flipped up by the kick, raised again; the reload (`pistolreload`, 4): before the chest while the left fist rams it.
+- **A brace**: both up by the shoulders, the left a little lower and further out (`braceready`, 1; `bracewalk`, 4);
+  the shot (`braceshot`, 6), the right fired and then the left, the chest turning to each.
+
+A key is the grip, the muzzle's way and the top's. The fist is solved onto the grip, closed round it with its knuckles
+along the barrel, and the gun is laid where it holds it, so it never floats off the hand. The left fist holds the
+Thunderlock's forestock, as far out along it as the arm reaches (`FORE_SLIDE`). A shot's flash is the spell's star of
+light in the blue of the orb the guns fire, shown on the shot's frame alone (the gear's `flash`, `guns3p.py`
+`gunner`), so the spell's spark never lights a gun.
+
+A dressed look holding a gun (`src/systems/studioArt/forgeGuns.js` `gunLook`) plays its moves in place of its class
+records' walk, idle and attack, as a blade in an axe's archive is swung as the sword. A brace holds the left gun as
+the look's `off`, stacked and marked for the weapon glow as the weapon in hand is. The reload follows the forge's own
+moves in the look's own archive, from record 25, five views. A record that plays a gun's move grows to hold the
+move's cell (`gunGrow`, the record's own `grow`), so an aimed Thunderlock is not cut. The look is used only once its
+guns are drawn in every move it plays (`dressedWhole`).
+
+Each gun's paper-doll picture is the forge's render of it (`tools/sprite-forge/gunpics.py`): in profile at the doll's
+85 px a metre, outlined dark, the fist's gap cut across its grip. The Thunderlock hangs from the right fist, its muzzle
+down across the body as Daggerfall's long sword hangs. The right hand's Pistolet points down toward the other gun at
+60 degrees and the left hand's down and out at 45, as the owner hung them. Each picture's fist (`THUNDERLOCK_DOLL_GRIP`,
+`PISTOLET_DOLL_GRIP`) lands on the doll's (`DOLL_FISTS`), and it is snapped to the player's palette as it is decoded.
+
+A run renders the guns' moves only when `--anims` names them, and no strip of them is in the studio yet.
+
 ## The horse and the rider
 
 The forge's horse is the Courser the Morrowind lane rides, whole (`tools/sprite-forge/horse.py`). Its meshes, skin
@@ -1024,6 +1090,12 @@ one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
 
 `--layers mace_iron,flail_iron,warhammer_iron` with the same `--anims` renders those (`blunts3p.py`), each held as
 `layers.py` `HELD` says. All thirty take about an hour and a quarter a body.
+
+`--anims gunready,gunwalk,gunshot,gunreload,pistolready,pistolwalk,pistolshot,pistolreload,braceready,bracewalk,braceshot
+--layers body,face,thunderlock,pistolet,pistolet_l` renders the guns' moves. The first run sets their cells, so it
+holds the guns. A worn layer named in `--layers` (`sheath_pistolet_l`) is laid clear alone (`sheaths.py` `build`
+`want`). `python -I tools/sprite-forge/gunpics.py --out public/art` renders the guns' doll pictures and prints each
+one's fist.
 
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
@@ -1130,6 +1202,10 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   the role, the race by place, the look, its picture, `drawnFlat`, and the lists current
 - `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
   - its layers drawn where the sword is, and its strips and first-person frames in the folder
+- `tools/sprite-forge/guns3p.py`, `gunplay.py` and `gunpics.py` - the guns' models, their moves and their doll
+  pictures; `src/systems/studioArt/forgeGuns.js` - a look holding guns; `test/systems/studioArt/forge_guns.test.js` -
+  the names, the hold, the look, its gate and its canvas; `forge_wardrobe.test.js` FW9 - the left hand's and the guns'
+  worn layers
 - `tools/sprite-forge/blunts3p.py` - each metal's mace, flail and warhammer in the third person;
   `test/systems/studioArt/forge_blunts.test.js` - the hands that hold them, their layers drawn where the class sword
   or axe is, and their strips in the folder
@@ -1215,6 +1291,14 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - Layered Gearing still draws the player from traced strips (`04-Characters/Layered-Gearing.md`). The forge could
   render its 27 outfits as layers instead.
 - The game does not wear the mounted animations yet: a rider still wears the Mounted skin, and no foe rides.
+- The guns' moves and layers, the left hand's worn layers and the holsters are not rendered into the studio yet, so no
+  look holds a gun. Their body points (`forgepoints.py`) are not written. Players and peers are not forge-dressed,
+  and no foe carries a gun.
+- A brace has no reload of its own. In the hurt and the forge's own moves a gun is held as the class weapon is.
+- The left hand's sword at the right hip leans 16 degrees out and stands 7.5 cm off the hip, further than the right
+  hand's at the left: the idle and the stride are not mirrors, so the right hip is the tighter.
+- The Pistolet's hand-made doll layers (`tools/pistoletArt.mjs`) and the Thunderlock's (`tools/gunPaperdoll.mjs`) are
+  still written, though the doll now wears the forge's pictures.
 - The armour sets and the wardrobe are not drawn mounted yet. A drape is not hung clear of the horse, so no drape is
   drawn mounted. Nor is a weapon, held or worn: the mount sets' riders carry a sword raised.
 - The horse is drawn in its bay coat. The coats' dye (`06-Systems/Horse-Coats.md`) is not laid on its layer yet.

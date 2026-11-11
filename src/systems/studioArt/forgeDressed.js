@@ -13,6 +13,7 @@ import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { composeFrame, composeRecord, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE } from './forgeMoves.js';
+import { forgeGunLayerOf, gunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
@@ -23,9 +24,12 @@ const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_)/.test(
 /**
  * The layer a weapon is held as: its metal's own (`sword_iron`, `axe_steel`, `dagger_mithril`) where the body has it,
  * else the class layer of its kind (`sword`, `axe`), else null (a mace, a flail, a hammer: no layer of their own yet).
+ * A gun is held as its own (forgeGuns.js) where the body has it, and never as a class weapon.
  * @param {any} item @param {Record<string, string[]>} drawn the body's layers
  */
 export function heldWeaponLayer(item, drawn) {
+  const gun = forgeGunLayerOf(item);
+  if (gun) return drawn[gun] ? gun : null;
   const kind = SHEATH_OF_TEMPLATE[/** @type {number} */ (item?.templateIndex)];
   const metal = (MATERIAL_NAMES[item?.material ?? -1] ?? '').toLowerCase();
   const own = !metal ? null : kind === 'axe' ? `axe_${metal}` : kind === 'dagger' ? `dagger_${metal}` : BLADES.has(kind) ? `sword_${metal}` : null;
@@ -35,20 +39,23 @@ export function heldWeaponLayer(item, drawn) {
 
 /**
  * The look of what a character wears and holds, on class archive `base`'s body and records: the armour and clothes
- * (wornLook, the weapon in hand drawn out of its sheath), each dyed as its piece is; the right hand's bow, crossbow,
- * staff or blade. A blade in an archive whose class swings an axe is swung as the sword swings, in the axe's records
- * (their canvases hold the swing). `race` the forge's race (forgeRaces.js). Null for an archive with no class look.
+ * (wornLook, the weapon in hand drawn out of its sheath; the left hand's sheathed unless a brace holds it), each dyed
+ * as its piece is; the right hand's gun, bow, crossbow, staff or blade. A gun plays its own moves (forgeGuns.js). A
+ * blade in an archive whose class swings an axe is swung as the sword swings, in the axe's records (their canvases
+ * hold the swing). `race` the forge's race (forgeRaces.js). Null for an archive with no class look.
  * @param {number} base @param {any} slots an equip table's slots @param {{ race?: string | null, looks?: any }} [o]
  */
 export function dressedLook(base, slots, { race = null, looks = LOOKS } = {}) {
   const look = looks.looks?.[base];
   if (!look) return null;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
-  const worn = wornLook(slots, drawn, true);
+  const right = slots?.[EQUIP_SLOTS.RightHand] ?? null, left = slots?.[EQUIP_SLOTS.LeftHand] ?? null;
+  const hold = gunHoldOf(right, left);
+  const worn = wornLook(slots, drawn, true, hold === 'brace');
   /** @type {any} */
   const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: look.own };
   if (race) out.race = race;
-  const right = slots?.[EQUIP_SLOTS.RightHand] ?? null;
+  if (hold) return gunLook(out, hold, right, left, looks, lookCell);
   const bow = forgeBowLayerOf(right) ?? forgeCrossbowLayerOf(right);
   if (bow && drawn[bow]) {
     out.bow = bow;
@@ -87,14 +94,14 @@ export function dressedWhole(look, listed, looks = LOOKS) {
   return forgeLookAnims(look).every((anim) =>
     look.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || has(layer, anim)) &&
     has(look.race && drawn[`body_${look.race}`] ? `body_${look.race}` : 'body', anim) &&
-    has(heldLayerOf(look, anim, looks), anim));
+    has(heldLayerOf(look, anim, looks), anim)) && offAnims(look).every((anim) => has(look.off, anim));
 }
 
 /** @type {Map<string, number>} each dressed look's archive, by its key */
 const dressed = new Map();
 
 /** A dressed look's key: everything its pictures are drawn from. @param {any} look */
-export const dressedKey = (look) => JSON.stringify([look.base, look.race ?? '', look.weapon, look.bow ?? '', look.staff ?? '',
+export const dressedKey = (look) => JSON.stringify([look.base, look.race ?? '', look.weapon, look.off ?? '', look.bow ?? '', look.staff ?? '',
   look.gear, Object.entries(look.dyes ?? {}).sort(), look.records.map((/** @type {any} */ rec) => rec.anim).join()]);
 
 /**
