@@ -10805,6 +10805,19 @@
       ]
      }
     },
+    "face_silver": {
+     "fallen": {
+      "cell": [
+       311,
+       46
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       34
+      ]
+     }
+    },
     "flute": {
      "charm": {
       "cell": [
@@ -10885,6 +10898,173 @@
       "root": [
        44,
        111
+      ]
+     }
+    },
+    "helm_dwarven": {
+     "breathe": {
+      "cell": [
+       97,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       115
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       123
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       111
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       47
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       35
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       203,
+       168
+      ],
+      "frames": 8,
+      "root": [
+       101,
+       162
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       197,
+       168
+      ],
+      "frames": 1,
+      "root": [
+       98,
+       162
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       197,
+       170
+      ],
+      "frames": 8,
+      "root": [
+       98,
+       162
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       118
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       115
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       114
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       110
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       118
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       81,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       55,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       119
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       119
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       77,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       116
+      ]
+     },
+     "thrust": {
+      "cell": [
+       89,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       116
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       118
       ]
      }
     },
@@ -14216,15 +14396,30 @@
     "face_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "face_steel": [
      "walk",
@@ -15035,15 +15230,30 @@
     "helm_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "helm_ebony": [
      "walk",
