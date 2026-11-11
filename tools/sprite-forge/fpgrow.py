@@ -77,9 +77,12 @@ def kept(spec, r, pics, folder, keep, read):
         if not os.path.exists(was):
             continue
         old = read(was)
-        at = offset(was)
-        x, y = (at[0] + left, at[1] + top) if at else (bx, by)
         h, w = old.shape[:2]
+        at = offset(was)
+        if at is None:   # no place written (a map): its record's rect as the spec had it, at that size, else the box
+            drawn = fpforge.record_of(spec, r).get('drawn') if r < len(spec['records']) else None
+            at = drawn[:2] if drawn and [w, h] == drawn[2:] else None
+        x, y = (at[0] + left, at[1] + top) if at else (bx, by)
         assert x >= 0 and y >= 0 and x + w <= pic.shape[1] and y + h <= pic.shape[0], f'{was}: past the canvas'
         fresh = pic[y:y + h, x:x + w]
         kind = re.sub(r'_\d+-\d+', '', os.path.basename(p))
