@@ -9883,6 +9883,118 @@
       ]
      }
     },
+    "casual_cloak_hooded_plated": {
+     "breathe": {
+      "cell": [
+       97,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       113
+      ]
+     },
+     "chop": {
+      "cell": [
+       84,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       123
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       108
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       37
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       113
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       113
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       109
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       115
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       81,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       116
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       70,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       116
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       116
+      ]
+     }
+    },
     "dagger_dwarven": {
      "chop": {
       "cell": [
@@ -9928,6 +10040,41 @@
       "root": [
        155,
        34
+      ]
+     }
+    },
+    "formal_cloak_plated_skirted": {
+     "chop": {
+      "cell": [
+       89,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       123
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       37
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       66,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       114
       ]
      }
     },
@@ -10033,6 +10180,107 @@
       "root": [
        78,
        109
+      ]
+     }
+    },
+    "plain_robes_hooded_plated": {
+     "breathe": {
+      "cell": [
+       97,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       113
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       108
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       37
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       113
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       113
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       109
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       115
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       81,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       116
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       55,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       116
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       116
       ]
      }
     },
@@ -10946,6 +11194,61 @@
       "root": [
        85,
        132
+      ]
+     },
+     "bow": {
+      "cell": [
+       127,
+       138
+      ],
+      "frames": 4,
+      "root": [
+       63,
+       132
+      ]
+     },
+     "chop": {
+      "cell": [
+       95,
+       129
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       123
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       89,
+       134
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       120
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       108
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       60,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       114
       ]
      }
     },
@@ -12302,7 +12605,18 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "casual_cloak_hooded_plated_skirted": [
      "walk",
@@ -12898,7 +13212,28 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "charm"
     ],
     "dwynnen_surcoat_plated": [
      "walk",
@@ -12915,7 +13250,21 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "eodoric_drape": [
      "walk",
@@ -12940,7 +13289,21 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "evening_gown_drape": [
      "walk",
@@ -13383,7 +13746,18 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "formal_cloak_skirted": [
      "walk",
@@ -14080,7 +14454,18 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "loin_panels": [
      "walk",
@@ -14129,7 +14514,21 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "loincloth_long_drape": [
      "walk",
@@ -14178,7 +14577,18 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "long_skirt_slit": [
      "walk",
@@ -14619,7 +15029,18 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "plain_robes_plated": [
      "walk",
@@ -14711,7 +15132,18 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "sandals": [
      "walk",
@@ -15014,11 +15446,31 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "charm"
     ],
     "shirt_short_deep": [
      "walk",
@@ -15309,7 +15761,18 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "straps": [
      "walk",
@@ -15318,7 +15781,21 @@
      "hurt",
      "idle",
      "bow",
-     "attack_staff"
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "parry",
+     "breathe",
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "straps_cross": [
      "walk",
