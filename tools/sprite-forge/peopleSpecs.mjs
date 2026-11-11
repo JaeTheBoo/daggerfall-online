@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TextureFile, texName } from '../../src/formats/textureFile.js';
 import { TOWNSFOLK, TOWNSFOLK_ARCHIVES } from '../../src/characters/mobile/townsfolkKits.js';
+import { isMain } from '../lib/isMain.mjs';
 
 const FOOT_ROWS = 3;   // the lowest drawn rows the feet are read from
 
@@ -22,7 +23,7 @@ export function footOf(tf, r) {
   return [n ? Math.round(sum / n) : width >> 1, low + 1];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const arena2 = process.env.ARENA2_PATH;
   if (!arena2) { console.error('set ARENA2_PATH'); process.exit(2); }
   for (const archive of TOWNSFOLK_ARCHIVES) {
