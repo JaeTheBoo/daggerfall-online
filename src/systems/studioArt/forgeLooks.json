@@ -9347,6 +9347,17 @@
        132
       ]
      },
+     "beg": {
+      "cell": [
+       95,
+       83
+      ],
+      "frames": 1,
+      "root": [
+       47,
+       77
+      ]
+     },
      "bow": {
       "cell": [
        127,
@@ -9369,6 +9380,50 @@
        112
       ]
      },
+     "carry": {
+      "cell": [
+       80,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       111
+      ]
+     },
+     "charm": {
+      "cell": [
+       77,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       72
+      ]
+     },
+     "chop": {
+      "cell": [
+       88,
+       129
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       123
+      ]
+     },
+     "dance": {
+      "cell": [
+       99,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       49,
+       130
+      ]
+     },
      "death": {
       "cell": [
        319,
@@ -9380,6 +9435,17 @@
        105
       ]
      },
+     "drink": {
+      "cell": [
+       77,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       114
+      ]
+     },
      "fallen": {
       "cell": [
        311,
@@ -9389,6 +9455,61 @@
       "root": [
        155,
        38
+      ]
+     },
+     "gesture": {
+      "cell": [
+       92,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       114
+      ]
+     },
+     "hold": {
+      "cell": [
+       78,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       111
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       203,
+       164
+      ],
+      "frames": 8,
+      "root": [
+       101,
+       158
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       197,
+       163
+      ],
+      "frames": 1,
+      "root": [
+       98,
+       157
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       197,
+       165
+      ],
+      "frames": 8,
+      "root": [
+       98,
+       157
       ]
      },
      "hurt": {
@@ -9433,6 +9554,39 @@
       "root": [
        43,
        130
+      ]
+     },
+     "juggle": {
+      "cell": [
+       80,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       32,
+       111
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       86
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       80
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       75,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       27,
+       110
       ]
      },
      "parry": {
@@ -9490,6 +9644,28 @@
        113
       ]
      },
+     "pray": {
+      "cell": [
+       71,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       111
+      ]
+     },
+     "smith": {
+      "cell": [
+       81,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       109
+      ]
+     },
      "spell": {
       "cell": [
        167,
@@ -9499,6 +9675,39 @@
       "root": [
        83,
        153
+      ]
+     },
+     "sweep": {
+      "cell": [
+       74,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       109
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       86,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       92,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       109
       ]
      },
      "walk": {
@@ -9961,6 +10170,28 @@
        44,
        109
       ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       111,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
+      ]
      }
     },
     "flail_mithril": {
@@ -10200,6 +10431,17 @@
        44,
        113
       ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       115
+      ]
      }
     },
     "formal_eodoric_plated": {
@@ -10300,6 +10542,28 @@
       "root": [
        44,
        109
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       111,
+       157
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
       ]
      }
     },
@@ -12140,10 +12404,29 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "body_khajiit": [
      "walk",
@@ -12556,6 +12839,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -12563,6 +12847,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -12648,6 +12933,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -12655,6 +12941,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -13112,6 +13399,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -13119,6 +13407,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -13615,6 +13904,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -13622,6 +13912,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -13686,6 +13977,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -13693,6 +13985,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -14405,6 +14698,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14412,6 +14706,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -14484,6 +14779,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14491,6 +14787,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -14881,6 +15178,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14888,6 +15186,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -14993,6 +15292,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -15000,6 +15300,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -15410,6 +15711,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -16265,6 +16567,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -16272,6 +16575,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -23474,7 +23778,12 @@
   },
   "396": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "long_skirt_slit": 0
+   },
+   "gear": [
+    "long_skirt_slit"
+   ],
    "own": [
     {
      "anim": "death",
@@ -25730,7 +26039,12 @@
   },
   "454": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "long_skirt_slit": 1
+   },
+   "gear": [
+    "long_skirt_slit"
+   ],
    "own": [
     {
      "anim": "death",
@@ -27205,7 +27519,12 @@
   },
   "476": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_cloak_short_plated": 2
+   },
+   "gear": [
+    "casual_cloak_short_plated"
+   ],
    "own": [
     {
      "anim": "death",
