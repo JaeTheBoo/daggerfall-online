@@ -1,0 +1,102 @@
+{
+ "runs": [
+  {
+   "body": "boy",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat",
+    "anticlere_surcoat_drape",
+    "formal_cloak_drape",
+    "shirt_long_v"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "horseidle",
+    "idle",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 2185.0
+  },
+  {
+   "body": "girl",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_dress",
+    "evening_gown_drape",
+    "formal_eodoric",
+    "long_skirt",
+    "shirt_long_round"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "horseidle",
+    "idle",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 1430.0
+  },
+  {
+   "body": "boy",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "prop_bowl",
+    "prop_snake_basket",
+    "tambourine"
+   ],
+   "anims": [
+    "beg",
+    "charm",
+    "hold",
+    "play_tambourine"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "girl",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "prop_anvil",
+    "prop_yoke"
+   ],
+   "anims": [
+    "carry",
+    "smith"
+   ],
+   "cost": 11.25
+  }
+ ]
+}
