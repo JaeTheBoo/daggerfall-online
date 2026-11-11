@@ -294,6 +294,13 @@ export const PSEUDO_ARCHIVES = Object.freeze([
   ),
   N(56790, 'world/townStandIns.js', 'TOWN_CLUTTER_ARCHIVE', 'data', "the towns' clutter Daggerfall's blocks name"),
   N(
+    56800,
+    'systems/gatherDebrisArt.js',
+    'GATHER_ART_ARCHIVE',
+    'port',
+    "the gathering's own pictures: an axe's cut, chips, logs, branches, leaves, dust and the Basket's finds",
+  ),
+  N(
     57344,
     'systems/studioArt/forgeCrossbows.js',
     'FORGE_CROSSBOWS_ARCHIVE',

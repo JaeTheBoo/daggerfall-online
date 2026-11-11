@@ -7,7 +7,7 @@
 import { addVendorTextures } from './textureReplacement.js';
 
 /** The archive the pictures stand in, past every archive Daggerfall and the port's other art use. */
-export const GATHER_ART_ARCHIVE = 57600;
+export const GATHER_ART_ARCHIVE = 56800;
 /** Each picture's record. */
 export const GATHER_ART = Object.freeze({
   notch: 0,

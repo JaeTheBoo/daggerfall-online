@@ -1,9 +1,8 @@
-// PROF2 (2026-09-28, Mac: "Go") - MINING'S CLIENT: the Pick-Axe's act (the strikes landing where they are aimed, the
-// crack at the rock's heart that counts double and spreads, a swing at the air, the clean finish, Gentle acts), where a node stands (a rock field's piece, else a stone tile, else nature's
-// ground; a boulder a piece itself), the plan the prompt says, the one gathering host every profession is a kind in,
-// the new materials as items (DFU's own metals and gems, the registered ores, ingots and stone on DFU's dyed pictures),
-// the forge's arithmetic - and the done-when, driven through the real Worker: VEINS PLACED ON ROCK FIELDS; SIGNATURES BY
-// KINGDOM. Then the hosts' wiring. bible/06-Systems/Professions-Arc.md 23.
+// Mining's client: the Pick-Axe's act (strikes landing where they are aimed, the crack at the rock's heart that counts
+// double and spreads, a swing at the air, the clean finish, Gentle acts), where a node stands (a rock field's piece,
+// else a stone tile, else nature's ground; a boulder a piece itself), the plan the prompt says, the one gathering host
+// every profession is a kind in, the new materials as items, the forge's arithmetic - and the done-when, driven through
+// the real Worker: veins placed on rock fields, signatures by kingdom. Then the hosts' wiring.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';

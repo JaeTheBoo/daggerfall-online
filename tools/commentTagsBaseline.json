@@ -4020,7 +4020,7 @@
  "test/net/prof12_apothecary.test.js": 7,
  "test/net/prof12_service.test.js": 35,
  "test/net/prof1_service.test.js": 14,
- "test/net/prof2_client.test.js": 13,
+ "test/net/prof2_client.test.js": 11,
  "test/net/prof2_law.test.js": 15,
  "test/net/prof2_service.test.js": 12,
  "test/net/prof2b_client.test.js": 8,
