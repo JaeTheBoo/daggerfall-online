@@ -8214,19 +8214,28 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  texture unit moves, so a frame that draws both grounds pays for two ground blocks and nothing else. False where
    *  the set has not kept this variant yet: the whole install runs, once. */
   _terrainKept(clip) {
-    const kept = this._worldSet.terrainKept?.[+clip];
-    if (!kept || this.keptSwap === false) return false;   // (a measuring page's off arm: renderer.keptSwap = false)
+    const k = this._worldSet.terrainKept?.[+clip];
+    if (!k || /** @type {any} */ (this).keptSwap === false) return false;   // (a measuring page's off arm: renderer.keptSwap = false)
     this._terrainClip = clip;
-    for (let i = 0; i < TERRAIN_OWN.length; i++) this[TERRAIN_OWN[i]] = kept.own[i];
-    this._csLoc.terrain = kept.cs; this._el.terrain = kept.el;
+    // TERRAIN_OWN's fields, each by its name: a store through a computed name is many times a named one's cost
+    this.terrainProgram = k.terrainProgram; this.tUProj = k.tUProj; this.tUView = k.tUView; this.tUModel = k.tUModel;
+    this.tUTileArr = k.tUTileArr; this.tUTilemap = k.tUTilemap; this.tUTileSize = k.tUTileSize; this.tUWaterBed = k.tUWaterBed;
+    this.tUBedMask = k.tUBedMask; this.tURoadEdge = k.tURoadEdge; this.tUGroundEdge = k.tUGroundEdge; this.tEco = k.tEco; this.tSnow = k.tSnow;
+    this.tULightDir = k.tULightDir; this.tUAmbient = k.tUAmbient; this.tUSunScale = k.tUSunScale; this.tUSunColor = k.tUSunColor;
+    this.tUMoonDir = k.tUMoonDir; this.tUMoonScale = k.tUMoonScale; this.tUMoonColor = k.tUMoonColor; this.tUPointCount = k.tUPointCount;
+    this.tUPointLights = k.tUPointLights; this.tUPointColors = k.tUPointColors; this.tUIndirect = k.tUIndirect; this.tUIndirectColor = k.tUIndirectColor;
+    this.tUFadeTint = k.tUFadeTint; this._terrainFog = k._terrainFog;
+    this._csLoc.terrain = k.cs; this._el.terrain = k.el;
     this._tFrameStamp = -1; this._tTileSize = null; this._csUploaded.terrain = -1; this._tFade = -1;
     this._tEcoOn = null; this._tSnowOn = null; this._tSnowArr.fill(-1);
     return true;
   }
   /** The installed ground program's table kept with its set, for the next swap to it. */
   _terrainKeep() {
-    const own = TERRAIN_OWN.map((n) => this[n]);
-    (this._worldSet.terrainKept ??= [null, null])[+this._terrainClip] = { own, cs: this._csLoc.terrain, el: this._el.terrain };
+    /** @type {Record<string, any>} */
+    const k = { cs: this._csLoc.terrain, el: this._el.terrain };
+    for (const n of TERRAIN_OWN) k[n] = this[n];
+    (this._worldSet.terrainKept ??= [null, null])[+this._terrainClip] = k;
   }
 
   /** Draw one terrain surface with its tilemap + tile array. FAR-CLIP1:

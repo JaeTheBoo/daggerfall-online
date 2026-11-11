@@ -135,4 +135,7 @@ test('the fields a swap moves are every field the install reads off the ground p
   }
   assert.deepEqual([...names].sort(), [...TERRAIN_OWN, '_csLoc.terrain', '_el'].sort(),
     'a field the install takes from the ground program is one the swap moves (TERRAIN_OWN, and the ground\'s row of the deck\'s and the lane\'s tables)');
+  const at = src.indexOf('\n  _terrainKept(clip) {'), swap = src.slice(at, src.indexOf('\n  }\n', at));
+  for (const n of TERRAIN_OWN) assert.ok(swap.includes(`this.${n} = k.${n};`), `the swap moves ${n} by its name`);
+  assert.equal(swap.split(' = k.').length - 1, TERRAIN_OWN.length + 2, 'and nothing that is not the ground\'s');
 });
