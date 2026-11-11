@@ -10799,6 +10799,129 @@
       ]
      }
     },
+    "helm_iron": {
+     "death": {
+      "cell": [
+       319,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       108
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       47
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       35
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       203,
+       165
+      ],
+      "frames": 8,
+      "root": [
+       101,
+       159
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       197,
+       165
+      ],
+      "frames": 1,
+      "root": [
+       98,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       197,
+       168
+      ],
+      "frames": 8,
+      "root": [
+       98,
+       160
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       116
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       55,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       116
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       116
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       77,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       113
+      ]
+     },
+     "thrust": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       113
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       115
+      ]
+     }
+    },
     "mace_mithril": {
      "chop": {
       "cell": [
@@ -14882,15 +15005,30 @@
     "helm_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "helm_knights": [
      "walk",
@@ -16666,15 +16804,30 @@
     "under_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "under_mages": [
      "walk",
