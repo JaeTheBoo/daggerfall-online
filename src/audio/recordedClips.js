@@ -61,9 +61,9 @@ async function decode(bytes, rate) {
   const buf = await ctx.decodeAudioData(bytes);
   if (buf.numberOfChannels === 1) return Float32Array.from(buf.getChannelData(0));
   const out = new Float32Array(buf.length);
-  for (let c = 0; c < buf.numberOfChannels; c++) {
-    const ch = buf.getChannelData(c);
-    for (let i = 0; i < out.length; i++) out[i] += ch[i] / buf.numberOfChannels;
+  for (let channel = 0; channel < buf.numberOfChannels; channel++) {
+    const channelData = buf.getChannelData(channel);
+    for (let i = 0; i < out.length; i++) out[i] += channelData[i] / buf.numberOfChannels;
   }
   return out;
 }
