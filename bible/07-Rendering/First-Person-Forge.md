@@ -1319,7 +1319,8 @@ Every weapon file's pictures are cut by one step after them all. Its runs above 
 `FORGE_WHOLE=1` (each with its room past the screen), then `fpgrow.py` cuts every picture of a record, its maps and
 depths with them, to the rect they all draw in and writes it into the spec (`drawn`). `--keep` names the pictures as
 they were cut before: inside the rect each was cut to, its pixels are kept, so growing never changes what a frame
-already showed. The sword's runs take `--records 0` for its idle alone:
+already showed. Last, each mirror is made again from its source as cut, so the two agree texel for texel. The sword's
+runs take `--records 0` for its idle alone:
 
 ```
 FORGE_WHOLE=1 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON08.json \

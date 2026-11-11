@@ -67,16 +67,17 @@ test('CLIP: every forged first-person picture holds all its weapon draws: no edg
       const p = readPng(bytes), at = pngOffset(bytes);
       assert.ok(at, `${name}: its place written in`);
       const box = pngBox(bytes);
-      const [left, top, right] = moved(spec, r) ? ROOM : [0, 0, 0];
+      const [left, top, right] = moved(spec, r) ? ROOM.map((v) => v || 0) : [0, 0, 0];
+      const [atLeft, atTop] = [left ? -left : 0, top ? -top : 0];   // the room's edges past the screen (never -0)
       const edge = { left: at.x, top: at.y, right: at.x + p.width, foot: at.y + p.height };
       assert.equal(edge.foot, H, `${name}: on the screen's foot`);
-      assert.ok(edge.left >= -left && edge.top >= -top && edge.right <= W + right, `${name}: within its room`);
+      assert.ok(edge.left >= atLeft && edge.top >= atTop && edge.right <= W + right, `${name}: within its room`);
       const opaque = (x, y) => p.data[(y * p.width + x) * 4 + 3] > 0;
       const rows = (y) => Array.from({ length: p.width }, (_, x) => opaque(x, y)).some(Boolean);
       const cols = (x) => Array.from({ length: p.height }, (_, y) => opaque(x, y)).some(Boolean);
-      if (cols(0)) assert.equal(edge.left, -left, `${name}: cut at its left, ${edge.left}`);
+      if (cols(0)) assert.equal(edge.left, atLeft, `${name}: cut at its left, ${edge.left}`);
       if (cols(p.width - 1)) assert.equal(edge.right, W + right, `${name}: cut at its right, ${edge.right}`);
-      if (rows(0)) assert.equal(edge.top, -top, `${name}: cut at its top, ${edge.top}`);
+      if (rows(0)) assert.equal(edge.top, atTop, `${name}: cut at its top, ${edge.top}`);
       if (spec.grown) {
         const [x, y, w, h] = classicBox(spec, r);
         assert.deepEqual(box && [box.x, box.y, box.width, box.height], [x - at.x, y - at.y, w, h], `${name}: Daggerfall's box in it`);

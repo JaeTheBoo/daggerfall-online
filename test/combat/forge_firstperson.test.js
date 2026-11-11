@@ -40,7 +40,7 @@ import {
 import { METAL_DYE_BAND, DYE_COLORS } from '../../src/characters/dyes.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../../src/characters/weapons.js';
 import { CifRciFile } from '../../src/formats/cifRciFile.js';
-import { pngOffset } from '../../src/formats/pngOffset.js';
+import { pngBox, pngOffset } from '../../src/formats/pngOffset.js';
 import { DFPalette } from '../../src/formats/dfPalette.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -79,11 +79,12 @@ const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).s
 const stem = (spec) => spec.archive.replace('.CIF', '');
 const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, stem(spec));
 const frameFile = (spec, r, f) => `${spec.archive}_${r}-${f}.png`;
-/** A frame of the forge's, decoded with its PNG's place as the studio reads it (studioArt.js's decodePlaced). */
+/** A frame of the forge's, decoded with its PNG's place and box as the studio reads them (studioArt.js decodePlaced). */
 const read = (spec, r, f) => {
   const bytes = readFileSync(join(folderOf(spec), frameFile(spec, r, f)));
-  const at = pngOffset(new Uint8Array(bytes));
-  return at ? { ...readPng(bytes), place: [at.x, at.y] } : readPng(bytes);
+  const at = pngOffset(new Uint8Array(bytes)), box = pngBox(new Uint8Array(bytes));
+  if (!at) return readPng(bytes);
+  return { ...readPng(bytes), place: [at.x, at.y], ...(box ? { box: [box.x, box.y, box.width, box.height] } : {}) };
 };
 const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec)}-${kind}.json`), 'utf8'));
 /** A record's swing (combat/forgeSway.js): its frames stand as a record past the file's own. */

@@ -54,7 +54,7 @@ test('BOW-LOOK a bow is its type in its metal, dyed by the metal, under the hand
   assert.equal(bowLookKey(bow(WEAPONS.Longsword, 1)), '');
 });
 
-test('BOW-LOOK the studio names every layer; every layer has every frame, at the archive\'s canvas, edges hard', () => {
+test('BOW-LOOK the studio names every layer; every layer has every frame, at the record\'s grown canvas, edges hard', () => {
   assert.equal(BOW_LAYERS.length, 2 * MATERIAL_NAMES.length + 1 + HAND_SETS.length);
   for (const name of BOW_LAYERS) {
     assert.equal(forgeCifFile(`forge/WEAPON09/WEAPON09.CIF_0-3_${name}.png`)?.metal, name, name);
@@ -66,7 +66,7 @@ test('BOW-LOOK the studio names every layer; every layer has every frame, at the
       const name = `WEAPON09.CIF_0-${f}${set ? `_${set}` : ''}.png`;
       assert.ok(names.includes(name), name);
       const p = readPng(readFileSync(join(folder, name)));
-      assert.deepEqual([p.width, p.height], rec.canvas, name);
+      assert.deepEqual([p.width, p.height], spec.grown ? rec.drawn.slice(2) : rec.canvas, name);   // grown round its box (fpgrow.py)
       for (let i = 3; i < p.data.length; i += 4) assert.ok(p.data[i] === 0 || p.data[i] === 255, `${name}: alpha ${p.data[i]}`);
     }
   }

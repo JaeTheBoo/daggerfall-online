@@ -11,7 +11,9 @@ goes into the spec as its `drawn` (a swing's into its `sway`).
 
 `--records 0` grows those records alone, the rest left as they are. `--keep <dir>` names the pictures as they were cut
 before (the folder's layout under it): inside the rect each was cut to, its pixels are kept, so growing a frame never
-changes what it already showed, and the share of them a fresh render draws otherwise is reported."""
+changes what it already showed, and the share of them a fresh render draws otherwise is reported. Last, each mirrored
+record's pictures are made again from its source's as cut, flipped as the forge flips them (fpforge.py `flipped`), so
+a mirror is its source's texel for texel; `--mirrors` does that alone, on a folder already grown."""
 import argparse
 import json
 import os
@@ -117,12 +119,44 @@ def grow(spec, r, paths, read, write, folder=None, keep=None):
     return drawn, off
 
 
+def remirror(spec, folder, read, write):
+    """Each mirrored record's pictures made again from its source's, of the same name past the record: the source laid on
+    the screen at its place, flipped (`drop`, `shift`) and cut to the mirror's rect, with the mirror's place and box.
+    Answers how many."""
+    n = 0
+    by_record = pictures(spec, folder)
+    for r, rec in enumerate(spec['records']):
+        if 'mirror' not in rec:
+            continue
+        assert fpforge.room_of(spec, r) == (0, 0, 0), 'a mirror is a strike: no room past the screen'
+        src = rec['mirror']
+        x, y, w, h = rec['drawn']
+        box = fpforge.box_of(spec, rec)
+        for path in by_record.get(r, []):
+            name = os.path.basename(path)
+            source = os.path.join(os.path.dirname(path), name.replace(f"_{r}-", f"_{src}-", 1))
+            pic = read(source)
+            sx, sy = offset(source)
+            screen = np.zeros((fpstage.H, fpstage.W, 4), np.uint8)
+            screen[sy:sy + pic.shape[0], sx:sx + pic.shape[1]] = pic
+            flipped = fpforge.flipped(screen, rec)
+            out = flipped[y:y + h, x:x + w].copy()
+            lost = int((flipped[..., 3] > 0).sum() - (out[..., 3] > 0).sum())
+            assert lost == 0, f'{name}: its source flipped draws {lost} texels past its rect'
+            if name.endswith(f'{AUX[1]}.png'):   # a map holds 255 wherever it shows no metal (fpwear.py `save`)
+                out[out[..., 3] == 0, :3] = 255
+            write(path, out, [x, y], box)
+            n += 1
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--spec', required=True)
     ap.add_argument('--dir', required=True, help="the weapon file's folder: its frames, and its layers beneath")
     ap.add_argument('--records', default='')
     ap.add_argument('--keep', default=None, help='the pictures as they were cut before, in the same layout')
+    ap.add_argument('--mirrors', action='store_true', help='only make each mirrored record again from its source')
     args = ap.parse_args()
     import stage
     from PIL import Image
@@ -132,7 +166,7 @@ def main():
     read = lambda p: np.asarray(Image.open(p).convert('RGBA'))   # noqa: E731
     write = lambda p, pic, at, box: stage.write_png(p, pic, at, box)   # noqa: E731
     for r, paths in sorted(pictures(spec, args.dir).items()):
-        if only and r not in only:
+        if args.mirrors or (only and r not in only):
             continue
         drawn, off = grow(spec, r, paths, read, write, args.dir, args.keep)
         if r < len(spec['records']):
@@ -143,7 +177,9 @@ def main():
         for kind, share in sorted(off.items()):
             if share:
                 print(f'  {kind}: the fresh render differs on {100 * share:.1f}% of the kept pixels', flush=True)
-    fpforge.write_spec(args.spec, spec)
+    if not args.mirrors:
+        fpforge.write_spec(args.spec, spec)
+    print(f'{remirror(spec, args.dir, read, write)} mirrored pictures made from their sources', flush=True)
 
 
 if __name__ == '__main__':
