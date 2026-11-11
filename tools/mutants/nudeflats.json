@@ -2,8 +2,8 @@
   {
     "name": "NUDEFLATS-setting-ignored",
     "file": "src/characters/nudeFlats.js",
-    "old": "  return s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];",
-    "new": "  return s ? [s[0], s[1]] : [archive, record];",
+    "old": "  const [a, r] = s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];",
+    "new": "  const [a, r] = s ? [s[0], s[1]] : [archive, record];",
     "tests": [
       "test/formats/nudeflats.test.js"
     ]

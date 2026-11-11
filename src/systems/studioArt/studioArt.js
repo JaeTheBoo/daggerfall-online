@@ -23,6 +23,7 @@
 //
 // Not a DFU member: DFU's loose folder (TextureReplacement.TryImportTexture) is the player's; this is the game's own.
 // Ledger A (STUDIO1).
+import { forgePeopleEntries } from './forgePeople.js';
 import {
   textureEntry, textureKey, addVendorTextures, hasTextureReplacement, decodedTexture, decodedTextureTopDown, preloadTextureRecord, decodePng,
   holdTextureTiers, PRELOAD_CONCURRENCY,
@@ -279,7 +280,8 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   _forgeStrips = forgeStripsOf(files, { bytes, decode });   // a dressed look composes from the same strips (forgeDressed.js)
-  const composed = forgeLookEntries(files, { bytes, decode }, undefined, _forgeStrips);
+  const composed = [...forgeLookEntries(files, { bytes, decode }, undefined, _forgeStrips),
+    ...forgePeopleEntries(_forgeStrips)];   // and each placed person the forge draws (forgePeople.js)
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
   _composedArchives = new Set(_composed.map((e) => e.archive));
   const n = addVendorTextures([...composed, ..._worn.map((e) => ({

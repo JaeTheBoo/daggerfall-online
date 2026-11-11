@@ -302,6 +302,14 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     60927,
   ),
   N(
+    61000,
+    'systems/studioArt/forgePeopleIds.js',
+    'FORGE_PEOPLE_ARCHIVE',
+    'port',
+    "the sprite forge's placed people, each NPC flat record in the forge's art, at 61000 plus the archive's number",
+    61511,
+  ),
+  N(
     70000,
     'systems/studioArt/forgeMoves.js',
     'DRESSED_ARCHIVE',
