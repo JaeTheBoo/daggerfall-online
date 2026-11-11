@@ -2776,54 +2776,6 @@
       ]
      }
     },
-    "sheath_thunderlock": {
-     "idle": {
-      "cell": [
-       137,
-       123
-      ],
-      "frames": 1,
-      "root": [
-       68,
-       119
-      ]
-     },
-     "walk": {
-      "cell": [
-       125,
-       126
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       121
-      ]
-     }
-    },
-    "sheath_thunderlock_gilded": {
-     "idle": {
-      "cell": [
-       137,
-       123
-      ],
-      "frames": 1,
-      "root": [
-       68,
-       119
-      ]
-     },
-     "walk": {
-      "cell": [
-       125,
-       126
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       121
-      ]
-     }
-    },
     "shoes": {
      "beg": {
       "cell": [
@@ -10869,6 +10821,28 @@
        44,
        109
       ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
      }
     },
     "boots_leather": {
@@ -11087,6 +11061,28 @@
       "root": [
        44,
        109
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       111,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
       ]
      }
     },
@@ -12112,54 +12108,6 @@
       ]
      }
     },
-    "sheath_thunderlock": {
-     "idle": {
-      "cell": [
-       139,
-       123
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       120
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       125
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       122
-      ]
-     }
-    },
-    "sheath_thunderlock_gilded": {
-     "idle": {
-      "cell": [
-       139,
-       123
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       120
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       125
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       122
-      ]
-     }
-    },
     "staff_adamantium": {
      "breathe": {
       "cell": [
@@ -13117,6 +13065,28 @@
        44,
        109
       ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
      }
     },
     "thunderlock": {
@@ -13898,6 +13868,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14180,6 +14151,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14187,6 +14159,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -14227,6 +14200,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14234,6 +14208,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -14274,6 +14249,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14281,6 +14257,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -14305,6 +14282,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -14581,15 +14559,30 @@
     "cuirass_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "cuirass_mages": [
      "walk",
@@ -15250,6 +15243,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -15257,6 +15251,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -16004,6 +15999,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -16011,6 +16007,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -16094,6 +16091,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -16101,6 +16099,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -16552,6 +16551,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -16559,6 +16559,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -16659,6 +16660,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -16666,6 +16668,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -17193,6 +17196,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -17200,6 +17204,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -17216,6 +17221,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -17269,6 +17275,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -17617,6 +17624,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -17692,6 +17700,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -17699,6 +17708,7 @@
      "death",
      "fallen",
      "parry",
+     "warcry",
      "breathe",
      "thrust",
      "chop",
@@ -17915,6 +17925,7 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
      "attack_staff",
      "hurt_staff",
      "idle_staff",
@@ -30222,7 +30233,12 @@
   },
   "478": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "priest_robes_drape": 4
+   },
+   "gear": [
+    "priest_robes_drape"
+   ],
    "own": [
     {
      "anim": "death",
@@ -31291,12 +31307,14 @@
   "480": {
    "body": "male",
    "dyes": {
+    "casual_cloak_plated": 3,
     "casual_pants": 5,
     "short_tunic": 9,
     "short_tunic_plated": 9,
     "tall_boots": 3
    },
    "gear": [
+    "casual_cloak_plated",
     "short_tunic",
     "short_tunic_plated",
     "casual_pants",
