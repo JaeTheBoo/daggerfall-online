@@ -1966,8 +1966,7 @@ export function poseChanged(a, b, eps = 0.01) {
     || (a.cl | 0) !== (b.cl | 0) || ((a.cl | 0) > 0 && Math.abs(wrapAngle((a.cw ?? 0) - (b.cw ?? 0))) > eps)   // CLIMB5: a hold taken or let go, a move begun, goes out at once - and the body turning on the wall, as a turn does
     || (a.ck | 0) !== (b.ck | 0) || (a.cy | 0) !== (b.cy | 0)   // CLIMB6: a move of another kind, or on another lip, is another move - at once
     || (a.st | 0) !== (b.st | 0)   // CARDS2b: sitting down or standing up goes out at once, as a mount does
-    || (a.ga | 0) !== (b.ga | 0) || (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0)   // PEER-ACTS: an act begun, a beat, the net thrown - at once, as a swing
-    || (a.ec | 0) !== (b.ec | 0) || (a.em | 0) !== (b.em | 0);   // a gesture begun or ended goes out at once, as a swing does
+    || (a.ga | 0) !== (b.ga | 0) || (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0);   // PEER-ACTS: an act begun, a beat, the net thrown - at once, as a swing
 }
 
 /** SCALE5b (2026-10-10, Mac: "lets now tackle the bigger work ... really future proof our archetecture while also
@@ -2050,7 +2049,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost, em, ec } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2153,9 +2152,6 @@ export function validPose(p) {
     // others see the swing, the kneel and the throw and hear each beat at the act's place (net/peer/peerGather.js). OMITTED
     // at 0 (validLook's `class` law): a player who never gathered keeps the bytes it had.
     ...gatherOf(ga, gb, gm),
-    // a gesture: `ec` the gestures begun and `em` the one playing (emoteOf). OMITTED at none: a pose that never
-    // gestured keeps the bytes it had.
-    ...emoteOf(em, ec),
     // SCALE2b: the send time - an integer inside POSE_TS_MOD, or nothing (never clamped: a clamped time would order
     // every later pose behind it). OMITTED when absent (validLook's `class` law).
     ...(Number.isInteger(ts) && ts >= 0 && ts < POSE_TS_MOD ? { ts } : {}),
@@ -2170,18 +2166,6 @@ export function validPose(p) {
  *  under it (the client's GATHER_POSE_BEATS, at most 16); and the longest throw `gm` names, whole metres (the net flies
  *  3-12 - net/professionLaw.js FISH_ACT). */
 export const POSE_GATHER_ACTS = 11;
-/** How many gestures the pose's `em` can name - its code is the index + 1 into the client's table
- *  (characters/bodyMotion/emotes.js EMOTE_WIRE, held under this by a pin: the names are the client's, the bound the
- *  law's) - and the most `ec` counts before it comes round to 1. */
-export const POSE_EMOTES = 63;
-export const POSE_EMOTE_COUNT_MAX = 255;
-/** The pose's gesture, bounded: a count of none is no gesture, and a code no gesture has is none (never clamped into
- *  one), the count kept. A reader on an older table reads a newer gesture's code as none. */
-function emoteOf(em, ec) {
-  const n = Number.isInteger(ec) && ec > 0 && ec <= POSE_EMOTE_COUNT_MAX ? ec : 0;
-  if (!n) return {};
-  return Number.isInteger(em) && em > 0 && em <= POSE_EMOTES ? { em, ec: n } : { ec: n };
-}
 export const POSE_GATHER_BEAT_MIN = 16;
 export const POSE_GATHER_BEAT_MAX = 255 * 16 + 15;
 export const POSE_GATHER_THROW_MAX = 15;

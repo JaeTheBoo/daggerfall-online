@@ -362,8 +362,8 @@
   {
     "name": "BODY-MOTION-blow-chest-unturned",
     "file": "src/characters/bodyMotion/bodyMotion.js",
-    "old": "              (bp ? bp.chest[0] * RAD * wind : 0) +\n              (eTrunk ? eTrunk[0] : 0),",
-    "new": "              (eTrunk ? eTrunk[0] : 0),",
+    "old": "            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave) + runTurn) * (1 - k) + (bp ? bp.chest[0] * RAD * wind : 0),",
+    "new": "            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave) + runTurn) * (1 - k),",
     "tests": [
       "test/characters/bodyMotion/bodymotion_carry.test.js"
     ]

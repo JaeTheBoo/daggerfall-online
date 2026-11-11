@@ -328,8 +328,7 @@ function poseFoot(skeleton, pose, mats, body, side, f, w) {
   if (!(k > 0) || !f.at || !A) return null;
   const toe = f.toe ?? [0, 1, 0];
   const out = side === 'R' ? 1 : -1;
-  // a foot may name its knee's way (a seated body's knees point up, which no level toe says)
-  const pole = f.pole ? norm(f.pole) : norm(add([toe[0], toe[1], 0], [out * 0.12, 0, 0.02]));
+  const pole = norm(add([toe[0], toe[1], 0], [out * 0.12, 0, 0.02]));
   const ax = body.footAxes[side];
   return reachLimb(skeleton, pose, mats, limb.thigh, limb.calf, limb.foot, lerp3(A, f.at, k), pole, (Rf, _D, sol) => {
     if (!ax || !f.toe) return null;

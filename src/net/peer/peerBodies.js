@@ -77,7 +77,6 @@ import { CAPSULE_HEIGHT } from '../../player/motor.js';
 import { dissolveShadowless } from '../../systems/dissolve.js'; // AUDIT MWNPC16-18 R1: a body burnt more than half away casts none
 import { peerStubEntity, lookKey } from '../remotePlayers.js';
 import { POSE_STRIKES } from '../wire.js'; // MAC7 #1: the swing's kind, by the wire's index
-import { peerEmote, peerEmoteFollow } from './peerEmote.js'; // a gesture off the pose's count
 import { handDesc } from '../../combat/playerWeapon.js'; // AUDIT MIXED-PAIR L4-3: the look's hands, read as the local rig reads its own
 import { handsModeOf, HANDS_MODE } from '../../combat/twoHands/handsLaw.js';
 import { spellHandOf } from '../../combat/twoHands/spellHand.js'; // AUDIT SPELL-HAND L4-2: a peer's spell in the free hand
@@ -739,7 +738,6 @@ export class PeerBodies {
         b.dead = null;
         b.swing = null;
         b.pending = null;
-        b.emote = null;
         b.posed = false;
       } // AUDIT WORLD C7: a body that lingers re-latches its counts on the way back - what happened out of sight is not replayed. AUDIT PEER-CADENCE F2: and its skin is stale on the way back - the first frame back poses
       else if (now - b.goneAt > BODY_LINGER_MS) this._release(id);
@@ -788,7 +786,6 @@ export class PeerBodies {
           b.hit = peer.shown.ht | 0;
           if ((peer.shown.dd | 0) !== b.dead) b.dead = null;
         } // MWNPC4: and the reactions - a recoil out of sight is not played, a death out of sight is a corpse on waking   // AUDIT WORLD C7: not arming (far, or frozen) - the counts follow, so a blow out of sight is not replayed on waking
-        peerEmoteFollow(b.emote, peer.shown); // and a gesture: one begun out of sight is not played on waking
         if (b.gather) peerGatherSwing(b.gather, peer.shown); // AUDIT GATHER-FEEL W3: and the act's beats (PEER-ACTS) - C7's law: a tool's blow out of sight is no strike on waking
       }
     }
@@ -864,7 +861,6 @@ export class PeerBodies {
         swing: null,
         cast: null,
         pending: null,
-        emote: null,
         held: false,
         ammo: spare ? spare.ammo : null,
         weapon: spare ? spare.weapon : null,
@@ -1143,7 +1139,6 @@ export class PeerBodies {
       b.pending = null;
       b.held = false;
       peerGatherSwing((b.gather ??= {}), shown);
-      peerEmoteFollow(b.emote, shown);
       return;
     } // PEER-ACTS: and its act's
     // PEER-ACTS (GATHER-FEEL II): A GATHERING ACT HOLDS ITS TOOL. While the pose names an act, the hand holds the act's
@@ -1279,7 +1274,6 @@ export class PeerBodies {
         b.rig.castSpell?.(shown.cr | 0);
       }
     }
-    peerEmote((b.emote ??= { n: null }), shown, b.rig); // a gesture begun, or a kneel already held
     if (shown.wd !== 2) {
       b.rig.release?.();
       b.held = false;

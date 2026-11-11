@@ -597,8 +597,8 @@
   {
     "name": "GF2-PEERACTS-a-throw-not-news",
     "file": "src/net/wire.js",
-    "old": "|| (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0)",
-    "new": "|| (a.gb | 0) !== (b.gb | 0)",
+    "old": "|| (a.gm | 0) !== (b.gm | 0);",
+    "new": ";",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]
@@ -1002,8 +1002,8 @@
   {
     "name": "GF2-PEERACTS-the-dead-replay",
     "file": "src/net/peer/peerBodies.js",
-    "old": "      peerGatherSwing((b.gather ??= {}), shown);\n      peerEmoteFollow(b.emote, shown);\n      return;",
-    "new": "      peerEmoteFollow(b.emote, shown);\n      return;",
+    "old": "      peerGatherSwing((b.gather ??= {}), shown);\n      return;",
+    "new": "      return;",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]

@@ -133,12 +133,6 @@ export function questMarked(b) {
  *  @param {any} holder a person (a StaticNPC record, a quest's stand)
  *  @param {{ dict: any, building?: any, offersWork?: (holder: any) => boolean }} ctx */
 export function markKindOf(holder, ctx) {
-  const kind = markNow(holder, ctx);
-  // kept on the person, drawn or not: their gestures follow who they are to the player (characters/npcEmotes.js)
-  if (holder && typeof holder === 'object' && Object.isExtensible(holder)) holder._mwMark = kind;
-  return kind;
-}
-function markNow(holder, ctx) {
   if (!holder || holder.active === false || holder.dead || !clickable(holder)) return null;
   if (arenaOfficer(holder)) return 'service';
   if (questMarked(holder.questBehaviour ?? holder.behaviour)) return 'quest';
@@ -147,9 +141,10 @@ function markNow(holder, ctx) {
   if (holder._mwMarkRoute === undefined || holder._mwMarkCustom !== custom) {
     const dict = ctx?.dict ?? null;
     if (!dict?.get(holder.factionID)) return null; // L1: never before the faction's row is in - asked again, nothing kept
-    const route = staticNpcRouteIn({ npcFactionId: holder.factionID, dict, building: ctx?.building ?? null });
-    holder._mwMarkRoute = routeMark(route, dict);
-    holder._mwMarkService = route?.kind === 'merchant' ? (route.service ?? null) : null; // a shop's, a tavern's, a bank's
+    holder._mwMarkRoute = routeMark(
+      staticNpcRouteIn({ npcFactionId: holder.factionID, dict, building: ctx?.building ?? null }),
+      dict,
+    );
     holder._mwMarkCustom = custom;
   }
   if (holder._mwMarkRoute) return holder._mwMarkRoute;
@@ -232,16 +227,16 @@ export function createNpcMarks(gl, { build = (g) => new NpcMarkRenderer(g), redu
     },
     /** One person the host offers the people lane. @param {any} holder @param {{ dict: any, building?: any }} ctx */
     consider(holder, ctx) {
-      if (!pass || n >= NPC_MARKS_CANDIDATES) return;
-      const kind = markKindOf(holder, ctx); // read with the marks off too: the person's gestures follow it
-      if (!kind || !npcMarksOn()) return;
+      if (!pass || n >= NPC_MARKS_CANDIDATES || !npcMarksOn()) return;
+      const kind = markKindOf(holder, ctx);
+      if (!kind) return;
       holders[n] = holder;
       kinds[n] = kind;
       n++;
     },
     /** Each of a list. @param {Iterable<any> | null | undefined} list @param {{ dict: any, building?: any }} ctx */
     considerAll(list, ctx) {
-      if (list && pass) for (const h of list) this.consider(h, ctx);
+      if (list && pass && npcMarksOn()) for (const h of list) this.consider(h, ctx);
     },
     /** A frame's people in one call: `begin`, then each of `people` and of `stands` (a host's quest stands).
      *  @param {{ dict: any, building?: any }} ctx @param {Iterable<any> | null | undefined} people @param {Iterable<any> | null} [stands] */
