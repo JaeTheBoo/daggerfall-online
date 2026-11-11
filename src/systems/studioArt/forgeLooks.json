@@ -9813,6 +9813,17 @@
        155,
        35
       ]
+     },
+     "play_recorder": {
+      "cell": [
+       72,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       114
+      ]
      }
     },
     "dagger_daedric": {
@@ -9940,6 +9951,50 @@
        39,
        80
       ]
+     },
+     "lean_cane": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       59,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       114
+      ]
+     },
+     "pray": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       111
+      ]
+     },
+     "smith": {
+      "cell": [
+       69,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       109
+      ]
      }
     },
     "formal_cloak_skirted": {
@@ -9952,6 +10007,17 @@
       "root": [
        155,
        34
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       59,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       114
       ]
      }
     },
@@ -10844,6 +10910,39 @@
        43,
        130
       ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       120
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       108
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       62,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       114
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       160
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
      }
     },
     "sword_adamantium": {
@@ -11721,10 +11820,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "horseidle",
      "horsewalk",
      "horsegallop"
@@ -12346,10 +12451,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
-     "chop"
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "casual_cloak_short_drape": [
      "walk",
@@ -13342,18 +13453,27 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "kneel",
      "beg",
+     "lean_cane",
      "carry",
+     "pray",
      "gesture",
      "hold",
      "drink",
      "dance",
      "juggle",
+     "smith",
      "charm"
     ],
     "formal_cloak_hooded_drape": [
@@ -13414,10 +13534,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
-     "chop"
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "formal_eodoric": [
      "walk",
@@ -14085,10 +14211,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "horseidle",
      "horsewalk",
      "horsegallop"
@@ -14111,10 +14243,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
-     "chop"
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "kimono_plated": [
      "walk",
@@ -14222,10 +14360,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
-     "chop"
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "long_skirt_plated": [
      "walk",
@@ -14676,10 +14820,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
-     "chop"
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "priest_robes": [
      "walk",
@@ -14758,10 +14908,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
-     "chop"
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "reversible_tunic_plated": [
      "walk",
@@ -15060,12 +15216,17 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
      "warcry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "horseidle",
      "horsewalk",
      "horsegallop"
@@ -15132,23 +15293,31 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
      "warcry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "horseidle",
      "horsewalk",
      "horsegallop",
      "kneel",
      "beg",
+     "lean_cane",
      "carry",
+     "pray",
      "gesture",
      "hold",
      "drink",
      "dance",
      "juggle",
+     "smith",
      "charm"
     ],
     "shirt_short_v": [
@@ -15393,10 +15562,16 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
+     "parry",
      "breathe",
-     "chop"
+     "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "strapless_dress_plated": [
      "walk",
@@ -15817,12 +15992,17 @@
      "attack_staff",
      "hurt_staff",
      "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
      "warcry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "horseidle",
      "horsewalk",
      "horsegallop"
