@@ -212,28 +212,1919 @@
      ]
     }
    },
-   "cells": {},
+   "cells": {
+    "body_argonian": {
+     "beg": {
+      "cell": [
+       62,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       54
+      ]
+     },
+     "carry": {
+      "cell": [
+       52,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "charm": {
+      "cell": [
+       57,
+       54
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       50
+      ]
+     },
+     "dance": {
+      "cell": [
+       63,
+       89
+      ],
+      "frames": 6,
+      "root": [
+       31,
+       85
+      ]
+     },
+     "drink": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       60,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       53,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       74
+      ]
+     },
+     "juggle": {
+      "cell": [
+       51,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       58,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       49,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       75
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       54,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       76
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       57,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       49,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       53,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "pray": {
+      "cell": [
+       46,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       76
+      ]
+     },
+     "smith": {
+      "cell": [
+       53,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       51,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       19,
+       74
+      ]
+     }
+    },
+    "body_khajiit": {
+     "beg": {
+      "cell": [
+       61,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       56
+      ]
+     },
+     "carry": {
+      "cell": [
+       43,
+       80
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       79
+      ]
+     },
+     "charm": {
+      "cell": [
+       51,
+       56
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       53
+      ]
+     },
+     "dance": {
+      "cell": [
+       63,
+       87
+      ],
+      "frames": 6,
+      "root": [
+       31,
+       85
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       78
+      ]
+     },
+     "gesture": {
+      "cell": [
+       59,
+       80
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       79
+      ]
+     },
+     "hold": {
+      "cell": [
+       39,
+       80
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       79
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       75
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       108
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       77
+      ]
+     },
+     "juggle": {
+      "cell": [
+       41,
+       79
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       78
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       58
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       37,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       78
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       80
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       79
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       53,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       78
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       80
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       79
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       43,
+       81
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       79
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       78
+      ]
+     },
+     "smith": {
+      "cell": [
+       43,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       77
+      ]
+     },
+     "sweep": {
+      "cell": [
+       35,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       77
+      ]
+     }
+    },
+    "boots": {
+     "beg": {
+      "cell": [
+       61,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       54
+      ]
+     },
+     "carry": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "charm": {
+      "cell": [
+       51,
+       54
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       50
+      ]
+     },
+     "dance": {
+      "cell": [
+       63,
+       88
+      ],
+      "frames": 6,
+      "root": [
+       31,
+       85
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       59,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       74
+      ]
+     },
+     "juggle": {
+      "cell": [
+       41,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       37,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       75
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       76
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       53,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       76
+      ]
+     }
+    },
+    "boots_laced": {
+     "beg": {
+      "cell": [
+       61,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       54
+      ]
+     },
+     "carry": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "charm": {
+      "cell": [
+       51,
+       54
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       50
+      ]
+     },
+     "dance": {
+      "cell": [
+       63,
+       88
+      ],
+      "frames": 6,
+      "root": [
+       31,
+       85
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       59,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       74
+      ]
+     },
+     "juggle": {
+      "cell": [
+       41,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       37,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       75
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       76
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       53,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       76
+      ]
+     }
+    },
+    "flute": {
+     "charm": {
+      "cell": [
+       55,
+       53
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       50
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       50,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       76
+      ]
+     }
+    },
+    "formal_cloak_drape": {
+     "beg": {
+      "cell": [
+       61,
+       61
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       54
+      ]
+     },
+     "carry": {
+      "cell": [
+       44,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "charm": {
+      "cell": [
+       51,
+       59
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       50
+      ]
+     },
+     "dance": {
+      "cell": [
+       67,
+       87
+      ],
+      "frames": 6,
+      "root": [
+       31,
+       85
+      ]
+     },
+     "drink": {
+      "cell": [
+       45,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       46,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       76
+      ]
+     },
+     "idle": {
+      "cell": [
+       44,
+       76
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       74
+      ]
+     },
+     "juggle": {
+      "cell": [
+       42,
+       77
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       55,
+       63
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       40,
+       76
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       75
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       38,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       18,
+       76
+      ]
+     },
+     "pray": {
+      "cell": [
+       39,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "smith": {
+      "cell": [
+       46,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       22,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       43,
+       76
+      ],
+      "frames": 4,
+      "root": [
+       20,
+       74
+      ]
+     }
+    },
+    "prop_anvil": {
+     "smith": {
+      "cell": [
+       52,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       75
+      ]
+     }
+    },
+    "prop_broom": {
+     "sweep": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       74
+      ]
+     }
+    },
+    "prop_hammer": {
+     "smith": {
+      "cell": [
+       52,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       77
+      ]
+     }
+    },
+    "prop_snake_basket": {
+     "charm": {
+      "cell": [
+       54,
+       54
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       50
+      ]
+     }
+    },
+    "prop_yoke": {
+     "carry": {
+      "cell": [
+       48,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       24,
+       76
+      ]
+     }
+    },
+    "shoes": {
+     "beg": {
+      "cell": [
+       61,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       54
+      ]
+     },
+     "carry": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "charm": {
+      "cell": [
+       51,
+       54
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       50
+      ]
+     },
+     "dance": {
+      "cell": [
+       63,
+       88
+      ],
+      "frames": 6,
+      "root": [
+       31,
+       85
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       59,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       74
+      ]
+     },
+     "juggle": {
+      "cell": [
+       41,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       37,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       75
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       76
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       53,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       76
+      ]
+     }
+    },
+    "tall_boots": {
+     "beg": {
+      "cell": [
+       61,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       54
+      ]
+     },
+     "carry": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "charm": {
+      "cell": [
+       51,
+       54
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       50
+      ]
+     },
+     "dance": {
+      "cell": [
+       63,
+       88
+      ],
+      "frames": 6,
+      "root": [
+       31,
+       85
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       59,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       74
+      ]
+     },
+     "juggle": {
+      "cell": [
+       41,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       37,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       75
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       76
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       53,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       76
+      ]
+     }
+    },
+    "tambourine": {
+     "play_tambourine": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       76
+      ]
+     }
+    }
+   },
    "layers": {
-    "body": [
-     "idle",
-     "play_lute",
-     "play_flute",
-     "play_recorder",
-     "play_tambourine",
-     "horseidle",
-     "kneel",
+    "anticlere_surcoat": [
      "beg",
-     "lean_cane",
      "carry",
-     "pray",
+     "charm",
+     "dance",
+     "drink",
      "gesture",
      "hold",
-     "drink",
-     "dance",
+     "horseidle",
+     "idle",
      "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
      "smith",
-     "sweep",
+     "sweep"
+    ],
+    "anticlere_surcoat_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "belt": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "body": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "body_argonian": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "body_khajiit": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "boots": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "boots_laced": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "breeches": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "casual_pants": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "dwynnen_surcoat": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "dwynnen_surcoat_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "flute": [
+     "charm",
+     "play_flute"
+    ],
+    "formal_cloak_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "formal_tunic": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "formal_tunic_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "lute": [
+     "play_lute"
+    ],
+    "prop_anvil": [
+     "smith"
+    ],
+    "prop_balls": [
+     "juggle"
+    ],
+    "prop_bottle": [
+     "drink"
+    ],
+    "prop_bowl": [
+     "beg",
+     "hold"
+    ],
+    "prop_broom": [
+     "sweep"
+    ],
+    "prop_cane": [
+     "lean_cane"
+    ],
+    "prop_hammer": [
+     "smith"
+    ],
+    "prop_snake_basket": [
      "charm"
+    ],
+    "prop_yoke": [
+     "carry"
+    ],
+    "recorder": [
+     "play_recorder"
+    ],
+    "shirt_long_round": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "shirt_long_v": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "shirt_short_round": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "shoes": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "short_tunic": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "short_tunic_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "tall_boots": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "tambourine": [
+     "play_tambourine"
+    ],
+    "vest": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
     ]
    }
   },
@@ -24869,12 +26760,12 @@
      "walk"
     ],
     "sheath_pistolet": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "sheath_pistolet_gilded": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "sheath_pistolet_gilded_l": [
      "attack_axe",
@@ -24953,12 +26844,12 @@
      "walk"
     ],
     "sheath_thunderlock": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "sheath_thunderlock_gilded": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "shield_buckler_adamantium": [
      "block",
@@ -26255,16 +28146,16 @@
      "warcry"
     ],
     "thunderlock_gilded": [
-     "hurt",
-     "spell",
+     "breathe",
+     "chop",
      "death",
      "fallen",
+     "hurt",
      "parry",
-     "warcry",
-     "breathe",
+     "spell",
+     "swing2h",
      "thrust",
-     "chop",
-     "swing2h"
+     "warcry"
     ],
     "tights": [
      "attack_axe",
@@ -27316,28 +29207,2160 @@
      ]
     }
    },
-   "cells": {},
+   "cells": {
+    "body_argonian": {
+     "beg": {
+      "cell": [
+       62,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "carry": {
+      "cell": [
+       52,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "charm": {
+      "cell": [
+       57,
+       55
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       51
+      ]
+     },
+     "dance": {
+      "cell": [
+       63,
+       87
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       83
+      ]
+     },
+     "drink": {
+      "cell": [
+       51,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       60,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       50,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       77
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       52,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       54,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       75
+      ]
+     },
+     "juggle": {
+      "cell": [
+       51,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       59,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       55,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       77
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       57,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       77
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       50,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       77
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       54,
+       80
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       47,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       77
+      ]
+     },
+     "smith": {
+      "cell": [
+       54,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       75
+      ]
+     }
+    },
+    "body_khajiit": {
+     "beg": {
+      "cell": [
+       59,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       57
+      ]
+     },
+     "carry": {
+      "cell": [
+       41,
+       80
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       79
+      ]
+     },
+     "charm": {
+      "cell": [
+       49,
+       57
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       54
+      ]
+     },
+     "dance": {
+      "cell": [
+       61,
+       85
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       83
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       78
+      ]
+     },
+     "gesture": {
+      "cell": [
+       57,
+       80
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       79
+      ]
+     },
+     "hold": {
+      "cell": [
+       37,
+       81
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       80
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       75
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       108
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       77
+      ]
+     },
+     "juggle": {
+      "cell": [
+       39,
+       79
+      ],
+      "frames": 6,
+      "root": [
+       19,
+       78
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       61
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       59
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       35,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       17,
+       78
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       81
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       80
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       51,
+       81
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       80
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       80
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       79
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       43,
+       81
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       79
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       81
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       80
+      ]
+     },
+     "smith": {
+      "cell": [
+       43,
+       80
+      ],
+      "frames": 4,
+      "root": [
+       21,
+       78
+      ]
+     },
+     "sweep": {
+      "cell": [
+       35,
+       80
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       78
+      ]
+     }
+    },
+    "boots": {
+     "beg": {
+      "cell": [
+       59,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "carry": {
+      "cell": [
+       41,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "dance": {
+      "cell": [
+       61,
+       86
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       83
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       57,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       37,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       77
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       75
+      ]
+     },
+     "juggle": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       35,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       77
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       51,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       77
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       77
+      ]
+     }
+    },
+    "casual_dress_drape": {
+     "beg": {
+      "cell": [
+       59,
+       67
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "charm": {
+      "cell": [
+       49,
+       63
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       51
+      ]
+     },
+     "hold": {
+      "cell": [
+       38,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       77
+      ]
+     },
+     "idle": {
+      "cell": [
+       48,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       75
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       68
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       39,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       38,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       18,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       38,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       77
+      ]
+     },
+     "smith": {
+      "cell": [
+       54,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       48,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       75
+      ]
+     }
+    },
+    "day_gown_drape": {
+     "beg": {
+      "cell": [
+       59,
+       67
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "charm": {
+      "cell": [
+       49,
+       63
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       51
+      ]
+     },
+     "drink": {
+      "cell": [
+       40,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       40,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "idle": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       75
+      ]
+     },
+     "juggle": {
+      "cell": [
+       40,
+       77
+      ],
+      "frames": 6,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       68
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       41,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       40,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       40,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "smith": {
+      "cell": [
+       55,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       50,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       75
+      ]
+     }
+    },
+    "evening_gown_drape": {
+     "beg": {
+      "cell": [
+       59,
+       67
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "charm": {
+      "cell": [
+       49,
+       63
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       51
+      ]
+     },
+     "hold": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       77
+      ]
+     },
+     "idle": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       75
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       68
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       39,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       19,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       77
+      ]
+     },
+     "smith": {
+      "cell": [
+       54,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       48,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       75
+      ]
+     }
+    },
+    "flute": {
+     "charm": {
+      "cell": [
+       53,
+       54
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       51
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       50,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       77
+      ]
+     }
+    },
+    "formal_cloak_skirted": {
+     "beg": {
+      "cell": [
+       59,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "carry": {
+      "cell": [
+       42,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "charm": {
+      "cell": [
+       49,
+       63
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       51
+      ]
+     },
+     "hold": {
+      "cell": [
+       38,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       77
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       62
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       40,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       46,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       77
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       48,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       33,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       16,
+       77
+      ]
+     },
+     "smith": {
+      "cell": [
+       47,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       44,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       20,
+       75
+      ]
+     }
+    },
+    "formal_eodoric_drape": {
+     "beg": {
+      "cell": [
+       59,
+       67
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "charm": {
+      "cell": [
+       49,
+       63
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       51
+      ]
+     },
+     "idle": {
+      "cell": [
+       47,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       75
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       68
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       37,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       76
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       36,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       36,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       17,
+       77
+      ]
+     },
+     "smith": {
+      "cell": [
+       51,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       75
+      ]
+     },
+     "sweep": {
+      "cell": [
+       46,
+       77
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       75
+      ]
+     }
+    },
+    "long_skirt_drape": {
+     "beg": {
+      "cell": [
+       59,
+       65
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "charm": {
+      "cell": [
+       49,
+       63
+      ],
+      "frames": 4,
+      "root": [
+       24,
+       51
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       66
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     }
+    },
+    "prop_anvil": {
+     "smith": {
+      "cell": [
+       51,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       75
+      ]
+     }
+    },
+    "prop_broom": {
+     "sweep": {
+      "cell": [
+       43,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       75
+      ]
+     }
+    },
+    "prop_cane": {
+     "lean_cane": {
+      "cell": [
+       36,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       76
+      ]
+     }
+    },
+    "prop_hammer": {
+     "smith": {
+      "cell": [
+       52,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       76
+      ]
+     }
+    },
+    "prop_snake_basket": {
+     "charm": {
+      "cell": [
+       53,
+       55
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       51
+      ]
+     }
+    },
+    "prop_yoke": {
+     "carry": {
+      "cell": [
+       48,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       24,
+       77
+      ]
+     }
+    },
+    "shoes": {
+     "beg": {
+      "cell": [
+       59,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "carry": {
+      "cell": [
+       41,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "dance": {
+      "cell": [
+       61,
+       86
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       83
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       57,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       37,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       77
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       75
+      ]
+     },
+     "juggle": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       35,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       77
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       51,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       77
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       77
+      ]
+     }
+    },
+    "tall_boots": {
+     "beg": {
+      "cell": [
+       59,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       55
+      ]
+     },
+     "carry": {
+      "cell": [
+       41,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       77
+      ]
+     },
+     "dance": {
+      "cell": [
+       61,
+       86
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       83
+      ]
+     },
+     "drink": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "gesture": {
+      "cell": [
+       57,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       76
+      ]
+     },
+     "hold": {
+      "cell": [
+       37,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       18,
+       77
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       47,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       23,
+       105
+      ]
+     },
+     "idle": {
+      "cell": [
+       43,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       21,
+       75
+      ]
+     },
+     "juggle": {
+      "cell": [
+       39,
+       78
+      ],
+      "frames": 6,
+      "root": [
+       19,
+       76
+      ]
+     },
+     "kneel": {
+      "cell": [
+       53,
+       59
+      ],
+      "frames": 1,
+      "root": [
+       26,
+       56
+      ]
+     },
+     "lean_cane": {
+      "cell": [
+       35,
+       78
+      ],
+      "frames": 1,
+      "root": [
+       17,
+       76
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       47,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       23,
+       77
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       51,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       77
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       35,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       17,
+       77
+      ]
+     },
+     "pray": {
+      "cell": [
+       31,
+       79
+      ],
+      "frames": 1,
+      "root": [
+       15,
+       77
+      ]
+     }
+    },
+    "tambourine": {
+     "play_tambourine": {
+      "cell": [
+       50,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       77
+      ]
+     }
+    }
+   },
    "layers": {
-    "body": [
-     "idle",
-     "play_lute",
-     "play_flute",
-     "play_recorder",
-     "play_tambourine",
-     "horseidle",
-     "kneel",
+    "belt": [
      "beg",
-     "lean_cane",
      "carry",
-     "pray",
+     "charm",
+     "dance",
+     "drink",
      "gesture",
      "hold",
-     "drink",
-     "dance",
+     "horseidle",
+     "idle",
      "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
      "smith",
-     "sweep",
+     "sweep"
+    ],
+    "body": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "body_argonian": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "body_khajiit": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "boots": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "casual_dress": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "casual_dress_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "day_gown": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "day_gown_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "evening_gown": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "evening_gown_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "flute": [
+     "charm",
+     "play_flute"
+    ],
+    "formal_cloak_skirted": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "formal_eodoric": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "formal_eodoric_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "long_skirt": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "long_skirt_drape": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "lute": [
+     "play_lute"
+    ],
+    "peasant_blouse": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "prop_anvil": [
+     "smith"
+    ],
+    "prop_balls": [
+     "juggle"
+    ],
+    "prop_bottle": [
+     "drink"
+    ],
+    "prop_bowl": [
+     "beg",
+     "hold"
+    ],
+    "prop_broom": [
+     "sweep"
+    ],
+    "prop_cane": [
+     "lean_cane"
+    ],
+    "prop_hammer": [
+     "smith"
+    ],
+    "prop_snake_basket": [
      "charm"
+    ],
+    "prop_yoke": [
+     "carry"
+    ],
+    "recorder": [
+     "play_recorder"
+    ],
+    "shirt_long_round": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "shirt_short_round": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "shoes": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "tall_boots": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
+    ],
+    "tambourine": [
+     "play_tambourine"
+    ],
+    "vest": [
+     "beg",
+     "carry",
+     "charm",
+     "dance",
+     "drink",
+     "gesture",
+     "hold",
+     "horseidle",
+     "idle",
+     "juggle",
+     "kneel",
+     "lean_cane",
+     "play_flute",
+     "play_lute",
+     "play_recorder",
+     "play_tambourine",
+     "pray",
+     "smith",
+     "sweep"
     ]
    }
   },
@@ -52968,12 +56991,12 @@
      "walk"
     ],
     "sheath_pistolet": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "sheath_pistolet_gilded": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "sheath_pistolet_gilded_l": [
      "attack_axe",
@@ -53064,12 +57087,12 @@
      "twinslash"
     ],
     "sheath_thunderlock": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "sheath_thunderlock_gilded": [
-     "walk",
-     "idle"
+     "idle",
+     "walk"
     ],
     "shield_buckler_adamantium": [
      "block",
@@ -58395,7 +62418,14 @@
   },
   "382": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 6,
+    "short_tunic": 8
+   },
+   "gear": [
+    "short_tunic",
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -58979,7 +63009,16 @@
   },
   "384": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 0,
+    "tall_boots": 3,
+    "vest": 6
+   },
+   "gear": [
+    "vest",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -59271,7 +63310,12 @@
   },
   "385": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "short_tunic": 0
+   },
+   "gear": [
+    "short_tunic"
+   ],
    "own": [
     {
      "anim": "death",
@@ -59563,7 +63607,12 @@
   },
   "386": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 3
+   },
+   "gear": [
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -59855,7 +63904,12 @@
   },
   "387": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3
+   },
+   "gear": [
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -60147,7 +64201,14 @@
   },
   "388": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 1,
+    "short_tunic": 9
+   },
+   "gear": [
+    "short_tunic",
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -60439,7 +64500,14 @@
   },
   "389": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3,
+    "vest": 0
+   },
+   "gear": [
+    "vest",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -61023,7 +65091,12 @@
   },
   "391": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3
+   },
+   "gear": [
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -61899,7 +65972,14 @@
   },
   "394": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 9,
+    "vest": 6
+   },
+   "gear": [
+    "vest",
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -63374,7 +67454,12 @@
   },
   "399": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "boots_steel": 16
+   },
+   "gear": [
+    "boots_steel"
+   ],
    "own": [
     {
      "anim": "death",
@@ -65650,7 +69735,12 @@
   },
   "475": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "cuirass_chain": 16
+   },
+   "gear": [
+    "cuirass_chain"
+   ],
    "own": [
     {
      "anim": "death",
@@ -66249,7 +70339,12 @@
   },
   "476": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3
+   },
+   "gear": [
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -67333,7 +71428,12 @@
   },
   "478": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "priest_robes_drape": 4
+   },
+   "gear": [
+    "priest_robes_drape"
+   ],
    "own": [
     {
      "anim": "death",
@@ -68401,7 +72501,22 @@
   },
   "480": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_cloak_plated": 3,
+    "casual_pants": 5,
+    "cuirass_leather": 16,
+    "short_tunic": 9,
+    "short_tunic_plated": 9,
+    "tall_boots": 3
+   },
+   "gear": [
+    "cuirass_leather",
+    "casual_cloak_plated",
+    "short_tunic",
+    "short_tunic_plated",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -69469,7 +73584,18 @@
   },
   "482": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "cuirass_leather": 16,
+    "short_tunic": 5,
+    "short_tunic_plated": 5,
+    "tall_boots": 3
+   },
+   "gear": [
+    "cuirass_leather",
+    "short_tunic",
+    "short_tunic_plated",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -70537,7 +74663,12 @@
   },
   "484": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 3
+   },
+   "gear": [
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -72183,9 +76314,11 @@
   "487": {
    "body": "female",
    "dyes": {
+    "cuirass_chain": 16,
     "shirt_short_v": 2
    },
    "gear": [
+    "cuirass_chain",
     "shirt_short_v"
    ],
    "own": [
