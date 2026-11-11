@@ -72,7 +72,7 @@ import { PakFile } from './pakFile.js';
 import { readBuildingData, BUILDING_DATA_SIZE } from './blocksFile.js';
 // PROF1: the three FALL.EXE / MapsFile tables and the map's bounds the account service reads too, in a module that reads no file (mapsTables.js) -
 // one home, re-exported here so every importer stands where it stood.
-import { REGION_NAMES, REGION_RACES, CLIMATES, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y, BAY_REGION_COUNT, isProvinceRegion } from './mapsTables.js';
+import { REGION_NAMES, REGION_RACES, CLIMATES, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y, BAY_REGION_COUNT, isProvinceRegion, regionIndexOfName } from './mapsTables.js';
 export { REGION_NAMES, REGION_RACES, CLIMATES, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y };
 
 // World metrics.
@@ -94,7 +94,7 @@ export const WORLD_MAP_RMB_DIM = 4096;
  */
 export function patchRegionIndex(regionIndex, canonicalRegionName) {
   if (regionIndex === 0 && canonicalRegionName !== REGION_NAMES[regionIndex]) {
-    regionIndex = REGION_NAMES.indexOf(canonicalRegionName);
+    regionIndex = regionIndexOfName(canonicalRegionName);
     if (regionIndex === -1) regionIndex = 0;
   }
   return regionIndex;

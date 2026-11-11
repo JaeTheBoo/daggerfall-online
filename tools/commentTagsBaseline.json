@@ -5253,7 +5253,7 @@
  "test/systems/audit64_travel.test.js": 11,
  "test/systems/audit65_constants.test.js": 9,
  "test/systems/audit66_handheldtorches.test.js": 4,
- "test/systems/audit68_combat_c.test.js": 2,
+ "test/systems/audit68_combat_c.test.js": 1,
  "test/systems/audit68_dungeonctx.test.js": 50,
  "test/systems/audit68_systems_a.test.js": 2,
  "test/systems/audit68_systems_d.test.js": 1,

@@ -250,5 +250,14 @@
     "tests": [
       "test/characters/regionnames.test.js"
     ]
+  },
+  {
+    "name": "SUMMERSET-the-former-name-unread",
+    "file": "src/formats/mapsTables.js",
+    "old": "REGION_NAMES.indexOf(FORMER_REGION_NAMES[/** @type {keyof typeof FORMER_REGION_NAMES} */ (regionName)] ?? regionName);",
+    "new": "REGION_NAMES.indexOf(regionName);",
+    "tests": [
+      "test/formats/summersetname.test.js"
+    ]
   }
 ]

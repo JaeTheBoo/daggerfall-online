@@ -3059,6 +3059,11 @@
   "tr": "fdcb621b47e7",
   "by": "claude-in-session"
  },
+ "biography.homeProvince.summerset": {
+  "en": "6c6aceebf0b0",
+  "tr": "bbfcae3baf9a",
+  "by": "claude-in-session"
+ },
  "body.beast.feet": {
   "en": "0dd8f94fcd11",
   "tr": "22dd616726ca",
@@ -12274,6 +12279,11 @@
   "tr": "39015e5eea9f",
   "by": "claude-in-session"
  },
+ "rvn.errand.place.sumurset": {
+  "en": "1c47c1055626",
+  "tr": "395c4bd45043",
+  "by": "claude-in-session"
+ },
  "saddle.hello.key": {
   "en": "030a9c848901",
   "tr": "6a279603cee2",
@@ -12622,6 +12632,11 @@
  "staffEvent.spoils": {
   "en": "5de07de102b8",
   "tr": "20e07db32b28",
+  "by": "claude-in-session"
+ },
+ "start.Sumurset.title": {
+  "en": "1c47c1055626",
+  "tr": "395c4bd45043",
   "by": "claude-in-session"
  },
  "stats.attributes": {

@@ -36,7 +36,7 @@ being set aside or restarted.
 | Black Marsh | `_STARTBM` | Argonians |
 | Elsweyr | `_STARTEL` | Khajiit |
 | Valenwood | `_STARTVW` | Wood Elves |
-| Sumurset Isle | `_STARTSU` | High Elves |
+| Summerset Isles | `_STARTSU` | High Elves |
 
 **The Bay's start** wakes the player in Privateer's Hold after a shipwreck. The commission lies at the Hold's quest item
 marker; the compass and the Quests page point back to it if the player walks out without it. **A province's start**

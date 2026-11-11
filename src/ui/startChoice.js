@@ -83,7 +83,7 @@ const WORDS = Object.freeze({
     ),
   }),
   Sumurset: () => ({
-    title: t('start.Sumurset.title', 'Sumurset Isle'),
+    title: t('start.Sumurset.title', 'Summerset Isles'),
     where: t('start.Sumurset.where', "A sorcerer's hall near Alinor"),
     body: t(
       'start.Sumurset.body',

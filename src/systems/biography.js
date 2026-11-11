@@ -35,7 +35,7 @@ import { expandTalkMacros, MACRO_SYMBOLS } from './talk/talkMacros.js'; // AUDIT
 import { getMacroValue } from './quest/questMacros.js'; // AUDIT 64 F29: MacroHelper.GetValue's ladder
 import { setSeed, rand } from '../formats/dfRandom.js'; // AUDIT 64 F29: DFRandom.Seed / rand() the four name macros ride
 import { GENDERS, getNameBank, fullName } from '../characters/nameHelper.js';
-import { localizedTable } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedTable, t } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
 /** ItemGroups (ItemEnums.cs:27-59) - the numbers a BIOG line carries. */
 export const ITEM_GROUP_BY_ID = Object.freeze({
@@ -285,7 +285,7 @@ const HOME_PROVINCE = localizedTable({
   Argonian: ['blackMarsh', 'Black Marsh'],
   Breton: ['highRock', 'High Rock'],
   DarkElf: ['morrowind', 'Morrowind'],
-  HighElf: ['sumurset', 'Sumurset'],
+  HighElf: () => t('biography.homeProvince.summerset', 'the Summerset Isles'),
   Khajiit: ['elsweyr', 'Elsweyr'],
   Nord: ['skyrim', 'Skyrim'],
   Redguard: ['hammerfell', 'Hammerfell'],
