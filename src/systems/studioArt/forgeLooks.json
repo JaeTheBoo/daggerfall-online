@@ -2167,6 +2167,52 @@
       ]
      }
     },
+    "gauntlets_daedric": {
+     "chop": {
+      "cell": [
+       80,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       121
+      ]
+     },
+     "hurt": {
+      "cell": [
+       120,
+       150
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       145
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       82,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       42,
+       131
+      ]
+     },
+     "thrust": {
+      "cell": [
+       90,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       46,
+       109
+      ]
+     }
+    },
     "gauntlets_iron": {
      "hurt": {
       "cell": [
@@ -6488,15 +6534,30 @@
     "gauntlets_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "gauntlets_dwarven": [
      "walk",
