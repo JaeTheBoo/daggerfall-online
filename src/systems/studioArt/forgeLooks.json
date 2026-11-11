@@ -9841,6 +9841,28 @@
      }
     },
     "boots_laced": {
+     "attack_axe": {
+      "cell": [
+       161,
+       148
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
      "beg": {
       "cell": [
        95,
@@ -9902,6 +9924,39 @@
      }
     },
     "casual_dress_drape": {
+     "attack_axe": {
+      "cell": [
+       161,
+       149
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       159
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       171,
+       139
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       132
+      ]
+     },
      "bow": {
       "cell": [
        127,
@@ -11461,6 +11516,28 @@
      }
     },
     "tall_boots": {
+     "attack_axe": {
+      "cell": [
+       161,
+       148
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
      "beg": {
       "cell": [
        95,
@@ -12164,6 +12241,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "death",
      "fallen",
      "parry",
@@ -12420,6 +12498,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "casual_cloak_plated_skirted": [
@@ -12453,6 +12532,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "casual_cloak_short_skirted": [
@@ -12486,6 +12566,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "casual_dress_plated": [
@@ -12503,6 +12584,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "death",
      "fallen",
      "parry",
@@ -13422,6 +13504,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "formal_cloak_drape": [
@@ -14159,6 +14242,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "kimono_drape": [
@@ -14232,6 +14316,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "loincloth_long_plated": [
@@ -14652,6 +14737,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe",
      "beg"
     ],
@@ -14730,6 +14816,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe",
      "beg"
     ],
@@ -15200,6 +15287,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "short_tunic": [
@@ -15209,6 +15297,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "death",
      "fallen",
      "parry",
@@ -15236,6 +15325,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "death",
      "fallen",
      "parry",
@@ -15573,6 +15663,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "death",
      "fallen",
      "parry",
@@ -15598,6 +15689,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "breathe"
     ],
     "toga_drape": [
@@ -15804,6 +15896,7 @@
      "hurt",
      "idle",
      "bow",
+     "attack_staff",
      "death",
      "fallen",
      "parry",
