@@ -521,8 +521,8 @@ test('GATE-ROADS with ARENA2: the Bay\'s walled cities on their outline - their 
   setTownWallPaths(townWallPathsReader({ bay: () => ({ roads: roadsB, tracks: tracksB }) }));
   let b;
   try { b = tally(bay, () => [roadsB, tracksB]); } finally { setTownWallPaths(null); }
-  // 61 of 151 measured before
-  assert.ok(b.gates > 120 && b.after === b.gates && b.before / b.gates < 0.5, `the Bay's gates on the road: ${b.before} of ${b.gates} before, ${b.after} now`);
+  // 57 of 151 measured before, 149 now: a gate with no road ahead of it in reach opens onto the land, never round its wall
+  assert.ok(b.gates > 120 && b.after >= b.gates * 0.97 && b.before / b.gates < 0.5, `the Bay's gates on the road: ${b.before} of ${b.gates} before, ${b.after} now`);
   // past the Bay: every sixth city template, walled on its outline, a road every way
   setTownWallPaths(() => ({ roads: ROADS_EVERY_WAY, tracks: 0, curved: false }));
   try {

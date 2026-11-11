@@ -708,26 +708,34 @@ test('FB1028 YARDS Y1 with ARENA2: the gates\' things as #1184 laid them - Berba
   }
 });
 
-test('FB1028 YARDS Y3 with ARENA2: every street gate has a road out - Naresa\'s, Akhahanu\'s and Menakat\'s open onto the town\'s paving, and GATE-ROADS lays on from it to a road off the ground, an arm (there is no ring) (the audit\'s probe read the painter\'s tiles alone, 6 to 15 m out)', { skip: skipReal, timeout: 1_800_000 }, async () => {
+test('FB1028 YARDS Y3 with ARENA2: a street gate opens onto the town\'s paving; where a road lies ahead of it GATE-ROADS lays on from it to a road off the ground (Akhahanu\'s), and where none does it lays none round the wall - the town\'s streets still reach the roads (Naresa\'s and Menakat\'s, on the Bay\'s own network)',{ skip: skipReal, timeout: 1_800_000 }, async () => {
   const f = await freeware(), isRoadTile = (v) => [46, 47, 55].includes(v & 0x3f) && v !== 0xff;
   const { getLocationTerrainTileOrigin } = await import('../../src/world/terrain/terrainTiles.js');
-  for (const loc of f.cities.filter((c) => ['Naresa', 'Akhahanu', 'Menakat'].includes(c.name))) {
+  const ahead = { Akhahanu: true, Naresa: false, Menakat: false };
+  for (const loc of f.cities.filter((c) => c.name in ahead)) {
     const { job } = await placedYards(f, loc, { keep: false }), wall = walls.townWallOf(loc), o = getLocationTerrainTileOrigin(loc);
     assert.equal(wall.streetWays.length, 1, `${loc.name}: one street's gate`);
     const [sx, sz] = wall.streetWays[0], g = wall.pieces.filter((p) => p.model === WALL_MODELS.gate).map(gateOpening).find((q) => Math.hypot(q.at[0] - sx, q.at[1] - sz) < 8);
-    const road = (i) => !!job.paths[i] || isRoadTile(job.tilemap[i]);
+    const road = (i) => !!job.paths[i] || isRoadTile(job.tilemap[i]), laid = (i) => !!job.paths[i];
     const start = Math.floor(o.x + (g.at[0] + g.out[0] * 9.6) / 6.4) + Math.floor(o.y + (g.at[1] + g.out[1] * 9.6) / 6.4) * D;
-    assert.ok(road(start), `${loc.name}: a road just outside its gate`);
-    const seen = new Set([start]), q = [start];
-    let ring = false;
-    while (q.length && !ring && seen.size < 256) {
-      const i = q.shift(), x = i % D, y = (i - x) / D;
-      if (job.paths[i] && !job.townGround[i]) ring = true;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        const j = x + dx + (y + dy) * D;
-        if (x + dx >= 0 && y + dy >= 0 && x + dx < D && y + dy < D && !seen.has(j) && road(j)) { seen.add(j); q.push(j); }
+    assert.ok(road(start), `${loc.name}: its gate opens onto a road or the town's paving`);
+    /** Whether a walk over `over` from the gate reaches a road off the town's ground within `cap` tiles. */
+    const reaches = (over, cap) => {
+      const seen = new Set([start]), q = [start];
+      while (q.length && seen.size < cap) {
+        const i = q.shift(), x = i % D, y = (i - x) / D;
+        if (job.paths[i] && !job.townGround[i]) return true;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const j = x + dx + (y + dy) * D;
+          if (x + dx >= 0 && y + dy >= 0 && x + dx < D && y + dy < D && !seen.has(j) && over(j)) { seen.add(j); q.push(j); }
+        }
       }
+      return false;
+    };
+    if (ahead[loc.name]) assert.ok(reaches(road, 256), `${loc.name}: its road reaches the painted road off its ground`);
+    else {
+      assert.ok(!reaches(laid, 256), `${loc.name}: no road laid out of a gate with none ahead of it, nor round its wall`);
+      assert.ok(reaches(road, D * D), `${loc.name}: its streets reach the roads that come to it`);
     }
-    assert.ok(ring, `${loc.name}: its road reaches the painted road off its ground`);
   }
 });
