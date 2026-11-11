@@ -42,8 +42,7 @@ export async function runSliced(steps, { sliceMs = LIVING_WARM_SLICE_MS, now = c
  * that settles when they are asked or LIVING_WARM_WAIT_MS has gone, whichever is first (the warm works on after it);
  * settled at once where no books stand.
  * @param {any} town @param {number} day
- * @param {{ books?: () => any, run?: typeof runSliced, waitMs?: number,
- *   after?: (ms: number) => Promise<any> }} [o]
+ * @param {{ books?: () => any, run?: typeof runSliced, waitMs?: number, after?: (ms: number) => Promise<any> }} [o]
  * @returns {Promise<any>}
  */
 export function warmLivingTown(town, day, { books = livingBooksNow, run = runSliced, waitMs = LIVING_WARM_WAIT_MS, after = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
