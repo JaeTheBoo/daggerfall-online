@@ -179,6 +179,26 @@ def lay_rein(ob, grip, bit, via=()):
         pts[i].co = (*q, 1.0)
 
 
+# the Dwarven Dragon's saddle (public/art/dwarven-dragon/saddle-0.png, 320 x 97, along the screen's foot): each fist
+# upright round its control post, under the post's crystal, the elbow below the view; the left as a right hand in the
+# mirrored world, the saddle near enough its own mirror. On the cannons' volley each fist squeezes and pushes in
+DRAGON_HOLD = {'R': {'tip': (210.0, 174.0), 'depth': 0.50, 'elbow': (246.0, 330.0), 'roll': 62.0, 'tilt': 24.0},
+               'L': {'tip': (211.0, 174.0), 'depth': 0.50, 'elbow': (247.0, 330.0), 'roll': 62.0, 'tilt': 24.0}}
+DRAGON_FIRE = (1.5, 2.0, 0.015, 6.0)   # the volley's push: screen dx inward, dy down, depth, roll
+DRAGON_POSES = ('rest', 'fire')
+
+
+def dragon_hold(pose, side):
+    """The fist's pose (fpforge's) on the dragon's saddle post for `pose` ('rest', 'fire') of `side`'s hand."""
+    h = DRAGON_HOLD[side]
+    tip, depth, roll = np.array(h['tip']), h['depth'], h['roll']
+    if pose == 'fire':
+        dx, dy, dd, dr = DRAGON_FIRE
+        tip, depth, roll = tip + (-dx, dy), depth + dd, roll + dr
+    return {'base': [float(h['elbow'][0]), float(h['elbow'][1])], 'depth': float(depth), 'tip': tip.round(3).tolist(),
+            'roll': float(roll), 'wrist': 0.0, 'tilt': float(h['tilt']), **FIST}
+
+
 def run_sets():
     """The sets the running hands are drawn in: the leather glove's (None), then each the run's folder holds."""
     names = {f.split('_', 2)[2][:-4] for f in os.listdir(RUN_ART) if f.startswith('RUN_0-0_')}
@@ -201,9 +221,9 @@ def eye_for(samples, hand=None, render=True):
     return eye
 
 
-def render_fists(material, samples):
+def render_fists(material, samples, dragon=False):
     """Every fist pose of each hand in `material`'s gauntlets (None: the leather glove), graded as the fists are, over
-    the whole screen: {f'{pose}_{side}': rgba}."""
+    the whole screen: {f'{pose}_{side}': rgba}. `dragon`: on the dragon's saddle posts (`DRAGON_HOLD`) in its poses."""
     saved = fparmour.wear(material) if material else None
     try:
         eye = eye_for(samples)
@@ -211,8 +231,8 @@ def render_fists(material, samples):
                           fpstage.W - 1)
         out = {}
         for side in SIDES:
-            for pose in POSES:
-                p = hold(pose, side)
+            for pose in DRAGON_POSES if dragon else POSES:
+                p = dragon_hold(pose, side) if dragon else hold(pose, side)
                 work = eye.screen(p, 'fist', raw=True)
                 out[f'{pose}_{side}'] = fpforge.finish(work, eye.id_map(p, 'fist')[:, cols], eye.names, fpforge.GRADE)
         return out
@@ -520,6 +540,28 @@ def render_alone(what, samples, work, poses=None):
         return {k: z[k] for k in z.files}
 
 
+def dragon_out(args):
+    """`--dragon`: the fists on the saddle's posts in the glove and every set, each in a process of its own, cut on one
+    canvas round the screen's middle from the highest row a fist reaches to the screen's foot."""
+    sets = run_sets() if not args.sets else [None if s == 'none' else s for s in args.sets.split(',')]
+    work = tempfile.mkdtemp(prefix='fpreins-')
+    shots = {}
+    for material in sets:
+        shots[material] = render_alone(f'dragon:{material or "none"}', args.samples, work)
+        print(f'{material or "leather glove"}: rendered', flush=True)
+    alpha = np.any([f[..., 3] > 0 for fs in shots.values() for f in fs.values()], axis=0)
+    rows, cols = np.nonzero(alpha)
+    h, w = alpha.shape
+    half = int(max(w / 2 - cols.min(), cols.max() + 1 - w / 2))
+    x0, y0, cw, ch = w // 2 - half, int(rows.min()), 2 * half, h - int(rows.min())
+    os.makedirs(args.out, exist_ok=True)
+    for what, frames in shots.items():
+        for key, f in frames.items():
+            stage.write_png(os.path.join(args.out, f'DRAGONFIST_{key}{"_" + what if what else ""}.png'),
+                            f[y0:y0 + ch, x0:x0 + cw])
+    print(f'canvas {cw} x {ch}, from texel {x0}, {y0} of the screen; {len(shots)} sets')
+
+
 def touch_out(args):
     """`--touch`: the food, then the touch's hand in the glove and every set, each in a process of its own, cut on
     `TOUCH_HANDS_CANVAS` (or, `--loose`, the screen whole)."""
@@ -559,6 +601,7 @@ def main():
     ap.add_argument('--touch', action='store_true', help="the touch's hand and food (fptouch.py)")
     ap.add_argument('--loose', action='store_true', help="with --touch: cut on the frames' reach (to measure it)")
     ap.add_argument('--poses', help="with --raw: the touch's hand poses (a file `touch_out` writes)")
+    ap.add_argument('--dragon', action='store_true', help="the fists on the Dwarven Dragon's saddle posts")
     args = ap.parse_args()
     if args.raw:
         if args.what.startswith('bench:'):
@@ -568,6 +611,9 @@ def main():
             frames = render_touch(None if material == 'none' else material, args.samples, json.load(open(args.poses)))
         elif args.what == 'touchfood':
             frames = render_touch_food(args.samples, json.load(open(args.poses)))
+        elif args.what.startswith('dragon:'):
+            material = args.what.split(':', 1)[1]
+            frames = render_fists(None if material == 'none' else material, args.samples, dragon=True)
         else:
             frames = render_reins(args.samples) if args.what == 'reins' else \
                 render_fists(None if args.what == 'none' else args.what, args.samples)
@@ -577,6 +623,9 @@ def main():
         ap.error('--out is needed')
     if args.touch:
         touch_out(args)
+        return
+    if args.dragon:
+        dragon_out(args)
         return
     if args.bench:
         work = tempfile.mkdtemp(prefix='fpreins-')
