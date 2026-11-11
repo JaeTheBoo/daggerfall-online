@@ -95,7 +95,7 @@ sounds, models, data and words are DFO Online's own:
   its own approval written here.
 
   **THE FIFTH EXCEPTION - THE INTRO'S PREVIEW VIDEO, `media/dfo-intro-preview.mp4`** (the owner: "Video as sent").
-  The intro film rendered to video: 57 seconds at 960 x 540 and 12 frames a second, with the owner's theme. Its last
+  The intro film rendered to video: 72 seconds at 960 x 540 and 12 frames a second, with the owner's theme. Its last
   frames show the map the player's trace draws from the freeware's own picture of Tamriel, so it is a render of game
   data. It stays out of `public/` and `src/assets/`, so no build or package ships it. That file only.
 - **Arena's data (TESA1).** The Elder Scrolls: Arena is freeware and not redistributable either. The player attaches
