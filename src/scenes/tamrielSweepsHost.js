@@ -12,6 +12,7 @@ import { inBay as onTheBay, tamrielFit } from '../world/tamriel/tamrielFrame.js'
 import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';
 import { WATER_BYTE } from '../world/roadsProducer.js';
 import { createCapitalSkyline } from './capitalSkyline.js';   // IC-GRAND x FAR-LANDMARK: the Imperial City on the far ring's horizon
+import { blockAheadSweep } from './blockAhead.js';
 import { createCapitalPrebuild } from './capitalPrebuild.js';   // IC-GRAND's perf pass: the city's own made ahead on its worker
 import { createSwapBehind, swapBehindOff } from './swapBehind.js';   // IC-SWAP-BEHIND: a pixel built again behind its standing view
 
@@ -55,6 +56,7 @@ export function createTamrielSweeps(host) {
    *  and province are the land's) - all but Arena's places, sweepArenaPixels' own. */
   function sweepCapitalPixels() {
     capitalPrebuild.sweep();   // IC-GRAND's perf pass: its worker told the slices coming, before they are queued
+    blockAheadSweep(host.queue);   // and the packs' worker the town blocks the stream's next pixels read (scenes/blockAhead.js)
     sweepCapitalLod();   // IC-GRAND
     capitalSkyline.sweep();   // IC-GRAND x FAR-LANDMARK: its silhouette past the stream, a slice a landmark
     const fit = tamrielFit(), land = tamrielLandVersion();

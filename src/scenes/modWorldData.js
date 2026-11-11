@@ -20,6 +20,7 @@ import {
 } from '../formats/worldData/worldDataReplacement.js';
 import { rebuildWorldDataPatch, canonicalSha256 } from '../formats/worldData/worldDataPatch.js';
 import { openWorldDataPack, packFileSha256, readPackText } from '../formats/worldData/worldDataPack.js';
+import { createPackAhead, packAhead, setPackAhead } from '../formats/worldData/packAheadClient.js';
 import { modSetting, latchModLoaded, modLatchedOn } from '../systems/modSettings.js';
 import { configureLayoutPins, vendorsPinnedIn } from '../systems/layoutPins.js'; // WD3: the layout a save's towns were made in
 import { installTownStandIns } from '../world/townStandIns.js'; // WD3: the peer mods' pieces the town packs place, the port's own
@@ -135,6 +136,7 @@ export async function loadModWorldData() {
         return got;
       }),
     );
+    standPackAhead();
     // FIRST-VISIT: answers kept across launches, fetched before the world reads the towns the door serves - the boot
     // walks' ground tiles, for the door as it now serves (world/terrain/groundTilesKept.js), and the port towns' sites
     // (world/portSitesKept.js)
@@ -164,6 +166,22 @@ export async function ensureWorldDataPack(vendor) {
   return (await _pending.get(vendor)) > 0;
 }
 const _pending = new Map(); // vendor -> the pack's load in flight
+const _packUrls = new Map(); // vendor -> where its pack was fetched from, for the packs' worker
+
+/** The packs' worker stood once the game's packs are on the door (formats/worldData/packAheadClient.js): it makes the
+ *  towns' block files off this thread, ahead of the builds that read them. Never a reason for a load to fail. */
+function standPackAhead() {
+  try {
+    const bsa = boundWorldDataBlocks()?.bytes,
+      packs = [..._packUrls].map(([vendor, url]) => ({ vendor, url: new URL(url, globalThis.location?.href).href }));
+    if (!bsa || !packs.length || packAhead() || typeof globalThis.Worker !== 'function') return;
+    setPackAhead(createPackAhead({ bsa, packs }));
+  } catch (e) {
+    console.warn(
+      `[worlddata] the packs' worker did not start (${e?.message ?? e}) - blocks are made on the page's thread`,
+    );
+  }
+}
 
 /** WD3: whether a town pack serves any town - loaded for the game, or let in by a save's pin. */
 const townPacksLive = () => {
@@ -194,8 +212,13 @@ async function loadPackFrom(vendor, url, isOn) {
     ); // AUDIT WD3 B4: a stalled fetch never holds the boot
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await readPackText(new Uint8Array(await res.arrayBuffer()));
-    const pack = openWorldDataPack(JSON.parse(text), { blocks, onRebuilt: spotCheck(vendor) });
+    const pack = openWorldDataPack(JSON.parse(text), {
+      blocks,
+      onRebuilt: spotCheck(vendor),
+      take: (name) => packAhead()?.take(vendor, name) ?? null, // a block's file made ahead on the packs' worker
+    });
     _packs.set(vendor, pack);
+    _packUrls.set(vendor, url);
     quietLocationOverrides(true); // a pack's 7,000 towns are counted once here, not logged one by one as they are read
     const n = registerWorldDataPack(pack, isOn, { priority: WORLD_DATA_PRIORITY[vendor] ?? 0 });
     // once, whichever pack opens first - on while a town pack is loaded for the game or a pin lets one in (AUDIT WD3 T2)

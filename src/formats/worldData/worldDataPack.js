@@ -207,6 +207,9 @@ export function openWorldDataPack(pack, env) {
       if (base?.[0] === 'f') baseTargets.add(base[1]);
     }
   const onRebuilt = typeof env.onRebuilt === 'function' ? env.onRebuilt : null;
+  /** A file made ahead off this thread (formats/worldData/packAheadClient.js): `take(name)` answers { json, sha } once,
+   *  or null - the JSON this thread would make of the same pack and the same BLOCKS.BSA. */
+  const take = typeof env.take === 'function' ? env.take : null;
 
   function classicBlockJson(index, wantName = null) {
     let j = classicJson.get(index);
@@ -331,6 +334,12 @@ export function openWorldDataPack(pack, env) {
     const kept = keptFiles.get(name);
     if (kept) return kept;
     if (!Object.hasOwn(rawFiles, name)) throw new Error(`world-data pack: ${pack.vendor} has no ${name}`);
+    const ahead = take?.(name);
+    if (ahead?.json) {
+      if (baseTargets.has(name)) keptFiles.set(name, ahead.json);
+      onRebuilt?.(name, ahead.json, ahead.sha ?? fileEntry(name)[0]);
+      return ahead.json;
+    }
     const [sha, base, ops] = fileEntry(name);
     // WD-OWNED: a location's base is made here for this file alone (locationToDfuJson over a fresh read of the town), so
     // the edits are laid on it; a block's (classicJson) and a file's (keptFiles) are kept for the next, so laid on a copy
@@ -348,6 +357,8 @@ export function openWorldDataPack(pack, env) {
     sha256Of: (name) => (Object.hasOwn(rawFiles, name) ? fileEntry(name)[0] : null),
     baseOf: (name) => (Object.hasOwn(rawFiles, name) ? fileEntry(name)[1] : null),
     rebuild,
+    /** Whether a file is kept rebuilt (another file's base): asking for it makes nothing. */
+    isKept: (name) => keptFiles.has(name),
     /** Let go of what was decoded (a world host's teardown). */
     release() {
       decodedNodes.clear();

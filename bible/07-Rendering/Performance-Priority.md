@@ -58,6 +58,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
   read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
   block's name is found by its index in a table.
+- **Town blocks.** A pack's block files are rebuilt on a worker ahead of the pixel that reads them, and read a breath
+  apart (`src/scenes/blockAhead.js`, `bible/02-Formats/World-Data-Patches.md`).
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
 
 ### Online and crowds

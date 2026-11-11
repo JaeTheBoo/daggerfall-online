@@ -106,6 +106,7 @@ export function registerWorldDataPack(pack, isOn = null, { priority = 0 } = {}) 
       priority,
       vendor: pack.vendor,
       version: pack.mod?.version ?? null,
+      kept: () => pack.isKept?.(name) === true,
     }); // FIRST-VISIT: the pack's version names its files in worldDataBlocksServing
     n++;
   }
@@ -688,6 +689,23 @@ export function getDFBlockReplacementData(block, blockName) {
   cacheBlock(blockKey, dfBlock);
   console.log(`[worlddata] Found DFBlock override: ${blockName} (index: ${block})`);
   return dfBlock;
+}
+/**
+ * The pack file a block's first read at a town would rebuild on this thread: { vendor, file }, or null - the door shut,
+ * the port's own block, one served already, a file no live pack carries or one its pack keeps rebuilt, a town a pin
+ * reads apart. Asked ahead of the read (scenes/blockAhead.js), for the block as the town names it with no variant; it
+ * reads nothing and notes no town.
+ * @param {string} blockName @param {number} regionIndex @param {number} locationIndex
+ */
+export function blockFileOwed(blockName, regionIndex, locationIndex) {
+  if (!blockName || !worldDataOn() || _portBlocks.has(blockName) || familyIndex(blockName) >= 0) return null;
+  if (blocks.has(blockName)) return null;
+  const file = blockReplacementFilename(blockName),
+    key = makeLocationKey(regionIndex, locationIndex);
+  if (pinnedHere(key, file)) return null;
+  const a = withPinKey(key, () => liveAsset(file));
+  if (!a || !a.vendor || typeof a.kept !== 'function' || a.kept()) return null; // `kept` is a pack's file's alone
+  return _refused.has(file) ? null : { vendor: a.vendor, file };
 }
 /** ReplaceRmbBlockBuildingData (:400-433): only the Exterior and Interior
  *  halves of a subrecord are replaced - the JSON block's own position and
