@@ -1,12 +1,15 @@
-"""Each gun's paper-doll picture, rendered from its forge model (guns3p.py) as the doll draws a weapon in the hand: seen
-in profile at the doll's scale (`DOLL_PX_M`), hung from the fist with its muzzle down at the angle its hand holds it,
-outlined dark as a painted weapon is, and the fist's gap cut across its grip so the doll's hand shows through. The game
-snaps it to the player's palette as it is decoded (src/systems/textureReplacement.js `look`).
+"""Each gun's paper-doll and list pictures, rendered from its forge model (guns3p.py). A doll picture is drawn as the
+doll draws a weapon in the hand: seen in profile at the doll's scale (`DOLL_PX_M`), hung from the fist with its muzzle
+down at the angle its hand holds it, outlined dark as a painted weapon is, and the fist's gap cut across its grip so
+the doll's hand shows through. The game snaps it to the player's palette as it is decoded
+(src/systems/textureReplacement.js `look`). A list picture (`ICONS`) is the whole gun level, its muzzle to the left,
+at the list's scale, in each finish: what the inventory, the hotbar and every list draw (src/systems/thunderlock.js
+and pistolet.js, records 1 and 3).
 
     python -I tools/sprite-forge/gunpics.py --out public/art [--samples 64]
 
-Writes `<name>.png` for each of `PICTURES` and prints where its fist lies in it: the gap's middle, which
-src/systems/thunderlock.js and pistolet.js seat on the doll's fist."""
+Writes `<name>.png` for each of `PICTURES` and `ICONS` and prints where a doll picture's fist lies in it: the gap's
+middle, which src/systems/thunderlock.js and pistolet.js seat on the doll's fist."""
 import argparse
 import math
 import os
@@ -32,6 +35,15 @@ PICTURES = {
     'pistolet-doll-gilded': ('pistolet', 'gilded', 60.0, 1),
     'pistolet-doll-left': ('pistolet', 'plain', 45.0, -1),
     'pistolet-doll-left-gilded': ('pistolet', 'gilded', 45.0, -1),
+}
+# each list picture: its gun and finish, its muzzle raised (degrees below level, so negative) to the picture's right,
+# so its lock shows, and its pixels a metre. A list fits its picture to a square-ish tile, so the rifle lies on a
+# diagonal and the pistol nearly level, each drawn about a weapon's median size, which a tile shrinks smoothly
+ICONS = {
+    'thunderlock-list': ('thunderlock', 'plain', -32.0, 1, 120.0),
+    'thunderlock-list-gilded': ('thunderlock', 'gilded', -32.0, 1, 120.0),
+    'pistolet-list': ('pistolet', 'plain', -12.0, 1, 150.0),
+    'pistolet-list-gilded': ('pistolet', 'gilded', -12.0, 1, 150.0),
 }
 # the fist's gap: a band across the grip at its middle, `thick` pixels along the grip and `length` across it, so the
 # barrel stays above the fist and the butt below it (tools/gunPaperdoll.mjs `punchBand`)
@@ -68,15 +80,22 @@ def gap(pic, fist, along, thick, length):
 
 
 def render(out, name, samples):
-    """One picture: the gun laid in the picture's plane, rendered at the doll's scale, outlined, its gap cut and cut to
-    what it draws. Gives its path and its fist (pixels)."""
+    """One picture: the gun laid in the picture's plane, rendered at its scale, outlined, a doll picture's gap cut, and
+    cut to what it draws. Gives its path and its fist (pixels; a list picture's, where its grip's middle lies)."""
     from mathutils import Matrix, Vector
     from PIL import Image
     import fpforge
     import stage
-    kind, finish, degrees, side = PICTURES[name]
+    import fpguns
+    icon = name in ICONS
+    kind, finish, degrees, side, px_m = ICONS[name] if icon else (*PICTURES[name], DOLL_PX_M)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     obs = guns3p.BUILD[kind](finish)
+    own = {}   # its materials by role, dressed as the first-person gun's are, so every picture of it is one gun
+    for ob in obs:
+        for slot in ob.material_slots:
+            own.setdefault(slot.material.name.split('.')[3], slot.material)
+    fpguns.dress(own, finish)
     muzzle, top = ways(degrees, side)
     belly = -top
     M = Matrix((belly, np.cross(muzzle, belly), muzzle)).transposed().to_4x4()   # the gun's frame: +X belly, +Z muzzle
@@ -84,14 +103,14 @@ def render(out, name, samples):
         ob.matrix_world = M
     pts = np.concatenate([np.array([M @ v.co for v in ob.data.vertices]) for ob in obs])
     lo, hi = pts.min(axis=0), pts.max(axis=0)
-    w = int(math.ceil((hi[0] - lo[0]) * DOLL_PX_M)) + 2 * MARGIN
-    h = int(math.ceil((hi[2] - lo[2]) * DOLL_PX_M)) + 2 * MARGIN
+    w = int(math.ceil((hi[0] - lo[0]) * px_m)) + 2 * MARGIN
+    h = int(math.ceil((hi[2] - lo[2]) * px_m)) + 2 * MARGIN
     centre = (lo + hi) / 2
     sc = bpy.context.scene
     cam = bpy.data.objects.new('eye', bpy.data.cameras.new('eye'))
     sc.collection.objects.link(cam)
     cam.data.type = 'ORTHO'
-    cam.data.ortho_scale = max(w, h) / DOLL_PX_M
+    cam.data.ortho_scale = max(w, h) / px_m
     cam.location = (centre[0], -5.0, centre[2])
     cam.rotation_euler = (math.radians(90), 0.0, 0.0)   # looking along +Y, up +Z, right +X
     sc.camera = cam
@@ -118,9 +137,9 @@ def render(out, name, samples):
     pic[pic[..., 3] == 0] = 0
     pic = fpforge.outlined(pic, OUTLINE)
     # the fist: the gun's origin, where the fist closes on the grip's middle
-    fist = (w / 2 + (0.0 - centre[0]) * DOLL_PX_M, h / 2 - (0.0 - centre[2]) * DOLL_PX_M)
+    fist = (w / 2 + (0.0 - centre[0]) * px_m, h / 2 - (0.0 - centre[2]) * px_m)
     g = grip_way(muzzle, top, kind)
-    cut = gap(pic, fist, (g[0], -g[2]), *GAP[kind])
+    cut = 0 if icon else gap(pic, fist, (g[0], -g[2]), *GAP[kind])
     ys, xs = np.nonzero(pic[..., 3])
     y0, x0 = ys.min(), xs.min()
     pic = pic[y0:ys.max() + 1, x0:xs.max() + 1]
@@ -137,7 +156,7 @@ def main():
     ap.add_argument('--only', default='', help='these pictures alone (comma-separated names)')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    for name in [n for n in PICTURES if not args.only or n in args.only.split(',')]:
+    for name in [n for n in (*PICTURES, *ICONS) if not args.only or n in args.only.split(',')]:
         path, w, h, fist, cut = render(args.out, name, args.samples)
         print(f'{path}: {w}x{h}, the fist at {fist}, {cut} px cut for it', flush=True)
 

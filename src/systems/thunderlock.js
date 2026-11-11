@@ -254,14 +254,10 @@ export const THUNDERLOCK_DOLL_GRIP = Object.freeze({ x: 24.3, y: 22.91 });
 export const PAPERDOLL_OFFSET = dollOffset(DOLL_FISTS.right, THUNDERLOCK_DOLL_GRIP);
 
 /**
- * THUNDERLOCK-ART (2026-10-07, Mac: "The thunderlock/ammo also doesnt recieve proper artwork in slots like the hotbar or
- * inventory"): THE GUN'S PICTURES, BY JOB. Record 0 is the doll layer - the fist's gap cut out of its grip, which is
- * right on the doll and wrong in a list, where it read as a gun with a hole in it. Record 1 is the WHOLE gun - the
- * owner's own list picture (THUNDERLOCK-ART2; once the doll layer's gap healed) trimmed by tools/gunIcons.mjs - and every
- * list asks it (registerOwnItemImage, below).
- * A Gilded piece (systems/gilded.js, the Hourlock) wears the same two in gold leaf: 2 on the doll, 3 in a list. The
- * pellet keeps its one picture, Mac's 12px ball (FIELD-GUN18's size) - its slots drew initials for the dye's reason
- * (textureReplacement.js standInDye), never the picture's.
+ * THE GUN'S PICTURES, BY JOB, each the forge's render of its model (tools/sprite-forge/gunpics.py). Record 0 is the doll
+ * layer, the fist's gap cut out of its grip: right on the doll, wrong in a list. Record 1 is the WHOLE gun on a
+ * diagonal, and every list asks it (registerOwnItemImage, below). A Gilded piece (systems/gilded.js, the Hourlock) wears
+ * the same two in gold leaf: 2 on the doll, 3 in a list. The pellet keeps its one picture, a 12px ball.
  */
 export const ART_RECORDS = Object.freeze({ doll: 0, icon: 1, gildedDoll: 2, gildedIcon: 3 });
 export const ICON_FILES = Object.freeze([
@@ -273,7 +269,7 @@ export const ICON_FILES = Object.freeze([
     offset: PAPERDOLL_OFFSET,
     look: true,
   },
-  { archive: ART.weaponArchive, record: ART_RECORDS.icon, frame: 0, file: 'gun-icon.png' },
+  { archive: ART.weaponArchive, record: ART_RECORDS.icon, frame: 0, file: 'thunderlock-list.png' },
   {
     archive: ART.weaponArchive,
     record: ART_RECORDS.gildedDoll,
@@ -282,7 +278,7 @@ export const ICON_FILES = Object.freeze([
     offset: PAPERDOLL_OFFSET,
     look: true,
   },
-  { archive: ART.weaponArchive, record: ART_RECORDS.gildedIcon, frame: 0, file: 'gun-icon-gilded.png' },
+  { archive: ART.weaponArchive, record: ART_RECORDS.gildedIcon, frame: 0, file: 'thunderlock-list-gilded.png' },
   { archive: ART.ammoArchive, record: 0, frame: 0, file: 'gun-ammo.png' },
 ]);
 /** Which of them an item wears, for a job: the doll layer on the doll, the whole gun in a list - gold for a Gilded

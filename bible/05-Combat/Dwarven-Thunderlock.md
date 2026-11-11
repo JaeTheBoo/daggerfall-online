@@ -41,8 +41,9 @@ players who hold one keep it. Pellets are a rare find. The gun lab (`Gun-Lab.md`
   blow carries an element draws the plain frames under the element's outline.
 - **The paperdoll** is the forge's render of the gun (`tools/sprite-forge/gunpics.py`): hung from the right fist,
   its muzzle down across the body, the fist's gap cut across its grip, snapped to the player's palette as it is
-  decoded (`PAPERDOLL_OFFSET`, `THUNDERLOCK_DOLL_GRIP`). The Hourlock's is the same gun in gold leaf. The icon is the
-  owner's own picture (`installThunderlockIcons`).
+  decoded (`PAPERDOLL_OFFSET`, `THUNDERLOCK_DOLL_GRIP`). The Hourlock's is the same gun in gold leaf. Every list, the
+  inventory and the hotbar among them, draws the forge's render of the whole gun on a diagonal, its lock side out, in
+  each finish (`public/art/thunderlock-list.png`, `installThunderlockIcons`).
 - **Third person** (`07-Rendering/Sprite-Forge.md`, The guns). The forge builds it in brass and dark steel
   (`tools/sprite-forge/guns3p.py`) and keys its moves (`gunplay.py`): port arms, a walk, an aimed shot with its kick
   and flash, and the coil wound again. Not drawn, it is slung across the back.

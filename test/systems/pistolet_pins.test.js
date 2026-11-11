@@ -32,9 +32,9 @@ import { HANDS_MODE } from '../../src/combat/twoHands/handsLaw.js';
 test('D9 D10: the six pictures register as STAND-INS of archive 562, each doll record at its hand\'s place - the right\'s at the right, the left\'s at the left, gold and plain (mutants: nothing registered; not a stand-in; the offsets dropped; a left record at the right\'s place)', async () => {
   assert.deepEqual(PISTOLET_ICON_FILES.map(({ record, file, offset }) => ({ record, file, offset: offset ?? null })), [
     { record: PISTOLET_ART_RECORDS.doll, file: 'pistolet-doll.png', offset: PISTOLET_PAPERDOLL_OFFSET.right },
-    { record: PISTOLET_ART_RECORDS.icon, file: 'pistolet-icon.png', offset: null },
+    { record: PISTOLET_ART_RECORDS.icon, file: 'pistolet-list.png', offset: null },
     { record: PISTOLET_ART_RECORDS.gildedDoll, file: 'pistolet-doll-gilded.png', offset: PISTOLET_PAPERDOLL_OFFSET.right },
-    { record: PISTOLET_ART_RECORDS.gildedIcon, file: 'pistolet-icon-gilded.png', offset: null },
+    { record: PISTOLET_ART_RECORDS.gildedIcon, file: 'pistolet-list-gilded.png', offset: null },
     { record: PISTOLET_ART_RECORDS.dollLeft, file: 'pistolet-doll-left.png', offset: PISTOLET_PAPERDOLL_OFFSET.left },
     { record: PISTOLET_ART_RECORDS.gildedDollLeft, file: 'pistolet-doll-left-gilded.png', offset: PISTOLET_PAPERDOLL_OFFSET.left },
   ]);

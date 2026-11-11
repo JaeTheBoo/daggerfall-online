@@ -272,11 +272,13 @@ def posed(v, pose, S):
     return out
 
 
-# each finish's metals and wood as the eye sees them: (base lift, metallic, roughness, sky tint, sky strength, edge
-# radius in metres, how dark a crevice goes). A mirror of a dark room is black, so each reflects a sky over the eye
-# (`_look`): bright above, dark below, a glint at its horizon, so a barrel's top reads bright, its flank mid, its belly
-# dark. Its edges are rounded to catch the lamps and its crevices darkened: a coil's grooves, a cog's teeth.
-LOOK = {'plain': {'brass': (1.0, 0.5, 0.30, (1.0, 0.72, 0.38), 0.45, 0.0010, 0.35),
+# each finish's metals and wood as the eye sees them: (base lift, or a lift each channel; metallic, roughness, sky
+# tint, sky strength, edge radius in metres, how dark a crevice goes). The plain brass is deepened toward gold: the
+# lamps' white highlights would wash a paler one out, and the game finds the brass by its saturation (thunderlockArt.js).
+# A mirror of a dark room is black, so each reflects a sky over the eye (`_look`): bright above, dark below, a glint at
+# its horizon, so a barrel's top reads bright, its flank mid, its belly dark. Its edges are rounded to catch the lamps
+# and its crevices darkened: a coil's grooves, a cog's teeth.
+LOOK = {'plain': {'brass': ((1.15, 1.0, 0.5), 0.65, 0.30, (1.0, 0.56, 0.10), 0.40, 0.0010, 0.45),
                   'steel': (1.0, 0.55, 0.28, (0.46, 0.58, 0.92), 0.36, 0.0010, 0.40),
                   'stock': (1.0, 0.0, 1.00, (1.0, 0.70, 0.45), 0.08, 0.0012, 0.55)},
         'gilded': {'brass': (1.0, 0.5, 0.28, (1.0, 0.80, 0.42), 0.45, 0.0010, 0.35),
@@ -356,12 +358,21 @@ def _look(m, tint, sky, edge, cavity):
 
 def palette():
     """The gun's own materials in the finish the shape names (guns3p.materials_of), by their names in OWN, each
-    dressed for the eye (`LOOK`, `_look`): the wood matte, as the fitter lights wood (fpmodel._diffuse), so the lamp
-    by the eye never glares off the stock nearest it, its grain figured (`GRAIN`); the gems glowing (`frame_light`)."""
+    dressed for the eye (`dress`)."""
     import guns3p
     import fpmodel
     finish = fpmodel.SHAPE.get('finish', 'plain')
-    own = guns3p.materials_of(finish)
+    own = dress(guns3p.materials_of(finish), finish)
+    return {n: own[n] for n in OWN}
+
+
+def dress(own, finish):
+    """A gun's materials by role (guns3p.materials_of) dressed for the eye (`LOOK`, `_look`): the wood matte, as the
+    fitter lights wood (fpmodel._diffuse), so the lamp by the eye never glares off the stock nearest it, its grain
+    figured (`GRAIN`); the gems glowing (`frame_light`). The paper doll's and the list's pictures wear it too
+    (gunpics.py)."""
+    import guns3p
+    import fpmodel
     own['stock'] = fpmodel._diffuse(own['stock'])
     wood = guns3p.FINISH[finish]['stock']
     for node in own['stock'].node_tree.nodes:
@@ -373,14 +384,15 @@ def palette():
             if node.type == 'BSDF_PRINCIPLED':
                 node.inputs['Metallic'].default_value = metal
                 c = node.inputs['Base Color'].default_value
-                node.inputs['Base Color'].default_value = (c[0] * lift, c[1] * lift, c[2] * lift, 1.0)
+                k = lift if isinstance(lift, tuple) else (lift,) * 3
+                node.inputs['Base Color'].default_value = (c[0] * k[0], c[1] * k[1], c[2] * k[2], 1.0)
                 node.inputs['Roughness'].default_value = rough
         _look(own[n], tint, sky, edge, cavity)
     for node in own['teal'].node_tree.nodes:
         if node.type == 'BSDF_PRINCIPLED':
             node.inputs['Emission Color'].default_value = (*GEM_COLOUR, 1.0)
             node.inputs['Emission Strength'].default_value = GEM_GLOW[0]
-    return {n: own[n] for n in OWN}
+    return own
 
 
 def variants(rec):
@@ -410,6 +422,9 @@ WHITE, PALE, BLUE = (255, 255, 250), (196, 230, 255), (92, 170, 255)
 HEAT = ((0.0, (40, 84, 200)), (0.22, BLUE), (0.42, (128, 196, 255)), (0.66, PALE), (0.86, WHITE))
 BLAST_SCALE = {'thunderlock': 1.5, 'pistolet': 1.15}   # each gun's blast and smoke: the long rifle's the larger
 FLICKER_HEAT = 0.58   # the flicker's hottest: its colour under the white-hot the game reads the shot's frame by
+# the jet's, the petals' and the lightning's hottest: a blue-white just under white-hot, so only the heart burns white
+# and the game's muzzle, its largest white-hot body's middle, stays at the barrel's end
+BRIGHT = 0.58
 # the priming flashing in the pan as the flint strikes: warm, never white-hot, so the muzzle stays the brightest body
 PAN_HEAT = ((0.0, (140, 52, 28)), (0.25, (206, 92, 36)), (0.5, (240, 150, 64)), (0.75, (246, 200, 130)))
 PAN = {'burst': 0.0055, 'tongues': 4, 'tongue': 0.016, 'sparks': 8, 'spark': (0.012, 0.045)}
@@ -524,14 +539,16 @@ def _blast(xx, yy, u, v, way, ppm, k, rng, ring_pts):
     """The aetherium's heat at a frame's `flash` `k`: its heart, jet, petals, ring, lightning and sparks."""
     B = BLAST
     core = max(B['core'] * ppm * k, 2.0)
-    r = np.hypot(xx - u - way[0] * 0.3 * core, yy - v - way[1] * 0.3 * core)
+    # the heart set back a little into the barrel: the jet and the petals whiten what lies just ahead of it, so the
+    # middle of all that burns white, the game's muzzle, lands on the barrel's end
+    r = np.hypot(xx - u + way[0] * 0.6 * core, yy - v + way[1] * 0.6 * core)
     heat = np.exp(-(r / core) ** 2) + 0.55 * np.exp(-(r / (2.4 * core)) ** 2)
     jet_len, jet_w = B['jet'][0] * ppm * k, max(B['jet'][1] * ppm * k, 1.2)
     d, t = _segment(xx, yy, (u, v), (u + way[0] * jet_len, v + way[1] * jet_len))
-    heat = _union(heat, 0.9 * (1 - t) ** 0.9 * np.exp(-(d / (jet_w * (1 - t) ** 0.7 + 0.8)) ** 2))
+    heat = _union(heat, BRIGHT * (1 - t) ** 0.9 * np.exp(-(d / (jet_w * (1 - t) ** 0.7 + 0.8)) ** 2))
     for a, b, wide in ring_pts['petals']:   # the petals: tapering flames off the crown
         d, t = _segment(xx, yy, a, b)
-        heat = _union(heat, 0.8 * (1 - t) * np.exp(-(d / (wide * (1 - 0.7 * t) + 0.8)) ** 2))
+        heat = _union(heat, BRIGHT * (1 - t) * np.exp(-(d / (wide * (1 - 0.7 * t) + 0.8)) ** 2))
     ring = ring_pts['ring']
     for a, b in zip(ring, np.roll(ring, -1, axis=0)):   # the shock ring round the bore, broken as it flies
         d, _ = _segment(xx, yy, a, b)
@@ -547,7 +564,7 @@ def _blast(xx, yy, u, v, way, ppm, k, rng, ring_pts):
             step = np.array([dirn[0] * np.cos(kink) - dirn[1] * np.sin(kink),
                              dirn[0] * np.sin(kink) + dirn[1] * np.cos(kink)]) * length / 7
             d, _ = _segment(xx, yy, p, p + step)
-            heat = _union(heat, 0.92 * np.exp(-(d / 0.7) ** 2) + 0.3 * np.exp(-(d / 2.0) ** 2))
+            heat = _union(heat, np.maximum(BRIGHT * np.exp(-(d / 0.7) ** 2), 0.3 * np.exp(-(d / 2.0) ** 2)))
             p = p + step
     for _ in range(int(B['sparks'] * k)):   # sparks flung ahead
         ang = rng.normal(0.0, 0.9)

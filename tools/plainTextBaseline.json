@@ -1946,7 +1946,7 @@
   "src/systems/textManager.js": 26,
   "src/systems/textureReplacement.js": 127,
   "src/systems/theft.js": 74,
-  "src/systems/thunderlock.js": 134,
+  "src/systems/thunderlock.js": 132,
   "src/systems/timeScale.js": 38,
   "src/systems/topicTree.js": 56,
   "src/systems/town/townEcon.js": 8,

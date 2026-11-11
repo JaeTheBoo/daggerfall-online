@@ -339,7 +339,7 @@ test('the first-person art the loader cuts: native size, 1-bit, the muzzle on th
   const { frames, boxes } = cutStrip(strip);
   assert.equal(frames.length, 6);
   for (const f of frames) for (let p = 3; p < f.data.length; p += 4) assert.ok(f.data[p] === 0 || f.data[p] === 255);
-  assert.deepEqual(boxes[0], { x: 69, y: 57, w: 131, h: 93 }, 'the rest frame’s box - the anchor');
+  assert.deepEqual(boxes[0], { x: 69, y: 60, w: 131, h: 90 }, 'the rest frame’s box - the anchor');
   const art = await loadPistoletArt({ uploadTexture: (_k, name, t) => ({ name, t }) }, {
     fetch: async (f) => readFileSync(`public/${f}`), decode: async (b) => readPng(b),
   });

@@ -31,7 +31,8 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   for a frame. A technique is the lead hand's. A blade and a Pistolet also pair (`Two-Hands.md`).
 - **The paperdoll** has both hands' pictures, the forge's renders of the gun (`tools/sprite-forge/gunpics.py`), each
   with the fist's gap cut and hung as the owner hung that hand's (`PISTOLET_PAPERDOLL_OFFSET`, `PISTOLET_DOLL_GRIP`,
-  `PISTOLET_ART_RECORDS`). Each is snapped to the player's palette as it is decoded.
+  `PISTOLET_ART_RECORDS`). Each is snapped to the player's palette as it is decoded. Every list draws the forge's
+  render of the whole gun, nearly level, its lock side out, in each finish (`public/art/pistolet-list.png`).
 - **Third person** (`07-Rendering/Sprite-Forge.md`, The guns). The forge's Pistolet is the Morrowind model's parts
   (`tools/sprite-forge/guns3p.py`). It is held up by the shoulder, fired in a duellist's shot and rammed home in a
   reload; a brace is held in both fists and fired right then left (`gunplay.py`). Not drawn, it is holstered at the hip

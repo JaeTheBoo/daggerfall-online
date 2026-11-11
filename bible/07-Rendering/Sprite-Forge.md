@@ -1054,6 +1054,10 @@ down across the body as Daggerfall's long sword hangs. The right hand's Pistolet
 60 degrees and the left hand's down and out at 45, as the owner hung them. Each picture's fist (`THUNDERLOCK_DOLL_GRIP`,
 `PISTOLET_DOLL_GRIP`) lands on the doll's (`DOLL_FISTS`), and it is snapped to the player's palette as it is decoded.
 
+Each gun's list picture is the same render whole (`ICONS`): the rifle on a diagonal and the pistol nearly level, each
+lock side out, at about a weapon's median size, which a list's tile shrinks smoothly. The doll's and the list's
+pictures wear the first-person gun's shading (`fpguns.py` `dress`), so every picture of it is one gun.
+
 A run renders the guns' moves only when `--anims` names them, and no strip of them is in the studio yet.
 
 ## The horse and the rider
@@ -1147,8 +1151,9 @@ one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
 `--anims gunready,gunwalk,gunshot,gunreload,pistolready,pistolwalk,pistolshot,pistolreload,braceready,bracewalk,braceshot
 --layers body,face,thunderlock,pistolet,pistolet_l` renders the guns' moves. The first run sets their cells, so it
 holds the guns. A worn layer named in `--layers` (`sheath_pistolet_l`) is laid clear alone (`sheaths.py` `build`
-`want`). `python -I tools/sprite-forge/gunpics.py --out public/art` renders the guns' doll pictures and prints each
-one's fist.
+`want`). `python -I tools/sprite-forge/gunpics.py --out public/art` renders the guns' doll and list pictures and
+prints each doll picture's fist. `node tools/gunStrips.mjs` lays the guns' default first-person strips, the shot's and
+the run's, from the forge's held layers.
 
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
