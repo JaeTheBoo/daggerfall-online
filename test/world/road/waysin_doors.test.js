@@ -198,7 +198,7 @@ test('WAYS-IN DOORS the wiring (by source): the build and the online ground hand
   assert.match(read('src/scenes/dataPipeline.js'), /function classicMeshOf\(id\) \{\n\s+const i = arch\.getRecordIndex\(id\);\n\s+return i === -1 \? null : arch\.getMesh\(i\);/);
 });
 
-test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game builds them, a road that comes to a place with no street reaches the tile in front of its main door, never under it, round its houses; past the Bay, where the countryside\'s temples stand a yard of dirt, a road that comes to one meets it, never under its door', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
+test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms as the game builds them, a road that comes to a place with no street reaches the tile in front of its main door, never under it, round its houses; a road that comes to a Bay temple meets the yard its block paves; past the Bay, where the countryside\'s temples stand a yard of dirt, a road that comes to one meets it, never under its door', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
   const { loadOnlineGround } = await import('../../../tools/lib/onlineGround.mjs');
   const { longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { townWayBlocks } = await import('../../../src/world/townGates.js');
@@ -228,8 +228,10 @@ test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game bui
     const fronts = doors.map((door) => front(door, blocked)).filter(Boolean);
     return { eligible: roadIn && !street, roadIn, street, meets, reached: fronts.some(({ j }) => !!b.paths[j]), under: fronts.some(({ under }) => !!b.paths[under]) };
   };
-  const named = [[LOCATION_TYPES.HomeFarms, 2], [LOCATION_TYPES.ReligionTemple, 2]];
-  for (const [type, want] of named) {
+  // a farm's ground is grass, so its road leads on to its door; the game's own temple blocks pave their yard, a street,
+  // so a road that comes to a temple meets that
+  const named = [[LOCATION_TYPES.HomeFarms, 2, false], [LOCATION_TYPES.ReligionTemple, 2, true]];
+  for (const [type, want, paved] of named) {
     let found = 0, tried = 0;
     for (let r = 0; r < g.maps.regionCount && found < want && tried < 400; r++) {
       if (!g.maps.getRegion(r)) continue;
@@ -239,11 +241,11 @@ test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game bui
         const p = longitudeLatitudeToMapPixel(t.longitude, t.latitude);
         const at = g.locationAt(p.x, p.y);   // a fresh read each call: the same row, never the same object
         if (at?.regionIndex !== r || at?.locationIndex !== l) continue;
-        const { eligible, reached, under } = await check(loc, p.x, p.y);
-        if (!eligible) continue;
+        const { eligible, roadIn, street, meets, reached, under } = await check(loc, p.x, p.y);
+        if (paved ? !(roadIn && street) : !eligible) continue;
         tried++;
         assert.equal(under, false, `${loc.name}: never under its door`);
-        if (reached) found++;
+        if (paved ? meets : reached) found++;
       }
     }
     assert.equal(found, want, `type ${type}: ${found} of its places' doors reached in ${tried} tried`);
