@@ -26,8 +26,7 @@ const idle = (/** @type {() => void} */ fn) => (typeof globalThis.requestIdleCal
  *   peek?: (p: any) => any, clock?: () => number, slow?: (p: any) => boolean }} o - `standing` the location the host holds for a place, `stand` the one
  *   it stands on asking, `peek` the one it would stand, read and not indexed (the check's: AUDIT FOUNDATION II A1);
  *   `listings` the property rows; `additions` this client's world-data additions, `[place, location]`; `stamp` what
- *   moves when the host stands a location again (AUDIT FOUNDATION A2); `clock` ms, a slice's budget; `slow` a place
- *   whose peek makes its blocks (a capital's slice): the check reads it only where it stands, or where a property row names it
+ *   moves when the host stands a location again (AUDIT FOUNDATION A2); `clock` ms, a slice's budget; `slow` a place the check reads only where it stands or a property row names it
  */
 export function createAtlasHost({ places, blocks, standing, stand = standing, peek = standing, schedule = idle, listings = () => [], additions = () => [], stamp = () => 0, clock = () => performance.now(), slow = () => false }) {
   const resolveBlock = servedBlockOf(blocks);
