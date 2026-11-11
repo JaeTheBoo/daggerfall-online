@@ -22,7 +22,7 @@ import {
 } from '../../../src/net/wire.js';
 import {
   raiseInstrument, lowerInstrument, startPerformance, stopPerformance, currentPerformance, keepPerformance, playNote,
-  instrumentPose, instrumentKey, instrumentKeyOfAction, setInstrumentMenu, SONGBOOK_KEY, STOP_KEY,
+  instrumentPose, instrumentKey, instrumentKeyOfAction, setInstrumentMenu, SONGBOOK_KEY, STOP_KEY, instrumentMenuOpen, instrumentNav,
 } from '../../../src/systems/instruments/instrumentPlay.js';
 import { INSTRUMENT_KINDS, LUTE_TEMPLATE, TAMBOURINE_TEMPLATE } from '../../../src/systems/instruments/instrumentIds.js';
 import { createInstrument } from '../../../src/systems/instruments/instrumentItems.js';
@@ -32,6 +32,8 @@ import { minstrelBook, minstrelOffers } from '../../../src/scenes/livingWorld/mi
 import { _resetSongbookForTests, learnSong, knowsSong } from '../../../src/systems/instruments/songbook.js';
 import { SONG_SHEET_PRICE, sheetSongOf } from '../../../src/systems/instruments/songSheets.js';
 import { HIT_GREAT_S } from '../../../src/systems/instruments/performance.js';
+import { NOTE_LAYOUT_PREF } from '../../../src/systems/instruments/noteKeys.js';
+import { setPref } from '../../../src/systems/uiPrefs.js';
 
 const L0 = { x: 0, y: 0, z: 0 };
 const frame = (o) => liveMusicFrame({ mine: null, kind: null, listener: L0, entity: null, ctxNow: 100, sound: () => {}, ...o });
@@ -575,4 +577,42 @@ test('NPC4: a minstrel does not sell again a sheet the player carries unread', (
   minstrelOffers({ living: { res } }, () => {}, deps);
   assert.match(opened.lines[0], new RegExp(`I can teach you ${book[1].title}`), 'the next song, not the one in the pack');
   _resetSongbookForTests();
+});
+
+test('STAGE4: played on the arrows the lane is four columns, a high note a round mark in its arrow\'s column; on the numbers it is eight; the songbook\'s pick moves on the arrows and the right arrow plays it', () => {
+  _resetSongbookForTests();
+  lowerInstrument();
+  setPref(NOTE_LAYOUT_PREF, 'arrows');
+  const doc = fakeDocument();
+  const stage = /** @type {any} */ (createSongStage({ doc, now: () => 0 }));
+  raiseInstrument(createInstrument(LUTE_TEMPLATE));
+  stage.frame({ perf: null, nowMs: 0, kind: 'lute', joinable: [{ song: 'two-moons', startMs: -1000, fromBar: 2 }] });
+  instrumentKey(SONGBOOK_KEY, 0, () => {});
+  assert.equal(instrumentMenuOpen(), true);
+  const picked = () => byClass(doc, 'song-row').findIndex((r) => String(r.className).includes('picked'));
+  assert.equal(picked(), 0, 'the first row picked as the book opens');
+  assert.equal(instrumentNav('down'), true);
+  assert.equal(picked(), 1);
+  assert.equal(instrumentNav('down'), true);
+  assert.equal(picked(), 0, 'past the last row it wraps to the first');
+  instrumentNav('up');
+  assert.equal(picked(), 1);
+  instrumentNav('choose');
+  assert.equal(stage.open, false);
+  const solo = currentPerformance();
+  assert.equal(solo.song.key, 'simple-air', 'the picked row\'s song');
+  stage.frame({ perf: solo, nowMs: solo.startMs + 4000, kind: 'lute', joinable: [] });
+  const cols = byClass(doc, 'song-col');
+  assert.equal(cols.filter((c) => !c.hidden).length, 4, 'four arrow columns');
+  const notes = byClass(doc, 'song-note');
+  assert.ok(notes.length > 0);
+  for (const n of notes) assert.ok(/ (square|round) /.test(` ${n.className} `), n.className);
+  assert.ok(notes.every((n) => cols.indexOf(n.parentNode) < 4), 'every mark in an arrow\'s column');
+  setPref(NOTE_LAYOUT_PREF, 'numbers');
+  stage.frame({ perf: solo, nowMs: solo.startMs + 4000, kind: 'lute', joinable: [] });
+  assert.equal(byClass(doc, 'song-col').filter((c) => !c.hidden).length, 8, 'eight number columns');
+  stopPerformance();
+  lowerInstrument();
+  setPref(NOTE_LAYOUT_PREF, 'arrows');
+  stage.dispose();
 });

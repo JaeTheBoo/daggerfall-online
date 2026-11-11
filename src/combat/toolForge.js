@@ -28,6 +28,13 @@ export const TOOL_FORGE = Object.freeze({
 /** The tools drawn in the gauntlets worn: the instruments, rendered again in each armour set beside the bare hands. */
 export const ARMOURED_TOOLS = Object.freeze(Object.keys(INSTRUMENT_FRAMES));
 
+/** How large a tool's frames stand against the canvas its table gives them, about the middle of its foot: the
+ *  instruments are drawn smaller than they were forged, so the Lute no longer spans the screen and the Tambourine no
+ *  longer fills its height. Every other tool stands at its forged size. */
+export const TOOL_SCALE = Object.freeze({ lute: 0.6, flute: 0.78, recorder: 0.85, tambourine: 0.58 });
+/** A tool's scale on the screen, 1 for one that names none. */
+export const toolScale = (tool) => TOOL_SCALE[/** @type {keyof typeof TOOL_SCALE} */ (tool)] ?? 1;
+
 /** A tool's frame `k` of `state`, as served: `set` an armour set's own (`_Daedric`), none the bare hands'. */
 export const toolFrameFile = (tool, state, k, set = null) => `${TOOL_FORGE_DIR}${tool}/${state}-${k}${set ? `_${set}` : ''}.png`;
 
