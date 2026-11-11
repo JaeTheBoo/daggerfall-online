@@ -19,6 +19,9 @@ const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 const SHOP = 'interior:m4242.7';
 const ARMORER = { buildingType: BUILDING_TYPES.Armorer, quality: 12 };
 const TODAY = 405_123;
+// The stock's own day is the fixture's: the day's dice choose the pieces, and on a day whose only unlike piece costs
+// more than she holds the server rightly refuses her.
+const STOCK_AT = 1_794_268_800_000;
 const settle = async () => {
   for (let n = 0; n < 12; n++) await new Promise((r) => setImmediate(r));
 };
@@ -27,7 +30,7 @@ const settle = async () => {
 async function stood(claims = 'on') {
   const A = await standHome(claims, { items: [], goldPieces: 500 });
   const B = await standHome(claims, { items: [] }, { beside: A, name: 'Brenna' });
-  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
+  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))), clock: () => STOCK_AT + skew.ms });
   A.env.GS_JUDGE_KEY = 'k'.repeat(32);
   A.env.JUDGE = {
     fetch: async (/** @type {Request} */ req) => {
