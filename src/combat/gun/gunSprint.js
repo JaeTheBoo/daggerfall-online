@@ -1,7 +1,7 @@
 // @ts-check
 // A gun carried at a run: while the body runs on the ground and the gun stands idle, the rig draws the gun's sprint
-// (tools/sprite-forge/specs/THUNDERLOCK.json and PISTOLET.json, record 1) - the Thunderlock carried across the chest at
-// an angle, the Pistolet held up - a frame a sixth of the stride, on the head bob's clock as the running hands are
+// (tools/sprite-forge/specs/THUNDERLOCK.json and PISTOLET.json, record 1) - the Thunderlock carried low across the chest,
+// its muzzle down, the Pistolet held up - a frame a sixth of the stride, on the head bob's clock as the running hands are
 // (twoHands/handsLaw.js runPhaseOfBob). Into and out of it the gun dips below the view and comes up in its new hold, so
 // no picture swaps in sight.
 

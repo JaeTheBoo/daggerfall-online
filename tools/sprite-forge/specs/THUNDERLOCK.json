@@ -135,13 +135,13 @@
    "part": "thunderlock",
    "hold": {
     "grip": [
-     250.0,
-     205.0
+     252.0,
+     172.0
     ],
-    "depth": 0.55,
-    "yaw": 60.0,
-    "pitch": 25.0,
-    "cant": 40.0
+    "depth": 0.52,
+    "yaw": 55.0,
+    "pitch": -25.0,
+    "cant": 30.0
    },
    "kick": [
     [
