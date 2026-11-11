@@ -19,6 +19,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng } from '../../tools/pngIO.mjs';
+import { readForgePng } from '../forgePng.mjs';
 import { forgeCifLayerFile, forgeCifFile } from '../../src/systems/studioArt/studioArt.js';
 import { composeLayers, forgeLayerFrames, BARE_HAND_DYE } from '../../src/combat/handLayers.js';
 import { snapForgeFrame } from '../../src/combat/forgeFrames.js';
@@ -41,7 +42,8 @@ const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
 const frames = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => ({ r, f, rec })));
 const layerName = (r, f, layer, look = null, depth = false) =>
   `${spec.archive}_${r}-${f}_${layer}${look ? `_${look}` : ''}${depth ? '_z' : ''}.png`;
-const png = (name) => readPng(readFileSync(join(folder, name)));
+/** A layer as the studio decodes it: its pixels, its place and, grown, its box. */
+const png = (name) => readForgePng(readFileSync(join(folder, name)));
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
 test('HL1: a layer of a first-person frame is named by its file, record, frame, layer, look and depth', () => {
@@ -97,8 +99,9 @@ test('HL4: every frame has its hands and daggers, at its canvas, hard-edged, the
       const name = layerName(r, f, layer, look);
       assert.ok(existsSync(join(folder, name)) && existsSync(join(folder, layerName(r, f, layer, look, true))), `${name} and its depth`);
       const p = png(name), d = png(layerName(r, f, layer, look, true));
-      assert.deepEqual([p.width, p.height], rec.canvas, name);
-      assert.deepEqual([d.width, d.height], rec.canvas, `${name}: its depth`);
+      const size = spec.grown ? rec.drawn.slice(2) : rec.canvas;   // grown round its box (fpgrow.py)
+      assert.deepEqual([p.width, p.height], size, name);
+      assert.deepEqual([d.width, d.height], size, `${name}: its depth`);
       let greys = 0, drawn = 0;
       for (let i = 0; i < p.data.length; i += 4) {
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${name}: alpha ${p.data[i + 3]}`);

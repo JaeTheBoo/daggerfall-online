@@ -35,8 +35,8 @@ export const CARD_BINDER_TEMPLATE = 582;
  *  is the law's too (net/card/cardWorthLaw.js - the cards' customs counts a pack, and the account service reads it there). */
 export { CARD_PACK_TEMPLATE }; // the law's own, handed on (one declaration - audit24's ratchet)
 const GROUP = 'UselessItems2';
-/** The rows. Rarity 20: no shelf and no loot table rolls either. The card wears DFU's Parchment picture (TEXTURE.209
- *  record 8), the binder its Spellbook's (record 4) - the item's own picture; the card's face is painted in code
+/** The rows. Rarity 20: no shelf and no loot table rolls either. The card and the binder each wear a picture of their own
+ *  (systems/itemArt/itemArtTable.js); the card's face is painted in code
  *  (render/iliacCardFaces.js). */
 export const ILIAC_CARD_ROW = Object.freeze({
   index: ILIAC_CARD_TEMPLATE,
@@ -85,7 +85,7 @@ export const CARD_BINDER_ROW = Object.freeze({
   packOnly: true,
 });
 /** CARDS9: the pack - stackable (packs are alike until opened), weightless, sold at the tavern's counter for its price
- *  (systems/card/cardSources.js cardPackPrice); it wears DFU's Parchment picture as a card does, the pack's paper. */
+ *  (systems/card/cardSources.js cardPackPrice); it wears a picture of its own, a sealed pack. */
 export const CARD_PACK_ROW = Object.freeze({
   index: CARD_PACK_TEMPLATE,
   name: 'Card Pack',

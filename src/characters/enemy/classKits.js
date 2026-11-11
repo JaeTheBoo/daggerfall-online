@@ -18,7 +18,7 @@ const SLOT = { chest: EQUIP_SLOTS.ChestClothes, legs: EQUIP_SLOTS.LegsClothes, f
 /** @type {Readonly<Record<number, { male: Kit, female: Kit }>>} */
 export const CLASS_KITS = Object.freeze({
   [MOBILE_TYPES.Mage]: {
-    male: { chest: [163, 1, Blue], feet: [147, 0, DarkBrown] },
+    male: { chest: [163, 0, Blue], feet: [147, 0, DarkBrown] },
     female: { chest: [200, 1, Blue], feet: [186, 0, DarkBrown] },
   },
   [MOBILE_TYPES.Spellsword]: {

@@ -7,7 +7,7 @@
 // of the table anchors it, so either lane draws a frame worn in the idle's place where the idle is.
 
 import { forgeWeaponPicture } from '../systems/studioArt/studioArt.js';
-import { snapForgeFrame } from './forgeFrames.js';
+import { placedRow, placeOf, snapForgeFrame } from './forgeFrames.js';
 
 /** Each weapon file the forge swings: the record its frames stand as, how many, their canvas, the arc's half (degrees
  *  about the eye, either way; the first frame the far left, the middle at rest, the last the far right). */
@@ -16,22 +16,23 @@ export const FORGE_SWAY = Object.freeze({
 });
 
 /**
- * A file's swing frames, each snapped to palette indices, worn (`wear`, combat/weaponWear.js: by the record and frame
- * it stands as) and baked (`bake`), or null when the forge has not every one at its canvas: a swing missing one jumps.
+ * A file's swing frames, snapped, worn (`wear`, weaponWear.js, by the record and frame each stands as) and baked, their
+ * `place` and `box` carried; null unless every one is on one canvas (forgeFrames.js placedRow): a gap jumps.
  * @param {string} file @param {any} palette @param {(bmp: { width: number, height: number, data: Uint8Array, worn?: number }, k: number) => any} bake
  * @param {string | null} [metal] @param {typeof forgeWeaponPicture} [ask]
  * @param {((bmp: { width: number, height: number, data: Uint8Array }, record: number, frame: number) => Promise<any>) | null} [wear]
- * @returns {Promise<{ width: number, height: number, frames: any[] } | null>}
+ * @returns {Promise<{ width: number, height: number, frames: any[], place?: number[], box?: number[] } | null>}
  */
 export async function forgeSwayFrames(file, palette, bake, metal = null, ask = forgeWeaponPicture, wear = null) {
   const sway = FORGE_SWAY[/** @type {keyof typeof FORGE_SWAY} */ (String(file).toUpperCase())];
   if (!sway || !palette) return null;
-  const pics = await Promise.all(Array.from({ length: sway.frames }, (_, k) =>
-    Promise.resolve(ask(file, sway.record, k, metal)).catch(() => null)));
-  if (pics.some((pic) => !pic || pic.width !== sway.width || pic.height !== sway.height)) return null;
-  const snapped = pics.map((pic) => snapForgeFrame(pic, palette));
+  const pics = placedRow(await Promise.all(Array.from({ length: sway.frames }, (_, k) =>
+    Promise.resolve(ask(file, sway.record, k, metal)).catch(() => null))), sway);
+  if (pics.some((pic) => !pic)) return null;
+  const snapped = pics.map((pic) => ({ ...snapForgeFrame(pic, palette), ...placeOf(pic) }));
   const worn = wear ? await Promise.all(snapped.map((bmp, k) => wear(bmp, sway.record, k))) : snapped;
-  return { width: sway.width, height: sway.height, frames: worn.map((bmp, k) => bake(bmp, k)) };
+  const [first] = pics;
+  return { width: first.width, height: first.height, frames: worn.map((bmp, k) => bake(bmp, k)), ...placeOf(first) };
 }
 
 /** The pendulum's laws: the chain's own swing (radians a second), how fast a free swing dies, how quick and how damped
@@ -98,8 +99,9 @@ export const swayFrame = (/** @type {number} */ at, /** @type {number} */ n) =>
 
 /**
  * Wear the swing as the idle: the idle record's one frame is the swing's frame for where the ball hangs, at the swing's
- * canvas. Both lanes read the record as they draw, so the frame they draw is this one. An art with no swing is left be.
- * @param {{ records: Array<{ width: number, height: number, frames: any[] }>, sway?: { width: number, height: number, frames: any[] } }} art
+ * canvas, its place and box with it. Both lanes read the record as they draw, so the frame they draw is this one. An
+ * art with no swing is left be.
+ * @param {{ records: Array<{ width: number, height: number, frames: any[], place?: number[], box?: number[] }>, sway?: { width: number, height: number, frames: any[], place?: number[], box?: number[] } }} art
  * @param {number} at
  */
 export function wearSway(art, at) {
@@ -107,5 +109,8 @@ export function wearSway(art, at) {
   if (!sway || !idle) return;
   idle.width = sway.width;
   idle.height = sway.height;
+  delete idle.place;
+  delete idle.box;
+  Object.assign(idle, placeOf(sway));
   idle.frames[0] = sway.frames[swayFrame(at, sway.frames.length)];
 }

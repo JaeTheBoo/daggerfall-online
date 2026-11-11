@@ -35,6 +35,7 @@ import fphand
 import fpbow  # it reads this module only once called
 import fpdagger
 import fpheld
+import fpsword
 import fpwarhammer
 import lifetools
 
@@ -447,6 +448,17 @@ WEAPONS['dagger'] = {'parts': {'dagger': fpdagger.part}, 'mats': fpdagger.MATS, 
                      'fit_classes': fpdagger.FIT_CLASSES,
                      'elbow': fpdagger.elbow, 'weights': fpdagger.WEIGHTS}
 
+# the sword (WEAPON04): the whole sword, its hilt and blade, and the right arm whose fist holds it under the guard, one
+# part made again at each pose's wrist (fpsword.py); its root, the fist, is in sight
+WEAPONS['sword'] = {'parts': {'sword': fpsword.part}, 'mats': fparm.mats() + fpsword.SWORD_MATS,
+                    'shape': {**BLADE, 'grip_r': fpsword.SHAPE['grip_r']},
+                    'posed': fpsword.posed, 'length': lambda S, part: fpsword.length(S),
+                    'girth': lambda S, part: 0.1 * S['hand'], 'root_r': lambda S, part: 0.06 * S['hand'],
+                    'joints': {'sword': fpsword.JOINTS}, 'root_seen': True, 'seed': fpsword.seed,
+                    'arm': fpsword.arm_shape, 'arm_from': fpsword.ARM_FROM, 'graded_as': fpsword.GRADED_AS,
+                    'fit_classes': fpsword.FIT_CLASSES, 'elbow': fpsword.elbow, 'weights': fpsword.WEIGHTS,
+                    'penalty': fpsword.penalty}
+
 # the warhammer (WEAPON07): its haft, collar and head, no hand in sight (fpwarhammer.py)
 WEAPONS['warhammer'] = {'parts': {'hammer': fpwarhammer.part}, 'mats': fpwarhammer.MATS, 'shape': fpwarhammer.SHAPE,
                         'length': lambda S, part: fpwarhammer.length(S),
@@ -586,6 +598,7 @@ def palette():
         'staff': _diffuse(_staff_wood()),
         'ferrule': _diffuse(materials.plain('ferrule', (0.55, 0.55, 0.55), rough=0.7)),
         **fpdagger.palette(),
+        **fpsword.palette(),
         **fpwarhammer.palette(),
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),

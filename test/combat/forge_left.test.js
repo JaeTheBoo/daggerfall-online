@@ -6,11 +6,11 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng } from '../../tools/pngIO.mjs';
-import { forgeCifFile } from '../../src/systems/studioArt/studioArt.js';
+import { forgeCifFile, forgeCifLayerFile } from '../../src/systems/studioArt/studioArt.js';
 import { LEFT_HAND } from '../../src/combat/forgeFrames.js';
 import { fpsWeaponQuad, loadFpsWeaponArt, mirroredTex, WEAPON_TYPES } from '../../src/combat/fpsWeapon.js';
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
@@ -31,23 +31,39 @@ test('FORGE-LEFT the studio names a left-hand frame of every set, shared or a me
   assert.equal(forgeCifFile('forge/WEAPON04/WEAPON04.CIF_1-2_GoldLeft.png'), null);
 });
 
-test('FORGE-LEFT every forged frame a pair\'s hand holds has its left-hand twin, at its size, lit apart', () => {
+test('FORGE-LEFT every forged frame or layer a pair\'s hand holds has its left-hand twin, at its size, lit apart', () => {
+  // the long blade's metals and armour sets are layers (fplayers.py), the others' are whole frames: both count
   for (const file of PAIRED) {
-    const folder = join(root, 'public/art/studio/forge', file);
-    const names = new Set(readdirSync(folder));
-    let lit = 0, frames = 0;
-    for (const name of names) {
+    const folder = join(root, 'public/art/studio/forge', file), layers = join(folder, 'layers');
+    /** @type {Array<[string, (name: string) => string | null]>} each shelf and the set a picture on it is, or null */
+    const shelves = [[folder, (name) => {
       const e = forgeCifFile(`forge/${file}/${name}`);
-      if (!e || e.metal?.endsWith(LEFT_HAND)) continue;
-      const twin = name.replace(/(_[A-Za-z]+)?\.png$/, (m, set) => `_${set ? set.slice(1) : ''}${LEFT_HAND}.png`);
-      assert.ok(names.has(twin), `${file}: ${name} has ${twin}`);
-      const a = readPng(readFileSync(join(folder, name))), b = readPng(readFileSync(join(folder, twin)));
-      assert.deepEqual([b.width, b.height], [a.width, a.height], twin);
-      frames++;
-      if (Buffer.compare(Buffer.from(a.data), Buffer.from(b.data)) !== 0) lit++;
+      return e ? e.metal ?? '' : null;
+    }]];
+    if (existsSync(layers)) {
+      shelves.push([layers, (name) => {
+        const e = forgeCifLayerFile(`forge/${file}/layers/${name}`);
+        return e && !e.depth ? e.look ?? '' : null;
+      }]);
+    }
+    let lit = 0, frames = 0, drawn = 0;
+    for (const [dir, setOf] of shelves) {
+      const names = new Set(readdirSync(dir));
+      for (const name of names) {
+        const set = setOf(name);
+        if (set === null || set.endsWith(LEFT_HAND)) continue;
+        const twin = name.replace(set ? `_${set}.png` : '.png', `_${set}${LEFT_HAND}.png`);
+        assert.ok(names.has(twin), `${file}: ${name} has ${twin}`);
+        const a = readPng(readFileSync(join(dir, name))), b = readPng(readFileSync(join(dir, twin)));
+        assert.deepEqual([b.width, b.height], [a.width, a.height], twin);
+        frames++;
+        if (!a.data.some((v, i) => i % 4 === 3 && v > 0)) continue;   // a hand off the screen: nothing to light
+        drawn++;
+        if (Buffer.compare(Buffer.from(a.data), Buffer.from(b.data)) !== 0) lit++;
+      }
     }
     assert.ok(frames > 100, `${file}: ${frames} frames`);
-    assert.ok(lit > frames * 0.9, `${file}: the left hand's are rendered apart (${lit} of ${frames})`);
+    assert.ok(lit > drawn * 0.9, `${file}: the left hand's are rendered apart (${lit} of ${drawn} drawn)`);
   }
 });
 

@@ -33,7 +33,9 @@ const CLOSED_SHORT_BELTED = ['shirt_short_round belt', 'shirt_short_round belt',
 const CLOSED_LONG = ['shirt_long_round', 'shirt_long_round', 'shirt_long_round vest', 'shirt_long_round vest'];
 const CLOSED_LONG_BELTED = ['shirt_long_round belt', 'shirt_long_round waist_sash', 'shirt_long_round vest belt',
   'shirt_long_round vest waist_sash'];
-const CASUAL_CLOAK = ['casual_cloak', 'casual_cloak', 'casual_cloak_hooded', 'casual_cloak_hooded', 'casual_cloak_short',
+// a variant's record is the one after the cloak's inside (paperdollArt.js resolvePaperdollRecord): Daggerfall's hooded
+// ones are its second, third and sixth (TEXTURE.239-242 records 23, 24, 27, each with a hair mask)
+const CASUAL_CLOAK = ['casual_cloak', 'casual_cloak_hooded', 'casual_cloak_hooded', 'casual_cloak_short',
   'casual_cloak_short', 'casual_cloak_hooded'];
 
 /** Each clothing template's garments by its variant (a variant past the list takes the list's own in turn): each a
@@ -44,7 +46,7 @@ export const GARMENTS_OF_TEMPLATE = Object.freeze({
   149: ['boots', 'boots_laced', 'boots'], 150: ['sandals'], 151: ['casual_pants'], 152: ['breeches'],
   153: ['short_skirt'], 154: CASUAL_CLOAK, 155: ['formal_cloak', 'formal_cloak_hooded'], 156: ['khajiit_suit'],
   157: ['dwynnen_surcoat'], 158: ['short_tunic'], 159: ['formal_tunic'], 160: ['toga'], 161: ['reversible_tunic'],
-  162: ['loincloth', 'loincloth_long', 'loincloth'], 163: ['plain_robes', 'plain_robes_hooded'],
+  162: ['loincloth', 'loincloth_long', 'loincloth'], 163: ['plain_robes_hooded', 'plain_robes'],
   164: ['priest_robes'], 165: SHORT, 166: SHORT_BELTED, 167: LONG, 168: LONG_BELTED, 169: CLOSED_SHORT,
   170: CLOSED_SHORT_BELTED, 171: CLOSED_LONG, 172: CLOSED_LONG_BELTED, 173: ['open_tunic'], 174: ['wrap'],
   175: ['long_skirt', 'long_skirt_slit'], 176: ['anticlere_surcoat'], 177: ['challenger_straps'],

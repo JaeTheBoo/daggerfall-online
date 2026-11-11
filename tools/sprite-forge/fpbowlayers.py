@@ -108,7 +108,6 @@ def render(out, samples, name, kind, metal, armour, hands, maps=False):
     """One layer's frames into `out`, as `WEAPON09.CIF_0-<frame>_<name>.png`; with `maps`, their wear maps."""
     import fparmour
     import fpforge
-    import fpstage
     import stage
     weapon, palette, classes = dict(fpmodel.WEAPONS['bow']), fpmodel.palette, dict(fpforge.CLASSES)
     try:
@@ -132,13 +131,14 @@ def render(out, samples, name, kind, metal, armour, hands, maps=False):
         rec = spec['records'][0]
         if maps:
             fpwear.layer(eye, spec, arms if hands else bow, out, name)
+        fpforge.aim(spec, 0)
         for f in range(0 if maps else rec['frames']):
             # the hands' garments are one layer, so none hides its inner faces: every face is drawn as a whole frame
             # draws it (the armour's are not all wound outward)
             scr = eye.screen(fpforge.FIT[f'0:{f}'], rec['part'], only=arms if hands else bow,
                              under=bow if hands else (), record=0, sheets=fpbow.SHEETS + (arms if hands else ()))
-            pic = fpstage.crop(scr, fpforge.rect(rec))
-            stage.write_png(os.path.join(out, f"{spec['archive']}_0-{f}_{name}.png"), pic)
+            pic = fpforge.cut(scr, fpforge.out_rect(rec))
+            stage.write_png(os.path.join(out, f"{spec['archive']}_0-{f}_{name}.png"), pic, **fpforge.marks(spec, rec))
     finally:
         fpmodel.WEAPONS['bow'], fpmodel.palette = weapon, palette
         fpforge.CLASSES.clear()

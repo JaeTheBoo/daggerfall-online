@@ -396,8 +396,10 @@ export function createWeaponWidget({
     w.curAnimRect = mirrored ? { u0: 1, v0: 0, u1: 0, v1: 1 } : { u0: 0, v0: 0, u1: 1, v1: 1 };
     const anim = { ...a[w.weaponState] };
     if (overrideAlignment()) anim.Alignment = ALIGN.Center;
-    let width = rec.width,
-      height = rec.height;
+    // a record grown past the classic box (fpsWeapon.js) lays the box out as the classic frame, then is drawn round it
+    const box = !custom && rec.place && rec.box ? rec.box : null;
+    let width = box ? box[2] : rec.width,
+      height = box ? box[3] : rec.height;
     if (custom) {
       if (w.s.trueSize) {
         width = custom.width / w.s.textureScaleFactor;
@@ -421,22 +423,47 @@ export function createWeaponWidget({
     // answer the port's own FPSWeapon and spellcasting hands reached:
     // every image texture here binds NEAREST, so there is no filter
     // shrink to compensate for (combat/fpsSpellCasting.js's note).
-    switch (anim.Alignment) {
-      case ALIGN.Left:
-        alignLeft(anim, width, height);
-        break;
-      case ALIGN.Center:
-        alignCenter(anim, width, height);
-        break;
-      case ALIGN.Right:
-        alignRight(anim, width, height);
-        break;
-      default:
-        break;
-    }
+    if (!custom && rec.place && !box)
+      placed(rec, mirrored); // a record the forge drew on a canvas of its own (fpsWeapon.js)
+    else
+      switch (anim.Alignment) {
+        case ALIGN.Left:
+          alignLeft(anim, width, height);
+          break;
+        case ALIGN.Center:
+          alignCenter(anim, width, height);
+          break;
+        case ALIGN.Right:
+          alignRight(anim, width, height);
+          break;
+        default:
+          break;
+      }
+    if (box) grown(rec, box, mirrored);
     w.animTickTime = widgetAnimTickTime(w.currentWeaponType, liveSpeed(), w.s.swing, animCtx());
   }
   const bottomY = (height) => w.screenRect.y + w.screenRect.height - height * w.weaponScaleY - w.weaponOffsetHeight;
+  /** A record the forge drew on a canvas of its own: at its own place, as fpsWeaponQuad draws it, mirrored with the
+   *  frame. The widget's motions move it from there as they move an aligned one. */
+  function placed(rec, mirrored) {
+    const x = mirrored ? NATIVE_W - rec.place[0] - rec.width : rec.place[0];
+    w.weaponPosition = {
+      x: w.screenRect.x + x * w.weaponScaleX,
+      y: w.screenRect.y + rec.place[1] * w.weaponScaleY - w.weaponOffsetHeight,
+      w: rec.width * w.weaponScaleX,
+      h: rec.height * w.weaponScaleY,
+    };
+  }
+  /** A record grown past the classic box: the picture round the box just laid out, its room mirrored with the frame. */
+  function grown(rec, [boxLeft, boxTop, boxWidth], mirrored) {
+    const laid = w.weaponPosition;
+    w.weaponPosition = {
+      x: laid.x - (mirrored ? rec.width - boxLeft - boxWidth : boxLeft) * w.weaponScaleX,
+      y: laid.y - boxTop * w.weaponScaleY,
+      w: rec.width * w.weaponScaleX,
+      h: rec.height * w.weaponScaleY,
+    };
+  }
   function alignLeft(anim, width, height) {
     w.weaponPosition = {
       x: w.screenRect.x + w.screenRect.width * anim.Offset,

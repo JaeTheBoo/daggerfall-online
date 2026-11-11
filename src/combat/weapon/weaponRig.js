@@ -39,7 +39,7 @@ import { setItemFields } from '../../systems/item/itemTemplates.js';   // MW-EAR
 import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';   // MW-D32
 import { ownWerewolfSkin } from '../../systems/ownGlyphs.js';   // SHADOW-FANG: the skin my own werewolf wears
 import { ARMOR_ENUM } from '../enemyEquipment.js';   // MW-D32
-import { loadFpsWeaponArt, drawFpsWeapon, fpsWeaponQuad, weaponTypeForItem, WEAPON_TYPES, fpLightingOn, WEAPON_FILE, plainWeaponType, isGunType, isPistoletType, isCrossbowType, isShooterType } from '../fpsWeapon.js';
+import { loadFpsWeaponArt, drawFpsWeapon, fpsWeaponQuad, weaponTypeForItem, WEAPON_TYPES, fpLightingOn, WEAPON_FILE, plainWeaponType, isEnchantedSheet, isGunType, isPistoletType, isCrossbowType, isShooterType } from '../fpsWeapon.js';
 import { isHandWraps } from '../../characters/handWrapsIds.js';   // HAND-WRAPS: the fists' weapon
 import { createChainSwing, wearSway } from '../forgeSway.js';   // a flail's chain swings as its bearer walks
 import { spriteGlow, meshGlow, fistGlow } from '../../systems/weaponGlow.js';   // WEAPON-GLOW1: the held weapon's element, as each hand shows it
@@ -83,7 +83,7 @@ import { equipSoundFor } from '../../characters/weapons.js';   // F023: GetEquip
 import { setMidScreenText } from '../../ui/midScreenText.js'; import { weaponOffsetHeight } from '../../ui/hud/hudLarge.js';   // AUDIT 64 F34: FPSWeapon.cs:365's mid-screen line; CLIMB4: OnGUI's own offset, the climb's drop under it
 import { createWeaponWidget } from './weaponWidget.js';
 import { createTwoHands } from '../twoHands/twoHands.js';   // TWO-HANDS: the sprite lane's second hand, its guard and the running hands
-import { atlasFileName } from '../diverseWeapons/diverseWeapons.js';   // DW1: the art cache's third key
+import { atlasFileName, moddedWeaponHUDAnimsEnabled } from '../diverseWeapons/diverseWeapons.js';   // DW1: the art cache's third key
 // SW1: SHIELD WIDGET. The sibling, beside the weapon's clone and driven
 // on the same frame - the shield the game never drew, in the hand the
 // weapon is not in.
@@ -977,14 +977,17 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // was asked of: a hand changed later in the frame is asked again, never handed the last weapon's glow (or its sheet).
   let heldGlow = null, heldFor = null;
   const heldNow = () => playerWeapon.weapon ?? playerWeapon.wraps ?? null;   // HAND-WRAPS: a bare fist glows with its wraps
-  const askHeld = () => { heldFor = heldNow(); heldGlow = heldFor ? spriteGlow(heldFor) : fistGlow(); };   // ARMORY-FISTS: a bare fist the kit's weapon piece
-  const glowOf = (item) => (item && item === heldFor ? heldGlow : spriteGlow(item));
+  // an enchanted weapon swings its plain sheet, the forge's, under the arcane outline - never Daggerfall's enchanted
+  // sheet, which the forge does not draw; a mod's per-weapon art keeps its own enchanted set
+  const forgeEnchanted = (item) => !moddedWeaponHUDAnimsEnabled() && isEnchantedSheet(weaponTypeForItem(item));
+  const askHeld = () => { heldFor = heldNow(); heldGlow = heldFor ? spriteGlow(heldFor, { arcane: forgeEnchanted(heldFor) }) : fistGlow(); };   // ARMORY-FISTS: a bare fist the kit's weapon piece
+  const glowOf = (item) => (item && item === heldFor ? heldGlow : spriteGlow(item, { arcane: forgeEnchanted(item) }));
   const heldGlowNow = () => { if (heldNow() !== heldFor) askHeld(); return heldGlow; };
   /** HAND-WRAPS (AUDIT C): a hand's glow - its weapon's, else the wraps its fist wears (the hand in use with none named). */
   const handGlowOf = (hand) => { const item = hand ? playerWeapon.handItem(hand) : playerWeapon.weapon; if (item) return glowOf(item); const w = hand ? playerWeapon.wrapsOf(hand) : playerWeapon.wraps; return w ? glowOf(w) : fistGlow(); };   // ARMORY-FISTS
   /** HAND-WRAPS (AUDIT C2): the Morrowind hands' one glow - the first pair's of the right fist, then the left, with one. */
   const wrapsMeshGlow = () => { for (const h of ['R', 'L']) { const w = playerWeapon.wrapsOf(h); const g = w ? meshGlow(w) : null; if (g) return g; } return null; };
-  const heldType = (item) => (glowOf(item) ? plainWeaponType(weaponTypeForItem(item)) : weaponTypeForItem(item));
+  const heldType = (item) => (glowOf(item) || forgeEnchanted(item) ? plainWeaponType(weaponTypeForItem(item)) : weaponTypeForItem(item));   // with the glow off too
   let _dx = 0, _dy = 0, _held = false;
   let wolfForm = false, wolfSkin = null;   // WEREWOLF1 / SHADOW-FANG (AUDIT D5): the form handed to the rig last, and the skin read at its change
 

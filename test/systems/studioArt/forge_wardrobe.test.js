@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readPng } from '../../../tools/pngIO.mjs';
 import TEMPLATES from '../../../src/characters/itemTemplates.json' with { type: 'json' };
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -49,9 +50,17 @@ test('FW1: every clothing template of Daggerfall\'s has its garments, each one t
 });
 
 test('FW2: a variant picks its template\'s garments, a variant past the list taking the list\'s own in turn', () => {
-  assert.deepEqual(garmentsOf(piece(163, { variant: 1 })), ['plain_robes_hooded']);
-  assert.deepEqual(garmentsOf(piece(163, { variant: 2 })), ['plain_robes']);
+  assert.deepEqual(garmentsOf(piece(200, { variant: 1 })), ['plain_robes_hooded']);
+  assert.deepEqual(garmentsOf(piece(200, { variant: 2 })), ['plain_robes']);
+  // his robe is hooded at its first record and hers at its second, as Daggerfall's hair masks have them (47, 48)
+  assert.deepEqual(garmentsOf(piece(163, { variant: 0 })), ['plain_robes_hooded']);
   assert.deepEqual(garmentsOf(piece(166, { variant: 6 })), ['shirt_short_v', 'vest', 'waist_sash']);
+  // a cloak's variants start past its inside's record: hooded where Daggerfall's record masks the hair (23, 24, 27)
+  for (const t of [154, 191]) {
+    const hooded = [0, 1, 2, 3, 4, 5].filter((v) => garmentsOf(piece(t, { variant: v }))[0].includes('hooded'));
+    assert.deepEqual(hooded, [1, 2, 5], `${t}: the hooded variants`);
+  }
+  assert.deepEqual(garmentsOf(piece(155, { variant: 1 })), ['formal_cloak_hooded'], 'the formal cloak hooded at 32');
   assert.deepEqual(garmentsOf(piece(999)), []);
   assert.deepEqual(garmentsOf(null), []);
 });
@@ -227,4 +236,38 @@ test('FW9: the left hand\'s blade or Pistolet worn at the right hip, sheathed or
   assert.deepEqual(wornLook(slots, { scabbard_sword: ['idle'] }, true).gear, ['scabbard_sword'], 'only a layer the body has');
   slots[EQUIP_SLOTS.LeftHand] = piece(109);
   assert.deepEqual(wornLook(slots, drawn, true).gear, ['scabbard_sword'], 'a shield is worn as a shield');
+});
+
+// A strip rendered before every garment took its dye keeps fixed colours the dye never reaches: in the game a boot or
+// a vest changes colour as its wearer swings. So a cloth layer is about as grey in every animation as in its walk,
+// which every layer is drawn in. A garment of gilt and cloth (an eodoric's apron and its lining) shows more or less
+// of each as it turns, so only a layer whose walk is mostly grey is held to it.
+test('FW10: a cloth layer is drawn in the dye\'s grey in every animation as in its walk, on each body (mutant: one strip in fixed colours)', () => {
+  const metal = new Set(LOOKS.metal);
+  /** The share of a strip's drawn texels that are grey, which the game dyes; null where it draws none. */
+  const greyShare = (body, layer, anim) => {
+    const { data } = readPng(readFileSync(join(root, 'public/art/studio/forge/layers', body, `${layer}_${anim}.png`)));
+    let drawn = 0, grey = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (!data[i + 3]) continue;
+      drawn++;
+      if (data[i] === data[i + 1] && data[i + 1] === data[i + 2]) grey++;
+    }
+    return drawn ? grey / drawn : null;
+  };
+  let layers = 0;
+  for (const [body, { layers: drawn }] of Object.entries(LOOKS.bodies)) {
+    for (const layer of LOOKS.dye) {
+      if (metal.has(layer) || !drawn[layer]?.includes('walk')) continue;
+      const walk = greyShare(body, layer, 'walk');
+      if (walk == null || walk < 0.5) continue;   // mostly in its own colours: gilt armbands, an eodoric's collar
+      layers++;
+      for (const anim of drawn[layer]) {
+        const s = greyShare(body, layer, anim);
+        if (s == null) continue;
+        assert.ok(s >= walk / 2, `${body} ${layer} ${anim}: ${Math.round(s * 100)}% grey, its walk ${Math.round(walk * 100)}%`);
+      }
+    }
+  }
+  assert.ok(layers > 200, `every body's cloth layers read (${layers})`);
 });

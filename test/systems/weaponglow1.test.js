@@ -31,7 +31,7 @@ import { createRegularMagicItem } from '../../src/systems/loot/loot.js';
 import { MAGIC_ITEM_RECORD_SIZE, ENCHANTMENT_TYPES, readMagicDef } from '../../src/formats/magicDef.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
-import { WEAPON_TYPES, plainWeaponType, weaponTypeForItem, drawFpsWeapon, getWeaponAnims } from '../../src/combat/fpsWeapon.js';
+import { WEAPON_TYPES, plainWeaponType, weaponTypeForItem, drawFpsWeapon, getWeaponAnims, isEnchantedSheet } from '../../src/combat/fpsWeapon.js';
 import { atlasFileName, moddedWeaponFilename } from '../../src/combat/diverseWeapons/diverseWeapons.js';
 import { createFpArm } from '../../src/combat/fpArm.js';
 import { validLookItem, validLook, LOOK_GLOW_RE, LOOK_GLOW_SLOTS, lookGlowOk } from '../../src/net/wire.js';
@@ -165,7 +165,7 @@ test('WEAPON-GLOW1: gems count as the blow reads them - capped; the most wins, a
   assert.deepEqual(WG.weaponGlow(it, { on: true }), { look: 'fire', level: 3 });
 });
 
-test('WEAPON-GLOW1: law 4 - the outline says no more than the card; law 5 - the Morrowind hand\'s arcane, DFU\'s enchantment\'s', () => {
+test('WEAPON-GLOW1: law 4 - the outline says no more than the card; law 5 - the arcane look of an enchantment with no element showing', () => {
   on();
   const it = mintRare();
   LR.setGem(it, 'ruby');
@@ -192,6 +192,13 @@ test('WEAPON-GLOW1: law 4 - the outline says no more than the card; law 5 - the 
     assert.equal(WG.meshGlow(dfu), WG.glowSpec('arcane', 2), `the ladder ${ladder ? 'on' : 'off'} - read off the pref`);
     assert.equal(WG.spriteGlow(dfu), null);
   }
+  // the forge draws no enchanted sheet: the rig asks the classic hand for the arcane look on a sheet it draws plain
+  // (weaponRig.js forgeEnchanted), the look the Morrowind hand wears, and never for a piece that is not enchanted
+  assert.equal(WG.spriteGlow(dfu, { on: true, arcane: true }), WG.glowSpec('arcane', WG.ARCANE_LEVEL));
+  assert.equal(WG.spriteGlow(dfu, { on: false, arcane: true }), null, 'the switch off: no outline');
+  assert.equal(WG.spriteGlow(plain, { on: true, arcane: true }), null, 'no enchantment: no arcane');
+  it.isIdentified = false;
+  assert.equal(WG.spriteGlow(it, { on: true, arcane: true }), WG.glowSpec('arcane', WG.ARCANE_LEVEL), 'unidentified: enchanted, its element hidden');
   // the arcane look has one strength (law 5), and only it
   assert.equal(WG.ARCANE_LEVEL, 2);
   assert.deepEqual([1, 2, 3].map((l) => WG.glowSpec('arcane', l)?.level ?? null), [null, 2, null]);
@@ -261,12 +268,13 @@ test('WEAPON-GLOW1: the classic hand swings the PLAIN sheet while an element sho
   assert.equal(atlasFileName(it, 'WEAPON04.CIF', true), 'LONGSWORDMAGIC.CIF');
   // the rig: one ask a frame, the art's type and key and loader all off it, the clone told the plain set
   const rig = strip(read('src/combat/weapon/weaponRig.js'));
-  assert.match(rig, /const askHeld = \(\) => \{ heldFor = heldNow\(\); heldGlow = heldFor \? spriteGlow\(heldFor\) : fistGlow\(\); \};/);   // PIN MOVED (HAND-WRAPS, AUDIT C): the held weapon, else the fist's wraps; PIN MOVED (ARMORY-FISTS): else the kit's weapon piece
+  assert.match(rig, /const askHeld = \(\) => \{ heldFor = heldNow\(\); heldGlow = heldFor \? spriteGlow\(heldFor, \{ arcane: forgeEnchanted\(heldFor\) \}\) : fistGlow\(\); \};/);   // PIN MOVED (HAND-WRAPS, AUDIT C): the held weapon, else the fist's wraps; PIN MOVED (ARMORY-FISTS): else the kit's weapon piece
   assert.match(rig, /const heldNow = \(\) => playerWeapon\.weapon \?\? playerWeapon\.wraps \?\? null;/);
-  assert.match(rig, /const glowOf = \(item\) => \(item && item === heldFor \? heldGlow : spriteGlow\(item\)\);/, 'the weapon it was asked of, never another\'s');
+  assert.match(rig, /const glowOf = \(item\) => \(item && item === heldFor \? heldGlow : spriteGlow\(item, \{ arcane: forgeEnchanted\(item\) \}\)\);/, 'the weapon it was asked of, never another\'s');
   assert.match(rig, /const heldGlowNow = \(\) => \{ if \(heldNow\(\) !== heldFor\) askHeld\(\); return heldGlow; \};/);   // PIN MOVED (HAND-WRAPS, AUDIT C): asked again when the held item, the wraps included, changes
   assert.match(rig, /syncWorn\(\);[^\n]*\n\s*askHeld\(\);/, 'asked once a frame, after the hand is synced');
-  assert.match(rig, /const heldType = \(item\) => \(glowOf\(item\) \? plainWeaponType\(weaponTypeForItem\(item\)\) : weaponTypeForItem\(item\)\);/);
+  assert.match(rig, /const heldType = \(item\) => \(glowOf\(item\) \|\| forgeEnchanted\(item\) \? plainWeaponType\(weaponTypeForItem\(item\)\) : weaponTypeForItem\(item\)\);/, 'an enchanted weapon the forge draws: its plain sheet, the glow on or off');
+  assert.match(rig, /const forgeEnchanted = \(item\) => !moddedWeaponHUDAnimsEnabled\(\) && isEnchantedSheet\(weaponTypeForItem\(item\)\);/, 'a mod\'s per-weapon art keeps its enchanted set');
   assert.match(rig, /const plain = !!glowOf\(held\);\s*const type = heldType\(held\);/);   // PIN MOVED (APPEARANCES): the weapon held is `held` - its glow and its type the piece's own, its art the look it wears (drawnPiece)
   assert.match(rig, /atlasFileName\(item, WEAPON_FILE\[type\] \?\? '', undefined, plain \? false : undefined\)/);
   assert.match(rig, /loadFpsWeaponArt\(fetchBytes, palette, renderer, type, item\?\.material \?\? 0, item, \{ plain(, [^{}]*)? \}\)/);   // the fists' look rides beside it
@@ -807,5 +815,14 @@ test('WEAPON-GLOW1 law 7 (ARMORY): the Aura Armory\'s weapon piece on every hand
     assert.equal(WG.meshGlow(plain, { on: true }), null, 'no weapon piece, no look');
   } finally {
     if (was === undefined) delete globalThis.localStorage; else globalThis.localStorage = was;
+  }
+});
+
+test('WEAPON-GLOW1: the sheets the forge does not draw are Daggerfall\'s seven enchanted ones; a gun keeps its own shimmer', () => {
+  const T = WEAPON_TYPES;
+  const enchanted = [T.LongBlade_Magic, T.Staff_Magic, T.Dagger_Magic, T.Mace_Magic, T.Flail_Magic, T.Warhammer_Magic, T.Battleaxe_Magic];
+  for (const t of enchanted) assert.ok(isEnchantedSheet(t), `${t}: a WEAPO1xx sheet`);
+  for (const t of [T.LongBlade, T.Dagger, T.Bow, T.Melee, T.Thunderlock_Magic, T.Pistolet_Magic, T.Crossbow_Magic, T.None]) {
+    assert.ok(!isEnchantedSheet(t), `${t}: none`);
   }
 });

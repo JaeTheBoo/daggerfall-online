@@ -5,7 +5,7 @@
 // third-person layer of its own says so. The sheet is drawn in Chromium for its labels; it stays out of the repo.
 //
 // Usage: ARENA2_PATH=... node tools/weaponReview.mjs <weapon> [--metals Iron,Steel] [--out <dir>] [--strips <dir>] [--frames <dir>]
-//   <weapon>: staff, dagger, longblade, mace, flail, warhammer, battleaxe
+//   <weapon>: staff, dagger, sword, mace, flail, warhammer, battleaxe
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -32,7 +32,7 @@ const SPECS = join(ROOT, 'tools', 'sprite-forge', 'specs');
 const WEAPONS = {
   staff: { file: 'WEAPON01', third: (m) => `staff_${m}`, anims: ['idle_staff', 'walk_staff', 'attack_staff'] },
   dagger: { file: 'WEAPON02', layered: true, third: (m) => `dagger_${m}`, anims: ['idle', 'walk', 'attack_sword'] },
-  longblade: { file: 'WEAPON04', third: (m) => `sword_${m}`, anims: ['idle', 'walk', 'attack_sword'] },
+  sword: { file: 'WEAPON04', layered: true, third: (m) => `sword_${m}`, anims: ['idle', 'walk', 'attack_sword'] },
   mace: { file: 'WEAPON05', third: (m) => `mace_${m}`, anims: ['idle', 'walk', 'attack_sword'] },
   flail: { file: 'WEAPON06', third: (m) => `flail_${m}`, anims: ['idle', 'walk', 'attack_axe'] },
   warhammer: { file: 'WEAPON07', third: (m) => `warhammer_${m}`, anims: ['idle', 'walk', 'attack_axe'] },

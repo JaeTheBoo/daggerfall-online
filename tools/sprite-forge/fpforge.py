@@ -3,7 +3,9 @@
     python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json --out <dir> [--records 0,6]
 
 Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Each frame is rendered over the whole
-320 x 200 screen and cut to its record's canvas where the game draws that record (the spec's `screen`). A record with
+320 x 200 screen and cut to its record's canvas where the game draws that record (the spec's `screen`), or on a spec
+drawn on canvases of its own or grown past them to the rect all its pictures draw in (`drawn`, fpgrow.py); a resting
+frame of those has room past the screen (`ROOM`), and with FORGE_WHOLE=1 every frame is written whole. A record with
 `mirror` is another record's screen flipped, as Daggerfall's own is (`drop` pixels lower, `shift` along, where
 Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work` writes the whole screens instead, and
 `--wear-only` each frame's wear map in its place, with no render (fpwear.py). A record with a `sway` (the flail's
@@ -23,6 +25,7 @@ import numpy as np  # noqa: E402
 import fparm  # noqa: E402
 import fpbow  # noqa: E402
 import fpdagger  # noqa: E402
+import fpsword  # noqa: E402
 import fpheld  # noqa: E402
 import fpwarhammer  # noqa: E402
 import lifetools  # noqa: E402
@@ -33,7 +36,7 @@ import fpstage  # noqa: E402
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
 CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1,
            'blade_groove': 5, 'haft_wrap': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'flailiron': 5, 'flailwood': 1,
-           **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
+           **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES, **fpsword.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
 
 
 FIT_CLASSES = {}   # a weapon's own classes in the fit alone, over CLASSES (fpmodel.WEAPONS `fit_classes`)
@@ -94,11 +97,89 @@ def load(spec_path):
         own = json.load(open(os.path.join(os.path.dirname(os.path.abspath(spec_path)), f'{arm}-grade.json')))
         GRADE.update({n: own[n] for n in fparm.mats() if n in own})
         GRADE.update({n: GRADE[g] for n, g in fpmodel.WEAPONS[spec['weapon']].get('grade_as', {}).items() if g in GRADE})
+    own_as = fpmodel.WEAPONS[spec['weapon']].get('graded_as', {})
+    if own_as:   # a material graded and lit as another of this archive's tables names (the sword's blade as `blade`)
+        GRADE.update({n: GRADE[g] for n, g in own_as.items() if g in GRADE})
+        maps = fpstage.LIGHT.get('map', {})
+        maps.update({n: maps[g] for n, g in own_as.items() if g in maps})
     return spec
 
 
 def rect(rec):
     return [*rec['screen'], *rec['canvas']]
+
+
+def out_rect(rec):
+    """The rect a record's frames are cut to: its canvas, or on a spec drawn on canvases of its own or grown past
+    Daggerfall's the rect all its pictures draw in (`drawn`, fpgrow.py), so a frame is never cut short."""
+    return rec.get('drawn') or rect(rec)
+
+
+def place_of(spec, rec):
+    """Where a record's frames are written to be drawn (their PNG's `oFFs`), on a spec drawn on canvases of its own
+    (`placed`: the sword's) or grown past Daggerfall's (`grown`): its drawn rect's corner. None: the classic box."""
+    return out_rect(rec)[:2] if spec.get('placed') or spec.get('grown') else None
+
+
+def box_of(spec, rec):
+    """Where Daggerfall's box lies in a grown record's pictures (their PNG's `boXs`): the game lays the box out as it
+    lays the classic frame, and draws the picture round it. None on any other spec."""
+    if not spec.get('grown'):
+        return None
+    x, y, w, h = rect(rec)
+    dx, dy = out_rect(rec)[:2]
+    return [x - dx, y - dy, w, h]
+
+
+# Rendering whole (FORGE_WHOLE=1), every script writes each frame's whole canvas, uncut; fpgrow.py then cuts each
+# record's pictures, every metal's, set's, left twin's, layer's and map's, to the one rect they all draw in.
+WHOLE = os.environ.get('FORGE_WHOLE') == '1'
+# Room past the screen (left, top, right) for a frame the Weapon Widget moves at rest: its inertia drags the idle up to
+# ~94 pixels sideways on a fast turn and its bob and look lower it up to ~16 (src/combat/weapon/weaponWidgetMotion.js),
+# so the weapon runs on past the screen's edge there instead of ending at it. Left and right alike: a canvas's size
+# gives its origin.
+ROOM = (96, 32, 96)
+
+
+def record_of(spec, r):
+    """Record `r`, or for a swing's frames standing as a record past the file's own, the record they swing."""
+    recs = spec['records']
+    return recs[r] if r < len(recs) else next(rec for rec in recs if rec.get('sway', {}).get('record') == r)
+
+
+def room_of(spec, r):
+    """The room past the screen record `r` is rendered with: ROOM for the idle (and its swing) and the bow's draw, the
+    frames the widget's bob and inertia move, on a spec drawn on canvases of its own or grown; else none."""
+    if not (spec.get('placed') or spec.get('grown')):
+        return (0, 0, 0)
+    return ROOM if record_of(spec, r).get('state') == 'Idle' or spec['weapon'] == 'bow' else (0, 0, 0)
+
+
+def aim(spec, r):
+    """The eye set to render record `r`: its canvas, with the record's room past the screen."""
+    fpstage.bleed(*room_of(spec, r))
+
+
+def cut(scr, rect):
+    """A frame's picture from its screen: `rect` cut from it, or rendering whole, the whole canvas."""
+    return scr if WHOLE else fpstage.crop(scr, rect)
+
+
+def marks(spec, rec):
+    """What a frame's PNG carries past its pixels (stage.write_png's keywords): its place and its box, none whole."""
+    return {} if WHOLE else {'offset': place_of(spec, rec), 'box': box_of(spec, rec)}
+
+
+DRAWN_PAD = 3   # texels round what a record draws (fpgrow.py): a render's soft edge never meets its picture's edge
+
+
+def write_spec(spec_path, spec):
+    """A spec written back as the specs are kept: one record a line."""
+    head = {k: v for k, v in spec.items() if k != 'records'}
+    lines = ['{'] + [f' {json.dumps(k)}: {json.dumps(v)},' for k, v in head.items()]
+    lines += [' "records": [', ',\n'.join(f'  {json.dumps(rec)}' for rec in spec['records']), ' ]', '}']
+    with open(spec_path, 'w') as fh:
+        fh.write('\n'.join(lines) + '\n')
 
 
 def part_of(spec, rec):
@@ -197,7 +278,7 @@ class Eye:
         k[on] = index[tri[on]]
         ys, xs = np.nonzero(on)
         T = t[k[on]]
-        px, py = xs + 0.5, ys + 0.5
+        px, py = xs + 0.5 - fpstage.OX, ys + 0.5 - fpstage.OY   # the canvas's pixel on the screen the vertices lie on
         (ax, bx, qx), (ay, by, qy) = u[T].T, v[T].T
         area = (bx - ax) * (qy - ay) - (qx - ax) * (by - ay)   # fpstage.raster's edge functions, over each depth
         w = np.stack([((bx - px) * (qy - py) - (qx - px) * (by - py)), ((qx - px) * (ay - py) - (ax - px) * (qy - py)),
@@ -207,6 +288,22 @@ class Eye:
         return np.where(on, c[np.maximum(k, 0)], 0), k, shares
 
     def screen(self, pose, part, raw=False, only=None, record=None, under=(), frame=None, sheets=(), solid=()):
+        """`_screen` on the canvas the eye renders. With room past the screen, the screen itself is rendered again on
+        its own and laid over: Cycles seeds a pixel's noise by where it lies, so the screen keeps the very pixels it
+        has with no room, and the room only adds what runs on past it."""
+        at = (fpstage.OX, fpstage.OY, fpstage.RW - fpstage.W - fpstage.OX)
+        whole = self._screen(pose, part, raw, only, record, under, frame, sheets, solid)
+        if at == (0, 0, 0):
+            return whole
+        fpstage.bleed()
+        try:
+            inner = self._screen(pose, part, raw, only, record, under, frame, sheets, solid)
+        finally:
+            fpstage.bleed(*at)
+        whole[at[1]:at[1] + fpstage.H, at[0]:at[0] + fpstage.W] = inner
+        return whole
+
+    def _screen(self, pose, part, raw=False, only=None, record=None, under=(), frame=None, sheets=(), solid=()):
         """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
         those materials are seen: the rest still shade them and cast their shadows (a garment's layer), and those
         `under` it (the layers drawn beneath) cut it where they lie nearer the eye, so the layers laid in order draw
@@ -399,6 +496,19 @@ def sway_rect(rec):
     return [x + cw - sw, y + ch - sh, sw, sh]
 
 
+def sway_out(rec):
+    """The rect a swing's frames are cut to: its canvas, or grown, the rect they all draw in (`drawn`, fpgrow.py)."""
+    return rec['sway'].get('drawn') or sway_rect(rec)
+
+
+def sway_marks(spec, rec):
+    """A swing frame's place and box, as `marks` gives a frame's: its canvas is its box."""
+    if WHOLE or not spec.get('grown'):
+        return {}
+    (x, y, w, h), (dx, dy) = sway_rect(rec), sway_out(rec)[:2]
+    return {'offset': [dx, dy], 'box': [x - dx, y - dy, w, h]}
+
+
 def series_rect(rec):
     """A series frame's canvas: the record's grown by the series' pad (left, top, right, bottom)."""
     x, y, cw, ch = rect(rec)
@@ -432,6 +542,7 @@ def screens(eye, spec, records=None, draw=None):
         if 'mirror' in rec:
             out[r] = [flipped(s, rec) for s in of(rec['mirror'])]
         else:
+            aim(spec, r)
             out[r] = [draw(FIT[f'{r}:{f}'], part_of(spec, rec), record=r, frame=f) for f in range(rec['frames'])]
         return out[r]
     for r in range(len(spec['records'])):
@@ -443,7 +554,7 @@ def screens(eye, spec, records=None, draw=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--spec', required=True)
-    ap.add_argument('--out', required=True)
+    ap.add_argument('--out', required=True, help='where the frames go')
     ap.add_argument('--records', default='')
     ap.add_argument('--work', action='store_true', help='write the whole screens')
     ap.add_argument('--samples', type=int, default=64)
@@ -479,10 +590,12 @@ def main():
         if 'sway' not in rec or not hook or (only and r not in only):
             continue
         sw, pose = rec['sway'], FIT[f'{r}:0']
+        aim(spec, r)
         for k, joints in enumerate(hook(fpmodel.shape_for(r), pose, sw['frames'], sw['angle'])):
             scr = draw(dict(pose, **joints), part_of(spec, rec), record=r, frame=0)
-            pic = scr if args.work else fpstage.crop(scr, sway_rect(rec))
-            write(os.path.join(args.out, f"{spec['archive']}_{sw['record']}-{k}.png"), pic)
+            pic = scr if args.work else cut(scr, sway_out(rec))
+            at = {} if args.work or args.wear_only else sway_marks(spec, rec)
+            write(os.path.join(args.out, f"{spec['archive']}_{sw['record']}-{k}.png"), pic, **at)
             n += 1
     plain = {r for r, rec in enumerate(spec['records']) if 'series' not in rec and (not only or r in only)}
     for r, frames in sorted(screens(eye, spec, plain, draw).items() if plain else ()):
@@ -491,8 +604,9 @@ def main():
         rec = spec['records'][r]
         for f, scr in enumerate(frames):
             name = f"{spec['archive']}_{r}-{f}.png"
-            pic = scr if args.work else fpstage.crop(scr, rect(rec))
-            write(os.path.join(args.out, name), pic)
+            pic = scr if args.work else cut(scr, out_rect(rec))
+            at = {} if args.work else marks(spec, rec)
+            write(os.path.join(args.out, name), pic, **at)
             n += 1
     print(f"forged {n} {'wear maps' if args.wear_only else 'frames'} into {args.out}")
 

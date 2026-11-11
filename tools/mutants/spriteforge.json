@@ -2,8 +2,8 @@
   {
     "name": "FORGE-the-look-dropped",
     "file": "src/systems/textureReplacement.js",
-    "old": "  return withRecordScale(toColor32(entry.look ? dfLook(picture, 0, 0) : picture), entry);",
-    "new": "  return withRecordScale(toColor32(picture), entry);",
+    "old": "  if (!entry.look || !picture) return picture;",
+    "new": "  return picture;",
     "tests": [
       "test/systems/studioArt/forge_sprites.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "FORGE-grained-as-a-painting",
     "file": "src/systems/textureReplacement.js",
-    "old": "  return withRecordScale(toColor32(entry.look ? dfLook(picture, 0, 0) : picture), entry);",
-    "new": "  return withRecordScale(toColor32(entry.look ? dfLook(picture, 0) : picture), entry);",
+    "old": "lookSeed(entry.archive, entry.record) : 0, entry.grain);",
+    "new": "lookSeed(entry.archive, entry.record) : 0);",
     "tests": [
       "test/systems/studioArt/forge_sprites.test.js"
     ]

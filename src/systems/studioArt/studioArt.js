@@ -29,11 +29,15 @@ import {
   holdTextureTiers, PRELOAD_CONCURRENCY,
 } from '../textureReplacement.js';
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
-import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
+import { pngBox, pngOffset } from '../../formats/pngOffset.js';
+import { DYE_COLORS, DYE_TARGETS, dyeToken, getDyeColorTable } from '../../characters/dyes.js';
+import { dfLookPaletteRgb } from '../../world/dfLook.js';
 import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries, forgeStripsOf } from './forgeLayers.js';
+import { DOLL_SETS, dollDyeEntries, holdDollSets, isClothingArchive, isForgeDollPath } from './forgeDollAsk.js';
+import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
@@ -65,7 +69,8 @@ export function studioFile(path) {
   if (parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;
   const m = STUDIO_FILE.exec(parts[parts.length - 1]);
   const e = m && textureEntry(`${m[1]}.png`);
-  if (!e || (e.dye != null && !askedDye(e.dye))) return null;
+  const named = e?.dye != null && isForgeDollPath(path) && DOLL_SETS.includes(e.dye);   // a set's own (forgeDollAsk.js)
+  if (!e || (e.dye != null && !askedDye(e.dye) && !named)) return null;
   return {
     path, artist: parts[0], label: m[2] ?? null,
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
@@ -90,6 +95,8 @@ export const FORGE_FOLDER = 'forge';
 export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLDER;
 /** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
 const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
+/** What a left-hand picture's look is named with after it (fpleft.py; combat/forgeFrames.js `LEFT_HAND`). */
+const LEFT_HAND = 'Left';
 /** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
  *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, the bow's layers: each
  *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
@@ -289,9 +296,13 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   setForgePeopleDoor(_standing.standingDoor({ strips: _forgeStrips, register: addVendorTextures }));
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
   _composedArchives = new Set(_composed.map((e) => e.archive));
-  const n = addVendorTextures([...composed, ..._worn.map((e) => ({
+  holdDollSets(_worn.filter((e) => isForgeDollPath(e.path)));
+  const n = addVendorTextures([...composed, ...dollDyeEntries(_worn).map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
+    tint: isForgeDollPath(e.path) && e.map === 'Albedo' && (isArmourArchive(e.archive) || isClothingArchive(e.archive))
+      ? (/** @type {any} */ pic) => dyeForgeDoll(pic, e.dye, isClothingArchive(e.archive) ? DYE_TARGETS.Clothing : DYE_TARGETS.WeaponsAndArmor) : null,
+    placed: isForgeDollPath(e.path),   // a forge doll picture is the whole piece, at the place its PNG names
     // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
     // as the class records do
     standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),
@@ -304,6 +315,31 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _decoded = Promise.all(Array.from({ length: Math.min(PRELOAD_CONCURRENCY, own.length) }, lane)).then(() => {});
   return n;
 }
+/** An armour archive of the doll's (a woman's four bodies, then a man's): its forge pictures are grey for the dye. The
+ *  weapons' (233, 234) are drawn in their metals' own colours, as the forge's held weapons are. @param {number} archive */
+const isArmourArchive = (archive) => archive >= FIRST_FEMALE_ARCHIVE && archive < FIRST_MALE_ARCHIVE + 4;
+
+/**
+ * A forge doll picture (dollarmour.py, dollclothes.py) with its grey dyed as ChangeDye dyes the classic band, the
+ * metal's or with `target` Clothing the cloth's: the forge lays it grey on the band's steps (`(grey * 16) >> 8`,
+ * darkest 0), and step `k` takes the dye table's place 15 - k. A set named for itself (`Leather`, `Chain`) and the bare
+ * name take Unchanged's dye, as their items do. Every other colour (a strap, elven gold) is never grey, and stays as
+ * drawn. With no palette laid on yet, the picture as it is.
+ * @param {{ width: number, height: number, data: Uint8Array }} pic @param {string | null} token @param {number} [target]
+ */
+export function dyeForgeDoll(pic, token, target = DYE_TARGETS.WeaponsAndArmor) {
+  const dye = token && Object.hasOwn(DYE_COLORS, token) ? DYE_COLORS[token] : DYE_COLORS.Unchanged;
+  const run = getDyeColorTable(dye, target), rgb = dfLookPaletteRgb();
+  if (!run || !rgb || !pic?.data) return pic;
+  const data = new Uint8Array(pic.data);
+  for (let i = 0; i < data.length; i += 4) {
+    if (!data[i + 3] || data[i] !== data[i + 1] || data[i + 1] !== data[i + 2]) continue;
+    const at = run[15 - ((data[i] * 16) >> 8)] * 3;
+    data[i] = rgb[at]; data[i + 1] = rgb[at + 1]; data[i + 2] = rgb[at + 2];
+  }
+  return { ...pic, data };
+}
+
 /** The install asked, and landed: registered, and the port's own archives' pictures decoded. Answers the count. */
 export async function studioLanded() {
   const n = await installStudioArt();
@@ -321,6 +357,17 @@ export const studioComposes = (archive) => _composedArchives.has(archive);
 export const studioForgeStrips = () => _forgeStrips;
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
+/** A first-person picture decoded with its own place on the 320 x 200 screen (`place`, [x, y]), where its PNG names
+ *  one: a frame the forge drew on a canvas of its own (fpforge.py, a spec's `placed`), or grown past Daggerfall's box
+ *  (a spec's `grown`), and then where that box lies in it (`box`, [x, y, width, height]). @param {Uint8Array} bytes */
+async function decodePlaced(bytes) {
+  const picture = await _decode(bytes);
+  const at = pngOffset(bytes);
+  if (!picture || !at) return picture;
+  const box = pngBox(bytes);   // grown past Daggerfall's box: where the box lies in it
+  return { ...picture, place: [at.x, at.y], ...(box ? { box: [box.x, box.y, box.width, box.height] } : {}) };
+}
+
 /**
  * The forge's picture of one first-person frame (`WEAPON04.CIF`, record, frame): `metal`'s own if the forge made one for
  * it, else the frame every metal shares - or, `exact`, its own alone (a layer laid over another); decoded, rows top
@@ -339,7 +386,7 @@ export async function forgeWeaponPicture(file, record, frame, metal = null, { ex
   const e = (metal && _forgeCif.get(`${key}_${metal}`)) || (exact ? null : _forgeCif.get(key));
   if (!e) return null;
   if (!_cifPictures.has(e.key)) {
-    _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+    _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? decodePlaced(b) : null)).catch((err) => {
       console.warn(`[studio] ${e.path} would not load:`, err?.message ?? err);
       return null;
     }));
@@ -392,13 +439,13 @@ export async function forgeBowPicture(code) {
 }
 
 /**
- * One layer of a first-person frame of the forge's (fplayers.py): `look`'s own (an armour set's hand, a metal's
- * weapon) if the forge made one, else the layer every look shares; its picture and its depth decoded, rows top first,
- * or null where the forge has neither. Waits for the listing as forgeWeaponPicture does. Never throws.
+ * One layer of a first-person frame of the forge's (fplayers.py): `look`'s own (a set's hand, a metal's weapon) where
+ * the forge made one, else the shared one; its picture and its depth decoded, or null. With `left`, the left hand's twin
+ * of exactly that layer (`_IronLeft` of `_Iron`, `_Left` of the shared), or null. Waits as forgeWeaponPicture does.
  * @param {string} file @param {number} record @param {number} frame @param {'hand' | 'weapon'} layer
- * @param {string | null} [look]
+ * @param {string | null} [look] @param {{ left?: boolean }} [how]
  */
-export async function forgeLayerPicture(file, record, frame, layer, look = null) {
+export async function forgeLayerPicture(file, record, frame, layer, look = null, { left = false } = {}) {
   if (_install) {
     let timer;
     await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
@@ -406,11 +453,12 @@ export async function forgeLayerPicture(file, record, frame, layer, look = null)
   }
   const key = `${String(file).toUpperCase()}_${record}-${frame}:${layer}`;
   const whole = (/** @type {any} */ e) => e?.colour && e?.depth;
-  const e = [look && _forgeLayers.get(`${key}_${look}`), _forgeLayers.get(key)].find(whole);
-  if (!e) return null;
+  const own = look && whole(_forgeLayers.get(`${key}_${look}`)) ? `${key}_${look}` : null;
+  const e = left ? _forgeLayers.get(own ? `${own}${LEFT_HAND}` : `${key}_${LEFT_HAND}`) : _forgeLayers.get(own ?? key);
+  if (!whole(e)) return null;
   const read = (/** @type {string} */ path) => {
     if (!_cifPictures.has(path)) {
-      _cifPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      _cifPictures.set(path, _bytes(path).then((b) => (b ? decodePlaced(b) : null)).catch((err) => {
         console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
         return null;
       }));

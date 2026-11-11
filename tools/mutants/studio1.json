@@ -464,7 +464,7 @@
   {
     "name": "STUDIO1-dye-unread",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "  if (!e || (e.dye != null && !askedDye(e.dye))) return null;",
+    "old": "  if (!e || (e.dye != null && !askedDye(e.dye) && !named)) return null;",
     "new": "  if (!e) return null;",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"

@@ -10,7 +10,7 @@ import { conditionRung } from '../systems/item/itemInfo.js';
 import { METAL_DYE_BAND } from '../characters/dyes.js';
 import { oklab, HUE_WEIGHT } from '../world/dfLook.js';
 import { forgeWearPicture } from '../systems/studioArt/studioArt.js';
-import { LEFT_HAND } from './forgeFrames.js';
+import { LEFT_HAND, placeOf } from './forgeFrames.js';
 
 /**
  * The wear tiers, none first and the worst last. `fromRung` is the lowest rung of the condition's ladder the tier covers
@@ -67,7 +67,7 @@ const bandStep = (index) => (index >= METAL_DYE_BAND && index < METAL_DYE_BAND +
 
 /** @typedef {{ getRed(i: number): number, getGreen(i: number): number, getBlue(i: number): number }} Palette */
 /** @typedef {{ lab: Float32Array, top: number, bottom: number, step: number, memo: Map<string, number> }} Shades */
-/** @typedef {{ width: number, height: number, data: Uint8Array, worn?: number }} Bitmap */
+/** @typedef {{ width: number, height: number, data: Uint8Array, worn?: number, place?: number[], box?: number[] }} Bitmap */
 /** @typedef {{ width: number, height: number, data: Uint8Array | Uint8ClampedArray }} WearMap */
 /** @typedef {(file: string, record: number, frame: number, metal?: string | null, how?: { exact?: boolean, layer?: boolean }) => Promise<WearMap | null>} AskWear */
 /** @type {WeakMap<object, Shades>} */
@@ -165,7 +165,7 @@ function onOutline(data, width, height, texel, reach) {
  * One frame of palette indices (forgeFrames.js snapForgeFrame's, before the dye) worn at `tier` by its wear map (RGBA,
  * rows top first, its size): where the map's alpha marks metal, blue below the reveal chips an edge texel clear, red
  * scratches it lighter, green stains it or chips it darker by `metal`'s look, and past Used the brightest steps dull.
- * A new frame marked `worn` with its tier; the frame as it came with no wear, no map or a map of another size.
+ * A new frame marked `worn` with its tier, at its place; the frame as it came with no wear, no map or a map not its size.
  * @param {Bitmap} bitmap @param {WearMap | null} map @param {{ tier: number, metal?: string | null, palette: Palette }} how
  * @returns {Bitmap}
  */
@@ -188,7 +188,7 @@ export function wearFrame(bitmap, map, { tier, metal = null, palette }) {
       out[texel] = 'stain' in look ? stained(shades, index, look.stain) : stepped(shades, index, -look.chip);
     } else if (law.dull) out[texel] = dulled(shades, index, law.dull);
   }
-  return { width, height, data: out, worn: tier };
+  return { width, height, data: out, worn: tier, ...placeOf(bitmap) }; // a placed or grown record's stays so
 }
 
 /**
@@ -207,7 +207,9 @@ export function weaponWearer(file, palette, { tier = 0, metal = null, ask = forg
     if (!bitmap) return bitmap;
     const left = typeof set === 'string' && set.endsWith(LEFT_HAND);
     const twin = left ? set.slice(0, -LEFT_HAND.length) || null : set;
-    const asked = new Promise((resolve) => resolve(ask(file, record, frame, twin, left ? { exact: true } : how)));
+    const asked = new Promise((resolve) =>
+      resolve(ask(file, record, frame, twin, left ? { ...how, exact: true } : how)),
+    ); // a left layer's, its twin layer's map
     const map = await asked.catch(() => null);
     return wearFrame(bitmap, map, { tier, metal, palette });
   };

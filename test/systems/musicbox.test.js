@@ -2,6 +2,7 @@
 // press (scenes/musicBoxPress.js), its score in the world host's music chain, and the Collections page's Tunes part.
 // Recorded in bible/06-Systems/Online-Arc.md MUSIC-BOX.
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -136,9 +137,9 @@ test('MUSIC-BOX the hosts: the interior host opens a box after a piece\'s own us
   assert.deepEqual(gatheredCount('tunes', null), { held: 1, total: 62 });
 });
 
-test('MUSIC-BOX the sheet: an item of its own (1830, DFU\'s Parchment\'s picture, sold for a little) carrying its tune; read, it collects the tune and is spent; a tune known keeps the sheet to sell; the Use is registered (mutants: the sheet unspent; a known sheet spent; the handler unregistered)', () => {
+test('MUSIC-BOX the sheet: an item of its own (1830, a picture of its own, sold for a little) carrying its tune; read, it collects the tune and is spent; a tune known keeps the sheet to sell; the Use is registered (mutants: the sheet unspent; a known sheet spent; the handler unregistered)', () => {
   const row = templateByIndex(MUSIC_SHEET_TEMPLATE);
-  assert.deepEqual([row?.name, row?.worldTextureArchive, row?.worldTextureRecord, row?.basePrice, row?.rarity], ['Sheet music', 209, 8, 25, 10]);
+  assert.deepEqual([row?.name, row?.worldTextureArchive, row?.worldTextureRecord, row?.basePrice, row?.rarity], ['Sheet music', ...Object.values(itemArtAddress(1830)), 25, 10]);
   _resetMusicBoxForTests();
   const sheet = mintSheet('FOLK1');
   assert.equal(sheetTuneOf(sheet), 'FOLK1');

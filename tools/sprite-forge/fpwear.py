@@ -23,18 +23,19 @@ import numpy as np  # noqa: E402
 
 SUFFIX = '_wear'
 # metal that may be nicked: a blade, a bit, a head, a spike, an arrow's point
-EDGE = ('blade', 'dagger_blade', 'axehead', 'macehead', 'macecore', 'mace_edge', 'flailiron', 'flail_head',
-        'hammer_head', 'head')
+EDGE = ('blade', 'dagger_blade', 'sword_blade', 'axehead', 'macehead', 'macecore', 'mace_edge', 'flailiron',
+        'flail_head', 'hammer_head', 'head')
 # every metal: scratched and rusted, its grooves, sleeves, collars, guards and fittings too
-METAL = EDGE + ('blade_groove', 'dagger_groove', 'axe_groove', 'axe_sleeve', 'axe_accent', 'mace_sleeve',
+METAL = EDGE + ('blade_groove', 'dagger_groove', 'sword_groove', 'sword_fit', 'axe_groove', 'axe_sleeve', 'axe_accent', 'mace_sleeve',
                 'mace_accent', 'flail_sleeve', 'flail_accent', 'hammer_collar', 'hammer_accent', 'ferrule', 'collar',
                 'hilt', 'pommel', 'skull_dark', 'dagger_fit', 'dagger_accent')
 # the weapon's other stuffs, unworn but a place the metal meets (a socket on its haft); the hands are none of these
 WEAPON = METAL + ('staff', 'haft', 'macehaft', 'flailwood', 'wood', 'haft_wrap', 'axe_grip', 'mace_grip', 'flail_grip',
                   'hammer_grip', 'dagger_grip', 'lash', 'wrap', 'string', 'shaft', 'fletch', 'gem', 'glow', 'mace_glow',
-                  'flail_core', 'hammer_glow', 'dagger_glow', 'vein')
+                  'flail_core', 'hammer_glow', 'dagger_glow', 'vein', 'sword_grip', 'sword_inlay', 'sword_glow',
+                  'sword_blade_glow')
 # metres of a weapon a frame's pixel spans, about (its median over the archive's frames): every mark is sized in it
-PIXEL = {'staff': 4.8e-3, 'dagger': 2.7e-3, 'longblade': 4.1e-3, 'mace': 2.5e-3, 'flail': 1.9e-3,
+PIXEL = {'staff': 4.8e-3, 'dagger': 2.7e-3, 'sword': 4.0e-3, 'mace': 2.5e-3, 'flail': 1.9e-3,
          'warhammer': 2.0e-3, 'battleaxe': 4.2e-3, 'bow': 2.2e-3}
 WELD = 1e-6      # metres: vertices this close are one (a blade's faces are strips apart)
 # scratches: a grid of streaks along each piece's length, two grids at a slant to each other; a streak SCRATCH_W
@@ -125,7 +126,7 @@ class Mesh:
         A, B, rims = self._edges(F, live, normal, pos)
         places, self.nick_r, self.nick_at = self._nicks(A, B, self._points(F, live, pos, rims))
         self.nicks = cKDTree(places) if len(places) else None
-        weapon = live & np.isin(named, WEAPON)[mats]
+        weapon = live & (np.isin(named, WEAPON) | np.char.startswith(named, 'sword:'))[mats]   # a hilt's own stuffs
         pts, which = self._spread(a[weapon], b[weapon], c[weapon], area[weapon], np.nonzero(weapon)[0])
         self.near, self.near_piece = cKDTree(pts), self.piece[which]
         metal = self.metal[which]
@@ -342,13 +343,13 @@ def frame_name(name):
     return f'{stem[:-len(SUFFIX)]}{ext}' if stem.endswith(SUFFIX) else name
 
 
-def save(path, pic):
-    """Write a frame's map where the frame would be written, under the map's name. Wherever it shows no metal it holds
-    255 in every channel."""
+def save(path, pic, offset=None, box=None):
+    """Write a frame's map where the frame would be written, under the map's name, with its frame's place and box.
+    Wherever it shows no metal it holds 255 in every channel."""
     import stage
     pic = pic.copy()
     pic[pic[..., 3] == 0, :3] = 255
-    stage.write_png(os.path.join(os.path.dirname(path), wear_name(os.path.basename(path))), pic)
+    stage.write_png(os.path.join(os.path.dirname(path), wear_name(os.path.basename(path))), pic, offset, box)
 
 
 def move(work, out, tag):
@@ -373,9 +374,10 @@ def layer(eye, spec, mats, out, stem, records=None):
     for r, frames in sorted(fpforge.screens(eye, spec, records, draw).items()):
         if records is not None and r not in records:
             continue
+        rec = spec['records'][r]
         for f, scr in enumerate(frames):
-            pic = fpstage.crop(scr, fpforge.rect(spec['records'][r]))
-            save(os.path.join(out, f"{spec['archive']}_{r}-{f}_{stem}.png"), pic)
+            pic = fpforge.cut(scr, fpforge.out_rect(rec))
+            save(os.path.join(out, f"{spec['archive']}_{r}-{f}_{stem}.png"), pic, **fpforge.marks(spec, rec))
             n += 1
     return n
 
@@ -408,7 +410,7 @@ def fit(path, frames):
 RUNS = {
     'WEAPON01': (('fpforge', ['--spec', 'WEAPON01'], ''), ('fpstaffs', [], '')),
     'WEAPON02': (('fpforge', ['--spec', 'WEAPON02'], ''), ('fplayers', [], 'layers')),
-    'WEAPON04': (('fpforge', ['--spec', 'WEAPON04'], ''), ('fpmetals', [], '')),
+    'WEAPON04': (('fpforge', ['--spec', 'WEAPON04'], ''), ('fplayers', ['--weapon', 'sword'], 'layers')),
     'WEAPON05': (('fpforge', ['--spec', 'WEAPON05'], ''), ('fpmaces', [], '')),
     'WEAPON06': (('fpforge', ['--spec', 'WEAPON06'], ''), ('fpflails', [], '')),
     'WEAPON07': (('fpforge', ['--spec', 'WEAPON07'], ''), ('fpwarhammers', [], '')),

@@ -6,6 +6,7 @@
 // roll and the Deadlands Ember's own row (systems/gate/gateSpoils.js); the floor, once a day, and the crash's door
 // (scenes/spoilsPool.js); the court's burst and the world host's seams.
 import { test } from 'node:test';
+import { itemArtAddress } from '../../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 
 import { spewLaunches, spewPiece, stepSpew, flySpew, SPEW_GAP_MS, SPEW_SPREAD, SPEW_SPEED, SPEW_BOUNCE, SPEW_GRAVITY_DRAG, SPEW_FLIGHT_MAX_S } from '../../../src/world/gate/gateSpew.js';
@@ -179,7 +180,7 @@ test('WB5 the roll: the seed\'s own - the same spoils every time, another seed\'
   assert.ok(custom > 0, `the custom pieces ride the roll: ${custom}`);
 });
 
-test('WB5 the Deadlands Ember is its own row, not a renamed gem: template 570 (past DFU\'s 288, Climates & Calories\' 530-541 and the Thunderlock\'s 560/561), a gem by group at the gate\'s price with a gem\'s weight and wear and the Ruby\'s art; no ingredient, so it never joins a gem - a Ruby in the pack keeps its row and the stone its name - and (SS1) it stacks with its own kind alone; it rides the loot validator whole, a stack too; and every host has the row, because the hosts\' shared module imports it (mutants: a renamed gem; the hosts\' import pulled)', () => {
+test('WB5 the Deadlands Ember is its own row, not a renamed gem: template 570 (past DFU\'s 288, Climates & Calories\' 530-541 and the Thunderlock\'s 560/561), a gem by group at the gate\'s price with a gem\'s weight and wear and a picture of its own; no ingredient, so it never joins a gem - a Ruby in the pack keeps its row and the stone its name - and (SS1) it stacks with its own kind alone; it rides the loot validator whole, a stack too; and every host has the row, because the hosts\' shared module imports it (mutants: a renamed gem; the hosts\' import pulled)', () => {
   assert.equal(SIGIL_STONE_TEMPLATE, 570);
   assert.ok(SIGIL_STONE_TEMPLATE >= ITEM_TEMPLATES.length && ![THUNDERLOCK_TEMPLATE, PELLET_TEMPLATE].includes(SIGIL_STONE_TEMPLATE) && (SIGIL_STONE_TEMPLATE < 530 || SIGIL_STONE_TEMPLATE > 541), 'past every other row');
   const t = templateByIndex(SIGIL_STONE_TEMPLATE);
@@ -187,7 +188,7 @@ test('WB5 the Deadlands Ember is its own row, not a renamed gem: template 570 (p
   assert.equal(t.baseWeight, templateByIndex(0).baseWeight, 'a gem\'s weight'); assert.equal(t.hitPoints, templateByIndex(0).hitPoints, 'and wear');
   const stone = sigilStone();
   assert.deepEqual(stone, { group: 'Gems', templateIndex: SIGIL_STONE_TEMPLATE, name: 'Deadlands Ember', value: 5000, maxCondition: 1000, currentCondition: 1000 });
-  assert.deepEqual(inventoryItemImage(stone).archive, 254); assert.equal(inventoryItemImage(stone).record, 0, 'the Ruby\'s art');
+  assert.deepEqual([inventoryItemImage(stone).archive, inventoryItemImage(stone).record], [...Object.values(itemArtAddress(570))], 'its own picture');
   const ruby = mintCondition(setItemFields({ group: 'Gems', templateIndex: 0 }));
   assert.equal(isStackable(ruby), true, 'a classic gem is an ingredient, and stacks');
   assert.equal(isStackable(stone), true, 'SS1: the stone stacks too - its row says so');

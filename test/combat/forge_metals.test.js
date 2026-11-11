@@ -1,7 +1,6 @@
-// Each metal's own long blade, battleaxe, mace, staff and flail in first person: tools/sprite-forge/fpmetals.py renders
-// WEAPON04.CIF's, WEAPON08.CIF's, WEAPON05.CIF's, WEAPON01.CIF's and WEAPON06.CIF's frames once a metal, each with that
-// metal's blade (blades.py), battleaxe (axes.py; M5-M7), mace (fpmaces.py; M8-M9), staff (fpstaffs.py) or flail
-// (fpflails.py; M10-M12), and the first-person weapon
+// Each metal's own battleaxe, mace, staff and flail in first person: tools/sprite-forge/fpmetals.py renders WEAPON08.CIF's,
+// and fpmaces.py, fpstaffs.py and fpflails.py WEAPON05.CIF's, WEAPON01.CIF's and WEAPON06.CIF's frames once a metal,
+// each with that metal's battleaxe (axes.py; M5-M7), mace (M8-M9), staff or flail (M10-M12), and the first-person weapon
 // wears a metal's own frame where there is one, else the frame every metal shares. Its metal is grey for the dye, or
 // in the forge's own colours where the forge grades it so.
 //
@@ -32,48 +31,15 @@ import { MATERIAL_NAMES } from '../../src/systems/item/itemInfo.js';
 import { DFPalette } from '../../src/formats/dfPalette.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const folder = join(root, 'public/art/studio/forge/WEAPON04');
-const spec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON04.json'), 'utf8'));
-const SHAPED = MATERIAL_NAMES.filter((m) => m !== 'Steel');   // the metals with a blade of their own
+const SHAPED = MATERIAL_NAMES.filter((m) => m !== 'Steel');   // the metals with a weapon of their own
 const ARENA2 = process.env.ARENA2_PATH;
-const frames = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${spec.archive}_${r}-${f}`));
-const png = (name) => readPng(readFileSync(join(folder, `${name}.png`)));
 /** A picture of the test's own: `w` x `h`, every texel `rgba`. */
 const picture = (w, h, rgba) => ({ width: w, height: h, data: Uint8Array.from({ length: w * h * 4 }, (_, i) => rgba[i % 4]) });
 
-/** The metals whose blade glows (tools/sprite-forge/blades.py `veins`): its veins are drawn in a colour no dye touches. */
-const GLOWS = ['Daedric'];
-/** The long blades graded in the forge's own colours (fpmetals.py `OWN` `colours`), so no dye touches them. */
+/** The metals whose sword is graded in the forge's own colours (fpmetals.py `OWN` `colours`), so no dye touches them. */
 const OWN_BLADES = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
 
-test('M1: each metal but steel has its own frame for each of the long blade\'s, at its size, hard-edged, its own shape, grey for the dye or in its own colours', () => {
-  const names = readdirSync(folder);
-  const own = names.filter((n) => forgeCifFile(`forge/WEAPON04/${n}`)?.metal && !n.endsWith('Left.png'));   // the right hand's: the left's are forge_left.test.js's
-  assert.equal(own.length, SHAPED.length * frames.length, 'one frame a metal for each of the file\'s');
-  assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
-  for (const metal of SHAPED) {
-    let differs = 0, greys = 0, glows = 0, seams = 0;
-    for (const name of frames) {
-      const at = `${name}_${metal}`, p = png(at), shared = png(name);
-      assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
-      let opaque = 0;
-      for (let i = 0; i < p.data.length; i += 4) {
-        assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
-        if (!p.data[i + 3]) continue;
-        opaque++;
-        if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
-        else glows++;
-        if (p.data[i] > 120 && p.data[i] > 2 * p.data[i + 1]) seams++;
-      }
-      assert.ok(opaque > 40, `${at} draws`);   // a swing's last frames show only the point, a needle's a few dozen texels
-      if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
-    }
-    assert.ok(differs > frames.length / 2, `${metal}: its outline is its own in ${differs} of ${frames.length} frames`);
-    if (OWN_BLADES.includes(metal)) assert.equal(greys, 0, `${metal}: in its own colours, none grey for the dye`);
-    else assert.equal(glows, 0, `${metal}: all metal, so all grey`);
-    if (metal === 'Daedric') assert.ok(seams > 500, `${metal}: its seam glows its armour's deep red (${seams})`);
-  }
-});
+// The sword's metals are layers over the hand in any gauntlets: test/combat/forge_sword.test.js holds each its own.
 
 // The battleaxe's (tools/sprite-forge/axes.py `LOOK`, `MAKES`; fpmetals.py --weapon battleaxe): each metal's own make,
 // its metal grey for the dye or graded in its long blade's own colours (fpmetals.py `OWN`), as the long blade is.

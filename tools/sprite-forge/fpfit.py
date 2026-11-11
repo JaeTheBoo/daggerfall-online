@@ -48,8 +48,7 @@ SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen po
 ROOT_PULL, REACH, REACH_PULL = 0.02, (0.12, 0.9), 2.0
 EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas cut the weapon there
 # what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
-SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
-                           'fuller_d', 'fuller_len', 'fuller_floor'),
+SHAPE_KEYS = {'sword': ('focal',),   # the sword is the world's (gear.py): only the eye's lens is the archive's to fit
               'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
               'climbarm': ('arm_r', 'hand', 'cuff'), 'castarm': ('arm_r', 'hand'),
               # the battleaxe: its socket and spike, each bit's polygon corners (axes.py ANGLES) and centre, its facets
@@ -431,10 +430,11 @@ def grid_seeds(wpn, fr):
     return [pose_of(x, js) for _, x in tried[:GRID_KEEP]]
 
 
-def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(), held=()):
+def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(), held=(), own=False):
     """CMA-ES in units of each parameter's step, from the frame's last pose and from it turned a quarter, a half and three
     quarters about its axis, from its neighbours' in the swing (`near`), from its seed turned three ways (a blade flat to
-    the eye, or edge on either way), and (with `restarts`) again from the best so far; the best is kept."""
+    the eye, or edge on either way), and (with `restarts`) again from the best so far; the best is kept. With `own`,
+    from the frame's last pose alone (a pass after the rules move)."""
     import cma
     steps = steps_for(wpn, fr.part)
     n, js = len(steps), joints_of(wpn, fr.part)
@@ -443,10 +443,12 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     dims = [6 + i for i, j in enumerate(js) if j[0] in held] + place
     steps[dims] = 0.0
     starts = [(vector_of(init, js), 0.5)] if init else []
-    if init and 'roll' not in held:   # the same place turned about its axis: a fist's sides look alike in outline
+    if own and init:
+        near, seed_pose = (), None
+    if init and 'roll' not in held and not own:   # the same place turned about its axis: a fist's sides look alike in outline
         starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
     starts += [(vector_of(p, js), 0.8) for p in near]
-    starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
+    starts += [] if own and init else [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
     if not init:
@@ -493,7 +495,8 @@ def _fit_one(key):
     fr.priors = [(p, SMOOTH_PULL) for p in near] + ([(hand, KEY_PULL)] if hand else [])
     if hand:
         near = near + [hand]
-    pose, first, best = fit_frame(wpn, fr, iters, restarts, rng, init, seed(fr, wpn.S, wpn.weapon), near, held)
+    pose, first, best = fit_frame(wpn, fr, iters, restarts, rng, init, seed(fr, wpn.S, wpn.weapon), near, held,
+                                  _JOB.get('own', False))
     return key, pose, first, best
 
 
@@ -700,6 +703,7 @@ def main():
     ap.add_argument('--light', action='store_true', help='fit the lamp\'s place instead of the poses')
     ap.add_argument('--expose', default='', help='these frames\' own exposure, from their own light (6:0,...)')
     ap.add_argument('--sun', action='store_true', help='with --light, a sun alone and no lamp (fit_sun)')
+    ap.add_argument('--own', action='store_true', help='each fitted frame from its own pose alone (after a rule moves)')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = fpforge.load(args.spec)
     ref = json.load(open(args.ref))
@@ -771,7 +775,7 @@ def main():
                 S.pop(k, None)
             fpmodel.write_shape(base + '-shape.json', S)
         return
-    _JOB.update(wpn=wpn, frames=frames, iters=args.iters, restarts=args.restarts)
+    _JOB.update(wpn=wpn, frames=frames, iters=args.iters, restarts=args.restarts, own=args.own)
     fitted = dict(fpforge.FIT)
     import multiprocessing
     with multiprocessing.get_context('fork').Pool(args.jobs) as pool:

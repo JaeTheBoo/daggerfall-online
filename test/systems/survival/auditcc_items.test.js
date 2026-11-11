@@ -1,4 +1,5 @@
 import { test, afterEach } from 'node:test';
+import { itemArtAddress } from '../../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -68,9 +69,9 @@ test('AUDIT C&C I5: FOOD THAT SPOILS IN THE PACK IS DRESSED AT EVERY STAGE - the
     pack.forEach((it, i) => { const at = look(it); if (at[0] !== (seen[i].at(-1)?.[0] ?? 0)) seen[i].push(at); });
   }
   assert.deepEqual(seen, [
-    [[1, 'Stale Bread', 211, 31], [2, 'Mouldy Bread', 534, 0], [3, 'Rotten Bread', 534, 1], [4, 'Putrid Bread', 534, 1]],
-    [[1, 'Smelly Raw Fish', 211, 9], [2, 'Mouldy Raw Fish', 535, 0], [3, 'Rotten Raw Fish', 535, 1], [4, 'Putrid Raw Fish', 535, 1]],
-    [[1, 'Soft Apple', 213, 1], [2, 'Mouldy Apple', 532, 0], [3, 'Rotten Apple', 532, 1], [4, 'Putrid Apple', 532, 1]],
+    [[1, 'Stale Bread', ...Object.values(itemArtAddress(534))], [2, 'Mouldy Bread', 534, 0], [3, 'Rotten Bread', 534, 1], [4, 'Putrid Bread', 534, 1]],
+    [[1, 'Smelly Raw Fish', ...Object.values(itemArtAddress(535))], [2, 'Mouldy Raw Fish', 535, 0], [3, 'Rotten Raw Fish', 535, 1], [4, 'Putrid Raw Fish', 535, 1]],
+    [[1, 'Soft Apple', ...Object.values(itemArtAddress(532))], [2, 'Mouldy Apple', 532, 0], [3, 'Rotten Apple', 532, 1], [4, 'Putrid Apple', 532, 1]],
   ], 'every stage named and pictured as it turns - stale wears the fresh picture, mouldy the mod\'s record 0, rotten and putrid its record 1');
   // one law: a food minted at a stage and a corpse's turning meat (spoilFood) are dressed as the pack's is
   const corpse = createSurvivalItem(TEMPLATE.RawFish); spoilFood(corpse); spoilFood(corpse);

@@ -13,6 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng } from '../../tools/pngIO.mjs';
+import { readForgePng } from '../forgePng.mjs';
 import { FORGE_SWAY, SWING, createChainSwing, swayFrame, wearSway, forgeSwayFrames } from '../../src/combat/forgeSway.js';
 import { WEAPON_TYPES, loadFpsWeaponArt } from '../../src/combat/fpsWeapon.js';
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
@@ -58,7 +59,8 @@ test('SW2: the folder holds every swing frame at its canvas, hard-edged, for ste
       const name = `${spec.archive}_${sway.record}-${k}${metal ? `_${metal}` : ''}`;
       assert.ok(existsSync(join(folder, `${name}.png`)), `${name} is there`);
       const p = pic(name);
-      assert.deepEqual([p.width, p.height], [sway.width, sway.height], name);
+      const own = spec.records[0].sway.drawn;   // grown round the swing's canvas (fpgrow.py)
+      assert.deepEqual([p.width, p.height], own ? own.slice(2) : [sway.width, sway.height], name);
       let opaque = 0;
       for (let i = 3; i < p.data.length; i += 4) {
         assert.ok(p.data[i] === 0 || p.data[i] === 255, `${name}: alpha ${p.data[i]}`);
@@ -144,12 +146,14 @@ test('SW7 (ARENA2): the flail\'s art carries the forge\'s swing; a mod\'s idle f
     const own = join(root, 'public/art/studio/forge', file.replace('.CIF', ''), `${file}_${r}-${f}${metal ? `_${metal}` : ''}.png`);
     const shared = join(root, 'public/art/studio/forge', file.replace('.CIF', ''), `${file}_${r}-${f}.png`);
     const path = existsSync(own) ? own : shared;
-    return existsSync(path) ? readPng(readFileSync(path)) : null;
+    return existsSync(path) ? readForgePng(readFileSync(path)) : null;   // its place and box, as the studio reads them
   };
   const art = await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Flail, WEAPON_MATERIALS.Dwarven, null, { customImage: async () => null, forgeImage });
   const sway = FORGE_SWAY['WEAPON06.CIF'];
   assert.equal(art.sway?.frames.length, sway.frames);
-  assert.deepEqual([art.sway.width, art.sway.height], [sway.width, sway.height]);
+  const grown = spec.records[0].sway.drawn;   // grown round the swing's canvas (fpgrow.py): at its own rect's place
+  assert.deepEqual([art.sway.width, art.sway.height], grown ? grown.slice(2) : [sway.width, sway.height]);
+  if (grown) assert.deepEqual(art.sway.place, grown.slice(0, 2));
   assert.match(art.sway.frames[0], /^fpw:forge:WEAPON06\.CIF:\d+:sway:0$/);
   const cif = new CifRciFile();
   cif.load(await bytes('WEAPON06.CIF'), 'WEAPON06.CIF', pal);

@@ -27,6 +27,8 @@ import {
   rriStoredWeight,
   rriCustomItemsForGroup,
 } from '../roleplayRealismItems/rriItems.js'; // RRI1: DFU's custom-item dispatch, asked first   // DW3: GetItemImage's `color = (int)item.dyeColor` (ItemHelper.cs:402) rides the image
+import { hasItemArt, itemArtAddress } from '../itemArt/itemArtTable.js';
+import { dollAsk } from '../studioArt/forgeDollAsk.js';
 
 export { GROUP_TEMPLATE_INDICES };
 
@@ -53,9 +55,17 @@ export const ITEM_TEMPLATES = Object.freeze(_rows);
 // same columns, marked `custom`; every reader that goes through
 // templateByIndex sees them and the frozen DFU table stays what it is.
 const _custom = new Map();
+/** A new item draws its own picture (systems/itemArt/itemArtTable.js), not the Daggerfall record its row borrowed: the
+ *  row's world picture is moved to its own address and the dye that told borrowed pictures apart is dropped. */
+function withOwnArt(row) {
+  if (!hasItemArt(row.index)) return row;
+  const { archive, record } = itemArtAddress(row.index);
+  return { ...row, worldTextureArchive: archive, worldTextureRecord: record, iconDye: undefined, kitDye: false };
+}
 export function registerCustomTemplates(rows) {
-  for (const t of rows ?? []) {
-    if (!Number.isFinite(t?.index) || t.index < ITEM_TEMPLATES.length) continue;
+  for (const row of rows ?? []) {
+    if (!Number.isFinite(row?.index) || row.index < ITEM_TEMPLATES.length) continue;
+    const t = withOwnArt(row);
     _custom.set(
       t.index,
       Object.freeze({
@@ -516,11 +526,12 @@ export function inventoryItemImage(item, identity = undefined) {
   // first (:402) and asks the replacement door by it (:453, :458), so
   // an icon door that draws this must ask by it too. DYE-ICON: and the
   // swatch its classic arm dyes (:473-476), which that door changes.
-  // PROF2: a new material's picture is DFU's own, dyed by DFU's own law - its metal's DyeColor over the WeaponsAndArmor
-  // swatch (systems/professions/profTemplates.js `iconDye`), as an Ebony blade is told from an Iron one
+  // A row that draws a borrowed DFU picture is told apart by its metal's DyeColor over the WeaponsAndArmor swatch, as an
+  // Ebony blade is from an Iron one. A row with a picture of its own carries no dye (withOwnArt above).
   if (Number.isFinite(t.iconDye)) return { archive, record, dye: t.iconDye, dyeTarget: DYE_TARGETS.WeaponsAndArmor };
-  // PROF3: a Repair Kit's picture is the Warhammer's, dyed by the metal it mends (the item's `kitMetal`, profTemplates.js kitDye)
+  // The same for a kit on a borrowed picture: the dye of the metal it mends (the item's `kitMetal`)
   if (t.kitDye && Number.isFinite(_kitDye?.(item)))
     return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };
-  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };
+  // a leather or chain piece's forge picture is named for its set, as the doll asks it (forgeDollAsk.js)
+  return { archive, record, dye: dollAsk(item, archive, record, itemDyeColor(item)), dyeTarget: itemDyeTarget(item) };
 }

@@ -29,8 +29,8 @@
   {
     "name": "FPFORGE-any-size-worn",
     "file": "src/combat/forgeFrames.js",
-    "old": "if (pic && palette && pic.width === width && pic.height === height)",
-    "new": "if (pic && palette)",
+    "old": "  if (!placed.length) return row.map((pic) => (pic && !pic.place && pic.width === width && pic.height === height ? pic : null));",
+    "new": "  if (!placed.length) return row.map((pic) => pic);",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -50,7 +50,8 @@
     "old": "      const c32 =\n        custom ??\n        laid ??\n",
     "new": "      const c32 =\n        (own ? null : custom) ??\n        laid ??\n",
     "tests": [
-      "test/combat/forge_firstperson.test.js"
+      "test/combat/forge_firstperson.test.js",
+      "test/combat/forge_placed.test.js"
     ]
   },
   {
@@ -137,8 +138,8 @@
   {
     "name": "HANDLAYERS-half-a-pair",
     "file": "src/combat/handLayers.js",
-    "old": "        if (!palette || !fits(handPicture) || !fits(w)) return;",
-    "new": "        if (!palette || !fits(handPicture)) return;",
+    "old": "whole(pair[0]) && whole(pair[1]) && oneCanvas(pair[0].colour, pair[1].colour)",
+    "new": "whole(pair[0]) && oneCanvas(pair[0].colour, (pair[1] ?? pair[0]).colour)",
     "tests": [
       "test/combat/hand_layers.test.js"
     ]

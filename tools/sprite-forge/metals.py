@@ -10,6 +10,7 @@ The parts: `sweep` runs a section along a path (a quillon, a horn, a spike), `la
 pommel, a collar, a rivet; few sides make it faceted), `grip` wraps a section in leather or cord, `block` is a chamfered
 box. Each metal's colours are its own (`LOOK`); the first-person blade is still dyed by the game."""
 import math
+import re
 
 import numpy as np
 from mathutils import Vector
@@ -77,7 +78,14 @@ def palette(metal, tone=None):
 
 # ---- the parts
 
+_CAPTURE = None   # while hilt_arrays reads a hilt: each part's (vertices, faces, role, smooth, name), no object made
+
+
 def _object(name, verts, faces, mat, smooth=True):
+    if _CAPTURE is not None:
+        _CAPTURE.append((np.asarray([tuple(map(float, v)) for v in verts]), [tuple(int(i) for i in f) for f in faces],
+                         mat, smooth, name))
+        return name
     import bpy
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(map(float, v)) for v in verts], [], [tuple(int(i) for i in f) for f in faces])
@@ -599,3 +607,55 @@ def hilt(metal, P=None):
     obs, top = HILTS[metal](P or palette(metal))
     assert abs(top - TOPS[metal]) < 1e-9, metal
     return obs
+
+
+HILT_ROLES = ('fit', 'grip', 'blade', 'blade_glow')   # the palette's roles a hilt's parts wear
+
+
+def _key(mat):
+    """A captured part's material as a name: its palette role, or a material a hilt makes of its own (silver's braid)
+    by its name, a copy's `.001` dropped."""
+    return mat if isinstance(mat, str) else re.sub(r'\.\d{3}$', '', mat.name)
+
+
+def hilt_materials(metal):
+    """Every material `metal`'s hilt wears, by the names hilt_arrays gives them: its palette's roles and the materials
+    it makes of its own. Made in Blender's current scene."""
+    global _CAPTURE
+    P = palette(metal)
+    _CAPTURE = []
+    try:
+        hilt(metal, P)
+        parts = _CAPTURE
+    finally:
+        _CAPTURE = None
+    own = {_key(m): m for _, _, m, _, _ in parts if not any(m is P[r] for r in HILT_ROLES if r in P)}
+    return {**{r: P[r] for r in HILT_ROLES if r in P}, **own}
+
+
+def hilt_arrays(metal):
+    """`metal`'s sword hilt as `hilt` makes it, read as arrays: (vertices, triangles, each triangle's material name - a
+    role in HILT_ROLES or one the hilt makes of its own -, and each triangle's part's name: `sword_hilt` the grip's
+    wrap). A part made flat has vertices of its own on each face, so it shades flat when drawn smooth."""
+    global _CAPTURE
+    _CAPTURE = []
+    try:
+        hilt(metal, {role: role for role in HILT_ROLES})
+        parts = _CAPTURE
+    finally:
+        _CAPTURE = None
+    vs, ts, roles, names, base = [], [], [], [], 0
+    for v, faces, role, smooth, name in parts:
+        tris = [(f[0], f[k], f[k + 1]) for f in faces for k in range(1, len(f) - 1)]
+        if smooth:
+            vs.append(v)
+            ts += [(a + base, b + base, c + base) for a, b, c in tris]
+            base += len(v)
+        else:
+            for a, b, c in tris:
+                vs.append(v[[a, b, c]])
+                ts.append((base, base + 1, base + 2))
+                base += 3
+        roles += [_key(role)] * len(tris)
+        names += [name] * len(tris)
+    return np.concatenate(vs), np.array(ts, dtype=np.int64), roles, names

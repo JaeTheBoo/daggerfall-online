@@ -1,19 +1,22 @@
-// The first-person forge's frames: the staff (WEAPON01.CIF), the dagger (WEAPON02.CIF), the long blade (WEAPON04.CIF),
+// The first-person forge's frames: the staff (WEAPON01.CIF), the dagger (WEAPON02.CIF), the sword (WEAPON04.CIF),
 // the mace (WEAPON05.CIF), the flail (WEAPON06.CIF), the warhammer (WEAPON07.CIF), the battleaxe (WEAPON08.CIF), the bow
 // (WEAPON09.CIF) and the fists (WEAPON10.CIF), rendered from the forge's own weapons seen by the eye, listed by the
 // studio and worn by the first-person weapon in place of the classic frames, dyed by metal.
 //
-//   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen
+//   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen (the
+//     sword's at its own size and place, on the screen's foot)
 //   - each folder: one picture a frame at its record's canvas, edges hard; grey only where the band is drawn (all the
 //     blade, a punch's sleeve, never a kick's boot); a mirrored record is its source's screen flipped (lower if dropped,
 //     along if shifted)
 //   - the studio: lists the forge's frames by their weapon file and refuses one anywhere else
 //   - the snap: grey into the metal band, every other colour outside it, clear below half alpha
-//   - the loader: a forge frame stands in for the classic one, dyed; a mod's frame still answers first
+//   - the loader: a forge frame stands in for the classic one, dyed; a mod's frame still answers first, and in a
+//     record drawn on the forge's own canvas, brings back the classic frames and box
 //   - the tables: one pose a fitted frame, the hand off the screen and below its middle (the bow's grip in sight),
 //     within reach; the shape, the lamp and the grade in bounds
 //   - the reference tool writes outside the repo only
-//   - (ARENA2) each spec's canvases and frame counts are its archive's own, and the loader wears the forge's frames
+//   - (ARENA2) each spec's frame counts are its archive's own, and its canvases unless it is drawn on its own, and the
+//     loader wears the forge's frames
 //
 // The pictures and palettes the tests make are their own (tools/pngIO.mjs): no game data.
 import '../modsOff.js';
@@ -37,6 +40,7 @@ import {
 import { METAL_DYE_BAND, DYE_COLORS } from '../../src/characters/dyes.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../../src/characters/weapons.js';
 import { CifRciFile } from '../../src/formats/cifRciFile.js';
+import { pngBox, pngOffset } from '../../src/formats/pngOffset.js';
 import { DFPalette } from '../../src/formats/dfPalette.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -51,7 +55,9 @@ const WEAPONS = {
   staff: { type: WEAPON_TYPES.Staff, parts: ['staff'], allMetal: false },
   dagger: { type: WEAPON_TYPES.Dagger, parts: ['dagger'], allMetal: false, rootSeen: true,
     joints: { lean: [-75, 75], swing: [-50, 50] } },
-  longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
+  // the sword's hilt and fist are in sight, its forearm turning at the wrist (tools/sprite-forge/fpsword.py JOINTS)
+  sword: { type: WEAPON_TYPES.LongBlade, parts: ['sword'], allMetal: false, rootSeen: true,
+    joints: { lean: [-60, 60], swing: [-35, 35] } },
   battleaxe: { type: WEAPON_TYPES.Battleaxe, parts: ['axe'], allMetal: false },
   flail: { type: WEAPON_TYPES.Flail, parts: ['flail'], allMetal: false },
   // the mace's haft is wood
@@ -73,7 +79,13 @@ const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).s
 const stem = (spec) => spec.archive.replace('.CIF', '');
 const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, stem(spec));
 const frameFile = (spec, r, f) => `${spec.archive}_${r}-${f}.png`;
-const read = (spec, r, f) => readPng(readFileSync(join(folderOf(spec), frameFile(spec, r, f))));
+/** A frame of the forge's, decoded with its PNG's place and box as the studio reads them (studioArt.js decodePlaced). */
+const read = (spec, r, f) => {
+  const bytes = readFileSync(join(folderOf(spec), frameFile(spec, r, f)));
+  const at = pngOffset(new Uint8Array(bytes)), box = pngBox(new Uint8Array(bytes));
+  if (!at) return readPng(bytes);
+  return { ...readPng(bytes), place: [at.x, at.y], ...(box ? { box: [box.x, box.y, box.width, box.height] } : {}) };
+};
 const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec)}-${kind}.json`), 'utf8'));
 /** A record's swing (combat/forgeSway.js): its frames stand as a record past the file's own. */
 const swayFiles = (spec) => spec.records.flatMap((rec) => (rec.sway ? Array.from({ length: rec.sway.frames }, (_, k) => frameFile(spec, rec.sway.record, k)) : []));
@@ -105,10 +117,20 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
         assert.ok(Number.isFinite(more) && more > 0, `${at}: weighs ${more} more`);
       }
       const art = { weaponType: W.type, anims, records: [] };
-      art.records[r] = { width: rec.canvas[0], height: rec.canvas[1], frames: [null] };
+      // a record drawn on its own canvas (`placed`) or grown past Daggerfall's box (`grown`) is drawn at its drawn rect:
+      // the canvas grown to all its frames draw (fpgrow.py), on the screen's foot, as every first-person frame stands; a
+      // grown one says where the box lies in it, and the box is laid out as the classic frame
+      const own = spec.placed || spec.grown;
+      const [x, y, w, h] = own ? rec.drawn : [...rec.screen, ...rec.canvas];
+      const box = spec.grown ? [rec.screen[0] - x, rec.screen[1] - y, ...rec.canvas] : null;
+      art.records[r] = { width: w, height: h, frames: [null], ...(own ? { place: [x, y] } : {}), ...(box ? { box } : {}) };
+      if (own) {
+        assert.equal(y + h, NATIVE_H, `${at}: on the screen's foot`);
+        assert.ok(x <= rec.screen[0] && y <= rec.screen[1] && x + w >= rec.screen[0] + rec.canvas[0], `${at}: round its canvas`);
+      }
       const q = fpsWeaponQuad({ width: NATIVE_W, height: NATIVE_H }, art, rec.state, 0, { flipHorizontal: false, offsetHeight: 0 });
       // a centred record of odd width stands on a half pixel: its canvas is laid on the whole pixel left of it
-      assert.deepEqual([Math.floor(q.rect.x), q.rect.y], rec.screen, `${at}: drawn at its screen place`);
+      assert.deepEqual([Math.floor(q.rect.x), q.rect.y], [x, y], `${at}: drawn at its screen place`);
       if ('mirror' in rec) {
         const src = spec.records[rec.mirror];
         assert.ok(!('mirror' in src), `${at} mirrors a record that is drawn`);
@@ -133,7 +155,7 @@ test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey
     spec.records.forEach((rec, r) => {
       for (let f = 0; f < rec.frames; f++) {
         const p = read(spec, r, f), at = frameFile(spec, r, f);
-        assert.deepEqual([p.width, p.height], rec.canvas, at);
+        assert.deepEqual([p.width, p.height], spec.placed || spec.grown ? rec.drawn.slice(2) : rec.canvas, at);
         let opaque = 0;
         for (let i = 0; i < p.data.length; i += 4) {
           assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
@@ -160,17 +182,25 @@ test('FP3: a mirrored record is its source\'s screen flipped, as Daggerfall\'s o
       // both stand on the screen's foot: the shorter loses rows at its top, or (dropped as low) at its foot
       const cut = src.canvas[1] - rec.canvas[1] - (rec.drop ?? 0);
       assert.ok(cut >= 0 && (rec.drop ?? 0) >= 0);
+      // texel by texel on the screen, each picture where it is drawn (its place, or its record's classic one): the
+      // flip's texel at x is its source's at the screen's far side, shifted along and dropped as Daggerfall drew it
+      const placeOf = (pic, own) => pic.place ?? own.screen;
+      let seen = 0;
       for (let f = 0; f < rec.frames; f++) {
         const a = read(spec, r, f), b = read(spec, rec.mirror, f);
+        const [ax, ay] = placeOf(a, rec), [bx0, by0] = placeOf(b, src);
         for (let y = 0; y < a.height; y++) {
           for (let x = 0; x < a.width; x++) {
-            const bx = b.width - 1 - x + (rec.shift ?? 0);   // shifted along where Daggerfall drew the flip so
-            if (bx < 0 || bx >= b.width) continue;
-            const i = (y * a.width + x) * 4, j = ((y + cut) * b.width + bx) * 4;
+            const sx = NATIVE_W - 1 - (ax + x - (rec.shift ?? 0)), sy = ay + y - (rec.drop ?? 0);
+            const bx = sx - bx0, by = sy - by0;
+            if (bx < 0 || bx >= b.width || by < 0 || by >= b.height) continue;
+            const i = (y * a.width + x) * 4, j = (by * b.width + bx) * 4;
             assert.deepEqual([...a.data.subarray(i, i + 4)], [...b.data.subarray(j, j + 4)], `${frameFile(spec, r, f)} at ${x},${y}`);
+            seen++;
           }
         }
       }
+      assert.ok(seen > rec.frames * 1000, `${spec.archive} record ${r}: ${seen} texels laid side by side`);
     });
   }
 });
@@ -347,7 +377,7 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
       for (const [k, v] of Object.entries(own)) assert.ok(k in S && Number.isFinite(v), `${spec.archive} record ${r} ${k}: ${v}`);
     }
     assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
-    if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
+    if (spec.weapon === 'sword') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
     if (spec.weapon === 'battleaxe') {   // each bit a polygon about the socket (axes.py ANGLES), the haft longer than the head
       const corners = (p) => Array.from({ length: 11 }, (_, k) => S[`${p}_r${k}`]);
       for (const p of ['b', 'k']) assert.ok(corners(p).every((r) => r > 0 && r < 0.5), `${p}: its corners`);
@@ -443,7 +473,8 @@ test('FP11 (ARENA2): each spec\'s canvases and frame counts are its archive\'s o
     spec.records.forEach((rec, r) => {
       assert.equal(cif.getFrameCount(r), rec.frames, `${spec.archive} record ${r}`);
       const { width, height } = cif.getSize(r);
-      assert.deepEqual([width, height], rec.canvas, `${spec.archive} record ${r}`);
+      if (!spec.placed) assert.deepEqual([width, height], rec.canvas, `${spec.archive} record ${r}`);   // a placed one is its own
+      if (spec.grown) assert.ok(rec.drawn[2] >= width && rec.drawn[3] >= height, `${spec.archive} record ${r}: grown round its box`);
     });
   }
 });
@@ -501,14 +532,28 @@ test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the c
     const art = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage, forgeImage });
     assert.equal(art.records.length, WEAPONS[spec.weapon].records ?? 7);
     const want = frameToColor32(snapForgeFrame(read(spec, R, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron));
-    assert.equal(art.records[R].frames[2], `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`);
-    assert.deepEqual(uploads.get(art.records[R].frames[2]).colors, want.colors, `${spec.archive}: the forge's frame, snapped and dyed iron`);
+    // a record the forge drew on its own canvas is drawn whole or not at all: a mod's frame in it brings back the
+    // classic frames and box, so the forge's frame is read from a load without the mod
+    const forged = spec.placed || spec.grown
+      ? await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: async () => null, forgeImage })
+      : art;
+    assert.equal(forged.records[R].frames[2], `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`);
+    assert.deepEqual(uploads.get(forged.records[R].frames[2]).colors, want.colors, `${spec.archive}: the forge's frame, snapped and dyed iron`);
+    if (spec.placed || spec.grown) {
+      const [x, y, w, h] = spec.records[R].drawn;
+      assert.deepEqual([forged.records[R].width, forged.records[R].height, forged.records[R].place], [w, h, [x, y]],
+        `${spec.archive}: at its own canvas and place`);
+      const box = spec.grown ? [spec.records[R].screen[0] - x, spec.records[R].screen[1] - y, ...spec.records[R].canvas] : undefined;
+      assert.deepEqual(forged.records[R].box, box, `${spec.archive}: grown, the classic box in it`);
+      assert.equal(art.records[R].frames[2], `fpw:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`, 'beside a mod\'s frame, the classic one');
+      assert.equal(art.records[R].place, undefined, 'in the classic box');
+    }
     assert.equal(art.records[R].frames[1], `fpw:${spec.archive}_${R}-1_Iron`, 'the mod\'s frame');
     assert.equal(uploads.get(art.records[R].frames[1]).colors, modded.data, 'the mod\'s pixels, over the forge\'s');
     const steel = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Steel, null, { customImage: async () => null, forgeImage: async () => null });
     assert.equal(steel.records[R].frames[2], `fpw:${spec.archive}:${WEAPON_MATERIALS.Steel}:${R}:2`, 'no forge frame: the classic one');
   }
-  const blade = specs.find((s) => s.weapon === 'longblade');
+  const blade = specs.find((s) => s.weapon === 'sword');
   const ebony = frameToColor32(snapForgeFrame(read(blade, 1, 2), pal), pal, DYE_COLORS.Ebony).colors;
   const iron = frameToColor32(snapForgeFrame(read(blade, 1, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron)).colors;
   assert.notDeepEqual(ebony, iron, 'another metal, another colour');

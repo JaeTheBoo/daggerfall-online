@@ -1,14 +1,15 @@
 {
  "archive": "WEAPON04.CIF",
- "name": "Long blade, first person",
- "weapon": "longblade",
+ "name": "Sword, first person",
+ "weapon": "sword",
+ "placed": true,
  "records": [
-  {"state": "Idle", "frames": 1, "canvas": [60, 86], "screen": [260, 114]},
-  {"state": "StrikeDown", "frames": 5, "canvas": [117, 200], "screen": [203, 0]},
-  {"state": "StrikeDownLeft", "frames": 5, "canvas": [275, 164], "screen": [45, 36]},
-  {"state": "StrikeLeft", "frames": 5, "canvas": [320, 129], "screen": [0, 71]},
-  {"state": "StrikeRight", "frames": 5, "canvas": [320, 129], "screen": [0, 71], "mirror": 3},
-  {"state": "StrikeDownRight", "frames": 5, "canvas": [275, 163], "screen": [0, 37], "mirror": 2},
-  {"state": "StrikeUp", "frames": 5, "canvas": [125, 118], "screen": [195, 82]}
+  {"state": "Idle", "frames": 1, "canvas": [120, 172], "screen": [200, 28], "drawn": [167, -13, 174, 213]},
+  {"state": "StrikeDown", "frames": 5, "canvas": [117, 154], "screen": [160, 46], "drawn": [155, 0, 139, 200]},
+  {"state": "StrikeDownLeft", "frames": 5, "canvas": [275, 154], "screen": [45, 46], "drawn": [35, 0, 285, 200]},
+  {"state": "StrikeLeft", "frames": 5, "canvas": [320, 99], "screen": [0, 101], "drawn": [0, 73, 320, 127]},
+  {"state": "StrikeRight", "frames": 5, "canvas": [320, 99], "screen": [0, 101], "drawn": [0, 92, 320, 108]},
+  {"state": "StrikeDownRight", "frames": 5, "canvas": [275, 154], "screen": [0, 46], "drawn": [0, 30, 278, 170]},
+  {"state": "StrikeUp", "frames": 5, "canvas": [125, 100], "screen": [160, 100], "drawn": [143, 97, 167, 103]}
  ]
 }
