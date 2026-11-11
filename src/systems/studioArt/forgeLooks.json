@@ -10049,6 +10049,217 @@
       ]
      }
     },
+    "boots_elven": {
+     "attack_axe": {
+      "cell": [
+       161,
+       148
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       158
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "bow": {
+      "cell": [
+       127,
+       137
+      ],
+      "frames": 4,
+      "root": [
+       63,
+       132
+      ]
+     },
+     "breathe": {
+      "cell": [
+       97,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       112
+      ]
+     },
+     "chop": {
+      "cell": [
+       81,
+       128
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       123
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       145
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       140
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       111
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       135
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       113
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       108
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       114
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       81,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       114
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       55,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       114
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       113
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       158
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       77,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       89,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    },
     "bow_long_daedric": {
      "bow": {
       "cell": [
@@ -12552,15 +12763,30 @@
     "boots_elven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "boots_fighters": [
      "walk",
@@ -16330,15 +16556,30 @@
     "under_dwarven": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "under_ebony": [
      "walk",
@@ -24771,7 +25012,12 @@
   },
   "399": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "gauntlets_steel": 16
+   },
+   "gear": [
+    "gauntlets_steel"
+   ],
    "own": [
     {
      "anim": "death",
