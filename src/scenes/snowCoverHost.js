@@ -164,6 +164,11 @@ export function createSnowCoverHost({
    *  the last step of the grid (the builds'); by lattice key, for the window's points alone (AUDIT PRECIP PACK-5: a point
    *  that leaves the window is let go, and one that comes back is read as new - it was shown as it stood weeks before) */
   let lines = new Map();
+  /** The four points about the lattice cell the last ask stood in, kept while the set of lines stands: a meadow asks
+   *  thousands of blades of one cell (a cell is 1,638 m), each four lookups by key. `linesGen` moves when a line is made
+   *  or let go, or the lines are handed out. */
+  let linesGen = 0;
+  const cell = { i: NaN, j: NaN, gen: -1, a: undefined, b: undefined, c: undefined, d: undefined };
   let window = [],
     centre = null,
     ready = false,
@@ -207,6 +212,7 @@ export function createSnowCoverHost({
             l = lines.get(k);
           if (l) keep.set(k, l);
         }
+      linesGen++;
       lines = keep;
       nowRead = null;
       buildAt = null;
@@ -226,6 +232,7 @@ export function createSnowCoverHost({
   const readNow = (pt, t) => {
     const k = latticeKey(pt.i, pt.j);
     let l = lines.get(k);
+    if (!l) linesGen++;
     if (!l)
       lines.set(
         k,
@@ -300,10 +307,19 @@ export function createSnowCoverHost({
       j0 = Math.floor(fj),
       u = fi - i0,
       v = fj - j0;
-    const a = lineOf(i0, j0, which),
-      b = lineOf(i0 + 1, j0, which),
-      c = lineOf(i0, j0 + 1, which),
-      d = lineOf(i0 + 1, j0 + 1, which);
+    if (i0 !== cell.i || j0 !== cell.j || linesGen !== cell.gen) {
+      cell.i = i0;
+      cell.j = j0;
+      cell.gen = linesGen;
+      cell.a = lines.get(latticeKey(i0, j0));
+      cell.b = lines.get(latticeKey(i0 + 1, j0));
+      cell.c = lines.get(latticeKey(i0, j0 + 1));
+      cell.d = lines.get(latticeKey(i0 + 1, j0 + 1));
+    }
+    const a = cell.a?.[which] ?? BARE_LINE,
+      b = cell.b?.[which] ?? BARE_LINE,
+      c = cell.c?.[which] ?? BARE_LINE,
+      d = cell.d?.[which] ?? BARE_LINE;
     for (let k = 0; k < 3; k++) out[k] = (a[k] * (1 - u) + b[k] * u) * (1 - v) + (c[k] * (1 - u) + d[k] * u) * v;
     return out;
   }
@@ -317,10 +333,19 @@ export function createSnowCoverHost({
    *  (render/snowCoverGlsl.js snowCoverAt: its patches with it - AUDIT PRECIP GROUND-3). SNOW-FACE: no slope, so the
    *  stream's heights are never asked (SNOW-BUDGET had read them only under snow: four a blade the grass placed). */
   const drawnCover = (px, py, lx, lz, altitude) => {
-    const [x, z] = fieldOf(px, py, lx, lz),
-      [ox, oz] = ecoOrigin(px, py);
-    return snowCoverAt(coverAtHeight(lineAt(x, z, _l), altitude), lx, lz, ox, oz);
+    // fieldOf's metres and the pixel's patch origin with no pair made: a blade of grass asks this
+    if (px !== eco.px || py !== eco.py) {
+      const o = ecoOrigin(px, py);
+      eco.px = px;
+      eco.py = py;
+      eco.ox = o[0];
+      eco.oz = o[1];
+    }
+    const x = px * PIXEL_M + lx,
+      z = (mapHeight - 1 - py) * PIXEL_M + lz;
+    return snowCoverAt(coverAtHeight(lineAt(x, z, _l), altitude), lx, lz, eco.ox, eco.oz);
   };
+  const eco = { px: NaN, py: NaN, ox: 0, oz: 0 };
   /** A pixel's buildings' season and a flat's, as the snow at the last step of the grid takes them. */
   const seasonFor = (px, py, altitude) => {
     const [x, z] = fieldOf(px, py, PIXEL_M / 2, PIXEL_M / 2);
@@ -651,6 +676,7 @@ export function createSnowCoverHost({
       return window;
     },
     get _lines() {
+      linesGen++; // handed out: whoever holds them may set a point
       return lines;
     },
   };
