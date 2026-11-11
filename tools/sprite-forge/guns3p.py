@@ -892,13 +892,37 @@ def build_flashes():
     return gear.build_sparks(FLASH_CORE, FLASH_THREAD, name='gunflash')
 
 
+def class_hold():
+    """A gun's turn in a class weapon's frame (poses.py `in_hand`: up the fist past the thumb +Z, along the knuckles
+    +X), so the fist holds it as gunplay.py's `gun_at` does: the raked grip up the fist, the muzzle out over the
+    knuckles, the top toward the thumb. One turn for both guns, at their grips' mean rake: each grip lies within 4
+    degrees of the fist's line."""
+    from mathutils import Matrix
+    r = math.radians(sum(RAKE.values()) / len(RAKE))
+    belly, muzzle = (math.sin(r), 0.0, -math.cos(r)), (math.cos(r), 0.0, math.sin(r))
+    return Matrix((belly, (0.0, 1.0, 0.0), muzzle)).transposed().to_4x4()
+
+
+def as_class_weapon(pose, m):
+    """Whether frame `m` is a class weapon's, its business end past the right thumb (the hurt, the spell, the forge's
+    own), and not a gun's laid by its own moves, whose muzzle stands well off the thumb's line."""
+    from mathutils import Vector
+    thumb = pose.world()['hand_R'].to_3x3() @ Vector((0.0, -1.0, 0.0))
+    return m.to_3x3().col[2].normalized().dot(thumb.normalized()) > math.cos(math.radians(40.0))
+
+
 def gunner(Bare):
     """`Bare` (layers.py) holding guns: as it, and showing a shot's flash where its frame fires one (the gear's `flash`:
-    where, its size), so the spell's spark never lights a gun."""
+    where, its size), so the spell's spark never lights a gun. Where the frame is a class weapon's, each gun is turned
+    in it (`class_hold`), so it is held by its grip and never as a blade."""
     class Gunner(Bare):
         flashes = ()
 
         def place(self, pose, gear):
+            m = gear.get('axe')
+            if m is not None and as_class_weapon(pose, m):
+                # turned in the frame's own gear: the depth cloud (fit.py) lays the gun from it after this
+                gear['axe'] = m @ class_hold()
             super().place(pose, gear)
             flash = gear.get('flash')
             for size, ob in enumerate(self.flashes, 1):
