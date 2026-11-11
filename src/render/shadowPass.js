@@ -359,7 +359,7 @@ export const SHADOW_SWAY_EVERY = 4;
  *  shadow map (with dynamic shadows) for the lo map (static only) from one frame to the next, and (b) lifts the lo
  *  tier's rebuild budget. Costs GPU time; turn off Settings > Features > Steady shadows (or from the console,
  *  window.__DF_SHADOW_TUNING.override = false; null hands it back to the row) to get EL8's schedule back. */
-export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, sunReach: true, moverHold: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true, farHold: null };
+export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, sunReach: true, moverHold: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
 // LIGHT-ID: `moverDirect` false draws a light that moved through its static cache, as before (every slot the cached
 // path), and `loUnread` false draws the lo map of a light that holds a 512 slot, as DISC15 first did - the pins' oracles
 // and an A/B's off arms (window.__DF_SHADOW_TUNING.moverDirect = false). Neither changes a map: the same casters reach the
@@ -371,7 +371,6 @@ export const SHADOW_TUNING = { steady: true, override: null, debug: false, debug
 // PERF-VOL: `volumeMemo` false asks every placed batch of every replay afresh, as before the planes were named (bounds.js
 // volumeName) - the pins' oracle and an A/B's off arm (window.__DF_SHADOW_TUNING.volumeMemo = false).
 // `moverHold` false redraws every due mover face, the pins' oracle. Each switch is declared here, for the console.
-// `farHold` is the far cascade's hold in frames (null: SHADOW_FAR_HOLD_FRAMES; 1: every frame, an A/B's off arm).
 /** STEADY-BALANCE (2026-10-04, Discord: "shadows too dark and too light where they should be normal ... light of candles too
  *  bright ... it fixed the flickering tho"): THE PLAYER'S OWN CARD CASTS INTO THE TWO LAMPS NEAREST IT AGAIN, steady or not.
  *  FLICKER-FIX had cast it into EVERY lamp with a full map under Steady shadows (twelve): in first person the card
@@ -384,6 +383,8 @@ export const SHADOW_TUNING = { steady: true, override: null, debug: false, debug
  *  `selfLamps` (console: window.__DF_SHADOW_TUNING.selfLamps = 12) puts FLICKER-FIX's every-lamp card back to compare;
  *  null is SHADOW_SELF_LAMPS. */
 export const SHADOW_SELF_LAMPS = 2;
+/** The far cascade's hold in frames, for the console: null is SHADOW_FAR_HOLD_FRAMES, 1 draws it every frame. */
+/** @type {any} */ (SHADOW_TUNING).farHold = null;
 if (typeof window !== 'undefined') /** @type {any} */ (window).__DF_SHADOW_TUNING = SHADOW_TUNING;   // FLICKER-FIX: set `override` live to compare
 /** WIND3's lean at a flat's crown, world units: the shader's push at top = 1 and the gust's peak (renderer.js BB_VS). */
 export const swayLean = (wl, sway, h) => wl * 1.3 * 0.0015 * sway * h;
@@ -1531,7 +1532,7 @@ export class ShadowPass {
    *  has for it now (`set`, farSetOf: a caster come or gone is drawn at once), about an
    *  eye this frame's has not left by the hold's move, from a sun not turned past the hold's turn. A NaN answers no. */
   _farHeld(eye, dir, k, set) {
-    const frames = SHADOW_TUNING.farHold ?? SHADOW_FAR_HOLD_FRAMES, at = this._farAt;
+    const frames = /** @type {any} */ (SHADOW_TUNING).farHold ?? SHADOW_FAR_HOLD_FRAMES, at = this._farAt;
     if (!(frames > 1) || !(this.frameNo - this._farFrame < frames) || set !== this._farSet) return false;
     const dx = eye[0] - at[0], dy = eye[1] - at[1], dz = eye[2] - at[2], move = SHADOW_FAR_HOLD_MOVE * k;
     if (!(dx * dx + dy * dy + dz * dz < move * move)) return false;
