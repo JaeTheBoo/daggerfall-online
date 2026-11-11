@@ -3,7 +3,7 @@
 // own (a poll's vote from the game, the expeditions a character should take up, the map's picture). A module lists its
 // routes on its object; this file gathers them so the service's door asks one table.
 import { mintLinkCode, discordLinkView, unlinkDiscord } from './pdaLink.js';
-import { MODULES } from './pdaRouter.js';
+import { pdaModules } from './pdaRouter.js';
 
 /**
  * A route: its method, whether it needs no session (`open`), and its answer. `who` is the session's player row, or null
@@ -36,7 +36,7 @@ let table = null;
 export function pdaRoutes() {
   if (table) return table;
   table = new Map(Object.entries(LINK_ROUTES));
-  for (const m of MODULES) {
+  for (const m of pdaModules()) {
     const own = /** @type {any} */ (m).routes;
     if (!own) continue;
     for (const [path, r] of Object.entries(own)) {

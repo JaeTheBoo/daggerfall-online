@@ -44,6 +44,9 @@ import { findAccount, strikesLook, pushLaw, strikesOf, isBanned, bannedUntil } f
 import { CASE_CLAIM_S, modAct, CLICK_RE } from './safety.js';
 import { usageOf } from './discordCommands.js';
 import { pdaInteraction } from './pdaRouter.js';
+import { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT } from './pdaDiscordApi.js'; // the bot's calls share one door's constants
+
+export { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT };
 import { linkOf } from './pdaLink.js';
 import { GRANT_CASE_TAB } from './grants.js'; // FOE-BOUNDS: a spawn grants' case is its count's, not the chat reviewer's (read at a card's call, never at load)
 import {
@@ -56,17 +59,10 @@ import {
 
 /** The door Discord posts its interactions to (the application's Interactions Endpoint URL). */
 export const DISCORD_INTERACTIONS_PATH = '/v1/discord/interactions';
-/** Discord's API. */
-export const DISCORD_API = 'https://discord.com/api/v10';
 /** The most bytes an interaction's body may be. */
 export const DISCORD_BODY_MAX = 32 * 1024;
 /** How old an interaction's timestamp may be, seconds - an old one replayed is refused. */
 export const DISCORD_SKEW_S = 300;
-/** How long the service waits on Discord's API, ms. */
-export const DISCORD_POST_MS = 8000;
-/** The User-Agent Discord's API asks of every bot (AUDIT SAFE DISCORD-10: "requests that do not have a valid User
- *  Agent specified may be blocked"). */
-export const DISCORD_USER_AGENT = 'DiscordBot (https://github.com/Lattymoy/daggerfall-js-source, 1)';
 /** An answer to a moderator, at most this long (Discord's 2,000, with room). */
 export const SAY_MAX = 1900;
 /** The most of a case's lines a card draws - the newest. */

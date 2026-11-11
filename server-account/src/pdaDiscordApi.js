@@ -2,7 +2,13 @@
 // The bot's own calls to Discord's API, with its token: posting and editing its cards, opening a DM, finding or making
 // its channels and roles. One door, so every call carries the User-Agent Discord asks for, a timeout, and an answer
 // that says whether to try again. Never throws, and never puts the token in a log line.
-import { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT } from './discord.js';
+
+/** Discord's API. */
+export const DISCORD_API = 'https://discord.com/api/v10';
+/** How long the service waits on Discord's API, ms. */
+export const DISCORD_POST_MS = 8000;
+/** The User-Agent Discord's API asks of every bot. */
+export const DISCORD_USER_AGENT = 'DiscordBot (https://github.com/Lattymoy/daggerfall-js-source, 1)';
 
 /** Whether the bot can call Discord at all: its token is set. @param {any} env */
 export const botOn = (env) => typeof env?.DISCORD_BOT_TOKEN === 'string' && env.DISCORD_BOT_TOKEN.length > 0;

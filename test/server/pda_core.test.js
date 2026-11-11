@@ -14,7 +14,7 @@ import {
   NOTICE_KINDS,
 } from '../../server-account/src/pdaLink.js';
 import { SCREENS, terminalCard, TERMINAL_VERSION } from '../../server-account/src/pdaFrame.js';
-import { MODULES, PDA_HEADS } from '../../server-account/src/pdaRouter.js';
+import { pdaModules, pdaHeads } from '../../server-account/src/pdaRouter.js';
 import { mailNotices } from '../../server-account/src/pdaMail.js';
 import { sendNotices, queueNotice, sweepNotices, NOTICE_KEEP_S } from '../../server-account/src/pdaNotices.js';
 import { ensureTerminal, _resetTerminalForTests, TERMINAL_CHANNEL_NAME } from '../../server-account/src/pdaTerminal.js';
@@ -97,7 +97,7 @@ test('PDA router: an unlinked user meets the link screen; the code form links th
   // a moderators' card press from a stranger is still the queue's refusal
   const mod = await r.press(stranger, 'safe:m30:0123456789abcdef');
   assert.match(mod.data.content, /Only the game's moderators/);
-  assert.ok(PDA_HEADS.has('pda') && !PDA_HEADS.has('safe'));
+  assert.ok(pdaHeads().has('pda') && !pdaHeads().has('safe'));
 });
 
 test('PDA router: every screen a linked player can reach is drawn within Discord\'s bounds, and the menu names only what they may open', async () => {
@@ -113,7 +113,7 @@ test('PDA router: every screen a linked player can reach is drawn within Discord
   const nav = customIds(await r.press(p, 'pda:home')).filter((id) => id === 'pda:nav');
   assert.equal(nav.length, 1);
   assert.ok(!screenText(await r.press(p, 'pda:home')).includes('<Staff desk>'), 'the staff desk is not in a player\'s menu');
-  assert.equal(MODULES.length, SCREENS.length, 'one module a screen');
+  assert.deepEqual(pdaModules().map((m) => m.key), SCREENS.map((s) => s.key), 'one module a screen, in the menu\'s order');
 });
 
 test('PDA home: the character the PDA acts as, with its level, class and region, and the glances', async () => {

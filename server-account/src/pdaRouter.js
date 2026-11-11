@@ -1,12 +1,9 @@
 // @ts-check
-// The PDA's door: every press, menu choice, form and Apps command a player makes in Discord, routed to the screen module
-// that answers it. discord.js hands over what is the PDA's (pdaInteraction answers null for anything else, which stays
-// the moderators' queue). Who acts is Discord's signed user, through their link to an account; every act then runs the
-// same code the game's own routes run, as that account.
-//
-// A custom id is `pda:<screen>[:<act>[:<args>]]` inside the PDA (the screen is drawn again in place), `open:<screen>`
-// on a public card or a direct message (a private PDA opens), `pdam:<screen>:<form>[:<args>]` for a submitted form.
-// Public cards of their own (a poll, a feedback card) use their module's own head.
+// The PDA's door: every press, menu choice, form and Apps command a player makes in Discord, routed to the screen
+// module that answers it, as the account the Discord user is linked to. discord.js hands over what is the PDA's; this
+// answers null for the rest, which stays the moderators' queue.
+// Custom ids: `pda:<screen>[:<act>[:<args>]]` redraws in place; `open:<screen>` on a public card or a direct message
+// opens a private PDA; `pdam:<screen>:<form>[:<args>]` is a submitted form; a module's public cards use its own head.
 import { reply, update, modal, formValues, ANSWER } from './pdaUi.js';
 import { frame, linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
 import { linkOf, redeemLinkCode } from './pdaLink.js';
@@ -33,32 +30,28 @@ import { expPda } from './pdaExpeditions.js';
  * Home one line, `press` answers its public cards' buttons (their head is `heads`).
  * @typedef {{ key: string, screen: (who: any, args: string[]) => Promise<any>, acts?: Record<string, (who: any, args: string[], values: string[]) => Promise<any>>, forms?: Record<string, (who: any, values: Record<string, string>, args: string[]) => Promise<any>>, glance?: (who: any) => Promise<string|null>, heads?: string[], press?: (who: any, parts: string[], values: string[]) => Promise<any> }} PdaModule
  */
-/** @type {PdaModule[]} */
-export const MODULES = [
-  homePda,
-  settingsPda,
-  mailPda,
-  friendsPda,
-  guildPda,
-  marketPda,
-  eventsPda,
-  mapPda,
-  expPda,
-  pollsPda,
-  feedbackPda,
-  staffPda,
-];
-const BY_KEY = new Map(MODULES.map((m) => [m.key, m]));
-const BY_HEAD = new Map(MODULES.flatMap((m) => (m.heads ?? []).map((h) => /** @type {[string, PdaModule]} */ ([h, m]))));
+/** The tables of modules, built on first use: a module imported before the router (a cycle through discord.js) is
+ *  then already whole. @type {{ list: PdaModule[], byKey: Map<string, PdaModule>, byHead: Map<string, PdaModule>, heads: Set<string> } | null} */
+let tables = null;
+function tablesOf() {
+  if (tables) return tables;
+  /** @type {PdaModule[]} */
+  const list = [homePda, mailPda, friendsPda, guildPda, marketPda, eventsPda, mapPda, expPda, pollsPda, feedbackPda, settingsPda, staffPda];
+  const byHead = new Map(list.flatMap((m) => (m.heads ?? []).map((h) => /** @type {[string, PdaModule]} */ ([h, m]))));
+  tables = { list, byKey: new Map(list.map((m) => [m.key, m])), byHead, heads: new Set(['pda', 'open', 'pdam', ...byHead.keys()]) };
+  return tables;
+}
+/** Every screen module, in the menu's order. */
+export const pdaModules = () => tablesOf().list;
 /** The heads of every custom id the PDA answers. */
-export const PDA_HEADS = new Set(['pda', 'open', 'pdam', ...BY_HEAD.keys()]);
+export const pdaHeads = () => tablesOf().heads;
 /** Presses one Discord user may make a minute, counted in this isolate: a ceiling on a script, not on a person. */
 export const PDA_PRESS_MAX = 90;
 
 /** Home's lines from every module that has one, each asked alone so one failing hides only its own line. */
 export async function glances(/** @type {any} */ who) {
   const out = [];
-  for (const m of MODULES) {
+  for (const m of pdaModules()) {
     if (!m.glance || m.key === 'home') continue;
     try {
       const g = await m.glance(who);
@@ -125,7 +118,7 @@ const CODE_FORM = modal('pdam:link:code', 'Link your DFO account', [
 /** A screen drawn for `who`, refused when it needs what they lack. */
 async function screenFor(who, key, args) {
   const s = screenOf(key);
-  const m = BY_KEY.get(key);
+  const m = tablesOf().byKey.get(key);
   if (!s || !m) return refusalScreen(who, refusalText('gone'));
   if (!s.open && !who.player) return linkScreen();
   if (s.staff && !who.staff) return refusalScreen(who, refusalText('not-staff'));
@@ -148,7 +141,7 @@ export async function pdaInteraction(ctx, env, body, io) {
   const cid = String(body?.data?.custom_id ?? '');
   const head = cid.split(':')[0];
   const command = type === 2 && body?.data?.name === PROFILE_COMMAND_NAME;
-  if (!command && !((type === 3 || type === 5) && PDA_HEADS.has(head))) return null;
+  if (!command && !((type === 3 || type === 5) && pdaHeads().has(head))) return null;
   const userId = String(body?.member?.user?.id ?? body?.user?.id ?? '');
   if (overAccountRate(`pda:${userId}`, ctx.nowS, PDA_PRESS_MAX, 60)) return refusalNote(refusalText('rate'));
   const who = await whoOf(ctx, env, body, io);
@@ -162,7 +155,7 @@ export async function pdaInteraction(ctx, env, body, io) {
       return answerOf(await screenFor(who, parts[1], parts.slice(2)), true);
     }
     if (head === 'pda') return await onPress(who, parts, values);
-    const m = BY_HEAD.get(head);
+    const m = tablesOf().byHead.get(head);
     return m?.press ? answerOf(await m.press(who, parts, values), true) : refusalNote(refusalText('gone'));
   } catch (e) {
     console.warn('[pda] an interaction failed:', /** @type {any} */ (e)?.stack ?? e);
@@ -176,7 +169,7 @@ async function onPress(who, parts, values) {
   if (key === 'nav') return update(await screenFor(who, SCREEN_KEYS.includes(values[0]) ? values[0] : 'home', []));
   if (key === 'link' && act === 'code') return CODE_FORM;
   if (!act) return update(await screenFor(who, key, []));
-  const m = BY_KEY.get(key);
+  const m = tablesOf().byKey.get(key);
   const s = screenOf(key);
   const fn = m?.acts?.[act];
   if (!m || !s || !fn) return update(await screenFor(who, 'home', []));
@@ -202,7 +195,7 @@ async function onForm(who, parts, values) {
       launched,
     );
   }
-  const m = BY_KEY.get(key);
+  const m = tablesOf().byKey.get(key);
   const s = screenOf(key);
   const fn = m?.forms?.[form];
   if (!m || !s || !fn) return refusalNote(refusalText('gone'));
