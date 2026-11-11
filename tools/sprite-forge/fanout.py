@@ -5,7 +5,8 @@ equal cost, each shard run by as many processes as its machine has room for, and
                                                                                    --plan), each with its cost
     python3 fanout.py shard --plan plan.json --shards N --out <dir>                 N shard files of about equal cost
     python3 fanout.py run   --shard <dir>/shard-K.json [--jobs J] [--out <strips>]  one shard, J processes at once
-                            [--until M]                                            none started after M minutes
+                            [--until M] [--group S]                                none started after M minutes;
+                                                                                   S seconds' work a process
     python3 fanout.py merge --branches b1,b2,...                                    each shard branch's strips, keys
                                                                                    and index laid over this checkout
 
@@ -123,7 +124,7 @@ def run(args):
         cmd = layers_py(r['body'], r['set'], r['anims'], args.out, r['layers'], r.get('material'))
         print(' '.join(cmd[2:]), flush=True)
         return subprocess.run(cmd, env=env).returncode
-    runs = sorted((g for r in sh['runs'] for g in groups(r)), key=lambda r: -r['cost'])
+    runs = sorted((g for r in sh['runs'] for g in groups(r, args.group)), key=lambda r: -r['cost'])
     with ThreadPoolExecutor(jobs) as pool:
         codes = list(pool.map(one, runs))
     bad = [r for r, c in zip(runs, codes) if c]
@@ -208,6 +209,7 @@ def main():
     p.add_argument('--jobs', type=int, default=2)
     p.add_argument('--out', default=STUDIO)
     p.add_argument('--until', type=float, default=0, help='minutes after which no process starts')
+    p.add_argument('--group', type=float, default=GROUP, help="seconds of one machine's work a process draws at most")
     p = sub.add_parser('merge')
     p.add_argument('--branches', required=True)
     args = ap.parse_args()
