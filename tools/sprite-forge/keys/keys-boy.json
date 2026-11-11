@@ -1,0 +1,21 @@
+{
+ "body_beg": {"key":"467756ff719068f03f6164f1","cell":[[61,56],[30,54]]},
+ "body_carry": {"key":"8776a424c0e5b9db65c03ce8","cell":[[43,77],[21,76]]},
+ "body_charm": {"key":"1efd8e062232545252bd62b3","cell":[[51,53],[25,50]]},
+ "body_dance": {"key":"ca1bb80265ebebc89545feb5","cell":[[63,87],[31,85]]},
+ "body_drink": {"key":"36fb7cacbbd952f6ac8b771e","cell":[[39,77],[19,76]]},
+ "body_gesture": {"key":"a89b3ac7302c4b8528d76fbe","cell":[[59,77],[29,76]]},
+ "body_hold": {"key":"6b176cfd0b3bc633392e20f4","cell":[[39,77],[19,76]]},
+ "body_horseidle": {"key":"3ac390f93577f3d058884868","cell":[[47,71],[23,105]]},
+ "body_idle": {"key":"93a319487fe58a2b0e97cc31","cell":[[43,76],[21,74]]},
+ "body_juggle": {"key":"bfe7cf70ae52fbf0506a09bf","cell":[[41,77],[20,76]]},
+ "body_kneel": {"key":"3af05f299345303266104410","cell":[[53,58],[26,56]]},
+ "body_lean_cane": {"key":"e4b05a1e0a03c93b15dca758","cell":[[37,76],[18,75]]},
+ "body_play_flute": {"key":"e28c65b03ef6076926cc366e","cell":[[47,77],[23,76]]},
+ "body_play_lute": {"key":"04668c794e3d1ddc161845ed","cell":[[53,77],[26,76]]},
+ "body_play_recorder": {"key":"c3f447ad271334baeca8c1a6","cell":[[35,77],[17,76]]},
+ "body_play_tambourine": {"key":"a721ab15c58fc1d2ff9aad26","cell":[[43,78],[21,76]]},
+ "body_pray": {"key":"437cfe99c70b49c2f4891fca","cell":[[31,77],[15,76]]},
+ "body_smith": {"key":"5d6ef00f2d712a89d40303a2","cell":[[43,77],[21,75]]},
+ "body_sweep": {"key":"d65ed5422710ccb7d9bc5ce0","cell":[[35,76],[17,74]]}
+}

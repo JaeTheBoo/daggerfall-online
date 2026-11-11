@@ -1,5 +1,242 @@
 {
  "bodies": {
+  "boy": {
+   "anims": {
+    "beg": {
+     "cell": [
+      61,
+      56
+     ],
+     "frames": 1,
+     "root": [
+      30,
+      54
+     ]
+    },
+    "carry": {
+     "cell": [
+      43,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      21,
+      76
+     ]
+    },
+    "charm": {
+     "cell": [
+      51,
+      53
+     ],
+     "frames": 4,
+     "root": [
+      25,
+      50
+     ]
+    },
+    "dance": {
+     "cell": [
+      63,
+      87
+     ],
+     "frames": 6,
+     "root": [
+      31,
+      85
+     ]
+    },
+    "drink": {
+     "cell": [
+      39,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      19,
+      76
+     ]
+    },
+    "gesture": {
+     "cell": [
+      59,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      29,
+      76
+     ]
+    },
+    "hold": {
+     "cell": [
+      39,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      19,
+      76
+     ]
+    },
+    "horseidle": {
+     "cell": [
+      47,
+      71
+     ],
+     "frames": 1,
+     "root": [
+      23,
+      105
+     ]
+    },
+    "idle": {
+     "cell": [
+      43,
+      76
+     ],
+     "frames": 1,
+     "root": [
+      21,
+      74
+     ]
+    },
+    "juggle": {
+     "cell": [
+      41,
+      77
+     ],
+     "frames": 6,
+     "root": [
+      20,
+      76
+     ]
+    },
+    "kneel": {
+     "cell": [
+      53,
+      58
+     ],
+     "frames": 1,
+     "root": [
+      26,
+      56
+     ]
+    },
+    "lean_cane": {
+     "cell": [
+      37,
+      76
+     ],
+     "frames": 1,
+     "root": [
+      18,
+      75
+     ]
+    },
+    "play_flute": {
+     "cell": [
+      47,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      23,
+      76
+     ]
+    },
+    "play_lute": {
+     "cell": [
+      53,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      26,
+      76
+     ]
+    },
+    "play_recorder": {
+     "cell": [
+      35,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      17,
+      76
+     ]
+    },
+    "play_tambourine": {
+     "cell": [
+      43,
+      78
+     ],
+     "frames": 4,
+     "root": [
+      21,
+      76
+     ]
+    },
+    "pray": {
+     "cell": [
+      31,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      15,
+      76
+     ]
+    },
+    "smith": {
+     "cell": [
+      43,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      21,
+      75
+     ]
+    },
+    "sweep": {
+     "cell": [
+      35,
+      76
+     ],
+     "frames": 4,
+     "root": [
+      17,
+      74
+     ]
+    }
+   },
+   "cells": {},
+   "layers": {
+    "body": [
+     "idle",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
+    ]
+   }
+  },
   "female": {
    "anims": {
     "attack_axe": {
@@ -9392,6 +9629,243 @@
      "bow",
      "death",
      "fallen"
+    ]
+   }
+  },
+  "girl": {
+   "anims": {
+    "beg": {
+     "cell": [
+      59,
+      57
+     ],
+     "frames": 1,
+     "root": [
+      29,
+      55
+     ]
+    },
+    "carry": {
+     "cell": [
+      41,
+      78
+     ],
+     "frames": 1,
+     "root": [
+      20,
+      77
+     ]
+    },
+    "charm": {
+     "cell": [
+      49,
+      54
+     ],
+     "frames": 4,
+     "root": [
+      24,
+      51
+     ]
+    },
+    "dance": {
+     "cell": [
+      61,
+      85
+     ],
+     "frames": 6,
+     "root": [
+      30,
+      83
+     ]
+    },
+    "drink": {
+     "cell": [
+      39,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      19,
+      76
+     ]
+    },
+    "gesture": {
+     "cell": [
+      57,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      28,
+      76
+     ]
+    },
+    "hold": {
+     "cell": [
+      37,
+      78
+     ],
+     "frames": 1,
+     "root": [
+      18,
+      77
+     ]
+    },
+    "horseidle": {
+     "cell": [
+      47,
+      71
+     ],
+     "frames": 1,
+     "root": [
+      23,
+      105
+     ]
+    },
+    "idle": {
+     "cell": [
+      43,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      21,
+      75
+     ]
+    },
+    "juggle": {
+     "cell": [
+      39,
+      77
+     ],
+     "frames": 6,
+     "root": [
+      19,
+      76
+     ]
+    },
+    "kneel": {
+     "cell": [
+      53,
+      58
+     ],
+     "frames": 1,
+     "root": [
+      26,
+      56
+     ]
+    },
+    "lean_cane": {
+     "cell": [
+      35,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      17,
+      76
+     ]
+    },
+    "play_flute": {
+     "cell": [
+      47,
+      78
+     ],
+     "frames": 4,
+     "root": [
+      23,
+      77
+     ]
+    },
+    "play_lute": {
+     "cell": [
+      51,
+      78
+     ],
+     "frames": 4,
+     "root": [
+      25,
+      77
+     ]
+    },
+    "play_recorder": {
+     "cell": [
+      35,
+      78
+     ],
+     "frames": 4,
+     "root": [
+      17,
+      77
+     ]
+    },
+    "play_tambourine": {
+     "cell": [
+      43,
+      79
+     ],
+     "frames": 4,
+     "root": [
+      21,
+      77
+     ]
+    },
+    "pray": {
+     "cell": [
+      31,
+      78
+     ],
+     "frames": 1,
+     "root": [
+      15,
+      77
+     ]
+    },
+    "smith": {
+     "cell": [
+      43,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      21,
+      75
+     ]
+    },
+    "sweep": {
+     "cell": [
+      35,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      17,
+      75
+     ]
+    }
+   },
+   "cells": {},
+   "layers": {
+    "body": [
+     "idle",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ]
    }
   },
