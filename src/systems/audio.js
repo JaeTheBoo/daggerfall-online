@@ -62,6 +62,8 @@ export function releaseNodes(...nodes) {
 }
 /** The panning model every positional source takes (see AudioEngine._panner). */
 export const PANNING_MODEL = 'HRTF';
+/** The most one-shot panners kept for the next one-shot (AudioEngine._panKeep): the real voices, and those fading. */
+export const PANNERS_KEPT = 48;
 /** AUDIT GATHER-FEEL F7: how long a voice taken back (play3dVoice's `stop`) takes to fade to nothing (s) - a stop at its
  *  level pops. */
 export const VOICE_FADE_S = 0.08;
@@ -667,8 +669,16 @@ export class AudioEngine {
       done = true; v.ended = true;   // its voice free: the next take's sweep lets it go
       releaseNodes(src, gain, pan);
       onEnd?.();
+      if (pan) this._panKeep(pan);
     };
     return v;
+  }
+  /** A one-shot's panner kept for the next (_panner), once its chain is let go: PANNERS_KEPT at most, of this context
+   *  alone, and never one a far shot still moves with the ear (setListener places it until its clip has run out). */
+  _panKeep(pan) {
+    if (this._panCtx !== this.ctx) { this._panCtx = this.ctx; this._panFree = []; }
+    if (this._panFree.length >= PANNERS_KEPT || pan.context !== this.ctx || this._far?.some((f) => f.pan === pan)) return;
+    this._panFree.push(pan);
   }
 
   /** AUDIT 58 - THE ID DOOR. SoundReader.GetSoundIndex (SoundReader.cs
@@ -1079,7 +1089,10 @@ export class AudioEngine {
    *  exactly like one ahead. Unity's own stereo panner has no front/back cue either - this is the port going past
    *  DFU on purpose, at the player's ask; the left/right law is DFU's (a source on the right plays on the right). */
   _panner(pos, { refDistance = 1, maxDistance = 500, distanceModel = 'inverse', rolloffFactor = 1 } = {}) {
-    const pan = this.ctx.createPanner();
+    // a one-shot's panner, let go at its end, is taken again: making one builds its HRTF kernels, a third of a
+    // millisecond a step in a crowd; a kept one holds them, and every value a source reads of it is set below
+    const kept = this._panCtx === this.ctx ? this._panFree.pop() : undefined;
+    const pan = kept ?? this.ctx.createPanner();
     pan.panningModel = PANNING_MODEL;
     pan.distanceModel = distanceModel;
     pan.refDistance = refDistance;

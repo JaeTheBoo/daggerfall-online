@@ -196,7 +196,12 @@ function figureLayer(art) {
   function place(r, s, feet, right, mode, grow = 1, keys = null) {
     const up = art.ensure(s, keys);
     const g = grow > 1 ? grow : 1;
-    if (up) {
+    // the answer it stood as, on the upload it stood on, at the same grow and form: everything below would be written
+    // as it was written the frame before - a crowd standing in its sets asked each one's offset and size again a frame
+    const form = mode?.riding ? 'rider' : mode?.transformed ? 'beast' : 'walker';
+    const stands = STAND_KEPT.on && !!r.batch && r.stood === s && r.stoodOn === up && r.g === g && r.form === form;
+    if (up && !stands) {
+      r.stood = s; r.stoodOn = up;
       const xml = spriteOffset(s.archive, s.record);
       const own = spriteSize(up.w, up.h, mode, xml.scale);
       const size = g > 1 ? { w: own.w * g, h: own.h * g } : own;
@@ -506,6 +511,8 @@ export function viewerLayered() {
   try { return !!modSetting('eye-of-the-beholder', 'Enabled') && (modSetting('eye-of-the-beholder', 'Graphics.LayeredGear') ?? 0) > 0; } catch { return false; }   // not vendored: no sprite body
 }
 
+/** The figures' switch: `on` false stands every figure anew each frame (a measuring page's off arm, a test's oracle). */
+export const STAND_KEPT = { on: true };
 /** ATTACK-WARM: the most walker frames waiting to be composed - a crowd's arrival asks no more. */
 export const WARM_QUEUE_MAX = 960;
 
