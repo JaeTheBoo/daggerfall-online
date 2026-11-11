@@ -288,6 +288,67 @@ export function getWorldClimateSettings(worldClimate) {
   return s;
 }
 
+// THE PARTS FEW READ. A record's doors, its unknown bytes and its three block lists were half of what the game's
+// locations weigh, and a session keeps every location. Each is read off the file's own bytes when first asked for
+// and is a plain member from then, exactly as the reader made it before; an assignment takes its place the same way.
+// Where a part is read from is kept on its record out of every listing, copy and comparison.
+const SRC = Symbol('bytes');
+const AT = Symbol('at');
+const plain = (value) => ({ value, writable: true, enumerable: true, configurable: true });
+/** @param {any} o @param {string} name @param {any} value */
+function settle(o, name, value) {
+  try {
+    Object.defineProperty(o, name, plain(value));
+  } catch {
+    // a frozen record: read again at the next ask
+  }
+  return value;
+}
+/** @param {string} name @param {(bytes: Uint8Array, at: number, o: any) => any} read */
+const lazy = (name, read) => ({
+  enumerable: true,
+  configurable: true,
+  /** @this {any} */ get() { return settle(this, name, read(this[SRC], this[AT], this)); },
+  /** @this {any} */ set(v) { settle(this, name, v); },
+});
+/** @param {any} o @param {Uint8Array} bytes @param {number} at */
+const readFrom = (o, bytes, at) => Object.defineProperties(o, { [SRC]: { value: bytes }, [AT]: { value: at } });
+const u32s = (/** @type {Uint8Array} */ b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
+
+/** A record element's doors, `at` its first. */
+const DOORS = lazy('doors', (bytes, at, element) => {
+  const v = u32s(bytes);
+  const doors = new Array(element.doorCount);
+  for (let door = 0, pos = at; door < doors.length; door++, pos += 6) {
+    doors[door] = {
+      buildingDataIndex: v.getUint16(pos, true),
+      nullValue: bytes[pos + 2],
+      mask: bytes[pos + 3],
+      unknown1: bytes[pos + 4],
+      unknown2: bytes[pos + 5],
+    };
+  }
+  return doors;
+});
+/** The building list header's unknown bytes, `at` their first. */
+const EXTERIOR_UNKNOWN1 = lazy('unknown1', (bytes, at) => bytes.slice(at, at + 5));
+/** ExteriorData's parts, `at` its map id: unknown2 at +10, the three block lists of 64 from +17, unknown4 at +209 and
+ *  unknown5's 22 numbers from +252. */
+const EXT_BLOCKS = 17;
+const EXT_UNKNOWN2 = lazy('unknown2', (bytes, at) => bytes.slice(at + 10, at + 14));
+const EXT_BLOCK_INDEX = lazy('blockIndex', (bytes, at) => bytes.slice(at + EXT_BLOCKS, at + EXT_BLOCKS + 64));
+const EXT_BLOCK_NUMBER = lazy('blockNumber', (bytes, at) => bytes.slice(at + EXT_BLOCKS + 64, at + EXT_BLOCKS + 128));
+const EXT_BLOCK_CHARACTER = lazy('blockCharacter', (bytes, at) => bytes.slice(at + EXT_BLOCKS + 128, at + EXT_BLOCKS + 192));
+const EXT_UNKNOWN4 = lazy('unknown4', (bytes, at) => bytes.slice(at + 209, at + 243));
+const EXT_UNKNOWN5 = lazy('unknown5', (bytes, at) => {
+  const v = u32s(bytes);
+  const out = new Array(22);
+  for (let i = 0; i < 22; i++) out[i] = v.getUint32(at + 252 + i * 4, true);
+  return out;
+});
+/** A dungeon header's unknown bytes, `at` their first. */
+const DUNGEON_UNKNOWN3 = lazy('unknown3', (bytes, at) => bytes.slice(at, at + 5));
+
 export class MapsFile {
   constructor() {
     this._bsa = null;
@@ -691,12 +752,11 @@ export class MapsFile {
         politic: 0,
         climate: null,
         mapTableData: null,
+        // its unknown1, buildings and exteriorData join it in that order as they are read (_readMapPItem): a member
+        // made here and turned into one read on asking would cost the record its fast shape
         exterior: {
           recordElement: null,
           buildingCount: 0,
-          unknown1: null,
-          buildings: null,
-          exteriorData: null,
         },
         dungeon: { recordElement: null, header: null, blocks: null },
       };
@@ -740,7 +800,7 @@ export class MapsFile {
 
     // BuildingListHeader.
     dfLocation.exterior.buildingCount = v.getUint16(r.pos, true);
-    dfLocation.exterior.unknown1 = bytes.slice(r.pos + 2, r.pos + 7);
+    Object.defineProperty(readFrom(dfLocation.exterior, bytes, r.pos + 2), 'unknown1', EXTERIOR_UNKNOWN1);
     r.pos += 7;
 
     // BuildingData, the same shape as the RMB FLD entries.
@@ -754,40 +814,40 @@ export class MapsFile {
     // ExteriorData.
     const ext = {};
     ext.anotherName = this._readCStringSkip(bytes, r, 32);
+    const at = r.pos; // the parts few read are found from here (EXT_BLOCKS and its neighbours, above)
+    readFrom(ext, bytes, at);
     ext.mapId = v.getInt32(r.pos, true);
     ext.locationId = v.getUint32(r.pos + 4, true);
     ext.width = bytes[r.pos + 8];
     ext.height = bytes[r.pos + 9];
-    ext.unknown2 = bytes.slice(r.pos + 10, r.pos + 14);
+    Object.defineProperty(ext, 'unknown2', EXT_UNKNOWN2);
     ext.letter1ForRMBName = bytes[r.pos + 14];
     ext.portTownAndUnknown = bytes[r.pos + 15];
     ext.unknown3 = bytes[r.pos + 16];
     r.pos += 17;
-    ext.blockIndex = bytes.slice(r.pos, r.pos + 64);
-    ext.blockNumber = bytes.slice(r.pos + 64, r.pos + 128);
-    ext.blockCharacter = bytes.slice(r.pos + 128, r.pos + 192);
+    Object.defineProperty(ext, 'blockIndex', EXT_BLOCK_INDEX);
+    Object.defineProperty(ext, 'blockNumber', EXT_BLOCK_NUMBER);
+    Object.defineProperty(ext, 'blockCharacter', EXT_BLOCK_CHARACTER);
     r.pos += 192;
-    ext.unknown4 = bytes.slice(r.pos, r.pos + 34);
+    Object.defineProperty(ext, 'unknown4', EXT_UNKNOWN4);
     r.pos += 34 + 8 + 1; // unknown4 + nullValue1 (u64) + nullValue2 (byte)
-    ext.unknown5 = new Array(22);
-    for (let i = 0; i < 22; i++) {
-      ext.unknown5[i] = v.getUint32(r.pos, true);
-      r.pos += 4;
-    }
+    Object.defineProperty(ext, 'unknown5', EXT_UNKNOWN5);
+    r.pos += 22 * 4;
     r.pos += 40; // nullValue3
     ext.unknown6 = v.getUint32(r.pos, true);
     r.pos += 4;
     dfLocation.exterior.exteriorData = ext;
 
-    // Resolve block names.
+    // Resolve block names, off the bytes: asking the record for its lists would read all three for every location.
     const totalBlocks = ext.width * ext.height;
     ext.blockNames = new Array(totalBlocks);
+    const lists = at + EXT_BLOCKS;
     for (let i = 0; i < totalBlocks; i++) {
       ext.blockNames[i] = this.resolveRmbBlockName(
         dfLocation,
-        ext.blockIndex[i],
-        ext.blockNumber[i],
-        ext.blockCharacter[i]
+        i < 64 ? bytes[lists + i] : undefined,
+        i < 64 ? bytes[lists + 64 + i] : undefined,
+        i < 64 ? bytes[lists + 128 + i] : undefined
       );
     }
   }
@@ -796,17 +856,8 @@ export class MapsFile {
   _readLocationRecordElement(bytes, v, r) {
     const doorCount = v.getUint32(r.pos, true);
     r.pos += 4;
-    const doors = new Array(doorCount);
-    for (let door = 0; door < doorCount; door++) {
-      doors[door] = {
-        buildingDataIndex: v.getUint16(r.pos, true),
-        nullValue: bytes[r.pos + 2],
-        mask: bytes[r.pos + 3],
-        unknown1: bytes[r.pos + 4],
-        unknown2: bytes[r.pos + 5],
-      };
-      r.pos += 6;
-    }
+    const element = Object.defineProperty(readFrom({ doorCount }, bytes, r.pos), 'doors', DOORS);
+    r.pos += doorCount * 6;
 
     const header = {
       alwaysOne1: v.getUint32(r.pos, true),
@@ -831,7 +882,8 @@ export class MapsFile {
     header.locationName = this._readCStringSkip(bytes, r, 32);
     r.pos += 9;
 
-    return { doorCount, doors, header };
+    element.header = header;
+    return element;
   }
 
   _readMapDItem(region, dfLocation) {
@@ -870,8 +922,8 @@ export class MapsFile {
       unknown1: v.getUint32(r.pos + 2, true),
       unknown2: v.getUint32(r.pos + 6, true),
       blockCount: v.getUint16(r.pos + 10, true),
-      unknown3: bytes.slice(r.pos + 12, r.pos + 17),
     };
+    Object.defineProperty(readFrom(header, bytes, r.pos + 12), 'unknown3', DUNGEON_UNKNOWN3);
     r.pos += 17;
     dfLocation.dungeon.header = header;
 
