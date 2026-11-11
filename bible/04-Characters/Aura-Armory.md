@@ -29,9 +29,10 @@ wears them from the account card and the profile's character slots, and sees the
   upload. Pieces add light, test depth without writing it, and take fog. Their light is cut to the auras' levels
   through the ordered dither (`src/render/auraPixel.js`), never snapped to texels: a piece is a hand's breadth of fine
   work, and blocked it was noise.
-- **A forge-drawn class sprite** (`poseFromForgeBody`). The sprite forge wrote where each of the seventeen points stands
-  in every frame it drew (`src/systems/studioArt/forgePoints-<body>.json`, from `tools/sprite-forge/forgepoints.py`).
-  A peer drawn as one of its class sprites is posed as a body, not a card: a swing, a crouch and a fall included.
+- **A forge-drawn sprite** (`poseFromForgeBody`). The sprite forge wrote where each of the seventeen points stands in
+  every frame it drew (`src/systems/studioArt/forgePoints-<body>.json`, from `tools/sprite-forge/forgepoints.py`). My
+  own sprite in the forge's dress, a walker in it and a peer drawn as a class sprite are posed as a body, not a card:
+  a swing, a crouch and a fall included.
   `src/render/forgeBody.js` undoes the forge eye's 8° tilt and the view's turn, and a mirrored picture swaps its sides.
   The body is turned by the yaw its card portrays (`auraCardYaw`), so every point lands on its own pixel in all eight
   orientations. Its chest's face stands on the painted chest. Where the picture shows the back, the Eternal Sigil's
@@ -42,7 +43,9 @@ wears them from the account card and the profile's character slots, and sees the
   along the eye's line. It is drawn only where the body there stands no more than 9 cm nearer the eye
   (`src/render/bodyDepth.js`), which is the forge's own law for a hidden point. So a piece on the far arm hides behind
   the torso, and cloth made round a bare body lies over armour. Its cape hangs from the bones the forge drew
-  (`auraForgeBones`) at the painted feet (`auraForgeAcross`), and its wings root on the back itself.
+  (`auraForgeBones`) at the painted feet (`auraForgeAcross`), and its wings root on the back itself. The Holo Shadow
+  Cloak passes 2 cm outside an arm that swings out through it (`CLOAK_ARM`): a side view's arm held back is under the
+  cloth. An arm already under it, or out through the opening, moves nothing.
 - **The card law.** On any other sprite every point is lifted toward the eye, so pieces lie on the card's near side.
   A sprite's forearm and an arm hidden behind the body draw nothing. Seen from behind under a cloak, pieces draw
   before the cloth so it lies over them.
@@ -93,6 +96,9 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 - `src/systems/studioArt/forgePoints.js`, `test/render/forgepose.test.js` - a forge-drawn class sprite's points
 - `src/render/forgeBody.js`, `src/render/bodyDepth.js`, `test/render/forgealign.test.js`,
   `test/render/bodydepth.test.js` - a forge-drawn body in every orientation, and what its painted depth hides
+- `src/player/eyeOfTheBeholder/eotbBody.js` (`figure.forge`), `src/net/peer/peerRiders.js` (`forgePoseOf`) - my own
+  sprite and a walker in the forge's dress, read as forge bodies
+- `test/net/shadowcloak.test.js` - the cloak over the arms
 - `tools/armoryProbe.mjs`, `tools/armorySpriteProbe.mjs` - the pieces on a real GPU; the second on Layered Gearing in
   all eight views (`SETS=1`, `ANIM=Move:2` for a walk's frame), the arms and the chest read against the picture
 - `test/server/armory_service.test.js`, `test/net/armorylive.test.js` - the service and the live room

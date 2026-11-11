@@ -313,6 +313,11 @@ export const CLOAK_HEM_Y = Object.freeze({ back: 0.1, edge: 0.26 });
  *  (m) at the hem. The mesh's steps round and up. */
 export const CLOAK_SQUASH = Object.freeze({ shoulder: 0.32, hem: 0.1, hood: 0.1 });
 export const CLOAK_FOLD_M = 0.022;
+/** How the cloth passes over an arm that swings out through it (m): how far outside the arm's line it is pushed to (the
+ *  depth test's slack covers the arm's own girth past that), the most it is pushed, how far along the cloth a push
+ *  spreads, the hand past the wrist, and how far past the opening's edge (turns) an arm still counts as under the
+ *  cloth. An arm already under the cloth moves nothing. */
+export const CLOAK_ARM = Object.freeze({ r: 0.02, most: 0.25, spread: 0.14, hand: 0.12, open: 0.03 });
 export const CLOAK_ROUND = 48;
 export const CLOAK_ROWS = 48;
 /** Its opening at the front, half its width in turns: at the hem and at the chest - closing from there to the clasp,
@@ -2228,6 +2233,30 @@ float cloakKneePush(vec3 k, float u, float r, float y) {
   if (kr < 1e-4) return 0.0;
   return min(0.2, max(0.0, kr + 0.07 - r)) * smoothstep(0.75, 0.97, dot(vec2(sin(u * CLOAK_TAU), cos(u * CLOAK_TAU)), k.xz / kr)) * exp(-cloakSq(y - k.y) / 0.04);   // never more than a hand's tent
 }
+// A LIMB under the cloth, from a to c (the body's frame): how far the cloth at v, facing out along b, is pushed to pass
+// over it. None where the limb leaves through the opening: an arm held out in front is out of the cloak, not under it
+float cloakLimbPush(vec3 a, vec3 c, vec3 v, vec2 b) {
+  vec3 ac = c - a;
+  vec3 p = a + ac * clamp(dot(v - a, ac) / max(dot(ac, ac), 1e-6), 0.0, 1.0), off = p - v;
+  float reach = dot(off.xz, b), aside = max(0.0, dot(off, off) - reach * reach);
+  vec2 ax = p.xz - uCapeS.xz * (1.0 - 0.5 * cloakHangOf(p.y));
+  float open = cloakOpenHalf(p.y) + ${g3(CLOAK_ARM.open)}, turn = abs(atan(ax.x, ax.y)) / CLOAK_TAU;
+  return clamp(reach + ${g3(CLOAK_ARM.r)}, 0.0, ${g3(CLOAK_ARM.most)}) * exp(-aside / ${g3(CLOAK_ARM.spread * CLOAK_ARM.spread)}) * smoothstep(open, open + 0.04, turn);
+}
+// THE ARMS under it (\`uArms\`: each side's shoulder, elbow and wrist, a zero shoulder for none), the hand past the
+// wrist: the cloth hangs over one that swings out through it, fading to nothing at the shoulders (no shelf there, and
+// the hood wraps no arm)
+float cloakArmsPush(vec3 v, vec2 b, float y) {
+  float push = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec3 s = uArms[i * 3], e = uArms[i * 3 + 1], w = uArms[i * 3 + 2];
+    if (s.y <= 0.0) continue;
+    vec3 fore = w - e;
+    vec3 hand = w + fore * (${g3(CLOAK_ARM.hand)} / max(length(fore), 1e-3));
+    push = max(push, max(cloakLimbPush(s, e, v, b), cloakLimbPush(e, hand, v, b)));
+  }
+  return push * (1.0 - smoothstep(${g3(CLOAK_SHOULDER_Y - 0.25)}, ${g3(CLOAK_SHOULDER_Y)}, y));
+}
 vec3 cloakPoint(vec2 q, float t) {
   float u = q.x, y = q.y * uFlameH, rip = cloakRipOf(), h = cloakHangOf(y);
   float ut = u + cloakTwistAt(y);   // lagging a turn
@@ -2261,6 +2290,9 @@ vec3 cloakPoint(vec2 q, float t) {
   if (along < keep) d += cloakBearing(ut) * (keep - along);
   // the knees, where a stride carries one past the cloth
   d += cloakBearing(ut) * (cloakKneePush(uKneeL, ut, r, py) + cloakKneePush(uKneeR, ut, r, py));
+  // and the arms, where a swing carries one past it
+  vec2 bb = vec2(sin(ut * CLOAK_TAU), cos(ut * CLOAK_TAU));
+  d += cloakBearing(ut) * cloakArmsPush(vec3(dot(d, vec2(cos(uYaw), -sin(uYaw))), py, dot(d, cloakFwd())), bb, y);
   return uAt + vec3(d.x, py + rip * 0.2 * q.y, d.y);
 }
 // emblem k's life (s): CLOAK_EMBLEM_LIFE[k mod 3]
@@ -3248,6 +3280,7 @@ uniform vec4 uSwing;    // SHADOW-CLOAK: the swing (auraMotionStep) - its trail 
 uniform vec4 uCapeS;    // SHADOW-CLOAK: the shoulders' middle in the body's frame (x right, y up, z forward, m about the feet) - the pose it hangs from - and (w) its scale across them
 uniform vec4 uCapeH;    // SHADOW-CLOAK: the head's middle in the same frame, and (w) its turn from the body's (rad)
 uniform vec3 uKneeL, uKneeR;   // SHADOW-CLOAK: the knees, in the same frame
+uniform vec3 uArms[6];   // the cloak's: each arm's shoulder, elbow and wrist, the left's then the right's, in the same frame (a zero shoulder: no arm)
 uniform vec3 uTorsoU, uTorsoF;   // SERAPH-WINGS: the torso's up (along its spine) and forward (out of its chest) in the same frame (auraCapePose) - the back the wings grow from
 uniform float uWingBack;   // WINGS-FIT: how much further back the wings root (m) - a sprite's flat card (WING_SPRITE_BACK), else 0
 uniform vec4 uWarren[${WARREN_BUNNIES}];   // WIKIMAID: each rabbit - its angle, its feet's height, its stretch, its facing times how far it has come up (warrenBunniesInto, farthest first)
@@ -3659,7 +3692,7 @@ export const AURA_CARDS = Math.max(...Object.values(AURA_LOOK).map((l) => l.glyp
  *  up, z forward, m about the feet): the shoulders' middle (w its scale across them - 1 at rest), the head's middle (w
  *  its turn from the body's, rad), and no knee to press it (at the feet's own axis, nowhere). A wearer with no posed
  *  body hangs it from this. */
-export const CLOAK_REST_POSE = Object.freeze({ shoulders: Float32Array.of(0, CLOAK_SHOULDER_Y, 0, 1), head: Float32Array.of(0, CLOAK_HOOD_Y, 0, 0), kneeL: new Float32Array(3), kneeR: new Float32Array(3), torso: Float32Array.of(0, 1, 0, 0, 0, 1), wingBack: 0 });   // SERAPH-WINGS: the torso upright and facing forward; WINGS-FIT: the wings at the back itself
+export const CLOAK_REST_POSE = Object.freeze({ shoulders: Float32Array.of(0, CLOAK_SHOULDER_Y, 0, 1), head: Float32Array.of(0, CLOAK_HOOD_Y, 0, 0), kneeL: new Float32Array(3), kneeR: new Float32Array(3), arms: new Float32Array(18), torso: Float32Array.of(0, 1, 0, 0, 0, 1), wingBack: 0 });   // SERAPH-WINGS: the torso upright and facing forward; WINGS-FIT: the wings at the back itself
 /** CAPE-CARD: the rest pose on a flat card with no figure to read (a paperdoll, a class sprite, a sprite rider -
  *  auraSpritePosed): the wings and the Eternal cape stand WING_SPRITE_BACK behind the card, WINGS-FIT's law (AUDIT
  *  CAPE-CARD D4: the Holo Shadow Cloak wraps the body and reads no `uWingBack`). Shared, as the rest pose is: never
@@ -3668,7 +3701,7 @@ export const CLOAK_CARD_POSE = Object.freeze({ ...CLOAK_REST_POSE, wingBack: WIN
 const posedOwn = (p) => (p && p !== CLOAK_REST_POSE && p !== CLOAK_CARD_POSE ? p : null);   // a wearer's own pose, to write into - never a shared one
 /** SHADOW-CLOAK: THE BONES IT HANGS FROM - the retail third-person skeleton's (base_anim.nif and its kin, lowercase as
  *  the skeleton's byName keeps them): the shoulder joints, the neck and the head, the knees. */
-export const CLOAK_BONES = Object.freeze(['bip01 l upperarm', 'bip01 r upperarm', 'bip01 neck', 'bip01 head', 'bip01 l calf', 'bip01 r calf', 'bip01 spine2']);   // SERAPH-WINGS: and the upper spine, the back's own up
+export const CLOAK_BONES = Object.freeze(['bip01 l upperarm', 'bip01 r upperarm', 'bip01 neck', 'bip01 head', 'bip01 l calf', 'bip01 r calf', 'bip01 spine2', 'bip01 l forearm', 'bip01 r forearm', 'bip01 l hand', 'bip01 r hand']);   // SERAPH-WINGS: and the upper spine, the back's own up
 /** The rest shoulders' half-width its measures assume (m) - a broader or narrower body scales the cloth across, within
  *  CLOAK_ACROSS - and how far past the head's own joint (the top of the neck) its middle is, along the neck (m). */
 export const CLOAK_SHOULDER_HALF = 0.2;
@@ -3690,10 +3723,20 @@ export function auraCapePose(bones, out = null) {
   Hd[0] = H[0] + (ux / ul) * CLOAK_HEAD_ABOVE; Hd[1] = Math.max(H[1] + (uy / ul) * CLOAK_HEAD_ABOVE, S[1] + 0.18); Hd[2] = H[2] + (uz / ul) * CLOAK_HEAD_ABOVE; Hd[3] = 0;   // the head a neck over the shoulders at least (AUDIT 2: nearer, the collar folds over itself)
   o.kneeL.set(bones['bip01 l calf'] ?? [0, 0, 0]);
   o.kneeR.set(bones['bip01 r calf'] ?? [0, 0, 0]);
+  cloakArms(o.arms ?? (o.arms = new Float32Array(18)), L, bones['bip01 l forearm'], bones['bip01 l hand'], R, bones['bip01 r forearm'], bones['bip01 r hand']);
   auraTorso(L, R, bones['bip01 spine2'] ?? null, N ?? null, H, o.torso ?? (o.torso = new Float32Array(6)));
   o.sunk = bones.sunk === true;   // AUDIT 3: a sprite sunk to its neck (auraSpriteBones) - folded, closed
   o.wingBack = Number.isFinite(bones.wingBack) ? bones.wingBack : 0;   // WINGS-FIT: a sprite's flat card - the wings rooted further back (auraSpriteBones)
   return o;
+}
+/** The cloak's arms: each side's shoulder, elbow and wrist into `out` (18 floats, the left's then the right's), an arm with a
+ *  joint missing all zero: the cloth passes over no arm there. Pure but for `out`. */
+function cloakArms(out, ...joints) {
+  for (let side = 0; side < 2; side++) {
+    const [s, e, w] = joints.slice(side * 3, side * 3 + 3), at = side * 9;
+    if (s && e && w) { out.set(s, at); out.set(e, at + 3); out.set(w, at + 6); } else out.fill(0, at, at + 9);
+  }
+  return out;
 }
 /** SERAPH-WINGS: THE TORSO'S OWN AXES, written into `out` [up, forward] - up the spine (the upper spine to the neck, or
  *  the neck to the head without it), across from the left shoulder to the right, and forward out of the chest square to
@@ -3756,6 +3799,7 @@ export function auraForgeBones(src, rays = null) {
   return {
     'bip01 l upperarm': at(5, 6), 'bip01 r upperarm': at(6, 5), 'bip01 neck': neck, 'bip01 head': at(0),
     'bip01 spine2': spine, 'bip01 l calf': at(13, 14), 'bip01 r calf': at(14, 13), sunk: false,
+    'bip01 l forearm': at(7, 8), 'bip01 r forearm': at(8, 7), 'bip01 l hand': at(9, 10), 'bip01 r hand': at(10, 9),
     wingBack: 0,   // rooted on the back itself: its painted depth hides what stands behind the body (bodyDepth.js)
   };
 }
@@ -3841,7 +3885,7 @@ export function auraCapeStep(w, posed, crouch = 1) {
   const card = posed?.card === true;   // CAPE-CARD: a flat card with no figure - behind it
   if (k >= 1 && !lift) { w.cape = card ? CLOAK_CARD_POSE : CLOAK_REST_POSE; return w; }
   const c = posedOwn(w.cape) ?? { shoulders: new Float32Array(4), head: new Float32Array(4), kneeL: new Float32Array(3), kneeR: new Float32Array(3), torso: new Float32Array(6) };
-  c.shoulders.fill(0); c.shoulders[1] = CLOAK_SHOULDER_Y * k + lift; c.shoulders[3] = 1; c.head.fill(0); c.head[1] = CLOAK_HOOD_Y * k + lift; c.kneeL.fill(0); c.kneeR.fill(0); c.sunk = false; c.wingBack = card ? WING_SPRITE_BACK : 0;   // AUDIT 4: a reused pose never stays sunk (a swim, then a ride: the wings stayed closed); WINGS-FIT: nor rooted back for a sprite no longer drawn; CAPE-CARD: a card's, behind it
+  c.shoulders.fill(0); c.shoulders[1] = CLOAK_SHOULDER_Y * k + lift; c.shoulders[3] = 1; c.head.fill(0); c.head[1] = CLOAK_HOOD_Y * k + lift; (c.arms ?? (c.arms = new Float32Array(18))).fill(0); c.kneeL.fill(0); c.kneeR.fill(0); c.sunk = false; c.wingBack = card ? WING_SPRITE_BACK : 0;   // AUDIT 4: a reused pose never stays sunk (a swim, then a ride: the wings stayed closed); WINGS-FIT: nor rooted back for a sprite no longer drawn; CAPE-CARD: a card's, behind it
   (c.torso ?? (c.torso = new Float32Array(6))).set(CLOAK_REST_POSE.torso);
   w.cape = c;
   return w;
@@ -3931,7 +3975,7 @@ export function auraBeastStep(w, beast, t) {
 /** AURA-SPLIT (#1143, bible/07-Rendering/Performance-Priority.md): every look's kind, once each. */
 export const AURA_KINDS = Object.freeze([...new Set(Object.values(AURA_LOOK).map((l) => l.kind))]);
 /** AURA-SPLIT: the uniforms a look's program is handed (`uAura` is its constant, not one of them). */
-const AURA_UNIFORMS = Object.freeze(['uVP', 'uKind', 'uAt', 'uGroundR', 'uRingR', 'uFlameH', 'uLift', 'uTime', 'uSeed', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uCamPos', 'uFocus', 'uJungleHaze', 'uYaw', 'uSide', 'uTorn', 'uSwing', 'uCapeS', 'uCapeH', 'uKneeL', 'uKneeR', 'uTorsoU', 'uTorsoF', 'uWingBack', 'uResLit', 'uResCap', 'uWarren', 'uWarrenPrint', 'uSage', 'uSageLook', 'uPixel', ...BODY_DEPTH_UNIFORMS]);   // and the pixel law's switch, and what a forge picture's body hides
+const AURA_UNIFORMS = Object.freeze(['uVP', 'uKind', 'uAt', 'uGroundR', 'uRingR', 'uFlameH', 'uLift', 'uTime', 'uSeed', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uCamPos', 'uFocus', 'uJungleHaze', 'uYaw', 'uSide', 'uTorn', 'uSwing', 'uCapeS', 'uCapeH', 'uKneeL', 'uKneeR', 'uArms', 'uTorsoU', 'uTorsoF', 'uWingBack', 'uResLit', 'uResCap', 'uWarren', 'uWarrenPrint', 'uSage', 'uSageLook', 'uPixel', ...BODY_DEPTH_UNIFORMS]);   // and the pixel law's switch, and what a forge picture's body hides
 const _lookPrograms = new Map();
 /** AURA-SPLIT (#1143): ONE PROGRAM A LOOK - AURA_VS and AURA_FS with `uAura` declared a constant, so the compiler drops
  *  every other look's code. The whole source (every look, 81 KB of fragment shader) compiled 8.5-11 s on D3D11; a look
@@ -4094,6 +4138,7 @@ export class AuraRingRenderer {
         gl.uniform4f(U.uSwing, sw[0], sw[1], sw[2], sw[3]);
         gl.uniform4fv(U.uCapeS, pose.shoulders); gl.uniform4fv(U.uCapeH, pose.head);
         gl.uniform3fv(U.uKneeL, pose.kneeL); gl.uniform3fv(U.uKneeR, pose.kneeR);
+        gl.uniform3fv(U.uArms, pose.arms ?? CLOAK_REST_POSE.arms);   // the arms the cloth passes over
         const torso = pose.torso ?? CLOAK_REST_POSE.torso;   // SERAPH-WINGS: the back the wings grow from
         gl.uniform3f(U.uTorsoU, torso[0], torso[1], torso[2]); gl.uniform3f(U.uTorsoF, torso[3], torso[4], torso[5]);
         gl.uniform1f(U.uWingBack, Number.isFinite(pose.wingBack) ? pose.wingBack : 0);   // WINGS-FIT: a sprite's wings rooted further back

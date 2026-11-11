@@ -14,6 +14,7 @@ import { EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { setItemFields, mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createThunderlock, createPellets } from '../../src/systems/thunderlock.js';
+import { THUNDERLOCK_STRIP } from '../../src/combat/gun/thunderlockStrip.js';
 import { setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { setValue } from '../../src/systems/settings/settings.js';
 import { PVE_SWAP_PACE } from '../../src/combat/weapon/swapPace.js';
@@ -191,12 +192,13 @@ test('AUDIT 68 S09-eotb-canvas-null: Don\'tHideWeapon keeps the first-person wea
 });
 
 test('AUDIT 68 S09-gun-sliding-offset-off: with Weapon Widget\'s Offset module off, a sheathed Thunderlock leaves the screen', async () => {
-  // a synthetic strip (PIN MOVED, THUNDERLOCK-ART2: the owner's seven 160x98 frames, side by side on a clear page): a dark
-  // box per frame reaching its foot, a flash in frame 1
-  const W = 160 * 7, H = 98;
+  // a synthetic strip, the gun's own frames side by side on a clear page (THUNDERLOCK_STRIP): a dark box per frame
+  // reaching its foot, a flash in frame 1
+  const { frames: N, cellW, cellH } = THUNDERLOCK_STRIP;
+  const W = cellW * N, H = cellH;
   const px = new Uint8Array(W * H * 4);
-  for (let cell = 0; cell < 7; cell++) {
-    const cx = cell * 160 + 60, cy = 40;
+  for (let cell = 0; cell < N; cell++) {
+    const cx = cell * cellW + 60, cy = 40;
     for (let y = cy; y < H; y++) for (let x = cx; x < cx + 40; x++) { const p = (y * W + x) * 4; px[p] = 40; px[p + 1] = 40; px[p + 2] = 40; px[p + 3] = 255; }
     if (cell === 1) for (let y = cy; y < cy + 5; y++) for (let x = cx; x < cx + 5; x++) { const p = (y * W + x) * 4; px[p] = 250; px[p + 1] = 250; px[p + 2] = 240; }
   }

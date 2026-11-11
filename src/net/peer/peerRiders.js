@@ -59,6 +59,7 @@ import { isDressedSpriteKey, dressedSpriteLook, decodeDressedSprite } from '../.
 import { createPeerDressings } from './peerDress.js';
 import { preloadTextureArchive } from '../../systems/textureReplacement.js';
 import { isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
+import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
 
 /** The table a riding pose shows: standing, walking, galloping (EOTB's three mounted tables). */
 export const rideTable = (mv) => (mv === 2 ? 'GallopHorse' : mv === 1 ? 'MoveHorse' : 'IdleHorse');
@@ -221,6 +222,7 @@ function figureLayer(art) {
         if (r.batch.bounds) r.batch.bounds[3] = quadHalfDiagonal(size);
         r.batchKey = key;
       }
+      r.sprite = s;   // the frame its batch shows (a forge picture's points are that frame's: forgePoseOf)
       r.size = size; r.xml = xml; r.mirror = s.mirror; r.g = g; r.px = up.h; r.form = mode?.riding ? 'rider' : mode?.transformed ? 'beast' : 'walker'; r.marks = up.marks ?? null; r.pxW = up.w; r.held = up.held ?? null; r.heldOff = up.heldOff ?? null; r.pair = s.pair ?? null; r.artScale = spriteArtScale(s.archive, s.record);   // AUDIT 3 (SERAPH-WINGS): its pixels tall and its form - an aura's figure (figureOf); ARMORY: and where the body stands in its picture
       if (r.batch) r.batch.noShadow = g > 1;
     }
@@ -230,6 +232,7 @@ function figureLayer(art) {
       const x = (r.xml.x / r.xml.scale) * (r.mirror ? -1 : 1) * (r.g ?? 1);
       const y = (r.xml.y / r.xml.scale) * (r.g ?? 1);
       r.batch.origin[0] = feet[0] + right[0] * x; r.batch.origin[1] = feet[1] + y; r.batch.origin[2] = feet[2] + right[2] * x;
+      r.feetAt = [feet[0], feet[1], feet[2]];   // the feet its facing is read about (faceDrawn)
     }
   }
   /** INVIS-LOOK (2026-09-27): a concealed peer's draw (ECV1's visual, the host's) or null - kept on the figure, so a
@@ -256,6 +259,14 @@ function figureLayer(art) {
      *  pose's facing runs up to half a view off (render/auraRing.js auraSpritePosed); `card` (AUDIT CAPE-CARD A3), a flat
      *  card, so a rider's wings stand behind it as a walker's do. */
     faceOf: (id) => { const r = figs.get(id); return r?.batch && r.face && r.face.yaw !== null ? r.face : null; },
+    /** A walker in the forge's dress: the forge's points of the frame drawn ({ src, at }, as the class sprites' peerForge.js
+     *  poseOf answers, its card's feet `at`), each figure its own copy - or null for any other figure. */
+    forgePoseOf: (id) => {
+      const r = figs.get(id);
+      if (!r?.batch || r.form !== 'walker' || !r.size || !isForgeArchive(r.sprite?.archive)) return null;
+      const points = forgeFramePoints(r.sprite.archive, r.sprite.record, r.sprite.frame, r.size.w, !!r.mirror);
+      return points ? { src: Object.assign((r.forgeSrc ??= {}), points), at: r.batch.origin, feet: r.feetAt ?? r.batch.origin } : null;
+    },
     batches: () => [...figs.values()].map((r) => r.batch).filter(Boolean),
     offsetAll(offset) {
       for (const r of figs.values()) {
@@ -746,6 +757,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     heightOf: layer.heightOf,
     figureOf: layer.figureOf,   // SERAPH-WINGS
     faceOf: layer.faceOf,   // SPRITE-FACE
+    forgePoseOf: layer.forgePoseOf,   // a walker in the forge's dress: the body the forge drew
     batches: layer.batches,
     drawLanterns,   // HT-WAIST-BACK
     holstersDrawn: () => slung,   // BACK-HOLSTER, OVER THE AURA: this frame's weapons on the walkers' backs

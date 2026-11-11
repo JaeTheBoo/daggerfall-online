@@ -80,6 +80,7 @@ import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the to
 import { createDressing } from '../../systems/studioArt/forgePeople.js';   // the forge's dress of my own kit
 import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
 import { isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
+import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
 import { dressedSpriteArchive } from './eotbDressed.js';
 import { preloadTextureArchive } from '../../systems/textureReplacement.js';
 
@@ -321,6 +322,16 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   let batchHeld = null;   // LAYERED-GLOW: the weapon's own px in that picture (eotbGlow.js heldGlowPx), null for none of its own
   let batchHeldOff = null, batchPair = null;   // AUDIT: a pair's second weapon's px, and the hand on the line ('R'/'L')
   let figure = null;   // SERAPH-WINGS: the frame last drawn, as an aura reads it - its base over the feet (m), its metres a pixel and its form (AUDIT 3)
+  const forgeSrc = {};   // a forge picture's points as last drawn, my own copy (forgePoints.js shares the frame's)
+  let drawnSprite = /** @type {any} */ (null);   // the sprite the batch shows, whose picture is up
+  /** The forge's points of the frame drawn, `wide` metres across with its card's feet `at` and the `feet` its facing is
+   *  read about, where my sprite wears the forge's dress: what is worn on it stands on the body the forge drew
+   *  (scenes/auraHost.js). Null for any other. */
+  const forgeOf = (/** @type {any} */ s, /** @type {number} */ wide, /** @type {number[]} */ at, /** @type {number[]} */ feet) => {
+    if (!isForgeArchive(s?.archive)) return null;
+    const points = forgeFramePoints(s.archive, s.record, s.frame, wide, !!s.mirror);
+    return points ? { src: Object.assign(forgeSrc, points), at, feet: [feet[0], feet[1], feet[2]] } : null;
+  };
   let facingDrawn = null;   // SPRITE-FACE: the frame last drawn's facing, as an aura reads it - { yaw, turn } (facing(), below)
   /** The one sprite that decides whether this lane may open at all. See `ready()`. */
   let firstUp = false;
@@ -1196,6 +1207,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
           batch.noShadow = grow > 1;   // AUDIT OW5 R2: OW-BIG's giant casts NOTHING - selfCard off was never that (render/shadowPass.js: it only keeps the card out of the lamps' maps when it is not the player's own; the sun's cascades drew the tenfold card, a fifty-metre shadow at a low sun, and the lamps' maps baked it)
           batchRec = key;
         }
+        drawnSprite = s;   // the sprite its batch shows
         batchSize = size; batchPx = up.h; batchPxW = up.w; batchArt = spriteArtScale(s.archive, s.record); batchMarks = up.marks ?? null; batchHeld = up.held ?? null;
         batchHeldOff = up.heldOff ?? null; batchPair = s.pair ?? null;   // AUDIT: a pair's second weapon, and whose is on the line
       }
@@ -1204,6 +1216,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       if (!c) return false;
       batch.origin[0] = c[0]; batch.origin[1] = c[1]; batch.origin[2] = c[2];
       figure = last.riding || FP ? null : { base: c[1] - cam.feet[1], mpp: batchPx > 0 ? batchSize.h * grow / batchPx : 0, beast: !!last.transformed, marks: batchMarks, shift: (c[0] - cam.feet[0]) * Math.cos(cam.yaw) - (c[2] - cam.feet[2]) * Math.sin(cam.yaw) };   // ARMORY: and where the body stands in it - its marks, and the quad's offset along its right   // SERAPH-WINGS: a rider's frame is the horse's too - no shoulders read off it; AUDIT 3: nor the first-person billboard's (the camera is in it), and its metres a pixel (the shoulders by the pixel - auraSpriteBones) and its form
+      if (figure) figure.forge = forgeOf(drawnSprite, batchSize.w * grow, batch.origin, cam.feet);   // and in the forge's dress, the body it drew
       // SPRITE-FACE: AND THE WAY THIS FRAME FACES - the picture's (portrayedYaw: the shown orientation about this frame's
       // eye, the repaint that has LANDED), which the wings and the cloak hang on; and the body's own turning (turnYaw),
       // which their swing reads. In the saddle too (the horse's picture faces as the rider's does); none in first person

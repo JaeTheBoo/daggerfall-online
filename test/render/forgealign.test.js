@@ -138,3 +138,38 @@ test('FA5: stood on its eye rays, every bone and every armory point is seen on i
   }
   assert.ok(checked > 1000, `checked ${checked} (worst ${worst.toExponential(1)} m)`);
 });
+
+test('FA6: my own sprite and a walker in the forge\'s dress - the record and mirror Eye of the Beholder picks for each orientation, faced as it portrays - wear every bone on its own painted pixel', async () => {
+  const { spriteFor } = await import('../../src/player/eyeOfTheBeholder/eotbSprite.js');
+  const { portrayedYaw } = await import('../../src/player/eyeOfTheBeholder/eotbBillboard.js');
+  const { dressedLook } = await import('../../src/systems/studioArt/forgeDressed.js');
+  const { addForgeArchive } = await import('../../src/systems/studioArt/forgePoints.js');
+  const ARCH = 79990;   // a dressed archive of the test's own, past any the game makes here
+  for (const base of [488, 481]) {
+    addForgeArchive(ARCH, dressedLook(base, []), false);
+    const camYaw = 1.2, right = [Math.cos(camYaw), 0, -Math.sin(camYaw)], fwd = [Math.sin(camYaw), 0, Math.cos(camYaw)];
+    const feet = [3, 1, -8];
+    for (const table of ['Idle', 'Move']) {
+      for (let o = 0; o < 8; o++) {
+        const s = spriteFor(table, o, 1, { dressed: ARCH, dressedBase: base });
+        assert.equal(s?.archive, ARCH, `${base} ${table} o${o}: the dressed picture`);
+        const src = await pointsOf(ARCH, s.record, s.frame, 1.3, s.mirror);
+        assert.ok(src, `${base} ${table} o${o}: its points`);
+        for (const [back, side] of [[3, 0], [4, 2]]) {
+          const eye = [feet[0] - fwd[0] * back + right[0] * side, feet[1] + 1.7, feet[2] - fwd[2] * back + right[2] * side];
+          const face = portrayedYaw(o, [eye[0] - feet[0], 0, eye[2] - feet[2]]);
+          const yaw = auraCardYaw(face, feet, eye, camYaw), n = cardForward(right, feet, eye);
+          const across = auraForgeAcross(src), painted0 = [feet[0] + right[0] * across, feet[1], feet[2] + right[2] * across];
+          const bones = auraForgeBones(src, { feet: painted0, yaw, eye, fwd: n });
+          for (const [bone, name] of Object.entries(BONE)) {
+            const p = world(bones[bone], painted0, yaw);
+            const t = ((feet[0] - eye[0]) * n[0] + (feet[2] - eye[2]) * n[2]) / ((p[0] - eye[0]) * n[0] + (p[2] - eye[2]) * n[2]);
+            const q = [eye[0] + (p[0] - eye[0]) * t, eye[1] + (p[1] - eye[1]) * t, eye[2] + (p[2] - eye[2]) * t];
+            const got = [(q[0] - feet[0]) * right[0] + (q[2] - feet[2]) * right[2], q[1] - feet[1]], want = painted(src, name);
+            assert.ok(Math.hypot(got[0] - want[0], got[1] - want[1]) < 1e-6, `${base} ${table} o${o} ${bone}: on its pixel`);
+          }
+        }
+      }
+    }
+  }
+});

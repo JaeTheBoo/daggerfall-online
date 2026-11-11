@@ -1362,5 +1362,77 @@
     "tests": [
       "test/tree/glslEval.test.js"
     ]
+  },
+  {
+    "name": "SHADOWCLOAK-the-arms-push-nothing",
+    "file": "src/render/auraRing.js",
+    "old": "d += cloakBearing(ut) * cloakArmsPush(",
+    "new": "d += cloakBearing(ut) * 0.0 * cloakArmsPush(",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
+  },
+  {
+    "name": "SHADOWCLOAK-the-arms-reach-off",
+    "file": "src/render/auraRing.js",
+    "old": "clamp(reach + ${g3(CLOAK_ARM.r)}, ",
+    "new": "clamp(reach + 0.1, ",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
+  },
+  {
+    "name": "SHADOWCLOAK-an-arm-through-the-opening-pushes",
+    "file": "src/render/auraRing.js",
+    "old": "smoothstep(open, open + 0.04, turn)",
+    "new": "1.0",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
+  },
+  {
+    "name": "SHADOWCLOAK-the-arms-push-over-the-shoulders",
+    "file": "src/render/auraRing.js",
+    "old": "return push * (1.0 - smoothstep(",
+    "new": "return push * (1.0 - 0.0 * smoothstep(",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
+  },
+  {
+    "name": "SHADOWCLOAK-a-zero-shoulder-is-an-arm",
+    "file": "src/render/auraRing.js",
+    "old": "if (s.y <= 0.0) continue;",
+    "new": "",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
+  },
+  {
+    "name": "SHADOWCLOAK-the-pose-reads-no-arms",
+    "file": "src/render/auraRing.js",
+    "old": "if (s && e && w) { out.set(s, at); out.set(e, at + 3); out.set(w, at + 6); } else out.fill(0, at, at + 9);",
+    "new": "out.fill(0, at, at + 9);",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
+  },
+  {
+    "name": "SHADOWCLOAK-the-draw-hands-no-arms",
+    "file": "src/render/auraRing.js",
+    "old": "gl.uniform3fv(U.uArms, pose.arms ?? CLOAK_REST_POSE.arms);",
+    "new": "",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
+  },
+  {
+    "name": "SHADOWCLOAK-a-forge-mirror-keeps-its-arms",
+    "file": "src/render/auraRing.js",
+    "old": "'bip01 l forearm': at(7, 8), 'bip01 r forearm': at(8, 7)",
+    "new": "'bip01 l forearm': at(7, 7), 'bip01 r forearm': at(8, 8)",
+    "tests": [
+      "test/net/shadowcloak.test.js"
+    ]
   }
 ]
