@@ -109,7 +109,7 @@ not a High Elf. Morgiah will be the first.
 
 Message:  1014
 <ce> Rejoice!
-<ce> Their Majesties Eadwyre and Barenziah,
+<ce> Eadwyre and Barenziah,
 <ce> King and Queen of Wayrest,
 <ce> announce the betrothal
 <ce> of their daughter, Princess Morgiah,

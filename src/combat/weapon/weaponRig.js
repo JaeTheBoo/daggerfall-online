@@ -84,12 +84,13 @@ import { equipSoundFor } from '../../characters/weapons.js';   // GetEquipSound
 import { setMidScreenText } from '../../ui/midScreenText.js'; import { weaponOffsetHeight } from '../../ui/hud/hudLarge.js';   // FPSWeapon.cs:365's mid-screen line; CLIMB4: OnGUI's own offset, the climb's drop under it
 import { createWeaponWidget } from './weaponWidget.js';
 import { createTwoHands } from '../twoHands/twoHands.js';   // The sprite lane's second hand, its guard and the running hands
-import { atlasFileName, moddedWeaponHUDAnimsEnabled } from '../diverseWeapons/diverseWeapons.js';   // The art cache's third key
+import { atlasFileName } from '../diverseWeapons/diverseWeapons.js';   // The art cache's third key
+import { diverseWeaponsArtAttached } from '../diverseWeapons/diverseWeaponsAssets.js';   // A copy of the mod's art the player attached
 // SHIELD WIDGET. The sibling, beside the weapon's clone and driven
 // on the same frame - the shield the game never drew, in the hand the
 // weapon is not in.
 import { createShieldWidget } from '../shieldWidget.js';
-import { shieldWidgetTextures, shieldWidgetImage } from '../shieldWidgetAssets.js';
+import { shieldWidgetTextures } from '../shieldWidgetAssets.js';
 import { setAttackOnPlayerHook } from '../formulas.js';   // PCAAO's onAttackDamageCalculated, for the Recoil module
 import { conditionPercentage } from '../../systems/item/itemInfo.js';   // The condition tier
 import { isShieldTemplate } from '../../systems/armorMaterials.js';   // GetShieldProtectedBodyParts' own test
@@ -693,16 +694,19 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // sibling's custom-texture cache.
   const _shieldTex = new Map();
   const _shieldShown = new Map();   // each sprite's look last asked
-  // the forge's shield in its metal and the gauntlets worn (combat/heldForge.js), the mod's picture behind it: each look
-  // its own texture, so a new shield or new gauntlets load again
-  const shieldArt = shieldSprites({ palette, slots: () => entity?.equip?.slots, item: () => entity?.equip?.slots?.[EQUIP_SLOTS.LeftHand] && drawnPiece(entity.equip.slots[EQUIP_SLOTS.LeftHand]), fallback: shieldWidgetImage });
+  const _shieldAgain = new Set();   // the looks the forge could not give yet, to be asked again
+  const SHIELD_RETRY_MS = 1000;
+  // the forge's shield in its metal and the gauntlets worn (combat/heldForge.js): each look its own texture, so a new
+  // shield or new gauntlets load again
+  const shieldArt = shieldSprites({ palette, slots: () => entity?.equip?.slots, item: () => entity?.equip?.slots?.[EQUIP_SLOTS.LeftHand] && drawnPiece(entity.equip.slots[EQUIP_SLOTS.LeftHand]) });
   function shieldTextureFor(index) {
     if (!renderer || !(index >= 0)) return null;
     const key = shieldArt.key(index);
-    if (!_shieldTex.has(key)) {
-      _shieldTex.set(key, _shieldTex.get(_shieldShown.get(index)) ?? null);   // the last look drawn while the new one loads
+    if (!_shieldTex.has(key) || _shieldAgain.delete(key)) {
+      if (!_shieldTex.has(key)) _shieldTex.set(key, _shieldTex.get(_shieldShown.get(index)) ?? null);   // the last look drawn while the new one loads
       shieldArt.image(index).then((img) => {
-        if (!img) return;
+        // not to be had yet (the studio's listing late): asked again after a pause, the last look drawn meanwhile
+        if (!img) return void setTimeout(() => _shieldAgain.add(key), SHIELD_RETRY_MS);
         _shieldTex.set(key, renderer.uploadTexture('img', `sw:${index}${img.key ? `:${img.key}` : ''}`, img));
       }).catch((e) => console.warn('[shield widget] texture load failed', index, e));
     }
@@ -975,8 +979,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   let heldGlow = null, heldFor = null;
   const heldNow = () => playerWeapon.weapon ?? playerWeapon.wraps ?? null;   // A bare fist glows with its wraps
   // an enchanted weapon swings its plain sheet, the forge's, under the arcane outline - never Daggerfall's enchanted
-  // sheet, which the forge does not draw; a mod's per-weapon art keeps its own enchanted set
-  const forgeEnchanted = (item) => !moddedWeaponHUDAnimsEnabled() && isEnchantedSheet(weaponTypeForItem(item));
+  // sheet, which the forge does not draw; a copy of the mod the player attached keeps its own enchanted set
+  const forgeEnchanted = (item) => !diverseWeaponsArtAttached() && isEnchantedSheet(weaponTypeForItem(item));
   const askHeld = () => { heldFor = heldNow(); heldGlow = heldFor ? spriteGlow(heldFor, { arcane: forgeEnchanted(heldFor) }) : fistGlow(); };   // A bare fist the kit's weapon piece
   const glowOf = (item) => (item && item === heldFor ? heldGlow : spriteGlow(item, { arcane: forgeEnchanted(item) }));
   const heldGlowNow = () => { if (heldNow() !== heldFor) askHeld(); return heldGlow; };

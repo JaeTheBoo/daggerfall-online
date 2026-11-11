@@ -1,13 +1,10 @@
-// THE PICTURES PAINTED AHEAD, NEVER IN THE FRAME THAT ASKS. The shield widget's slots and the deep's fish are painted
-// a few milliseconds at a time in the page's idle slices (systems/idleWork.js over art/ownPainter.js paintSteps): an
-// ask queues its slot and returns at once, the widget warms a shield's slots as it takes it, and the draw shows
-// nothing until a picture is up.
+// THE PICTURES PAINTED AHEAD, NEVER IN THE FRAME THAT ASKS. The deep's fish are painted a few milliseconds at a time in
+// the page's idle slices (systems/idleWork.js over art/ownPainter.js paintSteps): an ask queues its job and returns at
+// once, and the draw shows nothing until a picture is up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createIdleWork, IDLE_SPARE_MS, FORCED_SLICE_MS } from '../../src/systems/idleWork.js';
 import { createPainter, paintSteps, rect, RAMP, QUEUE_ROWS } from '../../src/art/ownPainter.js';
-import { paintShieldFace } from '../../src/combat/shieldFaces.js';
-import { shieldWidgetImage, shieldWidgetSize, warmShieldSlots, shieldWidgetTextures, _setShieldPaintWorkForTests } from '../../src/combat/shieldWidgetAssets.js';
 import { createShieldWidget, readShieldWidgetSettings, SHIELD_TEMPLATES } from '../../src/combat/shieldWidget.js';
 import { toScreenOrder } from '../../src/formats/color32Order.js';
 import { createFishPictures } from '../../src/scenes/deepWater/deepWatersFish.js';
@@ -75,55 +72,6 @@ test('a queued painter lays a fill a band of rows a step, and the steps paint wh
   now.outline();
   for (const call of queue) call();
   assert.deepEqual([...later.data], [...now.data]);
-});
-
-test('a shield slot is painted in idle slices, never in the frame that asks, to the same picture; an ask goes first; a warmed shield queues its frames and its other wear tiers', async () => {
-  const page = heldIdle();
-  _setShieldPaintWorkForTests(createIdleWork({ idle: page.idle, now: stepClock() }));
-  try {
-    let got = null;
-    shieldWidgetImage(302).then((img) => (got = img));
-    await settle();
-    assert.equal(got, null, 'nothing painted where it was asked');
-    let slices = 0;
-    while (!got && page.run()) { slices++; await settle(); }
-    assert.ok(slices > 20, `painted over ${slices} slices, a step each`);
-    const whole = toScreenOrder(paintShieldFace(302, shieldWidgetSize(302)));
-    assert.deepEqual([got.width, got.height], [whole.width, whole.height]);
-    assert.ok(got.colors.every((v, i) => v === whole.colors[i]), 'the picture the painter makes at once');
-    assert.equal(await shieldWidgetImage(302), got, 'painted once');
-    // a kite of group 2, worn (record 12, slots 360-364): its frames, then the pristine and battered tiers'
-    const asked = [];
-    const counting = createIdleWork({ idle: page.idle, now: stepClock() });
-    _setShieldPaintWorkForTests({ add: (key, steps, done) => { asked.push(key); counting.add(key, steps, done); }, hurry: (k) => counting.hurry(k), get pending() { return counting.pending; } });
-    warmShieldSlots(362);
-    assert.deepEqual(asked, [360, 361, 362, 363, 364, 410, 411, 412, 413, 414, 310, 311, 312, 313, 314], 'its own tier first');
-    warmShieldSlots(361);
-    assert.equal(asked.length, 15, 'a slot is queued once');
-    let first = null;
-    shieldWidgetImage(413).then((img) => (first = img));
-    while (!first && page.run()) await settle();
-    assert.ok(first, 'the slot asked for');
-    assert.equal(counting.pending, 14, 'painted before the fourteen warmed ahead of it');
-  } finally { _setShieldPaintWorkForTests(); }
-});
-
-test('the widget warms a shield\'s slots as it takes it - before any frame of it is drawn', () => {
-  const RAW = Object.fromEntries(Object.entries(MOD_SETTINGS['shield-widget'].keys).map(([k, d]) => [k, d.default]));
-  const warmed = [];
-  const widget = createShieldWidget({
-    settings: () => readShieldWidgetSettings(() => RAW), audio: null, rolls: () => 0.5, handedness: () => false,
-    textures: { ...shieldWidgetTextures, image: () => Promise.resolve(null), warm: (i) => warmed.push(i) },
-  });
-  const item = { templateIndex: SHIELD_TEMPLATES.Kite, nativeMaterialValue: 513, conditionPercentage: 100, isShield: true };
-  widget.lateUpdate({
-    dt: 1 / 60, time: 0, screenRect: { x: 0, y: 0, width: 640, height: 400 }, largeHudHeight: 0, item, attacking: false,
-    sheathed: true, castingAnim: false, hasReadySpell: false, equipCountdownLeftHand: 0, isClimbing: false, isPaused: false,
-    loadInProgress: false, entity: { stats: { speed: 50 } },
-    motor: { speed: 0, baseSpeed: 3, isGrounded: true, isCrouching: false, isRiding: false, isStandingStill: true, moveDirectionLocal: [0, 0, 0] },
-    look: { x: 0, y: 0, cursorActive: false, swingAction: false },
-  });
-  assert.deepEqual(warmed, [widget.indexCurrent], 'taken while sheathed: warmed, with nothing drawn yet');
 });
 
 test('the fish are painted in idle slices, none in the frame that starts them, each the picture the painter makes at once', async () => {

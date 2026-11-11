@@ -5,13 +5,14 @@
 //   node tools/gunStrips.mjs [--held <dir>]   (the studio's held layers by default)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readPng, writePng } from './pngIO.mjs';
 import { forgeGunStrip } from '../src/combat/gun/gunForge.js';
 import { THUNDERLOCK_STRIP } from '../src/combat/gun/thunderlockStrip.js';
 import { PISTOL_STRIP } from '../src/combat/gun/pistolStrip.js';
 import { SPRINT_STRIPS } from '../src/combat/gun/gunSprint.js';
 
-const ART = new URL('../public/art/', import.meta.url).pathname;
+const ART = fileURLToPath(new URL('../public/art/', import.meta.url));
 const at = process.argv.indexOf('--held');
 const HELD = at > 0 ? process.argv[at + 1] : join(ART, 'studio/forge/held');
 

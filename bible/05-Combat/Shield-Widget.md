@@ -3,30 +3,25 @@
 RedRoryOTheGlen's DFU mod Shield Widget 1.6, ported 1:1 from its DLL's IL: a shield sprite in the first-person view
 when the character has one equipped, which classic Daggerfall never draws. It raises and lowers, blocks, recoils and
 visibly batters as the shield wears. It is on by default; its settings are under its card on the Mods page. Every
-face is our own painting; the release's provenance is in `01-Overview/Own-Work.md`.
+picture is the forge's; the release's provenance is in `01-Overview/Own-Work.md`.
 
 ## How it works
 
 - **The component** (`src/combat/shieldWidget.js`), owned by the weapon rig, draws the shield as a screen quad in its
   pose (`SHIELD_POSE`: Hide, Off-screen, Corner, Ready) for each state: sheathed, attacking, casting.
-- **The faces** (`src/combat/shieldFaces.js` `paintShieldFace`, through `src/combat/shieldWidgetAssets.js`): 600 slots
-  (`SHIELD_TEXTURE_COUNT`), each painted in code ahead of its first draw (below). The archive is the shield's kind
+- **The slots** (`src/combat/shieldWidgetAssets.js`): 600 (`SHIELD_TEXTURE_COUNT`). The archive is the shield's kind
   (`SHIELD_ARCHIVE_FIRST` 112360: Buckler, Round, Kite, Tower, at the mod's four sizes); the record is one of ten
   material groups plus one of three wear tiers; the frame (`SHIELD_FRAMES`, 5) runs from the guard to the shield turned
-  out of the way. `shieldTextureIndex` picks one. Each face takes the painter's light: a bevelled rim, a boss that casts
-  its shadow, studs that glint, metal with a sheen, and the leather group's face in planks of wood. The forearm runs off
-  the bottom edge and the top edge stays clear. The condition tier changes live as the shield is hit (`HitShield`), so
-  it batters in the fight.
-- **Painted ahead** (`src/combat/shieldWidgetAssets.js` `warmShieldSlots`, `src/systems/idleWork.js`): a slot is
-  painted a few milliseconds at a time in the page's idle slices, never in the frame that asks. The widget warms a
-  shield's frames and its other wear tiers as it takes the shield; until a frame is painted nothing draws.
-- **The forge's shields.** Each sprite is the first-person forge's where it has one (`07-Rendering/First-Person-Forge.md`):
-  the forge's left arm holding its own shield of that kind, in the gauntlets worn (`src/combat/heldForge.js`
-  `shieldSprites`). A record's condition tier picks the forge's shield, worn or battered. Its metal picks the
-  metal's own make (`shieldMake`: an iron shield's bands, a daedric one's horns and fiery seams) and dyes it, as the
-  paper doll dyes the piece. Leather and chain, or a make the forge has not drawn, take the plain wooden shield. The
-  hands take the gauntlets' dye. Each look is its own texture, so a new shield or new gauntlets load again. Where the
-  forge has no frame, the mod's sprite stands.
+  out of the way. `shieldTextureIndex` picks one. The door holds each slot's size, which the widget measures before any
+  picture is had. The condition tier changes live as the shield is hit (`HitShield`), so it batters in the fight.
+- **The forge's shields** (`07-Rendering/First-Person-Forge.md`): each sprite is the forge's left arm holding its own
+  shield of that kind, in the gauntlets worn (`src/combat/heldForge.js` `shieldSprites`). A record's condition tier
+  picks the forge's shield, worn or battered. Its metal picks the metal's own make (`shieldMake`: an iron shield's
+  bands, a daedric one's horns and fiery seams) and dyes it, as the paper doll dyes the piece. Leather and chain, or a
+  make the forge has not drawn, take the plain wooden shield. The hands take the gauntlets' dye. Each look is its own
+  texture, so a new shield or new gauntlets load again. The forearm runs off the bottom edge.
+- **A look not to be had yet** (the studio's listing late, a picture that will not load) draws the last look, and the
+  rig asks again a second later (`weaponRig.js` `_shieldAgain`, `SHIELD_RETRY_MS`).
 - **Blocks and recoil.** A hit on a part the shield covers (`isPartShielded`) drives the block and the recoil; parry
   sounds are DFU's clips (`PARRY_CLIP_FIRST`). The parts a shield covers are its own template's numbers, whatever look
   the Wardrobe dresses it in (`coverTemplate`).
@@ -44,9 +39,8 @@ face is our own painting; the release's provenance is in `01-Overview/Own-Work.m
 
 ## Rules
 
-- Integrated 1:1 (Mac), with our own faces (OWN-WORK, the owner): the settings, slots, frames and timing are the mod's.
-  The forge's shields stand in front of the faces; the faces stay behind them.
-- Every face's top row is transparent and its bottom rows hold the arm.
+- Integrated 1:1 (Mac), with the forge's pictures (the owner): the settings, slots, frames and timing are the mod's.
+- Every picture's bottom rows hold the arm, and its top row is the thinner.
 - Kept bug for bug: a left-handed player's animated block snaps instead of easing; Silver draws the leather art.
 - Departure: the sheet reload is keyed on the template and material pair (`templateIndex * 1024 +
   nativeMaterialValue`), where the mod's sum collides.
@@ -59,10 +53,9 @@ DFU draws no first-person shield; the mod adds one. The port follows its IL meth
 ## Code and tests
 
 - `src/combat/shieldWidget.js` - the component
-- `src/combat/shieldFaces.js` - our faces; `src/combat/shieldWidgetAssets.js` - the face door;
-  `src/combat/heldForge.js` `shieldSprites` - the forge's shields in front of it; `test/combat/held_forge.test.js` -
-  the forge's shield layers and their door
-- `test/combat/sw1_shield_widget.test.js` - the component, the gate ladder, the key, all 600 faces the right way up
+- `src/combat/shieldWidgetAssets.js` - the slots' sizes; `src/combat/heldForge.js` `shieldSprites` - the forge's
+  shields; `test/combat/held_forge.test.js` - the forge's shield layers and their door
+- `test/combat/sw1_shield_widget.test.js` - the component, the gate ladder, the key, every forge shield the right way up
 
 ## Open
 

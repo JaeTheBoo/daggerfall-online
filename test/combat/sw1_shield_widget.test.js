@@ -12,7 +12,7 @@ import {
   createShieldWidget, readShieldWidgetSettings, shieldTextureIndex, shieldTextureName,
   shieldArchiveBase, shieldMaterialOffset, shieldConditionOffset, shieldAnimationGroup,
   isPartShielded, SHIELD_TEMPLATES, SHIELD_POSE, ANIM_DIRECTION, SHIELD_RECOIL_CONDITION,
-  SHIELD_TEXTURE_COUNT, PARRY_CLIP_FIRST, PARRY_CLIP_COUNT,
+  SHIELD_TEXTURE_COUNT, SHIELD_FRAMES, PARRY_CLIP_FIRST, PARRY_CLIP_COUNT,
 } from '../../src/combat/shieldWidget.js';
 
 const RAW = {
@@ -326,84 +326,40 @@ test('SW1: the FPS-models seam is recorded and not carried', () => {
 // ---- the sprite door -------------------------------------------------
 
 import {
-  shieldTextureFileName, shieldWidgetSize, shieldWidgetImage, SHIELD_ARCHIVE_SIZES,
-  SHIELD_WIDGET_MOD, SHIELD_ARCHIVES,
+  shieldTextureFileName, shieldWidgetSize, SHIELD_ARCHIVE_SIZES, SHIELD_WIDGET_MOD, SHIELD_ARCHIVES,
 } from '../../src/combat/shieldWidgetAssets.js';
-import { paintShieldFace, shieldFaceOf, SHIELD_KINDS, SHIELD_PAINTS, litBy } from '../../src/combat/shieldFaces.js';
-import { RAMP } from '../../src/art/ownPainter.js';
+import { SHIELD_TIER_RECORDS, SHIELD_LAYER } from '../../src/combat/heldForge.js';
+import { readPng } from '../../tools/pngIO.mjs';
 
-test('OWN-WORK4: the 600 sprites are our own paintings - every slot painted in code at the size the registry promises, a 1-bit cutout, one slot one picture; the mod\'s folder is gone', () => {
+test('SW1: the pictures are the forge\'s - no picture of the mod is carried, and the door holds only the sizes', () => {
   assert.equal(existsSync('vendor/shield-widget'), false, 'no picture of the mod is carried');
-  assert.deepEqual(SHIELD_KINDS, ['buckler', 'round', 'kite', 'tower']);
-  assert.equal(SHIELD_PAINTS.length, 10, 'a paint for every material group');
-  assert.deepEqual(shieldFaceOf(0), { kind: 'buckler', group: 0, tier: 0, frame: 0 });
-  assert.deepEqual(shieldFaceOf(150 + 13 * 5 + 4), { kind: 'round', group: 3, tier: 1, frame: 4 });
-  assert.deepEqual(shieldFaceOf(599), { kind: 'tower', group: 9, tier: 2, frame: 4 });
-  assert.equal(shieldFaceOf(600), null);
-  const seen = new Set();
-  for (const i of [0, 4, 37, 150, 299, 300, 449, 450, 599]) {
-    const pic = paintShieldFace(i, shieldWidgetSize(i));
-    assert.deepEqual({ width: pic.width, height: pic.height }, shieldWidgetSize(i));
-    for (let k = 3; k < pic.data.length; k += 4) assert.ok(pic.data[k] === 0 || pic.data[k] === 255, `${i}: alpha 0 or 255`);
-    assert.deepEqual(paintShieldFace(i, shieldWidgetSize(i)).data, pic.data, `${i}: the same slot, the same picture`);
-    seen.add(Buffer.from(pic.data).toString('base64'));
-  }
-  assert.equal(seen.size, 9, 'every slot its own');
-  // the wear shows: a battered shield is not its pristine twin, frame for frame
-  const pristine = paintShieldFace(300 + 2 * 5, shieldWidgetSize(300)), battered = paintShieldFace(300 + 22 * 5, shieldWidgetSize(300));
-  assert.notDeepEqual(battered.data, pristine.data);
-  assert.equal(paintShieldFace(0, null), null);
-});
-
-test('OWN-WORK4 AUDIT: the faces have depth in the painter\'s light - a bevelled rim (its outer slope lit on the upper left, its inner slope on the lower right), a boss that casts its shadow, studs that glint, metal with a sheen and wood in planks (mutants: the bevel flat; the bevel turned; no shadow; no glint; no sheen; no planks)', () => {
-  assert.equal(litBy(-0.55, -0.62, 0.56), 1, 'facing the light');
-  assert.equal(litBy(0.55, 0.62, -0.56), 0, 'facing away');
-  const i = 160, size = shieldWidgetSize(i), pic = paintShieldFace(i, size);   // a round steel shield at the guard
-  const k = Math.min(size.width, size.height), cx = size.width * 0.5, cy = size.height * 0.55, rim = 0.44 * k;
-  const lum = (x, y) => { const o = (Math.round(y) * size.width + Math.round(x)) * 4; return pic.data[o] + pic.data[o + 1] + pic.data[o + 2]; };
-  const onRim = (inset, quarter) => lum(cx + Math.cos(Math.PI * quarter) * (rim - inset), cy + Math.sin(Math.PI * quarter) * (rim - inset));
-  assert.ok(onRim(1, 1.25) > onRim(1, 0.25) + 200, `the outer slope lit on the upper left (${onRim(1, 1.25)} over ${onRim(1, 0.25)})`);
-  assert.ok(onRim(5, 0.25) > onRim(5, 1.25) + 200, `the inner slope lit on the lower right (${onRim(5, 0.25)} over ${onRim(5, 1.25)})`);
-  const b = 0.11 * k;
-  assert.ok(lum(cx + b * 0.75, cy + b * 0.75) < lum(cx - b * 0.9, cy - b * 0.9) - 200, 'the boss\'s shadow falls away from the light');
-  const count = (p, colours) => { const set = new Set(colours.map(String)); let n = 0; for (let o = 0; o < p.data.length; o += 4) if (set.has(String([p.data[o], p.data[o + 1], p.data[o + 2]]))) n++; return n; };
-  assert.ok(count(pic, [SHIELD_PAINTS[2].face.at(-1)]) > 600, `the steel's sheen reaches its brightest shade (${count(pic, [SHIELD_PAINTS[2].face.at(-1)])})`);
-  // the first stud, on the rim at the grip's right: a dome whose upper left glints in the boss ramp's brightest
-  const r = Math.max(1.4, 0.018 * k), studX = cx + 0.415 * k, glint = (Math.round(cy - r * 0.4) * size.width + Math.round(studX - r * 0.4)) * 4;
-  assert.deepEqual([...pic.data.subarray(glint, glint + 3)], [...SHIELD_PAINTS[2].boss.at(-1)], 'the stud\'s glint');
-  assert.ok(count(paintShieldFace(150, shieldWidgetSize(150)), RAMP.wood) > 3000, 'the leather group\'s face is planks of wood');
-  assert.equal(count(paintShieldFace(155, shieldWidgetSize(155)), RAMP.wood), 0, 'and an iron one is metal');
+  assert.equal(existsSync('src/combat/shieldFaces.js'), false, 'and none of our own painted behind the forge\'s');
+  const door = readFileSync('src/combat/shieldWidgetAssets.js', 'utf8');
+  assert.ok(!/paint|toScreenOrder|idleWork/.test(door.replace(/^\s*\/\/.*$/gm, '')), 'no picture made here');
 });
 
 // ---- SW4: WHICH WAY UP ------------------------------------------------
 //
-// SW4 (2026-09-19, Mac: "the new shield mod we integrated shows the
-// shields upside down"): the picture says which way up it is. A
-// first-person shield is held, so the forearm runs off the BOTTOM edge
-// of the sprite, while the top edge - open air above the rim - is empty.
-// Read through the door, all 600: a door that flipped the rows would
-// read exactly backwards.
+// A first-person shield is held, so the forearm runs off the BOTTOM edge of the sprite and the rim stands clear above
+// it. Read off the forge's layers, every shape, tier and frame: a flipped picture would read exactly backwards.
 
-test('SW4: all 600 sprites are the right way up through the door - the arm runs off the bottom edge and the top edge is empty', async () => {
+test('SW4: every forge shield is the right way up - the arm runs off the bottom edge, and the top edge is the lesser', () => {
+  const held = 'public/art/studio/forge/held';
   let worstBottom = Infinity;
-  for (let i = 0; i < SHIELD_TEXTURE_COUNT; i++) {
-    const img = await shieldWidgetImage(i);
-    const { width, height, colors } = img;
-    assert.deepEqual({ width, height }, shieldWidgetSize(i), `${shieldTextureFileName(i)} is not the size the registry promises`);
-    const opaque = (y) => { let c = 0; for (let x = 0; x < width; x++) if (colors[(y * width + x) * 4 + 3]) c++; return c; };
-    assert.equal(opaque(0), 0, `${shieldTextureFileName(i)} paints its TOP row - the picture is mirrored`);
-    worstBottom = Math.min(worstBottom, opaque(height - 1) / width);
+  for (const archive of SHIELD_ARCHIVES) {
+    for (const tier of SHIELD_TIER_RECORDS) {
+      for (let f = 0; f < SHIELD_FRAMES; f++) {
+        const shield = readPng(readFileSync(`${held}/${archive}_${tier}-${f}_${SHIELD_LAYER}.png`));
+        const hands = readPng(readFileSync(`${held}/${archive}_0-${f}_Hands.png`));
+        const { width, height } = shield, name = `${archive}_${tier}-${f}`;
+        assert.deepEqual({ width, height }, SHIELD_ARCHIVE_SIZES[archive], `${name}: the size the registry promises`);
+        const opaque = (y) => { let c = 0; for (let x = 0; x < width; x++) { const i = (y * width + x) * 4 + 3; if (shield.data[i] || hands.data[i]) c++; } return c; };
+        assert.ok(opaque(0) < opaque(height - 1), `${name}: its top row is the fuller - the picture is mirrored`);
+        worstBottom = Math.min(worstBottom, opaque(height - 1) / width);
+      }
+    }
   }
   assert.ok(worstBottom > 0.2, `the thinnest arm and rim still a fifth of the bottom row (${worstBottom.toFixed(3)})`);
-  assert.equal(await shieldWidgetImage(-1), null);
-  assert.equal(await shieldWidgetImage(0), await shieldWidgetImage(0), 'painted once');
-});
-
-test('SW4: the shield door keeps the painting’s rows, as the port’s other two screen sprites do', () => {
-  const door = readFileSync('src/combat/shieldWidgetAssets.js', 'utf8');
-  assert.match(door, /import \{ toScreenOrder \} from '\.\.\/formats\/color32Order\.js';/);
-  assert.match(door, /resolve\(picture \? toScreenOrder\(picture\) : null\)/);   // painted in idle slices, handed over through the same door
-  assert.equal((door.match(/toColor32/g) ?? []).length, 1, 'named once, in the comment that says why it is not used');
 });
 
 test('SW1: a flat index spells TextureReplacement’s own name, and every size is known up front', () => {

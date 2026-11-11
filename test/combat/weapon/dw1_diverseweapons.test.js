@@ -5,9 +5,9 @@
 // `FPSWeapon.moddedWeaponHUDAnimsEnabled = true` and everything it
 // switches on is Daggerfall Unity's own - so what is pinned here is a
 // port OF DFU, gated on the mod's switch, and a door that reads a
-// player's own copy of the bundle. OWN-WORK4: the sprites
-// that come with the game are our own (ownwork4_dwart.test.js); the door
-// is driven here on its loose-PNG arm, its refusals and our arm.
+// player's own copy of the bundle. No sprite comes with the game: a name
+// nobody attached misses and the forge draws; the door is driven here on
+// its loose-PNG arm and its refusals.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ import {
 import {
   DIVERSE_WEAPONS_MOD, setDiverseWeaponsSources, clearDiverseWeaponsSources, diverseWeaponsSourcesCount,
   diverseWeaponsBundle, diverseWeaponsImage, customWeaponImage, diverseWeaponsTexturesAttached, _resetDiverseWeaponsImages,
-  setDiverseWeaponsArt,
+  diverseWeaponsArtAttached,
 } from '../../../src/combat/diverseWeapons/diverseWeaponsAssets.js';
 import { MOD_SETTINGS, modSetting, setModSetting, _resetModSettings, flattenModPreset } from '../../../src/systems/modSettings.js';
 import { readWidgetSettings } from '../../../src/combat/weapon/weaponWidgetMotion.js';
@@ -161,21 +161,22 @@ test('DW1: the door - the mod’s bundle and its spellings from the pick, nothin
   assert.equal(await diverseWeaponsBundle(), null, 'a loader answering nothing: no bundle, no throw');
   assert.deepEqual(loads, ['dfmod/Diverse Weapons.dfmod', 'dfmod/diverseweapons.dfmod'], 'each bundle asked once');
   assert.equal(await diverseWeaponsTexturesAttached(), false);
-  // NOTHING ATTACHED - our set answers, built from the player's
-  // files, and a name outside it is a miss that costs no work at all
-  clearDiverseWeaponsSources();
-  const built = [];
-  setDiverseWeaponsArt({ frame: async (n) => { built.push(n); return { width: 1, height: 1, data: new Uint8Array([4, 5, 6, 255]) }; } });
+  // NOTHING ATTACHED - the game carries no set of its own: every name misses at no cost, and the forge draws
+  // (weaponRig.js forgeEnchanted, its enchanted sheets too); the mod's art is a copy the player attached, and only
+  // while the mod is on
   try {
+    setModSetting('diverse-weapons', 'Enabled', true);
+    assert.equal(diverseWeaponsArtAttached(), true, 'the copy attached, the mod on');
+    clearDiverseWeaponsSources();
     const before = loads.length;
-    assert.deepEqual([...(await customWeaponImage('LONGSWORD.CIF_0-0_Iron')).colors], [4, 5, 6, 255], 'ours');
-    assert.equal(await customWeaponImage('WEAPON04.CIF_0-0_Iron'), null, 'a classic archive we draw no set for');
-    assert.deepEqual(built, ['LONGSWORD.CIF_0-0_Iron']);
+    assert.equal(await customWeaponImage('LONGSWORD.CIF_0-0_Iron'), null, 'no set of the game\'s own');
+    assert.equal(await customWeaponImage('WEAPON04.CIF_0-0_Iron'), null);
     assert.equal(loads.length, before, 'no loader touched');
+    assert.equal(diverseWeaponsArtAttached(), false, 'nothing attached: the forge draws');
+    setDiverseWeaponsSources(['LONGSWORD.CIF_0-0_Iron.png'], load);
     setModSetting('diverse-weapons', 'Enabled', false);
-    assert.equal(await customWeaponImage('KATANA.CIF_0-0_Iron'), null, 'the mod off: the classic frame');
-    assert.deepEqual(built, ['LONGSWORD.CIF_0-0_Iron'], 'and nothing built');
-  } finally { setDiverseWeaponsArt(null); _resetModSettings(); }
+    assert.equal(diverseWeaponsArtAttached(), false, 'the mod off: its art is never asked');
+  } finally { clearDiverseWeaponsSources(); _resetModSettings(); }
 });
 
 test('DW1: the door - a loose PNG spelt as the mod asks answers, keeps its rows, and a miss is cached', async () => {

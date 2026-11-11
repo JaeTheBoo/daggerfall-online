@@ -333,7 +333,7 @@ test('RRI1 the random makers: CreateRandomWeapon rolls over 19 + the registered 
 });
 
 test('RRI1 wiring: the install at the scene boot, the Features row and its curated keys, the registry row, the vendored files, the law sites\' one-line dispatch', () => {
-  assert.match(rd('src/scenes/shared.js'), /installDiverseWeaponsIcons\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);/);
+  assert.match(rd('src/scenes/shared.js'), /installWarmAshesShips\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);/);
   const row = FEATURES.find((f) => f.id === 'mod-roleplay-realism-items');
   assert.ok(row); assert.equal(row.control.vendor, RRI_VENDOR); assert.equal(row.group, 'loot');
   // The directory is retired - the pictures are ours (rriArt.js)

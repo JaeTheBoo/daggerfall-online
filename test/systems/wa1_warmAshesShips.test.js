@@ -343,7 +343,7 @@ test('WA1 the host: the events where DFU raises them, the coroutine\'s clock, th
   // OH-D: and worldModes hands both into the dungeon's build - the host's two seams stopped there, so a dungeon save
   // carried no registered mod's record
   assert.match(read('src/scenes/worldModes.js'), /modSaveRecords: \(\) => host\.modSaveRecords\?\.\(\) \?\? \{\},\n\s+modSaveLoad: \(modData\) => host\.modSaveLoad\?\.\(modData\),/);
-  assert.match(read('src/scenes/shared.js'), /installWarmAshesShips\(\);[^\n]*\n\s+installDiverseWeaponsIcons\(\);/);
+  assert.match(read('src/scenes/shared.js'), /installWarmAshesShips\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);/);
 });
 
 test('WA1 the switch, the lane and the record: one Enabled on by default, the player\'s own online, the permission RECORD OPEN', () => {

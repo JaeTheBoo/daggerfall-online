@@ -1,9 +1,7 @@
-// DW1: DIVERSE WEAPONS' TEXTURES. OWN-WORK4 (2026-10-31; the owner: "no latching onto other mod authors"): the set
-// that comes with the game is our own, built at runtime from the player's classic WEAPON*.CIF and TEXTURE records by
-// our looks (combat/diverseWeapons/diverseWeaponsArt.js) - by the names DFU asks for, TextureReplacement.GetNameCifRci's
-// `<prefix><FILE>_<record>-<frame>_<Metal>` (TextureReplacement.cs:783-801). Diverse Weapons 1.7.3's own sprites
-// (RealAKP) are no longer carried. A player's own copy of the mod, attached through the textures pick, still answers
-// first - its bundle by GUID, or a loose PNG of a name - as TryImportCifRci reads one in DFU.
+// DIVERSE WEAPONS' TEXTURES: the player's own copy of the mod, attached through the textures pick - its bundle by GUID,
+// or a loose PNG of a name - asked by the names DFU asks for, TextureReplacement.GetNameCifRci's
+// `<prefix><FILE>_<record>-<frame>_<Metal>` (TextureReplacement.cs:783-801), as TryImportCifRci reads one in DFU. The
+// game carries no set of its own: a name nobody attached misses, and the forge's frame draws (combat/fpsWeapon.js).
 import { openUnityBundle } from '../../formats/unity/unityBundleClient.js'; // the open runs in a worker (~10 s of LZ4 for this bundle); this thread when there is none
 import { toScreenOrder } from '../../formats/color32Order.js'; // DWHD1: EVERY arm keeps its rows - a screen quad, and the bundle reader already answers top-first
 import { decodePng } from '../../systems/textureReplacement.js';
@@ -11,8 +9,6 @@ import { DFMOD_KEY_PREFIX } from '../../systems/seasonsIliacBayAssets.js'; // th
 import { weaponWidgetImage } from '../weapon/weaponWidgetAssets.js';
 import { dfmodCifRciNamed } from '../../systems/dfmodTextures.js'; // DFMOD2: an attached mod's handheld frames, after the two weapon mods
 import { moddedWeaponHUDAnimsEnabled } from './diverseWeapons.js';
-import { ownWeaponArt } from './diverseWeaponsArt.js'; // OWN-WORK4: our frames, from the player's files
-import { DIVERSE_WEAPONS_STEMS, DIVERSE_WEAPONS_METALS, DIVERSE_WEAPONS_BARE } from './diverseWeaponsIndex.js';
 
 export const DIVERSE_WEAPONS_MOD = Object.freeze({
   guid: '8e83d67c-a0ac-4935-a8c5-6b18c9f35bfc',
@@ -36,34 +32,12 @@ const isDiversePng = (name) => {
   return /^(w_)?[A-Z0-9]+\.CIF_\d+-\d+(_[A-Za-z]+)?\.png$/i.test(base) || /^\d{3}_\d+-\d+_[A-Za-z]+\.png$/i.test(base);
 };
 
-// ---- OWN-WORK4: our set ------------------------------------------------
-
-/** Does our set answer this name? A stem (`LONGSWORD.CIF_0-0`) with a bit per metal in MetalTypes' order, bit 10 for
- *  the bare stem (diverseWeaponsIndex.js). No build is started for a name this answers false to. */
-export function hasDiverseWeaponsSprite(name) {
-  if (typeof name !== 'string') return false;
-  const m = /^(.*?_\d+-\d+)(?:_([A-Za-z]+))?$/.exec(name);
-  const bits = m ? DIVERSE_WEAPONS_STEMS[m[1]] : 0;
-  if (!bits) return false;
-  if (m[2] === undefined) return (bits & DIVERSE_WEAPONS_BARE) !== 0;
-  const i = DIVERSE_WEAPONS_METALS.indexOf(m[2]);
-  return i >= 0 && (bits & (1 << i)) !== 0;
-}
-
-/** How many names our set answers. */
-export const DIVERSE_WEAPONS_SPRITE_COUNT = Object.values(DIVERSE_WEAPONS_STEMS).reduce(
-  (n, b) => n + (b.toString(2).split('1').length - 1),
-  0,
-);
-
 // ---- the registry ----------------------------------------------------
 
 let _names = [];
 let _load = null;
 let _bundle = null; // Promise<{ bundle, manifest, byName } | null>
 let _images = new Map(); // texture name -> Promise<image | null>, the attached arms
-let _own = new Map(); // texture name -> Promise<image | null>, our set (OWN-WORK4)
-let _art = null; // test seam: the reader our frames are built through
 let _workerFactory = null; // test seam: a fake Worker, or a factory that throws (the same-thread fallback)
 
 /** Register the stored names and a `load(name) -> bytes` loader (the
@@ -156,47 +130,17 @@ export async function diverseWeaponsTexturesAttached() {
 }
 
 /** One texture by name - `{ width, height, colors }` in screen order, the shape renderer.uploadTexture reads - or null
- *  when neither the player's attached copy nor our set answers it. Each arm is cached per name, misses included. A
- *  decoded PNG and the bundle reader are top-first already and keep their rows (WW3, HT3). OWN-WORK4: our set answers
- *  only while the mod is on, built through `art` (the session's own reader of the player's files), never fetched. */
-export async function diverseWeaponsImage(
-  name,
-  { decode = decodePng, art = undefined, enabled = moddedWeaponHUDAnimsEnabled() } = {},
-) {
-  if (_names.length) {
-    if (!_images.has(name)) _images.set(name, attachedImage(name, decode)); // nothing attached: no bundle walk
-    const attached = await _images.get(name);
-    if (attached) return attached;
-  }
-  if (!enabled || !hasDiverseWeaponsSprite(name)) return null;
-  if (!_own.has(name)) _own.set(name, ownImage(name, art ?? _art ?? ownWeaponArt()));
-  return _own.get(name);
+ *  when the player's attached copy does not answer it. Cached per name, misses included. A decoded PNG and the bundle
+ *  reader are top-first already and keep their rows (WW3, HT3). */
+export async function diverseWeaponsImage(name, { decode = decodePng } = {}) {
+  if (!_names.length) return null; // nothing attached: no bundle walk
+  if (!_images.has(name)) _images.set(name, attachedImage(name, decode));
+  return _images.get(name);
 }
 
-/** How many times a frame whose build threw is built again on later asks before it is a miss for the session. */
-export const OWN_BUILD_TRIES = 3;
-const _tries = new Map(); // name -> builds that threw
-
-/** Our frame of `name`, or null - said once - where the player's files will not build it: the classic frame draws. */
-async function ownImage(name, art) {
-  try {
-    const pic = await art.frame(name);
-    return pic ? toScreenOrder(pic) : null;
-  } catch (e) {
-    const tries = (_tries.get(name) ?? 0) + 1;
-    _tries.set(name, tries);
-    if (tries < OWN_BUILD_TRIES) _own.delete(name); // a read refused mid-load: the next ask builds it again
-    console.warn(`[diverse weapons] ${name} would not build from the player's files:`, e?.message ?? e);
-    return null;
-  }
-}
-
-/** Test seam: the reader our frames are built through (createOwnWeaponArt's shape), the built ones forgotten. */
-export function setDiverseWeaponsArt(art) {
-  _art = art ?? null;
-  _own = new Map();
-  _tries.clear();
-}
+/** Does the mod's own art answer? Only a copy the player attached can, and only while the mod is on: without one, a
+ *  per-weapon name misses and the forge draws (weaponRig.js `forgeEnchanted`). */
+export const diverseWeaponsArtAttached = () => moddedWeaponHUDAnimsEnabled() && _names.length > 0;
 
 /** The attached arms: the player's bundle, then a loose PNG of the name. */
 async function attachedImage(name, decode) {
@@ -236,7 +180,7 @@ async function attachedImage(name, decode) {
  */
 export async function customWeaponImage(name) {
   // DWHD1: a player-attached texture mod FIRST - Diverse Weapons HD is a replacer for the sprites the two weapon doors
-  // (and our own Diverse Weapons set) would otherwise answer with
+  // would otherwise answer with
   return (await dfmodWeaponImage(name)) ?? (await weaponModImage(name));
 }
 /** The two weapon mods' arms, in their order. */
@@ -257,6 +201,4 @@ async function dfmodWeaponImage(name) {
 /** Test seam: forget the name caches without touching the sources. */
 export function _resetDiverseWeaponsImages() {
   forgetBundle();
-  _own = new Map();
-  _tries.clear();
 }

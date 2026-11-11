@@ -269,7 +269,6 @@
 /src/combat/diverseWeapons/*
 !/src/combat/diverseWeapons/diverseWeapons.js
 !/src/combat/diverseWeapons/diverseWeaponsAssets.js
-!/src/combat/diverseWeapons/diverseWeaponsIcons.js
 !/src/combat/duelCombat.js
 !/src/combat/enemyEquipment.js
 !/src/combat/enemyGroups.js

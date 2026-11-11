@@ -118,7 +118,7 @@ test('RECORDED: node decodes nothing - every door answers null with no browser, 
   assert.equal(await windfallClip(WINDFALL_CLIP_TABLE[0]), null);
   assert.ok(recordedClipOf('if', 'Grass_Footstep_1') && !recordedClipOf('if', 'Grass_Footstep_9'));
   // Vite rewrites only the literal call: a cast round import.meta hides it, and the game fetches nothing
-  assert.match(read('src/audio/recordedClips.js'), /\n\s+import\.meta\.glob\('\.\.\/\.\.\/vendor\/cc0-sounds\/clips\/\*\/\*\.\{mp3,wav\}'/);
+  assert.match(read('src/audio/recordedClips.js'), /\?\s+import\.meta\.glob\('\.\.\/\.\.\/vendor\/cc0-sounds\/clips\/\*\/\*\.\{mp3,wav\}'/);
   const clips = read('src/audio/synth/clips.js');
   assert.match(clips, /const samples = recipe\.retro \? retro\(clip\.samples\) : clip\.samples;\n\s+return \{ samples: Float32Array\.from\(loudnessTo\(samples, clip\.rate, recipe\.loudness\)\), rate: clip\.rate \};/);
   assert.match(clips, /recordedClip\('ba', name, \{ rate: recipe\.rate, oneShot: !recipe\.loop \}\)/);

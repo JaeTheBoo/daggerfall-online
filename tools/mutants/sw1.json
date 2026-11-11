@@ -77,15 +77,6 @@
     ]
   },
   {
-    "name": "SW4-1-the-shield-door-flips-the-png",
-    "file": "src/combat/shieldWidgetAssets.js",
-    "old": "resolve(picture ? toScreenOrder(picture) : null)",
-    "new": "resolve(picture ? toColor32(picture) : null)",
-    "tests": [
-      "test/combat/sw1_shield_widget.test.js"
-    ]
-  },
-  {
     "name": "OWW-SW-a-quad-past-the-screen",
     "file": "src/combat/shieldWidget.js",
     "old": "if (!r || typeof paint !== 'function' || offScreen(r)) return false;",
@@ -97,63 +88,12 @@
     "why": "a sprite wholly past the screen's edge emits no quad"
   },
   {
-    "name": "OWW-SF-1-the-bevel-flat",
-    "file": "src/combat/shieldFaces.js",
-    "old": "    return rampShade(paint.rim, litBy((out * localX * squash) / len, (out * localY) / len, 1 / BEVEL) * 1.1 - 0.05, px, py);",
-    "new": "    return rampShade(paint.rim, litBy(0, 0, 1) * 1.1 - 0.05, px, py);",
+    "name": "SW-FORGE-a-late-look-never-asked-again",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "    if (!_shieldTex.has(key) || _shieldAgain.delete(key)) {",
+    "new": "    if (!_shieldTex.has(key)) {",
     "tests": [
-      "test/combat/sw1_shield_widget.test.js"
-    ],
-    "why": "the rim is bevelled: its slopes take the light by their own tilt"
-  },
-  {
-    "name": "OWW-SF-2-the-bevel-turned",
-    "file": "src/combat/shieldFaces.js",
-    "old": "out = ridge.has(x, y) ? -1 : 1;",
-    "new": "out = ridge.has(x, y) ? 1 : -1;",
-    "tests": [
-      "test/combat/sw1_shield_widget.test.js"
-    ],
-    "why": "the outer slope faces out from the grip, the inner one back in"
-  },
-  {
-    "name": "OWW-SF-3-no-boss-shadow",
-    "file": "src/combat/shieldFaces.js",
-    "old": "    painter.fill(minus(ellipse(bossX + 0.05 * k, bossY + 0.055 * k, bossRadius * squash, bossRadius, rot), ellipse(bossX, bossY, bossRadius * squash, bossRadius, rot)), ({ px, py }) => rampShade(paint.face, 0.08, px, py), { clip: inner });",
-    "new": "    painter.fill(minus(ellipse(bossX + 0.05 * k, bossY + 0.055 * k, bossRadius * squash, bossRadius, rot), ellipse(bossX, bossY, bossRadius * squash, bossRadius, rot)), () => null, { clip: inner });",
-    "tests": [
-      "test/combat/sw1_shield_widget.test.js"
-    ],
-    "why": "the boss casts its shadow on the face, away from the light"
-  },
-  {
-    "name": "OWW-SF-4-a-stud-too-flat-to-glint",
-    "file": "src/combat/shieldFaces.js",
-    "old": "    painter.fill(ellipse(x, y, studRadius, studRadius), paint.boss, { gain: 1.7, clip: outer }); // a dome steep enough to glint",
-    "new": "    painter.fill(ellipse(x, y, studRadius, studRadius), paint.boss, { gain: 0.6, clip: outer }); // a dome steep enough to glint",
-    "tests": [
-      "test/combat/sw1_shield_widget.test.js"
-    ],
-    "why": "a stud is a dome steep enough to glint toward the light"
-  },
-  {
-    "name": "OWW-SF-5-no-sheen",
-    "file": "src/combat/shieldFaces.js",
-    "old": "      const sheen = level > SHIELD_SHEEN ? (level - SHIELD_SHEEN) * 1.2 : 0;",
-    "new": "      const sheen = 0;",
-    "tests": [
-      "test/combat/sw1_shield_widget.test.js"
-    ],
-    "why": "metal sheens where it faces the light"
-  },
-  {
-    "name": "OWW-SF-6-no-planks",
-    "file": "src/combat/shieldFaces.js",
-    "old": "if (face.group === 0) {",
-    "new": "if (face.group === -1) {",
-    "tests": [
-      "test/combat/sw1_shield_widget.test.js"
-    ],
-    "why": "the leather group's face is planks of wood"
+      "test/combat/held_forge.test.js"
+    ]
   }
 ]

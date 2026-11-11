@@ -85,8 +85,7 @@ test('AUDIT-DW F1: the list drawer decodes THE RECORD it draws before the upload
   assert.match(rd('src/ui/item/itemScroller.js'), /const ask = icons\?\.preloadRecord \?\? \(\(archive, record, dye\) => preloadTextureRecord\(archive, record, 0, 'Albedo', dye\)\.catch\(\(\) => null\)\);/);
   assert.match(rd('src/ui/textureCanvas.js'), /\? preloadTextureRecord\(archive, record, 0, 'Albedo', dye\)\.catch\(\(\) => null\)/, 'the DOM door');
   assert.match(rd('src/ui/paperDoll.js'), /await preloadTextureRecord\(archive, record, 0, 'Albedo', dye\);[^\n]*\n\s+const swap = decodedTextureTopDown/, 'the doll');
-  assert.match(rd('src/combat/diverseWeapons/diverseWeaponsIcons.js'), /gate: moddedWeaponHUDAnimsEnabled,\s+lazy: true/, 'the mod\'s icons are lazy');
-  assert.match(rd('src/systems/textureReplacement.js'), /if \(entry && !entry\.lazy && !decodedFrom\(key, entry\) && !releasedFrom\(key, entry\)\) todo\.push\(\[key, entry\]\);/, 'and the archive preload skips them');
+  assert.match(rd('src/systems/textureReplacement.js'), /if \(entry && !entry\.lazy && !decodedFrom\(key, entry\) && !releasedFrom\(key, entry\)\) todo\.push\(\[key, entry\]\);/, 'the archive preload skips a lazy entry');
 });
 
 // ── the widget clone's bench, the WW1 suite's shape ───────────────────
@@ -152,14 +151,13 @@ test('AUDIT-DW F4 (named, not changed): DFU keeps the first template\'s custom f
   assert.match(rig, /WHICH IS WHAT DFU DOES \(AUDIT-DW\n\s+\/\/ F4, a named departure\): FPSWeapon reloads its atlas only when\n\s+\/\/ WeaponType or MetalType change \(FPSWeapon\.cs:138\)/, 'the departure is named where the key is');
 });
 
-test('AUDIT-DW: checked and standing - the set, the index, the door order, the dye law, the install site; the suites and campaign the audit leaves behind', () => {
-  // the attached bundle still answers first, our set second (OWN-WORK4: built, never fetched), the miss third
+test('AUDIT-DW: checked and standing - the door order, the dye law, the install site; the suites and campaign the audit leaves behind', () => {
+  // the attached copy answers, and nothing else: the game carries no set of its own, so a miss is the forge's frame
   const door = rd('src/combat/diverseWeapons/diverseWeaponsAssets.js');
-  assert.match(door, /if \(_names\.length\) \{\n\s+if \(!_images\.has\(name\)\) _images\.set\(name, attachedImage\(name, decode\)\);[^\n]*\n\s+const attached = await _images\.get\(name\);\n\s+if \(attached\) return attached;/);
-  assert.match(door, /if \(!enabled \|\| !hasDiverseWeaponsSprite\(name\)\) return null;/);
-  // the icon install sits at the scene boot, after the survival pair and before the archives load
+  assert.match(door, /if \(!_names\.length\) return null;[^\n]*\n\s+if \(!_images\.has\(name\)\) _images\.set\(name, attachedImage\(name, decode\)\);\n\s+return _images\.get\(name\);/);
+  // the archives load after the survival pair and the item installs
   // PIN MOVED (AUDIT VE R2): the store's one registration follows the installs - the seam's own copy of it is gone
-  assert.match(rd('src/scenes/shared.js'), /installDiverseWeaponsIcons\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);[^\n]*\n\s+installRoleplayRealism\(\);[^\n]*\n\s+installEnemyExpansion\(\);[^\n]*\n(?:\s+\/\/[^\n]*\n)*\s+const textures = registerTextureStore\(\)/);
+  assert.match(rd('src/scenes/shared.js'), /installWarmAshesShips\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);[^\n]*\n\s+installRoleplayRealism\(\);[^\n]*\n\s+installEnemyExpansion\(\);[^\n]*\n(?:\s+\/\/[^\n]*\n)*\s+const textures = registerTextureStore\(\)/);
   // GetName's dye arm and its one exception, in one home
   assert.match(rd('src/characters/dyes.js'), /if \(!Number\.isFinite\(v\) \|\| v === DYE_COLORS\.Unchanged\) return '';/);
 });

@@ -1,41 +1,5 @@
 [
   {
-    "name": "REVIEW2-shield-painted-whole",
-    "file": "src/combat/shieldWidgetAssets.js",
-    "old": "    const steps = paintSteps((queue) => paintShieldFace(index, shieldWidgetSize(index), queue));",
-    "new": "    const steps = paintSteps(() => paintShieldFace(index, shieldWidgetSize(index)));",
-    "tests": [
-      "test/combat/shieldidle.test.js"
-    ]
-  },
-  {
-    "name": "REVIEW2-shield-ask-not-first",
-    "file": "src/combat/shieldWidgetAssets.js",
-    "old": "  (_work ?? idleWork()).hurry(index);",
-    "new": "  void (_work ?? idleWork()).pending;",
-    "tests": [
-      "test/combat/shieldidle.test.js"
-    ]
-  },
-  {
-    "name": "REVIEW2-shield-warm-one-tier",
-    "file": "src/combat/shieldWidgetAssets.js",
-    "old": "paintSlot(first + ((tier + k) % SHIELD_TIERS) * perTier + frame)",
-    "new": "paintSlot(first + (tier % SHIELD_TIERS) * perTier + frame)",
-    "tests": [
-      "test/combat/shieldidle.test.js"
-    ]
-  },
-  {
-    "name": "REVIEW2-widget-never-warms",
-    "file": "src/combat/shieldWidget.js",
-    "old": "    textures?.warm?.(w.indexCurrent);",
-    "new": "    void textures?.warm;",
-    "tests": [
-      "test/combat/shieldidle.test.js"
-    ]
-  },
-  {
     "name": "REVIEW2-painter-fill-one-call",
     "file": "src/art/ownPainter.js",
     "old": "fill: queue ? fillLater : fill,",
@@ -108,24 +72,6 @@
     ]
   },
   {
-    "name": "REVIEW2-dw-failed-build-kept",
-    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
-    "old": "    if (tries < OWN_BUILD_TRIES) _own.delete(name);",
-    "new": "    if (tries < 0) _own.delete(name);",
-    "tests": [
-      "test/combat/weapon/dw_ownretry.test.js"
-    ]
-  },
-  {
-    "name": "REVIEW2-dw-retries-unbounded",
-    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
-    "old": "    if (tries < OWN_BUILD_TRIES) _own.delete(name);",
-    "new": "    if (tries < Infinity) _own.delete(name);",
-    "tests": [
-      "test/combat/weapon/dw_ownretry.test.js"
-    ]
-  },
-  {
     "name": "REVIEW2-loop-layer-started-again",
     "file": "src/audio/layeredLoop.js",
     "old": "    waiting = waiting.filter((key) => {",
@@ -177,15 +123,6 @@
     "new": "      until = forced ? now() : 0;",
     "tests": [
       "test/combat/shieldidle.test.js"
-    ]
-  },
-  {
-    "name": "REVIEW2-dw-reset-keeps-tries",
-    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
-    "old": "  _own = new Map();\n  _tries.clear();\n}\n\n/** The attached arms",
-    "new": "  _own = new Map();\n}\n\n/** The attached arms",
-    "tests": [
-      "test/combat/weapon/dw_ownretry.test.js"
     ]
   }
 ]

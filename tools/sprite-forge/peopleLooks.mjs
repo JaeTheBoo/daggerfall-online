@@ -14,6 +14,7 @@ import { DAEDRA_PRINCES_ARCHIVE } from '../../src/characters/peopleBodies.js';
 import { musicianKindOf } from '../../src/systems/instruments/musicianIds.js';
 import { wornLook } from '../../src/systems/studioArt/forgeWardrobe.js';
 import { OUTFITS, POSE_ANIM, POSE_PLAYS, POSE_PROPS, outfitSlots } from '../../src/systems/studioArt/forgeStanding.js';
+import { isMain } from '../lib/isMain.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const LOOKS_PATH = new URL('src/systems/studioArt/forgeLooks.json', ROOT);
@@ -137,7 +138,7 @@ async function readRecords() {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   if (process.argv.includes('--read')) {
     const recs = await readRecords();
     writeFileSync(RECORDS_PATH, `{\n${Object.entries(recs).map(([a, r]) => ` ${JSON.stringify(a)}: ${JSON.stringify(r)}`).join(',\n')}\n}\n`);

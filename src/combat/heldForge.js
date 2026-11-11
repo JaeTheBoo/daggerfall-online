@@ -127,14 +127,14 @@ export function shieldLayers(index, make = '') {
 }
 
 /**
- * Shield Widget's sprite door with the forge's shields in it: the shield `item()` holds (its metal's make and dye; the
- * plain shield where its make is not drawn) in the gauntlets `slots()` wears, else `fallback`'s (the mod's own
- * picture). `key(index)` names the look a sprite is drawn in, so a new shield metal or new gauntlets upload their own
- * texture.
- * @param {{ palette: any, slots: () => any, item: () => any, fallback: (index: number) => Promise<any>,
+ * Shield Widget's sprite door, the forge's shields: the shield `item()` holds (its metal's make and dye; the plain
+ * shield where its make is not drawn) in the gauntlets `slots()` wears, or null while a layer is not to be had (the
+ * studio's listing late, a picture that would not load). `key(index)` names the look a sprite is drawn in, so a new
+ * shield metal or new gauntlets upload their own texture.
+ * @param {{ palette: any, slots: () => any, item: () => any,
  *   ask?: (archive: number, record: number, frame: number, layer: string) => Promise<any> }} deps
  */
-export function shieldSprites({ palette, slots, item, fallback, ask = forgeHeldPicture }) {
+export function shieldSprites({ palette, slots, item, ask = forgeHeldPicture }) {
   const look = () => ({ hands: heldHandsLook(fistArmourOf(slots?.() ?? null)), dye: shieldDye(item?.()), make: shieldMake(item?.()) });
   const named = (/** @type {ReturnType<typeof look>} */ seen) => `${heldHandsKey(seen.hands)}:${seen.dye ?? ''}:${seen.make}`;
   return {
@@ -152,7 +152,7 @@ export function shieldSprites({ palette, slots, item, fallback, ask = forgeHeldP
       ]);
       const body = made ?? (seen.make ? await layer(SHIELD_LAYER) : null);   // a make not drawn: the plain shield
       const laid = size ? layHeld(body, over, palette, size, { own: seen.dye, hands: seen.hands.dye }) : null;
-      return laid ? { ...laid, key: `forge:${named(seen)}` } : fallback(index);
+      return laid ? { ...laid, key: `forge:${named(seen)}` } : null;
     },
   };
 }

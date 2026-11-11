@@ -48,7 +48,7 @@ export const HORSE_LAYER = 'horse';
 export function beastBodyOf(look, drawn) {
   if (!look.race || !drawn[`body_${look.race}`]) return 'body';
   const helmed = `body_${look.race}_helmed`;
-  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ g) => g.startsWith('helm_')) ? helmed : `body_${look.race}`;
+  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ piece) => piece.startsWith('helm_')) ? helmed : `body_${look.race}`;
 }
 
 /** The layers a look stacks in `anim`: the bare body (a beast race's own, `beastBodyOf`, where the body draws it), its

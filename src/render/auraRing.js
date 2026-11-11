@@ -3752,7 +3752,7 @@ export function auraForgeBones(src, rays = null) {
     const b = forgeBodyPoint(src, k, partner, [0, 0, 0]);
     return rays ? forgeOnRay(b, rays.feet, rays.yaw, rays.eye, rays.fwd) : b;
   };
-  const neck = at(2), pelvis = at(4), spine = neck.map((v, i) => pelvis[i] + (v - pelvis[i]) * FORGE_SPINE_AT);
+  const neck = at(2), pelvis = at(4), spine = neck.map((neckCoord, i) => pelvis[i] + (neckCoord - pelvis[i]) * FORGE_SPINE_AT);
   return {
     'bip01 l upperarm': at(5, 6), 'bip01 r upperarm': at(6, 5), 'bip01 neck': neck, 'bip01 head': at(0),
     'bip01 spine2': spine, 'bip01 l calf': at(13, 14), 'bip01 r calf': at(14, 13), sunk: false,

@@ -1,4 +1,3 @@
-// @ts-check
 // THE RECORDED CLIPS (vendor/cc0-sounds): each clip a sound mod asks for by name, cut from a public-domain recording
 // the owner chose by ear (tools/ownSounds/build.py). On disk each peaks at -1 dBFS; the mod's own law sets its level
 // once it is decoded (audio/synth/clips.js, systems/windfall/windfallClips.js, csaSynth/csaClips.js).
@@ -10,8 +9,7 @@ import { crush, filterAll } from './synth/dsp.js';
 const IN_BROWSER = typeof window !== 'undefined';
 // Vite's glob door, as the vendored packs': each file a URL the build emits beside the bundle. Node sees none.
 const URLS = IN_BROWSER
-  ? // @ts-ignore - Vite rewrites this literal call at build; a cast would hide it from Vite
-    import.meta.glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })
+  ? import.meta.glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })
   : {};
 
 /** The clips by `<mod>/<name>` (if, ba, wind, csa) and the packs they were cut from. */
@@ -61,9 +59,9 @@ async function decode(bytes, rate) {
   const buf = await ctx.decodeAudioData(bytes);
   if (buf.numberOfChannels === 1) return Float32Array.from(buf.getChannelData(0));
   const out = new Float32Array(buf.length);
-  for (let c = 0; c < buf.numberOfChannels; c++) {
-    const ch = buf.getChannelData(c);
-    for (let i = 0; i < out.length; i++) out[i] += ch[i] / buf.numberOfChannels;
+  for (let channel = 0; channel < buf.numberOfChannels; channel++) {
+    const data = buf.getChannelData(channel);
+    for (let i = 0; i < out.length; i++) out[i] += data[i] / buf.numberOfChannels;
   }
   return out;
 }

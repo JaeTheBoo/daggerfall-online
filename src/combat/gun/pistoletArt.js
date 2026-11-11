@@ -188,8 +188,16 @@ export function bledFrames(strip, { gilded = false, magic = false, cut = PISTOLE
  */
 export async function loadPistoletArt(
   renderer,
-  { fetch: fetchStrip = null, decode = decodePng, magic = false, gilded = false, hand = null, handDye = null, palette = null,
-    ask = undefined } = {},
+  {
+    fetch: fetchStrip = null,
+    decode = decodePng,
+    magic = false,
+    gilded = false,
+    hand = null,
+    handDye = null,
+    palette = null,
+    ask = undefined,
+  } = {},
 ) {
   // the forge's layers first: the gun (gold leaf its own layer) and the hand in the gauntlets worn (gunForge.js)
   const forged = await forgeGunStrip('pistolet', PISTOL_STRIP, { gilded, hand, handDye, palette, ask });
