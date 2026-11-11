@@ -106,6 +106,13 @@ export class Room {
     for (const player of this.players.values()) if (player.events) sendUses(player, nowMs);
   }
 
+  /** A seat's frame was read: the foes its blow changed are told to every welcomed seat now (foes.js struck). */
+  answer() {
+    const data = this.foes?.struck?.();
+    if (!data) return;
+    for (const player of this.players.values()) if (player.shadow) player.send({ t: 'foes', data });
+  }
+
   /** The foes step, and what changed of them and of the loot goes to every seat that has been welcomed. */
   stepFoes(nowMs) {
     this.foes.step(nowMs, this.players);

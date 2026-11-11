@@ -203,6 +203,11 @@ and the striker is counted as one of the players fighting the foe (`noteFighter`
 names the killer's relay id in `v` for `KILLED_BY_MS`, as the client host's record does. The killer's client then
 credits the kill and stands the corpse as it does for any room host's foe.
 
+**The answer.** The record of each layout foe a seat's blow changed goes to every seat as soon as the seat's
+frame is read (`Room.answer`, `RoomFoes.struck`), in a `foes` frame of its own. The stream's next turn does not
+say it again. So the striker sees the health its blow left after one trip to the server, not after the wait for
+the stream's turn as well. A rest encounter's foe waits for the stream.
+
 A `hit` of kind `arrow` is refused, since the server flies each shot itself (Shots, below). One of kind `spell` is
 refused, since a spell lands from its `cast` alone (Spells, below). Any other kind is refused.
 
@@ -492,6 +497,12 @@ reports 0 died on its own path and is told nothing. Only the counts at 0 are ste
 does, or at its client's lower word, such as a Resurrect's. No client path keeps a character dead, so the server
 does not. A room forgets a character not heard of for `VITALS_MEMORY_MS` after its seat left, and keeps at most
 `VITALS_MEMORY_MOST`.
+
+**A rise where it fell.** The starting dungeon's respawn and an ally's raising leave the character in the room, so
+its seat never joins again. Its client says so: a player whose health comes back from nought sends `rz` in each
+report for `GS_RISE_SAY_MS` (`src/scenes/gsVitalsHost.js`). A dead count that hears it, `VIT_RISE_MS` or more
+after its death, is in the fight again at half its maximum, and its next report is held to that half (`_rise`).
+A report that does not say it leaves the count dead.
 
 **Measuring.** Under `measure` the server acts on nothing. It counts each rise past the credit, each claim past the
 record and each death it would have called, logs the first of each, and names them in the leave line. The count takes
@@ -911,14 +922,22 @@ the server owns.
 from its last take. A pile its room's keep brought back has no base yet, so the sweep rolls it once to see that
 it is empty. At each sweep, the body of an encounter the room let go is dropped too.
 
-**The base.** A container's base is rolled once, the first time a seat opens it or claims from it. The roll is
-`src/scenes/roomBaseRoll.js` `rollContainerBase`, which each client calls too. It runs on dice seeded by the
+**The base.** A container's base is rolled once, the first time a seat is told of it. The roll is
+`src/scenes/roomBaseRoll.js` `rollContainerBase`. It runs on dice seeded by the
 container's name (`roomContainerName`), as the room (`asTheRoom`) with each mod at its default, and at the terms'
 level for the level gate. Before its first roll, the server reads the magic tables and the books' prices from the
 game files, as the page does at its boot (`game-server/src/lootRolls.js` `lootReady`). It rolls under the online
 page's lane (`asOnlinePage`). A body's champion and elite marks are the room's: the server picks them once over
 the layout (`mark`), and its foes stream says them to every client (The wire). A mark the foe does not wear is
-none (`markOf`). So the server's list is each client's list, piece for piece.
+none (`markOf`).
+
+**The list a client shows.** The list is the server's, and no client's roll of it is asked. A seat hears of a
+container with its base: the `s` of a `loot` frame, `[canon, g, pieces, h]`, ahead of the container's word or
+in its frame (`_introduce`, `_send`). A word for a container the seat has not been told at its terms waits with
+its verdicts until the list goes. A flush rolls `LOOT_INTRO_ROLLS` bases and bonuses at most, and the rest wait a
+tick. A base past `LOOT_LIST_MAX` pieces, or one that will not roll, goes unsaid, and its word goes alone: that
+client then rolls its own, and a roll that differs is refused as `skew`. A client's own roll can differ where
+its game files are not the server's, which is why the list is sent.
 
 **A take.** A client's take goes up the server's socket as a `claim` frame. The frame holds the room word the
 client would say to the room's host (`claimWord`), and `readGsClaim` reads it. The server judges each claim in the
@@ -971,14 +990,14 @@ whose record's read answered or is still coming (`lootServed`). The roll reads t
 and the Renown stage the token signs, inside `withRollerLevel` at the seat's level, held to 1 to `ROOM_LEVEL_MAX`.
 Rare and Legendary gear is rarer early on and more common as a character grows. The places its record spent
 (`RoomLootBonus`) are spent. So the server serves no bonus and grants no bonus claim (`unread`) until the record's
-read has answered, and serves the bonuses opened before it once it has.
+read has answered, and serves the bonus of each container the seat was told of once it has.
 
 The bonus goes to that seat alone, in the `b` of its `loot` frame: its places at the counts left, and the
-signature it was rolled with. A new seat of the character gets it at its welcome. A bonus claim (`bq`) carries
-`bh`, that signature. The server refuses a claim on another seat's bonus or on a spent place. A place is spent
-once its count is gone, and a stack's count left stays the character's. A seat opens a container with a `claim`
-that holds no claims, which asks for its bonus. The server answers an open only when the seat passes the four
-checks.
+signature it was rolled with. It is rolled and sent with the container's list, unasked. A bonus claim (`bq`)
+carries `bh`, that signature. The server refuses a claim on another seat's bonus or on a spent place. A place is
+spent once its count is gone, and a stack's count left stays the character's. A seat may still open a container
+with a `claim` that holds no claims, which asks for its bonus. The server answers an open only when the seat
+passes the four checks.
 
 **The client.** While the welcome's `loot` names the dungeon, `src/scenes/gsLootHost.js` opens the lane
 (`src/net/gsLootLane.js`). The room's loot (`src/scenes/roomLootHost.js`) then sends each take up the server's
@@ -987,11 +1006,14 @@ dungeon goes. Once the server has judged the dungeon, it judges it for the rest 
 closes leaves no take to give back. A granted piece carries the id the server sent (`servedGrant`), as the
 server's copy does.
 
-**The ask.** A window opened on a container asks the server for this player's bonus (`roomOpened`). The server
-answers no open it refused, so a window opened again asks again, `GS_BONUS_ASK_MS` apart and at most
-`GS_BONUS_ASKS_MAX` times a generation (`gsBonusAskDue`). Until the bonus comes, the window shows the client's own
-roll of it, or none where the welcome had no `lb`. A bonus that comes is composed at the next tick
-(`roomClaimTick`).
+**What the client shows.** The lane keeps the server's list of each container (`heldGsBase`), and the room's loot
+shows it in place of a roll of its own (`rollRoomBase`). A take names the server's signature. The bonus the
+client shows is the one the server sent, and none until it has: the client rolls no bonus where the server
+judges. A list or a bonus that comes is composed at the next tick (`roomClaimTick`).
+
+**The ask.** A window opened on a container whose bonus has not come asks the server for it (`roomOpened`). The
+server answers no open it refused, so a window opened again asks again, `GS_BONUS_ASK_MS` apart and at most
+`GS_BONUS_ASKS_MAX` times a generation (`gsBonusAskDue`).
 
 **The room's marks.** The server picks the champions and elites once for the room. Its foes stream says each
 foe's marks on its first record and on every full frame (`z`, `cp`). A client builds its foes at its own level,
@@ -1127,7 +1149,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `calm` | down | to the seat whose language check calmed a foe: `i` the foe (`xs` 1 a rest encounter), `m` its kind and `s` the language skill. The page says it on the HUD. |
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A claim the server refuses, for any reason in `LOOT_REFUSALS` (`placed` among them), is answered 0, and a refused open gets no bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
-| `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state: `x` and `c` the takes, `s` the stored pieces and `si` their ids, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. At most `GS_LOOT_WORDS_MAX` of each a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins gets every container's word. The client leaves a malformed word, bonus list or id out and lands the rest (`readGsLoot`). |
+| `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state: `x` and `c` the takes, `s` the stored pieces and `si` their ids, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. `s` the containers' own lists as the server rolled them, each `[canon, g, pieces, h]`, at most `GS_LOOT_BASES_A_FRAME` a frame: a container's list goes in a frame ahead of its word or in the same one. At most `GS_LOOT_WORDS_MAX` of each other part a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins is told every container. The client leaves a malformed word, list or id out and lands the rest (`readGsLoot`). |
 | `rt` | up and down | a round trip's ask: `n`, 1 to 65535. The main thread sends the same frame back at once, at most `ROUND_TRIPS_HZ` a second. A welcome with `rt` 1 says the server answers it (Measuring the feel). |
 | `ping` | down | a WebSocket ping, not a frame: every `LAG_PING_MS` the main thread pings each seated socket with a count, and the browser's pong carries it back. The round trip is the seat's lag (The hold). |
 
@@ -1320,7 +1342,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | Magicka and fatigue | `CastReadySpell` refuses a spell the caster cannot pay; the player's entity holds both pools | **Departure.** The server counts both from the client's reports, takes each cast's cost and swing's fatigue off them, and pays a rise from what it sees. It refuses and cuts nothing: it counts and logs. The client spends and refuses its own. |
 | A player's health | `PlayerEntity` holds it; every blow and heal lands there, on the player's own machine | **Departure.** The server counts it (`RoomVitals`): a served blow comes off it, what the client's door kept off goes back as far as the record's powers reach, and a rise is paid from credit it can see. Under `GS_VITALS=enforce` a rise past that is cut, and a count at 0 is a death. Its unseen regen bank, the claims' bounds, the potion count and the rest's slack are DFO's own. |
 | The door's chances | `Temple.cs` `AvoidDeath` rolls Stendarr's mercy on the player's machine; the evasions of the paths and the Raven are DFO's own | **Departure.** On a served blow each rolls the server's seed (`gsDoorRoll`), one number for each registry, so the server can check it. |
-| A player's death | `PlayerDeath` on the player's machine, at its own health | **Departure.** Under `GS_VITALS=enforce` the server's count can call it; the client dies by its own death. A dead seat is out of the fight, and comes back at half its maximum, as a respawn does. |
+| A player's death | `PlayerDeath` on the player's machine, at its own health | **Departure.** Under `GS_VITALS=enforce` the server's count can call it; the client dies by its own death. A dead seat is out of the fight, and comes back at half its maximum, as a respawn does: when it joins again, or when its client says it rose where it fell. |
 | A player's touch | `DaggerfallMissile.cs` `DoTouch`: a sphere cast from the caster, `TouchRange` long | Kept, through `pickTouchTarget`. **Departure.** It leaves from the client's eye, held within `EYE_SLACK_M` of the believed body's with no wall between, and meets a foe anywhere on its trail. A touch the client met on a body the server does not run lands on none of the server's foes. |
 | An area around the caster | `DaggerfallMissile.cs` `DoAreaOfEffect`: an overlap sphere, through walls | **Departure.** The sphere meets only a body with a clear line from its middle, for a player's cast and a foe's. |
 | A player's missile | `DaggerfallMissile.cs`: the player's own game flies the spell and lands it on what it strikes | **Departure.** The server flies it on the client's missile law from the judged eye, and lands it on the foe it meets. The client's own missile is drawn and lands nothing on a server foe. It is tested as a swept step each tick, where a client tests its point each frame. |
@@ -1620,6 +1642,13 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   another's and an open from afar; the grant feed's record and the claimer's ids; a joiner's words, a pile's new
   terms and an encounter's body let go; a flyer's body on the floor; a word or a flush that throws; the cost; a
   claim over a socket after the body has stood; and `lb` for a realm character whose read answered or may yet.
+- `test/server/gameserver_loottold.test.js` - a seat told every container with the server's list ahead of its
+  word, and its bonus beside it; told once, and again at new terms; the flush's bound on rolls, and the words and
+  verdicts that wait; a roll that throws; a blow's answer to every seat at once.
+- `test/server/gameserver_rise.test.js` - a dead count that rises on its client's word, past the wait and at
+  half; the report's `rz`; the page that says it.
+- `test/scenes/gslootlist.test.js` - a page whose own roll differs shows the server's list and takes by its
+  signature; no bonus of its own roll; the `s` rows of a `loot` frame.
 - `test/server/gameserver_lootclaims.test.js` - another seat's ids under any relay id; the ledger's bounds and an
   id said twice; the rate; a stack's count left and each grant's own id; `standLootSeat`; a seat with no realm
   character, and one whose read has not answered; the bonus's level held to the room's bounds; a body just placed

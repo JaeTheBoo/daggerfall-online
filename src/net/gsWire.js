@@ -65,6 +65,8 @@ const SHOT_TECHNIQUE_ID_MAX = 32;
 export const GS_SHOT_SHAFTS_MAX = 12;
 /** The least time between two of a client's `vit` reports. */
 export const GS_VIT_REPORT_MS = 250;
+/** How long a page that rose where it fell goes on saying so in its reports: past the server's wait after the death. */
+export const GS_RISE_SAY_MS = 5000;
 /** No health, magicka or fatigue a report carries reaches this. */
 export const GS_VIT_MOST = 1_000_000;
 /**
@@ -430,6 +432,8 @@ const GS_SIGNATURE = /^[0-9a-z]{1,16}$/;
 const GS_UID = /^[0-9a-f]{16}$/;
 /** The most words, the most bonus lists and the most pieces' ids one `loot` frame carries. */
 export const GS_LOOT_WORDS_MAX = 64;
+/** The most containers' own lists one `loot` frame carries: a list is its pieces whole, so a frame holds fewer. */
+export const GS_LOOT_BASES_A_FRAME = 16;
 
 /**
  * A client's `claim` frame: the room word `w` it would have said to the relay's host (roomLoot.js claimWord), read by
@@ -458,16 +462,19 @@ export function readGsClaim(/** @type {any} */ frame) {
 /**
  * The server's `loot` frame as the client takes it: `l` the room's words about the containers it judges, each landed
  * as the room host's word is; `b` this player's own bonus lists (`[canon, g, pieces, h]`, `pieces` at the counts left
- * and `h` the signature the bonus was rolled with); and `u` the ids of the pieces granted this player (`[claim, uid]`).
- * A malformed word, bonus list or id is left out and the rest stand, so one bad entry never stops a room's loot.
+ * and `h` the signature the bonus was rolled with); `u` the ids of the pieces granted this player (`[claim, uid]`);
+ * and `s` the containers' own lists as the server rolled them (`[canon, g, pieces, h]`), which this client shows.
+ * A malformed word, list or id is left out and the rest stand, so one bad entry never stops a room's loot.
  * Null for a frame whose parts are not lists, or are too long.
- * @returns {{ l: any[], b: { k: string, g: number, pieces: any[], h: string | null }[], u: [string, string][] } | null}
+ * @returns {{ l: any[], b: { k: string, g: number, pieces: any[], h: string | null }[], u: [string, string][], s: { k: string, g: number, pieces: any[], h: string }[] } | null}
  */
 export function readGsLoot(/** @type {any} */ frame) {
   if (!frame || !Array.isArray(frame.l) || frame.l.length > GS_LOOT_WORDS_MAX) return null;
   const rows = frame.b ?? [];
   const uids = frame.u ?? [];
+  const lists = frame.s ?? [];
   if (!Array.isArray(rows) || rows.length > GS_LOOT_WORDS_MAX || !Array.isArray(uids) || uids.length > GS_LOOT_WORDS_MAX) return null;
+  if (!Array.isArray(lists) || lists.length > GS_LOOT_BASES_A_FRAME) return null;
   const words = frame.l.filter((/** @type {any} */ rec) => rec && typeof rec === 'object' && lootKeyOk(rec.k));
   const bonus = [];
   for (const row of rows) {
@@ -475,10 +482,15 @@ export function readGsLoot(/** @type {any} */ frame) {
     if (read) bonus.push(read);
   }
   const ids = uids.filter((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]));
-  return { l: words, b: bonus, u: ids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])) };
+  const bases = [];
+  for (const row of lists) {
+    const read = row?.length === 4 ? bonusRowOf(row) : null;
+    if (read?.h) bases.push({ ...read, h: read.h });
+  }
+  return { l: words, b: bonus, u: ids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])), s: bases };
 }
 
-/** One bonus list of a `loot` frame, or null for a malformed one. */
+/** One bonus list of a `loot` frame, or one container's own list, or null for a malformed one. */
 function bonusRowOf(/** @type {any} */ row) {
   if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4) || !lootKeyOk(row[0]) || !count(row[1])) return null;
   if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;
@@ -538,13 +550,15 @@ export function readGsVit(/** @type {any} */ frame) {
   const pair = (/** @type {unknown} */ value, /** @type {unknown} */ most) => (value == null && most == null) || (amount(value) && amount(most));
   if (!frame || !(count(frame.n) && frame.n >= 1 && frame.n < VIT_WORD_MAX) || !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
   if (!amount(frame.h) || !amount(frame.hm) || !pair(frame.m, frame.mm) || !pair(frame.f, frame.fm)) return null;
+  if (frame.rz != null && frame.rz !== 1) return null;
   const drunk = frame.u ?? [];
   const kinds = [DECLARE.hpPotion, DECLARE.mpPotion, DECLARE.otherPotion];
   if (!Array.isArray(drunk) || drunk.length > DECLARES_PER_REPORT || !drunk.every((k) => kinds.includes(k))) return null;
   const said = frame.g ?? [];
   if (!Array.isArray(said) || said.length > GS_VIT_CLAIMS_MAX || !said.every(doorClaim)) return null;
   const claims = said.map((/** @type {number[]} */ claim) => claim.slice());
-  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), g: claims };
+  const rose = frame.rz === 1 ? { rz: true } : {};
+  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), g: claims, ...rose };
 }
 
 /**

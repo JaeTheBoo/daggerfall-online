@@ -166,6 +166,7 @@ export function seatFrame(rooms, seat, text) {
   try {
     const out = readFrame(rooms, seat, text);
     seat.feel?.judged(startedAt);
+    rooms.get(seat.roomKey)?.answer?.();
     return out;
   } catch (e) {
     thrown.n++;

@@ -1,9 +1,10 @@
 // The client's half of the server's dungeon loot (game-server/src/loot.js). A game server that runs a dungeon's foes
 // judges its loot too: its welcome names the dungeon, and from then the room's loot says its claims up the server's
 // socket (net/gsLootLane.js). The server's `loot` frames are the room's words about each body and pile, landed as the
-// room host's words are, with this player's own bonus and the ids of the pieces it granted beside them.
+// room host's words are, with this player's own bonus and the ids of the pieces it granted beside them. Each
+// container's own list comes with them, and the room's loot shows it as the server rolled it.
 import { GS_FOE_OWNER, readGsLoot } from '../net/gsWire.js';
-import { heldGsUid, serveGsLoot, stopGsLoot } from '../net/gsLootLane.js';
+import { heldGsBase, heldGsUid, serveGsLoot, stopGsLoot } from '../net/gsLootLane.js';
 
 /**
  * `modes` is the world's mode machine, whose dungeon lands the words; `send` puts a frame on the game server's socket
@@ -21,12 +22,13 @@ export function createGsLootHost(modes, { send, log = console.info }) {
       if (!lane) stopGsLoot();
       else log(`[gs] the server judges this dungeon's loot`);
     },
-    /** One `loot` frame: the pieces' ids and this player's bonus kept, the containers a bonus came for composed again,
-     *  then the room's words landed. */
+    /** One `loot` frame: the pieces' ids, the containers' lists and this player's bonus kept, the containers they
+     *  came for composed again, then the room's words landed. */
     apply(frame) {
       const read = readGsLoot(frame);
       if (!lane || !read) return false;
       for (const [id, uid] of read.u) heldGsUid(lane, id, uid);
+      for (const row of read.s) heldGsBase(lane, row.k, row.g, row.h, row.pieces);
       for (const row of read.b) {
         lane.bonus.set(row.k, { g: row.g, pieces: row.pieces, h: row.h });
         lane.fresh.add(row.k);

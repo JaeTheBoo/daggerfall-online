@@ -1,0 +1,247 @@
+[
+  {
+    "name": "GLL-a-word-ahead-of-its-list",
+    "file": "game-server/src/loot.js",
+    "old": "      if (!box || known.get(w.k) === box.terms.g) {",
+    "new": "      if (!box || known.get(w.k) === box.terms.g || true) {",
+    "tests": ["test/server/gameserver_loottold.test.js"],
+    "note": "a seat that has not been told a container's list hears no word of it"
+  },
+  {
+    "name": "GLL-the-budget-unread",
+    "file": "game-server/src/loot.js",
+    "old": "      if (box && budget.left <= 0 && (!box.base || bonus)) break;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-told-and-forgotten",
+    "file": "game-server/src/loot.js",
+    "old": "      known.set(canon, box.terms.g);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_loottold.test.js"],
+    "note": "told once at its terms: a take says the word alone"
+  },
+  {
+    "name": "GLL-no-bonus-beside-the-list",
+    "file": "game-server/src/loot.js",
+    "old": "      if (seat.ci && seat.lootRead) {\n        this._bonus(box, seat);",
+    "new": "      if (false) {\n        this._bonus(box, seat);",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-a-list-past-a-frame-said",
+    "file": "game-server/src/loot.js",
+    "old": "    return base.items.length > LOOT_LIST_MAX ? null : [box.canon, box.terms.g, base.items, base.h];",
+    "new": "    return [box.canon, box.terms.g, base.items, base.h];",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-the-lists-ahead-unsent",
+    "file": "game-server/src/loot.js",
+    "old": "    for (let at = 0; at < ahead; at += GS_LOOT_BASES_A_FRAME) frames.push(lootFrame([], [], [], bases.slice(at, at + GS_LOOT_BASES_A_FRAME)));\n",
+    "new": "",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-a-waiting-verdict-dropped",
+    "file": "game-server/src/loot.js",
+    "old": "      if (w.y) verdicts.push(w.y);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-a-roll-that-throws-stops-the-rest",
+    "file": "game-server/src/loot.js",
+    "old": "      this._fault(`the list of ${box.canon}`, e);\n      return null;",
+    "new": "      throw e;",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-the-flush-deaf-to-the-waiting",
+    "file": "game-server/src/loot.js",
+    "old": "    if (idle && !this.intro.size) return 0;",
+    "new": "    if (idle) return 0;",
+    "tests": ["test/server/gameserver_loottold.test.js"],
+    "note": "what waits its turn is told at a later flush, though nothing else changed"
+  },
+  {
+    "name": "GLL-a-blow-not-noted",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat && !f.enc) this.hurt.add(f);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-an-encounter's-foe-noted",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat && !f.enc) this.hurt.add(f);",
+    "new": "    if (seat) this.hurt.add(f);",
+    "tests": ["test/server/gameserver_loottold.test.js"],
+    "note": "a rest encounter's record rides the frame's own part, so it waits for the stream"
+  },
+  {
+    "name": "GLL-the-answer-kept-to-say-again",
+    "file": "game-server/src/foes.js",
+    "old": "    this.hurt.clear();\n    return out.length ?",
+    "new": "    return out.length ?",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-a-frame-read-unanswered",
+    "file": "game-server/src/seats.js",
+    "old": "    rooms.get(seat.roomKey)?.answer?.();\n",
+    "new": "",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "GLL-the-answer-to-the-striker-alone",
+    "file": "game-server/src/rooms.js",
+    "old": "    if (!data) return;\n    for (const player of this.players.values()) if (player.shadow) player.send({ t: 'foes', data });\n  }\n\n  /** The foes step",
+    "new": "    if (!data) return;\n    for (const player of [...this.players.values()].slice(0, 1)) if (player.shadow) player.send({ t: 'foes', data });\n  }\n\n  /** The foes step",
+    "tests": ["test/server/gameserver_loottold.test.js"]
+  },
+  {
+    "name": "RISE-never",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L.dead && vit.rz) this._rise(L, seat, nowMs);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-unasked",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L.dead && vit.rz) this._rise(L, seat, nowMs);",
+    "new": "    if (L.dead) this._rise(L, seat, nowMs);",
+    "tests": ["test/server/gameserver_rise.test.js"],
+    "note": "a dead count rises on its client's word alone, never on any report"
+  },
+  {
+    "name": "RISE-inside-the-wait",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-a-death-undated",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.deaths++;\n    L.diedMs = nowMs;\n",
+    "new": "    L.deaths++;\n",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-whole",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.max = L.cap = this._max(L, seat);\n    L.hp = L.joinCap = respawnHealth(L.max);\n    L.rose++;\n    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell",
+    "new": "    L.max = L.cap = this._max(L, seat);\n    L.hp = L.joinCap = L.max;\n    L.rose++;\n    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-its-first-report-unheld",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.dead = false;\n    L.heard = false;\n    L.joinW = L.word;\n    L.max = L.cap = this._max(L, seat);\n    L.hp = L.joinCap = respawnHealth(L.max);\n    L.rose++;\n    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell",
+    "new": "    L.dead = false;\n    L.joinW = L.word;\n    L.max = L.cap = this._max(L, seat);\n    L.hp = L.joinCap = respawnHealth(L.max);\n    L.rose++;\n    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-wire-any-word",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rz != null && frame.rz !== 1) return null;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-wire-word-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "  const rose = frame.rz === 1 ? { rz: true } : {};",
+    "new": "  const rose = {};",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-the-page-says-nothing",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": ", ...(rising ? { rz: 1 } : {}) })) {",
+    "new": " })) {",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-the-page-says-it-once",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    last = rising ? '' : key;",
+    "new": "    last = key;",
+    "tests": ["test/server/gameserver_rise.test.js"],
+    "note": "said at each report's turn for a while: the server may be inside its wait at the first"
+  },
+  {
+    "name": "RISE-the-page-says-it-for-ever",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    const rising = nowMs - roseAt < GS_RISE_SAY_MS;",
+    "new": "    const rising = roseAt > -Infinity;",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "RISE-a-welcome-keeps-the-fall",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      fell = false;\n      roseAt = -Infinity;\n      drunk.length = 0;",
+    "new": "      drunk.length = 0;",
+    "tests": ["test/server/gameserver_rise.test.js"]
+  },
+  {
+    "name": "GLL-the-page's-own-roll-over-the-list",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    if (told && told.g === terms.g) {",
+    "new": "    if (false) {",
+    "tests": ["test/scenes/gslootlist.test.js"]
+  },
+  {
+    "name": "GLL-another-generation's-list",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    if (told && told.g === terms.g) {",
+    "new": "    if (told) {",
+    "tests": ["test/scenes/gslootlist.test.js"]
+  },
+  {
+    "name": "GLL-a-bonus-of-the-page's-own",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    const pieces = none || (lane && !served) ? [] : served ?",
+    "new": "    const pieces = none ? [] : served ?",
+    "tests": ["test/scenes/gslootlist.test.js"]
+  },
+  {
+    "name": "GLL-a-list-kept-twice",
+    "file": "src/net/gsLootLane.js",
+    "old": "  if (at.bases.get(canon)?.g === g) return false;\n",
+    "new": "",
+    "tests": ["test/scenes/gslootlist.test.js"],
+    "note": "the pieces are the same objects every compose, so a take holds the piece it took"
+  },
+  {
+    "name": "GLL-a-list-not-composed-again",
+    "file": "src/net/gsLootLane.js",
+    "old": "  at.fresh.add(canon);\n  return true;",
+    "new": "  return true;",
+    "tests": ["test/scenes/gslootlist.test.js"]
+  },
+  {
+    "name": "GLL-the-wire's-lists-unread",
+    "file": "src/net/gsWire.js",
+    "old": "    if (read?.h) bases.push({ ...read, h: read.h });\n",
+    "new": "",
+    "tests": ["test/scenes/gslootlist.test.js"]
+  },
+  {
+    "name": "GLL-a-frame-of-lists-unbounded",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!Array.isArray(lists) || lists.length > GS_LOOT_BASES_A_FRAME) return null;\n",
+    "new": "  if (!Array.isArray(lists)) return null;\n",
+    "tests": ["test/scenes/gslootlist.test.js"]
+  },
+  {
+    "name": "GLL-the-host-keeps-no-list",
+    "file": "src/scenes/gsLootHost.js",
+    "old": "      for (const row of read.s) heldGsBase(lane, row.k, row.g, row.h, row.pieces);\n",
+    "new": "",
+    "tests": ["test/scenes/gslootlist.test.js"]
+  }
+]

@@ -3,9 +3,10 @@
 // and fatigue when they move, with the last word of the count it applied, the potions it drank and what its damage door
 // kept off each blow the server rolled (characters/playerEntity.js openDoorTrace). The door's evasions and mercy roll on
 // the blow's seed (systems/doorRoll.js). The server's `vit` frame cuts this player's health by what it could not account
-// for, or calls this player dead, through the player's own death. A report goes out from the socket's frames and a
-// timer as well as the frame loop, so a page in a background tab still answers.
-import { readGsVitDown, gsDoorRoll, gsRollCode, GS_VIT_REPORT_MS, GS_GUARD_REGISTRIES, GS_DOOR_STEP, GS_VIT_CLAIMS_MAX } from '../net/gsWire.js';
+// for, or calls this player dead, through the player's own death. A player who rises where it fell, as the starting
+// dungeon's respawn does, says so in its reports for a while: the server lets the count back into the fight. A report
+// goes out from the socket's frames and a timer as well as the frame loop, so a page in a background tab still answers.
+import { readGsVitDown, gsDoorRoll, gsRollCode, GS_VIT_REPORT_MS, GS_GUARD_REGISTRIES, GS_DOOR_STEP, GS_VIT_CLAIMS_MAX, GS_RISE_SAY_MS } from '../net/gsWire.js';
 import { DECLARE, DECLARES_PER_REPORT } from '../net/wild/pvpVitals.js';
 import { forcePlayerDeath, surfacePlayer, openDoorTrace, closeDoorTrace } from '../characters/playerEntity.js';
 import { maxFatigue } from '../systems/statMods.js';
@@ -51,6 +52,9 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   let sentAt = -Infinity;
   let last = '';
   let timer = null;
+  /** Whether the player's health was last seen at nought, and when it was next seen above it. */
+  let fell = false;
+  let roseAt = -Infinity;
   /** @type {number[]} */
   const drunk = [];
   /** @type {number[][]} */
@@ -77,6 +81,9 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   const pump = (nowMs) => {
     if (!served()) return false;
     const vit = vitals();
+    if (!(vit.h > 0)) fell = true;
+    else if (fell) [fell, roseAt, last] = [false, nowMs, ''];
+    const rising = nowMs - roseAt < GS_RISE_SAY_MS;
     const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm}`;
     if (key === last && !drunk.length && !claims.length) return false;
     const wait = GS_VIT_REPORT_MS - (nowMs - sentAt);
@@ -91,13 +98,13 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     n++;
     const told = drunk.splice(0, drunk.length);
     const said = claims.splice(0, GS_VIT_CLAIMS_MAX);
-    if (!send({ t: 'vit', n, w, ...vit, ...(told.length ? { u: told } : {}), ...(said.length ? { g: said } : {}) })) {
+    if (!send({ t: 'vit', n, w, ...vit, ...(told.length ? { u: told } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}) })) {
       drunk.unshift(...told);
       claims.unshift(...said);
       return false;
     }
     stopTimer();
-    last = key;
+    last = rising ? '' : key;
     sentAt = nowMs;
     if (claims.length) pump(nowMs);
     return true;
@@ -113,6 +120,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       w = 0;
       last = '';
       sentAt = -Infinity;
+      fell = false;
+      roseAt = -Infinity;
       drunk.length = 0;
       claims.length = 0;
       stopTimer();

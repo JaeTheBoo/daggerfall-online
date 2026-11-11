@@ -123,6 +123,8 @@ export class RoomFoes {
     this.seq = 0;
     this.sentAt = -Infinity;
     this.fullAt = -Infinity;
+    /** The layout's foes a blow changed since they were last told: each goes to the seats at once (struck). */
+    this.hurt = new Set();
     /** A seat joined since the last full frame. */
     this.owed = true;
     this.lastMs = null;
@@ -529,6 +531,7 @@ export class RoomFoes {
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const d = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
     f.entity.health = Math.max(0, f.entity.health - d);
+    if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);
     if (f.entity.health > 0) return d;
     f.dead = true;
@@ -658,6 +661,22 @@ export class RoomFoes {
       data.xf = this.rest.whole() ? XF_WHOLE : XF_STANDING;
     }
     return data;
+  }
+
+  /**
+   * A blow's answer, said at once: the record of each layout foe a seat's blow changed since it was last told, as a
+   * frame of the stream. The striker sees the health it left on the next frame it hears, not at the stream's turn.
+   * Null when no blow changed a foe.
+   */
+  struck(nowMs = this.nowMs) {
+    if (!this.hurt.size) return null;
+    const out = [];
+    for (const f of this.hurt) {
+      const r = this._record(f, nowMs, false);
+      if (r) out.push(r);
+    }
+    this.hurt.clear();
+    return out.length ? { n: ++this.seq, k: this.key, f: out, tm: ((Math.round(nowMs) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD } : null;
   }
 
   /** What to send this tick: a frame every GS_FOES_MS, a full one every FOES_FULL_MS and after a seat joins; null when nothing is due. */

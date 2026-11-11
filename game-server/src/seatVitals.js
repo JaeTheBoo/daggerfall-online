@@ -34,6 +34,8 @@ export const VITALS_MEMORY_MOST = 256;
 export const VIT_LOG_KEPT = 64;
 /** How long a count at 0 waits for a report that saw the blow that took it there. */
 export const VIT_ACK_MS = 3000;
+/** The least time after a death before the dead count's client may rise where it fell: the page's own death takes as long. */
+export const VIT_RISE_MS = 3000;
 /** The least cut a client is sent: smaller ones gather until they reach it, so the health bar does not flicker. */
 export const VIT_CUT_MIN = 2;
 /** Reports a seat may send a second, and the most it may bank. The client sends one every GS_VIT_REPORT_MS at most. */
@@ -292,12 +294,29 @@ export class RoomVitals {
     L.dead = true;
     L.hp = 0;
     L.deaths++;
+    L.diedMs = nowMs;
     // Under enforce the count's death is the character's, and its home hears of it.
     if (this.enforce) tellDeath(L.seat);
     if (told) return;
     const w = this._word(L, 0);
     this.room.log(`vitals: ${name} in ${this.room.key} died on the server's count (${why})`);
     if (L.seat && !L.seat.left) L.seat.send?.({ t: 'vit', w, d: 1 });
+  }
+
+  /**
+   * A dead count's client says it rose where it fell, as the starting dungeon's respawn and an ally's raising do. Not
+   * before VIT_RISE_MS past the death, and at half its maximum, as a seat that joins again after its death: the
+   * seat is in the fight again, and its next report is held to that half.
+   */
+  _rise(L, seat, nowMs) {
+    if (nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;
+    L.dead = false;
+    L.heard = false;
+    L.joinW = L.word;
+    L.max = L.cap = this._max(L, seat);
+    L.hp = L.joinCap = respawnHealth(L.max);
+    L.rose++;
+    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health`);
   }
 
   /**
@@ -312,6 +331,7 @@ export class RoomVitals {
     if (!take(L.bank, nowMs, VIT_REPORT_HZ, VIT_REPORT_BANK)) return { refused: 'too fast' };
     if (vit.n <= L.n) return { refused: 'stale' };
     L.n = vit.n;
+    if (L.dead && vit.rz) this._rise(L, seat, nowMs);
     if (this.enforce && L.dead) return { dead: true };
     L.max = this._max(L, seat);
     this._cap(L, seat, vit.hm);

@@ -441,7 +441,7 @@ test('loot: the cost - a tick with every container rolled and open costs what on
   const rooms = { open: await roomOf(true), shut: await roomOf(false) };
   const { foes, seat } = rooms.open;
   assert.ok([...foes.loot.boxes.values()].every((box) => box.base && box.bonus.size === 1), 'every base and bonus rolled (guard)');
-  assert.ok([...rooms.shut.foes.loot.boxes.values()].every((box) => !box.base), 'none rolled in the other (guard)');
+  assert.ok([...rooms.shut.foes.loot.boxes.values()].every((box) => box.base), 'and in the other, where none was opened: a seat is told each list as it hears of it (guard)');
   const run = ({ tick }, n, from) => {
     const t0 = process.hrtime.bigint();
     for (let k = 0; k < n; k++) tick(from + k * 50);

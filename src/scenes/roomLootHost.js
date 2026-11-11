@@ -157,6 +157,15 @@ export function createRoomLoot(host) {
     }
     const name = roomContainerName(host._locationKey, canon, terms.g);
     const was = _roomBase.get(canon);
+    // The game server's own list of a container it judges is the list: shown as it rolled it, and never rolled here.
+    const told = gsJudges(canon) ? gsLoot()?.bases.get(canon) : null;
+    if (told && told.g === terms.g) {
+      if (was?.told === told) return was;
+      const rec = { name, terms: { g: terms.g, lv: terms.lv, n: terms.n ?? 1, tm: terms.tm ?? 0 }, items: told.items, full: told.full, rejects: [], lootCap: null, champion: null, h: told.h, told };
+      _roomBase.set(canon, rec);
+      _roomBonus.delete(canon);
+      return rec;
+    }
     const h = roomBaseHolder(canon);
     const marks = h?.foe ? `${h.foe.src?.eliteFoe ? 1 : 0}|${h.foe.src?.champion ?? ''}` : '';   // a body's marks, which the game server's stream may change (gsFoeMarks.js)
     if (was && was.name === name && sameRoomTerms(was.terms, terms) && was.marks === marks) return was;
@@ -185,7 +194,8 @@ export function createRoomLoot(host) {
     if (was && was.key === key && (was.served ?? null) === served && was.none === none) return was;
     const h = roomBaseHolder(canon);
     const f = h?.foe ?? null;
-    const pieces = none ? [] : served ? served.pieces.map((piece) => ({ ...piece })) : rollRoomBonus({   // hostCombat.js: the knobs' one home, at this player's own stage and Luck
+    // Where the game server judges, this player's bonus is the one it sent, and none until it has: never a roll of this page's.
+    const pieces = none || (lane && !served) ? [] : served ? served.pieces.map((piece) => ({ ...piece })) : rollRoomBonus({   // hostCombat.js: the knobs' one home, at this player's own stage and Luck
       rolls: seededRolls(key), player: playerEntity, pile: !!h?.pile, deepPile: !!h?.pile && isDeepPileKey(host.lootKey), rejects: base.rejects,
       basics: f ? ENEMY_BASICS[f.mobileType] : null, mobileType: f?.mobileType ?? null, champion: base.champion ?? null,
       level: f ? (f.entity.isClass ? base.terms.lv : f.entity.level) : base.terms.lv, lootCap: base.lootCap, baseItems: base.items, fighters: base.terms.n ?? 1,

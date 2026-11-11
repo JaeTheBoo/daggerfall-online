@@ -203,7 +203,7 @@ test('loot: a seat\'s character is its token\'s realm character, and its bonus w
   assert.equal(s.lootRead, false, 'the seat left first');
 });
 
-test('loot: a seat with no realm character is rolled no bonus and sent none; one whose read has not answered waits - its open held, its bonus claims refused - and is served once it has', { skip }, async () => {
+test('loot: a seat with no realm character is rolled no bonus and sent none; one whose read has not answered waits - every container it was told of held, its bonus claims refused - and is served each once it has', { skip }, async () => {
   const { foes } = await roomFoes(PARITY);
   const anon = seatAt([0, 0, 0], { account: 'acct0009', rid: 'seat0009', ci: null, renown: 45 });
   const slow = seatAt([0, 0, 0], { account: 'acct0002', rid: 'seat0002', ci: 'char0002', renown: 45, lootRead: false });
@@ -227,7 +227,8 @@ test('loot: a seat with no realm character is rolled no bonus and sent none; one
   slow.shadow.motor.pos = [...box.holder.pos];
   slow.sent.length = 0;
   foes.loot.claim(slow, claimOf(foes, canon));
-  assert.deepEqual([box.bonus.size, [...(foes.loot.waiting.get(slow) ?? [])]], [0, [canon]], 'the open waits, and rolls nothing');
+  const told = [...foes.loot.boxes.keys()].sort();
+  assert.deepEqual([box.bonus.size, [...(foes.loot.waiting.get(slow) ?? [])].sort()], [0, told], 'the open waits beside every container the seat was told of, and rolls nothing');
   const unread = foes.loot.refused.unread;
   const early = takeBonus(slow, 0, []);
   assert.deepEqual(foes.loot.claim(slow, claimOf(foes, canon, { bq: [early] })), [[early.id, 0]], 'a bonus claim before the read is refused');
@@ -237,7 +238,9 @@ test('loot: a seat with no realm character is rolled no bonus and sent none; one
   slow.lootRead = true;
   foes.loot.flush(foes.loot.players);
   const rows = slow.sent.flatMap((f) => readGsLoot(f).b);
-  assert.deepEqual(rows.map((r) => [r.k, r.h]), [[canon, box.bonus.get('char0002').h]], 'served once read');
+  const served = told.map((k) => [k, foes.loot.boxes.get(k).bonus.get('char0002').h]);
+  assert.deepEqual(rows.map((r) => [r.k, r.h]).sort(), served.sort(), 'served once read: the bonus of each container it was told of');
+  assert.ok(rows.some((r) => r.k === canon), 'the one it opened among them');
   assert.equal(foes.loot.waiting.size, 0);
 });
 

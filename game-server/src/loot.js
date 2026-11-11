@@ -2,8 +2,8 @@
 // dies, a pile's when the layout stands. It judges every take: a client sends its claims up the server's socket, and
 // the server rolls the container's base once, on the dice and terms every client uses (scenes/roomBaseRoll.js). It
 // judges each claim by the room's own rule (systems/roomLoot.js judgeRoomClaim) and answers with the room's word,
-// which each client lands as the host's word. Nothing here runs on a tick: a container is rolled the first time a
-// seat opens or claims from it, and a word goes out only when something changed.
+// which each client lands as the host's word. The list a client shows is the server's own: a seat hears of a
+// container with its base and its own bonus, a few rolls a flush, and no client's roll of it is asked.
 import {
   answerRoomClaim,
   baseSignature,
@@ -35,7 +35,8 @@ import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
-import { GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
+import { GS_LOOT_BASES_A_FRAME, GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
+import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { asOnlinePage, lootReady } from './lootRolls.js';
@@ -56,6 +57,9 @@ const LOOT_SIGHT_SLACK_M = 0.05;
 /** Claim frames a seat may send a second, and the most it may bank: a Take all over a few containers fits. */
 export const LOOT_CLAIMS_HZ = 10;
 export const LOOT_CLAIMS_BURST = 40;
+/** The bases and bonuses one flush rolls to tell seats of containers: a pile's base is under a tenth of a millisecond.
+ *  The rest wait a tick, so a crowd that joins at once stalls no room. */
+export const LOOT_INTRO_ROLLS = 64;
 /** The answers a container keeps for each seat, and the seats it keeps them for. */
 export const LOOT_LEDGER_KEPT = ROOM_ANSWERS_KEPT * 4;
 export const LOOT_LEDGER_SEATS = 32;
@@ -77,7 +81,7 @@ const store = (box, pieces, ids = pieces.map((_, i) => `s:${i}`)) => {
   for (const [i, id] of ids.entries()) box.stock.set(id, pieceCount(pieces[i]));
 };
 /** One `loot` frame. */
-const lootFrame = (l, b, u) => ({ t: 'loot', l, ...(b.length ? { b } : {}), ...(u.length ? { u } : {}) });
+const lootFrame = (l, b, u, s = []) => ({ t: 'loot', l, ...(b.length ? { b } : {}), ...(u.length ? { u } : {}), ...(s.length ? { s } : {}) });
 /** Appends `item` to a seat's list in `map`. */
 const tell = (map, seat, item) => {
   const list = map.get(seat);
@@ -133,8 +137,10 @@ export class RoomLoot {
     this.bonusRows = new Map();
     /** Seats welcomed since the last flush, which are owed every container's word. */
     this.owed = new Set();
-    /** Per seat whose read has not answered, the containers it opened, whose bonus it gets once it has. */
+    /** Per seat whose read has not answered, the containers it was told of, whose bonus it gets once it has. */
     this.waiting = new Map();
+    /** Per seat, the containers it has not been told the list of, each with the verdicts that wait for it. */
+    this.intro = new Map();
     /** Per seat, its bank of claim frames. */
     this.banks = new WeakMap();
     /** How many bases and bonuses were rolled, and why claims were refused: the room's, and each seat's. */
@@ -536,7 +542,8 @@ export class RoomLoot {
   /** @param {Map<string, any>} players */
   _flush(players) {
     if (this.waiting.size) this._serveWaiting();
-    if (!this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size) return 0;
+    const idle = !this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size;
+    if (idle && !this.intro.size) return 0;
     const words = new Map();
     for (const canon of this.pending) {
       const w = this.boxes.has(canon) ? this._said(this.boxes.get(canon)) : null;
@@ -548,11 +555,14 @@ export class RoomLoot {
     /** @type {Map<string, any> | null} */
     let whole = null;
     let sent = 0;
+    const budget = { left: LOOT_INTRO_ROLLS };
     for (const seat of players.values()) {
       if (!seat.shadow) continue;
       const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= this._whole()) : words);
-      sent += this._send(seat, list, this.bonusRows.get(seat) ?? [], this.uids.get(seat) ?? []);
+      const told = this._introduce(seat, list, budget);
+      sent += this._send(seat, told.words, this.bonusRows.get(seat) ?? [], this.uids.get(seat) ?? [], told.bases);
     }
+    for (const seat of this.intro.keys()) if (players.get(seat.account) !== seat) this.intro.delete(seat);
     this.told.clear();
     this.bonusRows.clear();
     this.uids.clear();
@@ -586,22 +596,92 @@ export class RoomLoot {
 
   /** A seat's frames, GS_LOOT_WORDS_MAX of each part a frame. Its pieces' ids and its bonus ride ahead of the words when
    *  they do not fit the first frame, so no verdict lands before its piece's id. */
-  _send(seat, list, rows, uids) {
+  _send(seat, list, rows, uids, bases = []) {
     const most = GS_LOOT_WORDS_MAX;
     const frames = [];
+    // A container's list goes ahead of its word or beside it, so no word lands on a client that has yet to hear what
+    // it holds: the last few ride the first frame of words, and the rest go before it.
+    const ahead = bases.length ? Math.floor((bases.length - 1) / GS_LOOT_BASES_A_FRAME) * GS_LOOT_BASES_A_FRAME : 0;
+    for (let at = 0; at < ahead; at += GS_LOOT_BASES_A_FRAME) frames.push(lootFrame([], [], [], bases.slice(at, at + GS_LOOT_BASES_A_FRAME)));
+    const beside = bases.slice(ahead);
     let lead = { rows, uids };
     if (rows.length > most || uids.length > most) {
       for (let at = 0; at < Math.max(rows.length, uids.length); at += most) frames.push(lootFrame([], rows.slice(at, at + most), uids.slice(at, at + most)));
       lead = { rows: [], uids: [] };
     }
-    for (let at = 0; at < list.length || (at === 0 && (lead.rows.length || lead.uids.length)); at += most) {
-      frames.push(lootFrame(list.slice(at, at + most), at ? [] : lead.rows, at ? [] : lead.uids));
+    for (let at = 0; at < list.length || (at === 0 && (lead.rows.length || lead.uids.length || beside.length)); at += most) {
+      frames.push(lootFrame(list.slice(at, at + most), at ? [] : lead.rows, at ? [] : lead.uids, at ? [] : beside));
     }
     for (const frame of frames) seat.send(frame);
     return frames.length;
   }
 
-  /** The bonus of each container a seat opened before its read answered, once it has. */
+  /**
+   * The words a seat gets now, and the lists that go ahead of them. A container the seat has not been told the list
+   * of at its terms is held back until it is: its base, rolled here once, then its word, and the seat's own bonus
+   * where its record is read. A flush rolls LOOT_INTRO_ROLLS at most, and what is left waits its turn.
+   * @returns {{ words: any[], bases: any[] }}
+   */
+  _introduce(seat, list, budget) {
+    const known = (seat.lootKnown ??= new Map());
+    let waits = this.intro.get(seat);
+    const words = [];
+    for (const w of list) {
+      const box = this.boxes.get(w.k);
+      if (!box || known.get(w.k) === box.terms.g) {
+        words.push(w);
+        continue;
+      }
+      if (!waits) this.intro.set(seat, (waits = new Map()));
+      const verdicts = waits.get(w.k) ?? [];
+      if (w.y) verdicts.push(w.y);
+      waits.set(w.k, verdicts);
+    }
+    const bases = [];
+    for (const [canon, verdicts] of waits ?? []) {
+      const box = this.boxes.get(canon);
+      const bonus = !!box && !!seat.ci && seat.lootRead && !box.bonus.has(seat.ci);
+      if (box && budget.left <= 0 && (!box.base || bonus)) break;
+      waits.delete(canon);
+      if (!box) continue;
+      budget.left -= (box.base ? 0 : 1) + (bonus ? 1 : 0);
+      known.set(canon, box.terms.g);
+      const row = this._told(box, seat);
+      if (row) bases.push(row);
+      const w = this._said(box);
+      if (!w) continue;
+      if (!verdicts.length) words.push(w);
+      for (const y of verdicts) words.push({ ...w, y });
+    }
+    if (waits && !waits.size) this.intro.delete(seat);
+    return { words, bases };
+  }
+
+  /**
+   * A container's list for a seat: its base as the server rolled it, and the seat's bonus beside it, or its place
+   * among those that wait for the seat's record. Null where the base will not roll or is past what a frame carries:
+   * that container's word goes alone.
+   */
+  _told(box, seat) {
+    let base = null;
+    try {
+      base = this._base(box);
+    } catch (e) {
+      this._fault(`the list of ${box.canon}`, e);
+      return null;
+    }
+    try {
+      if (seat.ci && seat.lootRead) {
+        this._bonus(box, seat);
+        this._row(box, seat);
+      } else if (seat.ci) this.waiting.set(seat, (this.waiting.get(seat) ?? new Set()).add(box.canon));
+    } catch (e) {
+      this._fault(`the bonus of ${box.canon}`, e);
+    }
+    return base.items.length > LOOT_LIST_MAX ? null : [box.canon, box.terms.g, base.items, base.h];
+  }
+
+  /** The bonus of each container a seat was told of before its read answered, once it has. */
   _serveWaiting() {
     for (const [seat, canons] of this.waiting) {
       if (seat.left || this.players.get(seat.account) !== seat) this.waiting.delete(seat);
