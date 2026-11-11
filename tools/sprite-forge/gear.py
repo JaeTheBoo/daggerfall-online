@@ -446,12 +446,13 @@ def _glow(name, rgb, strength):
     return m
 
 
-def build_sparks():
+def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark'):
     """The spark at each size (`SPARKS`), each one object about its own centre: a star of spikes out of a ball,
-    every spike its own length, and threads of lightning that wander out from it, forking once. Lit by itself."""
+    every spike its own length, and threads of lightning that wander out from it, forking once. Lit by itself, in
+    `core` and `thread` (a gun's flash is the same star in its orb's blue, guns3p.py)."""
     import bpy
     import bows
-    core, thread = _glow('spark', SPARK_CORE, 1.0), _glow('spark.thread', SPARK_THREAD, 0.8)
+    core, thread = _glow(name, core, 1.0), _glow(f'{name}.thread', thread, 0.8)
     out = []
     for size, (r, points, threads, reach) in SPARKS.items():
         rng = np.random.default_rng(40 + size)
@@ -492,15 +493,15 @@ def build_sparks():
             fs.append(np.asarray(q) + base)
             ms.append(np.full(len(q), mat))
             base += len(v)
-        name = f'spark_{size}'
-        me = bpy.data.meshes.new(name)
+        made = f'{name}_{size}'
+        me = bpy.data.meshes.new(made)
         me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
         me.materials.append(core)
         me.materials.append(thread)
         me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
         me.update()
         rest_attr(me)
-        ob = bpy.data.objects.new(name, me)
+        ob = bpy.data.objects.new(made, me)
         bpy.context.scene.collection.objects.link(ob)
         ob.hide_render = True
         out.append(ob)

@@ -42,6 +42,8 @@ import poses  # noqa: E402
 import beastfolk  # noqa: E402
 import blunts3p  # noqa: E402
 import daggers3p  # noqa: E402
+import gunplay  # noqa: E402
+import guns3p  # noqa: E402
 import playing  # noqa: E402
 import riding  # noqa: E402
 import onehand  # noqa: E402
@@ -122,7 +124,7 @@ def class_records(archive):
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
-         **playing.PLAY, **onehand.ONEHAND, **riding.RIDE}
+         **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **gunplay.GUNPLAY}
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
@@ -147,7 +149,9 @@ SHIELD_METALS = (None, 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril',
                  'Daedric')
 SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in ('buckler', 'round', 'kite', 'tower')
                       for m in SHIELD_METALS)
-OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l')
+OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l', *guns3p.OFF)
+# the guns (guns3p.py) in the right fist, each drawn in its own moves (gunplay.py) and the hurt, the spell and the own
+GUN_LAYERS = guns3p.HELD
 # the weapons worn on the body (sheaths.py): sheathed, and the empty sheath or the quiver worn while one is drawn
 SHEATH_LAYERS = sheaths.LAYERS
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
@@ -173,6 +177,8 @@ def weapon_anims(weapon):
         return [f'play_{weapon}']
     if weapon in SHIELD_LAYERS:
         return list(onehand.SHIELDED)
+    if weapon in GUN_LAYERS or weapon in guns3p.OFF:
+        return gunplay.anims_of(weapon)
     if weapon == 'sword_l':
         return list(onehand.TWIN)
     if weapon == 'bow' or weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:
@@ -185,6 +191,7 @@ def weapon_anims(weapon):
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
             and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
+            and a not in gunplay.GUNPLAY   # a gun's moves hold the gun alone
             and a not in riding.RIDE]   # a rider's fists are on the reins
 
 
@@ -383,10 +390,11 @@ class Layer:
             parts=[(ob, j) for ob, j in fighter.parts if ob.name in names],
             hands={s: k for s, k in fighter.hands.items() if any(ob.name in names for ob in k.values())},
             axe=[ob for ob in fighter.axe if ob.name in names],
+            off=[ob for ob in getattr(fighter, 'off', []) if ob.name in names],   # the left hand's, a weapon too
             bow=[ob for ob in fighter.bow if ob.name in names])
         self.cloud = fit.Cloud(sub, classify=classify, live=True)
         held = {o.name for o in [*(sk.ob for sk in sub.skins), *(ob for ob, _ in sub.parts), *sub.axe, *sub.bow,
-                                 *(ob for k in sub.hands.values() for ob in k.values())]}
+                                 *sub.off, *(ob for k in sub.hands.values() for ob in k.values())]}
         self.free = [ob for ob in self.obs if ob.name not in held]
         self.classify = classify
         self.extras = name == 'bow' or name in BOW_LAYERS   # the string and the arrow, made each frame
@@ -400,7 +408,8 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS} | gear
+            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS,
+            *GUN_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -588,7 +597,7 @@ def build_layers(body, classify, want=None):
     out += [Layer(name, holder, obs, classify) for name, obs in made.items()]
     if not want or set(want) & set(SHEATH_LAYERS):   # the weapons worn on the body, clear of every armour set
         holder = Bare(body, 'axe')
-        made = sheaths.build(holder.M, sheaths.materials_for(holder.M))
+        made = sheaths.build(holder.M, sheaths.materials_for(holder.M), want)
         poser = lambda anim, key: pose(anim, key, 0, PER, None)[0]   # noqa: E731
         worn = sheaths.hang_all(holder, made, sheaths.Envelope(every_set(body), poser))
         out += [Layer(name, holder, obs, classify, order=sheaths.order_of(name), under=sheaths.UNDER,
@@ -603,6 +612,7 @@ def build_layers(body, classify, want=None):
     holder = Bare(body, 'sword')   # a second sword in the left fist
     holder.off = build_weapon(holder.M, 'sword')
     out.append(Layer('sword_l', holder, holder.off, classify))
+    out += guns3p.held_layers(body, classify, Bare, Layer)   # the guns, each with its shot's flash
     # the horse under the rider (riding.py), the Morrowind lane's Courser whole: posed by the frame, held by no hand
     out.append(Layer('horse', naked['axe'], riding.mount().objects, classify))
     holder = Bare(body, 'axe')   # a body holding every instrument, each a layer in its own colours
@@ -916,8 +926,10 @@ def main():
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # a worn weapon's sheath, as the armour's leather
         if os.path.exists(riding.HORSE_GRADE):   # the horse's coat and mane onto Daggerfall's town horse
             forge.GRADE.update(json.load(open(riding.HORSE_GRADE)))
-    # the one-handed animations (onehand.py) only when named: a run of every animation draws them for no layer yet
-    want_anims = args.anims.split(',') if args.anims else [a for a in ANIMS if a not in onehand.ONEHAND]
+    # the one-handed animations (onehand.py) and the guns' (gunplay.py) only when named: a run of every animation
+    # draws them for no layer yet
+    want_anims = (args.anims.split(',') if args.anims else
+                  [a for a in ANIMS if a not in onehand.ONEHAND and a not in gunplay.GUNPLAY])
     out = os.path.join(args.out, args.body)
     os.makedirs(out, exist_ok=True)
     tmp = os.path.join(tempfile.mkdtemp(), 'l.png')
@@ -926,7 +938,7 @@ def main():
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-                                                        *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
+                                                        *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *GUN_LAYERS,
                                                         *SHEATH_LAYERS, *riding.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)
