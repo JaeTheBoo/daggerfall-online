@@ -10,8 +10,8 @@
 // (KHR_parallel_shader_compile) every one of them is started here, at the boot's idle, minutes before a player meets
 // it, and its door finds it done. Where the driver cannot, nothing is started early (a compile queued on its thread
 // would hold the frames that follow it): each pass is built the first time it is asked for, as before the slice.
-// AURA-STALL (#1137): the auras' program is started here too. Like a gate's fire, its door is never asked as needed,
-// so an aura met inside its compile is late, never a frame frozen. ARMORY: the armory's pieces too, for the same reason.
+// The armory's pieces are started here too, for the same reason. No aura's look is: their 21 programs filled a
+// browser's small store of compiled programs at every launch, so each starts when first seen worn (scenes/auraHost.js).
 //
 // Loaded by the renderer's idle warm (lazyWarmSteps), off the boot's static graph - the passes' own modules are the
 // hosts' already.
@@ -21,7 +21,6 @@ import { telegraphPrograms } from './gate/gateTelegraph.js';
 import { GATE_FX_PROGRAMS } from './gate/gateFx.js';
 import { CRYSTAL_PROGRAMS } from './courtCrystals.js';
 import { NODE_GLINT_PROGRAMS } from './nodeGlint.js';
-import { AURA_PROGRAMS } from './auraRing.js';
 import { ARMORY_PROGRAMS } from './armoryPass.js';
 import { FIRE_PROGRAMS } from './redMountainFire.js';
 import { GLOW_PROGRAMS } from './ghostfenceGlow.js';
@@ -32,9 +31,9 @@ import { idleTurn } from './idleTurn.js'; // the queue's wait between turns
 
 /** The programs started early: a gate's fire, the court's and the Spire's telegraphs, his blows' sparks, the crystals,
  *  the nodes' glint, the volcano's fire and the fence's glow (AUDIT RED-MOUNTAIN F5); SHADER-EASE QUEUE-ORDER
- *  (2026-10-29): the nodes' glow and the sea fight's effects, first built at a node or a broadside; then the auras' 16
- *  (AURA-SPLIT, AURA-STALL) and the armory's 8 (ARMORY) last - the longest compiles, each behind a door that waits for
- *  it, so they no longer hold the queue ahead of the cheap ones a first build reads at once. A door that asks for a
+ *  (2026-10-29): the nodes' glow and the sea fight's effects, first built at a node or a broadside; then the armory's
+ *  pieces (ARMORY) last - the longest compiles here, each behind a door that waits for it, so they do not hold the
+ *  queue ahead of the cheap ones a first build reads at once. No aura's look is among them. A door that asks for a
  *  pair still brings it to the front (glProgram.js COMPILE-QUEUE `wanted`). SKYRIM-AURORA: the aurora's after all of
  *  them - met only under Skyrim's night sky, and its door never waits (a late one fades in). */
 export const playPrograms = () => [
@@ -48,7 +47,6 @@ export const playPrograms = () => [
   ...GLOW_PROGRAMS,
   ...NODE_GLOW_PROGRAMS,
   ...NAVAL_PROGRAMS,
-  ...AURA_PROGRAMS,
   ...ARMORY_PROGRAMS,
   ...AURORA_PROGRAMS,
 ];

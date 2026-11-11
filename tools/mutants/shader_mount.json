@@ -193,8 +193,8 @@
   {
     "name": "QO-long-ones-first-again",
     "file": "src/render/playPrograms.js",
-    "old": "  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,\n  ...AURA_PROGRAMS,\n  ...ARMORY_PROGRAMS,",
-    "new": "  ...AURA_PROGRAMS,\n  ...ARMORY_PROGRAMS,\n  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,",
+    "old": "  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,\n  ...ARMORY_PROGRAMS,",
+    "new": "  ...ARMORY_PROGRAMS,\n  ...FIRE_PROGRAMS,\n  ...GLOW_PROGRAMS,\n  ...NODE_GLOW_PROGRAMS,\n  ...NAVAL_PROGRAMS,",
     "tests": [
       "test/render/auditshaderstall.test.js",
       "test/render/shadermount.test.js"

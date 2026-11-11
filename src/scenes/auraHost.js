@@ -86,6 +86,11 @@ export function createAuraHost(deps) {
   const backs = createSpriteBacks(renderer, () => { backSources.length = 1; for (const l of deps.sprites() ?? []) backSources.push(l); return backSources; });   // every sprite layer (the walkers list theirs)
   const auraList = [], auraDraw = [], auraPool = new Map(), auraLights = [], armoryList = [], armoryDraw = [], armoryPool = new Map();
   const armoryUnder = [], armoryOver = [];   // ARMORY-SEEN: this frame's pieces under the cloth on their back, and the rest
+  // The auras' looks are started as they are first seen worn, not all at every launch: a browser keeps about 6 MB of
+  // compiled programs, and the looks' 21 are most of the game's shader text. `heralds` holds the auras the gather met
+  // since the last draw on players in sight, however far, and the draw starts each one's program. Mine is in range
+  // from my first frame, so its own draw starts it.
+  const heralds = new Set();
   const self = { id: SELF_OWNER, at: [0, 0, 0], aura: null, seed: 0.37, kindle: 1, since: 0, yaw: 0 };   // SHADOW-CLOAK: `yaw` the facing the cloak's opening faces
   const selfKit = { id: 'self', at: [0, 0, 0], kit: null, seed: 0.37, kindle: 1, since: 0, yaw: 0, pose: newPose(), torn: -1 };
   // AURA-STALL (bible/07-Rendering/Performance-Priority.md): built at the first wearer in range, each look's program at its
@@ -192,7 +197,7 @@ export function createAuraHost(deps) {
         const face = seenAs?.yaw ?? peerBodyYaw(d.shown) ?? 0;   // SPRITE-FACE: a sprite's as its picture is drawn this frame; CAPE-CARD: a paperdoll's and a class sprite's too
         if (au) {
           let w = auraPool.get(d.id);
-          if (!w || w.aura !== au) { w = { id: d.id, at: [0, 0, 0], aura: au, seed: auraSeedOf(d.id), kindle: 0, since: t }; auraPool.set(d.id, w); }
+          if (!w || w.aura !== au) { w = { id: d.id, at: [0, 0, 0], aura: au, seed: auraSeedOf(d.id), kindle: 0, since: t }; auraPool.set(d.id, w); heralds.add(au); }
           w.at[0] = p[0]; w.at[1] = p[1] + up; w.at[2] = p[2]; w.yaw = face; auraBeastStep(w, !!d.shown.wb, t);   // SHADOW-CLOAK: the peer's facing (to the wall on a climb); turned beast (the pose's `wb`), the cloak torn
           w.kindle = Math.min(1, (t - w.since) / AURA_KINDLE_S); w.seen = t; w.mounted = peerMounted(d.shown);   // SHADOW-CLOAK: a rider's (a horse, a cart) cape folded away
           auraList.push(w);
@@ -215,6 +220,11 @@ export function createAuraHost(deps) {
       const proj = renderer._proj, view = renderer._view, eye = renderer._camPos;   // the frame's camera, the world's own
       const now = performance.now() / 1000;
       placeSelf(now);
+      if (heralds.size) {   // started here, in the draw's own turn with the context: compiled before its wearer is within the auras' range
+        const herald = auraPassOf();
+        if (herald) { for (const a of heralds) herald.programOf(auraLookOf(a).kind); renderer.markForeignPass(); }
+        heralds.clear();
+      }
       if (!(proj && view && eye && auraList.length && auraWearers(auraList, eye, auraDraw).length)) auraDraw.length = 0;
       if (auraDraw.length) {
         const player = deps.player(), layers = deps.sprites(), faced = mwViewSpriteFacing();

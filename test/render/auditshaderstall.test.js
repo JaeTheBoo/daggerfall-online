@@ -18,7 +18,6 @@ import { telegraphPrograms } from '../../src/render/gate/gateTelegraph.js';
 import { GATE_FX_PROGRAMS } from '../../src/render/gate/gateFx.js';
 import { CRYSTAL_PROGRAMS } from '../../src/render/courtCrystals.js';
 import { NODE_GLINT_PROGRAMS } from '../../src/render/nodeGlint.js';
-import { AURA_PROGRAMS } from '../../src/render/auraRing.js';   // AURA-STALL: the auras' program, started with them
 import { ARMORY_PROGRAMS } from '../../src/render/armoryPass.js';   // ARMORY: the armory's pieces, started with them
 import { NODE_GLOW_PROGRAMS } from '../../src/render/nodeGlow.js';   // SHADER-EASE QUEUE-ORDER
 import { NAVAL_PROGRAMS } from '../../src/render/navalRender.js';   // SHADER-EASE QUEUE-ORDER
@@ -125,7 +124,7 @@ test('AUDIT SHADER-STALL the passes play meets are started at the boot\'s idle w
   // (ARMORY): and the armory's eight body pieces, met wherever a wearer walks; PIN MOVED (SHADER-EASE QUEUE-ORDER): and the
   // nodes' glow and the sea fight's effects, with the auras' and the armory's last; PIN MOVED (SKYRIM-AURORA): and the
   // sky's aurora after them - met only in Skyrim, its door never waits (AUDIT SKYRIM-AURORA B5)
-  const want = [...GATE_PASS_PROGRAMS, ...telegraphPrograms(false), ...telegraphPrograms(true), ...GATE_FX_PROGRAMS, ...CRYSTAL_PROGRAMS, ...NODE_GLINT_PROGRAMS, ...FIRE_PROGRAMS, ...GLOW_PROGRAMS, ...NODE_GLOW_PROGRAMS, ...NAVAL_PROGRAMS, ...AURA_PROGRAMS, ...ARMORY_PROGRAMS, ...AURORA_PROGRAMS];
+  const want = [...GATE_PASS_PROGRAMS, ...telegraphPrograms(false), ...telegraphPrograms(true), ...GATE_FX_PROGRAMS, ...CRYSTAL_PROGRAMS, ...NODE_GLINT_PROGRAMS, ...FIRE_PROGRAMS, ...GLOW_PROGRAMS, ...NODE_GLOW_PROGRAMS, ...NAVAL_PROGRAMS, ...ARMORY_PROGRAMS, ...AURORA_PROGRAMS];   // no aura's look: each is started when first seen worn (test/scenes/auraherald.test.js)
   assert.equal(ARMORY_PROGRAMS.length, 10, 'a program a body piece');   // PIN MOVED: THANKS-POST - the Crystal Spurs'; GUILD-SHOP - the Insignia Armlet's
   assert.deepEqual(playPrograms(), want);
   const on = fakeGl();

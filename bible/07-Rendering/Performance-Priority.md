@@ -50,6 +50,10 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - **A pass never waits.** `compiledPass` builds a pass the first frame its program is done; a fault is that pass's alone,
   warned and not drawn. The clouds arrive when their programs are done (`src/render/cloudsArrival.js`). Auras use one
   program a look, so each compiles small.
+- **An aura's look is started when it is first seen worn**, never at the boot's idle (`src/scenes/auraHost.js`,
+  `test/scenes/auraherald.test.js`). A browser keeps about 6 MB of compiled programs and the 21 looks are most of the
+  game's shader text: started at every launch they pushed out programs every launch needs. A wearer in sight, however
+  far, starts its look; one met inside the compile stands without it for that long.
 - **The boot's two reads wait by asking.** The renderer's first programs are started and done before it is made
   (`src/render/birthPrograms.js`), and the world's mount installs the lighting lane once its programs are done
   (`src/render/bootPrograms.js` `laneWhenBuilt`). Each asks the driver every turn and never reads a link that is not
