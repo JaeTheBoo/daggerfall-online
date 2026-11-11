@@ -37,6 +37,7 @@ export {
 } from './pistolStrip.js';
 import { PISTOL_STRIP, cutCell, cropImage, bleedArm, pistolFrameSet } from './pistolStrip.js';
 import { forgeGunStrip } from './gunForge.js'; // the forge's gun and hand, in the gauntlets worn
+import { loadGunSprint } from './gunSprint.js'; // the gun held up at a run, beside its firing strip
 
 export const stripUrl = (file = `art/${PISTOL_STRIP.file}`) =>
   new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
@@ -224,5 +225,16 @@ export async function loadPistoletArt(
     native: { w: union.w, h: union.h }, // AUDIT PISTOLET B4: the textures' own size - the glow's field is laid in it, not in design pixels
     muzzle,
     pose: { widthPct: anchorW / 320, raise: PISTOLET_FEEL.raise, offset: PISTOLET_FEEL.offset }, // AUDIT PISTOLET B5: the offset too - a tuned one moves the game, not only the lab
+    sprint: await loadGunSprint(renderer, 'pistolet', {
+      gilded,
+      tint: magic ? shimmer : null,
+      key: look,
+      hand,
+      handDye,
+      palette,
+      ask,
+      fetch: fetchStrip,
+      decode,
+    }),
   };
 }

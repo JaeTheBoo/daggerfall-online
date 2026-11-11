@@ -21,6 +21,9 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   lightning and flips the muzzle up; smoke rolls off after. The frames sit flush in the corner at their own size,
   sunk the kick's height. A Pistolet takes the room's light. Each frame's forearm is carried
   past its canvas along the arm's lean so the sprite never shows an unfilled edge.
+- **At a run** it is held up, muzzle to the sky, a six-frame stride as the Thunderlock's carry is
+  (`src/combat/gun/gunSprint.js`, `public/art/pistol-sprint.png`); each pistol of a pair is held so. Its lock falls on
+  the shot as the Thunderlock's does.
 - **The pair** (`DUAL_GUN_TYPES`, `src/combat/twoHands/handsLaw.js`). Two machines, one a pistol, each with its own six
   frames and reload (`src/combat/gun/pistolPair.js`). The hands alternate by the flurry law; a pull given to a hand
   still reloading falls to the loaded one; a gun's flurry never skips a frame. The off hand's shot carries the dual

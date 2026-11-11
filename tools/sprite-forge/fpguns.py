@@ -40,7 +40,9 @@ SHAPES = {
     'pistolet': {'focal': 200.0, 'aspect': 1.0, **ARM, 'kind': 'pistolet', 'finish': 'plain', 'grip_r': 0.0215,
                  'grip_at': 0.0, 'grip_turn': 0.0, 'grip_tilt': -20.0},   # the model's origin is the high hold
 }
-JOINTS = ()
+# the lock's moving parts, by the frame (each pose's, from its spec's `lock`): the cock let fall forward from cocked
+# onto the frizzen, the frizzen flung open off the pan; degrees forward about the line across the gun
+JOINTS = (('cock', 4.0, (0.0, 50.0), 10.0, 0.0), ('frizzen', 4.0, (0.0, 90.0), 10.0, 0.0))
 FINISHES = ('plain', 'gilded')   # guns3p.FINISHES
 
 
@@ -57,6 +59,7 @@ def _frame(z, x):
 
 
 _GUNS = {}
+_LABELS = {}   # each gun's vertices: 1 the cock's, 2 the frizzen's, 0 the rest
 
 
 def gun_mesh(kind, finish):
@@ -70,7 +73,7 @@ def gun_mesh(kind, finish):
     build = guns3p.build_thunderlock if kind == 'thunderlock' else guns3p.build_pistolet
     obs = build(finish, name=f'fp.{kind}.{finish}')
     dg = bpy.context.evaluated_depsgraph_get()
-    vs, qs, ms, at = [], [], [], 0
+    vs, qs, ms, ls, at = [], [], [], [], 0
     for ob in obs:
         ev = ob.evaluated_get(dg)
         me = ev.to_mesh()
@@ -85,11 +88,14 @@ def gun_mesh(kind, finish):
         vs.append(co)
         qs.append(tris + at)
         ms.append(np.array([OWN.index(n) for n in names], dtype=np.int64))
+        part_of = ob.name.rsplit('.', 1)[-1]
+        ls.append(np.full(len(co), 1 if part_of in guns3p.COCK_PARTS else 2 if part_of == 'frizzen' else 0))
         at += len(co)
         ev.to_mesh_clear()
     for ob in obs:
         bpy.data.objects.remove(ob, do_unlink=True)
     _GUNS[key] = (np.concatenate(vs), np.concatenate(qs), np.concatenate(ms))
+    _LABELS[key] = np.concatenate(ls)
     return _GUNS[key]
 
 
@@ -244,7 +250,26 @@ def part(S):
 
 
 def posed(v, pose, S):
-    return v
+    """The part at a pose: the gun's cock and frizzen turned as the frame's `cock` and `frizzen` turn them (degrees
+    forward, about the lines across the gun through their pivots, guns3p.lock_pivots); the rest as it stands."""
+    import guns3p
+    kind = S['kind']
+    labels = _LABELS.get((kind, S.get('finish', 'plain')))
+    if labels is None:
+        return v
+    out = np.array(v, dtype=np.float64, copy=True)
+    for label, joint, pivot in zip((1, 2), ('cock', 'frizzen'), guns3p.lock_pivots(kind)):
+        deg = pose.get(joint, 0.0)
+        if not deg:
+            continue
+        sel = np.zeros(len(out), dtype=bool)
+        sel[:len(labels)] = labels == label   # the gun leads the part's vertices (scene)
+        pv = pivot - root(kind)
+        a = math.radians(deg)
+        dz, dx = out[sel, 2] - pv[2], out[sel, 0] - pv[0]   # forward is +Z, up is -X
+        out[sel, 2] = pv[2] + dz * math.cos(a) - dx * math.sin(a)
+        out[sel, 0] = pv[0] + dz * math.sin(a) + dx * math.cos(a)
+    return out
 
 
 def palette():
@@ -416,9 +441,11 @@ def write_fit(spec_path):
     table = {}
     for r, rec in enumerate(spec['records']):
         S = fpmodel.shape_for(r)
-        flash = rec.get('flash', [])
+        flash, lock = rec.get('flash', []), rec.get('lock', [])
         for f, h in enumerate(holds(rec)):
-            table[f'{r}:{f}'] = {**hold_pose(S, h), 'flash': flash[f] if f < len(flash) else 0.0}
+            cock, frizzen = lock[f] if f < len(lock) else (0.0, 0.0)
+            table[f'{r}:{f}'] = {**hold_pose(S, h), 'flash': flash[f] if f < len(flash) else 0.0, 'cock': cock,
+                                 'frizzen': frizzen}
     fpforge.write_table(spec_path[:-len('.json')] + '-fit.json', table)
     return table
 

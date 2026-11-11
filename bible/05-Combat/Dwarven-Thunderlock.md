@@ -30,6 +30,12 @@ players who hold one keep it. Pellets are a rare find. The gun lab (`Gun-Lab.md`
   and up; smoke rolls off after. Each frame is the gun's layer (`_Gun`, `_GunGilded`) under the hands in the gauntlets
   worn, dyed as the fists' are. Without the studio's layers the loader reads the bare glove's strip
   (`public/art/thunderlock-frames.png`, `tools/gunStrips.mjs`).
+- **At a run** (`src/combat/gun/gunSprint.js`): running on the ground with the gun idle, it is carried across the
+  chest at an angle before the view, a six-frame stride on the head bob's clock (the spec's record 1,
+  `public/art/thunderlock-sprint.png`). Into and out of the carry the gun dips below the view. With no sprint strip in,
+  it keeps its own hold.
+- **The lock** falls on the shot: the cock drops forward onto the frizzen, which flips open, and both come back as the
+  gun settles.
 - **Its looks.** An enchanted gun shimmers blue-violet on the brass and the bright parts (`thunderlockShimmer`). A
   Gilded gun draws its gold-leaf layer; on the bare strip its brass is gilded (`thunderlockGildKeep`). A gun whose
   blow carries an element draws the plain frames under the element's outline.

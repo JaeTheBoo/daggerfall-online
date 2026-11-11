@@ -49,14 +49,14 @@ export function dyedHands(pic, palette, dye) {
 /** The gun's strip from the forge's layers: each frame the gun with the hands over it, side by side, a cell each. Null
  *  when any layer is missing or not the cell's size: the strip shipped under public/art stands then.
  * @param {'thunderlock' | 'pistolet'} kind @param {{ frames: number, cellW: number, cellH: number }} strip
- * @param {{ gilded?: boolean, hand?: string | null, handDye?: number | null, palette?: any,
- *   ask?: (archive: any, record: number, frame: number, layer: string) => any }} [opts] */
-export async function forgeGunStrip(kind, strip, { gilded = false, hand = null, handDye = null, palette = null,
+ * @param {{ gilded?: boolean, hand?: string | null, handDye?: number | null, palette?: any, record?: number,
+ *   ask?: (archive: any, record: number, frame: number, layer: string) => any }} [opts] `record` 1 the sprint's */
+export async function forgeGunStrip(kind, strip, { gilded = false, hand = null, handDye = null, palette = null, record = 0,
   ask = forgeHeldPicture } = {}) {
   const archive = GUN_ARCHIVE[kind];
   const layers = [gilded ? GILDED_LAYER : GUN_LAYER, `${HANDS_LAYER}${hand ?? ''}`];
   const pics = await Promise.all(Array.from({ length: strip.frames }, (_, f) => Promise.all(
-    layers.map((layer) => Promise.resolve(ask(archive, 0, f, layer)).catch(() => null)))));
+    layers.map((layer) => Promise.resolve(ask(archive, record, f, layer)).catch(() => null)))));
   const fits = (/** @type {any} */ pic) => pic && pic.width === strip.cellW && pic.height === strip.cellH;
   if (!pics.every(([gun, hands]) => fits(gun) && fits(hands))) return null;
   const out = { width: strip.frames * strip.cellW, height: strip.cellH,

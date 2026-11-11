@@ -418,10 +418,43 @@ def materials_of(finish):
             'bore': materials.plain(f'haft.Gun.{finish}.bore', lin(C['bore']), rough=0.9, spec=0.1)}
 
 
+COCKED = 38.0   # degrees the cock stands back from the frizzen at rest, cocked: the shot lets it fall (fpguns.py)
+COCK_PARTS = ('cock', 'cocktail', 'cockblade', 'jaw', 'flint', 'topjaw', 'jawscrew', 'jawhead')
+
+
+def _lock_pivots(zc, at):
+    """Where a lock's cock turns (its tumbler) and the frizzen's toe hinges, (y, z) in the gun's space."""
+    y0, y1 = at
+    px, pz = y0 + 0.20 * (y1 - y0), zc - 0.002
+    fy = px + 0.003 + 0.022
+    return (px, pz), (fy + 0.017, zc + 0.015)
+
+
+def _swing(obs, pivot, deg):
+    """Parts turned `deg` degrees forward about the line across the gun through `pivot` (y, z): the top toward the
+    muzzle. Their pattern coordinates with them."""
+    a = math.radians(deg)
+    py, pz = pivot
+    for ob in obs:
+        me = ob.data
+        co = np.empty(len(me.vertices) * 3, dtype=np.float64)
+        me.vertices.foreach_get('co', co)
+        co = co.reshape(-1, 3)
+        dy, dz = co[:, 2] - py, -co[:, 0] - pz   # the own frame: +X down, +Z ahead
+        co[:, 2] = py + dy * math.cos(a) + dz * math.sin(a)
+        co[:, 0] = -(pz - dy * math.sin(a) + dz * math.cos(a))
+        flat = co.astype(np.float32).ravel()
+        me.vertices.foreach_set('co', flat)
+        if 'rest' in me.attributes:
+            me.attributes['rest'].data.foreach_set('vector', flat)
+        me.update()
+    return obs
+
+
 def _lock(name, M, zc, at, x, flip=False):
     """A flintlock on the right side, its plate's face at `x` and its middle at height `zc`: the plate (`at`: its
-    rear tip's and its nose's y), the cock on its tumbler with a flint in its jaws and the jaw screw, the pan and the
-    frizzen standing over it to take the flint's strike, the frizzen's spring and a screw."""
+    rear tip's and its nose's y), the cock on its tumbler with a flint in its jaws and the jaw screw, cocked back
+    (`COCKED`), the pan and the frizzen standing over it to take the flint's strike, the frizzen's spring, a screw."""
     y0, y1 = at
     L = y1 - y0
 
@@ -457,6 +490,7 @@ def _lock(name, M, zc, at, x, flip=False):
     fy = jy + 0.022   # the frizzen's face, where the flint strikes
     obs.append(_slab(f'{name}.pan', [(fy, zc + 0.0095), (fy + 0.016, zc + 0.0095), (fy + 0.016, zc + 0.015),
                                      (fy, zc + 0.015)], x - 0.0016, x + 0.0068, M['brass']))
+    _swing([ob for ob in obs if ob.name.rsplit('.', 1)[-1] in COCK_PARTS], (px, pz), -COCKED)   # cocked
     frizzen = [(fy, zc + 0.015), (fy + 0.017, zc + 0.015), (fy + 0.017, zc + 0.0176), (fy + 0.0035, zc + 0.0176),
                (fy + 0.0015, zc + 0.041), (fy - 0.002, zc + 0.041)]
     obs.append(_slab(f'{name}.frizzen', frizzen, x - 0.0002, x + 0.0074, M['steel']))
@@ -483,6 +517,21 @@ def _side_plate(name, M, zc, at, x, medallion):
 
 
 _TB = BORE['thunderlock']
+# each gun's lock as it is built: its plate's middle height, its tail's and nose's y, its face across (gun space)
+LOCKS = {'thunderlock': (_TB - 0.016, (-0.042, 0.114), 0.0212), 'pistolet': (_PB - 0.0165, (0.030, 0.120), 0.0170)}
+
+
+def lock_pivots(kind):
+    """Where a gun's cock turns and its frizzen hinges, each a point in the gun's own frame (the line they turn about
+    runs across the gun, its own Y), as the model stands after it is built (the Pistolet made larger and moved)."""
+    zc, at, _ = LOCKS[kind]
+    out = []
+    for y, z in _lock_pivots(zc, at):
+        p = _frame((0.0, y, z))
+        if kind == 'pistolet':
+            p = p * np.asarray(PISTOL_SCALE) - np.asarray(PISTOL_SHIFT)
+        out.append(p)
+    return tuple(out)
 # the Thunderlock's forestock and butt, each (y, top, bottom, half across): the walnut, and the plates bent to it
 FORE_ROWS = [(0.600, _TB - 0.004, _TB - 0.034, 0.0136), (0.565, _TB - 0.004, _TB - 0.041, 0.0152),
              (0.480, _TB - 0.004, _TB - 0.049, 0.0172), (0.430, _TB - 0.004, _TB - 0.052, 0.0176),
@@ -568,8 +617,8 @@ def build_thunderlock(finish='plain', name='thunderlock'):
                           lambda y: bz + np.interp(y, (0.540, 0.565, 0.598), (-0.022, -0.007, -0.006)),
                           lambda y: bz + np.interp(y, (0.540, 0.565, 0.598), (-0.024, -0.038, -0.034)),
                           0.0012, M['brass'], side))
-    zc = bz - 0.016
-    obs += _lock(name, M, zc, (-0.042, 0.114), 0.0212)
+    zc, at, x = LOCKS['thunderlock']
+    obs += _lock(name, M, zc, at, x)
     obs += _side_plate(name, M, zc, (-0.030, 0.095), -0.0212, 0.032)
     # Dwemer claws of bronze reaching forward from the butt plate along the butt's sides
     obs += _claws(f'{name}.buttclaw', [(-0.3245, bz - 0.038), (-0.3245, bz - 0.100), (-0.306, bz - 0.093),
@@ -631,8 +680,8 @@ def build_pistolet(finish='plain', name='pistolet'):
                      at=(0.0, rz), sides=10),
             _along_y(f'{name}.pipe', [(0.0044, 0.256), (0.0048, 0.258), (0.0048, 0.264), (0.0044, 0.266)], M['brass'],
                      at=(0.0, rz), sides=12)]
-    zc = bz - 0.0165
-    obs += _lock(name, M, zc, (0.030, 0.120), 0.0170)
+    zc, at, x = LOCKS['pistolet']
+    obs += _lock(name, M, zc, at, x)
     obs += _side_plate(name, M, zc, (0.036, 0.104), -0.0170, 0.068)
     obs += _crown(name, 0.278, 0.3155, 0.0101, bz, M)
     obs.append(_rib(f'{name}.rib', 0.160, 0.276, 0.0110, 0.0102, bz, M['brass'], step=0.029, h=(0.0022, 0.0034),

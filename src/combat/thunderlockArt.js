@@ -26,6 +26,7 @@ import { WEAPON_TYPES, getWeaponAnims } from './fpsWeapon.js';
 import { GUN_FEEL } from './gun/gunFeel.js';   // FIELD-GUN7: the lab's settled pose, one home
 import { APP_ROOT } from '../systems/appRoot.js';   // AUDIT-THUNDERLOCK F7: the SITE root, not the document's
 import { forgeGunStrip } from './gun/gunForge.js';   // the forge's gun and hands, in the gauntlets worn
+import { loadGunSprint } from './gun/gunSprint.js';   // the gun carried at a run, beside its firing strip
 
 /** The art, off the SITE ROOT rather than the document.
  *
@@ -227,5 +228,7 @@ export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, d
     // FIELD-GUN17: where the barrel ends, as fractions of the UNION box
     muzzle,
     pose: { widthPct: THUNDERLOCK_ART.widthPct, raise: THUNDERLOCK_ART.raise, offset: THUNDERLOCK_ART.offset },
+    sprint: await loadGunSprint(renderer, 'thunderlock', { gilded, tint: magic ? thunderlockShimmer : null, key: look, hand, handDye,
+      palette, ask, fetch: fetchStrip, decode }),
   };
 }

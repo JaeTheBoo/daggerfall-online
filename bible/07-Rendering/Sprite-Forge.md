@@ -1024,6 +1024,11 @@ Thunderlock's forestock (`CRADLE`): its palm up under the wood, its fingers curl
 barrel, its forearm rising from below. `--grade` lays the fists' glove and sleeve colours (`WEAPON10`) over the guns'
 own light.
 
+Each frame's `lock` turns the cock and the frizzen about their pivots (`guns3p.py` `lock_pivots`): the model stands
+cocked (`COCKED`), the shot lets the cock fall and flings the frizzen open, and the settling frames bring both back.
+Each spec's record 1 is the sprint: the Thunderlock carried across the chest, the Pistolet held up, six frames of a
+stride, its `kick` the sway, the footfall's dip and the roll.
+
 A frame's `flash` draws the shot at the muzzle, sized in metres (`BLAST`): a white-hot ball, a blue tongue and halo,
 spikes, lightning arcs and sparks. It lights the gun and the hands blue (`glow_power`). Shaded smoke billows and rises
 after it (`SMOKE`).
