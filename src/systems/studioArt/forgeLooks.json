@@ -1504,6 +1504,41 @@
       ]
      }
     },
+    "boots_chain": {
+     "play_tambourine": {
+      "cell": [
+       87,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       118
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    },
     "bow_long_steel": {
      "bow": {
       "cell": [
@@ -1909,6 +1944,30 @@
       "root": [
        38,
        109
+      ]
+     }
+    },
+    "gauntlets_leather": {
+     "hurt": {
+      "cell": [
+       120,
+       150
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       145
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       82,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       42,
+       131
       ]
      }
     },
@@ -4211,15 +4270,30 @@
     "boots_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "boots_daedric": [
      "walk",
@@ -5881,15 +5955,30 @@
     "gauntlets_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "gauntlets_mages": [
      "walk",
@@ -8210,15 +8299,30 @@
     "under_iron": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "under_knights": [
      "walk",
@@ -10274,6 +10378,19 @@
       "root": [
        62,
        109
+      ]
+     }
+    },
+    "face_daedric": {
+     "fallen": {
+      "cell": [
+       311,
+       46
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       34
       ]
      }
     },
@@ -13669,15 +13786,30 @@
     "face_daedric": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "face_dwarven": [
      "walk",
