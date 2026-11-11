@@ -109,7 +109,10 @@ export function createPistolet({ material = 4, condition = null } = {}) {
  * The right hand's (the picture's left) points down at 60 degrees toward the other gun, 2 px below the measured fist:
  * the owner's pick, as the right fist is not the left's mirror. The owner names hands as the picture shows them.
  */
-export const PISTOLET_DOLL_GRIP = Object.freeze({ right: Object.freeze({ x: 9.16, y: 3.9 }), left: Object.freeze({ x: 28.11, y: 6.85 }) });
+export const PISTOLET_DOLL_GRIP = Object.freeze({
+  right: Object.freeze({ x: 9.16, y: 3.9 }),
+  left: Object.freeze({ x: 28.11, y: 6.85 }),
+});
 // The Pistolet's own names: two modules declaring one name fails the one-home gate (audit24_onehome).
 export const PISTOLET_PAPERDOLL_OFFSET = Object.freeze({
   right: dollOffset({ x: DOLL_FISTS.right.x, y: DOLL_FISTS.right.y + 2 }, PISTOLET_DOLL_GRIP.right),

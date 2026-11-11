@@ -285,7 +285,7 @@ export function rideManeMask(pic, map) {
   }
   const flecks = [];
   for (let i = 0; i < n; i++) {
-    if (mask[i] || !data[i * 4 + 3] || map.data[i * 4 + 3] || satOf(data, i * 4) >= MANE_FLECK_SAT) continue;   // never the bridle's leather
+    if (mask[i] || !data[i * 4 + 3] || map.data[i * 4 + 3] || satOf(data, i * 4) >= MANE_FLECK_SAT) continue; // never the bridle's leather
     let near = 0;
     around(i, (next) => {
       near += mask[next];

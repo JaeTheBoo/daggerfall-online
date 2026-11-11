@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { CLASS_ARCHIVES, classArchiveSlots } from '../../src/characters/enemy/classKits.js';
 import { wornLook } from '../../src/systems/studioArt/forgeWardrobe.js';
 import { TOWNSFOLK, townsfolkSlots } from '../../src/characters/mobile/townsfolkKits.js';
+import { isMain } from '../lib/isMain.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const OUT = new URL('tools/sprite-forge/specs/class-looks.json', ROOT);
@@ -28,7 +29,7 @@ export function classLooks() {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const text = `${JSON.stringify(classLooks(), null, 1)}\n`;
   if (process.argv.includes('--check')) {
     const now = readFileSync(OUT, 'utf8');

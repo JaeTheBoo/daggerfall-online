@@ -242,11 +242,15 @@ export function spendPellet(items) {
 
 /** Where the doll's fists close, panel pixels: the gap a classic one-handed weapon's doll record leaves for the fist
  *  (TEXTURE.234). The doll's panel is 110x184, its origin on the screen at (200, 8). */
-export const DOLL_FISTS = Object.freeze({ right: Object.freeze({ x: 27, y: 96 }), left: Object.freeze({ x: 69, y: 95 }) });
+export const DOLL_FISTS = Object.freeze({
+  right: Object.freeze({ x: 27, y: 96 }),
+  left: Object.freeze({ x: 69, y: 95 }),
+});
 /** Where a doll picture lays its fist on the doll: its top left, on the screen, so the picture's fist (`grip`, its
  *  pixels, gunpics.py's print) lands on `fist` (panel pixels). @param {{x: number, y: number}} fist
  *  @param {{x: number, y: number}} grip */
-export const dollOffset = (fist, grip) => Object.freeze({ x: 200 + Math.round(fist.x - grip.x), y: 8 + Math.round(fist.y - grip.y) });
+export const dollOffset = (fist, grip) =>
+  Object.freeze({ x: 200 + Math.round(fist.x - grip.x), y: 8 + Math.round(fist.y - grip.y) });
 /** The Thunderlock's doll picture's fist: the middle of the gap across its grip. It hangs from the right fist, its
  *  muzzle down across the body as the doll's long sword does. */
 export const THUNDERLOCK_DOLL_GRIP = Object.freeze({ x: 24.3, y: 22.91 });
