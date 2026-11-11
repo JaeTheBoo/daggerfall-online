@@ -1702,6 +1702,41 @@
       ]
      }
     },
+    "boots": {
+     "block": {
+      "cell": [
+       75,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       108
+      ]
+     },
+     "braceready": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       111
+      ]
+     },
+     "braceshot": {
+      "cell": [
+       93,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       46,
+       111
+      ]
+     }
+    },
     "bow_long_daedric": {
      "bow": {
       "cell": [
@@ -2148,6 +2183,30 @@
       "root": [
        40,
        131
+      ]
+     }
+    },
+    "priest_robes_plated": {
+     "block": {
+      "cell": [
+       76,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       108
+      ]
+     },
+     "braceready": {
+      "cell": [
+       62,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       111
       ]
      }
     },
@@ -4350,9 +4409,13 @@
      "bow",
      "death",
      "fallen",
-     "breathe",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "boots_adamantium": [
      "walk",
@@ -4762,7 +4825,11 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "casual_cloak_short_plated_skirted": [
      "walk",
@@ -5794,7 +5861,11 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "formal_cloak_drape": [
      "walk",
@@ -5934,7 +6005,11 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "gauntlets_adamantium": [
      "walk",
@@ -6660,7 +6735,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "loincloth_long_drape": [
      "walk",
@@ -7227,7 +7306,11 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "priestess_robes": [
      "walk",
@@ -7776,7 +7859,11 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "short_tunic": [
      "walk",
@@ -10504,6 +10591,17 @@
        155,
        35
       ]
+     },
+     "pistolreload": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
+      ]
      }
     },
     "casual_dress_drape": {
@@ -10606,6 +10704,140 @@
       "root": [
        62,
        109
+      ]
+     }
+    },
+    "evening_gown_plated": {
+     "block": {
+      "cell": [
+       86,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       107
+      ]
+     },
+     "braceready": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "bracewalk": {
+      "cell": [
+       93,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       109
+      ]
+     },
+     "guard": {
+      "cell": [
+       81,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       108
+      ]
+     },
+     "gunready": {
+      "cell": [
+       63,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       110
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       93,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       109
+      ]
+     },
+     "march": {
+      "cell": [
+       93,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       109
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       65,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "pistolwalk": {
+      "cell": [
+       93,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       109
+      ]
+     },
+     "slash": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       42,
+       112
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       80,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       108
       ]
      }
     },
@@ -10746,6 +10978,30 @@
       "root": [
        80,
        109
+      ]
+     }
+    },
+    "long_skirt_plated": {
+     "block": {
+      "cell": [
+       78,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       107
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       68,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
       ]
      }
     },
@@ -12187,6 +12443,17 @@
        77
       ]
      },
+     "block": {
+      "cell": [
+       77,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       107
+      ]
+     },
      "bow": {
       "cell": [
        127,
@@ -12196,6 +12463,39 @@
       "root": [
        63,
        132
+      ]
+     },
+     "braceready": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "braceshot": {
+      "cell": [
+       97,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       48,
+       110
+      ]
+     },
+     "bracewalk": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
       ]
      },
      "breathe": {
@@ -12275,6 +12575,61 @@
        114
       ]
      },
+     "guard": {
+      "cell": [
+       67,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "gunready": {
+      "cell": [
+       61,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       110
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       67,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "gunshot": {
+      "cell": [
+       95,
+       112
+      ],
+      "frames": 6,
+      "root": [
+       47,
+       108
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
+      ]
+     },
      "hold": {
       "cell": [
        61,
@@ -12339,6 +12694,72 @@
       "root": [
        39,
        80
+      ]
+     },
+     "march": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "pistolshot": {
+      "cell": [
+       91,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       45,
+       110
+      ]
+     },
+     "slash": {
+      "cell": [
+       77,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       112
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       67,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
       ]
      }
     },
@@ -13345,7 +13766,23 @@
      "death",
      "fallen",
      "breathe",
-     "chop"
+     "chop",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "casual_cloak_short_skirted": [
      "walk",
@@ -13867,7 +14304,23 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "day_gown_drape": [
      "walk",
@@ -13955,7 +14408,23 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "face": [
      "walk",
@@ -14440,7 +14909,23 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "formal_tunic_drape": [
      "walk",
@@ -15209,7 +15694,23 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "long_skirt_slit": [
      "walk",
@@ -15763,7 +16264,23 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "sandals": [
      "walk",
@@ -16133,7 +16650,23 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "shoes": [
      "walk",
@@ -16403,7 +16936,23 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "straps_cross": [
      "walk",
@@ -16575,6 +17124,11 @@
      "warcry",
      "breathe",
      "chop",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
      "horseidle",
      "horsewalk",
      "horsegallop",
@@ -16586,7 +17140,18 @@
      "drink",
      "dance",
      "juggle",
-     "charm"
+     "charm",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "tambourine": [
      "play_tambourine"
