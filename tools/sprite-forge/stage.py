@@ -47,6 +47,10 @@ def setup(samples=64):
     sc.cycles.filter_width = 0.01      # one point a pixel: edges stay jagged and crisp, as the classic renders are
     sc.cycles.max_bounces = 4
     sc.render.film_transparent = True
+    sc.render.use_persistent_data = True   # the scene kept between frames: only what moved is synced again
+    threads = int(os.environ.get('FORGE_THREADS') or 0)   # a run beside others on one machine: its share of the cores
+    if threads:
+        sc.render.threads_mode, sc.render.threads = 'FIXED', threads
     sc.render.resolution_x = WORK_W
     sc.render.resolution_y = WORK_H
     sc.render.resolution_percentage = 100

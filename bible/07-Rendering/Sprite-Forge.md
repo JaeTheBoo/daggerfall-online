@@ -1029,6 +1029,28 @@ the layers do, and their colours (the spec's `colours`).
 it: its first-person frames dyed and its third-person layer in the man's hands. `--metals Iron` draws one metal's
 every record, both bodies and every view.
 
+### Drawing only what changed
+
+Each strip has a key (`rendercache.py`): a fingerprint of everything that goes into its frames. That is each object
+of its layer as built, with its materials, its skin's weights and a bent piece's weights; the body's joints posed for
+each frame and where the gear is held; the grades and the stage; and the code that draws it (`CORE`, and for a drape
+`CLOTH`). The studio's keys are kept beside the forge (`tools/sprite-forge/keys/<body>.json`, a strip a line). A run
+keeps a strip whose key is unchanged, as it stands, and draws only the rest. Renders are deterministic, so a strip
+drawn again gives the same bytes. Where it keeps strips, an animation keeps its cell. `--force` draws every strip,
+and `--plan <file>` lists the stale ones and draws none.
+
+A drape's cloth is kept on its own, in the run's cache (`FORGE_CACHE`, else `~/.cache/dfo-forge`): its vertices each
+frame, keyed without its materials. So a cloth whose colour or grade changed is drawn again without being hung again.
+`FORGE_CACHE=off` turns both off.
+
+`fanout.py` spreads a render. `plan` lists every set's stale strips with their cost (a cloth frame about four
+seconds, a solid one about half a second). `shard` splits them into shards of about equal cost, each layer whole in
+one. `run` draws a shard with several processes at once (`--jobs`; `FORGE_THREADS` gives each its share of the
+cores). Several runs side by side lay their strips into the index and the keys one by one, under a lock. The bare
+body is drawn first, alone (`shard-first.json`), since it sets each animation's cell. Across machines, each shard is
+drawn in a session of its own, on a branch from the commit that holds the body. `merge --branches` lays each
+branch's strips, keys and index back.
+
 ## Rules
 
 - The forge's sprites are the game's own. They are rendered from the forge's models, never traced or repainted from

@@ -35,8 +35,8 @@ import forge  # noqa: E402
 import materials  # noqa: E402
 import model  # noqa: E402
 import bows  # noqa: E402
-from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow, build_metal_bow,  # noqa: E402
-                  build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
+from gear import (BENT, BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow,  # noqa: E402
+                  build_metal_bow, build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
                   build_weapon)
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
@@ -47,6 +47,7 @@ import riding  # noqa: E402
 import onehand  # noqa: E402
 import shields3p  # noqa: E402
 import sheaths  # noqa: E402
+import rendercache  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
 
@@ -645,6 +646,103 @@ def swing(layer, anim, view, per):
         d.carried = (anim, view)
 
 
+class Keys:
+    """The run's keys (rendercache.py): each layer's make, once; each frame's pose; each strip's, from them."""
+
+    def __init__(self, per, names):
+        sc = bpy.context.scene
+        self.per, self.made, self.poses, self.envelopes, self.hangs = per, {}, {}, {}, {}
+        self.run = rendercache.digest(rendercache.sources(rendercache.CORE), names, RAW, stage.LIGHT, stage.PX_PER_M,
+                                      stage.ELEVATION, stage.WORK_W, stage.WORK_H, stage.ROOT_PX, sc.cycles.samples,
+                                      sc.view_settings.view_transform, shape.SHAPE)
+
+    def _envelope(self, E, shaded=True):
+        key = (id(E), shaded)
+        if key not in self.envelopes:
+            obs = sorted({ob.name: ob for ob in [o for o, _ in E.parts] + [sk.ob for sk in E.skins]}.items())
+            self.envelopes[key] = rendercache.digest([rendercache.object_digest(ob, E, BENT, shaded) for _, ob in obs])
+        return self.envelopes[key]
+
+    def _worn(self, ly, shaded):
+        """What a layer is made of: its objects, its drapes' make, what casts on it, the body under it and what its
+        drapes hang over."""
+        F = ly.fighter
+        own = sorted((ob for ob in ly.obs if not any(ob is d.ob for d in ly.drapes)), key=lambda o: o.name)
+        under = F.skins[0].ob if getattr(F, 'skins', None) else None
+        return [[rendercache.object_digest(ob, F, BENT, shaded) for ob in own],
+                [rendercache.drape_digest(d) for d in ly.drapes],
+                [rendercache.object_digest(ob, F, BENT, shaded) for ob in sorted(ly.casters, key=lambda o: o.name)],
+                rendercache.object_digest(under, F, BENT, shaded) if under is not None and under not in own else None,
+                self._envelope(ly.over, shaded) if ly.over is not None else None]
+
+    def layer(self, ly):
+        if ly.name not in self.made:
+            grades = {**forge.GRADE, **armour.SET_GRADE.get({k.lower(): k for k in armour.SETS}.get(
+                ly.name.rsplit('_', 1)[-1]), {})}
+            self.made[ly.name] = rendercache.digest(
+                self.run, ly.name, self._worn(ly, True), grades, ly.dye, ly.weapon, bool(getattr(ly, 'extras', None)),
+                rendercache.sources(rendercache.CLOTH) if ly.drapes else None)
+        return self.made[ly.name]
+
+    def cloth(self, ly):
+        """A layer's drapes as they hang, whatever their colour: their make and what they hang on and over."""
+        if ly.name not in self.hangs:
+            code = [rendercache.sources(rendercache.CLOTH), rendercache.sources(rendercache.CORE)]
+            self.hangs[ly.name] = rendercache.digest('cloth', code, self._worn(ly, False))
+        return self.hangs[ly.name]
+
+    def made_all(self, layers):
+        """Every layer's make read once, as built, before any of it is posed or hung: a drape hung keeps where it
+        hangs, which is never its make."""
+        for ly in layers:
+            self.layer(ly)
+            if ly.drapes:
+                self.cloth(ly)
+
+    def pose(self, anim, frame, view, weapon):
+        key = (anim, frame, view, weapon)
+        if key not in self.poses:
+            p, gear = pose(anim, frame, view, self.per, weapon)
+            self.poses[key] = rendercache.digest(p.world(), gear)
+        return self.poses[key]
+
+    def strip(self, ly, anim):
+        return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon) for f in range(ANIMS[anim])]
+                                                         for v in range(5)])
+
+
+class ClothRows:
+    """Each layer's cloth through a view of an animation: read back where it was hung before (rendercache.Cloth),
+    else kept frame by frame as it is hung, and stored once the view is whole."""
+
+    def __init__(self):
+        self.store, self.keys, self.rows = rendercache.Cloth(), None, {}
+
+    def _key(self, layer, anim, view):
+        return rendercache.digest(self.keys.cloth(layer), anim, view,
+                                  [self.keys.pose(anim, f, view, layer.weapon) for f in range(ANIMS[anim])])
+
+    def row(self, layer, anim, view, per):
+        if self.keys is None or rendercache.OFF:
+            return None
+        got = self.store.get(self._key(layer, anim, view))
+        n = len(layer.drapes)
+        return None if got is None else [got[f * n:(f + 1) * n] for f in range(ANIMS[anim])]
+
+    def record(self, layer, anim, view, frame):
+        if self.keys is None or rendercache.OFF:
+            return
+        key = self._key(layer, anim, view)
+        row = self.rows.setdefault(key, {})
+        row[frame] = [np.array(d.verts, copy=True) for d in layer.drapes]
+        if len(row) == ANIMS[anim]:
+            self.store.put(key, [v for f in range(ANIMS[anim]) for v in row[f]])
+            del self.rows[key]
+
+
+CLOTH = ClothRows()
+
+
 def render(layer, anim, frame, view, per, tmp, names):
     """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
     box's corner on the work frame; None where the layer draws nothing."""
@@ -658,9 +756,18 @@ def render(layer, anim, frame, view, per, tmp, names):
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
         layer.fighter.active = ({ob.name for ob in layer.obs} | {'body'}
                                 | {n for d in layer.drapes for n in getattr(d, 'needs', ())})
-    swing(layer, anim, view, per)   # a cloak carried through the whole animation in this view first
+    hung = CLOTH.row(layer, anim, view, per) if layer.drapes else None   # its cloth kept from a run before
+    if hung is not None and frame == 0:
+        print(f'  {layer.name} {anim} view {view}: its cloth kept, not hung again', flush=True)
+    if hung is None:
+        swing(layer, anim, view, per)   # a cloak carried through the whole animation in this view first
     layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
-    if layer.drapes:   # its drapes hung again over the body as it stands, or over the armour's envelope
+    if layer.drapes and hung is not None:   # hung as it hung before
+        for d, verts in zip(layer.drapes, hung[frame]):
+            d.verts = verts
+            d.me.vertices.foreach_set('co', verts.ravel())
+            d.me.update()
+    elif layer.drapes:   # its drapes hung again over the body as it stands, or over the armour's envelope
         over = layer.over or layer.fighter
         if layer.over is not None:
             over.place(p, gear)
@@ -669,6 +776,7 @@ def render(layer, anim, frame, view, per, tmp, names):
         for d in layer.drapes:
             d.frame = frame
             d.update(layer.fighter.W, over)
+        CLOTH.record(layer, anim, view, frame)
     for ob in bpy.data.objects:
         if ob.type in ('MESH', 'CURVES') and not layer.shows(ob):   # the horse's strands are hair curves
             ob.hide_render = True
@@ -869,6 +977,9 @@ def main():
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
     ap.add_argument('--ungraded', action='store_true',
                     help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
+    ap.add_argument('--plan', default='',
+                    help='the strips stale against their keys written to this JSON (each with its frames), none drawn')
+    ap.add_argument('--force', action='store_true', help='every strip drawn again, its key or not')
     ap.add_argument('--index', action='store_true',
                     help="the body's class looks written to the index (class-looks.json changed), nothing rendered")
     args = ap.parse_args()
@@ -924,6 +1035,14 @@ def main():
     index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
     cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
     drawn = index['bodies'][args.body].setdefault('layers', {})
+    # each strip's key (rendercache.py): one whose key is unchanged is kept as it stands, never drawn again
+    keys = Keys(per, names)
+    keys.made_all([ly for ly in layers if not want_layers or ly.name in want_layers])
+    CLOTH.keys = keys
+    studio = os.path.abspath(args.out) == os.path.join(ROOT, 'public', 'art', 'studio', 'forge', 'layers')
+    keys_at = os.environ.get('FORGE_KEYS') or (os.path.join(HERE, 'keys') if studio else args.out)
+    manifest = rendercache.Manifest(keys_at, args.body)
+    plan, drew = [], []
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
                                                         *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
@@ -931,6 +1050,22 @@ def main():
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)
                 and not (anim in riding.RIDE and ly.drapes)]   # what hangs is not yet hung clear of the horse
+        own_cells = index['bodies'][args.body].get('cells', {})
+        stale, kept = [], []
+        for ly in mine:
+            at = own_cells.get(ly.name, {}).get(anim) or cells.get(anim)
+            files = [os.path.join(out, f'{ly.name}_{anim}{z}.png') for z in ('', '_z')]
+            fresh = (not args.force and anim in drawn.get(ly.name, ()) and at is not None
+                     and manifest.fresh(f'{ly.name}_{anim}', keys.strip(ly, anim), [at['cell'], at['root']], files))
+            (kept if fresh else stale).append(ly)
+        if args.plan:
+            plan += [{'layer': ly.name, 'anim': anim, 'frames': 5 * ANIMS[anim], 'cloth': bool(ly.drapes)}
+                     for ly in stale]
+            continue
+        if not stale:
+            print(f'{args.body} {anim}: all {len(kept)} layers kept, their keys unchanged', flush=True)
+            continue
+        mine = stale
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
                            for v in range(5)] for ly in mine}
         boxes = [(x0, y0, x0 + w.shape[1], y0 + w.shape[0]) for rows in works.values() for row in rows
@@ -939,8 +1074,8 @@ def main():
         half = max(max(rx - b[0], b[2] - 1 - rx) for b in boxes) + 1
         top, low = min(b[1] for b in boxes), max(b[3] for b in boxes) - 1
         cell, root = [2 * half + 1, low - top + 1], [half, ry - top]   # the body's spot on the middle column
-        if (want_layers or args.set != 'classic') and anim in cells:   # a layer drawn later keeps its animation's cell
-            cell, root = cells[anim]['cell'], cells[anim]['root']
+        if (want_layers or args.set != 'classic' or kept) and anim in cells:   # a layer drawn later, or beside strips
+            cell, root = cells[anim]['cell'], cells[anim]['root']             # kept, keeps its animation's cell
         cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
         own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
         # any layer drawn past the animation's cell has a cell of its own, round it, so nothing of it is cut: a staff's
@@ -960,6 +1095,10 @@ def main():
                     del mine_cells[name]
             stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
             stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
+            drew.append((name, anim))
+            laid = own.get(name, (cell, root))
+            manifest.put(f'{name}_{anim}', keys.strip(next(ly for ly in mine if ly.name == name), anim),
+                         [list(laid[0]), list(laid[1])])
             drawn.setdefault(name, [])
             if anim not in drawn[name]:
                 drawn[name].append(anim)
@@ -975,14 +1114,20 @@ def main():
                     index.setdefault(key, [])
                     if name not in index[key]:
                         index[key].append(name)
-        print(f'{args.body} {anim}: {len(works)} layers, cell {cell}, root {root}', flush=True)
+        print(f'{args.body} {anim}: {len(works)} layers drawn, {len(kept)} kept, cell {cell}, root {root}', flush=True)
+        manifest.write()
+    if args.plan:
+        json.dump({'body': args.body, 'set': args.set, 'materials': args.materials, 'strips': plan},
+                  open(args.plan, 'w'), indent=1)
+        print(f'{args.body}: {len(plan)} strips stale, {sum(p["frames"] for p in plan)} frames -> {args.plan}')
+        return
     index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
     looks = index.setdefault('looks', {})
     looks.update(class_looks(args.body, drawn))
     for d in index['bodies'].values():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
-    write_index(index, args.body)
+    write_index(index, args.body, drew if (want_layers or args.anims) else None)
     print(f'{args.body}: the index -> {LOOKS}')
 
 
@@ -1012,14 +1157,37 @@ def class_looks(body, drawn):
     return out
 
 
-def write_index(index, body):
-    """The index written with this run's body laid over the index as it stands now, under a lock, so a run on the
-    other body at the same time keeps its own: the body's cells and layers, its archives' looks, the order and dye."""
+def write_index(index, body, drew=None):
+    """The index written with this run's laid over the index as it stands now, under a lock, so a run at the same time
+    (the other body's, or another shard's of this body) keeps its own. `drew`, the (layer, animation) strips this run
+    drew: only those, and the animations' cells it set, are laid over the body's; with none, the run's whole body is.
+    Its archives' looks, the order and dye with them."""
     import fcntl
     with open(LOOKS + '.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         now = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
-        now.setdefault('bodies', {})[body] = index['bodies'][body]
+        mine = index['bodies'][body]
+        if drew is None or body not in now.get('bodies', {}):
+            now.setdefault('bodies', {})[body] = mine
+        else:
+            cur = now['bodies'][body]
+            for anim in {a for _, a in drew}:
+                cur.setdefault('anims', {})[anim] = mine['anims'][anim]
+            for name, anim in drew:
+                got = cur.setdefault('layers', {}).setdefault(name, [])
+                if anim not in got:
+                    got.append(anim)
+                cur['layers'][name] = [a for a in ANIMS if a in got]
+                own = mine.get('cells', {}).get(name, {}).get(anim)
+                cells = cur.setdefault('cells', {})
+                if own:
+                    cells.setdefault(name, {})[anim] = own
+                elif anim in cells.get(name, {}):
+                    del cells[name][anim]
+                    if not cells[name]:
+                        del cells[name]
+            if not cur.get('cells'):
+                cur.pop('cells', None)
         now['depth'] = index['depth']
         looks = now.setdefault('looks', {})
         for num, look in index.get('looks', {}).items():

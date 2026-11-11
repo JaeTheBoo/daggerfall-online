@@ -1,0 +1,194 @@
+"""The forge's render spread over processes and machines: what is stale planned once, split into shards of about
+equal cost, each shard run by as many processes as its machine has room for, and the shards' strips merged back.
+
+    python3 fanout.py plan  --out plan.json [--bodies male,female] [--anims a,b]   every set's stale strips (layers.py
+                                                                                   --plan), each with its cost
+    python3 fanout.py shard --plan plan.json --shards N --out <dir>                 N shard files of about equal cost
+    python3 fanout.py run   --shard <dir>/shard-K.json [--jobs J] [--out <strips>]  one shard, J processes at once
+    python3 fanout.py merge --branches b1,b2,...                                    each shard branch's strips, keys
+                                                                                   and index laid over this checkout
+
+A strip whose key is unchanged is never drawn (rendercache.py), so a plan holds only what changed. Each body's bare
+body is drawn first, alone (`FIRST`): it sets each animation's cell, which every other layer is laid in, so the
+processes and machines after it never set one apart. A cloth frame costs about nine solid ones (`COST`).
+
+Across machines: run `plan` and `shard` here, draw the shard of `FIRST` here and commit it, then give each shard to a
+session on its own branch from that commit (`run`, then commit and push), and `merge` their branches back here."""
+import argparse
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+STUDIO = os.path.join(ROOT, 'public', 'art', 'studio', 'forge', 'layers')
+LOOKS = os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+KEYS = os.path.join(HERE, 'keys')
+SETS = ('classic', 'wardrobe', 'armour', 'beast')
+COST = {'solid': 0.45, 'cloth': 4.0}   # seconds a frame on one machine, measured
+FIRST = 'body'
+
+
+def layers_py(body, kind, anims, out, layers=None, materials=None, extra=()):
+    cmd = [sys.executable, '-I', os.path.join(HERE, 'layers.py'), '--body', body, '--set', kind, '--out', out]
+    if anims:
+        cmd += ['--anims', ','.join(anims)]
+    if layers:
+        cmd += ['--layers', ','.join(layers)]
+    if materials:
+        cmd += ['--materials', materials]
+    return cmd + list(extra)
+
+
+def plan(args):
+    strips = []
+    for body in args.bodies.split(','):
+        for kind in args.sets.split(','):
+            tmp = os.path.join(args.tmp, f'plan-{body}-{kind}.json')
+            subprocess.run(layers_py(body, kind, args.anims.split(',') if args.anims else None, args.studio,
+                                     args.layers.split(',') if args.layers else None,
+                                     args.materials if kind == 'armour' else None, extra=['--plan', tmp]), check=True)
+            got = json.load(open(tmp))
+            for s in got['strips']:
+                s.update(body=body, set=kind, cost=s['frames'] * COST['cloth' if s['cloth'] else 'solid'])
+                if kind == 'armour':   # an armour layer is drawn from its own set: `<piece>_<set>`
+                    s['material'] = s['layer'].rsplit('_', 1)[-1].capitalize()
+                strips.append(s)
+    json.dump({'strips': strips}, open(args.out, 'w'), indent=1)
+    print(f'{len(strips)} strips stale, {sum(s["cost"] for s in strips) / 3600:.1f} h on one machine -> {args.out}')
+
+
+def _commands(strips):
+    """Strips as layers.py runs: one a body, set and armour set, its layers and animations together."""
+    runs = {}
+    for s in strips:
+        key = (s['body'], s['set'], s.get('material'))
+        r = runs.setdefault(key, {'body': s['body'], 'set': s['set'], 'material': s.get('material'), 'layers': set(),
+                                  'anims': set(), 'cost': 0.0})
+        r['layers'].add(s['layer'])
+        r['anims'].add(s['anim'])
+        r['cost'] += s['cost']
+    return [{**r, 'layers': sorted(r['layers']), 'anims': sorted(r['anims'])} for r in runs.values()]
+
+
+def shard(args):
+    strips = json.load(open(args.plan))['strips']
+    first = [s for s in strips if s['layer'] == FIRST]
+    rest = [s for s in strips if s['layer'] != FIRST]
+    by_layer = {}
+    for s in rest:   # a layer's strips together, so one process builds it once
+        by_layer.setdefault((s['body'], s['set'], s['layer']), []).append(s)
+    shards = [[] for _ in range(args.shards)]
+    loads = [0.0] * args.shards
+    for group in sorted(by_layer.values(), key=lambda g: -sum(s['cost'] for s in g)):
+        k = loads.index(min(loads))
+        shards[k] += group
+        loads[k] += sum(s['cost'] for s in group)
+    os.makedirs(args.out, exist_ok=True)
+    json.dump({'first': True, 'runs': _commands(first)}, open(os.path.join(args.out, 'shard-first.json'), 'w'),
+              indent=1)
+    for k, sh in enumerate(shards):
+        json.dump({'runs': _commands(sh)}, open(os.path.join(args.out, f'shard-{k}.json'), 'w'), indent=1)
+        print(f'shard {k}: {len(sh)} strips, {loads[k] / 3600:.1f} h on one machine')
+
+
+def run(args):
+    sh = json.load(open(args.shard))
+    jobs = 1 if sh.get('first') else max(1, args.jobs)
+    threads = max(1, (os.cpu_count() or 1) // jobs)
+    env = {**os.environ, 'FORGE_THREADS': str(threads)}
+
+    def one(r):
+        cmd = layers_py(r['body'], r['set'], r['anims'], args.out, r['layers'], r.get('material'))
+        print(' '.join(cmd[2:]), flush=True)
+        return subprocess.run(cmd, env=env).returncode
+    runs = sorted(sh['runs'], key=lambda r: -r['cost'])
+    with ThreadPoolExecutor(jobs) as pool:
+        codes = list(pool.map(one, runs))
+    bad = [r for r, c in zip(runs, codes) if c]
+    if bad:
+        sys.exit(f'{len(bad)} runs failed')
+
+
+def _git(*a):
+    return subprocess.run(['git', *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+
+
+def _merge_index(base, theirs):
+    """`theirs` (a shard's index) laid over `base`: each strip it drew newly, its animations' cells, its looks."""
+    for body, mine in theirs.get('bodies', {}).items():
+        cur = base.setdefault('bodies', {}).setdefault(body, {})
+        for name, anims in mine.get('layers', {}).items():
+            cur.setdefault('layers', {})[name] = sorted(set(cur['layers'].get(name, [])) | set(anims),
+                                                        key=list(mine.get('anims', {})).index
+                                                        if all(a in mine.get('anims', {}) for a in anims) else str)
+        cur.setdefault('anims', {}).update(mine.get('anims', {}))
+        for name, own in mine.get('cells', {}).items():
+            cur.setdefault('cells', {}).setdefault(name, {}).update(own)
+    for key in ('looks', 'order', 'cover', 'under', 'grow'):
+        if key in theirs:
+            base.setdefault(key, {}).update(theirs[key])
+    for key in ('dye', 'metal'):
+        base[key] = sorted(set(base.get(key, [])) | set(theirs.get(key, [])))
+    return base
+
+
+def merge(args):
+    rel = os.path.relpath(LOOKS, ROOT)
+    index = json.load(open(LOOKS))
+    keys = {f: json.load(open(os.path.join(KEYS, f))) for f in os.listdir(KEYS) if f.endswith('.json')} \
+        if os.path.isdir(KEYS) else {}
+    for branch in args.branches.split(','):
+        base = _git('merge-base', 'HEAD', branch).strip()
+        changed = [f for f in _git('diff', '--name-only', base, branch, '--',
+                                   os.path.relpath(STUDIO, ROOT)).split() if f.endswith('.png')]
+        for i in range(0, len(changed), 200):
+            _git('checkout', branch, '--', *changed[i:i + 200])
+        _merge_index(index, json.loads(_git('show', f'{branch}:{rel}')))
+        for f in _git('ls-tree', '--name-only', f'{branch}:{os.path.relpath(KEYS, ROOT)}').split():
+            theirs = json.loads(_git('show', f'{branch}:{os.path.relpath(KEYS, ROOT)}/{f}'))
+            ours = json.loads(_git('show', f'{base}:{os.path.relpath(KEYS, ROOT)}/{f}')) if f in _git(
+                'ls-tree', '--name-only', f'{base}:{os.path.relpath(KEYS, ROOT)}').split() else {}
+            keys.setdefault(f, {}).update({n: v for n, v in theirs.items() if ours.get(n) != v})
+        print(f'{branch}: {len(changed)} strips')
+    with open(LOOKS, 'w') as f:
+        json.dump(index, f, indent=1, sort_keys=True)
+        f.write('\n')
+    os.makedirs(KEYS, exist_ok=True)
+    for f, k in keys.items():
+        with open(os.path.join(KEYS, f), 'w') as out:
+            out.write('{\n' + ',\n'.join(f' {json.dumps(n)}: {json.dumps(k[n], separators=(",", ":"))}'
+                                         for n in sorted(k)) + '\n}\n')
+    print('merged: run node tools/forgeCanvas.mjs, then the forge tests')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('plan')
+    p.add_argument('--out', required=True)
+    p.add_argument('--bodies', default='male,female')
+    p.add_argument('--anims', default='')
+    p.add_argument('--studio', default=STUDIO)
+    p.add_argument('--sets', default=','.join(SETS))
+    p.add_argument('--materials', default='', help='the armour sets alone (a part of the work)')
+    p.add_argument('--layers', default='', help='these layers alone (a part of the work)')
+    p.add_argument('--tmp', default=os.environ.get('TMPDIR', '/tmp'))
+    p = sub.add_parser('shard')
+    p.add_argument('--plan', required=True)
+    p.add_argument('--shards', type=int, required=True)
+    p.add_argument('--out', required=True)
+    p = sub.add_parser('run')
+    p.add_argument('--shard', required=True)
+    p.add_argument('--jobs', type=int, default=2)
+    p.add_argument('--out', default=STUDIO)
+    p = sub.add_parser('merge')
+    p.add_argument('--branches', required=True)
+    args = ap.parse_args()
+    {'plan': plan, 'shard': shard, 'run': run, 'merge': merge}[args.cmd](args)
+
+
+if __name__ == '__main__':
+    main()
