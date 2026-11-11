@@ -28,6 +28,7 @@ import {
   holdTextureTiers, PRELOAD_CONCURRENCY,
 } from '../textureReplacement.js';
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
+import { pngOffset } from '../../formats/pngOffset.js';
 import { DYE_COLORS, DYE_TARGETS, dyeToken, getDyeColorTable } from '../../characters/dyes.js';
 import { dfLookPaletteRgb } from '../../world/dfLook.js';
 import { APP_ROOT } from '../appRoot.js';
@@ -93,6 +94,8 @@ export const FORGE_FOLDER = 'forge';
 export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLDER;
 /** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
 const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
+/** What a left-hand picture's look is named with after it (fpleft.py; combat/forgeFrames.js `LEFT_HAND`). */
+const LEFT_HAND = 'Left';
 /** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
  *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, the bow's layers: each
  *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
@@ -347,6 +350,14 @@ export const studioComposes = (archive) => _composedArchives.has(archive);
 export const studioForgeStrips = () => _forgeStrips;
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
+/** A first-person picture decoded with its own place on the 320 x 200 screen (`place`, [x, y]), where its PNG names
+ *  one: a frame the forge drew on a canvas of its own (fpforge.py, a spec's `placed`). @param {Uint8Array} bytes */
+async function decodePlaced(bytes) {
+  const picture = await _decode(bytes);
+  const at = pngOffset(bytes);
+  return picture && at ? { ...picture, place: [at.x, at.y] } : picture;
+}
+
 /**
  * The forge's picture of one first-person frame (`WEAPON04.CIF`, record, frame): `metal`'s own if the forge made one for
  * it, else the frame every metal shares - or, `exact`, its own alone (a layer laid over another); decoded, rows top
@@ -365,7 +376,7 @@ export async function forgeWeaponPicture(file, record, frame, metal = null, { ex
   const e = (metal && _forgeCif.get(`${key}_${metal}`)) || (exact ? null : _forgeCif.get(key));
   if (!e) return null;
   if (!_cifPictures.has(e.key)) {
-    _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+    _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? decodePlaced(b) : null)).catch((err) => {
       console.warn(`[studio] ${e.path} would not load:`, err?.message ?? err);
       return null;
     }));
@@ -418,13 +429,13 @@ export async function forgeBowPicture(code) {
 }
 
 /**
- * One layer of a first-person frame of the forge's (fplayers.py): `look`'s own (an armour set's hand, a metal's
- * weapon) if the forge made one, else the layer every look shares; its picture and its depth decoded, rows top first,
- * or null where the forge has neither. Waits for the listing as forgeWeaponPicture does. Never throws.
+ * One layer of a first-person frame of the forge's (fplayers.py): `look`'s own (a set's hand, a metal's weapon) where
+ * the forge made one, else the shared one; its picture and its depth decoded, or null. With `left`, the left hand's twin
+ * of exactly that layer (`_IronLeft` of `_Iron`, `_Left` of the shared), or null. Waits as forgeWeaponPicture does.
  * @param {string} file @param {number} record @param {number} frame @param {'hand' | 'weapon'} layer
- * @param {string | null} [look]
+ * @param {string | null} [look] @param {{ left?: boolean }} [how]
  */
-export async function forgeLayerPicture(file, record, frame, layer, look = null) {
+export async function forgeLayerPicture(file, record, frame, layer, look = null, { left = false } = {}) {
   if (_install) {
     let timer;
     await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
@@ -432,11 +443,12 @@ export async function forgeLayerPicture(file, record, frame, layer, look = null)
   }
   const key = `${String(file).toUpperCase()}_${record}-${frame}:${layer}`;
   const whole = (/** @type {any} */ e) => e?.colour && e?.depth;
-  const e = [look && _forgeLayers.get(`${key}_${look}`), _forgeLayers.get(key)].find(whole);
-  if (!e) return null;
+  const own = look && whole(_forgeLayers.get(`${key}_${look}`)) ? `${key}_${look}` : null;
+  const e = left ? _forgeLayers.get(own ? `${own}${LEFT_HAND}` : `${key}_${LEFT_HAND}`) : _forgeLayers.get(own ?? key);
+  if (!whole(e)) return null;
   const read = (/** @type {string} */ path) => {
     if (!_cifPictures.has(path)) {
-      _cifPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      _cifPictures.set(path, _bytes(path).then((b) => (b ? decodePlaced(b) : null)).catch((err) => {
         console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
         return null;
       }));

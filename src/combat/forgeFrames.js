@@ -63,30 +63,54 @@ export function snapForgeFrame(pic, palette) {
 }
 
 /**
+ * A record's pictures as the game may draw them: a picture at the classic frame's size as it is, and pictures the forge
+ * drew on a canvas of their own (`place`, fpforge.py's `placed`) only all together - every frame of the record placed,
+ * at one size and one place - since a record is drawn at one size. Any other placed picture is dropped (null).
+ * @template {{ width: number, height: number, place?: number[] } | null} P
+ * @param {P[]} row @param {{ width: number, height: number }} size the classic frame's @returns {P[]}
+ */
+export function placedRow(row, { width, height }) {
+  const placed = row.filter((pic) => pic?.place);
+  if (!placed.length) return row.map((pic) => (pic && pic.width === width && pic.height === height ? pic : null));
+  const [first] = placed;
+  const one = placed.length === row.length && placed.every((pic) => pic && pic.width === first?.width
+    && pic.height === first?.height && pic.place?.[0] === first?.place?.[0] && pic.place?.[1] === first?.place?.[1]);
+  return row.map((pic) => (!pic ? null : pic.place ? (one ? pic : null) : pic.width === width && pic.height === height ? pic : null));
+}
+
+/** The place a record's pictures share (placedRow's), or null: the classic frame's place. @param {any[]} row */
+export const rowPlace = (row) => (row.length && row.every((pic) => pic?.place) ? row[0].place : null);
+
+/**
  * The forge's frames of a weapon file, asked at once (`forged[record][frame]`): each snapped to palette indices, or null
- * where it has none or its picture is not the size of `shape`'s frame. `ask` gives `metal`'s own frame where the forge
- * made one, else the shared one - or, `exact`, its own alone (a layer over another). `metal` may be one a record.
+ * where it has none or it is neither `shape`'s frame's size nor one of a record placed whole (placedRow). `ask` gives
+ * `metal`'s own frame, else the shared one - or, `exact`, its own alone (a layer over another); `metal` may be a record's.
  * @param {string} file @param {any} palette @param {string | null | ((record: number) => string | null)} [metal]
  * @param {{ recordCount: number, getFrameCount(r: number): number, getSize(r: number): { width: number, height: number } }} shape
  * @param {(file: string, record: number, frame: number, metal?: string | null, how?: { exact?: boolean }) => Promise<any>} [ask]
  * @param {boolean} [exact] */
 export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPicture, metal = null, exact = false) {
-  /** @type {Array<Array<{ width: number, height: number, data: Uint8Array } | null>>} */
+  /** @type {Array<Array<{ width: number, height: number, data: Uint8Array, place?: number[] } | null>>} */
   const out = [];
   const asks = [];
   for (let record = 0; record < shape.recordCount; record++) {
     const { width, height } = shape.getSize(record);
-    /** @type {Array<{ width: number, height: number, data: Uint8Array } | null>} */
+    /** @type {Array<{ width: number, height: number, data: Uint8Array, place?: number[] } | null>} */
     const row = Array.from({ length: shape.getFrameCount(record) }, () => null);
     out.push(row);
     const set = typeof metal === 'function' ? metal(record) : metal;
     if (exact && !set) continue;
-    for (let frame = 0; frame < row.length; frame++) {
-      asks.push(Promise.resolve(ask(file, record, frame, set, { exact })).then(
-        (pic) => { if (pic && palette && pic.width === width && pic.height === height) row[frame] = snapForgeFrame(pic, palette); },
-        () => {},
-      ));
-    }
+    /** @type {Array<any>} */
+    const pictures = Array.from({ length: row.length }, () => null);
+    asks.push(Promise.all(pictures.map((_, frame) => Promise.resolve(ask(file, record, frame, set, { exact })).then(
+      (pic) => { pictures[frame] = pic ?? null; },
+      () => {},
+    ))).then(() => {
+      if (!palette) return;
+      placedRow(pictures, { width, height }).forEach((pic, frame) => {
+        if (pic) row[frame] = pic.place ? { ...snapForgeFrame(pic, palette), place: pic.place } : snapForgeFrame(pic, palette);
+      });
+    }));
   }
   await Promise.all(asks);
   return out;

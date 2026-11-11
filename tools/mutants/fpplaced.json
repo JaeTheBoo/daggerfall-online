@@ -1,0 +1,191 @@
+[
+  {
+    "name": "FORGE-PLACED-a-record-placed-in-part",
+    "file": "src/combat/forgeFrames.js",
+    "old": "  const one = placed.length === row.length && placed.every((pic) => pic && pic.width === first?.width",
+    "new": "  const one = placed.every((pic) => pic && pic.width === first?.width",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-two-places-one-record",
+    "file": "src/combat/forgeFrames.js",
+    "old": "    && pic.height === first?.height && pic.place?.[0] === first?.place?.[0] && pic.place?.[1] === first?.place?.[1]);",
+    "new": "    && pic.height === first?.height);",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-classic-size-unchecked",
+    "file": "src/combat/forgeFrames.js",
+    "old": "  return row.map((pic) => (!pic ? null : pic.place ? (one ? pic : null) : pic.width === width && pic.height === height ? pic : null));",
+    "new": "  return row.map((pic) => (!pic ? null : pic.place ? (one ? pic : null) : pic));",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-the-place-dropped-in-the-snap",
+    "file": "src/combat/forgeFrames.js",
+    "old": "        if (pic) row[frame] = pic.place ? { ...snapForgeFrame(pic, palette), place: pic.place } : snapForgeFrame(pic, palette);",
+    "new": "        if (pic) row[frame] = snapForgeFrame(pic, palette);",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-a-mods-frame-kept-the-forge-box",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  if (customs.some(Boolean)) return null;",
+    "new": "  if (false) return null;",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-drawn-in-the-classic-box",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  if (rec.place) {   // a record the forge drew on a canvas of its own: at its own place, mirrored where the frame is",
+    "new": "  if (false) {   // a record the forge drew on a canvas of its own: at its own place, mirrored where the frame is",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-not-mirrored",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "    const x = (flip ? NATIVE_W - rec.place[0] - rec.width : rec.place[0]) * scaleX;",
+    "new": "    const x = rec.place[0] * scaleX;",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-no-hud-lift",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "    return { tex, rect: { x, y: rec.place[1] * scaleY - offsetHeight, w, h }, uv: src, rec, frame: f };",
+    "new": "    return { tex, rect: { x, y: rec.place[1] * scaleY, w, h }, uv: src, rec, frame: f };",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-the-widget-aligns-it",
+    "file": "src/combat/weapon/weaponWidget.js",
+    "old": "    if (!custom && rec.place) placed(rec, mirrored);",
+    "new": "    if (false) placed(rec, mirrored);",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-layers-on-two-canvases",
+    "file": "src/combat/handLayers.js",
+    "old": "      && a.place?.[0] === b.place?.[0] && a.place?.[1] === b.place?.[1];",
+    "new": "      ;",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-the-left-asked-as-the-right",
+    "file": "src/combat/handLayers.js",
+    "old": "ask(file, record, frame, 'hand', hand, { left }), ask(file, record, frame, 'weapon', metal, { left })",
+    "new": "ask(file, record, frame, 'hand', hand, {}), ask(file, record, frame, 'weapon', metal, {})",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-no-left-twin-mirrored",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "      const laidLeft = laid ? sameCanvas(laid, layeredLefts?.[r]?.[f]) : null;",
+    "new": "      const laidLeft = null;",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-the-worn-place-lost",
+    "file": "src/combat/weaponWear.js",
+    "old": "  return { width, height, data: out, worn: tier, ...(bitmap.place ? { place: bitmap.place } : {}) };",
+    "new": "  return { width, height, data: out, worn: tier };",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-a-left-layer-worn-by-a-whole-map",
+    "file": "src/combat/weaponWear.js",
+    "old": "left ? { ...how, exact: true } : how",
+    "new": "left ? { exact: true } : how",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-the-png-place-unread",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  return picture && at ? { ...picture, place: [at.x, at.y] } : picture;",
+    "new": "  return picture;",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PLACED-the-right-layer-for-the-left",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  const e = left ? _forgeLayers.get(own ? `${own}${LEFT_HAND}` : `${key}_${LEFT_HAND}`) : _forgeLayers.get(own ?? key);",
+    "new": "  const e = _forgeLayers.get(own ?? key);",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "SWORD-the-palm-to-the-eye",
+    "file": "tools/sprite-forge/fpsword.py",
+    "old": "FACE, FACE_PULL = 0.25, 3.0",
+    "new": "FACE, FACE_PULL = -0.25, 3.0",
+    "tests": [
+      "test/combat/forge_sword.test.js"
+    ]
+  },
+  {
+    "name": "ENCHANTED-the-old-sheet-again",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "  const heldType = (item) => (glowOf(item) || forgeEnchanted(item) ? plainWeaponType(weaponTypeForItem(item)) : weaponTypeForItem(item));",
+    "new": "  const heldType = (item) => (glowOf(item) ? plainWeaponType(weaponTypeForItem(item)) : weaponTypeForItem(item));",
+    "tests": [
+      "test/systems/weaponglow1.test.js"
+    ]
+  },
+  {
+    "name": "ENCHANTED-a-mods-set-lost",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "  const forgeEnchanted = (item) => !moddedWeaponHUDAnimsEnabled() && isEnchantedSheet(weaponTypeForItem(item));",
+    "new": "  const forgeEnchanted = (item) => isEnchantedSheet(weaponTypeForItem(item));",
+    "tests": [
+      "test/systems/weaponglow1.test.js"
+    ]
+  },
+  {
+    "name": "ENCHANTED-no-arcane-outline",
+    "file": "src/systems/weaponGlow.js",
+    "old": "export const spriteGlow = (item, opts) => specOf(item, isHandWraps(item) || !!opts?.arcane, opts?.on, opts?.ladder);",
+    "new": "export const spriteGlow = (item, opts) => specOf(item, isHandWraps(item), opts?.on, opts?.ladder);",
+    "tests": [
+      "test/systems/weaponglow1.test.js"
+    ]
+  },
+  {
+    "name": "ENCHANTED-every-sheet-enchanted",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "export const isEnchantedSheet = (type) => /^WEAPO1/.test(WEAPON_FILE[type] ?? '');",
+    "new": "export const isEnchantedSheet = (type) => /^WEAPO/.test(WEAPON_FILE[type] ?? '');",
+    "tests": [
+      "test/systems/weaponglow1.test.js"
+    ]
+  }
+]

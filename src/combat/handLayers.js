@@ -4,7 +4,7 @@
 // back to palette indices and dyed by its own metal, then the nearer one is drawn at each pixel. So any gauntlets
 // hold any dagger, and the weapon's dye never reaches the sleeve.
 
-import { snapForgeFrame } from './forgeFrames.js';
+import { placedRow, snapForgeFrame } from './forgeFrames.js';
 import { forgeLayerPicture } from '../systems/studioArt/studioArt.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 
@@ -36,36 +36,47 @@ export function composeLayers(hand, weapon) {
 }
 
 /**
- * The forge's layered frames of a weapon file (`layered[record][frame]`, color32, `worn` its wear's tier), or null at a
- * frame the forge has not both layers of at the classic frame's size: the hand in set `hand` (null: bare), dyed by
- * `handDye`, under the weapon in `metal`'s make, worn by `wear` and dyed by `weaponDye`. `toColor32` is the dye's bake.
+ * A weapon file's layered frames (`[record][frame]`, color32, `worn` its tier, `place` its own canvas's), or null where
+ * the forge has not both layers on one canvas, the classic frame's or a record's placed whole (placedRow): the hand in
+ * set `hand` dyed by `handDye`, under the weapon in `metal`'s make worn by `wear`, dyed by `weaponDye`; `left`, twins.
  * @param {string} file @param {any} palette @param {Shape} shape
  * @param {{ hand: string | null, metal: string | null, handDye: number | null, weaponDye: number | null,
- *   toColor32: Bake, ask?: typeof forgeLayerPicture, wear?: Wear | null }} opts
+ *   toColor32: Bake, ask?: typeof forgeLayerPicture, wear?: Wear | null, left?: boolean }} opts
  */
-export async function forgeLayerFrames(file, shape, palette, { hand, metal, handDye, weaponDye, toColor32, ask = forgeLayerPicture, wear = null }) {
-  /** @type {Array<Array<{ width: number, height: number, colors: Uint32Array, worn?: number } | null>>} */
+export async function forgeLayerFrames(file, shape, palette, { hand, metal, handDye, weaponDye, toColor32, ask = forgeLayerPicture, wear = null, left = false }) {
+  /** @type {Array<Array<{ width: number, height: number, colors: Uint32Array, worn?: number, place?: number[] } | null>>} */
   const out = [];
   const asks = [];
   for (let record = 0; record < shape.recordCount; record++) {
-    const { width, height } = shape.getSize(record);
-    /** @type {Array<{ width: number, height: number, colors: Uint32Array } | null>} */
+    const size = shape.getSize(record);
+    /** @type {Array<{ width: number, height: number, colors: Uint32Array, place?: number[] } | null>} */
     const row = Array.from({ length: shape.getFrameCount(record) }, () => null);
     out.push(row);
-    const fits = (/** @type {any} */ picture) => picture && picture.colour.width === width && picture.colour.height === height
-      && picture.depth.width === width && picture.depth.height === height;
-    for (let frame = 0; frame < row.length; frame++) {
-      asks.push(Promise.all([ask(file, record, frame, 'hand', hand), ask(file, record, frame, 'weapon', metal)]).then(async ([handPicture, w]) => {
-        if (!palette || !fits(handPicture) || !fits(w)) return;
+    /** @type {Array<[any, any] | null>} */
+    const pairs = row.map(() => null);
+    // a layer's depth on its colour's canvas, and the hand's and the weapon's on one canvas at one place
+    const whole = (/** @type {any} */ picture) => picture && picture.depth.width === picture.colour.width
+      && picture.depth.height === picture.colour.height;
+    const same = (/** @type {any} */ a, /** @type {any} */ b) => a.width === b.width && a.height === b.height
+      && a.place?.[0] === b.place?.[0] && a.place?.[1] === b.place?.[1];
+    asks.push(Promise.all(row.map((_, frame) => Promise.all([ask(file, record, frame, 'hand', hand, { left }), ask(file, record, frame, 'weapon', metal, { left })])
+      .then(([handPicture, w]) => { pairs[frame] = [handPicture, w]; }, () => {}))).then(async () => {
+      if (!palette) return;
+      const drawn = placedRow(pairs.map((pair) => (pair && whole(pair[0]) && whole(pair[1]) && same(pair[0].colour, pair[1].colour)
+        ? pair[0].colour : null)), size);
+      await Promise.all(drawn.map(async (colour, frame) => {
+        const pair = pairs[frame];
+        if (!colour || !pair) return;
+        const [handPicture, w] = pair;
         const snapped = snapForgeFrame(w.colour, palette);
         /** @type {{ width: number, height: number, data: Uint8Array, worn?: number }} */
         const weapon = wear ? await wear(snapped, record, frame) : snapped;
         const laid = composeLayers(
           { c32: toColor32(snapForgeFrame(handPicture.colour, palette), palette, handDye), depth: handPicture.depth },
           { c32: toColor32(weapon, palette, weaponDye), depth: w.depth });
-        row[frame] = weapon.worn ? { ...laid, worn: weapon.worn } : laid;
-      }, () => {}));
-    }
+        row[frame] = { ...laid, ...(weapon.worn ? { worn: weapon.worn } : {}), ...(colour.place ? { place: colour.place } : {}) };
+      }));
+    }, () => {}));
   }
   await Promise.all(asks);
   return out;

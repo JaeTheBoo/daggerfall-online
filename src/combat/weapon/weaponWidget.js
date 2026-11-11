@@ -421,7 +421,8 @@ export function createWeaponWidget({
     // answer the port's own FPSWeapon and spellcasting hands reached:
     // every image texture here binds NEAREST, so there is no filter
     // shrink to compensate for (combat/fpsSpellCasting.js's note).
-    switch (anim.Alignment) {
+    if (!custom && rec.place) placed(rec, mirrored);   // a record the forge drew on a canvas of its own (fpsWeapon.js)
+    else switch (anim.Alignment) {
       case ALIGN.Left:
         alignLeft(anim, width, height);
         break;
@@ -437,6 +438,17 @@ export function createWeaponWidget({
     w.animTickTime = widgetAnimTickTime(w.currentWeaponType, liveSpeed(), w.s.swing, animCtx());
   }
   const bottomY = (height) => w.screenRect.y + w.screenRect.height - height * w.weaponScaleY - w.weaponOffsetHeight;
+  /** A record the forge drew on a canvas of its own: at its own place, as fpsWeaponQuad draws it, mirrored with the
+   *  frame. The widget's motions move it from there as they move an aligned one. */
+  function placed(rec, mirrored) {
+    const x = mirrored ? NATIVE_W - rec.place[0] - rec.width : rec.place[0];
+    w.weaponPosition = {
+      x: w.screenRect.x + x * w.weaponScaleX,
+      y: w.screenRect.y + rec.place[1] * w.weaponScaleY - w.weaponOffsetHeight,
+      w: rec.width * w.weaponScaleX,
+      h: rec.height * w.weaponScaleY,
+    };
+  }
   function alignLeft(anim, width, height) {
     w.weaponPosition = {
       x: w.screenRect.x + w.screenRect.width * anim.Offset,
