@@ -12,8 +12,8 @@ import { TITLE_IMPACT_TIME, TITLE_READY_TIME } from '../src/ui/intro/introCue.js
 
 const out = process.argv[2] ?? 'test-harness/intro';
 const frames = `${out}/frames`;
-// The film runs to bar 25 and its landing (~53 s). A software renderer takes 6 to 10 seconds over a frame of the game's
-// city, so the film is drawn at 8 frames a second and 960 x 540: 47 to 77 minutes, inside the workflow's limit
+// The film runs to bar 33 and its landing (~68 s). A software renderer takes 6 to 10 seconds over a frame of the game's
+// city, so the film is drawn at 8 frames a second and 960 x 540: 58 to 96 minutes, inside the workflow's limit
 const fps = 8,
   duration = Math.ceil(TITLE_READY_TIME + 2);
 mkdirSync(frames, { recursive: true });
