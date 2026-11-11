@@ -21,7 +21,7 @@ const turn = () => new Promise((resolve) => /** @type {any} */ (setTimeout(resol
 export async function birthProgramsBuilt(canvas, wait = turn, clock = () => globalThis.performance?.now?.() ?? 0) {
   const gl = canvas.getContext('webgl2', CONTEXT_ATTRIBUTES);
   if (!gl || !parallelCompile(gl)) return false;
-  const programs = birthPrograms();
+  const programs = /** @type {Array<[string, string]>} */ (birthPrograms());
   startPrograms(gl, programs);
   for (const from = clock(); !startedDone(gl, programs) && clock() - from < BIRTH_WAIT_MS;) await wait();
   return true;

@@ -177,10 +177,9 @@ export const LANE_WAIT_MS = 90_000;
 
 /**
  * THE LANE, INSTALLED ONCE ITS PROGRAMS ARE BUILT. A mount's install read each program's link at once, and on a cold
- * cache that read held the page's thread for the whole compile. This starts what the install will build (the boot's
- * own start has, on every page it ran), asks the driver each turn whether they are done, never waiting on it, and
- * installs then: syncLightingLane's answer. `told` hears 'preparing the graphics' once, if there is a wait. With no
- * way to ask, a lost context, or past LANE_WAIT_MS it installs at once, as a mount always did.
+ * cache that read held the page's thread for the whole compile. This starts what the install will build, asks the
+ * driver each turn whether they are done, never waiting on it, and installs then: syncLightingLane's answer. `told`
+ * hears 'preparing the graphics' once if it waits. With no way to ask, or past LANE_WAIT_MS, it installs at once.
  * @param {any} renderer @param {((line: string) => void) | null} [told] @param {string} [search]
  * @param {() => Promise<unknown>} [wait] @param {() => number} [clock] @returns {Promise<boolean>}
  */
