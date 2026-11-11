@@ -3287,6 +3287,7 @@ export class Renderer {
     const cut = this._everyLightNow !== this._everyLightPrev;   // EMPTY-HOLD: a door crossed is a cut - nothing of the other side is held over it
     if (cut) sp.discard();   // AUDIT FLICKER R4: a door crossed EITHER way - the street's first frame replayed the room's records into its cascades (the room stands in world coordinates at its building), and the far cascade held them a frame more
     if (this._everyLightNow !== this._everyLightPrev) { this._air?.invalidatePrev(); } this._everyLightPrev = this._everyLightNow; this._everyLightNow = false;   // LA-POST6: a door crossed either way is a cut - the air's contact march has no previous frame of this room (its prepare is below)
+    sp.seenBy(proj, view);   // the frame's camera: a lantern whose light it cannot see is left as it stands (shadowPass.js unseenSleep)
     sp.render({
       eye: this._shadowEye(), lightDir, sunScale: this._sunScale, pointLights: this._pointLights, carried: this._pointCarried,   // MAC-T1; TV1: the cascades about the focus
       windowSun: this._wlSun,   // WL1: a building's frame - the sun's cascades drawn for the light its glass lets in, the glass cut

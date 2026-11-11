@@ -385,6 +385,24 @@ export const SHADOW_TUNING = { steady: true, override: null, debug: false, debug
 export const SHADOW_SELF_LAMPS = 2;
 /** The far cascade's hold in frames, for the console: null is SHADOW_FAR_HOLD_FRAMES, 1 draws it every frame. */
 /** @type {any} */ (SHADOW_TUNING).farHold = null;
+/** The lanterns' walks ask an item of each lantern only when it stands in the box about them all (false: every item of
+ *  every lantern, the tests' oracle and an A/B's off arm). */
+/** @type {any} */ (SHADOW_TUNING).casterBox = true;
+/** A lantern whose light reaches nothing the frame's camera sees is left as it stands: its maps are read by no pixel
+ *  of the frame, so its signature, its candidates and its movers are not asked until its light is in view again
+ *  (false: every lantern every frame, the tests' oracle and an A/B's off arm). */
+/** @type {any} */ (SHADOW_TUNING).unseenSleep = true;
+/** How far past its shadow's far a lantern's light is taken to reach, for that test: its range is under its far. */
+export const SHADOW_UNSEEN_MARGIN = 1;
+/** How far past the lanterns' box an item must stand to be left out: float rounding is far under it, and an item kept
+ *  is only asked as before. */
+export const CASTER_BOX_MARGIN = 1e-3;
+/** Does a sphere at (x, y, z) reaching `reach` stand wholly past `box` [x0, y0, z0, x1, y1, z1] on some axis? Never for
+ *  a NaN anywhere or a centre off at infinity: the tests the box stands before keep those, each by its own law. */
+export const pastCasterBox = (box, x, y, z, reach) => {
+  const m = reach + CASTER_BOX_MARGIN;
+  return (x - box[3] > m || box[0] - x > m || y - box[4] > m || box[1] - y > m || z - box[5] > m || box[2] - z > m) && x - x === 0 && y - y === 0 && z - z === 0;
+};
 if (typeof window !== 'undefined') /** @type {any} */ (window).__DF_SHADOW_TUNING = SHADOW_TUNING;   // FLICKER-FIX: set `override` live to compare
 /** WIND3's lean at a flat's crown, world units: the shader's push at top = 1 and the gust's peak (renderer.js BB_VS). */
 export const swayLean = (wl, sway, h) => wl * 1.3 * 0.0015 * sway * h;
@@ -1283,6 +1301,10 @@ export class ShadowPass {
     this._cands = Array.from({ length: SHADOW_POINT_CASTERS }, () => ({ n: 0, hw: 0, rec: new Int32Array(64), bn: new Int32Array(64), bb: [] }));   // AUDIT 637 B4: `hw` the most slots filled since discard
     this._candOf = new Array(SHADOW_POINT_CASTERS).fill(null);
     this._candLim = new Float64Array(5 * SHADOW_POINT_CASTERS);
+    this._casterBox = new Float64Array(6);   // the box about the lanterns a walk asks (pastCasterBox)
+    this._asleep = new Uint8Array(SHADOW_POINT_CASTERS);   // by rank: a lantern left as it stands this frame (unseenSleep)
+    this._camVP = new Float32Array(16); this._camPlanes = new Float32Array(24);   // the frame's camera, for that test
+    this._seenProj = null; this._seenView = null;   // as the renderer said them for the frame about to be rendered (seenBy)
     this._candOpen = new Int32Array(SHADOW_POINT_CASTERS);
     this._candQuads = new Uint8Array(SHADOW_POINT_CASTERS);
     this._candWalked = false;   // AUDIT 637 B3: this frame's walk made (render clears it; _candFor makes it on the first ask)
@@ -1528,6 +1550,9 @@ export class ShadowPass {
     }
     return false;
   }
+  /** The camera of the frame about to be rendered (its projection and view), said by the renderer before render():
+   *  the lanterns whose light it cannot see are left as they stand for that frame. */
+  seenBy(proj, view) { this._seenProj = proj ?? null; this._seenView = view ?? null; }
   /** Is the far cascade's map kept this frame: drawn fewer than the hold's frames ago, of as many casters as the frame
    *  has for it now (`set`, farSetOf: a caster come or gone is drawn at once), about an
    *  eye this frame's has not left by the hold's move, from a sun not turned past the hold's turn. A NaN answers no. */
@@ -2058,6 +2083,22 @@ export class ShadowPass {
     this._candWalked = false;
     let anyDyn = false;
     for (let i = 0; i < this.count; i++) if (this.records[i].dynamic) { anyDyn = true; break; }
+    // THE LANTERNS NO PIXEL READS. A lantern lights nothing past its range, so one whose reach stands wholly outside the
+    // frame's camera has its maps read by no pixel of the frame. While its slot holds its own cache from its own place
+    // it is left as it stands - no signature, no candidates, no movers - and asked again the frame its light is seen:
+    // the records still hold every caster in its reach (reaches() names it as before), so its cache is found as it was.
+    // Asked only of a perspective camera (the world's): a frame handed any other matrix reads every lantern.
+    const asleep = this._asleep;
+    const cam = /** @type {any} */ (SHADOW_TUNING).unseenSleep !== false && this.cacheOn && this._seenView && this._seenProj?.[11] === -1 && this._seenProj[15] === 0 && !f.everyLight ? spherePlanes(multiply(this._seenProj, this._seenView, this._camVP), this._camPlanes) : null;
+    this._seenProj = null; this._seenView = null;   // one frame's word
+    this.stats.asleep = 0;
+    for (let rank = 0; rank < casters.length; rank++) {
+      const i = casters[rank], k = slotOf[rank], o = k * 4;
+      const still = cam !== null && this._slotCached[k] === 1 && sl[o + 3] === farOf[rank] && samePlace(sl, o, L, i * 4)
+        && !sphereInPlanes(cam, L[i * 4], L[i * 4 + 1], L[i * 4 + 2], farOf[rank] + SHADOW_UNSEEN_MARGIN);
+      asleep[rank] = still ? 1 : 0;
+      if (still) this.stats.asleep++;
+    }
     if (this.cacheOn && casters.length) {
       // PERF-EXT3: every ranked caster's static signature in ONE walk, before the loop that reads them - with the
       // pos and the shadow's far the loop takes (below), so a signature is the one its own walk would have folded
@@ -2066,6 +2107,7 @@ export class ShadowPass {
         const i = casters[rank];
         cp[rank * 4] = L[i * 4]; cp[rank * 4 + 1] = L[i * 4 + 1]; cp[rank * 4 + 2] = L[i * 4 + 2]; cp[rank * 4 + 3] = farOf[rank];
       }
+      for (let rank = 0; rank < casters.length; rank++) if (asleep[rank]) cp[rank * 4 + 3] = NaN;   // one asleep is touched by nothing: its signature is not read
       this._staticSignatures(cp, casters.length, this._sigOut, !f.everyLight);   // the review: a room drawn whole by the sphere
     }
     let selfN = 0;   // AUDIT FLICKER P2: the card's lamps this frame, held for the next
@@ -2106,6 +2148,7 @@ export class ShadowPass {
       // the same map. Still again, it takes the cached path, which finds no cache of its own and builds one, once.
       // (SHADOW_TUNING.moverDirect false: every slot the cached path, as before - the pins' oracle.)
       const mover = own[rank] === 1 && !samePlace(sl, o, pos, 0) && SHADOW_TUNING.moverDirect !== false;
+      if (asleep[rank]) { /* unseen: its maps and its books stand as they are; the table below still names its slot */ } else
       if (!this.cacheOn || mover) {
         // the old path whole: every caster in range, static or not, into the live layers at the cadence
         if (changed || due || selfMoved) {
@@ -2276,6 +2319,17 @@ export class ShadowPass {
    *  the question changing at a door is one rebuild, on the frame every cache rebuilds for the room's new records. */
   _staticSignatures(cp, nC, out, quads, anim = false) {
     for (let k = 0; k < nC; k++) { out[k * 2] = 0; out[k * 2 + 1] = 0; }
+    // The box about every caster's sphere: an item wholly past it touches none of them, so it is asked of none - most
+    // of a frame's flats stand pixels away from every lantern. A far below zero bounds by its size (spheresTouch squares).
+    const box = this._casterBox, boxed = /** @type {any} */ (SHADOW_TUNING).casterBox !== false && nC > 0;
+    if (boxed) {
+      box[0] = box[1] = box[2] = Infinity; box[3] = box[4] = box[5] = -Infinity;
+      for (let k = 0; k < nC; k++) {
+        const far = Math.abs(cp[k * 4 + 3]);
+        if (far !== far) continue;   // a caster that is asked nothing (its far no number) bounds nothing
+        for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], cp[k * 4 + a] - far); box[3 + a] = Math.max(box[3 + a], cp[k * 4 + a] + far); }
+      }
+    }
     for (let i = 0; i < this.count; i++) {
       const r = this.records[i];
       if (r.kind === REC_BB) {
@@ -2283,6 +2337,7 @@ export class ShadowPass {
         for (const b of r.batches) {
           if (!b?.vao || b._dead || (b._shDyn && !(anim && b._shAnim)) || b.noShadow || b.castOnly || b.conceal || b.archive === SHADOW_LIGHT_FLATS || SHADOW_NO_CAST_ARCHIVES.has(b.archive)) continue;   // DISC29-E: `anim` - the lo tier's walk folds a flat animating in place too, by its id and place (a new frame is no rebuild)
           const c = batchSphere(b, this._bSphere);   // AUDIT 68 S16-batch-sphere-dup: the replays' own sphere
+          if (boxed && c && c[3] >= 0 && pastCasterBox(box, c[0], c[1], c[2], c[3])) continue;
           let id = 0, at = 0, rad = -1;
           for (let k = 0; k < nC; k++) {
             const x = cp[k * 4], y = cp[k * 4 + 1], z = cp[k * 4 + 2], far = cp[k * 4 + 3];
@@ -2299,6 +2354,7 @@ export class ShadowPass {
       if (r.dynamic && !(anim && r.kind === REC_CHAR && r.anchored)) continue;   // AUDIT MWNPC16-18 A3: the lo tier's walk folds a body that never walks too, by its id and place (a new pose is no rebuild)
       const m = r.kind === REC_TERRAIN ? r.surface : r.mesh;
       if (!m?.vao || m._dead) continue;
+      if (boxed && r.bounded && r.sphere[3] >= 0 && pastCasterBox(box, r.sphere[0], r.sphere[1], r.sphere[2], r.sphere[3])) continue;
       let id = 0, at = 0;
       for (let k = 0; k < nC; k++) {
         if (r.bounded && !spheresTouch(r.sphere[0], r.sphere[1], r.sphere[2], r.sphere[3], cp[k * 4], cp[k * 4 + 1], cp[k * 4 + 2], cp[k * 4 + 3])) continue;
@@ -2366,9 +2422,21 @@ export class ShadowPass {
       out[k] = ok ? this._cands[k] : null;
       quads[k] = 0;
       if (ok) { this._cands[k].n = 0; live++; }
+      if (this._asleep[k]) out[k] = null;   // one asleep asks nothing this frame
     }
     for (let k = nC; k < out.length; k++) out[k] = null;
     if (!live) return out;
+    // The box about every live lantern's cube (its far and its slack): a sphere past it by its own reach on some axis is
+    // past every cube on that axis, so cubeKeeps would answer no for each - it is asked of none.
+    const box = this._casterBox, boxed = /** @type {any} */ (SHADOW_TUNING).casterBox !== false;
+    if (boxed) {
+      box[0] = box[1] = box[2] = Infinity; box[3] = box[4] = box[5] = -Infinity;
+      for (let k = 0; k < nC; k++) {
+        if (!out[k]) continue;
+        const o = k * 5, e = lim[o + 3] + lim[o + 4];
+        for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], lim[o + a] - e); box[3 + a] = Math.max(box[3 + a], lim[o + a] + e); }
+      }
+    }
     const add = (k, i) => {
       const c = out[k];
       if (c.n === c.rec.length) { const g = new Int32Array(c.rec.length * 2); g.set(c.rec); c.rec = g; }
@@ -2381,6 +2449,7 @@ export class ShadowPass {
       const r = this.records[i];
       if (r.kind !== REC_BB) {
         const sx = r.sphere[0], sy = r.sphere[1], sz = r.sphere[2], sr = r.sphere[3];
+        if (boxed && r.bounded && pastCasterBox(box, sx, sy, sz, cubeReach(sr))) continue;
         for (let k = 0; k < nC; k++) if (out[k] && (!r.bounded || cubeKeeps(lim, k, sx, sy, sz, sr))) add(k, i);
         continue;
       }
@@ -2388,6 +2457,7 @@ export class ShadowPass {
       for (const b of r.batches) {
         if (!b) continue;   // the replay's first question drops it too
         const c = batchSphere(b, sp);   // none: every face takes it (and one with a NaN in it cubeKeeps keeps)
+        if (boxed && c && pastCasterBox(box, c[0], c[1], c[2], cubeReach(c[3]))) continue;
         for (let k = 0; k < nC; k++) {
           if (!out[k] || (c && !cubeKeeps(lim, k, c[0], c[1], c[2], c[3]))) continue;
           if (b._place) quads[k] = 1;   // its quads asked if this lantern draws (_candidateQuads)

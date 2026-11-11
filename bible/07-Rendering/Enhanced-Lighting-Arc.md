@@ -56,6 +56,14 @@ terrain, billboard batches) and replays it depth-only from the light at the star
 - **Reach.** Casters the view cull rejects still cast (a tree behind the camera shadows the view).
 - **Steady shadows** (a part of the row, on by default): the lanterns and the two near sun cascades are drawn every
   frame, with a stickier caster hold, at some frame-rate cost. Off is the cheaper schedule, where shadows can pop.
+- **Lanterns out of sight.** A lantern lights nothing past its range, so one whose reach stands wholly outside the
+  frame's camera has its maps read by no pixel. While its slot holds its own cache it is left as it stands: no
+  signature, no candidates, no movers. It is asked again the frame its light is seen (`unseenSleep`,
+  `ShadowPass.seenBy`). The records still hold every caster in its reach, so its cache is found as it was. A room drawn
+  whole and a camera that is no perspective read every lantern. `window.__DF_SHADOW_TUNING.unseenSleep = false` is the
+  off arm.
+- **The lanterns' box.** The lanterns' two walks ask an item of each lantern only when it stands in the box about them
+  all (`pastCasterBox`).
 - **The far cascade's hold.** Under Steady shadows the far sun cascade (past the street, out to 240 units) is drawn
   once in four frames (`SHADOW_FAR_HOLD_FRAMES`). Its map keeps the matrix it was drawn with, so a kept shadow stands
   where it was drawn. It is drawn at once when the eye has gone 8 units, the sun has turned, or a caster has come into
