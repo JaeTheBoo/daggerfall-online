@@ -971,24 +971,57 @@
     "axe_steel": {
      "attack_axe": {
       "cell": [
-       165,
-       150
+       167,
+       152
       ],
       "frames": 6,
       "root": [
-       82,
-       146
+       84,
+       148
+      ]
+     },
+     "chop": {
+      "cell": [
+       121,
+       168
+      ],
+      "frames": 6,
+      "root": [
+       81,
+       164
       ]
      },
      "idle": {
       "cell": [
-       144,
+       145,
        121
       ],
       "frames": 1,
       "root": [
-       75,
+       76,
        117
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       154,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       86,
+       121
+      ]
+     },
+     "thrust": {
+      "cell": [
+       139,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       95,
+       114
       ]
      },
      "walk": {
@@ -1471,6 +1504,139 @@
       ]
      }
     },
+    "bow": {
+     "bow": {
+      "cell": [
+       123,
+       139
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       134
+      ]
+     }
+    },
+    "bow_long_orcish": {
+     "bow": {
+      "cell": [
+       123,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       135
+      ]
+     }
+    },
+    "dagger_daedric": {
+     "chop": {
+      "cell": [
+       93,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       53,
+       133
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       88,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       100,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       56,
+       109
+      ]
+     }
+    },
+    "dagger_steel": {
+     "chop": {
+      "cell": [
+       93,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       53,
+       133
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       87,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       49,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       97,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       53,
+       109
+      ]
+     }
+    },
+    "face_hooded": {
+     "swing2h": {
+      "cell": [
+       75,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       37,
+       110
+      ]
+     },
+     "thrust": {
+      "cell": [
+       87,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       43,
+       110
+      ]
+     }
+    },
+    "prop_broom": {
+     "sweep": {
+      "cell": [
+       64,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       110
+      ]
+     }
+    },
     "sheath_bow_long_adamantium": {
      "idle": {
       "cell": [
@@ -1523,23 +1689,23 @@
      "idle": {
       "cell": [
        137,
-       127
+       126
       ],
       "frames": 1,
       "root": [
        68,
-       123
+       122
       ]
      },
      "walk": {
       "cell": [
        125,
-       131
+       129
       ],
       "frames": 4,
       "root": [
        62,
-       126
+       124
       ]
      }
     },
@@ -1763,19 +1929,6 @@
       ]
      }
     },
-    "sheath_bow_short_elven": {
-     "walk": {
-      "cell": [
-       125,
-       121
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       116
-      ]
-     }
-    },
     "sheath_bow_short_iron": {
      "walk": {
       "cell": [
@@ -1953,26 +2106,15 @@
      }
     },
     "sheath_staff_mithril": {
-     "idle": {
-      "cell": [
-       137,
-       122
-      ],
-      "frames": 1,
-      "root": [
-       68,
-       118
-      ]
-     },
      "walk": {
       "cell": [
        125,
-       126
+       124
       ],
       "frames": 4,
       "root": [
        62,
-       121
+       119
       ]
      }
     },
@@ -2034,6 +2176,107 @@
       "root": [
        62,
        120
+      ]
+     }
+    },
+    "staff_dwarven": {
+     "attack_staff": {
+      "cell": [
+       169,
+       162
+      ],
+      "frames": 6,
+      "root": [
+       89,
+       157
+      ]
+     },
+     "chop": {
+      "cell": [
+       115,
+       161
+      ],
+      "frames": 6,
+      "root": [
+       75,
+       157
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       114
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       156,
+       140
+      ],
+      "frames": 1,
+      "root": [
+       78,
+       137
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       82,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       42,
+       131
+      ]
+     },
+     "parry": {
+      "cell": [
+       210,
+       110
+      ],
+      "frames": 3,
+      "root": [
+       109,
+       106
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       140,
+       123
+      ],
+      "frames": 6,
+      "root": [
+       78,
+       114
+      ]
+     },
+     "thrust": {
+      "cell": [
+       167,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       87,
+       109
+      ]
+     },
+     "warcry": {
+      "cell": [
+       174,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       91,
+       151
       ]
      }
     },
@@ -2492,6 +2735,17 @@
      }
     },
     "sword_silver": {
+     "chop": {
+      "cell": [
+       130,
+       176
+      ],
+      "frames": 6,
+      "root": [
+       86,
+       169
+      ]
+     },
      "fallen": {
       "cell": [
        310,
@@ -2514,14 +2768,36 @@
        117
       ]
      },
+     "swing2h": {
+      "cell": [
+       161,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       89,
+       123
+      ]
+     },
+     "thrust": {
+      "cell": [
+       142,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       98,
+       117
+      ]
+     },
      "walk": {
       "cell": [
-       135,
+       136,
        120
       ],
       "frames": 4,
       "root": [
-       72,
+       73,
        115
       ]
      }
@@ -2772,30 +3048,6 @@
      }
     },
     "warhammer_mithril": {
-     "idle": {
-      "cell": [
-       140,
-       121
-      ],
-      "frames": 1,
-      "root": [
-       71,
-       117
-      ]
-     },
-     "walk": {
-      "cell": [
-       128,
-       120
-      ],
-      "frames": 4,
-      "root": [
-       65,
-       115
-      ]
-     }
-    },
-    "warhammer_orcish": {
      "attack_axe": {
       "cell": [
        165,
@@ -2807,15 +3059,48 @@
        143
       ]
      },
+     "chop": {
+      "cell": [
+       121,
+       167
+      ],
+      "frames": 6,
+      "root": [
+       81,
+       163
+      ]
+     },
      "idle": {
       "cell": [
-       140,
+       143,
        121
       ],
       "frames": 1,
       "root": [
-       71,
+       74,
        117
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       153,
+       123
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       119
+      ]
+     },
+     "thrust": {
+      "cell": [
+       137,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       93,
+       111
       ]
      },
      "walk": {
@@ -2830,37 +3115,138 @@
       ]
      }
     },
-    "warhammer_silver": {
+    "warhammer_orcish": {
      "attack_axe": {
       "cell": [
        165,
-       146
+       149
       ],
       "frames": 6,
       "root": [
        82,
-       142
+       145
+      ]
+     },
+     "chop": {
+      "cell": [
+       126,
+       169
+      ],
+      "frames": 6,
+      "root": [
+       84,
+       165
       ]
      },
      "idle": {
       "cell": [
-       139,
+       142,
        121
       ],
       "frames": 1,
       "root": [
-       70,
+       73,
        117
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       154,
+       124
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       120
+      ]
+     },
+     "thrust": {
+      "cell": [
+       138,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       94,
+       112
       ]
      },
      "walk": {
       "cell": [
-       127,
+       131,
        120
       ],
       "frames": 4,
       "root": [
-       64,
+       68,
+       115
+      ]
+     }
+    },
+    "warhammer_silver": {
+     "attack_axe": {
+      "cell": [
+       165,
+       148
+      ],
+      "frames": 6,
+      "root": [
+       82,
+       144
+      ]
+     },
+     "chop": {
+      "cell": [
+       123,
+       167
+      ],
+      "frames": 6,
+      "root": [
+       81,
+       163
+      ]
+     },
+     "idle": {
+      "cell": [
+       141,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       72,
+       117
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       151,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       84,
+       118
+      ]
+     },
+     "thrust": {
+      "cell": [
+       136,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       92,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       129,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       66,
        115
       ]
      }
@@ -3072,7 +3458,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "back_plate": [
      "walk",
@@ -3081,11 +3470,19 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
      "warcry",
      "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -3979,7 +4376,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "dagger_dwarven": [
      "walk",
@@ -4075,7 +4475,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "day_gown": [
      "walk",
@@ -4308,7 +4711,10 @@
     "face_hooded": [
      "walk",
      "attack_axe",
+     "attack_sword",
+     "hurt",
      "idle",
+     "bow",
      "walk_staff",
      "attack_staff",
      "hurt_staff",
@@ -4319,6 +4725,9 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -5999,6 +6408,9 @@
      "death",
      "fallen"
     ],
+    "prop_broom": [
+     "sweep"
+    ],
     "quiver": [
      "walk",
      "idle",
@@ -6059,6 +6471,12 @@
     ],
     "scabbard_dagger_adamantium": [
      "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_adamantium_l": [
+     "walk",
+     "attack_axe",
      "attack_sword",
      "idle"
     ],
@@ -6235,6 +6653,12 @@
     ],
     "sheath_dagger_silver": [
      "walk",
+     "idle"
+    ],
+    "sheath_dagger_silver_l": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
      "idle"
     ],
     "sheath_dagger_steel": [
@@ -6505,7 +6929,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "staff_ebony": [
      "walk_staff",
@@ -6769,7 +7196,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "sword_steel": [
      "walk",
@@ -7173,7 +7603,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "warhammer_orcish": [
      "walk",
@@ -7185,7 +7618,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "warhammer_silver": [
      "walk",
@@ -7197,7 +7633,10 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "warhammer_steel": [
      "walk",
@@ -33682,6 +34121,7 @@
   "sandals": 0.003,
   "sash": 0.0075,
   "scabbard_dagger_adamantium": 0.066,
+  "scabbard_dagger_adamantium_l": 0.066,
   "scabbard_dagger_daedric": 0.066,
   "scabbard_dagger_dwarven": 0.066,
   "scabbard_dagger_ebony": 0.066,
@@ -33723,6 +34163,7 @@
   "sheath_dagger_mithril": 0.066,
   "sheath_dagger_orcish": 0.066,
   "sheath_dagger_silver": 0.066,
+  "sheath_dagger_silver_l": 0.066,
   "sheath_dagger_steel": 0.066,
   "sheath_greatsword": 0.066,
   "sheath_staff_adamantium": 0.066,
@@ -34672,6 +35113,7 @@
  "under": {
   "quiver": 0.2,
   "scabbard_dagger_adamantium": 0.2,
+  "scabbard_dagger_adamantium_l": 0.2,
   "scabbard_dagger_daedric": 0.2,
   "scabbard_dagger_dwarven": 0.2,
   "scabbard_dagger_ebony": 0.2,
@@ -34713,6 +35155,7 @@
   "sheath_dagger_mithril": 0.2,
   "sheath_dagger_orcish": 0.2,
   "sheath_dagger_silver": 0.2,
+  "sheath_dagger_silver_l": 0.2,
   "sheath_dagger_steel": 0.2,
   "sheath_greatsword": 0.2,
   "sheath_staff_adamantium": 0.2,
