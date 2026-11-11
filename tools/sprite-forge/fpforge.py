@@ -23,6 +23,7 @@ import numpy as np  # noqa: E402
 import fparm  # noqa: E402
 import fpbow  # noqa: E402
 import fpdagger  # noqa: E402
+import fpsword  # noqa: E402
 import fpheld  # noqa: E402
 import fpwarhammer  # noqa: E402
 import lifetools  # noqa: E402
@@ -33,7 +34,7 @@ import fpstage  # noqa: E402
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
 CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1,
            'blade_groove': 5, 'haft_wrap': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'flailiron': 5, 'flailwood': 1,
-           **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
+           **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES, **fpsword.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
 
 
 FIT_CLASSES = {}   # a weapon's own classes in the fit alone, over CLASSES (fpmodel.WEAPONS `fit_classes`)
@@ -94,11 +95,71 @@ def load(spec_path):
         own = json.load(open(os.path.join(os.path.dirname(os.path.abspath(spec_path)), f'{arm}-grade.json')))
         GRADE.update({n: own[n] for n in fparm.mats() if n in own})
         GRADE.update({n: GRADE[g] for n, g in fpmodel.WEAPONS[spec['weapon']].get('grade_as', {}).items() if g in GRADE})
+    own_as = fpmodel.WEAPONS[spec['weapon']].get('graded_as', {})
+    if own_as:   # a material graded and lit as another of this archive's tables names (the sword's blade as `blade`)
+        GRADE.update({n: GRADE[g] for n, g in own_as.items() if g in GRADE})
+        maps = fpstage.LIGHT.get('map', {})
+        maps.update({n: maps[g] for n, g in own_as.items() if g in maps})
     return spec
 
 
 def rect(rec):
     return [*rec['screen'], *rec['canvas']]
+
+
+def out_rect(rec):
+    """The rect a record's frames are cut to: its canvas, or on a spec drawn on canvases of its own the canvas grown to
+    all it draws (`drawn`, `drawn_rects`), so a frame is never cut short inside the screen."""
+    return rec.get('drawn') or rect(rec)
+
+
+def place_of(spec, rec):
+    """Where a record's frames are written to be drawn (their PNG's `oFFs`), on a spec drawn on canvases of its own
+    (`placed`: the sword's): its drawn rect's corner. None: the classic frame's box."""
+    return out_rect(rec)[:2] if spec.get('placed') else None
+
+
+DRAWN_PAD = 3   # texels round what the raster draws: a render's soft edge and a gauntlet's plate past the bare glove
+
+
+def drawn_rects(spec_path, metals):
+    """Each record's drawn rect on a spec drawn `placed`: its canvas grown to every frame of it in every metal's weapon
+    (the fitter's raster at its pose) and DRAWN_PAD round it, the screen the bound."""
+    import fpmetals
+    box = {}
+    for metal in metals:
+        held = fpmetals.wield(metal, json.load(open(spec_path))['weapon'])
+        try:
+            spec = load(spec_path)
+            eye = Eye(spec, render=False)
+            for r, rec in enumerate(spec['records']):
+                for f in range(rec['frames']):
+                    ys, xs = np.nonzero(eye.id_map(FIT[f'{r}:{f}'], part_of(spec, rec), record=r))
+                    if len(xs):
+                        x0, y0, x1, y1 = box.get(r, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+                        box[r] = (min(x0, xs.min()), min(y0, ys.min()), max(x1, xs.max() + 1), max(y1, ys.max() + 1))
+        finally:
+            fpmetals.unwield(spec['weapon'], held)
+    out = []
+    for r, rec in enumerate(spec['records']):
+        x, y, w, h = rect(rec)
+        x0, y0, x1, y1 = box.get(r, (x, y, x + w, y + h))
+        x0, y0 = max(0, min(x, x0) - DRAWN_PAD), max(0, min(y, y0) - DRAWN_PAD)
+        x1, y1 = min(fpstage.W, max(x + w, x1) + DRAWN_PAD), min(fpstage.H, max(y + h, y1) + DRAWN_PAD)
+        out.append([int(x0), int(y0), int(x1 - x0), int(y1 - y0)])
+    return out
+
+
+def write_drawn(spec_path, metals):
+    """`drawn_rects` written into the spec, one record a line as the specs are kept."""
+    spec = json.load(open(spec_path))
+    for rec, d in zip(spec['records'], drawn_rects(spec_path, metals)):
+        rec['drawn'] = d
+    head = {k: v for k, v in spec.items() if k != 'records'}
+    lines = ['{'] + [f' {json.dumps(k)}: {json.dumps(v)},' for k, v in head.items()]
+    lines += [' "records": [', ',\n'.join(f'  {json.dumps(rec)}' for rec in spec['records']), ' ]', '}']
+    with open(spec_path, 'w') as fh:
+        fh.write('\n'.join(lines) + '\n')
 
 
 def part_of(spec, rec):
@@ -443,12 +504,19 @@ def screens(eye, spec, records=None, draw=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--spec', required=True)
-    ap.add_argument('--out', required=True)
+    ap.add_argument('--out', help='where the frames go (all but --drawn)')
     ap.add_argument('--records', default='')
     ap.add_argument('--work', action='store_true', help='write the whole screens')
     ap.add_argument('--samples', type=int, default=64)
     ap.add_argument('--wear-only', action='store_true', help="each frame's wear map in its place (fpwear.py)")
+    ap.add_argument('--drawn', default='', help='write each record\'s drawn rect over these metals, and stop')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
+    if args.drawn:
+        write_drawn(args.spec, [m for m in args.drawn.split(',') if m])
+        print(f'drawn rects written into {args.spec}')
+        return
+    if not args.out:
+        ap.error('--out is needed for frames')
     spec = load(args.spec)
     eye = Eye(spec, args.samples, render=not args.wear_only)
     only = {int(r) for r in args.records.split(',') if r != ''} or None
@@ -491,8 +559,9 @@ def main():
         rec = spec['records'][r]
         for f, scr in enumerate(frames):
             name = f"{spec['archive']}_{r}-{f}.png"
-            pic = scr if args.work else fpstage.crop(scr, rect(rec))
-            write(os.path.join(args.out, name), pic)
+            pic = scr if args.work else fpstage.crop(scr, out_rect(rec))
+            at = None if args.work or args.wear_only else place_of(spec, rec)
+            write(os.path.join(args.out, name), pic, *([at] if at else []))
             n += 1
     print(f"forged {n} {'wear maps' if args.wear_only else 'frames'} into {args.out}")
 

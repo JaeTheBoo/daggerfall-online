@@ -25,6 +25,7 @@ GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the
 RAMPED = ('gauntlet', 'flailwood', 'parchment', 'hilt')
 # metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
 SHARED = {'collar': 'wrap', 'head': 'wrap', 'macecore': 'macehead', 'dagger_groove': 'dagger_blade',
+          'sword_groove': 'sword_blade',
           'skull_dark': 'pommel', 'hammer_collar': 'hammer_head'}
 # metals graded onto Daggerfall's metal under them alone, never the whole band: the dagger's skull, white with dark
 # hollows whatever the blade's light (fpdagger.py BONE_GLOW); on the band's whole, it would take the blade's brightest
@@ -114,7 +115,8 @@ def frame_grades(eye, spec, ref):
     """Each fitted frame's own grade of its metal: its brightness at the shares, Daggerfall's frame's at the same,
     {'<record>:<frame>': {material: {'lum': [ours, theirs]}}}. A frame with too little metal on either side has none."""
     out = {}
-    metals = [n for n in eye.names if fpforge.CLASSES.get(n) == 5]
+    borrowed = fpmodel.borrowed(spec['weapon'])   # the arm's grey sleeve is the arm's archive's, never this one's metal
+    metals = [n for n in eye.names if fpforge.CLASSES.get(n) == 5 and n not in borrowed]
     for r, rec in enumerate(spec['records']):
         if 'mirror' in rec:
             continue

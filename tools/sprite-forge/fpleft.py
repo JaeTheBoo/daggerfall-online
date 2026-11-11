@@ -8,7 +8,8 @@ flipping a frame flips its light too, and two blades lit from two sides read as 
 
 Writes each frame beside its right-hand one with `Left` after its name: `WEAPON04.CIF_1-2_Left.png` for the frame every
 metal shares, `WEAPON04.CIF_1-2_IronLeft.png` for a metal's own, `WEAPON10.CIF_0-0_DaedricLeft.png` for an armour
-set's. The long blade's and the battleaxe's metals are fpmetals.py's, the fists' sets fparmour.py's."""
+set's. The battleaxe's metals are fpmetals.py's, the fists' sets fparmour.py's; the sword's metals and hands are
+layers, whose left hand's are fplayers.py --left's."""
 import argparse
 import os
 import shutil
@@ -22,7 +23,7 @@ import fpstage  # noqa: E402
 SUFFIX = 'Left'
 # what each weapon's sets are rendered by, and its sets
 WEAPONS = {
-    'longblade': ('metals', ('Iron', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')),
+    'sword': ('metals', ()),   # its metals and hands are layers: theirs are fplayers.py --left's
     'battleaxe': ('metals', ('Iron', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')),
     'fists': ('armour', ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium',
                          'Ebony', 'Orcish', 'Daedric')),

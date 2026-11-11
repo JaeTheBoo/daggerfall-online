@@ -152,17 +152,18 @@ def materials(metal='Steel', whole=False):
             + (('blade_inlay',) if whole and look.get('motifs') else ()))
 
 
-def long_blade(S, metal='Steel', rows=ROWS, fins=False):
+def long_blade(S, metal='Steel', rows=ROWS, fins=False, bend=True):
     """A blade's (vertices, triangles, material index a triangle) from its fitted shape `S`: 0 the metal, 1 its glow.
-    With `fins`, a metal's fins at its root too: the whole sword's (gear.py). First person draws the blade alone, as
-    Daggerfall's frames do, where a fin by the eye would fill the screen."""
+    With `fins`, the whole sword's (gear.py, fpsword.py): a metal's fins at its root, its inlay, and its `bend` past its
+    curve, unless `bend` is off (first person keeps the blade near straight: a hard bend up close turns the point to
+    the eye)."""
     S = shape(S, metal)
     s = np.linspace(0.0, 1.0, rows + 1)
     halves = {1: _edge(S, s, 1), -1: _edge(S, s, -1)}
     mean = (halves[1] + halves[-1]) / 2
     ht = mean * S['blade_t']
     z = s * S['blade_len']
-    sweep = (S['curve'] + (S['bend'] if fins else 0.0)) * S['blade_len'] * s * s
+    sweep = (S['curve'] + (S['bend'] if fins and bend else 0.0)) * S['blade_len'] * s * s
 
     def fade(length):   # a groove runs from the guard, shallowing to nothing over its last fifth
         end = max(length, 1e-3)

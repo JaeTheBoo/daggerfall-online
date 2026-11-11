@@ -1,6 +1,6 @@
 """A weapon's first-person frames for each metal: the first-person forge's own render of its archive, its fitted poses,
-lights and grade, with each metal's weapon in the hand - the long blade's (blades.py, WEAPON04.CIF), the
-battleaxe's (axes.py, WEAPON08.CIF), the flail's (flails.py, WEAPON06.CIF), the mace's (maces.py, WEAPON05.CIF) or the
+lights and grade, with each metal's weapon in the hand - the sword's (its hilt, metals.py, and its blade, blades.py,
+in the fist: fpsword.py, WEAPON04.CIF), the battleaxe's (axes.py, WEAPON08.CIF), the flail's (flails.py, WEAPON06.CIF), the mace's (maces.py, WEAPON05.CIF) or the
 staff's (staffs.py, WEAPON01.CIF).
 
     python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04 [--metals Iron,Daedric]
@@ -11,7 +11,8 @@ staff's (staffs.py, WEAPON01.CIF).
 
 Writes `<FILE>.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay the steel's. The
 metal is still rendered grey and the game still dyes it: a metal's frames give it its own shape, its dye its colour. A
-daedric weapon's veins glow in a colour of their own, which no dye touches."""
+daedric weapon's veins glow in a colour of their own, which no dye touches. A sword's hilt keeps its metal's own colours;
+its hand in each armour set is fplayers.py's."""
 import argparse
 import os
 import sys
@@ -29,13 +30,12 @@ import fpwear  # noqa: E402
 import maces  # noqa: E402
 
 SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
-SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.join(SPECS, 'WEAPON08.json'),
+SPEC = {'sword': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.join(SPECS, 'WEAPON08.json'),
         'flail': os.path.join(SPECS, 'WEAPON06.json'), 'mace': os.path.join(SPECS, 'WEAPON05.json'),
         'staff': os.path.join(SPECS, 'WEAPON01.json')}
 LASH = (0.3, 0.19, 0.1)   # an orcish staff's rawhide lashings
 GROOVE = 0.16   # a fuller's darker metal (blades.py `groove`): its grey, the blade's 0.57, so it reads facing the lamp
-# a metal's own way in a weapon's records: the idle's roll turned (`turn`) so a design on its flat shows, a record's
-# own light, and its grey graded under a top (`cap`: silver's dye turns the top grey a pale yellow, which would flatten
+# a metal's own way in a weapon's records: a record's own light, and its grey graded under a top (`cap`: silver's dye turns the top grey a pale yellow, which would flatten
 # a lit face) or over a floor (`lift`: mithril's dye is blue only over its top half, so its blade is lifted onto the
 # blues, as its armour's plate is). Or its own colours by brightness (`colours`, a ramp or an armour ramp's name, met
 # at `at`): never grey, so Daggerfall's dye never touches it; a lamp-lit blade spans less than a plate under the sun
@@ -52,17 +52,16 @@ ADAMANTIUM_AT = [30.0 + 11.875 * i for i in range(19)]
 # its seam (`glow`) the armour's dull deep red, not the other daedric weapons' orange
 DAEDRIC_AT = [30.0, 60.0, 90.0, 120.0, 150.0, 175.0, 195.0, 210.0, 222.0]
 DAEDRIC_SEAM = (0.42, 0.025, 0.015)
-IDLE_TURN = {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}   # the idle's flat toward the eye
 # a haft's brightest wood (`haft_top`): Daggerfall's grade lifts the lamp's brightest haft to a yellow glare, which a
 # haft filling the screen by the eye turns into one orange bar; capped, its lit wood stays a brown, and that frame
 # (the strike down's first) is lit lower, so its haft shades along its length instead of sitting at the cap
 HAFT_TOP = (150.0, 92.0, 45.0)
-OWN = {'longblade': {'Silver': {**IDLE_TURN, 'cap': 197},
-                     'Elven': {**IDLE_TURN, 'colours': 'ELVEN_GOLD', 'at': GOLD_AT},
-                     'Dwarven': {'colours': DWARVEN_BRASS, 'at': BRASS_AT},
-                     'Mithril': {**IDLE_TURN, 'lift': 99},
-                     'Adamantium': {**IDLE_TURN, 'colours': 'ADAMANTIUM_STEEL', 'at': ADAMANTIUM_AT},
-                     'Daedric': {'colours': 'DAEDRIC_BLACK', 'at': DAEDRIC_AT, 'glow': DAEDRIC_SEAM}},
+OWN = {'sword': {'Silver': {'cap': 197},
+                 'Elven': {'colours': 'ELVEN_GOLD', 'at': GOLD_AT},
+                 'Dwarven': {'colours': DWARVEN_BRASS, 'at': BRASS_AT},
+                 'Mithril': {'lift': 99},
+                 'Adamantium': {'colours': 'ADAMANTIUM_STEEL', 'at': ADAMANTIUM_AT},
+                 'Daedric': {'colours': 'DAEDRIC_BLACK', 'at': DAEDRIC_AT, 'glow': DAEDRIC_SEAM}},
        'battleaxe': {}}
 # Daggerfall's axe grade holds most of the head at the band's floor, where the long blade's spreads it: on the blade's
 # ramp positions a gold, brass or steel axe would be dark brown or black. So the axe meets the same colours higher:
@@ -81,14 +80,14 @@ AXE_FLATS = 0.55   # the darker metal (flats, a channel, a dark stone) graded as
 AXE_FLATS_OF = {'Ebony': 0.65, 'Daedric': 0.65}
 AXE_GROOVE = {'Ebony': 0.34, 'Daedric': 0.34}
 AXE_GRIP_LIFT = {'Ebony': 2.5, 'Daedric': 1.6}
-# each metal's axe in its long blade's colours, without the idle's turn (the axe shows its bit's face as it is); a
-# grip wrapped as its warhammer's is graded as that warhammer's grip (`grip`)
+# each metal's axe in its sword's colours; a grip wrapped as its warhammer's is graded as that warhammer's grip
+# (`grip`)
 # daedric's axe in its armour black, stepped evenly from black to the armour's warm grey, so its head on the smooth
 # ramp shades from black to a lit charcoal round its seam and its bevels and faces turned to the lamp show its shape
 DAEDRIC_AXE = [[11, 10, 10], [19, 18, 18], [28, 26, 26], [38, 35, 34], [49, 44, 42], [60, 53, 49], [73, 64, 58],
                [90, 80, 72], [112, 100, 89]]
 for _metal in axes.METALS:
-    _own = {k: v for k, v in OWN['longblade'].get(_metal, {}).items() if k not in IDLE_TURN}
+    _own = dict(OWN['sword'].get(_metal, {}))
     if _metal == 'Daedric':
         _own['colours'] = DAEDRIC_AXE
     OWN['battleaxe'][_metal] = {**_own, 'haft_top': HAFT_TOP, 'light': {'1:0': {'exposure': 1.55}},
@@ -96,7 +95,9 @@ for _metal in axes.METALS:
                                 **({'at': AXE_AT[_metal]} if _metal in AXE_AT else {}),
                                 **({'spread': AXE_SPREAD[_metal]} if _metal in AXE_SPREAD else {}),
                                 **({'grip': True} if 'axe_grip' in axes.materials(_metal) else {})}
-METAL = {'longblade': 'blade', 'battleaxe': 'axehead'}   # the material a metal's own colours are laid on
+# the grades a metal's own colours are laid on: the sword's blade's and its groove's (graded as the blade at load,
+# each frame's own over it: fpsword.py `GRADED_AS`, fpcolour.py --frames), the axe's head's
+METAL = {'sword': ('sword_blade', 'sword_groove'), 'battleaxe': ('axehead',)}
 
 
 THONG = ((0.3, 0.16, 0.07), (0.62, 0.38, 0.18))   # a wound haft's leather, its dark and its light
@@ -142,12 +143,18 @@ def _groove():
                                               rough=0.9, metal=0.0))
 
 
-def wield(metal, weapon='longblade'):
+def wield(metal, weapon='sword'):
     """Put `metal`'s weapon in the first-person forge's hand: its mesh and materials, its length and its girth. Gives
     back what to restore. A record drawn in a shape of its own wears the metal's look over that shape."""
+    import fpsword
     base, palette = dict(fpmodel.WEAPONS[weapon]), fpmodel.palette
     own = {}   # the metal's own materials, each made over the palette's
-    if weapon == 'mace':
+    design = dict(fpsword.DESIGN)
+    if weapon == 'sword':   # its hilt and blade the metal's, in the fist at the fitted steel sword's poses
+        fpsword.DESIGN['metal'] = metal
+        mats = fpsword.mats(metal)
+        fpmodel.WEAPONS[weapon] = {**base, 'mats': mats}
+    elif weapon == 'mace':
         look = lambda S: maces.shape(S, metal)   # noqa: E731
         mats = maces.materials(metal)
         fpmodel.WEAPONS[weapon] = {
@@ -169,7 +176,7 @@ def wield(metal, weapon='longblade'):
             'mats': mats,
             'length': lambda S, part: axes.length(look(S)),
         }
-    elif weapon == 'flail':   # its chain posed in the metal's look, its iron's pieces told apart by that look
+    else:   # the flail: its chain posed in the metal's look, its iron's pieces told apart by that look
         look = lambda S: flails.shape(S, metal)   # noqa: E731
         mats = flails.materials(metal)
         fpmodel.WEAPONS[weapon] = {
@@ -180,25 +187,19 @@ def wield(metal, weapon='longblade'):
             'posed_joints': lambda S, v, pose: flails.posed(look(S), v, pose),
         }
         own['flailiron'] = lambda: flails.iron('flailiron', look({**flails.FLAIL, **fpmodel.SHAPE}))
-    else:
-        look = lambda S: blades.shape(S, metal)   # noqa: E731
-        mats = blades.materials(metal)
-        if 'blade_groove' in mats:   # graded as the blade, in each record's and frame's own grade too
-            own['blade_groove'] = _groove
-            fpforge.GRADE_AS['blade_groove'] = 'blade'
-        fpmodel.WEAPONS[weapon] = {
-            **base,
-            'parts': {'blade': lambda S: blades.long_blade(S, metal)},
-            'mats': mats,
-            'length': lambda S, part: look(S)['blade_len'],
-            'girth': lambda S, part: look(S)['blade_w'] * (0.6 + 0.4 * look(S)['narrow']),
-            'root_r': lambda S, part: look(S)['blade_w'] / 2,
-        }
     if 'glow' in mats:
         own['glow'] = lambda: _glow(spill=weapon != 'mace')
     if own:
         fpmodel.palette = lambda: {**palette(), **{n: make() for n, make in own.items()}}
-    return base, palette
+    return base, palette, design
+
+
+def unwield(weapon, held):
+    """Take `wield`'s metal off the hand: the weapon, the palette and the sword's design as they were."""
+    import fpsword
+    fpmodel.WEAPONS[weapon], fpmodel.palette = held[0], held[1]
+    fpsword.DESIGN.clear()
+    fpsword.DESIGN.update(held[2])
 
 
 def _axe_own(metal, mats):
@@ -259,11 +260,76 @@ def wield_staff(metal):
     return base, palette, load
 
 
+def own_load(weapon, metal, load):
+    """`load` (fpforge.py's) with `metal`'s own way in `weapon`'s records laid over what it loads (`OWN`): its records'
+    lights, its grey capped or lifted, a haft's top, a smooth spread, darker flats, its own colours, its grip's grade.
+    `load` itself where the metal has none."""
+    own = OWN.get(weapon, {}).get(metal, {})
+    if not own:
+        return load
+
+    def owned(path):
+        spec = load(path)
+        for key, light in own.get('light', {}).items():
+            fpstage.RECORD_LIGHT[key] = {**fpstage.RECORD_LIGHT.get(key, {}), **light}
+        grades = (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values())
+        def capped(grade):   # the metal's grades, each once (two names may share one): the sword's hand is its own
+            out = {id(g): g for n, g in grade.items() if 'lum' in g and (weapon != 'sword' or n in METAL[weapon])}
+            return list(out.values())
+        if 'cap' in own:
+            for grade in grades:
+                for g in capped(grade):
+                    g['lum'] = [g['lum'][0], [min(v, own['cap']) for v in g['lum'][1]]]
+        if 'haft_top' in own:
+            for grade in grades:
+                if 'rgb' in grade.get('haft', {}):
+                    rgb = [[src, [min(v, top) for v in dst]]
+                           for (src, dst), top in zip(grade['haft']['rgb'], own['haft_top'])]
+                    grade['haft'] = {**grade['haft'], 'rgb': rgb}
+        if 'lift' in own:
+            for grade in grades:
+                for g in capped(grade):
+                    lo, top = own['lift'], max(g['lum'][1])
+                    g['lum'] = [g['lum'][0], [lo + (v - 44.0) * (top - lo) / (top - 44.0) for v in g['lum'][1]]]
+        if 'spread' in own:   # the head on a smooth ramp, every shade the lamp gives it a step of its own
+            lo, hi = own['spread']
+            for grade in grades:
+                for name in METAL[weapon]:
+                    g = grade.get(name)
+                    if g and 'lum' in g:
+                        src = g['lum'][0]
+                        s0, s1 = src[0], src[-1]
+                        dst = [lo + (hi - lo) * max(0.0, min(1.0, (v - s0) / (s1 - s0))) for v in src]
+                        grade[name] = {**g, 'lum': [src, dst]}
+        if 'flats' in own:   # the darker metal graded as the head, at a share of its light
+            for grade in grades:
+                g = grade.get('axehead')
+                if g and 'lum' in g:
+                    grade['axe_groove'] = {**g, 'lum': [g['lum'][0], [v * own['flats'] for v in g['lum'][1]]]}
+        if 'colours' in own:
+            ramp = own['colours']
+            if isinstance(ramp, str):
+                import bpy  # noqa: F401  (mathutils, which armour.py's anatomy needs, comes with it)
+                import armour
+                ramp = getattr(armour, ramp)[1]
+            for grade in grades:
+                for name in (*METAL[weapon], 'axe_groove'):
+                    if name in grade:
+                        grade[name] = {**grade[name], 'colours': [own['at'], ramp]}
+        if own.get('grip'):   # its warhammer's grip's grade, where it has one
+            import fpwarhammers
+            grip = (fpwarhammers.own_grade(metal) or {}).get('hammer_grip')
+            if grip:
+                fpforge.GRADE['axe_grip'] = grip
+        return spec
+    return owned
+
+
 def main():
     global GLOW
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
-    ap.add_argument('--weapon', default='longblade', choices=sorted(SPEC))
+    ap.add_argument('--weapon', default='sword', choices=sorted(SPEC))
     ap.add_argument('--metals', default=','.join(m for m in blades.METALS if m != 'Steel'))
     ap.add_argument('--samples', type=int, default=64)
     ap.add_argument('--wear-only', action='store_true', help="the frames' wear maps alone (fpwear.py)")
@@ -274,64 +340,9 @@ def main():
         work = tempfile.mkdtemp(prefix=f'fpmetal-{metal}-')
         staff = args.weapon == 'staff'
         held = wield_staff(metal) if staff else wield(metal, args.weapon)
-        load, own = fpforge.load, OWN.get(args.weapon, {}).get(metal, {})
-        if own:
-            def owned(path, load=load, own=own, metal=metal):
-                spec = load(path)
-                for key, roll in own.get('turn', {}).items():
-                    fpforge.FIT[key] = {**fpforge.FIT[key], 'roll': roll}
-                for key, light in own.get('light', {}).items():
-                    fpstage.RECORD_LIGHT[key] = {**fpstage.RECORD_LIGHT.get(key, {}), **light}
-                grades = (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values())
-                if 'cap' in own:
-                    for grade in grades:
-                        for g in grade.values():
-                            if 'lum' in g:
-                                g['lum'] = [g['lum'][0], [min(v, own['cap']) for v in g['lum'][1]]]
-                if 'haft_top' in own:
-                    for grade in grades:
-                        if 'rgb' in grade.get('haft', {}):
-                            rgb = [[src, [min(v, top) for v in dst]]
-                                   for (src, dst), top in zip(grade['haft']['rgb'], own['haft_top'])]
-                            grade['haft'] = {**grade['haft'], 'rgb': rgb}
-                if 'lift' in own:
-                    for grade in grades:
-                        for g in grade.values():
-                            if 'lum' in g:
-                                lo, top = own['lift'], max(g['lum'][1])
-                                g['lum'] = [g['lum'][0], [lo + (v - 44.0) * (top - lo) / (top - 44.0)
-                                                          for v in g['lum'][1]]]
-                if 'spread' in own:   # the head on a smooth ramp, every shade the lamp gives it a step of its own
-                    lo, hi = own['spread']
-                    for grade in grades:
-                        g = grade.get(METAL[args.weapon])
-                        if g and 'lum' in g:
-                            src = g['lum'][0]
-                            s0, s1 = src[0], src[-1]
-                            dst = [lo + (hi - lo) * max(0.0, min(1.0, (v - s0) / (s1 - s0))) for v in src]
-                            grade[METAL[args.weapon]] = {**g, 'lum': [src, dst]}
-                if 'flats' in own:   # the darker metal graded as the head, at a share of its light
-                    for grade in grades:
-                        g = grade.get('axehead')
-                        if g and 'lum' in g:
-                            grade['axe_groove'] = {**g, 'lum': [g['lum'][0], [v * own['flats'] for v in g['lum'][1]]]}
-                if 'colours' in own:
-                    ramp = own['colours']
-                    if isinstance(ramp, str):
-                        import bpy  # noqa: F401  (mathutils, which armour.py's anatomy needs, comes with it)
-                        import armour
-                        ramp = getattr(armour, ramp)[1]
-                    for grade in grades:
-                        for name in (METAL[args.weapon], 'axe_groove'):
-                            if name in grade:
-                                grade[name] = {**grade[name], 'colours': [own['at'], ramp]}
-                if own.get('grip'):   # its warhammer's grip's grade, where it has one
-                    import fpwarhammers
-                    grip = (fpwarhammers.own_grade(metal) or {}).get('hammer_grip')
-                    if grip:
-                        fpforge.GRADE['axe_grip'] = grip
-                return spec
-            fpforge.load = owned
+        load = fpforge.load
+        own = OWN.get(args.weapon, {}).get(metal, {})
+        fpforge.load = own_load(args.weapon, metal, load)
         glow, GLOW = GLOW, own.get('glow', GLOW)   # a metal's own seam, put back after
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
@@ -346,7 +357,7 @@ def main():
             if staff:
                 fpmodel.WEAPONS['staff'], fpmodel.palette, fpforge.load = held
             else:
-                fpmodel.WEAPONS[args.weapon], fpmodel.palette = held
+                unwield(args.weapon, held)
         fpwear.move(work, args.out, metal)
         print(f'{metal}: its frames into {args.out}', flush=True)
 
