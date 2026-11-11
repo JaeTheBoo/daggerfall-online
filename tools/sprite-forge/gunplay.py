@@ -57,8 +57,9 @@ SHOT = [((-0.16, -0.37, 1.22), (0.22, -0.90, 0.38), (0.0, -0.4, 1.0)), (None, 1.
 SHOT_LEAN = [0, 0, -2, -6, -2, 0]   # the chest rocked back by the kick, degrees
 AIM_WAY = (0.08, -1.0, 0.0)   # the aim, a little across the body so the barrel is never quite end on
 POCKET = (0.05, -0.07, -0.02)   # the butt's place in the chest's frame from the right shoulder: in, ahead, down
-# the reload: the gun brought across the right hip, level and a little up, on the left fist; the right fist on the grip,
-# then on the coil's crank above and below its middle (the gun's own frame), then back to the grip
+# the reload: the gun brought across the body from the right hip, its muzzle up toward the left shoulder, on the left
+# fist; the right fist on the grip, then on the coil's crank above and below its middle (the gun's own frame), then
+# back to the grip
 RELOAD = ((-0.12, -0.28, 1.04), (0.75, -0.40, 0.52), (0.0, 0.2, 1.0))
 CRANK = [None, (-0.17, -0.06, 0.22), (-0.045, -0.06, 0.245), None]
 RELOAD_LIFT = [0.0, 0.03, 0.03, 0.06]
@@ -78,12 +79,6 @@ HIGH_L = ((0.33, -0.20, 1.26), (0.16, -0.26, 0.95), (0.0, 1.0, 0.1))
 BRACE_SHOT = [('aim', 'high', 14), ('fire', 'high', 16), ('kick', 'down', 2), ('high', 'fire', -16),
               ('high', 'kick', -14), ('high', 'high', 0)]
 BRACE_SWAY = (0.03, 0.0, -0.03, 0.0)   # each fist's sway fore (-Y) and aft through the walk, against the stride
-
-
-def _mirror(key):
-    """A right fist's key as the left's: across the body's middle."""
-    (x, y, z), (a, b, c), (d, e, f) = key
-    return (-x, y, z), (-a, b, c), (-d, e, f)
 
 
 def _stance(extra, yaw, turn=0.0, lean=0.0):
