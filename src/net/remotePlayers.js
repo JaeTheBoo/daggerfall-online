@@ -1561,7 +1561,7 @@ export class RemotePlayers {
       if (tints) { const base = colorOf, tinted = tints; colorOf = (id) => tinted.get(id) ?? base?.(id) ?? null; }
     }
     // a crowd: the nearest NAMES_SHOWN, and those always named (after the mask, which says who they are)
-    const named = this._named;
+    const named = (this._named ??= new Set());   // (a frame asked of a layer never constructed makes its own)
     points = nearestNames(points, NAMES_SHOWN, named);
     named.clear();
     for (const p of points) named.add(p.id);
