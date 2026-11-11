@@ -23,7 +23,6 @@
 //
 // Not a DFU member: DFU's loose folder (TextureReplacement.TryImportTexture) is the player's; this is the game's own.
 // Ledger A (STUDIO1).
-import { standingDoor, _resetStanding } from './forgeStanding.js';
 import { setForgePeopleDoor } from './forgePeopleIds.js';
 import {
   textureEntry, textureKey, addVendorTextures, hasTextureReplacement, decodedTexture, decodedTextureTopDown, preloadTextureRecord, decodePng,
@@ -207,6 +206,8 @@ let _cifPictures = new Map();
 let _forgeBows = new Map();
 /** @type {{ listed: Set<string>, strip: (path: string) => Promise<any> } | null} the forge's layer strips, once installed */
 let _forgeStrips = null;
+/** @type {any} the placed people's rules (forgeStanding.js), once the studio has installed */
+let _standing = null;
 /** @type {Map<string, Promise<any>>} */
 let _bowPictures = new Map();
 /** The forge's first-person layers the listing names, by slot (forgeCifLayerFile's): each its picture's path and its
@@ -282,7 +283,9 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   _forgeStrips = forgeStripsOf(files, { bytes, decode });   // a dressed look composes from the same strips (forgeDressed.js)
   const composed = forgeLookEntries(files, { bytes, decode }, undefined, _forgeStrips);
-  setForgePeopleDoor(standingDoor({ strips: _forgeStrips, register: addVendorTextures }));   // each placed person, by rule (forgeStanding.js)
+  // each placed person, by rule: read when the studio installs, so the rules' imports never sit under this module's
+  _standing = await import('./forgeStanding.js');
+  setForgePeopleDoor(_standing.standingDoor({ strips: _forgeStrips, register: addVendorTextures }));
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
   _composedArchives = new Set(_composed.map((e) => e.archive));
   const n = addVendorTextures([...composed, ..._worn.map((e) => ({
@@ -451,7 +454,7 @@ export async function forgeWearPicture(file, record, frame, metal = null, { exac
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
-  _forgeStrips = null; setForgePeopleDoor(null); _resetStanding();
+  _forgeStrips = null; setForgePeopleDoor(null); _standing?._resetStanding();
   _forgeHeld = new Map(); _heldPictures = new Map(); _forgeWear = new Map();
   _bytes = async () => null;
 }

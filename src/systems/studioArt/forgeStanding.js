@@ -12,7 +12,7 @@ import { DYE_COLORS } from '../../characters/dyes.js';
 import { wornLook } from './forgeWardrobe.js';
 import { composeFrame, layerPath, layersOf, lookCell, LAYER_DIR } from './forgeLayers.js';
 import { FORGE_MOVES_SCALE } from './forgeMoves.js';
-import { FORGE_PEOPLE_ARCHIVE, FORGE_PEOPLE_LAST } from './forgePeopleIds.js';
+import { FORGE_PEOPLE_ARCHIVE, FORGE_PEOPLE_LAST, standingFactions } from './forgePeopleIds.js';
 import { KIND_ROLE, DAEDRA_PRINCES_ARCHIVE, wardrobeOf } from '../../characters/peopleBodies.js';
 import { CHILDREN_FACTION_ID, isChildNPCTexture, positionHash, raceFromFactionRace } from '../../characters/staticNpc.js';
 import { FACTION_TYPES } from '../../formats/factionFile.js';
@@ -118,12 +118,7 @@ function mix(h) {
 }
 const pick = (/** @type {any[]} */ list, /** @type {number} */ seed) => list[(seed >>> 0) % list.length];
 
-/** @type {Map<number, any> | null} the faction table (townTalk.js sets it once FACTION.TXT is read) */
-let _factions = null;
-/** The faction table a person's role is read from. @param {Map<number, any> | null} dict */
-export function setStandingFactions(dict) {
-  _factions = dict ?? null;
-}
+export { setStandingFactions } from './forgePeopleIds.js';
 
 /** A person's race where they stand: a named one's own, past the Bay one of the place's people, on the Bay the
  *  region's. @param {any} faction @param {number[] | null} feet @param {number} seed */
@@ -143,8 +138,9 @@ function placeRace(faction, feet, seed) {
  */
 export function standingKind(who) {
   const archive = who?.textureArchive, record = who?.textureRecord;
-  if (!isNpcFlat(archive) || archive === DAEDRA_PRINCES_ARCHIVE || !_factions) return null;
-  const faction = _factions.get(who.factionID ?? 0) ?? null;
+  const factions = standingFactions();
+  if (!isNpcFlat(archive) || archive === DAEDRA_PRINCES_ARCHIVE || !factions) return null;
+  const faction = factions.get(who.factionID ?? 0) ?? null;
   const kind = wardrobeOf(faction);
   if (kind === 'none') return null;
   const at = (/** @type {string} */ k) => who[`raw${k}`] ?? Math.round(who[k.toLowerCase()] ?? 0);   // a room's person has no raw place

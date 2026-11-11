@@ -12,6 +12,15 @@ export const FORGE_PEOPLE_LAST = FORGE_PEOPLE_ARCHIVE + 511;
 /** Whether `archive` is one of the forged people's. @param {number} archive */
 export const isForgePeopleArchive = (archive) => archive >= FORGE_PEOPLE_ARCHIVE && archive <= FORGE_PEOPLE_LAST;
 
+/** @type {Map<number, any> | null} the faction table a person's role is read from (townTalk.js sets it) */
+let _factions = null;
+/** The faction table (FACTION.TXT's rows by id), once read. @param {Map<number, any> | null} dict */
+export function setStandingFactions(dict) {
+  _factions = dict ?? null;
+}
+/** The faction table, or null before it is read. */
+export const standingFactions = () => _factions;
+
 /** @typedef {(who: any, archive: number, record: number) => ([number, number] | null)} PeopleDoor */
 /** @type {PeopleDoor | null} */
 let _door = null;

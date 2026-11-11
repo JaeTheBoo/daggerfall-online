@@ -914,6 +914,12 @@ corpse prefab keep the classic picture. The class archive's load warms its own (
 the first body falls at once. Daggerfall has no death animation: its foes become a corpse picture where they stood.
 This is the owner's departure.
 
+In play, a forged foe breathes while it stands, gives a war cry the first time it moves on its target, and parries a
+blow of the player's that misses it (`src/characters/enemy/foeOwnMoves.js`). The war cry holds it still while it
+plays, through the same one-shot gate as the Seducer's transforms (`MobileUnit` `ownHolding`). A move stands in for
+the class records' frames only where the studio draws the foe's own moves and their pictures are loaded, and an
+attack, a hurt or a cast cuts it. Daggerfall Unity's foes have none of these. This is the owner's departure.
+
 The bard's instruments are played on both bodies too (`tools/sprite-forge/playing.py` `PLAY`): the Lute, the Flute,
 the Recorder and the Tambourine, four keyed frames each (`06-Systems/Instruments.md`). Each instrument is laid by the
 body's own joints and lips, and both arms are solved onto it (`fist`, `palm`). Each is a layer of its own
@@ -1231,6 +1237,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - `tools/forgeCanvas.mjs` - each record's growth; `forgeLayers.js` `recordCanvas`, `composeRecord`;
   `test/systems/studioArt/forge_canvas.test.js` - the measure, the canvas, a frame no longer cut, the quad through the
   texture door and the renderer, and the table current with the strips
+- `src/characters/enemy/foeOwnMoves.js` - a forged foe's breath, war cry and parry in play;
+  `test/characters/foeownmoves.test.js` - each move, the cry's hold, the parry on a miss, and the draws wired
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its

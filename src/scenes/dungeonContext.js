@@ -366,6 +366,8 @@ import { isAbyssMapId } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean
 import { dungeonIdentity } from './dungeonIdentity.js';   // AUDIT TAMRIEL-WIDE C3: the professions' name for a dungeon, past the Bay too
 import { standAurumCache } from './aurumCacheHost.js';   // AURUM-CACHES: today's Aurum coffer, where this dungeon holds one
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
+import { ownMoveFrame } from '../characters/enemy/foeOwnMoves.js';   // a forged foe's own moves in play
+import { studioPaints } from '../systems/studioArt/studioArt.js';
 
 
 
@@ -8084,17 +8086,17 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (!_dv && f.portalFx && f.portalFx.dir === 'in') f.portalFx = null;
         setBatchDissolve(f.batch, _dv ? _dv[0] : 0, _dv ? _dv.slice(1) : undefined);
 
-        const out = f._mout;
+        const out = ownMoveFrame(f, f._mout, studioPaints());   // a forged foe's breath, war cry or parry (characters/enemy/foeOwnMoves.js)
         const rkey = `${out.record}#${out.frame}`;
         if (!renderer.textures.has(`${f.batch.archive}_${rkey}`)) uploadRecordFrame(f.batch.archive, out.record, out.frame);   // the archive it draws from: a forged bow's, once loaded
         f.batch.record = rkey;
-        const sz = mobileBillboardSize(f.mobileTex, out.record);   // AUDIT MM1: a mobile unit's record cache carries the xml scale - a shared, cached object: read, never written
+        const sz = mobileBillboardSize(out.tex ?? f.mobileTex, out.record);   // AUDIT MM1: a mobile unit's record cache carries the xml scale - a shared, cached object: read, never written
         // C17: the texture-475 female casting records read too small
         // from the files - DFU post-scales 20-24 by 1.35 (OrientEnemy).
         // FB0930-FOE-RAYS: onto LOCALS. It multiplied the width and height ON the
         // cache's own object, so every frame a caster spent casting grew
         // that record by another 35% for the rest of the session.
-        const szK = f.mobileArchive === 475 && out.record >= 20 && out.record <= 24 ? 1.35 : 1;
+        const szK = f.mobileArchive === 475 && !out.tex && out.record >= 20 && out.record <= 24 ? 1.35 : 1;
         const szE = eliteSize(f.entity) * lastStandSize(f.entity);   // ELITE FOES: a quarter larger; RVN4: phase two a tenth
         const szW = sz.w * szK * szE, szH = sz.h * szK * szE;
         f.batch.size = { w: out.flip ? -szW : szW, h: szH };   // negative width = FlipLeftRight (UVs ride the corners)
