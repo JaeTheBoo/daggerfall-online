@@ -10,7 +10,7 @@ import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../equip.js';
 import { DYE_COLORS } from '../../characters/dyes.js';
 import { wornLook } from './forgeWardrobe.js';
-import { composeFrame, layerPath, layersOf, lookCell, LAYER_DIR } from './forgeLayers.js';
+import { beastBodyOf, composeFrame, layerPath, layersOf, lookCell, LAYER_DIR } from './forgeLayers.js';
 import { FORGE_MOVES_SCALE } from './forgeMoves.js';
 import { FORGE_PEOPLE_ARCHIVE, FORGE_PEOPLE_LAST, standingFactions } from './forgePeopleIds.js';
 import { KIND_ROLE, DAEDRA_PRINCES_ARCHIVE, wardrobeOf } from '../../characters/peopleBodies.js';
@@ -71,7 +71,7 @@ export const OUTFITS = Object.freeze({
     dyes: [DarkBrown, Grey],
   },
   knight: {
-    male: [{ cloak: [155, 0] }, { cloak: [154, 0] }], female: [{}],
+    male: [{ cloak: [155, 0] }, { cloak: [154, 0] }], female: [{ cloak: [192, 0] }, { cloak: [191, 0] }],
     set: 'Knights', pieces: [HELM, CUIRASS, PAULDRONS, GAUNTLETS, GREAVES, BOOTS], held: ['sword_steel'], dyes: [Blue, Red, White],
   },
   fighter: {
@@ -193,8 +193,8 @@ export function standingLook(kind, rec, looks = LOOKS) {
  *  @param {any} look @param {Set<string>} listed */
 export function standingWhole(look, listed, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
-  const beast = look.race === 'khajiit' || look.race === 'argonian';
-  if (beast && !drawn[`body_${look.race}`]?.includes(look.anim)) return false;
+  const own = beastBodyOf(look, drawn);
+  if ((look.race === 'khajiit' || look.race === 'argonian') && !drawn[own]?.includes(look.anim)) return false;
   if (!look.gear.every((/** @type {string} */ g) => drawn[g]?.includes(look.anim))) return false;
   return layersOf(look, look.anim, looks).every((layer) =>
     listed.has(layerPath(look.body, layer, look.anim)) && listed.has(layerPath(look.body, layer, look.anim, true)));

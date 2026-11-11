@@ -87,3 +87,35 @@ test('OWN4: the street\'s and the dungeon\'s foes draw their frames through it, 
   assert.match(dun, /mobileBillboardSize\(out\.tex \?\? f\.mobileTex, out\.record\)/);
   assert.match(dun, /f\.mobileArchive === 475 && !out\.tex &&/, 'a cast\'s grown records never grow an own move');
 });
+
+test('OWN5: every second swing is the forge\'s own attack for the weapon held, laid over the class swing\'s timing', async () => {
+  const { attackOfWeapon } = await import('../../src/characters/enemy/foeOwnMoves.js');
+  assert.deepEqual(['sword', 'dagger_steel', 'axe', 'mace_iron', 'warhammer_ebony', 'battleaxe_steel', 'staff', 'bow', null]
+    .map(attackOfWeapon), ['thrust', 'thrust', 'chop', 'chop', 'chop', 'swing2h', 'swing2h', null, null]);
+  const GUARD = 399, own = FORGE_MOVES_ARCHIVE + GUARD;   // the guard's class look holds an axe
+  const worn = ['breathe', 'chop'].map((m) => ({ archive: own, record: FORGE_MOVES[m] }));
+  const tex = { ...TEX, recordCount: 40 };
+  const f = { mobile: new MobileUnit(M.Knight, ENEMY_BASICS[M.Knight], () => 8, () => 0.99), batch: { archive: GUARD }, entity: {} };
+  const swing = () => {
+    f.mobile.state = 'idle';
+    ownMoveFrame(f, CLASS_OUT, worn, 1000, () => tex);
+    f.mobile.state = 'attack';
+    f.mobile._attackFrames = [0, 1, -1, 2, 3, 4];
+    const seen = [];
+    for (let iter = 1; iter <= 6; iter++) {
+      f.mobile._iter = iter;
+      seen.push(ownMoveFrame(f, CLASS_OUT, worn, 1000, () => tex));
+    }
+    return seen;
+  };
+  assert.ok(swing().every((o) => o === CLASS_OUT), 'the first swing: the class attack');
+  const second = swing();
+  assert.ok(second.every((o) => o.record === FORGE_MOVES.chop), 'the second: the chop');
+  assert.deepEqual(second.map((o) => o.frame), [0, 1, 2, 3, 4, 5], 'its frames follow the swing through');
+  assert.equal(f.batch.archive, own);
+  assert.ok(swing().every((o) => o === CLASS_OUT), 'the third: the class attack again');
+  const bare = { ...f, mobile: new MobileUnit(M.Knight, ENEMY_BASICS[M.Knight], () => 8, () => 0.99), batch: { archive: GUARD } };
+  f.mobile = bare.mobile;
+  swing();
+  assert.ok(swing().every((o) => o.record !== FORGE_MOVES.thrust), 'an axe never thrusts');
+});

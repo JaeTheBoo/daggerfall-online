@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 from PIL import Image  # noqa: E402
 
+import attacks  # noqa: E402
 import forge  # noqa: E402
 import people  # noqa: E402
 import playing  # noqa: E402
@@ -25,22 +26,24 @@ def main():
     ap.add_argument('--anims', required=True)
     ap.add_argument('--views', default='0,2,4')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--weapon', default='', help='a weapon in the right fist where the pose holds one: axe or sword')
     args = ap.parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(16)
-    fighter = forge.Fighter('naked')
+    fighter = forge.Fighter('naked', weapon=args.weapon or 'axe')
     fighter.show(fighter.axe, False)
     props = props3p.build_all()
     played = playing.build_instruments()
     tmp = os.path.join(tempfile.mkdtemp(), 'p.png')
     rows = []
     for anim in args.anims.split(','):
-        n = {**people.PEOPLE, **playing.PLAY}.get(anim, 1)
+        n = {**people.PEOPLE, **playing.PLAY, **attacks.ATTACKS}.get(anim, 1)
         for frame in range(n):
             cells = []
             for v in (int(x) for x in args.views.split(',')):
                 p, gear = poses.ANIMS[anim](frame, v, forge.VIEW_YAW[v])
-                fighter.place(p, {k: g for k, g in gear.items() if k != 'axe'})
+                fighter.place(p, {k: g for k, g in gear.items() if k != 'axe' or args.weapon})
+                fighter.show(fighter.axe, bool(args.weapon) and gear.get('axe') is not None)
                 for name, obs in props.items():
                     m = gear.get('props', {}).get(name)
                     for ob in obs:

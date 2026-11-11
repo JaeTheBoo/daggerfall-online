@@ -1,12 +1,15 @@
 // @ts-check
 // A forged foe's own moves in play (systems/studioArt/forgeMoves.js): it breathes while it stands, gives a war cry the
-// first time it moves on its target (standing still while it cries), and parries a blow of the player's that misses
-// it. Daggerfall Unity's foes have none of these; this is the port's own. A move stands in for the frames the class
-// records would draw, only where the studio draws the foe's own moves and their pictures are loaded, and an attack, a
-// hurt or a cast cuts it. The fall is the corpse's (scenes/corpseMarker.js).
+// first time it moves on its target (standing still while it cries), parries a blow of the player's that misses it,
+// and swings every second blow with the forge's own attack for its weapon. Daggerfall Unity's foes have none of these;
+// this is the port's own. A move stands in for the frames the class records would draw, only where the studio draws
+// it and its pictures are loaded. An attack's timing stays the class swing's, so its blow lands as before; a hurt or
+// a cast cuts a move. The fall is the corpse's (scenes/corpseMarker.js).
 import { FORGE_MOVES, forgeMovesArchive, forgeMoveView, hasForgeMove } from '../../systems/studioArt/forgeMoves.js';
 import { registerAttackResolutionListener } from '../../combat/formulas.js';
 import { vendorTextureStandIn } from '../../systems/textureReplacement.js';
+import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
+import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' };
 
 /** Each own move's frames (tools/sprite-forge/poses.py OWN) and its pace, frames a second. */
 export const OWN_MOVES = Object.freeze({
@@ -14,6 +17,21 @@ export const OWN_MOVES = Object.freeze({
   warcry: Object.freeze({ frames: 4, fps: 5 }),
   breathe: Object.freeze({ frames: 4, fps: 3 }),
 });
+/** Each attack's frames (tools/sprite-forge/attacks.py ATTACKS), laid over the class swing's own timing. */
+export const OWN_ATTACKS = Object.freeze({ thrust: 6, chop: 6, swing2h: 6 });
+
+/** The forge's own attack a held weapon swings with: a blade thrusts, a haft chops, a long haft swings two-handed.
+ *  @param {string | null | undefined} weapon a look's (a class's `axe`/`sword`/`staff`, a dressed look's layer) */
+export function attackOfWeapon(weapon) {
+  const kind = String(weapon ?? '').split('_')[0];
+  if (kind === 'sword' || kind === 'dagger') return 'thrust';
+  if (kind === 'axe' || kind === 'mace' || kind === 'flail' || kind === 'warhammer') return 'chop';
+  if (kind === 'battleaxe' || kind === 'staff' || kind === 'greatsword') return 'swing2h';
+  return null;
+}
+
+/** The weapon a look drawn from `archive` holds: a dressed look's own, else its class look's. @param {number} archive */
+const weaponOf = (archive) => dressedLookOf(archive)?.weapon ?? /** @type {any} */ (LOOKS).looks?.[archive]?.weapon ?? null;
 
 const nowMs = () => globalThis.performance?.now?.() ?? Date.now();
 
@@ -28,6 +46,9 @@ function ownTexture(archive) {
   if (!t) _standIns.set(archive, (t = vendorTextureStandIn(archive)));
   return t.recordCount > FORGE_MOVES.breathe && t.getSize(FORGE_MOVES.breathe).width > 1 ? t : null;
 }
+
+/** Whether an own archive's pictures hold `move` (an attack past the first own moves). @param {any} tex @param {string} move */
+const holds = (tex, move) => tex.recordCount > FORGE_MOVES[/** @type {'death'} */ (move)] + 4;
 
 /** Starts `move` once on `mobile` at `now` (ms); a war cry holds the foe still while it plays (MobileUnit ownHoldUntil).
  *  @param {any} mobile @param {'parry' | 'warcry'} move */
@@ -58,6 +79,23 @@ export function ownMoveFrame(f, out, worn, now = nowMs(), texOf = ownTexture) {
   const tex = own == null || !hasForgeMove(base, 'breathe', worn) ? null : texOf(own);
   if (!tex) return out;
   const state = mobile.state;
+  const swingBegins = state === 'attack' && mobile.ownLastState !== 'attack';
+  mobile.ownLastState = state;
+  if (state === 'attack') {   // every second swing the forge's own attack, over the class swing's own timing
+    mobile.ownMove = null;
+    if (swingBegins) {
+      mobile.ownSwings = (mobile.ownSwings ?? 0) + 1;
+      const attack = attackOfWeapon(weaponOf(base));
+      mobile.ownSwing = mobile.ownSwings % 2 === 0 && attack && hasForgeMove(base, attack, worn) && holds(tex, attack) ? attack : null;
+    }
+    const attack = mobile.ownSwing;
+    if (!attack) return out;
+    const steps = mobile._attackFrames?.length ?? 1;
+    const done = steps > 1 ? Math.min(1, Math.max(0, ((mobile._iter ?? 1) - 1) / (steps - 1))) : 0;
+    const { record, flip } = forgeMoveView(attack, mobile.orientation ?? 0);
+    batch.archive = f._ownArchive = own;
+    return { record, frame: Math.round(done * (OWN_ATTACKS[/** @type {'thrust'} */ (attack)] - 1)), flip, tex };
+  }
   if (state !== 'idle' && state !== 'move') {
     mobile.ownMove = null;
     return out;

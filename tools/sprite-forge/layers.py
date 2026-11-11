@@ -47,6 +47,7 @@ import guns3p  # noqa: E402
 import playing  # noqa: E402
 import riding  # noqa: E402
 import onehand  # noqa: E402
+import attacks  # noqa: E402,F401  (its attacks join poses.OWN)
 import people  # noqa: E402
 import props3p  # noqa: E402
 import shields3p  # noqa: E402

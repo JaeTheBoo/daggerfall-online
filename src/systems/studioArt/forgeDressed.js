@@ -11,7 +11,7 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { composeFrame, composeRecord, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, LAYER_DIR } from './forgeLayers.js';
+import { composeFrame, composeRecord, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, beastBodyOf, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE } from './forgeMoves.js';
 import { forgeGunLayerOf, gunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
@@ -90,15 +90,20 @@ export function dressedWhole(look, listed, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const has = (/** @type {string} */ layer, /** @type {string} */ anim) =>
     !!drawn[layer]?.includes(anim) && listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true));
-  if (look.race && drawn[`body_${look.race}`] && !forgeLookAnims(look).every((anim) => has(`body_${look.race}`, anim))) return false;
+  const own = beastBodyOf(look, drawn);
+  if (own !== 'body' && !forgeLookAnims(look).every((anim) => has(own, anim))) return false;
   return forgeLookAnims(look).every((anim) =>
     look.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || has(layer, anim)) &&
-    has(look.race && drawn[`body_${look.race}`] ? `body_${look.race}` : 'body', anim) &&
+    has(own, anim) &&
     has(heldLayerOf(look, anim, looks), anim)) && offAnims(look).every((anim) => has(look.off, anim));
 }
 
 /** @type {Map<string, number>} each dressed look's archive, by its key */
 const dressed = new Map();
+/** @type {Map<number, any>} each dressed archive's look */
+const dressedLooks = new Map();
+/** The look a dressed archive draws, or null. @param {number} archive */
+export const dressedLookOf = (archive) => dressedLooks.get(archive) ?? null;
 
 /** A dressed look's key: everything its pictures are drawn from. @param {any} look */
 export const dressedKey = (look) => JSON.stringify([look.base, look.race ?? '', look.weapon, look.off ?? '', look.bow ?? '', look.staff ?? '',
@@ -138,8 +143,9 @@ export function dressedArchive(look, { strips, register, looks = LOOKS }) {
   addForgeArchive(archive, look, false);
   addForgeArchive(own, look, true);
   dressed.set(key, archive);
+  dressedLooks.set(archive, look);
   return archive;
 }
 
 /** Forget every dressed look (tests). */
-export function _resetDressed() { dressed.clear(); }
+export function _resetDressed() { dressed.clear(); dressedLooks.clear(); }

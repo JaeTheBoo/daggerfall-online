@@ -79,7 +79,12 @@ export function peopleLooks(looks = JSON.parse(readFileSync(LOOKS_PATH, 'utf8'))
       for (const pose of rolePoses) {
         const anim = POSE_ANIM[pose] ?? pose;
         for (const layer of ['body', 'body_khajiit', 'body_argonian']) add(layer, anim);
-        for (const slots of outfitsOf(role, female)) for (const g of wornLook(slots, drawn).gear) add(g, anim);
+        for (const slots of outfitsOf(role, female)) {
+          const { gear } = wornLook(slots, drawn);
+          for (const g of gear) add(g, anim);
+          // a beast race's body under a helm (forgeLayers.js beastBodyOf)
+          if (gear.some((g) => g.startsWith('helm_'))) for (const b of ['body_khajiit_helmed', 'body_argonian_helmed']) add(b, anim);
+        }
         for (const p of POSE_PROPS[pose] ?? []) add(`prop_${p}`, anim);
         if (POSE_PLAYS[pose]) add(POSE_PLAYS[pose], anim);
         if (pose === stand) for (const h of o.held ?? []) add(h, anim);

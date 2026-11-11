@@ -41,14 +41,24 @@ export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${b
 /** The horse a rider sits (the forge's riding.py): a layer of its own, drawn in the mounted animations alone. */
 export const HORSE_LAYER = 'horse';
 
-/** The layers a look stacks in `anim`: the bare body (a beast race's own, `body_<race>`, where the body draws it), its
+/** A look's own bare body: a beast race's (`body_<race>`), and in a helm its own under one (`body_<race>_helmed`: no
+ *  Khajiit's ears, no Argonian's frills to stand out of it) once the body draws that; else the bare body.
+ *  @param {any} look @param {Record<string, string[]>} drawn the body's layers */
+export function beastBodyOf(look, drawn) {
+  if (!look.race || !drawn[`body_${look.race}`]) return 'body';
+  const helmed = `body_${look.race}_helmed`;
+  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ g) => g.startsWith('helm_')) ? helmed : `body_${look.race}`;
+}
+
+/** The layers a look stacks in `anim`: the bare body (a beast race's own, `beastBodyOf`, where the body draws it), its
  *  gear, its weapon (the bow in the bow's own frames: the look's `bow` where it names the one in hand and the body
  *  draws it, else the class's; a staff, the look's `staff` where it names one the body draws there, else the class's),
  *  the left fist's gun of a brace (`off`, forgeGuns.js), and the horse under it in a mounted animation - those its
  *  body draws in that animation. */
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
-  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  const want = beastBodyOf(look, drawn);
+  const own = drawn[want]?.includes(anim) ? want : 'body';
   return [own, ...look.gear, heldLayerOf(look, anim, looks), look.off, HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
 }
 

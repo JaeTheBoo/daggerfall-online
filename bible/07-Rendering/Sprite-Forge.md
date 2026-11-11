@@ -863,7 +863,9 @@ Khajiit and Argonians wear bodies of their own, each a layer drawn in place of t
 `body_argonian`; `tools/sprite-forge/beastfolk.py`, `--set beast`). A look's `race` picks it (`forgeLayers.js`
 `layersOf`). Each is the bare body with its own head, feet, claws and tail. The Khajiit has a cat's ears and a short
 muzzle. The Argonian has a long snout, frills swept back off its skull, and spines along its tail. Both stand
-digitigrade: the heel is raised to a hock and the weight is on the toes.
+digitigrade: the heel is raised to a hock and the weight is on the toes. Under a helm each wears a body of its own
+with nothing to stand out of it, no ears and no frills (`body_<race>_helmed`, `forgeLayers.js` `beastBodyOf`), once
+that body is drawn.
 
 The tail hangs from the small of the back. Each frame it turns with the hips and swings against their turn and with
 the stride, more toward its end. When the body falls it lies down with it. Each hide is graded onto Daggerfall's own
@@ -890,6 +892,9 @@ turned. The clips are Quaternius's Universal Animation Library (CC0).
 - **Parry** (3, `Sword_Block`): crouched into a guard with the blade across the body, the blow taken on it, risen.
 - **War cry** (4, `Yes`, mirrored so the weapon arm makes it): the weapon thrown up and shaken at the foe, and down.
 - **Breathing** (4, `Idle_Loop`): the weight shifting, the chest rising and falling, the weapon carried low.
+- **Thrust, chop and two-handed swing** (6 each, keyed in body space, `attacks.py`): the point drawn back and driven
+  out on a lunge; the weapon raised high over the head and brought straight down; a haft held in both fists, wound
+  back over the right shoulder and swept flat round through the front. Each edge leads its stroke.
 
 `mocap.py --bake` turns the frames `--pick` names into each joint's turn and the body's travel over the ground, in
 `tools/sprite-forge/specs/moves.json`. Only the turns are kept, never the clip; `--mirror` swaps a clip's sides. A
@@ -914,8 +919,10 @@ corpse prefab keep the classic picture. The class archive's load warms its own (
 the first body falls at once. Daggerfall has no death animation: its foes become a corpse picture where they stood.
 This is the owner's departure.
 
-In play, a forged foe breathes while it stands, gives a war cry the first time it moves on its target, and parries a
-blow of the player's that misses it (`src/characters/enemy/foeOwnMoves.js`). The war cry holds it still while it
+In play, a forged foe breathes while it stands, gives a war cry the first time it moves on its target, parries a
+blow of the player's that misses it, and swings every second blow with the forge's attack for its weapon: a blade
+thrusts, a haft chops, a long haft swings two-handed (`src/characters/enemy/foeOwnMoves.js`). The attack is laid over
+the class swing's own timing, so the blow lands as before. The war cry holds it still while it
 plays, through the same one-shot gate as the Seducer's transforms (`MobileUnit` `ownHolding`). A move stands in for
 the class records' frames only where the studio draws the foe's own moves and their pictures are loaded, and an
 attack, a hurt or a cast cuts it. Daggerfall Unity's foes have none of these. This is the owner's departure.
