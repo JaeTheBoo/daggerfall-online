@@ -15397,15 +15397,30 @@
     "gauntlets_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "gauntlets_daedric": [
      "walk",
@@ -30233,12 +30248,7 @@
   },
   "478": {
    "body": "male",
-   "dyes": {
-    "priest_robes_drape": 4
-   },
-   "gear": [
-    "priest_robes_drape"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -31307,14 +31317,14 @@
   "480": {
    "body": "male",
    "dyes": {
-    "casual_cloak_plated": 3,
     "casual_pants": 5,
+    "cuirass_leather": 16,
     "short_tunic": 9,
     "short_tunic_plated": 9,
     "tall_boots": 3
    },
    "gear": [
-    "casual_cloak_plated",
+    "cuirass_leather",
     "short_tunic",
     "short_tunic_plated",
     "casual_pants",
@@ -32388,11 +32398,13 @@
   "482": {
    "body": "male",
    "dyes": {
+    "cuirass_leather": 16,
     "short_tunic": 5,
     "short_tunic_plated": 5,
     "tall_boots": 3
    },
    "gear": [
+    "cuirass_leather",
     "short_tunic",
     "short_tunic_plated",
     "tall_boots"
