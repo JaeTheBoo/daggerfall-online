@@ -1,4 +1,5 @@
 {
+ "anticlere_surcoat_plated_attack_axe": {"key":"238e5af57e62c98b449c6a6d","cell":[[165,145],[82,141]]},
  "body_attack_axe": {"key":"c777b17df16430d0a5cdde6d","cell":[[165,145],[82,141]]},
  "body_attack_staff": {"key":"a47ed08efd6ca94632b6ba5d","cell":[[159,162],[79,157]]},
  "body_attack_sword": {"key":"cb8c1acd1be96b86f99104b6","cell":[[167,140],[83,134]]},
@@ -42,5 +43,17 @@
  "body_thrust": {"key":"395e05cb0aac5ce9eb363ac1","cell":[[87,113],[43,109]]},
  "body_walk": {"key":"24835963e3963d298907416d","cell":[[125,120],[62,115]]},
  "body_walk_staff": {"key":"c93db4d11096c02228a72a71","cell":[[109,154],[54,148]]},
- "body_warcry": {"key":"0666a2ca2f75f981d2d4e548","cell":[[165,154],[82,151]]}
+ "body_warcry": {"key":"0666a2ca2f75f981d2d4e548","cell":[[165,154],[82,151]]},
+ "casual_cloak_drape_attack_axe": {"key":"1079aae9d95fa0610b4a7f46","cell":[[165,145],[82,141]]},
+ "casual_cloak_short_skirted_attack_axe": {"key":"d27e08eab83bcbcb42073083","cell":[[165,145],[82,141]]},
+ "casual_dress_drape_attack_axe": {"key":"af129073c60c70e5bc392341","cell":[[165,146],[82,141]]},
+ "dwynnen_surcoat_drape_attack_axe": {"key":"d3fe8f1531ade6695c535f9c","cell":[[165,145],[82,141]]},
+ "eodoric_plated_attack_axe": {"key":"b0f34b94a4c8257d2bebc011","cell":[[165,145],[82,141]]},
+ "fancy_armbands_attack_axe": {"key":"af4cacd5dd42c9508459688b","cell":[[165,145],[82,141]]},
+ "priest_robes_drape_attack_axe": {"key":"dc9a9a25176735786e86fbc9","cell":[[165,145],[82,141]]},
+ "priestess_robes_attack_axe": {"key":"da9c892ec15180836661003f","cell":[[165,145],[82,141]]},
+ "shirt_short_v_attack_axe": {"key":"96bc377d7d3a67c173a53f7f","cell":[[165,145],[82,141]]},
+ "shoes_attack_axe": {"key":"492f9065fd7fa9d96cb80a6e","cell":[[165,145],[82,141]]},
+ "short_tunic_attack_axe": {"key":"fd34147c6af7fcda0fd76f82","cell":[[165,145],[82,141]]},
+ "vest_attack_axe": {"key":"b95ac029c45799f1fa8b7b82","cell":[[165,145],[82,141]]}
 }

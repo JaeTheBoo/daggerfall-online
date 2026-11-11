@@ -42,5 +42,21 @@
  "body_thrust": {"key":"20d274d3da2234fe717ed454","cell":[[89,113],[44,109]]},
  "body_walk": {"key":"dbcc302f620b66e2284b2ea3","cell":[[141,115],[70,112]]},
  "body_walk_staff": {"key":"2f680ff64391da9958d723b0","cell":[[111,154],[55,145]]},
- "body_warcry": {"key":"716cd867b0ea457d84c3a3f5","cell":[[165,154],[82,151]]}
+ "body_warcry": {"key":"716cd867b0ea457d84c3a3f5","cell":[[165,154],[82,151]]},
+ "boots_laced_attack_axe": {"key":"70271546ea8742d3cdd17af3","cell":[[161,148],[80,144]]},
+ "casual_cloak_plated_attack_axe": {"key":"12c6f7a1d0175de26514e5ed","cell":[[161,147],[80,144]]},
+ "casual_cloak_short_plated_skirted_attack_axe": {"key":"02f726228fbe2bd936f63f78","cell":[[161,147],[80,144]]},
+ "casual_dress_drape_attack_axe": {"key":"9ccaed1311ae42e7a29d6d10","cell":[[161,149],[80,144]]},
+ "casual_pants_attack_axe": {"key":"2ac8f2c5fa5cfcba0dc630b6","cell":[[161,147],[80,144]]},
+ "formal_brassiere_attack_axe": {"key":"66efc48c238953d32c30ef06","cell":[[161,147],[80,144]]},
+ "kimono_attack_axe": {"key":"6a0fd76cdafaaa45ced89480","cell":[[161,147],[80,144]]},
+ "loincloth_long_drape_attack_axe": {"key":"e4741e0ddc13930724804942","cell":[[161,147],[80,144]]},
+ "plain_robes_attack_axe": {"key":"4218d714fdb05ee66c4307f8","cell":[[161,147],[80,144]]},
+ "priest_robes_drape_attack_axe": {"key":"dcf57fc7b7ec2f22630505f2","cell":[[161,147],[80,144]]},
+ "short_skirt_plated_attack_axe": {"key":"ca4f3ed24dab457333b6bbd9","cell":[[161,147],[80,144]]},
+ "short_tunic_attack_axe": {"key":"e72b6dc3c8b8d18924d1364f","cell":[[161,147],[80,144]]},
+ "short_tunic_plated_attack_axe": {"key":"46e1e7d19aff923b31876484","cell":[[161,147],[80,144]]},
+ "tall_boots_attack_axe": {"key":"f5140c8fb88a187b8d82aba6","cell":[[161,148],[80,144]]},
+ "toga_attack_axe": {"key":"2c75dcdae63fdba8a3d5e307","cell":[[161,147],[80,144]]},
+ "vest_attack_axe": {"key":"47583778d9f1a36e789491c8","cell":[[161,147],[80,144]]}
 }
