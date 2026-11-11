@@ -101,8 +101,8 @@ def depth_map(eye, pose, part, record, ids):
     if not on.any():
         return out
     ys, xs = np.nonzero(on)
-    ray = np.stack([(xs + 0.5 - fpstage.CX) / S['focal'], np.ones(len(xs)),
-                    -(ys + 0.5 - fpstage.CY) / (S['focal'] * S['aspect'])], axis=1)
+    ray = np.stack([(xs + 0.5 - fpstage.OX - fpstage.CX) / S['focal'], np.ones(len(xs)),
+                    -(ys + 0.5 - fpstage.OY - fpstage.CY) / (S['focal'] * S['aspect'])], axis=1)
     k = t[tri[on]]
     a, b, c3 = P[k[:, 0]], P[k[:, 1]], P[k[:, 2]]
     n = np.cross(b - a, c3 - a)
@@ -145,6 +145,7 @@ def layers(eye, spec, which, records=None, weapon='dagger'):
             out[r] = [(fpforge.flipped(p, rec), fpforge.flipped(z, rec)) for p, z in of(rec['mirror'])]
             return out[r]
         frames = []
+        fpforge.aim(spec, r)
         for f in range(rec['frames']):
             pose, part = fpforge.FIT[f'{r}:{f}'], fpforge.part_of(spec, rec)
             scr = eye.screen(pose, part, only=only, record=r, solid=own)
@@ -165,12 +166,12 @@ def write(spec, screens, out_dir, stem, records=None):
             continue
         rec = spec['records'][r]
         for f, (scr, depth) in enumerate(frames):
-            pic = fpstage.crop(scr, fpforge.out_rect(rec))
-            z = depth_picture(pic, fpstage.crop(depth[..., None], fpforge.out_rect(rec))[..., 0])
+            pic = fpforge.cut(scr, fpforge.out_rect(rec))
+            z = depth_picture(pic, fpforge.cut(depth[..., None], fpforge.out_rect(rec))[..., 0])
             name = f"{spec['archive']}_{r}-{f}_{stem}"
-            at = fpforge.place_of(spec, rec)
-            stage.write_png(os.path.join(out_dir, f'{name}.png'), pic, at)
-            stage.write_png(os.path.join(out_dir, f'{name}_z.png'), z, at)
+            at = fpforge.marks(spec, rec)
+            stage.write_png(os.path.join(out_dir, f'{name}.png'), pic, **at)
+            stage.write_png(os.path.join(out_dir, f'{name}_z.png'), z, **at)
             n += 1
     return n
 

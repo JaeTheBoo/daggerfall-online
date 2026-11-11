@@ -343,13 +343,13 @@ def frame_name(name):
     return f'{stem[:-len(SUFFIX)]}{ext}' if stem.endswith(SUFFIX) else name
 
 
-def save(path, pic):
-    """Write a frame's map where the frame would be written, under the map's name. Wherever it shows no metal it holds
-    255 in every channel."""
+def save(path, pic, offset=None, box=None):
+    """Write a frame's map where the frame would be written, under the map's name, with its frame's place and box.
+    Wherever it shows no metal it holds 255 in every channel."""
     import stage
     pic = pic.copy()
     pic[pic[..., 3] == 0, :3] = 255
-    stage.write_png(os.path.join(os.path.dirname(path), wear_name(os.path.basename(path))), pic)
+    stage.write_png(os.path.join(os.path.dirname(path), wear_name(os.path.basename(path))), pic, offset, box)
 
 
 def move(work, out, tag):
@@ -374,9 +374,10 @@ def layer(eye, spec, mats, out, stem, records=None):
     for r, frames in sorted(fpforge.screens(eye, spec, records, draw).items()):
         if records is not None and r not in records:
             continue
+        rec = spec['records'][r]
         for f, scr in enumerate(frames):
-            pic = fpstage.crop(scr, fpforge.out_rect(spec['records'][r]))
-            save(os.path.join(out, f"{spec['archive']}_{r}-{f}_{stem}.png"), pic)
+            pic = fpforge.cut(scr, fpforge.out_rect(rec))
+            save(os.path.join(out, f"{spec['archive']}_{r}-{f}_{stem}.png"), pic, **fpforge.marks(spec, rec))
             n += 1
     return n
 

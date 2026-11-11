@@ -63,8 +63,9 @@ def left_name(name):
     return f'{stem}_{SUFFIX}{ext}'
 
 
-def render(spec, out, sets, samples, shared=True):
-    """The spec's frames under the mirrored light into `out`: the shared ones and each of `sets`."""
+def render(spec, out, sets, samples, shared=True, records=''):
+    """The spec's frames under the mirrored light into `out`: the shared ones and each of `sets` (of `records` alone,
+    where given)."""
     import json
     import fparmour
     import fpforge
@@ -75,16 +76,16 @@ def render(spec, out, sets, samples, shared=True):
     load = mirror_light()
     try:
         if shared:
-            sys.argv = ['fpforge.py', '--spec', spec, '--out', work, '--samples', str(samples)]
+            sys.argv = ['fpforge.py', '--spec', spec, '--out', work, '--samples', str(samples), '--records', records]
             fpforge.main()
         if sets:
             if kind == 'metals':
                 sys.argv = ['fpmetals.py', '--weapon', weapon, '--out', work, '--metals', ','.join(sets),
-                            '--samples', str(samples)]
+                            '--samples', str(samples), '--records', records]
                 fpmetals.main()
             else:
                 sys.argv = ['fparmour.py', '--spec', spec, '--out', work, '--materials', ','.join(sets),
-                            '--samples', str(samples)]
+                            '--samples', str(samples), '--records', records]
                 fparmour.main()
     finally:
         fpstage.load_light = load
@@ -100,12 +101,13 @@ def main():
     ap.add_argument('--sets', default=None, help='the metals or armour sets (default: all of the weapon\'s)')
     ap.add_argument('--no-shared', action='store_true', help='skip the frames every metal shares')
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--records', default='', help='these records alone (all by default)')
     args = ap.parse_args()
     import json
     weapon = json.load(open(args.spec))['weapon']
     sets = WEAPONS[weapon][1] if args.sets is None else tuple(s for s in args.sets.split(',') if s)
     os.makedirs(args.out, exist_ok=True)
-    render(args.spec, args.out, sets, args.samples, shared=not args.no_shared)
+    render(args.spec, args.out, sets, args.samples, shared=not args.no_shared, records=args.records)
 
 
 if __name__ == '__main__':

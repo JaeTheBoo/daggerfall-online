@@ -12,6 +12,12 @@ import numpy as np
 
 W, H = 320, 200
 CX, CY = W / 2, H / 2
+# The canvas the eye renders: the screen, and room past its top and sides (`bleed`) for a frame the Weapon Widget moves
+# at rest, so the weapon runs on past the screen's edge instead of ending there. The screen's top left is (OX, OY) on
+# it, RW x RH its size; with no room it is the screen itself.
+OX = OY = 0
+RW, RH = W, H
+FOCAL = None   # the eye's focal length in pixels, once `setup` has made the camera
 NEAR = 0.02   # metres: nearer than this nothing is drawn
 # Daggerfall lit its first-person weapons from the eye: the near end of a blade almost white, its point fallen dark, one
 # bevel brighter than the other. So the light is a lamp by the eye: its place in camera space (metres) and its power
@@ -91,11 +97,36 @@ def view(size=None):
     global W, H, CX, CY
     W, H = (320, 200) if size is None else (int(size[0]), int(size[1]))
     CX, CY = W / 2, H / 2
+    bleed()
+
+
+def bleed(left=0, top=0, right=0):
+    """Render the screen with `left`, `top` and `right` pixels of room past it (none below: the game never lifts a
+    frame off the screen's foot). The camera widens and shifts so the screen's pixels stay where they were."""
+    global OX, OY, RW, RH
+    OX, OY, RW, RH = int(left), int(top), W + int(left) + int(right), H + int(top)
+    _aim()
+
+
+def _aim():
+    """The camera over the canvas: its lens from the eye's focal length across the canvas's width, shifted so the
+    eye's middle lands on the screen's middle (Blender's shift is a share of the width under a horizontal fit)."""
+    if FOCAL is None:
+        return
+    import bpy
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = RW, RH
+    cam = sc.camera.data
+    cam.lens = FOCAL * 36.0 / RW
+    cam.shift_x = -((OX + CX) - RW / 2) / RW
+    cam.shift_y = ((OY + CY) - RH / 2) / RW
 
 
 def raster(u, v, depth, tris, w=None, h=None):
     """Each pixel the index of the nearest triangle over its centre (-1 none), as Cycles samples a pixel at one point.
     A triangle of any size: every pixel centre in its box is tested. A triangle reaching nearer than NEAR is left out."""
+    if w is None and h is None:   # the canvas the eye renders: the screen's points laid where it sits on it
+        w, h, u, v = RW, RH, u + OX, v + OY
     w, h = W if w is None else w, H if h is None else h
     index = np.nonzero(depth[tris].min(axis=1) > NEAR)[0]
     tris = tris[index]
@@ -183,8 +214,12 @@ def occlusion(v, tris, rays=24, reach=0.06, seed=3):
 
 
 def crop(screen, rect):
-    """A record's canvas cut from a whole screen: `rect` is [x, y, width, height] on it."""
+    """A record's canvas cut from a whole screen: `rect` is [x, y, width, height] on it, and on the canvas the eye
+    renders (`bleed`) where the screen sits on it."""
     x, y, cw, ch = rect
+    if screen.shape[:2] == (RH, RW):
+        x, y = x + OX, y + OY
+    assert x >= 0 and y >= 0 and x + cw <= screen.shape[1] and y + ch <= screen.shape[0], f'{rect} past the canvas'
     return screen[y:y + ch, x:x + cw]
 
 
@@ -215,12 +250,15 @@ def setup(S, samples=64):
     cam_data.sensor_fit = 'HORIZONTAL'
     cam_data.sensor_width = 36.0
     cam_data.lens = S['focal'] * 36.0 / W
+    global FOCAL
+    FOCAL = S['focal']
     cam_data.clip_start = NEAR
     cam_data.clip_end = 100.0
     cam = bpy.data.objects.new('eye', cam_data)
     sc.collection.objects.link(cam)
     cam.rotation_euler = (math.pi / 2, 0, 0)   # looking along +Y, +Z up
     sc.camera = cam
+    _aim()
     ld = bpy.data.lights.new('lamp', 'POINT')
     ld.shadow_soft_size = 0.0
     sc.collection.objects.link(bpy.data.objects.new('lamp', ld))

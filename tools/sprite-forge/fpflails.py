@@ -127,7 +127,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for metal in [m for m in args.metals.split(',') if m]:
         work = tempfile.mkdtemp(prefix=f'fpflail-{metal}-')
-        (base, before), load, classes = wield(metal)
+        held, load, classes = wield(metal)
         try:
             sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
                         *(['--records', args.records] if args.records else []),
@@ -135,7 +135,8 @@ def main():
             fpforge.main()
         finally:
             fpstage.set_lights = fpmetals.SET_LIGHTS
-            fpmodel.WEAPONS['flail'], fpmodel.palette, fpforge.load = base, before, load
+            fpmetals.unwield('flail', held)
+            fpforge.load = load
             fpforge.CLASSES.clear()
             fpforge.CLASSES.update(classes)
         fpwear.move(work, args.out, metal)
