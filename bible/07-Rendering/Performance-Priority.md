@@ -95,7 +95,9 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - The shadow pass remembers a mesh's copies by place (`src/render/shadowPass.js`).
 - A streamed pixel's collider buckets are filed by place; a boat's are asked only where she stands
   (`src/player/collider.js`).
-- The cover index is typed columns, not sets (`src/ai/cover.js`).
+- The cover index is typed columns, not sets (`src/ai/cover.js`). A pixel's build lets its own list of the flat groups'
+  cover records go once they are filed: a function the pixel keeps closes over the build, so the list would live as
+  long as the pixel (`src/scenes/pixelBuild.js`, `test/scenes/coverletgo.test.js`).
 - The trading windows draw only the rows on screen (`src/ui/virtualRows.js`).
 - Every pixel, place, window and session lets go of what it held when it ends; a long-lived cache is measured before
   a bound is set on it.

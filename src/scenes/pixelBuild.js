@@ -1397,6 +1397,10 @@ export function createPixelBuild(host) {
       if (i) await breather.breathe();
       collider.cover.add(key, coverItems.slice(i, i + COVER_SLICE), coverT);
     }
+    // The index holds a proxy as columns and a body by itself, and `coverT` keeps this build's variables alive for as
+    // long as the pixel stands: the flat groups' records are let go here, or every tree's two would stay with it. The
+    // records after them are kept, for a season's re-skin files them again.
+    coverItems.fill(null, 0, groupCover);
 
     // AUDIT 26 (F019): the pixel's street StaticNPCs - identity inputs
     // + the billboard extent the activation ray needs, resolved the
