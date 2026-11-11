@@ -236,48 +236,28 @@ export function spendPellet(items) {
   return false;
 }
 
-/** The art: our own PNGs, through the same vendor-texture door the
- *  survival mod's icons come in by. Record 0 of each archive.
- *
- *  ONE SPRITE, TWO JOBS (characters/paperdoll/paperdollArt.js): the paperdoll
- *  layer and the inventory icon are the same record, which is why
- *  gun-paperdoll.png carries the hand gap and why the icon has a notch
- *  in it - it is a doll layer being shown in a list. */
-/**
- * WHERE IT HANGS ON THE PAPER DOLL (FIELD-GUN4).
- *
- * A classic weapon record carries its own offset inside its CIF, and
- * the doll blits it at `offset - paperDollOrigin`. Our sprite is a
- * PNG and has no such field, so the number is declared here - the one
- * place that knows the sprite is 68x42 and where its grip sits in it.
- *
- * The doll's panel is 110x184 with its origin at (200, 8), so these
- * are panel coordinates plus that origin. The gun hangs muzzle-down
- * across the body's right side (the viewer's left, which is where the
- * doll's right hand is), low enough that the grip meets the hand and
- * the barrel runs past the hip.
- *
- * MAC'S EYE IS THE GATE ON THIS ONE. It is a placement, not a law -
- * there is no DFU number to be right or wrong against - so it is one
- * constant, named, for him to move.
- *
- * FIELD-GUN9: and he moved it. The first guess hung the grip three
- * pixels below the hand ("close, really close, but not quite"), so
- * the sprite rises by that much. `y` is the only number that changed
- * and the panel origin stays written out beside it, because
- * `8 + 93` says "93 down the panel" where `101` says nothing.
- */
-export const PAPERDOLL_OFFSET = Object.freeze({ x: 200 + 8, y: 8 + 93 });
+/** The art: our own PNGs, through the same vendor-texture door the survival mod's icons come in by. Record 0 of each
+ *  archive. The doll's picture is the forge's render of the gun (tools/sprite-forge/gunpics.py), snapped to the
+ *  player's palette as it is decoded (`look`), its fist's gap cut across the grip. */
+
+/** Where the doll's fists close, panel pixels: the gap a classic one-handed weapon's doll record leaves for the fist
+ *  (TEXTURE.234). The doll's panel is 110x184, its origin on the screen at (200, 8). */
+export const DOLL_FISTS = Object.freeze({ right: Object.freeze({ x: 27, y: 96 }), left: Object.freeze({ x: 69, y: 95 }) });
+/** Where a doll picture lays its fist on the doll: its top left, on the screen, so the picture's fist (`grip`, its
+ *  pixels, gunpics.py's print) lands on `fist` (panel pixels). @param {{x: number, y: number}} fist
+ *  @param {{x: number, y: number}} grip */
+export const dollOffset = (fist, grip) => Object.freeze({ x: 200 + Math.round(fist.x - grip.x), y: 8 + Math.round(fist.y - grip.y) });
+/** The Thunderlock's doll picture's fist: the middle of the gap across its grip. It hangs from the right fist, its
+ *  muzzle down across the body as the doll's long sword does. */
+export const THUNDERLOCK_DOLL_GRIP = Object.freeze({ x: 24.3, y: 22.91 });
+/** Where it hangs on the paper doll: a PNG has no offset of its own, as a classic record's CIF has. */
+export const PAPERDOLL_OFFSET = dollOffset(DOLL_FISTS.right, THUNDERLOCK_DOLL_GRIP);
 
 /**
- * THUNDERLOCK-ART (2026-10-07, Mac: "The thunderlock/ammo also doesnt recieve proper artwork in slots like the hotbar or
- * inventory"): THE GUN'S PICTURES, BY JOB. Record 0 is the doll layer - the fist's gap cut out of its grip, which is
- * right on the doll and wrong in a list, where it read as a gun with a hole in it. Record 1 is the WHOLE gun - the
- * owner's own list picture (THUNDERLOCK-ART2; once the doll layer's gap healed) trimmed by tools/gunIcons.mjs - and every
- * list asks it (registerOwnItemImage, below).
- * A Gilded piece (systems/gilded.js, the Hourlock) wears the same two in gold leaf: 2 on the doll, 3 in a list. The
- * pellet keeps its one picture, Mac's 12px ball (FIELD-GUN18's size) - its slots drew initials for the dye's reason
- * (textureReplacement.js standInDye), never the picture's.
+ * THE GUN'S PICTURES, BY JOB, each the forge's render of its model (tools/sprite-forge/gunpics.py). Record 0 is the doll
+ * layer, the fist's gap cut out of its grip: right on the doll, wrong in a list. Record 1 is the WHOLE gun on a
+ * diagonal, and every list asks it (registerOwnItemImage, below). A Gilded piece (systems/gilded.js, the Hourlock) wears
+ * the same two in gold leaf: 2 on the doll, 3 in a list. The pellet keeps its one picture, a 12px ball.
  */
 export const ART_RECORDS = Object.freeze({ doll: 0, icon: 1, gildedDoll: 2, gildedIcon: 3 });
 export const ICON_FILES = Object.freeze([
@@ -285,18 +265,20 @@ export const ICON_FILES = Object.freeze([
     archive: ART.weaponArchive,
     record: ART_RECORDS.doll,
     frame: 0,
-    file: 'gun-paperdoll.png',
+    file: 'thunderlock-doll.png',
     offset: PAPERDOLL_OFFSET,
+    look: true,
   },
-  { archive: ART.weaponArchive, record: ART_RECORDS.icon, frame: 0, file: 'gun-icon.png' },
+  { archive: ART.weaponArchive, record: ART_RECORDS.icon, frame: 0, file: 'thunderlock-list.png' },
   {
     archive: ART.weaponArchive,
     record: ART_RECORDS.gildedDoll,
     frame: 0,
-    file: 'gun-paperdoll-gilded.png',
+    file: 'thunderlock-doll-gilded.png',
     offset: PAPERDOLL_OFFSET,
+    look: true,
   },
-  { archive: ART.weaponArchive, record: ART_RECORDS.gildedIcon, frame: 0, file: 'gun-icon-gilded.png' },
+  { archive: ART.weaponArchive, record: ART_RECORDS.gildedIcon, frame: 0, file: 'thunderlock-list-gilded.png' },
   { archive: ART.ammoArchive, record: 0, frame: 0, file: 'gun-ammo.png' },
 ]);
 /** Which of them an item wears, for a job: the doll layer on the doll, the whole gun in a list - gold for a Gilded
@@ -347,13 +329,14 @@ export function installThunderlockIcons({ fetchBytes = null } = {}) {
   // Every vendored archive's stand-in is held to the same, and textureReplacement.js:"IT MUST ANSWER" says why in
   // the comment right above the function.
   return addVendorTextures(
-    ICON_FILES.map(({ archive, record, frame, file, offset }) => ({
+    ICON_FILES.map(({ archive, record, frame, file, offset, look }) => ({
       archive,
       record,
       frame,
       fileName: file,
       standIn: true,
       offset,
+      look,
       load: () => load(file),
     })),
   );

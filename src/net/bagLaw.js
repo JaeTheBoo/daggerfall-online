@@ -53,8 +53,8 @@ export const BAG_KG_LIMIT = 300;
  *  500 gold at a middling shop, 456 to 550 by its quality (C#'s integer division), before the region and the haggle -
  *  "like 500g". */
 export const BAG_BASE_PRICE = 250;
-/** Its row, in the port's template columns (systems/professions/profTemplates.js registers it): DFU's own Backpack picture
- *  (ItemTemplates 89: TEXTURE.205 record 44 - law 6, the picture is DFU's own), weightless as the Small Cart is
+/** Its row, in the port's template columns (systems/professions/profTemplates.js registers it): a picture of its own
+ *  (systems/itemArt/itemArtTable.js; the row names DFU's Backpack, ItemTemplates 89), weightless as the Small Cart is
  *  (`hasNoEncumbrance`, template 93), one to a slot. Rarity 10: no shelf rolls it - a General Store shelves it by name
  *  (shopStock.js), online only. */
 export const BAG_ROW = Object.freeze({

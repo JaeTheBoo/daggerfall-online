@@ -9355,8 +9355,8 @@
   "by": "claude-in-session"
  },
  "coll.fish.how": {
-  "en": "9dd5a0e534af",
-  "tr": "49ca942480ea",
+  "en": "0917431aa3bb",
+  "tr": "10f702afef73",
   "by": "claude-in-session"
  },
  "coll.fish.none": {
@@ -9909,6 +9909,11 @@
   "tr": "54a0acd11983",
   "by": "claude-in-session"
  },
+ "coll.part.songs": {
+  "en": "e1404b4267e4",
+  "tr": "2a667656f7f3",
+  "by": "claude-in-session"
+ },
  "coll.part.titles": {
   "en": "a116f7255e19",
   "tr": "4db321227e49",
@@ -9927,6 +9932,31 @@
  "coll.season.on": {
   "en": "20219242b724",
   "tr": "1dd4b6e534ee",
+  "by": "claude-in-session"
+ },
+ "coll.songs.head": {
+  "en": "e5217470ea60",
+  "tr": "185bfcff33cc",
+  "by": "claude-in-session"
+ },
+ "coll.songs.how": {
+  "en": "50228cd0b73c",
+  "tr": "3d52e4bd392b",
+  "by": "claude-in-session"
+ },
+ "coll.songs.none": {
+  "en": "b9881ac7b986",
+  "tr": "664c40c0b06a",
+  "by": "claude-in-session"
+ },
+ "coll.songs.row": {
+  "en": "999dcc2b7438",
+  "tr": "c6b2ce4f7b56",
+  "by": "claude-in-session"
+ },
+ "coll.songs.starter": {
+  "en": "d6c3a481ed5b",
+  "tr": "6d630eb41013",
   "by": "claude-in-session"
  },
  "coll.src.abyss": {
@@ -10152,6 +10182,11 @@
  "combat.leadRightHand": {
   "en": "40a5921dea29",
   "tr": "185733433276",
+  "by": "claude-in-session"
+ },
+ "combat.noBolts": {
+  "en": "49a07bade857",
+  "tr": "4d0b7568800f",
   "by": "claude-in-session"
  },
  "combat.noPellets": {
@@ -17024,6 +17059,51 @@
   "tr": "8c576ed5edd5",
   "by": "claude-in-session"
  },
+ "horse.touch.bondGrows": {
+  "en": "10531e8095ad",
+  "tr": "16dc27da58f6",
+  "by": "claude-in-session"
+ },
+ "horse.touch.leans": {
+  "en": "313286254f41",
+  "tr": "69b9b91b248a",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nickers": {
+  "en": "f69bf8a3212e",
+  "tr": "a4c1067c8362",
+  "by": "claude-in-session"
+ },
+ "horse.touch.notHere": {
+  "en": "70869a6e6f17",
+  "tr": "61dcc9e80279",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nuzzles": {
+  "en": "55b28ebc6ec3",
+  "tr": "9e8c03d12049",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowApple": {
+  "en": "3c457b9dd2cc",
+  "tr": "20b54a3dbfc6",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowOats": {
+  "en": "42554624ea1f",
+  "tr": "e302480c5877",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowPet": {
+  "en": "df26241195d7",
+  "tr": "5caf22b15b42",
+  "by": "claude-in-session"
+ },
+ "horse.touch.yourHorse": {
+  "en": "6a03c9353862",
+  "tr": "72a9feb3878f",
+  "by": "claude-in-session"
+ },
  "housing.door.accept": {
   "en": "262d97537c18",
   "tr": "af647aeed014",
@@ -17667,6 +17747,51 @@
  "instance.door.unavailable": {
   "en": "7ef00096d28e",
   "tr": "797e462615fd",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.flute": {
+  "en": "6311e3cfc3a9",
+  "tr": "6c7758c51f64",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.lute": {
+  "en": "cf106336f53d",
+  "tr": "5547a7f02150",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.recorder": {
+  "en": "5d8e6180365a",
+  "tr": "cb2022dcc66b",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.tambourine": {
+  "en": "80bd379a7145",
+  "tr": "b55416ce7efc",
+  "by": "claude-in-session"
+ },
+ "instruments.part.flute": {
+  "en": "f5854d682c2b",
+  "tr": "24425affd803",
+  "by": "claude-in-session"
+ },
+ "instruments.part.lute": {
+  "en": "7a8cb948dd6f",
+  "tr": "bc3f854602d8",
+  "by": "claude-in-session"
+ },
+ "instruments.part.recorder": {
+  "en": "114edfc04a1a",
+  "tr": "b05e7d0202e8",
+  "by": "claude-in-session"
+ },
+ "instruments.part.tambourine": {
+  "en": "2ec672741a69",
+  "tr": "dfdaeca9fa11",
+  "by": "claude-in-session"
+ },
+ "instruments.raised": {
+  "en": "e6740667f3b8",
+  "tr": "08ebadc003ae",
   "by": "claude-in-session"
  },
  "interior.setDown.buried": {
@@ -23702,6 +23827,36 @@
  "menu.video.backendVulkan": {
   "en": "96631601269e",
   "tr": "96631601269e",
+  "by": "claude-in-session"
+ },
+ "minstrel.ask": {
+  "en": "28a592ecf39d",
+  "tr": "ed41b819a49c",
+  "by": "claude-in-session"
+ },
+ "minstrel.bought": {
+  "en": "b677d5ad459e",
+  "tr": "25e737ca9327",
+  "by": "claude-in-session"
+ },
+ "minstrel.buy": {
+  "en": "a2154a213765",
+  "tr": "23b2695b1da1",
+  "by": "claude-in-session"
+ },
+ "minstrel.bye": {
+  "en": "7a314282a9ff",
+  "tr": "273e49ec6ca1",
+  "by": "claude-in-session"
+ },
+ "minstrel.noCoin": {
+  "en": "154fc337155d",
+  "tr": "c64b8b91b5c3",
+  "by": "claude-in-session"
+ },
+ "minstrel.talk": {
+  "en": "fba7e7c64360",
+  "tr": "5018344df2c7",
   "by": "claude-in-session"
  },
  "mods.ambientText.Enabled.description": {
@@ -32340,8 +32495,8 @@
   "by": "claude-in-session"
  },
  "prof.hall.src.haul": {
-  "en": "bb6ac5ab0b9d",
-  "tr": "2e0a38850feb",
+  "en": "f0c5e6316ff6",
+  "tr": "6d672319cf3e",
   "by": "claude-in-session"
  },
  "prof.hall.src.herb": {
@@ -32525,8 +32680,8 @@
   "by": "claude-in-session"
  },
  "prof.master.from.sea": {
-  "en": "2cd1997d1fdc",
-  "tr": "b3557590e337",
+  "en": "949b2ba66d8f",
+  "tr": "0795465f6723",
   "by": "claude-in-session"
  },
  "prof.master.go": {
@@ -33245,8 +33400,8 @@
   "by": "claude-in-session"
  },
  "prof.page.fire.sources": {
-  "en": "e66022046439",
-  "tr": "e4e1af9bd4a6",
+  "en": "ce78984df022",
+  "tr": "337bef76d040",
   "by": "claude-in-session"
  },
  "prof.page.fire.take": {
@@ -33365,8 +33520,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.cooking": {
-  "en": "3d394066c0d4",
-  "tr": "b06db29bb8f5",
+  "en": "959e40aba499",
+  "tr": "fc8993711867",
   "by": "claude-in-session"
  },
  "prof.page.how.enchanting": {
@@ -33375,8 +33530,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.fishing": {
-  "en": "cdf5342293d4",
-  "tr": "1c10d60542b7",
+  "en": "55a8f37f79f9",
+  "tr": "dee00c6d107c",
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
@@ -33505,8 +33660,8 @@
   "by": "claude-in-session"
  },
  "prof.page.jewel.sources": {
-  "en": "85599156f76e",
-  "tr": "814113e5d2bb",
+  "en": "93da7e7c192b",
+  "tr": "93f7e00616b9",
   "by": "claude-in-session"
  },
  "prof.page.jewel.stop": {
@@ -34005,8 +34160,8 @@
   "by": "claude-in-session"
  },
  "prof.page.stores.empty": {
-  "en": "6fcb0aeae853",
-  "tr": "9e148ca309d0",
+  "en": "72758bd0c1af",
+  "tr": "a3620edcff94",
   "by": "claude-in-session"
  },
  "prof.page.stores.emptyCarry": {
@@ -34370,8 +34525,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting1": {
-  "en": "ecc9559747d5",
-  "tr": "26b4c59c4919",
+  "en": "c062455f58c5",
+  "tr": "bb0897adc546",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting2": {
@@ -34480,8 +34635,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.fly": {
-  "en": "ab3ed9d99d8d",
-  "tr": "248df06fc54b",
+  "en": "01408af03bfc",
+  "tr": "bb9a5c92183e",
   "by": "claude-in-session"
  },
  "prof.reticle.fish.haul": {
@@ -34515,8 +34670,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.wind": {
-  "en": "6272a0a5b0ad",
-  "tr": "8da036463309",
+  "en": "0b1fe64144ed",
+  "tr": "b4813aa3c083",
   "by": "claude-in-session"
  },
  "prof.reticle.hold.hold": {
@@ -42597,6 +42752,166 @@
  "social.vault.rarity": {
   "en": "2eb0674c7553",
   "tr": "f07c1c06cf22",
+  "by": "claude-in-session"
+ },
+ "song.book.foot": {
+  "en": "45de4b52c82b",
+  "tr": "a2fd7dd2e0d4",
+  "by": "claude-in-session"
+ },
+ "song.book.join": {
+  "en": "3e77fcd495b9",
+  "tr": "14da2b56df66",
+  "by": "claude-in-session"
+ },
+ "song.book.title": {
+  "en": "262e210de603",
+  "tr": "6b3d2cd1c4ad",
+  "by": "claude-in-session"
+ },
+ "song.book.titlePage": {
+  "en": "dca592118341",
+  "tr": "d9213f100883",
+  "by": "claude-in-session"
+ },
+ "song.buff": {
+  "en": "eb817ac93612",
+  "tr": "726a4ee9fe83",
+  "by": "claude-in-session"
+ },
+ "song.buff.carry": {
+  "en": "a58af48fb4c1",
+  "tr": "d4fdcee7f9f6",
+  "by": "claude-in-session"
+ },
+ "song.buff.cold": {
+  "en": "1e2394f70677",
+  "tr": "67d84c2ded85",
+  "by": "claude-in-session"
+ },
+ "song.buff.dry": {
+  "en": "f9c9a2d5b69d",
+  "tr": "1a53946e609a",
+  "by": "claude-in-session"
+ },
+ "song.buff.fall": {
+  "en": "5885d2913aa4",
+  "tr": "69d025b19b07",
+  "by": "claude-in-session"
+ },
+ "song.buff.fatigue": {
+  "en": "9e913ca06215",
+  "tr": "c394b3e80537",
+  "by": "claude-in-session"
+ },
+ "song.buff.heat": {
+  "en": "7cf98ebf0894",
+  "tr": "fdc88ec88a67",
+  "by": "claude-in-session"
+ },
+ "song.buff.warmth": {
+  "en": "390d9759f79a",
+  "tr": "27f274e8101a",
+  "by": "claude-in-session"
+ },
+ "song.ended": {
+  "en": "f032f7806976",
+  "tr": "ce3b6a229f77",
+  "by": "claude-in-session"
+ },
+ "song.join.word": {
+  "en": "ce96f67abd47",
+  "tr": "2231443ebfd8",
+  "by": "claude-in-session"
+ },
+ "song.lane.playing": {
+  "en": "eaa42faceceb",
+  "tr": "eaa42faceceb",
+  "by": "claude-in-session"
+ },
+ "song.lane.soon": {
+  "en": "271e82671c03",
+  "tr": "9a98e6310f8c",
+  "by": "claude-in-session"
+ },
+ "song.sheet.found": {
+  "en": "8ee760431186",
+  "tr": "11bfc20e8310",
+  "by": "claude-in-session"
+ },
+ "song.sheet.item": {
+  "en": "f7e9d7e9ee59",
+  "tr": "82b617645a5e",
+  "by": "claude-in-session"
+ },
+ "song.sheet.known": {
+  "en": "54784a2751c4",
+  "tr": "edc103c737f8",
+  "by": "claude-in-session"
+ },
+ "song.sheet.learned": {
+  "en": "5215d1bd806c",
+  "tr": "be8a72db3de3",
+  "by": "claude-in-session"
+ },
+ "song.title.ashWind": {
+  "en": "32ba8fbd1ab3",
+  "tr": "ad4b305ce926",
+  "by": "claude-in-session"
+ },
+ "song.title.greenPact": {
+  "en": "c963b7a3f445",
+  "tr": "c0b90d725f4f",
+  "by": "claude-in-session"
+ },
+ "song.title.lanternWaltz": {
+  "en": "23a1c0996d8c",
+  "tr": "00ff97435123",
+  "by": "claude-in-session"
+ },
+ "song.title.longRoad": {
+  "en": "4498ee48fde8",
+  "tr": "76f1b35758b7",
+  "by": "claude-in-session"
+ },
+ "song.title.rubyRoad": {
+  "en": "f5f081054c06",
+  "tr": "e48e3753f20a",
+  "by": "claude-in-session"
+ },
+ "song.title.sentinelSands": {
+  "en": "25c997bda65e",
+  "tr": "4ae912167450",
+  "by": "claude-in-session"
+ },
+ "song.title.simpleAir": {
+  "en": "30c3528c64a1",
+  "tr": "64f68c69c321",
+  "by": "claude-in-session"
+ },
+ "song.title.throatNight": {
+  "en": "29bc2fed7517",
+  "tr": "79e23c0ce007",
+  "by": "claude-in-session"
+ },
+ "song.title.towerLight": {
+  "en": "b19b14f5473a",
+  "tr": "84fb1062ef27",
+  "by": "claude-in-session"
+ },
+ "song.title.twoMoons": {
+  "en": "f9f94db956b0",
+  "tr": "8d063a5e5c1e",
+  "by": "claude-in-session"
+ },
+ "song.title.underHist": {
+  "en": "73c74ecfd078",
+  "tr": "5f3b697be504",
+  "by": "claude-in-session"
+ },
+ "song.title.wayrestRose": {
+  "en": "c873c1009638",
+  "tr": "624fbe072e2b",
   "by": "claude-in-session"
  },
  "spellbook.effect.chance": {

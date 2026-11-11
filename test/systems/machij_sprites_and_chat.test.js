@@ -233,7 +233,7 @@ test('MAC-I: the switch, and every sprite in the seam wearing the tint', () => {
   assert.match(read('src/combat/fpsWeapon.js'), /renderer\.drawScreenQuad\(tex, \{ x, y, w, h \}, src, tint \?\? undefined\);/);
   // FIELD-GUN6: the rect is taken into a local first so the gun's kick can move it; the TINT still rides through untouched, which is what this pin is about
   assert.match(read('src/combat/weapon/weaponWidget.js'), /renderer\.drawScreenQuad\(tex, getWeaponRect\(\), w\.curAnimRect, tint \?\? undefined\);/);
-  assert.match(read('src/combat/fpsSpellCasting.js'), /renderer\.drawScreenQuad\(rec\.tex, right, RIGHT_HAND_UV, tint \?\? undefined\);/);
+  assert.match(read('src/combat/fpsSpellCasting.js'), /renderer\.drawScreenQuad\(tex, right, RIGHT_HAND_UV, tint \?\? undefined\);/);
   // the Morrowind arms are a LIT MESH and are not in this seam at all
   const seam = rig.slice(rig.indexOf('const fpTint ='), rig.indexOf('drawFpsWeapon('));
   assert.doesNotMatch(seam, /fpArm\.draw\(c, fpTint\)/, 'the 3D arms take the world’s light already');

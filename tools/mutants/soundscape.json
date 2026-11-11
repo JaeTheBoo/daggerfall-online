@@ -714,8 +714,8 @@
   {
     "name": "SOUNDSCAPE-HOST-the-score-ahead-of-the-gates",
     "file": "src/scenes/world.js",
-    "old": "if (!hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame()) musicDirector.update({",
-    "new": "if (!soundscape.scoreFrame() && !hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame()) musicDirector.update({",
+    "old": "if (!performanceFrame() && !hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame() && !songsHoldMusic()) musicDirector.update({",
+    "new": "if (!performanceFrame() && !soundscape.scoreFrame() && !hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !songsHoldMusic()) musicDirector.update({",
     "tests": [
       "test/scenes/soundscapehost.test.js"
     ]

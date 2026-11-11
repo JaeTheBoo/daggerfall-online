@@ -11,7 +11,8 @@ from town to town. Everything here is part of the `living-world` Features row an
 adventurers, sailors, pilgrims, couriers and pedlars (`TRAVELLER_JOBS`), towns send out carters to market (on the
 market town's market day), hunters into the wild, patrols, nobles with retainers and minstrels (`ROAD_JOBS`), and a
 fourth rank of more pedlars, pilgrims, couriers, hunters and divers (`WIDE_JOBS`). Each job has its own cycle, trip
-chance, range and pace. Travellers walk from 07:00 to 19:00 and camp or take an inn at night.
+chance, range and pace. Travellers walk from 07:00 to 19:00 and camp or take an inn at night. A minstrel busks at the
+market and plays a tavern's evening on its own instrument, and sells its songs' sheets (`06-Systems/Performances.md`).
 
 **The wagon train** (`wagons.js` `teamOf`). A merchant's caravan draws one wagon, two from a great house's town (36
 blocks or more); a noble's procession draws a baggage wagon; a pedlar or carter leads a pack horse. The wagon is model

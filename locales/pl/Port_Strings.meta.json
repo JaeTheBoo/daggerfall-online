@@ -5734,9 +5734,79 @@
   "tr": "c981cbfd362b",
   "by": "claude-in-session"
  },
+ "horse.touch.bondGrows": {
+  "en": "10531e8095ad",
+  "tr": "070f84ea59e3",
+  "by": "claude-in-session"
+ },
+ "horse.touch.leans": {
+  "en": "313286254f41",
+  "tr": "d925b4840697",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nickers": {
+  "en": "f69bf8a3212e",
+  "tr": "0c1f8c17e6aa",
+  "by": "claude-in-session"
+ },
+ "horse.touch.notHere": {
+  "en": "70869a6e6f17",
+  "tr": "104dc4eff547",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nuzzles": {
+  "en": "55b28ebc6ec3",
+  "tr": "88b7023ad1c7",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowApple": {
+  "en": "3c457b9dd2cc",
+  "tr": "075bfb43e0b8",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowOats": {
+  "en": "42554624ea1f",
+  "tr": "d6288554d61e",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowPet": {
+  "en": "df26241195d7",
+  "tr": "6c9ef7ef34e3",
+  "by": "claude-in-session"
+ },
+ "horse.touch.yourHorse": {
+  "en": "6a03c9353862",
+  "tr": "13ba65035276",
+  "by": "claude-in-session"
+ },
  "input.action.pvpFlag": {
   "en": "1452b34a6cd2",
   "tr": "24491e709c8e",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.flute": {
+  "en": "6311e3cfc3a9",
+  "tr": "5d9f898dd3e1",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.lute": {
+  "en": "cf106336f53d",
+  "tr": "836d1e1a906e",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.recorder": {
+  "en": "5d8e6180365a",
+  "tr": "85976e40419f",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.tambourine": {
+  "en": "80bd379a7145",
+  "tr": "c06618fe6eae",
+  "by": "claude-in-session"
+ },
+ "instruments.raised": {
+  "en": "e6740667f3b8",
+  "tr": "7635c861ef80",
   "by": "claude-in-session"
  },
  "interior.setDown.buried": {
@@ -12900,8 +12970,8 @@
   "by": "claude-in-session"
  },
  "prof.page.fire.sources": {
-  "en": "e66022046439",
-  "tr": "59af7e53fbdd",
+  "en": "ce78984df022",
+  "tr": "ea240e4cfb64",
   "by": "claude-in-session"
  },
  "prof.page.fire.take": {
@@ -12990,8 +13060,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.fishing": {
-  "en": "cdf5342293d4",
-  "tr": "fc64c56119a7",
+  "en": "55a8f37f79f9",
+  "tr": "17c577b45ebd",
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
@@ -13110,8 +13180,8 @@
   "by": "claude-in-session"
  },
  "prof.page.jewel.sources": {
-  "en": "85599156f76e",
-  "tr": "9adef5984137",
+  "en": "93da7e7c192b",
+  "tr": "a31012a6c6a7",
   "by": "claude-in-session"
  },
  "prof.page.jewel.stop": {

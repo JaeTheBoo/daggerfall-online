@@ -1,0 +1,137 @@
+[
+  {
+    "name": "FORGE-DOLL-any-folder-reads-a-set",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  const named = e?.dye != null && isForgeDollPath(path) && DOLL_SETS.includes(e.dye);",
+    "new": "  const named = e?.dye != null && DOLL_SETS.includes(e.dye);",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-the-set-asked-with-no-picture",
+    "file": "src/systems/studioArt/forgeDollAsk.js",
+    "old": "  return set && _held.has(`${archive}_${record}_${set}`) ? set : dye;",
+    "new": "  return set ? set : dye;",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-the-pack-asks-by-the-dye",
+    "file": "src/systems/item/itemTemplates.js",
+    "old": "  return { archive, record, dye: dollAsk(item, archive, record, itemDyeColor(item)), dyeTarget: itemDyeTarget(item) };",
+    "new": "  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-steps-from-the-bright-end",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "    const at = run[15 - ((data[i] * 16) >> 8)] * 3;",
+    "new": "    const at = run[(data[i] * 16) >> 8] * 3;",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-a-strap-dyed",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "    if (!data[i + 3] || data[i] !== data[i + 1] || data[i + 1] !== data[i + 2]) continue;",
+    "new": "    if (!data[i + 3]) continue;",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-no-tint-on-the-door",
+    "file": "src/systems/textureReplacement.js",
+    "old": "  if (entry.tint) picture = entry.tint(picture); // laid on before the snap: a forge doll's dye",
+    "new": "",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-the-weapons-dyed",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "&& e.map === 'Albedo' && (isArmourArchive(e.archive) || isClothingArchive(e.archive))",
+    "new": "&& e.map === 'Albedo'",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-the-place-not-read",
+    "file": "src/systems/textureReplacement.js",
+    "old": "    const at = pngOffset(bytes);",
+    "new": "    const at = null;",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-the-rect-not-handed-on",
+    "file": "src/systems/textureReplacement.js",
+    "old": "  if (own) return own.rect ?? null; // a placed picture's, once decoded (`placed`)",
+    "new": "  if (own) return null;",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-every-studio-picture-placed",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "    placed: isForgeDollPath(e.path),",
+    "new": "    placed: true,",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-the-place-read-unsigned",
+    "file": "src/formats/pngOffset.js",
+    "old": "{ x: chunk.view.getInt32(chunk.at), y: chunk.view.getInt32(chunk.at + 4) }",
+    "new": "{ x: chunk.view.getUint32(chunk.at), y: chunk.view.getUint32(chunk.at + 4) }",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-the-unit-ignored",
+    "file": "src/formats/pngOffset.js",
+    "old": "return chunk && chunk.bytes[chunk.at + 8] === 0 ? {",
+    "new": "return chunk && true ? {",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-clothing-on-the-armour-table",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "isClothingArchive(e.archive) ? DYE_TARGETS.Clothing : DYE_TARGETS.WeaponsAndArmor",
+    "new": "DYE_TARGETS.WeaponsAndArmor",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-clothing-one-dye-only",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "...dollDyeEntries(_worn).map(",
+    "new": "..._worn.map(",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-DOLL-clothing-a-dye-left-out",
+    "file": "src/systems/studioArt/forgeDollAsk.js",
+    "old": "'Aquamarine', 'Yellow', 'Green']",
+    "new": "'Aquamarine', 'Yellow']",
+    "tests": [
+      "test/systems/studioArt/forgedollask.test.js"
+    ]
+  }
+]

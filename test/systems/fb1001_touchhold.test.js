@@ -273,7 +273,7 @@ test('TOUCH-HOLD knife: the Skinning Knife\'s Use from the hotbar at a body star
     s.host.tick(0.001);
     assert.equal(s.meter?.state.kind, 'trace');
     assert.deepEqual([s.label, s.opts], ['', { byUse: true }], 'held by the Use: no key to name');
-    assert.equal(s.host.handTool(), KNIFE_HAND, 'the knife in the hand');
+    assert.deepEqual({ ...s.host.handTool(), state: 'Idle', frame: 0 }, { ...KNIFE_HAND, state: 'Idle', frame: 0 }, 'the knife in the hand');
     // the line, drawn by the look alone - nothing held
     const at0 = s.lookAt(bear);
     const pts = s.meter.state.points;

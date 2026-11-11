@@ -15,6 +15,7 @@ import {
 } from '../../characters/weapons.js'; // AUDIT 23 (items-5); AUDIT 68 S27-weightForMaterial-dup: ItemBuilder's value ladder and the Weapons enum, one home each; WEAPON-POOL: the one pool
 import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
 import { HAND_WRAPS_TEMPLATE } from '../../characters/handWrapsIds.js'; // HAND-WRAPS: minted cloth (a leaf)
+import { CROSSBOW_TEMPLATE, BOLT_TEMPLATE, crossbowMetal } from '../../characters/crossbowIds.js'; // a leaf
 import { WAGON_KINDS, wagonKindOf } from '../wagon/wagonKinds.js'; // WAGONS1: a wagon's picture is Mac's wagon of its kind (read at call time - wagonKinds.js reads this module's TRANSPORT_SMALL_CART)
 import TEMPLATES_JSON from '../../characters/itemTemplates.json' with { type: 'json' };
 import { playerArchiveFor, resolvePaperdollRecord } from '../../characters/paperdoll/paperdollArt.js'; // AUDIT 17f: SetRace, one home; NT3 (F006): the record law too
@@ -26,6 +27,8 @@ import {
   rriStoredWeight,
   rriCustomItemsForGroup,
 } from '../roleplayRealismItems/rriItems.js'; // RRI1: DFU's custom-item dispatch, asked first   // DW3: GetItemImage's `color = (int)item.dyeColor` (ItemHelper.cs:402) rides the image
+import { hasItemArt, itemArtAddress } from '../itemArt/itemArtTable.js';
+import { dollAsk } from '../studioArt/forgeDollAsk.js';
 
 export { GROUP_TEMPLATE_INDICES };
 
@@ -52,9 +55,17 @@ export const ITEM_TEMPLATES = Object.freeze(_rows);
 // same columns, marked `custom`; every reader that goes through
 // templateByIndex sees them and the frozen DFU table stays what it is.
 const _custom = new Map();
+/** A new item draws its own picture (systems/itemArt/itemArtTable.js), not the Daggerfall record its row borrowed: the
+ *  row's world picture is moved to its own address and the dye that told borrowed pictures apart is dropped. */
+function withOwnArt(row) {
+  if (!hasItemArt(row.index)) return row;
+  const { archive, record } = itemArtAddress(row.index);
+  return { ...row, worldTextureArchive: archive, worldTextureRecord: record, iconDye: undefined, kitDye: false };
+}
 export function registerCustomTemplates(rows) {
-  for (const t of rows ?? []) {
-    if (!Number.isFinite(t?.index) || t.index < ITEM_TEMPLATES.length) continue;
+  for (const row of rows ?? []) {
+    if (!Number.isFinite(row?.index) || row.index < ITEM_TEMPLATES.length) continue;
+    const t = withOwnArt(row);
     _custom.set(
       t.index,
       Object.freeze({
@@ -186,6 +197,8 @@ export function itemBaseValue(item, lookup = templateByIndex) {
 export function setItemFields(item) {
   const named = { ...item, name: item.name ?? templateByIndex(item.templateIndex)?.name };
   if (named.templateIndex === HAND_WRAPS_TEMPLATE) named.material = 0; // HAND-WRAPS: cloth, no metal (a shelf mints at a random one)
+  if (named.templateIndex === CROSSBOW_TEMPLATE) named.material = crossbowMetal(named.material); // its six metals
+  if (named.templateIndex === BOLT_TEMPLATE) named.material = 0; // ammunition takes no metal, as the arrow's arm writes
   // RRI1: a custom class's CurrentVariant setter runs ONCE at the mint
   // (ApplyArmorSettings -> SetVariant): the name's prefix, and for fur
   // the material folded to Leather with `message` 1. Marked, so a
@@ -513,11 +526,12 @@ export function inventoryItemImage(item, identity = undefined) {
   // first (:402) and asks the replacement door by it (:453, :458), so
   // an icon door that draws this must ask by it too. DYE-ICON: and the
   // swatch its classic arm dyes (:473-476), which that door changes.
-  // PROF2: a new material's picture is DFU's own, dyed by DFU's own law - its metal's DyeColor over the WeaponsAndArmor
-  // swatch (systems/professions/profTemplates.js `iconDye`), as an Ebony blade is told from an Iron one
+  // A row that draws a borrowed DFU picture is told apart by its metal's DyeColor over the WeaponsAndArmor swatch, as an
+  // Ebony blade is from an Iron one. A row with a picture of its own carries no dye (withOwnArt above).
   if (Number.isFinite(t.iconDye)) return { archive, record, dye: t.iconDye, dyeTarget: DYE_TARGETS.WeaponsAndArmor };
-  // PROF3: a Repair Kit's picture is the Warhammer's, dyed by the metal it mends (the item's `kitMetal`, profTemplates.js kitDye)
+  // The same for a kit on a borrowed picture: the dye of the metal it mends (the item's `kitMetal`)
   if (t.kitDye && Number.isFinite(_kitDye?.(item)))
     return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };
-  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };
+  // a leather or chain piece's forge picture is named for its set, as the doll asks it (forgeDollAsk.js)
+  return { archive, record, dye: dollAsk(item, archive, record, itemDyeColor(item)), dyeTarget: itemDyeTarget(item) };
 }

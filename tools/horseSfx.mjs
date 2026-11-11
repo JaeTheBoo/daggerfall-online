@@ -5,7 +5,7 @@
 // with the shared kit (tools/sfxSynth.mjs) and put through the one bake - tools/sndify.mjs, down to DAGGER.SND's own
 // 11025 Hz unsigned 8-bit mono - so a hoof in the grass sits beside Daggerfall's own clop. DAGGER.SND has one horse
 // voice (AnimalHorse, 99), the two clops on hard ground (HorseClop 97, HorseClop2 298) and the cart (104); it has no
-// snort, no breath, and no hoof on grass, in snow or in water - these fifteen.
+// snort, no breath, no hoof on grass, in snow or in water, and no nicker or chewing - these eighteen.
 //
 //   horse-snort-1/-3     a snort: a forceful breath out through the nostrils - a noise burst through the nose's two
 //                        bands (300 Hz body, 1.6 kHz hiss), fluttering at ~32 Hz as the false nostril shakes in it
@@ -14,6 +14,9 @@
 //   horse-breath-1/-3    a gallop's breath: one short hard exhale ("huh"), the effort's low grunt under it - a galloping
 //                        horse breathes once a stride, so these come in its rhythm (systems/horse/horseVoice.js)
 //   horse-spook          the alarm: a sharp snort and a harder one on its heels, higher and quicker in the flutter
+//   horse-nicker         a pet's answer: a low voice through the closed mouth in four soft breaths, ~120 Hz falling
+//   horse-bite           an apple's crack under the teeth: a bright burst and its splinters, the jaw's knock under it
+//   horse-chew           three grinding chews: the teeth meeting, a little crunch and a wet rub, the last ones softer
 //   horse-soft-slow/-fast  hooves on grass and earth: a dull thump (no ring - the ground takes it), the turf's swish and
 //                        a clod or two - on DAGGER.SND's own rhythm: the slow clop's four falls in 1.508 s, the fast
 //                        clop's ten in 2.606 s, each fall at the accent the classic clip gives it (measured off the
@@ -297,6 +300,68 @@ function breath(seed, { band = 520, hiss = 1500, len = 0.24 } = {}) {
   };
 }
 
+/** The nicker: a low, soft voice through the closed mouth in four short breaths ("huh-huh-huh-huh"), a pet's answer -
+ *  a voiced pulse train (~120 Hz, falling) through the nose's murmur, swelling and fading four times. */
+function nicker(seed, { len = 0.9, from = 125, to = 100, beats = 4 } = {}) {
+  return () => {
+    const rand = rng(seed);
+    const out = buf(len + 0.05);
+    const beat = (u) => Math.pow(Math.max(0, Math.sin(Math.PI * ((u * beats) % 1))), 1.5) * (1 - 0.35 * u);
+    mix(
+      out,
+      groan(rand, len, {
+        rate: (u) => from + (to - from) * u,
+        jitter: 0.06,
+        bands: [
+          [180, 2, 1],
+          [420, 2.5, 0.7],
+          [900, 2, 0.32],
+          [2000, 2, 0.08],
+        ],
+        env: beat,
+        noiseGain: 0.3,
+      }),
+      0,
+      1,
+    );
+    return softClip(out, 1.2);
+  };
+}
+
+/** The bite: an apple's crisp crack under the teeth - a bright burst and its splinters, the jaw's low knock under it. */
+function bite(seed) {
+  return () => {
+    const rand = rng(seed);
+    const out = buf(0.3);
+    const crack = biquad(noise(seconds(0.06), rand), { type: 'bandpass', f0: 2600, q: 0.8 });
+    envelope(crack, (i) => attack(i, 0.3) * decay(i, 0.022));
+    mix(out, unit(crack), 0.006, 0.9);
+    grit(out, rand, { count: 22, from: 0.004, to: 0.14, lo: 1700, hi: 4200, gain: 0.45 });
+    mix(out, unit(knock(0.08, 150, 95, 0.02, 0.03, 1)), 0, 0.5);
+    return softClip(out, 1.3);
+  };
+}
+
+/** The chewing: three grinding chews on the close-up's beat (touchPose.js CHEW) - each a soft knock of the teeth
+ *  meeting and a little crunch of what is ground between them, a wet rub under it, the last ones softer. */
+function chew(seed, { count = 3, every = 0.8 } = {}) {
+  return () => {
+    const rand = rng(seed);
+    const len = count * every + 0.2;
+    const out = buf(len);
+    for (let k = 0; k < count; k++) {
+      const at = k * every + 0.04 * (rand() - 0.5) + 0.02;
+      const g = 1 - (0.45 * k) / count;
+      mix(out, unit(knock(0.06, 120, 85, 0.015, 0.025, 2)), at, 0.45 * g);
+      grit(out, rand, { count: 7, from: at, to: at + 0.08, lo: 1200, hi: 3200, gain: 0.3 * g });
+      const wet = biquad(noise(seconds(0.12), rand), { type: 'bandpass', f0: 800, q: 1.2 });
+      envelope(wet, (i) => attack(i, 8) * decay(i, 0.04));
+      mix(out, unit(wet), at + 0.02, 0.22 * g);
+    }
+    return softClip(out, 1.2);
+  };
+}
+
 function spook() {
   const rand = rng(0x5900c1);
   const out = buf(0.62);
@@ -350,6 +415,9 @@ export const CLIPS = [
   ['horse-breath-2', breath(0xb2ea02, { band: 470, hiss: 1350, len: 0.27 }), -19],
   ['horse-breath-3', breath(0xb2ea03, { band: 580, hiss: 1650, len: 0.21 }), -20],
   ['horse-spook', spook, -10],
+  ['horse-nicker', nicker(0x41c4e1), -16],
+  ['horse-bite', bite(0xb17e01), -15],
+  ['horse-chew', chew(0xc4e701), -21],
   ['horse-soft-slow', hooves(0x50f701, softFall, 'slow'), -21],
   ['horse-soft-fast', hooves(0x50f702, softFall, 'fast'), -14],
   ['horse-snow-slow', hooves(0x5e0701, snowFall, 'slow'), -21],

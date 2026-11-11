@@ -37,7 +37,7 @@ online account", online and not known yet "checking your account", an account th
 
 - The wallet is an organizer, never a second list (Mac asked for the wallet; the organizer shape stands). `src/systems/walletItem.js` `WALLET_HOLDS`.
 - The card shows the weight of what the wallet holds, and no weight changes (the owner).
-- Template 580, group `UselessItems2`, DFU's Small Sack picture, no weight, one to a slot. `src/systems/walletItem.js`
+- Template 580, group `UselessItems2`, a picture of its own (`06-Systems/Item-Art.md`), no weight, one to a slot. `src/systems/walletItem.js`
   `WALLET_TEMPLATE`, `WALLET_ROW`.
 - Bound: never dropped, traded or sold; the realm's trade service refuses it. `src/net/realm/realmTradeLaw.js`
   `BOUND_TEMPLATES`.

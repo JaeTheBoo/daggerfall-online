@@ -7,6 +7,7 @@
 // Professions-Arc.md 25.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -231,7 +232,7 @@ test('PROF4 trees: a pixel\'s trees stand at the forest\'s own tree flats, the n
   assert.deepEqual(plan({}), { harvest: 'logs', verb: 'Chop Oak', rest: `Logging 10 - ${chopsFor(2)} chops`, ready: true });
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): sixty today said 'Logging done for today (60)'
   assert.deepEqual([plan({ rank: 9 }).rest, plan({ axe: false }).rest, plan({ taken: true }).rest, plan({ today: 600, cap: 60 }).ready], ['needs Logging 10', 'needs a Wood-Axe', 'felled today', true]);
-  assert.deepEqual({ ...AXE_HAND }, { group: 'Weapons', templateIndex: 128, material: 0 });
+  assert.deepEqual({ ...AXE_HAND }, { group: 'Weapons', templateIndex: 128, material: 0, tool: 'woodaxe' });   // the Wood-Axe's own frames, the War Axe till they are in
   assert.deepEqual([axeHandFrame(0), axeHandFrame(1), axeHandFrame(0.01)], [{ state: 'Idle', frame: 0 }, { state: 'StrikeDownRight', frame: 0 }, { state: 'StrikeDownRight', frame: 4 }]);
 });
 
@@ -323,13 +324,15 @@ test('PROF4 host: the tree targeted, E starts the Wood-Axe\'s ring (DFU\'s War A
 
 // ─── THE PIECES ──────────────────────────────────────────────────────
 
-test('PROF4 pieces: the woods withdraw as their templates (a log on Twigs\' picture, a plank on the Staff\'s dyed Iron); a staff and a bow DFU\'s at their wood\'s material with the quality laid on; arrows twenty, one quiver, no provenance; furniture DFU\'s template, its worth its quality\'s, its mark a Masterwork\'s or a Master Joiner\'s; the Basket\'s life its quality; the words', () => {
+test('PROF4 pieces: the woods withdraw as their templates (a log and a plank each on a picture of its own); a staff and a bow DFU\'s at their wood\'s material with the quality laid on; arrows twenty, one quiver, no provenance; furniture DFU\'s template, its worth its quality\'s, its mark a Masterwork\'s or a Master Joiner\'s; the Basket\'s life its quality; the words', () => {
   assert.deepEqual([templateByIndex(636).name, templateByIndex(646).name, templateByIndex(652).name, templateByIndex(654).name], ['Oak Log', 'Oak Plank', 'Charcoal', 'Heartwood']);
   assert.equal(WOOD_TEMPLATE_ROWS.length, 17);
   assert.ok(WOOD_TEMPLATE_ROWS.every((r) => r.stackable === true && r.rarity === 10));
   const logPic = inventoryItemImage(mintMaterialItem('log:oak', false));
-  assert.deepEqual([logPic.archive, logPic.record, logPic.dyeTarget], [254, 9, null], 'Twigs\' picture as it is');
-  assert.deepEqual(inventoryItemImage(mintMaterialItem('plank:teak', false)), { archive: 207, record: 7, dye: DYE_COLORS.Iron, dyeTarget: DYE_TARGETS.WeaponsAndArmor });
+  assert.deepEqual([logPic.archive, logPic.record, logPic.dyeTarget], [...Object.values(itemArtAddress(636)), null], 'its own picture, undyed');
+  const plankPic = inventoryItemImage(mintMaterialItem('plank:teak', false));
+  assert.deepEqual([plankPic.archive, plankPic.record], [...Object.values(itemArtAddress(648))]);
+  assert.notEqual(plankPic.dye, DYE_COLORS.Iron, 'no metal\'s dye laid on it');
   const pack = { items: [] };
   assert.equal(withdrawIntoPack(pack, 'plank:oak', 6, false), 6);
   assert.deepEqual([pack.items.length, pack.items[0].stackCount], [1, 6]);

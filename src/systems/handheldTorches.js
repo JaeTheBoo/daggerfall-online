@@ -251,8 +251,8 @@ addEquipChangeListener((entity) => _liveHandLaw?.(entity));
  *   rolls          Random.value / Random.Range
  *   torches()      the host's dropped-torch pool (scenes/droppedTorches.js) or null
  *   handedness()   Settings Controls/Handedness == 1
- *   loadSprite(record, frame) -> Promise<{width, height, colors} | null>   the mod's texture, in the port's
- *                  color32 shape and order - what `renderer.uploadTexture` reads
+ *   loadSprite(record, frame) -> Promise<{width, height, colors, key?} | null>   a sprite in color32, its look
+ *   spriteKey()    the look the sprites are drawn in (combat/heldForge.js): a new one loads them again
  */
 export function createHandheldTorches({
   settings = readTorchSettings,
@@ -263,6 +263,7 @@ export function createHandheldTorches({
   dropRefusal = () => null,
   handedness = () => getInt('Controls', 'Handedness', 0, 3) === 1,
   loadSprite = defaultLoadSprite,
+  spriteKey = () => '',
 } = {}) {
   // .ctor (IL 0x411c): the fields' resting values
   const w = {
@@ -364,6 +365,7 @@ export function createHandheldTorches({
   // ---- InitializeTextures (IL 0x1034): 112359 records 0 (torch) and 1 (lantern), frames until one is missing ----
   const loadTextures = (renderer) => {
     if (w.texturesLoading || !renderer) return;
+    const key = (w.spriteKey = spriteKey());
     w.texturesLoading = (async () => {
       const list = [];
       let torchLen = 0,
@@ -373,7 +375,11 @@ export function createHandheldTorches({
         for (;;) {
           const img = await loadSprite(record, frame).catch(() => null);
           if (!img) break;
-          const tex = renderer.uploadTexture('img', `ht:${SPRITE_ARCHIVE}_${record}-${frame}`, img);
+          const tex = renderer.uploadTexture(
+            'img',
+            `ht:${SPRITE_ARCHIVE}_${record}-${frame}${img.key ? `:${img.key}` : ''}`,
+            img,
+          );
           list.push({ tex, width: img.width, height: img.height });
           frame++;
           if (frame >= 99) break;
@@ -381,6 +387,7 @@ export function createHandheldTorches({
         if (record === 1) lanternLen = frame;
         else torchLen = frame;
       }
+      if (key !== w.spriteKey) return; // a newer look's load took over
       w.textures = list;
       w.animTorchLength = torchLen;
       w.animLanternLength = lanternLen;
@@ -875,6 +882,10 @@ export function createHandheldTorches({
     w.s = settings();
     w.time += dt;
     if (!w.textures.length) loadTextures(c.renderer);
+    else if (spriteKey() !== w.spriteKey) {
+      w.texturesLoading = null; // a new look (the gauntlets worn): loaded again, the old drawn meanwhile
+      loadTextures(c.renderer);
+    }
     const l = light();
     updateFreeHand();
     // the burning loop (0x13d9-0x1487): a lit TORCH plays it, anything else stops it
@@ -1213,7 +1224,7 @@ export function createHandheldTorches({
 }
 
 /** The default sprite loader: our picture, in the port's color32 order. */
-async function defaultLoadSprite(record, frame) {
+export async function defaultLoadSprite(record, frame) {
   if (!vendoredTexture(`${SPRITE_ARCHIVE}_${record}-${frame}.png`)) return null; // the probe's miss, known
   const pic = await torchPicture(`${SPRITE_ARCHIVE}_${record}-${frame}`);
   return pic && toScreenOrder(pic); // `{ width, height, colors }` - the shape uploadTexture reads; HT3: and the rows as the PNG has them, because this one is drawn on a SCREEN quad (toColor32's flip put the flame under the hand)

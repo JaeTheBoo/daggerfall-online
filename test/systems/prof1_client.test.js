@@ -366,11 +366,12 @@ test('PROF1 FORAGE0 law 6\'s exception: online, the six tools shelve whatever Fo
   setModSetting('foraging', 'Enabled', false);
   assert.deepEqual(foragingCustomItemsForGroup(FORAGING_GROUP), [], 'off, offline: none');
   online(() => {
-    assert.deepEqual(foragingCustomItemsForGroup(FORAGING_GROUP), [...TOOL_TEMPLATES], 'off, online: the six tools');
+    // online the Fishing Rod stands where the net stood (profTemplates.js rodCustomItemsForGroup)
+    assert.deepEqual(foragingCustomItemsForGroup(FORAGING_GROUP), TOOL_TEMPLATES.filter((t) => t !== 1603), 'off, online: the tools but the net');
     assert.deepEqual(foragingCustomItemsForGroup('Weapons'), []);
   });
   _resetModSettings();
-  online(() => assert.deepEqual(foragingCustomItemsForGroup(FORAGING_GROUP), all, 'on, online: the twelve'));
+  online(() => assert.deepEqual(foragingCustomItemsForGroup(FORAGING_GROUP), all.filter((t) => t !== 1603), 'on, online: the twelve but the net'));
 });
 
 test('PROF1 keys and hosts: the act choice is KB1\'s, on ;, in a Professions group; the streaming world wires the patches, the press, Escape and the swing; the fixed city and the dungeons stand none (FLAGGED)', () => {
@@ -390,7 +391,7 @@ test('PROF1 keys and hosts: the act choice is KB1\'s, on ;, in a Professions gro
   assert.doesNotMatch(src('src/scenes/exterior.js'), /gatherHost|herbHost|createProfBook/, 'the fixed city: no wilderness, no nodes (PROF0 17.1)');
   assert.doesNotMatch(src('src/scenes/dungeonContext.js'), /herbHost|herbKind/, 'the dungeons: no herbs (their veins are PROF2\'s)');
   const rig = src('src/combat/weapon/weaponRig.js');
-  assert.match(rig, /const tool = c && !paralyzed && !fpArm\.active\(\) && !eotbHidesWeapon\(\) \? actTool\(\) : null;/);
+  assert.match(rig, /const tool = c && !paralyzed && !fpArm\.active\(\) && !eotbHidesWeapon\(\) \? actTool\(\) \?\? instrumentHand\(\) \?\? toolClipHand\(\) : null;/);   // an act's tool first, then an instrument up, then a clip
   assert.ok(rig.indexOf('actTool()') < rig.indexOf('const torchOnly ='), 'above every sheathe gate');
   assert.equal(accountRefusalText('writ-cap'), 'You have filled 3 writs today, the most a day allows.');   // PIN MOVED (CHAP2a): the three are the Court's and the halls' together
 });

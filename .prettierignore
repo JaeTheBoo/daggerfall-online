@@ -316,6 +316,7 @@
 !/src/combat/weapon/weaponWidget.js
 !/src/combat/weapon/weaponWidgetAssets.js
 !/src/combat/weapon/weaponWidgetMotion.js
+!/src/combat/weaponWear.js
 !/src/formats/
 /src/formats/*
 !/src/formats/arch3dFile.js

@@ -309,8 +309,8 @@
   {
     "name": "B7-clockRead-never-set",
     "file": "src/net/online.js",
-    "old": "this.clockOffsetMs = m.now - Date.now(); this.clockRead = true;",
-    "new": "this.clockOffsetMs = m.now - Date.now();",
+    "old": "setSharedClockRough(this.clockOffsetMs); this.clockRead = true;",
+    "new": "setSharedClockRough(this.clockOffsetMs);",
     "tests": [
       "test/net/auditsoc.test.js"
     ]

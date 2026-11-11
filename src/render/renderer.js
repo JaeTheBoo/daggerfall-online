@@ -572,6 +572,7 @@ uniform vec4 uFlatWind;   // WIND3: the wind's rate x, z (m/s, the lab's rate fr
 uniform float uSway;      // WIND3: this batch's share of the lean (0 = stands still); WINDFALL1: its wind mask while the mod's law stands
 ${WINDFALL_SWAY_GLSL}
 uniform vec3 uTip;        // PROF4: a felled tree's fall - x, z the way it falls, the angle it has leaned (0 = stands)
+uniform vec4 uShake;      // a struck tree's shudder: its root's x, z and its crown's lean x, z, a share of its height (0 none)
 uniform vec4 uFacePoint;  // DISC29-E: a lamp's position (w = 1) - each flat turns to face it; w = 0 in every other pass
 uniform vec4 uElitePad;   // ELITE FOES: the quad widened past the sprite (left, bottom, right, top, as fractions of it) - 0 in every other pass
 uniform sampler2D uTex;   // ELITE FOES: the sprite's own size, for the pad's floor in texels (the fragment shader's same sampler)
@@ -651,6 +652,12 @@ void main() {
     float top = aCorner.y + 0.5;
     world.xz += wdir * push * top * top * uSize.y;
   }
+  // A STRUCK TREE SHUDDERS (scenes/treeShake.js): the flat whose root stands at the shudder's place leans its crown by
+  // the shudder's share of its height, up the quad squared as the wind leans it; every other flat stands
+  if ((uShake.z != 0.0 || uShake.w != 0.0) && distance((aCenter + uOrigin).xz, uShake.xy) < 0.35) {
+    float topS = aCorner.y + 0.5;
+    world.xz += uShake.zw * topS * topS * uSize.y * fs;
+  }
   // PROF4 (bible/06-Systems/Professions-Arc.md 25): A FELLED TREE TIPS OVER. The quad turns about its root, the height
   // up it laid along the fall's way by the angle; 0 for every batch but a falling tree's.
   if (uTip.z != 0.0) {
@@ -689,6 +696,10 @@ void main() {
       float gust = sin(uFlatWind.z * 1.7 - along * 0.35 + ph) * 0.5 + 0.5;
       float lean = clamp(p.y / max(uSize.y * aScale, 1e-3), 0.0, 1.0);   // AUDIT LPT A3: up THIS tree's height, as its far picture's quad
       world.xz += wdir * wl * (0.55 + gust * 0.75) * 0.0015 * uSway * lean * lean * uSize.y * aScale;
+    }
+    if ((uShake.z != 0.0 || uShake.w != 0.0) && distance(aInst.xz, uShake.xy) < 0.35) {   // the struck tree's shudder, as its picture's
+      float leanS = clamp(p.y / max(uSize.y * aScale, 1e-3), 0.0, 1.0);
+      world.xz += uShake.zw * leanS * leanS * uSize.y * aScale;
     }
     vBBBase = aInst.xyz;
     vUV = aCorner;
@@ -1815,6 +1826,7 @@ export class Renderer {
     this.textures = new Map(); // "archive_record" -> WebGLTexture
     this.lptAtlases = new Set();   // LPT1: the low-poly trees' atlases (createAtlasTexture) - their owner frees them; retro's mip switch reaches them
     this._alphaArt = new WeakSet();   // OVH2: textures uploaded { alpha: true } - authored with real alpha, drawn blended
+    this._quadArt = new WeakMap();   // a picture drawn bigger than its record: its [across, up] (forgeLayers.js recordCanvas)
     // AUDIT 68 X3-release-texture-variant-keys: every key uploadTexture
     // minted under one "archive_record", so release frees what was made
     // instead of guessing suffixes ('#smooth#travelto' was never tried).
@@ -2098,6 +2110,8 @@ export class Renderer {
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
       this._bindVao(null);
     }
+    this._shake = new Float32Array(4);   // a struck tree's shudder (setShake): its root's x, z and its crown's lean
+    this._shakeDirty = true;   // the shudder not yet sent to the flats' program
     this._flatWind = new Float32Array(4);   // WIND3: rate x, z, clock, gust - zero until an exterior host sets it, and zero is still
     this._windfall = new Float32Array(8);   // WINDFALL1: the mod's law (render/windfallSway.js windfallUniforms) - zero is WIND3's
     this._bbRight = new Float32Array([1, 0, 0]);   // NODE-OUTLINE: the last flats' call's basis (render/nodeGlint.js draws a node's flat again on it)
@@ -2650,6 +2664,7 @@ export class Renderer {
     this.bbUWindfallSway = gl.getUniformLocation(this.bbProgram, 'uWindfallSway');   // WINDFALL1
     this.bbUWindfallAxis = gl.getUniformLocation(this.bbProgram, 'uWindfallAxis');   // WINDFALL1
     this.bbUTip = gl.getUniformLocation(this.bbProgram, 'uTip');   // PROF4: a felled tree's fall
+    this.bbUShake = gl.getUniformLocation(this.bbProgram, 'uShake');   // a struck tree's shudder
     // LPT1: a low-poly tree's mesh mode and the far pictures' handover (BB_VS)
     this.bbLpt = Object.fromEntries(['uMesh', 'uMeshScale', 'uMeshColor', 'uMeshAlpha', 'uLptCut', 'uLptBand', 'uLptSun', 'uSunLift'].map((n) => [n, gl.getUniformLocation(this.bbProgram, n)]));   // AUDIT BANTHA1 TREE-2: uSunLift, the lane's (null on the classic set)
     // DW-F: COLUMN_GLSL's (both lanes' flats declare it)
@@ -3314,7 +3329,7 @@ export class Renderer {
       windowSun: this._wlSun,   // WL1: a building's frame - the sun's cascades drawn for the light its glass lets in, the glass cut
       ids: this._pointIds,   // LIGHT-ID: each light's identity - the pass knows a light that moved by it
       cascadeScale: this._focus[3] > 0.5 && this._focusWide ? SHADOW_VIEW_SCALE : 1,   // AUDIT DEEP R-3: and grown to the travel view's picture - AUDIT DEEP2 D7: once it is half risen (at the head the near cascade went from 1.2 cm texels to 4.7 in one frame, and back at the fall's end)
-      textures: this.textures, isSpectral: isSpectralArchive, bindVao, everyLight, cut,
+      textures: this.textures, quadArt: this._quadArt, isSpectral: isSpectralArchive, bindVao, everyLight, cut,
       holdSkin: this._holdSkinFn,   // MWNPC16: a body's palette for its replay (the unit's word kept - releaseCharacterSkin puts the identity back over one let go)
     });
     if (this._air) {
@@ -5690,6 +5705,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (opts.replacement) { if (tex) this._replacements.add(tex); }   // AUDIT RETRO1 A4: TryImportTexture's - DFU's retro arm never reaches it (J7: a lost context's null is no key)
     else if (mips && !this._retroMips) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 0);   // RETRO1: loaded under retro mode without mip maps (_applyRetroMips)
     this.textures.set(key, tex);
+    if (tex && color32?.quad) (this._quadArt ??= new WeakMap()).set(tex, color32.quad);   // the billboard drawn as much bigger as the picture is
     if (opts.placeholder) (this._placeholders ??= new Set()).add(key);
     if (opts.alpha && tex) (this._alphaArt ??= new WeakSet()).add(tex);   // OVH2: the texture's own treatment, read at every screen draw of it (AUDIT RETRO1 J7: a lost context's null is no key)
     if (opts.cutout) this._markCutout(tex);   // RW1: { cutout: true } - the texture's own treatment in every solid pass (a texel under half alpha is a hole)
@@ -5701,6 +5717,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     (this._texBaseOf ??= new Map()).set(key, base);   // FIELD BUGS 2026-10-04d PLACE-LRU (a bare prototype's too, as _placeholders)
     this._texGen++;   // EV2: cached sub-mesh lookups refresh
     return tex;
+  }
+
+  /** How much bigger than its record the picture under texture key `key` is drawn, [across, up], or null (a forge
+   *  picture's grown canvas, forgeLayers.js recordCanvas): what a pass laying something on that picture sizes it by. */
+  drawnQuad(key) {
+    const tex = this.textures.get(key);
+    return (tex && this._quadArt?.get(tex)) || null;
   }
 
   /** RW1: A CUTOUT PICTURE - `uploadTexture(archive, record, color32, { cutout: true })`. The property rides the
@@ -8042,6 +8065,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   setCloudShadow(d) { d = d ?? null; if (d !== this._cloudShadow) { this._cloudShadow = d; this._csStamp++; } }   // VC4: the stamp moves only when the deck does (the hosts hand the same object per pixel)
   /** OW-HORIZON: the deck the frame's ground takes (null for none) - the far ring takes the same map and far law. */
   get cloudShadow() { return this._cloudShadow; }
+  setShake(value) {   // a struck tree's shudder (scenes/treeShake.js): [root x, z, lean x, z], its height's share; null none
+    const held = this._shake;
+    for (let i = 0; i < 4; i++) {
+      const to = value ? value[i] : 0;
+      if (held[i] !== to) { held[i] = to; this._shakeDirty = true; }
+    }
+  }
 
   /** WIND3: the wind the flats lean with, for this frame - [rate x, rate
    *  z, seconds, gust] (systems/wind/windDrive.js's windV and gust), or null
@@ -8808,6 +8838,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.uniform4f(L.uLptSun, ld?.[0] ?? 0, ld?.[1] ?? 1, ld?.[2] ?? 0, sun);
     gl.uniform3f(this.bbUOrigin, 0, 0, 0);
     if (this._bbTipOn) { gl.uniform3f(this.bbUTip, 0, 0, 0); this._bbTipOn = false; }
+    if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder, its 3D model's
     this._bindVao(f.gpu.vao);
     this._bindEmission(this._blackTex);   // a tree glows nowhere
     let lastAlpha = -1, lastCull = 0, lr = -1, lg = -1, lb = -1;
@@ -8990,6 +9021,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     bbR[0] = camRight[0]; bbR[1] = camRight[1]; bbR[2] = camRight[2];
     bbU[0] = camUp[0]; bbU[1] = camUp[1]; bbU[2] = camUp[2];
     if (this.bbUFlatWind) gl.uniform4fv(this.bbUFlatWind, this._flatWind ?? ZERO_FLAT_WIND);   // WIND3: one upload a call; uSway is the batch's
+    if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder: the frame's, sent when it moves
     if (this.bbUWindfallAxis) { gl.uniform4fv(this.bbUWindfallSway, this._windfallSway); gl.uniform4fv(this.bbUWindfallAxis, this._windfallAxis); }   // WINDFALL1: the mod's law, one upload a call
     const wfLaw = windfallLawOn(this._windfall);   // WINDFALL1: a batch's share is its mask under the mod's law
     // LA-COST1 (2026-09-27, Mac: "a deep audit on the enhanced lighting system ... performance improvements"): THE
@@ -9138,7 +9170,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
         this.stats.texBinds += 2;
         lastKey = key;
       }
-      const w = b.size.w, h = b.size.h;
+      const grow = this._quadArt?.get(tex);   // a forge picture stands bigger than its record, its feet and middle where the record's are
+      const w = grow ? b.size.w * grow[0] : b.size.w, h = grow ? b.size.h * grow[1] : b.size.h;
       if (w !== lastW || h !== lastH) { gl.uniform2f(this.bbUSize, w, h); lastW = w; lastH = h; }   // PERF-EXT11
       const o = b.origin || ZERO_ORIGIN;
       if (o[0] !== lastOx || o[1] !== lastOy || o[2] !== lastOz) { gl.uniform3f(this.bbUOrigin, o[0], o[1], o[2]); lastOx = o[0]; lastOy = o[1]; lastOz = o[2]; }   // PERF-EXT11

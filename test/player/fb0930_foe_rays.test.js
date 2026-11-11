@@ -76,6 +76,6 @@ test('FB0930-FOE-RAYS: the source keeps the stamp and the Y reject, and the caps
 test('FB0930-FOE-RAYS: the dungeon draw scales a caster\'s record on locals, never the shared size cache', () => {
   const d = read('src/scenes/dungeonContext.js');
   assert.doesNotMatch(d, /sz\.w \*= 1\.35/, 'the cached object is read, never written');
-  assert.match(d, /const szK = f\.mobileArchive === 475 && out\.record >= 20 && out\.record <= 24 \? 1\.35 : 1;/);
+  assert.match(d, /const szK = f\.mobileArchive === 475 && !out\.tex && out\.record >= 20 && out\.record <= 24 \? 1\.35 : 1;/);
   assert.match(d, /f\.batch\.size = \{ w: out\.flip \? -szW : szW, h: szH \};/);
 });

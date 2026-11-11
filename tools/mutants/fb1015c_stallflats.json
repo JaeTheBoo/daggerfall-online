@@ -2,8 +2,8 @@
   {
     "name": "STALL-FLATS-the-archive-law-dropped",
     "file": "src/characters/peopleBodies.js",
-    "old": "  if (!data.questPerson && !isNpcFlat(data.billboardArchiveIndex)) return (pn._mwLook = null);\n  const kind = wardrobeOf(faction);",
-    "new": "  const kind = wardrobeOf(faction);",
+    "old": "  if (!data.questPerson && !isNpcFlat(data.billboardArchiveIndex)) return (pn._mwLook = null);\n  if (!data.questPerson && isMusicianFlat(",
+    "new": "  if (!data.questPerson && isMusicianFlat(",
     "tests": [
       "test/scenes/mwnpc8b_streetdungeon.test.js"
     ]

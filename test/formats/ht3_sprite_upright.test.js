@@ -69,7 +69,7 @@ test('HT3 the SCREEN doors keep their rows; the WORLD doors still flip', () => {
   // the ones that draw in the world are untouched
   assert.match(read('src/scenes/droppedTorches.js'), /return pic && toColor32\(pic\);/, 'the dropped torches are billboards');
   assert.match(read('src/systems/seasonsIliacBayAssets.js'), /const image = toColor32\(await decode\(bytes\)\);/, 'seasons: terrain');
-  assert.match(read('src/systems/textureReplacement.js'), /toColor32\(await decode\(bytes\)\)/, 'M-TEX: world textures');
+  assert.match(read('src/systems/textureReplacement.js'), /toColor32\(looked\(entry, picture\)\)/, 'M-TEX: world textures');
   // and TEX1's law still holds: the flip-only conversion has no importers
   assert.ok(!/import[^;]*\btoColor32Order\b[^;]*from/.test(read('src/systems/handheldTorches.js')));
   assert.ok(!/import[^;]*\btoColor32Order\b[^;]*from/.test(read('src/combat/weapon/weaponWidgetAssets.js')));

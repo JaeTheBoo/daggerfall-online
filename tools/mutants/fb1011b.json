@@ -11,8 +11,8 @@
   {
     "name": "CAMPFIRE-the-lane-stands-it",
     "file": "src/world/travellerSprites.js",
-    "old": "        if (!b.body) continue; // CAMP-FIRE (FIELD BUGS 2026-10-11b): its flame drawn, never one of the fallen\n        if (b.look === undefined) b.look = residentLook(b, b.res, { still: !!b.flat && b.talk });",
-    "new": "        if (b.look === undefined) b.look = residentLook(b, b.res, { still: !!b.flat && b.talk });",
+    "old": "        if (!b.body) continue; // CAMP-FIRE (FIELD BUGS 2026-10-11b): its flame drawn, never one of the fallen\n        if (b.look === undefined)\n",
+    "new": "        if (b.look === undefined)\n",
     "tests": [
       "test/systems/livingWorld/fb1011b_campfire.test.js"
     ]

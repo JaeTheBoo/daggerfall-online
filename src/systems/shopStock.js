@@ -65,6 +65,7 @@ import { ILIAC_CARD_TEMPLATE, CARD_PACK_TEMPLATE } from './iliac/iliacItems.js';
 import { goodOfTemplate } from './naval/tradeGoods.js'; // AUDIT CAPTAIN'S SEA B2: the exchange's goods, which no shop buys
 import { landSold } from './stolenGoods.js'; // AUDIT UPDATE II B2: the sale's own door, for the counter's arrows
 import { OIL_TEMPLATE, ARROW_TEMPLATE, addItem } from './inventory.js'; // SHOP-ARROWS: the counter's quiver   // AUDIT-RR2 G10: the shelf's AddItem   // AUDIT 58: UselessItems2.Oil (ItemEnums.cs:357) - one home for the id
+import { BOLT_TEMPLATE } from '../characters/crossbowIds.js'; // the counter's bolts, beside its arrows
 import { getBool } from './settings/settings.js'; // AUDIT 58: DaggerfallUnity.Settings.PlayerTorchFromItems, read where DFU reads it
 import { FACTION_TYPES } from '../formats/factionFile.js'; // S41: UpdateRegionalPrices' type-7 region walk
 import { findFactionByTypeAndRegion } from './talk/talk.js'; // S41: PersistentFactionData.FindFactionByTypeAndRegion, one home
@@ -169,6 +170,10 @@ export function shopAmmoStack(buildingType, quality, max) {
  */
 export const SHOP_ARROWS_MAX = 100;
 export const shopArrowStack = (buildingType, quality) => shopAmmoStack(buildingType, quality, SHOP_ARROWS_MAX);
+/** The counter's bolts, the arrows' law at half the stack: a Weapon Smith 25 to 50, a Pawn Shop 4 to 7. They sell out
+ *  and come back with the day's restock, at a General Store too. */
+export const SHOP_BOLTS_MAX = 50;
+export const shopBoltStack = (buildingType, quality) => shopAmmoStack(buildingType, quality, SHOP_BOLTS_MAX);
 /**
  * ENDLESS-ARROWS (2026-10-23, the owner: "give general stores always arrows for each player to buy they cant exhaust"): A
  * GENERAL STORE'S QUIVER NEVER EMPTIES. Its counter shelf carries a full quiver (GENERAL_STORE_ARROWS, whatever the
@@ -685,6 +690,8 @@ export function stockShopShelf(
   if (shelfIndex === 0) {
     const n = endlessArrowsAt(buildingType) ? GENERAL_STORE_ARROWS : shopArrowStack(buildingType, quality);
     if (n > 0) add({ ...createWeapon(ARROW_TEMPLATE, 0, () => 0), stackCount: n });
+    const bolts = shopBoltStack(buildingType, quality); // the crossbow's, on the same counter by the same law
+    if (bolts > 0) add({ ...createWeapon(BOLT_TEMPLATE, 0, () => 0), stackCount: bolts });
   }
   // POTION-COMMON (2026-10-01, the field: "make health potions more common"): an alchemist's and a general store's day of
   // Potions of Healing (healingSupply.js) - at the shelf's end and from no roll, so DFU's own draws above are the same.

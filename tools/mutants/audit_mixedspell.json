@@ -193,7 +193,7 @@
   {
     "name": "AUDITMS-L4-8-dry-gun-silent",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "      if (dry && !_dryGunSaid) setMidScreenText(t('combat.noPellets', 'You have no pellets.'));\n",
+    "old": "      if (dry && !_dryGunSaid) setMidScreenText(noAmmoLine(weaponTypeForItem(playerWeapon.handItem(playerWeapon.gunHand))));\n",
     "new": "",
     "tests": [
       "test/combat/mixedpair.test.js"

@@ -18,6 +18,7 @@
 // What a test reads is where the pieces ARE once every timeout has passed (the owner's body, the owner's pack or a taker's
 // pack, each piece in exactly one of them), and the frames that crossed the relay (`net.log`).
 import '../modsOff.js';
+import '../../src/systems/crossbow.js';   // the game's registered weapons, whichever module loads first
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
@@ -57,10 +58,10 @@ export const pieceOf = (it) => `${it.group}:${it.templateIndex}`;
 export const nameOf = (body, piece) => body.find((it) => pieceOf(it) === piece)?.name ?? piece;
 export const GREAVES = 'Armor:104', SHORTSWORD = 'Weapons:116', GOLD = 'Currency:276';
 /** The body a RELOADED owner's foe falls with (SLICE 1 REVIEW, S1-2): the same table's other roll - the same purse of coin at
- *  place 0, a broadsword and a pine branch where the first body held a shortsword and a greaves. Three places again, so the two
+ *  place 0, a saber and a pine branch where the first body held a shortsword and a greaves. Three places again, so the two
  *  bodies are told apart by their pieces alone. */
 export const PILE2 = () => generateItems('F', { level: 10, gender: 'male' }, lcg(8)).map((it) => ({ ...it }));
-export const BROADSWORD = 'Weapons:118', PINE = 'PlantIngredients1:14';
+export const SABER = 'Weapons:119', PINE = 'PlantIngredients1:14';
 
 // ═══ THE CELL: a clock, a relay stand-in and the players ═══════════════════════════════════════════════════════════
 export const clock = { t: 1_000_000 };

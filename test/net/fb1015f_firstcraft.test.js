@@ -50,10 +50,10 @@ async function standBook() {
 test('CRAFT-FIRST-SHOWN the law the words say: the patterns whose first lays on nothing are the loom\'s 152 made wholly of the Weavers\' Linen and Wool, the Fishing-Net among them - so the line and the word that say so name that cloth; both mason\'s works and every dish pay a first; a box\'s line is the craft\'s XP at the rank (a quarter past two tiers) and its first\'s - its track\'s first-make share - FIRST-BUDGET: Smithing\'s and Outfitting\'s 500 (mutants: the line\'s two branches swapped either way; the quarter, the 500 read whole)', () => {
   const none = RECIPES.filter((r) => !firstCraftPays(r));
   const cloth = WEAVERS_STOCK.map((x) => x.key);
-  assert.equal(none.length, 152);
+  assert.equal(none.length, 151);   // the Fishing Rod in the net's place, a plank in it, pays its first
   assert.deepEqual([...new Set(none.map((r) => r.profession))], ['outfitting']);
   assert.deepEqual(none.filter((r) => !r.inputs.every((i) => cloth.includes(i.key))).map((r) => r.id), [], 'every one wholly the Weavers\' cloth - the words name it');
-  assert.equal(none.some((r) => r.id === 'fishingnet:linen'), true, 'the Fishing-Net, the report\'s, never paid');
+  assert.equal(none.some((r) => r.id === 'fishingrod:linen'), false, 'the Fishing Rod, a plank in it, pays its first');
   assert.deepEqual(MASON_RECIPES.map((w) => [w.id, !!w.act && firstCraftPays(w)]), [['cut:stone', true], ['mix:mortar', true]], 'the bench\'s line says both');
   assert.deepEqual(COOKING_RECIPES.filter((r) => !firstCraftPays(r)).map((r) => r.id), [], 'the fire\'s line stands for every dish');
   // the box's line, at the rank the craft is read at. PIN MOVED (CLOTH-GEMS, Professions-Arc 50): S1 judges the units -
@@ -64,8 +64,8 @@ test('CRAFT-FIRST-SHOWN the law the words say: the patterns whose first lays on 
   const COUNTED = (n) => `20 Outfitting experience. Bolts of this cloth bought with silver and not yet used: ${n}. Until you have used that many, no piece of it earns a first-time bonus.`;
   const CONDITION = '20 Outfitting experience, and 518 more the first time you make this piece at this grade from cloth not bought with silver.';   // PIN MOVED (FIRST-BUDGET): Outfitting's share
   assert.equal(craftXpLine(recipeById('garment-165:linen'), 0, 'Outfitting'), CONDITION, 'no count said: the condition');
-  assert.equal(craftXpLine(recipeById('fishingnet:linen'), 0, 'Outfitting', {}, 0), CONDITION);
-  assert.equal(craftXpLine(recipeById('fishingnet:linen'), 0, 'Outfitting', {}, 1), COUNTED(1));
+  assert.equal(craftXpLine(recipeById('garment-142:linen'), 0, 'Outfitting', {}, 0), CONDITION);
+  assert.equal(craftXpLine(recipeById('garment-142:linen'), 0, 'Outfitting', {}, 1), COUNTED(1));
   assert.equal(craftXpLine(recipeById('garment-165:linen'), 0, 'Outfitting', {}, 12), COUNTED(12));
   assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting', {}, 3), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a boot is never judged, whatever the count');
   assert.equal(craftXpLine(recipeById('garment-149:linen'), 0, 'Outfitting'), '20 Outfitting experience, and 518 more the first time you make this piece at this grade.', 'a bolt and a Cured Leather: Outfitting\'s share');
@@ -172,8 +172,8 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     assert.equal(box('The Loom')[0], 'Linen Boots - rank 0');
     assert.equal(box('The Loom')[1].at(-1), FIRST(20, 'Outfitting', 518));
     press('The Loom', 'Tools', true);
-    press('The Loom', 'Fishing-Net');
-    assert.equal(box('The Loom')[1].at(-1), SHOP(20), 'the report\'s Fishing-Net: none, and said');
+    press('The Loom', 'Fishing Rod');
+    assert.equal(box('The Loom')[1].at(-1), FIRST(20, 'Outfitting', 518), 'the Fishing Rod, a plank in it: the first pays');
     press('The Loom', 'Furnishings', true);
     press('The Loom', 'Small Plain Rug');
     assert.deepEqual([box('The Loom')[0], box('The Loom')[1].at(-1)], ['Small Plain Rug - rank 10', SHOP(40)]);

@@ -25,7 +25,7 @@
 // empties) is DFU's two-handed cast, untouched.
 
 import { dualEligible, otherHand, GUARD } from './handsLaw.js';
-import { spellHandRects, RIGHT_HAND_UV } from '../fpsSpellCasting.js';
+import { spellHandRects, RIGHT_HAND_UV, handsLayers, handsElement } from '../fpsSpellCasting.js';
 import { weaponOffsetHeight } from '../../ui/hud/hudLarge.js';
 
 /** @typedef {import('./handsLaw.js').HandDesc} HandDesc */
@@ -118,14 +118,16 @@ export function drawSpellHand(
   if (!renderer || !canvas || !art || frameIndex < 0) return false;
   const rec = art.records[frameIndex];
   if (!rec || !rec.width || !rec.height) return false;
-  const rects = spellHandRects(canvas, rec, { frameIndex, element: art.element, offsetHeight });
+  const rects = spellHandRects(canvas, rec, { frameIndex, element: handsElement(art), offsetHeight });
   const r = side === 'right' ? rects.right : rects.left;
-  renderer.drawScreenQuad(
-    rec.tex,
-    { ...r, y: r.y + guardDrop(guard, r.h) },
-    side === 'right' ? RIGHT_HAND_UV : undefined,
-    tint ?? undefined,
-  );
+  for (const tex of handsLayers(rec)) {
+    renderer.drawScreenQuad(
+      tex,
+      { ...r, y: r.y + guardDrop(guard, r.h) },
+      side === 'right' ? RIGHT_HAND_UV : undefined,
+      tint ?? undefined,
+    );
+  }
   return true;
 }
 

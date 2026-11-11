@@ -45,7 +45,7 @@ const quote = (mode, item, { quality = 10, priceAdjustment = 1000, skills = { me
   return getTradePrice(mode, lot.cost, quality, skills, lot.pieces);
 };
 const found = (piece, r) => randomConditionLootItems([piece], at(r))[0];
-const worn = (it) => it && (it.group === 'Weapons' || it.group === 'Armor' || it.group === 'Books') && it.name !== 'Arrow' && (it.maxCondition ?? 0) > 0 && (it.currentCondition ?? 0) < it.maxCondition;
+const worn = (it) => it && (it.group === 'Weapons' || it.group === 'Armor' || it.group === 'Books') && it.name !== 'Arrow' && it.name !== 'Crossbow Bolt' && (it.maxCondition ?? 0) > 0 && (it.currentCondition ?? 0) < it.maxCondition;
 
 test('AUDIT MEND-THIRD L3-1: online a found piece fences as it sells - enchanted at the item maker for one side effect at no gold, a Daedric cuirass found at 47% fenced, unmended, at its whole 47,553 where it sold for 22,350 (23,776 and 11,175 since DAEDRIC-SALE); offline, and an unmarked piece, fence as DFU\'s (mutants: the fence reads no mark; reads it offline)', () => {
   const plate = found(armorOfMaterial(CUIRASS, ARMOR_MATERIAL.Daedric), 0.5);

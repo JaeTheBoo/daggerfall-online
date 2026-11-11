@@ -1,6 +1,6 @@
 // The port's own guns' numbers - the Dwarven Thunderlock's, and since
 // PISTOLET (2026-10-21) the Dwarven Pistolet's - and NOTHING ELSE: no
-// imports at all, on purpose.
+// imports but the crossbow's leaf, itself import-free, on purpose.
 //
 // systems/thunderlock.js is the weapon's home, but it reaches
 // systems/item/itemTemplates.js to register its rows, and that file imports
@@ -13,6 +13,8 @@
 // A leaf breaks it. The same answer weaponAlign.js is to fpsWeapon's
 // three integers: the law stays in one place, and the place has no
 // dependencies to drag round behind it.
+
+import { isCrossbowTemplate, BOLT_TEMPLATE } from './crossbowIds.js';
 
 /** The two custom template indices. Past DFU's 288 and past Climates &
  *  Calories' 530-541, so registerCustomTemplates takes them and the
@@ -48,7 +50,8 @@ export const isGunTemplate = (templateIndex) =>
  * Null for everything that spends nothing; the bow's own answer
  * (Arrow, 131) stays with the bow.
  */
-export const ammoTemplateFor = (item) => (isGunTemplate(item?.templateIndex) ? PELLET_TEMPLATE : null); // PISTOLET: both guns eat the Pellet
+export const ammoTemplateFor = (item) =>
+  isGunTemplate(item?.templateIndex) ? PELLET_TEMPLATE : isCrossbowTemplate(item?.templateIndex) ? BOLT_TEMPLATE : null; // both guns eat the Pellet, the crossbow its bolts
 
 /**
  * WHAT COMES OUT OF THE BARREL.

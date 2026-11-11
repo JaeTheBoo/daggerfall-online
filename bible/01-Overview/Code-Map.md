@@ -90,6 +90,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | Hunt (HUNTERS-MARK: the trophies, what a character gathered) | `systems/hunt/`, and `net/huntLaw.js`, `net/huntBook.js`, `scenes/huntersMark.js` |
 | HUD (classic) | `ui/hud/` |
 | Iliac Hand | `systems/iliac/`, `net/iliac/` |
+| Instruments (the bard's Lute, Flute, Recorder, Tambourine) | `systems/instruments/` - and loose: `ui/instrumentKeys.js`, `systems/sheetDrop.js` (the sheets' steps, the music box's too), `net/peer/peerMusic.js` and `net/peer/peerPlaying.js` (other players heard and drawn playing), `systems/studioArt/forgePlaying.js` (the forged bodies playing) |
 | Ink maps | `ui/ink/` |
 | Interiors | `world/interior/` |
 | Intro | `ui/intro/` |
@@ -301,6 +302,8 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/horse/` | The horse and cart, the horses' coats, a horse that follows - the law. |
 | `src/systems/hunt/` | HUNTERS-MARK (`06-Systems/Bounty-Boards.md` section 12): the Mounted Trophy minted, the fish and trophies a character has gathered, and the week's named mark read off a peer's foe (`namedMark.js`, HUNTERS-MARK-II). |
 | `src/systems/iliac/` | Iliac Hand, the tavern's other card game - the law. |
+| `src/systems/instruments/` | The bard's instruments: their items, their play and their voices (`06-Systems/Instruments.md`); the songs, their sheets, buffs and the musicians who play them (`06-Systems/Performances.md`). |
+| `src/systems/itemArt/` | The new items' own pictures (`06-Systems/Item-Art.md`): the table, the paint engine and its painters, and the install. |
 | `src/systems/item/` | Items: templates, the item law, ids, kinds, fields, powers, binding, locks, the lists a character holds, dye, junk and transfer. |
 | `src/systems/ketch/` | The Sky-Ketch's own systems (`11-Multiplayer/Sky-Ketch.md`, `Sky-Ketch-Look.md`): the Ketchmaster's hold's spoils, and every line of hers in the player's language. |
 | `src/systems/legacy/` | Project Legacy: age, family, heirs, the realm line (`06-Systems/Legacy-Arc.md`). |

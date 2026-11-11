@@ -155,8 +155,8 @@
   {
     "name": "APPEARANCES2-doll-asks-in-the-piece-s-metal",
     "file": "src/ui/paperDoll.js",
-    "old": "itemDyeColor(drawnPiece(it)), S);",
-    "new": "itemDyeColor(it), S);",
+    "old": "itemDyeColor(drawnPiece(it))), S);",
+    "new": "itemDyeColor(it)), S);",
     "tests": [
       "test/systems/dw3_icons.test.js"
     ]

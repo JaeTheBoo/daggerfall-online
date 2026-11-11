@@ -12,8 +12,8 @@
 // purse's gold (`entity.goldPieces`, E4's counter) and the account's silver (online, the marks book's balance -
 // `setWalletSilver`). The classic window is DFU's and keeps DFU's four tabs; there the wallet's Use says what it holds.
 //
-// THE PIECE: DFU's Small Sack's picture and price (ItemTemplates 86: TEXTURE.205 record 18, 1 gold - the picture is DFU's
-// own), no weight (`hasNoEncumbrance`, the Small Cart's column), one to a slot. BOUND (systems/item/itemBound.js - never
+// THE PIECE: a picture of its own (systems/itemArt/itemArtTable.js) and DFU's Small Sack's price (ItemTemplates 86, 1
+// gold), no weight (`hasNoEncumbrance`, the Small Cart's column), one to a slot. BOUND (systems/item/itemBound.js - never
 // dropped, traded or sold; net/realm/realmTradeLaw.js BOUND_TEMPLATES names it) and PACK-ONLY (`packOnly` - not even the wagon
 // or the player's own storage take it: a wallet that left the pack would leave its pieces back on the pages). EVERY
 // CHARACTER HAS ONE: a new character's starting kit holds it (startingGear.js addSurvivalProvisions, the port's own tail -

@@ -10,6 +10,7 @@ import { rosterLook } from './foeBodies.js';
 import { folkLookOf } from './folkBodies.js';
 import { dressPerson } from './wardrobe.js'; // MWNPC17: a still picture's kind, dressed by its role
 import { textSeed } from '../systems/livingWorld/seed.js';
+import { isMusicianFlat } from '../systems/instruments/musicianIds.js'; // INSTRUMENTS: Daggerfall's musicians keep their pictures
 
 /** A key a host changed: a finite number or a string is one; null, undefined and NaN are none. */
 const keyOf = (k) => (typeof k === 'string' || Number.isFinite(k) ? k : null);
@@ -143,7 +144,8 @@ export function residentLook(rec, res, { still = false, cls = res.cls, guard = f
 export function residentWalkerActor(person, feet) {
   const res = person.living.res;
   const role = person.stillLook ? (person.stillRole ?? null) : null;
-  if (role === 'beggar') return null;
+  const picture = person.stillLook;
+  if (role === 'beggar' || (picture && isMusicianFlat(picture.archive, picture.record))) return null; // INSTRUMENTS: nor a musician's, its instrument the picture
   const cls = person.stillLook ? null : (person.cls ?? null);
   const guard = !!person.guard;
   const still = !!person.stillLook;

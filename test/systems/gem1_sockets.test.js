@@ -14,6 +14,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
@@ -244,7 +245,7 @@ test('GEM2 the graded gems: thirty-two rows of the port\'s own at 1900-1931, eac
     const row = templateByIndex(g.templateIndex), dfu = templateByIndex(k);
     assert.equal(g.templateIndex, LR.GEM_GRADE_TEMPLATE_BASE + LR.GEM_ROW_GRADES.indexOf(grade) * 8 + k, id);
     assert.deepEqual([g.group, g.name, LR.gemKindOf(g), LR.gemTemplateOf(id), LR.gemKind(id), LR.gemGrade(id)], ['Gems', `${LR.GEM_GRADE_WORDS[grade]} ${dfu.name}`, id, g.templateIndex, kind, grade]);
-    assert.deepEqual([row.worldTexArchive, row.worldTexRecord, row.isIngredient, row.weight], [dfu.worldTexArchive, dfu.worldTexRecord, true, dfu.weight], `${id}: its kind's art and weight`);
+    assert.deepEqual([row.worldTexArchive, row.worldTexRecord, row.isIngredient, row.weight], [...Object.values(itemArtAddress(g.templateIndex)), true, dfu.weight], `${id}: its own picture, its kind's weight`);
     assert.equal(row.basePrice, Math.max(1, Math.round(dfu.basePrice * G.GEM_GRADE_PRICE[grade])));
     assert.deepEqual(itemFindings(JSON.parse(JSON.stringify(g))), [], `${id}: lawful`);
     assert.ok(validLootItem(JSON.parse(JSON.stringify(g))), `${id}: on the wire`);

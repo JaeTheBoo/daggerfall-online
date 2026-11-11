@@ -54,7 +54,7 @@ function armOf(slice, cast) {
     modSetting: () => 0, dragonLookOfItem: () => 0, dragonMountOf: () => null, riddenHorseLook: () => 0,
     dragonRideLook: () => 0, moved: false, _hsLatch: false, poseHandsOf: () => ({}), liveLycanthropy: () => null,
     concealBits: () => 0, waistLanternPoseBit: () => undefined, hasActiveEffect: () => false,
-    torchPoseByte: () => undefined, gatherHost: null, climbPoseOf: () => ({}),
+    torchPoseByte: () => undefined, gatherHost: null, climbPoseOf: () => ({}), performancePose: () => ({}),
   };
   const arm = mount(`'use strict';\n${slice}`, scope, 'return arm;');
   return { arm, asks };

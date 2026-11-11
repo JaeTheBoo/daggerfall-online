@@ -45,6 +45,9 @@ export const HORSE_SFX = Object.freeze({
   blow: Object.freeze(['horse:blow-1', 'horse:blow-2']),
   breath: Object.freeze(['horse:breath-1', 'horse:breath-2', 'horse:breath-3']),
   spook: 'horse:spook',
+  nicker: 'horse:nicker', // a pet's answer, and the bite and the chewing of a feed by hand (horse/touchView.js)
+  bite: 'horse:bite',
+  chew: 'horse:chew',
   hooves: Object.freeze({
     soft: Object.freeze({ slow: 'horse:soft-slow', fast: 'horse:soft-fast' }),
     snow: Object.freeze({ slow: 'horse:snow-slow', fast: 'horse:snow-fast' }),
@@ -59,6 +62,9 @@ export const HORSE_SFX_FILES = Object.freeze(
       ...HORSE_SFX.blow,
       ...HORSE_SFX.breath,
       HORSE_SFX.spook,
+      HORSE_SFX.nicker,
+      HORSE_SFX.bite,
+      HORSE_SFX.chew,
       ...Object.values(HORSE_SFX.hooves).flatMap((g) => [g.slow, g.fast]),
     ].map((key) => [key, `${key.replace(':', '-')}.wav`]),
   ),

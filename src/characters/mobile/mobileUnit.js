@@ -394,6 +394,13 @@ export class MobileUnit {
      *  has raised transformation completed flag", :203-206). */
     this.specialTransformationCompleted = false;
     this._basicsOwned = false;
+    /** The port's own: the clock time (ms) a forged foe's war cry holds it still to (characters/enemy/foeOwnMoves.js). */
+    this.ownHoldUntil = 0;
+  }
+
+  /** Whether a forged foe's war cry holds it still now: the port's own one-shot, beside DFU's. */
+  ownHolding(now = globalThis.performance?.now?.() ?? Date.now()) {
+    return this.ownHoldUntil > now;
   }
 
   /** DFU's `summary.Enemy` is a STRUCT - a per-mobile COPY made at
@@ -469,7 +476,8 @@ export class MobileUnit {
       this.state === 'ranged' ||
       this.state === 'spell' ||
       this.state === 'transform1' ||
-      this.state === 'transform2'
+      this.state === 'transform2' ||
+      this.ownHolding()
     );
   }
 
@@ -478,7 +486,7 @@ export class MobileUnit {
    *  transforming". Consumed by EnemyMotor.TakeAction (:465-466) and
    *  EnemyAttack.FixedUpdate (:60-61). */
   oneShotPauseActionsWhilePlaying() {
-    return this.state === 'transform1' || this.state === 'transform2';
+    return this.state === 'transform1' || this.state === 'transform2' || this.ownHolding();
   }
 
   /** REVENANT-FATE: a HELD POSE the host draws instead of the clock's - `state`'s anim at `frame` (a negative frame
@@ -631,6 +639,9 @@ export class MobileUnit {
     feet,
     cameraPos,
   ) {
+    // when the unit was last drawn alive: a body that falls a moment after falls with its forged death
+    // (scenes/corpseMarker.js corpseFlatOf); one the game lays down later lies still
+    this.drivenAt = globalThis.performance?.now?.() ?? Date.now();
     // TELL2 (bible/12-Enhanced-AI/Feud-Arc.md section 4.1): A TELEGRAPHED BLOW'S SWING, HELD. The port's own beat - DFU
     // has none: `hold` true plays the swing that began under it up to the frame before its first -1 (the raised arm) and
     // stands there; false lets it strike on the next step; 'cancel' drops it (its wind-up broke, a paralysis). Only a

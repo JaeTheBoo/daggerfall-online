@@ -54,8 +54,8 @@ test('FIRST-BUDGET the keys the service keys a first by: a recipe its pattern at
     for (const id of firstCraftKin(r)) assert.equal(firstCraftXp(recipeById(id)), want, `${r.id}: its kin ${id} one share`);
     assert.ok(firstCraftXp(r, true) > 0 && firstCraftXp(r, true) === firstMakeXp(r.profession, firstCraftKey(r)), `${r.id}: asked as own, its pattern\'s share (CLOTH-GEMS: every recipe\'s first can pay)`);
   }
-  assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'fishingnet:linen'].map((id) => firstCraftXp(recipeById(id))), [0, 0, 0], 'the Weavers\' cloth alone, asked as bought');
-  assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'fishingnet:linen'].map((id) => firstCraftXp(recipeById(id), true)), [518, 518, 518], 'and asked as own - the loom\'s cloth: Outfitting\'s share');
+  assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'garment-142:linen'].map((id) => firstCraftXp(recipeById(id))), [0, 0, 0], 'the Weavers\' cloth alone, asked as bought');
+  assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'garment-142:linen'].map((id) => firstCraftXp(recipeById(id), true)), [518, 518, 518], 'and asked as own - the loom\'s cloth: Outfitting\'s share');
   assert.deepEqual([firstCraftXp(null), workFirstXp(null), brewFirstXp(null)], [0, 0, 0]);
   assert.deepEqual(MASON_RECIPES.map((w) => [w.id, workFirstXp(w)]), [['cut:stone', 1832], ['mix:mortar', 1832]], 'the bench\'s two works, Building\'s share each, as the bench\'s line says');
   assert.deepEqual(WORK_RECIPES.filter((w) => !w.act).map((w) => workFirstXp(w)).filter((x) => x !== 0), [], 'a smelt, a burn, a saw, a cure, a weave, a transmutation: no first');

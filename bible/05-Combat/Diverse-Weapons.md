@@ -28,7 +28,8 @@ the Mods pane.
   A fuller is a groove: its wall on the light's side in shadow, a darker floor, the far wall lit (`FULLER`).
 - **The idles and icons.** The double-size idles are Scale2x (`scale2x`), edges kept. Weapon icons (archives 233 and
   234 by metal, 432 and 433 for the Wabbajack) are the classic records in our metals, asked by DFU's `GetItemImage`
-  name with the item's dye; Silver asks the bare name.
+  name with the item's dye; Silver asks the bare name. The forge's own doll pictures of the same names stand over
+  them (`07-Rendering/Forge-Doll.md`).
 - **A player's own copy** of the mod, attached through the textures pick, still answers first: its bundle by GUID, or
   a loose PNG of a name (`src/combat/diverseWeapons/diverseWeaponsAssets.js`), as DFU's `TryImportCifRci` reads one.
 - **The Weapon Widget preset** (`DIVERSE_WEAPONS_WIDGET_PRESET`, `withDiverseWeaponsPreset`): the mod's recommended

@@ -32,6 +32,8 @@
 //   drawn with no key held (a phone's swipe, a pad's right stick).
 // ═══════════════════════════════════════════════════════════════════
 import { bodyKey, utcDayOfMs } from '../net/nodeLaw.js';
+import { knifeHandFrame } from '../combat/toolForge.js';
+import { onBody } from './gatherMarks.js';   // the knife's line laid on the body
 import {
   hideOfFoe, tierOpen, TIER_RANKS, knifeBand, SKINNING_KNIFE, KNIFE_CHECKS, KNIFE_REFUSALS, HIGH_HIDES_PER_DAY,
   HIGH_HIDE_TIER, TRACKER_M, KNIFE_WHERE, KNIFE_WHERE_WORDS, TRACE_ACT, storesFullIn, goneIn, fullWordsIn, HIDES,
@@ -48,7 +50,7 @@ import { CORPSE_ACTIVATION_DISTANCE } from '../player/activate.js';
 import { PITCH_FLOOR } from '../player/lookFilter.js';
 
 /** The Skinning Knife in the hand (FORAGE0 14.2): DFU's own Dagger. */
-export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0 });
+export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' });   // the dagger's, till the knife's own frames are in
 /** A body answers E within this many metres of the eye - DFU's own reach for a corpse (CorpseActivationDistance, 3.75:
  *  AUDIT 32 H7 - the knife reaches the body the loot does; it was 2.5 against the eye's height, and a body a metre
  *  downhill or under a rider was none) - and stands this far above its ground for the look. */
@@ -241,7 +243,13 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
         heldByUse: !!used,
         ask: (skinned.set(b.key, b.foe), { foe: b.foe }),   // the harvest names the foe the body is (PROF0 6: the tier is the client's claim)
         material: b.hide,   // AUDIT BAG1 B4: the hide the foe gives, for the held count
-        hand: (a) => (a.tool ? KNIFE_HAND : null),
+        // the line on the body as the eye stood over it; the knife's tip on the crosshair as it draws along it
+        marks: (eye, centre, a) => onBody(eye, centre, a.act.state.line),
+        hand: (a) => {
+          if (!a.tool) return null;
+          const frame = knifeHandFrame(a.act?.progress ?? 0, a.act?.state?.tracing === true);
+          return { ...KNIFE_HAND, ...frame, ...(frame.state === 'Cut' ? { target: { look: true } } : {}) };
+        },
       };
     },
     /** The account's day, as the chip says it: its hides today (CAP-OFF: against no cap). */

@@ -1457,11 +1457,11 @@ export function createPixelBuild(host) {
     for (const flat of pixelNpcFlats) {
       // The picture (and so the box) is the clothed stand-in's
       // while Show Nudity is off - a coven's witches; the identity stays born.
-      const [drawArchive, drawRecord] = drawnFlat(flat.archive, flat.record);
+      const pn = exteriorNpcRecord(flat, pipeline.flatsFile()?.getFlatData(flat.archive, flat.record) ?? null);
+      const [drawArchive, drawRecord] = drawnFlat(flat.archive, flat.record, null, flat.witch ? null : pn);   // the person in the forge's art (forgeStanding.js); a witch her own
       const t = await getTexture(drawArchive);
       if (!t || drawRecord >= t.recordCount) continue;
       const size = billboardSize(t, drawRecord);
-      const pn = exteriorNpcRecord(flat, pipeline.flatsFile()?.getFlatData(flat.archive, flat.record) ?? null);
       // `active` is the GameObject's own state (the away arm's
       // SetActive(false)) and `questBehaviour` the component
       // SetupIndividualStaticNPC attaches; both are what the interior

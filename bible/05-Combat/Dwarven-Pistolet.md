@@ -15,14 +15,28 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   metal once.
 - **One gun in first person.** The pistol lab's strip and viewmodel draw it (`src/combat/gun/pistolStrip.js`,
   `src/combat/gun/pistolViewmodel.js`, wired by `src/combat/gun/pistolLane.js`), placed by `PISTOLET_FEEL`
-  (`src/combat/gun/gunFeel.js`), raised -60. A Pistolet takes the room's light. Each frame's forearm is carried past
-  its canvas along the arm's lean so the sprite never shows an unfilled edge.
+  (`src/combat/gun/gunFeel.js`). Its six frames are the forge's (`specs/PISTOLET.json`): the gun in the right hand,
+  high on the grip, its barrel forward to the crosshair, cut from the bottom right of the 320 x 200 screen. The hand
+  wears the gauntlets worn, as the Thunderlock's do (`src/combat/gun/gunForge.js`). The shot throws a blast of
+  lightning, the priming flashes in the pan, and the muzzle flips up; smoke rolls off after. The frames sit flush in the corner at their own size,
+  sunk the kick's height. A Pistolet takes the room's light. Each frame's forearm is carried
+  past its canvas along the arm's lean so the sprite never shows an unfilled edge.
+- **At a run** it is held up, muzzle to the sky, a six-frame stride as the Thunderlock's carry is
+  (`src/combat/gun/gunSprint.js`, `public/art/pistol-sprint.png`); each pistol of a pair is held so. Its lock falls on
+  the shot as the Thunderlock's does.
 - **The pair** (`DUAL_GUN_TYPES`, `src/combat/twoHands/handsLaw.js`). Two machines, one a pistol, each with its own six
   frames and reload (`src/combat/gun/pistolPair.js`). The hands alternate by the flurry law; a pull given to a hand
   still reloading falls to the loaded one; a gun's flurry never skips a frame. The off hand's shot carries the dual
   terms (0.8 damage, Agility's to-hit, 0.8 of a blow), read where the shot lands. A reload is kept through a pair broken
   for a frame. A technique is the lead hand's. A blade and a Pistolet also pair (`Two-Hands.md`).
-- **The paperdoll** has both hands' layers (`PISTOLET_PAPERDOLL_OFFSET`, `PISTOLET_ART_RECORDS`), with the hand's gap cut.
+- **The paperdoll** has both hands' pictures, the forge's renders of the gun (`tools/sprite-forge/gunpics.py`), each
+  with the fist's gap cut and hung as the owner hung that hand's (`PISTOLET_PAPERDOLL_OFFSET`, `PISTOLET_DOLL_GRIP`,
+  `PISTOLET_ART_RECORDS`). Each is snapped to the player's palette as it is decoded. Every list draws the forge's
+  render of the whole gun, nearly level, its lock side out, in each finish (`public/art/pistolet-list.png`).
+- **Third person** (`07-Rendering/Sprite-Forge.md`, The guns). The forge's Pistolet is the Morrowind model's parts
+  (`tools/sprite-forge/guns3p.py`). It is held up by the shoulder, fired in a duellist's shot and rammed home in a
+  reload; a brace is held in both fists and fired right then left (`gunplay.py`). Not drawn, it is holstered at the hip
+  across from its hand.
 - **The Morrowind arm.** The model is built part by part and painted (`tools/modelPistolet.mjs`, baked by
   `tools/bakePistolet.mjs`). While drawn, the arms are solved onto the pistol in an idle and an aim stance
   (`src/combat/gun/pistolStance.js`, chosen by `holdAs` in `src/combat/gun/gunHold.js`); a pair holds one in each hand,
@@ -35,7 +49,7 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
 
 - A dwarven flintlock-style pistol that can be dual wielded, named the Dwarven Pistolet, using the Thunderlock's ammo
   (the owner).
-- The lab's values and sounds exactly (the owner); the pistols sit at raise -60 (Mac).
+- The lab's values and sounds exactly (the owner); the pistols sit flush in the screen's corner, as the forge drew them.
 - Its own stance, idle and active, like the Thunderlock's (the owner).
 - Neither gun drops any more; held guns stay the player's (the owner).
 - A Morrowind model built from the sprite as a real 3D model (the owner).
@@ -62,4 +76,5 @@ carried past its canvas.
 - The stance was picked on a skeleton in the tree, not on Morrowind's own bodies.
 - The pistol's sounds are the gun lab's clips; a flintlock's own were never searched for.
 - The doll's placement waits on the owner's eye.
+- Its third-person moves are not rendered into the studio yet, so no look holds it.
 - No Legendary of its own: it borrows The Last Lock.

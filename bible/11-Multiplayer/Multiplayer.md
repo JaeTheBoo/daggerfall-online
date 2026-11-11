@@ -25,7 +25,8 @@ carry the same secret; it then replaces the old socket. A welcome carries at mos
 `POSE_HZ` a second and slows towards `POSE_HZ_MIN` in a crowd (`poseHzFor`); the relay drops anything past
 `POSE_HZ_MAX`. A look is the paperdoll's recipe - race, gender, face and the worn items projected onto
 `LOOK_ITEM_FIELDS` - so a look is small and carries no inventory. Other players are drawn by `src/net/remotePlayers.js`
-and the `src/net/peer/` modules.
+and the `src/net/peer/` modules. A pose also carries the instrument held and the song played, and the relay answers a
+clock ping (`clk`) in any room, so the players of one song keep its bars together (`06-Systems/Performances.md`).
 
 **The room's memory.** A world room (a dungeon or an interior, `isWorldRoom`) keeps a snapshot of its place in the
 object's storage: the foes and how they stand, piles, dropped loot, actions and door locks. The room's host - the

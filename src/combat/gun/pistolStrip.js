@@ -7,8 +7,9 @@
 
 import { contentBox, unionBox } from './gunSheet.js'; // PISTOL-EDGE: the boxes, a leaf's
 
-/** The strip: six frames, each its own registered canvas, in the order the owner gave them. */
-export const PISTOL_STRIP = Object.freeze({ frames: 6, cellW: 88, cellH: 113, file: 'pistol-frames.png' });
+/** The strip: six frames, each its own registered canvas, cut from the 320 x 200 screen the forge draws the Pistolet on
+ *  at (120, 50) (tools/sprite-forge/specs/PISTOLET.json): the rest, the shot, its flicker, three settling. */
+export const PISTOL_STRIP = Object.freeze({ frames: 6, cellW: 200, cellH: 150, file: 'pistol-frames.png' });
 
 /** Cell `i` of the strip, an integer source rect (a half pixel resamples). */
 export function stripCellRect(i, strip = PISTOL_STRIP) {

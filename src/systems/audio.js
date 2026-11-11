@@ -610,7 +610,7 @@ export class AudioEngine {
    *  shot and put it back (EnemySounds.cs:172-175, FPSWeapon.cs:316
    *  -319, PlayerFootsteps.cs:359-362); a WebAudio source is born per
    *  shot and dies with it, so setting it here IS the save/restore. */
-  playOneShot(index, volume = 1, pitch = 1) {
+  playOneShot(index, volume = 1, pitch = 1, at = 0) {
     if (_oneShotObserver) { try { _oneShotObserver(index, volume); } catch { /* an observer never stops a sound */ } }   // PEERFX1
     // SND1: the stamp the UI's generic click reads, so a press whose own
     // handler already sounded (an equip, a drink, the gold) does not ALSO
@@ -632,9 +632,20 @@ export class AudioEngine {
     const gain = this.ctx.createGain();
     gain.gain.value = level;   // EG-ZH: a scope's gain (scaled) - 1 outside one
     src.connect(gain).connect(this._out());
-    this._voiceKeep(src, gain, null, level, buf.duration / (pitch || 1));   // RPT1026-EVENTS VOICE-CAP: counted, and its chain let go at its end
-    src.start();
+    const wait = this._wait(at);
+    this._voiceKeep(src, gain, null, level, wait + buf.duration / (pitch || 1));   // RPT1026-EVENTS VOICE-CAP: counted, and its chain let go at its end
+    src.start(wait ? at : 0);
     return buf.duration;
+  }
+
+  /** The context's clock now, seconds, or null before it runs: a sound scheduled with `at` starts at that time. */
+  contextNow() {
+    return this._ready() ? this.ctx.currentTime : null;
+  }
+  /** How long a sound asked to start at `at` (context seconds) waits: 0 for now or a time gone. */
+  _wait(at) {
+    const now = this.ctx.currentTime;
+    return Number.isFinite(at) && at > now ? at - now : 0;
   }
 
   /** RPT1026-EVENTS VOICE-CAP: may a one-shot reaching the ear at `level` take a voice now (voiceRoom over the ones still
@@ -891,9 +902,9 @@ export class AudioEngine {
    *  frame - the thunder fell 35 dB mid-roll, which is the abrupt end. A `far` shot keeps its offset from the listener
    *  (setListener moves it) until its clip has run out, so its distance and its bearing hold, as they do for a
    *  sound kilometres off. AUDIT SD IV (A5): `far` a name - the place's that played it, which fadeFar lets go.
-   *  @param {number} index @param {number[]} pos @param {number} [volume]
-   *  @param {{ refDistance?: number, maxDistance?: number, distanceModel?: string, pitch?: number, far?: boolean | string }} [opts] */
-  play3d(index, pos, volume = 1, { refDistance = 1, maxDistance = 500, distanceModel = 'inverse', pitch = 1, far = false } = {}) {
+   *  @param {number|string} index @param {number[]} pos @param {number} [volume]
+   *  @param {{ refDistance?: number, maxDistance?: number, distanceModel?: string, pitch?: number, far?: boolean | string, at?: number }} [opts] */
+  play3d(index, pos, volume = 1, { refDistance = 1, maxDistance = 500, distanceModel = 'inverse', pitch = 1, far = false, at = 0 } = {}) {
     if (!this._ready()) return undefined;
     const buf = this._buffer(index);
     if (!buf) return undefined;
@@ -906,8 +917,9 @@ export class AudioEngine {
     const gain = this.ctx.createGain();
     gain.gain.value = volume * this._scale;   // EG-ZH: a scope's gain (scaled) - 1 outside one
     src.connect(gain).connect(pan).connect(this._out());
-    this._voiceKeep(src, gain, pan, level, buf.duration / (pitch || 1));   // RPT1026-EVENTS VOICE-CAP: counted, and its whole chain let go at its end
-    src.start();
+    const wait = this._wait(at);   // a song's note is asked for ahead and starts on its beat
+    this._voiceKeep(src, gain, pan, level, wait + buf.duration / (pitch || 1));   // RPT1026-EVENTS VOICE-CAP: counted, and its whole chain let go at its end
+    src.start(wait ? at : 0);
     if (far) {   // DISC17-B: its offset from the ear, held until the clip has run out
       const L = this._listener;
       (this._far ??= []).push({ pan, off: [pos[0] - L.x, pos[1] - L.y, pos[2] - L.z], until: this.ctx.currentTime + buf.duration / pitch, src, gain, tag: far === true ? null : far });

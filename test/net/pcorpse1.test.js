@@ -47,3 +47,11 @@ test('PCORPSE1: a fallen peer lies for exactly a minute, cries once at the dista
   rp.sync([], at); await new Promise((r) => setTimeout(r, 5)); rp.sync([], at);
   assert.equal(rp.batches().length, 0, 'a body from a space this scene left is not drawn');
 });
+
+test('PCORPSE1: a peer lies as its class sprite\'s own forged body, fallen, where the studio has it', async () => {
+  const { forgeMovesArchive, forgeMoveView, FORGE_MOVES } = await import('../../src/systems/studioArt/forgeMoves.js');
+  const worn = [{ archive: forgeMovesArchive(487), record: FORGE_MOVES.fallen }];   // the woman knight's fall, painted
+  assert.deepEqual(corpseTextureFor({ class: 'Knight', gender: 'female' }, worn),
+    { archive: forgeMovesArchive(487), record: forgeMoveView('fallen', 0).record });
+  assert.deepEqual(corpseTextureFor({ class: 'Knight', gender: 'male' }, worn), ENEMY_BASICS[145].corpseTexture, 'his is not painted');
+});
