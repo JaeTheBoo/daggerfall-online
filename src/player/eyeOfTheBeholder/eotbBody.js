@@ -65,9 +65,9 @@ import { horseLookCode, horseLookOfCode, lookSuffix } from '../../systems/horse/
 import { getMeleeWeaponAnimTime } from '../../characters/weaponStates.js';   // [IL] GetMeleeAnimTickTime reads FormulaHelper's own
 import { setPlayerTorchOffsetOverride, setPlayerWaistLightOverride } from '../../systems/playerTorch.js';   // [IL] TorchOffset writes PlayerTorch's position; HT-WAIST: and the lantern at the waist lights from where it hangs
 import {
-  isRearView, createLanternArt, loadLanternArt, createSpriteLantern, restSpriteLantern, stepSpriteLantern, spriteStride,
+  lanternView, createLanternArt, loadLanternArt, createSpriteLantern, restSpriteLantern, stepSpriteLantern, spriteStride,
   hangSpriteLantern, mintSpriteLantern, dropSpriteLantern,
-} from './eotbLantern.js';   // HT-WAIST-BACK: the lantern on every EOTB sprite, one home - this body's and the peers'
+} from './eotbLantern.js';   // the lantern on every EOTB sprite, one home - this body's and the peers'
 import {
   createSpriteHolster, createHolsterArt, loadHolsterPicture, hangSpriteHolster, mintSpriteHolster, dropSpriteHolster, holstersOnBack, HOLSTER_HAND_SLOT, SELF_OWNER,
 } from './eotbHolster.js';   // BACK-HOLSTER: the sheathed weapon on the sprite's back, one home - this body's and the peers'
@@ -108,30 +108,13 @@ export const MATERIAL = Object.freeze({
 export const PLACE_JUMP_M = 8;
 export const FOOTSTEP_VOLUME_SCALE = Object.freeze({ thirdPerson: 2, firstPerson: 1 });
 
-// ═══ HT-WAIST: THE LANTERN AT THE WAIST, ON THE SPRITE ═════════════
+// ═══ THE LANTERN AT THE WAIST, ON THE SPRITE ═════════════
 //
-// NOT THE MOD'S. Eye Of The Beholder draws no light of any kind on its billboard - its TorchOffset (IL_47df, in
-// updateOrientation below) only MOVES PlayerTorch's light. Handheld Torches' port-own `Handling.LanternsAtWaist`
-// (Ledger A; systems/playerTorch.js lanternAtWaist) hangs a lit lantern at the waist, and Mac asked for it on this
-// body too: "Let it be a separate animated item on movement with eye of the Beholder sprites also". So a SECOND
-// billboard, apart from the IL's machine and never touching it: Daggerfall's own lantern picture (the Lantern
-// template's world texture, TEXTURE.200 record 10 - loaded from the player's ARENA2 at run time, never
-// vendored; the mod's hand-and-lantern frames are the author's art of a HAND, not of a lantern on a belt) hung
-// by its top from the sprite's right hip, in the sprite's own facing frame, and swung by the one swing law
-// (systems/lanternSwing.js) off the sprite's walk: the speed the Move tables step at, the facing's turn, and the
-// walk cycle's phase off the frame clock. The swing is drawn as a tilt of the quad in the view plane (the
-// billboard shader takes its right and up per call) and a shortening as it swings toward or away from the eye.
-// It hangs in third person, on foot, alive and in your own form only: the rider's sprite sits on a horse and the
-// beast's is another body. It lights you from where it hangs (`setPlayerWaistLightOverride`), cleared the moment
-// it stops hanging.
-//
-// HT-WAIST-BACK (2026-09-24, Mac: "Just have it show on the back of the sprite, not all angles. Make sure all the
-// eye of the Beholder sprites get this change"; then, of the back diagonals: "It still shows on the back side
-// angle"): the picture is DRAWN only while the sprite is seen from straight behind - the painted orientation 4 of
-// EOTB's wheel, the one view that draws its back - and never from the back diagonals, the front or the side. It still hangs there, lit, whatever the view: the swing runs on and the light stays at the hip, so
-// turning round neither restarts the swing nor moves the light. Everything the peers' sprites share with this one
-// - the rear-view rule, the picture, the hang, the swing's drive, the batch - is player/eyeOfTheBeholder/eotbLantern.js's; this
-// body keeps what is its alone: whether it hangs, and the light.
+// A second billboard, apart from the mod's machine (its TorchOffset only moves PlayerTorch's light): a lit lantern at
+// the waist (systems/playerTorch.js lanternAtWaist) hung from the sprite's right hip and swung by the one swing law off
+// the sprite's walk. It hangs in third person, on foot, alive and in your own form. It lights you from where it hangs
+// whatever the view, and stops the moment it stops hanging. What the peers' sprites share with this one - the views it
+// shows from, the picture, the hang, the swing, the batch - is eotbLantern.js's; this body keeps the rest.
 
 /** The mod's own settings, resolved - read at attach and on `reload`,
  *  as `LoadSettings` hands them to `Initialize`, and again whenever the
@@ -314,7 +297,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   let firstUp = false;
 
   // ── HT-WAIST: the lantern at the waist (see the head above) ───────
-  const lantern = createSpriteLantern();   // HT-WAIST-BACK: its swing, its batch, its placement - player/eyeOfTheBeholder/eotbLantern.js
+  const lantern = createSpriteLantern();   // its swing, its batch, its placement - eotbLantern.js
   const lanternArt = createLanternArt(() => renderer, loadLantern);
   let waistWritten = false;
   // the frame's scratch - drawLantern and stepLantern run every Eye Of The Beholder frame and allocate nothing
@@ -381,9 +364,9 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   }
   /** Does the lantern hang this frame: lit at the waist, third person, on foot, alive, in your own form. */
   const lanternHangs = () => last.hipLantern && activeFlag && !FP && !died && !last.died && !last.riding && !last.transformed;
-  /** HT-WAIST-BACK: is it DRAWN this frame - it hangs, and the sprite is painted from behind (eotbLantern.js
-   *  isRearView: orientation 4). */
-  const lanternShown = () => lanternHangs() && isRearView(shown?.orientation);
+  /** Is it DRAWN this frame: it hangs, and the sprite is painted from a view its right hip shows in (eotbLantern.js
+   *  lanternView). */
+  const lanternShown = () => lanternHangs() && lanternView(shown?.orientation) >= 0;
   /** SPRITE-FACE (2026-10-05, Mac: "The sprite rotation on character input is a little finicky and make the aura
    *  misallign"): THE FACING THE BODY TURNS BY, as a yaw (forward (sin, cos)) - its walk's facing (UpdateOrientation's
    *  `lastMoveDirection`), or null with none (Vector3.zero, before a first walk or placing). Not where an aura is HUNG -
@@ -405,7 +388,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     return lanternFacing;
   }
   /** One frame of the swing, off the sprite's own walk: the speed the Move tables step at along the facing, the
-   *  facing's turn, and the walk cycle's phase off the frame clock while a Move table plays. HT-WAIST-BACK: it swings
+   *  facing's turn, and the walk cycle's phase off the frame clock while a Move table plays. It swings
    *  while it HANGS, seen or not - turning round shows a lantern already swinging, never one snapped plumb. */
   function stepLantern(dt) {
     if (!lanternHangs()) { restSpriteLantern(lantern); dropLantern(); return; }   // at rest, in place
@@ -423,8 +406,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     dropSpriteLantern(lantern, renderer);
     waistDefault();
   }
-  /** Hang the lantern from the sprite's hip, tilted by the swing, light you from it, and draw it if the sprite is
-   *  seen from behind. Answers whether it drew. */
+  /** Hang the lantern from the sprite's hip, tilted by the swing, light you from it, and draw it unless the body
+   *  hides it. Answers whether it drew. */
   function drawLantern() {
     if (!lanternHangs()) { dropLantern(); return false; }
     const art = lanternArt.ensure();
@@ -432,9 +415,10 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     const base = place();
     if (!base) return false;
     const f = facingBasis();
-    hangSpriteLantern(lantern, base, batchSize.h, f.fx, f.fz, cam.pos, cam.feet, face?.yaw ?? cam.yaw, cfg.scale > 0 ? cfg.scale : 1, art);   // AUDIT DEEP R-2: its quad faces the view's eye too
+    const seen = lanternView(shown?.orientation);   // the painted view, so the lantern and the sprite under it agree
+    hangSpriteLantern(lantern, base, batchSize.h, f.fx, f.fz, cam.pos, cam.feet, face?.yaw ?? cam.yaw, cfg.scale > 0 ? cfg.scale : 1, art, seen);   // its quad faces the view's eye too
     // the light, from the lantern's middle, in the offset words PlayerTorch's seam speaks (the yaw frame) - where it
-    // hangs, whether or not this view draws it (HT-WAIST-BACK: the lantern is still there, lit, seen from the front)
+    // hangs, whether or not this view draws it (the body hides it, and it is still there, lit)
     const mid = lantern.mid;
     const yaw = cam.yaw, sy = Math.sin(yaw), cy = Math.cos(yaw);
     const px = mid[0] - cam.feet[0], pz = mid[2] - cam.feet[2];
@@ -442,8 +426,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     wo.left = -(px * cy - pz * sy); wo.up = mid[1] - cam.feet[1]; wo.forward = px * sy + pz * cy;
     setPlayerWaistLightOverride(wo);
     waistWritten = true;
-    // HT-WAIST-BACK: the picture from behind only - the painted view, so the lantern and the sprite under it agree
-    if (!isRearView(shown?.orientation)) return false;
+    if (seen < 0) return false;
     mintSpriteLantern(lantern, renderer).conceal = material();
     renderer.drawBillboards(lantern.list, lantern.right, lantern.up);
     return true;
@@ -1226,7 +1209,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       mirrorCount, mirrorTimer, strokeCount, died, animating, currentAngle, orientationTimer, orientationChosen,   // SPRITE-FLICKER
       lastMoveDirection: lastMoveDirection ? [...lastMoveDirection] : null, last: { ...last }, hasPlayedFootstep, footstepAlt, wasGrounded,
       material: material(), placed: place(),
-      lantern: { hangs: lanternHangs(), shown: lanternShown(), swing: { fore: lantern.swing.fore, side: lantern.swing.side }, batch: !!lantern.batch },   // HT-WAIST; HT-WAIST-BACK: hangs, and drawn
+      lantern: { hangs: lanternHangs(), shown: lanternShown(), swing: { fore: lantern.swing.fore, side: lantern.swing.side }, batch: !!lantern.batch, record: lantern.record, tilt: lantern.tilt },   // hangs, drawn, and which picture
       holster: { drawn: holsterDrawn, batch: !!holster.batch, mirror: holster.mirror, h: holster.h, w: holster.w, up: [...holster.up], mid: [...holster.mid] },   // BACK-HOLSTER
       quiver: { drawn: backList.includes(quiver), archive: quiver.archive, mirror: quiver.mirror, h: quiver.h, w: quiver.w, up: [...quiver.up], mid: [...quiver.mid], origin: [...quiver.origin] },   // QUIVER
       backShield: { drawn: backList.includes(backShield), archive: backShield.archive, mirror: backShield.mirror, h: backShield.h, w: backShield.w, mid: [...backShield.mid] },   // BACK-SHIELD

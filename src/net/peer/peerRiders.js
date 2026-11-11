@@ -37,9 +37,9 @@ import { modSetting } from '../../systems/modSettings.js';   // LAYERED-PEERS: w
 import { POSE_RIDE } from '../wire.js';
 import { peerMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: a rider's horse in its mount look
 import {
-  isRearView, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern,
+  lanternView, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern,
   mintSpriteLantern, dropSpriteLantern,
-} from '../../player/eyeOfTheBeholder/eotbLantern.js';   // HT-WAIST-BACK: the lantern on every EOTB sprite, one home - the local body's and these
+} from '../../player/eyeOfTheBeholder/eotbLantern.js';   // the lantern on every EOTB sprite, one home - the local body's and these
 import {
   createHolsterArt, loadHolsterPicture, createSpriteHolster, hangSpriteHolster, mintSpriteHolster, dropSpriteHolster, holstersOnBack, holsterItemOfLook,
 } from '../../player/eyeOfTheBeholder/eotbHolster.js';   // BACK-HOLSTER: the sheathed weapon on every EOTB sprite's back, one home
@@ -484,17 +484,12 @@ function walkerSprite(walker, table, view, frame, look) {
  * (`skip` - the viewer's own choice of bodies, which a Morrowind player made for everyone they meet). It takes the
  * place of the class sprite and the doll, and hands the name pass its height as the riders do.
  *
- * HT-WAIST-BACK (2026-09-24, Mac: "Make sure all the eye of the Beholder sprites get this change"): AND THEIR LANTERN.
- * A walker whose shown pose says `hl` (HT-WAIST-NET: their lit lantern hangs at the waist) hangs Daggerfall's lantern
- * picture at the sprite's right hip by the local body's own law (player/eyeOfTheBeholder/eotbLantern.js - the art, the hang, the swing's
- * drive, the batch), swung off this walker's own motion - its pace off the drawn feet (net/peer/peerPace.js, MWBODY1's),
- * the pose's yaw's turn, the walk clip's phase - and DRAWN only from straight behind (`isRearView` of the view this
- * walker is drawn from, the local sprite's rule). Seen from a back diagonal, the side or the front it still hangs and
- * swings, undrawn. Its batch
- * goes when the lantern is put out, when the walker goes (the figure's drop) and when the layer is destroyed. It
- * lights nothing (a peer casts no light). The hosts draw it with `drawLanterns`, beside the bodies (world.js
- * drawPeerBodies, the one hook every mode's pass calls after the player's own body): its tilt is its own right and
- * up, which the flats' shared pass cannot carry.
+ * AND THEIR LANTERN. A walker whose shown pose says `hl` (their lit lantern hangs at the waist) hangs the local body's
+ * lantern at the sprite's right hip by its own law (player/eyeOfTheBeholder/eotbLantern.js), swung off this walker's
+ * motion - its pace off the drawn feet (net/peer/peerPace.js), the pose's yaw's turn, the walk clip's phase - and drawn
+ * from the views the local sprite's is (`lanternView`). Its batch goes when the lantern is put out, when the walker goes
+ * and when the layer is destroyed. It lights nothing. The hosts draw it with `drawLanterns`, beside the bodies
+ * (world.js drawPeerBodies): its tilt is its own right and up, which the flats' shared pass cannot carry.
  */
 /**
  * LAYERED-PEERS (2026-10-19, the owner, of LAYERED-GEAR in play: "when layered skins are on you only see it on your
@@ -621,8 +616,8 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     layer.sweep(seen);
   }
 
-  /** HT-WAIST-BACK: a walker's lantern for this frame - put out, freed; lit, swung off the walker's motion and hung at
-   *  its sprite's hip by the one law, and listed to draw when the viewer sees the sprite's back. */
+  /** A walker's lantern for this frame - put out, freed; lit, swung off the walker's motion and hung at its sprite's
+   *  hip by the one law, and listed to draw unless the body hides that hip from the viewer. */
   function hangLantern(r, pose, feet, view, eye, right, dt, ft) {
     if (!pose.hl) {
       if (r.lantern) { dropSpriteLantern(r.lantern, store.renderer); r.lantern = null; }
@@ -644,8 +639,9 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     stepSpriteLantern(l, dt, fx, fz, r.pace, stride);
     const art = store.lantern?.ensure();
     if (!art || !r.batch || !r.size || !eye) return;
-    hangSpriteLantern(l, r.batch.origin, r.size.h, fx, fz, eye, feet, Math.atan2(-right[2], right[0]), 1, art);
-    if (!isRearView(view)) return;   // not seen from straight behind: it hangs, it swings, it is not drawn
+    const seen = lanternView(view);
+    hangSpriteLantern(l, r.batch.origin, r.size.h, fx, fz, eye, feet, Math.atan2(-right[2], right[0]), 1, art, seen);
+    if (seen < 0) return;   // the body hides the hip it hangs at: it hangs, it swings, it is not drawn
     if (r.veil) return;   // INVIS-LOOK: nor on a concealed walker - it would hang, lit and whole, on nobody
     mintSpriteLantern(l, store.renderer);
     lit.push(l);

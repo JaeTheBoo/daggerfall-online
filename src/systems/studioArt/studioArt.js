@@ -115,6 +115,14 @@ export function forgeBowFile(path) {
   return match ? { path, code: match[1], key: `bow:${match[1]}` } : null;
 }
 
+/** The hip lantern's sheet (tools/sprite-forge/lanternpics.py): every view and swing of it in one picture, its `oFFs`
+ *  a cell's corner from the ring it hangs by (player/eyeOfTheBeholder/eotbLantern.js). */
+const FORGE_LANTERN = 'forge/lantern/lantern.png';
+/** The hip lantern's sheet, read off its path under the studio, or null. */
+export function forgeLanternFile(path) {
+  return String(path ?? '') === FORGE_LANTERN ? { path: FORGE_LANTERN, key: 'lantern' } : null;
+}
+
 /** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,
  *  the held thing's own (`_Torch`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or the hands over it,
  *  bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and
@@ -226,6 +234,8 @@ let _forgeHeld = new Map();
 let _forgeWear = new Map();
 /** @type {Map<string, Promise<any>>} */
 let _heldPictures = new Map();
+/** The hip lantern's sheet, asked once: null until the listing names it. @type {Promise<any> | null | string} */
+let _lantern = null;
 /** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
 let _bytes = async () => null;
 
@@ -271,6 +281,7 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _forgeHeld = new Map();
   _heldPictures = new Map();
   _forgeWear = new Map();
+  _lantern = null;
   for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
@@ -286,6 +297,7 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     if (held) _forgeHeld.set(held.key, path);
     const wear = forgeWearFile(path);
     if (wear && !_forgeWear.has(wear.key)) _forgeWear.set(wear.key, path);
+    if (forgeLanternFile(path)) _lantern = path;
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   _forgeStrips = forgeStripsOf(files, { bytes, decode });   // a dressed look composes from the same strips (forgeDressed.js)
@@ -438,6 +450,26 @@ export async function forgeBowPicture(code) {
 }
 
 /**
+ * The hip lantern's sheet, decoded, rows top first, with its `place` (a cell's corner from the ring), or null when the
+ * forge made none. Waits for the studio's listing as forgeWeaponPicture does. Never throws.
+ */
+export async function forgeLanternPicture() {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  if (typeof _lantern === 'string') {
+    const path = _lantern;
+    _lantern = _bytes(path).then((b) => (b ? decodePlaced(b) : null)).catch((err) => {
+      console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+      return null;
+    });
+  }
+  return _lantern;
+}
+
+/**
  * One layer of a first-person frame of the forge's (fplayers.py): `look`'s own (a set's hand, a metal's weapon) where
  * the forge made one, else the shared one; its picture and its depth decoded, or null. With `left`, the left hand's twin
  * of exactly that layer (`_IronLeft` of `_Iron`, `_Left` of the shared), or null. Waits as forgeWeaponPicture does.
@@ -503,7 +535,7 @@ export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
   _forgeStrips = null; setForgePeopleDoor(null); _standing?._resetStanding();
-  _forgeHeld = new Map(); _heldPictures = new Map(); _forgeWear = new Map();
+  _forgeHeld = new Map(); _heldPictures = new Map(); _forgeWear = new Map(); _lantern = null;
   _bytes = async () => null;
 }
 

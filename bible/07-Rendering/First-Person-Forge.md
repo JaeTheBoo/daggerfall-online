@@ -1061,6 +1061,14 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the belly of a recurve's tips. They go to `public/art/studio/forge/bows/` by the weapon code (`lb9`, the daedric
   long bow), and the body holds the forge's over the doll's (`forgeBowPicture`). A forged foe's bow is the sprite
   forge's own (`07-Rendering/Sprite-Forge.md`).
+- **The hip lantern.** A sprite's lantern at the waist (`src/player/eyeOfTheBeholder/eotbLantern.js`) is Daggerfall's
+  Lantern made whole (`tools/sprite-forge/lanternpics.py`): a six-sided iron cage under a bell cap, a ring to hang it
+  by, a knob at its foot, and amber panes lit by the candle inside, 0.3 m tall at Daggerfall's picture's density. One
+  sheet holds it from each view the right hip shows in (the eye before the body, round its right side, behind it),
+  each at five swings of its foot toward or away from the eye (`TILTS`). Every cell hangs from one pixel, its ring's
+  top, and the sheet's `oFFs` says which. The sprite draws the cell for the view it is painted from and the swing's
+  nearest tilt, and turns it in the view plane by the sideways swing. The studio lists it as
+  `public/art/studio/forge/lantern/lantern.png` (`forgeLanternFile`, `forgeLanternPicture`).
 - **The dagger's and the sword's layers.** They go to `forge/WEAPON02/layers/` and `forge/WEAPON04/layers/` as
   `<FILE>_<record>-<frame>_hand[_<Set>].png` and `..._weapon[_<Metal>].png`, each with its depth (`_z`: tenths of a
   millimetre, its high byte red and low green). The studio lists them (`forgeCifLayerFile`, `forgeLayerPicture`). The
@@ -1389,6 +1397,7 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON09
 python -I tools/sprite-forge/fpbowtypes.py --out public/art/studio/forge/WEAPON09
 python -I tools/sprite-forge/fpbowlayers.py --out public/art/studio/forge/WEAPON09
 python -I tools/sprite-forge/bowpics.py --out public/art/studio/forge/bows --samples 64
+python -I tools/sprite-forge/lanternpics.py --out public/art/studio/forge/lantern --samples 64
 ```
 
 The instruments are keyed, not fitted; their frames and icons render in one run (`--kinds` limits it). `--armour all`
@@ -1527,8 +1536,9 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - `public/art/studio/forge/WEAPON01/`, `WEAPON02/`, `WEAPON04/`, `WEAPON05/`, `WEAPON06/`, `WEAPON07/`, `WEAPON08/`,
   `WEAPON09/` and `WEAPON10/` - the frames; `public/art/studio/forge/WEAPON02/layers/` and `WEAPON04/layers/` - the
   dagger's and the sword's layers;
-  `public/art/studio/forge/bows/` - the held bows; `public/art/climb/` - the climbing arms'; `public/art/run/` - the
-  running arms'
+  `public/art/studio/forge/bows/` - the held bows; `public/art/studio/forge/lantern/` - the hip lantern's sheet
+  (`tools/sprite-forge/lanternpics.py`; `test/player/eyeOfTheBeholder/forgedlantern.test.js`); `public/art/climb/` -
+  the climbing arms'; `public/art/run/` - the running arms'
 - `tools/sprite-forge/lifetools.py` (the seven tools), `fptools.py` (their frames and points) and
   `specs/PICKAXE.json`, `KNIFE.json`, `SICKLE.json`, `SPADE.json`, `BASKET.json`, `ROD.json` and `GATHER.json` with
   their tables; `public/art/tools/` - the frames and tables; `src/combat/toolForge.js` (the catalogue, each act's frame,

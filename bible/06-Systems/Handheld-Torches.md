@@ -50,7 +50,8 @@ transition and saved with the host.
 of in a hand (`src/systems/playerTorch.js` `lanternAtWaist`, `LANTERN_HIP`): the hand law passes it by, the ignite key
 with no hand free reaches it, a throw leaves it lit, and no hand frames draw it. It swings on two damped pendulums from
 the hip's motion (`src/systems/lanternSwing.js`), and draws at `HIP_LANTERN_HEIGHT` (0.3 m) on Eye of the Beholder's
-sprites and on the Morrowind body (a LIGH lantern hung at the pelvis on the third-person rig).
+sprites and on the Morrowind body (a LIGH lantern hung at the pelvis on the third-person rig). On a sprite it is the
+forge's lantern, seen from every view the right hip shows in (`06-Systems/Eye-Of-The-Beholder.md`).
 
 **Under the Morrowind view** the hand law, keys, drops and throws run unchanged; the modelled arm holds the LIGH
 record's torch mesh, and no classic hand is drawn beside it.
@@ -79,7 +80,8 @@ The mod reads DFU's `PlayerEntity.LightSource`, `WeaponManager.Sheathed` and `Us
 2. The drop key ships **G**, not Tab: the port spends Tab on the pixel dial.
 3. `RelaxedTwoHandedWeapons` ships off (the mod: on): a held two-hander takes both hands, so the classic sprites never
    show three arms.
-4. `LanternsAtWaist` is the port's own key on the mod's pane.
+4. `LanternsAtWaist` is the port's own key on the mod's pane. On a sprite the lantern is the forge's, made from
+   Daggerfall's Lantern (TEXTURE.200 record 10), which stands in where the studio has no sheet.
 5. The dropped torch's light has no intensity flicker (the port's point lights have range only) and casts no shadow.
 6. Cross-mod seams (Vanilla Combat Event Handler, Bloodfall, Custom Tooltips, First-Person Lighting's tint) are not
    carried; the sprite is drawn white.
@@ -98,7 +100,8 @@ The mod reads DFU's `PlayerEntity.LightSource`, `WeaponManager.Sheathed` and `Us
 - `test/systems/ht2_packlight.test.js`, `test/systems/ht6_offhand.test.js` - lighting from the pack, the equip moment
 - `test/systems/discord5.test.js` - two-hand compares, the relaxed default, rebindable keys
 - `test/systems/htwaist_setting.test.js`, `test/systems/htwaist_handlaw.test.js`, `test/systems/htwaist_swing.test.js`,
-  `test/systems/htwaist_eotb.test.js` - the lantern at the waist
+  `test/systems/htwaist_eotb.test.js` - the lantern at the waist; `test/player/eyeOfTheBeholder/htwaistback.test.js` -
+  the views it shows from; `test/player/eyeOfTheBeholder/forgedlantern.test.js` - the forge's sheet
 
 ## Open
 

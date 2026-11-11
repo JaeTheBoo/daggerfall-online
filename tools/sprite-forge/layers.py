@@ -278,8 +278,9 @@ def pose(anim, key, view, per, weapon=None):
     attack is the sword's, and the sword's reach keeps a carried point off the floor whichever weapon is carried. A
     staff's layer (`weapon`) is held as a staff in the forge's own animations, head up and standing on its foot."""
     fits, keys = per[anim]
-    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own
-    name = anim if anim in playing.PLAY else anim.split('_')[0]
+    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a move posed under its own
+    # name (a playing, a placed person's 'lean_cane' or 'sit_ground') is its own
+    name = anim if anim in poses.ANIMS else anim.split('_')[0]
     poses.FIT.clear()
     poses.FIT.update(fits)
     poses.KEYS.clear()

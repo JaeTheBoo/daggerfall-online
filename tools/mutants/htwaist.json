@@ -447,39 +447,9 @@
     ]
   },
   {
-    "name": "HT-WAIST-BACK-the-rule-lets-the-back-diagonals-in",
-    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
-    "old": "  return RECORD_OFFSETS[((orientation % ORIENTATIONS) + ORIENTATIONS) % ORIENTATIONS] === BACK_RECORD;",
-    "new": "  return RECORD_OFFSETS[((orientation % ORIENTATIONS) + ORIENTATIONS) % ORIENTATIONS] >= BACK_RECORD - 1;",
-    "tests": [
-      "test/player/eyeOfTheBeholder/htwaistback.test.js",
-      "test/systems/htwaist_eotb.test.js"
-    ]
-  },
-  {
-    "name": "HT-WAIST-BACK-the-rule-the-back-diagonals-instead",
-    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
-    "old": "export const BACK_RECORD = 4;",
-    "new": "export const BACK_RECORD = 3;",
-    "tests": [
-      "test/player/eyeOfTheBeholder/htwaistback.test.js",
-      "test/systems/htwaist_eotb.test.js"
-    ]
-  },
-  {
-    "name": "HT-WAIST-BACK-the-rule-every-view",
-    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
-    "old": "  if (!Number.isInteger(orientation)) return false;",
-    "new": "  return true;",
-    "tests": [
-      "test/player/eyeOfTheBeholder/htwaistback.test.js",
-      "test/systems/htwaist_eotb.test.js"
-    ]
-  },
-  {
-    "name": "HT-WAIST-BACK-the-body-never-asks-the-rule",
+    "name": "LANTERN-VIEWS-the-body-never-asks-the-rule",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "    if (!isRearView(shown?.orientation)) return false;\n",
+    "old": "    if (seen < 0) return false;\n",
     "new": "",
     "tests": [
       "test/player/eyeOfTheBeholder/htwaistback.test.js",
@@ -514,9 +484,9 @@
     ]
   },
   {
-    "name": "HT-WAIST-BACK-the-walker-never-asks-the-rule",
+    "name": "LANTERN-VIEWS-the-walker-never-asks-the-rule",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    if (!isRearView(view)) return;   // not seen from straight behind: it hangs, it swings, it is not drawn\n",
+    "old": "    if (seen < 0) return;   // the body hides the hip it hangs at: it hangs, it swings, it is not drawn\n",
     "new": "",
     "tests": [
       "test/player/eyeOfTheBeholder/htwaistback.test.js"
@@ -622,6 +592,99 @@
     "tests": [
       "test/player/eyeOfTheBeholder/htwaistback.test.js",
       "test/net/peer/mwbody1.test.js"
+    ]
+  },
+  {
+    "name": "LANTERN-VIEWS-the-left-let-in",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  return view < LANTERN_SHEET.views ? view : -1;",
+    "new": "  return view % LANTERN_SHEET.views;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/htwaistback.test.js",
+      "test/systems/htwaist_eotb.test.js"
+    ]
+  },
+  {
+    "name": "LANTERN-VIEWS-the-back-left-out",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  views: 5,",
+    "new": "  views: 4,",
+    "tests": [
+      "test/player/eyeOfTheBeholder/htwaistback.test.js",
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
+    ]
+  },
+  {
+    "name": "LANTERN-VIEWS-every-view",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  if (!Number.isInteger(orientation)) return -1;",
+    "new": "  return 0;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/htwaistback.test.js",
+      "test/systems/htwaist_eotb.test.js"
+    ]
+  },
+  {
+    "name": "FORGED-LANTERN-the-tilt-turned-round",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  l.tilt = (Math.atan2((wx * ex + wz * ez) / el, len) * 180) / Math.PI;",
+    "new": "  l.tilt = (Math.atan2(-(wx * ex + wz * ez) / el, len) * 180) / Math.PI;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
+    ]
+  },
+  {
+    "name": "FORGED-LANTERN-the-view-ignored",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "Math.max(0, view) * LANTERN_SHEET.tilts.length",
+    "new": "0 * LANTERN_SHEET.tilts.length",
+    "tests": [
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
+    ]
+  },
+  {
+    "name": "FORGED-LANTERN-shortened-as-well",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  const shown = art.forged ? 1 : Math.max(L.minLength, Math.min(1, len));",
+    "new": "  const shown = Math.max(L.minLength, Math.min(1, len));",
+    "tests": [
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
+    ]
+  },
+  {
+    "name": "FORGED-LANTERN-the-ring-off-the-hook",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  const above = (art.hook?.[1] ?? 0) * metresPerPx * shown,",
+    "new": "  const above = 0 * metresPerPx * shown,",
+    "tests": [
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
+    ]
+  },
+  {
+    "name": "FORGED-LANTERN-one-cell-uploaded",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "            const cells = img.cells ?? [img];",
+    "new": "            const cells = [img];",
+    "tests": [
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
+    ]
+  },
+  {
+    "name": "FORGED-LANTERN-the-batch-keeps-its-first-picture",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  b.record = l.record;\n",
+    "new": "",
+    "tests": [
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
+    ]
+  },
+  {
+    "name": "FORGED-LANTERN-the-studio-refuses-the-sheet",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  return String(path ?? '') === FORGE_LANTERN ? { path: FORGE_LANTERN, key: 'lantern' } : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/forgedlantern.test.js"
     ]
   }
 ]
