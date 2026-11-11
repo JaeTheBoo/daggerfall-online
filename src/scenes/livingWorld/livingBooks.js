@@ -2,7 +2,7 @@
 // The living world's books: what the host keeps of the trips, the places and the troubles so the same answers cost
 // less each frame, and what each thing that can change an answer makes again. Every entry is a pure function of the
 // world, a seed and the character's turns, so a kept answer equals the one worked out afresh.
-import { memoTrip } from '../../systems/livingWorld/trips.js';
+import { memoTrip, townTripsSteps, TRIP_REACH_PX } from '../../systems/livingWorld/trips.js';
 import { mintResident } from '../../systems/livingWorld/census.js';
 import { placeAt, turnKey } from '../../systems/livingWorld/lives.js';
 
@@ -164,5 +164,24 @@ export function createLivingBooks({ book, world, townOfId, relations, mpm, fresh
       book.pending.set(key, e);
     }
   };
-  return { places, fates, placeOf, turnsFresh, waits, wait, done, step };
+  /** A town's trips of `day` and those of every town within its visitors' reach, a traveller a step (townTripsSteps),
+   *  kept in the book: the asks the town's first tick makes in one frame, begun before it (livingWarm.js). */
+  function* warmSteps(town, day) {
+    fresh();
+    turnsFresh();
+    const o = { mpm: mpm(), memo: book }, noon = day * 1440 + 240 + 720;
+    yield* townTripsSteps(town, noon, world, o);
+    for (const near of world.townsNear(town.px ?? 0, town.py ?? 0, TRIP_REACH_PX)) {
+      if (near.mapId === town.mapId) continue;
+      yield* townTripsSteps(near, noon, world, o);
+      yield;
+    }
+  }
+  const books = { places, fates, placeOf, turnsFresh, waits, wait, done, step, warmSteps };
+  _now = books;
+  return books;
 }
+/** @type {any} */
+let _now = null;
+/** The world's books (the last made: one world stands at a time), or null. */
+export const livingBooksNow = () => _now;

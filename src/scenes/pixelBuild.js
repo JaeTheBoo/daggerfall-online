@@ -124,6 +124,7 @@ import { WodSpawner } from '../world/worldOfDaggerfall/wodSpawner.js';
 import { lateSolidsOf } from '../player/lateSolid.js';   // ROCK-CLEAR: a pixel's statics built round a body already standing are withheld until it is clear
 import { standBridges } from '../world/road/bridgeModels.js';   // ROAD-LOOK: a road over a river wider than a ford crosses on a bridge
 import { meetsTown } from './townMeetsHost.js';   // ACROSS-EDGE: the towns a pixel's ground meets
+import { warmLivingTown } from './livingWorld/livingWarm.js';   // a town's roads' word begun before its first tick
 import { sightMarksOf } from '../world/signSolid.js';   // FIELD BUGS 2026-10-25i SIGN-PASS: a shop's sign stops a body where it stands, never where it hangs
 
 /** WL1: the renderer's word on which pictures may hold glass, for a static batch's merge to measure their windows. */
@@ -981,6 +982,8 @@ export function createPixelBuild(host) {
             return person;
           },
         });
+        // its roads' word begun a traveller a step, so its first tick finds the trips' book warm (livingWorld/livingWarm.js)
+        if (livingWorldOn() && population?.dayOf) made.livingWarm = warmLivingTown(livingTown, population.dayOf(skyMinutes()));
       }
     }
 
@@ -1435,6 +1438,7 @@ export function createPixelBuild(host) {
     const staticMerged = await staticBuilder.finishSliced(() => breather.breathe());   // PERF4
     const staticBatch = staticMerged ? renderer.createMesh(staticMerged, { bounds: staticMerged.bounds }) : null;
     made.staticBatch = staticBatch;   // BUILD-FAIL1
+    await made.livingWarm;   // its town's warm, a short while: what is left its first tick makes
 
     // AUDIT-TO1 B3: StreamingWorld.OnUpdateLocationGameObject
     // (TravelOptionsMod.cs:384, handler :438-445) - the mod re-reads the

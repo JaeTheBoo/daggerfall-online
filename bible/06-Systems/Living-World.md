@@ -66,6 +66,11 @@ has answered; a tick meanwhile plans nothing. A turn of fate renews only what it
 place's entries and its town's trips; a fight's end or a band routed drops every trouble and the kept parties; a tale
 drops nothing. Another character's record starts every book over. A kept answer equals one worked out afresh.
 
+**The warm** (`src/scenes/livingWorld/livingWarm.js`). A town's first tick asks the trips of the town and of every town
+within its visitors' reach. As the pixel's build makes the town's people it begins those asks a traveller a step, two
+milliseconds a frame, into the same book (`warmSteps`). The build waits on them up to 2.5 s before it publishes. A tick
+that comes first makes what is left itself.
+
 **Past the Bay.** The towns and dungeons come from the world's registry (`src/scenes/livingWorld/livingIndex.js`), so
 every listed place past the Bay has its residents. Travellers keep to their own side of the Bay's edge: the Bay's
 living world is every client's, while the land past it is only on clients that stand it (`livingSide`). Ways past the

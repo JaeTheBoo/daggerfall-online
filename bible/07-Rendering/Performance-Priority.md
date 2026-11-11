@@ -60,6 +60,10 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   block's name is found by its index in a table.
 - **Town blocks.** A pack's block files are rebuilt on a worker ahead of the pixel that reads them, and read a breath
   apart (`src/scenes/blockAhead.js`, `bible/02-Formats/World-Data-Patches.md`).
+- **Town people.** A town's roads' word is begun during its build, a traveller a step (`bible/06-Systems/Living-World.md`,
+  the warm). The atlas's check reads a capital only where it stands (`src/scenes/atlasHost.js`). A blade of grass asks
+  the snow cover's lattice cell, kept between asks (`src/scenes/snowCoverHost.js`). The skin and two weather switches
+  answer once a frame.
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
 
 ### Online and crowds
