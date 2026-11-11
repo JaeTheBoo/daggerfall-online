@@ -1209,6 +1209,9 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   - the rider astride it and the mounted animations; `horsegrade.py` and `rideReference.mjs` - the horse's grade; `test/systems/studioArt/forge_riding.test.js` - the game's horse, seat and
   saddle, the mount tables' frames, the horse drawn and stacked in them alone, and (the real layers) the rider on its
   back with the far leg behind it
+- `tools/forgeViewer/` - the fitting room: the game's compositor bundled (`entry.js`, `build.mjs`), the studio's strips
+  and first-person frames packed into sheets (`pack.mjs`), and the page that dresses either body in anything the forge
+  draws (`viewer.html`), published as an artifact; nothing of it is committed but the tools
 - `tools/sprite-forge/people.py` - the placed people's poses; `props3p.py` - their props; `poseview.py` - a pose on the
   bare body; `peopleLooks.mjs` - the records' poses and the worn list; `src/systems/studioArt/forgeStanding.js` - a
   person's look by rule; `forgePeopleIds.js` - their pictures' door; `test/systems/studioArt/forge_people.test.js` -
