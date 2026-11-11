@@ -57,6 +57,39 @@
       134
      ]
     },
+    "braceready": {
+     "cell": [
+      61,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      30,
+      111
+     ]
+    },
+    "braceshot": {
+     "cell": [
+      93,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      46,
+      111
+     ]
+    },
+    "bracewalk": {
+     "cell": [
+      69,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      110
+     ]
+    },
     "breathe": {
      "cell": [
       99,
@@ -165,6 +198,50 @@
      "root": [
       43,
       113
+     ]
+    },
+    "gunready": {
+     "cell": [
+      59,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      29,
+      111
+     ]
+    },
+    "gunreload": {
+     "cell": [
+      67,
+      112
+     ],
+     "frames": 4,
+     "root": [
+      33,
+      110
+     ]
+    },
+    "gunshot": {
+     "cell": [
+      93,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      46,
+      110
+     ]
+    },
+    "gunwalk": {
+     "cell": [
+      69,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      110
      ]
     },
     "hold": {
@@ -308,6 +385,50 @@
      "root": [
       48,
       106
+     ]
+    },
+    "pistolready": {
+     "cell": [
+      63,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      31,
+      111
+     ]
+    },
+    "pistolreload": {
+     "cell": [
+      63,
+      113
+     ],
+     "frames": 4,
+     "root": [
+      31,
+      111
+     ]
+    },
+    "pistolshot": {
+     "cell": [
+      89,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      44,
+      110
+     ]
+    },
+    "pistolwalk": {
+     "cell": [
+      71,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      35,
+      110
      ]
     },
     "play_flute": {
@@ -4079,7 +4200,18 @@
      "juggle",
      "smith",
      "sweep",
-     "charm"
+     "charm",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "body_argonian": [
      "walk",
