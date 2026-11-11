@@ -13748,15 +13748,30 @@
     "cuirass_steel": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "cuirass_thieves": [
      "walk",
@@ -15635,15 +15650,30 @@
     "pauldrons_silver": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "pauldrons_steel": [
      "walk",
@@ -25184,7 +25214,12 @@
   },
   "399": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "cuirass_steel": 16
+   },
+   "gear": [
+    "cuirass_steel"
+   ],
    "own": [
     {
      "anim": "death",
@@ -35647,7 +35682,12 @@
   },
   "490": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "cuirass_steel": 16
+   },
+   "gear": [
+    "cuirass_steel"
+   ],
    "own": [
     {
      "anim": "death",
