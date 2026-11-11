@@ -251,13 +251,13 @@ test('VISTA the loop through a lost context: nothing asked for while it is gone;
   assert.equal(mc.queued, 1, 'back: the beat again');
 });
 
-test('VISTA the URL\'s doors: ?vista= forces a mode anywhere; ?vistaat= freezes an instant on the dev server alone, as the intro\'s ?introat (mutants: the freeze on a shipped page; a bogus mode taken)', () => {
+test('VISTA the URL\'s doors: ?vista= forces a mode anywhere; ?vistaat= freezes an instant on the dev server alone, as the intro\'s ?introat; the site\'s handle stands behind ?shot (mutants: the freeze on a shipped page; a bogus mode taken; the handle ungated)', () => {
   assert.deepEqual(vistaAsk('?vista=off', false), { mode: 'off', at: null });
   assert.deepEqual(vistaAsk('?vista=main&vistaat=5', true), { mode: 'main', at: 5000 });
   assert.deepEqual(vistaAsk('?vistaat=5', false), { mode: null, at: null }, 'a shipped page never freezes');
   assert.deepEqual(vistaAsk('?vista=bogus', true), { mode: null, at: null });
   assert.deepEqual(vistaAsk('', true), { mode: null, at: null });
-  assert.match(read('src/ui/vista/siteVista.js'), /if \(VISTA_DEV\) globalThis\.__vista = vista;/, 'the probes\' handle, on the dev server alone');
+  assert.match(read('src/ui/vista/siteVista.js'), /if \(query\.has\('shot'\)\) globalThis\.__vista = vista;/, 'the probes\' handle, behind the shot gate');
 });
 
 test('VISTA the shader\'s clock: every oscillator and scroll goes through turns() or slide(), whole turns and whole tiles an hour, so the hourly wrap lands on the phase it left; every slot divides the hour (mutants: a raw oscillator; a slot off the hour)', () => {

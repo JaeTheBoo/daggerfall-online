@@ -42,7 +42,7 @@ try {
   // 1 + 2: the site, in each thread, at one instant
   const pics = {};
   for (const mode of ['worker', 'main']) {
-    const { page, ctx, errors } = await open(`/?vista=${mode}&vistaat=${AT}`);
+    const { page, ctx, errors } = await open(`/?vista=${mode}&vistaat=${AT}&shot`);
     const up = await live(page);
     const drawn = await page.evaluate(() => document.querySelector('.px-vista canvas')?.className ?? '');
     check(`the website goes live in the ${mode} thread`, up && /\bon\b/.test(drawn), drawn);
@@ -62,7 +62,7 @@ try {
 
   // 6: a held thread - a load's - does not stop the worker's sky
   for (const mode of ['worker', 'main']) {
-    const { page, ctx } = await open(`/?vista=${mode}`);
+    const { page, ctx } = await open(`/?vista=${mode}&shot`);
     await live(page);
     // the rate free, then held: a software GPU draws a few frames a second, a real one thirty, so the law is the ratio
     const { free, held } = await page.evaluate(async () => {
@@ -84,7 +84,7 @@ try {
 
   // 7: a theme that puts the backdrop away stops its frames; brought back, they run again
   {
-    const { page, ctx } = await open('/?vista=worker');
+    const { page, ctx } = await open('/?vista=worker&shot');
     await live(page);
     const counts = await page.evaluate(async () => {
       const v = globalThis.__vista;

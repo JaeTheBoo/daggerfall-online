@@ -1,7 +1,7 @@
 // @ts-check
 // The website's backdrop: the game's own vista, standing in the page's night. Without script, or without WebGL2, the
 // night drawn in CSS (scripts/landingHtml.mjs groundCss) is what stays; with them the vista fades in over it.
-import { createVista, VISTA_DEV } from './vista.js';
+import { createVista } from './vista.js';
 
 /** How dark the sky goes behind the page once the reader is a screen down: the windows' words come first there. */
 export const SITE_VEIL_MAX = 0.55;
@@ -28,7 +28,9 @@ export function mountSiteVista(doc = globalThis.document) {
   };
   view?.addEventListener('scroll', onScroll, { passive: true });
   paint();
-  if (VISTA_DEV) globalThis.__vista = vista; // the probes' handle, on the dev server alone
+  // the probes' handle, behind the shot gate every probe surface stands behind
+  const query = new URLSearchParams(view?.location?.search ?? '');
+  if (query.has('shot')) globalThis.__vista = vista;
   return vista;
 }
 

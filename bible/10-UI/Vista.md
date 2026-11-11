@@ -52,7 +52,7 @@ the sky as the reader goes down into the windows (`siteVeil`).
   Its module and worker reach no game module beyond the pixel ground and the shared compile seam
   (`src/render/glProgram.js`).
 - `?vista=worker|main|ground|off` forces where it draws. On the dev server alone, `?vistaat=<seconds>` freezes it at one
-  instant for a probe, and the website keeps a handle on it (`__vista`).
+  instant for a probe. The website's handle on it (`__vista`) stands behind `?shot`, the gate of every probe surface.
 - The film's held title stays the front door's home (TITLE-DOOR, `10-UI/UI-Arc.md`); the vista stands behind the home
   only when no title is held.
 

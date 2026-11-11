@@ -27,7 +27,7 @@
   {"name": "VISTA-raw-oscillator", "file": "src/ui/vista/vistaShader.js", "old": "sin(turns(uTime, 0.53) + hx * 9.0)", "new": "sin(uTime * 0.53 + hx * 9.0)", "tests": ["test/ui/vista.test.js"]},
   {"name": "VISTA-slot-off-the-hour", "file": "src/ui/vista/vistaShader.js", "old": "  float period = 40.0;", "new": "  float period = 41.0;", "tests": ["test/ui/vista.test.js"]},
   {"name": "VISTA-freeze-on-a-shipped-page", "file": "src/ui/vista/vista.js", "old": "const at = dev && q.has('vistaat')", "new": "const at = q.has('vistaat')", "tests": ["test/ui/vista.test.js"]},
-  {"name": "VISTA-handle-on-a-shipped-page", "file": "src/ui/vista/siteVista.js", "old": "  if (VISTA_DEV) globalThis.__vista = vista;", "new": "  globalThis.__vista = vista;", "tests": ["test/ui/vista.test.js"]},
+  {"name": "VISTA-handle-on-a-shipped-page", "file": "src/ui/vista/siteVista.js", "old": "  if (query.has('shot')) globalThis.__vista = vista;", "new": "  globalThis.__vista = vista;", "tests": ["test/ui/vista.test.js"]},
   {"name": "LOADING-vista-per-screen", "file": "src/ui/loadingScreen.js", "old": "(keptVista ??= createVista(", "new": "(keptVista = createVista(", "tests": ["test/ui/load1_loading.test.js"]},
   {"name": "LOADING-sky-under-a-shot", "file": "src/ui/loadingScreen.js", "old": "        if (!s?.blob) return showSky(); // nothing in the turn", "new": "        showSky();\n        if (!s?.blob) return; // nothing in the turn", "tests": ["test/ui/load1_loading.test.js"]},
   {"name": "LOADING-page-thread-under-a-load", "file": "src/ui/loadingScreen.js", "old": "groundFor, pageThread: false })", "new": "groundFor, pageThread: true })", "tests": ["test/ui/vista.test.js"]}
