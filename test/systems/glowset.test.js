@@ -108,7 +108,7 @@ test('ARMORY-FISTS: a bare fist wears the kit\'s weapon piece - mine and a peer\
   pb._arm({ weapon: sword, ammo: 0, held: false, swing: null, cast: null, rig }, { wd: 1, an: 0, cn: 0 }, { ...bare, items: [sword] }, '0000b');
   assert.equal(hand.at(-1), null, 'a weapon in hand: the fists are not bare');
   const rigSrc = read('src/combat/weapon/weaponRig.js');
-  assert.match(rigSrc, /heldGlow = heldFor \? spriteGlow\(heldFor\) : fistGlow\(\);/);
+  assert.match(rigSrc, /heldGlow = heldFor \? spriteGlow\(heldFor, \{ arcane: forgeEnchanted\(heldFor\) \}\) : fistGlow\(\);/);
   assert.match(rigSrc, /return w \? glowOf\(w\) : fistGlow\(\); \};/);
   assert.match(rigSrc, /fpArm\.setHandGlow\?\.\(armItem\?\.werecreatureClaws \? glowOf\(armItem\) : \(wrapsMeshGlow\(\) \?\? \(armItem \? null : fistGlow\(\)\)\)\);/);
 });
