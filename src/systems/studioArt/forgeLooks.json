@@ -10540,6 +10540,39 @@
        83,
        153
       ]
+     },
+     "sweep": {
+      "cell": [
+       51,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       109
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       77,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       89,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       109
+      ]
      }
     },
     "boots_leather": {
@@ -10600,6 +10633,17 @@
       "root": [
        35,
        114
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       79,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       40,
+       109
       ]
      }
     },
@@ -10725,6 +10769,28 @@
       "root": [
        83,
        153
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       91,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       41,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       94,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       109
       ]
      }
     },
@@ -11016,6 +11082,17 @@
       "root": [
        39,
        80
+      ]
+     },
+     "sweep": {
+      "cell": [
+       54,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       109
       ]
      }
     },
@@ -12711,6 +12788,39 @@
        83,
        153
       ]
+     },
+     "sweep": {
+      "cell": [
+       51,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       25,
+       109
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       77,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       89,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       109
+      ]
      }
     },
     "thunderlock": {
@@ -13501,7 +13611,9 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -13520,6 +13632,7 @@
      "dance",
      "juggle",
      "smith",
+     "sweep",
      "charm"
     ],
     "boots_leather": [
@@ -13779,7 +13892,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -13824,7 +13939,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -13869,7 +13986,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -13899,7 +14018,9 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -13918,6 +14039,7 @@
      "dance",
      "juggle",
      "smith",
+     "sweep",
      "charm"
     ],
     "challenger_straps": [
@@ -14840,7 +14962,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -15592,7 +15716,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -15680,7 +15806,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -16136,7 +16264,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -16155,6 +16285,7 @@
      "dance",
      "juggle",
      "smith",
+     "sweep",
      "charm"
     ],
     "plain_robes_drape": [
@@ -16240,7 +16371,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -16256,6 +16389,7 @@
      "dance",
      "juggle",
      "smith",
+     "sweep",
      "charm"
     ],
     "priest_robes_plated": [
@@ -16771,7 +16905,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -16793,7 +16929,9 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -16812,6 +16950,7 @@
      "dance",
      "juggle",
      "smith",
+     "sweep",
      "charm"
     ],
     "short_tunic_drape": [
@@ -16843,7 +16982,9 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -17189,7 +17330,9 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -17208,6 +17351,7 @@
      "dance",
      "juggle",
      "smith",
+     "sweep",
      "charm"
     ],
     "tambourine": [
@@ -17260,7 +17404,9 @@
      "fallen",
      "parry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -17482,7 +17628,9 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
      "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
@@ -17501,6 +17649,7 @@
      "dance",
      "juggle",
      "smith",
+     "sweep",
      "charm"
     ],
     "waist_sash": [
@@ -20777,7 +20926,14 @@
   },
   "382": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 6,
+    "short_tunic": 8
+   },
+   "gear": [
+    "short_tunic",
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -21361,7 +21517,16 @@
   },
   "384": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 0,
+    "tall_boots": 3,
+    "vest": 6
+   },
+   "gear": [
+    "vest",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -21653,7 +21818,12 @@
   },
   "385": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "short_tunic": 0
+   },
+   "gear": [
+    "short_tunic"
+   ],
    "own": [
     {
      "anim": "death",
@@ -21945,7 +22115,12 @@
   },
   "386": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 3
+   },
+   "gear": [
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -22237,7 +22412,12 @@
   },
   "387": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3
+   },
+   "gear": [
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -22529,7 +22709,14 @@
   },
   "388": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 1,
+    "short_tunic": 9
+   },
+   "gear": [
+    "short_tunic",
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -22821,7 +23008,14 @@
   },
   "389": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3,
+    "vest": 0
+   },
+   "gear": [
+    "vest",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -23405,7 +23599,12 @@
   },
   "391": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3
+   },
+   "gear": [
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -24281,7 +24480,14 @@
   },
   "394": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 9,
+    "vest": 6
+   },
+   "gear": [
+    "vest",
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
@@ -30783,7 +30989,18 @@
   },
   "480": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 5,
+    "short_tunic": 9,
+    "short_tunic_plated": 9,
+    "tall_boots": 3
+   },
+   "gear": [
+    "short_tunic",
+    "short_tunic_plated",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -31851,7 +32068,16 @@
   },
   "482": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "short_tunic": 5,
+    "short_tunic_plated": 5,
+    "tall_boots": 3
+   },
+   "gear": [
+    "short_tunic",
+    "short_tunic_plated",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -32919,7 +33145,12 @@
   },
   "484": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 3
+   },
+   "gear": [
+    "casual_pants"
+   ],
    "own": [
     {
      "anim": "death",
