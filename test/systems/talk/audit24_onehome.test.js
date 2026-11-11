@@ -82,6 +82,18 @@ const HOMONYMS = new Map([
   ['levelOf', "the captain's tree's level of a star (systems/naval/captainTree.js) vs a tile's zoom level on the held map past the Bay (ui/tamrielTiles.js)"],
   // SEA PATHS: a hull's mooring reach in metres (systems/naval/shipLife.js) vs a town fabric's open/shut reach flood (world/urban/townFabric.js).
   ['reachOf', "a hull's mooring reach in metres (systems/naval/shipLife.js) vs a town fabric's open/shut reach flood (world/urban/townFabric.js)"],
+  // The forge's item art kit draws in texel shapes; our painter, the settlements and World 2.0 kept the same short words
+  // for their own things. None is a DFU member, and each is read in its own folder.
+  ['stroke', "our painter's lit rod through points (art/ownPainter.js) vs the item art kit's texel line between two ends (systems/itemArt/itemArtKit.js)"],
+  ['along', "a ramp's colour at a shade (systems/itemArt/itemArtKit.js) vs a settlement's grid stops along a line (world/settlement/settlementLayout.js)"],
+  ['union', "the item art kit's shape held by any of its parts (systems/itemArt/itemArtKit.js) vs World 2.0's rectangle holding two (world/gen2/stageGraph.js)"],
+  ['intersect', "the item art kit's shape held by all of its parts (systems/itemArt/itemArtKit.js) vs World 2.0's overlap of two rectangles (world/gen2/stageGraph.js)"],
+  ['bench', "the item art's stone bench picture (systems/itemArt/itemArtMaterials.js) vs our boats' mesh bench in their archive (world/ships/ownBoats/ownBoatParts.js)"],
+  ['gunHoldOf', "the first-person hands' hold of the weapons up (combat/twoHands/mixedArm.js) vs the forge body's rifle, pistol or brace (systems/studioArt/forgeGuns.js)"],
+  ['keysOf', "a forge pose's frames spread over a record (systems/studioArt/forgeStanding.js) vs a settings tab's DFU keys (ui/settings/settingsMap.js)"],
+  ['ellipse', "our painter's ellipse lit as a dome (art/ownPainter.js) vs the item art kit's flat ellipse shape (systems/itemArt/itemArtKit.js)"],
+  ['rect', "our painter's rectangle as a polygon (art/ownPainter.js) vs the item art kit's rectangle with round corners (systems/itemArt/itemArtKit.js)"],
+  ['canvas', "an empty sound clip of a length (audio/synth/dsp.js) vs the item art kit's empty picture of a size (systems/itemArt/itemArtKit.js)"],
 ]);
 
 test('audit24 wave24: no symbol is DECLARED in two modules without a reason', async () => {
@@ -193,6 +205,7 @@ test('audit24 wave24: the duplicate-declaration count does not grow', () => {
   // where main's deploy had gone red on it), the same deliberate edit: groundAt and groundHit, two things each, recorded
   // in HOMONYMS above. 47 at the merge of main into TESA (the Arena arc), the same deliberate edit: regionOf, arenaStanding
   // and levelOf, two things each, recorded in HOMONYMS above. 48 at SEA PATHS: reachOf, two things, recorded in HOMONYMS above.
+  // 58 at the forge's merge with OWN-WORK and the settlements: ten short words, two things each, recorded in HOMONYMS above.
   const files = walk('src/');
   const decl = new Map();
   for (const f of files) {
@@ -203,8 +216,8 @@ test('audit24 wave24: the duplicate-declaration count does not grow', () => {
     }
   }
   const dupes = [...decl.entries()].filter(([, v]) => v.size > 1);
-  assert.ok(dupes.length <= 48,
-    `${dupes.length} symbols are declared in more than one module (the ratchet is 48):\n  `
+  assert.ok(dupes.length <= 58,
+    `${dupes.length} symbols are declared in more than one module (the ratchet is 58):\n  `
     + dupes.map(([n, v]) => `${n}  ${[...v].join(' ')}`).join('\n  '));
 });
 

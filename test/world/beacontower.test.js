@@ -10,6 +10,8 @@ import {
   buildLighthouseModel, buildLighthouseFire, LIGHTHOUSE, LIGHTHOUSE_POINTS, GALLERY_Y, LANTERN_H, ARCH_CROWN, TOWER_SIDES,
 } from '../../src/world/lighthouseModel.js';
 import { PORT_REC, PORT_HOW, PORT_ARCHIVE, PORT_PAINTERS, portFlameArt, portEmbersArt } from '../../src/world/portArt.js';
+import { winterRecords } from '../../src/world/portWinter.js';
+import { PORT_WINTER_ARCHIVE } from '../../src/world/portRecords.js';
 import { YARD_TILE_M } from '../../src/world/merchantYards/merchantYardModels.js';
 import { createPortHost, feetInPort, PORT_TEXT } from '../../src/scenes/portHost.js';
 import { Collider } from '../../src/player/collider.js';
@@ -41,7 +43,7 @@ const atAxis = (r, ang, y) => [T.x + Math.cos(ang) * r, y, T.z + Math.sin(ang) *
 test('BEACON-TOWER THE TOWER IS STONE: over the cottage\'s chimney every face of the lighthouse wears stone, its slit windows\' leaded panes, the roof\'s slate, iron, the hatch\'s timber and the coals - never whitewash, red bands, glass, copper or brass; and the port\'s art keeps no red band and no copper (mutants: the tower whitewashed, the roof whitewashed)', () => {
   // every face that rises over the chimney - the shaft is one face from the plinth to the corbels, so ANY corner over it
   const worn = new Set(trisOf(buildLighthouseModel()).filter((t) => t.v.some((p) => p[1] > LIGHTHOUSE.cottage.ridge + 1)).map((t) => recName[t.rec] ?? t.rec));
-  assert.deepEqual([...worn].sort(), ['door', 'embers', 'iron', 'slate', 'stone', 'window', 'wood']);
+  assert.deepEqual([...worn].sort(), ['bunting', 'door', 'embers', 'iron', 'rope', 'seaStone', 'slate', 'stone', 'window', 'wood'], 'the davit\'s rope and the signal mast\'s flags besides');
   assert.ok(!('redband' in PORT_REC) && !('copper' in PORT_REC), 'the age of steam\'s two pictures gone');
   assert.deepEqual([PORT_REC.flame, PORT_REC.embers], [28, 29]);
   assert.equal(new Set(PORT_PAINTERS.map(([rec]) => rec)).size, Object.keys(PORT_REC).length, 'every picture painted once');
@@ -128,9 +130,10 @@ test('BEACON-TOWER THE ART: the flame is its tongues on nothing - alpha 0 round 
   assert.ok(holes > f.width * f.height * 0.3 && holes < f.width * f.height * 0.85, `${holes} holes`);
   assert.deepEqual(portFlameArt().colors, f.colors, 'the same fire on every client');
   assert.ok(portEmbersArt().colors.every((x, i) => i % 4 !== 3 || x === 255), 'the coals: no hole');
-  assert.deepEqual(Object.keys(PORT_HOW).map(Number).sort((x, y) => x - y), [PORT_REC.flame, PORT_REC.embers]);
+  assert.deepEqual(Object.keys(PORT_HOW).map(Number).sort((x, y) => x - y), [PORT_REC.flame, PORT_REC.embers, PORT_REC.net]);
   assert.deepEqual({ ...PORT_HOW[PORT_REC.flame] }, { cutout: true, glows: true });
   assert.deepEqual({ ...PORT_HOW[PORT_REC.embers] }, { cutout: false, glows: true });
+  assert.deepEqual({ ...PORT_HOW[PORT_REC.net] }, { cutout: true, glows: false }, 'the keeper\'s net: its meshes on nothing, no light of its own');
   // the host's upload, as it paints
   const ups = [], glows = [];
   const renderer = {
@@ -139,9 +142,10 @@ test('BEACON-TOWER THE ART: the flame is its tongues on nothing - alpha 0 round 
   };
   const host = createPortHost({ renderer, collider: () => ({ addMesh: () => {}, removeBucket: () => {} }), now: () => 0,
     sites: () => [{ key: '9:lighthouse', kind: 'lighthouse', x: 0, z: 0, yaw: 0, comp: 0, race: 'Breton', name: 'L', keeper: { name: 'K', sex: 'male', variant: 0 } }], groundAt: () => 0 });
-  for (let i = 0; i < 40 && ups.length < PORT_PAINTERS.length; i++) host.frame();
-  assert.equal(ups.length, PORT_PAINTERS.length);
-  assert.deepEqual(ups.filter(([, , o]) => o).map(([ar, r, o]) => [ar, r, { ...o }]), [[PORT_ARCHIVE, PORT_REC.flame, { cutout: true }]]);
+  const all = PORT_PAINTERS.length + winterRecords(PORT_WINTER_ARCHIVE).length;
+  for (let i = 0; i < 40 && ups.length < all; i++) host.frame();
+  assert.equal(ups.length, all, 'the port\'s pictures and their winter twins');
+  assert.deepEqual(ups.filter(([, , o]) => o).map(([ar, r, o]) => [ar, r, { ...o }]), [[PORT_ARCHIVE, PORT_REC.flame, { cutout: true }], [PORT_ARCHIVE, PORT_REC.net, { cutout: true }]]);
   assert.deepEqual(glows.map(([ar, r, o]) => [ar, r, { ...o }]), [[PORT_ARCHIVE, PORT_REC.flame, { white: true }], [PORT_ARCHIVE, PORT_REC.embers, { white: true }]]);
 });
 

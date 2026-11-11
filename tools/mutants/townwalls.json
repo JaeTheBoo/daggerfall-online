@@ -146,8 +146,8 @@
   {
     "name": "TW-the-carrier-shaping",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "(isWallCarrier(blockAt[by * width + bx]?.name) ? null : blockAt[by * width + bx]?.rmbBlock ?? null)",
-    "new": "(blockAt[by * width + bx]?.rmbBlock ?? null)",
+    "old": "  const shape = locationShapeField(dfLocation, (bx, by) => (isWallCarrier(blockAt[by * width + bx]?.name) ? null : blockAt[by * width + bx]?.rmbBlock ?? null), tilePos);   // TS4: a wall's carrier shapes none",
+    "new": "  const shape = locationShapeField(dfLocation, (bx, by) => (blockAt[by * width + bx]?.rmbBlock ?? null), tilePos);   // TS4: a wall's carrier shapes none",
     "tests": [
       "test/world/townwalls.test.js"
     ]
@@ -165,8 +165,8 @@
   {
     "name": "TW-the-host-unwired",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    if (loc.outline?.walled) standTownWall(loc,",
-    "new": "    if (false) standTownWall(loc,",
+    "old": "    if (loc.outline?.walled) standTownWall(loc, template.exterior.exteriorData.blockNames, blockOf, townOutlineBlockJson);   // TOWN-SHAPES TS4; TS7: what stands at its gates from the game's own blocks",
+    "new": "    if (false) standTownWall(loc, template.exterior.exteriorData.blockNames, blockOf, townOutlineBlockJson);   // TOWN-SHAPES TS4; TS7: what stands at its gates from the game's own blocks",
     "tests": [
       "test/world/townwalls.test.js"
     ]

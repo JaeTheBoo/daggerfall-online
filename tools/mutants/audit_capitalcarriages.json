@@ -66,7 +66,7 @@
   {
     "name": "AUDIT-CC-L2-the-roads-unread",
     "file": "src/world/townWalls.js",
-    "old": "    && !lines.some((l) => nearLine(l, x, z, C.line + reach)) && !nearPassage(x, z, reach);",
+    "old": "    && !(roads && lines.some((l) => nearLine(l, x, z, C.line + reach))) && !nearPassage(x, z, reach);",
     "new": "    && !nearPassage(x, z, reach);",
     "tests": [
       "test/world/capitalcarriages.test.js"
@@ -96,7 +96,7 @@
   {
     "name": "AUDIT-CC-L2-the-outside-unread",
     "file": "src/world/townWalls.js",
-    "old": "(side < 0 || !outside || outside(q[0], q[1], reach))",
+    "old": "(side < 0 || !outside || outside(q[0], q[1], reach, roads))",
     "new": "true",
     "tests": [
       "test/world/capitalcarriages.test.js"
@@ -299,5 +299,25 @@
     "tests": [
       "test/world/capitalcarriages.test.js"
     ]
+  },
+  {
+    "name": "AUDIT-CC-the-passage-fallback-unread",
+    "file": "src/world/townWalls.js",
+    "old": " ?? nearestClear((a, b) => clear(it, a, b, false));",
+    "new": " ?? [0, 0];",
+    "tests": [
+      "test/world/capitalcarriages.test.js"
+    ],
+    "note": "Dies with ARENA2_PATH set (the pin is the freeware's): a carriage no clear place takes stood on its gate's floor"
+  },
+  {
+    "name": "AUDIT-CC-the-roads-always-asked",
+    "file": "src/world/townWalls.js",
+    "old": "!(roads && lines.some(",
+    "new": "!(lines.some(",
+    "tests": [
+      "test/world/capitalcarriages.test.js"
+    ],
+    "note": "Dies with ARENA2_PATH set (the pin is the freeware's)"
   }
 ]

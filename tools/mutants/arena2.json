@@ -540,17 +540,17 @@
   },
   {
     "name": "ARENA2-REFUND-HALF",
-    "file": "src/systems/arena/arenaMove.js",
-    "old": "      out.refund += Number.isSafeInteger(p?.paid) && p.paid > 0 ? p.paid : 0;",
-    "new": "      out.refund += Number.isSafeInteger(p?.paid) && p.paid > 0 ? Math.floor(p.paid / 2) : 0;",
+    "file": "src/systems/houseScene.js",
+    "old": "      out.refund += Number.isSafeInteger(piece?.paid) && piece.paid > 0 ? piece.paid : 0;",
+    "new": "      out.refund += Number.isSafeInteger(piece?.paid) && piece.paid > 0 ? Math.floor(piece.paid / 2) : 0;",
     "tests": [
       "test/systems/arena/arena2_move.test.js"
     ]
   },
   {
     "name": "ARENA2-CRATE-FLOOR",
-    "file": "src/systems/arena/arenaMove.js",
-    "old": "    for (const pile of d?.droppedPiles ?? [])\n      if (Array.isArray(pile?.items)) out.crate.push(...pile.items.map(copyItem));",
+    "file": "src/systems/houseScene.js",
+    "old": "    for (const pile of entry?.droppedPiles ?? [])\n      if (Array.isArray(pile?.items)) out.goods.push(...pile.items.map(copyItem));",
     "new": "",
     "tests": [
       "test/systems/arena/arena2_move.test.js"

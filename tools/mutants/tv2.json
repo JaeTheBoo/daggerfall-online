@@ -142,8 +142,8 @@
   {
     "name": "TV2-mod-journey-keeps-the-route",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    st.route = null;   // TV2: a journey of the mod's replaces the view's\n",
-    "new": "",
+    "old": "    st.route = null;   // A journey of the mod's replaces the view's\n    st.destinationName = name;",
+    "new": "    st.destinationName = name;",
     "tests": [
       "test/systems/travel/tv2_click_to_move.test.js"
     ],

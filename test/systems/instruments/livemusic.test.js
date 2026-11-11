@@ -3,6 +3,7 @@
 // frame, the stage and the minstrel's sale.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   setMusicSource, clearMusicSources, musicSourceIds, liveMusicFrame, joinableSongs, npcSongAt, notePlayed,
   NPC_SLOT_MS, NPC_LEAD_MS, SONG_HEAR_M, MUSIC_HOLD_M, MUSIC_EARSHOT_M, SCHEDULE_AHEAD_S, SOURCE_TTL_MS, _resetLiveMusicForTests,
@@ -345,6 +346,11 @@ test('WIRE2: the clock\'s ping and its answer, bounded; a relay before CLOCK_REL
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN - 1}`), false);
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN}`), true);
   assert.equal(relaySupportsClock(RELAY_VERSION), true);
+  // The minimum is the relay that first answers the ping, as RELAY_VERSION's deploy notes name it: a relay before it
+  // closes the socket on `clk`.
+  const wire = readFileSync(new URL('../../../src/net/wire.js', import.meta.url), 'utf8');
+  const minted = /world(\d+): the songs' clock ping \(`clk`/.exec(wire);
+  assert.equal(Number(minted?.[1]), CLOCK_RELAY_MIN);
 });
 
 // ── MY OWN SONG ──────────────────────────────────────────────────────────────────────────────────────────────────

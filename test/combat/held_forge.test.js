@@ -312,11 +312,10 @@ test('HELD-FORGE a shield is its wear\'s layer at the mod\'s frame, in its metal
   for (const m of [ARMOR_MATERIAL.Iron, ARMOR_MATERIAL.Silver, ARMOR_MATERIAL.Daedric]) assert.equal(shieldDye({ material: m }), armorDyeColor(m));
 });
 
-test('HELD-FORGE the shields\' door: the forge\'s shield in its metal and the gauntlets worn; the mod\'s where it has none', async () => {
+test('HELD-FORGE the shields\' door: the forge\'s shield in its metal and the gauntlets worn; nothing while a layer is not to be had, and the rig asks again', async () => {
   const pal = palette();
   const asked = [];
   let slots = {}, shield = { material: ARMOR_MATERIAL.Iron };
-  const mod = [];
   const ask = async (archive, record, frame, layer) => {
     asked.push(`${archive}_${record}-${frame}_${layer}`);
     const { width, height } = SHIELD_ARCHIVE_SIZES[archive];
@@ -325,8 +324,7 @@ test('HELD-FORGE the shields\' door: the forge\'s shield in its metal and the ga
     return solid([width, height], layer === 'ShieldDaedric' ? [96, 96, 96, 255] : metal ? [128, 128, 128, 255] : [90, 60, 30, 255],
       (x) => metal || x < 20);
   };
-  const door = shieldSprites({ palette: pal, slots: () => slots, item: () => shield, ask,
-    fallback: async (index) => { mod.push(index); return { width: 1, height: 1, colors: new Uint8ClampedArray(4) }; } });
+  const door = shieldSprites({ palette: pal, slots: () => slots, item: () => shield, ask });
   const index = 150 * 2 + 5 * 13 + 3;   // the Kite, the worn tier's Iron record, frame 3
   const iron = await door.image(index);
   assert.deepEqual(asked, ['112362_10-3_ShieldIron', '112362_0-3_Hands', '112362_10-3_Shield'], 'its make not drawn: the plain shield');
@@ -346,9 +344,11 @@ test('HELD-FORGE the shields\' door: the forge\'s shield in its metal and the ga
   assert.notEqual(door.key(index), k, 'new gauntlets, a new look');
   assert.equal((await door.image(index)).key, `forge:HandsIron:${armorDyeColor(ARMOR_MATERIAL.Iron)}:${armorDyeColor(ARMOR_MATERIAL.Daedric)}:Daedric`);
   slots = slotsIn(ARMOR_MATERIAL.Daedric);
-  await door.image(index);
-  assert.deepEqual(mod, [index], 'a layer missing: the mod\'s picture whole');
-  assert.match(rd('src/combat/weapon/weaponRig.js'), /const shieldArt = shieldSprites\(\{ palette, slots: \(\) => entity\?\.equip\?\.slots,[^\n]*fallback: shieldWidgetImage \}\);/);
+  assert.equal(await door.image(index), null, 'a layer missing: nothing, never a picture of another hand');
+  const rig = rd('src/combat/weapon/weaponRig.js');
+  assert.match(rig, /const shieldArt = shieldSprites\(\{ palette, slots: \(\) => entity\?\.equip\?\.slots, item: [^\n]*\) \}\);/);
+  assert.match(rig, /if \(!_shieldTex\.has\(key\) \|\| _shieldAgain\.delete\(key\)\) \{/, 'a look the forge could not give is asked again');
+  assert.match(rig, /if \(!img\) return void setTimeout\(\(\) => _shieldAgain\.add\(key\), SHIELD_RETRY_MS\);/, 'after a pause, the last look drawn meanwhile');
   assert.match(rd('src/combat/weapon/weaponRig.js'), /renderer\.uploadTexture\('img', `sw:\$\{index\}\$\{img\.key \? `:\$\{img\.key\}` : ''\}`, img\)/, 'each look its own texture');
 });
 

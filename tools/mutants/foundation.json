@@ -177,8 +177,8 @@
   {
     "name": "F1-host-unwired",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "  if (worldAtlas && (worldDataDoorOpen() || homeListings().length)) worldAtlas.check();   // FOUNDATION F3: and where property rows stand\n",
-    "new": "",
+    "old": "  if (worldAtlas && (worldDataDoorOpen() || homeListings().length)) worldAtlas.check();   // FOUNDATION F3: and where property rows stand\n  return { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairLocationAt, nearestTownOf, provinceQuestPlaces, registerTamrielPlaces, startLairAt, tamrielPlaceName, worldAtlas };",
+    "new": "  return { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairLocationAt, nearestTownOf, provinceQuestPlaces, registerTamrielPlaces, startLairAt, tamrielPlaceName, worldAtlas };",
     "tests": [
       "test/scenes/atlashost.test.js"
     ]
@@ -255,8 +255,7 @@
     "old": "export const worldDataServesBlock = (blockName) =>\n  _portBlocks.has(blockName) ||\n  familyIndex(blockName) >= 0 ||\n  (worldDataOn() && (_assets.get(blockReplacementFilename(blockName)) ?? []).some((a) => a.isOn?.() ?? true));",
     "new": "export const worldDataServesBlock = (blockName) => _portBlocks.has(blockName) || familyIndex(blockName) >= 0 || false;",
     "tests": [
-      "test/world/atlas/f1_atlas_layer.test.js",
-      "test/world/atlas/f1_atlas_packs.test.js"
+      "test/world/atlas/f1_atlas_layer.test.js"
     ]
   },
   {
@@ -460,8 +459,8 @@
   {
     "name": "F4-height-unread",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "  byte = landLayer().heightAt(x, y) ?? byte;   // FOUNDATION F4: a row of the land's (world/land/landLayer.js) over the law\n",
-    "new": "",
+    "old": "  byte = landLayer().heightAt(x, y) ?? byte;   // FOUNDATION F4: a row of the land's (world/land/landLayer.js) over the law\n  if (_bytes.size >= GROUND_CACHE_MAX) _bytes.clear();",
+    "new": "  if (_bytes.size >= GROUND_CACHE_MAX) _bytes.clear();",
     "tests": [
       "test/world/land/f4_landlayer.test.js"
     ]
@@ -469,8 +468,8 @@
   {
     "name": "F4-climate-unread",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "  return landLayer().climateAt(x, y) ?? tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;",
-    "new": "  return tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;",
+    "old": "  return landLayer().climateAt(x, y) ?? gen2Climate(x, y) ?? tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;   // FOUNDATION F4: a row's climate first, for every reader; WG2: a published region's next",
+    "new": "  return gen2Climate(x, y) ?? tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;   // FOUNDATION F4: a row's climate first, for every reader; WG2: a published region's next",
     "tests": [
       "test/world/land/f4_landlayer.test.js"
     ]
@@ -658,8 +657,8 @@
   {
     "name": "AF-A1-harbour-region-pixel",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    const regionIndex = regionOfTheatre(THEATRE_KEYS.indexOf(CAPITALS[at.k]?.province));",
-    "new": "    const regionIndex = maps.getRegionIndexAt(px, py);",
+    "old": "    const regionIndex = regionOfTheatre(THEATRE_KEYS.indexOf(CAPITALS[at.k]?.province));   // AUDIT FOUNDATION A1: its capital's province, as the registry's row (pastBayRows.js) - a harbour on the picture's sea read 0",
+    "new": "    const regionIndex = maps.getRegionIndexAt(px, py);   // AUDIT FOUNDATION A1: its capital's province, as the registry's row (pastBayRows.js) - a harbour on the picture's sea read 0",
     "tests": [
       "test/world/atlas/f1_atlas_served.test.js",
       "test/tesa10_capitals.test.js"
@@ -731,8 +730,8 @@
   {
     "name": "AF2-L1-rates-served",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "bayLand((x, y) => filedClimate(x, y, maps.getClimateIndex(x, y)), (x, y, c) => isWaterPixel(c, filedHeight(x, y, host.woods.getHeightMapValue(x, y))))",
-    "new": "bayLand((x, y) => maps.getClimateIndex(x, y), (x, y, c) => isWaterPixel(c, host.woods.getHeightMapValue(x, y)))",
+    "old": "  const bayLandNow = () => (_pastBay.bayLand ??= bayLand((x, y) => filedClimate(x, y, maps.getClimateIndex(x, y)), (x, y, c) => isWaterPixel(c, filedHeight(x, y, host.woods.getHeightMapValue(x, y)))));   // AUDIT FOUNDATION II L1: the Bay as it came",
+    "new": "  const bayLandNow = () => (_pastBay.bayLand ??= bayLand((x, y) => maps.getClimateIndex(x, y), (x, y, c) => isWaterPixel(c, host.woods.getHeightMapValue(x, y))));   // AUDIT FOUNDATION II L1: the Bay as it came",
     "tests": [
       "test/world/land/f4_landlayer.test.js"
     ]
@@ -758,8 +757,8 @@
   {
     "name": "AF2-L4-air-unread",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "    if (row !== undefined) return row;\n",
-    "new": "",
+    "old": "    if (row !== undefined) return row;\n    const zone = tamrielBiomeAt(x, y);   // AUDIT TESA-BIOME Z7: the zone read once",
+    "new": "    const zone = tamrielBiomeAt(x, y);   // AUDIT TESA-BIOME Z7: the zone read once",
     "tests": [
       "test/world/land/f4_landlayer.test.js"
     ]
@@ -767,8 +766,8 @@
   {
     "name": "AF2-L4-felt-unread",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "(inBay(x, y) || landLayer().climateAt(x, y) !== undefined ? null : ",
-    "new": "(inBay(x, y) ? null : ",
+    "old": "  return (inBay(x, y) || landLayer().climateAt(x, y) !== undefined ? null : tamrielBiomeAt(x, y)?.air) ?? climate;   // AUDIT FOUNDATION II L4: a row's climate felt",
+    "new": "  return (inBay(x, y) ? null : tamrielBiomeAt(x, y)?.air) ?? climate;   // AUDIT FOUNDATION II L4: a row's climate felt",
     "tests": [
       "test/world/land/f4_landlayer.test.js"
     ]
@@ -785,8 +784,8 @@
   {
     "name": "AF2-L6-print-stamp",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "|${landLayer().stamp ? `l${landLayer().stamp}|` : ''}${fit ?",
-    "new": "|${fit ?",
+    "old": "    const ground = `w1|g${GROUND_ROLL_VERSION}|b${BIOMES_VERSION}|${landLayer().stamp ? `l${landLayer().stamp}|` : ''}${fit ? `${fit.ox}:${fit.oy}:${fit.ppu}` : '-'}|${fnv32(woodsBytes ?? []).toString(36)}`;   // w1: the kept set is the regions EXACT-PIECES wants (regionWanted - the Bay's own too), not the regions with land a boot before it kept",
+    "new": "    const ground = `w1|g${GROUND_ROLL_VERSION}|b${BIOMES_VERSION}|${fit ? `${fit.ox}:${fit.oy}:${fit.ppu}` : '-'}|${fnv32(woodsBytes ?? []).toString(36)}`;   // w1: the kept set is the regions EXACT-PIECES wants (regionWanted - the Bay's own too), not the regions with land a boot before it kept",
     "tests": [
       "test/world/land/f4_landlayer.test.js"
     ]
@@ -857,8 +856,8 @@
   {
     "name": "AF2-A1-host-unwired",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "peek: peekAt, ",
-    "new": "",
+    "old": "  const worldAtlas = worldPlaces ? createAtlasHost({ places: worldPlaces, blocks, standing: (p) => locationIndex.get(`${p.px},${p.py}`) ?? null, stand: (p) => locationIndex.get(`${p.px},${p.py}`) ?? standAt(p.px, p.py), peek: peekAt, listings: homeListings, additions: modAdditions, stamp: () => host._locIndexGen }) : null;",
+    "new": "  const worldAtlas = worldPlaces ? createAtlasHost({ places: worldPlaces, blocks, standing: (p) => locationIndex.get(`${p.px},${p.py}`) ?? null, stand: (p) => locationIndex.get(`${p.px},${p.py}`) ?? standAt(p.px, p.py), listings: homeListings, additions: modAdditions, stamp: () => host._locIndexGen }) : null;",
     "tests": [
       "test/scenes/atlashost.test.js"
     ]
@@ -884,8 +883,8 @@
   {
     "name": "AF2-A4-base-unread",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "for (let l = reg ? maps.baseLocationCount(r) : 0;",
-    "new": "for (let l = 0;",
+    "old": "      for (let l = reg ? maps.baseLocationCount(r) : 0; l < (reg?.locationCount ?? 0); l++) {",
+    "new": "      for (let l = 0; l < (reg?.locationCount ?? 0); l++) {",
     "tests": [
       "test/scenes/atlashost.test.js"
     ]

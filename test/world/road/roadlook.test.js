@@ -197,7 +197,14 @@ test('ROAD-LOOK the GLSL is the JS: the hash bit for bit, the noise and the wand
         for (const [layer, ngx] of grads) {
           assert.ok(turns.some((d) => d >> 2 === layer && Math.hypot(ngx[0] - (tables.ROT[d & 3][0] * du[0] + tables.ROT[d & 3][2] * du[1]), ngx[1] - (tables.ROT[d & 3][1] * du[0] + tables.ROT[d & 3][3] * du[1])) < 1e-12), 'the neighbour\'s gradient its own turn of the coordinate\'s');
         }
-        if (roadEdgeAt(byteAt, x, y).draw.length > 1) n++;
+        if (roadEdgeAt(byteAt, x, y).draw.length > 1) {
+          n++;
+          // in the snow the same blend, each neighbour's picture from the winter set
+          grads.length = 0;
+          fns.roadEdgeIn(ownC, d, [x, y], gx, gy, t, 56);
+          assert.equal(grads.length, turns.length, 'a winter picture a neighbour drawn');
+          for (const [layer] of grads) assert.ok(turns.some((nd) => (nd >> 2) + 56 === layer), 'the neighbour\'s winter twin');
+        }
       }
     }
     // the pixel's far edges, where each lattice's last cell wraps to its first
@@ -220,7 +227,7 @@ test('ROAD-LOOK both terrain programs blend right after their own tile - the lan
   const AFTER_TILE = String.raw`(?: {2}(?:\/\/|highp uint geA, geB;|bool ge = groundMix\(|vec2 dux = |vec4 ew = ecoWeights\(|if \(ge\) tex = mix\()[^\n]*\n)+ {2}tex = roadEdge\(tex, data, unwrapped, gx, gy, t\);[^\n]*\n {2}if \(!ge\) tex = ecotone\(`;
   assert.match(classic, new RegExp(String.raw`vec3 tex = textureGrad\(uTileArr, vec3\(tuv, float\(layer\)\), gx, gy\)\.rgb;\n${AFTER_TILE}`));
   assert.match(EL_TERRAIN_FS, new RegExp(String.raw`vec3 tex = elDecode\(textureGrad\(uTileArr, vec3\(tuv, float\(layer\)\), gx, gy\)\.rgb\);\n${AFTER_TILE}`));
-  assert.match(EL_TERRAIN_FS, /return elDecode\(textureGrad\(uTileArr, vec3\(ROT\[t\] \* l \+ TRANS\[t\], float\(d >> 2u\)\), ROT\[t\] \* dux, ROT\[t\] \* duy\)\.rgb\);/, 'the lane\'s neighbour in its own linear light');
+  assert.match(EL_TERRAIN_FS, /return elDecode\(textureGrad\(uTileArr, vec3\(ROT\[t\] \* l \+ TRANS\[t\], float\(d >> 2u\) \+ off\), ROT\[t\] \* dux, ROT\[t\] \* duy\)\.rgb\);/, 'the lane\'s neighbour in its own linear light');
   assert.equal(terrainClipFs(EL_TERRAIN_FS).split('\n').length, EL_TERRAIN_FS.split('\n').length + 1, 'the clip still one line');
   assert.ok(snowTerrainFs(EL_TERRAIN_FS).includes('vec3 roadEdge('), 'the snow variant still built from the program');
   assert.match(r, /this\.tURoadEdge = gl\.getUniformLocation\(this\.terrainProgram, 'uRoadEdge'\);/);
@@ -387,7 +394,7 @@ test('ROAD-LOOK the wiring: the kernel lays the river back under its bridges aft
   assert.ok(i0 > 0 && i1 > i0 && i2 > i1 && i3 > i2, 'the paint, the bridges, the smoothing, the waters');
   assert.match(k, /\n {4}bridges,   \/\/ ROAD-LOOK/);
   const p = read('src/scenes/pixelBuild.js');
-  assert.match(p, /townGround, arenaRoads, bridges, meets \} = await terrainGen\.generate\(\{/);   // PIN MOVED (FB1029 ACROSS-EDGE): the pixel's town meets answered last
+  assert.match(p, /townGround, arenaRoads, bridges, meets, settlement \} = await terrainGen\.generate\(\{/);   // PIN MOVED (FB1029 ACROSS-EDGE): the pixel's town meets answered last
   assert.match(p, /standBridges\(bridges, px, py, \{ addStatic: \(m, at\) => addStatic\(m, at, true\), solid: \(m, at\) => late\.add\(key, m\.positions, m\.indices, at, \{ translation: bridgeBucket \}\), grow: unionBox \}\);/);
 });
 

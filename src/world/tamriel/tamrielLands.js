@@ -475,7 +475,7 @@ export const LANDS = deepFreeze({
     props: [{ kind: 'spire', looks: ['granite'], rate: 0.05, where: 'plains' }],
     lore: "the Dragontail's forested, faintly volcanic grey spine above the desert",
   },
-  // ══ SUMURSET ISLE ════════════════════════════════════════════════════════════════════════════════════════════════
+  // ══ THE SUMMERSET ISLES ════════════════════════════════════════════════════════════════════════════════════════════════
   summersetVineCoast: {
     ground: {
       base: 302,

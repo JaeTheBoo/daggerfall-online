@@ -6,6 +6,8 @@
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { forgeMovesArchive } from './forgeMoves.js';
 import { lookCell, recordCanvas } from './forgeLayers.js';
+import { depthKept } from './forgeDepth.js';
+import { LOCAL_BUILD } from '../../localBuild.js';
 
 /** The rest pose's crown over the feet (m): a body's size is its standing crown's over it (armoryPose.js REST_POINTS). */
 export const REST_CROWN_M = 1.77;
@@ -14,10 +16,17 @@ export const REST_CROWN_M = 1.77;
 const tables = {};
 /** @type {Record<string, Promise<any> | undefined>} */
 const asked = {};
-const readTable = (/** @type {string} */ body) =>
-  body === 'female'
+/** A body's table. On the dev server it is fetched as the file it is: the server rewrites a dynamic JSON import to
+ *  script, and the browser refuses script for a JSON module. The build bundles the import, and Node imports it. */
+const readTable = (/** @type {string} */ body) => {
+  if (LOCAL_BUILD) {
+    const url = body === 'female' ? new URL('./forgePoints-female.json', import.meta.url) : new URL('./forgePoints-male.json', import.meta.url);
+    return fetch(url).then((response) => (response.ok ? response.json() : null));
+  }
+  return body === 'female'
     ? import('./forgePoints-female.json', { with: { type: 'json' } })
     : import('./forgePoints-male.json', { with: { type: 'json' } });
+};
 
 /** A body's table, or null until it is read (asked for the first time here). @param {string} body */
 export function forgePointsTable(body, read = readTable) {
@@ -45,13 +54,12 @@ export function addForgeArchive(archive, look, own) {
 /** Whether the forge draws an archive's pictures (a class archive's or its own). @param {number} archive */
 export const isForgeArchive = (archive) => ARCHIVES.has(archive);
 
-/**
- * A forge frame's points for poseFromForge: `pts` four numbers a point (across and down the picture, its depth, 1
- * hidden), `w` by `h` the picture, `mpp` its metres a pixel (`metresWide` the drawn picture's width over `w`), `flip`
- * as drawn, `scale` its body's standing crown over the rest pose's - or null where the forge drew none, or its body's
- * table is not read yet.
- * @param {number} archive @param {number} record @param {number} frame @param {number} metresWide @param {boolean} flip
- */
+/** A forge frame's points: `pts` four numbers a point (across and down the picture, its depth, 1 hidden), `w` by `h`
+ *  the picture, `mpp` its metres a pixel (`metresWide` over `w`), `flip` as drawn, `scale` its crown over the rest
+ *  pose's, `view` the forge's view, `rootX` and `rootY` its painted feet, `depth` its body's depth (forgeDepth.js, null
+ *  until built) - or null with none drawn or its table unread. The frame's own answer, refilled each call: a keeper
+ *  copies it. @param {number} archive @param {number} record @param {number} frame @param {number} metresWide
+ *  @param {boolean} flip */
 export function forgeFramePoints(archive, record, frame, metresWide, flip = false, looks = LOOKS, read = readTable) {
   const at = ARCHIVES.get(archive);
   if (!at) return null;
@@ -70,6 +78,7 @@ export function forgeFramePoints(archive, record, frame, metresWide, flip = fals
   answer.mpp = mpp;
   answer.flip = !!flip;
   answer.scale = got.standPx > 0 ? (got.standPx * mpp) / REST_CROWN_M : 1;
+  answer.depth = depthKept(archive, record, frame);   // the body's depth at each pixel, once the frame is built
   return answer;
 }
 
@@ -97,5 +106,5 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   });
   const stand = table.anims.idle?.views?.[0]?.[0], crown = Math.max(0, table.points?.indexOf('crown') ?? 1);
   const standPx = stand ? table.anims.idle.root[1] - stand[crown][1] : 0;
-  return { w: width, standPx, out: { pts, w: width, h: height, mpp: 0, flip: false, scale: 1 } };
+  return { w: width, standPx, out: { pts, w: width, h: height, mpp: 0, flip: false, scale: 1, view: rec.view ?? 0, rootX: root[0], rootY: root[1], depth: null } };
 }

@@ -229,7 +229,7 @@ test('IC-STUTTER THE PUMP\'S NEXT PIXEL - a pixel of the city builds once every 
   assert.equal(pb.firstReady([far]), true, 'let go: ready');
   assert.equal(pb.looks, 0, 'its looks with it');
   // the host's pump asks it, after the stream's books
-  assert.match(read('src/scenes/world.js'), /if \(building \|\| !state\.owes\(queue\) \|\| !capitalPrebuild\.firstReady\(queue\)\) return;/);
+  assert.match(read('src/scenes/world.js'), /if \(building \|\| _reskin\.urgent\(built, state\.current\) \|\| !state\.owes\(queue\) \|\| !capitalPrebuild\.firstReady\(queue\)\) return;/);   // a season's turn on the player's ground goes first: test/world/seasonfirst.test.js
   assert.match(read('src/scenes/world.js'), /sweepCapitalPixels, capitalPrebuild \} = createTamrielSweeps\(\{/);
   assert.match(read('src/scenes/tamrielSweepsHost.js'), /return \{ swap, [^\n]*capitalPrebuild \};/);
   assert.equal(capitalNear(me.px + 1, me.py, host.state.current), true);
@@ -353,7 +353,7 @@ test('IC-STUTTER THE HOST - the town\'s places awaited a step at a time through 
   assert.match(pb, /if \(livingWorldOn\(\)\) livingOf\.places = await livingTownPlaces\(nav, livingOf, \(\) => breather\.breathe\(\)\);/);
   assert.match(pb, /population = livingWorldOn\(\) \? new LivingTown\(nav, \{\n\s+\.\.\.livingOf,/);
   assert.match(pb, /await stepsBreathing\(componentsSteps\(nav\), \(\) => breather\.breathe\(\)\);/);
-  assert.match(pb, /\{ enhancedWater: waterSwitchOn\(\) \}\);\n\s+await breather\.breathe\(\);   \/\/ IC-STUTTER: a block of the walkers' grid a breath/, 'the walkers\' grid a block a breath');
+  assert.match(pb, /\{ enhancedWater: waterSwitchOn\(\) \}\);\n\s+await breather\.breathe\(\);/, 'the walkers\' grid a block a breath');
   assert.match(read('src/systems/livingWorld/livingTown.js'), /this\.places = o\.places \?\? townPlaces\(nav, o\.doors, o\.buildings, livingPlacesWay\(o\)\);/);
 });
 

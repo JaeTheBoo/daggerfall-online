@@ -35,7 +35,12 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world307: 'e0e2d30c4b0eb06a6ab856d6fe659c2adf8cde5fbc9b2be55d09bc44a63d098e',   // the songs' clock ping answered in any room (`clk`, the Room's _clockFrame) and the pose's instrument and song (net/wire.js validPose), on world306's relay
+  world310: '6297ee93fd05f4e5d05964c2fb09d6b08f0ea247d62c67b774987a3dfb36d65e',   // the songs' clock ping answered in any room (`clk`, the Room's _clockFrame) and the pose's instrument and song on world309
+  // The forge's branch used world307 / e0e2d30c4b0eb06a6ab856d6fe659c2adf8cde5fbc9b2be55d09bc44a63d098e (the songs' clock ping and the pose's instrument on world306) before world307-world309 joined it.
+  world309: 'b14cc834112d2cc06f32fa75d22d9a44db102719a9d7bad2af0bf1b12e02c390',   // GROUND_LAW 5 to 6 (the ground carved under a settlement's pads past the Bay, and no ring road round a town) on world308's bundle; the High Elves' province named the Summerset Isles, its former name still read (formats/mapsTables.js)
+  world308: 'cdf29318d8ccf0486db7b56d346792d2d34e31102a2913205e7f2da047095462',   // the monsters' bounds over the game's own meaner monsters (net/foeBounds.js)
+  // The settlements branch used world308 / 7cab4e58cddcadb0908a84d14c9d3b50b0ac61d7b6813e0d4e1970c9cc64b58a (GROUND_LAW 6 on world307's bundle) before OWN-WORK's world308 joined it.
+  world307: 'd3aa709500463e178ef3360f34999086c8e45bb20004d7b2da53e28204ec060c',   // the World Turtle title, its glyph and the Worldshell aura join TITLES, GLYPHS and AURAS (net/identityToken.js)
   world306: '13ac9d5ba1a0baf1ba1aa8fad1cf61aff7e14efddcf5aa5e8504c3ff97284b44',   // the hub's book tells a toybox event only to a game whose hub hello says `tb` (server/src/staffEvents.js bookFor); the hello carries `tb` (wire.js); a socket's attachment keeps it (server/src/index.js)
   world305: '8a07ed699c53518300806303dbc973a7fa346b716ffc4e64b275e7ea12947053',   // the Moderator title joins TITLES (net/identityToken.js)
   world304: '4005d49fbdbaffd87f75aac569d5f5b27a198bea8d71900d496b9c5b91b818e8',   // the toybox: a developer's ghost frame (server/src/staffGhost.js), a toybox event's fields and moments (net/staffEvent/toyboxEvent.js), and a Dragon Attack's called dragon (net/dragon/dragonLaw.js dragonCalledOf, server/src/dragonFights.js), and an Invasion hosted by its city's cell (net/invasion/, server/src/invasionFights.js), its boss's three phases and telegraphed blows (net/invasion/invasionBlows.js)

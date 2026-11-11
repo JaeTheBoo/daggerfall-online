@@ -1,7 +1,7 @@
 [
   {
     "name": "HARBOUR-BOOK-pier-forty-metres",
-    "file": "src/systems/naval/quays.js",
+    "file": "src/systems/naval/shipLife.js",
     "old": "export const JETTY_BEACH = 20;",
     "new": "export const JETTY_BEACH = -140;",
     "tests": [

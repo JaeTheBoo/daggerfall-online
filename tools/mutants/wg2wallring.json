@@ -1,0 +1,67 @@
+[
+  {
+    "name": "WG2-WALL-RING-the-dig-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (len2 > WALL_DIG.least * WALL_DIG.least)\n      grown.forEach",
+    "new": "    if (false)\n      grown.forEach",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-the-clearance-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "\n      && keep.every(([from, to]) => segSeg2(a, candidate, from, to) >= clear2 && segSeg2(candidate, b, from, to) >= clear2));",
+    "new": ");",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-the-cut-off-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": " && !cutsOff(a, candidate, b)\n",
+    "new": "\n",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-the-crossing-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "pointInRing(candidate, ring) && !crossesRing(a, candidate) && !crossesRing(candidate, b) && ",
+    "new": "pointInRing(candidate, ring) && ",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ],
+    "equivalent": true,
+    "why": "No input found needs it: 400 fuzzed bent towns and 128,000 random rings (combs, bent walks, clusters, with roads' ends kept) dig the same ring without it. Not proven: a dug edge could still cross an earlier notch, so the check stays and keeps the ring simple by construction."
+  },
+  {
+    "name": "WG2-WALL-RING-the-fill-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (best < 0) return ring;\n    ring.splice(best, 1);",
+    "new": "    return ring;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-a-notch-filled-outward",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "      if (turn < 0 && -turn < least && !crossesRing(before, after))",
+    "new": "      if (turn > 0 && turn < least && !crossesRing(before, after))",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-the-ways-in-unkept",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "      const keep = [...held, ...roads.map((road) => road.pts)].flatMap(",
+    "new": "      const keep = [...held].flatMap(",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  }
+]

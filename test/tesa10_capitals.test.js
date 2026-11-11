@@ -49,7 +49,7 @@ import { createSwapBehind } from '../src/scenes/swapBehind.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 import { URBAN_ARCHIVE, URBAN_ART } from '../src/world/urban/urbanRecords.js';   // URBANIZER U2
-import { CAPITAL_CUT_RECORDS } from '../src/world/capitalShapes.js';   // CAPITAL-TREES: a tree's flats
+import { CAPITAL_CUT_RECORDS, CAPITAL_TOP } from '../src/world/capitalShapes.js';   // CAPITAL-TREES: a tree's flats
 afterEach(() => setTamrielFit(null));
 
 // ── THE ID, THE PIXEL, THE PIN ──────────────────────────────────
@@ -289,7 +289,7 @@ test('TESA10 the pictures: the port\'s own, 64 x 64 (PIN MOVED, IC-GRAND: the Im
   const entries = [];
   assert.equal(installCapitals({ addTextures: (e) => { entries.push(...e); return e.length; } }), true);
   assert.equal(installCapitals({ addTextures: () => 0 }), false, 'once');
-  assert.deepEqual(entries.map((e) => [e.archive, e.record, e.standIn]), Object.values(CAPITAL_ART).map((r) => [CAPITAL_ARCHIVE, r, true]));
+  assert.deepEqual(entries.filter((e) => e.archive === CAPITAL_ARCHIVE && e.record < CAPITAL_TOP).map((e) => [e.archive, e.record, e.standIn]), Object.values(CAPITAL_ART).map((r) => [CAPITAL_ARCHIVE, r, true]));   // the tops and the winter twin beside them: test/world/portwinter.test.js
   for (const id of Object.values(CAPITAL_MODELS)) assert.ok(customModelFor(id)?.positions?.length > 0, `model ${id}`);
   assert.match(read('src/scenes/modWorldData.js'), /await installArena\(\);[^\n]*\n\s+installCapitals\(\);/);
 });
@@ -306,7 +306,7 @@ test('TESA10 the host by source: the base and the blocks off the game\'s rows be
   assert.match(W, /const _capitalNames = _capitalBase \? cityBlockNames\(_classicRows \?\? _hubRows\.map\(classicRow\)\.filter\(Boolean\)\) : null;/);
   assert.ok(W.indexOf('const _capitalNames = ') < W.indexOf('  _classicRows = null;   // read, let go'));
   // PIN MOVED (AUDIT TESA II P1): online the open zone's hall of the day first - Cyrodiil's lie past the Bay
-  assert.match(W, /if \(\(_arenaTemplates \|\| _countryTemplates \|\| _capitalBase\) && !onTheBay\(px, py\)\) return \(locationIndex\.get\(`\$\{px\},\$\{py\}`\)\?\.superTier \? locationIndex\.get\(`\$\{px\},\$\{py\}`\) : null\) \|\| \(params\.has\('online'\) && zoneHalls\.standIn\(cyrodiilMask\(\), px, py\)\) \|\| host\.capitalLocationAt\(px, py\) \|\| \(_arenaTemplates && host\.arenaLocationAt\(px, py\)\) \|\| host\.countryLocationAt\(px, py\) \|\| host\.lairLocationAt\(px, py\) \|\| spawnPastBayAt\(px, py\);/);   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD 2026-10-26): _locationToBuild is scenes/spawnStandHost.js's, the places' rolls through `host`   // PIN MOVED (SPAWN-WORLD 2026-10-26): online, the spawner's last - never on a place   // PIN MOVED (WW5, bible/03-World/World-Wide.md WW5): a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js) - carried into scenes/spawnStandHost.js at the packages' merge (AUDIT BAY-LEFT)
+  assert.match(W, /if \(\(_arenaTemplates \|\| _countryTemplates \|\| _capitalBase\) && !onTheBay\(px, py\)\) return \(locationIndex\.get\(`\$\{px\},\$\{py\}`\)\?\.superTier \? locationIndex\.get\(`\$\{px\},\$\{py\}`\) : null\) \|\| \(params\.has\('online'\) && zoneHalls\.standIn\(cyrodiilMask\(\), px, py\)\) \|\| settle2LocationAt\(px, py\) \|\| host\.capitalLocationAt\(px, py\) \|\| \(_arenaTemplates && host\.arenaLocationAt\(px, py\)\) \|\| \(settlementOnPixel\(px, py\) \? null : host\.countryLocationAt\(px, py\) \|\| host\.lairLocationAt\(px, py\) \|\| spawnPastBayAt\(px, py\)\);/);   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD 2026-10-26): _locationToBuild is scenes/spawnStandHost.js's, the places' rolls through `host`   // PIN MOVED (SPAWN-WORLD 2026-10-26): online, the spawner's last - never on a place   // PIN MOVED (WW5, bible/03-World/World-Wide.md WW5): a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js) - carried into scenes/spawnStandHost.js at the packages' merge (AUDIT BAY-LEFT)
 });
 
 test('TESA10 the host\'s ask: the capital on its pixel stood once, its region its province\'s; Arena\'s place on it its slot, and stood again when the slot changes; none elsewhere, and none with the door shut', () => {

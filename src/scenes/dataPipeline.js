@@ -15,6 +15,7 @@ import { standInWindowMask, facadeGlass } from '../world/imperialWindows.js';   
 import { isInteriorGlassArchive, interiorGlassMask, interiorWindowOf } from '../world/interior/interiorGlass.js';   // RW1: an interior's own glass
 import { isEmissive, FIRE_WALLS_ARCHIVE, FIRE_WALL_COLOR, FIRE_WALL_SCALE } from '../world/emissiveTextures.js';   // TextureReader's auto-emissive table (lit lanterns, fireplaces, fire daedra)
 import { dfMeshToModel } from '../world/meshReader.js'; import { patchSeams } from '../world/arch3dSeams.js';   // DUNGEON-SEAMS (one line: the cites below stand)
+import { gateFloorless } from '../world/wallModels.js';   // the gate drawn without its floor, the road under its arch
 import { fetchBytes, texName } from './shared.js';
 import { decodedTexture, preloadTextureArchive, isVendorArchive, vendorTextureStandIn, setTextureDeriveContext, textureTierEpoch, textureTiersSettled, vendorCutout } from '../systems/textureReplacement.js';   // M-TEX: user-supplied textures override the classic ones; AUDIT VE R1: the tiers' epoch
 import { classicRecordRgba } from '../formats/derivedTexture.js';   // WD2: a mod sprite rebuilt from the player's own record
@@ -118,7 +119,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
           bytes = await fetch(texName(archive));
         } catch (e) {
           if (archive <= LAST_CLASSIC_TEXTURE_ARCHIVE) throw e;
-          console.warn(`[texture] ${texName(archive)}: no such archive and no mod picture for it - its billboards stand invisible, as in DFU`);
+          console.warn(`[texture] ${texName(archive)}: no such archive and no mod picture for it - its billboards stand invisible`);
           const v = vendorTextureStandIn(archive);
           textureFiles.set(archive, v);
           return v;
@@ -241,7 +242,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // finds no material and the billboard draws nothing (MaterialReader answers null); here a clear pixel stands for it
     // - its batch draws nothing - and the miss is said once, by name.
     if (!swap && t.vendor) {
-      if (!_standInMisses.has(`${archive}_${record}`)) { _standInMisses.add(`${archive}_${record}`); console.warn(`[texture] ${archive}_${record}: no mod picture and no stand-in - nothing drawn, as in DFU`); }
+      if (!_standInMisses.has(`${archive}_${record}`)) { _standInMisses.add(`${archive}_${record}`); console.warn(`[texture] ${archive}_${record}: no mod picture and no stand-in - nothing drawn`); }
       renderer.uploadTexture(archive, record, { width: 1, height: 1, colors: new Uint8ClampedArray(4) }, variant !== undefined ? { opaque, mips, variant, replacement: true, placeholder: true } : { opaque, mips, replacement: true, placeholder: true });   // AUDIT WD3 T3: a picture that lands later takes its place
       return variant;
     }
@@ -449,7 +450,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
       gpuMeshes.set(modelIdNum, null);
       return null;
     }
-    const dfMesh = patchSeams(modelIdNum, arch.getMesh(index));   // DUNGEON-SEAMS: the holes in Daggerfall's own stairs and ceilings closed - on a copy, the archive's mesh is shared
+    const dfMesh = gateFloorless(modelIdNum, patchSeams(modelIdNum, arch.getMesh(index)));   // DUNGEON-SEAMS: the holes in Daggerfall's own stairs and ceilings closed - on a copy, the archive's mesh is shared
     for (const sm of dfMesh.subMeshes) await getTexture(sm.textureArchive);
     const model = dfMeshToModel(dfMesh, getTextureSize);
     const pictures = [];   // PLACE-LRU: what this model's build put up, the model's to hold
@@ -465,11 +466,18 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     holds.meshBuilt(modelIdNum, pictures);   // PLACE-LRU
     return gpu;
   }
+  /** A model's ARCH3D mesh as the archive holds it (Arch3dFile.getMesh), or null: what a place's door is read off before
+   *  its pixel's models are built (world/placeDoors.js). */
+  function classicMeshOf(id) {
+    const i = arch.getRecordIndex(id);
+    return i === -1 ? null : arch.getMesh(i);
+  }
   /** ARENA1: a classic model as dfMeshToModel mints it (no seam patched - a copy of it in a custom model is the
-   *  ARCH3D record's own), or null; its pictures must be loaded (customModelNeeds). */
+   *  ARCH3D record's own - and a gate without its floor, as a wall's gates stand), or null; its pictures must be loaded
+   *  (customModelNeeds). */
   function classicModelOf(id) {
     const i = arch.getRecordIndex(id);
-    return i === -1 ? null : dfMeshToModel(arch.getMesh(i), getTextureSize);
+    return i === -1 ? null : dfMeshToModel(gateFloorless(id, arch.getMesh(i)), getTextureSize);
   }
   /** WD3: an alias's mesh - its classic model's geometry and UVs (sized by the classic pictures, which a swapped
    *  picture keeps), the swap laid on, then an ordinary model under the alias's own id. No classic model, no mesh. */
@@ -600,5 +608,5 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
   return { textureFiles, getTexture, getTextureSize, uploadRecord: pinnedUpload, uploadRecordFrame: pinnedUploadFrame, getGpuMesh: pinnedGpuMesh, getWindmillMeshes, getMachineryParts, gpuMeshes, cpuModels, palette,
     markClassicArt, isClassicArt,   // AUDIT GN2-PF5
     holdPlace, keepPlaces: (kind, n) => holds.keep(kind, n), placeStats: () => holds.stats(),   // FIELD BUGS 2026-10-04d PLACE-LRU
-    loadFlats, flatCaption, flatFaceIndex, flatsFile: () => flats };
+    loadFlats, flatCaption, flatFaceIndex, flatsFile: () => flats, classicMeshOf };
 }

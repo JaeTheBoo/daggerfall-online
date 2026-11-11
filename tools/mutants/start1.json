@@ -42,8 +42,8 @@
   {
     "name": "START1-brisien-patch-dropped",
     "file": "src/systems/quest/questPatches.js",
-    "old": "      old: '\\tpc at PiratesHold set _exitstarter_ \\n\\tsay 1025 \\n',\n      new: '\\tpc at PiratesHold set _exitstarter_ \\n',\n      count: 1,\n    },\n    {\n      old: ' most appreciative.\\n    Before landing in Daggerfall, a sudden storm\\n capsized the ship. I barely made it into this cave.\\n',",
-    "new": "      old: ' most appreciative.\\n    Before landing in Daggerfall, a sudden storm\\n capsized the ship. I barely made it into this cave.\\n',",
+    "old": "    {\n      old: '\\tpc at PiratesHold set _exitstarter_ \\n\\tsay 1025 \\n',\n      new: '\\tpc at PiratesHold set _exitstarter_ \\n',\n      count: 1,\n    },\n",
+    "new": "",
     "tests": [
       "test/systems/starts/start1_bay.test.js"
     ],

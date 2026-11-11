@@ -26,6 +26,7 @@
 
 import { mulberry32 } from '../render/grassPixelArt.js';
 import { CLIMATES } from '../formats/mapsTables.js';
+import { hash32 } from './blockHash.js';
 
 /** The registry: id -> `spec` { rangeX, rangeZ, spacing, noise, firstRecordOnly } in metres. FB1028 CROP-GROUND: its home
  *  is world/townShape.js, where the terrain's outline reads a field's tiles. */
@@ -51,6 +52,18 @@ export function cropRecordsFor(natureArchive, climateIndex = null) {
     default:
       return [CROP_ARCHIVE, [19, 21]]; // the woodlands and hills
   }
+}
+
+/** A plant a block stands as one of its own flats (a World 2.0 town's field, world/settle2/settle2Crops.js): a flat of
+ *  the crop archive at SOWN_RECORD, past every record TEXTURE.301 holds. The block is made once, so the plant the climate
+ *  and the season pick is read where its flats are (sownPlant). */
+export const SOWN_RECORD = 255;
+export const isSownMarker = (archive, record) => archive === CROP_ARCHIVE && record === SOWN_RECORD;
+/** A sown marker's plant in the climate and the season: { archive, record }, the record picked by a hash of the marker's
+ *  raw place, so a field stands the same every visit. */
+export function sownPlant(natureArchive, climateIndex, rawX, rawZ) {
+  const [archive, records] = cropRecordsFor(natureArchive, climateIndex);
+  return { archive, record: records[hash32(rawX, rawZ) % records.length] };
 }
 
 /** RMBCropBillboardBatch.overlapCheckRadius - 1 on all four prefabs: no plant within a metre of anything solid. */

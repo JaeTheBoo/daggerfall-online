@@ -11,7 +11,7 @@
 
   NOTHING HERE TOUCHES THE GAME. It is its own page over its own art;
   combat/fpsWeapon.js and combat/weapon/weaponRig.js do not know it exists.
-  The port is a 1:1 DFU translation and a gun is not in Daggerfall - so
+  A gun is not in Daggerfall - so
   the place to find out what one FEELS like is a lab, and only what
   survives the lab is worth building into the weapon rig.
 
@@ -81,9 +81,9 @@
 
   <h2>Placement &mdash; FPSWeapon</h2>
   <label><span>align</span><select id="align"><option value="2">Right</option><option value="1">Center</option><option value="0">Left</option></select></label>
-  <label><span>offset</span><input id="offset" type="range" min="0" max="0.4" step="0.005" value="0.085"><span class="v" id="voffset"></span></label>
-  <label><span>size %</span><input id="size" type="range" min="20" max="120" step="1" value="44"><span class="v" id="vsize"></span></label>
-  <label><span>raise</span><input id="raise" type="range" min="-60" max="60" step="1" value="-11"><span class="v" id="vraise"></span></label>
+  <label><span>offset</span><input id="offset" type="range" min="0" max="0.4" step="0.005" value="0"><span class="v" id="voffset"></span></label>
+  <label><span>size %</span><input id="size" type="range" min="20" max="120" step="0.5" value="62.5"><span class="v" id="vsize"></span></label>
+  <label><span>raise</span><input id="raise" type="range" min="-60" max="60" step="1" value="-5"><span class="v" id="vraise"></span></label>
   <label><span>left hand</span><input id="flip" type="checkbox"><span class="v">mirror</span></label>
 
   <h2>Cycle</h2>
@@ -161,7 +161,7 @@ const ctx = canvas.getContext('2d');
 const $ = (id) => document.getElementById(id);
 
 const state = {
-  align: ALIGN.Right, offset: 0.085, size: 44, raise: -11, flip: false,   // THUNDERLOCK-PLACE (2026-10-26): the owner's placement, the game's
+  align: ALIGN.Right, offset: 0, size: 62.5, raise: -5, flip: false,   // the game's: the forge's frames flush in the corner at their own size
   fps: 14, cool: 1700, hit: 1, auto: false,
   kick: 5, back: 0, stiff: 400, damp: 36,
   shake: 30, shakeRot: 4, shakeFreq: 60, shakeDecay: 5,

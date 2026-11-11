@@ -1,11 +1,10 @@
-// IMMERSIVE FOOTSTEPS 1.01 (Kirk.O), THE MOD, 1:1 (IF1, 2026-09-16,
-// Mac: "Next mod we will be adding 1:1").
+// IMMERSIVE FOOTSTEPS 1.01 (Kirk.O), THE MOD, 1:1.
 //
 // "Adds New Footsteps Sounds That Change Based On What Terrain Is
 // Being Walked On, Also Armor Sway Sounds Based On What Type Of Armor
 // You Have Equipped." Two MonoBehaviours, ported from the author's
-// own MIT sources (vendor/immersive-footsteps/Scripts/, the .cs the
-// shipped bundle's manifest names - the DLL in the bundle is their
+// own MIT sources (Immersive Footsteps 1.01's two .cs files, from the
+// author's repository at ac03581 - the DLL in the bundle is their
 // build): `ImmersiveFootstepsMain` (the statics: the settings, the
 // clip tables, the worn-armor slots and their sway weights, the
 // transition and window handlers, the interior floor law) and
@@ -22,7 +21,7 @@
 // and landing shape are state other readers want) and ask
 // `ownsStride()` before playing what it returns; the three landing
 // sounds go through `fallSoundSink` / `playLargeSplash`. While the
-// audio is still loading (a fetch + decode here, where DFU's
+// clips are still being made (one a task here, where DFU's
 // LoadAudio is synchronous) the mod owns nothing and the classic
 // stride plays - which is DFU's own shape for a LoadAudio that throws:
 // Start aborts before DisableVanillaFootsteps and AddComponent.
@@ -42,11 +41,12 @@ import { SEASON } from '../world/climateSwaps.js';
 import { EQUIP_SLOTS } from '../characters/paperdoll/paperdoll.js';
 import { equipTableOf } from './equip.js';
 import { ARMOR_MATERIAL } from './armorMaterials.js';
-import { rriNativeMaterialValue } from './roleplayRealismItems/rriItems.js'; // DISC29-B: the class's NativeMaterialValue, the port's one reader
+import { rriNativeMaterialValue } from './roleplayRealismItems/rriItems.js'; // The class's NativeMaterialValue, the port's one reader
 import { isRiding } from './transport.js';
-import { modSettingsOf, modSettingIfDeclared } from './modSettings.js'; // BA1: ModCompatibilityChecking reads Better Ambience's switch
+import { modSettingsOf, modSettingIfDeclared } from './modSettings.js'; // ModCompatibilityChecking reads Better Ambience's switch
 import { audio as defaultAudio } from './audio.js';
 import { SOUND } from './soundClips.js';
+import { immersiveFootstepsClipInTurn } from '../audio/synth/clips.js'; // The recorded clips, at their levels
 
 export const IMMERSIVE_FOOTSTEPS_VENDOR = 'immersive-footsteps';
 export const IMMERSIVE_FOOTSTEPS_MOD = Object.freeze({
@@ -63,7 +63,7 @@ export const REFRESH_SLOTS_TICKS = 250; // Object.cs:71
 export const MAX_TICKS_PER_FRAME = 5; // the hosts' 0.1 s dt cap, in ticks
 export const SOUND_CLIP_QUALITY = Object.freeze({ Low: 0, High: 1 }); // SoundClipQuality: 0 'Low-Quality (Retro)', 1 'High-Quality'
 export const FLOOR_TYPE = Object.freeze({ Tile: 0, Stone: 1, Wood: 2 }); // Main.CurrInteriorFloorType
-/** SHIP-DECK: no tile's index (a tile is a byte, off the terrain -1) - stepping off a floor re-reads the ground. */
+/** No tile's index (a tile is a byte, off the terrain -1) - stepping off a floor re-reads the ground. */
 const FLOOR_LEFT = -2;
 export const LANDING_VOLUME_SCALE = 4; // Object.cs:504/512/519 - 4f * FootstepVolumeMulti
 /** UpdateSwayMaterialWeights (Main.cs:571-603): "0 = Head, 1 = Right-Arm,
@@ -99,7 +99,6 @@ export const FOOTSTEP_SETS = Object.freeze([
 ]);
 export const SWAY_SETS = Object.freeze(['Chainmail', 'Leather', 'Plate']);
 export const LANDING_SETS = Object.freeze(['Chainmail', 'Leather', 'Plate', 'Unarmored']);
-export const ARMOR_SETS = Object.freeze(['Chainmail', 'Leather', 'Plate', 'Unarmored']); // the Armor_Footsteps folder
 const FILE_WORD = Object.freeze({ DeepWater: 'Deep_Water', ShallowWater: 'Shallow_Water' });
 const QUALITY_PREFIX = (q) => (q === SOUND_CLIP_QUALITY.High ? 'HQ' : 'LQ');
 
@@ -123,31 +122,12 @@ export function clipTable(quality) {
 /** Every name LoadAudio asks for at one quality (the `success &=` chain). */
 export const clipNames = (quality) => Object.values(clipTable(quality)).flat();
 
-/** Where the bundle keeps each clip, under vendor/immersive-footsteps/Audio/
- *  (the folders are the author's; the names are what LoadAudio asks for). */
-export function clipFolder(name) {
-  const hq = name.startsWith('HQ_');
-  const set = name.slice(3).split('_')[0];
-  if (/_Swaying_\d$/.test(name)) return hq ? 'High_Quality/Armor_Swaying' : 'Low_Quality/Armor_Swaying';
-  if (/_Landing_\d$/.test(name)) return hq ? 'High_Quality/Fall_Landing' : 'Low_Quality/Fall_Landing';
-  if (ARMOR_SETS.includes(set)) return hq ? 'High_Quality/Armor_Footsteps' : 'Low_Quality/Armor';
-  return hq ? 'High_Quality/Climate_Footsteps' : 'Low_Quality/Climate';
-}
-export const clipPath = (name) => `vendor/immersive-footsteps/Audio/${clipFolder(name)}/${name}.mp3`;
-
-// BROWSER-ONLY: import.meta.glob is a Vite compile-time macro (the road
-// eotbSprite.js and dynamicSkiesAssets.js take) - node has no
-// transform for it, and the pins read the files by path instead.
-const IN_BROWSER = typeof window !== 'undefined';
-const URLS = IN_BROWSER
-  ? import.meta.glob('../../vendor/immersive-footsteps/Audio/*/*/*.mp3', {
-      eager: true,
-      query: '?url',
-      import: 'default',
-    })
-  : {};
-export const clipUrl = (name) => URLS[`../../${clipPath(name)}`] ?? null;
-export const soundKey = (name) => `if:${name}`; // the audio engine's registered-buffer key (MW-D40)
+// THE CLIPS ARE RECORDINGS. Each name LoadAudio asks for is a public-domain recording (audio/synth/clips.js): the
+// mod's name and rate, decoded once and set to its level. Node has no AudioContext to hold one (the engine's
+// registerSamples answers false there), so it decodes none.
+const CAN_PLAY = typeof window !== 'undefined';
+export const makeFootstepClip = (name) => (CAN_PLAY ? immersiveFootstepsClipInTurn(name) : null);
+export const soundKey = (name) => `if:${name}`; // the audio engine's registered-buffer key
 
 // --- The tile and archive tables (Object.cs:365-467) ---------------------
 
@@ -308,6 +288,34 @@ export function readFootstepSettings(read = () => modSettingsOf(IMMERSIVE_FOOTST
 }
 const sameSettings = (a, b) => a && b && Object.keys(a).every((k) => a[k] === b[k]);
 
+/** LogModException (Main.cs:451-491): the handler a caught error came from, by its errorType - a console line, not
+ *  player text, so it names the mod's own handlers. */
+export const EXCEPTION_DOING = Object.freeze([
+  'Unknown',
+  'OnTransitionInterior',
+  'OnTransitionExterior',
+  'OnTransitionDungeonInterior',
+  'OnInventoryClose',
+  'OnLoadSave',
+  'OnStartGame',
+]);
+let exceptionLogging = true; // Main.cs:79
+let lastSpamSetting = null;
+/** LogModException: a handler's error is caught and logged - in full under AllowVerboseErrorLogging, in one line
+ *  otherwise - and under DoNotSpamExceptionsLogs only the first, until that key is changed (LoadSettings :210-213).
+ *  Answers whether it logged. */
+export function logModException(e, errorType = 0, { settings = readFootstepSettings, log = console } = {}) {
+  const s = settings();
+  if (lastSpamSetting !== null && lastSpamSetting !== s.DoNotSpamExceptionsLogs) exceptionLogging = true;
+  lastSpamSetting = s.DoNotSpamExceptionsLogs;
+  if (!exceptionLogging) return false;
+  const line = `ImmersiveFootsteps.LogModException(${EXCEPTION_DOING[errorType] ?? EXCEPTION_DOING[0]})`;
+  if (s.AllowVerboseErrorLogging) log.error(`${line}: ${e?.stack ?? e}`);
+  else log.log(line);
+  if (s.DoNotSpamExceptionsLogs) exceptionLogging = false;
+  return true;
+}
+
 // --- Random (Object.cs:531-586) --------------------------------------------
 
 /** UnityEngine.Random.Range(int min, int max): max EXCLUSIVE. */
@@ -333,24 +341,12 @@ export function rollRandomAudioClip(clips, last, random) {
   return clip;
 }
 
-// --- Fetching the clips ---------------------------------------------------
-
-/** The browser road: the Vite-served URL, fetched to bytes. Tests hand
- *  their own. */
-async function defaultFetchClip(name) {
-  const url = clipUrl(name);
-  if (!url) return null;
-  const res = await fetch(url);
-  if (!res.ok) return null;
-  return new Uint8Array(await res.arrayBuffer());
-}
-
 /** The material value ladder the mod reads at four sites (CheckToUse
  *  ArmorFootsteps, CheckToUseHardFallSounds, UpdateInteriorArmorFootstep
  *  Sounds, UpdateSwayMaterialWeights): NativeMaterialValue >= Iron is
  *  plate, >= Chain is chain, else leather.
  *
- *  DISC29-B: the PROPERTY, not the field - `boots.NativeMaterialValue`
+ *  The PROPERTY, not the field - `boots.NativeMaterialValue`
  *  (ImmersiveFootstepsMain.cs:502-532, :614) is the virtual a custom class
  *  overrides, and Roleplay & Realism: Items overrides it: brigandine boots
  *  answer leather, a mail hauberk chain. The raw `item.material` walked
@@ -379,8 +375,19 @@ export function createImmersiveFootsteps({
   audio = defaultAudio,
   settings = readFootstepSettings,
   random = Math.random,
-  fetchClip = defaultFetchClip,
+  makeClip = makeFootstepClip,
 } = {}) {
+  /** A handler as the mod wraps it: its error caught and logged (LogModException), never thrown on. */
+  const guarded =
+    (errorType, fn) =>
+    (...args) => {
+      try {
+        return fn(...args);
+      } catch (e) {
+        logModException(e, errorType, { settings });
+        return undefined;
+      }
+    };
   // --- ImmersiveFootstepsMain statics ---
   let s = null; // the settings snapshot LoadSettings last applied
   let stepInterval = 0.6; // Main.cs:56-59
@@ -423,7 +430,7 @@ export function createImmersiveFootsteps({
     lastClimateIndex = CLIMATES.Ocean,
     lastTileMapIndex = 0;
   let isInside = false;
-  let lastFloor = null; // SHIP-DECK: the floor the last determine stood on ('deck' | 'floor' | null)
+  let lastFloor = null; // The floor the last determine stood on ('deck' | 'floor' | null)
   // --- the port's own ---
   let acc = 0; // the fixed-step accumulator
   let lastM = null; // the last frame's place, for the out-of-band handlers
@@ -447,15 +454,15 @@ export function createImmersiveFootsteps({
   async function loadAudio(quality) {
     const gen = ++loadGen;
     const names = clipNames(quality);
-    // AUDIT-IF F3: every clip in flight at once (the first draft awaited them one by one - 105 round trips
+    // Every clip in flight at once (the first draft awaited them one by one - 105 round trips
     // in series before the mod owned the stride); each failure is its own, the AND across them is LoadAudio's
     const results = await Promise.all(
       names.map(async (name) => {
         if (registered.has(name)) return true;
         let ok = false;
         try {
-          const bytes = await fetchClip(name);
-          ok = !!bytes && (await audio.registerSound(soundKey(name), bytes));
+          const clip = await makeClip(name); // { samples, rate }, our own
+          ok = !!clip?.samples?.length && !!audio.registerSamples(soundKey(name), clip.samples, clip.rate);
         } catch {
           ok = false;
         }
@@ -755,14 +762,14 @@ export function createImmersiveFootsteps({
       leatherSwayTimer += FIXED_DELTA_TIME;
       volumeScale = 1;
     }
-    if (isRiding(m.transportMode)) footstepTimer = 0; // DRAGON5: a rider of any mount, the dragon too
+    if (isRiding(m.transportMode)) footstepTimer = 0; // A rider of any mount, the dragon too
     if (!s.AllowFootstepSounds) footstepTimer = 0;
     if (!s.AllowArmorSwaySounds) {
       plateSwayTimer = 0;
       chainSwayTimer = 0;
       leatherSwayTimer = 0;
     }
-    // SHIP-DECK: the mod's noted IsOnShip bug is answered by the host's `deck` (determineExteriorClimateFootstep)
+    // The mod's noted IsOnShip bug is answered by the host's `deck` (determineExteriorClimateFootstep)
     if (playerSwimming) {
       // GetHorizontalPosition (Object.cs:526-529) - despite the name, all three axes
       const position = [m.pos[0], m.pos[1], m.pos[2]];
@@ -841,33 +848,33 @@ export function createImmersiveFootsteps({
     },
     /** UpdateFootsteps_OnTransitionInterior (Main.cs:237-308). `materials`
      *  are the combined mesh's material names in order (unityMaterialName). */
-    onTransitionInterior({ buildingType = null, materials = [] } = {}) {
+    onTransitionInterior: guarded(1, ({ buildingType = null, materials = [] } = {}) => {
       lastM = lastM ? { ...lastM, inside: true, inDungeon: false } : { inside: true, inDungeon: false };
-      // AUDIT-IF F4: only BuildingTypes.None (-1) skips the walk. A building with no discovery record hands DFU
+      // Only BuildingTypes.None (-1) skips the walk. A building with no discovery record hands DFU
       // default(DiscoveredBuilding), whose buildingType is 0 - the walk runs; the first draft skipped it on null.
       currInteriorFloorType = buildingType === -1 ? FLOOR_TYPE.Tile : interiorFloorType(materials);
       updateInteriorArmorFootstepSounds();
-    },
+    }),
     /** UpdateFootsteps_OnTransitionExterior (Main.cs:339-354), for the building and the dungeon exit alike. */
-    onTransitionExterior() {
+    onTransitionExterior: guarded(2, () => {
       lastM = lastM ? { ...lastM, inside: false, inDungeon: false } : null;
       currInteriorFloorType = FLOOR_TYPE.Tile;
       lastTileMapIndex = 0;
       pendingExterior = true; // DetermineExteriorClimateFootstep, on the first outdoor frame
-    },
+    }),
     /** UpdateFootsteps_OnTransitionDungeonInterior (Main.cs:356-370). */
-    onTransitionDungeonInterior() {
+    onTransitionDungeonInterior: guarded(3, () => {
       lastM = lastM ? { ...lastM, inside: true, inDungeon: true } : { inside: true, inDungeon: true };
       currInteriorFloorType = FLOOR_TYPE.Tile;
       updateInteriorArmorFootstepSounds();
-    },
+    }),
     /** UIManager_RefreshEquipSlotReferencesOnInventoryClose (Main.cs:372-398):
      *  the inventory window popped to no window. */
-    onInventoryClose(entity) {
+    onInventoryClose: guarded(4, (entity) => {
       syncSettings();
       if (!active()) return;
       if (s.AllowFootstepSounds || s.AllowArmorSwaySounds) refreshEquipmentSlotReferences(entity);
-    },
+    }),
     refreshEquipmentSlotReferences(entity) {
       syncSettings();
       if (active()) refreshEquipmentSlotReferences(entity);
@@ -942,7 +949,7 @@ export function createImmersiveFootsteps({
 export const immersiveFootsteps = createImmersiveFootsteps();
 
 // --- ModCompatibilityChecking / ReportModCompatibilityIssues (Main.cs:216-236, :400-449) ---
-// BA1: Better Ambience is vendored now, so the arm IF1 recorded as "no twin" has one.
+// BA1: Better Ambience is ported too, so the arm IF1 recorded as "no twin" has one.
 
 export const BETTER_AMBIENCE_GUID = 'd5655077-ba38-4dbc-a41f-2b358cb1d680'; // Main.cs:219
 /** ModCompatibilityChecking (:216-236): Better Ambience installed, and its "Better Footsteps" module on.
@@ -961,35 +968,38 @@ export function modCompatibilityChecking(read = modSettingIfDeclared) {
 }
 /** The box's tokens (:430-441), JustifyCenter, ClickAnywhereToClose. */
 export const COMPAT_WARNING_LINES = Object.freeze([
-  '! WARNING !',
-  'Compatibility Issue Detected',
-  'Immersive Footsteps:',
+  'Footsteps play twice',
   '',
-  "Disable the 'Better Footsteps' setting for the Better Ambience mod.",
-  'Otherwise footstep sounds will be constantly overlapping each other.',
+  "Immersive Footsteps and Better Ambience's Better Footsteps",
+  'both play your steps.',
   '',
-  '(These automatic warnings can be disabled in Immersive Footsteps settings)',
+  "Turn off Better Footsteps in Better Ambience's settings.",
+  '',
+  'Immersive Footsteps settings can turn this warning off.',
 ]);
 export const COMPAT_WARNING_LOG = Object.freeze([
-  "[Warning] Immersive Footsteps: The 'Better Ambience' mod is currently active, more importantly, the 'Better Footsteps' module for that mod is also enabled.",
-  "While using the Immersive Footsteps mod, you should always have Better Ambience's 'Better Footsteps' setting disabled, otherwise you will be constantly...",
-  "hearing overlapping footstep sounds, turn this feature off in Better Ambience's settings to resolve this issue.",
-  "You can also turn these warnings off in 'Immersive Footsteps' settings, if you wish.",
+  "[Warning] Immersive Footsteps: Better Ambience's Better Footsteps is on too, so each step plays twice.",
+  "Turn off Better Footsteps in Better Ambience's settings to hear each step once.",
+  'Immersive Footsteps settings can turn this warning off.',
 ]);
-/** ReportModCompatibilityIssues (:424-449), raised by OnStartGame and OnLoad (:400-422): the four log lines
- *  and the message box, when the mod is on, AllowModCompatWarnings is on, and Better Ambience's module is on.
+/** ReportModCompatibilityIssues (:424-449), raised by OnStartGame and OnLoad (:400-422): the log lines and the
+ *  message box, in our own words, when the mod is on, AllowModCompatWarnings is on, and Better
+ *  Ambience's module is on.
  *  `showText(lines)` is the host's DaggerfallUI.MessageBox; `log` is Debug.Log. Answers whether it fired. */
-export function reportModCompatibilityIssues({
-  showText,
-  log = (l) => console.log(l),
-  read = modSettingIfDeclared,
-  settings = readFootstepSettings,
-} = {}) {
-  const s = settings();
-  if (!s.Enabled || !s.AllowCompatibilityWarnings) return false;
-  const c = modCompatibilityChecking(read);
-  if (!(c.betterAmbienceCheck && c.betterAmbienceFootstepsModuleCheck)) return false;
-  for (const l of COMPAT_WARNING_LOG) log(l);
-  showText?.([...COMPAT_WARNING_LINES]);
-  return true;
+export function reportModCompatibilityIssues(
+  { showText, log = (l) => console.log(l), read = modSettingIfDeclared, settings = readFootstepSettings } = {},
+  errorType = 0, // LogModException's: 5 from OnLoadSave, 6 from OnStartGame
+) {
+  try {
+    const s = settings();
+    if (!s.Enabled || !s.AllowCompatibilityWarnings) return false;
+    const c = modCompatibilityChecking(read);
+    if (!(c.betterAmbienceCheck && c.betterAmbienceFootstepsModuleCheck)) return false;
+    for (const l of COMPAT_WARNING_LOG) log(l);
+    showText?.([...COMPAT_WARNING_LINES]);
+    return true;
+  } catch (e) {
+    logModException(e, errorType, { settings });
+    return false;
+  }
 }

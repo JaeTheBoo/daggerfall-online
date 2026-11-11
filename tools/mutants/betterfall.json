@@ -1,0 +1,38 @@
+[
+  {
+    "name": "BETTERFALL-the-depth-test-left-off",
+    "file": "src/render/precipitation.js",
+    "old": "    gl.enable(gl.DEPTH_TEST); // walls and roofs occlude, as the lab's fall; and left on for the next opaque pass\n",
+    "new": "",
+    "tests": [
+      "test/systems/rainleak.test.js"
+    ]
+  },
+  {
+    "name": "BETTERFALL-a-drop-under-a-roof",
+    "file": "src/render/precipitation.js",
+    "old": "    if (sheltered(p)) { vUv = vec2(0.0); vShade = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }\n    vec3 vel = vec3(wind.x, -fall, wind.y);",
+    "new": "    vec3 vel = vec3(wind.x, -fall, wind.y);",
+    "tests": [
+      "test/systems/rainleak.test.js"
+    ]
+  },
+  {
+    "name": "BETTERFALL-a-flake-under-a-roof",
+    "file": "src/render/precipitation.js",
+    "old": "    if (sheltered(p)) { vUv = vec2(0.0); vShade = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }\n    float a1 =",
+    "new": "    float a1 =",
+    "tests": [
+      "test/systems/rainleak.test.js"
+    ]
+  },
+  {
+    "name": "BETTERFALL-the-shelters-never-uploaded",
+    "file": "src/render/precipitation.js",
+    "old": "    gl.uniform1i(uniforms.uShelterN, this._shelterN | 0); // Under a roof, as the lab's fall is\n",
+    "new": "",
+    "tests": [
+      "test/systems/rainleak.test.js"
+    ]
+  }
+]

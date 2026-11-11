@@ -2,25 +2,26 @@
 
 RedRoryOTheGlen's DFU mod Shield Widget 1.6, ported 1:1 from its DLL's IL: a shield sprite in the first-person view
 when the character has one equipped, which classic Daggerfall never draws. It raises and lowers, blocks, recoils and
-visibly batters as the shield wears. It is on by default; its settings are under its card on the Mods page. The
-vendored record is `vendor/shield-widget/`.
+visibly batters as the shield wears. It is on by default; its settings are under its card on the Mods page. Every
+picture is the forge's; the release's provenance is in `01-Overview/Own-Work.md`.
 
 ## How it works
 
 - **The component** (`src/combat/shieldWidget.js`), owned by the weapon rig, draws the shield as a screen quad in its
   pose (`SHIELD_POSE`: Hide, Off-screen, Corner, Ready) for each state: sheathed, attacking, casting.
-- **The sprites** (`vendor/shield-widget/Textures/`, through `src/combat/shieldWidgetAssets.js`): 600 pictures
-  (`SHIELD_TEXTURE_COUNT`). The archive is the shield's kind (`SHIELD_ARCHIVE_FIRST` 112360: Buckler, Round, Kite,
-  Tower); the record is a material group plus a condition tier; the frame (`SHIELD_FRAMES`, 5) is the raise and
-  lower. `shieldTextureIndex` picks one. The condition tier changes live as the shield is hit (`HitShield`), so it
-  batters in the fight.
-- **The forge's shields.** Each sprite is the first-person forge's where it has one (`07-Rendering/First-Person-Forge.md`):
-  the forge's left arm holding its own shield of that kind, in the gauntlets worn (`src/combat/heldForge.js`
-  `shieldSprites`). A record's condition tier picks the forge's shield, worn or battered. Its metal picks the
-  metal's own make (`shieldMake`: an iron shield's bands, a daedric one's horns and fiery seams) and dyes it, as the
-  paper doll dyes the piece. Leather and chain, or a make the forge has not drawn, take the plain wooden shield. The
-  hands take the gauntlets' dye. Each look is its own texture, so a new shield or new gauntlets load again. Where the
-  forge has no frame, the mod's sprite stands.
+- **The slots** (`src/combat/shieldWidgetAssets.js`): 600 (`SHIELD_TEXTURE_COUNT`). The archive is the shield's kind
+  (`SHIELD_ARCHIVE_FIRST` 112360: Buckler, Round, Kite, Tower, at the mod's four sizes); the record is one of ten
+  material groups plus one of three wear tiers; the frame (`SHIELD_FRAMES`, 5) runs from the guard to the shield turned
+  out of the way. `shieldTextureIndex` picks one. The door holds each slot's size, which the widget measures before any
+  picture is had. The condition tier changes live as the shield is hit (`HitShield`), so it batters in the fight.
+- **The forge's shields** (`07-Rendering/First-Person-Forge.md`): each sprite is the forge's left arm holding its own
+  shield of that kind, in the gauntlets worn (`src/combat/heldForge.js` `shieldSprites`). A record's condition tier
+  picks the forge's shield, worn or battered. Its metal picks the metal's own make (`shieldMake`: an iron shield's
+  bands, a daedric one's horns and fiery seams) and dyes it, as the paper doll dyes the piece. Leather and chain, or a
+  make the forge has not drawn, take the plain wooden shield. The hands take the gauntlets' dye. Each look is its own
+  texture, so a new shield or new gauntlets load again. The forearm runs off the bottom edge.
+- **A look not to be had yet** (the studio's listing late, a picture that will not load) draws the last look, and the
+  rig asks again a second later (`weaponRig.js` `_shieldAgain`, `SHIELD_RETRY_MS`).
 - **Blocks and recoil.** A hit on a part the shield covers (`isPartShielded`) drives the block and the recoil; parry
   sounds are DFU's clips (`PARRY_CLIP_FIRST`). The parts a shield covers are its own template's numbers, whatever look
   the Wardrobe dresses it in (`coverTemplate`).
@@ -31,15 +32,15 @@ vendored record is `vendor/shield-widget/`.
   the other two.
 - **Under the Morrowind arms** the shield sprite does not draw.
 - **Settings** (`readShieldWidgetSettings`; restated flat in `src/systems/modSettings.js` under `shield-widget`): the
-  mod's eight sections, 36 keys, its defaults, plus the port's `Enabled` (on).
+  mod's eight sections, 36 keys, its defaults, plus our `Enabled` (on). The mod's presets were picks in DFU's mod
+  settings window; the game has no such window, so it carries no presets.
+- **Off the screen, nothing.** `draw` emits nothing for a rect wholly past the screen's edge; `drawRect` still answers
+  it, the gate ladder's own verdict.
 
 ## Rules
 
-- Integrated 1:1 (Mac). The sprites are the modder's own art, not renders of ARENA2, so they are carried in the repo
-  (Mac: integrated directly, not read from the player's bundle). The forge's shields stand in front of them; the mod's
-  art stays behind them, and its law is the mod's.
-- The sprites are indexed PNGs with 1-bit alpha, every drawn pixel identical to the bundle's, stored top row first:
-  every sprite's top row is transparent and its bottom row holds the arm.
+- Integrated 1:1 (Mac), with the forge's pictures (the owner): the settings, slots, frames and timing are the mod's.
+- Every picture's bottom rows hold the arm, and its top row is the thinner.
 - Kept bug for bug: a left-handed player's animated block snaps instead of easing; Silver draws the leather art.
 - Departure: the sheet reload is keyed on the template and material pair (`templateIndex * 1024 +
   nativeMaterialValue`), where the mod's sum collides.
@@ -52,10 +53,10 @@ DFU draws no first-person shield; the mod adds one. The port follows its IL meth
 ## Code and tests
 
 - `src/combat/shieldWidget.js` - the component
-- `src/combat/shieldWidgetAssets.js` - the sprite door; `src/combat/heldForge.js` `shieldSprites` - the forge's shields
-  in front of it; `test/combat/held_forge.test.js` - the forge's shield layers and their door
-- `test/combat/sw1_shield_widget.test.js` - the component, the gate ladder, the key, all 600 sprites the right way up
+- `src/combat/shieldWidgetAssets.js` - the slots' sizes; `src/combat/heldForge.js` `shieldSprites` - the forge's
+  shields; `test/combat/held_forge.test.js` - the forge's shield layers and their door
+- `test/combat/sw1_shield_widget.test.js` - the component, the gate ladder, the key, every forge shield the right way up
 
 ## Open
 
-- The permission record is open in the Mod-Registry (Mac handed the zip over).
+- The permission record for the ported code is open in `01-Overview/Own-Work.md` (Mac handed the zip over).

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "RENAMED-PLACES-the-old-name-kept",
+    "file": "src/systems/quest/renamedPlaces.js",
+    "old": "  return now ? { ...site, locationName: now } : site;",
+    "new": "  return site;",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  },
+  {
+    "name": "RENAMED-PLACES-any-region",
+    "file": "src/systems/quest/renamedPlaces.js",
+    "old": "Object.hasOwn(RENAMED_PLACES, site?.regionIndex) ? RENAMED_PLACES[site.regionIndex] : null;",
+    "new": "RENAMED_PLACES[16];",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  },
+  {
+    "name": "RENAMED-PLACES-the-save-written",
+    "file": "src/systems/quest/renamedPlaces.js",
+    "old": "  return now ? { ...site, locationName: now } : site;",
+    "new": "  if (now) site.locationName = now;\n  return site;",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  },
+  {
+    "name": "RENAMED-PLACES-place-restore-unwired",
+    "file": "src/systems/quest/place.js",
+    "old": "renamedSite(structuredClone(dataIn.siteDetails))",
+    "new": "structuredClone(dataIn.siteDetails)",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  },
+  {
+    "name": "RENAMED-PLACES-person-saved-name",
+    "file": "src/systems/quest/person.js",
+    "old": "namedByFaction(record) && typeof record.name === 'string' ? record.name : dataIn.displayName",
+    "new": "dataIn.displayName",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  },
+  {
+    "name": "RENAMED-PLACES-person-any-record",
+    "file": "src/systems/quest/person.js",
+    "old": "namedByFaction(record) && typeof record.name === 'string' ? record.name",
+    "new": "record && typeof record.name === 'string' ? record.name",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  },
+  {
+    "name": "RENAMED-PLACES-an-inherited-name",
+    "file": "src/systems/quest/renamedPlaces.js",
+    "old": "region && Object.hasOwn(region, site.locationName) ? region[site.locationName] : null;",
+    "new": "region ? region[site.locationName] : null;",
+    "tests": [
+      "test/systems/quest/renamedPlaces.test.js"
+    ]
+  }
+]

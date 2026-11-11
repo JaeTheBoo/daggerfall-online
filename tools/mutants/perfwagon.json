@@ -110,8 +110,8 @@
   {
     "name": "PERF-WAGON-m-the-harness-handed-no-test",
     "file": "src/scenes/horseCartPool.js",
-    "old": "drawHarness(r, cull);   // WAGONS3",
-    "new": "drawHarness(r, null);   // WAGONS3",
+    "old": "    drawHarness(r, cull);   // The traces and the reins; PERF-WAGON: by the same test",
+    "new": "    drawHarness(r, null);   // The traces and the reins; PERF-WAGON: by the same test",
     "tests": [
       "test/systems/livingWorld/perfwagon.test.js"
     ]

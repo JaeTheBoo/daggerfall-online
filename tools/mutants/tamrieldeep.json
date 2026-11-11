@@ -92,8 +92,8 @@
   {
     "name": "TDEEP-worker-untold",
     "file": "src/world/deepWater/deepWatersClient.js",
-    "old": "        try {\n          worker.postMessage({ t: 'tamriel', trace: t, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null });\n        } catch {\n          /* the main thread's bake answers */\n        }",
-    "new": "        void t;",
+    "old": "        try {\n          worker.postMessage({\n            t: 'tamriel',\n            trace: t,\n            fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null,\n            wg2: gen2Shipped(),\n          });\n        } catch {\n          /* the main thread's bake answers */\n        } // The published regions",
+    "new": "        void t; // The published regions",
     "tests": [
       "test/world/deepWater/tamriel_deep.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "TDEEP-detail-at-sea",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "const data = [], sea = tamrielHeightByte(x, y) === 0, keep = 1 - rumareBasin(x, y);   // RUMARE-WATER",
-    "new": "const data = [], sea = false, keep = 1 - rumareBasin(x, y);   // RUMARE-WATER",
+    "old": "  const data = [], sea = tamrielHeightByte(x, y) === 0, keep = 1 - rumareBasin(x, y);   // RUMARE-WATER: the basin's floor the shore's",
+    "new": "  const data = [], sea = false, keep = 1 - rumareBasin(x, y);   // RUMARE-WATER: the basin's floor the shore's",
     "tests": [
       "test/world/reliefpeaks.test.js",
       "test/world/tamriel2.test.js",
@@ -167,8 +167,8 @@
   {
     "name": "TDEEP-swell-cache-kept",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "export const dropGroundCache = () => { _bytes.clear(); _large.clear(); };",
-    "new": "export const dropGroundCache = () => { _bytes.clear(); };",
+    "old": "export const dropGroundCache = () => { _bytes.clear(); _large.clear(); };   // TAMRIEL-DEEP: the large map reads the land too",
+    "new": "export const dropGroundCache = () => { _bytes.clear(); };   // TAMRIEL-DEEP: the large map reads the land too",
     "tests": [
       "test/world/deepWater/tamriel_deep.test.js"
     ]

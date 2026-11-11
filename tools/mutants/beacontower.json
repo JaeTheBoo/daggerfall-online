@@ -137,8 +137,8 @@
   {
     "name": "BEACON-the-cutout-unread",
     "file": "src/scenes/portHost.js",
-    "old": "        renderer.uploadTexture?.(PORT_ARCHIVE, rec, art, how?.cutout ? CUTOUT : undefined);",
-    "new": "        renderer.uploadTexture?.(PORT_ARCHIVE, rec, art);",
+    "old": "        renderer.uploadTexture?.(archive, rec, art, how?.cutout ? CUTOUT : undefined);",
+    "new": "        renderer.uploadTexture?.(archive, rec, art);",
     "tests": [
       "test/world/beacontower.test.js"
     ]
@@ -146,7 +146,7 @@
   {
     "name": "BEACON-the-glow-unread",
     "file": "src/scenes/portHost.js",
-    "old": "        if (how?.glows) renderer.uploadEmissionTexture?.(PORT_ARCHIVE, rec, replaced ? art : pic, OWN_LIGHT);",
+    "old": "        if (how?.glows) renderer.uploadEmissionTexture?.(archive, rec, replaced ? art : pic, OWN_LIGHT);",
     "new": "",
     "tests": [
       "test/world/beacontower.test.js"

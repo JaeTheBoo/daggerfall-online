@@ -1,0 +1,262 @@
+[
+  {
+    "name": "PORT-DRY-the-dry-yard-stood",
+    "file": "src/world/portShore.js",
+    "old": "    out.push(atSea ? { ...site } : { ...site, dry: true });",
+    "new": "    out.push({ ...site });",
+    "tests": [
+      "test/world/porthamlet.test.js",
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-DRY-the-dry-light-stood",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const placed = found.filter((site) => !site.dry);",
+    "new": "  const placed = found;",
+    "tests": [
+      "test/world/porthamlet.test.js",
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-DRY-the-quarter-laid-twice",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const harbour = dry ? null : harbourOf(",
+    "new": "  const harbour = harbourOf(",
+    "tests": [
+      "test/world/porthamlet.test.js",
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-toward-unread",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "const way = toward ? gateWay(from, open, (i) => i === towardTile, PORT_HAMLET.laneReach) : ",
+    "new": "const way = ",
+    "tests": [
+      "test/world/porthamlet.test.js",
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-seam-s-way-unread",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "    town: toward ? [toward[0], toward[1], toward[0], toward[1]] : town,",
+    "new": "    town,",
+    "tests": [
+      "test/world/porthamlet.test.js",
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-read-at-the-shore-s-reach",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "    reach = toward ? PORT_HAMLET.reach : PORT_SHORE.reach;",
+    "new": "    reach = PORT_SHORE.reach;",
+    "tests": [
+      "test/world/porthamlet.test.js",
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-keep-unanswered",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "keep: file ? null : keepRects };",
+    "new": "keep: null };",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-town-s-half-unlaid",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "lanes: lane?.lanes ?? [] };",
+    "new": "lanes: [] };",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-edge-unread",
+    "file": "src/world/portHamlet.js",
+    "old": "  return HAMLET_SIDES.filter((side) => inFromEdge(side, town) < PORT_SHORE.reach);",
+    "new": "  return HAMLET_SIDES;",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-nearest-unread",
+    "file": "src/world/portHamlet.js",
+    "old": "(best < 0 || /** @type {{ far: number }} */ (plan).far < /** @type {{ far: number }} */ (plans[best]).far)",
+    "new": "best < 0",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-an-unknown-plan-read-as-none",
+    "file": "src/world/portHamlet.js",
+    "old": "  if (plans.some((plan) => !plan)) return null;",
+    "new": "  if (plans.every((plan) => !plan)) return null;",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-far-gate",
+    "file": "src/world/portHamlet.js",
+    "old": "    if (far < bestFar) {",
+    "new": "    if (best === null || far > bestFar) {",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-corner-unkept",
+    "file": "src/world/portHamlet.js",
+    "old": "Math.max(PORT_HAMLET.corner, ",
+    "new": "Math.max(0, ",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-origin-uncarried",
+    "file": "src/world/portHamlet.js",
+    "old": "  return [origin[0] - eastOf, origin[1], origin[2] - northOf];",
+    "new": "  return [origin[0], origin[1], origin[2]];",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-a-losing-neighbour-drawn",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "    } else if (before) roadLine?.set(before); // a hamlet that does not stand here draws nothing in its lines",
+    "new": "    }",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-draw-unchecked",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "    if (hamletWinner(hamletPlansOf(want)) === k) {",
+    "new": "    if (true) {",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-plan-unjoined",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "  entry.portSites = [...(entry.portSites ?? []).filter((/** @type {any} */ site) => !dryKinds.has(site.kind)), ...(plan?.sites ?? [])];",
+    "new": "",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-lanes-stamped-twice",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "  else if (lanes.length && entry.roadLine && !entry._hamletLanes) {",
+    "new": "  else if (lanes.length && entry.roadLine) {",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-keep-unfiled",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "  registerPortKeep(mapId, plan?.keep ?? [], 'hamlet');",
+    "new": "",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-stale-unasked",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "    if (!(at.hamletRead ?? []).includes(key)) stale(pixelKey(side.at));",
+    "new": "    if (!(at.hamletRead ?? []).includes(key)) return;",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-draw-unsettled",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "    else if (winner != null && (winner === k) !== (at.hamletDrawn ?? []).includes(key)) stale(pixelKey(side.at));",
+    "new": "",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-drop-undrawn",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "  for (const { at, key } of gone) if ((built.get(pixelKey(at))?.hamletDrawn ?? []).includes(key)) stale(pixelKey(at));",
+    "new": "",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-the-want-never-dropped",
+    "file": "src/scenes/portHamletStand.js",
+    "old": "  const sides = dry?.length ? hamletSides(inPixel) : [];",
+    "new": "  const sides = hamletSides(inPixel);",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-KEEP-one-part",
+    "file": "src/systems/naval/harbourKeep.js",
+    "old": "  const parts = new Map(_portKeeps.get(mapId) ?? []);",
+    "new": "  const parts = new Map();",
+    "tests": [
+      "test/world/porthamlet.test.js",
+      "test/world/portshore.test.js",
+      "test/systems/naval/portships.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-WIRE-no-want",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "      if (portShore) hamletWantOf({",
+    "new": "      if (false) hamletWantOf({",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-WIRE-no-hamlet-laid",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "    const hamlets = farView ? null : standHamletsOn({",
+    "new": "    const hamlets = null && standHamletsOn({",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-WIRE-the-trees-kept-on",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "    if (hamlets?.clear) { const own = portShore?.clear;",
+    "new": "    if (false) { const own = portShore?.clear;",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  },
+  {
+    "name": "HAMLET-WIRE-unsettled",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "    hamletPublished({ entry: built.get(pkey), built, stale: (k) => _arenaRoadsStale.add(k), write: writeLines(renderer) });",
+    "new": "",
+    "tests": [
+      "test/world/porthamlet.test.js"
+    ]
+  }
+]

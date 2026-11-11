@@ -38,8 +38,8 @@
   {
     "name": "R25-region-unfiltered",
     "file": "src/scenes/quest/questProvinceSites.js",
-    "old": "      if (regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
-    "new": "      if (isUnsitedSlice(p.px, p.py)) continue;",
+    "old": "      if (p.source === SETTLEMENTS_SOURCE || regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
+    "new": "      if (p.source === SETTLEMENTS_SOURCE || isUnsitedSlice(p.px, p.py)) continue;",
     "tests": [
       "test/systems/quest/auditrelease_r25.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "R25-host-lair-not-free",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    const row = at && lairBlocksOf(at) && lairFree(s.px, s.py) ? {",
-    "new": "    const row = at && lairBlocksOf(at) ? {",
+    "old": "    const row = at && lairBlocksOf(at) && lairFree(s.px, s.py) ? { mapId: lairPlaceId(at.c), name: at.name, px: s.px, py: s.py, type: at.pick.type, dungeonType: at.dungeonType ?? 0 } : null;",
+    "new": "    const row = at && lairBlocksOf(at) ? { mapId: lairPlaceId(at.c), name: at.name, px: s.px, py: s.py, type: at.pick.type, dungeonType: at.dungeonType ?? 0 } : null;",
     "tests": [
       "test/systems/quest/auditrelease_r25_freeware.test.js"
     ]
@@ -810,8 +810,8 @@
   {
     "name": "R25f-slice-unwired",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "startLairAt, sliceAt: capitalSliceAt,",
-    "new": "startLairAt, sliceAt: () => null,",
+    "old": "    worldPlaces, lairsNear, countryNear, refresh: registerTamrielPlaces, startLairAt, sliceAt: capitalSliceAt,   // R2-5f: a capital slice read before it stands   // START2's start lair rides with them (the quest layer's startSiteOfId)",
+    "new": "    worldPlaces, lairsNear, countryNear, refresh: registerTamrielPlaces, startLairAt, sliceAt: () => null,   // R2-5f: a capital slice read before it stands   // START2's start lair rides with them (the quest layer's startSiteOfId)",
     "tests": [
       "test/systems/quest/auditrelease_r25_freeware.test.js"
     ]
@@ -927,6 +927,15 @@
     "new": "      if (rc) for (const b of fabricCellBuildings(rc[0], rc[1])) kinds.add(`${b.type}:${b.factionId}`);",
     "tests": [
       "test/systems/quest/questfabric.test.js"
+    ]
+  },
+  {
+    "name": "R25-settlements-listed",
+    "file": "src/scenes/quest/questProvinceSites.js",
+    "old": "      if (p.source === SETTLEMENTS_SOURCE || regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
+    "new": "      if (regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
+    "tests": [
+      "test/systems/quest/auditrelease_r25.test.js"
     ]
   }
 ]

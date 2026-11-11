@@ -12,8 +12,8 @@
   {
     "name": "AFB-PANEL-P1-host-registers-no-reader",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "worldPlaces.registerPixels(TESA_SOURCES.country, countryRow, countryPixelOfId);",
-    "new": "worldPlaces.registerPixels(TESA_SOURCES.country, countryRow);",
+    "old": "    if (_countryTemplates) worldPlaces.registerPixels(TESA_SOURCES.country, countryRow, countryPixelOfId);   // AUDIT FB1029g P1: its id read back to its pixel",
+    "new": "    if (_countryTemplates) worldPlaces.registerPixels(TESA_SOURCES.country, countryRow);   // AUDIT FB1029g P1: its id read back to its pixel",
     "tests": [
       "test/scenes/fb1029g_townpanel.test.js",
       "test/world/worldWide/ww7_places.test.js"

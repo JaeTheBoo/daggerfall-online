@@ -148,5 +148,23 @@
       "test/systems/endless_arrows.test.js"
     ],
     "why": "ENDLESS-ARROWS: every shop's quiver endless"
+  },
+  {
+    "name": "OW-TOWN-RING-end-ring-a-road",
+    "file": "src/systems/travel/travelRoute.js",
+    "old": "        legs.push({ x: pixels[i].x, y: pixels[i].y, kind: 'open', at: { x: at.x, z: at.z }, ring: true });\n      legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: end.x, z: end.z } });",
+    "new": "        legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: at.x, z: at.z }, ring: true });\n      legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: end.x, z: end.z } });",
+    "tests": [
+      "test/systems/travel/ow_town_round.test.js"
+    ]
+  },
+  {
+    "name": "OW-TOWN-RING-pass-ring-a-road",
+    "file": "src/systems/travel/travelRoute.js",
+    "old": "      for (const at of pts)\n        legs.push({ x: pixels[i].x, y: pixels[i].y, kind: 'open', at: { x: at.x, z: at.z }, ring: true });",
+    "new": "      for (const at of pts)\n        legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: at.x, z: at.z }, ring: true });",
+    "tests": [
+      "test/systems/travel/ow_town_round.test.js"
+    ]
   }
 ]

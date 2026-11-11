@@ -77,7 +77,7 @@ test('WW-GATES-EVERYWHERE A2b: A PROVINCE\'S GATE\'S KILL NAMES ITS OWN PROVINCE
   for (const lane of PROVINCES) {
     const n = gateNumber(day, lane);
     assert.deepEqual([gateSeatRegion(n, null), gateClaimWaits(n, null), gateRegionOk(n, gateSeatRegion(n, null))], [61 + lane, false, true], `lane ${lane}`);
-    assert.equal(REGION_NAMES[gateSeatRegion(n, null)], ['High Rock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Sumurset Isle', 'Valenwood', 'Elsweyr', 'Black Marsh'][lane - 1]);
+    assert.equal(REGION_NAMES[gateSeatRegion(n, null)], ['High Rock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Summerset Isles', 'Valenwood', 'Elsweyr', 'Black Marsh'][lane - 1]);
   }
   // the Bay's lane: its scan's region, and a wait while it is not done
   const scan = { byRegion: new Map([[17, Int32Array.from(Array.from({ length: 30 }, (_, i) => 300 * 1000 + 200 + i))]]), towns: [{ name: 'Daggerfall', px: 207, py: 213, region: 17 }], townAt: new Int32Array(1000 * 500).fill(0) };

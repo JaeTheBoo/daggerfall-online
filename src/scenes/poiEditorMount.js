@@ -255,5 +255,5 @@ export function createPoiEditorMount(host) {
     host.poiEditorLeave = exit;
     enter();
   }
-  return { mountPoiEditor };
+  return { mountPoiEditor, host }; // the bag, for the town layout editor's mount (scenes/townLayoutMount.js)
 }

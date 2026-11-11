@@ -164,8 +164,8 @@
   {
     "name": "JUNGLE-TRAILS-the-kernel-s-hook-gone",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  if (jungle) paths = paintJungleTrails(",
-    "new": "  if (false) paths = paintJungleTrails(",
+    "old": "  if (jungle) paths = paintJungleTrails(tileData, tilemap, paths, { px, py, nine: jungle.nine, whole: jungleWhole(jungle.nine), rect: hasLocation ? locationRect : null });",
+    "new": "  if (false) paths = paintJungleTrails(tileData, tilemap, paths, { px, py, nine: jungle.nine, whole: jungleWhole(jungle.nine), rect: hasLocation ? locationRect : null });",
     "tests": [
       "test/world/jungletrails.test.js"
     ]

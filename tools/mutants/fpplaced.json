@@ -164,7 +164,7 @@
   {
     "name": "ENCHANTED-a-mods-set-lost",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "  const forgeEnchanted = (item) => !moddedWeaponHUDAnimsEnabled() && isEnchantedSheet(weaponTypeForItem(item));",
+    "old": "  const forgeEnchanted = (item) => !diverseWeaponsArtAttached() && isEnchantedSheet(weaponTypeForItem(item));",
     "new": "  const forgeEnchanted = (item) => isEnchantedSheet(weaponTypeForItem(item));",
     "tests": [
       "test/systems/weaponglow1.test.js"

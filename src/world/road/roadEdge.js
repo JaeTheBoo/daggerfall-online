@@ -13,7 +13,7 @@
 // RMB blocks, 23,433 of their sides on dirt or grass). DFU with Basic Roads draws them so.
 //
 // THE LAW (a departure: Port-Ledger A, ROAD-LOOK) - in the ground's own fragment, so wherever a road tile stands (the
-// Bay's painted roads, the curves past it, a town's ring and its streets) and nothing in a tilemap moves:
+// Bay's painted roads, the curves past it, a road's way into a town and its streets) and nothing in a tilemap moves:
 //  - A ROAD'S SHARE. Every cell is the road's paving (ROAD_PAVING, 46) or not - its two edge tiles (47, 55) are the
 //    ground's side: each carries the road's own ragged edge across it, its paving toward the road's and its ground
 //    toward the ground (blended as paving, their stone where it reaches a tile's corner ran out into the grass as

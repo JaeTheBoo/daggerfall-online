@@ -1,8 +1,7 @@
-// AUDIT 68 (2026-09-24, Mac: "a deep comprehensive audit across the entirety of the codebase"), cluster systems_a -
-// src/systems audio..chargen. The behavioural fixes are pinned by execution on the real producers; the
-// single-sourcing items by the ONE DFU MEMBER, ONE EXPORT law they broke (one binding, and no second body left in
-// the files that had one). Namespace imports and a dynamic import where the base had no such export, so each pin
-// fails on its own on the base rather than the whole file failing to link.
+// AUDIT 68, cluster systems_a - src/systems audio..chargen. The behavioural fixes are pinned by execution on the
+// real producers; the single-sourcing items by the ONE DFU MEMBER, ONE EXPORT law they broke (one binding, and no
+// second body left in the files that had one). Namespace imports and a dynamic import where the base had no such
+// export, so each pin fails on its own on the base rather than the whole file failing to link.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,14 +33,14 @@ function rainRig({ holdRain = false, engineRunning = true } = {}) {
   let release = () => {};
   const held = new Promise((r) => { release = r; });
   const audio = {
-    registerSound: async () => true, playOneShot: () => {}, setReverb: () => true, clipLevel: () => null,
+    registerSamples: () => true, playOneShot: () => {}, setReverb: () => true, clipLevel: () => null,
     loop: (k, v, o) => mk(k, v, { o }), loop3d: (k, pos, v, o) => mk(k, v, { pos, o }),
   };
-  const fetchClip = async (name) => {
-    if (holdRain && name === AMBIENT_RAIN_CLIP) await held;   // the 5 MB AmbientRaining.wav, still on the wire
-    return new Uint8Array([1]);
+  const makeClip = async (name) => {
+    if (holdRain && name === AMBIENT_RAIN_CLIP) await held;   // The rain loop, still being made (a step a task)
+    return ({ samples: new Float32Array(1), rate: 22050 });
   };
-  const ba = createBetterAmbience({ audio, settings: () => readBetterAmbienceSettings(() => store), random: () => 0, fetchClip, snowFree: () => false });
+  const ba = createBetterAmbience({ audio, settings: () => readBetterAmbienceSettings(() => store), random: () => 0, makeClip, snowFree: () => false });
   const m = { entity: { items: [], activeEffects: [], maxHealth: 100 }, inside: true, inBuilding: true, inDungeon: false, grounded: true, standingStill: true, pos: [0, 0, 0] };
   return { ba, loops, engine, release, m };
 }
@@ -50,7 +49,7 @@ test('AUDIT 68 S24-ba-rain-never-retried: the indoor rain starts once its clip l
   W.resetWeatherSim();
   try {
     W.setWeather('rain'); W.setHeardWeather('rain', 0.5);
-    // (1) a save loaded in a tavern while the rain clip is still decoding
+    // (1) a save loaded in a tavern while the rain clip is still being made
     {
       const r = rainRig({ holdRain: true });
       r.ba.onLoad();
@@ -60,7 +59,7 @@ test('AUDIT 68 S24-ba-rain-never-retried: the indoor rain starts once its clip l
       r.release(); await r.ba.settle();
       for (let i = 0; i < 3; i++) r.ba.frame(0.016, r.m);
       assert.equal(r.ba.rainPlaying(), true, 'the clip landed: the muffled rain plays');
-      assert.equal(r.loops.filter((l) => !l.stopped).length, 1, 'exactly one source');
+      assert.equal(r.loops.filter((l) => !l.stopped && l.k === 'ba:AmbientRaining').length, 1, 'exactly one source (OWN-WORK4 audit: its eaves beside it)');
     }
     // (2) the clip is there, the AudioContext is not yet running (no gesture)
     {
@@ -72,7 +71,7 @@ test('AUDIT 68 S24-ba-rain-never-retried: the indoor rain starts once its clip l
       r.engine.running = true;
       r.ba.frame(0.016, r.m);
       assert.equal(r.ba.rainPlaying(), true, 'the engine runs: the rain starts on the next frame');
-      assert.equal(r.loops.length, 1, 'and it is made once, not every frame after');
+      assert.equal(r.loops.filter((l) => l.k === 'ba:AmbientRaining').length, 1, 'and it is made once, not every frame after');
     }
   } finally { W.resetWeatherSim(); }
 });
@@ -118,7 +117,7 @@ test('AUDIT 68 S24-string-hash-duplicate: C#\'s string.GetHashCode has one home 
   for (const f of ['src/systems/answerPipeline.js', 'src/systems/betterAmbience.js']) {
     const s = rd(f);
     assert.doesNotMatch(s, /\(h << 5\) - h/, `${f} carries no copy of the hash`);
-    assert.match(s, /import \{[^}]*\bstringHash\b[^}]*\} from '\.\.\/formats\/netRuntime\.js';/, `${f} imports it`);   // HAZE1: Better Ambience imports System.Random from the same home
+    assert.match(s, /import \{[^}]*\bstringHash\b[^}]*\} from '\.\.\/formats\/netRuntime\.js';/, `${f} imports it`);   // Better Ambience imports System.Random from the same home
   }
 });
 

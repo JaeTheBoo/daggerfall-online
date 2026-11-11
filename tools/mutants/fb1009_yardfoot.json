@@ -102,8 +102,8 @@
   {
     "name": "FB1009-a-second-models-ground-dropped",
     "file": "src/scenes/pixelBuild.js",
-    "old": " f.rects.push(...rects); f.grounds?.push(ground); f.parts?.push([cpu, local]); }",
-    "new": " f.parts?.push([cpu, local]); }",
+    "old": "            else if (f) { for (let i = 0; i < 3; i++) { f.box[i] = Math.min(f.box[i], box[i]); f.box[i + 3] = Math.max(f.box[i + 3], box[i + 3]); } f.rects.push(...rects); f.grounds?.push(ground); f.parts?.push([cpu, local]); }",
+    "new": "            else if (f) { for (let i = 0; i < 3; i++) { f.box[i] = Math.min(f.box[i], box[i]); f.box[i + 3] = Math.max(f.box[i + 3], box[i + 3]); } f.parts?.push([cpu, local]); }",
     "tests": [
       "test/world/fb1009_yardfoot.test.js"
     ]

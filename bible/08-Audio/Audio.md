@@ -36,6 +36,13 @@ WebAudio code.
 - **Footsteps:** DFU's player footsteps by ground; Immersive Footsteps' surfaces (`src/systems/immersiveFootsteps.js`).
 - **Foes:** DFU's EnemySounds attract loop and attack sounds, at the monster volume (`src/systems/monsterVolume.js`).
 - **Better Ambience** (`src/systems/betterAmbience.js`): the mod's ambient layers, including rain through the walls.
+- **The mods' clips** (OWN-WORK, the owner): Better Ambience's, Immersive Footsteps', Windfall's and Come Sail Away's
+  oar are public-domain recordings the owner chose by ear (`vendor/cc0-sounds`, `src/audio/recordedClips.js`),
+  decoded at each clip's name and rate; Come Sail Away's two loops are made by our seeded synth
+  (`src/systems/comeSailAway/csaSynth/`). Each is set by its loudness (`src/audio/synth/dsp.js` `loudnessOf`) against
+  Daggerfall's own sounds. A long bed is layered loops of different lengths (`src/audio/layeredLoop.js`), so it comes
+  round only after hours. The bed starts once it is made, and
+  each other layer joins as soon as it is made; no layer is started twice.
 
 ### Music (`src/systems/music.js`, `src/systems/song/`)
 
@@ -95,6 +102,8 @@ and the enhanced sounds above. DFU plays nothing on building and dungeon transit
 - `src/systems/enhancedSounds.js`, `src/systems/wind/windAudio.js`, `src/systems/soundscape/`,
   `src/systems/horse/horseVoice.js`
 - `src/systems/monsterVolume.js`, `src/systems/animalVolume.js` - the extra sliders
+- `src/audio/recordedClips.js`, `src/audio/synth/`, `src/audio/layeredLoop.js` - the recorded clips, the synth and the
+  layered loop; `test/audio/recordedclips.test.js`
 - `test/systems/audio.test.js`, `test/systems/audio3d.test.js`, `test/systems/music.test.js`,
   `test/systems/gatemix_limiter.test.js`, `test/systems/volume_sliders.test.js`, `test/systems/midiout1.test.js`,
   `test/systems/soundscape/soundbeds.test.js`, `test/systems/horse/horsevoice.test.js`,

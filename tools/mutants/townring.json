@@ -20,8 +20,8 @@
   {
     "name": "TS9-corners-unblended",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean))",
-    "new": "      else if (false)",
+    "old": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean)) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 2) % 4][2];",
+    "new": "      else if (false) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 2) % 4][2];",
     "tests": [
       "test/world/terrain/townring.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "TS9-corner-toward-the-town",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "=== code) + 2) % 4][2];",
-    "new": "=== code) + 0) % 4][2];",
+    "old": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean)) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 2) % 4][2];",
+    "new": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean)) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 0) % 4][2];",
     "tests": [
       "test/world/terrain/townring.test.js"
     ]
@@ -96,6 +96,64 @@
     "new": "        tilemap[t] = half ? FLANK[2] + (half[0] ? 64 : 0) + (half[1] ? 128 : 0) : ROAD_TILE;",
     "tests": [
       "test/world/terrain/townring.test.js"
+    ]
+  },
+  {
+    "name": "NO-RING-painted-unasked",
+    "file": "src/world/road/roadPainter.js",
+    "old": "rect: locationRect, paths, ringed: !!opts.ring };",
+    "new": "rect: locationRect, paths, ringed: true };",
+    "tests": [
+      "test/world/road/roads.test.js",
+      "test/world/terrain/townring.test.js"
+    ]
+  },
+  {
+    "name": "NO-RING-curved-unasked",
+    "file": "src/world/road/roadCurves.js",
+    "old": "tdDim = CURVE_DIM + 1, ring = false },",
+    "new": "tdDim = CURVE_DIM + 1, ring = true },",
+    "tests": [
+      "test/world/road/voyager2_curves.test.js",
+      "test/world/terrain/townring.test.js"
+    ]
+  },
+  {
+    "name": "NO-RING-curved-never-asked",
+    "file": "src/world/road/roadPainter.js",
+    "old": "      ring: !!opts.ring,\n",
+    "new": "",
+    "tests": [
+      "test/world/terrain/townring.test.js",
+      "test/world/road/audittesa3e1_ring.test.js"
+    ]
+  },
+  {
+    "name": "NO-RING-yards-unringed",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "{ ...paint, paths: was.paths, ring: true });",
+    "new": "{ ...paint, paths: was.paths });",
+    "tests": [
+      "test/world/terrain/townring.test.js",
+      "test/world/fb1028_walls.test.js"
+    ]
+  },
+  {
+    "name": "NO-RING-yards-no-copy",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "    const yard = was ?? { tileData, tilemap, paths };",
+    "new": "    const yard = { tileData, tilemap, paths };",
+    "tests": [
+      "test/world/fb1028_walls.test.js"
+    ]
+  },
+  {
+    "name": "NO-RING-yards-gates-unlaid",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "    if (was && locationRect?.gateRoads) layGateRoads(was.tilemap, was.paths, was.tileData, locationRect.gateRoads, locationRect.mask);\n",
+    "new": "",
+    "tests": [
+      "test/world/fb1028_walls.test.js"
     ]
   }
 ]

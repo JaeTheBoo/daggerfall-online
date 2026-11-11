@@ -256,8 +256,8 @@
   {
     "name": "TAMRIEL3-the-ground-reads-the-authored-rings",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "if (!provinceKeyAt(px, py) || straitAt(px, py)) return 0;",
-    "new": "if (false) return 0;",
+    "old": "  if (!provinceKeyAt(px, py) || straitAt(px, py)) return 0;",
+    "new": "  if (false) return 0;",
     "tests": [
       "test/world/tamriel3.test.js"
     ]
@@ -347,8 +347,8 @@
   {
     "name": "TAMRIEL3-the-client-keeps-the-cache",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "    setTamrielFit(fit);\n    dropGroundCache();",
-    "new": "    setTamrielFit(fit);",
+    "old": "    dropGroundCache();\n    this.groundEpoch++;   // FLORA-GROUND: the continent's ground, its relief with it",
+    "new": "    this.groundEpoch++;   // FLORA-GROUND: the continent's ground, its relief with it",
     "tests": [
       "test/world/tamriel3.test.js"
     ]
@@ -356,8 +356,8 @@
   {
     "name": "TAMRIEL3-the-client-posts-the-host-arrays",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "const t = trace ? { w: trace.w, h: trace.h, land: trace.land.slice(), province: trace.province.slice(), relief: trace.relief ? trace.relief.slice() : null } : null;",
-    "new": "const t = trace ? { w: trace.w, h: trace.h, land: trace.land, province: trace.province, relief: trace.relief ? trace.relief.slice() : null } : null;",
+    "old": "    const t = trace ? { w: trace.w, h: trace.h, land: trace.land.slice(), province: trace.province.slice(), relief: trace.relief ? trace.relief.slice() : null } : null;   // TAMRIEL-RELIEF: the heightmap's cells with it",
+    "new": "    const t = trace ? { w: trace.w, h: trace.h, land: trace.land, province: trace.province, relief: trace.relief ? trace.relief.slice() : null } : null;   // TAMRIEL-RELIEF: the heightmap's cells with it",
     "tests": [
       "test/world/tamriel3.test.js"
     ],
@@ -366,8 +366,8 @@
   {
     "name": "TAMRIEL3-the-worker-keeps-its-cache",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "if (m.t === 'tamriel') { setTamrielTrace(m.trace ?? null); setTamrielFit(m.fit ?? null); dropGroundCache(); return; }",
-    "new": "if (m.t === 'tamriel') { setTamrielTrace(m.trace ?? null); setTamrielFit(m.fit ?? null); return; }",
+    "old": "    if (m.t === 'tamriel') { setTamrielTrace(m.trace ?? null); setTamrielFit(m.fit ?? null); gen2Install(m.wg2 ?? [], m.fit ?? null); dropGroundCache(); return; }   // The published regions with them",
+    "new": "    if (m.t === 'tamriel') { setTamrielTrace(m.trace ?? null); setTamrielFit(m.fit ?? null); gen2Install(m.wg2 ?? [], m.fit ?? null); return; }   // The published regions with them",
     "tests": [
       "test/world/tamriel3.test.js"
     ]

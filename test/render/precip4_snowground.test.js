@@ -171,11 +171,11 @@ test('PRECIP4 BOTH TERRAIN PROGRAMS: the border\'s weights once, the snow\'s cov
   for (const [name, fs] of [['classic', classic], ['lane', EL_TERRAIN_FS]]) {
     // PIN MOVED (PEAKS1, bible/03-World/Peaks.md): the bare face sheds the cover between the cover and the ground's snow - a
     // steep face over the cap's line is rock (render/snowCapGlsl.js); the cover is still read once, after the border
-    // PIN MOVED (COAST-LOOK, render/groundEdgeGlsl.js): the border's share is a transition's two kinds' or the tile's, and
-    // the snow's winter twin by the same - each kind's record at its share
-    assert.match(fs, /\n {2}vec4 ew = ecoWeights\(vLocalXZ\);[^\n]*\n {2}if \(ge\) tex = mix\(ecotone\([^\n]*\n {2}tex = roadEdge\([^\n]*\n {2}if \(!ge\) tex = ecotone\(tex, ew, vec3\(tuv, float\(layer\)\), gx, gy\);[^\n]*\n {2}float snowC = snowCover\(vLocalXZ, vWorldPos\.y, gx, gy\);[^\n]*\n {2}snowC = snowFace\(tex, snowC, vLocalXZ, vWorldPos\.y, normalize\(vNormal\), tuv, gx, gy\);[^\n]*\n {2}tex = ge \? mix\(snowGround\(tex, ew, snowC, vec3\(tileUV, float\(geA\)\), dux, duy\), snowGround\(tex, ew, snowC, vec3\(tileUV, float\(geB\)\), dux, duy\), geS\) : snowGround\(tex, ew, snowC, vec3\(tuv, float\(layer\)\), gx, gy\);\n/, `${name}: after the border`);
+    // the border's share is a transition's two kinds' or the tile's, and the snow's winter twin by the same - each kind's
+    // record at its share; a road's line drawn over the winter picture in the winter set, a track's dirt shedding snow
+    assert.match(fs, /\n {2}vec4 ew = ecoWeights\(vLocalXZ\);[^\n]*\n {2}if \(ge\) tex = mix\(ecotone\([^\n]*\n {2}tex = roadEdge\([^\n]*\n {2}if \(!ge\) tex = ecotone\(tex, ew, vec3\(tuv, float\(layer\)\), gx, gy\);[^\n]*\n {2}float snowC = snowCover\(vLocalXZ, vWorldPos\.y, gx, gy\);[^\n]*\n {2}snowC = snowFace\(tex, snowC, vLocalXZ, vWorldPos\.y, normalize\(vNormal\), tuv, gx, gy\);[^\n]*\n {2}snowC \*= 1\.0 - roadTrod\(data, unwrapped\);[^\n]*\n {2}if \(snowC > 0\.0\) \{[^\n]*\n {4}vec3 white = ge \? mix\(snowWhite\(ew, vec3\(tileUV, float\(geA\)\), dux, duy\), snowWhite\(ew, vec3\(tileUV, float\(geB\)\), dux, duy\), geS\) : snowWhite\(ew, vec3\(tuv, float\(layer\)\), gx, gy\);\n {4}tex = mix\(tex, roadEdgeIn\(white, data, unwrapped, gx, gy, t, snowHalf\(\)\), snowC\);\n {2}\}\n/, `${name}: after the border`);
     const bed = Math.max(fs.indexOf('vec2 bedK = bedCover(data, tileUV, unwrapped, vec3(tuv, float(layer)), gx, gy, snowC, ge);'), fs.indexOf('${waterBedMix()}'));   // the lane's text evaluated, the classic's its source (PIN MOVED, COAST-LOOK: the bed's call)
-    assert.ok(bed > 0 && fs.indexOf('tex = ge ? mix(snowGround(') < bed, `${name}: before the bed, which reads its cover`);
+    assert.ok(bed > 0 && fs.indexOf('vec3 white = ge ? mix(snowWhite(') < bed, `${name}: before the bed, which reads its cover`);
   }
   assert.match(EL_TERRAIN_FS, /vec3 white = elDecode\(textureGrad\(uTileArr, vec3\(tl\.xy, tl\.z \+ float\(uSnowArr\.x\)\), gx, gy\)\.rgb\);/, 'the lane decodes its winter');
   assert.match(classic, /\$\{snowCoverGlsl\(\)\}/);
@@ -570,14 +570,14 @@ test('PRECIP4 THE WIRING: a build settles the snow, then keeps every season it t
   assert.match(b, /\n\s+\} else await ownSet;\n/);
   assert.match(b, /const fSeason = snowRec \? snowRec\.flat\(f\.x, f\.z, f\.y - SEA_LEVEL_M, pixelSeason\) : pixelSeason;/);
   assert.match(b, /const archive = getNatureArchive\(base, fSeason\);/);   // PIN MOVED (AUDIT PRECIP HOST-7): one law for every wild flat - the re-skin's own (getNatureArchive(f.wild, ...))
-  assert.match(b, /const snowSeen = snowRec\?\.done\(models\.length > 0 \|\| dfLocation != null\) \?\? null;[^]*?_snow: snowSeen,/);
+  assert.match(b, /const snowSeen = snowRec\?\.done\(models\.length > 0 \|\| dfLocation != null \|\| settlement != null\) \?\? null;[^]*?_snow: snowSeen,/);   // a grown town's pixel takes the season too (scenes/settlementHost.js askSeason)
   const w = read('src/scenes/world.js');
   assert.match(w, /const snowCover = createSnowCoverHost\(\{ renderer, climateAt, mapHeight: MAP_H, stateOf: \(\) => state, builtOf: \(\) => built, owns: precipLawOn, markReskin: \(key\) => _reskin\.skin\(key\), markRebuild: \(key\) => _reskin\.mark\(key\), now: /);   // LANE-TURN: a lane's turn rebuilt
   assert.match(w, /snowCover\.tick\(\{ px: _sp\.x, py: _sp\.y, dt, arriving: !playerSpawned \}\); renderer\.setSnowFrame\(snowCover\.frame\(\)\);/);
   assert.match(w, /if \(refreshSeason\(\) && !snowCover\.on\) _reskin\.markAll\(\);/);
   assert.match(w, /e\.tex\[k\] = snowCover\.arrayOf\(a\);/);
-  assert.equal(w.split('snowCover.drawOf(').length - 1, 4, 'both ground draws and both water lists');
-  assert.equal(w.split('snowCover.arrayOf(').length - 1, 8, 'every reader of a pixel\'s set: its ground (both draws), its water (both lists), its shadow, the sea, the ring\'s sea, the border');
+  assert.equal(w.split('snowCover.drawOf(').length - 1, 5, 'both ground draws, a settlement\'s yards on its pixel\'s ground, and both water lists');
+  assert.equal(w.split('snowCover.arrayOf(').length - 1, 9, 'every reader of a pixel\'s set: its ground (both draws), its settlement\'s yards, its water (both lists), its shadow, the sea, the ring\'s sea, the border');
   assert.doesNotMatch(w, /renderer\.tileArrays\.get\(p\.groundArchive\)|renderer\.tileArrays\.get\(cell\.groundArchive\)/, 'no reader of the bare set the lane does not upload');
   assert.match(w, /if \(snowCover\.on && snowCover\.buries\(p, lx, lz, h \+ t\[1\]\)\) return null;/);
   assert.match(w, /p\._stride === 1 && p\.tilemapBytes && \(snowCover\.on \|\| p\.season !== SEASON\.Winter\)/);

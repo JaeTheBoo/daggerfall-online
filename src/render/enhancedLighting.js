@@ -1121,7 +1121,11 @@ void main() {
   if (!ge) tex = ecotone(tex, ew, vec3(tuv, float(layer)), gx, gy);   // ECOTONE1: a border's ground, its neighbours' share
   float snowC = snowCover(vLocalXZ, vWorldPos.y, gx, gy);   // PRECIP4: the snow the ground keeps (the bed below reads it too)
   snowC = snowFace(tex, snowC, vLocalXZ, vWorldPos.y, normalize(vNormal), tuv, gx, gy);   // PEAKS1: a steep face over the cap's line is bare rock (render/snowCapGlsl.js)
-  tex = ge ? mix(snowGround(tex, ew, snowC, vec3(tileUV, float(geA)), dux, duy), snowGround(tex, ew, snowC, vec3(tileUV, float(geB)), dux, duy), geS) : snowGround(tex, ew, snowC, vec3(tuv, float(layer)), gx, gy);
+  snowC *= 1.0 - roadTrod(data, unwrapped);   // a track trodden through the snow, its dirt showing
+  if (snowC > 0.0) {   // the winter picture, a road's line drawn in the winter set over it as over the bare ground
+    vec3 white = ge ? mix(snowWhite(ew, vec3(tileUV, float(geA)), dux, duy), snowWhite(ew, vec3(tileUV, float(geB)), dux, duy), geS) : snowWhite(ew, vec3(tuv, float(layer)), gx, gy);
+    tex = mix(tex, roadEdgeIn(white, data, unwrapped, gx, gy, t, snowHalf()), snowC);
+  }
   ${waterBedMix((t) => `elDecode(${t})`)}
   vec2 wetAt = vec2(snowC, max(length(gx), length(gy)));   // WET1: the decode's snow and footprint (render/snowfallGlsl.js declares its own)
   tex = mix(tex, uFadeTint.rgb, uFadeTint.a);   // MID-RING: out of the middle ring's tint, a just-built pixel's

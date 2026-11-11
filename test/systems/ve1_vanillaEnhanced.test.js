@@ -298,7 +298,7 @@ test('VE3/VE4 the Texture Overhaul card: Classic and Vanilla Enhanced - the pack
   await attach({});
   // PIN MOVED (AUDIT VE, Mac: "Ensure this is on by default"): nothing attached was Classic while the shipped pack was off
   assert.equal(currentOption(tex), ve, 'nothing attached: the shipped Base, on by default');
-  assert.equal(ve.by, 'carademono, version 3.4.7', 'VE4: the shipped Base');
+  assert.equal(ve.by, 'DFO Online', 'VE4: the shipped Base - PIN MOVED (OWN-WORK4): our own work');
   // PIN MOVED (AUDIT VE R3, one switch a mod): a copy over a shipped mod wears that mod's switch, so the attach's own
   // step is what switches it on - this registered the copies without it, and each was on by its own empty shelf
   await attach({
@@ -308,7 +308,7 @@ test('VE3/VE4 the Texture Overhaul card: Classic and Vanilla Enhanced - the pack
     [MASKED]: fakeMod('Vanilla Enhanced - Masked Roads', { deps: [['world of daggerfall - biomes', true], [VE_BASE]] }),
     [WINTER]: fakeMod('Vanilla Enhanced - Winter Tracks', { deps: [[VE_BASE]] }),
   }, { asPlayer: true });
-  assert.equal(ve.by, 'carademono, version 3.5.0', 'the copy attached is the one read');
+  assert.equal(ve.by, 'Attached, version 3.5.0', 'the copy attached is the one read (CREDITS-OUT: no author)');
   assert.deepEqual(attachedDfmods().filter(isVeFamily).map((m) => [m.fileName, m.shipped, m.enabled]), [
     [VE_BASE, false, true], ['sands of the alikr', true, true], ['snowfall', true, true], ['vanilla enhanced - masked roads', false, true],
     ['vanilla enhanced - snowless swamps and jungles', true, false], ['vanilla enhanced - winter tracks', false, true],

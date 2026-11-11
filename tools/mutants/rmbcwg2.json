@@ -1,0 +1,102 @@
+[
+  {
+    "name": "RMBC-WG2-lane-meets",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "export const SETTLE2_SHELL_MODEL = 10_000_000;",
+    "new": "export const SETTLE2_SHELL_MODEL = 8_000_000;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-slots-past-lane",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "id < SETTLEMENT_MODEL_BASE + SETTLEMENT_SLOTS * SETTLEMENT_MODEL_RUN;",
+    "new": "id < SETTLEMENT_MODEL_BASE + 1024 * SETTLEMENT_MODEL_RUN;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-halves-overlap",
+    "file": "src/world/gen2/settle/buildingRecord.js",
+    "old": "export const WG2_ORDINAL_BASE = 0x40000;",
+    "new": "export const WG2_ORDINAL_BASE = 0x20000;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-towns-grow",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "location?.capital || isSettlementPlaceId(location.mapTableData.mapId)) return null;",
+    "new": "location?.capital) return null;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-towns-listed-first",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "  if (worldPlaces) worldPlaces.registerLive(SETTLEMENTS_SOURCE, { stamp: () => [tamrielFit()], rows: () => settlementPlaceRows() });\n  // World 2.0's towns, listed after the places past the Bay and the settlements, so a place of theirs keeps its pixel\n  const settle2 = createSettle2Places({",
+    "new": "  // World 2.0's towns, listed after the places past the Bay and the settlements, so a place of theirs keeps its pixel\n  const settle2 = createSettle2Places({",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-region-water-dry",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "return (carved && carvedWaterAt(x, y)) || (region && gen2WaterAt(x, y));",
+    "new": "return carved && carvedWaterAt(x, y);",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-region-pixel-unasked",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "const carved = carvedWatersOn(px, py), region = gen2Touches(px, py);",
+    "new": "const carved = carvedWatersOn(px, py), region = false;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-paint-its-own-law",
+    "file": "src/world/gen2/gen2Ground.js",
+    "old": "    if (!gen2WaterAt(px + x / span, py + 1 - y / span)) continue;",
+    "new": "    if (!gen2At(px + x / span, py + 1 - y / span)?.waterAt(px + x / span, py + 1 - y / span)) continue;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js",
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-cyrodiil-paint-under-region",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "      if (regionHolds(px + x / span, py + 1 - y / span) || !wetAt(",
+    "new": "      if (!wetAt(",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-cyrodiil-point-under-region",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "<= SEAM_PX + BLEND_PX || regionHolds(x, y)) return null;",
+    "new": "<= SEAM_PX + BLEND_PX) return null;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-cyrodiil-carve-under-region",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "<= SEAM_PX + BLEND_PX || regionHolds(x, y)) return false;",
+    "new": "<= SEAM_PX + BLEND_PX) return false;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  }
+]

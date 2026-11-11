@@ -1,0 +1,164 @@
+[
+  {
+    "name": "RING-SNOW-the-desert-snowy",
+    "file": "src/render/ringSnow.js",
+    "old": "climate !== CLIMATES.Ocean && groundWearsSnow(getWorldClimateSettings(climate), SEASON.Winter) ? 1 : 0",
+    "new": "climate !== CLIMATES.Ocean ? 1 : 0",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-sea-snowy",
+    "file": "src/render/ringSnow.js",
+    "old": "climate >= 0 && climate !== CLIMATES.Ocean && groundWearsSnow",
+    "new": "climate >= 0 && groundWearsSnow",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-row-unread",
+    "file": "src/systems/weather/airTemperature.js",
+    "old": "return { mean: own.mean + latitudeShare(px, py) * LATITUDE_C_PER_ROW * (Math.max(0, Math.min(MAX_MAP_PIXEL_Y - 1, py)) - own.row), amp: own.amp };",
+    "new": "return { mean: own.mean, amp: own.amp };",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-half-pixel",
+    "file": "src/render/ringSnow.js",
+    "old": "out[1] = ((air.baseX - air.x0 - 0.5) / air.step + 0.5) / air.side - origin[0] / span;",
+    "new": "out[1] = ((air.baseX - air.x0) / air.step + 0.5) / air.side - origin[0] / span;",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-rows-way",
+    "file": "src/render/ringSnow.js",
+    "old": "  out[2] = -1 / span;",
+    "new": "  out[2] = 1 / span;",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-lane-unread",
+    "file": "src/render/ringSnow.js",
+    "old": "  if (frame?.horizon) out.set(frame.horizon);",
+    "new": "  if (false) out.set(frame.horizon);",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-winter-unread",
+    "file": "src/render/ringSnow.js",
+    "old": "  else if (winter) {",
+    "new": "  else if (false) {",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-phase-day",
+    "file": "src/render/ringSnow.js",
+    "old": "(dayOfSky(minute) - COLDEST_DAY)",
+    "new": "(dayOfSky(minute))",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-shift-sign",
+    "file": "src/render/ringSnow.js",
+    "old": "float shift = ((air.x - air.y * uSnowHere.z) - (uSnowHere.x - uSnowHere.y * uSnowHere.z))",
+    "new": "float shift = ((uSnowHere.x - uSnowHere.y * uSnowHere.z) - (air.x - air.y * uSnowHere.z))",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-swing-unread",
+    "file": "src/render/ringSnow.js",
+    "old": "float shift = ((air.x - air.y * uSnowHere.z) - (uSnowHere.x - uSnowHere.y * uSnowHere.z))",
+    "new": "float shift = ((air.x) - (uSnowHere.x))",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-ground-unread",
+    "file": "src/render/ringSnow.js",
+    "old": "world.y - originY - ${glslFloat(seaY)}) * air.z;",
+    "new": "world.y - originY - ${glslFloat(seaY)});",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-heights-sea",
+    "file": "src/render/ringSnow.js",
+    "old": "world.y - originY - ${glslFloat(seaY)}) * air.z;",
+    "new": "world.y - originY) * air.z;",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-texel-coordinates",
+    "file": "src/render/ringSnow.js",
+    "old": "world.z * uSnowAirMap.z + uSnowAirMap.w",
+    "new": "world.z * uSnowAirMap.z",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-held-levels-unread",
+    "file": "src/scenes/snowCoverHost.js",
+    "old": "    if (shown && shown[0] < held - 1) {",
+    "new": "    if (shown) {",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-canopy-unwhitened",
+    "file": "src/render/farRing.js",
+    "old": "  vCanopy = mix(aCanopy.yzw, RING_SNOW_RGB, snow * ${RING_SNOW.canopy});",
+    "new": "  vCanopy = aCanopy.yzw;",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-line-unbound",
+    "file": "src/render/farRing.js",
+    "old": "    gl.uniform4fv(this.u.uSnowLine, this._snowTex ? line : line.fill(0));\n",
+    "new": "",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-air-unbuilt",
+    "file": "src/render/farRing.js",
+    "old": "    this._snowAir = ringSnowAir(ringReaders(gridInputs).climateOf, gridInputs.baseX, gridInputs.baseY);",
+    "new": "    this._snowAir = null;",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  },
+  {
+    "name": "RING-SNOW-the-winter-unhanded",
+    "file": "src/scenes/world.js",
+    "old": "        winter: season === SEASON.Winter && !snowCover.on,",
+    "new": "        winter: false,",
+    "tests": [
+      "test/render/ringsnow.test.js"
+    ]
+  }
+]

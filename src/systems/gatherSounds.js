@@ -207,7 +207,7 @@ const BEGUN = Object.freeze({
   phase: 'wind',
 });
 
-const crushedOf = (st) => (Array.isArray(st?.crushed) ? st.crushed.filter(Boolean).length : 0); // the Basket's finds a step crushed
+const crushedOf = (state) => (Array.isArray(state?.crushed) ? state.crushed.filter(Boolean).length : 0); // the Basket's finds a step crushed
 
 /**
  * THE BEATS an act's frame says, read off its state against the last frame's (`prev`, mutated to this one); `landsIn`
@@ -273,8 +273,7 @@ export function actBeats(prev, st, landsIn = 0) {
       const name = { fly: 'throw', wait: 'netLand', tug: 'tug', haul: 'hauling' }[/** @type {string} */ (st.phase)];
       if (name) out.push(beat(name));
     }
-    if (st.done && !prev.done && !st.cancelled)
-      out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));
+    if (st.done && !prev.done && !st.cancelled) out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));
   }
   prev.kind = st.kind;
   prev.misses = st.misses;

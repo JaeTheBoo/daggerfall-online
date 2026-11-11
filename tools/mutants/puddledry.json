@@ -11,8 +11,8 @@
   {
     "name": "PUDDLEDRY-the-least-common",
     "file": "src/world/puddleDry.js",
-    "old": "        for (const [bits, n] of count)\n          if (n > most) {\n            most = n;",
-    "new": "        let fewest = Infinity;\n        for (const [bits, n] of count)\n          if (n < fewest) {\n            fewest = n;",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)\n        if (n > most) {\n          most = n;",
+    "new": "      let fewest = Infinity;\n      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)\n        if (n < fewest) {\n          fewest = n;",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "PUDDLEDRY-the-size-rule-only",
     "file": "src/world/puddleDry.js",
-    "old": "      if (patch.length > 1 && !patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord))) continue;",
-    "new": "      if (patch.length > 1) continue;",
+    "old": "      const puddle = patch.length === 1 || patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord));",
+    "new": "      const puddle = patch.length === 1;",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -38,8 +38,17 @@
   {
     "name": "PUDDLEDRY-the-art-rule-only",
     "file": "src/world/puddleDry.js",
-    "old": "      if (patch.length > 1 && !patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord))) continue;",
-    "new": "      if (!patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord))) continue;",
+    "old": "      const puddle = patch.length === 1 || patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord));",
+    "new": "      const puddle = patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord));",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-no-pond-dried",
+    "file": "src/world/puddleDry.js",
+    "old": "      if (!puddle && (keep || runsOn)) continue;",
+    "new": "      if (!puddle) continue;",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -47,8 +56,53 @@
   {
     "name": "PUDDLEDRY-every-patch-dried",
     "file": "src/world/puddleDry.js",
-    "old": "      if (patch.length > 1 && !patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord))) continue;",
+    "old": "      if (!puddle && (keep || runsOn)) continue;",
     "new": "      if (false) continue;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-every-block-keeps-its-water",
+    "file": "src/world/puddleDry.js",
+    "old": "export const keepsWater = (blockName) => typeof blockName === 'string' && KEEPS_WATER.test(blockName);",
+    "new": "export const keepsWater = (blockName) => typeof blockName === 'string';",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-no-block-keeps-its-water",
+    "file": "src/world/puddleDry.js",
+    "old": "export const keepsWater = (blockName) => typeof blockName === 'string' && KEEPS_WATER.test(blockName);",
+    "new": "export const keepsWater = (blockName) => typeof blockName === 'string' && false;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-ships-sea-dried",
+    "file": "src/world/puddleDry.js",
+    "old": "const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\\w{4}|CUSTAA05)\\.RMB$/i;",
+    "new": "const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN)\\w{4}|CUSTAA05)\\.RMB$/i;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-castle-daggerfalls-moat-dried",
+    "file": "src/world/puddleDry.js",
+    "old": "const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\\w{4}|CUSTAA05)\\.RMB$/i;",
+    "new": "const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\\w{4})\\.RMB$/i;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-a-name-read-by-its-head",
+    "file": "src/world/puddleDry.js",
+    "old": "const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\\w{4}|CUSTAA05)\\.RMB$/i;",
+    "new": "const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\\w{4}|CUSTAA05)\\./i;",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -74,8 +128,8 @@
   {
     "name": "PUDDLEDRY-a-marker-read-as-ground",
     "file": "src/world/puddleDry.js",
-    "old": "          if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
-    "new": "          if (!n || groundTileWet(n)) continue;",
+    "old": "          if (!n || border.has(nearX * DIM + nearY) || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
+    "new": "          if (!n || border.has(nearX * DIM + nearY) || groundTileWet(n)) continue;",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -83,8 +137,44 @@
   {
     "name": "PUDDLEDRY-a-wet-neighbour-taken",
     "file": "src/world/puddleDry.js",
-    "old": "          if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
-    "new": "          if (!n || n.textureRecord >= RECORD_LIMIT) continue;",
+    "old": "          if (!n || border.has(nearX * DIM + nearY) || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
+    "new": "          if (!n || border.has(nearX * DIM + nearY) || n.textureRecord >= RECORD_LIMIT) continue;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-a-border-tile-counted-per-touch",
+    "file": "src/world/puddleDry.js",
+    "old": "          if (!n || border.has(nearX * DIM + nearY) || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
+    "new": "          if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-an-edge-taken-over-whole-ground",
+    "file": "src/world/puddleDry.js",
+    "old": "          const count = NATURAL.has(n.textureRecord) ? natural : n.textureRecord === ROAD_PAVING ? paving : any;",
+    "new": "          const count = any;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-shores-land-unread",
+    "file": "src/world/puddleDry.js",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)",
+    "new": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : any)",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-a-pond-part-dried",
+    "file": "src/world/puddleDry.js",
+    "old": "      if (best >= 0) for (const [px, py] of patch) plan.push([px, py, best]);",
+    "new": "      if (best >= 0) for (const [px, py] of patch.slice(0, 1)) plan.push([px, py, best]);",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -103,6 +193,78 @@
     "file": "src/formats/blocksFile.js",
     "old": "    return dryBlock(this._blocks[block].dfBlock);",
     "new": "    return this._blocks[block].dfBlock;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-blocks-name-unsaid",
+    "file": "src/formats/blocksFile.js",
+    "old": "  dryPuddles(dfBlock?.rmbBlock?.fldHeader?.groundData?.groundTiles, dfBlock?.name);",
+    "new": "  dryPuddles(dfBlock?.rmbBlock?.fldHeader?.groundData?.groundTiles);",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-no-waterway-kept",
+    "file": "src/world/puddleDry.js",
+    "old": "      if (!puddle && (keep || runsOn)) continue;",
+    "new": "      if (!puddle && keep) continue;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-a-shore-at-the-edge-a-waterway",
+    "file": "src/world/puddleDry.js",
+    "old": "at(px, py).textureRecord === 0 && ",
+    "new": "",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-no-placing-ground",
+    "file": "src/world/puddleDry.js",
+    "old": "export const groundAsPlaced = (groundTiles) => _placed.get(groundTiles) ?? groundTiles;",
+    "new": "export const groundAsPlaced = (groundTiles) => groundTiles;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-placing-ground-s-ponds-dried",
+    "file": "src/world/puddleDry.js",
+    "old": "    for (const [x, y, bits] of placing) placed[x][y] = tileOf(bits);",
+    "new": "    for (const [x, y, bits] of plan) placed[x][y] = tileOf(bits);",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-placing-puddle-the-new-rule-s",
+    "file": "src/world/puddleDry.js",
+    "old": "    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
+    "new": "    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n) || !NATURAL.has(n.textureRecord)) continue;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-a-pond-paved-over",
+    "file": "src/world/puddleDry.js",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)",
+    "new": "      for (const [bits, n] of paving.size ? paving : natural.size ? natural : land.size ? land : any)",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-paving-unread",
+    "file": "src/world/puddleDry.js",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)",
+    "new": "      for (const [bits, n] of natural.size ? natural : land.size ? land : any)",
     "tests": [
       "test/world/puddledry.test.js"
     ]

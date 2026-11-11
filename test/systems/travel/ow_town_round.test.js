@@ -74,6 +74,9 @@ test('OW-TOWN-ROUND: a spot beyond its pixel\'s town is reached round the town (
   assert.deepEqual(end.map((l) => [l.x, l.at ? rel(l.at) : null, !!l.ring]),
     [[9, null, false], [10, [-7000, 0], true], [10, [-7000, -7000], true], [10, [7000, -7000], true], [10, [7000, -2000], true], [10, [12000, -2000], false]]);
   assert.equal(end.at(-1).kind, 'road');
+  assert.deepEqual(end.filter((l) => l.ring).map((l) => l.kind), ['open', 'open', 'open', 'open'], 'round the town on its land, a road\'s pace no more: no ring road is paved');
+  const through = routeLegs([{ x: 9, y: 10 }, { x: 10, y: 10 }, { x: 11, y: 10 }], ['road', 'road'], { ringAt });
+  assert.ok(through.some((l) => l.ring) && through.filter((l) => l.ring).every((l) => l.kind === 'open'), 'a town passed through: its ring walked on its land too');
   assert.equal(crosses({ x: 9 * P + P / 2, z: mid.z }, end), false);
   assert.deepEqual(routeLegs(px, ['road', 'road'], { ringAt }), [{ x: 10, y: 10, kind: 'road' }], 'no ends: the old fold, the last pixel unringed');
   assert.deepEqual(routeLegs(px, ['road', 'road'], { ringAt }, [{ x: 8 * P + 100, z: mid.z }, { x: mid.x - 12000, z: mid.z }]), [{ x: 10, y: 10, kind: 'road' }], 'a spot on the near side: no ring');

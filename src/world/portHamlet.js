@@ -1,0 +1,105 @@
+// @ts-check
+// A HARBOUR HAMLET: a port town whose own pixel's shore takes no shipyard stands it on a neighbouring pixel, a quarter
+// round it and a road from its seaward gate across the seam. These laws read the town's layout alone, so its pixel and
+// each neighbour work them out the same: which neighbours (`hamletSides`), where the road leaves the town
+// (`seawardAnchor`) and crosses each seam (`hamletSeam`), the frame carried across (`hamletOrigin`), and whose plan
+// stands (`hamletWinner`). Exact readings (sums, products, Math.sqrt): one hamlet on every client. Pure.
+import { PORT_SHORE } from './portShore.js';
+import { TERRAIN_SIZE } from './terrain/terrainSampler.js';
+
+/** In metres: how far from the town's blocks the hamlet's shore is looked for - the harbour's own reach, where its
+ *  berths may lie (systems/naval/shipLife.js HARBOUR_REACH), so the yard stands at the harbour its ships use; how far
+ *  from a pixel's corner the road may cross the seam; and the road's longest search on the hamlet's pixel, in tiles of
+ *  cost - the whole pixel's breadth, corner to corner, over climbing ground. */
+export const PORT_HAMLET = Object.freeze({
+  reach: 420,
+  corner: 12.8,
+  laneReach: 640,
+});
+
+/** The four neighbours that share an edge with a pixel, [dx, dy] (map y runs south), in the order a tie goes: east,
+ *  north, west, south. */
+export const HAMLET_SIDES = Object.freeze([
+  Object.freeze([1, 0]),
+  Object.freeze([0, -1]),
+  Object.freeze([-1, 0]),
+  Object.freeze([0, 1]),
+]);
+
+/** Where the neighbour on `side` lies in the town pixel's metres (x east, z north): its south-west corner. */
+export const sideOffset = (/** @type {readonly number[]} */ side) => [side[0] * TERRAIN_SIZE, -side[1] * TERRAIN_SIZE];
+
+/** How far the town's blocks (`town` [x0, z0, x1, z1], its pixel's metres) stand in from the edge it shares with the
+ *  neighbour on `side`. */
+const inFromEdge = (/** @type {readonly number[]} */ side, /** @type {number[]} */ town) =>
+  side[0] > 0 ? TERRAIN_SIZE - town[2] : side[0] < 0 ? town[0] : side[1] < 0 ? TERRAIN_SIZE - town[3] : town[1];
+
+/** THE HAMLET'S NEIGHBOURS: each side (HAMLET_SIDES' order) whose edge the town's blocks stand within the shore's reach
+ *  of (PORT_SHORE.reach) - the edge that cut its own shore's search short. `town` its blocks in its pixel's metres. */
+export function hamletSides(/** @type {number[]} */ town) {
+  return HAMLET_SIDES.filter((side) => inFromEdge(side, town) < PORT_SHORE.reach);
+}
+
+/**
+ * WHERE THE ROAD LEAVES THE TOWN toward `side`, in its pixel's metres: the gate nearest that edge (`gates` the town's,
+ * each `{ x, y }` in its pixel's tiles, x east and y north - townGates.js townGateRoads'), else, a town with no wall, its
+ * street nearest that edge (`streets`, its tiles - `row * 128 + col`), else its blocks' middle. Ties to the first.
+ * @param {{ side: readonly number[], town: number[], gates?: ?ReadonlyArray<{ x: number, y: number }>, streets?: ?ReadonlyArray<number> }} o
+ */
+export function seawardAnchor({ side, town, gates = null, streets = null }) {
+  const tile = TERRAIN_SIZE / 128;
+  /** How far a point stands in from the hamlet's edge. */
+  const fromEdge = (/** @type {number} */ x, /** @type {number} */ z) => (side[0] > 0 ? TERRAIN_SIZE - x : side[0] < 0 ? x : side[1] < 0 ? TERRAIN_SIZE - z : z);
+  let best = null,
+    bestFar = Infinity;
+  const consider = (/** @type {number} */ x, /** @type {number} */ z) => {
+    const far = fromEdge(x, z);
+    if (far < bestFar) {
+      bestFar = far;
+      best = [x, z];
+    }
+  };
+  if (gates?.length) for (const gate of gates) consider(gate.x * tile, gate.y * tile);
+  else if (streets?.length) for (const i of streets) consider(((i % 128) + 0.5) * tile, (Math.floor(i / 128) + 0.5) * tile);
+  return best ?? [(town[0] + town[2]) / 2, (town[1] + town[3]) / 2];
+}
+
+/** WHERE THE ROAD CROSSES THE SEAM, in the town pixel's metres: the anchor carried square out to the hamlet's edge, kept
+ *  PORT_HAMLET.corner off either corner. @param {readonly number[]} side @param {number[]} anchor */
+export function hamletSeam(side, anchor) {
+  const along = (/** @type {number} */ at) => Math.max(PORT_HAMLET.corner, Math.min(TERRAIN_SIZE - PORT_HAMLET.corner, at));
+  if (side[0]) return [side[0] > 0 ? TERRAIN_SIZE : 0, along(anchor[1])];
+  return [along(anchor[0]), side[1] < 0 ? TERRAIN_SIZE : 0];
+}
+
+/** The town's location origin (`origin`, [x, y, z] in its pixel's metres) in the hamlet's pixel's metres: the same frame,
+ *  carried across the seam. @param {number[]} origin @param {readonly number[]} side */
+export function hamletOrigin(origin, side) {
+  const [eastOf, northOf] = sideOffset(side);
+  return [origin[0] - eastOf, origin[1], origin[2] - northOf];
+}
+
+/** The tile on each side of the seam at `seam` (town pixel's metres): `[town, hamlet]`, each `row * 128 + col` of its
+ *  own pixel. @param {readonly number[]} side @param {number[]} seam */
+export function seamTiles(side, seam) {
+  const tile = TERRAIN_SIZE / 128,
+    last = 127;
+  const col = Math.max(0, Math.min(last, Math.floor(seam[0] / tile))),
+    row = Math.max(0, Math.min(last, Math.floor(seam[1] / tile)));
+  if (side[0] > 0) return [row * 128 + last, row * 128];
+  if (side[0] < 0) return [row * 128, row * 128 + last];
+  if (side[1] < 0) return [last * 128 + col, col];
+  return [col, last * 128 + col];
+}
+
+/** WHICH NEIGHBOUR'S PLAN STANDS: of each side's plan (`far` its yard's distance from the town's blocks, Infinity where
+ *  its shore took none), the nearest, ties to the first; -1 where none took a yard; null while a side's plan is
+ *  unknown. @param {ReadonlyArray<?{ far: number }>} plans */
+export function hamletWinner(plans) {
+  if (plans.some((plan) => !plan)) return null;
+  let best = -1;
+  plans.forEach((plan, k) => {
+    if (/** @type {{ far: number }} */ (plan).far < Infinity && (best < 0 || /** @type {{ far: number }} */ (plan).far < /** @type {{ far: number }} */ (plans[best]).far)) best = k;
+  });
+  return best;
+}

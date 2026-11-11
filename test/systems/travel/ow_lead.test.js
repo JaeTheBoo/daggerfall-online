@@ -50,6 +50,7 @@ function rideHost(W, { buildS, mps, boatWay = null }) {
   const boat = boatWay == null ? null : { way: boatWay };   // PASSAGE-PACE: a boat at the traveller's helm, her way Come Sail Away's
   const scope = {
     capitalPrebuild: { firstReady: () => true },   // PIN MOVED (IC-STUTTER): the pump asks the Imperial City's workers - none here
+    _reskin: { urgent: () => false },   // no season's turn owed on the player's ground
     travelControlUI: { isShowing: true }, travelOptions: { state: { autopilot: {} } },
     travelView: { active: true, state: 'up' }, tvOwnsJourneys: () => true,
     worldTimeScale: timeScale, setWorldTimeScale: setTimeScale, resetTimeScale, createLoadGovernor, travellerPace, MAX_TIME_SCALE,

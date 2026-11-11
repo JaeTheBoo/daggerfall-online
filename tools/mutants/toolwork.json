@@ -440,8 +440,8 @@
   {
     "name": "AUDIT-slip-heard-as-a-catch",
     "file": "src/systems/gatherSounds.js",
-    "old": "      out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));",
-    "new": "      out.push(beat('netOut'));",
+    "old": "    if (st.done && !prev.done && !st.cancelled) out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));",
+    "new": "    if (st.done && !prev.done && !st.cancelled) out.push(beat('netOut'));",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]

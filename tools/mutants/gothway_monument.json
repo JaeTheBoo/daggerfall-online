@@ -101,8 +101,8 @@
   {
     "name": "GOTHWAY-MONUMENT-stood-in-a-far-view",
     "file": "src/scenes/pixelBuild.js",
-    "old": "lefaySpot = farView ? null : monumentSpotOf(dfLocation, loc);",
-    "new": "lefaySpot = monumentSpotOf(dfLocation, loc);",
+    "old": "      lefaySpot = farView ? null : monumentSpotOf(dfLocation, loc);",
+    "new": "      lefaySpot = monumentSpotOf(dfLocation, loc);",
     "tests": [
       "test/world/lefay1_monument.test.js"
     ]

@@ -1,16 +1,24 @@
 # Immersive Footsteps
 
-Kirk.O's Immersive Footsteps 1.01 for Daggerfall Unity (Nexus mod 706, MIT), ported: footstep sounds that change with
-the ground underfoot, and armour sway sounds by what the player wears. The player hears it on every step; it is a Mod
-Authored row on the Features home, on by default, with its ten keys on the Mods page. Its data (manifest, settings, the
-two C# sources and 210 clips) is vendored under `vendor/immersive-footsteps/`.
+Kirk.O's Immersive Footsteps 1.01 for Daggerfall Unity (MIT), ported: footstep sounds that change with the ground
+underfoot, and armour sway sounds by what the player wears. The player hears it on every step; it is an Expanded
+row on the Features home, on by default, with its ten keys on the Mods page. Every clip is our own; the release's
+record is in `01-Overview/Own-Work.md`.
 
 ## How it works
 
 **The source.** The mod's sources are published, so the port reads the C#, not the IL, and every function in
-`src/systems/immersiveFootsteps.js` names the method and lines it restates. The clips are the repository's MP3s,
-checked name for name against the manifest. The tile and archive tables are parsed out of the vendored `.cs` by the
-pins rather than retyped.
+`src/systems/immersiveFootsteps.js` names the method and lines it restates. The tile and archive tables are held by
+the pins as literals.
+
+**The clips** (`src/audio/synth/clips.js`). Each of the 105 names the mod's LoadAudio asks for is a public-domain
+recording (`vendor/cc0-sounds`), the owner's choice by ear: real steps on each ground, leather, cloth, mail and plate
+for the armour (a metal boot with the plate's clank), and boots landing a jump. High plays it at 44.1 kHz; Low (Retro)
+plays the same recording at 22.05 kHz, under 7 kHz and on 8 bits (`src/audio/recordedClips.js` `retro`).
+
+Each clip is set by its loudness as it is decoded (`src/audio/synth/dsp.js` `loudnessOf`, K-weighted over its
+loudest 100 ms), not its peak: a step at -32, the top of Daggerfall's own stride heard at 0.7; a sway at -38; a landing
+at -33 and a hurt one at -28 before the mod's 4.
 
 **Taking over the stride.** The mod mutes DFU's own footsteps. The hosts keep the classic `FootstepMachine` running
 for its water latch and landing state, and ask `ownsStride()` before playing what it returns. The mod owns nothing
@@ -53,13 +61,16 @@ its own setting (`06-Systems/Better-Ambience.md`).
 ## Daggerfall Unity
 
 The mod's two MonoBehaviours are `ImmersiveFootstepsMain` and `ImmersiveFootstepsObject`, over DFU's
-`PlayerFootsteps`, `PlayerEnterExit` transitions and `UIManager.OnWindowChange`. Not ported: the Tempered Interiors
-warning and the once-a-session exception log.
+`PlayerFootsteps`, `PlayerEnterExit` transitions and `UIManager.OnWindowChange`. The two logging keys log a caught
+error to the console, as the mod's `LogModException` does. Not ported: the Tempered Interiors warning. Departure: the
+clips are public-domain recordings.
 
 ## Code and tests
 
 - `src/systems/immersiveFootsteps.js` - the whole mod, driven by the four stride hosts
-- `test/systems/if1_immersivefootsteps.test.js` - the laws against the vendored C#
+- `src/audio/synth/clips.js`, `src/audio/recordedClips.js` - the clips, decoded and levelled
+- `test/systems/if1_immersivefootsteps.test.js` - the laws, the settings and the tables as literals
+- `test/audio/recordedclips.test.js` - the clips
 - `test/systems/deckfield.test.js` - decks and bridges
 
 ## Open

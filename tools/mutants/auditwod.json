@@ -174,8 +174,8 @@
   {
     "name": "AUDIT-WOD-m2-site-forgotten",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (host.labGrassField) {   // WOD2: a levelled camp moved the ground the same way; AUDIT BRANCH (WoD) m2: a rebuild that lost its site moved it back; PERF-EXT21: every publish re-reads it",
-    "new": "    if ((dfLocation || wodSite) && host.labGrassField) {   // WOD2: a levelled camp moved the ground the same way; AUDIT BRANCH (WoD) m2: a rebuild that lost its site moved it back; PERF-EXT21: every publish re-reads it",
+    "old": "    if (host.labGrassField) {   // A levelled camp moved the ground the same way; AUDIT BRANCH (WoD) m2: a rebuild that lost its site moved it back; PERF-EXT21: every publish re-reads it",
+    "new": "    if ((dfLocation || wodSite) && host.labGrassField) {   // A levelled camp moved the ground the same way; AUDIT BRANCH (WoD) m2: a rebuild that lost its site moved it back; PERF-EXT21: every publish re-reads it",
     "tests": [
       "test/world/worldOfDaggerfall/audit_wod_branch.test.js"
     ]
@@ -363,8 +363,8 @@
   {
     "name": "WOD6-quickload-no-onload",
     "file": "src/scenes/world.js",
-    "old": "        { const s = walkMode && playerSpawned; const f = s ? player.pos : cam.pos; wodOnLoad([f[0], f[1] + (s ? player.height / 2 : 0), f[2]]); }\n",
-    "new": "",
+    "old": "        { const s = walkMode && playerSpawned; const f = s ? player.pos : cam.pos; wodOnLoad([f[0], f[1] + (s ? player.height / 2 : 0), f[2]]); }\n      } else if (String(extras.locationKey ?? '').startsWith('dungeon:')) {",
+    "new": "      } else if (String(extras.locationKey ?? '').startsWith('dungeon:')) {",
     "tests": [
       "test/world/worldOfDaggerfall/audit_wod_branch.test.js"
     ]

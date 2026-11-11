@@ -22,8 +22,8 @@
   {
     "name": "CAPITAL-TREES-registered-uncut",
     "file": "src/world/capitalModels.js",
-    "old": "cutout: isCapitalCut(record) })));",
-    "new": "cutout: false })));",
+    "old": "cutout: archive === CAPITAL_ARCHIVE && isCapitalCut(record) });",
+    "new": "cutout: false });",
     "tests": [
       "test/world/capitaltrees.test.js"
     ]

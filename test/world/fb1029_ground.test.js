@@ -230,7 +230,7 @@ test('ACROSS-EDGE the wiring (by source): every pixel\'s job asks the towns of i
   const frame = src('src/scenes/groundFrameHost.js');
   assert.match(frame, /const townMeets = createTownMeets\(\{ groundLocationAt: _liftLocationAt, maps, blocks \}\);/);
   assert.match(frame, /field = landformLiftField\(host\.woods, px, py, rect, HEIGHTMAP_DIMENSION, landformsHere\(\{ before \}\), about\);/);
-  assert.match(frame, /return \{ \.\.\.law, landformLiftAt, groundMovedAt, townMovedAt, meetMovedAt, townMeets \};/);
+  assert.match(frame, /return \{ \.\.\.law, landformLiftAt, groundMovedAt, townMovedAt, meetMovedAt, padsMovedAt, townMeets \};/);   // a settlement's carve beside the town's and the meets'
   assert.match(src('src/scenes/world.js'), /const \{ groundFrameHeight, groundFrameNative, restandHeight, scaleOf, townMeets \} = createGroundFrame\(\{/);
   assert.match(src('src/scenes/deepWater/deepWatersHost.js'), /deepWatersLocationRects\(woods, locations, maps, blocks, meetsTown\)/);
   assert.match(src('src/world/deepWater/deepWatersClient.js'), /rows\.push\(\[py \* 1000 \+ px, r\.xMin, r\.xMax, r\.yMin, r\.yMax, \.\.\.\(r\.shape \? \[r\.shape, \.\.\.\(met \? \[1\] : \[\]\)\] : \[\]\)\]\);/);

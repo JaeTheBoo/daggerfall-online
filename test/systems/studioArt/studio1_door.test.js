@@ -235,9 +235,11 @@ test('STUDIO1 D6: the doors - the caravan\'s room wears the studio\'s picture of
     assert.match(read(f), new RegExp(`wearPainted\\(${A}_ARCHIVE, rec, [^\\n]*\\(pic, \\{ late \\}\\) => \\{ if \\(late\\) renderer\\.releaseTexture\\?\\.\\(${A}_ARCHIVE, rec\\); renderer\\.uploadTexture\\?\\.\\(${A}_ARCHIVE, rec, pic\\); \\}, \\{ topDown: true \\}\\);`), `${f}: top-down, let go when late`);
   }
   const port = read('scenes/portHost.js');
-  assert.match(port, /if \(late\) \{ renderer\.releaseTexture\?\.\(PORT_ARCHIVE, rec\); if \(how\?\.glows\) renderer\.evictEmissionTexture\?\.\(`\$\{PORT_ARCHIVE\}_\$\{rec\}`\); \}/, 'the port: its picture and its glow let go when late');
-  assert.match(port, /renderer\.uploadEmissionTexture\?\.\(PORT_ARCHIVE, rec, replaced \? art : pic, OWN_LIGHT\);/, 'the beacon\'s glow is the studio\'s picture where it is the studio\'s');
-  assert.match(port, /\}, \{ topDown: true \}\);\n\s+\} while \(artAt < PORT_PAINTERS\.length/, 'the port: top-down');
+  // the port's pictures and their winter twins through one door, each under its own archive
+  assert.match(port, /\.\.\.PORT_PAINTERS\.map\(\(\[rec, paint\]\) => [^\n]*\[PORT_ARCHIVE, rec, /, 'the port\'s own pictures under its archive');
+  assert.match(port, /if \(late\) \{ renderer\.releaseTexture\?\.\(archive, rec\); if \(how\?\.glows\) renderer\.evictEmissionTexture\?\.\(`\$\{archive\}_\$\{rec\}`\); \}/, 'the port: its picture and its glow let go when late');
+  assert.match(port, /renderer\.uploadEmissionTexture\?\.\(archive, rec, replaced \? art : pic, OWN_LIGHT\);/, 'the beacon\'s glow is the studio\'s picture where it is the studio\'s');
+  assert.match(port, /\}, \{ topDown: true \}\);\n\s+\} while \(artAt < ART\.length/, 'the port: top-down');
   assert.match(read('world/wagonModels.js'), /await studioLanded\(\);   \/\/ STUDIO1: the icon is drawn once - in the studio's pictures where an artist drew them\n\s*const pics = new Map\(wagonArt\(\)\.map\(\(\[rec, pic\]\) => \[rec, paintedReplacement\(WAGON_ARCHIVE, rec\) \?\? toColor32/, 'the wagon\'s icon: drawn once, after the studio lands, in its pictures');
   assert.match(read('scenes/caravanRoom.js'), /out\.push\(\[lookRecord\(rec, CARAVAN_LIVE_CHOICE\), painted\?\.get\(rec\) \?\? built\.get\(rec\), painted\?\.has\(rec\) \? lookRecord\(rec, i\) : rec\]\)/);
   const shared = read('scenes/shared.js');

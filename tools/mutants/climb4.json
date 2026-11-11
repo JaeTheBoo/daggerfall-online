@@ -654,8 +654,8 @@
   {
     "name": "CLIMB4-touch-swing-while-climbing",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "      if (playerWeapon.sheathed || (entity?.equipCountdown ?? 0) > 0 || _climbing) return;   // CLIMB4: no swing with the hands on the wall",
-    "new": "      if (playerWeapon.sheathed || (entity?.equipCountdown ?? 0) > 0) return;   // CLIMB4: no swing with the hands on the wall",
+    "old": "      if (playerWeapon.sheathed || (entity?.equipCountdown ?? 0) > 0 || _climbing) return;   // No swing with the hands on the wall",
+    "new": "      if (playerWeapon.sheathed || (entity?.equipCountdown ?? 0) > 0) return;   // No swing with the hands on the wall",
     "tests": [
       "test/player/climb4.test.js"
     ]

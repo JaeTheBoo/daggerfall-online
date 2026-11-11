@@ -49,7 +49,7 @@
   {
     "name": "GRASS-PATH1-a-blade-stands-on-a-painted-tile-again",
     "file": "src/scenes/world.js",
-    "old": "        if (p.paths?.[ti]) return null;",
+    "old": "        if (grassOnRoad(p, ti, lx / 6.4, lz / 6.4)) return null;   // and off the road's own line, not its tiles\n",
     "new": "",
     "tests": [
       "test/world/terrain/grasspath.test.js"
@@ -95,9 +95,10 @@
   },
   {
     "name": "WATER-DRAW1-the-pass-takes-the-feets-table-back",
-    "file": "src/render/waterSurface.js",
-    "old": "  table = WATER_DRAW_MASK_TABLE,",
-    "new": "  table = buildWaterMaskTable(),",
+    "file": "src/world/water/waterLevel.js",
+    "old": "import { WATER_DRAW_MASK_TABLE, RISE_MAX } from './waterCorners.js';",
+    "new": "import { WATER_MASK_TABLE as WATER_DRAW_MASK_TABLE, RISE_MAX } from './waterCorners.js';",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the sheet's votes (world/water/waterLevel.js) are what the pass draws; buildWaterIndices retired with the tile-drawn sheet.",
     "tests": [
       "test/world/terrain/grasspath.test.js"
     ]

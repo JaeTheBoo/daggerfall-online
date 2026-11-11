@@ -190,7 +190,7 @@ test('HOME-LOOK the world host by source: a town\'s homes are asked before its b
   // its pixel for a look written or its becoming this account's, never for the painter's preview
   assert.match(w, /homeLookRead = onlineHomes\.version\(\) \* 1024 \+ host\._lookPreviewGen;/);
   assert.match(w, /_lookV: homeLookRead,/);
-  assert.match(w, /if \(homeTown\) host\._homeLookV = -1;/);
+  assert.match(w, /if \(homeTown \|\| settlementHomeTown\(settlement\)\) host\._homeLookV = -1;/, 'a town\'s pixel, or a settlement\'s');
   assert.match(w, /if \(!p\.homeTown \|\| p\._lookV === v\) continue;/);
   assert.match(w, /if \(!p\.homeKeys\.has\(bk\) && p\.buildingKeys\.has\(bk\) && \(\(row\?\.look && homeDecorShownHere\(row, p\.homeTown\)\) \|\| row\?\.mine \|\| row\?\.keeper\)\) merged = true;/);   // PIN MOVED: HOME-VOTE - a look counts only where it is shown (never lookOfHome: the preview); PIN MOVED (HOME-MUTE, FIELD BUGS 2026-10-29f): nor where I hid it
   assert.match(w, /if \(!look\) \{ m\.texRemap = null; continue; \}/);

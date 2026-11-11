@@ -66,7 +66,7 @@ test('GN3: every move, layer and frame count the game names is one the forge mak
   const sheaths = forge('sheaths.py');
   for (const name of ["f'sheath_pistolet{_finish(f)}{h}'", "'scabbard_pistolet', 'scabbard_pistolet_l'", "f'sheath_thunderlock{_finish(f)}'",
     "f'{s}_sword_l'", "f'{s}_dagger_{m.lower()}_l'"]) assert.ok(sheaths.includes(name), name);
-  assert.equal(GUN_RELOAD_RECORD, Math.max(...Object.values(FORGE_MOVES)) + 5, 'after the forge\'s own five, five views each');
+  assert.equal(GUN_RELOAD_RECORD, Math.max(...Object.values(FORGE_MOVES)) + 5, 'after every one of the forge\'s own moves, five views each');
 });
 
 /** An index of the test's own: one body, the class records and the guns' moves, each a cell of its own. */

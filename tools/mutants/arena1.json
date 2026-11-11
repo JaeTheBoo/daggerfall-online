@@ -131,8 +131,8 @@
   {
     "name": "ARENA1-CLIMATE-SWAPPED",
     "file": "src/scenes/pixelBuild.js",
-    "old": "          if (!climateFree) await remapSubMeshes(gpu.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase);",
-    "new": "          await remapSubMeshes(gpu.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase);",
+    "old": "          if (!climateFree) await remapSubMeshes(gpu.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase);   // AUDIT PRECIP HOST-7: kept in the table's recipe under its climate",
+    "new": "          await remapSubMeshes(gpu.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase);   // AUDIT PRECIP HOST-7: kept in the table's recipe under its climate",
     "tests": [
       "test/world/arena/arena1_model.test.js"
     ]
@@ -202,9 +202,9 @@
   },
   {
     "name": "ARENA1-MOVE-NO-LAYOUTS",
-    "file": "src/systems/arena/arenaMove.js",
-    "old": "  const moved = (name) => name === from || name.startsWith(`${from}|`);",
-    "new": "  const moved = (name) => name === from;",
+    "file": "src/systems/houseScene.js",
+    "old": "  const isFrom = (name) => name === from || name.startsWith(`${from}|`);",
+    "new": "  const isFrom = (name) => name === from;",
     "tests": [
       "test/systems/arena1_move.test.js",
       "test/systems/arena/arena2_move.test.js"

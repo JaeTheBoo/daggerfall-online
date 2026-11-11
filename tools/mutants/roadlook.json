@@ -129,8 +129,8 @@
   {
     "name": "ROAD-LOOK-glsl-the-switch-unread",
     "file": "src/render/roadEdgeGlsl.js",
-    "old": "  if (uRoadEdge <= 0.0 || !reTakes(data)) return own;",
-    "new": "  if (!reTakes(data)) return own;",
+    "old": "vec3 roadEdgeIn(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t, float off) {\n  if (uRoadEdge <= 0.0) return own;",
+    "new": "vec3 roadEdgeIn(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t, float off) {\n",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -147,8 +147,8 @@
   {
     "name": "ROAD-LOOK-glsl-the-gradient-unturned",
     "file": "src/render/roadEdgeGlsl.js",
-    "old": "  vec2 dux = transpose(ROT[t]) * gx, duy = transpose(ROT[t]) * gy;",
-    "new": "  vec2 dux = gx, duy = gy;",
+    "old": "  // the coordinate's own gradient, back from the fragment's turn (ROT is orthonormal)\n  vec2 dux = transpose(ROT[t]) * gx, duy = transpose(ROT[t]) * gy;",
+    "new": "  // the coordinate's own gradient, back from the fragment's turn (ROT is orthonormal)\n  vec2 dux = gx, duy = gy;",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -446,8 +446,8 @@
   {
     "name": "ROAD-LOOK-the-unpave-dropped",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "if (arena && landforms) { unpaveBridges(tilemap, paths, px, py, arenaRoadByte); bridges = bridgesOf(px, py, arenaRoadByte); }",
-    "new": "if (arena && landforms) { bridges = bridgesOf(px, py, arenaRoadByte); }",
+    "old": "    if (arena && landforms) { unpaveBridges(tilemap, paths, px, py, arenaRoadByte); bridges = bridgesOf(px, py, arenaRoadByte); }",
+    "new": "    if (arena && landforms) { bridges = bridgesOf(px, py, arenaRoadByte); }",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -455,8 +455,8 @@
   {
     "name": "ROAD-LOOK-the-bridges-unreturned",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    bridges,   // ROAD-LOOK: the bridges this pixel owns (world/road/roadBridges.js bridgesOf) - null on the Bay, or with the rivers uncarved\n",
-    "new": "",
+    "old": "    bridges,   // ROAD-LOOK: the bridges this pixel owns (world/road/roadBridges.js bridgesOf) - null on the Bay, or with the rivers uncarved\n    meets: meetsOf(meets, landforms),   // ACROSS-EDGE: the meets its samples took - a restride's ghost rows",
+    "new": "    meets: meetsOf(meets, landforms),   // ACROSS-EDGE: the meets its samples took - a restride's ghost rows",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -482,8 +482,8 @@
   {
     "name": "ROAD-LOOK-the-lakes-unmarked",
     "file": "src/world/tamrielRoads.js",
-    "old": "  for (let i = 0; i < still.length; i++) if (still[i] && !bay[i]) water[i] = 1;\n",
-    "new": "",
+    "old": "  for (let i = 0; i < still.length; i++) if (still[i] && !bay[i]) water[i] = 1;\n  const taken = new Set(), locations = [], blocked = [];",
+    "new": "  const taken = new Set(), locations = [], blocked = [];",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -556,6 +556,15 @@
     "file": "src/ui/tamrielInk.js",
     "old": "const L = Math.max(b.half / PIXEL_M, BRIDGE_MARK.least / view.scale)",
     "new": "const L = (BRIDGE_MARK.least / view.scale)",
+    "tests": [
+      "test/world/road/roadlook.test.js"
+    ]
+  },
+  {
+    "name": "ROAD-LOOK-glsl-winter-neighbour-summers",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "vec3(ROT[t] * l + TRANS[t], float(d >> 2u) + off)",
+    "new": "vec3(ROT[t] * l + TRANS[t], float(d >> 2u))",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]

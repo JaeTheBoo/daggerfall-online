@@ -210,7 +210,49 @@ function townKeep(wall, loc, rect) {
  */
 export function harbourKeep(loc, rect) {
   if (!loc || !rect) return null;
-  if (loc.capital) return capitalKeep(loc, rect);
+  const own = loc.capital ? capitalKeep(loc, rect) : townKeepOf(loc, rect);
+  const parts = _portKeeps.get((loc.mapTableData?.mapId ?? -1) >>> 0);
+  if (!parts) return own;
+  const ports = [...parts.values()].flat();
+  // a port's places on its shore and its hamlet's (scenes/portShoreStand.js): their platforms in the location frame, off
+  // the footprint's corner - a hamlet's past its pixel's edge
+  const onPort = (/** @type {number} */ x, /** @type {number} */ z) => {
+    const localX = x - rect.minX,
+      localZ = z - rect.minZ;
+    return ports.some(
+      (rect) =>
+        localX >= rect[0] - KEEP_SPARE &&
+        localX <= rect[2] + KEEP_SPARE &&
+        localZ >= rect[1] - KEEP_SPARE &&
+        localZ <= rect[3] + KEEP_SPARE,
+    );
+  };
+  return own ? (x, z) => own(x, z) || onPort(x, z) : onPort;
+}
+/** A town's own keep - a capital's, a walled town's - with no port's places, or null (scenes/portShoreStand.js reads it
+ *  in the location frame). @param {any} loc @param {{ minX: number, minZ: number, maxX: number, maxZ: number }} rect */
+export const townOwnKeep = (loc, rect) =>
+  !loc || !rect ? null : loc.capital ? capitalKeep(loc, rect) : townKeepOf(loc, rect);
+/** A walled town's own keep, or null. */
+function townKeepOf(loc, rect) {
   const wall = loc.outline?.walled ? townWallOf(loc) : null;
   return wall?.line?.length >= 3 && loc.exterior?.exteriorData ? townKeep(wall, loc, rect) : null;
+}
+/** Each port town's places on its shore, by its map id, each part's (its own shore's, its hamlet's): their platforms'
+ *  rects [x0, z0, x1, z1] in the location frame. */
+const _portKeeps = new Map();
+/** A port town's shore places filed for its harbour's keep (the latest few towns), under `part` - its own shore's
+ *  (`town`, scenes/portShoreStand.js) or its hamlet's (`hamlet`, scenes/portHamletStand.js), each filed again by its own
+ *  stand. @param {number} mapId @param {number[][]} rects @param {string} [part] */
+export function registerPortKeep(mapId, rects, part = 'town') {
+  const parts = new Map(_portKeeps.get(mapId) ?? []);
+  _portKeeps.delete(mapId);
+  parts.delete(part);
+  if (rects?.length)
+    parts.set(
+      part,
+      rects.map((rect) => [...rect]),
+    );
+  if (parts.size) _portKeeps.set(mapId, parts);
+  while (_portKeeps.size > 64) _portKeeps.delete(_portKeeps.keys().next().value);
 }

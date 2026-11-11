@@ -29,8 +29,8 @@
   {
     "name": "PORTSHIPS-jetty-unwalked",
     "file": "src/systems/naval/shipLife.js",
-    "old": "    if (keep(p[0], p[1])) return false;\n    if (!water(p[0], p[1])) break;",
-    "new": "    if (!water(p[0], p[1])) break;",
+    "old": "    if (keep(p[0], p[1])) return false;\n    if (landed < 0 && ",
+    "new": "    if (landed < 0 && ",
     "tests": [
       "test/systems/naval/portships.test.js"
     ]
@@ -256,6 +256,33 @@
     "file": "src/world/townWalls.js",
     "old": "  return held && dfLocation.outline?.walled ? held.of() : null;",
     "new": "  return null;",
+    "tests": [
+      "test/systems/naval/portships.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHIPS-the-walk-stopped-short",
+    "file": "src/systems/naval/shipLife.js",
+    "old": "export const BERTH_JETTY_WALK = JETTY_MAX;",
+    "new": "export const BERTH_JETTY_WALK = 2 * SHORE_STEP;",
+    "tests": [
+      "test/systems/naval/portships.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHIPS-the-beach-unwalked",
+    "file": "src/systems/naval/shipLife.js",
+    "old": "if (landed < 0 && (ground ? ground(p[0], p[1]) >= BERTH_DRY_M : !water(p[0], p[1]))) landed = t;",
+    "new": "if (landed < 0 && !water(p[0], p[1])) landed = t;",
+    "tests": [
+      "test/systems/naval/portships.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHIPS-the-landing-unwalked",
+    "file": "src/systems/naval/shipLife.js",
+    "old": "if (landed < 0 ? t >= BERTH_JETTY_WALK : t >= landed + RAMP_MAX) break;",
+    "new": "if (landed < 0 ? t >= BERTH_JETTY_WALK : t >= landed) break;",
     "tests": [
       "test/systems/naval/portships.test.js"
     ]

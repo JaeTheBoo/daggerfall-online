@@ -24,6 +24,7 @@
 // never reused in a session, so no mesh a pixel still holds answers for another town.
 // ═══════════════════════════════════════════════════════════════════
 import { registerCustomModel, unregisterCustomModel } from '../customModels.js';
+import { groundAsPlaced } from '../puddleDry.js'; // the ground its places were laid on
 import { LOCATION_TYPES } from '../../formats/mapsFile.js';
 import { provinceKeyBeyondBay } from '../tamriel/tamrielLand.js';
 import { CAPITALS, BLOCK_M, capitalBlockLift } from '../tamrielCapitals.js'; // SOLITUDE-RELIEF: a block's tier
@@ -132,7 +133,7 @@ export function fabricBlockOf(b) {
   const rmb = b.dfBlock?.rmbBlock,
     fh = rmb?.fldHeader;
   if (!fh?.autoMapData) return null;
-  const gt = fh.groundData?.groundTiles;
+  const gt = fh.groundData?.groundTiles && groundAsPlaced(fh.groundData.groundTiles); // a dried pond moves no street, prop or yard
   return {
     automap: fh.autoMapData,
     ground: (tx, ty) => gt?.[tx]?.[ty]?.textureRecord ?? 1,

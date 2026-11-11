@@ -356,5 +356,25 @@
     "tests": [
       "test/systems/travel/it1_heldmap.test.js"
     ]
+  },
+  {
+    "name": "OWN-WORK2-a-thing-moved",
+    "file": "src/world/immersiveTravelGates.js",
+    "old": "  Object.freeze({ what: 'driver', at: Object.freeze([23.9, 11.2]) }),",
+    "new": "  Object.freeze({ what: 'driver', at: Object.freeze([23.9, 1.2]) }),",
+    "tests": [
+      "test/formats/worldData/it1_worlddata.test.js"
+    ],
+    "note": "The stand as designed."
+  },
+  {
+    "name": "OWN-WORK2-the-frame-unturned",
+    "file": "src/world/immersiveTravelGates.js",
+    "old": "  const yRotation = 0 - Math.round((Math.atan2(f.out[0], f.out[1]) * 1024) / Math.PI); // the model's +z (its shafts) down the frame's out",
+    "new": "  const yRotation = 0; // the model's +z (its shafts) down the frame's out",
+    "tests": [
+      "test/formats/worldData/it1_worlddata.test.js"
+    ],
+    "note": "The carriage's shafts down each gate's way out."
   }
 ]

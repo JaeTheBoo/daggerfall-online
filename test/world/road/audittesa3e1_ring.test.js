@@ -25,7 +25,7 @@ const ringRect = () => {
 test('AUDIT TESA III E1-1 the ring is paved whole: a ring tile off the rect, the cross and the diagonals - the guard passed it by - is paved; every tile off the ring as the painter laid it (mutant: the guard\'s ring clause)', () => {
   const rect = ringRect();
   const td = new Uint8Array(H * H).fill(TILE.grass), tm = new Uint8Array(DIM * DIM);
-  paintRoads(td, tm, DIR.N | DIR.S, 0, rect, H, {});
+  paintRoads(td, tm, DIR.N | DIR.S, 0, rect, H, { ring: true });
   assert.equal(tm[20 * DIM + 30], 46, 'the ring at (30, 20)');
   assert.equal(tm[90 * DIM + 20], 46, 'and at (20, 90)');
   let ring = 0, paved = 0;
@@ -33,7 +33,7 @@ test('AUDIT TESA III E1-1 the ring is paved whole: a ring tile off the rect, the
   assert.equal(paved, ring, `every ring tile: ${paved} of ${ring}`);
   // off the ring, the rect's law as ever: the same pixel with no ring paves its padding, the arms alike
   const plain = new Uint8Array(DIM * DIM), bare = new Uint8Array(DIM * DIM);
-  paintRoads(new Uint8Array(H * H).fill(TILE.grass), plain, DIR.N | DIR.S, 0, { ...rect, ring: null }, H, {});
+  paintRoads(new Uint8Array(H * H).fill(TILE.grass), plain, DIR.N | DIR.S, 0, { ...rect, ring: null }, H, { ring: true });
   paintRoads(new Uint8Array(H * H).fill(TILE.grass), bare, DIR.N | DIR.S, 0, null, H, {});
   for (let i = 0; i < DIM * DIM; i++) if (!rect.ring[i] && !(i % DIM > 40 && i % DIM < 88 && (i / DIM | 0) > 40 && (i / DIM | 0) < 88)) assert.equal(tm[i], bare[i], `tile ${i} off the ring and the rect: the arms' own`);
   assert.equal(plain[50 * DIM + 50], 46, 'no ring: the rect\'s padding');
@@ -44,11 +44,11 @@ test('AUDIT TESA III E1-1 the ring paves no sea: a ring tile over water stays th
   const td = new Uint8Array(H * H).fill(TILE.grass);
   td[20 * H + 30] = TILE.water;   // the ring at (30, 20) over the sea
   const tm = new Uint8Array(DIM * DIM);
-  paintRoads(td, tm, DIR.N | DIR.S, 0, rect, H, {});
+  paintRoads(td, tm, DIR.N | DIR.S, 0, rect, H, { ring: true });
   assert.equal(tm[20 * DIM + 30], 0, 'the Bay\'s painter: water');
   assert.equal(tm[20 * DIM + 31], 46, 'its dry neighbour paved');
   const tc = new Uint8Array(DIM * DIM);
-  paintCurvedPaths(td, tc, { px: 0, py: 0, road: DIR.N | DIR.S, track: 0, byteAt: () => 0, rect });
+  paintCurvedPaths(td, tc, { px: 0, py: 0, road: DIR.N | DIR.S, track: 0, byteAt: () => 0, rect, ring: true });
   assert.equal(tc[20 * DIM + 30], 0, 'past the Bay: water');
   assert.equal(tc[20 * DIM + 31], 46);
 });

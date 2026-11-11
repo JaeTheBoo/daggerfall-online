@@ -1,0 +1,47 @@
+[
+  {
+    "name": "TOWNEDGE-no-corner-moved",
+    "file": "src/world/terrain/townEdge.js",
+    "old": "    tileData[at] = kind;\n",
+    "new": "",
+    "tests": [
+      "test/world/terrain/townedge.test.js"
+    ]
+  },
+  {
+    "name": "TOWNEDGE-the-water-overwritten",
+    "file": "src/world/terrain/townEdge.js",
+    "old": "    if (tileData[at] === GROUND_KIND.water || tileData[at] === kind) return;",
+    "new": "    if (tileData[at] === kind) return;",
+    "tests": [
+      "test/world/terrain/townedge.test.js"
+    ]
+  },
+  {
+    "name": "TOWNEDGE-a-tile-inside-read",
+    "file": "src/world/terrain/townEdge.js",
+    "old": "      if (![[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(",
+    "new": "      if (false && ![[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(",
+    "tests": [
+      "test/world/terrain/townedge.test.js"
+    ]
+  },
+  {
+    "name": "TOWNEDGE-off-its-ground-read",
+    "file": "src/world/terrain/townEdge.js",
+    "old": "(mask && !mask[i])",
+    "new": "false",
+    "tests": [
+      "test/world/terrain/townedge.test.js"
+    ]
+  },
+  {
+    "name": "TOWNEDGE-a-transitions-corners-swapped",
+    "file": "src/world/terrain/townEdge.js",
+    "old": "kinds.mask & (1 << k) ? kinds.b : kinds.a",
+    "new": "kinds.mask & (1 << k) ? kinds.a : kinds.b",
+    "tests": [
+      "test/world/terrain/townedge.test.js"
+    ]
+  }
+]

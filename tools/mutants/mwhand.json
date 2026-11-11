@@ -20,8 +20,8 @@
   {
     "name": "MWHAND-the-hand-never-follows",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "    if (fpArm.ready()) playerWeapon.followHeldHand();   // MW-HAND: under the Morrowind arm, never an empty hand while the other holds a weapon\n",
-    "new": "",
+    "old": "    if (fpArm.ready()) playerWeapon.followHeldHand();   // Under the Morrowind arm, never an empty hand while the other holds a weapon\n    playerWeapon.leftBusy = lightInHand();   // A light in a hand takes it - one fist beside it",
+    "new": "    playerWeapon.leftBusy = lightInHand();   // A light in a hand takes it - one fist beside it",
     "tests": [
       "test/combat/mwhand.test.js"
     ]

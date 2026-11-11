@@ -29,20 +29,19 @@ const shape = JSON.parse(readFileSync(join(forge, 'specs/WEAPON04-shape.json'), 
 const source = readFileSync(join(forge, 'fpsword.py'), 'utf8');
 /** fpsword.py's FACE: the least the palm turns away from the eye. */
 const FACE = Number(/^FACE, FACE_PULL = ([\d.]+), [\d.]+$/m.exec(source)[1]);
-/** Diverse Weapons' picture a record's frame is fitted to (dwReference.mjs `dwName`). */
-const dwName = (r, f) => `${r === 0 ? 'w_' : ''}LONGSWORD.CIF_${r}-${f}_Steel.png`;
+/** Each record's canvas: the size of Diverse Weapons' steel longsword in that record (dwReference.mjs `dwName`), as
+ *  literals, since the tree does not carry the mod's pictures. */
+const DW_CANVAS = [[120, 172], [117, 154], [275, 154], [320, 99], [320, 99], [275, 154], [125, 100]];
 
 test('SW1: each record\'s canvas is Diverse Weapons\' longsword\'s, where its Weapon Widget preset draws it', () => {
   assert.equal(spec.archive, 'WEAPON04.CIF');
   assert.equal(spec.weapon, 'sword');
   assert.ok(spec.placed, 'drawn on canvases of its own');
+  assert.equal(spec.records.length, DW_CANVAS.length);
   spec.records.forEach((rec, r) => {
     const at = `record ${r}`;
     assert.ok(!('mirror' in rec), `${at}: drawn, never another's flipped (the right hand stays the right)`);
-    for (let f = 0; f < rec.frames; f++) {
-      const dw = readPng(readFileSync(join(root, 'public/art/diverse-weapons', dwName(r, f))));
-      assert.deepEqual([dw.width, dw.height], rec.canvas, `${at} frame ${f}: the mod's size`);
-    }
+    assert.deepEqual(rec.canvas, DW_CANVAS[r], `${at}: the mod's size`);
     // the preset's TrueTextureSize draws it at its own size on the screen's foot; its VanillaAlignmentOverride sets a
     // strike down's and a strike up's inner edge on the screen's middle, every other the classic table's alignment
     const anim = GENERAL_ANIMS[STATE_INDEX[rec.state]];

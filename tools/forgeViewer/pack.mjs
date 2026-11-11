@@ -4,8 +4,9 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readPng, writePng } from '../pngIO.mjs';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const LAYERS = join(ROOT, 'public/art/studio/forge/layers');
 const LOOKS = JSON.parse(readFileSync(join(ROOT, 'src/systems/studioArt/forgeLooks.json'), 'utf8'));
 const SHEET = 4096;

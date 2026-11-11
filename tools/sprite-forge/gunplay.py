@@ -12,7 +12,7 @@ view.
   turning to each shot.
 
 A key is where the gun's grip is, the way its muzzle points and the way its top faces. The fist is solved onto the
-grip, closed round it (guns3p.py `GRIP_RAKE`), and the gun is laid where the fist holds it, so it never floats off
+grip, closed round it (guns3p.py `RAKE`), and the gun is laid where the fist holds it, so it never floats off
 the hand. The left fist holds the Thunderlock's forestock. A shot's flash at the muzzle goes to the gear as `flash`
 (guns3p.py `gunner`), what the left hand holds as `off`.
 
@@ -107,11 +107,11 @@ def _ways(aim, top):
     return aim, (top - top.project(aim)).normalized()
 
 
-def gun_at(p, side, at, aim, top, pole, hold=True):
+def gun_at(p, side, at, aim, top, pole, hold=True, kind='thunderlock'):
     """The gun with its grip at `at` (body space), its muzzle along `aim` and its top toward `top`, as the gear's
     frame; the `side` fist closed round its grip (`hold`), the grip held where the fist holds it."""
     aim, top = _ways(aim, top)
-    r = math.radians(guns3p.GRIP_RAKE)
+    r = math.radians(guns3p.rake(kind))
     up_grip = top * math.cos(r) + aim * math.sin(r)   # up the raked grip, toward the barrel
     R = poses.root_matrix(p)
     if hold:
@@ -224,14 +224,15 @@ def gunreload(frame, view, yaw):
 
 def pistolready(frame, view, yaw):
     p = _stance({**READY, **FREE_L}, yaw)
-    return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R), 'fist': {'L': False, 'R': True}}
+    return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R, kind='pistolet'), 'fist': {'L': False, 'R': True}}
 
 
 def pistolwalk(frame, view, yaw):
     p = _stance({**_walk_legs(frame), **_swing_l(frame)}, yaw)
     (x, y, z), aim, top = HIGH
     lift, sway = (0.0, 0.015, 0.0, 0.015)[frame], BRACE_SWAY[frame]
-    return p, {'axe': gun_at(p, 'R', (x, y + sway, z + lift), aim, top, POLE_R), 'fist': {'L': False, 'R': True}}
+    return p, {'axe': gun_at(p, 'R', (x, y + sway, z + lift), aim, top, POLE_R, kind='pistolet'),
+               'fist': {'L': False, 'R': True}}
 
 
 def pistol_aimed(p, deg, side='R'):
@@ -246,7 +247,7 @@ def pistol_aimed(p, deg, side='R'):
 def pistolshot(frame, view, yaw):
     p = _stance({**DUEL, **HIP_L}, yaw)
     key, deg = PISTOL_SHOT[frame]
-    M = gun_at(p, 'R', *(key or pistol_aimed(p, deg)), POLE_R)
+    M = gun_at(p, 'R', *(key or pistol_aimed(p, deg)), POLE_R, kind='pistolet')
     gear = {'axe': M, 'fist': {'L': False, 'R': True}}
     if frame == 2:
         gear['flash'] = _flash(M, 'pistolet', yaw)
@@ -257,8 +258,8 @@ def pistolreload(frame, view, yaw):
     p = _stance({**READY, 'chest': (8, 0, 0), 'neck': (14, 0, 0), 'head': (8, 0, 0)}, yaw)
     if RAM[frame] is None:   # put up again, the left hand let go
         p = _stance({**READY, **FREE_L}, yaw)
-        return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R), 'fist': {'L': False, 'R': True}}
-    M = gun_at(p, 'R', *LOADING, POLE_R)
+        return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R, kind='pistolet'), 'fist': {'L': False, 'R': True}}
+    M = gun_at(p, 'R', *LOADING, POLE_R, kind='pistolet')
     rot = poses.root_matrix(p).inverted().to_3x3()
     aim = Vector(M.col[2][:3])
     muzzle = M @ Vector(guns3p.MUZZLE['pistolet'])
@@ -270,7 +271,8 @@ def pistolreload(frame, view, yaw):
 
 def braceready(frame, view, yaw):
     p = _stance(READY, yaw)
-    return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R), 'off': gun_at(p, 'L', *HIGH_L, POLE_L), 'fist': dict(FISTS)}
+    return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R, kind='pistolet'),
+               'off': gun_at(p, 'L', *HIGH_L, POLE_L, kind='pistolet'), 'fist': dict(FISTS)}
 
 
 def bracewalk(frame, view, yaw):
@@ -278,8 +280,8 @@ def bracewalk(frame, view, yaw):
     lift, sway = (0.0, 0.015, 0.0, 0.015)[frame], BRACE_SWAY[frame]
     (rx, ry, rz), ra, rt = HIGH
     (lx, ly, lz), la, lt = HIGH_L
-    return p, {'axe': gun_at(p, 'R', (rx, ry + sway, rz + lift), ra, rt, POLE_R),
-               'off': gun_at(p, 'L', (lx, ly - sway, lz + lift), la, lt, POLE_L), 'fist': dict(FISTS)}
+    return p, {'axe': gun_at(p, 'R', (rx, ry + sway, rz + lift), ra, rt, POLE_R, kind='pistolet'),
+               'off': gun_at(p, 'L', (lx, ly - sway, lz + lift), la, lt, POLE_L, kind='pistolet'), 'fist': dict(FISTS)}
 
 
 def _brace_key(p, side, state):
@@ -294,8 +296,8 @@ def braceshot(frame, view, yaw):
     right, left, turn = BRACE_SHOT[frame]
     p = _stance({**READY, 'pelvis': (0, 0, turn * 0.4), 'neck': (4, 0, -turn * 0.6), 'head': (-6, 2, -turn * 0.4)},
                 yaw, turn=turn * 0.6)
-    gear = {'axe': gun_at(p, 'R', *_brace_key(p, 'R', right), POLE_R),
-            'off': gun_at(p, 'L', *_brace_key(p, 'L', left), POLE_L), 'fist': dict(FISTS)}
+    gear = {'axe': gun_at(p, 'R', *_brace_key(p, 'R', right), POLE_R, kind='pistolet'),
+            'off': gun_at(p, 'L', *_brace_key(p, 'L', left), POLE_L, kind='pistolet'), 'fist': dict(FISTS)}
     if 'fire' in (right, left):
         gear['flash'] = _flash(gear['axe'] if right == 'fire' else gear['off'], 'pistolet', yaw)
     return p, gear

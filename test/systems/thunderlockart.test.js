@@ -72,8 +72,8 @@ test('THUNDERLOCK-ART THE GUN\'S PICTURES BY JOB: five registered stand-ins (the
   try {
     installThunderlockIcons({ fetchBytes: fake });
     assert.deepEqual(ICON_FILES.map((f) => [f.archive, f.record, f.file]), [
-      [ART.weaponArchive, 0, 'thunderlock-doll.png'], [ART.weaponArchive, 1, 'gun-icon.png'],
-      [ART.weaponArchive, 2, 'thunderlock-doll-gilded.png'], [ART.weaponArchive, 3, 'gun-icon-gilded.png'], [ART.ammoArchive, 0, 'gun-ammo.png'],
+      [ART.weaponArchive, 0, 'thunderlock-doll.png'], [ART.weaponArchive, 1, 'thunderlock-list.png'],
+      [ART.weaponArchive, 2, 'thunderlock-doll-gilded.png'], [ART.weaponArchive, 3, 'thunderlock-list-gilded.png'], [ART.ammoArchive, 0, 'gun-ammo.png'],
     ]);
     assert.deepEqual(ICON_FILES.filter((f) => f.look).map((f) => f.record), [ART_RECORDS.doll, ART_RECORDS.gildedDoll], 'the forge\'s doll pictures, snapped to the palette as decoded');
     // the forge's picture hangs from the right fist (TEXTURE.234's measured gap), the fist's gap at its grip, its

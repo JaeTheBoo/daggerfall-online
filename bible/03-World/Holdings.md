@@ -26,10 +26,12 @@ Cargo (`06-Systems/Horse-Cart-And-Cargo.md`) and the sea fight (`Naval-Combat.md
 - **Quays** (`src/systems/naval/quays.js` `planQuay`, `src/world/quayModel.js`, pool `src/scenes/quayPool.js`). Each
   berth along a harbour's shore stands a quay sounded for the Carrack: a plank deck on piles, a railed jetty to the
   bank. The world's harbour book (`src/systems/naval/harbourBook.js`) keeps the harbours. A harbour town whose own shore
-  gives no berth is sounded out further; berths stand only where a ship can, never inside walls. A town that gave no
-  harbour is asked again every 10 s. It is sounded again only if something that sounding read has changed: the ground
-  built under it, its footprint, the ships' builds or its town's keep (`groundHeld`). A town with a harbour keeps
-  nothing of what its sounding read.
+  gives no berth is sounded out further; berths stand only where a ship can, never inside walls. No ship, quay or
+  jetty stands on what its town keeps: its walls and piers, a port's places on its shore and in its harbour hamlet
+  across its pixel's edge, and a shipyard's ways (`src/systems/naval/harbourKeep.js`). A jetty is checked all the way to the land, as long as it is drawn.
+- **A harbour asked again.** A town that gave no harbour is asked again every 10 s, and sounded again only if what
+  that sounding read has changed: the ground built under it, its footprint, the ships' builds or its town's keep
+  (`groundHeld`). A town with a harbour keeps none of it.
 - **Docking.** At the helm with sails struck, no oar pulling, slow and with no hostile ship near, a ship within 25 m of
   a free berth's place and lined up with it is warped in by her hands and made fast: "Made fast at Sentinel's quay." The
   Fleet records it. A sail set or an oar pulled casts her off.

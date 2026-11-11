@@ -44,6 +44,7 @@ import { TamrielWatersBake } from '../tamrielWatersBake.js'; // TAMRIEL-DEEP
 import { groundWoods, dropGroundCache } from '../tamriel/tamrielGround.js';
 import { setTamrielTrace } from '../tamriel/tamrielLand.js';
 import { setTamrielFit } from '../tamriel/tamrielFrame.js';
+import { gen2Install } from '../gen2/gen2Ground.js'; // The published regions
 
 let bake = null; // this thread's DeepWatersBake, once built
 let reader = null; // TAMRIEL-DEEP: the WOODS reader it was built over, the continent's ground composed on it
@@ -63,6 +64,7 @@ async function handle(m) {
     }
     setTamrielTrace(m.trace ?? null);
     setTamrielFit(m.fit ?? null);
+    gen2Install(m.wg2 ?? [], m.fit ?? null); // The published regions with the trace
     dropGroundCache();
     return bake.setTamriel?.(m.trace ? new TamrielWatersBake({ woods: groundWoods(reader), bay: bake.bay }) : null);
   }

@@ -211,8 +211,8 @@
   {
     "name": "IC-GRAND-skyline-solid",
     "file": "src/world/capitalModels.js",
-    "old": "climateFree: true, solid: false });",
-    "new": "climateFree: true, solid: true });",
+    "old": "climateFree: false, solid: false });",
+    "new": "climateFree: false, solid: true });",
     "tests": [
       "test/world/icgrand_lod.test.js"
     ]
@@ -256,8 +256,8 @@
   {
     "name": "IC-GRAND-far-slice-yards",
     "file": "src/scenes/pixelBuild.js",
-    "old": "const yardTown = !farView && isYardTown(dfLocation)",
-    "new": "const yardTown = isYardTown(dfLocation)",
+    "old": "      const yardTown = !farView && isYardTown(dfLocation), portTown = !farView && isPortTown(dfLocation, portOnSea(dfLocation));",
+    "new": "      const yardTown = isYardTown(dfLocation), portTown = !farView && isPortTown(dfLocation, portOnSea(dfLocation));",
     "tests": [
       "test/world/icgrand_lod.test.js"
     ]
@@ -724,8 +724,8 @@
   {
     "name": "IC-GRAND-prebuild-blocks-in-one-task",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (capitalViewOf(dfLocation)) for (const name of dfLocation.exterior.exteriorData.blockNames) { blocks.getBlockByName(name); await breather.breathe(); }\n",
-    "new": "",
+    "old": "    if (capitalViewOf(dfLocation) || dfLocation?.settle2) for (const name of dfLocation.exterior.exteriorData.blockNames) { blocks.getBlockByName(name); await breather.breathe(); }   // A World 2.0 town's made a breath at a time too\n    if (groundLocation) locationRect = setLocationTiles(groundLocation, maps, blocks, seedTilemap);",
+    "new": "    if (groundLocation) locationRect = setLocationTiles(groundLocation, maps, blocks, seedTilemap);",
     "tests": [
       "test/world/icgrand_prebuild.test.js"
     ]

@@ -6,7 +6,7 @@
 // Beautiful Villages' temple designs leave it out - 1,855 temples, some 60% of the world's, laid by the mod - while
 // keeping every other service of the temple. Their rooms are the author's own (Kynareth's 277 models over two storeys
 // against Daggerfall's 9), so Daggerfall's spot means nothing in them: each row stands Daggerfall's own summoner of the
-// temple's deity at a floor spot MEASURED over the player's data (tools/templeSummoners.mjs, ARCH3D's geometry) - the
+// temple's deity at a floor spot MEASURED over the player's data (ARCH3D's geometry) - the
 // walk's nearest clear floor to the temple's priest on the priest's floor, 1.5 m off every person, quest marker and
 // entrance of the room, and taking no click meant for another (AUDIT QA2: at the 1.5 m bound beside the priest it took
 // 5-24% of the clicks aimed at the temple's questor).
@@ -33,7 +33,7 @@ export const SUMMONER_FACTIONS = Object.freeze(
 
 const row = (block, record, deity, person) =>
   Object.freeze({ vendor: TEMPLE_SUMMONER_VENDOR, block, record, deity, person: Object.freeze(person) });
-/** The measured rows (tools/templeSummoners.mjs --check holds them to the measurement): the block, the temple's record,
+/** The measured rows: the block, the temple's record,
  *  its deity (the building's faction) and the person - Daggerfall's summoner of that deity, at the measured spot. */
 export const CURATED_TEMPLE_SUMMONERS = Object.freeze([
   row('TEMPASA0.RMB', 24, 21, {

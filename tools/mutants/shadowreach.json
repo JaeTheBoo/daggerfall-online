@@ -38,8 +38,8 @@
   {
     "name": "record-is-a-draw",
     "file": "src/render/renderer.js",
-    "old": "  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (this._casting && mesh?.vao) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1)); }",
-    "new": "  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (this._casting && mesh?.vao) this.drawMesh(mesh, modelMatrix, texRemap); }",
+    "old": "  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (mesh?.lodFar) mesh = this._lodOf(mesh, modelMatrix); if (this._casting && mesh?.vao) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1)); }",
+    "new": "  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (mesh?.lodFar) mesh = this._lodOf(mesh, modelMatrix); if (this._casting && mesh?.vao) this.drawMesh(mesh, modelMatrix, texRemap); }",
     "tests": [
       "test/render/shadowreach.test.js"
     ]

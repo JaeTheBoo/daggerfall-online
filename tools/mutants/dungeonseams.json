@@ -2,8 +2,8 @@
   {
     "name": "DUNGEON-SEAMS-the-pipeline-draws-the-raw-mesh",
     "file": "src/scenes/dataPipeline.js",
-    "old": "    const dfMesh = patchSeams(modelIdNum, arch.getMesh(index));",
-    "new": "    const dfMesh = arch.getMesh(index);",
+    "old": "    const dfMesh = gateFloorless(modelIdNum, patchSeams(modelIdNum, arch.getMesh(index)));",
+    "new": "    const dfMesh = gateFloorless(modelIdNum, arch.getMesh(index));",
     "tests": [
       "test/world/dungeonseams.test.js"
     ]

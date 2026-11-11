@@ -29,8 +29,9 @@
   {
     "name": "BANKFLUSH-ground-by-the-sheet",
     "file": "src/world/water/waterBed.js",
-    "old": "  const ground = carveBed(grid.positions, grid.normals, fields.carve, gx, gz); // BANK-FLUSH: the ground by the carve, the sheet by the bed",
-    "new": "  const ground = carveBed(grid.positions, grid.normals, fields.depths, gx, gz); // BANK-FLUSH: the ground by the carve, the sheet by the bed",
+    "old": "      if (fields.carve[i] > 0) moved[i] = Math.max(0, grid.positions[i * 3 + 1] - (level[i] - fields.carve[i]));",
+    "new": "      if (fields.depths[i] > 0) moved[i] = Math.max(0, grid.positions[i * 3 + 1] - (level[i] - fields.depths[i]));",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the ground carved under the level by the carve.",
     "tests": [
       "test/world/water/bankflush.test.js"
     ]
@@ -38,8 +39,9 @@
   {
     "name": "BANKFLUSH-sheet-by-the-carve",
     "file": "src/world/water/waterBed.js",
-    "old": "    sheetDepths: sheetDepthsOf(fields.depths, gx, gz),",
-    "new": "    sheetDepths: sheetDepthsOf(fields.carve, gx, gz),",
+    "old": "    bedDepths: fields?.depths ?? null,",
+    "new": "    bedDepths: fields?.carve ?? null,",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the sheet's shading never under the bed's own depths.",
     "tests": [
       "test/world/water/bankflush.test.js"
     ]
@@ -47,8 +49,9 @@
   {
     "name": "BANKFLUSH-swell-on-the-shelf",
     "file": "src/render/waterSurface.js",
-    "old": "  float grow = uOpen == 1 ? 1.0 : (aDepth < 0.0 ? 0.0 : smoothstep(${SHELF_SHEET_DEPTH.toFixed(3)}, ${(SHELF_SHEET_DEPTH + SWELL_DEPTH).toFixed(3)}, aDepth));",
-    "new": "  float grow = uOpen == 1 ? 1.0 : (aDepth < 0.0 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(2)}, aDepth));",
+    "old": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "new": "  float heave = uOpen == 1 ? 0.0 : smoothstep(-1.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the shelf stands at the level: no swell over it.",
     "tests": [
       "test/world/water/bankflush.test.js"
     ]

@@ -29,13 +29,13 @@ test('OVH1: three panels, Texture, Sound and UI in that order; Texture stood EMP
   const [tex, snd, ui] = OVERHAUL_PANELS;
   assert.deepEqual(tex.options.map((o) => o.name), ['Classic', 'Vanilla Enhanced'], 'VE3: the first texture pack, beside Daggerfall\'s own');
   assert.equal(currentOption(tex), tex.options[1], 'a fresh shelf: Vanilla Enhanced - the shipped Base is on by default (AUDIT VE; PIN MOVED: it read Classic while VE4 shipped it off)');
-  // VE4: it ships (Port-Doctrine's one exception) - nothing to attach, its author and version off the shipped Base
-  assert.equal(tex.options[1].by, 'carademono, version 3.4.7');
+  // VE4: it ships - nothing to attach. PIN MOVED (OWN-WORK4): our own work, built from the player's records
+  assert.equal(tex.options[1].by, 'DFO Online');
   assert.equal(tex.options[1].vendor, 'vanilla-enhanced', 'the credits find the pack through its look');
   assert.equal('needsFiles' in tex.options[1], false, 'VE3\'s file pick is gone with the attach');
   assert.deepEqual(snd.options.map((o) => o.id), ['classic', 'enhanced']);
   assert.deepEqual(ui.options.map((o) => o.name), ['Classic', 'Enhanced Plus', 'GrimoireUI', 'DFO Grimoire'], 'PIN MOVED (GRIM1): DFO Grimoire, the enhanced skin in GrimoireUI\'s dress, the fourth');
-  assert.match(ui.options[2].by, /LordSquacquerone, version 1\.2/, 'the pack wears its author and version');
+  assert.equal(ui.options[2].by, 'Version 1.2', 'the pack wears its version (CREDITS-OUT: no author)');
 });
 
 test('OVH1: a Sound look reads and writes the SAME Features rows its tiles do - Classic turns both off, Enhanced both on, and a mix made on Features reads Custom, never a look (mutants: the preset writing one row; Custom read as a look)', () => {
@@ -98,7 +98,7 @@ test('OVH2: the pack is worn only over the classic skin, never under a probe\'s 
 test('OVH2: the pack\'s index is the vendored listing, and every file it names ships under public/art/grimoire-ui/ - IMG by name, BUTTONS.RCI by record with the case folded as DFU\'s Windows lookup does, the save window\'s textures by DFU\'s camelCase name, the two SDF faces by their FNT (mutants: the case fold dropped; a listed file missing)', () => {
   const g = UI_PACKS.grimoire;
   assert.equal(g.files.length, manifest.Files.length);
-  assert.equal(g.author, 'LordSquacquerone');
+  assert.ok(!('author' in g) && !('source' in g), 'the pack record names no author and no download page');
   const idx = packIndex(g);
   assert.equal(idx.img.size, 93);
   assert.equal(idx.cifRci.size, 38, 'BUTTONS.RCI 0-37');

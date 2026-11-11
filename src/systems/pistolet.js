@@ -93,10 +93,10 @@ export function createPistolet({ material = 4, condition = null } = {}) {
 
 // ── THE PICTURES ─────────────────────────────────────────────────────
 //
-// ONE PICTURE PER JOB, as the Thunderlock's since THUNDERLOCK-ART: the doll layer carries the fist's gap, the list
-// shows the whole gun. The owner's 24x17 sprite IS the list's picture; tools/pistoletArt.mjs cuts each hand's doll
-// layer from it - each tilted barrel-down, the right hand's flipped to point toward the left's - and gilds all three
-// for the Sunken Sovereign (systems/gilded.js).
+// ONE PICTURE PER JOB, as the Thunderlock's: the doll layer carries the fist's gap, the list shows the whole gun. Each
+// is the forge's render of its model (tools/sprite-forge/gunpics.py): each hand's doll layer hung barrel-down as the
+// owner hung it, the list's whole on a shallow rise, and each again in gold leaf for the Sunken Sovereign
+// (systems/gilded.js).
 //
 // TWO HANDS ON THE DOLL. A classic Either-hand weapon carries two doll records - TEXTURE.234's base for the left hand and
 // +1 for the right (ui/paperDoll.js: "an Either-hand weapon worn RIGHT uses the +1 record") - because a pair puts one in
@@ -109,7 +109,10 @@ export function createPistolet({ material = 4, condition = null } = {}) {
  * The right hand's (the picture's left) points down at 60 degrees toward the other gun, 2 px below the measured fist:
  * the owner's pick, as the right fist is not the left's mirror. The owner names hands as the picture shows them.
  */
-export const PISTOLET_DOLL_GRIP = Object.freeze({ right: Object.freeze({ x: 8.78, y: 9.67 }), left: Object.freeze({ x: 26.36, y: 12.61 }) });
+export const PISTOLET_DOLL_GRIP = Object.freeze({
+  right: Object.freeze({ x: 9.16, y: 3.9 }),
+  left: Object.freeze({ x: 28.11, y: 6.85 }),
+});
 // The Pistolet's own names: two modules declaring one name fails the one-home gate (audit24_onehome).
 export const PISTOLET_PAPERDOLL_OFFSET = Object.freeze({
   right: dollOffset({ x: DOLL_FISTS.right.x, y: DOLL_FISTS.right.y + 2 }, PISTOLET_DOLL_GRIP.right),
@@ -134,7 +137,7 @@ export const PISTOLET_ICON_FILES = Object.freeze([
     offset: PISTOLET_PAPERDOLL_OFFSET.right,
     look: true,
   },
-  { archive: PISTOLET_ARCHIVE, record: PISTOLET_ART_RECORDS.icon, frame: 0, file: 'pistolet-icon.png' },
+  { archive: PISTOLET_ARCHIVE, record: PISTOLET_ART_RECORDS.icon, frame: 0, file: 'pistolet-list.png' },
   {
     archive: PISTOLET_ARCHIVE,
     record: PISTOLET_ART_RECORDS.gildedDoll,
@@ -143,7 +146,7 @@ export const PISTOLET_ICON_FILES = Object.freeze([
     offset: PISTOLET_PAPERDOLL_OFFSET.right,
     look: true,
   },
-  { archive: PISTOLET_ARCHIVE, record: PISTOLET_ART_RECORDS.gildedIcon, frame: 0, file: 'pistolet-icon-gilded.png' },
+  { archive: PISTOLET_ARCHIVE, record: PISTOLET_ART_RECORDS.gildedIcon, frame: 0, file: 'pistolet-list-gilded.png' },
   {
     archive: PISTOLET_ARCHIVE,
     record: PISTOLET_ART_RECORDS.dollLeft,

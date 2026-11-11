@@ -171,7 +171,7 @@ async function run(label, opts) {
   );
   check(
     `${label}: the outdoors read Dynamic Skies by default, wearing both labels`,
-    pane.sky === 'Dynamic Skies' && pane.labels.join('+') === 'Enhanced+Mod Authored',
+    pane.sky === 'Dynamic Skies' && pane.labels.join('+') === 'Enhanced+Expanded',
     JSON.stringify(pane),
   );
   if (label === 'phone')

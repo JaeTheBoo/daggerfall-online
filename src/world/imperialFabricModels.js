@@ -310,8 +310,17 @@ export function buildPlot(mb, p, party = 0, stairs = []) {
           [q[0], q[1]],
           [q[2], q[3]],
         ];
-  const R0 = mid(g0[0], g0[1]),
+  let R0 = mid(g0[0], g0[1]),
     R1 = mid(g1[0], g1[1]);
+  // a hip (`p.hip`): the ridge drawn in from each end by half that end's width, so the ends slope as the sides do (a
+  // square's a point); its ends then roof triangles, no gables
+  if (p.hip) {
+    const run = Math.hypot(R1[0] - R0[0], R1[1] - R0[1]) || 1,
+      inset = Math.min(Math.hypot(g0[1][0] - g0[0][0], g0[1][1] - g0[0][1]) / 2, run / 2),
+      toward = [(R1[0] - R0[0]) / run, (R1[1] - R0[1]) / run];
+    R0 = [R0[0] + toward[0] * inset, R0[1] + toward[1] * inset];
+    R1 = [R1[0] - toward[0] * inset, R1[1] - toward[1] * inset];
+  }
   for (const [a, b] of [s0, s1]) {
     // a slope from its eave a-b up to the ridge (the ridge's end over b first: R1 lies beside b for s0, R0 beside b for s1)
     const [rb, ra] =
@@ -336,7 +345,31 @@ export function buildPlot(mb, p, party = 0, stairs = []) {
       ],
     ); // BLD: the slates' top row at the ridge
   }
-  for (const [a, b] of [g0, g1]) gable(mb, wallT, a, b, p.h, mid(a, b), p.ridge, outwardOf(q, q.indexOf(a)));
+  if (!p.hip) {
+    for (const [a, b] of [g0, g1]) gable(mb, wallT, a, b, p.h, mid(a, b), p.ridge, outwardOf(q, q.indexOf(a)));
+    return;
+  }
+  for (const [[a, b], apex] of /** @type {Array<[number[][], number[]]>} */ ([
+    [g0, R0],
+    [g1, R1],
+  ])) {
+    const n = outwardOf(q, q.indexOf(a)),
+      rise = p.ridge - p.h,
+      flatRun = Math.hypot(apex[0] - (a[0] + b[0]) / 2, apex[1] - (a[1] + b[1]) / 2);
+    const slope = [n[0] * rise, flatRun, n[1] * rise],
+      slopeLen = Math.hypot(...slope) || 1,
+      along = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    mb.tri(
+      roofT,
+      W(a[0], p.h, a[1]),
+      W(b[0], p.h, b[1]),
+      W(apex[0], p.ridge, apex[1]),
+      WN(slope[0] / slopeLen, slope[1] / slopeLen, slope[2] / slopeLen),
+      [0, 0],
+      [along / PIC, 0],
+      [along / (2 * PIC), -Math.hypot(flatRun, rise) / PIC],
+    );
+  }
 }
 /** BLD: THE FLOORS A BALCONY STANDS ON - a floor line of the wall's storeys (counted from the eave down; the heights are
  *  half storeys, world/imperialFabric.js) at a second storey's floor: 4.8 m where the eave stands an odd half storey up

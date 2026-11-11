@@ -1,11 +1,11 @@
 // RRI1 - the install: what RoleplayRealismItemsMod.Awake/InitMod does
 // that the port must do once at boot - the template rows and patches
 // (ItemHelper.LoadItemTemplates merges the mod's ItemTemplates.json the
-// moment the mod is loaded, before any module is read), and the mod's
-// art on the texture-replacement door (in DFU the PNGs are loose files
-// in the mod's Textures folder, found by GetItemImage through the
-// item's dye; here they ship under public/art/roleplay-realism-items/,
-// as Diverse Weapons' icons do, lazy and gated on the mod's switch).
+// moment the mod is loaded, before any module is read), and the items'
+// pictures on the texture-replacement door (in DFU the release's PNGs
+// are loose files found by GetItemImage through the item's dye; here,
+// OWN-WORK4, our own pictures are built at runtime by rriArt.js, lazy
+// and gated on the mod's switch).
 //
 // A separate module from the law (systems/roleplayRealismItems/rriItems.js) so the law stays
 // a leaf: this one imports the template registry that the registry's
@@ -14,7 +14,8 @@ import { registerCustomTemplates, registerTemplateOverrides } from '../item/item
 import { addVendorTextures, vendorTextureCount } from '../textureReplacement.js';
 import { registerCustomArmorValue } from '../armorMaterials.js';
 import { registerSwingSound, SOUND } from '../soundClips.js';
-import { APP_ROOT } from '../appRoot.js';
+import { classicArt } from '../classicArt.js';
+import { rriOwnPicture } from './rriArt.js';
 import { RRI_TEMPLATES, RRI_TEMPLATE_PATCHES, RRI_CLASSES, customItemClass, rriEnabled, rriModule, rriSpriteEntries } from './rriItems.js';
 // RRI2: the nine modules' delegates and overrides - each checks its own
 // switch at the call, so a pane toggle takes effect at the next roll
@@ -28,18 +29,14 @@ import { registerMeleeWeaponAnimTime } from '../../characters/weaponStates.js';
 import { BANDAGE_TEMPLATE, rriWeaponMinDamage, rriWeaponMaxDamage } from './rriRealism.js';
 import { useBandage, assignSkillEquipment, assignSkillSpellbook, rriAnimTimeOverride } from './rriKits.js';
 
-/** The shipped sprite's URL - `<root>/art/roleplay-realism-items/<name>.png`. */
-export const rriSpriteUrl = (name, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
-  new URL(`art/roleplay-realism-items/${encodeURIComponent(name)}.png`, root).href;
-
 let _installed = false;
-/** Once: the fourteen rows, the twenty patches (while the mod is on at
+/** Once: the fourteen rows, the seven patches (while the mod is on at
  *  boot - a patch changes what a minted item weighs and costs, so like
  *  DFU's merge it is read at load, not per frame), and the 280
- *  sprites as lazy, gated vendor entries. `fetchBytes(name)` is the
- *  test seam. Returns how many sprites were registered (0 when already
- *  installed). */
-export function installRoleplayRealismItems({ fetchBytes = null, enabledAtBoot = rriEnabled() } = {}) {
+ *  pictures as lazy, gated vendor entries, each one ours, built at its
+ *  first draw. `art` (the classic reader) is the test seam. Returns
+ *  how many pictures were registered (0 when already installed). */
+export function installRoleplayRealismItems({ art = null, enabledAtBoot = rriEnabled() } = {}) {
   if (_installed && vendorTextureCount() > 0) return 0;
   _installed = true;
   registerCustomTemplates(RRI_TEMPLATES);
@@ -48,14 +45,13 @@ export function installRoleplayRealismItems({ fetchBytes = null, enabledAtBoot =
   registerCustomArmorValue((item) => { const cls = customItemClass(item?.templateIndex); return cls?.materialArmorValue ? cls.materialArmorValue(item) : null; });
   for (const cls of Object.values(RRI_CLASSES)) if (cls.swingSound) registerSwingSound(cls.index, SOUND[cls.swingSound]);
   installRoleplayRealismModules();
-  const load = fetchBytes ?? (async (name) => { const r = await fetch(rriSpriteUrl(name)); if (!r.ok) throw new Error(`${name}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); });
   return addVendorTextures(rriSpriteEntries().map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, dye: e.dye, map: e.map, fileName: e.name,
     // the archives 513-526 exist only as this art (no TEXTURE.513): the
     // stand-in kind (SURV-TENT); the <rect> beside a sprite is where
     // the paper doll puts it, in the doll's own space
     standIn: true, lazy: true, offset: e.rect ? { x: e.rect.x, y: e.rect.y, paperdoll: true } : null,
-    load, gate: rriEnabled,
+    build: () => rriOwnPicture(e.name, art ?? classicArt()), selfBuilt: true, gate: rriEnabled,
   })));
 }
 

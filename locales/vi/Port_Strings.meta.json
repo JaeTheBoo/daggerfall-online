@@ -149,6 +149,11 @@
   "tr": "791a3019f326",
   "by": "claude-in-session"
  },
+ "biography.homeProvince.summerset": {
+  "en": "6c6aceebf0b0",
+  "tr": "2960de5e91e8",
+  "by": "claude-in-session"
+ },
  "body.beast.feet": {
   "en": "0dd8f94fcd11",
   "tr": "ffd476211c37",
@@ -947,16 +952,6 @@
  "combat.leadRightHand": {
   "en": "40a5921dea29",
   "tr": "1282c0741433",
-  "by": "claude-in-session"
- },
- "credits.mudex.terms": {
-  "en": "e2ad3a44cdad",
-  "tr": "c1e2a779e62e",
-  "by": "claude-in-session"
- },
- "credits.mudex.what": {
-  "en": "dab7ae5a1402",
-  "tr": "d307df468afb",
   "by": "claude-in-session"
  },
  "decor.bar.keys.nudge": {
@@ -1819,6 +1814,66 @@
   "tr": "3ab972a05b78",
   "by": "claude-in-session"
  },
+ "harbour.fisher": {
+  "en": "0d57bd5497ca",
+  "tr": "0384556efb41",
+  "by": "claude-in-session"
+ },
+ "harbour.fisher.info": {
+  "en": "9ca58ea759c8",
+  "tr": "e1613a2451fa",
+  "by": "claude-in-session"
+ },
+ "harbour.fisher.line": {
+  "en": "a482aa60095b",
+  "tr": "3106d5c9f3fa",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger": {
+  "en": "17c91a5dc28a",
+  "tr": "734f3514d4fd",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger.info": {
+  "en": "258006e873f7",
+  "tr": "8db36f130f02",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger.line": {
+  "en": "1c1717714724",
+  "tr": "eca12f02765e",
+  "by": "claude-in-session"
+ },
+ "harbour.name": {
+  "en": "04656ff33070",
+  "tr": "00b4bc67bc09",
+  "by": "claude-in-session"
+ },
+ "harbour.nameless": {
+  "en": "4b4a856fe501",
+  "tr": "c5b66bff8b3d",
+  "by": "claude-in-session"
+ },
+ "harbour.porter": {
+  "en": "8a48b54cc817",
+  "tr": "c6e8c79197ba",
+  "by": "claude-in-session"
+ },
+ "harbour.porter.info": {
+  "en": "d1634db3e2ff",
+  "tr": "dd5b828d643b",
+  "by": "claude-in-session"
+ },
+ "harbour.porter.line": {
+  "en": "31738570cd3d",
+  "tr": "f77cfa2731f7",
+  "by": "claude-in-session"
+ },
+ "harbour.steal": {
+  "en": "7967402727db",
+  "tr": "2459081075dd",
+  "by": "claude-in-session"
+ },
  "helm.heavy": {
   "en": "1909b8911a74",
   "tr": "e2048b85b144",
@@ -1872,6 +1927,36 @@
  "home.mute.undone": {
   "en": "5b03bedff4c8",
   "tr": "34425fc03611",
+  "by": "claude-in-session"
+ },
+ "home.packGone": {
+  "en": "d40445873930",
+  "tr": "a78ec27e2722",
+  "by": "claude-in-session"
+ },
+ "home.packGone.line": {
+  "en": "17041f26b24f",
+  "tr": "914a6039c195",
+  "by": "claude-in-session"
+ },
+ "home.packGone.note": {
+  "en": "6db99f5ec317",
+  "tr": "20c9f449e9e7",
+  "by": "claude-in-session"
+ },
+ "home.packSold.line": {
+  "en": "14feeb7a5c6b",
+  "tr": "09d6555938d5",
+  "by": "claude-in-session"
+ },
+ "home.packSold.note": {
+  "en": "89b22b02a788",
+  "tr": "0d28c5c6160d",
+  "by": "claude-in-session"
+ },
+ "home.packSold.town": {
+  "en": "6fcfff19a4f6",
+  "tr": "e3f3609957a5",
   "by": "claude-in-session"
  },
  "horse.touch.bondGrows": {
@@ -3204,6 +3289,36 @@
   "tr": "4baa9f07cc0b",
   "by": "claude-in-session"
  },
+ "market.goods.each": {
+  "en": "b390c8e65eb8",
+  "tr": "e1a0c7f7aa73",
+  "by": "claude-in-session"
+ },
+ "market.list.goldEach": {
+  "en": "0fdf585befc7",
+  "tr": "ee7fa0f812d0",
+  "by": "claude-in-session"
+ },
+ "market.sift.affixLabel": {
+  "en": "350f105edaf7",
+  "tr": "baa2d1b9c5c4",
+  "by": "claude-in-session"
+ },
+ "market.sift.affixMin": {
+  "en": "2233bfd2f569",
+  "tr": "b76e5208927b",
+  "by": "claude-in-session"
+ },
+ "market.sift.affixMinWord": {
+  "en": "b4e380389a77",
+  "tr": "c873b002a117",
+  "by": "claude-in-session"
+ },
+ "market.sift.anyAffix": {
+  "en": "07e9e7d6e09f",
+  "tr": "6de4fdee6df6",
+  "by": "claude-in-session"
+ },
  "mentor.ended": {
   "en": "f1e2a03439db",
   "tr": "dc7b7b09b2e4",
@@ -3340,28 +3455,48 @@
   "by": "claude-in-session"
  },
  "menu.intro.narration1": {
-  "en": "6cdda13c60fe",
-  "tr": "5b44a8784781",
+  "en": "ba3fc640a7e7",
+  "tr": "991db22ef11c",
   "by": "claude-in-session"
  },
  "menu.intro.narration2": {
-  "en": "a73d722e6148",
-  "tr": "0d9f786911cf",
+  "en": "6a92dfe80c3c",
+  "tr": "920c8099f27c",
   "by": "claude-in-session"
  },
  "menu.intro.narration3": {
-  "en": "b0db5c7d2264",
-  "tr": "23382e5767bb",
+  "en": "da98365bee66",
+  "tr": "8c4d2e2a4469",
   "by": "claude-in-session"
  },
  "menu.intro.narration4": {
-  "en": "02e54d9b7bf2",
-  "tr": "0d6bd0f6e96e",
+  "en": "c549ee455225",
+  "tr": "5e0d889ffae6",
   "by": "claude-in-session"
  },
  "menu.intro.narration5": {
-  "en": "bb1aec630851",
-  "tr": "daa07001e094",
+  "en": "7ce927d41597",
+  "tr": "e7ac291e3385",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration6": {
+  "en": "6fd83a37eea0",
+  "tr": "4eed9fd08867",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration7": {
+  "en": "46694b55349b",
+  "tr": "6960800f1f64",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration8": {
+  "en": "cf1e02540b99",
+  "tr": "88779b7686ef",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration9": {
+  "en": "8be6ff50f0b8",
+  "tr": "4c42426c64f9",
   "by": "claude-in-session"
  },
  "menu.rail.about": {
@@ -3550,8 +3685,8 @@
   "by": "claude-in-session"
  },
  "mods.meanerMonsters.Enabled.description": {
-  "en": "0d3ed4997fe8",
-  "tr": "4265b4ddb7ce",
+  "en": "35bdbe812fb9",
+  "tr": "5195a53b871b",
   "by": "claude-in-session"
  },
  "naval.fleet.openSeaAway": {
@@ -4969,6 +5104,11 @@
   "tr": "3952da433711",
   "by": "claude-in-session"
  },
+ "rvn.errand.place.sumurset": {
+  "en": "1c47c1055626",
+  "tr": "2960de5e91e8",
+  "by": "claude-in-session"
+ },
  "saddle.hello.key": {
   "en": "030a9c848901",
   "tr": "6cdabaccac1e",
@@ -5215,8 +5355,8 @@
   "by": "claude-in-session"
  },
  "settings.pack.none": {
-  "en": "3b1af7494957",
-  "tr": "685cffc00b21",
+  "en": "8ecf698e22bf",
+  "tr": "bef4da369277",
   "by": "claude-in-session"
  },
  "settings.pack.remove": {
@@ -5317,6 +5457,11 @@
  "staffEvent.spoils": {
   "en": "5de07de102b8",
   "tr": "8513e2541c71",
+  "by": "claude-in-session"
+ },
+ "start.Sumurset.title": {
+  "en": "1c47c1055626",
+  "tr": "2960de5e91e8",
   "by": "claude-in-session"
  },
  "stats.attributes": {
@@ -6130,8 +6275,8 @@
   "by": "claude-in-session"
  },
  "travel.nav.gatesShut": {
-  "en": "fd358facc6db",
-  "tr": "30d8b2326acc",
+  "en": "17f9bab0aa7c",
+  "tr": "504fa08642e7",
   "by": "claude-in-session"
  },
  "travelView.planning": {
@@ -6172,6 +6317,11 @@
  "tutorials.wildZone.body2": {
   "en": "87989055cf87",
   "tr": "477df9661356",
+  "by": "claude-in-session"
+ },
+ "vendor.buy.units": {
+  "en": "b57ba0798735",
+  "tr": "bdd4c6e836f2",
   "by": "claude-in-session"
  },
  "wagon.upkeep.boons.failing": {

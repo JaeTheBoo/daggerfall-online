@@ -1,0 +1,56 @@
+[
+  {
+    "name": "OG-a-field-unanswered",
+    "file": "tools/lib/onlineGround.mjs",
+    "old": "  jungle: 'composed',\n",
+    "new": "",
+    "tests": [
+      "test/tooling/onlineground.test.js"
+    ]
+  },
+  {
+    "name": "OG-meets-uncomposed",
+    "file": "tools/lib/onlineGround.mjs",
+    "old": "      about: meets.about(px, py, meetsTown(loc) ? (rect?.shape ?? null) : null) ?? null,\n",
+    "new": "",
+    "tests": [
+      "test/tooling/onlineground.test.js"
+    ]
+  },
+  {
+    "name": "OG-rivers-off",
+    "file": "tools/lib/onlineGround.mjs",
+    "old": "      const switches = { smooth: room.SmoothRoads !== false, water: !!room.Enabled && !!room.RiversAndStreams };",
+    "new": "      const switches = { smooth: room.SmoothRoads !== false, water: false };",
+    "tests": [
+      "test/tooling/onlineground.test.js"
+    ]
+  },
+  {
+    "name": "OG-climates-undilated",
+    "file": "tools/lib/onlineGround.mjs",
+    "old": "      dilateCoastalClimate(maps, 2);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/onlineground.test.js"
+    ]
+  },
+  {
+    "name": "OG-revise-archive-roads",
+    "file": "tools/settlementRevise.mjs",
+    "old": "import { loadOnlineGround } from './lib/onlineGround.mjs';\nimport {",
+    "new": "import { loadOnlineGround } from './lib/onlineGround.mjs';\nimport { buildRoadsFromArchives } from '../src/world/roadsProducer.js';\nimport {",
+    "tests": [
+      "test/tooling/onlineground.test.js"
+    ]
+  },
+  {
+    "name": "OG-revise-row-own-ground",
+    "file": "tools/settlementRevise.mjs",
+    "old": "    const g = await ground.ground(null, px, py);",
+    "new": "    const g = { settlement: null };",
+    "tests": [
+      "test/tooling/onlineground.test.js"
+    ]
+  }
+]

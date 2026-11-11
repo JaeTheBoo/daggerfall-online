@@ -85,7 +85,7 @@ export const isNudeFlat = (archive, record) => Object.hasOwn(NUDE_FLAT_STAND_INS
  *  `who`, a placed person's record, draws them in the forge's own art
  *  where the studio holds their look (forgePeopleIds.js), always clothed. */
 export function drawnFlat(archive, record, show = null, who = null) {
-  const s = NUDE_FLAT_STAND_INS[`${archive}_${record}`];
-  const [a, r] = s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];
-  return forgedPerson(who, archive, record) ?? [a, r];
+  const standIn = NUDE_FLAT_STAND_INS[`${archive}_${record}`];
+  const [drawnArchive, drawnRecord] = standIn && !(show ?? showNudity()) ? [standIn[0], standIn[1]] : [archive, record];
+  return forgedPerson(who, archive, record) ?? [drawnArchive, drawnRecord];
 }

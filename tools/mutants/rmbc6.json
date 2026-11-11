@@ -1,0 +1,1099 @@
+[
+  {
+    "name": "RMBC6-types-short",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "export const GROWTH_TYPES = Object.freeze([0, 1, 2]);",
+    "new": "export const GROWTH_TYPES = Object.freeze([0, 1]);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-capital-grows",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "(type) || location?.capital || isSettlementPlaceId(",
+    "new": "(type) || isSettlementPlaceId(",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-core-gives",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const give = (cell) => (cell.core ? 0 : cell.raised ? 4 : 1);",
+    "new": "  const give = (cell) => (cell.core ? 1 : cell.raised ? 4 : 1);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-datum-mean",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const datum = core ? cm(core.y) : kept.length ? cm(kept.reduce((sum, cell) => sum + cell.natural, 0) / kept.length) : 0;",
+    "new": "  const datum = false ? cm(core.y) : kept.length ? cm(kept.reduce((sum, cell) => sum + cell.natural, 0) / kept.length) : 0;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-gate-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  if (laidOut.core) gates.unshift({ id: 'gate-core', pad: 'plaza', at: /** @type {Pt} */ ([cm(laidOut.core.centre[0]), cm(laidOut.core.centre[1])]) });   // The outskirts' way in is their town",
+    "new": "  if (false) gates.unshift({ id: 'gate-core', pad: 'plaza', at: /** @type {Pt} */ ([cm(laidOut.core.centre[0]), cm(laidOut.core.centre[1])]) });   // The outskirts' way in is their town",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-well-in-core",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  const centre = archetype.centreFeature === 'none' ? null : tree ? tree.centre : cells.has('plaza') ? centreSpot(archetype.centreFeature, frame, laidOut, uStart + 0.3, Math.min(inner * 0.7, inner - 2)) : ring ? null : rowSquare(archetype.centreFeature, frame, laidOut, features, proposed, uStart + uSpan / 2, new Map(plots.map((plot) => [plot.id, plot])));",
+    "new": "  const centre = false ? null : tree ? tree.centre : cells.has('plaza') ? centreSpot(archetype.centreFeature, frame, laidOut, uStart + 0.3, Math.min(inner * 0.7, inner - 2)) : ring ? null : rowSquare(archetype.centreFeature, frame, laidOut, features, proposed, uStart + uSpan / 2, new Map(plots.map((plot) => [plot.id, plot])));",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-bounds-unread",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (bounds && poly.some(([e, n]) => e < bounds.e0 || e > bounds.e1 || n < bounds.n0 || n > bounds.n1)) return true;",
+    "new": "  if (false && poly.some(([e, n]) => e < bounds.e0 || e > bounds.e1 || n < bounds.n0 || n > bounds.n1)) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-sweep-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  for (let e = west + 1.5; e < east; e += 3) for (let n = south + 1.5; n < north; n += 3) if (insideRing(poly, e, n) && env.blockedAt(e, n)) return true;",
+    "new": "  for (let e = west + 1.5; e < east; e += 3) for (let n = south + 1.5; n < north; n += 3) if (false) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-road-free",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    if (paths?.[i] || mask?.[i] || (tilemap && isOutdoorWaterTile(tilemap[i]))) return true;",
+    "new": "    if (mask?.[i] || (tilemap && isOutdoorWaterTile(tilemap[i]))) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-water-free",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    if (paths?.[i] || mask?.[i] || (tilemap && isOutdoorWaterTile(tilemap[i]))) return true;",
+    "new": "    if (paths?.[i] || mask?.[i] || false) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-camps-free",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    return camps.some((camp) => x >= camp.xMin && x < camp.xMax && y >= camp.yMin && y < camp.yMax);",
+    "new": "    return false && camps.some((camp) => x >= camp.xMin && x < camp.xMax && y >= camp.yMin && y < camp.yMax);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-keep-gone",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "      if (n < lo[1] - reach || n > hi[1] + reach || keep?.(e, n)) continue;",
+    "new": "      if (n < lo[1] - reach || n > hi[1] + reach) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-legacy-carved",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "  if (on && (on.base === 'raised' || on.legacy)) return null;   // A legacy core's ground is its town's own",
+    "new": "  if (on && on.base === 'raised') return null;   // A legacy core's ground is its town's own",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-moved-units",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    if (now !== samples[i]) { moved[i] = (now - samples[i]) * MAX_TERRAIN_HEIGHT; samples[i] = now; }",
+    "new": "    if (now !== samples[i]) { moved[i] = (now - samples[i]) * UNIT_METRES; samples[i] = now; }",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-moved-metres",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "  return height * STREAMING_TERRAIN_SCALE;",
+    "new": "  return height;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-slot-unguarded",
+    "file": "src/scenes/settlementHost.js",
+    "old": "!(slot >= 0 && slot < SETTLEMENT_SLOTS) || (held.growth",
+    "new": "(held.growth",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-run-ordinal",
+    "file": "src/scenes/settlementHost.js",
+    "old": ", run = slot;",
+    "new": ", run = 0;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-clearing-small",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "  if (!locationRect || !settlement?.growth) return locationRect;",
+    "new": "  if (!locationRect || settlement?.growth) return locationRect;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-kernel-ungrown",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths: untrailedIn ?? paths, led, tilemap, camps, wet }) : null)",
+    "new": "const settlement = hasLocation ? null",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/net/fb1017f_groundgate.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-build-unasked",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "      growth: growthJobKnown(groundLocation, px, py),",
+    "new": "      growth: null,",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-frame-unread",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "return settlementMovedAt(stood.settlement, origin, x, z, heightCell);",
+    "new": "return 0 && settlementMovedAt(stood.settlement, origin, x, z, heightCell);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-host-no-slot",
+    "file": "src/scenes/settlementHost.js",
+    "old": "      made = standSettlement(pixel, blocksFile(), slot, lines());   // its streets the lines' where the ground draws them",
+    "new": "      made = standSettlement(pixel, blocksFile(), -1, lines());   // its streets the lines' where the ground draws them",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-deep-cuts-kept",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (core) links = dropDeepCuts(cells, links, CUT_STEPS_MAX * style.terrace);   // A cell its town's height would cut too deep is not built",
+    "new": "  if (false) links = dropDeepCuts(cells, links, CUT_STEPS_MAX * style.terrace);   // A cell its town's height would cut too deep is not built",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-corner-unread",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  for (const at of [corner, TAU / 2 - corner, TAU / 2 + corner, TAU - corner]) if (at + Math.ceil((from - at) / TAU) * TAU <= to) return dhypot(half[0], half[1]);",
+    "new": "  for (const at of [corner, TAU / 2 - corner, TAU / 2 + corner, TAU - corner]) if (false) return dhypot(half[0], half[1]);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-ends-mean",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  return Math.max(rectEdge(half, from), rectEdge(half, to));",
+    "new": "  return Math.min(rectEdge(half, from), rectEdge(half, to));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-hug-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const innerOf = (/** @type {number} */ j) => (core ? coreEdge(core.half, edges[j][0], edges[j][1]) + streetWidth + rng(21, j) * 6 : inner);   // a core's hugged, set back a little or more",
+    "new": "  const innerOf = (/** @type {number} */ j) => (core ? core.half * Math.SQRT2 + streetWidth : inner);   // a core's hugged, set back a little or more",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-reach-flat",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (core) roadReach(reachOf, edges, roads, bands, rng);   // a core's outskirts reach out along its roads",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-lean-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    const lean = Math.max(0, 1 - off / (TAU / 6));",
+    "new": "    const lean = 0.5;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-road-floor",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    reachOf[j] = clampWithin(Math.round(bands * lean + (rng(15, j) - 0.45) * 1.2), off < TAU / 24 ? 1 : 0, bands);",
+    "new": "    reachOf[j] = clampWithin(Math.round(bands * lean + (rng(15, j) - 0.45) * 1.2), 0, bands);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-run-start",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    if (!hit[a] && start >= 0) { out.push((((first + (start + k - 1) / 2) % steps) * 360) / steps); start = -1; }",
+    "new": "    if (!hit[a] && start >= 0) { out.push((((first + start) % steps) * 360) / steps); start = -1; }",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-wrap-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  return road.some((bearing) => Math.abs(wrapAngle(bearing - middle)) <= half);",
+    "new": "  return road.some((bearing) => Math.abs(bearing - middle) <= half);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-road-hard",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "blockedAt: growthBlocked({ ...bars, paths: null, mask: bars.mask ?? rect.mask ?? null })",
+    "new": "blockedAt: growthBlocked({ ...bars, mask: bars.mask ?? rect.mask ?? null })",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-plot-on-road",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      if (cell.road && onRoad(cell.road, plotStartU, plotEndU, inset(frontR, 3))) continue;   // the road runs here - its plots either side",
+    "new": "   // the road runs here - its plots either side",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js",
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "ORGANIC-roads-unread",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, roadsOut(led, centre, half));",
+    "new": "Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, []);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-plot-numbered-by-kept",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    for (const [local, [splitStart, splitEnd]] of splits(draw, n, frontEndU - frontStartU, 9 + cell.k * 31 + cell.j).entries()) {   // a plot's number is its split's: one dropped renames none\n      const plotStartU = frontStartU + splitStart, plotEndU = frontStartU + splitEnd;\n      if (cell.road && onRoad(cell.road, plotStartU, plotEndU, inset(frontR, 3))) continue;   // the road runs here - its plots either side\n      const id = `${cell.id}.p${local}`;\n      const poly = [...along(frame, grids[cell.j], plotStartU, plotEndU, frontR), ...along(frame, grids[cell.j], plotStartU, plotEndU, frontR + depth).reverse()];\n      plots.push({ id, pad: cell.id, poly, street: `s${cell.k}.${cell.j}`, district: `d${cell.j}` });\n      // a chord sags inside its arc: the front wall's across the whole plot, the plot's back edge's across one grid step\n      const half = (plotEndU - plotStartU) / 2, sag = frontR * (1 - dcos(half));\n      const step = (cell.u1 - cell.u0) / Math.max(1, grids[cell.j].length - 1), backSag = (frontR + depth) * (1 - dcos(Math.min(half, step / 2)));\n      const set = 0.5 + draw(16, cell.k, cell.j, local) * 1.2;\n      const wallR = frontR + set + sag, buildingDepth = Math.min(depth - set - 0.05 - sag - backSag, choose(style.depth, 10, cell.k, cell.j, local)), backR = wallR + buildingDepth;\n      const halfGap = style.gap / 2, leftU = (radius) => plotStartU + inset(radius, halfGap), rightU = (radius) => plotEndU - inset(radius, halfGap);\n      const buildingRing = [frame.toW(leftU(wallR), wallR), frame.toW(rightU(wallR), wallR), frame.toW(rightU(backR), backR), frame.toW(leftU(backR), backR)];\n      const width = dhypot(buildingRing[1][0] - buildingRing[0][0], buildingRing[1][1] - buildingRing[0][1]);\n      if (width < 5 || buildingDepth < 5 || draw(17, cell.k, cell.j, local) < openShare || !ringWithin(buildingRing, poly)) {   // too small, left open, or past its plot's curve\n        features.push({ id: `g${id}`, kind: 'garden', pad: cell.id, at: ringCentroid(poly) });\n        continue;\n      }\n      const door = /** @type {Pt} */ ([cm((buildingRing[0][0] + buildingRing[1][0]) / 2), cm((buildingRing[0][1] + buildingRing[1][1]) / 2)]);\n      const facing = degrees(compassBearing(-dsin((plotStartU + plotEndU) / 2), -dcos((plotStartU + plotEndU) / 2)));   // toward the street: the frame's centre\n      const prestige = (1 - (cell.k - 1) / Math.max(1, bands)) * 0.6 + (gateSectors.includes(cell.j) ? 0.3 : 0) + draw(11, cell.k, cell.j, local) * 0.1;\n      proposed.push({ id, c: cell, fp: buildingRing, door, facing, prestige, area: width * buildingDepth, tall: choose(style.storeys, 12, cell.k, cell.j, local) });\n    }\n  }\n  if (input.archetype === 'outskirts' && laidOut.core) openGround(features, plots, cells, rngOf);\n  const mound = cells.get('mound');\n  if (mound) {\n    const keepBearing = mound.gb, buildingRing = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dz]) => frame.toW(keepBearing + datan2(dx, dz), keepHalf * Math.SQRT2));\n    const door = /** @type {Pt} */ ([cm((buildingRing[2][0] + buildingRing[3][0]) / 2), cm((buildingRing[2][1] + buildingRing[3][1]) / 2)]);\n    proposed.unshift({ id: 'keep', c: mound, fp: buildingRing, door, facing: degrees(keepBearing), prestige: 2, area: 4 * keepHalf * keepHalf, keep: true, tall: style.storeys[1] });\n  }\n\n  // the services take their plots: near the square (the inner bands), near a gate, or the best left\n  const types = BUILDING_TYPES, taken = new Map();\n  if (mound) taken.set('keep', { type: types.Palace, factionId: 0 });\n  const order = [...proposed].sort((x, y) => y.prestige - x.prestige || (x.id < y.id ? -1 : 1));\n  // Every service first keeps the plot it was published on while that plot stands; one whose plot is gone takes a\n  // plot drawn afresh (its anchor new, or its district's seed its own) before another district's - so none moves a house\n  const was = new Map((input.published ?? []).map((building) => [building.anchor, building.type]));\n  const serve = (/** @type {any} */ plot, /** @type {any} */ service) => taken.set(plot.id, { type: types[service.type], factionId: types[service.type] === types.Temple ? DIVINES[style.temple] : service.guild ? GUILD_FACTION_IDS[service.guild] : 0 });\n  const homeless = archetype.services.filter((service) => {\n    const kept = order.find((plot) => !taken.has(plot.id) && was.get(plot.id) === types[service.type]);\n    if (kept) serve(kept, service);\n    return !kept;\n  });\n  const fresh = (/** @type {any} */ plot) => !was.has(plot.id) || input.districtSeeds?.[`d${plot.c.j}`] !== undefined;\n  for (const service of homeless) {\n    const score = (plot) => (service.near === 'plaza' ? -plot.c.k : service.near === 'gate' ? (gateSectors.includes(plot.c.j) ? 10 : 0) + (ring || tree ? plot.c.k : -plot.c.k) : 0) * 10 + plot.prestige + (service.type === 'Temple' ? plot.area / 100 : 0);\n    const free = order.filter((plot) => !taken.has(plot.id)), open = free.filter(fresh);\n    if (!free.length) break;\n    serve((open.length ? open : free).reduce((x, y) => (score(y) > score(x) ? y : x)), service);\n  }\n  const buildings = proposed.map((proposal) => {\n    const assigned = taken.get(proposal.id) ?? { type: proposal.prestige > 0.75 ? types.House2 : types.House1, factionId: 0 };\n    return /** @type {Building} */ ({\n      key: 0, source: 'procedural', anchor: proposal.id, pad: proposal.c.id, at: ringCentroid(proposal.fp), yaw: proposal.facing, lift: 0, footprint: proposal.fp,\n      storeys: proposal.keep ? style.storeys[1] + 1 : clampWithin(Math.round(proposal.tall + (proposal.prestige > 0.8 ? 1 : 0)), 1, style.storeys[1] + 1),   // its plot's draw: a neighbour gone re-rolls none\n      exterior: { kind: 'procedural', style: input.style }, interior: { kind: 'generated', plan: proposal.id }, entrances: [{ n: 0, at: proposal.door, facing: proposal.facing }],\n      type: assigned.type, factionId: assigned.factionId, quality: clampWithin(Math.round(1 + 19 * (archetype.wealth * 0.6 + Math.min(1, proposal.prestige) * 0.4)), 1, 20),\n      nameSeed: hash32(place >>> 0, ...[...proposal.id].map((character) => character.charCodeAt(0))) & 0x7fffffff, access: isResidence(assigned.type) ? 'private' : 'public',\n    });\n  });\n\n  // G - the square's feature, the yards' trees, the walls and towers, the docks\n  // the outskirts' heart is their town; a row town's is an open plot near its middle\n  const centre = archetype.centreFeature === 'none' ? null : tree ? tree.centre : cells.has('plaza') ? centreSpot(archetype.centreFeature, frame, laidOut, uStart + 0.3, Math.min(inner * 0.7, inner - 2)) : ring ? null : rowSquare(archetype.centreFeature, frame, laidOut, features, proposed, uStart + uSpan / 2, new Map(plots.map((plot) => [plot.id, plot])));\n  if (centre?.garden) features.splice(features.indexOf(centre.garden), 1);\n  if (centre) features.push({ id: 'centre', kind: archetype.centreFeature, pad: centre.pad ?? 'plaza', at: centre.at, ...(centre.size === undefined ? {} : { size: centre.size }) });\n  for (const yardTree of yardTrees(input, laidOut)) features.push({ id: yardTree.id, kind: 'tree', pad: yardTree.pad, at: yardTree.at });\n  for (const w of laidOut.walls) features.push({ id: w.id, kind: 'wall', path: w.path, ground: w.ground });\n  for (const tower of laidOut.towers) features.push({ id: tower.id, kind: 'tower', at: tower.at, y: tower.y });\n  for (const dock of laidOut.docks) features.push({ id: dock.id, kind: 'dock', path: dock.path });\n  // the outline holds every pad, a fort's walls and towers past its rim, a river town's docks out over its water\n  const beyond = laidOut.walls.length + laidOut.towers.length ? FORT_WALL.thick + 2 * FORT_TOWER.r + 3 * FEATURE_CLEAR : 0;\n  const outer = (/** @type {number} */ j) => (beyond ? Math.max(outR(j), outR((j + 1) % sectors), outR((j + sectors - 1) % sectors)) + beyond : outR(j));\n  const quay = Math.min(inner + vOut, ...laidOut.docks.map((dock) => dhypot(dock.path[1][0] - laidOut.c[0], dock.path[1][1] - laidOut.c[1]) - 1));\n  const allStops = grids.flat().filter((stop, i, a) => i === 0 || stop - a[i - 1] > 1e-9);\n  const footprint = tree ? dedupe(null, tree.footprint) : dedupe(laidOut.c, [...edges.flatMap(([startU, endU], j) => along(frame, grids[j], startU, endU, outer(j))), ...(ring ? [] : along(frame, allStops, uStart, uStart + uSpan, quay).reverse())]);\n\n  // A grown town's keys are its anchors' own; a published settlement keeps its ledger\n  const ledger0 = input.keys === 'anchored' ? anchorLedger(place, buildings.map((b) => b.anchor)) : input.ledger ?? emptyIdLedger(place);\n  const ids = reconcileBuildingIds(ledger0, buildings, { protectedKeys: input.protectedKeys, published: input.published });\n  const gates = tree ? tree.gates : gateSectors.filter((j) => cells.has(cellId(gateBand, j))).map((j, i) => {\n    const cell = cells.get(cellId(gateBand, j));\n    const gateR = ring ? cell.b - 1 : cell.a + streetWidth / 2;\n    const gateU = ring ? cell.u0 + inset(gateR, gap / 2 + laneWidth / 2) : j === 0 ? cell.u0 + inset(gateR, gap / 2 + 1) : cell.u1 - inset(gateR, gap / 2 + 1);\n    return { id: `gate${i}`, pad: cell.id, at: frame.toW(gateU, gateR) };\n  });\n  if (laidOut.core) gates.unshift({ id: 'gate-core', pad: 'plaza', at: /** @type {Pt} */ ([cm(laidOut.core.centre[0]), cm(laidOut.core.centre[1])]) });   // The outskirts' way in is their town\n  /** @type {SettlementPlan} */\n  const plan = {\n    contract: SETTLEMENT_CONTRACT_VERSION, place, source: 'procedural', generator: { id: GENERATOR_ID, version: SETTLEMENT_GENERATOR_VERSION, seed: seed >>> 0 }, revision: 0,\n    origin, footprint, pads, links: planLinks, gates, streets, districts, buildings: ids.buildings, plots, features,\n  };\n  const cut = [...cells.values()].filter((cell) => !cell.raised).map((cell) => Math.abs(cell.h - cell.natural));\n  const problems = check ? validateSettlement(plan) : [];   // unchecked, a host's: the plan is held to the contract where it is made\n  // fit: a site the archetype cannot stand on (a cut town on a marsh, a cliff) lays out too little or cuts too deep\n  const fit = { kept: made ? cm(kept.length / made) : 0, buildings: buildings.length, least: archetype.services.length + 2, cutMax: cm(Math.max(0, ...cut)), cutLimit: cm(CUT_STEPS_MAX * style.terrace) };\n  return {\n    plan, ledger: ids.ledger,\n    report: {\n      ok: !problems.length && !ids.conflicts.length && fit.buildings >= fit.least && fit.cutMax <= fit.cutLimit, fit,\n      layout, centre: frame.c, shore: laidOut.shore, ...(tree ? { bearing: laidOut.bearing } : {}), datum, problems, conflicts: ids.conflicts,\n      counts: { pads: pads.length, links: planLinks.length, plots: plots.length, buildings: buildings.length, features: features.length },\n      services: buildings.filter((b) => !isResidence(b.type)).length, relief: pads.length ? cm(Math.max(...pads.map((pad) => pad.y)) - Math.min(...pads.map((pad) => pad.y))) : 0,\n    },\n  };\n}\n\n\n/**\n * A grown town's open plots, dressed in place: by each road in, its innermost open plot that has the room a well or a\n * wayside shrine (its sector's draw) facing its road, and the largest open plot left a small market - so the outskirts are no\n * ring of gardens alone. Only an open plot is taken, so no building, no key and no street moves.\n * @param {any[]} features @param {any[]} plots @param {Map<string, any>} cells @param {(j: number) => (...salt: number[]) => number} rngOf\n */\nexport function openGround(features, plots, cells, rngOf) {\n  const plotOf = new Map(plots.map((plot) => [plot.id, plot]));\n  const room = (/** @type {any} */ feature) => {\n    const poly = plotOf.get(feature.id.slice(1))?.poly;\n    return poly ? Math.min(...poly.map((corner, i) => distanceToSegment(feature.at, corner, poly[(i + 1) % poly.length]))) : 0;\n  };\n  const fits = (/** @type {any} */ feature, /** @type {string} */ kind, /** @type {number|undefined} */ size = undefined) => room(feature) >= featureReach({ kind, size }) + FEATURE_CLEAR;\n  const byRoad = new Set(), inward = (/** @type {any} */ feature) => cells.get(feature.pad)?.k ?? Infinity;\n  for (const feature of [...features].sort((one, other) => inward(one) - inward(other))) {   // the innermost first, either side of its road\n    const cell = cells.get(feature.pad);\n    if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;\n    const kind = rngOf(cell.j)(41, cell.j) < 0.5 ? 'well' : 'statue';\n    if (!fits(feature, kind)) continue;\n    feature.kind = kind;\n    byRoad.add(cell.j);\n    if (kind === 'statue' && cell.frame) feature.yaw = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));   // a wayside shrine faces its road\n  }\n  const open = features.filter((feature) => feature.kind === 'garden').sort((x, y) => room(y) - room(x) || (x.id < y.id ? -1 : 1));\n  for (const size of [MARKET_RING, MARKET_RING * 0.85, MARKET_RING * 0.7, MARKET_RING * 0.6]) {\n    const spot = open.find((feature) => fits(feature, 'market', size));\n    if (spot) { spot.kind = 'market'; spot.size = size; return; }\n  }\n}\n\n/**\n * The square's feature: at its preferred bearing and distance from the middle, else the nearest that keeps its body on\n * the square, off the keep's mound and clear of every way onto it; a market's ring drawn in on a small square. Null where\n * none fits. @param {string} kind @param {ReturnType<typeof polarFrame>} frame @param {ReturnType<typeof layoutSettlement>} layout\n * @param {number} bearing @param {number} distance\n */\nexport function centreSpot(kind, frame, layout, bearing, distance) {\n  const plaza = layout.cells.find((cell) => cell.id === 'plaza'), mound = layout.cells.find((cell) => cell.id === 'mound');\n  const rim = Math.min(...plaza.poly.map((corner, i) => distanceToSegment(frame.c, corner, plaza.poly[(i + 1) % plaza.poly.length])));   // its chords' nearest\n  const ways = layout.links.filter((link) => link.from === 'plaza' || link.to === 'plaza');\n  for (const size of kind === 'market' ? [MARKET_RING, MARKET_RING * 0.85, MARKET_RING * 0.7] : [undefined]) {\n    const reach = featureReach({ kind, size }), least = mound ? mound.b + reach + FEATURE_CLEAR : 0, most = rim - reach - FEATURE_CLEAR;\n    if (most < least) continue;\n    const out = [], start = clampWithin(distance, least, most);\n    for (let step = start; step > least; step -= 1) out.push(step);\n    out.push(least);\n    for (let step = start + 1; step <= most; step += 1) out.push(step);   // then outward, toward the rim\n    for (const away of out) {\n      for (let k = 0; k < (away > 0 ? 48 : 1); k++) {\n        const at = frame.toW(bearing + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (TAU / 48), away);\n        if (ways.every((link) => distanceToSegment(at, link.a, link.b) >= reach + link.width / 2 + FEATURE_CLEAR)) return { at, size };\n      }\n    }\n  }\n  return null;\n}\n\n/**\n * A row town's heart: the open plot nearest the middle of its arc, a nearer band's before a further one's, its feature in\n * the plot's middle where its body keeps clear of every house, every way and its pad's rim. Null where none does.\n * @param {string} kind @param {ReturnType<typeof polarFrame>} frame @param {ReturnType<typeof layoutSettlement>} layout\n * @param {any[]} features its gardens among them @param {Array<{ fp: Pt[] }>} proposed @param {number} middle @param {Map<string, any>|null} [plots]\n */\nexport function rowSquare(kind, frame, layout, features, proposed, middle, plots = null) {\n  const reach = featureReach({ kind }), room = reach + FEATURE_CLEAR, pads = new Map(layout.pads.map((pad) => [pad.id, pad])), band = new Map(layout.cells.map((cell) => [cell.id, cell.k]));\n  const apart = (/** @type {Pt} */ at) => { const turn = compassBearing(at[0] - frame.c[0], at[1] - frame.c[1]) - middle; return Math.abs(datan2(dsin(turn), dcos(turn))); };\n  const open = features.filter((feature) => feature.kind === 'garden').sort((x, y) => band.get(x.pad) - band.get(y.pad) || apart(x.at) - apart(y.at) || (x.id < y.id ? -1 : 1));\n  for (const garden of open) {\n    const at = garden.at, clear = (/** @type {readonly Pt[]} */ ring) => !pointInRing(at, ring) && edgeDistance(at, ring) >= room;\n    const plot = plots?.get(garden.id.slice(1));\n    if (edgeDistance(at, pads.get(garden.pad).poly) < room || (plot && edgeDistance(at, plot.poly) < reach) || !proposed.every((house) => clear(house.fp))) continue;   // its body on its own plot\n    if (layout.links.every((link) => distanceToSegment(at, link.a, link.b) >= room + link.width / 2)) return { at, pad: garden.pad, garden };\n  }\n  return null;\n}\n\nconst degrees = (/** @type {number} */ rad) => cm((((rad * 180) / Math.PI) % 360 + 360) % 360);\n\n/** A ring with no point within 5 cm of the one before it (two sectors' radii a hair apart). Given the frame's centre `c`, of\n *  two such points the farther from it stays, so an outline still holds every pad behind it.\n *  @param {readonly number[]|null} centre @param {Pt[]} [ring] */\nfunction dedupe(centre, ring) {\n  if (!ring) { ring = /** @type {Pt[]} */ (/** @type {unknown} */ (centre)); centre = null; }\n  const far = (point) => (centre ? dhypot(point[0] - centre[0], point[1] - centre[1]) : 0);\n  const near = (point, other) => dhypot(point[0] - other[0], point[1] - other[1]) <= 0.05;\n  const out = [];\n  for (const point of ring) {\n    const last = out[out.length - 1];\n    if (!last || !near(point, last)) out.push(point);\n    else if (far(point) > far(last)) out[out.length - 1] = point;",
+    "new": "    for (let [local, [splitStart, splitEnd]] of splits(draw, n, frontEndU - frontStartU, 9 + cell.k * 31 + cell.j).entries()) {   // a plot's number is its split's: one dropped renames none\n      const plotStartU = frontStartU + splitStart, plotEndU = frontStartU + splitEnd; local = plots.filter((plot) => plot.pad === cell.id).length;\n      if (cell.road && onRoad(cell.road, plotStartU, plotEndU, inset(frontR, 3))) continue;   // the road runs here - its plots either side\n      const id = `${cell.id}.p${local}`;\n      const poly = [...along(frame, grids[cell.j], plotStartU, plotEndU, frontR), ...along(frame, grids[cell.j], plotStartU, plotEndU, frontR + depth).reverse()];\n      plots.push({ id, pad: cell.id, poly, street: `s${cell.k}.${cell.j}`, district: `d${cell.j}` });\n      // a chord sags inside its arc: the front wall's across the whole plot, the plot's back edge's across one grid step\n      const half = (plotEndU - plotStartU) / 2, sag = frontR * (1 - dcos(half));\n      const step = (cell.u1 - cell.u0) / Math.max(1, grids[cell.j].length - 1), backSag = (frontR + depth) * (1 - dcos(Math.min(half, step / 2)));\n      const set = 0.5 + draw(16, cell.k, cell.j, local) * 1.2;\n      const wallR = frontR + set + sag, buildingDepth = Math.min(depth - set - 0.05 - sag - backSag, choose(style.depth, 10, cell.k, cell.j, local)), backR = wallR + buildingDepth;\n      const halfGap = style.gap / 2, leftU = (radius) => plotStartU + inset(radius, halfGap), rightU = (radius) => plotEndU - inset(radius, halfGap);\n      const buildingRing = [frame.toW(leftU(wallR), wallR), frame.toW(rightU(wallR), wallR), frame.toW(rightU(backR), backR), frame.toW(leftU(backR), backR)];\n      const width = dhypot(buildingRing[1][0] - buildingRing[0][0], buildingRing[1][1] - buildingRing[0][1]);\n      if (width < 5 || buildingDepth < 5 || draw(17, cell.k, cell.j, local) < openShare || !ringWithin(buildingRing, poly)) {   // too small, left open, or past its plot's curve\n        features.push({ id: `g${id}`, kind: 'garden', pad: cell.id, at: ringCentroid(poly) });\n        continue;\n      }\n      const door = /** @type {Pt} */ ([cm((buildingRing[0][0] + buildingRing[1][0]) / 2), cm((buildingRing[0][1] + buildingRing[1][1]) / 2)]);\n      const facing = degrees(compassBearing(-dsin((plotStartU + plotEndU) / 2), -dcos((plotStartU + plotEndU) / 2)));   // toward the street: the frame's centre\n      const prestige = (1 - (cell.k - 1) / Math.max(1, bands)) * 0.6 + (gateSectors.includes(cell.j) ? 0.3 : 0) + draw(11, cell.k, cell.j, local) * 0.1;\n      proposed.push({ id, c: cell, fp: buildingRing, door, facing, prestige, area: width * buildingDepth, tall: choose(style.storeys, 12, cell.k, cell.j, local) });\n    }\n  }\n  if (input.archetype === 'outskirts' && laidOut.core) openGround(features, plots, cells, rngOf);\n  const mound = cells.get('mound');\n  if (mound) {\n    const keepBearing = mound.gb, buildingRing = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dz]) => frame.toW(keepBearing + datan2(dx, dz), keepHalf * Math.SQRT2));\n    const door = /** @type {Pt} */ ([cm((buildingRing[2][0] + buildingRing[3][0]) / 2), cm((buildingRing[2][1] + buildingRing[3][1]) / 2)]);\n    proposed.unshift({ id: 'keep', c: mound, fp: buildingRing, door, facing: degrees(keepBearing), prestige: 2, area: 4 * keepHalf * keepHalf, keep: true, tall: style.storeys[1] });\n  }\n\n  // the services take their plots: near the square (the inner bands), near a gate, or the best left\n  const types = BUILDING_TYPES, taken = new Map();\n  if (mound) taken.set('keep', { type: types.Palace, factionId: 0 });\n  const order = [...proposed].sort((x, y) => y.prestige - x.prestige || (x.id < y.id ? -1 : 1));\n  // Every service first keeps the plot it was published on while that plot stands; one whose plot is gone takes a\n  // plot drawn afresh (its anchor new, or its district's seed its own) before another district's - so none moves a house\n  const was = new Map((input.published ?? []).map((building) => [building.anchor, building.type]));\n  const serve = (/** @type {any} */ plot, /** @type {any} */ service) => taken.set(plot.id, { type: types[service.type], factionId: types[service.type] === types.Temple ? DIVINES[style.temple] : service.guild ? GUILD_FACTION_IDS[service.guild] : 0 });\n  const homeless = archetype.services.filter((service) => {\n    const kept = order.find((plot) => !taken.has(plot.id) && was.get(plot.id) === types[service.type]);\n    if (kept) serve(kept, service);\n    return !kept;\n  });\n  const fresh = (/** @type {any} */ plot) => !was.has(plot.id) || input.districtSeeds?.[`d${plot.c.j}`] !== undefined;\n  for (const service of homeless) {\n    const score = (plot) => (service.near === 'plaza' ? -plot.c.k : service.near === 'gate' ? (gateSectors.includes(plot.c.j) ? 10 : 0) + (ring || tree ? plot.c.k : -plot.c.k) : 0) * 10 + plot.prestige + (service.type === 'Temple' ? plot.area / 100 : 0);\n    const free = order.filter((proposal) => !taken.has(proposal.id)), open = free.filter(fresh);\n    if (!free.length) break;\n    serve((open.length ? open : free).reduce((x, y) => (score(y) > score(x) ? y : x)), service);\n  }\n  const buildings = proposed.map((pad) => {\n    const assigned = taken.get(pad.id) ?? { type: pad.prestige > 0.75 ? types.House2 : types.House1, factionId: 0 };\n    return /** @type {Building} */ ({\n      key: 0, source: 'procedural', anchor: pad.id, pad: pad.c.id, at: ringCentroid(pad.fp), yaw: pad.facing, lift: 0, footprint: pad.fp,\n      storeys: pad.keep ? style.storeys[1] + 1 : clampWithin(Math.round(pad.tall + (pad.prestige > 0.8 ? 1 : 0)), 1, style.storeys[1] + 1),   // its plot's draw: a neighbour gone re-rolls none\n      exterior: { kind: 'procedural', style: input.style }, interior: { kind: 'generated', plan: pad.id }, entrances: [{ n: 0, at: pad.door, facing: pad.facing }],\n      type: assigned.type, factionId: assigned.factionId, quality: clampWithin(Math.round(1 + 19 * (archetype.wealth * 0.6 + Math.min(1, pad.prestige) * 0.4)), 1, 20),\n      nameSeed: hash32(place >>> 0, ...[...pad.id].map((character) => character.charCodeAt(0))) & 0x7fffffff, access: isResidence(assigned.type) ? 'private' : 'public',\n    });\n  });\n\n  // G - the square's feature, the yards' trees, the walls and towers, the docks\n  // the outskirts' heart is their town; a row town's is an open plot near its middle\n  const centre = archetype.centreFeature === 'none' ? null : tree ? tree.centre : cells.has('plaza') ? centreSpot(archetype.centreFeature, frame, laidOut, uStart + 0.3, Math.min(inner * 0.7, inner - 2)) : ring ? null : rowSquare(archetype.centreFeature, frame, laidOut, features, proposed, uStart + uSpan / 2, new Map(plots.map((plot) => [plot.id, plot])));\n  if (centre?.garden) features.splice(features.indexOf(centre.garden), 1);\n  if (centre) features.push({ id: 'centre', kind: archetype.centreFeature, pad: centre.pad ?? 'plaza', at: centre.at, ...(centre.size === undefined ? {} : { size: centre.size }) });\n  for (const yardTree of yardTrees(input, laidOut)) features.push({ id: yardTree.id, kind: 'tree', pad: yardTree.pad, at: yardTree.at });\n  for (const w of laidOut.walls) features.push({ id: w.id, kind: 'wall', path: w.path, ground: w.ground });\n  for (const tower of laidOut.towers) features.push({ id: tower.id, kind: 'tower', at: tower.at, y: tower.y });\n  for (const dock of laidOut.docks) features.push({ id: dock.id, kind: 'dock', path: dock.path });\n  // the outline holds every pad, a fort's walls and towers past its rim, a river town's docks out over its water\n  const beyond = laidOut.walls.length + laidOut.towers.length ? FORT_WALL.thick + 2 * FORT_TOWER.r + 3 * FEATURE_CLEAR : 0;\n  const outer = (/** @type {number} */ j) => (beyond ? Math.max(outR(j), outR((j + 1) % sectors), outR((j + sectors - 1) % sectors)) + beyond : outR(j));\n  const quay = Math.min(inner + vOut, ...laidOut.docks.map((dock) => dhypot(dock.path[1][0] - laidOut.c[0], dock.path[1][1] - laidOut.c[1]) - 1));\n  const allStops = grids.flat().filter((stop, i, a) => i === 0 || stop - a[i - 1] > 1e-9);\n  const footprint = tree ? dedupe(null, tree.footprint) : dedupe(laidOut.c, [...edges.flatMap(([startU, endU], j) => along(frame, grids[j], startU, endU, outer(j))), ...(ring ? [] : along(frame, allStops, uStart, uStart + uSpan, quay).reverse())]);\n\n  // A grown town's keys are its anchors' own; a published settlement keeps its ledger\n  const ledger0 = input.keys === 'anchored' ? anchorLedger(place, buildings.map((b) => b.anchor)) : input.ledger ?? emptyIdLedger(place);\n  const ids = reconcileBuildingIds(ledger0, buildings, { protectedKeys: input.protectedKeys, published: input.published });\n  const gates = tree ? tree.gates : gateSectors.filter((j) => cells.has(cellId(gateBand, j))).map((j, i) => {\n    const cell = cells.get(cellId(gateBand, j));\n    const gateR = ring ? cell.b - 1 : cell.a + streetWidth / 2;\n    const gateU = ring ? cell.u0 + inset(gateR, gap / 2 + laneWidth / 2) : j === 0 ? cell.u0 + inset(gateR, gap / 2 + 1) : cell.u1 - inset(gateR, gap / 2 + 1);\n    return { id: `gate${i}`, pad: cell.id, at: frame.toW(gateU, gateR) };\n  });\n  if (laidOut.core) gates.unshift({ id: 'gate-core', pad: 'plaza', at: /** @type {Pt} */ ([cm(laidOut.core.centre[0]), cm(laidOut.core.centre[1])]) });   // The outskirts' way in is their town\n  /** @type {SettlementPlan} */\n  const plan = {\n    contract: SETTLEMENT_CONTRACT_VERSION, place, source: 'procedural', generator: { id: GENERATOR_ID, version: SETTLEMENT_GENERATOR_VERSION, seed: seed >>> 0 }, revision: 0,\n    origin, footprint, pads, links: planLinks, gates, streets, districts, buildings: ids.buildings, plots, features,\n  };\n  const cut = [...cells.values()].filter((cell) => !cell.raised).map((cell) => Math.abs(cell.h - cell.natural));\n  const problems = check ? validateSettlement(plan) : [];   // unchecked, a host's: the plan is held to the contract where it is made\n  // fit: a site the archetype cannot stand on (a cut town on a marsh, a cliff) lays out too little or cuts too deep\n  const fit = { kept: made ? cm(kept.length / made) : 0, buildings: buildings.length, least: archetype.services.length + 2, cutMax: cm(Math.max(0, ...cut)), cutLimit: cm(CUT_STEPS_MAX * style.terrace) };\n  return {\n    plan, ledger: ids.ledger,\n    report: {\n      ok: !problems.length && !ids.conflicts.length && fit.buildings >= fit.least && fit.cutMax <= fit.cutLimit, fit,\n      layout, centre: frame.c, shore: laidOut.shore, ...(tree ? { bearing: laidOut.bearing } : {}), datum, problems, conflicts: ids.conflicts,\n      counts: { pads: pads.length, links: planLinks.length, plots: plots.length, buildings: buildings.length, features: features.length },\n      services: buildings.filter((b) => !isResidence(b.type)).length, relief: pads.length ? cm(Math.max(...pads.map((pad) => pad.y)) - Math.min(...pads.map((point) => point.y))) : 0,\n    },\n  };\n}\n\n\n/**\n * A grown town's open plots, dressed in place: by each road in, its innermost open plot that has the room a well or a\n * wayside shrine (its sector's draw) facing its road, and the largest open plot left a small market - so the outskirts are no\n * ring of gardens alone. Only an open plot is taken, so no building, no key and no street moves.\n * @param {any[]} features @param {any[]} plots @param {Map<string, any>} cells @param {(j: number) => (...salt: number[]) => number} rngOf\n */\nexport function openGround(features, plots, cells, rngOf) {\n  const plotOf = new Map(plots.map((plot) => [plot.id, plot]));\n  const room = (/** @type {any} */ feature) => {\n    const poly = plotOf.get(feature.id.slice(1))?.poly;\n    return poly ? Math.min(...poly.map((corner, i) => distanceToSegment(feature.at, corner, poly[(i + 1) % poly.length]))) : 0;\n  };\n  const fits = (/** @type {any} */ feature, /** @type {string} */ kind, /** @type {number|undefined} */ size = undefined) => room(feature) >= featureReach({ kind, size }) + FEATURE_CLEAR;\n  const byRoad = new Set(), inward = (/** @type {any} */ feature) => cells.get(feature.pad)?.k ?? Infinity;\n  for (const feature of [...features].sort((one, other) => inward(one) - inward(other))) {   // the innermost first, either side of its road\n    const cell = cells.get(feature.pad);\n    if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;\n    const kind = rngOf(cell.j)(41, cell.j) < 0.5 ? 'well' : 'statue';\n    if (!fits(feature, kind)) continue;\n    feature.kind = kind;\n    byRoad.add(cell.j);\n    if (kind === 'statue' && cell.frame) feature.yaw = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));   // a wayside shrine faces its road\n  }\n  const open = features.filter((feature) => feature.kind === 'garden').sort((x, y) => room(y) - room(x) || (x.id < y.id ? -1 : 1));\n  for (const size of [MARKET_RING, MARKET_RING * 0.85, MARKET_RING * 0.7, MARKET_RING * 0.6]) {\n    const spot = open.find((feature) => fits(feature, 'market', size));\n    if (spot) { spot.kind = 'market'; spot.size = size; return; }\n  }\n}\n\n/**\n * The square's feature: at its preferred bearing and distance from the middle, else the nearest that keeps its body on\n * the square, off the keep's mound and clear of every way onto it; a market's ring drawn in on a small square. Null where\n * none fits. @param {string} kind @param {ReturnType<typeof polarFrame>} frame @param {ReturnType<typeof layoutSettlement>} layout\n * @param {number} bearing @param {number} distance\n */\nexport function centreSpot(kind, frame, layout, bearing, distance) {\n  const plaza = layout.cells.find((cell) => cell.id === 'plaza'), mound = layout.cells.find((cell) => cell.id === 'mound');\n  const rim = Math.min(...plaza.poly.map((corner, i) => distanceToSegment(frame.c, corner, plaza.poly[(i + 1) % plaza.poly.length])));   // its chords' nearest\n  const ways = layout.links.filter((link) => link.from === 'plaza' || link.to === 'plaza');\n  for (const size of kind === 'market' ? [MARKET_RING, MARKET_RING * 0.85, MARKET_RING * 0.7] : [undefined]) {\n    const reach = featureReach({ kind, size }), least = mound ? mound.b + reach + FEATURE_CLEAR : 0, most = rim - reach - FEATURE_CLEAR;\n    if (most < least) continue;\n    const out = [], start = clampWithin(distance, least, most);\n    for (let step = start; step > least; step -= 1) out.push(step);\n    out.push(least);\n    for (let step = start + 1; step <= most; step += 1) out.push(step);   // then outward, toward the rim\n    for (const away of out) {\n      for (let k = 0; k < (away > 0 ? 48 : 1); k++) {\n        const at = frame.toW(bearing + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (TAU / 48), away);\n        if (ways.every((link) => distanceToSegment(at, link.a, link.b) >= reach + link.width / 2 + FEATURE_CLEAR)) return { at, size };\n      }\n    }\n  }\n  return null;\n}\n\n/**\n * A row town's heart: the open plot nearest the middle of its arc, a nearer band's before a further one's, its feature in\n * the plot's middle where its body keeps clear of every house, every way and its pad's rim. Null where none does.\n * @param {string} kind @param {ReturnType<typeof polarFrame>} frame @param {ReturnType<typeof layoutSettlement>} layout\n * @param {any[]} features its gardens among them @param {Array<{ fp: Pt[] }>} proposed @param {number} middle @param {Map<string, any>|null} [plots]\n */\nexport function rowSquare(kind, frame, layout, features, proposed, middle, plots = null) {\n  const reach = featureReach({ kind }), room = reach + FEATURE_CLEAR, pads = new Map(layout.pads.map((pad) => [pad.id, pad])), band = new Map(layout.cells.map((cell) => [cell.id, cell.k]));\n  const apart = (/** @type {Pt} */ at) => { const turn = compassBearing(at[0] - frame.c[0], at[1] - frame.c[1]) - middle; return Math.abs(datan2(dsin(turn), dcos(turn))); };\n  const open = features.filter((feature) => feature.kind === 'garden').sort((x, y) => band.get(x.pad) - band.get(y.pad) || apart(x.at) - apart(y.at) || (x.id < y.id ? -1 : 1));\n  for (const garden of open) {\n    const at = garden.at, clear = (/** @type {readonly Pt[]} */ ring) => !pointInRing(at, ring) && edgeDistance(at, ring) >= room;\n    const plot = plots?.get(garden.id.slice(1));\n    if (edgeDistance(at, pads.get(garden.pad).poly) < room || (plot && edgeDistance(at, plot.poly) < reach) || !proposed.every((house) => clear(house.fp))) continue;   // its body on its own plot\n    if (layout.links.every((link) => distanceToSegment(at, link.a, link.b) >= room + link.width / 2)) return { at, pad: garden.pad, garden };\n  }\n  return null;\n}\n\nconst degrees = (/** @type {number} */ rad) => cm((((rad * 180) / Math.PI) % 360 + 360) % 360);\n\n/** A ring with no point within 5 cm of the one before it (two sectors' radii a hair apart). Given the frame's centre `c`, of\n *  two such points the farther from it stays, so an outline still holds every pad behind it.\n *  @param {readonly number[]|null} centre @param {Pt[]} [ring] */\nfunction dedupe(centre, ring) {\n  if (!ring) { ring = /** @type {Pt[]} */ (/** @type {unknown} */ (centre)); centre = null; }\n  const far = (point) => (centre ? dhypot(point[0] - centre[0], point[1] - centre[1]) : 0);\n  const near = (point, other) => dhypot(point[0] - other[0], point[1] - other[1]) <= 0.05;\n  const out = [];\n  for (const p of ring) {\n    const last = out[out.length - 1];\n    if (!last || !near(p, last)) out.push(p);\n    else if (far(p) > far(last)) out[out.length - 1] = p;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-deck-steep-kept",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    if (!from || !to || Math.abs(to.h - from.h) <= link.max + 1e-3) continue;",
+    "new": "    continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-ragged-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "      if (core && k > 1 && rng(19, j, k) < 0.18 * (k - 1)) { reachOf[j] = k - 1; break; }   // an end left ragged",
+    "new": "      if (false) { reachOf[j] = k - 1; break; }   // an end left ragged",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-core-cap",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(archetype.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it",
+    "new": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(archetype.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 16 : 16);   // a core's narrower, to hug it",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-road-wrap",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    if (angle < 0) angle += TAU;\n    seen.add(Math.round(angle * 1000) / 1000);",
+    "new": "    seen.add(Math.round(angle * 1000) / 1000);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-district-skip",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    if (laidOut.core && reachOf[j] < 1) continue;   // a sector its town's roads left unbuilt is no district",
+    "new": "    if (false) continue;   // a sector its town's roads left unbuilt is no district",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-district-inner",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    const [startU, endU] = edges[j], innerR = laidOut.core ? radii[j][0] : ring ? inner : inner + vOut;",
+    "new": "    const [startU, endU] = edges[j], innerR = ring ? inner : inner + vOut;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-road-margin",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      if (cell.road && onRoad(cell.road, plotStartU, plotEndU, inset(frontR, 3))) continue;   // the road runs here - its plots either side",
+    "new": "      if (cell.road && onRoad(cell.road, plotStartU, plotEndU, 0)) continue;   // the road runs here - its plots either side",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-print-plot-on-road",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      if (cell.road && onRoad(cell.road, plotStartU, plotEndU, inset(frontR, 3))) continue;   // the road runs here - its plots either side",
+    "new": "      if (false) continue;   // the road runs here - its plots either side",
+    "tests": [
+      "test/net/fb1017f_groundgate.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-road-circle",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "radius = rectEdge(half, angle) + 12;",
+    "new": "radius = rectEdge(half, angle);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-empty-town",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "if (built.length < 2) return null;",
+    "new": "if (built.length < 0) return null;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-rect-clamp",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "Math.max(1, Math.min(TILES - 1, Math.round(metresAt / SAMPLE_M)))",
+    "new": "Math.round(metresAt / SAMPLE_M)",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ],
+    "equivalent": true,
+    "why": "the bounds keep every pad GROWTH_MARGIN inside its pixel, so the clamp never binds; it stands for a margin set smaller"
+  },
+  {
+    "name": "AUDIT-slot-wrap",
+    "file": "src/scenes/settlementHost.js",
+    "old": "!_free.includes(slot)",
+    "new": "true",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "CLEAR-herbs-in-town",
+    "file": "src/scenes/herbHost.js",
+    "old": "        locationRect: settlementClearing(entry) ?? entry.locationRect ?? entry.wodSite ?? null, // AUDIT 29 C8: a WoD site's rect, as nature keeps off it (terrainGen.js); a settlement's ground first",
+    "new": "        locationRect: entry.locationRect ?? entry.wodSite ?? null, // AUDIT 29 C8: a WoD site's rect, as nature keeps off it (terrainGen.js); a settlement's ground first",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "CLEAR-ore-in-town",
+    "file": "src/scenes/mineHost.js",
+    "old": "locationRect: settlementClearing(entry) ?? entry.locationRect",
+    "new": "locationRect: entry.locationRect",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "CLEAR-outskirts-forgotten",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "export const settlementClearing = (entry) => growthClearing(entry?.locationRect ?? null, entry?.settlement) ?? entry?.settlement?.rect ?? null;",
+    "new": "export const settlementClearing = (entry) => entry?.locationRect ?? entry?.settlement?.rect ?? null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "CORE-square",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "export const coreHalf = (/** @type {TileRect} */ rect) => [((rect.xMax - rect.xMin) / 2) * SAMPLE_M + CORE_CLEAR, ((rect.yMax - rect.yMin) / 2) * SAMPLE_M + CORE_CLEAR];",
+    "new": "export const coreHalf = (/** @type {TileRect} */ rect) => Array(2).fill((Math.max(rect.xMax - rect.xMin, rect.yMax - rect.yMin) / 2) * SAMPLE_M + CORE_CLEAR);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CORE-link-outside",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "(core).half.map((side) => Math.max(0.5, side - (core?.clear ?? 0) - 1)), bearing);",
+    "new": "(core).half, bearing);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CORE-keep-square",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "Math.abs(n - core.centre[1]) <= core.half[1]) return true;",
+    "new": "Math.abs(n - core.centre[1]) <= core.half[0]) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CORE-roads-circle",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "radius = rectEdge(half, angle) + 12;",
+    "new": "radius = Math.hypot(half[0], half[1]) + 12;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CORE-corner-square",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const corner = datan2(half[0], half[1]);",
+    "new": "  const corner = TAU / 8;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "SEA-growth-unread",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "layout.datum, keep, SEA_M, bars.wet ?? null);",
+    "new": "layout.datum, keep, -Infinity, bars.wet ?? null);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "GROWTH-lane-unread",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": " || isSettlementPlaceId(location.mapTableData.mapId)) return null;",
+    "new": ") return null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-grows-roadless",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "growth && locationRect && roads ? standTownGrowth(",
+    "new": "growth && locationRect ? standTownGrowth(",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-grown-test",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "export const isGrownBuilding = (record) => !!record?.settlement && !isSettlementPlaceId(record.townMapId);",
+    "new": "export const isGrownBuilding = (record) => !!record?.settlement;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-roads-gate",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "isGrownBuilding(building) && roadsSource !== 'basic-roads'",
+    "new": "false",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-gate-unhanded",
+    "file": "src/scenes/worldModes.js",
+    "old": "host.homeTownsMissing?.(bd)) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1",
+    "new": "host.homeTownsMissing?.()) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-band-gone",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  if (!roads || (px >= edge && py >= edge && px < BAY_W - edge && py < BAY_H - edge)) return true;",
+    "new": "  if (!roads || inBay(px, py)) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-build-unasked",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  return roads.build() > 0 && roads.landedIn(px - 1, py - 1, px + 2, py + 2);",
+    "new": "  return roads.landedIn(px - 1, py - 1, px + 2, py + 2);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-pixel-alone",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  return roads.build() > 0 && roads.landedIn(px - 1, py - 1, px + 2, py + 2);",
+    "new": "  return roads.build() > 0 && roads.landedIn(px, py, px + 1, py + 1);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-job-unwithheld",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  if (!job || growthRoadsKnown(px, py)) { _waits.delete(key); return job; }",
+    "new": "  if (!job || true) { _waits.delete(key); return job; }",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-wait-forgotten",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  _waits.add(key);\n  return null;",
+    "new": "  return null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-debt-twice",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  _waits.delete(key);\n  return true;",
+    "new": "  return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-ready-unasked",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  if (!_waits.has(key) || !growthRoadsKnown(px, py)) return false;",
+    "new": "  if (!_waits.has(key)) return false;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-region-marked-after-word",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "        if (g) done.add(g.key);\n        terrainGen.addArenaRoads(layer, onLanded);\n        landed++;",
+    "new": "        terrainGen.addArenaRoads(layer, onLanded);\n        if (g) done.add(g.key);\n        landed++;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/tesa14_roads.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-build-waits-unasked",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "      growth: growthJobKnown(groundLocation, px, py),",
+    "new": "      growth: growthJobAt(groundLocation, px, py),",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-sweep-growth-unasked",
+    "file": "src/scenes/tamrielSweepsHost.js",
+    "old": " || townWallReadyAt(p.px, p.py) || growthReadyAt(p.px, p.py);",
+    "new": " || townWallReadyAt(p.px, p.py);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-bay-water-unread",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "  const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;",
+    "new": "  const wet = inBay(px, py) ? null : landforms ? pixelWaters(px, py) : null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-bay-corner-one-tile",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "  const across = (/** @type {number} */ at) => (Math.abs(at - Math.round(at)) < 1e-6 ? [Math.round(at) - 1, Math.round(at)] : [Math.floor(at)]);",
+    "new": "  const across = (/** @type {number} */ at) => [Math.floor(at)];",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-hold-unread",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    return cornerOf(mask, e, n) && !padHoldsAt(layout.pads, e, n);",
+    "new": "    return cornerOf(mask, e, n);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-hold-legacy",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "pad.base !== 'raised' && !pad.legacy && holds(",
+    "new": "pad.base !== 'raised' && holds(",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-off",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  if (input.archetype === 'outskirts' && laidOut.core) openGround(features, plots, cells, rngOf);\n  const mound = cells.get('mound');",
+    "new": "  const mound = cells.get('mound');",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-road-unread",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;",
+    "new": "if (feature.kind !== 'garden' || !cell || byRoad.has(cell.j)) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-one-a-road",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;",
+    "new": "if (feature.kind !== 'garden' || !cell?.road?.length) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-room",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    if (!fits(feature, kind)) continue;",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-market-fit",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    const spot = open.find((feature) => fits(feature, 'market', size));",
+    "new": "    const spot = open[open.length - 1];",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-unrouted",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (core && roads.length && env.roadAt) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-one-side",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    for (const side of [1, -1]) {\n      // its plots in slots",
+    "new": "    for (const side of [1]) {\n      // its plots in slots",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-facing-away",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "facing = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));",
+    "new": "facing = degrees(datan2(cell.frame.out[0], cell.frame.out[1]));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-numbered-by-kept",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`,",
+    "new": "id: `r${j}${side > 0 ? 'e' : 'w'}${kept}`,",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-no-verge",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "edge = here.half + RIBBON.verge,",
+    "new": "edge = here.half - 2,",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-no-district",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if (poly.length >= 3) districts.push({ id: `d${j}`, purpose: j === roads[0] ? 'market' : 'residential', poly });",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gateless",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4), y: cm(cell.frame.ground - layout.datum) });   // the road's ground it meets",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-innermost-either-side",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  for (const feature of [...features].sort((one, other) => inward(one) - inward(other))) {",
+    "new": "  for (const feature of features) {",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-rim-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "!cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly)",
+    "new": "!cellBarred(poly, env, input.bounds) && !roadIn(poly)",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-face-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "along = Math.max(1, Math.ceil(dhypot(frontEnd[0] - front[0], frontEnd[1] - front[1]) / 1.5)), across = Math.max(1, Math.ceil(deep / 1.5));",
+    "new": "along = 1, across = 1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-roads-out-off-the-ways",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "const roads = bars.paths ?? null, led = bars.led ?? roads;",
+    "new": "const roads = bars.paths ?? null, led = roads;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-line-off-the-ways",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "roadAt = env.roadOutAt ?? env.roadAt;",
+    "new": "roadAt = env.roadAt;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-yard-unspared",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "      if ((row / across) * deep < RIBBON.frontYard) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-guild-gate-unhanded",
+    "file": "src/scenes/worldModes.js",
+    "old": "if (host.homeTownsMissing?.(decision.house)) return",
+    "new": "if (host.homeTownsMissing?.()) return",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-road-carved",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    if (cornerOf(roads, e, n)) return !built.some((pad) => pad.base !== 'raised' && inOrOn([e, n], pad.poly));",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-pad-own-height",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)), corner: beside.corner };",
+    "new": "    return highest > gate + STEP_MAX ? null : { gate, top: natural, corner: beside.corner };",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-roads-beside-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const beside = roadBeside(poly), gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...beside.heights);",
+    "new": "    const beside = roadBeside(poly), gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gate-ground-unread",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (!gatePad || !ptOk(gate.at) || padOf(gate.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${gate.pad}' within a step of the ground it meets`); continue; }",
+    "new": "    if (!gatePad || !ptOk(gate.at) || padOf(gate.at) !== gatePad) { bad('gate', at, `does not stand on pad '${gate.pad}' within a step of the ground it meets`); continue; }",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gate-ground-unnamed",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4), y: cm(cell.frame.ground - layout.datum) });   // the road's ground it meets",
+    "new": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-drawn-alone",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const front = Math.max(frontage, HOUSE_LEAST + RIBBON.padGap + 0.1 + 2 * sideGap(style) + 0.01);",
+    "new": "  const front = frontage;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-depth-no-set",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;",
+    "new": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = house.deep + house.behind + 0.05;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-tree-no-room",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const behind = Math.max(1, style.back * 0.75, treeDrawn(draw, k, side) ? 2 * (TREE_CLEAR + FEATURE_CLEAR) : 0);",
+    "new": "  const behind = Math.max(1, style.back * 0.75);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-tree-on-garden",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3 || !standsHouse(cell, measures, draw, openShare)) continue;",
+    "new": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-house-on-road-tiles",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;",
+    "new": "        const set = house.set, depth = set + house.deep + house.behind + 0.05;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-cut-past-a-terrace",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const limit = style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);",
+    "new": "  const limit = 2.5 * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-half-read-along-walk",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    return run ? runHalf(run) : halves[i];",
+    "new": "    return halves[i];",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-half-uncapped",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "const runHalf = (/** @type {number[]} */ run) => Math.min(RIBBON.halfMost, Math.max(3.2, (run[1] - run[0]) / 2 + 0.4));",
+    "new": "const runHalf = (/** @type {number[]} */ run) => Math.max(3.2, (run[1] - run[0]) / 2 + 0.4);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CLEARING-shape-given-up",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "yMax: Math.max(locationRect.yMax, grown.yMax), shape: grownShape(locationRect, settlement) };",
+    "new": "yMax: Math.max(locationRect.yMax, grown.yMax) };",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "CLEARING-pads-unmarked",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "  for (const pad of settlement.layout?.pads ?? []) if (!pad.legacy) for (const [e, n] of pad.poly) mark(e, n);",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "BAY-DESERT-unread",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  const style = bayDesert(location, px, py) ? 'Hammerfell' : THEATRE_KEYS[theatre] ?? 'IliacBay';",
+    "new": "  const style = THEATRE_KEYS[theatre] ?? 'IliacBay';",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "BAY-DESERT-past-the-bay",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "const bayDesert = (location, px, py) => inBay(px, py) && location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
+    "new": "const bayDesert = (location, px, py) => location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "SHRINE-facing-unset",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    if (kind === 'statue' && cell.frame) feature.yaw = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));   // a wayside shrine faces its road",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "SHRINE-model-faces-gate",
+    "file": "src/world/settlement/settlementFeatures.js",
+    "old": "      const turn = feature.yaw === undefined ? null : (feature.yaw * Math.PI) / 180;",
+    "new": "      const turn = null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-town-deepest",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const cells = layout.cells.filter((cell) => !cell.core), slots = Math.max(1, layout.bands * RIBBON.perBand);",
+    "new": "  const cells = layout.cells.filter((cell) => !cell.core), slots = Math.max(1, ...cells.map((cell) => cell.k));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-core-plot-plain",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const prestige = (cell.k === 1 || cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "new": "    const prestige = (cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-corner-plain",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const prestige = (cell.k === 1 || cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "new": "    const prestige = (cell.k === 1 ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CORNER-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "          corner ||= i > 0 && pastFront;",
+    "new": "          corner ||= false;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-chord-wider-end",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: middle.half } : null;",
+    "new": "way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: Math.max(a.half, b.half) } : null;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-corners-read",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if ([poly[2], poly[3], ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;",
+    "new": "    if ([...poly, ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-yard-read-short",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard + 1.5], RIBBON.wallClear);",
+    "new": "deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard], RIBBON.wallClear);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-road-past-yard-unbarred",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const open = top !== null && deepestRoad <= RIBBON.frontYard && poly.every(inPixel)",
+    "new": "        const open = top !== null && poly.every(inPixel)",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  }
+]

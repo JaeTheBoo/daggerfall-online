@@ -354,8 +354,8 @@
   {
     "name": "PASSAGE-IN-unbuilt-never-again",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    if (st.autopilot && st.route && st.route.seaUnbuilt === st.route.i && seaLegBuilt(st.route.legs[st.route.i])) startRouteLeg();\n",
-    "new": "",
+    "old": "    if (st.autopilot && st.route && st.route.seaUnbuilt === st.route.i && seaLegBuilt(st.route.legs[st.route.i])) startRouteLeg();\n    // THE GATES SHUT - the way out of a walled city lies behind its gates at night (offline: DaggerfallCityGate",
+    "new": "    // OW-TOWN-WALK: THE GATES SHUT - the way out of a walled city lies behind its gates at night (offline: DaggerfallCityGate",
     "why": "AUDIT FB1021d PS-1: a leg begun with its pixel unbuilt keeps its middle, whatever is built there",
     "tests": [
       "test/scenes/naval/fb1021d_passage.test.js"

@@ -180,24 +180,24 @@
     "why": "I10: a refusal nothing says since ENDLESS PROVISIONS made a camp every tier's"
   },
   {
-    "name": "AUDIT-CC-I10-the-readme-misdeclares-the-raw-meat",
-    "file": "vendor/climates-calories/README.md",
-    "old": "where the mod's were typos, the cooked fish 4 to 6 and the raw meat\n  10 to 8 - and",
-    "new": "where the mod's were typos, the cooked fish 4 to 6 and the raw meat\n  10 to 9 - and",
+    "name": "OWN-WORK3-the-meat-rate",
+    "file": "src/systems/survival/items.js",
+    "old": "  Math.max(1, Math.round((FOOD[t].satiety / 60) * (MEAT.has(t) ? 4 : 2) * (FOOD[t].keeps == null ? 1.5 : 1)));",
+    "new": "  Math.max(1, Math.round((FOOD[t].satiety / 60) * (MEAT.has(t) ? 3 : 2) * (FOOD[t].keeps == null ? 1.5 : 1)));",
     "tests": [
       "test/systems/survival/auditcc_items.test.js"
     ],
-    "why": "I10: the README declares each column the port changes, as the rows have it"
+    "why": "OWN-WORK3: the food price rule - meat at four gold an hour of its worth, the rest at two"
   },
   {
-    "name": "AUDIT-CC-I10-a-price-moved-undeclared",
+    "name": "OWN-WORK3-a-weight-moved",
     "file": "src/systems/survival/items.js",
-    "old": "    basePrice: 6,",
-    "new": "    basePrice: 7,",
+    "old": "    name: 'Bread',\n    baseWeight: 0.5,",
+    "new": "    name: 'Bread',\n    baseWeight: 1.5,",
     "tests": [
       "test/systems/survival/auditcc_items.test.js"
     ],
-    "why": "I10: a column changed from the mod's own row and not in the README"
+    "why": "OWN-WORK3: our rows pinned as literals - a loaf is half a kilo"
   },
   {
     "name": "AUDIT-CC-I11-the-shelf-s-skin-named-by-its-template",

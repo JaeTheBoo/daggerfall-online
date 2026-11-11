@@ -21,7 +21,9 @@ import { withFabricBuildings } from './imperialFabricBuildings.js';   // BLD: th
 import { imperialPrebuilt } from './imperialPrebuild.js';   // IC-GRAND's perf pass: what its worker made   // IC-GRAND: its blocks and its fabric's models, families
 import { imperialArt } from './imperialArt.js';   // IC-GRAND: the fabric's walls' pictures
 import { capitalTreeArt } from './capitalTreeArt.js';   // CAPITAL-TREES: the capitals' trees' pictures
-import { CAPITAL_ARCHIVE, CAPITAL_ART, isCapitalCut, flatTriangles } from './capitalShapes.js';
+import { CAPITAL_ARCHIVE, CAPITAL_ART, CAPITAL_TOP, CAPITAL_WINTER_ARCHIVE, isCapitalCut, flatTriangles } from './capitalShapes.js';
+import { CAPITAL_TOPS, winterRecords } from './portWinter.js';   // the port's pictures in winter
+import { winterPicture } from './winterArt.js';
 import { buildImperialTower, buildImperialTowerLod, buildImperialPalaceLod, buildPalaceWall, buildEmperorsTombs, buildCityWall, buildDistrictWalls, buildTempleOfTheOne, buildTalosStatue, buildImperialPrison, buildArcaneUniversity, buildWaterfront, buildTalosBridge, buildNineDivines, buildImperialPalace, buildPalaceGardens, nearRect } from './capitalImperial.js';   // TESA11
 import { buildSolitudeArch, buildBluePalace, buildSolitudeWall, buildCastleDour, buildSolitudeDocks, buildSolitudeCliffs, buildSolitudeTerraces } from './capitalSolitude.js';
 import { buildMournholdPlaza, buildHighFane, buildMournholdPalace, buildGreatBazaar, buildMournholdWall, buildMournholdGardens } from './capitalMournhold.js';
@@ -186,6 +188,15 @@ export function capitalArt() {
   const murk = noise(0x5d01, 8);
   out.set(CAPITAL_ART.dark, painted(ramp([[10, 9, 8], [22, 20, 18], [36, 33, 30]], 4), (x, y) => 0.35 + murk(x, y) * 0.3, { seed: 0x5d02, grain: 0.25 }));
   const lumps = noise(0x7a01, 5), fine = noise(0x7a02, 16), seam = noise(0x7a03, 4);
+  const clods = noise(0x7e01, 8), crumbs = noise(0x7e02, 32), ruts = noise(0x7e03, 4);
+  out.set(CAPITAL_ART.earth, painted(ramp([[52, 38, 26], [92, 68, 46], [126, 98, 68], [158, 128, 92]]), (x, y) => 0.48 + (clods(x, y) - 0.5) * 0.55 + (crumbs(x, y) - 0.5) * 0.3 - (Math.abs(ruts(x, y) - 0.5) < 0.025 ? 0.12 : 0), { seed: 0x7e04, grain: 0.14 }));
+  // thatch in courses a picture's eighth deep: the straw's streaks down each course, its bundles, a shadow under each
+  const streaks = noise(0x7f01, 32), bundles = noise(0x7f02, 8), fineStraw = noise(0x7f03, 32);
+  out.set(CAPITAL_ART.thatch, painted(ramp([[62, 46, 24], [118, 90, 50], [164, 132, 80], [204, 174, 116]]), (x, y) => {
+    const course = y % 8;
+    return 0.5 + (streaks(x, y - course) - 0.5) * 0.5 + (fineStraw(x, y) - 0.5) * 0.2 + (bundles(x, y) - 0.5) * 0.3 + course * 0.012 - (course === 7 ? 0.22 : 0);
+  }, { seed: 0x7f04, grain: 0.1 }));
+  out.set(CAPITAL_ART.woodShingle, painted(ramp([[40, 28, 18], [82, 58, 38], [118, 86, 56], [152, 116, 78]]), shingles(0x7f11, { w: [6, 10] }), { seed: 0x7f12 }));
   out.set(CAPITAL_ART.rock, painted(ramp([[44, 40, 36], [98, 92, 82], [146, 138, 124], [190, 182, 166]]), (x, y) => (Math.abs(seam(x, y) - 0.5) < 0.022 ? 0.04 : 0.45 + (lumps(x, y) - lumps((x + 2) % 64, (y + 2) % 64)) * 2.2 + (fine(x, y) - 0.5) * 0.3), { seed: 0x7a04, grain: 0.08 }));
   out.set(CAPITAL_ART.blueSlate, painted(ramp([[18, 28, 50], [42, 68, 112], [74, 106, 152], [120, 152, 192]]), shingles(0x7b01, { w: [8, 12] }), { seed: 0x7b02 }));
   const grainT = noise(0x7c01, 4), r7 = rng(0x7c02), planks = (() => { let y0 = 0; return lengths(r7, 7, 10).map((h) => { const p = { y0, h, ends: [Math.floor(r7() * 64), Math.floor(r7() * 64)], base: 0.38 + r7() * 0.26 }; y0 += h; return p; }); })();
@@ -438,15 +449,22 @@ export function installCapitals({ addTextures = addVendorTextures } = {}) {
     [CAPITAL_MODELS.helstromWalks]: () => buildHelstromWalks(),
     [CAPITAL_MODELS.palisade]: () => buildPalisade(),
   };
-  for (const [id, build] of Object.entries(builds)) registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: true });   // TESA-LORE: at vanilla's texel density
+  for (const [id, build] of Object.entries(builds)) registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: false });   // TESA-LORE: at vanilla's texel density; the climate's swap turns only the port's roofs and grounds (world/portWinter.js)
   // TS5: the Imperial City's landmarks carried in parts, each its slice's share of the whole (drawn once) - IC-GRAND: a long
   // wall's part built of its runs near its slice alone (imperialPartBuild: the city wall is 43 km round)
   // IC-FOOTPRINT-OFF-THREAD: a part the city's worker made taken first (world/imperialPrebuild.js)
-  for (const part of [...IMPERIAL_PARTS, ...IMPERIAL_LOD_PARTS]) registerCustomModel(part.id, () => imperialPrebuilt()?.takeModel(part.id) ?? imperialPartModel(part.id), () => true, { climateFree: true });   // IC-TOWER-LOD: and the coarse ones a far view stands
+  for (const part of [...IMPERIAL_PARTS, ...IMPERIAL_LOD_PARTS]) registerCustomModel(part.id, () => imperialPrebuilt()?.takeModel(part.id) ?? imperialPartModel(part.id), () => true, { climateFree: false });   // IC-TOWER-LOD: and the coarse ones a far view stands
   installImperialFamilies();   // IC-GRAND: its blocks, near and far, and its fabric's models
   let made = null;
   const pictureOf = (record) => (made ??= capitalArt()).get(record) ?? null;
-  addTextures(Object.values(CAPITAL_ART).map((record) => ({ archive: CAPITAL_ARCHIVE, record, frame: 0, standIn: true, fileName: `capital-${CAPITAL_ARCHIVE}_${record}`, build: async () => pictureOf(record), cutout: isCapitalCut(record) })));   // CAPITAL-TREES: a tree's flats cut by their alpha (systems/textureReplacement.js vendorCutout)
+  const entry = (archive, record, build) => ({ archive, record, frame: 0, standIn: true, fileName: `capital-${archive}_${record}`, build, cutout: archive === CAPITAL_ARCHIVE && isCapitalCut(record) });   // CAPITAL-TREES: a tree's flats cut by their alpha (systems/textureReplacement.js vendorCutout)
+  // a ground's top record wears its own picture (a copy: each upload its own), and the winter twin its snow (world/portWinter.js)
+  const copy = (picture) => picture && { ...picture, data: picture.data.slice() };
+  addTextures([
+    ...Object.values(CAPITAL_ART).map((record) => entry(CAPITAL_ARCHIVE, record, async () => pictureOf(record))),
+    ...CAPITAL_TOPS.map((record) => entry(CAPITAL_ARCHIVE, CAPITAL_TOP + record, async () => copy(pictureOf(record)))),
+    ...winterRecords(CAPITAL_WINTER_ARCHIVE).map((w) => entry(CAPITAL_WINTER_ARCHIVE, w.record, async () => { const summer = pictureOf(w.from); return summer && winterPicture(summer, w.law, w.record); })),
+  ]);
   return true;
 }
 /** CAPITAL-CARRIAGES: a capital's carriages at its gates (world/capitalCarriages.js), stood clear of its models - the
@@ -538,6 +556,6 @@ function installImperialFamilies() {
   };
   const model = (id) => { const pre = imperialPrebuilt()?.takeModel(id); return pre !== undefined ? pre : imperialModelBuild(id); };
   registerPortBlockFamily({ indexOf: imperialBlockIndex, nameOf: imperialBlockName, make, keep: IMPERIAL_KEEP.blocks });
-  registerCustomModelFamily({ owns: isFabricModelId, build: model, keep: IMPERIAL_KEEP.fabric, climateFree: true });
-  registerCustomModelFamily({ owns: isSkylineId, build: model, keep: IMPERIAL_KEEP.skylines, climateFree: true, solid: false });
+  registerCustomModelFamily({ owns: isFabricModelId, build: model, keep: IMPERIAL_KEEP.fabric, climateFree: false });   // its roofs in the season (world/portWinter.js)
+  registerCustomModelFamily({ owns: isSkylineId, build: model, keep: IMPERIAL_KEEP.skylines, climateFree: false, solid: false });
 }

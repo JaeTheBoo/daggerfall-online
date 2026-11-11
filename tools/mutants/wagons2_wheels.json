@@ -346,7 +346,7 @@
   {
     "name": "WAGONS2-the-peer-s-wheels-unturned",
     "file": "src/scenes/horseCartPool.js",
-    "old": "      turnPeer(p);   // WAGONS2: its wheels and bogie, off the pose drawn here",
+    "old": "      turnPeer(p);   // Its wheels and bogie, off the pose drawn here",
     "new": "      // turnPeer(p);",
     "tests": [
       "test/systems/horse/wagons2_wheels.test.js"

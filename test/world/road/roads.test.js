@@ -120,7 +120,7 @@ test('ROADS 2/AUDIT 51: a diagonal is one tile wide on the diagonal, and a road 
   // The rect is setLocationTiles' inclusive {xMin,xMax,yMin,yMax}. The
   // first draft of this pin sent {x,y,w,h}, which the seam never does,
   // and passed against a guard that compared to undefined (ROADS 5).
-  paintRoads(tileData, tilemap, DIR.NE, 0, { xMin: 60, xMax: 67, yMin: 60, yMax: 67 });
+  paintRoads(tileData, tilemap, DIR.NE, 0, { xMin: 60, xMax: 67, yMin: 60, yMax: 67 }, 129, { ring: true });   // the mod's ring, asked
   assert.equal(tilemap[100 * 128 + 100] & 0x3f, TILE.road, 'on x==y');
   assert.equal(tilemap[100 * 128 + 101] & 0x3f, TILE.roadGrass, 'flanked');
   assert.equal(tilemap[100 * 128 + 102], 0, 'one tile wide');
@@ -213,9 +213,9 @@ test('ROADS 3: the network rides both terrain kernels and the world host builds 
   // PIN MOVED (BAY-LEFT-GROUND, D1): and the sites past the Bay beside the Bay's (test/world/terrain/bayleftground_sites.test.js)
   assert.match(worker, /generatePixelTerrain\(\{ \.\.\.m, woods, roads, sites, beyond, climates \}\)/, 'and hands it to the kernel on every job');   // LANDFORM4: beside the sites
   const client = fs.readFileSync('src/world/terrain/terrainGenClient.js', 'utf8');
-  assert.match(client, /setRoads\(settlements, onStats = null, switches = null\)/, 'the client has the door (ROADS 24: the switches ride it)');
-  assert.equal((client.match(/roads: this\._roads \?\? null/g) || []).length, 6,   // LANDFORM1-3: and the three paths a promotion's grid takes here - its ghost rows are cut along the same network
-    'every same-thread path - direct, worker-error, and dying-worker drain - carries it');
+  assert.match(client, /setRoads\(settlements, onStats = null, switches = null, source = 'generated'\)/, 'the client has the door (ROADS 24: the switches ride it; OWN-WORK2: and whose features read it)');
+  assert.equal((client.match(/roads: this\._roads \?\? null/g) || []).length, 7,   // LANDFORM1-3: and the three paths a promotion's grid takes here - its ghost rows are cut along the same network; and a neighbour's ground under a massif's foot (groundKernel)
+    'every same-thread path - direct, worker-error, dying-worker drain and a neighbour\'s kernel - carries it');
   // AUDIT ROADS F2: the worker BUILDS; this thread builds only on a
   // fallback path, and every one of the three calls _roadsFallback first.
   assert.equal((client.match(/this\._roadsFallback\(\);/g) || []).length, 4,
@@ -291,23 +291,24 @@ test('AUDIT ROADS F3: the heuristic is scaled by the road discount, so A* still 
 // ROADS 5 added was the painter's one piece that was ours (Audit 50
 // A2); with Hazelnut's data in play, 1:1 has no room for it. This pin
 // replaces ROADS 5's: an arm reaches the rect and STOPS.
-test('ROADS 22/AUDIT 51: a road pixel paves the rect\u2019s padding, the streets stand, nothing outside', () => {
+test('ROADS 22/AUDIT 51: a road pixel\u2019s arm crosses the rect\u2019s padding to the town\u2019s own tiles and paves no more of it - a town has no ring road; asked (`ring`, the yards\u2019 copy), the padding paved as the mod paves it; the streets stand, nothing outside (mutants: the ring painted unasked)', () => {
   const tileData = new Uint8Array(129 * 129).fill(TILE.grass);
-  const tilemap = new Uint8Array(128 * 128);
   const rect = { x: 56, y: 56, w: 16, h: 16, xMin: 56, xMax: 71, yMin: 56, yMax: 71 };
-  // the location's own tiles are non-zero (seeded by setLocationTiles);
-  // here a 4x4 block of "streets" in the middle of the rect
-  for (let y = 62; y < 66; y++) for (let x = 62; x < 66; x++) tilemap[y * 128 + x] = 0xff;
+  // the location's own tiles are non-zero (seeded by setLocationTiles); here a 4x4 block of "streets" in the rect's middle
+  const town = () => { const t = new Uint8Array(128 * 128); for (let y = 62; y < 66; y++) for (let x = 62; x < 66; x++) t[y * 128 + x] = 0xff; return t; };
+  const tilemap = town(), ringed = town();
   paintRoads(tileData, tilemap, DIR.S, 0, rect);
-  assert.equal(tilemap[10 * 128 + 63] & 0x3f, TILE.road, 'the arm');
-  assert.equal(tilemap[55 * 128 + 63] & 0x3f, TILE.road, 'reaches the rect');
-  // AUDIT 51, by oracle: the mod paints THROUGH the padding and a road
-  // pixel fills what is left of it - that band is how his towns ring.
-  assert.equal(tilemap[58 * 128 + 63] & 0x3f, TILE.road, 'the arm continues through the padding');
-  assert.equal(tilemap[70 * 128 + 58] & 0x3f, TILE.road, 'and the rest of the padding is paved');
-  assert.equal(tilemap[63 * 128 + 63], 0xff, 'the streets themselves are untouched');
-  // nothing OUTSIDE the rect but the arm: no edge annulus
-  for (const [x, y] of [[54, 64], [73, 64], [64, 73], [53, 53], [74, 74]]) assert.equal(tilemap[y * 128 + x], 0, `nothing outside the rect at ${x},${y}`);
+  paintRoads(tileData, ringed, DIR.S, 0, rect, 129, { ring: true });
+  for (const t of [tilemap, ringed]) {
+    assert.equal(t[10 * 128 + 63] & 0x3f, TILE.road, 'the arm');
+    assert.equal(t[55 * 128 + 63] & 0x3f, TILE.road, 'reaches the rect');
+    assert.equal(t[58 * 128 + 63] & 0x3f, TILE.road, 'and crosses its padding to the town');
+    assert.equal(t[63 * 128 + 63], 0xff, 'the streets themselves are untouched');
+    // nothing OUTSIDE the rect but the arm: no edge annulus
+    for (const [x, y] of [[54, 64], [73, 64], [64, 73], [53, 53], [74, 74]]) assert.equal(t[y * 128 + x], 0, `nothing outside the rect at ${x},${y}`);
+  }
+  assert.equal(tilemap[70 * 128 + 58], 0, 'no ring: the rest of the padding the land\'s');
+  assert.equal(ringed[70 * 128 + 58] & 0x3f, TILE.road, 'asked, the rest of the padding paved, the mod\'s ring');
 });
 
 // ROADS 5 (2026-09-01, Mac's first real-data look: "the roads are
@@ -762,41 +763,22 @@ test('ROADS 21: the web\u2019s two real-map rules, pinned at the source with the
   assert.match(src, /stopOn: paths, blocked: trackBlocked, towns: trackTowns, terrain,\s*\n\s*stopIf:/, 'links are entered wide and commit to B\u2019s side (PIN MOVED (VOYAGER1): on the land\u2019s law past the Bay)');
 });
 
-// ROADS 22: HIS NETWORK, 1:1. The four arrays load byte-exact from the
-// vendor folder; the wrong length is no file; a failed fetch is a null
-// and the generator takes over. The worker takes the arrays ready-made.
-test('ROADS 22: Basic Roads loads byte-exact, refuses the wrong size, and falls back on failure', async () => {
-  const { loadModRoads, MOD_ROADS } = await import('../../../src/world/roadsProducer.js');
+// ROADS 22 took Basic Roads' four arrays ready-made. PIN MOVED (OWN-WORK2, 2026-10-31): the arrays are retired - the
+// Bay's network is the port's own (test/world/road/ownwork2_bayroads.test.js) - and the ready-made door stays, the
+// tests' and the worker's.
+test('ROADS 22 / OWN-WORK2: the worker takes a network ready-made, rivers and switches included; the host builds the Bay\'s own, through one wire, the switch saying whose features read it', async () => {
   const fs = await import('node:fs');
-  const real = (k) => new Uint8Array(fs.readFileSync(`vendor/roads-hazelnut/${k}Data.bytes`));
-  const FILE = { roads: 'road', tracks: 'track', rivers: 'river', streams: 'stream' };
-  const fetchOk = async (url) => {
-    const key = Object.keys(MOD_ROADS).find((k) => MOD_ROADS[k] === url);
-    return { ok: true, arrayBuffer: async () => real(FILE[key]).buffer };
-  };
-  const net = await loadModRoads(fetchOk);
-  assert.ok(net, 'loaded');
-  assert.equal(net.roads.length, MAP_W * MAP_H); assert.equal(net.tracks.length, MAP_W * MAP_H);
-  let n = 0; for (const v of net.roads) if (v) n++;
-  assert.equal(n, 21554, 'his 21,554 road pixels, byte-exact');
-  assert.equal(net.stats.source, 'basic-roads');
-  const fetchShort = async () => ({ ok: true, arrayBuffer: async () => new Uint8Array(10).buffer });
-  assert.equal(await loadModRoads(fetchShort), null, 'the wrong length is no file');
-  const fetch404 = async () => ({ ok: false });
-  assert.equal(await loadModRoads(fetch404), null, 'a failed fetch is a null');
-  assert.equal(await loadModRoads(undefined), null, 'no fetch at all is a null');
   const worker = fs.readFileSync('src/world/terrain/terrainGenWorker.js', 'utf8');
   // AUDIT 58 F3: `smooth` joins `water` on this arm - it was the one
   // switch the three rebuilds of the network object dropped, so the
   // Mods pane's SmoothRoads was inert on the path the game takes.
   // The behavioural half lives in test/world/terrain/modsettings.test.js.
-  assert.match(worker, /if \(m\.net\) \{ roads = \{ roads: m\.net\.roads, tracks: m\.net\.tracks, rivers: m\.net\.rivers \?\? null, streams: m\.net\.streams \?\? null, water: !!m\.net\.water, smooth: m\.net\.smooth !== false \};/, 'the worker takes his arrays ready-made, water and smoothing included');
+  assert.match(worker, /if \(m\.net\) \{ roads = \{ roads: m\.net\.roads, tracks: m\.net\.tracks, rivers: m\.net\.rivers \?\? null, streams: m\.net\.streams \?\? null, water: !!m\.net\.water, smooth: m\.net\.smooth !== false \};/, 'a ready-made network, water and smoothing included');
+  assert.match(worker, /roads = net \? \{ roads: net\.roads, tracks: net\.tracks, rivers: net\.rivers \?\? null, streams: net\.streams \?\? null, \.\.\.\(m\.switches \?\? \{\}\) \}/, 'the built one carries its rivers');
   const host = hostText('src/scenes/world.js');
-  // BR3: the fetch is gated on the mod's own Enabled now. OFF asks his
-  // data for nothing and falls to ours - never to a roadless world.
   assert.match(host, /const basicRoadsOn = modSetting\('roads-hazelnut', 'Enabled'\);/, 'the mod has its own switch');
-  assert.match(host, /\(basicRoadsOn \? loadModRoads\(\) : Promise\.resolve\(null\)\)\.then\(\(his\) => \{[\s\S]{0,500}?if \(his\) \{ terrainGen\.setRoadsData\(\{ \.\.\.his, \.\.\.roadSwitches \}/, 'his first, with the switches');
-  assert.match(host, /terrainGen\.setRoads\(settlementsOf\(maps\), logRoads, roadSwitches\);/, 'ours as the fallback, with the switches');
+  assert.match(host, /terrainGen\.setRoads\(settlementsOf\(maps\), logRoads, \{ \.\.\.roadSwitches, water: basicRoadsOn && roadSwitches\.water \}, basicRoadsOn \? 'basic-roads' : 'generated'\);/, 'one wire: the rivers and the word by the switch');
+  assert.ok(!/loadModRoads|setRoadsData/.test(host), 'nothing fetched, nothing ready-made');
 });
 
 // ROADS 23: THE PAINTER IS A PORT - PaintPath table-driven, his slots,
@@ -858,19 +840,17 @@ test('ROADS 25: a pixel says whether a network was present, and the host rebuild
   assert.equal(typeof generatePixelTerrain, 'function');
   const world = hostText('src/scenes/world.js');
   // The host keeps it on the pixel entry...
-  assert.match(world, /const \{ yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, avg, nature, withRoads[^}]*\} = await terrainGen\.generate\(/);   // PIN MOVED (FB1028): and the yards' paths, #1184's
+  assert.match(world, /const \{ yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, roadLine, avg, nature, withRoads[^}]*\} = await terrainGen\.generate\(/);   // PIN MOVED (FB1028): and the yards' paths, #1184's
   assert.match(world, /^\s+withRoads,\s+\/\/ ROADS 25/m);
   // ...and when the network lands, tears down every pixel built without
-  // one so the stream rebuilds it - on BOTH arrival paths, since the
-  // mod-data path returns early.
+  // one so the stream rebuilds it (OWN-WORK2: one arrival path).
   // FIX-C: the arrival MARKS the sweep; the frame RUNS it (between builds), and the sweep re-queues what it tears down
   assert.match(world, /function rebuildRoadless\(\) \{ roadsSweepDue = true; \}/);
   // SPAWN-ROADS: the sweep's first act takes back crossed provisional ruins, one line more before the rebuild
   // PIN MOVED (IC-SWAP-BEHIND): built again through the swap - behind its standing view, or torn down and re-queued
   // (scenes/swapBehind.js rebuild; test/scenes/fixc_firstStart.test.js, test/scenes/swapbehind.test.js)
   assert.match(world, /function sweepRoadless\(\) \{[\s\S]{0,520}if \(!again\.length\) return;\n\s*swap\.rebuild\(again\);/);
-  assert.match(world, /terrainGen\.setRoadsData\(\{ \.\.\.his, \.\.\.roadSwitches \}[^\n]*rebuildRoadless\(\); return; \}/, 'the mod-data path');
-  assert.match(world, /terrainGen\.setRoads\(settlementsOf\(maps\), logRoads, roadSwitches\);\s*\n\s*rebuildRoadless\(\);/, 'our own network');
+  assert.match(world, /terrainGen\.setRoads\(settlementsOf\(maps\), logRoads, [^\n]*\);\s*\n\s*rebuildRoadless\(\);/, 'the network asked for, the sweep marked');
   // A pixel IN FLIGHT when the network landed arrives roadless after the
   // sweep, and goes straight back.
   // ROADS 25a: the roadless pixel is REBUILT by the builder itself and the

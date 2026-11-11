@@ -591,8 +591,8 @@
   {
     "name": "HORIZON-client-band-offset",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "heights.set(m.heights, pj0 * job.sub * side);",
-    "new": "heights.set(m.heights, pj0 * side);",
+    "old": "      heights.set(m.heights, pj0 * job.sub * side);",
+    "new": "      heights.set(m.heights, pj0 * side);",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -609,8 +609,8 @@
   {
     "name": "HORIZON-client-one-band",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "return kept === false ? null : kept === true ? next(r1) : kept;",
-    "new": "return kept === false ? null : kept;",
+    "old": "      return kept === false ? null : kept === true ? next(r1) : kept;",
+    "new": "      return kept === false ? null : kept;",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -618,8 +618,8 @@
   {
     "name": "HORIZON-client-failed-band-answered",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "return kept === false ? null : kept === true ? next(r1) : kept;",
-    "new": "return kept === false ? kept : kept === true ? next(r1) : kept;",
+    "old": "      return kept === false ? null : kept === true ? next(r1) : kept;",
+    "new": "      return kept === false ? kept : kept === true ? next(r1) : kept;",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -627,8 +627,8 @@
   {
     "name": "HORIZON-client-death-unanswered",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "for (const resolve of this._mids.values()) resolve(null);",
-    "new": "for (const resolve of []) resolve(null);",
+    "old": "    for (const resolve of this._mids.values()) resolve(null);   // MID-RING: no worker, no middle ring",
+    "new": "    for (const resolve of []) resolve(null);   // MID-RING: no worker, no middle ring",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -636,8 +636,8 @@
   {
     "name": "HORIZON-worker-mid-copied",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "const moved = [heights.buffer, ...(anyWet",
-    "new": "const moved = [...(anyWet",
+    "old": "    const moved = [heights.buffer, ...(anyWet ? [wet.buffer] : []), ...(flora ? [flora.buffer] : []), ...(cover ? [cover.buffer] : [])];",
+    "new": "    const moved = [...(anyWet ? [wet.buffer] : []), ...(flora ? [flora.buffer] : []), ...(cover ? [cover.buffer] : [])];",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -645,8 +645,8 @@
   {
     "name": "HORIZON-worker-mid-key-no-row",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "keptMid(`${px},${py},",
-    "new": "keptMid(`${px},",
+    "old": "    const pixel = (px, py) => keptMid(`${px},${py},${m.sub},${m.landform ? 1 : 0}`, () => midRingPixel(woods, px, py, m.sub, landforms));",
+    "new": "    const pixel = (px, py) => keptMid(`${px},${m.sub},${m.landform ? 1 : 0}`, () => midRingPixel(woods, px, py, m.sub, landforms));",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -654,8 +654,8 @@
   {
     "name": "HORIZON-worker-far-key-no-row",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "keptFar(`${cx},${cy},",
-    "new": "keptFar(`${cx},",
+    "old": "    const cellAt = (cx, cy) => keptFar(`${cx},${cy},${m.cell},${m.seaByte},${m.relief ? 1 : 0}`, () => farFieldCell(woods, cx, cy, m.cell, m.seaByte, farCellClimate, !!m.relief));",
+    "new": "    const cellAt = (cx, cy) => keptFar(`${cx},${m.cell},${m.seaByte},${m.relief ? 1 : 0}`, () => farFieldCell(woods, cx, cy, m.cell, m.seaByte, farCellClimate, !!m.relief));",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -663,8 +663,8 @@
   {
     "name": "HORIZON-worker-mid-whole",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "landforms, rows: m.rows ?? null, pixel });",
-    "new": "landforms, rows: null, pixel });",
+    "old": "    const heights = buildMidRingHeights({ woods, baseX: m.baseX, baseY: m.baseY, radius: m.radius, sub: m.sub, landforms, rows: m.rows ?? null, pixel });",
+    "new": "    const heights = buildMidRingHeights({ woods, baseX: m.baseX, baseY: m.baseY, radius: m.radius, sub: m.sub, landforms, rows: null, pixel });",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -699,8 +699,8 @@
   {
     "name": "FAR-FIELD-clim-unassembled",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "high.set(m.high, j0 * side); low.set(m.low, j0 * side); clim.set(m.clim, j0 * side);",
-    "new": "high.set(m.high, j0 * side); low.set(m.low, j0 * side);",
+    "old": "      high.set(m.high, j0 * side); low.set(m.low, j0 * side); clim.set(m.clim, j0 * side); ground.set(m.ground, j0 * side);",
+    "new": "      high.set(m.high, j0 * side); low.set(m.low, j0 * side); ground.set(m.ground, j0 * side);",
     "tests": [
       "test/render/midring.test.js"
     ]
@@ -708,8 +708,8 @@
   {
     "name": "FAR-FIELD-clim-not-answered",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "m.t === 'far' ? { high: m.high, low: m.low, clim: m.clim, ground: m.ground }",
-    "new": "m.t === 'far' ? { high: m.high, low: m.low, clim: new Uint8Array(m.high.length), ground: m.ground }",
+    "old": "    resolve(m.t === 'band' ? { trees: m.trees } : m.t === 'mid' ? { heights: m.heights, wet: m.wet ?? null, flora: m.flora ?? null, cover: m.cover ?? null } : m.t === 'far' ? { high: m.high, low: m.low, clim: m.clim, ground: m.ground } : null);",
+    "new": "    resolve(m.t === 'band' ? { trees: m.trees } : m.t === 'mid' ? { heights: m.heights, wet: m.wet ?? null, flora: m.flora ?? null, cover: m.cover ?? null } : m.t === 'far' ? { high: m.high, low: m.low, clim: new Uint8Array(m.high.length), ground: m.ground } : null);",
     "tests": [
       "test/render/midring.test.js"
     ],
@@ -736,8 +736,8 @@
   {
     "name": "FAR-FIELD-worker-climate-unasked",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "() => farFieldCell(woods, cx, cy, m.cell, m.seaByte, farCellClimate, !!m.relief));",
-    "new": "() => farFieldCell(woods, cx, cy, m.cell, m.seaByte, null, !!m.relief));",
+    "old": "    const cellAt = (cx, cy) => keptFar(`${cx},${cy},${m.cell},${m.seaByte},${m.relief ? 1 : 0}`, () => farFieldCell(woods, cx, cy, m.cell, m.seaByte, farCellClimate, !!m.relief));",
+    "new": "    const cellAt = (cx, cy) => keptFar(`${cx},${cy},${m.cell},${m.seaByte},${m.relief ? 1 : 0}`, () => farFieldCell(woods, cx, cy, m.cell, m.seaByte, null, !!m.relief));",
     "tests": [
       "test/render/midring.test.js"
     ],
@@ -746,8 +746,8 @@
   {
     "name": "FAR-FIELD-clim-copied",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "[high.buffer, low.buffer, clim.buffer, ground.buffer]",
-    "new": "[high.buffer, low.buffer, ground.buffer]",
+    "old": "    globalThis.postMessage({ t: 'far', id: m.id, high, low, clim, ground }, [high.buffer, low.buffer, clim.buffer, ground.buffer]);",
+    "new": "    globalThis.postMessage({ t: 'far', id: m.id, high, low, clim, ground }, [high.buffer, low.buffer, ground.buffer]);",
     "tests": [
       "test/render/midring.test.js"
     ],

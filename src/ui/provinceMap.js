@@ -11,7 +11,7 @@
 // They are Daggerfall's own CLICK REGIONS, not its coastlines.
 // Overlaying the picker on TMAP00I0 shows the eight masks running
 // generously past the painted coast - they are targets sized for a
-// mouse in 1996, and the sea between Sumurset Isle and Valenwood is
+// mouse in 1996, and the sea between the Summerset Isles and Valenwood is
 // claimed by whichever province is nearer. So the map reads as
 // Tamriel because the regions ARE the provinces, but a coastline here
 // is a region boundary and the module should not pretend otherwise.
@@ -87,17 +87,15 @@ export const INERT_REGION = Object.freeze({
   inert: true,
 });
 
-/** THE NAMES ARE THE MAP'S OWN. TMAP00I0 paints a label on every
- *  province, so a map of Tamriel can say where these places are
- *  instead of who comes from them - and the words are transcribed off
- *  the picture rather than chosen. SUMURSET is the game's spelling and
- *  is kept: this is Daggerfall's map, not a corrected one. */
+/** THE PROVINCES' NAMES, as every map of Tamriel shows them. TMAP00I0 paints a label on every province, so a map
+ *  can say where these places are instead of who comes from them. The words are the picture's, except the High Elves'
+ *  home: the picture spells it SUMURSET ISLE, and the game uses its lore name, the Summerset Isles. */
 export const PROVINCE_NAMES = Object.freeze({
   Breton: 'High Rock',
   Redguard: 'Hammerfell',
   Nord: 'Skyrim',
   DarkElf: 'Morrowind',
-  HighElf: 'Sumurset Isle',
+  HighElf: 'Summerset Isles',
   WoodElf: 'Valenwood',
   Khajiit: 'Elsweyr',
   Argonian: 'Black Marsh',

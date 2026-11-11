@@ -17,6 +17,9 @@ import { IMPERIAL_CELLS, IMPERIAL_SPAN } from '../../src/world/imperialCity.js';
 import { TOWN_FABRIC_MODEL_BASE } from '../../src/world/urban/townFabricStand.js';
 import { CAPITAL_MODELS } from '../../src/world/tamrielCapitals.js';
 import { ARENA_MODEL_ID } from '../../src/world/arena/arenaModel.js';
+import { IMPERIAL_DOOR_MODEL, FABRIC_DONORS } from '../../src/world/imperialFabricBuildings.js';
+import { SETTLEMENT_MODEL_BASE, SETTLEMENT_MODEL_RUN, SETTLEMENT_SLOTS } from '../../src/world/settlement/settlementModels.js';
+import { SETTLE2_SHELL_MODEL, SETTLE2_KINDS, SETTLE2_CODE_BITS } from '../../src/world/settle2/settle2Shell.js';
 import { registerCustomModelFamily, customModelFor, customModelNeeds, _resetCustomModels } from '../../src/world/customModels.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -44,6 +47,9 @@ test('AUDIT RELEASE R1-1: the walls\' model ids run clear of every other run of 
     ['URBANIZER\'s fabrics (a session\'s million)', TOWN_FABRIC_MODEL_BASE, TOWN_FABRIC_MODEL_BASE + 1000000],
     ...Object.entries(CAPITAL_MODELS).map(([k, id]) => [`the capitals' ${k}`, id, id + 1]),
     ['Daggerfall\'s arena', ARENA_MODEL_ID, ARENA_MODEL_ID + 1],
+    ['the Imperial City\'s doors', IMPERIAL_DOOR_MODEL, IMPERIAL_DOOR_MODEL + FABRIC_DONORS.length],
+    ['the settlements\' runs', SETTLEMENT_MODEL_BASE, SETTLEMENT_MODEL_BASE + SETTLEMENT_SLOTS * SETTLEMENT_MODEL_RUN],
+    ['World 2.0\'s buildings and features', SETTLE2_SHELL_MODEL, SETTLE2_SHELL_MODEL + SETTLE2_KINDS * 2 ** SETTLE2_CODE_BITS],
   ];
   for (let i = 0; i < runs.length; i++) {
     for (let j = i + 1; j < runs.length; j++) {
@@ -66,7 +72,7 @@ test('AUDIT RELEASE R1-1: a Bay city\'s wall stood beside the Imperial City\'s f
   assert.equal(cell, IMPERIAL_FABRIC_MODEL + (KNIGHTSTON & 0xfffff), 'the cell the old law gave Knightston\'s wall');
   assert.deepEqual(customModelFor(cell), { ic: cell }, 'the city\'s cell its own fabric, never a Bay city\'s wall');
   assert.deepEqual(customModelNeeds(cell), [], 'and no wall\'s pieces asked of the player\'s ARCH3D for it');
-  assert.deepEqual([...customModelNeeds(townWallModelId(KNIGHTSTON))].sort(), Object.values(WALL_MODELS).sort(), 'the wall its own');
+  assert.deepEqual([...customModelNeeds(townWallModelId(KNIGHTSTON))].sort(), [WALL_MODELS.tower, WALL_MODELS.wall, WALL_MODELS.gate].sort(), 'the wall its own: the pieces it draws, never the shut gate');
   // the families as the game installs them: the fabric and the skylines owned by their runs' own tests
   assert.match(read('src/world/capitalModels.js'), /registerCustomModelFamily\(\{ owns: isFabricModelId,[^\n]+\n\s+registerCustomModelFamily\(\{ owns: isSkylineId,/);
 });

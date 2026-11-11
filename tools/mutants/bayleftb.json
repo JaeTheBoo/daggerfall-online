@@ -11,7 +11,7 @@
   {
     "name": "BAY-LEFT-B-B1-province-test",
     "file": "src/scenes/bootStartHost.js",
-    "old": "  if (id == null && !isProvinceRegion(REGION_NAMES.indexOf(regionName))) return null;",
+    "old": "  if (id == null && !isProvinceRegion(regionIndexOfName(regionName))) return null;",
     "new": "  if (id == null) return null;",
     "tests": [
       "test/systems/legacy/bayleftb_seat.test.js"
@@ -281,8 +281,8 @@
   {
     "name": "BAY-LEFT-B-B4-stood-key",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    if (had) return had.mapTableData?.key ?? null;\n",
-    "new": "",
+    "old": "    if (had) return had.mapTableData?.key ?? null;\n    if (onBayPixel(px, py) || (_capitalBase && capitalOnPixel(px, py))) return null;",
+    "new": "    if (onBayPixel(px, py) || (_capitalBase && capitalOnPixel(px, py))) return null;",
     "tests": [
       "test/systems/quest/bayleftb_quest.test.js"
     ]
@@ -290,8 +290,8 @@
   {
     "name": "BAY-LEFT-B-B4-template-key",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    return template?.mapTableData?.key ?? null;\n",
-    "new": "    return null;\n",
+    "old": "    return template?.mapTableData?.key ?? null;",
+    "new": "    return null;",
     "tests": [
       "test/systems/quest/bayleftb_quest.test.js"
     ]
@@ -299,8 +299,8 @@
   {
     "name": "BAY-LEFT-B-B4-capital-own-key",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    if (loc) loc.mapTableData = { ...loc.mapTableData, key: locationKeyOf(",
-    "new": "    if (false) loc.mapTableData = { ...loc.mapTableData, key: locationKeyOf(",
+    "old": "    if (loc) loc.mapTableData = { ...loc.mapTableData, key: locationKeyOf(CAPITALS[at.k]?.family ? [...(loc.exterior?.buildings ?? []), ...fabricSliceSites(at.s)] : loc.exterior?.buildings ?? []) };",
+    "new": "    if (false) loc.mapTableData = { ...loc.mapTableData, key: locationKeyOf(CAPITALS[at.k]?.family ? [...(loc.exterior?.buildings ?? []), ...fabricSliceSites(at.s)] : loc.exterior?.buildings ?? []) };",
     "tests": [
       "test/systems/quest/bayleftb_quest.test.js"
     ]
@@ -308,8 +308,8 @@
   {
     "name": "BAY-LEFT-B-B4-capital-fabric",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "CAPITALS[at.k]?.family ? [...(loc.exterior?.buildings ?? []), ...fabricSliceSites(at.s)] : loc.exterior?.buildings ?? []",
-    "new": "loc.exterior?.buildings ?? []",
+    "old": "    if (loc) loc.mapTableData = { ...loc.mapTableData, key: locationKeyOf(CAPITALS[at.k]?.family ? [...(loc.exterior?.buildings ?? []), ...fabricSliceSites(at.s)] : loc.exterior?.buildings ?? []) };",
+    "new": "    if (loc) loc.mapTableData = { ...loc.mapTableData, key: locationKeyOf(loc.exterior?.buildings ?? []) };",
     "tests": [
       "test/systems/quest/bayleftb_quest.test.js"
     ]

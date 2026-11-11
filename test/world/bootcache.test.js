@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { memoryIdb } from '../memoryIdb.mjs';
-import { bootStore, traceKey, keptTrace, keepTrace, loadFits, keptFit, keepFit, keptLandRegions, fnv32, BOOT_CACHE_VERSION } from '../../src/world/tamriel/tamrielBootCache.js';
+import { bootStore, traceKey, keptTrace, keepTrace, loadFits, keptFit, keepFit, keptLandRegions, fnv32, latestTrace, markLatest, LATEST_KEY, BOOT_CACHE_VERSION } from '../../src/world/tamriel/tamrielBootCache.js';
 import { fitBayToPicture } from '../../src/world/tamriel/tamrielLand.js';
 import { maskRelief } from '../../src/world/tamriel/tamrielRelief.js';
 import { BAY_W, BAY_H } from '../../src/world/tamriel/tamrielFrame.js';
@@ -49,6 +49,21 @@ test('BOOT-CACHE (AUDIT RELEASE R4-4) the trace kept and taken: under its inputs
   assert.equal(fnv32('ab'), fnv32(Uint8Array.of(97, 98)));
 });
 
+test('BOOT-CACHE the latest trace: the record the front door\'s film reads names the trace a boot last kept or took; a pointer to a trace kept under another version\'s law, no pointer or no store is none (mutants: the version unread)', async () => {
+  const store = bootStore(memoryIdb());
+  assert.equal(await latestTrace(store), null, 'none named yet');
+  assert.equal(await latestTrace(null), null, 'no store');
+  const t = block(), key = traceKey({ picture: Uint8Array.of(1), picker: Uint8Array.of(2), palette: Uint8Array.of(3), relief: null });
+  await keepTrace(store, key, t);
+  await markLatest(store, key);
+  const back = await latestTrace(store);
+  assert.ok(Buffer.from(back.land).equals(Buffer.from(t.land)) && Buffer.from(back.province).equals(Buffer.from(t.province)));
+  const old = key.replace(`:v${BOOT_CACHE_VERSION}:`, `:v${BOOT_CACHE_VERSION - 1}:`);
+  await keepTrace(store, old, t);
+  await markLatest(store, old);
+  assert.equal(await latestTrace(store), null, 'a trace kept under another law is not read');
+  assert.ok(!LATEST_KEY.startsWith(`tamriel-boot:v${BOOT_CACHE_VERSION}:`), 'the pointer is no trace\'s key');
+});
 test('BOOT-CACHE (AUDIT RELEASE R4-4) the roads\' regions with land kept: with no kept trace every start scans and keeps nothing; a boot whose trace was kept scans once and keeps the answer, a returning boot on the same ground (and lattice) takes it - no region scanned, the same regions - and another ground or lattice scans again (mutants: the kept answer unread; the ground out of the print; the lattice out of it; kept before the last region)', async () => {
   const lattice = { x0: 0, y0: 0, cols: 3, rows: 2 }, regs = [];
   for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) regs.push({ i, j });
@@ -136,12 +151,15 @@ test('BOOT-CACHE (AUDIT RELEASE R4-4) with ARENA2: the freeware\'s trace and rel
   const store = bootStore(idb), kept = await keptTrace(store, fresh.cacheKey);
   assert.ok(kept, 'kept at the first boot');
   for (const f of ['land', 'province', 'relief']) assert.ok(Buffer.from(kept[f]).equals(Buffer.from(fresh[f])), `${f} byte for byte`);
+  assert.ok(Buffer.from((await latestTrace(store)).land).equals(Buffer.from(fresh.land)), 'the first boot names its trace the latest');
   // a returning boot takes what is kept (a record planted under its key, with its own checksum, is what it answers)
   const planted = fresh.land.slice(); planted[0] ^= 1;
   await keepTrace(store, fresh.cacheKey, { ...fresh, land: planted });
   const again = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: idb });
   assert.equal(again.cacheKey, fresh.cacheKey);
   assert.ok(Buffer.from(again.land).equals(Buffer.from(planted)), 'taken from the store, not traced again');
+  await settle();
+  assert.equal((await store.get(LATEST_KEY)).key, fresh.cacheKey, 'a boot that takes a kept trace names it the latest');
   await keepTrace(store, fresh.cacheKey, fresh);
   // the trace's law and the relief's mask on the freeware's pictures, printed under BOOT_CACHE_VERSION
   const print = fnv32(fresh.relief, fnv32(fresh.province, fnv32(fresh.land))).toString(36);

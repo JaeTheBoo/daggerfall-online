@@ -23,9 +23,12 @@ HANDS = 'Hands'
 
 
 def _flame_light(eye, held, pose, part):
-    """A warm point light where the held thing burns (its `glow` point, if it has one): the flame lights the hand."""
+    """A point light where the held thing burns (its `glow` point, if it has one): the flame lights the hand. A held
+    thing may give each pose its own power (`glow_power`, a gun's shot) and its own colour (`GLOW_COLOUR`), and light
+    its own materials frame by frame (`frame_light`, a gun's gems flaring with the shot)."""
     import bpy
     import numpy as np
+    getattr(held, 'frame_light', lambda pose: None)(pose)
     point = getattr(held, 'glow_point', None)
     if not point:
         return
@@ -40,7 +43,8 @@ def _flame_light(eye, held, pose, part):
         ob = bpy.data.objects.new('flame', ld)
         bpy.context.scene.collection.objects.link(ob)
     ob.location = at.tolist()
-    ob.data.energy = held.GLOW_POWER
+    ob.data.energy = held.glow_power(pose) if hasattr(held, 'glow_power') else held.GLOW_POWER
+    ob.data.color = getattr(held, 'GLOW_COLOUR', (1.0, 0.62, 0.3))
 
 
 def _border(rect):

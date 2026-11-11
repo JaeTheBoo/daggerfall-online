@@ -66,8 +66,8 @@
   {
     "name": "WWR-the-politic-uncomposed",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "  maps.getPoliticIndex = groundPoliticIndex(maps.getPoliticIndex.bind(maps));\n",
-    "new": "",
+    "old": "  maps.getPoliticIndex = groundPoliticIndex(maps.getPoliticIndex.bind(maps));\n}",
+    "new": "}",
     "tests": [
       "test/world/worldWide/wwr_regions.test.js"
     ]

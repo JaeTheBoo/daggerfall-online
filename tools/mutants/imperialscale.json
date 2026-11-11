@@ -202,8 +202,8 @@
   {
     "name": "IS-the-host-square-outskirts",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    const loc = outlineTownLocation(made, blockOf, { round: imperialOutskirts(px, py) });",
-    "new": "    const loc = outlineTownLocation(made, blockOf, { round: false });",
+    "old": "    const loc = outlineTownLocation(made, blockOf, { round: imperialOutskirts(px, py) });   // TOWN-SHAPES TS3; TS5: the Imperial City's outskirts round",
+    "new": "    const loc = outlineTownLocation(made, blockOf, { round: false });   // TOWN-SHAPES TS3; TS5: the Imperial City's outskirts round",
     "tests": [
       "test/world/imperialscale.test.js"
     ]

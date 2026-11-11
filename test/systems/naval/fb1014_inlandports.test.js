@@ -301,15 +301,21 @@ test('INLAND-PORTS (ARENA2): on the real map - the open sea one body of 179,926 
   const bearing = seaBearing(ip.x, ip.y, seaPixel);
   const own = townSeaOf(yl, bearing);
   assert.deepEqual([bearing, own.cells, seaField(own.width, own.height, own, bearing).kind], [[0, 0], 0, 'middle'], 'the old law\'s field: the town\'s middle');
-  // its blocks' own ponds - open water cells, none reaching the grid's edge (townSeaOf's water test)
-  const N = NAV_CELLS_PER_BLOCK, ponds = new Set();
-  for (const b of yl.blocks) {
-    const fld = b.dfBlock?.rmbBlock?.fldHeader;
-    for (let i = 0; i < N * N; i++) {
-      const rec = fld?.groundData?.groundTiles?.[(i % N) >> 2]?.[Math.floor(i / N) >> 2]?.textureRecord;
-      if (fld?.autoMapData?.[i] === 0 && Number.isInteger(rec) && tileWeight(rec & 0x3f, { enhancedWater: true }) === 0) ponds.add(b.blockName);
+  // its blocks' own water - open water cells, none reaching the grid's edge (townSeaOf's water test): fourteen blocks'
+  // in the file, the Mages Guild's pond beside the market at its middle, and none served (PUDDLE-DRY: ponds are dry)
+  const N = NAV_CELLS_PER_BLOCK;
+  const pondsOf = (list) => {
+    const ponds = new Set();
+    for (const [name, dfBlock] of list) {
+      const fld = dfBlock?.rmbBlock?.fldHeader;
+      for (let i = 0; i < N * N; i++) {
+        const rec = fld?.groundData?.groundTiles?.[(i % N) >> 2]?.[Math.floor(i / N) >> 2]?.textureRecord;
+        if (fld?.autoMapData?.[i] === 0 && Number.isInteger(rec) && tileWeight(rec & 0x3f, { enhancedWater: true }) === 0) ponds.add(name);
+      }
     }
-  }
-  assert.deepEqual([...ponds].sort(), ['BANKAL01.RMB', 'BOOKAL00.RMB', 'DARKAA02.RMB', 'FIGHAA02.RMB', 'GRVEAL41.RMB', 'MAGEAA05.RMB', 'RESIAL10.RMB', 'THIEAL00.RMB'], 'ponds in eight of its blocks - the Mages Guild\'s beside the market at its middle');
+    return [...ponds].sort();
+  };
+  assert.deepEqual(pondsOf(yl.blocks.map((b) => [b.blockName, blocks.readClassicBlock(blocks.getBlockIndex(b.blockName))])), ['BANKAL01.RMB', 'BOOKAL00.RMB', 'BOOKAL02.RMB', 'DARKAA02.RMB', 'FIGHAA02.RMB', 'GENRAL01.RMB', 'GENRAL03.RMB', 'GRVEAL41.RMB', 'LIBRAL03.RMB', 'MAGEAA05.RMB', 'RESIAL06.RMB', 'RESIAL10.RMB', 'THIEAL00.RMB', 'TVRNAL03.RMB'], 'water in fourteen of its blocks in the file');
+  assert.deepEqual(pondsOf(yl.blocks.map((b) => [b.blockName, b.dfBlock])), [], 'and none served');
   assert.deepEqual([yl.blocks[24].blockName, yl.blocks[25].blockName], ['MARKAA00.RMB', 'MAGEAA05.RMB'], 'the market the middle of its seven by seven, the Mages Guild east of it');
 });

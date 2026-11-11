@@ -53,8 +53,8 @@
   {
     "name": "RATE-path-at-open-rate",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    if (st.walk === 'path' || st.walk === 'ring') return true;",
-    "new": "    if (st.walk === 'ring') return true;",
+    "old": "    if (st.walk === 'path') return true; // a ring walk is the land round a town: no ring road is paved",
+    "new": "    if (false) return true;",
     "tests": [
       "test/systems/travel/travel_speed_preference.test.js",
       "test/systems/travel/to1_travelOptions.test.js"

@@ -236,8 +236,8 @@
   {
     "name": "PLACE-host-build",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "    if (etherSea && inEther(px, py)) return etherPlaceAt(px, py);   // ETHER-PLACES",
-    "new": "    if (false) return etherPlaceAt(px, py);   // ETHER-PLACES",
+    "old": "    if (etherSea && inEther(px, py)) return etherPlaceAt(px, py);   // ETHER-PLACES: an isle's place, or the open sea's none",
+    "new": "    if (false) return etherPlaceAt(px, py);   // ETHER-PLACES: an isle's place, or the open sea's none",
     "tests": [
       "test/world/etherplaces.test.js"
     ]

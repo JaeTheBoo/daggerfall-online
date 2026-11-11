@@ -466,9 +466,9 @@
   },
   {
     "name": "AUDIT-STARTS-Q3-the-letter-at-sea",
-    "file": "src/systems/quest/questPatches.js",
-    "old": "      old: ' most appreciative.\\n    Before landing in Daggerfall, a sudden storm\\n capsized the ship. I barely made it into this cave.\\n',\n      new: ' most appreciative.\\n',\n      count: 1,\n    },\n    {\n      old: \"     I heard about your accident at sea, and feared the\\n worst. Now that I've heard you're alive and well, I\\n would like the opportunity to meet with you and discuss\\n our beloved Emperor's mission in the Iliac Bay.\\n\",",
-    "new": "      old: \"     I heard about your accident at sea, and feared the\\n worst. Now that I've heard you're alive and well, I\\n would like the opportunity to meet with you and discuss\\n our beloved Emperor's mission in the Iliac Bay.\\n\",",
+    "file": "src/systems/quest/own/_BRISIEN.txt",
+    "old": "     I hear you have reached the Iliac Bay,\n safe and well.",
+    "new": "     I heard about your accident at sea,\n and feared the worst.",
     "tests": [
       "test/systems/starts/start1_bay.test.js"
     ]

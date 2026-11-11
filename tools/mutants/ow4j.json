@@ -56,8 +56,8 @@
   {
     "name": "OW4-J2-route-not-held",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    const route = st.route;   // AUDIT OW4 J2",
-    "new": "    const route = null;   // AUDIT OW4 J2",
+    "old": "    const route = st.route;   // Held before the panel's Camp - a spot's route dies in interruptTravel",
+    "new": "    const route = null;   // Held before the panel's Camp - a spot's route dies in interruptTravel",
     "tests": [
       "test/systems/travel/tv2_click_to_move.test.js"
     ],

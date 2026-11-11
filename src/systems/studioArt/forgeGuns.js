@@ -4,6 +4,7 @@
 // in the right, a brace's with a Pistolet in each. Its records grow to hold them, and its own moves gain the reload.
 // A leaf of forgeDressed.js, which builds the look.
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../characters/thunderlockIds.js';
+import { FORGE_MOVES } from './forgeMoves.js';
 
 /** Each gun template's kind, as the forge names its layers. */
 export const GUN_KIND_OF_TEMPLATE = Object.freeze({ [THUNDERLOCK_TEMPLATE]: 'thunderlock', [PISTOLET_TEMPLATE]: 'pistolet' });
@@ -20,11 +21,11 @@ export const GUN_MOVES = Object.freeze({
 export const GUN_MOVE_FRAMES = Object.freeze({ gunready: 1, gunwalk: 4, gunshot: 6, gunreload: 4, pistolready: 1,
   pistolwalk: 4, pistolshot: 6, pistolreload: 4, braceready: 1, bracewalk: 4, braceshot: 6 });
 
-/** The reload's first record (its front view) in a gun look's own archive: after the forge's five own moves. */
-export const GUN_RELOAD_RECORD = 25;
-
 /** The views a forge move is drawn from, front to back. */
 const VIEWS = 5;
+
+/** The reload's first record (its front view) in a gun look's own archive: after every one of the forge's own moves. */
+export const GUN_RELOAD_RECORD = Math.max(...Object.values(FORGE_MOVES)) + VIEWS;
 
 /**
  * The layer a gun is held as: its kind in its finish (`_gilded` for a Gilded piece), `_l` in the left fist. The left
@@ -86,7 +87,7 @@ export function gunLook(look, hold, right, left, looks, cellOf) {
     const frames = GUN_MOVE_FRAMES[/** @type {'gunready'} */ (anim)] ?? looks.bodies?.[look.body]?.anims?.[anim]?.frames ?? rec.frames;
     /** @type {any} */
     const moved = { ...rec, anim };
-    if (rec.frames !== frames || rec.keys) moved.keys = Array.from({ length: rec.frames }, (_, f) => Math.min(rec.keys?.[f] ?? f, frames - 1));
+    if (rec.frames !== frames || rec.keys) moved.keys = Array.from({ length: rec.frames }, (_, frame) => Math.min(rec.keys?.[frame] ?? frame, frames - 1));
     if (looks.bodies?.[look.body]?.anims?.[anim]) moved.grow = gunGrow(rec, cellOf(out, anim, looks), looks.grow?.[look.base]?.[record]);
     return moved;
   });

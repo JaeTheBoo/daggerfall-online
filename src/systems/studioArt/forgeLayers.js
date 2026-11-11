@@ -14,6 +14,7 @@ import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeSta
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
 import { raceSkinOf } from './forgeRaces.js';
 import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
+import { keepDepth, forgeDepthByte } from './forgeDepth.js';   // and its body's depth, for what is worn on it
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
 
@@ -47,7 +48,7 @@ export const HORSE_LAYER = 'horse';
 export function beastBodyOf(look, drawn) {
   if (!look.race || !drawn[`body_${look.race}`]) return 'body';
   const helmed = `body_${look.race}_helmed`;
-  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ g) => g.startsWith('helm_')) ? helmed : `body_${look.race}`;
+  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ piece) => piece.startsWith('helm_')) ? helmed : `body_${look.race}`;
 }
 
 /** The layers a look stacks in `anim`: the bare body (a beast race's own, `beastBodyOf`, where the body draws it), its
@@ -247,7 +248,17 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   }
   const pic = /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
   pic.held = held;   // 1 where the weapon in hand shows (forgeHeld.js), top row first
+  pic.depth = depthBytes(best, looks);   // how deep the drawn texel stands at each pixel (forgeDepth.js), top row first
   return pic;
+}
+
+/** The composed frame's depth a byte a pixel (forgeDepth.js forgeDepthByte), 0 where nothing is drawn: each layer's
+ *  depth is `(depth - base) * scale` along the forge eye's line (layers.py), the feet at 0. */
+function depthBytes(/** @type {Int32Array} */ best, /** @type {any} */ looks) {
+  const base = looks.depth?.base ?? -3, scale = looks.depth?.scale ?? 10000;
+  const bytes = new Uint8Array(best.length);
+  for (let i = 0; i < best.length; i++) if (best[i] !== 0x7fffffff) bytes[i] = forgeDepthByte(best[i] / scale + base);
+  return bytes;
 }
 
 /** A frame built for the texture door, its weapon kept (forgeHeld.js) under its archive's record's frame. */
@@ -277,6 +288,7 @@ export async function composeRecord(look, base, record, rec, key, strip, looks =
 export async function buildKeptHeld(archive, record, frame, pending) {
   const pic = await pending;
   if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height);
+  if (pic?.depth) keepDepth(archive, record, frame, pic.depth, pic.width, pic.height);   // and its body's depth
   return pic;
 }
 

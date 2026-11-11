@@ -1,4 +1,4 @@
-// L10N3c (2026-09-27): A QUEST IN A TRANSLATION'S OWN WORDS. Parser.ParseLocalized's law over a -LOC file (the
+// A QUEST IN A TRANSLATION'S OWN WORDS. Parser.ParseLocalized's law over a -LOC file (the
 // DisplayName, fixed and numbered messages, an author's empty line kept as ' ', QBN ignored, and the throws where the
 // C# throws); ParseLocalizedQuestText filling the language's Internal_Quests only where it has no entry; GetMessage
 // reading the translation into the same Message every time it is asked (ReplaceMessage); ParseQuest's tail taking the
@@ -14,6 +14,7 @@ import * as tm from '../../../src/systems/textManager.js';
 import { loadQuestTables } from '../../../src/systems/quest/tables.js';
 import { QuestMachine } from '../../../src/systems/quest/machine.js';
 import { parseLocalizedQuest, parseLocalizedQuestText, localizedQuestDisplayName, localizedQuestMessage, QUEST_DOCUMENT } from '../../../src/systems/quest/localizedQuest.js';
+import { baseText } from '../../qlSources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -21,7 +22,7 @@ const V = join(ROOT, 'vendor/dfu-quests/Tables');
 const tables = {};
 for (const f of readdirSync(V)) if (f.endsWith('.txt')) tables[f.replace('.txt', '')] = readFileSync(join(V, f), 'utf8').replace(/^﻿/, '');
 loadQuestTables(tables);
-const questLines = (name) => rd(`vendor/dfu-quests/Quests/${name}.txt`).replace(/^﻿/, '').split(/\r?\n/);
+const questLines = (name) => baseText(name).split(/\r?\n/);
 
 beforeEach(() => tm._resetTextManagerForTests());
 
@@ -67,7 +68,7 @@ test('L10N3c the quest in French: GetMessage reads the -LOC message into the sam
   const english = new QuestMachine({ nowSeconds: () => 0, showPopup: () => {} }).scheduleQuest(questLines('S0000977'), 0, { rolls: () => 0 });
   const enRumor = english.getMessage(1005).getTextTokens(0, false).map((t) => t.text).join('|');
   assert.equal(english.displayName, 'Curse of Daggerfall');
-  assert.match(enRumor, /Ghosts are haunting the streets of Daggerfall/);
+  assert.match(enRumor, /The dead walk in Daggerfall's streets after dark\./);
   tm.setLocaleDocuments('fr', [[`${QUEST_DOCUMENT}:S0000977`, LOC]]);
   tm.patchLocaleTable('fr', 'Internal_Quests', [['S0000977.1008', 'Le spectre est tombé. (une ligne du tableau)']]);
   tm.setLocale('fr');
@@ -117,6 +118,6 @@ test('L10N3c by source: both parse doors take the -LOC DisplayName, GetMessage a
   const machine = rd('src/systems/quest/machine.js');
   assert.match(machine, /localizeDisplayName\(quest\); \/\/ L10N3c\n\s*this\.questsToInvoke\.push\(quest\);/, 'scheduleQuest');
   assert.match(machine, /return localizeDisplayName\(\n\s*this\.parser\.parse\(lines, factionId,/, 'parseQuestForLists');
-  assert.match(rd('src/systems/quest/quest.js'), /const lines = localizedQuestMessage\(this\.questName, messageID\);\n\s*if \(lines\)\n\s*result\.localize\(lines\);/);   // L10N5: read in place, the quest's own kept
+  assert.match(rd('src/systems/quest/quest.js'), /const lines = localizedQuestMessage\(this\.questName, messageID\);\n\s*if \(lines\)\n\s*result\.localize\(lines\);/);   // Read in place, the quest's own kept
   assert.match(rd('src/scenes/quest/questBridge.js'), /getLocalizedQuestDisplayName: \(questName\) => localizedQuestDisplayName\(questName\),/);
 });

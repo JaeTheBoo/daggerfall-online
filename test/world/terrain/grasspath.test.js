@@ -6,7 +6,8 @@ import { paintRoads, TILE, TRACK_TILES } from '../../../src/world/road/roadPaint
 import { generatePixelTerrain } from '../../../src/world/terrain/terrainGen.js';
 import { createLookupTable } from '../../../src/world/terrain/terrainTiles.js';
 import { waterCorners, WATER_MASK_TABLE } from '../../../src/world/water/waterCorners.js';
-import { buildWaterIndices, tilemapRectHasWater } from '../../../src/render/waterSurface.js';
+import { tilemapRectHasWater } from '../../../src/render/waterSurface.js';
+import { waterVotes } from '../../../src/world/water/waterLevel.js';
 import { discSlotCount, cellKey, createGrassField, GRASS_CELL, LAB_GRASS } from '../../../src/render/labGrass.js';
 import { grassRecordsOf } from '../../../src/render/labGrass.js';
 import { DIR } from '../../../src/world/road/roadNetwork.js';
@@ -90,7 +91,7 @@ test('GRASS-PATH1: the mask is null on a roadless pixel and the painter is uncha
   // the line that hands the mask to paintRoads, so a mutant that returned
   // `paths: null` - the mask built, filled, and then dropped at the door -
   // sailed straight past it.
-  assert.match(gen, /tilemapBytes, avg, nature,\n\s+paths,/, 'the mask rides the kernel’s answer OUT, not just in');
+  assert.match(gen, /tilemapBytes, roadLine, avg, nature,\n\s+paths,/, 'the mask rides the kernel’s answer OUT, not just in');
   assert.equal(typeof generatePixelTerrain, 'function');
   const worker = read('src/world/terrain/terrainGenWorker.js');
   assert.match(worker, /if \(out\.paths\) transfer\.push\(out\.paths\.buffer\);/, 'transferred when present, never when null');
@@ -98,10 +99,10 @@ test('GRASS-PATH1: the mask is null on a roadless pixel and the painter is uncha
 
 test('GRASS-PATH1 / GRASS-WET1: the host keeps no blade on a painted tile or a tile with a water corner', () => {
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /if \(p\.paths\?\.\[ti\]\) return null;/, 'a painted tile grows nothing');
+  assert.match(w, /if \(grassOnRoad\(p, ti, lx \/ 6\.4, lz \/ 6\.4\)\) return null;/, 'a painted tile grows nothing off its road\'s own line - the painters\' mask where no line draws (world/road/roadLine.js grassOnRoad)');
   assert.match(w, /if \(waterCorners\(byte, WATER_DRAW_MASK_TABLE\)\) \{\n\s+const puddle = [^\n]*\n\s+if \(!puddle \|\| [^\n]*\) return null;\n\s+\}/, 'nor does a tile with any corner in water - save a puddle record\'s dry ground (WATER-PUDDLE, test/world/waterpuddle.test.js)');
   assert.match(w, /import \{ waterCorners, WATER_DRAW_MASK_TABLE \} from '\.\.\/world\/water\/waterCorners\.js';/, 'from the one table that owns the question');
-  assert.match(w, /^\s+paths,\s+\/\/ GRASS-PATH1/m, 'the mask rides the built pixel');
+  assert.match(w, /^\s+paths,\s/m, 'the mask rides the built pixel');
 });
 
 test('GRASS-WET1: the shore records a stream writes over grass are mostly-grass by texel, which is why the record alone let blades into the water', () => {
@@ -300,13 +301,14 @@ test('WATER-DRAW1: the draw and the feet ask different questions, and only the d
   // draw's, and `buildWaterMaskTable()` is not the string
   // `WATER_MASK_TABLE`. The question is what the pass DRAWS.
   const dry = new Uint8Array(128 * 128).fill(2 << 2);   // grass, whole
-  assert.equal(buildWaterIndices(dry, 1), null, 'a dry pixel builds no water quads');
+  assert.equal(waterVotes(dry), null, 'a dry pixel marks no water');
   dry[64 * 128 + 64] = 9 << 2;                          // one record-9 tile
-  assert.ok(buildWaterIndices(dry, 1), 'a record-9 tile DRAWS - the pass takes the draw’s table');
-  assert.equal(buildWaterIndices(dry, 1, WATER_MASK_TABLE), null, '...and the feet’s table still calls that pixel dry');
+  assert.ok(waterVotes(dry), 'a record-9 tile DRAWS - the pass takes the draw’s table');
+  assert.equal(waterVotes(dry, { table: WATER_MASK_TABLE }), null, '...and the feet’s table still calls that pixel dry');
   assert.ok(tilemapRectHasWater(dry, 128, 128, 128), 'and the town host’s gate opens on it too');
-  const pass = read('src/render/waterSurface.js');
-  assert.doesNotMatch(pass.replace(/WATER_DRAW_MASK_TABLE/g, ''), /WATER_MASK_TABLE|buildWaterMaskTable/, 'and nothing in the pass reaches for the feet’s table by any spelling');
+  for (const f of ['src/render/waterSurface.js', 'src/world/water/waterLevel.js']) {
+    assert.doesNotMatch(read(f).replace(/WATER_DRAW_MASK_TABLE/g, ''), /WATER_MASK_TABLE|buildWaterMaskTable/, `and nothing in ${f} reaches for the feet’s table by any spelling`);
+  }
   assert.match(read('src/render/renderer.js'), /packWaterMask\(WATER_DRAW_MASK_TABLE\)/, 'and so does the shader’s uniform');
   assert.match(read('src/player/exteriorSurface.js'), /import \{ waterCorners, waterCoverage \} from '\.\.\/world\/water\/waterCorners\.js';/, 'the feet keep the default, which is the law’s');
   assert.match(read('src/world/city/cityNavigation.js'), /WATER_MASK_TABLE\[\(record << 2\) \| t\]/, 'and so does the town’s navigation');

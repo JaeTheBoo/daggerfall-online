@@ -1,0 +1,654 @@
+[
+  {
+    "name": "WG2TOWNS-turn-sign",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const degrees = (atan2Exact(-door.dir[0], door.dir[1]) * 180) / Math.PI;",
+    "new": "  const degrees = (atan2Exact(door.dir[0], door.dir[1]) * 180) / Math.PI;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-frame-z",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  return { xPos: Math.round(east / GLOBAL_SCALE), zPos: Math.round(RMB_DIMENSION - north / GLOBAL_SCALE), yRotation: Math.round(-degrees * ROTATION_DIVISOR) };",
+    "new": "  return { xPos: Math.round(east / GLOBAL_SCALE), zPos: Math.round(north / GLOBAL_SCALE), yRotation: Math.round(-degrees * ROTATION_DIVISOR) };",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-sector",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    list.push({ NameSeed: record?.nameSeed ?? 0, FactionId: record?.factionId ?? 0, Sector: blockY * 8 + blockX, LocationId: 0, BuildingType: record ? record.type : -1, Quality: record?.quality ?? 0 });",
+    "new": "    list.push({ NameSeed: record?.nameSeed ?? 0, FactionId: record?.factionId ?? 0, Sector: blockX * 8 + blockY, LocationId: 0, BuildingType: record ? record.type : -1, Quality: record?.quality ?? 0 });",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-type",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    list.push({ NameSeed: record?.nameSeed ?? 0, FactionId: record?.factionId ?? 0, Sector: blockY * 8 + blockX, LocationId: 0, BuildingType: record ? record.type : -1, Quality: record?.quality ?? 0 });",
+    "new": "    list.push({ NameSeed: record?.nameSeed ?? 0, FactionId: record?.factionId ?? 0, Sector: blockY * 8 + blockX, LocationId: 0, BuildingType: record ? 18 : -1, Quality: record?.quality ?? 0 });",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-slot-record",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    const record = here.find((candidate) => candidate.slot[2] === i);",
+    "new": "    const record = here.find((candidate) => candidate.slot[2] === n - 1 - i);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-plane-height",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    frame: settle2SubRecordFrame(door, px, py, blockX, blockY), yPos: -Math.round((sceneOf(door.z) - settle2Base(town)) / GLOBAL_SCALE),",
+    "new": "    frame: settle2SubRecordFrame(door, px, py, blockX, blockY), yPos: -Math.round(sceneOf(door.z) / GLOBAL_SCALE),",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-name-pattern",
+    "file": "src/world/settle2/settle2Towns.js",
+    "old": "const NAME = /^WG2S([0-9A-Z]{4})([0-7])([0-7])\\.RMB$/;",
+    "new": "const NAME = /^WG2S([0-9A-Z]{4})([0-9])([0-9])\\.RMB$/;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-family-uninstalled",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "export const settle2FamilyIndexOf = (name) => { const cell = settle2BlockOf(name); return cell && settle2TownOf(cell.ordinal) ? settle2BlockIndex(cell.ordinal, cell.bx, cell.by) : -1; };",
+    "new": "export const settle2FamilyIndexOf = (name) => { const cell = settle2BlockOf(name); return cell ? settle2BlockIndex(cell.ordinal, cell.bx, cell.by) : -1; };",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-index-base",
+    "file": "src/world/settle2/settle2Towns.js",
+    "old": "export const SETTLE2_INDEX_BASE = 42_000_000;",
+    "new": "export const SETTLE2_INDEX_BASE = 41_000_000;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-block-base",
+    "file": "src/world/settle2/settle2Towns.js",
+    "old": "export const SETTLE2_BLOCK_INDEX = 2_300_000;",
+    "new": "export const SETTLE2_BLOCK_INDEX = 2_200_000;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-scene-scale",
+    "file": "src/world/settle2/settle2Towns.js",
+    "old": "export const sceneOf = (z) => kernelUnits(z) * STREAMING_TERRAIN_SCALE;",
+    "new": "export const sceneOf = (z) => kernelUnits(z);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-plane-plaza",
+    "file": "src/world/settle2/settle2Towns.js",
+    "old": "export const settle2Base = (town) => sceneOf(town.plaza.level);",
+    "new": "export const settle2Base = (town) => sceneOf(0);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-shell-bits",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SETTLE2_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "new": "    | ((shape.wall & 3) << 17) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SETTLE2_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-shell-storey",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "export const SHELL_STOREY_M = 3.2;",
+    "new": "export const SHELL_STOREY_M = 3;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-shell-footing",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "  const base = shape.stilts ? 0 : -shape.foot, roofTex = [SHELL_ROOF, shape.roofRec], corners = [[-halfW, 0], [halfW, 0], [halfW, depth], [-halfW, depth]];",
+    "new": "  const base = 0, roofTex = [SHELL_ROOF, shape.roofRec], corners = [[-halfW, 0], [halfW, 0], [halfW, depth], [-halfW, depth]];",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-shell-foot-ceil",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SETTLE2_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "new": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.floor(shape.foot / SETTLE2_STEP_M)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-location-own",
+    "file": "src/world/settle2/settle2Location.js",
+    "old": "    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, rect: own.rect, ground: Object.freeze({ own: true, avg: plane / WORLD_HEIGHT, ways: own.ways }) }),",
+    "new": "    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, rect: own.rect, ground: Object.freeze({ own: false, avg: plane / WORLD_HEIGHT, ways: own.ways }) }),",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-location-index",
+    "file": "src/world/settle2/settle2Location.js",
+    "old": "    climate: where.climate ?? base.climate, locationIndex: settle2LocationIndex(town.ordinal),",
+    "new": "    climate: where.climate ?? base.climate, locationIndex: settle2LocationIndex(0),",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-terrain-seam",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "  if (hasLocation && flattenAt?.own) avg = flattenAt.avg;",
+    "new": "  if (hasLocation && flattenAt?.own && false) avg = flattenAt.avg;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-terrain-water-rect",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "  if (landforms && !inBay(px, py)) paintGen2Waters(tileData, px, py, hasLocation && !flattenAt?.own ? locationRect : null, HEIGHTMAP_DIMENSION, paths, WATER);   // A published region's rivers and lakes - a town of its own ground its water too",
+    "new": "  if (landforms && !inBay(px, py)) paintGen2Waters(tileData, px, py, hasLocation ? locationRect : null, HEIGHTMAP_DIMENSION, paths, WATER);   // A published region's rivers and lakes - a town of its own ground its water too",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-outline-skip",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "  if (!dfLocation?.exterior?.exteriorData || dfLocation.capital || dfLocation.settle2) return null;   // A World 2.0 town stands whole on its own ground",
+    "new": "  if (!dfLocation?.exterior?.exteriorData || dfLocation.capital) return null;   // A World 2.0 town stands whole on its own ground",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-held-pixel",
+    "file": "src/scenes/settle2Host.js",
+    "old": "    return place && !(place.source === SETTLE2_SOURCE && place.mapId === town.mapId >>> 0) ? place : null;",
+    "new": "    return null;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-wire-flatten",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "      flattenAt: dfLocation?.capital?.flattenAt ?? dfLocation?.settle2?.ground ?? null,   // A capital over several pixels flattened to its centre's ground; a World 2.0 town on its own",
+    "new": "      flattenAt: dfLocation?.capital?.flattenAt ?? null,   // A capital over several pixels flattened to its centre's ground; a World 2.0 town on its own",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-wire-stand-order",
+    "file": "src/scenes/spawnStandHost.js",
+    "old": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
+    "new": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || host.capitalLocationAt(px, py) || settle2LocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-pool-tavern",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "const ROLE_POOL = Object.freeze({ tavern: 'tavern', shop: 'general', store: 'general', temple: 'temple', smith: 'weaponsmith', bank: 'bank', guild: 'fighters', barracks: 'house1' });",
+    "new": "const ROLE_POOL = Object.freeze({ tavern: 'general', shop: 'general', store: 'general', temple: 'temple', smith: 'weaponsmith', bank: 'bank', guild: 'fighters', barracks: 'house1' });",
+    "tests": [
+      "test/world/settle2/wg2towns_freeware.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-cast-record",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  if (!cache.has(k)) cache.set(k, blocksFile.getBlockByName?.(donor.block)?.rmbBlock?.subRecords?.[donor.record]?.interior ?? null);",
+    "new": "  if (!cache.has(k)) cache.set(k, blocksFile.getBlockByName?.(donor.block)?.rmbBlock?.subRecords?.[donor.record + 1]?.interior ?? null);",
+    "tests": [
+      "test/world/settle2/wg2towns_freeware.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-interior-frame",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const corners = [[-record.w / 2, 0], [record.w / 2, 0], [record.w / 2, record.d], [-record.w / 2, record.d]], grid = fabricInteriorGrid(corners, [0, 0], [0, -1], 0);",
+    "new": "  const corners = [[-record.w / 2, 0], [record.w / 2, 0], [record.w / 2, record.d], [-record.w / 2, record.d]], grid = fabricInteriorGrid(corners, [0, 0], [-1, 0], 0);",
+    "tests": [
+      "test/world/settle2/wg2towns_freeware.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-landing-departure",
+    "file": "src/world/locationEntrance.js",
+    "old": "    useNearestStartMarker: opts.useNearestStartMarker || !!dfLocation.settle2, // A World 2.0 town's grid is its whole pixel, its edge the pixel's - it lands at its nearest way in, as a city does",
+    "new": "    useNearestStartMarker: opts.useNearestStartMarker, // A World 2.0 town's grid is its whole pixel, its edge the pixel's - it lands at its nearest way in, as a city does",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-marker-height",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const markers = townArrivals(at, feats.placed).map(([x, y]) => [...toLocal(x, y), ground(x, y)]);",
+    "new": "  const markers = townArrivals(at, feats.placed).map(([x, y]) => [...toLocal(x, y), 0]);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-gate-cut",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "          if (off < 8 && along > -6 && along < len + 6) cut.push([along - FEATURE_M.opening / 2 - FEATURE_M.tower + 0.5, along + FEATURE_M.opening / 2 + FEATURE_M.tower - 0.5]);",
+    "new": "          if (off < 0 && along > -6 && along < len + 6) cut.push([along - FEATURE_M.opening / 2 - FEATURE_M.tower + 0.5, along + FEATURE_M.opening / 2 + FEATURE_M.tower - 0.5]);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-lintel",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "    slab(builder, STONE, -halfOpening, shape.clear, -halfTower, halfOpening, shape.tall, halfTower, DARK);",
+    "new": "    slab(builder, STONE, -halfOpening, 0, -halfTower, halfOpening, shape.tall, halfTower, DARK);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-family-solid",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "  registerCustomModelFamily({ owns: isSettle2ModelId, build: settle2Model, keep: 384, climateFree: false });",
+    "new": "  registerCustomModelFamily({ owns: isSettle2ModelId, build: settle2Model, keep: 384, climateFree: false, solid: false });",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-dock-level",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "      const level = Math.max(ground(feature.at[0], feature.at[1]), ...span.map((point) => (water(point[0], point[1])?.surface ?? -Infinity) + 0.6)), bed = Math.min(...span.map((point) => ground(point[0], point[1])));",
+    "new": "      const level = Math.max(ground(feature.at[0], feature.at[1]), ...span.map((point) => (water(point[0], point[1])?.surface ?? -Infinity) - 0.6)), bed = Math.min(...span.map((point) => ground(point[0], point[1])));",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-piles",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "    slab(builder, PLANK, x - 0.15, -deep - 0.5, z - 0.15, x + 0.15, y - 0.3, z + 0.15);",
+    "new": "    slab(builder, PLANK, x - 0.15, -1, z - 0.15, x + 0.15, y - 0.3, z + 0.15);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-platform-stair",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "    stair(builder, PLANK, shape.piles, -halfD - out, 1.4);",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-tread",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });",
+    "new": "export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise * 2, stair: 1.6, foot: 1, clear: 4.2 });",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-platform-turn",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "      if (b) out.push({ kind: 'platform', id: deckId(DECK.platform, feature.size[1], feature.size[0] + 0.4, 0, feature.stilts), at: feature.at, z: feature.level, dir: b.at.dir });",
+    "new": "      if (b) out.push({ kind: 'platform', id: deckId(DECK.platform, feature.size[1], feature.size[0] + 0.4, 0, feature.stilts), at: feature.at, z: feature.level, dir: [0, 1] });",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-retaining-level",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "      if (b) out.push({ kind: 'retaining', id: retainingId(b.footprint[0] + 2 * PAD_MARGIN_M, b.footprint[1] + 2 * PAD_MARGIN_M, feature.height, !!feature.flush), at: feature.at, z: b.ground.level, dir: feature.dir });",
+    "new": "      if (b) out.push({ kind: 'retaining', id: retainingId(b.footprint[0] + 2 * PAD_MARGIN_M, b.footprint[1] + 2 * PAD_MARGIN_M, feature.height, !!feature.flush), at: feature.at, z: b.ground.level + 1, dir: feature.dir });",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-misc-turn",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const yRotation = Math.round(((atan2Exact(-feature.dir[0], feature.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);",
+    "new": "  const yRotation = Math.round(((atan2Exact(feature.dir[0], feature.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-misc-height",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  return { ModelId: String(feature.id), ModelIdNum: feature.id, ObjectType: 0, XPos: Math.round((feature.c[0] - originX) / GLOBAL_SCALE), YPos: -Math.round(feature.h / GLOBAL_SCALE) + PROPS_OFFSET_Y,",
+    "new": "  return { ModelId: String(feature.id), ModelIdNum: feature.id, ObjectType: 0, XPos: Math.round((feature.c[0] - originX) / GLOBAL_SCALE), YPos: -Math.round(feature.h / GLOBAL_SCALE),",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-features-unplaced",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const json = portBlockJson(settle2BlockName(at.town.ordinal, blockX, blockY), { tile, closed, flats, models });",
+    "new": "  const json = portBlockJson(settle2BlockName(at.town.ordinal, blockX, blockY), { tile, closed, flats });",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-no-stamp",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const tile = () => CAPITAL_NO_GROUND;",
+    "new": "  const tile = () => 1;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js",
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ring-gap",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const halfWidth = b.footprint[0] / 2 + PAD_MARGIN, halfDepth = b.footprint[1] / 2 + PAD_MARGIN, stairGap = 1.2, front = /** @type {any} */ (featureShapeOf(feature.id))?.flush ? halfDepth - PAD_MARGIN : halfDepth;",
+    "new": "  const halfWidth = b.footprint[0] / 2 + PAD_MARGIN, halfDepth = b.footprint[1] / 2 + PAD_MARGIN, stairGap = 0, front = /** @type {any} */ (featureShapeOf(feature.id))?.flush ? halfDepth - PAD_MARGIN : halfDepth;",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-well-shut",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  if (feature.kind === 'well') return [closedRect(feature.c, 1.3, 1.3)];",
+    "new": "  if (feature.kind === 'well') return [];",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-landforms-gate",
+    "file": "src/scenes/settle2Host.js",
+    "old": "  if (!landform) { _live = null; return { locationAt: () => null, peekAt: () => null }; }",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-landforms-read",
+    "file": "src/scenes/settle2Host.js",
+    "old": "export function createSettle2Places({ locationIndex, worldPlaces, maps, base, host, landform = landformsOn() }) {",
+    "new": "export function createSettle2Places({ locationIndex, worldPlaces, maps, base, host, landform = true }) {",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-marker-clear",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    if (!near(x, y) && !at.region.waterAt(x, y) && placed.every((feature) => clearOf(feature, x, y))) return [x, y];",
+    "new": "    if (placed.every((feature) => clearOf(feature, x, y))) return [x, y];",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-footing-law",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  return Math.max(0.5, Number.isFinite(low) ? b.at.z - low + 0.3 : 0.5);",
+    "new": "  return 0.5;",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-band-half-cell",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const n = [feature.dir[0], -feature.dir[1]], across = [-n[1], n[0]], closedByte = CAPITAL_CLOSED_BYTE, band = AUTO * Math.SQRT1_2, closedRect = (centre, halfWidth, halfDepth) => ({ c: centre, n, t: across, hw: halfWidth, hd: halfDepth, byte: closedByte });",
+    "new": "  const n = [feature.dir[0], -feature.dir[1]], across = [-n[1], n[0]], closedByte = CAPITAL_CLOSED_BYTE, band = AUTO / 2, closedRect = (centre, halfWidth, halfDepth) => ({ c: centre, n, t: across, hw: halfWidth, hd: halfDepth, byte: closedByte });",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-least",
+    "file": "src/world/road/townWays.js",
+    "old": "      const reach = half > least ? half : least;",
+    "new": "      const reach = half;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-water",
+    "file": "src/world/road/townWays.js",
+    "old": "    if (tileData[i] === WATER) return;",
+    "new": "    if (tileData[i] === -1) return;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-square",
+    "file": "src/world/road/townWays.js",
+    "old": "lay(x, y, paved ? STONE : DIRT, true);",
+    "new": "lay(x, y, DIRT, true);",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-path-count",
+    "file": "src/world/road/townWays.js",
+    "old": "        if (worn[i] + worn[i + 1] + worn[i + tdDim] + worn[i + tdDim + 1] >= 2) paths[y * last + x] = 1;",
+    "new": "        if (worn[i] + worn[i + 1] + worn[i + tdDim] + worn[i + tdDim + 1] >= 3) paths[y * last + x] = 1;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-field-path",
+    "file": "src/world/road/townWays.js",
+    "old": "        if (inQuad(quad, x, y)) lay(x, y, DIRT, false);",
+    "new": "        if (inQuad(quad, x, y)) lay(x, y, DIRT, true);",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-own-rect",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "  if (dfLocation.settle2?.rect) return { ...dfLocation.settle2.rect };",
+    "new": "  if (false) return {};",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-worn",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "if (wayCells) paintTownWays(",
+    "new": "if (false && wayCells) paintTownWays(",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js",
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-yard-mark",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "(low ? LOW : 0)",
+    "new": "0",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-path-sub",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "  const sub = ['dock', 'bridge', 'platform', 'path'][code & 3];",
+    "new": "  const sub = ['dock', 'bridge', 'platform', 'dock'][code & 3];",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-yard-shut",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  if (feature.kind === 'yard') return [closedRect(feature.c, /** @type {any} */ (featureShapeOf(feature.id)).len / 2, band)];",
+    "new": "  if (false) return [closedRect(feature.c, /** @type {any} */ (featureShapeOf(feature.id)).len / 2, band)];",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-path-level",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "      out.push({ kind: 'path', id: deckId(DECK.path, feature.length, FEATURE_M.path, feature.rise, feature.level - Math.min(...span) + 0.3), at: feature.at, z: feature.level, dir: feature.dir });",
+    "new": "      out.push({ kind: 'path', id: deckId(DECK.path, feature.length, FEATURE_M.path, feature.rise, feature.level - Math.min(...span) + 0.3), at: feature.at, z: feature.level + 1, dir: feature.dir });",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-yard-pieces",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "      for (let i = 0; i + 1 < feature.pts.length; i++) {",
+    "new": "      for (let i = 0; i + 2 < feature.pts.length; i++) {",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-marker-features",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  return arrivals.map(([from, direction, startM]) => clearSpot(at, from, direction, startM, placed)).filter(Boolean);",
+    "new": "  return arrivals.map(([from, direction, startM]) => clearSpot(at, from, direction, startM)).filter(Boolean);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-marker-gate",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  if (feature.kind === 'gate') return off > FEATURE_M.opening / 2 + FEATURE_M.tower + 1.5;",
+    "new": "  if (feature.kind === 'gate') return true;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-marker-wall",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    return Math.sqrt(offX * offX + offY * offY) > FEATURE_M.wall / 2 + 1.5;",
+    "new": "    return true;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ],
+    "equivalent": true,
+    "why": "No shipped way in crosses its wall's or a yard's line off its gate, which the gate's clearance covers; kept for a way that bends across a wall, where a marker would stand on its top."
+  },
+  {
+    "name": "WG2TOWNS-look-one-form",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const roof = prefab?.source?.roof === 'spire' ? FORM.spire : prefab?.source?.courtyard ? FORM.court : pick(look.forms, 2);",
+    "new": "  const roof = prefab?.source?.roof === 'spire' ? FORM.spire : prefab?.source?.courtyard ? FORM.court : look.forms[0];",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-look-prefab-unread",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const roof = prefab?.source?.roof === 'spire' ? FORM.spire : prefab?.source?.courtyard ? FORM.court : pick(look.forms, 2);",
+    "new": "  const roof = pick(look.forms, 2) + 0 * (prefab ? 1 : 0);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-look-one-picture",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  return { wall, roof, roofRec: pick(look.roofs, 3) };",
+    "new": "  return { wall, roof, roofRec: look.roofs[0] };",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-hip-gables-kept",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "  } else for (const x of [-halfW, halfW]) builder.tri([set, 1],",
+    "new": "  } if (true) for (const x of [-halfW, halfW]) builder.tri([set, 1],",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-court-roofed",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "  else if (shape.roof === FORMS.court) courtRoof(builder, shape, set, roofTex, eave, top);",
+    "new": "  else if (shape.roof === FORMS.court && false) courtRoof(builder, shape, set, roofTex, eave, top);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-village-square-stone",
+    "file": "src/world/road/townWays.js",
+    "old": "lay(x, y, paved ? STONE : DIRT, true);",
+    "new": "lay(x, y, STONE, true);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-plaza-always-paved",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "cobbledIn(settle2LocationType(town)) ? 1 : 0]);",
+    "new": "1]);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-plaza-never-paved",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "cobbledIn(settle2LocationType(town)) ? 1 : 0]);",
+    "new": "0]);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  }
+]

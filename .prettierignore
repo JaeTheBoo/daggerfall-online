@@ -269,7 +269,6 @@
 /src/combat/diverseWeapons/*
 !/src/combat/diverseWeapons/diverseWeapons.js
 !/src/combat/diverseWeapons/diverseWeaponsAssets.js
-!/src/combat/diverseWeapons/diverseWeaponsIcons.js
 !/src/combat/duelCombat.js
 !/src/combat/enemyEquipment.js
 !/src/combat/enemyGroups.js
@@ -337,7 +336,6 @@
 !/src/formats/crunch.js
 !/src/formats/derivedTexture.js
 !/src/formats/dfRandom.js
-!/src/formats/dotnetResources.js
 !/src/formats/dxt.js
 !/src/formats/faceUVTool.js
 !/src/formats/factionFile.js
@@ -2035,7 +2033,6 @@
 !/src/ui/covenWindow.js
 !/src/ui/craftXpWords.js
 !/src/ui/crashText.js
-!/src/ui/credits.js
 !/src/ui/cursor.js
 !/src/ui/daedraSummonedWindow.js
 !/src/ui/damageFlash.js
@@ -2153,10 +2150,6 @@
 !/src/ui/intro/introMap.js
 !/src/ui/intro/introShaders.js
 !/src/ui/intro/introTamriel.js
-!/src/ui/intro/set/
-/src/ui/intro/set/*
-!/src/ui/intro/set/*.js
-!/src/ui/intro/set/*.mjs
 !/src/ui/intro/titleHeld.js
 !/src/ui/item/
 /src/ui/item/*
@@ -2506,6 +2499,7 @@
 /src/world/jungle/*
 !/src/world/jungle/*.js
 !/src/world/jungle/*.mjs
+!/src/world/jungle/trailsIn.js
 !/src/world/ketch/
 /src/world/ketch/*
 !/src/world/ketch/*.js
@@ -2544,6 +2538,7 @@
 !/src/world/peaks/*.mjs
 !/src/world/perlin.js
 !/src/world/pixelKeys.js
+!/src/world/placeDoors.js
 !/src/world/placeIds.js
 !/src/world/placedCardTable.js
 !/src/world/playerGps.js
@@ -2582,6 +2577,10 @@
 !/src/world/rocketEvent.js
 !/src/world/seasonReskin.js
 !/src/world/segment.js
+!/src/world/settle2/
+/src/world/settle2/*
+!/src/world/settle2/settle2DressModels.js
+!/src/world/settle2/settle2Dressing.js
 !/src/world/shipKit.js
 !/src/world/shipRefit.js
 !/src/world/ships/
@@ -2794,7 +2793,6 @@
 !/tools/citeAnchor.mjs
 !/tools/citeMerge.mjs
 !/tools/citeShift.mjs
-!/tools/classSkinsListing.mjs
 !/tools/classicStartProbe.mjs
 !/tools/classicTextProbe.mjs
 !/tools/climbDungeonProbe.mjs
@@ -2803,7 +2801,6 @@
 !/tools/cloudNoiseProbe.mjs
 !/tools/collectionsProbe.mjs
 !/tools/colliderBench.mjs
-!/tools/comeSailAwayExtract.mjs
 !/tools/commentRules.mjs
 !/tools/commentSweep.mjs
 !/tools/commentTags.mjs
@@ -2829,8 +2826,6 @@
 !/tools/dexExtract.mjs
 !/tools/dfuConstDiff.mjs
 !/tools/discordModCommands.mjs
-!/tools/diverseWeaponsExtract.mjs
-!/tools/diverseWeaponsIndex.mjs
 !/tools/doActive.mjs
 !/tools/dragonTelegraphProbe.mjs
 !/tools/drapeClip.mjs
@@ -2879,8 +2874,6 @@
 !/tools/enhancedSheetProbe.mjs
 !/tools/enhancedSkyProbe.mjs
 !/tools/enhancedTapProbe.mjs
-!/tools/environmentModsExtract.mjs
-!/tools/eotbIl.mjs
 !/tools/equipProbe.mjs
 !/tools/equipRestrictionProbe.mjs
 !/tools/etherChartProbe.mjs
@@ -2951,7 +2944,6 @@
 !/tools/gunSfxInstall.mjs
 !/tools/gunSlotsProbe.mjs
 !/tools/haloThinProbe.mjs
-!/tools/hccAssets.mjs
 !/tools/headPortraitProbe.mjs
 !/tools/heldMapArtProbe.mjs
 !/tools/heldMapLoadProbe.mjs
@@ -2980,8 +2972,6 @@
 !/tools/icStutterBench.mjs
 !/tools/identifyOutdoorsProbe.mjs
 !/tools/iliacBalance.mjs
-!/tools/iliacPuddleAssets.mjs
-!/tools/immersiveTravelPatches.mjs
 !/tools/imperialCityProbe.mjs
 !/tools/infectionProbe.mjs
 !/tools/interiorDimProbe.mjs
@@ -3055,7 +3045,6 @@
 !/tools/modelPistolet.mjs
 !/tools/monsterProbe.mjs
 !/tools/moveModule.mjs
-!/tools/mudexText.mjs
 !/tools/murderProbe.mjs
 !/tools/musicHostProbe.mjs
 !/tools/musicNames.mjs
@@ -3094,6 +3083,7 @@
 !/tools/noticeFitProbe.mjs
 !/tools/oneBadBodyProbe.mjs
 !/tools/onlineFrameProbe.mjs
+!/tools/onlineGroundProbe.mjs
 !/tools/onlinePerfProbe.mjs
 !/tools/overhaulsProbe.mjs
 !/tools/owHitchProbe.mjs
@@ -3140,7 +3130,6 @@
 !/tools/quickLootStatsProbe.mjs
 !/tools/quickProbe.mjs
 !/tools/raidTowns.mjs
-!/tools/readiedHandsAssets.mjs
 !/tools/realGpu/
 /tools/realGpu/*
 !/tools/realGpu/*.js
@@ -3165,7 +3154,6 @@
 !/tools/roadLookProbe.mjs
 !/tools/roadWalkProbe.mjs
 !/tools/roadsCalibrate.mjs
-!/tools/rriExtract.mjs
 !/tools/rscTableDiff.mjs
 !/tools/sailDrive.mjs
 !/tools/sameProgram.mjs
@@ -3184,6 +3172,10 @@
 !/tools/sendServerPost.mjs
 !/tools/serpentFleetSim.mjs
 !/tools/setUiProbe.mjs
+!/tools/settlementProbe.mjs
+!/tools/settlementRevise.mjs
+!/tools/settlementSites.mjs
+!/tools/settlementWorldProbe.mjs
 !/tools/sfxBake.mjs
 !/tools/sfxSynth.mjs
 !/tools/shadowCacheProbe.mjs
@@ -3226,7 +3218,6 @@
 !/tools/teleportProbe.mjs
 !/tools/tellDuel.mjs
 !/tools/tempUiProbe.mjs
-!/tools/templeSummoners.mjs
 !/tools/tesa14RoadsProbe.mjs
 !/tools/tesa15MapProbe.mjs
 !/tools/tesaRoadsAtlas.mjs
@@ -3237,7 +3228,9 @@
 !/tools/toneProbe.mjs
 !/tools/touchProbe.mjs
 !/tools/townBoardsSweep.mjs
+!/tools/townGrowthProbe.mjs
 !/tools/townLanternProbe.mjs
+!/tools/townLayoutProbe.mjs
 !/tools/townProbe.mjs
 !/tools/townQuestMarkers.mjs
 !/tools/townSolidsSweep.mjs
@@ -3245,7 +3238,6 @@
 !/tools/tradePerfProbe.mjs
 !/tools/translate.mjs
 !/tools/translationPackProbe.mjs
-!/tools/travelOptionsAssets.mjs
 !/tools/travelProbe.mjs
 !/tools/travelViewPerf.mjs
 !/tools/travelViewProbe.mjs
@@ -3254,7 +3246,6 @@
 !/tools/uiStatusProbe.mjs
 !/tools/unreached.mjs
 !/tools/urbanProbe.mjs
-!/tools/vanillaEnhancedVendor.mjs
 !/tools/vc6ShaftProbe.mjs
 !/tools/vc7bHazeProbe.mjs
 !/tools/verify-deploy.mjs
@@ -3264,6 +3255,7 @@
 !/tools/volumetricCloudsProbe.mjs
 !/tools/volumetricProbe.mjs
 !/tools/walletProbe.mjs
+!/tools/waterLevelProbe.mjs
 !/tools/waterLookProbe.mjs
 !/tools/waterProbe.mjs
 !/tools/weaponGlowProbe.mjs
@@ -3277,10 +3269,8 @@
 !/tools/wire2Bench.mjs
 !/tools/wispStreakProbe.mjs
 !/tools/worldDataPackBuild.mjs
-!/tools/worldDataPackNames.mjs
 !/tools/worldDataPatch.mjs
 !/tools/worldOfDaggerfallAssets.mjs
-!/tools/worldTooltipsAssets.mjs
 !/tools/worldTownProbe.mjs
 !/tools/worldWhereIsProbe.mjs
 !/tools/wsDrainProbe.mjs

@@ -327,8 +327,8 @@
   {
     "name": "HCC-disabled-still-shows",
     "file": "src/scenes/horseCartPool.js",
-    "old": "    if (!runtime || !enabled) return null;",
-    "new": "    if (!runtime) return null;",
+    "old": "  function shown() {\n    if (!runtime || !enabled) return null;",
+    "new": "  function shown() {\n    if (!runtime) return null;",
     "tests": [
       "test/systems/horse/hcc_pool.test.js"
     ]

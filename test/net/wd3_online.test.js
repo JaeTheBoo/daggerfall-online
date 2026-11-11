@@ -38,11 +38,12 @@ test('WD3 online, the record: migration 0073 adds `homes.layout` (NULL - Daggerf
   assert.ok(ROUTES.has('/v1/homes/layouts') && !OPEN_ROUTES.has('/v1/homes/layouts'), 'behind a session - any session');
 });
 
-test('WD3 online, the service: a claim keeps the layout its client\'s town stands in - for the town\'s FIRST home; a later home claimed in another layout of the town is refused (409 home-layout, naming the town\'s); a town of homes from before (NULL) stays Daggerfall\'s own; a stamp the law does not take is refused; an owner\'s homes say their towns\' layouts; the layouts read answers one row a town, its oldest home\'s, to any session, and a town whose last home goes is released', async (t) => {
+test('WD3 online, the service: no town stands in a retired pack layout now - a claim naming one is a build from before, asked to update (426 home-update) and never seated, as is a claim naming no layout field at all; a stamp the law does not take is refused; a town that still keeps a pack layout (homes from before migration 0215) refuses a claim in Daggerfall\'s own (409 home-layout, naming it) and those refusals count against no hour; an owner\'s homes say their towns\' layouts; the layouts read answers one row a town, its oldest home\'s, to any session, and a town whose last home goes is released (mutants: the retired stamp seated; the town\'s layout unasked)', async (t) => {
   let now = T0;
   t.mock.method(Date, 'now', () => now * 1000);
   const { env, call, registered, seatHome } = await standService();
   const aldric = await registered('Aldric'), mara = await registered('Mara'), corin = await registered('Corin');
+  const raw = env.DB._raw;
   const home = (extra) => ({ mapId: TOWN, buildingKey: 0x10203, region: 17, price: 42000, ...extra });
   const bad = await seatHome(aldric, home({ layout: 'classic' }));
   assert.deepEqual([bad.status, bad.body?.error], [400, 'bad-home'], 'classic is no field, never a stamp');
@@ -51,50 +52,46 @@ test('WD3 online, the service: a claim keeps the layout its client\'s town stand
   const R0 = await seatRealm(env, aldric.secret, aldric.handle, { name: aldric.handle, level: 9, goldPieces: 1_000_000, items: [] });
   const old = await call('/v1/homes/claim', { ...home(), character: R0.id, realm: R0.at() }, aldric.secret);
   assert.deepEqual([old.status, old.body?.error], [426, 'home-update']);
-  const a = await seatHome(aldric, home({ layout: BV }));
-  assert.equal(a.status, 200, JSON.stringify(a.body));
-  now += 60;
-  // AUDIT WD3 O1: a claim from a client whose town stands in ANOTHER layout is refused, never stored over its word -
-  // its building key names a building of the town it sees; the refusal says the town's, and the client hears the room again
-  const crossed = await seatHome(mara, home({ buildingKey: 0x10305, layout: BOTH }));
+  // and one that still stands a retired pack's layout is a build from before their retirement
+  for (const layout of [BV, BOTH]) {
+    const retired = await seatHome(aldric, home({ layout }));
+    assert.deepEqual([retired.status, retired.body?.error], [426, 'home-update'], layout);
+  }
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM homes').get().n, 0, 'none seated');
+  // a town that still keeps a pack layout: its homes from before migration 0215 sold them back
+  const seed = (mapId, key, player, layout, at) => raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid, layout)
+    VALUES (?, ?, ?, 'char-old', 'Old', 17, 'private', 1000, ?, 0, ?)`).run(mapId, key, player, at, layout);
+  seed(TOWN, 0x10203, aldric.id, BV, T0 - 86400);
+  const crossed = await seatHome(mara, home({ buildingKey: 0x10305 }));
   assert.deepEqual([crossed.status, crossed.body?.error, crossed.body?.layout], [409, 'home-layout', BV]);
-  assert.equal((await seatHome(mara, home({ buildingKey: 0x10305 }))).body?.error, 'home-layout', 'Daggerfall\'s own town is another layout too');
   // AUDIT WD3 B8: refusals for the town's layout count against no hour - a client that heard the town again buys
   const RM = await seatRealm(env, mara.secret, mara.handle, { name: mara.handle, level: 9, goldPieces: 1_000_000, items: [] });
-  for (let i = 0; i < HOME_CLAIMS_MAX + 2; i++) assert.equal((await call('/v1/homes/claim', { ...home({ buildingKey: 0x10305, layout: BOTH }), character: RM.id, realm: RM.at() }, mara.secret)).body?.error, 'home-layout');
-  const b = { ...(await call('/v1/homes/claim', { ...home({ buildingKey: 0x10305, layout: BV }), character: RM.id, realm: RM.at() }, mara.secret)), character: RM.id };
-  assert.equal(b.status, 200, `never home-rate after the refusals: ${JSON.stringify(b.body)}`);
-  const row = (key) => env.DB._raw.prepare('SELECT layout FROM homes WHERE map_id = ? AND building_key = ?').get(TOWN, key)?.layout;
-  assert.equal(row(0x10203), BV);
-  assert.equal(row(0x10305), BV, 'the town keeps the layout its first home was bought in - one town for the room');
-  assert.equal(env.DB._raw.prepare('SELECT COUNT(*) AS n FROM homes WHERE map_id = ?').get(TOWN).n, 2, 'the refused claims seated nothing');
-  // a town whose homes are from before WD3
-  env.DB._raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid)
-    VALUES (?, ?, ?, ?, 'Old', 17, 'private', 1000, ?, 0)`).run(CLASSIC_TOWN, 0x101, corin.id, 'char-old', T0 - 86400);
+  const claimAs = (extra) => call('/v1/homes/claim', { layout: null, ...home(extra), character: RM.id, realm: RM.at() }, mara.secret);
+  for (let i = 0; i < HOME_CLAIMS_MAX + 2; i++) assert.equal((await claimAs({ buildingKey: 0x10305 })).body?.error, 'home-layout');
   now += 60;
-  const oldTown = await seatHome(corin, home({ mapId: CLASSIC_TOWN, buildingKey: 0x202, layout: BV }));
-  assert.deepEqual([oldTown.status, oldTown.body?.error, oldTown.body?.layout], [409, 'home-layout', null]);
+  const b = { ...(await claimAs({ mapId: CLASSIC_TOWN, buildingKey: 0x10305 })), character: RM.id };
+  assert.equal(b.status, 200, `never home-rate after the refusals: ${JSON.stringify(b.body)}`);
+  assert.equal(raw.prepare('SELECT layout FROM homes WHERE map_id = ? AND building_key = ?').get(CLASSIC_TOWN, 0x10305).layout, null);
+  // a town whose homes are from before WD3 stays Daggerfall's own
+  seed(CLASSIC_TOWN, 0x101, corin.id, null, T0 - 86400);
+  now += 60;
   assert.equal((await seatHome(corin, home({ mapId: CLASSIC_TOWN, buildingKey: 0x202 }))).status, 200);
-  assert.equal(env.DB._raw.prepare('SELECT layout FROM homes WHERE map_id = ? AND building_key = ?').get(CLASSIC_TOWN, 0x202).layout, null, 'a town bought in before the mods stays Daggerfall\'s own');
   // an owner's own homes say the layout each town keeps; none where it is Daggerfall's
-  assert.deepEqual((await call('/v1/homes/mine', {}, mara.secret)).body.homes.map((h) => [h.mapId, h.layout]), [[TOWN, BV]]);
-  assert.ok((await call('/v1/homes/mine', {}, corin.secret)).body.homes.every((h) => !('layout' in h)));
+  assert.deepEqual((await call('/v1/homes/mine', { packSold: true }, aldric.secret)).body.homes.map((h) => [h.mapId, h.layout]), [[TOWN, BV]]);
+  assert.ok((await call('/v1/homes/mine', { packSold: true }, corin.secret)).body.homes.every((h) => !('layout' in h)));
   // the layouts read: any session, a guest's too
   const guest = (await call('/v1/auth/guest', { ...(await import('../../src/net/legalLaw.js')).ACCEPTED })).body.secret;
   const read = await call('/v1/homes/layouts', {}, guest);
   assert.equal(read.status, 200);
   // PIN MOVED (FIELD BUGS 2026-10-14 QUEST-HOME, test/net/fb1014_questhome.test.js): and every town's homes by building
-  assert.deepEqual(read.body, { towns: [[TOWN, BV], [CLASSIC_TOWN, null]], homes: [[TOWN, [0x10203, 0x10305]], [CLASSIC_TOWN, [0x101, 0x202]]] });
+  assert.deepEqual(read.body, { towns: [[TOWN, BV], [CLASSIC_TOWN, null]], homes: [[TOWN, [0x10203]], [CLASSIC_TOWN, [0x101, 0x202, 0x10305]]] });
   assert.equal((await call('/v1/homes/layouts', {})).status, 401, 'a stranger reads nothing');
-  // the first home sold: the town keeps the layout its homes stand in (the next oldest took it)
-  assert.equal((await call('/v1/homes/release', { mapId: TOWN, buildingKey: 0x10203, realm: await realmJoinAt(env, aldric.secret, a.character) }, aldric.secret)).status, 200);
-  assert.deepEqual((await call('/v1/homes/layouts', {}, guest)).body.towns, [[TOWN, BV], [CLASSIC_TOWN, null]]);
-  // its last home sold: the town is released, and the next buyer's town stands as the room's mods lay it out now
-  assert.equal((await call('/v1/homes/release', { mapId: TOWN, buildingKey: 0x10305, realm: await realmJoinAt(env, mara.secret, b.character) }, mara.secret)).status, 200);
-  assert.deepEqual((await call('/v1/homes/layouts', {}, guest)).body.towns, [[CLASSIC_TOWN, null]]);
+  // a town whose last home goes is released
+  assert.equal((await call('/v1/homes/release', { mapId: CLASSIC_TOWN, buildingKey: 0x10305, realm: await realmJoinAt(env, mara.secret, b.character) }, mara.secret)).status, 200);
+  raw.prepare('DELETE FROM homes WHERE map_id = ?').run(TOWN);
   now += 60;
-  assert.equal((await seatHome(mara, home({ buildingKey: 0x10305, layout: BOTH }))).status, 200);
-  assert.deepEqual((await call('/v1/homes/layouts', {}, guest)).body.towns, [[TOWN, BOTH], [CLASSIC_TOWN, null]]);
+  assert.deepEqual((await call('/v1/homes/layouts', {}, guest)).body.towns, [[CLASSIC_TOWN, null]]);
+  assert.equal((await seatHome(mara, home({ buildingKey: 0x10305 }))).status, 200, 'the released town takes a claim in Daggerfall\'s own');
 });
 
 test('WD3 online, the claim\'s ONE write keeps a town in one layout (AUDIT WD3 R5) - a first claim in another layout of a town another first claim has just seated, past the check before it, seats nothing and is answered home-layout', async (t) => {
@@ -102,7 +99,7 @@ test('WD3 online, the claim\'s ONE write keeps a town in one layout (AUDIT WD3 R
   t.mock.method(Date, 'now', () => now * 1000);
   const { env, registered, seatHome } = await standService();
   const aldric = await registered('Aldric'), mara = await registered('Mara');
-  assert.equal((await seatHome(aldric, { mapId: TOWN, buildingKey: 0x10203, region: 17, price: 42000, layout: BV })).status, 200);
+  assert.equal((await seatHome(aldric, { mapId: TOWN, buildingKey: 0x10203, region: 17, price: 42000 })).status, 200);
   // the race: a check before the batch can pass while another first claim lands - the write's own predicate refuses
   const homes = await import('../../server-account/src/homes.js');
   assert.equal(typeof homes.claimHome, 'function');
@@ -111,14 +108,13 @@ test('WD3 online, the claim\'s ONE write keeps a town in one layout (AUDIT WD3 R
   const raw = env.DB._raw;
   const mods = (layout) => { const m = new Set(layout ? layout.split('+').map((p) => p.split('@')[0]) : []); return HOME_LAYOUT_MODS.flatMap((v) => [`${v}@`, m.has(v) ? 1 : 0]); };
   const sql = `SELECT COUNT(*) AS n FROM homes t WHERE t.map_id = ? AND NOT (${HOME_LAYOUT_MODS.map(() => '(instr(COALESCE(t.layout, \'\'), ?) > 0) = ?').join(' AND ')})`;
-  assert.equal(raw.prepare(sql).get(TOWN, ...mods(BV)).n, 0, 'the same mods, another version or none: no mismatch');
-  assert.equal(raw.prepare(sql).get(TOWN, ...mods(BOTH)).n, 1, 'another layout: refused by the write');
-  assert.equal(raw.prepare(sql).get(TOWN, ...mods(null)).n, 1, 'Daggerfall\'s own: refused by the write');
+  assert.equal(raw.prepare(sql).get(TOWN, ...mods(null)).n, 0, 'Daggerfall\'s own: no mismatch');
+  assert.equal(raw.prepare(sql).get(TOWN, ...mods(BV)).n, 1, 'another layout: refused by the write');
   now += 60;
-  // a town seated in another layout (as by a racing first claim) is answered home-layout, naming it, and seats nothing
+  // a town seated in another layout (a home from before migration 0215) is answered home-layout, naming it, and seats nothing
   const RACE = TOWN + 1;
   raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid, layout) VALUES (?, 5, ?, 'char-x', 'X', 17, 'private', 1, ?, 0, ?)`).run(RACE, aldric.id, now, BOTH);
-  const lost = await seatHome(mara, { mapId: RACE, buildingKey: 6, region: 17, price: 42000, layout: BV });
+  const lost = await seatHome(mara, { mapId: RACE, buildingKey: 6, region: 17, price: 42000 });
   assert.deepEqual([lost.status, lost.body?.error, lost.body?.layout], [409, 'home-layout', BOTH]);
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM homes WHERE map_id = ?').get(RACE).n, 1);
 });
@@ -136,7 +132,7 @@ test('WD3 online, the client: the homes\' towns asked at the boot, before the fi
   assert.match(W, /const forgotten = homeLayoutsOnline && _serverLayoutRecords === null \? 0 : pruneDiscoveryLayouts\(\);/, 'nothing forgotten before the service has said (AUDIT WD3 S4)');
   // AUDIT WD3 R2/B1: heard is APPLIED - the pins standing - and every town pack of the room's loaded here
   assert.match(W, /homeLayoutsHeard: \(\) => !homeLayoutsOnline \|\| \(_homeLayoutsApplied && !worldDataPacksMissing\(\)\.length\),/);
-  assert.match(W, /homeTownsMissing: \(\) => homeLayoutsOnline && worldDataPacksMissing\(\)\.length > 0,\n {4}hearHomeLayouts,/);
+  assert.match(W, /homeTownsMissing: \(building\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| grownHomeWaits\(building, terrainGen\.roads\(\)\?\.source\)\),\n {4}hearHomeLayouts,/);
   assert.match(W, /if \(!set\) return;   \/\/ overtaken by a later answer, which marks it\n {6}_homeLayoutsApplied = true;\n {6}modes\?\.homeLayoutsLanded\?\.\(\);/, 'the room furnished once they land (AUDIT WD3 R7)');
   assert.match(W, /_serverLayoutRecords = null;   \/\/ not applied: asked again\n {6}askHomeLayoutsAgain\(1\);/);
   assert.match(W, /const gen = \+\+_pinsGen;/);
@@ -148,7 +144,7 @@ test('WD3 online, the client: the homes\' towns asked at the boot, before the fi
   assert.match(Y, /if \(!feet \|\| !deps\.outside\?\.\(\) \|\| deps\.heard\?\.\(\) === false\) return null;/);
   // until heard no home is bought and no home's room furnished; a claim refused for its town's layout hears them again
   const M = src('src/scenes/worldModes.js');
-  assert.match(M, /if \(host\.homeTownsMissing\?\.\(\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}   \/\/ AUDIT WD3 B1: a town mod's pack did not load here\n {4}if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-layout'\)\); host\.hearHomeLayouts\?\.\(\); return; \}/);
+  assert.match(M, /if \(host\.homeTownsMissing\?\.\(bd\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}   \/\/ AUDIT WD3 B1: a town mod's pack did not load here\n {4}if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-layout'\)\); host\.hearHomeLayouts\?\.\(\); return; \}/);
   assert.match(M, /homeLayoutsLanded\(\) \{ loadHomeDecor\(\); \},/);
   assert.match(M, /if \(r\.error === 'home-layout'\) host\.hearHomeLayouts\?\.\(\);/);
   assert.match(M, /if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ console\.warn\('\[layout\] the homes\\' towns are not heard yet - the room\\'s pieces wait'\); return; \}/);
@@ -159,16 +155,14 @@ test('WD3 online, the client: the homes\' towns asked at the boot, before the fi
   assert.match(src('src/systems/online/onlineHomes.js'), /layout: layout \|\| null,\n\s*\.\.\.\(ground \? \{ ground: ground\[0\], townBlocks: ground\[1\] \} : \{\}\),\n\s*\}\); \/\/ DECOR-ROOMY   \/\/ WD3 \(AUDIT WD3 B2\)/, 'always said, null for Daggerfall\'s own');
 });
 
-test('WD3 online, the room: both switches are the room\'s (forced on - two players who disagreed would walk two towns, one through the other\'s houses), each a mod\'s one Enabled, on by default', () => {
+test('WD3 online, the room (OWN-WORK3): the two town mods are retired - no switch of theirs, nothing the room forces; a home\'s stamp still names them, as the service keeps it (mutant: a switch left forced)', () => {
   for (const v of ['beautiful-villages', 'beautiful-cities']) {
-    assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS[v] }, { Enabled: true }, v);
-    assert.deepEqual(Object.keys(MOD_SETTINGS[v].keys), ['Enabled']);
-    assert.equal(MOD_SETTINGS[v].keys.Enabled.default, true);
-    assert.equal(MOD_SETTINGS[v].author, 'carademono');
+    assert.equal(ONLINE_ROOM_MOD_KEYS[v], undefined, v);
+    assert.equal(MOD_SETTINGS[v], undefined, v);
   }
-  assert.equal(MOD_SETTINGS['beautiful-villages'].title, 'Beautiful Villages of Daggerfall');
-  assert.equal(MOD_SETTINGS['beautiful-cities'].title, 'Beautiful Cities of Daggerfall');
+  assert.deepEqual(HOME_LAYOUT_MODS, ['beautiful-villages', 'beautiful-cities'], 'a stamp the service holds still reads');
 });
+
 
 test('WD3 online, a building\'s room is its layout\'s (AUDIT WD3 B3) - the layout mods serving its town ride in the room key\'s high bits, so two players whose town stands in two layouts never share a room (its doors, chests and memory), a memory kept from before the mods lands on no other building, and Daggerfall\'s own town keeps the rooms it always had; the room, its memory and the scene agree', async () => {
   const { roomKeyFor } = await import('../../src/net/online.js');

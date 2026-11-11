@@ -43,6 +43,7 @@ import { boundWorldDataBlocks } from '../../formats/worldData/worldDataReplaceme
 import { startOfSiteId } from '../starts/starts.js';   // START2: a start's own site, named by the world
 import '../starts/startPlaces.js';   // START2: ...and its row in Quests-Places, laid before any Place reads the table
 import { inBay } from '../../world/tamriel/tamrielFrame.js';   // START3: a site off the Bay's table
+import { renamedSite } from './renamedPlaces.js';
 
 /** QUEST-AUDIT III MARKERLESS-DRAW: how many dungeons of a remote draw's pool are walked before it gives up. */
 const REMOTE_DUNGEON_DRAWS = 6;
@@ -1575,7 +1576,8 @@ export class Place extends QuestResource {
     this.scope = dataIn.scope;
     this.name = dataIn.name;
     this.p1 = dataIn.p1; this.p2 = dataIn.p2; this.p3 = dataIn.p3;
-    this.siteDetails = dataIn.siteDetails ? structuredClone(dataIn.siteDetails) : null;
+    // a place named again since the save is read back under its name now, which the world finds it by
+    this.siteDetails = dataIn.siteDetails ? renamedSite(structuredClone(dataIn.siteDetails)) : null;
     this.sitePending = !this.siteDetails;
   }
 }
