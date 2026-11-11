@@ -35,6 +35,17 @@
       134
      ]
     },
+    "beg": {
+     "cell": [
+      93,
+      82
+     ],
+     "frames": 1,
+     "root": [
+      46,
+      79
+     ]
+    },
     "bow": {
      "cell": [
       121,
@@ -57,6 +68,61 @@
       112
      ]
     },
+    "carry": {
+     "cell": [
+      63,
+      114
+     ],
+     "frames": 1,
+     "root": [
+      31,
+      112
+     ]
+    },
+    "charm": {
+     "cell": [
+      75,
+      78
+     ],
+     "frames": 4,
+     "root": [
+      37,
+      73
+     ]
+    },
+    "chop": {
+     "cell": [
+      79,
+      125
+     ],
+     "frames": 6,
+     "root": [
+      39,
+      121
+     ]
+    },
+    "crouch": {
+     "cell": [
+      69,
+      73
+     ],
+     "frames": 1,
+     "root": [
+      34,
+      69
+     ]
+    },
+    "dance": {
+     "cell": [
+      95,
+      132
+     ],
+     "frames": 6,
+     "root": [
+      47,
+      128
+     ]
+    },
     "death": {
      "cell": [
       317,
@@ -68,6 +134,17 @@
       110
      ]
     },
+    "drink": {
+     "cell": [
+      59,
+      115
+     ],
+     "frames": 1,
+     "root": [
+      29,
+      113
+     ]
+    },
     "fallen": {
      "cell": [
       309,
@@ -77,6 +154,28 @@
      "root": [
       154,
       37
+     ]
+    },
+    "gesture": {
+     "cell": [
+      87,
+      115
+     ],
+     "frames": 1,
+     "root": [
+      43,
+      113
+     ]
+    },
+    "hold": {
+     "cell": [
+      57,
+      114
+     ],
+     "frames": 1,
+     "root": [
+      28,
+      112
      ]
     },
     "horsegallop": {
@@ -156,6 +255,50 @@
       131
      ]
     },
+    "juggle": {
+     "cell": [
+      61,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      30,
+      111
+     ]
+    },
+    "kneel": {
+     "cell": [
+      79,
+      84
+     ],
+     "frames": 1,
+     "root": [
+      39,
+      81
+     ]
+    },
+    "lean_cane": {
+     "cell": [
+      53,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      26,
+      111
+     ]
+    },
+    "lie": {
+     "cell": [
+      219,
+      38
+     ],
+     "frames": 1,
+     "root": [
+      109,
+      29
+     ]
+    },
     "parry": {
      "cell": [
       97,
@@ -211,6 +354,61 @@
       118
      ]
     },
+    "pray": {
+     "cell": [
+      45,
+      114
+     ],
+     "frames": 1,
+     "root": [
+      22,
+      112
+     ]
+    },
+    "serve": {
+     "cell": [
+      73,
+      114
+     ],
+     "frames": 1,
+     "root": [
+      36,
+      112
+     ]
+    },
+    "sit": {
+     "cell": [
+      79,
+      92
+     ],
+     "frames": 1,
+     "root": [
+      39,
+      87
+     ]
+    },
+    "sit_ground": {
+     "cell": [
+      65,
+      78
+     ],
+     "frames": 1,
+     "root": [
+      32,
+      73
+     ]
+    },
+    "smith": {
+     "cell": [
+      65,
+      113
+     ],
+     "frames": 4,
+     "root": [
+      32,
+      110
+     ]
+    },
     "spell": {
      "cell": [
       171,
@@ -220,6 +418,39 @@
      "root": [
       85,
       156
+     ]
+    },
+    "sweep": {
+     "cell": [
+      51,
+      113
+     ],
+     "frames": 4,
+     "root": [
+      25,
+      110
+     ]
+    },
+    "swing2h": {
+     "cell": [
+      75,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      37,
+      109
+     ]
+    },
+    "thrust": {
+     "cell": [
+      87,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      43,
+      109
      ]
     },
     "walk": {
@@ -769,6 +1000,30 @@
       "root": [
        69,
        115
+      ]
+     }
+    },
+    "body": {
+     "hurt": {
+      "cell": [
+       119,
+       150
+      ],
+      "frames": 1,
+      "root": [
+       60,
+       145
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       82,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       42,
+       131
       ]
      }
     },
@@ -2889,13 +3144,34 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
      "play_tambourine",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "crouch",
+     "sit",
+     "sit_ground",
+     "kneel",
+     "beg",
+     "lie",
+     "lean_cane",
+     "serve",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "body_argonian": [
      "walk",
@@ -6992,6 +7268,17 @@
       132
      ]
     },
+    "beg": {
+     "cell": [
+      95,
+      80
+     ],
+     "frames": 1,
+     "root": [
+      47,
+      77
+     ]
+    },
     "bow": {
      "cell": [
       127,
@@ -7014,6 +7301,61 @@
       112
      ]
     },
+    "carry": {
+     "cell": [
+      65,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      32,
+      111
+     ]
+    },
+    "charm": {
+     "cell": [
+      77,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      38,
+      72
+     ]
+    },
+    "chop": {
+     "cell": [
+      81,
+      127
+     ],
+     "frames": 6,
+     "root": [
+      40,
+      123
+     ]
+    },
+    "crouch": {
+     "cell": [
+      73,
+      72
+     ],
+     "frames": 1,
+     "root": [
+      36,
+      68
+     ]
+    },
+    "dance": {
+     "cell": [
+      99,
+      134
+     ],
+     "frames": 6,
+     "root": [
+      49,
+      130
+     ]
+    },
     "death": {
      "cell": [
       319,
@@ -7025,6 +7367,17 @@
       105
      ]
     },
+    "drink": {
+     "cell": [
+      59,
+      116
+     ],
+     "frames": 1,
+     "root": [
+      29,
+      114
+     ]
+    },
     "fallen": {
      "cell": [
       311,
@@ -7034,6 +7387,28 @@
      "root": [
       155,
       33
+     ]
+    },
+    "gesture": {
+     "cell": [
+      89,
+      116
+     ],
+     "frames": 1,
+     "root": [
+      44,
+      114
+     ]
+    },
+    "hold": {
+     "cell": [
+      61,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      30,
+      111
      ]
     },
     "horsegallop": {
@@ -7113,6 +7488,50 @@
       130
      ]
     },
+    "juggle": {
+     "cell": [
+      65,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      32,
+      111
+     ]
+    },
+    "kneel": {
+     "cell": [
+      79,
+      83
+     ],
+     "frames": 1,
+     "root": [
+      39,
+      80
+     ]
+    },
+    "lean_cane": {
+     "cell": [
+      55,
+      112
+     ],
+     "frames": 1,
+     "root": [
+      27,
+      110
+     ]
+    },
+    "lie": {
+     "cell": [
+      225,
+      44
+     ],
+     "frames": 1,
+     "root": [
+      112,
+      34
+     ]
+    },
     "parry": {
      "cell": [
       99,
@@ -7168,6 +7587,61 @@
       113
      ]
     },
+    "pray": {
+     "cell": [
+      45,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      22,
+      111
+     ]
+    },
+    "serve": {
+     "cell": [
+      75,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      37,
+      111
+     ]
+    },
+    "sit": {
+     "cell": [
+      79,
+      90
+     ],
+     "frames": 1,
+     "root": [
+      39,
+      85
+     ]
+    },
+    "sit_ground": {
+     "cell": [
+      67,
+      77
+     ],
+     "frames": 1,
+     "root": [
+      33,
+      72
+     ]
+    },
+    "smith": {
+     "cell": [
+      65,
+      112
+     ],
+     "frames": 4,
+     "root": [
+      32,
+      109
+     ]
+    },
     "spell": {
      "cell": [
       167,
@@ -7177,6 +7651,39 @@
      "root": [
       83,
       153
+     ]
+    },
+    "sweep": {
+     "cell": [
+      51,
+      112
+     ],
+     "frames": 4,
+     "root": [
+      25,
+      109
+     ]
+    },
+    "swing2h": {
+     "cell": [
+      77,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      38,
+      109
+     ]
+    },
+    "thrust": {
+     "cell": [
+      89,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      44,
+      109
      ]
     },
     "walk": {
@@ -7649,6 +8156,19 @@
       "root": [
        76,
        111
+      ]
+     }
+    },
+    "body": {
+     "fallen": {
+      "cell": [
+       311,
+       46
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       34
       ]
      }
     },
@@ -9719,13 +10239,34 @@
      "parry",
      "warcry",
      "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
      "play_lute",
      "play_flute",
      "play_recorder",
      "play_tambourine",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "crouch",
+     "sit",
+     "sit_ground",
+     "kneel",
+     "beg",
+     "lie",
+     "lean_cane",
+     "serve",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "body_argonian": [
      "walk",
@@ -16451,16 +16992,7 @@
  "looks": {
   "381": {
    "body": "male",
-   "dyes": {
-    "plain_robes_hooded": 6,
-    "plain_robes_hooded_drape": 6,
-    "shoes": 5
-   },
-   "gear": [
-    "plain_robes_hooded",
-    "plain_robes_hooded_drape",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -16585,6 +17117,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -16677,18 +17284,7 @@
   },
   "382": {
    "body": "male",
-   "dyes": {
-    "casual_pants": 6,
-    "shoes": 3,
-    "short_tunic": 8,
-    "short_tunic_drape": 8
-   },
-   "gear": [
-    "short_tunic",
-    "short_tunic_drape",
-    "casual_pants",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -16813,6 +17409,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -16905,18 +17576,7 @@
   },
   "383": {
    "body": "male",
-   "dyes": {
-    "belt": 2,
-    "boots": 3,
-    "breeches": 5,
-    "shirt_long_round": 2
-   },
-   "gear": [
-    "shirt_long_round",
-    "belt",
-    "breeches",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -17041,6 +17701,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -17133,20 +17868,7 @@
   },
   "384": {
    "body": "male",
-   "dyes": {
-    "belt": 6,
-    "casual_pants": 0,
-    "shirt_short_v": 6,
-    "tall_boots": 3,
-    "vest": 6
-   },
-   "gear": [
-    "shirt_short_v",
-    "vest",
-    "belt",
-    "casual_pants",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -17271,6 +17993,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -17363,18 +18160,7 @@
   },
   "385": {
    "body": "male",
-   "dyes": {
-    "breeches": 1,
-    "shoes": 3,
-    "short_tunic": 0,
-    "short_tunic_drape": 0
-   },
-   "gear": [
-    "short_tunic",
-    "short_tunic_drape",
-    "breeches",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -17499,6 +18285,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -17591,18 +18452,7 @@
   },
   "386": {
    "body": "male",
-   "dyes": {
-    "belt": 2,
-    "boots": 3,
-    "casual_pants": 3,
-    "shirt_short_round": 2
-   },
-   "gear": [
-    "shirt_short_round",
-    "belt",
-    "casual_pants",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -17727,6 +18577,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -17819,18 +18744,7 @@
   },
   "387": {
    "body": "male",
-   "dyes": {
-    "belt": 1,
-    "breeches": 3,
-    "shirt_long_round": 1,
-    "tall_boots": 3
-   },
-   "gear": [
-    "shirt_long_round",
-    "belt",
-    "breeches",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -17955,6 +18869,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -18047,18 +19036,7 @@
   },
   "388": {
    "body": "male",
-   "dyes": {
-    "boots": 3,
-    "casual_pants": 1,
-    "short_tunic": 9,
-    "short_tunic_drape": 9
-   },
-   "gear": [
-    "short_tunic",
-    "short_tunic_drape",
-    "casual_pants",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -18183,6 +19161,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -18275,18 +19328,7 @@
   },
   "389": {
    "body": "male",
-   "dyes": {
-    "breeches": 3,
-    "shirt_long_deep": 0,
-    "tall_boots": 3,
-    "vest": 0
-   },
-   "gear": [
-    "shirt_long_deep",
-    "vest",
-    "breeches",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -18411,6 +19453,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -18503,16 +19620,7 @@
   },
   "390": {
    "body": "male",
-   "dyes": {
-    "boots": 3,
-    "plain_robes_hooded": 1,
-    "plain_robes_hooded_drape": 1
-   },
-   "gear": [
-    "plain_robes_hooded",
-    "plain_robes_hooded_drape",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -18637,6 +19745,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -18729,18 +19912,7 @@
   },
   "391": {
    "body": "male",
-   "dyes": {
-    "belt": 4,
-    "breeches": 3,
-    "shirt_long_v": 4,
-    "tall_boots": 3
-   },
-   "gear": [
-    "shirt_long_v",
-    "belt",
-    "breeches",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -18865,6 +20037,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -18957,20 +20204,7 @@
   },
   "392": {
    "body": "female",
-   "dyes": {
-    "belt": 1,
-    "boots": 3,
-    "long_skirt": 3,
-    "long_skirt_drape": 3,
-    "shirt_long_round": 1
-   },
-   "gear": [
-    "shirt_long_round",
-    "belt",
-    "long_skirt",
-    "long_skirt_drape",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -19095,6 +20329,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -19187,18 +20496,7 @@
   },
   "393": {
    "body": "female",
-   "dyes": {
-    "long_skirt": 9,
-    "long_skirt_drape": 9,
-    "peasant_blouse": 6,
-    "tall_boots": 3
-   },
-   "gear": [
-    "peasant_blouse",
-    "long_skirt",
-    "long_skirt_drape",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -19323,6 +20621,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -19415,18 +20788,7 @@
   },
   "394": {
    "body": "male",
-   "dyes": {
-    "casual_pants": 9,
-    "shirt_short_deep": 6,
-    "shoes": 3,
-    "vest": 6
-   },
-   "gear": [
-    "shirt_short_deep",
-    "vest",
-    "casual_pants",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -19551,6 +20913,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -19643,18 +21080,7 @@
   },
   "395": {
    "body": "female",
-   "dyes": {
-    "long_skirt": 2,
-    "long_skirt_drape": 2,
-    "peasant_blouse": 6,
-    "shoes": 3
-   },
-   "gear": [
-    "peasant_blouse",
-    "long_skirt",
-    "long_skirt_drape",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -19779,6 +21205,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -19871,18 +21372,7 @@
   },
   "396": {
    "body": "female",
-   "dyes": {
-    "long_skirt_slit": 0,
-    "long_skirt_slit_drape": 0,
-    "shirt_long_round": 8,
-    "shoes": 5
-   },
-   "gear": [
-    "shirt_long_round",
-    "long_skirt_slit",
-    "long_skirt_slit_drape",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -20007,6 +21497,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -20099,16 +21664,7 @@
   },
   "397": {
    "body": "female",
-   "dyes": {
-    "boots": 3,
-    "casual_pants": 2,
-    "shirt_short_deep": 6
-   },
-   "gear": [
-    "shirt_short_deep",
-    "casual_pants",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -20233,6 +21789,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -20325,18 +21956,7 @@
   },
   "398": {
    "body": "female",
-   "dyes": {
-    "long_skirt": 8,
-    "long_skirt_drape": 8,
-    "shirt_long_deep": 6,
-    "shoes": 5
-   },
-   "gear": [
-    "shirt_long_deep",
-    "long_skirt",
-    "long_skirt_drape",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -20461,6 +22081,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -20553,23 +22248,7 @@
   },
   "399": {
    "body": "male",
-   "dyes": {
-    "boots_steel": 16,
-    "breeches": 3,
-    "cuirass_steel": 16,
-    "gauntlets_steel": 16,
-    "greaves_steel": 16,
-    "helm_steel": 16
-   },
-   "gear": [
-    "face_steel",
-    "helm_steel",
-    "cuirass_steel",
-    "greaves_steel",
-    "boots_steel",
-    "gauntlets_steel",
-    "breeches"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -20694,6 +22373,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -20998,18 +22752,7 @@
   },
   "451": {
    "body": "female",
-   "dyes": {
-    "boots": 3,
-    "long_skirt": 3,
-    "long_skirt_drape": 3,
-    "shirt_long_deep": 0
-   },
-   "gear": [
-    "shirt_long_deep",
-    "long_skirt",
-    "long_skirt_drape",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -21134,6 +22877,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -21226,18 +23044,7 @@
   },
   "452": {
    "body": "female",
-   "dyes": {
-    "casual_pants": 3,
-    "shirt_long_deep": 2,
-    "tall_boots": 3,
-    "vest": 2
-   },
-   "gear": [
-    "shirt_long_deep",
-    "vest",
-    "casual_pants",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -21362,6 +23169,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -21454,18 +23336,7 @@
   },
   "453": {
    "body": "female",
-   "dyes": {
-    "long_skirt": 0,
-    "long_skirt_drape": 0,
-    "peasant_blouse": 6,
-    "shoes": 3
-   },
-   "gear": [
-    "peasant_blouse",
-    "long_skirt",
-    "long_skirt_drape",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -21590,6 +23461,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -21682,20 +23628,7 @@
   },
   "454": {
    "body": "female",
-   "dyes": {
-    "belt": 4,
-    "long_skirt_slit": 1,
-    "long_skirt_slit_drape": 1,
-    "shirt_long_v": 4,
-    "shoes": 3
-   },
-   "gear": [
-    "shirt_long_v",
-    "belt",
-    "long_skirt_slit",
-    "long_skirt_slit_drape",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -21820,6 +23753,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -21912,16 +23920,7 @@
   },
   "455": {
    "body": "female",
-   "dyes": {
-    "boots": 3,
-    "casual_pants": 9,
-    "shirt_short_round": 8
-   },
-   "gear": [
-    "shirt_short_round",
-    "casual_pants",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -22046,6 +24045,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -22138,18 +24212,7 @@
   },
   "456": {
    "body": "female",
-   "dyes": {
-    "long_skirt": 2,
-    "long_skirt_drape": 2,
-    "shirt_long_deep": 6,
-    "shoes": 3
-   },
-   "gear": [
-    "shirt_long_deep",
-    "long_skirt",
-    "long_skirt_drape",
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -22274,6 +24337,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -22491,6 +24629,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -23016,6 +25229,81 @@
      "anim": "breathe",
      "frames": 4,
      "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
     }
    ],
    "records": [
@@ -23349,12 +25637,7 @@
   },
   "477": {
    "body": "female",
-   "dyes": {
-    "shoes": 1
-   },
-   "gear": [
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -23479,6 +25762,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -23822,12 +26180,7 @@
   },
   "478": {
    "body": "male",
-   "dyes": {
-    "shoes": 1
-   },
-   "gear": [
-    "shoes"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -23952,6 +26305,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -24286,16 +26714,7 @@
   },
   "479": {
    "body": "female",
-   "dyes": {
-    "casual_pants": 5,
-    "cuirass_leather": 16,
-    "tall_boots": 3
-   },
-   "gear": [
-    "cuirass_leather",
-    "casual_pants",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -24420,6 +26839,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -24754,20 +27248,7 @@
   },
   "480": {
    "body": "male",
-   "dyes": {
-    "casual_pants": 5,
-    "cuirass_leather": 16,
-    "short_tunic": 9,
-    "short_tunic_plated": 9,
-    "tall_boots": 3
-   },
-   "gear": [
-    "cuirass_leather",
-    "short_tunic",
-    "short_tunic_plated",
-    "casual_pants",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -24892,6 +27373,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -25226,16 +27782,7 @@
   },
   "481": {
    "body": "female",
-   "dyes": {
-    "casual_pants": 3,
-    "cuirass_leather": 16,
-    "tall_boots": 3
-   },
-   "gear": [
-    "cuirass_leather",
-    "casual_pants",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -25360,6 +27907,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -25694,20 +28316,7 @@
   },
   "482": {
    "body": "male",
-   "dyes": {
-    "breeches": 3,
-    "cuirass_leather": 16,
-    "short_tunic": 5,
-    "short_tunic_plated": 5,
-    "tall_boots": 3
-   },
-   "gear": [
-    "cuirass_leather",
-    "short_tunic",
-    "short_tunic_plated",
-    "breeches",
-    "tall_boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -25832,6 +28441,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -26166,20 +28850,7 @@
   },
   "483": {
    "body": "female",
-   "dyes": {
-    "belt": 3,
-    "boots": 3,
-    "casual_cloak_hooded_drape": 3,
-    "casual_pants": 3,
-    "shirt_long_round": 3
-   },
-   "gear": [
-    "casual_cloak_hooded_drape",
-    "shirt_long_round",
-    "belt",
-    "casual_pants",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -26304,6 +28975,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -26638,18 +29384,7 @@
   },
   "484": {
    "body": "male",
-   "dyes": {
-    "belt": 3,
-    "boots": 3,
-    "casual_pants": 3,
-    "shirt_long_round": 3
-   },
-   "gear": [
-    "shirt_long_round",
-    "belt",
-    "casual_pants",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -26774,6 +29509,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -27236,6 +30046,81 @@
      "anim": "breathe",
      "frames": 4,
      "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 4
     }
    ],
    "records": [
@@ -27604,15 +30489,7 @@
   },
   "486": {
    "body": "male",
-   "dyes": {
-    "plain_robes_hooded": 0,
-    "plain_robes_hooded_drape": 0,
-    "shoes": 3
-   },
    "gear": [
-    "plain_robes_hooded",
-    "plain_robes_hooded_drape",
-    "shoes",
     "spark"
    ],
    "own": [
@@ -27739,6 +30616,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -28073,23 +31025,7 @@
   },
   "487": {
    "body": "female",
-   "dyes": {
-    "belt": 2,
-    "boots": 3,
-    "casual_pants": 3,
-    "cuirass_chain": 16,
-    "helm_chain": 16,
-    "shirt_short_v": 2
-   },
-   "gear": [
-    "face_chain",
-    "helm_chain",
-    "cuirass_chain",
-    "shirt_short_v",
-    "belt",
-    "casual_pants",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -28214,6 +31150,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -28548,23 +31559,7 @@
   },
   "488": {
    "body": "male",
-   "dyes": {
-    "belt": 2,
-    "boots": 3,
-    "breeches": 3,
-    "cuirass_chain": 16,
-    "helm_chain": 16,
-    "shirt_short_v": 2
-   },
-   "gear": [
-    "face_chain",
-    "helm_chain",
-    "cuirass_chain",
-    "shirt_short_v",
-    "belt",
-    "breeches",
-    "boots"
-   ],
+   "gear": [],
    "own": [
     {
      "anim": "death",
@@ -28689,6 +31684,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -29148,6 +32218,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -29672,6 +32817,81 @@
     {
      "anim": "breathe",
      "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "thrust",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "chop",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "swing2h",
+     "frames": 6,
      "view": 4
     }
    ],
@@ -30733,38 +33953,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    "gesture"
-   ],
-   "6": [
-    1,
-    "gesture"
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    "hold"
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -30802,6 +33990,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -30845,6 +34037,10 @@
     1,
     "beg"
    ],
+   "3": [
+    1,
+    null
+   ],
    "30": [
     1,
     "beg"
@@ -30884,6 +34080,10 @@
    "39": [
     1,
     "sweep"
+   ],
+   "4": [
+    1,
+    null
    ],
    "40": [
     1,
@@ -30925,6 +34125,10 @@
     4,
     "juggle"
    ],
+   "5": [
+    1,
+    "gesture"
+   ],
    "50": [
     4,
     "play_flute"
@@ -30964,6 +34168,22 @@
    "59": [
     5,
     "smith"
+   ],
+   "6": [
+    1,
+    "gesture"
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    "hold"
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "183": {
@@ -30972,38 +34192,6 @@
     null
    ],
    "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
     1,
     null
    ],
@@ -31047,6 +34235,10 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
@@ -31054,24 +34246,10 @@
    "21": [
     1,
     null
-   ]
-  },
-  "184": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
    ],
    "3": [
     1,
-    "play_flute"
+    null
    ],
    "4": [
     1,
@@ -31094,6 +34272,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "184": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -31134,6 +34322,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -31177,6 +34369,10 @@
     1,
     null
    ],
+   "3": [
+    1,
+    "play_flute"
+   ],
    "30": [
     1,
     null
@@ -31196,24 +34392,6 @@
    "34": [
     4,
     "ride"
-   ]
-  },
-  "334": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
    ],
    "4": [
     1,
@@ -31236,6 +34414,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "334": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -31279,11 +34467,43 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
    ],
    "21": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ]
@@ -31297,38 +34517,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -31366,6 +34554,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -31380,6 +34572,34 @@
    "22": [
     1,
     null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "357": {
@@ -31388,6 +34608,30 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    1,
+    null
+   ],
+   "12": [
+    1,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    1,
+    null
+   ],
+   "15": [
     1,
     null
    ],
@@ -31421,30 +34665,6 @@
    ],
    "9": [
     4,
-    null
-   ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    1,
-    null
-   ],
-   "12": [
-    1,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    1,
-    null
-   ],
-   "15": [
-    1,
     null
    ]
   }
