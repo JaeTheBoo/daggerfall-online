@@ -15,13 +15,10 @@
 // still know what template 620 is, or the item has no name, no picture
 // and no weight. (Offline nothing makes one: the Stores are online's.)
 //
-// THE PICTURE is DFU's own (law 6): an ore and stone Lodestone's lump
-// (TEXTURE.254 record 66), an ingot Iron's bar (record 63) - recoloured
-// by DFU's own law, GetItemImage's ChangeDye with the metal's DyeColor
-// over the WeaponsAndArmor swatch (ItemHelper.cs:473-476; systems/
-// itemTemplates.js inventoryItemImage reads `iconDye`), the way DFU tells
-// an Ebony blade from an Iron one. A silver one is DFU's Silver, which
-// is Unchanged, as a silver blade is.
+// THE PICTURE is each row's own, painted in code (systems/itemArt/
+// itemArtTable.js): registering a row points it there. The DFU record and
+// dye a row names (an ore Lodestone's lump, an ingot Iron's bar dyed by its
+// metal) stand in its columns only as the law's data.
 //
 // NEVER SHELVED, NEVER LOOT: rarity 10 and no custom-items-for-group
 // registration, so a shop's shelf and a pile never mint one - the Stores
@@ -55,6 +52,7 @@ import {
   WOOD_TEMPLATES,
   HIDE_TEMPLATES,
   SKINNING_KNIFE,
+  FISHING_ROD,
   SIEGE_GEM,
   MASONRY_TEMPLATES,
   ICON_LODESTONE,
@@ -117,8 +115,8 @@ const WOOD_WEIGHT = Object.freeze({ log: 2, plank: 1, 'wood:charcoal': 0.5, 'woo
 const woodWeight = (m) => WOOD_WEIGHT[m.key] ?? WOOD_WEIGHT[m.key.slice(0, m.key.indexOf(':'))] ?? 1;
 /** A gold price in the metals' scale: 8 x the tier's Marks value, a plank half again a log's (it was sawn). */
 const woodPrice = (m) => Math.round(8 * TIER_VALUES[m.tier - 1] * (m.key.startsWith('plank:') ? 1.5 : 1));
-/** The logs, planks, Charcoal, Resin and Heartwood - the rows the law names, on DFU's own pictures (a plank the Staff's,
- *  dyed as DFU dyes an Iron Staff: its `iconDye`), stacking, never shelved. */
+/** The logs, planks, Charcoal, Resin and Heartwood - the rows the law names, each drawn by its own picture
+ *  (systems/itemArt/itemArtTable.js), stacking, never shelved. */
 export const WOOD_TEMPLATE_ROWS = Object.freeze(
   WOOD_TEMPLATES.map((m) =>
     Object.freeze({
@@ -147,10 +145,9 @@ export const WOOD_TEMPLATE_ROWS = Object.freeze(
 );
 registerCustomTemplates(WOOD_TEMPLATE_ROWS);
 
-// ─── PROF3: THE REPAIR KIT (PROF0 4.8: 692, DFU's Warhammer picture) ───
-/** The anvil's consumable (systems/smithItems.js): the Warhammer's own world picture (TEXTURE.214 record 3), dyed per
- *  kit by the metal it mends (`kitDye`: the item's `kitMetal`, DFU's DyeColor for that material). Not stackable - each
- *  kit is its own piece, its own provenance. */
+// ─── PROF3: THE REPAIR KIT (PROF0 4.8: 692) ───
+/** The anvil's consumable (systems/smithItems.js), drawn by its own picture (systems/itemArt/itemArtTable.js); the
+ *  metal it mends is in its name (`kitMetal`). Not stackable - each kit is its own piece, its own provenance. */
 export const REPAIR_KIT_ROW = Object.freeze({
   index: REPAIR_KIT_TEMPLATE,
   name: 'Repair Kit',
@@ -200,8 +197,8 @@ const hideWeight = (m) =>
  *  Bolt's (it was woven). */
 const hidePrice = (m) =>
   Math.round(8 * TIER_VALUES[m.tier - 1] * (m.key.startsWith('leather:') || m.key === 'cloth:silk' ? 1.5 : 1));
-/** The hides, leathers and cloth - the rows the law names, on the DFU pictures it borrows (professionLaw ICON_HAIR and
- *  its kin), stacking, never shelved. */
+/** The hides, leathers and cloth - the rows the law names, each drawn by its own picture
+ *  (systems/itemArt/itemArtTable.js), stacking, never shelved. */
 export const HIDE_TEMPLATE_ROWS = Object.freeze(
   HIDE_TEMPLATES.map((m) =>
     Object.freeze({
@@ -231,7 +228,7 @@ export const HIDE_TEMPLATE_ROWS = Object.freeze(
 registerCustomTemplates(HIDE_TEMPLATE_ROWS);
 
 // ─── AUDIT-SEATS: THE SIEGE-CRACKED GEM (PROF0 4.7, 4.8: 678) ─────────
-/** A siege's Spoils' gem: DFU's Diamond's weight and picture (itemTemplates.json Gems 3: 0.25 kg, TEXTURE.254 record 3),
+/** A siege's Spoils' gem: DFU's Diamond's weight (itemTemplates.json Gems 3: 0.25 kg) and a picture of its own,
  *  half its price (a cracked stone), stacking, never shelved - the Stores its one door, as every row here. */
 export const SIEGE_GEM_ROW = Object.freeze({
   index: SIEGE_GEM.templateIndex,
@@ -348,7 +345,7 @@ export const STONE_DECOR_ROWS = Object.freeze(
 registerCustomTemplates(STONE_DECOR_ROWS);
 
 // ─── PROF7: THE SKINNING KNIFE (PROF0 4.8: 603; FORAGE0 14.2) ─────────
-/** The knife's row: 0.5 kg, 50 uses, 100 gold, rarity 10, DFU's Dagger's picture; one to a slot, as a tool is. */
+/** The knife's row: 0.5 kg, 50 uses, 100 gold, rarity 10, a picture of its own; one to a slot, as a tool is. */
 export const SKINNING_KNIFE_ROW = Object.freeze({
   index: SKINNING_KNIFE.templateIndex,
   name: SKINNING_KNIFE.name,
@@ -372,8 +369,23 @@ export const SKINNING_KNIFE_ROW = Object.freeze({
 });
 registerCustomTemplates([SKINNING_KNIFE_ROW]);
 
+/** The Fishing Rod's row (net/professionLaw.js FISHING_ROD): 1.5 kg, 50 uses, 150 gold, rarity 10, DFU's Staff's
+ *  picture; one to a slot, as a tool is. */
+export const FISHING_ROD_ROW = Object.freeze({
+  ...SKINNING_KNIFE_ROW,
+  index: FISHING_ROD.templateIndex,
+  name: FISHING_ROD.name,
+  baseWeight: FISHING_ROD.weight,
+  hitPoints: FISHING_ROD.hitPoints,
+  basePrice: FISHING_ROD.price,
+  rarity: FISHING_ROD.rarity,
+  worldTextureArchive: FISHING_ROD.icon[0],
+  worldTextureRecord: FISHING_ROD.icon[1],
+});
+registerCustomTemplates([FISHING_ROD_ROW]);
+
 // ─── BAG1: THE MATERIALS BAG (600 - Professions-Arc 4.8's unused id) ──
-/** The bag's row (net/bagLaw.js BAG_ROW): DFU's Backpack picture, weightless as the Small Cart, one to a slot. Shelved
+/** The bag's row (net/bagLaw.js BAG_ROW): a picture of its own, weightless as the Small Cart, one to a slot. Shelved
  *  by name by every General Store online (systems/shopStock.js), never by the custom-item loop - "available in every
  *  general store". Registered here, at import, so a save that holds one loads it in any scene. */
 registerCustomTemplates([BAG_ROW]);
@@ -382,6 +394,11 @@ registerCustomTemplates([BAG_ROW]);
 export const knifeCustomItemsForGroup = (group) =>
   group === PROF_ITEM_GROUP && isOnlinePage() ? [SKINNING_KNIFE.templateIndex] : [];
 registerCustomItemsForGroup(knifeCustomItemsForGroup);
+/** The rod's share, online only as the knife's: it stands on the shelves where the Fishing-Net stood
+ *  (foraging/foragingInstall.js foragingCustomItemsForGroup leaves the net off them online). */
+export const rodCustomItemsForGroup = (group) =>
+  group === PROF_ITEM_GROUP && isOnlinePage() ? [FISHING_ROD.templateIndex] : [];
+registerCustomItemsForGroup(rodCustomItemsForGroup);
 
 // ─── PROF9: THE DISHES (PROF0 4.8, 9.3: 685-688; section 35) ──────────
 /** The C&C food each dish stands on - its picture, weight and keeping (4.8: "C&C's Meat / Cooked Fish / Bread"): the Stew

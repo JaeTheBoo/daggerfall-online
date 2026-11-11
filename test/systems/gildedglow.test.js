@@ -168,7 +168,7 @@ test('GILDED-GLOW THE SPRITE OUTLINE AND THE CLASSIC HAND: the renderer draws th
   // the guns: promoted when made, and the rig keys a Gilded gun's art `:gilded` whatever its type (thunderlockArt.js)
   const echo = applyEnchantments(mintGilded(VOLENDRUNGS_ECHO), [FEATHER]), word = applyEnchantments(mintGilded(KETCHMASTERS_WORD), [FEATHER]);
   assert.deepEqual([weaponTypeForItem(echo), weaponTypeForItem(word)], [WEAPON_TYPES.Thunderlock_Magic, WEAPON_TYPES.Pistolet_Magic]);
-  assert.match(read('src/combat/weapon/weaponRig.js'), /const gilded = thunderlock && item\?\.rarity === 'gilded';[^\n]*\n\s*const key = `\$\{type\}:\$\{item\?\.material \?\? 0\}:\$\{thunderlock \? \(gilded \? 'gilded' : ''\)/);
+  assert.match(read('src/combat/weapon/weaponRig.js'), /const gilded = isGunType\(type\) && item\?\.rarity === 'gilded';[^\n]*\n\s*const key = `\$\{type\}:\$\{item\?\.material \?\? 0\}:\$\{thunderlock \? \(gilded \? 'gilded' : ''\)/);   // the guns alone gild: a crossbow is no gun
   const same = (a, b) => a.length === b.length && a.every((f, i) => Buffer.compare(Buffer.from(f.data.buffer, f.data.byteOffset, f.data.byteLength), Buffer.from(b[i].data.buffer, b[i].data.byteOffset, b[i].data.byteLength)) === 0);
   const tl = readPng(readFileSync(new URL('../../public/art/thunderlock-frames.png', import.meta.url)));
   const gold = thunderlockFrames(tl, { gilded: true }).frames;

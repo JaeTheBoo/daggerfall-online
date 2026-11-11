@@ -6,6 +6,7 @@
 // KINGDOM. Then the hosts' wiring. bible/06-Systems/Professions-Arc.md 23.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -195,7 +196,7 @@ test('PROF2 plan: what E does at a vein or a boulder, and what it needs - worked
   assert.deepEqual([b.harvest, b.verb], ['stone', 'Quarry the stone']);
   assert.deepEqual(pickHandFrame(0), { state: 'Idle', frame: 0 });
   assert.deepEqual([pickHandFrame(1).frame, pickHandFrame(0.5).frame, pickHandFrame(0.01).frame], [0, 2, 4], 'StrikeDown\'s frames over the swing');
-  assert.deepEqual({ ...PICK_HAND }, { group: 'Weapons', templateIndex: 126, material: 0 });
+  assert.deepEqual({ ...PICK_HAND }, { group: 'Weapons', templateIndex: 126, material: 0, tool: 'pickaxe' });   // the Pick-Axe's own frames, the Warhammer till they are in
   assert.equal(templateByIndex(126).name, 'Warhammer', 'the Pick-Axe in the hand is DFU\'s Warhammer (PROF0 5.1)');
   assert.equal(PROSPECT_M, 500);   // PIN MOVED (MINE-PERKS, Professions-Arc 43): 200 beside everyone's 150 was "only a 50m difference"
 });
@@ -319,7 +320,7 @@ test('PROF2 host: Escape ends an act with nothing lost; walking off ends it; no 
 });
 
 test('PROF2 host: the gathering shell keeps Herbalism a kind in it - the Sickle is still DFU\'s Tanto in the hand; aimAt reads the port\'s +yaw as right', () => {
-  assert.deepEqual({ ...SICKLE_HAND }, { group: 'Weapons', templateIndex: 114, material: 0 });
+  assert.deepEqual({ ...SICKLE_HAND }, { group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' });   // the Sickle's own frames, the Tanto till they are in
   assert.deepEqual(aimAt([0, 0, 0], [0, 0, 10], { yaw: 5, pitch: 0 }), { yaw: 5, pitch: 0 }, 'the view turned right of the node: the cursor right of centre');
   assert.equal(Math.round(aimAt([0, 0, 0], [10, 0, 10], { yaw: 45, pitch: 0 }).yaw * 1e9), 0);
   assert.deepEqual([wrapDeg(190), wrapDeg(-190), wrapDeg(180)], [-170, 170, 180]);
@@ -327,7 +328,7 @@ test('PROF2 host: the gathering shell keeps Herbalism a kind in it - the Sickle 
 
 // ─── THE MATERIALS AS ITEMS ──────────────────────────────────────────
 
-test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own group; an ore, ingot or stone its registered template, stacking, on DFU\'s picture dyed by its metal', () => {
+test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own group; an ore, ingot or stone its registered template, stacking, on a picture of its own, undyed', () => {
   const iron = mintMaterialItem('metal:iron', false);
   assert.deepEqual([iron.group, iron.templateIndex], ['MetalIngredients', 71]);
   const ruby = mintMaterialItem('gem:ruby', false);
@@ -335,9 +336,10 @@ test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own grou
   const ingot = mintMaterialItem('ingot:ebony', false);
   assert.deepEqual([ingot.group, ingot.templateIndex], [PROF_ITEM_GROUP, 627]);
   assert.equal(templateByIndex(627).name, 'Ebony Ingot');
-  assert.deepEqual(inventoryItemImage(ingot), { archive: 254, record: 63, dye: DYE_COLORS.Ebony, dyeTarget: DYE_TARGETS.WeaponsAndArmor }, 'Iron\'s bar, dyed Ebony by DFU\'s own ChangeDye');
-  assert.equal(inventoryItemImage(mintMaterialItem('ore:mithril', false)).dye, DYE_COLORS.Mithril);
-  assert.deepEqual(inventoryItemImage(mintMaterialItem('stone:rough', false)).dyeTarget, null, 'stone is Lodestone\'s lump as it is');
+  assert.deepEqual([inventoryItemImage(ingot).archive, inventoryItemImage(ingot).record], [...Object.values(itemArtAddress(627))], 'the Ebony Ingot\'s own picture');
+  assert.notEqual(inventoryItemImage(ingot).dye, DYE_COLORS.Ebony, 'no metal\'s dye laid on it');
+  assert.notEqual(inventoryItemImage(mintMaterialItem('ore:mithril', false)).dye, DYE_COLORS.Mithril, 'an ore undyed');
+  assert.deepEqual(inventoryItemImage(mintMaterialItem('stone:rough', false)).dyeTarget, null, 'stone undyed');
   assert.equal(MINING_TEMPLATE_ROWS.length, 19);
   assert.ok(MINING_TEMPLATE_ROWS.every((r) => r.stackable === true && r.rarity === 10 && r.isIngredient === false), 'never shelved, never an ingredient');
   assert.equal(mintMaterialItem('wood:charcoal', false)?.templateIndex, 652, 'PROF4: Charcoal is Logging\'s, registered with it');

@@ -14,6 +14,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
@@ -52,7 +53,7 @@ test('LOOT9: the Welkynd Shard - template 571 beside the Stone, stacking with it
   assert.equal(WELKYND_SHARD_TEMPLATE, SIGIL_STONE_TEMPLATE + 1, 'beside the Stone');
   const row = templateByIndex(WELKYND_SHARD_TEMPLATE);
   assert.equal(row?.name, 'Welkynd Shard');
-  assert.deepEqual([row.stackable, row.bound, row.worldTextureArchive, row.worldTextureRecord], [true, true, 254, 2], 'stacks, bound, the Sapphire\'s art');
+  assert.deepEqual([row.stackable, row.bound, row.worldTextureArchive, row.worldTextureRecord], [true, true, ...Object.values(itemArtAddress(571))], 'stacks, bound, its own picture');
   assert.deepEqual(WELKYND_SHARD_TEMPLATES.map((t) => t.index), [571]);
   const s = welkyndShards(3);
   assert.deepEqual([s.templateIndex, s.group, s.stackCount, isWelkyndShard(s), isBound(s)], [571, 'Gems', 3, true, true]);

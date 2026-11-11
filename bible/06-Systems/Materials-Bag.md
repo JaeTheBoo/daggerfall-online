@@ -7,7 +7,7 @@ inventory, on the Stores page, and at every crafting station. It is the port's o
 
 ## How it works
 
-**The bag** (`src/net/bagLaw.js`). Template `BAG_TEMPLATE` (600), "Materials Bag", DFU's Backpack picture, weightless
+**The bag** (`src/net/bagLaw.js`). Template `BAG_TEMPLATE` (600), "Materials Bag", a picture of its own (`06-Systems/Item-Art.md`), weightless
 like the Small Cart, one to a slot. Owning one is holding one. Base price `BAG_BASE_PRICE` (250), about 500 gold at a
 middling shop. It holds `BAG_KG_LIMIT` (300 kg) and only materials: the item-to-material map is built by minting every
 material once, so the bag and the mint cannot disagree. A quest, summoned, worn or enchanted piece is never a

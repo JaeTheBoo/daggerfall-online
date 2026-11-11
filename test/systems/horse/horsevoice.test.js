@@ -1,6 +1,6 @@
 // HORSE-VOICE (2026-10-24, the owner: "more varied horse sounds"; bible/08-Audio/Audio.md HORSE-VOICE,
 // bible/06-Systems/Horse-Care.md): THE HORSE HEARD (systems/horse/horseVoice.js) - the enhanced skin's own, behind the
-// port's own sounds (ES1). The clips (tools/horseSfx.mjs: fifteen, DAGGER.SND's format, the hoof loops on the classic
+// port's own sounds (ES1). The clips (tools/horseSfx.mjs: eighteen, DAGGER.SND's format, the hoof loops on the classic
 // clops' own lengths and cadence, the tool writing the shipped bytes); the ground's table off the stride's kind and the
 // riding loop's clip on it (DFU's clop on hard ground, a cart, a kind not known, a loop not loaded); the voices - the
 // mount's whinny, the moods and their weights, no clip twice, the gallop's breath once a stride past its first seconds
@@ -43,9 +43,9 @@ function run(voice, n, dt, ctx) {
 
 // ── the clips ─────────────────────────────────────────────────────────
 
-test('HORSE-VOICE THE CLIPS: fifteen, each a key on the bus and a horse-*.wav in public/sfx in DAGGER.SND\'s own format (11025 Hz unsigned 8-bit mono); the hoof loops the classic clops\' own lengths (HorseClop 1.508 s, HorseClop2 2.606 s), every fall of their cadence where the classic clip has it; each clip at its loudness target; the tool writes the shipped bytes (mutants: a clip unlisted; a cadence moved; a loop the wrong length)', () => {
+test('HORSE-VOICE THE CLIPS: eighteen, each a key on the bus and a horse-*.wav in public/sfx in DAGGER.SND\'s own format (11025 Hz unsigned 8-bit mono); the hoof loops the classic clops\' own lengths (HorseClop 1.508 s, HorseClop2 2.606 s), every fall of their cadence where the classic clip has it; each clip at its loudness target; the tool writes the shipped bytes (mutants: a clip unlisted; a cadence moved; a loop the wrong length)', () => {
   const keys = Object.keys(HORSE_SFX_FILES);
-  assert.equal(keys.length, 15);
+  assert.equal(keys.length, 18);
   assert.deepEqual(keys.map((k) => HORSE_SFX_FILES[k]).sort(), CLIPS.map(([name]) => `${name}.wav`).sort(), 'the tool bakes what the runtime asks for');
   for (const [key, file] of Object.entries(HORSE_SFX_FILES)) {
     assert.equal(file, `${key.replace(':', '-')}.wav`);
@@ -311,7 +311,7 @@ test('HORSE-VOICE THE RIG: the switch off is DFU\'s TransportManager exactly - e
   assert.ok(off.calls.loops.length > 0 && off.calls.loops.every(([n, c]) => n === 'riding' && c === SOUND.HorseClop2), 'DFU\'s clop on the grass');
   _resetHorseSounds();
   const n = await installHorseSounds({ registerSound: async () => true }, { fetchBytes: async () => new Uint8Array(4) });
-  assert.equal(n, 15);
+  assert.equal(n, 18);
   const on = rig({ soundsOn: () => true });
   on.frames(90 * 60);
   assert.ok(on.calls.loops.length > 0 && on.calls.loops.every(([n, c]) => n === 'riding' && c === 'horse:soft-fast'), 'on: the gallop in the grass');
@@ -324,7 +324,7 @@ test('HORSE-VOICE THE RIG: the switch off is DFU\'s TransportManager exactly - e
   _resetHorseSounds();
 });
 
-test('HORSE-VOICE THE INSTALL: the fifteen registered once; a bus that would not take them (no context before the first gesture) is asked again no sooner than INSTALL_RETRY_MS on, each clip\'s bytes fetched once; what stands is ready, what does not is DFU\'s (mutants: never retried; refetched every try)', async () => {
+test('HORSE-VOICE THE INSTALL: the eighteen registered once; a bus that would not take them (no context before the first gesture) is asked again no sooner than INSTALL_RETRY_MS on, each clip\'s bytes fetched once; what stands is ready, what does not is DFU\'s (mutants: never retried; refetched every try)', async () => {
   _resetHorseSounds();
   let take = false, registered = 0, fetched = 0, t = 1000;
   const audio = { registerSound: async () => (take ? (registered++, true) : false) };
@@ -335,12 +335,12 @@ test('HORSE-VOICE THE INSTALL: the fifteen registered once; a bus that would not
   t += INSTALL_RETRY_MS - 1;
   assert.equal(await installHorseSounds(audio, opts), 0, 'not yet asked again');
   t += 1;
-  assert.equal(await installHorseSounds(audio, opts), 15);
-  assert.equal(fetched, 15, 'each clip fetched once');
-  assert.equal(registered, 15);
+  assert.equal(await installHorseSounds(audio, opts), 18);
+  assert.equal(fetched, 18, 'each clip fetched once');
+  assert.equal(registered, 18);
   assert.equal(horseSoundReady('horse:soft-fast'), true);
-  assert.equal(await installHorseSounds(audio, opts), 15);
-  assert.equal(registered, 15, 'all in: never asked again');
+  assert.equal(await installHorseSounds(audio, opts), 18);
+  assert.equal(registered, 18, 'all in: never asked again');
   _resetHorseSounds();
 });
 
@@ -365,7 +365,7 @@ test('HORSE-VOICE THE HOSTS: the two that ride (world.js, exterior.js) hand the 
 
 test('HORSE-VOICE THE RIG\'S READS (AUDIT SOUNDSCAPE P5): the rig run on the shapes their producers make - horse care\'s `bar` ({ amount, low }) short of breath, blowing at the walk; foes about, the spook; a Travel Options journey (ridingVolumeScale 0), every voice silent; a pause, none said and the clock\'s moment held; the peers\' hooves load the clips themselves (mutants: the breath unread; the foes unread; the journey not silencing; the pause unread; the peers never loading)', async () => {
   _resetHorseSounds();
-  assert.equal(await installHorseSounds({ registerSound: async () => true }, { fetchBytes: async () => new Uint8Array(4) }), 15);
+  assert.equal(await installHorseSounds({ registerSound: async () => true }, { fetchBytes: async () => new Uint8Array(4) }), 18);
   const blown = rig({ soundsOn: () => true, running: false, horseBreath: () => ({ amount: 0.2, low: true }) });
   blown.frames(12 * 60);
   assert.ok(blown.calls.shots.filter(([c]) => HORSE_SFX.breath.includes(c) || HORSE_SFX.blow.includes(c)).length >= 3, 'short of breath at the walk: blowing');

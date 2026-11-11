@@ -28,6 +28,7 @@
 import { trees, nodeKey, WOOD_TABLES } from '../net/nodeLaw.js';
 import { FELLED } from '../ai/cover.js';   // AUDIT TACT B1: a felled tree is no cover
 import { drawnCentre } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a tree drawn on its pixel's ring
+import { createTreeShake } from './treeShake.js';   // a struck tree shudders
 import { tierOpen, TIER_RANKS, woodAxeBand, chopsFor, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS } from '../net/professionLaw.js';
 import { createChopAct } from '../systems/chopAct.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
@@ -73,8 +74,22 @@ export function jungleTreeMark(flat) {
   return m;
 }
 /** The Wood-Axe in the hand (FORAGE0 14.1): DFU's own War Axe, its chop StrikeDownRight's frames. */
-export const AXE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 128, material: 0 });
+export const AXE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 128, material: 0, tool: 'woodaxe' });   // the war axe's, till the Wood-Axe's own frames are in
 const CHOP_FRAMES = 5;
+/** A trunk's half-width, metres: a share of its tree's height, within these bounds - the Wood-Axe's edge stops at its
+ *  side, so a thick trunk takes the blow earlier in the swing than a thin one. */
+export const TRUNK_R = Object.freeze({ share: 0.035, min: 0.12, max: 0.9 });
+/** A tree's trunk half-width (`entry` its pixel's, for its forest's flat): a jungle tree's measured, else its height's. */
+export function treeTrunkRadius(n, entry = null) {
+  const flat = n?.flat;
+  const clamp = (radius) => Math.max(TRUNK_R.min, Math.min(TRUNK_R.max, radius));
+  if (flat?.jungle != null && JUNGLE_MEASURES[flat.jungle]) return clamp(JUNGLE_MEASURES[flat.jungle].trunk * (flat.js ?? 1));
+  const group = entry?.forest?.groups?.get(flat?.group);
+  const height = group?.size?.h ? group.size.h * (group.scales?.[flat.i] ?? 1) : 0;
+  return height > 0 ? clamp(height * TRUNK_R.share) : 0.25;
+}
+/** The chips a landed chop throws: the woodland's Logs picture (TEXTURE.504, record 31), small. */
+export const CHIPS = Object.freeze({ archive: 504, record: 31, scale: 0.06 });
 /** The hand's frame for a swing's phase (1 just struck, 0 none) - Idle between chops. */
 export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', frame: Math.min(CHOP_FRAMES - 1, Math.floor((1 - swing) * CHOP_FRAMES)) } : { state: 'Idle', frame: 0 });
 
@@ -181,6 +196,7 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
   const torn = new WeakSet();
   /** NODE-OUTLINE: each tree's pictures, made once a batch it stands in (none made a frame) */
   const pictured = new WeakMap();
+  const shake = createTreeShake(renderer);
   const drop = (entry, b) => {
     const i = entry.batches.indexOf(b);
     if (i >= 0) entry.batches.splice(i, 1);
@@ -226,6 +242,12 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
       return p;
     },
     tools: Object.freeze([FT.WoodAxe]),   // TOOL-USE: the Wood-Axe's Use at a tree is E there
+    /** A chop landed: the tree shudders away from the one who struck it, and throws chips from the cut. */
+    struck(a, eye) {
+      if (a?.world && eye) shake.start([a.world[0], a.world[1] - (a.node.lift ?? TRUNK_LIFT), a.world[2]], eye);
+    },
+    chips: true,
+    chunkOf: (n) => ({ ...CHIPS, floor: n.local[1] }),
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS),   // SETTLE-SAID
     /** PROF-MENU: the menu's title - the tree its wood is. */
     nodeName: (n) => `${materialLabel(n.material).replace(/ Log$/, '')} Tree`,
@@ -237,7 +259,8 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
       });
       return { ...plan, profession: 'logging' };
     },
-    start(n, plan, { entity, rank, specs }) {
+    start(n, plan, ctx) {
+      const { entity, rank, specs } = ctx;
       const refusal = foragingActRefusal(FT.WoodAxe);
       if (refusal) return { refused: refusal };
       return {
@@ -248,7 +271,9 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
         }),
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.WoodAxe), profession: 'logging', label: '',
         material: n.material,   // AUDIT BAG1 B4: the logs the tree is, for the held count
-        hand: (a) => (a.tool ? { ...AXE_HAND, ...axeHandFrame(a.act.swing) } : null),
+        trunk: treeTrunkRadius(n, ctx.entry),   // the edge stops at its side
+        // its edge onto the trunk while a chop is in the air; at rest the axe stands where it rests
+        hand: (a) => (a.tool ? { ...AXE_HAND, ...axeHandFrame(a.act.swing), ...(a.act.swing > 0 ? { swing: a.act.swing, target: { at: a.world, r: a.trunk } } : {}) } : null),
       };
     },
     /** THE FALL, as the act ends (GATHER-SPEED - it waited on the service's answer; scenes/gatherHost.js fallNow): the
@@ -286,6 +311,7 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     /** Every frame: the falls tip, each gone once it lies flat; the logs are taken when walked over - GATHER-FEEL: and
      *  heard gathered up (`say`, the host's ear). */
     frame(dt, { feet, translation, say = null }) {
+      shake.frame(dt);
       for (let i = falls.length - 1; i >= 0; i--) {
         const fl = falls[i];
         fl.t += dt;

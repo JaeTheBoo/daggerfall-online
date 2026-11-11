@@ -37,7 +37,8 @@ import { natureStandsAt, groundAt, insideRocks } from '../world/terrain/terrainN
 import { WORLD_MAP_TILE_DIM } from '../world/terrain/terrainTiles.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';   // STONE-HEAPS: the ground World of Daggerfall's rock fields stand on
-import { createMineAct } from '../systems/mineAct.js';
+import { createMineAct, MINE_POINTS } from '../systems/mineAct.js';
+import { onRock, markAt } from './gatherMarks.js';   // the face's points laid on the rock
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -135,7 +136,7 @@ export const MOTHERLODE_SCALE = 3.3;
 export const MOTHERLODE_SPREAD = 1.1;
 export const MOTHERLODE_MARK = Object.freeze({ w: 3.4, h: 2.6, reach: 400 });
 /** The Pick-Axe in the hand (FORAGE0 14.2): DFU's own Warhammer. */
-export const PICK_HAND = Object.freeze({ group: 'Weapons', templateIndex: 126, material: 0 });
+export const PICK_HAND = Object.freeze({ group: 'Weapons', templateIndex: 126, material: 0, tool: 'pickaxe' });   // the warhammer's, till the Pick-Axe's own frames are in
 /** DFU's StrikeDown frames a swing plays (fpsWeapon.js clamps to the art's own count). */
 const STRIKE_FRAMES = 5;
 
@@ -435,6 +436,15 @@ export function motherlodePlan({ node, taken, counting, found, rank, pick, store
 /** PROF-MENU: what a mine node is called - the boulder, the Motherlode or the vein, by its ore. */
 export const mineNodeName = (n) => (n.what === 'boulder' ? 'Boulder' : n.what === 'motherlode' ? `Motherlode of ${materialLabel(n.material).replace(/ Ore$/, '')}` : `${materialLabel(n.material).replace(/ Ore$/, '')} Vein`);
 
+/** A node's rock (its piece's box, pixel-local) where it stands now, its centre at `c` (the act's world): null for a
+ *  dungeon's vein, which stands on its wall alone. */
+export function rockBox(n, centre) {
+  const rock = n?.rock;
+  if (!Array.isArray(rock) || rock.length < 6 || !centre) return null;
+  const offset = [centre[0] - n.local[0], centre[1] - n.local[1] - (n.lift ?? 0.3), centre[2] - n.local[2]];
+  return [rock[0] + offset[0], rock[1] + offset[1], rock[2] + offset[2], rock[3] + offset[0], rock[4] + offset[1], rock[5] + offset[2]];
+}
+
 /** The hand's StrikeDown frame for a swing's phase (1 just struck, 0 none) - Idle between swings. */
 export const pickHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDown', frame: Math.min(STRIKE_FRAMES - 1, Math.floor((1 - swing) * STRIKE_FRAMES)) } : { state: 'Idle', frame: 0 });
 
@@ -527,7 +537,11 @@ export function mineKind({ book, lodes = null, marks = null }) {
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.PickAxe), profession: 'mining', label: '',
         // AUDIT BAG1 B4: the ore a vein or a Motherlode is, for the held count - a boulder's stone is the service's roll
         ...(n.what === 'boulder' ? {} : { material: n.material }),
-        hand: (a) => (a.tool ? { ...PICK_HAND, ...pickHandFrame(a.act.swing) } : null),
+        // the face's points on the rock, and the Pick-Axe's point brought down on the glint (on the rock's middle
+        // where none glints)
+        marks: (eye, centre) => onRock(eye, centre, rockBox(n, centre), MINE_POINTS),
+        hand: (a) => (a.tool ? { ...PICK_HAND, ...pickHandFrame(a.act.swing), ...(a.act.swing > 0 ? { swing: a.act.swing,
+          target: { at: markAt(a.world, a.marks?.[a.act.state?.glint]) ?? a.world } } : {}) } : null),
         // AUDIT SILVER-WAYS D5: the receipt asked again at the act's end - the newest standing then (one the relay handed
         // during a long act), the start's where none newer stands
         ...(watch ? { ask: () => ({ watch: lodes?.watchFor?.(n.lode.x, n.lode.y, 0) ?? watch }) } : {}),

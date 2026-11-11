@@ -41,6 +41,7 @@ import { getPref } from '../../systems/uiPrefs.js';
 import { HOTBAR_STYLES, hotbarForced } from '../../systems/uiSkin.js'; // DIAMOND-HB: the styles that are this bar; PVP-SET: held up under the flag
 import { isTextEntryTarget, bindings, eventActions, mouseCode, hostPaused } from '../input.js'; // AUDIT FB1018f L2-5: and the host's pause, at the press
 import { HOTBAR_SLOT_ACTIONS } from '../../systems/inputActions.js'; // KB1: the ten slots are ten registry actions
+import { instrumentHoldsKeys, instrumentKeyOfAction } from '../../systems/instruments/instrumentPlay.js'; // INSTRUMENTS: the note keys while one is up
 import { quickslotTag } from '../quickslotTags.js'; // KB1: a slot's chip names the key its action is bound to
 import {
   HOTBAR_SIZE,
@@ -998,6 +999,7 @@ function onKey(e) {
   // else is simply not a slot.
   const i = slotOfActions(eventActions(e)); // AUDIT KB1: the event's own read - a listener writes no latch
   if (i < 0 || i >= hotbarSize()) return; // DIAMOND-HB: only keys of shown slots (1-4 for the diamond)
+  if (instrumentHoldsKeys() && instrumentKeyOfAction(HOTBAR_SLOT_ACTIONS[i])) return; // INSTRUMENTS: a note key is the instrument's (ui/instrumentKeys.js)
   // The hotbar owns the digit: no host ladder below may read it too
   // (keys 1-4 are the diamond's by default, and the diamond is put away).
   e.preventDefault();

@@ -83,7 +83,7 @@ test('MASTER-ART THE BOX at the anvil, Smithing at Master: three line pickers of
     assert.equal(opts.length, 1 + masterOptions(recipeById(SWORD)).length, 'a blank, then every line the sword may carry');
     assert.equal([...opts].find((o) => o.value === 'damage').textContent, '+20 to 40% damage');
     assert.equal([...a.box().querySelectorAll('.prof-master-cat')].map((c) => c.textContent).join(' | '),
-      'wood:heartwood 2 / 2 (Logging\'s rarest find) | gem:pearl 3 / 3 (nets hauled at sea) | essence:arcane 10 / 10 (Enchanting)');
+      'wood:heartwood 2 / 2 (Logging\'s rarest find) | gem:pearl 3 / 3 (fish caught at sea) | essence:arcane 10 / 10 (Enchanting)');
     assert.match(a.box().textContent, /One Master's work a day\./);
     const go = () => a.box().querySelector('.prof-master-go');
     assert.equal(go().disabled, true, 'no lines chosen');
@@ -229,7 +229,7 @@ test('AUDIT HORIZONTAL B6 A PEARL JEWEL\'S PEARLS: its three catalysts asked of 
     const loose = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3], [PEARL.key, 1, 'loose']]);
     const sec = boxOf(loose.book);
     assert.deepEqual(rows(sec, '.prof-master-good'), ['metal:gold 1 / 1 (1 stored)', 'gem:pearl 1 / 1 (1 stored)'], 'the ring\'s own Pearl a good, the catalysts\' three set aside');
-    assert.deepEqual(rows(sec, '.prof-master-cat'), ['wood:heartwood 2 / 2 (Logging\'s rarest find)', 'gem:pearl 3 / 3 (nets hauled at sea)', 'essence:arcane 10 / 10 (Enchanting)']);
+    assert.deepEqual(rows(sec, '.prof-master-cat'), ['wood:heartwood 2 / 2 (Logging\'s rarest find)', 'gem:pearl 3 / 3 (fish caught at sea)', 'essence:arcane 10 / 10 (Enchanting)']);
     assert.equal(sec.querySelectorAll('.prof-master-walled').length, 0, "the loose Pearl is the ring's own: nothing said of it");
     assert.equal(sec.querySelector('.prof-master-go').disabled, false);
     const made = await loose.s.call('/v1/prof/master', { character: loose.mac.character, rid: 'mastr-pearl1', recipe: ring.id, lines: LINES, name: 'Mac' }, loose.mac.secret);

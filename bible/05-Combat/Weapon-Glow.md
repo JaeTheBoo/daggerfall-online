@@ -2,8 +2,8 @@
 
 A weapon whose blow carries fire, frost or shock wears an animated outline of its element in the hand: fire's tongues
 climb, frost's rime breathes and glints, shock's edge crackles. The classic sprite draws it in its own pixels; a
-Morrowind weapon draws it round its model and lights its own surface. An enchanted Morrowind weapon with no element
-takes an arcane glow. The Aura Armory's weapon pieces, Gilded weapons and staff-set glows use the same drawer. Other
+Morrowind weapon draws it round its model and lights its own surface. An enchanted weapon with no element takes an
+arcane glow. The Aura Armory's weapon pieces, Gilded weapons and staff-set glows use the same drawer. Other
 players see a glowing weapon on a Morrowind body as its owner does. It is a Settings row, Weapon glow, on by default.
 
 ## How it works
@@ -15,7 +15,8 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
      (`weaponElement`). The most of one element shows; a tie goes fire, frost, shock. Strength 1 to 3 by the total
      (`GLOW_LEVEL_EDGES`).
   4. The Aura Armory's weapon piece (`brand`, `edge`; `armoryWeaponLook`), on every weapon in the player's hand.
-  5. The arcane look on a Morrowind weapon that is enchanted (`ARCANE_LEVEL`).
+  5. The arcane look on an enchanted weapon (`ARCANE_LEVEL`): a Morrowind weapon's, and a classic one's whose plain
+     sheet the forge draws (`spriteGlow` `arcane`).
 
   Bare fists wear the armory's weapon piece (`fistGlow`); Hand Wraps wear only that piece or a set glow.
 - **Looks** (`src/render/weaponGlowGlsl.js`, ramps in `GLOW_RAMPS`): fire, frost, shock, arcane, brand, edge, gilded,
@@ -24,21 +25,29 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
   every rate whole over it.
 - **The classic drawer** (`drawScreenQuadGlow`, `src/render/renderer.js`): drawn over the sprite on the same rect and
   mirror, emissive, from a distance field baked once per frame, look and cut (`_glowField`). The classic sprite, the
-  Weapon Widget clone and the Thunderlock all take it. While an element shows, the hand swings the plain sheet under it
+  Weapon Widget clone and the Thunderlock all take it. While a look shows, the hand swings the plain sheet under it
   (`plainWeaponType`).
+- **An enchanted weapon's sheet.** The forge draws no enchanted sheet (WEAPO1xx, `isEnchantedSheet`). So an enchanted
+  weapon swings its plain sheet, the forge's, with the glow on or off (`weaponRig.js` `forgeEnchanted`), under the
+  arcane look while the glow is on. Under a mod's per-weapon art (Diverse Weapons) it swings that mod's enchanted set.
 - **The Morrowind drawer** (`glowLook` in `drawRigSpriteBox`, `src/render/characterSprite.js`; `src/combat/fpArm.js`):
   the outline round the weapon's model and its ranges lit by the element.
 - **Online.** A weapon in a player's hand carries `glow`, one of thirteen words (`glowWord`, `glowFromWord`;
   `LOOK_GLOW_RE`, `lookGlowOk` in `src/net/wire.js`), written from the owner's card and omitted when none. A peer's
   Morrowind body reads it and glows by the viewer's switch. A foe's kit carries no glow.
+- **A forge-drawn class sprite.** A peer seen as a class sprite the sprite forge drew glows round its weapon alone.
+  Each composed frame marks the pixels its weapon in hand wins (`composeFrame`'s `held`), and the texture door's build
+  keeps that mask (`src/systems/studioArt/forgeHeld.js`). `src/net/peer/peerForge.js` uploads the masked pixels beside
+  the frame (`#w`, `#wm` mirrored) and outlines them on the sprite's quad. A sheathed, gathering or concealed peer
+  glows not, nor a frame not built yet.
 
 ## Rules
 
 - The owner gave this to the port to decide, not bound to DFU parity.
 - The element is the blow's: only `elemental` lines and gems name one. A Legendary's power and a cast-when-strikes
   enchantment do not.
-- The outline says no more than the card: an unidentified piece hides its element; the classic hand swings DFU's
-  enchanted sheet and the Morrowind hand the arcane glow.
+- The outline says no more than the card: an unidentified piece hides its element, and either hand shows only the
+  arcane glow.
 - The switch (`weaponGlow`, `?weaponglow=off`) is read every frame; the loot ladder's switch answers first, so with it
   off no element shows. A Gilded rung shows only with the ladder on.
 - The armory piece is on both hands when dual wielding.
@@ -47,8 +56,9 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
 ## Daggerfall Unity
 
 DFU says only enchanted or not: `ConvertItemToAPIWeaponType` promotes an enchanted item to its `*_Magic` sheet
-(WEAPO1xx). Departures: the promotion is undone while an element shows; the outline wraps the whole frame's silhouette,
-hand included, since a classic frame has no weapon mask; the Morrowind glow is the port's own (OpenMW lays an animated
+(WEAPO1xx). Departures: the promotion is undone while a look shows, and for every enchanted weapon whose plain sheet the
+forge draws; the outline wraps the whole frame's silhouette,
+hand included, since a classic frame has no weapon mask (a forge frame's outline is its weapon's alone); the Morrowind glow is the port's own (OpenMW lays an animated
 texture from the archives, coloured by the first effect).
 
 ## Code and tests
@@ -60,11 +70,12 @@ texture from the archives, coloured by the first effect).
 - `tools/weaponGlowProbe.mjs` - the drawer's frame cost
 - `test/systems/weaponglow1.test.js`, `test/systems/glowset.test.js`, `test/systems/gildedglow.test.js` - the laws,
   set glows, Gilded
+- `src/net/peer/peerForge.js`, `test/systems/studioArt/forge_glowmask.test.js` - a forge-drawn class sprite's glow
 
 ## Open
 
 - A holstered weapon does not glow.
-- A classic-lane peer's mobile sprite, a foe's weapon and the inventory figure draw no glow. The fixed-city bench draws
+- A classic-lane peer's mobile sprite the forge did not draw, a foe's weapon and the inventory figure draw no glow. The fixed-city bench draws
   no sprite glow.
 - A Legendary's elemental power and an Aetheric weapon with no element line show nothing of their own.
 - Enchanted armour and clothing do not glow.

@@ -22,6 +22,9 @@ ledge. The player meets it on the enhanced lane anywhere there is a wall: town r
 - **The feel** (`src/player/climb/climbFeel.js`, `climbSounds.js`, `climbPose.js`). The camera's dip, sway and rhythm,
   the sounds, and the hands off the weapon onto the wall, on the wall in the world and not stuck to the screen. One
   pair of arms is drawn when a spell is readied.
+- **The hands' frames.** A hand opens as it lets go of a hold and closes on the next, and presses flat on a top. The
+  reaching arm's fingers feel for a hold. The frames are the first-person forge's (`07-Rendering/First-Person-Forge.md`,
+  `src/combat/climbForge.js`); the climbing paintings stand in until they load.
 - **Seen by others.** The climb rides the wire; peers face the wall and are heard climbing; the player's own third-person
   body faces the wall, the Morrowind body included.
 - **Real geometry.** The sensor handles Daggerfall's eaves and roof pitches, dungeon jambs, seams and cracks, and the
@@ -57,6 +60,8 @@ wraps) is not ported. Enhanced climbing is the port's own departure (ENHANCED CL
 - `test/player/climbdown.test.js`, `test/player/climbfield.test.js`, `test/player/climbcrest.test.js`,
   `test/player/climb_top.test.js` - the way down, real roofs, city walls
 - `test/player/climb/climb6.test.js`, `test/player/climb/climbhands.test.js` - the Morrowind body and the hands
+- `src/combat/climbHands.js`, `src/combat/climbForge.js` - the hands on the wall and their frames;
+  `test/combat/climbforge.test.js` - the frames
 - `test/player/climbperf.test.js` - the resolve's early stop
 
 ## Open

@@ -14,6 +14,9 @@ WebAudio code.
   with DFU's swing-pitch and hit-sound families.
 - `AudioEngine` plays one-shots, positional sounds (HRTF `PannerNode`s with the camera as listener) and loops. The
   context starts suspended and resumes on the first pointer, key or touch; until then every play is a silent no-op.
+- **Asked ahead.** `playOneShot` and `play3d` take a start on the context's clock (`at`, read by `contextNow`), so a
+  song's note is asked for a moment before its beat and starts on it (`06-Systems/Performances.md`). A time gone by
+  plays now.
 - **Handedness.** The scene is DFU's left-handed frame and WebAudio is right-handed, so every listener and source
   position is turned once at the audio door (`audioFrame`, negating z). Callers speak scene coordinates.
 - **Voice cap.** One-shots take one of `REAL_VOICES` (32). At the bound a positional shot plays only if it reaches the
@@ -66,7 +69,8 @@ Our own sounds on the enhanced skin, laid over DFU's ambience, never instead of 
   the wild by region and hour and a town's street, smithies and taverns (`worldAir.js`, `townBeds.js`), beds made in
   code (`soundBeds.js`, `bedDsp.js`) with CC0 recordings for animals and gulls.
 - **Horse voice** (`src/systems/horse/horseVoice.js`): on DFU's own clock, each voice says the horse's mood (a whinny on
-  mounting, an alarm snort with foes about, breath after a long gallop), and hooves change with the ground.
+  mounting, an alarm snort with foes about, breath after a long gallop), and hooves change with the ground. A pet is
+  answered with a soft nicker, and a feed by hand with an apple's bite and chewing (`touchView.js`).
 - A coin clink in the enhanced inventory, hands and boots when climbing, the tools when gathering, and another player's
   gathering heard at their act.
 

@@ -20,8 +20,8 @@
 // Their rows are the port's own (573 and 574, beside the shard's 571
 // and the Portal Stone's 572), miscellany as the Portal Stone is - a
 // Gems piece is a crystal a slot takes (equipTable.js getEquipSlot) -
-// on DFU's gem art (TEXTURE.254: Turquoise's blue for the Welkynd,
-// Amber's lamplight for the Varla). Registered at import
+// each on a picture of its own (systems/itemArt/itemArtTable.js: the
+// Welkynd's blue crystals, the Varla's white light). Registered at import
 // (systems/worldTick.js imports this, the Thunderlock's wire).
 // ═══════════════════════════════════════════════════════════════════
 

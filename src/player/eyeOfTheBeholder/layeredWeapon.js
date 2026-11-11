@@ -7,11 +7,13 @@
 import rig from '../../../vendor/layered-armor/weapon/manifest.json' with { type: 'json' };
 import { WEAPONS } from '../../characters/weapons.js';
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../characters/thunderlockIds.js';
+import { CROSSBOW_TEMPLATE } from '../../characters/crossbowIds.js';
 import { customItemClass } from '../../systems/roleplayRealismItems/rriItems.js';
 import { drawnPiece } from '../../net/appearanceLaw.js';   // APPEARANCES: a weapon wearing a look is drawn as the look
 import { weaponPictureAxis } from './eotbHolster.js';   // the paper doll's picture, as BACK-HOLSTER stands it on the back
 import { itemIconColor32 } from '../../ui/item/itemIconColor32.js';
 import { inventoryItemImage } from '../../systems/item/itemTemplates.js';
+import { forgeBowPicture } from '../../systems/studioArt/studioArt.js';   // each metal's own bow (tools/sprite-forge/bowpics.py)
 
 /** The shape each weapon template is drawn as - two letters, the weapon code's head. The Warhammer is the art's own. */
 export const WEAPON_SHAPES = Object.freeze({
@@ -20,7 +22,7 @@ export const WEAPON_SHAPES = Object.freeze({
   [WEAPONS.Katana]: 'kt', [WEAPONS.Claymore]: 'cm', [WEAPONS.Dai_Katana]: 'dk', [WEAPONS.Mace]: 'mc',
   [WEAPONS.Flail]: 'fl', [WEAPONS.Warhammer]: 'wh', [WEAPONS.Battle_Axe]: 'ba', [WEAPONS.War_Axe]: 'wa',
   [WEAPONS.Short_Bow]: 'sb', [WEAPONS.Long_Bow]: 'lb', 513: 'ha', 514: 'lf',   // RRI: the Archer's Axe, the Light Flail
-  [THUNDERLOCK_TEMPLATE]: 'tl', [PISTOLET_TEMPLATE]: 'pt',
+  [THUNDERLOCK_TEMPLATE]: 'tl', [PISTOLET_TEMPLATE]: 'pt', [CROSSBOW_TEMPLATE]: 'xb',
 });
 /** A custom weapon class with no shape of its own is drawn as its animation set's (fpsWeapon.js WEAPON_TYPES names). */
 const TYPE_SHAPES = Object.freeze({ LongBlade: 'ls', Staff: 'sf', Dagger: 'dg', Mace: 'mc', Flail: 'fl', Warhammer: 'wh', Battleaxe: 'ba', Bow: 'sb' });
@@ -116,7 +118,8 @@ export const BARE_TWINS = Object.freeze({ male: TWIN, female: TWIN });
 export const ARMED_TWINS = Object.freeze({ male: NEXT, female: NEXT });
 /** A gun fires from the swing's arms-forward frame, held - never the hammer's overhead chop. */
 export const GUN_FIRE_FRAME = 3;
-export const isGunCode = (code) => typeof code === 'string' && (code.startsWith('tl') || code.startsWith('pt'));
+/** A shooter fired from the hip: either gun, or the one-handed crossbow (it is held and loosed as the Pistolet is). */
+export const isGunCode = (code) => typeof code === 'string' && (code.startsWith('tl') || code.startsWith('pt') || code.startsWith('xb'));
 
 /** One frame's rig in the family the chest piece is ('l', 'c' or 'p'), or null where the art holds no hammer. */
 export function weaponRigOf(body, rf, top = 'l') {
@@ -231,16 +234,26 @@ function mirrorHole(d, w, h, mask, copy) {
 // A weapon is drawn as its own paper-doll picture - the pack's, dyed by its metal, the one BACK-HOLSTER hangs on the back
 // (eotbHolster.js) - laid along the frame's line. The doll's hand leaves a gap in the handle: that gap is the grip.
 const TEMPLATE_OF = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SHAPES).map(([t, sh]) => [sh, Number(t)])));
-const PICTURED = (shape) => shape !== 'tl' && shape !== 'pt' && shape !== 'wh';   // the guns keep their drawn shape
+const PICTURED = (shape) => shape !== 'tl' && shape !== 'pt' && shape !== 'xb' && shape !== 'wh';   // the guns and the crossbow keep their drawn shape
 
 /** A weapon code's picture as the pack draws it for this body (color32, row 0 the bottom), or null: a gun, the art's own
  *  hammer, no picture, not in a browser. */
 export async function loadHeldPicture(code, body) {
+  if (isBowCode(code)) {   // the forge's bow of that metal's own make, held as the doll's picture is; else the doll's
+    const forged = await forgeBowPicture(code);
+    if (forged) return bottomUp(forged);
+  }
   const shape = String(code ?? '').slice(0, 2), t = TEMPLATE_OF[shape];
   if (!PICTURED(shape) || !Number.isInteger(t)) return null;
   const item = { group: 'Weapons', templateIndex: t, material: Number(String(code).slice(2)) || 0 };
   const identity = { gender: body === 'female' ? 'female' : 'male' }, image = heldImage(item, identity);
   return image ? itemIconColor32(item, { identity, image }) : null;
+}
+/** A decoded picture (rows top first) as the doll's pictures come, color32, row 0 the bottom. Pure. */
+export function bottomUp(pic) {
+  const row = pic.width * 4, colors = new Uint8Array(pic.height * row);
+  for (let y = 0; y < pic.height; y++) colors.set(pic.data.subarray(y * row, (y + 1) * row), (pic.height - 1 - y) * row);
+  return { width: pic.width, height: pic.height, colors };
 }
 /** AUDIT: does `code` have a paper-doll picture to wait for (one not had yet makes the frame drawn meanwhile provisional)? */
 export function heldPictureExpected(code, body) {
@@ -389,16 +402,19 @@ export function heldChain(P) {
   return { ...P, handle: pic(handle), chain: { img: pic(chain), x, y, dx, dy, lead, len: len + 1 - lead, half: half + 1 } };
 }
 
-/** Does the axis's line run through a band wider than a string: as many px 1.5 to 4 px off it as on it? */
+/** Does the axis's line run through a band wider than a string: as many px 1.5 to 4 px off it as on it, along its
+ *  middle half? A string is clear of the bow there, while a limb's tips may lie along it; a limb is thick all along. */
 function lineIsThick(img, ax) {
-  const lx = ax.mx + ax.rho * ax.nx, ly = ax.my + ax.rho * ax.ny;
+  const lx = ax.mx + ax.rho * ax.nx, ly = ax.my + ax.rho * ax.ny, quarter = (ax.s1 - ax.s0) / 4;
   let on = 0, near = 0;
   for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
     if (img.colors[(y * img.width + x) * 4 + 3] <= 127) continue;
+    const along = (x - lx) * ax.ux + (y - ly) * ax.uy;
+    if (along < ax.s0 + quarter || along > ax.s1 - quarter) continue;
     const r = Math.abs((x - lx) * ax.rx + (y - ly) * ax.ry);
     if (r <= 1.5) on++; else if (r <= 4) near++;
   }
-  return near >= on * 0.6;
+  return near > 0 && near >= on * 0.6;
 }
 /** The picture with the axis's band (4 px either side) cleared. */
 function offLine(img, ax) {
@@ -483,6 +499,8 @@ const SHAPES = Object.freeze({
   sf: [P(-50, -46, 2.4, 2.4, 'metal', 'rod'), P(-46, 86, 2.4, 2.4, 'wood', 'rod'), P(86, 95, 4, 4, 'metal', 'ball')],
   tl: [P(-26, -2, 3.8, 2.8, 'wood', 'block'), P(-2, 9, 3.2, 3.2, 'metal', 'block'), P(9, 66, 1.9, 1.9, 'metal', 'rod'), P(63, 68, 2.5, 2.5, 'metal', 'rod')],
   pt: [P(-10, 0, 3.2, 2.6, 'wood', 'block'), P(0, 6, 3, 3, 'metal', 'block'), P(6, 28, 1.7, 1.7, 'metal', 'rod'), P(25, 29, 2.2, 2.2, 'metal', 'rod')],
+  // the crossbow: its stock past the hand, the lock, the tiller and the prod across its head, in its metal
+  xb: [P(-12, 6, 3, 2.6, 'wood', 'block'), P(6, 11, 3, 3, 'metal', 'block'), P(11, 40, 2.2, 1.8, 'wood', 'block'), P(38, 41.5, 15, 15, 'metal', 'block'), P(40, 44, 1.8, 1.4, 'metal', 'rod')],
 });
 /** The warhammer's grip-to-head length, in cm - the rig's `len` is the art's own, so one px is len/70 cm. */
 const HAMMER_CM = 70;

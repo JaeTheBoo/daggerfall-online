@@ -410,6 +410,16 @@
     "why": "the short bow's thick limb read as its string: the bow held backwards"
   },
   {
+    "name": "LAYERED-WEAPONS-bow-tips-thicken-string",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "    if (along < ax.s0 + quarter || along > ax.s1 - quarter) continue;\n",
+    "new": "",
+    "tests": [
+      "test/player/eyeOfTheBeholder/layered_weapons.test.js"
+    ],
+    "why": "a stubby bow's tips along its string read as a thick limb: the string lost, the bow held wrong"
+  },
+  {
     "name": "LAYERED-WEAPONS-chain-hangs-in-swing",
     "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
     "old": "chainWay(fr.cv, L, !!art.swing, art.frame ?? null)",

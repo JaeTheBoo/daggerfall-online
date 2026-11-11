@@ -37,6 +37,13 @@ import { onDragonFlight, setDragonMounter } from './dragonRide.js';   // AUDIT D
 import { dragonKeepDoor } from '../systems/dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon where it waits
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { RidingAnimator, loadRidingArt, ridingRect, ridingLook, RIDING_VOLUME_SCALE } from '../systems/riding.js';
+import { ridingFrame } from '../systems/horse/rideForge.js';
+import { createRideHands } from '../systems/horse/rideHands.js';   // the rider's hands on the reins, over the forged ride
+import { createRideMotion } from '../systems/horse/rideMotion.js';   // the forged ride's stride, turns and fidgets
+import { createBenchView } from '../systems/horse/benchView.js';   // a bench wagon's pair, its lines and the hands, from the bench
+import { createTouchView } from '../systems/horse/touchView.js';   // a pet's or a feed's moment: its sounds and close-up
+import { touchMoment } from '../systems/horse/horseTouch.js';
+import { fistArmourOf } from '../combat/fistArmour.js';   // the forged ride's frame for the gait, or the classic picture's
 import { riddenHorseLook } from '../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look, which the sprite wears
 import { ownMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the mount look I wear over it
 import { createMountFx } from '../systems/horse/mountFx.js';   // STOREFRONT: and its beat in the world
@@ -46,7 +53,7 @@ import { TransportWindow, transportArtLoaded } from '../ui/transportWindow.js';
 import { enhancedWindow } from '../ui/enhanced/enhancedPorts.js';   // PORT4: the transport picker, in the enhanced skin
 import { ownsShip } from '../systems/banking.js';
 import { horseOffsetHeight, dockedLargeHudHeight } from '../ui/hud/hudLarge.js';   // ROAD-D D10: LargeHUDOffsetHorse; AUDIT-RR F25: EnhancedRiding's own arm asks LargeHUDDocked (EnhancedRiding.cs:256-257)
-import { mwViewHides, mwViewDrawSaddle, mwViewThirdPerson } from './mwView.js';   // AUDIT-EOTB2: the sprite body on screen hides the FPV horse (Eye Of The Beholder's ToggleBillboard); COATS3D: the 3D horse in its place
+import { mwViewHides, mwViewDrawSaddle, mwViewThirdPerson, mwViewBenchFirstPerson, mwViewTouchFirstPerson } from './mwView.js';   // AUDIT-EOTB2: the sprite body on screen hides the FPV horse (Eye Of The Beholder's ToggleBillboard); COATS3D: the 3D horse in its place
 import { SOUND } from '../systems/soundClips.js';
 import { horseVolume } from '../systems/animalVolume.js';   // HORSE-VOL: the mount's neigh, voices and hooves on the Audio tab's Horse Volume
 import { isShipAvailable } from '../systems/ship.js';   // RR1: TransportManager.ShipAvailiable, the delegate
@@ -138,10 +145,42 @@ export function createMountRig({
     if (drawBottom >= c.height) return;
     const band = rrRidingNeckBand(yAdj);
     const scaleX = rect.w / art.width;
-    renderer.drawScreenQuad(art.frames[r.frame], { x: rect.x, y: drawBottom, w: (art.width - band.widthTrim) * scaleX, h: c.height - drawBottom + scaleY - offset }, { u0: band.u0, v0: band.v0, u1: band.u1, v1: band.v1 }, tint);   // HORSE-LIT: the neck the sprite's own
+    renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), { x: rect.x, y: drawBottom, w: (art.width - band.widthTrim) * scaleX, h: c.height - drawBottom + scaleY - offset }, { u0: band.u0, v0: band.v0, u1: band.u1, v1: band.v1 }, tint);   // HORSE-LIT: the neck the sprite's own
   }
   setPitchFloorProvider(() => (enhancedRiding?.() && isHorseRide(player.transportMode) && !paused() ? _terrainAngle + RR_RIDING.pitchMaxOffset : null));   // AUDIT-RR2 G26: the else arm (`IsGamePaused || !IsRiding`, :122-131) resets PitchMaxLimit every frame
-  let art = null;                          // TR2: the four CFA frames of the mount under you
+  let art = null;                          // TR2: the four CFA frames of the mount under you, or the forged ride's
+  /** The rider's gait, which picks the forged ride's frames: still, walking, or else galloping. */
+  const motion = createRideMotion();
+  /** The rider's gait and the forged ride's shot this frame (rideMotion.js), which pick the frames. */
+  const gaitNow = () => ({ ...motion.now(), standing: !!player.standing, walking: !!player.rideWalking });
+  const reins = createRideHands({ renderer, palette });
+  const bench = createBenchView({ renderer, palette });
+  const touch = createTouchView({ renderer, palette });
+  /** My horse's close-up in first person on foot (systems/horse/touchView.js), in my horse's look and my gauntlets,
+   *  while a pet or a feed plays. Answers whether it drew. */
+  function drawTouch(ridePaused) {
+    const screen = canvasOf();
+    const on = !ridePaused && player.transportMode === TRANSPORT_MODES.Foot && mwViewTouchFirstPerson();
+    const yaw = lookYaw?.() ?? 0, pos = player.pos ?? null;
+    if (!on || !touchMoment()) return touch.draw(screen, { on: false, yaw, pos });   // the room's light read only when it draws
+    const tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
+    const state = { on, look: lookNow(TRANSPORT_MODES.Horse), tint, armour: fistArmourOf(playerEntity?.equip?.slots), yaw, pos };
+    let drew = false;
+    onUiScreen(renderer, screen, () => { drew = touch.draw(screen, state); });   // in the pillarbox, as the ride is
+    return drew;
+  }
+  /** The bench's view in the riding picture's place: on a bench wagon's bench in first person, its pair, its lines and
+   *  the hands (systems/horse/benchView.js), in my horses' look. Answers whether it drew. */
+  function drawBench(dt, ride, ridePaused) {
+    const screen = canvasOf();
+    const on = player.transportMode === TRANSPORT_MODES.Cart && !ridePaused && mwViewBenchFirstPerson();
+    if (!on) return bench.draw(screen);
+    const tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
+    const state = { dt, on, frame: ride.frame, standing: !!player.standing, yaw: lookYaw?.() ?? 0, look: lookNow(TRANSPORT_MODES.Horse), tint, armour: fistArmourOf(playerEntity?.equip?.slots), hudOffset: horseOffsetHeight(), walking: !!player.rideWalking };
+    let drew = false;
+    onUiScreen(renderer, screen, () => { drew = bench.draw(screen, state); });   // in the pillarbox, as the ride is
+    return drew;
+  }
   const saddle = createDragonSaddle({ renderer, look: () => dragonLookOfItem(dragonMountOf(playerEntity?.items ?? [])) });   // DRAGON5: a dragon's rider sees its saddle, never a horse's neck; DRAGON7: in its look's colours
   // AUDIT DRAGON: its takeoff is the dragon's own roar (a Dragonling's bark an octave down, scenes/dragonHost.js's voice),
   // its landing the body's thud pitched down - on the mount's volume
@@ -254,7 +293,9 @@ export function createMountRig({
         walking: !!player.rideWalking,   // HORSE-WALK: the walk's slow clop and its slower nod
         soundVolume: ridingVolumeScale(),   // AUDIT-TO1 J1: 0 for the length of an accelerated journey
       });
+      motion.step(dt, { frame: r.frame, standing: !!player.standing, yaw: lookYaw?.() ?? null, paused: ridePaused, walking: !!player.rideWalking });
       const horse = horseVolume();   // HORSE-VOL: the Audio tab's Horse Volume - the neigh, the voices and the hooves alike
+      touch.step(dt, { audio, soundsOn, volume: horseVolume });   // a pet's nicker, a feed's bite and chewing
       // HORSE-VOICE: with the port's own sounds on, the neigh's moment says a voice of the horse's mood and the hooves
       // follow the ground - off, DFU's neigh and clop exactly
       const voiced = !!soundsOn() && isHorseRide(player.transportMode);
@@ -291,6 +332,8 @@ export function createMountRig({
       // COATS1: a look chosen in the saddle (the Stable card) dresses the sprite - the old one drawn until the new is up
       if (_artFor && isHorseRide(player.transportMode) && _artFor !== artKey(player.transportMode)) loadArt(player.transportMode);
       if (player.transportMode === TRANSPORT_MODES.Dragon && !ridePaused && !mwViewThirdPerson()) saddle.draw(canvas);   // DRAGON5; DRAGON-POV: out of the head the dragon stands in the world (scenes/dragonViewHost.js)
+      if (drawBench(dt, r, ridePaused)) return r;   // the bench is not the saddle: its own picture, the ride's stands down
+      if (drawTouch(ridePaused)) return r;   // a pet's or a feed's close-up of my horse, on foot
       // COATS3D: on the Morrowind body's 3D horse, that horse is the one in first person - drawn here, in the sprite's
       // place (after the world, under the hands), and the sprite stands down
       if (isHorseRide(player.transportMode) && !ridePaused && !mwViewHides().horse && mwViewDrawSaddle(typeof canvas === 'function' ? canvas() : canvas)) return r;
@@ -308,8 +351,9 @@ export function createMountRig({
         // in the world's own space and light, and needs none.
         const tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
         onUiScreen(renderer, ui, () => {   // RETRO-UI: drawn in the pillarbox
-          renderer.drawScreenQuad(art.frames[r.frame], rect, undefined, tint);
+          renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), rect, undefined, tint);
           if (lift) drawNeckBand(lift, rect, art, r, tint);   // RR2: and the gap under it is filled
+          reins.draw(rect, art, motion.now(), tint, fistArmourOf(playerEntity?.equip?.slots));
         });
       }
       return r;

@@ -20,7 +20,7 @@ import {
 } from '../../src/systems/textureReplacement.js';
 import { DYE_COLORS } from '../../src/characters/dyes.js';
 import {
-  createThunderlock, createPellets, installThunderlockIcons, ICON_FILES, ART_RECORDS, ART, PAPERDOLL_OFFSET,
+  createThunderlock, createPellets, installThunderlockIcons, ICON_FILES, ART_RECORDS, ART, PAPERDOLL_OFFSET, DOLL_FISTS, THUNDERLOCK_DOLL_GRIP,
 } from '../../src/systems/thunderlock.js';
 import { inventoryItemImage, ownItemImage } from '../../src/systems/item/itemTemplates.js';
 import { itemDyeColor } from '../../src/systems/item/itemDye.js';
@@ -72,9 +72,25 @@ test('THUNDERLOCK-ART THE GUN\'S PICTURES BY JOB: five registered stand-ins (the
   try {
     installThunderlockIcons({ fetchBytes: fake });
     assert.deepEqual(ICON_FILES.map((f) => [f.archive, f.record, f.file]), [
-      [ART.weaponArchive, 0, 'gun-paperdoll.png'], [ART.weaponArchive, 1, 'gun-icon.png'],
-      [ART.weaponArchive, 2, 'gun-paperdoll-gilded.png'], [ART.weaponArchive, 3, 'gun-icon-gilded.png'], [ART.ammoArchive, 0, 'gun-ammo.png'],
+      [ART.weaponArchive, 0, 'thunderlock-doll.png'], [ART.weaponArchive, 1, 'thunderlock-list.png'],
+      [ART.weaponArchive, 2, 'thunderlock-doll-gilded.png'], [ART.weaponArchive, 3, 'thunderlock-list-gilded.png'], [ART.ammoArchive, 0, 'gun-ammo.png'],
     ]);
+    assert.deepEqual(ICON_FILES.filter((f) => f.look).map((f) => f.record), [ART_RECORDS.doll, ART_RECORDS.gildedDoll], 'the forge\'s doll pictures, snapped to the palette as decoded');
+    // the forge's picture hangs from the right fist (TEXTURE.234's measured gap), the fist's gap at its grip, its
+    // muzzle down across the body to the picture's right and its butt above the fist
+    const doll = readPng(readFileSync('public/art/thunderlock-doll.png')), gold = readPng(readFileSync('public/art/thunderlock-doll-gilded.png'));
+    assert.deepEqual([gold.width, gold.height], [doll.width, doll.height], 'the Hourlock: the same gun in gold');
+    const g = THUNDERLOCK_DOLL_GRIP, alpha = (x, y) => doll.data[(y * doll.width + x) * 4 + 3];
+    assert.equal(alpha(Math.floor(g.x), Math.floor(g.y)), 0, 'the fist\'s gap');
+    assert.ok(Math.hypot(PAPERDOLL_OFFSET.x - 200 + g.x - DOLL_FISTS.right.x, PAPERDOLL_OFFSET.y - 8 + g.y - DOLL_FISTS.right.y) < 1, 'on the right fist');
+    let muzzle = [0, 0, 0], stock = 0;
+    for (let y = 0; y < doll.height; y++) for (let x = 0; x < doll.width; x++) {
+      if (!alpha(x, y)) continue;
+      const d = Math.hypot(x + 0.5 - g.x, y + 0.5 - g.y);
+      if (d > muzzle[2]) muzzle = [x, y, d];
+      if (x < g.x && y < g.y) stock++;
+    }
+    assert.ok(muzzle[0] > g.x + 30 && muzzle[1] > g.y + 20 && stock > 0, `the muzzle down and right, the stock up behind the fist (${muzzle}, ${stock})`);
     assert.deepEqual(ICON_FILES.filter((f) => f.offset).map((f) => f.record), [ART_RECORDS.doll, ART_RECORDS.gildedDoll], 'a doll layer carries its place on the doll');
     for (const f of ICON_FILES.filter((x) => x.offset)) assert.equal(f.offset, PAPERDOLL_OFFSET);
     assert.equal(vendorRecordCount(ART.weaponArchive), 4);

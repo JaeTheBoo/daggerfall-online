@@ -160,9 +160,9 @@ export const GUN_FEEL = Object.freeze({
 export const RELOAD_CLOSE_LEAD = 0.42;
 
 export const PISTOLET_FEEL = Object.freeze({
-  scale: 1.05,
-  raise: -60,
-  offset: 0, // PISTOL-RAISE (Mac, 2026-10-25): "Placement needs to be -60 ... the raise"
+  scale: 1, // the forge's frames at their own size: a texel a design pixel, as drawn on the 320 x 200 screen
+  raise: -3, // sunk the kick's height, so the shot's kick never lifts the cut into sight
+  offset: 0,
   fps: 12,
   reloadMs: 1400,
   hitFrame: 1,

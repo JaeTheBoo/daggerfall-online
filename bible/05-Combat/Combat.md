@@ -24,6 +24,9 @@ every fight.
   at; Items' weight law replaces the port's heft.
 - **First person.** The classic hand is DFU's method with the true art: WEAPON*.CIF frames, the metal's dye and
   FPSWeapon's screen alignment (`src/combat/fpsWeapon.js`), driven by the weapon rig (`src/combat/weapon/weaponRig.js`).
+  The forge's own frames stand in for the staff's, the long blade's, the mace's, the flail's, the battleaxe's, the
+  bow's and the fists' (`07-Rendering/First-Person-Forge.md`); the flail's chain swings as its bearer walks
+  (`src/combat/forgeSway.js`).
   With Morrowind's data the Morrowind arms stand instead (`src/combat/fpArm.js`); the arm fits each blow's wind-up and
   release to the machine's hit (`blowSchedule`), so a fast swing draws every blow.
 - **Player melee** (`src/combat/playerWeapon.js`): drag-to-swing, the direction buttons, the hit's reach and
@@ -55,7 +58,7 @@ at Speed 100 as at 50); the Morrowind arms; the techniques and martial paths; on
 - `Weapon-Widget.md`, `Shield-Widget.md`, `Diverse-Weapons.md`, `Physical-Combat-Overhaul.md`,
   `Readied-Spellcasting-Hands.md` - the combat mods
 - `Dwarven-Thunderlock.md`, `Dwarven-Pistolet.md`, `Gun-Lab.md`, `Pistol-Lab.md` - guns
-- `Arrow-Supply.md`, `Hand-Wraps.md` - arrows, hand wraps
+- `Arrow-Supply.md`, `Hand-Wraps.md`, `Crossbow.md` - arrows, hand wraps, the crossbow
 
 ## Code and tests
 

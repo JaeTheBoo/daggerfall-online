@@ -131,11 +131,11 @@ test('FISH-TIRED: an angler who starts the day\'s forty in a lake at three quart
     assert.equal(s.entity.health, 100);
     assert.ok(s.book.state.hauls >= 10 && s.book.state.hauls < 40, `the net fished, then stopped short of the forty (${s.book.state.hauls})`);
     assert.ok(s.entity.fatigue > 0, 'with the pool not spent');
-    assert.equal(s.prompt()?.verb, 'Cast the net');
+    assert.equal(s.prompt()?.verb, 'Cast the line');
     assert.equal(s.prompt()?.rest, TIRED, 'the prompt says why');
     assert.equal(s.gather.press(), false, 'E casts nothing');
     assert.equal(s.gather.sayNeed(), true);
-    assert.equal(s.said.at(-1), `Cast the net: ${TIRED}`, 'and says why');
+    assert.equal(s.said.at(-1), `Cast the line: ${TIRED}`, 'and says why');
   } finally { s.done(); }
 });
 

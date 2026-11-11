@@ -19,9 +19,18 @@ import {
   pistolDrawOrder,
   pistolWidgetSettings,
 } from './pistolViewmodel.js';
-import { muzzleGlow } from './gunFeel.js';
+import { muzzleGlow, PISTOLET_FEEL } from './gunFeel.js';
 import { gunMotion } from './gunViewmodel.js';
 import { handOnLeft } from '../twoHands/handsLaw.js';
+
+/** The panel a weapon on the lane is tuned by: the Pistolet's, or another's (the crossbow's) own tuning over its three
+ *  modules - one frozen panel a row. */
+const PANELS = new WeakMap([[PISTOLET_FEEL.widget, PISTOL_PANEL]]);
+const panelFor = (feel) => {
+  if (!feel.widget) return PISTOL_PANEL;
+  if (!PANELS.has(feel.widget)) PANELS.set(feel.widget, Object.freeze({ ...PISTOL_PANEL, ...feel.widget }));
+  return PANELS.get(feel.widget);
+};
 
 /** Is hand `h` drawn on the screen's left: a pair's left hand (a left-handed player's pair is the mirror - handsLaw.js
  *  handOnLeft); one pistol, where DFU draws the one weapon in use - the Handedness setting's side, whichever hand holds it.
@@ -77,7 +86,7 @@ export function createPistolLane() {
         machines: pistols,
         drawn: pistols.hands(),
         spring: feel,
-        settings: pistolWidgetSettings(PISTOL_PANEL, switches),
+        settings: pistolWidgetSettings(panelFor(feel), switches), // the weapon's own bob and slide
         screenRect: { width: frame?.width ?? 320, height: frame?.height ?? 200 },
         motion: frame?.motion ?? gunMotion({}),
         look: frame?.look ?? [0, 0],
@@ -93,6 +102,9 @@ export function createPistolLane() {
     voice(pistols, feel, play) {
       pistolReloadVoice(hands, pistols, feel.reloadMs, play);
     },
+    /** The art a hand of these pistols is drawn from: a pair's own (the crossbow's, each in its own half) when it is a
+     *  hand of a pair, else the one weapon's. */
+    artOf: (pistols, art) => ((pistols.hands().length === 2 || pistols.inPair) && art?.pair ? art.pair : art),
     /** Where hand `h` is drawn - the page's draw block (pistolHandRect), at the art's pose. */
     rect(pistols, h, art, canvas, leftHanded = false) {
       return pistolHandRect(hands, h, {

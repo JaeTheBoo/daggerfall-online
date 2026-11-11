@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { itemArtAddress, hasItemArt } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -43,19 +44,22 @@ test('SURV2: the twelve templates register above DFU\'s 288 and answer through t
   const apple = templateByIndex(TEMPLATE.Apple);
   assert.equal(apple.name, 'Apple');
   assert.equal(apple.custom, true);
-  assert.deepEqual([apple.worldTextureArchive, apple.worldTextureRecord, apple.baseWeight, apple.hitPoints, apple.basePrice], [213, 1, 0.25, 90, 2], 'our own row (OWN-WORK3: Climates & Calories 1.7.1 shipped 0.1 kilos and 1 gold)');
+  assert.deepEqual([apple.worldTextureArchive, apple.worldTextureRecord, apple.baseWeight, apple.hitPoints, apple.basePrice], [...Object.values(itemArtAddress(532)), 0.25, 90, 2], 'its own picture and our own row (Climates & Calories 1.7.1 shipped 0.1 kilos and 1 gold)');
   assert.equal(templateByIndex(TEMPLATE.Rations).stackable, true);
   assert.equal(templateByIndex(TEMPLATE.Campfire).name, 'Campfire');   // The Campfire, a tool rather than a kit of matches
   assert.equal(templateByIndex(TEMPLATE.Campfire).hitPoints, CAMPFIRE_USES, 'REST2: eight nights of fuel');
   assert.equal(templateByIndex(TEMPLATE.CampingEquipment).hitPoints, CAMPING_USES);
   assert.equal(templateByIndex(5).name, 'Turquoise', 'DFU\'s own table is untouched');
   assert.equal(templateByIndex(300), null, 'a hole stays a hole');
-  // The names and the pictures 530-540 stand on, as literals (the vendored rows left the tree)
+  // The names 530-540 stand on, as literals (the vendored rows left the tree), and their pictures: the forge's own where
+  // it painted one, else ours
+  const art = (i) => Object.values(itemArtAddress(i));
   assert.deepEqual([530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540].map((i) => [i, templateByIndex(i).name, templateByIndex(i).worldTextureArchive, templateByIndex(i).worldTextureRecord]), [
-    [530, 'Camping Equipment', 204, 8], [531, 'Rations', 205, 17], [532, 'Apple', 213, 1], [533, 'Orange', 213, 0], [534, 'Bread', 211, 31],
-    [535, 'Raw Fish', 211, 9], [536, 'Cooked Fish', 211, 10], [537, 'Meat', 211, 40], [538, 'Raw Meat', 538, 2], [539, 'Waterskin', 539, 0],
-    [540, 'Skillet', 218, 4],
+    [530, 'Camping Equipment', ...art(530)], [531, 'Rations', ...art(531)], [532, 'Apple', ...art(532)], [533, 'Orange', ...art(533)], [534, 'Bread', ...art(534)],
+    [535, 'Raw Fish', ...art(535)], [536, 'Cooked Fish', ...art(536)], [537, 'Meat', ...art(537)], [538, 'Raw Meat', 538, 2], [539, 'Waterskin', 539, 0],
+    [540, 'Skillet', ...art(540)],
   ]);
+  assert.deepEqual([538, 539].map(hasItemArt), [false, false], 'the meat and the waterskin keep our own pictures');
 });
 
 test('SURV2: minting - condition as uses, a stack for rations only, a full skin by default, a spoiled stage dresses the name and the icon', () => {
@@ -84,10 +88,10 @@ test('SURV2: minting - condition as uses, a stack for rations only, a full skin 
   assert.equal(usesWorldTexture(bread), true);
   assert.deepEqual([inventoryItemImage(bread).archive, inventoryItemImage(bread).record], [534, 1], 'and the inventory draws it');
   const fresh = createSurvivalItem(TEMPLATE.Bread);
-  assert.deepEqual([inventoryItemImage(fresh).archive, inventoryItemImage(fresh).record], [211, 31], 'fresh: the template\'s ARENA2 picture');
+  assert.deepEqual([inventoryItemImage(fresh).archive, inventoryItemImage(fresh).record], [...Object.values(itemArtAddress(534))], 'fresh: its own picture');
   const stale = createSurvivalItem(TEMPLATE.Apple, { foodStage: 1 });
   assert.equal(stale.name, 'Soft Apple');
-  assert.deepEqual([inventoryItemImage(stale).archive, inventoryItemImage(stale).record], [213, 1], 'stale still looks fresh');
+  assert.deepEqual([inventoryItemImage(stale).archive, inventoryItemImage(stale).record], [...Object.values(itemArtAddress(532))], 'stale still looks fresh');
   assert.equal(createSurvivalItem(5), null, 'not a custom template');
   assert.equal(isSurvivalItem(sack), true);
   assert.equal(isSurvivalItem({ templateIndex: 247, group: 'UselessItems2' }), false, 'a torch is not');

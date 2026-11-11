@@ -126,3 +126,7 @@ app/private/
 
 # tools/ownSounds/build.py: the downloaded sound packs
 .cache/
+
+# the forge layers' index lock and temporary file while a render writes it (tools/sprite-forge/layers.py)
+src/systems/studioArt/forgeLooks.json.lock
+src/systems/studioArt/forgeLooks.json.tmp

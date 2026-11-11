@@ -332,7 +332,7 @@
   {
     "name": "SHOTTALLY-the-lodge-uncounted",
     "file": "src/combat/arrowFlight.js",
-    "old": "    if (!foe.entity.bout && foe.rival == null) noteShotRecoverable(ARROW_TEMPLATE);",
+    "old": "    if (!foe.entity.bout && foe.rival == null) noteShotRecoverable(boltShot(m.weapon) ? BOLT_TEMPLATE : ARROW_TEMPLATE);",
     "new": "",
     "tests": [
       "test/systems/arena/fb1004e_arena.test.js"

@@ -6,6 +6,7 @@
 import { actBand } from '../../../src/net/professionLaw.js';   // AUDIT GATHER F6: the net's band on its tug
 import '../../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -151,9 +152,9 @@ test('PROF8 act: gentle acts - no moment, a plain net after the wait; Esc - noth
 
 test('PROF8 plan and words: cast the net, or what it needs - the ground\'s refusal, the Stores\' room (CAP-OFF: never the account\'s forty); a school near said; the goods\' line names the species, as Raw Fish, with a Pearl and the scales; the refusal\'s words', () => {
   const base = { taken: false, counting: false, hauls: 3, rank: 12, storesFull: false };
-  assert.deepEqual(fishPlan(base), { harvest: 'fish', verb: 'Cast the net', rest: 'Fishing 12', ready: true });
+  assert.deepEqual(fishPlan(base), { harvest: 'fish', verb: 'Cast the line', rest: 'Fishing 12', ready: true });
   assert.equal(fishPlan({ ...base, school: 'a school rises 14 m north' }).rest, 'Fishing 12 - a school rises 14 m north');
-  assert.deepEqual(fishPlan({ ...base, where: NET_WHERE_WORDS.town }), { harvest: 'fish', verb: 'Cast the net', rest: 'not in a settlement', ready: false });
+  assert.deepEqual(fishPlan({ ...base, where: NET_WHERE_WORDS.town }), { harvest: 'fish', verb: 'Cast the line', rest: 'not in a settlement', ready: false });
   assert.equal(NET_WHERE_WORDS.daylight, undefined, 'no hour has words');
   assert.deepEqual(fishPlan({ ...base, hauls: 400, cap: 40 }), fishPlan(base), 'a day past the old forty: the cast as ready');
   assert.equal(fishPlan({ ...base, storesFull: true }).ready, false);
@@ -237,7 +238,7 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     const rank = () => 7;
     const specs = () => ({ 50: 'angler', 100: null });
     const plan = k.plan(cast, { rank, keyLabel: () => 'E' });
-    assert.deepEqual([plan.verb, plan.rest, plan.ready, plan.profession], ['Cast the net', 'Fishing 7', true, 'fishing']);
+    assert.deepEqual([plan.verb, plan.rest, plan.ready, plan.profession], ['Cast the line', 'Fishing 7', true, 'fishing']);
     w = world({ hour: 21 });
     assert.deepEqual([k.plan(cast, { rank, keyLabel: () => 'E' }).rest, k.plan(cast, { rank, keyLabel: () => 'E' }).ready], ['Fishing 7', true], 'by night as by day');
     assert.equal(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }).act?.state.kind, 'fish', 'and started');
@@ -250,9 +251,9 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     assert.deepEqual([a.harvest, a.profession, a.label, a.ask], ['fish', 'fishing', 'E', { climate: WOODS, region: 17 }]);
     assert.equal(a.tool, NET);
     assert.deepEqual(k.tally(), { n: 5 });
-    assert.equal(k.actNote({ clean: true }), ' (a full net)');
+    assert.equal(k.actNote({ clean: true }), ' (a fine catch)');
     assert.equal(k.actNote({ clean: false, why: 'missed' }), ' (the tug missed: a plain haul)');
-    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (the net slipped: a plain haul)');
+    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (the line slipped: a plain haul)');
     assert.equal(k.title(), 'Angler');
   } finally { setForagingHost(prev); }
 });
@@ -279,7 +280,7 @@ test('PROF8 schools: the day\'s two stood on water (none on dry ground), their f
     k.frame(0, { feet: eye.pos, translation: (e) => (e === entry ? [0, 0, 0] : null) });
     assert.ok(nodes.every((n) => k.gone(n)), 'never a target');
     const [flat] = k.goneFlatsOf(nodes[0], entry);
-    assert.deepEqual([flat.archive, flat.record, flat.centers.length], [...SCHOOL_PICTURE, 3], 'the Fish item\'s own picture, three on the water');
+    assert.deepEqual([flat.archive, flat.record, flat.centers.length], [...Object.values(itemArtAddress(1605)), 3], 'the Fish item\'s own picture, three on the water');
     const fish = FORAGING_ITEM_ROWS.find((t) => t.index === 1605);   // Our own row
     assert.deepEqual([fish.worldTextureArchive, fish.worldTextureRecord], [...SCHOOL_PICTURE], 'Foraging\'s Fish, DFU\'s own picture');
     const [cast] = k.looseNodesOf({ entity: { items: [NET] }, dungeon: false });
@@ -324,7 +325,7 @@ test('PROF8 meter: each phase its words - wind (the throw it makes), the wait (o
   const meter = () => document.body.querySelector('.prof-meter');
   const a = createFishAct({ rng: () => 0.5, schoolAt: () => 0 });
   hud.setMeter(a, 'E');
-  assert.match(meter().textContent, /hold E to wind the net, let go to throw it \(3 m\)/);
+  assert.match(meter().textContent, /hold E to draw the rod back, let go to cast \(3 m\)/);
   throwFor(a, 0.3);
   a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {});
   hud.setMeter(a, 'E');

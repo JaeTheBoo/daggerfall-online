@@ -30,6 +30,16 @@ export const HORSE_PICTURE_URLS = Object.freeze({
   body: new URL('../assets/horse/body.png', import.meta.url).href,
   hair: new URL('../assets/horse/hair.png', import.meta.url).href,
 });
+/** The tack (tools/sprite-forge/tack.py --bake): the saddle with its blanket, girth, bags and stirrups and the bridle
+ *  as one mesh, the reins up to a rider's fists as another, skinned to the bake's bones; and the swatches they wear. */
+export const HORSE_TACK_URLS = Object.freeze({
+  model: new URL('../assets/horse/tack.json', import.meta.url).href,
+  picture: new URL('../assets/horse/tack.png', import.meta.url).href,
+});
+/** Whether `json` is the tack's bake (tack.py writes `tack: 1`). */
+export const isTack = (json) => json?.tack === 1 && Array.isArray(json.meshes) && json.meshes.length > 0;
+/** The bake wearing the tack: its meshes after the bake's own, so the body is still the stream's first range. */
+export const withTack = (bake, tack) => (isTack(tack) ? { ...bake, meshes: [...bake.meshes, ...tack.meshes] } : bake);
 
 /** The gaits, slowest first. */
 export const HORSE_GAITS = Object.freeze(['idle', 'walk', 'trot', 'gallop']);
@@ -184,9 +194,11 @@ function rowsOf(m) {
 /**
  * THE POSE: gait state `g`'s bones written into `pal` as the GPU skin's palette (three texels an entry, rows
  * [a0 a1 a2 t0] [a3 a4 a5 t1] [a6 a7 a8 t2] - formats/morrowind/mwGpuSkin.js writeSkinPalette's layout). Fading, the two gaits'
- * locals blend (translations lerped, rotations nlerped) before they compose. Answers `pal`.
+ * locals blend (translations lerped, rotations nlerped) before they compose. `turns` (bone index -> a rotation, rows of
+ * three in the bake's frame) turns those bones about their own joints over the gait, their children with them (a touch's
+ * head and jaw, systems/horse/touchPose.js). Answers `pal`.
  */
-export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)) {
+export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake), turns = null) {
   const nb = bake.bones.length;
   const { t, q, t2, q2, world, inv } = scratch;
   gaitLocals(bake, g.gait, g.clock[g.gait], t, q);
@@ -235,6 +247,8 @@ export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)
     const W = world.subarray(b * 12, b * 12 + 12);
     if (p < 0) W.set(L);
     else affine(world.subarray(p * 12, p * 12 + 12), L, W);
+    const turn = turns?.get(b);
+    if (turn) turnAt(W, turn);
     // the skin: the pose times the inverse bind, into entry 1 + b
     const e = 1 + b;
     const row = Math.floor(e / SKIN_PAL_ROW),
@@ -243,6 +257,19 @@ export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)
     affine(W, inv[b], pal, (row * width + col) * 4);
   }
   return pal;
+}
+
+/** A bone's world affine turned by `turn` (rows of three, the bake's frame) about its own joint: its axes turned, the
+ *  joint where it stands. */
+function turnAt(world, turn) {
+  for (let col = 0; col < 3; col++) {
+    const across = world[col],
+      ahead = world[4 + col],
+      up = world[8 + col];
+    world[col] = turn[0] * across + turn[1] * ahead + turn[2] * up;
+    world[4 + col] = turn[3] * across + turn[4] * ahead + turn[5] * up;
+    world[8 + col] = turn[6] * across + turn[7] * ahead + turn[8] * up;
+  }
 }
 
 /** out = a o b, both affines as rows of four. */

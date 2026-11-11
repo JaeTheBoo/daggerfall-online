@@ -37,6 +37,7 @@ import { CfaFile } from '../formats/cfaFile.js';
 import { frameToColor32 } from '../combat/fpsWeapon.js'; // TR2: the same index-to-RGBA the weapon art uses
 import { TRANSPORT_MODES, isHorseRide } from './transport.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from './horse/horseCoats.js'; // COATS1: the horse's look, dyed as it uploads
+import { loadRideForgeArt } from './horse/rideForge.js';
 
 /** :148-155. */
 export const HORSE_TEXTURE = 'MRED00I0.CFA';
@@ -81,9 +82,14 @@ export const ridingLook = (mode, look) => (mode === TRANSPORT_MODES.Horse ? hors
  *  no leg is whitened (its lower edge is the neck's), and no saddle, so
  *  no leather is spared (the neck's shadow by the mane is the hide's). `records` the
  *  frames' records, so a look left behind is let go (player/mountRig.js). */
-export async function loadRidingArt(getBytes, palette, renderer, mode, look = 0) {
+export async function loadRidingArt(getBytes, palette, renderer, mode, look = 0, forge = {}) {
   const fileName = ridingTextureName(mode);
   const c = ridingLook(mode, look);
+  if (mode === TRANSPORT_MODES.Horse || mode === TRANSPORT_MODES.Cart) {
+    // the forge's ride or cart where it loads (horse/rideForge.js); `forge`: its doors
+    const forged = await loadRideForgeArt(palette, renderer, c, { ...forge, cart: mode === TRANSPORT_MODES.Cart });
+    if (forged) return forged;
+  }
   const cfa = new CfaFile();
   cfa.load(await getBytes(fileName), fileName, palette);
   const { width, height } = cfa.getSize(0);

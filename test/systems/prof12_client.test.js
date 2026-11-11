@@ -9,6 +9,7 @@
 // DISENCHANTED INTO ARCANE ESSENCE. Then the hosts' wiring. bible/06-Systems/Professions-Arc.md 3.3, 4.5, 9.3, 37.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -339,12 +340,12 @@ test('PROF12 items: a brew\'s potions are DFU\'s own (createPotion - its key, pr
   assert.equal(potionRecipeKey([16, 42, 62, 65]), healing.key);
 });
 
-test('PROF12 goods: the Apothecaries\' sixteen withdraw as DFU\'s own ingredients (their groups, their names, counted as mass); Arcane Essence its registered template (680, Ectoplasm\'s picture), withdrawn and named; the Market tab\'s Apothecaries\' counter beside the Weavers\'', () => {
+test('PROF12 goods: the Apothecaries\' sixteen withdraw as DFU\'s own ingredients (their groups, their names, counted as mass); Arcane Essence its registered template (680, a picture of its own), withdrawn and named; the Market tab\'s Apothecaries\' counter beside the Weavers\'', () => {
   const ichor = mintMaterialItem('reagent:ichor');
   assert.deepEqual([ichor.group, ichor.templateIndex, materialLabel('reagent:ichor'), materialCountLabel('reagent:ichor', 3)], ['MiscellaneousIngredients1', 64, 'Ichor', 'Ichor']);
   assert.deepEqual([materialLabel('reagent:unicorn-horn'), materialCountLabel('reagent:unicorn-horn', 2), materialCountLabel('reagent:small-tooth', 2)], ['Unicorn Horn', 'Unicorn Horns', 'Small Teeth']);
   const t = templateByIndex(680);
-  assert.deepEqual([t?.name, t?.worldTextureArchive, t?.worldTextureRecord, t?.stackable], ['Arcane Essence', 254, 39, true]);
+  assert.deepEqual([t?.name, t?.worldTextureArchive, t?.worldTextureRecord, t?.stackable], ['Arcane Essence', ...Object.values(itemArtAddress(680)), true]);
   assert.deepEqual([mintMaterialItem('essence:arcane')?.templateIndex, materialCountLabel('essence:arcane', 4)], [680, 'Arcane Essence']);
   assert.deepEqual(stockOf('reagent:ichor'), { key: 'reagent:ichor', marks: 4, counter: 'apothecaries' });
   const m = src('src/ui/marketTab.js');

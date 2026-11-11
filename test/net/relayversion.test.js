@@ -35,6 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world310: '5736e688f5bcdacaf65e8923e75bf76d48051568a123ff2e4f386bbf46ff6fa2',   // the songs' clock ping answered in any room (`clk`, the Room's _clockFrame) and the pose's instrument and song on world309
+  // The forge's branch used world307 / e0e2d30c4b0eb06a6ab856d6fe659c2adf8cde5fbc9b2be55d09bc44a63d098e (the songs' clock ping and the pose's instrument on world306) before world307-world309 joined it.
   world309: '5f92e1ba2e18da33a1eecdcc51c86f9b471d427e53d74103a67038203bdebabf',   // GROUND_LAW 5 to 6 (the ground carved under a settlement's pads past the Bay, and no ring road round a town) on world308's bundle
   world308: 'cdf29318d8ccf0486db7b56d346792d2d34e31102a2913205e7f2da047095462',   // the monsters' bounds over the game's own meaner monsters (net/foeBounds.js)
   // The settlements branch used world308 / 7cab4e58cddcadb0908a84d14c9d3b50b0ac61d7b6813e0d4e1970c9cc64b58a (GROUND_LAW 6 on world307's bundle) before OWN-WORK's world308 joined it.

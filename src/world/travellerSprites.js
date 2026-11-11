@@ -34,6 +34,7 @@ import { mobileBillboardSize } from './rmbFlats.js';
 import { bandSpriteReach, stepBandAlpha, BAND_SPRITE_FAR_M } from './bandSprites.js';
 import { lwSeed, textSeed } from '../systems/livingWorld/seed.js';
 import { FlatAnim } from '../render/flatAnimation.js';
+import { isMusicianFlat } from '../systems/instruments/musicianIds.js'; // INSTRUMENTS: Daggerfall's musicians keep their pictures
 import { createPopulationLane } from '../characters/npcBodies.js';
 import { residentLook, rosterActor } from '../characters/rosterBodies.js'; // MWNPC10c
 
@@ -279,7 +280,11 @@ export function createTravellerSprites({
     if (_ground) {
       for (const b of shown) {
         if (!b.body) continue; // CAMP-FIRE (FIELD BUGS 2026-10-11b): its flame drawn, never one of the fallen
-        if (b.look === undefined) b.look = residentLook(b, b.res, { still: !!b.flat && b.talk });
+        if (b.look === undefined)
+          b.look =
+            b.flat && isMusicianFlat(b.flat.archive, b.flat.record)
+              ? null
+              : residentLook(b, b.res, { still: !!b.flat && b.talk }); // INSTRUMENTS: a minstrel playing stands as its musician's picture
         if (!b.look) continue;
         bodiesLane.offer(
           rosterActor(b, {

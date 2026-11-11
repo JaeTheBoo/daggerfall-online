@@ -29,7 +29,7 @@
   {
     "name": "PVP-SEEN-the-name-kept",
     "file": "src/net/remotePlayers.js",
-    "old": "if (e.hid) out.push({ ...out.pop(), name: '', title: null, glyphs: [], lv: null, gt: null, rb: null, house: null, hid: true });",
+    "old": "if (e.hid) out.push({ ...out.pop(), name: '', title: null, glyphs: [], lv: null, gt: null, rb: null, house: null, music: false, hid: true });",
     "new": "if (e.hid) out.push({ ...out.pop(), hid: true });",
     "tests": [
       "test/net/pvpseen.test.js"

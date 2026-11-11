@@ -3,6 +3,7 @@
 // `06-Systems/Online-Arc.md` AUDIT-SEATS). Driven through the real Worker over node:sqlite where the service is
 // touched (test/accountDb.mjs).
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { seatReportText, seatWeekOf, SEAT_MEMBER_WAIT_S, politicsRows, POLITICS_ACTS, countWords, siegeMinutes, chronicleLine } from '../../src/net/townSeatLaw.js';
@@ -197,9 +198,9 @@ test('AUDIT-SEATS THE CHRONICLE NAMES WHAT WAS PAID: a vassal\'s tribute and a C
   assert.deepEqual(rows, [{ vassal: { name: 'V', tag: 'V' }, liege: { name: 'L', tag: 'L' }, marks: 30 }]);
 });
 
-test('AUDIT-SEATS THE SIEGE-CRACKED GEM: template 678 registered on the Diamond\'s picture, a Stores material of the gems at the Diamond\'s tier that withdraws as an item and is named as one; never a vein\'s strike (mutants: the template; the registry)', () => {
+test('AUDIT-SEATS THE SIEGE-CRACKED GEM: template 678 registered on a picture of its own, a Stores material of the gems at the Diamond\'s tier that withdraws as an item and is named as one; never a vein\'s strike (mutants: the template; the registry)', () => {
   const t = templateByIndex(678);
-  assert.deepEqual([t?.name, t?.worldTextureArchive, t?.worldTextureRecord, t?.stackable, t?.rarity], ['Siege-cracked Gem', 254, 3, true, 10]);
+  assert.deepEqual([t?.name, t?.worldTextureArchive, t?.worldTextureRecord, t?.stackable, t?.rarity], ['Siege-cracked Gem', ...Object.values(itemArtAddress(678)), true, 10]);
   assert.deepEqual({ ...SIEGE_GEM, icon: [...SIEGE_GEM.icon] }, { key: 'gem:siege', family: 'gems', tier: 6, templateIndex: 678, name: 'Siege-cracked Gem', icon: [254, 3], dye: null });
   assert.deepEqual(material('gem:siege'), { key: 'gem:siege', family: 'gems', tier: 6, value: material('gem:diamond').value, templateIndex: 678 });
   assert.equal(mintMaterialItem('gem:siege', false)?.templateIndex, 678);

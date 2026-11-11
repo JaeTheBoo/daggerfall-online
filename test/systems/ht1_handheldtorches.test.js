@@ -837,7 +837,7 @@ test('HT1: a foe struck - hostile, the to-hit roll with Accuracy, ContinuousDama
 test('HT1: the rig runs the component beside the widget - one per rig, the pool bound to it, Update then LateUpdate with the frame\'s inputs (the machine, the sheathe, the hand, the cast, the third person, the climb, the swim, the lycanthrope, the motion, the look, the camera, the collider, the raw keys, the sheathe door), the draw seam after the arms and before the widget', () => {
   const rig = rd('src/combat/weapon/weaponRig.js');
   assert.match(rig, /import \{ createHandheldTorches, isHeldLight \} from '\.\.\/\.\.\/systems\/handheldTorches\.js';/);   // And the mod's own light test, so the ladder asks it in the mod's words
-  assert.match(rig, /const handheld = createHandheldTorches\(\{ audio, say, torches(?:, dropRefusal)? \}\);/);
+  assert.match(rig, /const handheld = createHandheldTorches\(\{ audio, say, torches(?:, dropRefusal)?(?:, \.\.\.torchSprites\(\{[^\n]*\}\))? \}\);/);   // the forge's torch hand in front of the mod's (combat/heldForge.js)
   assert.match(rig, /const handheldOn = \(\) => modSetting\('handheld-torches', 'Enabled'\);/);
   assert.match(rig, /pool\.setOnPickedUp\?\.\(\(item\) => handheld\.receivePickedUp\(item\)\);/, 'the pool hands a picked-up light to the component');
   // The shield opens this block too - it was a third consumer inside a gate written for the other two,

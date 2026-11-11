@@ -27,6 +27,8 @@ import { getBool } from './settings/settings.js';
 import { toColor32 } from '../formats/color32Order.js'; // The one door a decoded PNG crosses into the port's texel convention
 import { dyeToken } from '../characters/dyes.js'; // GetName's dye arm - the key carries the dye a caller asks with
 import { isTouchDevice } from '../ui/touch/touchDevice.js'; // A touch browser that keeps deviceMemory to itself is an iOS tab
+import { dfLook, lookSeed } from '../world/dfLook.js'; // a picture rendered from numbers wears the player's palette
+import { pngOffset } from '../formats/pngOffset.js'; // a forge doll picture's own place on the doll
 
 /** TextureReplacement.cs:39-47, in declaration order. Albedo is the
  *  default and carries NO suffix, which is why it leads. */
@@ -233,6 +235,11 @@ export function addVendorTextures(entries) {
       yields: e.yields === true,
       offset: e.offset ?? null,
       studio: e.studio === true,
+      look: e.look === true, // a render, not a drawing (the sprite forge's): snapped to the player's palette as decoded
+      grain: Number.isFinite(e.grain) ? e.grain : 0, // a painted picture's light jittered before the snap (`looked`)
+      tint: typeof e.tint === 'function' ? e.tint : null, // laid on the picture as decoded, before the snap (a forge doll's dye)
+      placed: e.placed === true, // its own place on the doll, read from its PNG as it decodes (`rect`): a forge doll picture
+      scale: e.scale ?? null, // the record scale a picture with no classic record under it stands by
       under: null,
       readOnly: e.readOnly === true,
       cutout: e.cutout === true,
@@ -635,11 +642,14 @@ export function setBundleTextures(entries) {
   return _bundle.size;
 }
 export const bundleTextureCount = () => _bundle.size;
-/** A bundle texture's paperdoll `<rect>` ({ x, y, width, height } in the doll's own pixels), or null. */
+/** A bundle texture's paperdoll `<rect>` ({ x, y, width, height } in the doll's own pixels), or a placed vendor picture's
+ *  own (a forge doll picture's, read from its PNG as it decodes), or null. */
 export function textureReplacementRect(archive, record, frame = 0, map = 'Albedo', dye = null) {
   dye = standInDye(archive, record, frame, map, dye); // The port's own art takes no dye
   const key = textureKey(archive, record, frame, map, dye);
-  if (_index.has(key) || vendorOf(key)) return null;
+  if (_index.has(key)) return null;
+  const own = vendorOf(key);
+  if (own) return own.rect ?? null; // a placed picture's, once decoded (`placed`)
   return _bundle.get(key)?.rect ?? null;
 }
 
@@ -832,9 +842,12 @@ export function setTextureDeriveContext(ctx) {
 export const textureDeriveContext = () => _deriveContext;
 /** A built picture may carry the classic record scale it is to be
  *  sized by (`scale: { width, height }`, TextureFile.getScale's shape) - a
- *  stand-in for a classic sprite stands as big as that sprite does. */
+ *  stand-in for a classic sprite stands as big as that sprite does. And how
+ *  much bigger than its record it is drawn (`quad`, forgeLayers.js recordCanvas),
+ *  which the renderer reads off the upload. */
 const withRecordScale = (c32, picture) => {
   if (picture?.scale) c32.recordScale = picture.scale;
+  if (picture?.quad) c32.quad = picture.quad;
   return c32;
 };
 /** An entry's picture in the port's color32 contract - a vendored PNG
@@ -859,6 +872,13 @@ async function entryColor32(entry, decode) {
   }
   return pictureColor32(entry, decode);
 }
+/** A picture as its entry wears it: a render (`look`) snapped to the player's palette as a classic sprite was, a
+ *  painted one grained first (`grain`), each record its own grain. */
+function looked(entry, picture) {
+  if (!entry.look || !picture) return picture;
+  return dfLook(picture, entry.grain ? lookSeed(entry.archive, entry.record) : 0, entry.grain);
+}
+
 /** One entry's own picture in the port's color32 contract. */
 async function pictureColor32(entry, decode) {
   if (entry.build) {
@@ -866,7 +886,7 @@ async function pictureColor32(entry, decode) {
     if (!_deriveContext && !entry.selfBuilt)
       throw new Error(`${entry.fileName}: derived from classic art and no pipeline is up to read it`);
     const picture = await entry.build(_deriveContext);
-    return picture ? withRecordScale(toColor32(picture), picture) : null;
+    return picture ? withRecordScale(toColor32(looked(entry, picture)), picture) : null;
   }
   if (entry.image) {
     // A bundle's texture, decoded in its worker, top-down like a PNG
@@ -885,7 +905,14 @@ async function pictureColor32(entry, decode) {
   }
   const bytes = await (entry.load ?? _load)(entry.fileName);
   if (!bytes || !bytes.byteLength) return null;
-  return toColor32(await decode(bytes));
+  let picture = await decode(bytes);
+  if (entry.placed) {
+    // drawn whole at its own place, as a paperdoll xml's <rect> is
+    const at = pngOffset(bytes);
+    entry.rect = at && picture ? { x: at.x, y: at.y, width: picture.width, height: picture.height } : null;
+  }
+  if (entry.tint) picture = entry.tint(picture); // laid on before the snap: a forge doll's dye
+  return withRecordScale(toColor32(looked(entry, picture)), entry);
 }
 
 /** The browser decode. Injectable because node has none of this, and

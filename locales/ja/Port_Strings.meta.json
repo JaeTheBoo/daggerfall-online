@@ -5754,9 +5754,79 @@
   "tr": "11edef1d16b8",
   "by": "claude-in-session"
  },
+ "horse.touch.bondGrows": {
+  "en": "10531e8095ad",
+  "tr": "2685752785c7",
+  "by": "claude-in-session"
+ },
+ "horse.touch.leans": {
+  "en": "313286254f41",
+  "tr": "81cfc77b593d",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nickers": {
+  "en": "f69bf8a3212e",
+  "tr": "361083d74dd7",
+  "by": "claude-in-session"
+ },
+ "horse.touch.notHere": {
+  "en": "70869a6e6f17",
+  "tr": "1396c1300f20",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nuzzles": {
+  "en": "55b28ebc6ec3",
+  "tr": "21b1039a6ed4",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowApple": {
+  "en": "3c457b9dd2cc",
+  "tr": "cec9d8b7a7b5",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowOats": {
+  "en": "42554624ea1f",
+  "tr": "cea85837bdc4",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowPet": {
+  "en": "df26241195d7",
+  "tr": "8e9937e3bc66",
+  "by": "claude-in-session"
+ },
+ "horse.touch.yourHorse": {
+  "en": "6a03c9353862",
+  "tr": "3ff542afa76e",
+  "by": "claude-in-session"
+ },
  "input.action.pvpFlag": {
   "en": "1452b34a6cd2",
   "tr": "79cc30c5b8e0",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.flute": {
+  "en": "6311e3cfc3a9",
+  "tr": "1f38eaa4fe8c",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.lute": {
+  "en": "cf106336f53d",
+  "tr": "e3cee6b79196",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.recorder": {
+  "en": "5d8e6180365a",
+  "tr": "45e665dd7a08",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.tambourine": {
+  "en": "80bd379a7145",
+  "tr": "f028271e424b",
+  "by": "claude-in-session"
+ },
+ "instruments.raised": {
+  "en": "e6740667f3b8",
+  "tr": "b33bd7458e27",
   "by": "claude-in-session"
  },
  "interior.setDown.buried": {
@@ -12535,8 +12605,8 @@
   "by": "claude-in-session"
  },
  "prof.page.fire.sources": {
-  "en": "e66022046439",
-  "tr": "1ec48261188f",
+  "en": "ce78984df022",
+  "tr": "f6ec62ba6932",
   "by": "claude-in-session"
  },
  "prof.page.fire.take": {
@@ -12625,8 +12695,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.fishing": {
-  "en": "cdf5342293d4",
-  "tr": "cedfa7a5e514",
+  "en": "55a8f37f79f9",
+  "tr": "5f33ea18be66",
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
@@ -12745,8 +12815,8 @@
   "by": "claude-in-session"
  },
  "prof.page.jewel.sources": {
-  "en": "85599156f76e",
-  "tr": "60f37f7effed",
+  "en": "93da7e7c192b",
+  "tr": "2e65360e9c4e",
   "by": "claude-in-session"
  },
  "prof.page.jewel.stop": {
@@ -13180,8 +13250,8 @@
   "by": "claude-in-session"
  },
  "prof.page.stores.empty": {
-  "en": "6fcb0aeae853",
-  "tr": "5eb2a1521e59",
+  "en": "72758bd0c1af",
+  "tr": "5ff376f06197",
   "by": "claude-in-session"
  },
  "prof.page.stores.emptyCarry": {
@@ -13490,8 +13560,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting1": {
-  "en": "ecc9559747d5",
-  "tr": "c9ca21869ae8",
+  "en": "c062455f58c5",
+  "tr": "d5bf1a9735dd",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting2": {
@@ -13595,8 +13665,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.fly": {
-  "en": "ab3ed9d99d8d",
-  "tr": "df96233275bd",
+  "en": "01408af03bfc",
+  "tr": "67979f4824f8",
   "by": "claude-in-session"
  },
  "prof.reticle.fish.haul": {
@@ -13630,8 +13700,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.wind": {
-  "en": "6272a0a5b0ad",
-  "tr": "1e2e96d2e679",
+  "en": "0b1fe64144ed",
+  "tr": "035b29138d32",
   "by": "claude-in-session"
  },
  "prof.reticle.hold.hold": {

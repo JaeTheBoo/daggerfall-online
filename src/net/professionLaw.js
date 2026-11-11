@@ -524,9 +524,9 @@ export const HERB_VALUES = Object.freeze([1, 2, 5]);
  */
 /** A DFU item's material row: its key, family, tier, DFU group and template. @returns {MinedRow} */
 const dfu = (key, family, tier, group, templateIndex) => Object.freeze({ key, family, tier, group, templateIndex });
-/** A new template's (600-699, PROF0 4.8): its key, family, tier and template - DFU's picture it borrows, and the DFU
- *  dye that recolours it (systems/item/itemDye.js; `dye` a DYE_COLORS name, over the WeaponsAndArmor swatch, or null). A
- *  silver one is DFU's Silver - Unchanged, as a silver blade is (dyes.js). @returns {MinedRow} */
+/** A new template's (600-699, PROF0 4.8): its key, family, tier and template - the DFU picture and dye its row names
+ *  (`dye` a DYE_COLORS name, or null). The item draws its own picture over both (systems/itemArt/itemArtTable.js).
+ *  @returns {MinedRow} */
 const made = (key, family, tier, templateIndex, name, icon, dye) =>
   Object.freeze({ key, family, tier, templateIndex, name, icon, dye });
 
@@ -656,7 +656,7 @@ export const looseOnly = (key) => LOOSE_ONLY_KEYS.includes(key);
  *  the Pearl (and the Siege-cracked Gem, which stands in for a plain one), null for anything else. */
 export const gemGradeOfKey = (key) =>
   typeof key !== 'string' || !key.startsWith('gem:') ? null : (gemGrade(key.slice('gem:'.length)) ?? 'plain');
-/** DFU's Diamond's picture (TEXTURE.254 record 3), the one the Siege-cracked Gem borrows. */
+/** DFU's Diamond's picture (TEXTURE.254 record 3), the one the Siege-cracked Gem's row names; it draws its own. */
 export const ICON_DIAMOND = Object.freeze([254, 3]);
 /** THE SIEGE-CRACKED GEM (4.7, 4.8: 678): a Siege Honour's Spoils, a gem only war yields - the Diamond's tier, on the
  *  Diamond's own picture. DECIDED (AUDIT-SEATS): undyed and without 4.8's "cracked overlay" - the icon's one door is a
@@ -935,6 +935,17 @@ export const SKINNING_KNIFE = Object.freeze({
   rarity: 10,
   icon: Object.freeze([207, 5]),
 });
+/** The Fishing Rod: 604 - 1.5 kg, 50 uses, 150 gold, rarity 10, a tool with a picture of its own. Online it is
+ *  fishing's tool, in the Fishing-Net's place: sold and made in its stead, and a net already owned still casts. */
+export const FISHING_ROD = Object.freeze({
+  templateIndex: 604,
+  name: 'Fishing Rod',
+  weight: 1.5,
+  hitPoints: 50,
+  price: 150,
+  rarity: 10,
+  icon: Object.freeze([207, 7]),
+});
 /** The knife's checks (FORAGE0 14.3), in the order Foraging's tools ask theirs: never inside (a body lies where it fell -
  *  PROF0 17.1) nor daylight (foes die at night), and its lines in Foraging's voice - the knife is the port's own. */
 export const KNIFE_CHECKS = Object.freeze(['town', 'sea', 'enemies', 'encumbered']);
@@ -1033,7 +1044,7 @@ export const throwM = (s) => {
 
 // ─── PROF12: THE ALCHEMIST'S AND THE ENCHANTER'S GOODS (PROF0 4.5, 4.8, 9.3; section 37) ───
 
-/** DFU's Ectoplasm's picture (TEXTURE.254 record 39), the one Arcane Essence borrows (4.8: "DFU Ectoplasm, tinted"). */
+/** DFU's Ectoplasm's picture (TEXTURE.254 record 39), the one Arcane Essence's row names; it draws its own. */
 export const ICON_ECTOPLASM = Object.freeze([254, 39]);
 /**
  * THE APOTHECARIES' SIXTEEN (4.5: "the sixteen DFU ingredients that DFU's potion recipes need and no gathering route

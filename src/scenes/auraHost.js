@@ -9,9 +9,12 @@ import {
   AuraRingRenderer, auraWearers, auraLookOf, auraBeastStep, auraMotionStep, auraCapeStep, auraSpriteBones, auraSpritePosed, auraWingLights,
   CLOAK_BONES, AURA_KINDLE_S, AURA_FORGET_S,
 } from '../render/auraRing.js';
+import { auraForgeBones, auraForgeAcross } from '../render/auraRing.js';   // a forge-drawn class sprite's cape, off its points
+import { auraCardYaw, cardForward } from '../render/forgeBody.js';   // its card lies flat to the camera: faced as the camera faces
 import { auraClothOver, auraSpriteAcross, auraShiftAcross } from '../render/auraRing.js';   // ARMORY-SEEN: whether a body's cloth covers its pieces from the eye
 import { ArmoryRenderer, armoryWearers, armoryMotionStep, armoryEyeAtHead, armoryHeadTip, cardRightOf, ARMORY_DETAIL_M } from '../render/armoryPass.js';
-import { ARMORY_BONES, newPose, poseFromBones, poseFromFigure, poseAtRest } from '../render/armoryPose.js';
+import { ARMORY_BONES, newPose, poseFromBones, poseFromFigure, poseFromForge, poseFromForgeBody, poseAtRest } from '../render/armoryPose.js';
+import { bodyDepthOf } from '../render/bodyDepth.js';   // a forge picture's depth: what its body hides of what it wears
 import { compiledPass } from '../render/glProgram.js';
 import { peerBodyYaw } from '../net/peer/peerClimb.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
@@ -128,14 +131,52 @@ export function createAuraHost(deps) {
   }
   /** A peer's pose as drawn - its Morrowind body's bones (peerBodies.bonesOf answers `{ feet, yaw, bones }`: the body stands
    *  the wearer where it is drawn, as the cape's auraCapeStep does), its sprite's figure, or the rest pose (a rider's saddled). */
-  function peerPose(/** @type {string} */ id, /** @type {any} */ w, /** @type {any[]} */ layers) {
+  function peerPose(/** @type {string} */ id, /** @type {any} */ w, /** @type {any[]} */ layers, /** @type {any} */ eye = null, /** @type {any} */ right = null) {
+    w.bodyDepth = null;
+    w.forge = false;
     const body = deps.bodies()?.bonesOf?.(id, ARMORY_BONES);
     if (body && poseFromBones(body.bones, w.pose, w.torn >= 0)) {   // WOLF-KIT: a turned peer's wolf
       if (body.feet && Number.isFinite(body.yaw)) { w.at[0] = body.feet[0]; w.at[1] = body.feet[1]; w.at[2] = body.feet[2]; w.yaw = body.yaw; }
       return;
     }
+    if ((w.forge = forgePosed(w, layers, eye, right))) return;   // posed again at the draw, under its camera
     if (poseFromFigure(spriteAnswer(layers, 'figureOf', id), w.pose)) return;
     poseAtRest(w.pose, 1, w.mounted);
+  }
+  /** A forge-drawn class sprite's pose: the body the forge drew this frame, faced as its card is (flat to the camera,
+   *  so each point lands on its own pixel), with its painted depth (`bodyDepth`) for what it hides - its points on the
+   *  card where its face is not read yet; false for any other body. */
+  function forgePosed(/** @type {any} */ w, /** @type {any[]} */ layers, /** @type {any} */ eye, /** @type {any} */ right) {
+    const forge = spriteAnswer(layers, 'forgePoseOf', w.id), face = forge && eye ? spriteAnswer(layers, 'faceOf', w.id, eye) : null;
+    w.bodyDepth = null;
+    if (!forge) return false;
+    const yaw = face && Number.isFinite(face.yaw) && right ? auraCardYaw(face.yaw, w.at, eye, deps.camYaw()) : null;
+    if (yaw === null || !poseFromForgeBody(forge.src, w.pose, yaw, right, { feet: w.at, eye })) return poseFromForge(forge.src, w.pose);
+    w.yaw = yaw;
+    w.bodyDepth = bodyDepthOf(forge.src, forge.at, right, eye, (w.depthInfo ??= {}));
+    return true;
+  }
+  /** A forge-drawn class sprite's painted depth for an aura's wearer, under the draw's camera - or null. */
+  const forgeDepthNow = (/** @type {any} */ w, /** @type {any[]} */ layers, /** @type {any} */ eye, /** @type {any} */ right) => {
+    const forge = spriteAnswer(layers, 'forgePoseOf', w.id);
+    return forge ? bodyDepthOf(forge.src, forge.at, right, eye, (w.depthInfo ??= {})) : null;
+  };
+  /** A forge-drawn class sprite's cape pose - hung from the bones the forge drew this frame, faced as its card is (flat
+   *  to the camera, so each bone lands on its own pixel) - or null for any other body. */
+  function forgeCape(/** @type {any} */ w, /** @type {any[]} */ layers, /** @type {any} */ eye, /** @type {number[]} */ right) {
+    const forge = spriteAnswer(layers, 'forgePoseOf', w.id), face = forge && spriteAnswer(layers, 'faceOf', w.id, eye);
+    const yaw = face && Number.isFinite(face.yaw) ? auraCardYaw(face.yaw, w.at, eye, deps.camYaw()) : null;
+    if (yaw === null) return null;
+    const across = auraForgeAcross(forge.src), feet = [w.at[0] + right[0] * across, w.at[1], w.at[2] + right[2] * across];   // its painted feet
+    const bones = auraForgeBones(forge.src, { feet, yaw, eye, fwd: cardForward(right, w.at, eye) });   // each on its pixel's ray
+    return bones ? { feet: w.at, yaw, turn: face.turn, bones, card: false, front: false } : null;
+  }
+  /** Where a peer's painted body stands along the view's right from its feet (m): a forge picture's chest, a
+   *  painting's chest mark, or 0 for a body with bones. */
+  function peerAcross(/** @type {any} */ w, /** @type {any[]} */ layers) {
+    if (deps.bodies()?.bonesOf(w.id, CLOAK_BONES)) return 0;
+    const forge = spriteAnswer(layers, 'forgePoseOf', w.id);
+    return forge ? auraForgeAcross(forge.src) : auraSpriteAcross(spriteAnswer(layers, 'figureOf', w.id));
   }
   /** Whether a peer's pieces are drawn at all, by the player's "Others' armory" choice. */
   const othersShown = (/** @type {number[]} */ at, /** @type {number[]} */ eye) => {
@@ -203,7 +244,7 @@ export function createAuraHost(deps) {
           w.at[0] = p[0]; w.at[1] = p[1] + up; w.at[2] = p[2]; w.yaw = face; w.mounted = peerMounted(d.shown); w.torn = d.shown.wb ? 1 : -1;
           w.kindle = Math.min(1, (t - w.since) / AURA_KINDLE_S); w.seen = t;
           w.arms = armletArmsOf(ak, online.guildTagOf?.(d.id));   // GUILD-SHOP: the arms their token's guild bears
-          peerPose(d.id, w, layers); armoryMotionStep(w, t, right);
+          peerPose(d.id, w, layers, eye, right); armoryMotionStep(w, t, right);
           armoryList.push(w);
         }
       }
@@ -218,17 +259,21 @@ export function createAuraHost(deps) {
       if (!(proj && view && eye && auraList.length && auraWearers(auraList, eye, auraDraw).length)) auraDraw.length = 0;
       if (auraDraw.length) {
         const player = deps.player(), layers = deps.sprites(), faced = mwViewSpriteFacing();
+        const cardR = cardRightOf(proj, view);   // the card's right: a forge picture's bones on its pixels' rays, its body's depth
         // SHADOW-CLOAK: each cape hung on its body as drawn this frame - its bones posed by now (mine, or a peer's), else at
         // rest, crouched with a crouch - and swung by how it moves where it is drawn; SPRITE-FACE: a sprite's faced as its
         // PICTURE is, in the saddle too, and swung by the way the body turns (`turn`); AUDIT CAPE-CARD A3: my sprite's a card
         // (`card`), so in the saddle, with no figure to read, what hangs on my back stands behind it as on a walker
-        for (const w of auraDraw) if (auraLookOf(w.aura).mesh) { auraCapeStep(w, w === self ? { feet: liftedFeet(player.bodyFeetAt(), selfLiftNow), yaw: faced?.yaw ?? player.bodyYawFor(deps.camYaw()), turn: faced?.turn, bones: selfLiftNow > 0 ? null : mwViewBodyBones(CLOAK_BONES) ?? auraSpriteBones(mwViewSpriteFigure()), card: !!faced } : deps.bodies()?.bonesOf(w.id, CLOAK_BONES) ?? auraSpritePosed(w, spriteAnswer(layers, 'figureOf', w.id), spriteAnswer(layers, 'faceOf', w.id, eye)), w === self ? player.height / CAPSULE_HEIGHT : 1); auraMotionStep(w, now); }
+        for (const w of auraDraw) if (auraLookOf(w.aura).mesh) { auraCapeStep(w, w === self ? { feet: liftedFeet(player.bodyFeetAt(), selfLiftNow), yaw: faced?.yaw ?? player.bodyYawFor(deps.camYaw()), turn: faced?.turn, bones: selfLiftNow > 0 ? null : mwViewBodyBones(CLOAK_BONES) ?? auraSpriteBones(mwViewSpriteFigure()), card: !!faced } : deps.bodies()?.bonesOf(w.id, CLOAK_BONES) ?? forgeCape(w, layers, eye, cardR) ?? auraSpritePosed(w, spriteAnswer(layers, 'figureOf', w.id), spriteAnswer(layers, 'faceOf', w.id, eye)), w === self ? player.height / CAPSULE_HEIGHT : 1); auraMotionStep(w, now); }
         // BACK-HOLSTER: a sprite's cape and wings stand at its painted body (auraSpriteAcross), moved there for the pass alone
-        for (const w of auraDraw) w.across = auraLookOf(w.aura).mesh ? auraSpriteAcross(w === self ? (selfLiftNow > 0 || mwViewBodyBones(CLOAK_BONES) ? null : mwViewSpriteFigure()) : deps.bodies()?.bonesOf(w.id, CLOAK_BONES) ? null : spriteAnswer(layers, 'figureOf', w.id)) : 0;
+        for (const w of auraDraw) w.across = !auraLookOf(w.aura).mesh ? 0 : w === self ? auraSpriteAcross(selfLiftNow > 0 || mwViewBodyBones(CLOAK_BONES) ? null : mwViewSpriteFigure()) : peerAcross(w, layers);
+        for (const w of auraDraw) w.bodyDepth = w === self ? null : forgeDepthNow(w, layers, eye, cardR);
       }
       auraList.length = 0;   // this frame's, drawn once: a frame that gathers none (the seat left, death, offline) draws none
       armoryDraw.length = 0;
       if (proj && view && eye && armoryList.length) {
+        const layers = deps.sprites(), cardR = cardRightOf(proj, view);
+        for (const w of armoryList) if (w.forge) forgePosed(w, layers, eye, cardR);   // a forge picture's body under the draw's camera
         for (const w of armoryList) w.atHead = w === selfKit && armoryEyeAtHead(w, eye);   // my own first person: no body piece over the view
         armoryWearers(armoryList.filter((w) => w === selfKit || othersShown(w.at, eye)), eye, armoryDraw);
         for (const w of armoryDraw) w.drawn = gathered;

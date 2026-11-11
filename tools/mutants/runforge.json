@@ -1,0 +1,101 @@
+[
+  {
+    "name": "RUNFORGE-left-in-step",
+    "file": "src/combat/runForge.js",
+    "old": "(hand === 'L' ? Math.PI : 0)",
+    "new": "(hand === 'L' ? 0 : 0)",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-left-unplaced",
+    "file": "src/combat/runForge.js",
+    "old": "  return left ? mirrorRect(rect, canvas.width) : rect;\n",
+    "new": "  return rect;\n",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-foot-unoffset",
+    "file": "src/combat/runForge.js",
+    "old": "y: canvas.height - height - offsetHeight,",
+    "new": "y: canvas.height - height,",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-any-size",
+    "file": "src/combat/runForge.js",
+    "old": "        if (pic?.width !== RUN_CANVAS.width || pic?.height !== RUN_CANVAS.height) throw new Error(`${file}: not the canvas's size`);\n",
+    "new": "",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-set-ignored",
+    "file": "src/combat/runForge.js",
+    "old": "  for (const set of look ? [look.set, null] : [null]) {",
+    "new": "  for (const set of [null]) {",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-undyed",
+    "file": "src/combat/runForge.js",
+    "old": "  const dye = look ? look.dye : material",
+    "new": "  const dye = look ? null : material",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-never-laid",
+    "file": "src/combat/runForge.js",
+    "old": "    if (run && art) art.run = run;\n",
+    "new": "",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-stride-unused",
+    "file": "src/combat/twoHands/twoHands.js",
+    "old": "    const forged = fistArt.run; // the forge's stride (combat/runForge.js): its frames carry the stroke the pump moves",
+    "new": "    const forged = null; // the forge's stride (combat/runForge.js): its frames carry the stroke the pump moves",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-left-unmirrored",
+    "file": "src/combat/twoHands/twoHands.js",
+    "old": "          uv: mirrorOf(hand, 'R') ? MIRROR_UV : undefined, // the forge paints the right arm",
+    "new": "          uv: undefined, // the forge paints the right arm",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-side-not-handed",
+    "file": "src/combat/twoHands/twoHands.js",
+    "old": "        const placed = runFrameRect(canvas, { left: sideOf(hand) === 'L', offsetHeight });",
+    "new": "        const placed = runFrameRect(canvas, { left: hand === 'L', offsetHeight });",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  },
+  {
+    "name": "RUNFORGE-front-first",
+    "file": "src/combat/twoHands/twoHands.js",
+    "old": "    drawn.sort((a, b) => a.s - b.s);",
+    "new": "    drawn.sort((a, b) => b.s - a.s);",
+    "tests": [
+      "test/combat/runforge.test.js"
+    ]
+  }
+]

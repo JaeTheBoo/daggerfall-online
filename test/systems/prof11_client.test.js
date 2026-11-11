@@ -10,6 +10,7 @@
 // 3.3, 4.5, 4.8, 9.3, 9.4.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -176,7 +177,7 @@ test('PROF11 DONE WHEN: Rough Stone cut with a clean chisel at a General Store\'
   // DECOR lists it among "Your things" - its one model, no look to choose
   const column = player.furnishings[0];
   const entry = decorFurnishingEntry(column, 0);
-  assert.deepEqual([entry.model, entry.flat, entry.looks, entry.item.t, entry.item.g, entry.item.pv, entry.item.mk, entry.icon.archive], [62315, null, null, 696, 8, column.provenance, 'Silverthorn', 254]);
+  assert.deepEqual([entry.model, entry.flat, entry.looks, entry.item.t, entry.item.g, entry.item.pv, entry.item.mk, entry.icon.archive], [62315, null, null, 696, 8, column.provenance, 'Silverthorn', itemArtAddress(696).archive]);
   const piece = decorPieceOf({ id: 'col1', model: entry.model, flat: null, pos: [1, 0, 1], rot: [0, 0, 0], scale: 1, light: null, storage: false, paid: 0, item: { ...entry.item, mk: 'Anyone At All' } });
   assert.ok(piece, 'a free piece of one\'s own');
   const HOME = { mapId: 1291010263, buildingKey: 0x10203 };
@@ -356,12 +357,12 @@ test('PROF11 pages: the chisel\'s keys - the arrows move it a line, a digit sets
     assert.equal(_masonForTests().act, null, 'the stone gone from the page: the chisel let go');
   } finally { page.done(); setProfessionsPages(null); }
   // one act a page: a loom's stitch under way holds the bench (AUDIT 32 P2)
-  const stub = stubPages({ held: { 'cloth:linen': 9 }, over: { loom: () => ({ kind: 'home', fee: 0 }), stitchBand: () => 1, clothing: () => 'MensClothing' } });
+  const stub = stubPages({ held: { 'cloth:linen': 9, 'plank:pine': 2 }, over: { loom: () => ({ kind: 'home', fee: 0 }), stitchBand: () => 1, clothing: () => 'MensClothing' } });   // the rod's plank
   stub.tracks.set('outfitting', { profession: 'outfitting', xp: 0, rank: 0, specs: { 50: null, 100: null } });
   const both = pageOf();
   try {
     both.buttons().find((b) => b.textContent === 'Tools').onclick();
-    both.buttons().find((b) => b.textContent.startsWith('Fishing-Net')).onclick();
+    both.buttons().find((b) => b.textContent.startsWith('Fishing Rod')).onclick();
     both.button('Craft').onclick();
     assert.ok(_loomForTests().act, 'the stitch under way');
     both.draw();
@@ -446,13 +447,13 @@ test('PROF11 pages: the Sculptor\'s stone decor - shut to all but a Sculptor ("a
 
 // ─── THE ITEMS ───────────────────────────────────────────────────────
 
-test('PROF11 items: Mortar withdraws as 675 - "Mortar", Lodestone\'s lump undyed, a stack; the Sculptor\'s four are registered (696-699) in DFU\'s Furniture group - a carving minted among the home\'s things, its worth its quality\'s, its mark a Masterwork\'s; DECOR stands it as its one model, its list picture the stone\'s; the words', () => {
+test('PROF11 items: Mortar withdraws as 675 - "Mortar", a picture of its own, a stack; the Sculptor\'s four are registered (696-699) in DFU\'s Furniture group - a carving minted among the home\'s things, its worth its quality\'s, its mark a Masterwork\'s; DECOR stands it as its one model, its list picture the stone\'s; the words', () => {
   const mortar = mintMaterialItem('stone:mortar');
   assert.deepEqual([mortar.templateIndex, mortar.name, mortar.stackCount ?? 1], [675, 'Mortar', 1]);
   assert.equal(materialLabel('stone:mortar'), 'Mortar');
   assert.equal(materialCountLabel('stone:mortar', 10), 'Mortar');
-  assert.deepEqual(inventoryItemImage(mortar), inventoryItemImage(mintMaterialItem('stone:cut')), 'the stone\'s lump, drawn as Cut Stone is');
-  assert.deepEqual([inventoryItemImage(mortar).archive, inventoryItemImage(mortar).record], [254, 66]);
+  assert.notDeepEqual(inventoryItemImage(mortar), inventoryItemImage(mintMaterialItem('stone:cut')), 'its own picture, not Cut Stone\'s');
+  assert.deepEqual([inventoryItemImage(mortar).archive, inventoryItemImage(mortar).record], [...Object.values(itemArtAddress(675))]);
   assert.deepEqual([templateByIndex(673).name, templateByIndex(674).name, templateByIndex(675).name], ['Rough Stone', 'Cut Stone', 'Mortar']);
   assert.deepEqual([696, 697, 698, 699].map((t) => templateByIndex(t)?.name), ['Stone Column', 'Stone Bench', 'Stone Font', 'Statue Plinth']);
   const plain = mintPiece({ recipe: 'bench:stone', quality: 1, seed: 3, maker: 'Silverthorn' }, PROV);
@@ -469,7 +470,7 @@ test('PROF11 items: Mortar withdraws as 675 - "Mortar", Lodestone\'s lump undyed
   assert.equal(furnishingKinds(plain), null);
   assert.deepEqual(furnishingLooks(plain, [{ key: 'm41100', model: 41100, kind: 'furniture' }]), []);
   const entry = decorFurnishingEntry(plain, 4);
-  assert.deepEqual([entry.key, entry.model, entry.flat, entry.looks, entry.name, entry.icon], ['furnish:4', 62322, null, null, 'Stone Bench', { archive: 254, record: 66, dye: null }]);
+  assert.deepEqual([entry.key, entry.model, entry.flat, entry.looks, entry.name, entry.icon], ['furnish:4', 62322, null, null, 'Stone Bench', { ...itemArtAddress(697), dye: null }]);
   const table = mintPiece({ recipe: 'table-small:oak', quality: 1, seed: 3 }, PROV);
   const tableEntry = decorFurnishingEntry(table, 0);
   assert.deepEqual([tableEntry.model, tableEntry.looks, tableEntry.icon], [null, ['furniture'], null], 'a table still chooses its look');

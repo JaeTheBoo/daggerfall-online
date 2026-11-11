@@ -11,6 +11,7 @@
 // bible/01-Overview/bugs/Field-Bugs-2026-10-20h.md DEX-HIDES; bible/06-Systems/Professions-Arc.md 4.4.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 
 import { installEnemyExpansion, _resetEnemyExpansion, dexRead } from '../../src/systems/enemyExpansion/dexInstall.js';
@@ -79,9 +80,9 @@ test('DEX-HIDES: the three new hides - the Wolf Pelt and the Boar Hide tier 2, a
     [['Wolf Pelt', 16, 1], ['Boar Hide', 16, 1], ['Mudcrab Chitin', 8, 1]]);
   assert.deepEqual(HIDE_TEMPLATE_ROWS.filter((r) => r.index >= 681 && r.index <= 683).map((r) => [r.index, r.stackable, r.rarity]), [[681, true, 10], [682, true, 10], [683, true, 10]]);
   assert.deepEqual(HIDE_TEMPLATES.slice(10, 13).map((m) => m.templateIndex), [681, 682, 683]);
-  // withdrawn to the pack as their templates, on the pictures the ten borrow (a pelt Nymph Hair's lock, a chitin Fairy Dragon's Scales')
+  // withdrawn to the pack as their templates, each on a picture of its own
   assert.deepEqual(['hide:wolf', 'hide:boar', 'hide:mudcrab'].map((k) => { const it = mintMaterialItem(k, false); const pic = inventoryItemImage(it); return [it.group, it.templateIndex, materialLabel(k), pic.archive, pic.record]; }),
-    [['UselessItems2', 681, 'Wolf Pelt', 254, 55], ['UselessItems2', 682, 'Boar Hide', 254, 55], ['UselessItems2', 683, 'Mudcrab Chitin', 254, 37]]);
+    [['UselessItems2', 681, 'Wolf Pelt', ...Object.values(itemArtAddress(681))], ['UselessItems2', 682, 'Boar Hide', ...Object.values(itemArtAddress(682))], ['UselessItems2', 683, 'Mudcrab Chitin', ...Object.values(itemArtAddress(683))]]);
   assert.deepEqual(CURE_RECIPES.filter((r) => /^cure:(wolf|boar|mudcrab)$/.test(r.id)).map((r) => [r.id, r.out, r.inputs.map((i) => `${i.n} ${i.key}`).join(' + ')]),
     [['cure:mudcrab', 'leather:cured', '2 hide:mudcrab'], ['cure:wolf', 'leather:cured', '2 hide:wolf'], ['cure:boar', 'leather:cured', '2 hide:boar']]);
   // a leather's cures stand cheapest first, as a chain plans them - the tier-1 chitin beside the Rat Pelt, the tier-2 furs

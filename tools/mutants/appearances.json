@@ -776,8 +776,8 @@
   {
     "name": "AUDIT-E6-the-doll-asks-in-the-piece-s-metal",
     "file": "src/ui/paperDoll.js",
-    "old": "itemDyeColor(drawnPiece(it)), S);",
-    "new": "itemDyeColor(it), S);",
+    "old": "itemDyeColor(drawnPiece(it))), S);",
+    "new": "itemDyeColor(it)), S);",
     "tests": [
       "test/ui/appearances2_preview.test.js"
     ]

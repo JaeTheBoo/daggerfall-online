@@ -34,7 +34,7 @@ import { CLIMATES, LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 import { GATHER_HOW, STORES_EMPTY_LINE, STORES_EMPTY_CARRY_LINE } from '../../src/ui/professions/profPages.js';
 import { createGatherHost, aimAt, ACT_STOPPED_LINE } from '../../src/scenes/gatherHost.js';
-import { herbKind, SICKLE_HAND } from '../../src/scenes/herbHost.js';
+import { herbKind, SICKLE_HAND, REAP_SEAT } from '../../src/scenes/herbHost.js';
 import { mineKind, PICK_HAND } from '../../src/scenes/mineHost.js';
 import { treeKind, AXE_HAND } from '../../src/scenes/treeHost.js';
 import { fishKind } from '../../src/scenes/fishHost.js';
@@ -229,7 +229,10 @@ test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searc
     // the Sickle: the herbs
     assert.equal(s.hotbar(FT.Sickle).kind, 'used');
     s.host.tick(0.016);
-    assert.deepEqual([s.meter?.kind, s.host.handTool()], ['steady', SICKLE_HAND], 'the steady hand, DFU\'s Tanto in it');
+    const { target: reaping, onto, ...sickle } = s.host.handTool();
+    assert.deepEqual([s.meter?.kind, { ...sickle, state: 'Idle', frame: 0 }], ['steady', { ...SICKLE_HAND, state: 'Idle', frame: 0 }], 'the steady hand, the Sickle in it');
+    assert.ok(reaping?.at && reaping.r > 0, 'its hook on the plant it reaps');
+    assert.equal(onto, REAP_SEAT, 'seated on the stems it reaps');
     s.host.cancel();
     s.host.tick(0.016);
     assert.equal(s.prompt?.verb, 'Choose', 'the choice as it stood');
@@ -325,7 +328,7 @@ test('TOOL-USE: the Fishing-Net in the water casts - a tap of E: no wind held, t
   const s = await stage({ world: { swimming: true, exteriorWater: 'Swimming' } });
   try {
     s.away();   // a lake, nothing else near: the cast stands ahead of the look
-    assert.equal(s.prompt?.verb, 'Cast the net');
+    assert.equal(s.prompt?.verb, 'Cast the line');
     assert.equal(s.hotbar(FT.FishingNet).kind, 'used');
     s.host.tick(0.016);
     assert.deepEqual([s.meter?.kind, s.meter?.label, s.meter?.act.state.phase, s.meter?.act.state.throwM], ['fish', 'E', 'fly', FISH_ACT.throwMinM]);
@@ -353,7 +356,7 @@ test('TOOL-USE: no node of its own kind in reach - each of the five says where i
     assert.match(lineOf(FT.PickAxe), /ore vein or a boulder .* press E \(or use the Pick-Axe\)\.$/);
     assert.match(lineOf(FT.Sickle), /herb patch .* press E \(or use the Sickle\)\.$/);
     assert.match(lineOf(FT.Basket), /herb patch in the wilderness for food: .* then use the Basket \(or choose Search with the Basket on the list and press E\)\.$/);   // PROF-MENU: the list, not the act choice key
-    assert.match(lineOf(FT.FishingNet), /^Fishing is done in water: .* press E \(or use the Fishing-Net\)\.$/);   // PIN MOVED (ANY-HOUR): "in water by daylight" - at any hour now
+    assert.match(lineOf(FT.FishingNet), /^Fishing is done in water: .* press E \(or use the Fishing Rod\)\.$/);   // PIN MOVED (ANY-HOUR): "in water by daylight" - at any hour now
     // the Wood-Axe at a patch: the patch is Herbalism's
     heard.length = 0;
     s.face(s.nodes('herb')[0]);
@@ -426,7 +429,7 @@ test('TOOL-USE keeps the lanes: offline, and online with the professions closed 
     assert.equal(r?.text ?? null, null);
     assert.deepEqual([professionToolLine(FT.Spade), s.used], [null, 0]);
     // PIN MOVED (2026-10-01 part four, TOUCH-HOLD - Mac: "Interact button + knife Use"): and the Skinning Knife's, 603
-    assert.deepEqual(Object.keys(PROFESSION_TOOL_HOW).map(Number).sort((a, b) => a - b), [...PROFESSION_TOOLS, 603].sort((a, b) => a - b));
+    assert.deepEqual(Object.keys(PROFESSION_TOOL_HOW).map(Number).sort((a, b) => a - b), [...PROFESSION_TOOLS, 603, 604].sort((a, b) => a - b));   // and the Fishing Rod
   } finally { s.done(); }
 });
 

@@ -76,6 +76,8 @@ import { roomKindOf, minstrelLine } from '../../systems/livingWorld/lines.js';
 import { lwSeed, textSeed } from '../../systems/livingWorld/seed.js';
 import { townClassOf, stillFlatOf } from '../../systems/livingWorld/looks.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
+import { setMusicSource, clearMusicSources } from '../../systems/instruments/liveMusic.js';   // INSTRUMENTS: a minstrel's part of the room's set
+import { minstrelFlatOf, minstrelKindOf, interiorMusicRoom, NPC_MUSIC_HEIGHT_M } from '../../systems/instruments/npcMusicians.js';
 
 /** Who is inside is read this often (real seconds). */
 export const INDOOR_TICK_S = 1;
@@ -453,6 +455,7 @@ export function createLivingIndoors(deps) {
   function clear() {
     deps.sprites.clear();
     stood.clear();
+    clearMusicSources('npc:lw:');   // INSTRUMENTS: the room left, its minstrel falls silent at once
     inside = [];
     room = null;
     timer = Infinity;
@@ -637,9 +640,22 @@ export function createLivingIndoors(deps) {
       // player is not looking; themselves at once in a circle or on their way
       const court = b.town.typeOf?.(b.key) === BUILDING_TYPES.Palace;
       for (const [id, s] of stood) {
+        if (s.res.job === 'minstrel') continue;   // INSTRUMENTS: a minstrel's picture is its playing's (below)
         const want = court && s.res.job === 'courtier' && s.bed < 0 && !s.walk && !inCircle.has(id) ? stillFlatOf(s.res, 'court') : null;
         if ((want?.archive ?? -1) === (s.flat?.archive ?? -1) && (want?.record ?? -1) === (s.flat?.record ?? -1)) continue;
         if (!want || unseen(placeOf(s))) s.flat = want;
+      }
+      // INSTRUMENTS: A MINSTREL PLAYS its instrument's part of the room's set, standing where it plays as Daggerfall's
+      // musician of that instrument (systems/instruments/npcMusicians.js) - with the room's own musicians, one song
+      const musicRoom = interiorMusicRoom() ?? `lw:${b.key}`;
+      const evening = new Set(inside.filter((x) => x.e?.kind === 'tavern').map((x) => x.res.id));   // its tavern stay, not its home
+      for (const [id, stay] of stood) {
+        if (stay.res.job !== 'minstrel') continue;
+        const playing = evening.has(id) && stay.bed < 0 && !stay.walk && !inCircle.has(id);
+        const want = playing ? minstrelFlatOf(stay.res) : null;
+        if ((want?.record ?? -1) !== (stay.flat?.record ?? -1) && (!want || unseen(placeOf(stay)))) stay.flat = want;
+        const spot = playing ? room.spots[stay.spot] : null;
+        setMusicSource(`npc:lw:${id}`, spot ? { who: 'npc', part: minstrelKindOf(stay.res), pos: [spot[0], spot[1] + NPC_MUSIC_HEIGHT_M, spot[2]], room: musicRoom } : null);
       }
       arriving = false;
       list.length = 0;

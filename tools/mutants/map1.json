@@ -492,7 +492,7 @@
   {
     "name": "MAPFIELD2-the-cuffs-end-in-mid-air",
     "file": "src/ui/heldMap.js",
-    "old": "      extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it",
+    "old": "      if (!forged) extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it",
     "new": "",
     "tests": [
       "test/ui/heldmap.test.js"
@@ -727,8 +727,8 @@
   {
     "name": "AUDITMAPFIELD-the-brightness-key-comes-back-unnamed",
     "file": "src/ui/heldMap.js",
-    "old": "      const img = ctx.getImageData(0, 0, w, h);\n      extendCuffs(img.data, w, h);",
-    "new": "      const img = ctx.getImageData(0, 0, w, h);\n      for (let i = 0; i < img.data.length; i += 4) if (img.data[i] + img.data[i + 1] + img.data[i + 2] < 72) img.data[i + 3] = 0;\n      extendCuffs(img.data, w, h);",
+    "old": "      const img = ctx.getImageData(0, 0, w, h);\n      // a forged picture's arms run off its foot by themselves\n      if (!forged) extendCuffs(img.data, w, h);",
+    "new": "      const img = ctx.getImageData(0, 0, w, h);\n      for (let i = 0; i < img.data.length; i += 4) if (img.data[i] + img.data[i + 1] + img.data[i + 2] < 72) img.data[i + 3] = 0;\n      // a forged picture's arms run off its foot by themselves\n      if (!forged) extendCuffs(img.data, w, h);",
     "tests": [
       "test/ui/heldmap.test.js"
     ]

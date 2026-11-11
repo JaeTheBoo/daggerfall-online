@@ -127,6 +127,8 @@ export class FlatAnim {
 export class FlatAnimator {
   constructor() {
     this.entries = [];
+    /** @type {((dt: number) => void) | null} */
+    this.onTick = null;
   }
 
   /** @param {import('./contract.js').BillboardBatch} batch a renderer billboard batch (its `frame` is written each tick) */
@@ -162,6 +164,7 @@ export class FlatAnimator {
 
   tick(dt) {
     for (const e of this.entries) e.batch.frame = e.anim.tick(dt);
+    this.onTick?.(dt); // a scene's own per-frame word on its flats (the interior's musicians - interiorContext.js)
   }
 }
 

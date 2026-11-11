@@ -126,7 +126,7 @@
   {
     "name": "AUDIT32-L5-chord-past-the-line",
     "file": "src/systems/traceAct.js",
-    "old": "    const hi = Math.min(b.yaw, endYaw);",
+    "old": "    const hi = Math.min(b.yaw, st.points[st.points.length - 1][0]);",
     "new": "    const hi = b.yaw;",
     "tests": [
       "test/net/audit32_law.test.js"
@@ -461,8 +461,8 @@
   {
     "name": "AUDIT32-R4-skins-at-ten",
     "file": "src/ui/professions/profPages.js",
-    "old": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Rat\\'s skins; the Fishing-Net'), 1],",
-    "new": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Fishing-Net'), 1],",
+    "old": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Rat\\'s skins; the Fishing Rod'), 1],",
+    "new": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Fishing Rod'), 1],",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]

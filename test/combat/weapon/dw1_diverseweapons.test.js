@@ -115,7 +115,10 @@ test('DW1: the atlas asks by the per-template name under the flag, and by the cl
   assert.match(fp, /const name = frameName\(askName, r, f, metal\);/);
   assert.match(fp, /const customs = await customFrames\(askName, metal, cif, customImage\);/, 'AUDIT-DW F2: every frame asked together');
   assert.match(fp, /const custom = customs\[r\]\[f\];/);
-  assert.match(fp, /records\.push\(\{ width: size\.width, height: size\.height, frames \}\);/, 'the record keeps the classic box');
+  // a record keeps the classic box unless the forge drew all of it on a canvas of its own or grew it round the box, and
+  // a mod's frame in it keeps the box whatever the forge drew (fpsWeapon.js recordPlace; forge_placed, forge_grown)
+  assert.match(fp, /\? \{ width: place\.width, height: place\.height, place: place\.at, \.\.\.\(place\.box \? \{ box: place\.box \} : \{\}\) \}\n\s+: \{ width: size\.width, height: size\.height \}\),/, 'the record keeps the classic box');
+  assert.match(fp, /export function recordPlace\(record, customs, layered, forged\) \{\n\s+if \(customs\.some\(Boolean\)\) return null;/, 'a mod\'s frame: the classic box');
   const ww = src('src/combat/weapon/weaponWidget.js');
   assert.match(ww, /const file = atlasFileName\(w\.specificWeapon, classic, undefined, ctx\?\.glow \? false : undefined\);/);
   assert.match(ww, /for \(const name of customTextureNames\(file, record, frame, metal, w\.s\.doubleScale\)\) \{/);
@@ -124,7 +127,8 @@ test('DW1: the atlas asks by the per-template name under the flag, and by the cl
   // a longsword and a broadsword share the first one's frames
   const rig = src('src/combat/weapon/weaponRig.js');
   assert.match(rig, /const key = `\$\{type\}:\$\{item\?\.material \?\? 0\}:\$\{thunderlock \? \(gilded \? 'gilded' : ''\) : atlasFileName\(item, WEAPON_FILE\[type\] \?\? '', undefined, plain \? false : undefined\)\}`;/);
-  assert.match(rig, /loadFpsWeaponArt\(fetchBytes, palette, renderer, type, item\?\.material \?\? 0, item, \{ plain \}\)/, 'SpecificWeapon reaches the loader');
+  // the fists' armour look rides beside `plain` (combat/fistArmour.js)
+  assert.match(rig, /loadFpsWeaponArt\(fetchBytes, palette, renderer, type, item\?\.material \?\? 0, item, \{ plain, look: /, 'SpecificWeapon reaches the loader');
 });
 
 test('DW1: the names one frame is asked by - the metal suffix, and the w_ ask falling through to the plain one', () => {

@@ -11,8 +11,8 @@ import { registerItemUseHandler, setItemFields, mintCondition } from './item/ite
 import { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP } from './musicSheetRow.js';
 export { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP, MUSIC_SHEET_ROW } from './musicSheetRow.js';
 import { registerPlayerKillListener } from './playerKills.js';
-import { playerDoor } from './playerDoor.js';
-import { addItem } from './inventory.js';
+import { sheetReadDay, pickFound, spendSheet, sheetDropper } from './sheetDrop.js';
+import { readSongSheet } from './instruments/songSheets.js';
 import {
   SUNNY_SONGS, CLOUDY_SONGS, OVERCAST_SONGS, RAIN_SONGS, SNOW_SONGS, NIGHT_SONGS, TAVERN_SONGS, TEMPLE_GOOD_SONGS,
   TEMPLE_NEUTRAL_SONGS, TEMPLE_BAD_SONGS, SHOP_SONGS, MAGES_GUILD_SONGS, PALACE_SONGS, CASTLE_SONGS, COURT_SONGS,
@@ -165,7 +165,6 @@ export function createMusicBoxScore({ music, here }) {
 }
 
 // ═══ THE SHEETS ═══════════════════════════════════════════════════════════════════════════════
-const today = () => Math.floor(Date.now() / 86_400_000);
 /** The sheet's tune, off its `message` (MUSIC_TUNES' index), or null. */
 export const sheetTuneOf = (/** @type {any} */ item) => (item?.templateIndex === MUSIC_SHEET_TEMPLATE && Number.isSafeInteger(item.message) ? MUSIC_TUNES[item.message]?.key ?? null : null);
 /** A sheet of `key`'s tune, or null for no tune. */
@@ -179,9 +178,7 @@ export function mintSheet(/** @type {string} */ key) {
 }
 /** Which tune a found sheet is: one not yet held MUSIC_SHEET_NEW_SHARE of the time while any is left, else any. */
 export function sheetFind(/** @type {() => number} */ rolls = Math.random) {
-  const fresh = MUSIC_TUNES.filter((x) => !Object.hasOwn(box.tunes, x.key));
-  const pool = fresh.length && rolls() < MUSIC_SHEET_NEW_SHARE ? fresh : MUSIC_TUNES;
-  return pool[Math.min(pool.length - 1, Math.floor(rolls() * pool.length))].key;
+  return pickFound(MUSIC_TUNES, MUSIC_TUNES.filter((x) => !Object.hasOwn(box.tunes, x.key)), MUSIC_SHEET_NEW_SHARE, rolls).key;
 }
 export const MUSIC_SHEET_TEXT = Object.freeze({
   found: (/** @type {string} */ tune) => t('music.sheet.found', 'You found sheet music: {tune}.', { tune }),
@@ -192,24 +189,16 @@ export const MUSIC_SHEET_TEXT = Object.freeze({
 export function readSheet(/** @type {any} */ item, /** @type {any[]} */ list) {
   const key = sheetTuneOf(item);
   if (!key) return null;
-  if (!noteTuneHeard(key, today())) return { kind: 'text', text: MUSIC_SHEET_TEXT.known(tuneName(key)) };
-  const i = Array.isArray(list) ? list.indexOf(item) : -1;
-  if (i >= 0) list.splice(i, 1);
+  if (!noteTuneHeard(key, sheetReadDay())) return { kind: 'text', text: MUSIC_SHEET_TEXT.known(tuneName(key)) };
+  spendSheet(item, list);
   return { kind: 'text', text: MUSIC_SHEET_TEXT.learned(tuneName(key)) };
 }
-registerItemUseHandler(MUSIC_SHEET_TEMPLATE, (/** @type {any} */ item, /** @type {any[]} */ list) => readSheet(item, list));
+registerItemUseHandler(MUSIC_SHEET_TEMPLATE, (/** @type {any} */ item, /** @type {any[]} */ list) => readSheet(item, list) ?? readSongSheet(item, list));   // a song sheet is the same item, its message past the tunes
 
 /** A foe of my killing blow: a sheet into my pack, MUSIC_SHEET_CHANCE of the time, once a body. Answers the sheet or null. */
-const _rolled = new WeakSet();
-export function sheetForKill(/** @type {any} */ entity, /** @type {any} */ door = playerDoor(), /** @type {() => number} */ rolls = Math.random) {
-  if (!entity || typeof entity !== 'object' || _rolled.has(entity)) return null;
-  _rolled.add(entity);
-  const me = door?.player?.();
-  if (!me || rolls() >= MUSIC_SHEET_CHANCE) return null;
-  const sheet = mintSheet(sheetFind(rolls));
-  if (!sheet) return null;
-  addItem((me.items ??= []), sheet);
-  door.say?.(MUSIC_SHEET_TEXT.found(tuneName(/** @type {string} */ (sheetTuneOf(sheet)))));
-  return sheet;
-}
+export const sheetForKill = sheetDropper({
+  chance: MUSIC_SHEET_CHANCE,
+  mint: (_door, rolls) => mintSheet(sheetFind(rolls)),
+  found: (sheet) => MUSIC_SHEET_TEXT.found(tuneName(/** @type {string} */ (sheetTuneOf(sheet)))),
+});
 registerPlayerKillListener(MUSIC_BOX_VENDOR, (/** @type {any} */ entity) => { sheetForKill(entity); });

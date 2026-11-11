@@ -8,6 +8,7 @@
 // AND A SHIRT IN THE DYE ITS SEWER CHOSE. Then the hosts' wiring. bible/06-Systems/Professions-Arc.md 29.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -144,7 +145,7 @@ test('PROF7 DONE WHEN: a bear felled by the player\'s own blow, skinned online w
       assert.deepEqual(h.host.hoverName(`prof:${h.host.target.node.key}`), { title: 'Grizzly Bear', subs: ['Hunting 50'], actions: [{ id: 'hide', label: 'Skin the Grizzly Bear' }, { id: 'search', label: 'Search the Grizzly Bear' }] });
       assert.deepEqual([h.said.prompt.verb, h.said.prompt.rest], ['Choose', 'Skin the Grizzly Bear / Search the Grizzly Bear']);
       assert.equal(h.host.press(), true);
-      assert.deepEqual(h.host.handTool(), KNIFE_HAND, 'DFU\'s Dagger');
+      assert.deepEqual(h.host.handTool(), { ...KNIFE_HAND, state: 'Idle', frame: 0 }, 'the knife at rest till the cut begins, DFU\'s Dagger its stand-in');
       h.trace(bear);
       await answered(book);
       assert.equal(h.host.acting(), false);
@@ -200,7 +201,7 @@ test('PROF7 bodies: the player\'s own kill stamps a foe 4.4 skins - today\'s key
   stamps.clear();
   assert.equal(stamps.of(bear), null);
   assert.equal(bodyId((b) => { for (let i = 0; i < b.length; i++) b[i] = i * 40; }), '00285078a0c8');
-  assert.deepEqual({ ...KNIFE_HAND }, { group: 'Weapons', templateIndex: 113, material: 0 }, 'DFU\'s Dagger in the hand');
+  assert.deepEqual({ ...KNIFE_HAND }, { group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' }, 'the knife\'s own frames, DFU\'s Dagger till they are in');
   // the pool's bodies
   const st = createBodyStamps({ nowMs: () => 0, rand: (b) => b.fill(1) });
   const dead = { entity: { mobileType: MOBILE_TYPES.Spider }, dead: true, corpse: true, corpseMarker: { pos: [1, 0, 2] }, ai: { feet: [9, 9, 9] } };
@@ -342,9 +343,9 @@ test('PROF7 HUD: the trace\'s meter - the carcass\'s face, its dotted line, the 
 
 // ─── THE KNIFE AND THE ITEMS ─────────────────────────────────────────
 
-test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, DFU\'s Dagger\'s picture), shelved by a General Store or Pawn Shop online only; the hides, leathers and cloth are registered and withdraw as their templates, a part as DFU\'s own ingredient, the butchery as C&C\'s Raw Meat (a Butcher\'s spoiling half as fast) and a Slaughterfish\'s Raw Fish as a fish of the Basket\'s law', () => {
+test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, a picture of its own), shelved by a General Store or Pawn Shop online only; the hides, leathers and cloth are registered and withdraw as their templates, a part as DFU\'s own ingredient, the butchery as C&C\'s Raw Meat (a Butcher\'s spoiling half as fast) and a Slaughterfish\'s Raw Fish as a fish of the Basket\'s law', () => {
   const knife = templateByIndex(603);
-  assert.deepEqual([knife.name, knife.baseWeight, knife.hitPoints, knife.basePrice, knife.rarity, knife.worldTextureArchive, knife.worldTextureRecord, SKINNING_KNIFE_ROW.stackable], ['Skinning Knife', 0.5, 50, 100, 10, 207, 5, false]);
+  assert.deepEqual([knife.name, knife.baseWeight, knife.hitPoints, knife.basePrice, knife.rarity, knife.worldTextureArchive, knife.worldTextureRecord, SKINNING_KNIFE_ROW.stackable], ['Skinning Knife', 0.5, 50, 100, 10, ...Object.values(itemArtAddress(603)), false]);
   const where = globalThis.location;
   try {
     globalThis.location = { search: '' };
@@ -358,7 +359,7 @@ test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, DFU\'s 
   assert.deepEqual([657, 659, 662, 665, 666, 670].map((t) => [templateByIndex(t).name, templateByIndex(t).baseWeight, templateByIndex(t).basePrice]),
     [['Bear Hide', 1, 16], ['Spider Silk', 0.25, 32], ['Harpy Feathers', 0.25, 72], ['Cured Leather', 1, 24], ['Hardened Leather', 1, 108], ['Silk Bolt', 0.5, 72]]);
   const pic = inventoryItemImage(mintMaterialItem('hide:bear', false));
-  assert.deepEqual([pic.archive, pic.record], [254, 55], 'Nymph Hair\'s lock');
+  assert.deepEqual([pic.archive, pic.record], [...Object.values(itemArtAddress(657))], 'the Bear Hide\'s own picture');
   assert.deepEqual(['hide:bear', 'leather:hardened', 'cloth:wool'].map((k) => { const it = mintMaterialItem(k, false); return [it.group, it.templateIndex]; }), [['UselessItems2', 657], ['UselessItems2', 666], ['UselessItems2', 669]]);
   const tooth = mintMaterialItem('part:tooth', false);
   assert.deepEqual([tooth.group, tooth.templateIndex, materialLabel('part:tooth')], ['MiscellaneousIngredients1', 56, 'Big Tooth']);
@@ -384,9 +385,9 @@ test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the qual
   const skins = mintPiece({ recipe: 'skins-244:bear', quality: 1, seed: 0 }, PROV);
   assert.deepEqual([skins.group, skins.templateIndex, skins.name, isCraftedFurniture(skins)], ['Furniture', 244, 'Large Skins', true]);
   assert.equal(isCraftedFurniture(mintPiece({ recipe: 'tapestry-241:wool', quality: 4, seed: 0 }, PROV)), true);
-  const net = mintPiece({ recipe: 'fishingnet:linen', quality: 3, seed: 0 }, PROV);
+  const net = mintPiece({ recipe: 'fishingrod:linen', quality: 3, seed: 0 }, PROV);
   const knife = mintPiece({ recipe: 'knife:iron', quality: 0, seed: 0 }, PROV);
-  assert.deepEqual([net.templateIndex, net.maxCondition, knife.group, knife.templateIndex, knife.name, knife.maxCondition], [1603, TOOL_LIFE[3], 'UselessItems2', 603, 'Skinning Knife', TOOL_LIFE[0]]);
+  assert.deepEqual([net.templateIndex, net.maxCondition, knife.group, knife.templateIndex, knife.name, knife.maxCondition], [604, TOOL_LIFE[3], 'UselessItems2', 603, 'Skinning Knife', TOOL_LIFE[0]]);
   assert.match(LOOM_KEPT_TEXT, /last stitch/);
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): the service says it no more - kept, without its thirty, for one not yet redeployed
   assert.equal(accountRefusalText('prof-hunt-cap'), 'Your account has taken all the hides a day allows, across your characters.');
@@ -438,7 +439,7 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.deepEqual(LOOM_FAMILIES.map(([id]) => id), ['leather', 'clothing', 'furnishings', 'tools']);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'MensClothing').length, 41);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'WomensClothing').length, 35);
-  assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingnet:linen']);
+  assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingrod:linen']);
   // PLAIN-ODDS: a Leatherworker's leather says its step, and the plain stitch's line stands for anyone else's
   const loomTrack = tracks.get('outfitting');
   const ODDS_EVEN = 'Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (10) is above the recipe\'s (10). Press every stitch on the beat to raise the result one quality.';
