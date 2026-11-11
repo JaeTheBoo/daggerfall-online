@@ -31,6 +31,7 @@
 // the default rather than as a new one.
 import { getPref, setPref } from './uiPrefs.js';
 import { pageParam } from './pageQuery.js'; // PERF-URL: the page's query, parsed once a search
+import { frameMark } from './frameClock.js';
 
 export const SKINS = Object.freeze(['enhanced', 'classic']);
 export const DEFAULT_SKIN = 'enhanced';
@@ -58,6 +59,20 @@ let _overrideSearch = null,
  *  (OL1) until the online panels mounted on both skins; the skin is the
  *  player's UI Overhaul now (systems/online/onlineLane.js ONLINE_FORCED_PREFS). */
 export function uiSkin(search) {
+  // Within a frame the page's own answer stands (frameClock.js frameMark: one stamp a frame, none between frames): the
+  // skin is asked hundreds of times a frame, and each ask read the address and a pref.
+  const mark = search === undefined ? frameMark() : null;
+  if (mark !== null && mark === _frameMark) return _frameSkin;
+  const skin = skinNow(search);
+  if (mark !== null) {
+    _frameMark = mark;
+    _frameSkin = skin;
+  }
+  return skin;
+}
+let _frameMark = null,
+  _frameSkin = DEFAULT_SKIN;
+function skinNow(search) {
   const page = search === undefined ? (globalThis.location?.search ?? '') : search;
   if (typeof page !== 'string') return skinOverride(search) ?? clean(getPref('skin')) ?? DEFAULT_SKIN;
   if (page !== _overrideSearch) {
@@ -114,6 +129,7 @@ export const HOTBAR_STYLES = Object.freeze(['hotbar', 'diamond']);
  *  stored, which is NOT necessarily what uiSkin will report while a
  *  URL override is up - the caller that wants to know decides. */
 export function setUiSkin(skin) {
+  _frameMark = null; // the frame's answer is asked again
   if (!clean(skin)) return clean(getPref('skin')) ?? DEFAULT_SKIN;
   // SKIN-CARRY (2026-09-16, a report: "the classic toggle starts the
   // game in enhanced"): the choice's ONLY carrier across the reload
