@@ -463,10 +463,9 @@ export function readGsClaim(/** @type {any} */ frame) {
  * The server's `loot` frame as the client takes it: `l` the room's words about the containers it judges, each landed
  * as the room host's word is; `b` this player's own bonus lists (`[canon, g, pieces, h]`, `pieces` at the counts left
  * and `h` the signature the bonus was rolled with); `u` the ids of the pieces granted this player (`[claim, uid]`);
- * and `s` the containers' own lists as the server rolled them (`[canon, g, pieces, h]`), which this client shows.
- * A malformed word, list or id is left out and the rest stand, so one bad entry never stops a room's loot.
- * Null for a frame whose parts are not lists, or are too long.
- * @returns {{ l: any[], b: { k: string, g: number, pieces: any[], h: string | null }[], u: [string, string][], s: { k: string, g: number, pieces: any[], h: string }[] } | null}
+ * `s` the containers' own lists as the server rolled them (`[canon, g, pieces, h]`), which this client shows.
+ * A malformed word, list or id is left out and the rest stand. Null for a frame whose parts are not lists, or are too long.
+ * @returns {{ l: any[], b: GsLootRow[], u: [string, string][], s: (GsLootRow & { h: string })[] } | null}
  */
 export function readGsLoot(/** @type {any} */ frame) {
   if (!frame || !Array.isArray(frame.l) || frame.l.length > GS_LOOT_WORDS_MAX) return null;
@@ -490,7 +489,8 @@ export function readGsLoot(/** @type {any} */ frame) {
   return { l: words, b: bonus, u: ids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])), s: bases };
 }
 
-/** One bonus list of a `loot` frame, or one container's own list, or null for a malformed one. */
+/** One bonus list of a `loot` frame, or one container's own list, or null for a malformed one.
+ *  @typedef {{ k: string, g: number, pieces: any[], h: string | null }} GsLootRow */
 function bonusRowOf(/** @type {any} */ row) {
   if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4) || !lootKeyOk(row[0]) || !count(row[1])) return null;
   if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;

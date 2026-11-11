@@ -16,14 +16,15 @@ export const GS_BONUS_ASKS_MAX = 8;
 /**
  * @typedef {{ key: string, send: (frame: object) => boolean, served: boolean, uids: Map<string, string>, fresh: Set<string>,
  *   bonus: Map<string, { g: number, pieces: any[], h: string | null }>, asked: Map<string, { g: number, at: number, n: number }>,
- *   bases: Map<string, { g: number, h: string, items: any[], full: (number|null)[] }>,
- *   askDue: (canon: string, g: number, nowMs?: number) => boolean, askWent: (canon: string, g: number, nowMs?: number) => void }} GsLootLane
+ *   askDue: (canon: string, g: number, nowMs?: number) => boolean, askWent: (canon: string, g: number, nowMs?: number) => void }} GsLootLaneBare
  * `served` the server rolls this player a bonus (a seat with no realm character gets none); `asked` the generation
  * each container's bonus was last asked at, when, and how often then; `uids` the id of each granted claim's piece;
- * `fresh` the containers to compose again, since what they show changed off the room's words; `bases` each
- * container's list as the server rolled it at generation `g`: its pieces by place and their counts as rolled.
+ * `fresh` the containers to compose again, since what they show changed off the room's words.
  */
 let lane = /** @type {GsLootLane | null} */ (null);
+/** A container's list as the server rolled it at generation `g`: its pieces by place, and their counts as rolled.
+ *  @typedef {{ g: number, h: string, items: any[], full: (number|null)[] }} GsLootBase
+ *  The lane, with each container's list. @typedef {GsLootLaneBare & { bases: Map<string, GsLootBase> }} GsLootLane */
 
 /** The server judges the loot of dungeon `key`; `send` puts a frame on its socket and answers whether it went. */
 export function serveGsLoot(/** @type {string} */ key, /** @type {(frame: object) => boolean} */ send, served = true) {
