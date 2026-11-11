@@ -80,6 +80,6 @@ test('a build waits on its town\'s warm only a short while, and not at all where
 
 test('the build begins the warm as it makes the town\'s people and waits on it before it publishes', () => {
   const pb = readFileSync(new URL('../../src/scenes/pixelBuild.js', import.meta.url), 'utf8');
-  const made = pb.indexOf('population = livingWorldOn() ? new LivingTown(nav, {'), begun = pb.indexOf('made.livingWarm = warmLivingTown(livingTown, population.dayOf(skyMinutes()));'), waited = pb.indexOf('await made.livingWarm;'), published = pb.indexOf('swap.publish(px, py, key, made, {');
+  const made = pb.indexOf('population = livingWorldOn() ? new LivingTown(nav, {'), begun = pb.indexOf('made.livingWarm = warmLivingTown(livingTown, population.dayOf(population.o.clock()));'), waited = pb.indexOf('await made.livingWarm;'), published = pb.indexOf('swap.publish(px, py, key, made, {');
   assert.ok(made > 0 && begun > made && waited > begun && published > waited, 'made, begun, waited on, published - in that order');
 });

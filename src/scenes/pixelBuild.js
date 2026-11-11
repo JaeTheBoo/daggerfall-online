@@ -983,7 +983,7 @@ export function createPixelBuild(host) {
           },
         });
         // its roads' word begun a traveller a step, so its first tick finds the trips' book warm (livingWorld/livingWarm.js)
-        if (livingWorldOn() && population?.dayOf) made.livingWarm = warmLivingTown(livingTown, population.dayOf(skyMinutes()));
+        if (livingWorldOn() && population?.dayOf) made.livingWarm = warmLivingTown(livingTown, population.dayOf(population.o.clock()));   // the day by the town's own clock
       }
     }
 
