@@ -6,7 +6,7 @@
 import { setLocationTiles } from '../world/terrain/terrainTiles.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';
 import { LOCATION_TYPES } from '../formats/mapsFile.js';
-import { createBlockAhead, setBlockAhead } from './blockAhead.js';
+import { createBlockAhead } from './blockAhead.js';
 
 /** The location types a meet is read for: the Bay's towns. */
 export const MEET_TYPES = Object.freeze(
@@ -53,7 +53,10 @@ export function createTownMeets({ groundLocationAt, maps, blocks }) {
       }
     return out.length ? out : null;
   };
-  /** The towns' blocks readied before a build reads them (scenes/blockAhead.js); the stream's sweep asks this world's. */
+  /** The pixels the stream owes, nearest first, as its host says them (`owes`); none until it does.
+   *  @type {() => Array<{ px: number, py: number }>} */
+  let upcoming = () => [];
+  /** The towns' blocks readied before a build reads them (scenes/blockAhead.js). */
   const blockAhead = createBlockAhead({
     groundLocationAt,
     maps,
@@ -61,7 +64,14 @@ export function createTownMeets({ groundLocationAt, maps, blocks }) {
     meets: meetsTown,
     outlineAt,
     outlineKept: (x, y, loc) => kept.get(`${x},${y}`)?.loc === loc,
+    upcoming: () => upcoming(),
   });
-  setBlockAhead(blockAhead);
-  return { about, outlineAt, ahead: blockAhead.ahead };
+  return {
+    about,
+    outlineAt,
+    ahead: blockAhead.ahead,
+    owes: (/** @type {() => Array<{ px: number, py: number }>} */ fn) => {
+      upcoming = fn;
+    },
+  };
 }

@@ -292,11 +292,11 @@ export function createPixelBuild(host) {
     // collider, the single atomic built.set - stays on this thread.
     const seedTilemap = new Uint8Array(128 * 128); made.placeHold = pipeline;   // FIELD BUGS 2026-10-04d PLACE-LRU: BUILD-FAIL1's ledger carries the hold, so a build that throws lets it go (releaseFailedBuild)
     let locationRect = null;
+    await townMeets?.ahead?.(px, py, [groundLocation, dfLocation], () => breather.breathe());   // its towns' blocks made off this thread and read a breath apart, before the reads below take them in one task (scenes/blockAhead.js)
     // IC-GRAND's perf pass (bible/03-World/Arena-Provinces.md IC-GRAND): a family capital's slice's blocks read a breath
     // at a time - each taken from the city's worker or made, on the world-data door (world/capitalModels.js) - before
     // setLocationTiles reads its sixty-four in one task (1.1-1.8 s of one frame in the game, measured)
     if (capitalViewOf(dfLocation)) for (const name of dfLocation.exterior.exteriorData.blockNames) { blocks.getBlockByName(name); await breather.breathe(); }
-    await townMeets?.ahead?.(px, py, [groundLocation, dfLocation], () => breather.breathe());   // its towns' blocks made off this thread and read a breath apart, before the reads below take them in one task (scenes/blockAhead.js)
     if (groundLocation) locationRect = setLocationTiles(groundLocation, maps, blocks, seedTilemap);
     if (locationRect) locationRect.gateRoads = townGateRoads(groundLocation, maps, blocks);   // GATE-ROADS: its gates for the kernel to lay their roads (world/townGates.js)
     if (locationRect?.shape) locationRect.shapeWas = shapeBefore(locationRect.shape, (groundLocation.mapTableData?.mapId ?? 0) >>> 0);   // FB1028 YARDS Y2: the outline #1184 drew, its crops none (posted: its basis is not)

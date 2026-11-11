@@ -4,7 +4,7 @@
 // page for seconds. Here the pack files those reads would rebuild are asked of the packs' worker
 // (formats/worldData/packAheadClient.js), waited on off the frame, and each block is then read through the door a
 // breath apart; a neighbour's outline is kept as soon as its blocks are in. With no worker the reads are the page's
-// own, a breath apart. The stream's next pixels have their files asked ahead (`sweep`).
+// own, a breath apart. As a build begins, the stream's next pixels have their files asked ahead (`sweep`).
 import { blockFileOwed } from '../formats/worldData/worldDataReplacement.js';
 import { packAhead } from '../formats/worldData/packAheadClient.js';
 import { isWallCarrier } from '../world/townShape.js';
@@ -17,19 +17,10 @@ export const BLOCK_AHEAD_POLL_MS = 8;
 /** How many of the stream's next pixels have their files asked ahead. */
 export const BLOCK_AHEAD_PIXELS = 3;
 
-/** @type {any} */
-let _current = null;
-/** The world's block-ahead (the towns' host makes one a world), for the stream's sweep. @param {any} ahead */
-export function setBlockAhead(ahead) {
-  _current = ahead ?? null;
-}
-/** The stream's queue shown to the world's block-ahead, on the frame. @param {Array<{ px: number, py: number }>} queue */
-export const blockAheadSweep = (queue) => _current?.sweep(queue);
-
 /**
  * @param {{ groundLocationAt: (px: number, py: number) => any, maps: any, blocks: any, meets: (loc: any) => boolean,
  *   outlineAt: (px: number, py: number) => any, outlineKept: (px: number, py: number, loc: any) => boolean,
- *   client?: () => any, owed?: typeof blockFileOwed, bay?: (px: number, py: number) => boolean,
+ *   upcoming?: () => Array<{ px: number, py: number }>, client?: () => any, owed?: typeof blockFileOwed, bay?: (px: number, py: number) => boolean,
  *   sleep?: (ms: number) => Promise<any>, now?: () => number }} deps
  */
 export function createBlockAhead({
@@ -39,6 +30,7 @@ export function createBlockAhead({
   meets,
   outlineAt,
   outlineKept,
+  upcoming = () => [],
   client = packAhead,
   owed = blockFileOwed,
   bay = inBay,
@@ -97,12 +89,13 @@ export function createBlockAhead({
     return read;
   }
   /**
-   * Before a pixel's build reads its towns: each neighbour town's blocks made ready and its outline kept, then the
-   * build's own places' blocks. Answers how many blocks it read.
+   * Before a pixel's build reads its towns: the stream's next pixels' files asked ahead, each neighbour town's blocks
+   * made ready and its outline kept, then the build's own places' blocks. Answers how many blocks it read.
    * @param {number} px @param {number} py @param {any[]} places the build's own (its ground's, and what stands on it)
    * @param {() => Promise<any>} breathe
    */
   async function ahead(px, py, places, breathe) {
+    sweep(upcoming().filter((p) => p.px !== px || p.py !== py));
     let read = 0;
     for (const t of townsAbout(px, py)) {
       read += await warm(t.loc, breathe);
@@ -118,9 +111,9 @@ export function createBlockAhead({
   }
   let sweptAt = '';
   /**
-   * On the frame: the files the stream's next pixels' builds would rebuild, asked of the worker in the queue's order.
-   * Looked at again only when the queue's head or what the worker holds has moved.
-   * @param {Array<{ px: number, py: number }>} queue
+   * The files the stream's next pixels' builds would rebuild, asked of the worker in the pixels' order. Looked at
+   * again only when the list's head or what the worker holds has moved.
+   * @param {Array<{ px: number, py: number }>} queue the pixels the stream owes, nearest first
    */
   function sweep(queue) {
     const c = client();

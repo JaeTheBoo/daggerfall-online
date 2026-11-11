@@ -4,13 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createBlockAhead, setBlockAhead, blockAheadSweep, BLOCK_AHEAD_WAIT_MS, BLOCK_AHEAD_POLL_MS, BLOCK_AHEAD_PIXELS } from '../../src/scenes/blockAhead.js';
+import { createBlockAhead, BLOCK_AHEAD_WAIT_MS, BLOCK_AHEAD_POLL_MS, BLOCK_AHEAD_PIXELS } from '../../src/scenes/blockAhead.js';
 import { createTownMeets, meetsTown } from '../../src/scenes/townMeetsHost.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 
 const town = (id, w, h, names, type = LOCATION_TYPES.TownCity) => ({ id, regionIndex: 17, locationIndex: id, mapTableData: { locationType: type }, exterior: { exteriorData: { width: w, height: h, blockNames: names } } });
 /** A stage: towns by pixel, a door that owes every block named `P*` until it is read, a worker the test drives. */
-function stage({ worker = true } = {}) {
+function stage({ worker = true, upcoming = () => [] } = {}) {
   const towns = new Map(), cached = new Set(), log = [], kept = new Set(), held = new Set(), needs = [], wants = [];
   let t = 0, breaths = 0, alive = worker, taken = 0;
   const client = { get alive() { return alive; }, has: (v, f) => held.has(`${v}|${f}`), need: (files) => needs.push(files.map((f) => f[1])), want: (files) => wants.push(files.map((f) => f[1])), get held() { return held.size; }, get taken() { return taken; } };
@@ -28,6 +28,7 @@ function stage({ worker = true } = {}) {
     client: () => (worker ? client : null),
     owed: (name) => (name.startsWith('P') && !cached.has(name) ? { vendor: 'v', file: `${name}.json` } : null),
     bay: (x, y) => x >= 0 && y >= 0,
+    upcoming,
     sleep: async (ms) => { t += ms; stageHooks.onSleep?.(t); },
     now: () => t,
   });
@@ -123,16 +124,19 @@ test('the sweep asks ahead the files of the stream\'s next pixels in the queue\'
   assert.deepEqual(s.wants.at(-1), ['PZ.json', 'PA.json', 'PN.json'], 'the head moved: 4,5 is among the three now, its neighbour 5,5\'s town with it');
   s.a.sweep([]);
   assert.equal(s.wants.length, 3);
-  // the world's one, for the stream's sweep
-  setBlockAhead(s.a);
-  s.cached.add('PZ');
-  blockAheadSweep([{ px: 9, py: 9 }]);
-  assert.deepEqual(s.wants.at(-1), []);
-  setBlockAhead(null);
-  assert.equal(blockAheadSweep(queue), undefined);
 });
 
-test('the towns\' host makes the world\'s block-ahead over its own outlines, and the build and the stream are wired to it', async () => {
+test('as a build begins, the files of the pixels the stream owes after it are asked ahead - never its own', async () => {
+  const s = stage({ upcoming: () => [{ px: 5, py: 5 }, { px: 9, py: 9 }] });
+  const own = town(1, 1, 1, ['PA']);
+  s.towns.set('5,5', own); s.towns.set('9,9', town(3, 1, 1, ['PZ']));
+  s.hooks.onSleep = () => { s.held.add('v|PA.json'); };
+  await s.a.ahead(5, 5, [own], s.breathe);
+  assert.deepEqual(s.wants, [['PZ.json']], 'the next pixel, asked before the wait');
+  assert.deepEqual(s.needs, [['PA.json']]);
+});
+
+test('the towns\' host makes its block-ahead over its own outlines, and the build and the stream\'s owed pixels are wired to it', async () => {
   // a town the outline's own read can stand: one block with a house on its automap
   const auto = new Uint8Array(64 * 64);
   for (let r = 20; r < 44; r++) for (let c = 12; c < 30; c++) auto[r * 64 + c] = 5;
@@ -150,7 +154,8 @@ test('the towns\' host makes the world\'s block-ahead over its own outlines, and
   await meets.ahead(5, 5, [null], async () => {});
   assert.equal(reads.length, n, 'a kept outline is not read again');
   const build = readFileSync(new URL('../../src/scenes/pixelBuild.js', import.meta.url), 'utf8');
-  assert.match(build, /await townMeets\?\.ahead\?\.\(px, py, \[groundLocation, dfLocation\], \(\) => breather\.breathe\(\)\);[^\n]*\n    if \(groundLocation\) locationRect = setLocationTiles\(/, 'the build readies its towns\' blocks before it reads them');
-  const sweeps = readFileSync(new URL('../../src/scenes/tamrielSweepsHost.js', import.meta.url), 'utf8');
-  assert.match(sweeps, /capitalPrebuild\.sweep\(\);[^\n]*\n    blockAheadSweep\(host\.queue\);/, 'the stream\'s queue is shown to it on the frame');
+  const awaitAt = build.indexOf('await townMeets?.ahead?.(px, py, [groundLocation, dfLocation], () => breather.breathe());'), readAt = build.indexOf('if (groundLocation) locationRect = setLocationTiles(');
+  assert.ok(awaitAt > 0 && readAt > awaitAt && readAt - awaitAt < 1200, 'the build readies the blocks of its towns just before it reads them');
+  const frame = readFileSync(new URL('../../src/scenes/groundFrameHost.js', import.meta.url), 'utf8');
+  assert.ok(frame.includes('townMeets.owes(() => [...host.state.loaded.values()].filter((p) => !built.has(`${p.px},${p.py}`)).sort(nearestFirstFrom(host.state.current)));'), 'the pixels the stream owes are handed to it, nearest first');
 });

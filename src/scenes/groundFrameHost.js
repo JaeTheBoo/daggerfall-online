@@ -28,6 +28,7 @@ import { shapeBefore } from '../world/terrain/townBlendBefore.js';   // FB1028 T
 import { setLocationTiles } from '../world/terrain/terrainTiles.js';
 import { inWorldGrid } from '../world/worldWide/worldGrid.js';   // BAY-LEFT-GROUND: the lift on the world's grid
 import { inBay } from '../world/tamriel/tamrielFrame.js';
+import { nearestFirstFrom } from '../world/streamingWorld.js';
 
 /** The map pixel under a scene point of the stream's frame (`state`: its origin and its compensation). */
 export function framePixelAt(state, x, z) {
@@ -123,6 +124,7 @@ export function createGroundFrame(host) {
   } = host;
   /** ACROSS-EDGE: the towns a pixel's ground meets, over the place its build stands - the frame's and (handed on) the build's */
   const townMeets = createTownMeets({ groundLocationAt: _liftLocationAt, maps, blocks });
+  townMeets.owes(() => [...host.state.loaded.values()].filter((p) => !built.has(`${p.px},${p.py}`)).sort(nearestFirstFrom(host.state.current)));   // the pixels the stream owes, nearest first: their towns' blocks asked ahead (scenes/blockAhead.js)
   /** LANDFORM1: how far the landforms move DFU's ground at a scene point, in world units (world/landforms.js
    *  landformLift - the kernel's own shaped ground less DFU's over the network this thread holds, the cuts with the
    *  lift (AUDIT LANDFORMS B2), over the location rect of the pixel's build, so a town's levelled ground is exact).
