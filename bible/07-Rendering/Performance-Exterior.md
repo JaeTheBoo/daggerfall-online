@@ -70,6 +70,12 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - The air pass's emitter programs send a uniform only when it differs from what the program holds
   (`src/render/airPass.js` `heldMoved`). The identity view and the sampler units go up once in a program's life; the
   view-projection, the depth's terms and a flat record's wind go up when they change.
+- A frame that draws plain ground and the carved sea's clipped ground swaps the ground program twice. A set keeps each
+  ground program's table the first time it is installed. A later swap points the ground's own fields at the kept table
+  and sends the ground's frame block again (`src/render/renderer.js` `_terrainKept`); no other program's table or block
+  is touched (`test/render/keptswap.test.js`).
+- The carved sea's floors send a floor's colours, texture strength and ambient lift only where they differ from the
+  floor before it in the pass (`src/render/deepWatersRender.js` `drawFloors`).
 - A sky told to hide its clouds skips computing them (the dome's deck at cover 0, Dynamic Skies' sheets under the
   volumetric clouds); the resolve skips images that were not drawn (`src/render/airPass.js`).
 

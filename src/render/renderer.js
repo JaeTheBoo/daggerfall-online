@@ -1182,6 +1182,11 @@ export function terrainClipFs(fs) {
 
 const ZERO_CONTACT = new Float32Array(4);   // EL8: the contact params with the air off
 const ZERO_TINT = new Float32Array(3);   // MID-RING: no pixel easing in
+/** The fields that are the ground program's own: the program, its uniforms' places, its fog's. A swap between the
+ *  plain program and the clip one moves these and the ground's row of the two shared tables (Renderer._terrainKept). */
+export const TERRAIN_OWN = ['terrainProgram', 'tUProj', 'tUView', 'tUModel', 'tUTileArr', 'tUTilemap', 'tUTileSize', 'tUWaterBed', 'tUBedMask', 'tURoadEdge',
+  'tUGroundEdge', 'tEco', 'tSnow', 'tULightDir', 'tUAmbient', 'tUSunScale', 'tUSunColor', 'tUMoonDir', 'tUMoonScale', 'tUMoonColor', 'tUPointCount',
+  'tUPointLights', 'tUPointColors', 'tUIndirect', 'tUIndirectColor', 'tUFadeTint', '_terrainFog'];
 const DRY = new Float32Array(4);   // a draw that is no world's
 /** BLOOD1b: a billboard quad's four corners, ONE copy. `createBillboardBatch`
  *  bakes them and `moveBillboardBatch` rewrites them, and the two disagreeing
@@ -8196,9 +8201,32 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  asks GL nothing - LA-COST7). The streaming host draws its patched pixels
    *  after the rest, so a frame swaps twice at most. */
   _terrainVariant(clip) {
+    if (this._terrainKept(clip)) return;
     if (clip) this._ensureTerrainClip();
     this._terrainClip = clip;
     this._installWorldSet(this._worldSet);
+    this._terrainKeep();
+  }
+
+  /** The ground's other program in where this set has had it in before: the ground's own fields point at the table
+   *  kept then, and what the last program was told is forgotten - the frame's block, the tile size, the deck's pair,
+   *  the border and the snow go up again for this one. No other program is touched (its uniforms are its own) and no
+   *  texture unit moves, so a frame that draws both grounds pays for two ground blocks and nothing else. False where
+   *  the set has not kept this variant yet: the whole install runs, once. */
+  _terrainKept(clip) {
+    const kept = this._worldSet.terrainKept?.[+clip];
+    if (!kept || this.keptSwap === false) return false;   // (a measuring page's off arm: renderer.keptSwap = false)
+    this._terrainClip = clip;
+    for (let i = 0; i < TERRAIN_OWN.length; i++) this[TERRAIN_OWN[i]] = kept.own[i];
+    this._csLoc.terrain = kept.cs; this._el.terrain = kept.el;
+    this._tFrameStamp = -1; this._tTileSize = null; this._csUploaded.terrain = -1; this._tFade = -1;
+    this._tEcoOn = null; this._tSnowOn = null; this._tSnowArr.fill(-1);
+    return true;
+  }
+  /** The installed ground program's table kept with its set, for the next swap to it. */
+  _terrainKeep() {
+    const own = TERRAIN_OWN.map((n) => this[n]);
+    (this._worldSet.terrainKept ??= [null, null])[+this._terrainClip] = { own, cs: this._csLoc.terrain, el: this._el.terrain };
   }
 
   /** Draw one terrain surface with its tilemap + tile array. FAR-CLIP1:

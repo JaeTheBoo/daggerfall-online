@@ -414,6 +414,10 @@ export const DEEP_WATERS_PROGRAMS = /** @type {ReadonlyArray<readonly [string, s
   [SKY_FOG_VS, SKY_FOG_FS], [DECOR_VS, DECOR_FS], [SKY_FOG_VS, UNDER_LOOK_FS],
 ]));
 
+const same3 = (a, b) => a === b || (a[0] === b[0] && a[1] === b[1] && a[2] === b[2]);
+/** Two seafloor palettes of the same four colours (a climate's palette is made anew for every pixel that wears it). */
+export const samePalette = (a, b) => a === b || (!!a && !!b && same3(a.sand, b.sand) && same3(a.mid, b.mid) && same3(a.deep, b.deep) && same3(a.swamp, b.swamp));
+
 /** The pass: one per renderer, built on first use. */
 export class DeepWatersRenderer {
   constructor(renderer) {
@@ -572,18 +576,23 @@ export class DeepWatersRenderer {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);   // Cull Off
-    let lastTex;
+    // a floor's look is its climate's, and a frame's floors are a few climates': each of the look's uniforms goes up
+    // when it differs from what the floor before sent, so the program holds at every draw what it always held
+    let lastTex, lastPal = null, lastStrength = NaN, lastBoost = NaN;
     for (const it of list) {
       const part = it.h?.floor;
       if (!part) continue;
-      const m = it.material;
+      const m = it.material, strength = m.texture ? m.strength : 0;
       if (m.texture !== lastTex) { gl.bindTexture(gl.TEXTURE_2D, m.texture ?? null); lastTex = m.texture; }
-      gl.uniform1f(u.uTextureStrength, m.texture ? m.strength : 0);
-      gl.uniform3fv(u.uSandColor, m.palette.sand);
-      gl.uniform3fv(u.uMidColor, m.palette.mid);
-      gl.uniform3fv(u.uDeepColor, m.palette.deep);
-      gl.uniform3fv(u.uSwampColor, m.palette.swamp);
-      gl.uniform1f(u.uAmbientBoost, m.ambientBoost);
+      if (strength !== lastStrength) { gl.uniform1f(u.uTextureStrength, strength); lastStrength = strength; }
+      if (!samePalette(m.palette, lastPal)) {
+        gl.uniform3fv(u.uSandColor, m.palette.sand);
+        gl.uniform3fv(u.uMidColor, m.palette.mid);
+        gl.uniform3fv(u.uDeepColor, m.palette.deep);
+        gl.uniform3fv(u.uSwampColor, m.palette.swamp);
+        lastPal = m.palette;
+      }
+      if (m.ambientBoost !== lastBoost) { gl.uniform1f(u.uAmbientBoost, m.ambientBoost); lastBoost = m.ambientBoost; }
       gl.uniformMatrix4fv(u.uModel, false, it.model);
       gl.uniform3fv(u.uPixelOrigin, it.origin);
       gl.bindVertexArray(part.vao);
