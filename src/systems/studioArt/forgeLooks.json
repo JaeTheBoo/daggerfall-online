@@ -10903,6 +10903,76 @@
       ]
      }
     },
+    "pistolet": {
+     "chop": {
+      "cell": [
+       98,
+       139
+      ],
+      "frames": 6,
+      "root": [
+       57,
+       135
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       96,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       54,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       108,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       63,
+       109
+      ]
+     }
+    },
+    "pistolet_gilded": {
+     "chop": {
+      "cell": [
+       98,
+       139
+      ],
+      "frames": 6,
+      "root": [
+       57,
+       135
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       96,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       54,
+       109
+      ]
+     },
+     "thrust": {
+      "cell": [
+       108,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       63,
+       109
+      ]
+     }
+    },
     "priest_robes_drape": {
      "beg": {
       "cell": [
@@ -11655,6 +11725,54 @@
       "root": [
        69,
        116
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       119
+      ]
+     }
+    },
+    "sheath_thunderlock": {
+     "idle": {
+      "cell": [
+       139,
+       120
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       119
+      ]
+     }
+    },
+    "sheath_thunderlock_gilded": {
+     "idle": {
+      "cell": [
+       139,
+       120
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       117
       ]
      },
      "walk": {
@@ -12592,6 +12710,98 @@
       "root": [
        83,
        153
+      ]
+     }
+    },
+    "thunderlock": {
+     "chop": {
+      "cell": [
+       121,
+       165
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       161
+      ]
+     },
+     "parry": {
+      "cell": [
+       104,
+       112
+      ],
+      "frames": 3,
+      "root": [
+       54,
+       108
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       146,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       117
+      ]
+     },
+     "thrust": {
+      "cell": [
+       134,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       89,
+       109
+      ]
+     }
+    },
+    "thunderlock_gilded": {
+     "chop": {
+      "cell": [
+       121,
+       165
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       161
+      ]
+     },
+     "parry": {
+      "cell": [
+       104,
+       112
+      ],
+      "frames": 3,
+      "root": [
+       54,
+       108
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       146,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       117
+      ]
+     },
+     "thrust": {
+      "cell": [
+       134,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       89,
+       109
       ]
      }
     },
@@ -15887,6 +16097,30 @@
      "idle",
      "bow"
     ],
+    "pistolet": [
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
+    ],
+    "pistolet_gilded": [
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
+    ],
     "plain_robes": [
      "walk",
      "attack_axe",
@@ -16165,6 +16399,16 @@
      "attack_sword",
      "idle"
     ],
+    "scabbard_pistolet": [
+     "walk",
+     "idle"
+    ],
+    "scabbard_pistolet_l": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle"
+    ],
     "scabbard_sword": [
      "walk",
      "attack_sword",
@@ -16310,6 +16554,26 @@
      "walk",
      "idle"
     ],
+    "sheath_pistolet": [
+     "walk",
+     "idle"
+    ],
+    "sheath_pistolet_gilded": [
+     "walk",
+     "idle"
+    ],
+    "sheath_pistolet_gilded_l": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle"
+    ],
+    "sheath_pistolet_l": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle"
+    ],
     "sheath_staff_adamantium": [
      "walk",
      "idle"
@@ -16351,6 +16615,14 @@
      "idle"
     ],
     "sheath_sword": [
+     "walk",
+     "idle"
+    ],
+    "sheath_thunderlock": [
+     "walk",
+     "idle"
+    ],
+    "sheath_thunderlock_gilded": [
      "walk",
      "idle"
     ],
@@ -16940,6 +17212,30 @@
     ],
     "tambourine": [
      "play_tambourine"
+    ],
+    "thunderlock": [
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
+    ],
+    "thunderlock_gilded": [
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h"
     ],
     "tights": [
      "walk",
@@ -36942,6 +37238,8 @@
   "scabbard_dagger_silver_l": 0.066,
   "scabbard_dagger_steel": 0.066,
   "scabbard_greatsword": 0.066,
+  "scabbard_pistolet": 0.066,
+  "scabbard_pistolet_l": 0.066,
   "scabbard_sword": 0.066,
   "sheath_axe": 0.066,
   "sheath_bow_long_adamantium": 0.066,
@@ -36978,6 +37276,10 @@
   "sheath_dagger_silver_l": 0.066,
   "sheath_dagger_steel": 0.066,
   "sheath_greatsword": 0.066,
+  "sheath_pistolet": 0.066,
+  "sheath_pistolet_gilded": 0.066,
+  "sheath_pistolet_gilded_l": 0.066,
+  "sheath_pistolet_l": 0.066,
   "sheath_staff_adamantium": 0.066,
   "sheath_staff_daedric": 0.066,
   "sheath_staff_dwarven": 0.066,
@@ -36989,6 +37291,8 @@
   "sheath_staff_silver": 0.066,
   "sheath_staff_steel": 0.066,
   "sheath_sword": 0.066,
+  "sheath_thunderlock": 0.066,
+  "sheath_thunderlock_gilded": 0.066,
   "shirt_long_deep": 0.0045,
   "shirt_long_long_hem": 0.0045,
   "shirt_long_round": 0.0045,
@@ -37937,6 +38241,8 @@
   "scabbard_dagger_silver_l": 0.2,
   "scabbard_dagger_steel": 0.2,
   "scabbard_greatsword": 0.2,
+  "scabbard_pistolet": 0.2,
+  "scabbard_pistolet_l": 0.2,
   "scabbard_sword": 0.2,
   "sheath_axe": 0.2,
   "sheath_bow_long_adamantium": 0.2,
@@ -37973,6 +38279,10 @@
   "sheath_dagger_silver_l": 0.2,
   "sheath_dagger_steel": 0.2,
   "sheath_greatsword": 0.2,
+  "sheath_pistolet": 0.2,
+  "sheath_pistolet_gilded": 0.2,
+  "sheath_pistolet_gilded_l": 0.2,
+  "sheath_pistolet_l": 0.2,
   "sheath_staff_adamantium": 0.2,
   "sheath_staff_daedric": 0.2,
   "sheath_staff_dwarven": 0.2,
@@ -37983,6 +38293,8 @@
   "sheath_staff_orcish": 0.2,
   "sheath_staff_silver": 0.2,
   "sheath_staff_steel": 0.2,
-  "sheath_sword": 0.2
+  "sheath_sword": 0.2,
+  "sheath_thunderlock": 0.2,
+  "sheath_thunderlock_gilded": 0.2
  }
 }
