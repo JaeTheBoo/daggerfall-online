@@ -131,17 +131,27 @@ test('a cell\'s ball holds every lit row\'s end tiles, and counts the lit rows a
   const pass = stage(true);
   // a row of three tiles along x, a row of one beside its first tile, and a dark row high above: the first row's LAST tile is the farthest
   const cent = new Float32Array([0, 0, 0, 3, 0, 0, 9, 0, 0, -5, 5, -2, 1, 30, 1, 2, 31, 1]);
-  const t = { cent, rows: [{ js: [0, 1, 2], lit: true }, { js: [3], lit: true }, { js: [4, 5], lit: false }] };
-  const rb = pass._rowBall(t);
+  const dark = { cent, rows: [{ js: [4, 5], lit: false }] };
+  const t = { cent, rows: [{ js: [0, 1, 2], lit: true }, dark.rows[0], { js: [3], lit: true }] };
+  // the second cell of a placement's three: its ball is made in its own five of the placement's array
+  const p = { tiles: [null, t, dark], rb: new Float64Array(15).fill(NaN) };
+  const at = pass._rowBall(p, 1, t), rb = p.rb.subarray(at, at + 5);
+  assert.equal(at, 5);
   assert.equal(rb[4], 2, 'two lit rows');
+  assert.deepEqual([t.lit, Array.from(t.ab)], [[t.rows[0], t.rows[2]], [0, 6, 9, 9]], 'the lit rows side by side, each by its first and last tile');
   for (const j of [0, 2, 3]) {
     const d = Math.hypot(cent[3 * j] - rb[0], cent[3 * j + 1] - rb[1], cent[3 * j + 2] - rb[2]);
     assert.ok(d <= rb[3] + 1e-9, `tile ${j} is inside (${d.toFixed(3)} of ${rb[3].toFixed(3)})`);
   }
   assert.ok(Math.abs(Math.hypot(cent[6] - rb[0], cent[7] - rb[1], cent[8] - rb[2]) - rb[3]) < 1e-9, 'and it is no larger than its farthest end (a last tile here)');
   assert.ok(Math.hypot(cent[12] - rb[0], cent[13] - rb[1], cent[14] - rb[2]) > rb[3], 'a dark row is not in it');
-  assert.equal(pass._rowBall(t), rb, 'kept with the cell');
-  assert.equal(pass._rowBall({ cent, rows: [{ js: [4, 5], lit: false }] })[4], 0, 'a cell of dark rows has none');
+  const was = Array.from(rb);
+  t.cent = new Float32Array(18);   // (a cell's centres do not change under a ball; this shows the ball is not made twice)
+  assert.equal(pass._rowBall(p, 1, t), 5);
+  assert.deepEqual(Array.from(rb), was, 'kept until the origin moves');
+  assert.ok(Number.isNaN(p.rb[0]) && Number.isNaN(p.rb[10]), 'no other cell is made by it');
+  pass._rowBall(p, 2, dark);
+  assert.deepEqual(Array.from(p.rb.subarray(10)), [0, 0, 0, 0, 0], 'a cell of dark rows has none');
 });
 
 test('after the origin moves the cells\' balls are made again: the frames stay the same', () => {

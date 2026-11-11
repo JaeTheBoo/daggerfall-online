@@ -67,7 +67,12 @@ footprint.
 - The far block holds the nearest 127 rows (`WL_FAR_MAX`), so a frame measures only the rows that can be among them.
   A cell's lit rows stand inside one ball (`_rowBall`). Once 128 rows are sure to stand by some distance, a cell whose
   near edge is past it has its rows counted and not measured (`_rowsIn`). The frame is the same with the bound and
-  without it (`test/render/rowbound.test.js`).
+  without it (`test/render/rowbound.test.js`). A cell keeps its lit rows side by side (`_litRows`), so a frame that
+  measures them reads the cell's own arrays.
+- A lamp's near record is its tile's: the glass, the lamp behind it and the box of its reach. It is kept with the
+  tile's cell and written again as it stood; the frame gives only the colour and the mask's layer (`_keepLight`,
+  `_keptLight`). A tile with no glass on its share is remembered as one. A dropped mask or a moved origin lets the
+  kept records go (`test/render/keptlamp.test.js`).
 - By day on the street there is no lamp, so nothing is built. Indoors the sun map is drawn only while glass faces the
   sun or moon.
 

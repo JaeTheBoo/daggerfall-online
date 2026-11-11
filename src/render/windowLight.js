@@ -761,6 +761,8 @@ const WL_FAR_KEY = 16384,
 /** The room a cell's ball is given against a row's own measure (metres): far over a double's rounding, and over a
  *  far row's key step, so a row past a bound by this much sorts after every row inside it. */
 const WL_ROW_SLACK = 1e-3;
+/** A kept lamp record's floats: the light's block (WL_VEC4 vec4s), then its box. */
+const WL_KEEP = WL_VEC4 * 4 + LC_BOX;
 
 /** LIGHT-REACH: A CELL'S ROWS (the far tier's lights) - its wall tiles grouped by the picture's mapping on one plane (the
  *  line tile 0 of a storey stands on, the spans, the normal), their storey and their share of v; each group's
@@ -895,8 +897,11 @@ export class WindowLightPass {
     this._rowCells = []; // the frame's built cells whose rows the far tier may take: { s, sub, t, ci, mask }, reused
     this._rowCellN = 0;
     this._rowLo = new Float64Array(256); // each such cell's nearest possible row
+    this._rowHi = new Float64Array(256); // and its farthest
     this._rowBins = new Int32Array(WL_FAR_GATHER + 1); // rows sure to stand by each whole metre
     this.rowBound = true; // false: every cell's rows are measured (a measuring page's off arm, a test's oracle)
+    this.keepNear = true; // false: every lamp's record is made each frame (the same)
+    this._keptL = {}; // _lampLight's word for a tile whose record is kept
     this._fd = new Float32Array(WL_FAR_MAX); // each written row's nearest tile, for the far cut on an overflow
     this._farKeys = new Float64Array(1024); // AUDIT LIGHT-REACH W5: the gathered rows' sort keys (nearest tile, then index)
     this._fitCut = { street: Infinity, inside: Infinity, far: Infinity }; // AUDIT LIGHT-REACH W1: each band's cut at its last overflow
@@ -915,7 +920,18 @@ export class WindowLightPass {
     this._lt = lightRec(); // the light being written, and a curtained window's whole glass
     this._whole = lightRec();
     this._v = [0, 0, 0];
-    this.stats = { lights: 0, candidates: 0, cells: 0, walked: 0, built: 0, dropped: 0, far: 0, rows: 0, passed: 0 }; // walked: the tiles a gather measured; built: their world data made; dropped: past the list; far: rows lit; rows: rows gathered; passed: cells whose rows were counted, not measured
+    this.stats = {
+      lights: 0,
+      candidates: 0,
+      cells: 0,
+      walked: 0,
+      built: 0,
+      dropped: 0,
+      far: 0,
+      rows: 0,
+      passed: 0,
+      kept: 0,
+    }; // walked: the tiles a gather measured; built: their world data made; dropped: past the list; far: rows lit; rows: rows gathered; passed: cells whose rows were counted, not measured; kept: lamp records written as kept
     this.tex = null;
     this.ubo = null;
     this.farUbo = null;
@@ -1111,8 +1127,9 @@ export class WindowLightPass {
                       t.cent[i + 2] += offset[2];
                     }
                     for (const r of t.rows) r.mask = null; // LIGHT-REACH: a row's record is in the world - made again
-                    t.rb = null; // and the rows' ball
+                    if (t.nlOk) t.nlOk.fill(0); // and a tile's kept lamp record
                   }
+                p.rb.fill(NaN); // the cells' balls of rows are in the world too
               }
         }
   }
@@ -1172,6 +1189,7 @@ export class WindowLightPass {
     this._pendN = 0;
     this._farUsed = 0;
     this._rowCellN = 0;
+    this.stats.kept = 0;
     this.stats.walked = 0;
     this.stats.built = 0;
     let gathered = 0;
@@ -1236,8 +1254,12 @@ export class WindowLightPass {
           ? this._lampLight(c, lampC, fade)
           : this._sunLight(c, sunDir ?? moonDir, keyGain, glowGain, keyC, skyC, shadows, fade);
       if (!l) continue;
-      writeWindowLight(this.data, w, l);
-      windowLightBox(l, l.beam, this.boxes, w * LC_BOX);
+      if (l === this._keptL) this._keptLight(c, lampC, fade, w);
+      else {
+        writeWindowLight(this.data, w, l);
+        windowLightBox(l, l.beam, this.boxes, w * LC_BOX);
+        if (kind === 'street' && this.keepNear) this._keepLight(c, w);
+      }
       this._ld[w] = c.d;
       this._lf[w] = fade;
       w++;
@@ -1408,10 +1430,11 @@ export class WindowLightPass {
       d = len3(b[i] - eye[0], b[i + 1] - eye[1], b[i + 2] - eye[2]) - b[i + 3];
     const n = d > WL_GATHER ? 0 : this._gatherCell(s, sub, p.tiles[ci], ci, mask, kind, eye, cand);
     if (kind === 'street') {
-      const c = (this._rowCells[this._rowCellN] ??= { s: null, sub: null, t: null, ci: 0, mask: null });
+      const c = (this._rowCells[this._rowCellN] ??= { s: null, sub: null, p: null, t: null, ci: 0, mask: null });
       this._rowCellN++;
       c.s = s;
       c.sub = sub;
+      c.p = p;
       c.t = p.tiles[ci];
       c.ci = ci;
       c.mask = mask;
@@ -1419,38 +1442,54 @@ export class WindowLightPass {
     return n;
   }
 
-  /** A built cell's lit rows as one ball [x, y, z, radius, rows]: every lit row's end tiles are inside it, so no row
-   *  of the cell is nearer the eye than the ball, or farther. Made when first asked, and again after the origin moves. */
-  _rowBall(t) {
-    if (t.rb) return t.rb;
+  /** A built cell's lit rows side by side, made once: `lit` the rows, `ab` each one's first and last tile in the
+   *  cell's centres. A frame that measures the rows reads the cell's own arrays, and a row only to pool it: a row an
+   *  object of its own was a cache miss a row a frame. */
+  _litRows(t) {
+    const lit = [],
+      ends = [];
+    for (const row of t.rows) {
+      if (!row.lit) continue;
+      const a = row.js[0] * 3,
+        b = row.js[row.js.length - 1] * 3;
+      lit.push(row);
+      ends.push(a, b);
+    }
+    t.lit = lit;
+    return (t.ab = Int32Array.from(ends));
+  }
+
+  /** A built cell's lit rows as one ball, five numbers at the answer in `p.rb` (x, y, z, radius, rows): every lit
+   *  row's end tiles are inside it, so no row of the cell is nearer the eye than the ball, or farther. Made when first
+   *  asked, and again after the origin moves. */
+  _rowBall(p, ci, t) {
+    const rb = p.rb,
+      at = 5 * ci;
+    if (rb[at] === rb[at]) return at;
     const P = t.cent,
-      rb = (t.rb = new Float64Array(5));
-    for (const row of t.rows) {
-      if (row.lit) {
-        const a = row.js[0] * 3,
-          b = row.js[row.js.length - 1] * 3;
-        rb[0] += P[a] + P[b];
-        rb[1] += P[a + 1] + P[b + 1];
-        rb[2] += P[a + 2] + P[b + 2];
-        rb[4]++;
-      }
+      ab = t.ab ?? this._litRows(t),
+      n = ab.length;
+    let x = 0,
+      y = 0,
+      z = 0,
+      r = 0;
+    for (let i = 0; i < n; i++) {
+      x += P[ab[i]];
+      y += P[ab[i] + 1];
+      z += P[ab[i] + 2];
     }
-    if (!rb[4]) return rb;
-    rb[0] /= 2 * rb[4];
-    rb[1] /= 2 * rb[4];
-    rb[2] /= 2 * rb[4];
-    for (const row of t.rows) {
-      if (row.lit) {
-        const a = row.js[0] * 3,
-          b = row.js[row.js.length - 1] * 3;
-        rb[3] = Math.max(
-          rb[3],
-          len3(P[a] - rb[0], P[a + 1] - rb[1], P[a + 2] - rb[2]),
-          len3(P[b] - rb[0], P[b + 1] - rb[1], P[b + 2] - rb[2]),
-        );
-      }
+    if (n) {
+      x /= n;
+      y /= n;
+      z /= n;
     }
-    return rb;
+    for (let i = 0; i < n; i++) r = Math.max(r, len3(P[ab[i]] - x, P[ab[i] + 1] - y, P[ab[i] + 2] - z));
+    rb[at] = x;
+    rb[at + 1] = y;
+    rb[at + 2] = z;
+    rb[at + 3] = r;
+    rb[at + 4] = n / 2;
+    return at;
   }
 
   /** THE FRAME'S ROWS INTO THE FAR POOL, in the gather's order - but for the cells that cannot hold one of the nearest
@@ -1462,15 +1501,21 @@ export class WindowLightPass {
     const cells = this._rowCells,
       n = this._rowCellN,
       bins = this._rowBins;
-    if (this._rowLo.length < n) this._rowLo = new Float64Array(2 * n);
-    const lo = this._rowLo;
+    if (this._rowLo.length < n) {
+      this._rowLo = new Float64Array(2 * n);
+      this._rowHi = new Float64Array(2 * n);
+    }
+    const lo = this._rowLo,
+      hi = this._rowHi;
     bins.fill(0);
     for (let i = 0; i < n; i++) {
-      const rb = this._rowBall(cells[i].t),
-        d = len3(rb[0] - eye[0], rb[1] - eye[1], rb[2] - eye[2]),
-        hi = d + rb[3];
-      lo[i] = d - rb[3];
-      if (lo[i] > from + WL_ROW_SLACK && hi < WL_FAR_GATHER - WL_ROW_SLACK) bins[Math.ceil(hi)] += rb[4];
+      const c = cells[i],
+        R = c.p.rb,
+        at = this._rowBall(c.p, c.ci, c.t),
+        d = len3(R[at] - eye[0], R[at + 1] - eye[1], R[at + 2] - eye[2]);
+      lo[i] = d - R[at + 3];
+      hi[i] = d + R[at + 3];
+      if (lo[i] > from + WL_ROW_SLACK && hi[i] < WL_FAR_GATHER - WL_ROW_SLACK) bins[Math.ceil(hi[i])] += R[at + 4];
     }
     let by = Infinity;
     if (this.rowBound)
@@ -1486,16 +1531,16 @@ export class WindowLightPass {
     for (let i = 0; i < n; i++) {
       const c = cells[i];
       if (lo[i] > by + WL_ROW_SLACK) {
-        const rb = c.t.rb;
         // wholly inside the reach: every lit row; else those whose nearest tile is
         counted +=
-          Math.hypot(rb[0] - eye[0], rb[1] - eye[1], rb[2] - eye[2]) + rb[3] < WL_FAR_GATHER - WL_ROW_SLACK
-            ? rb[4]
+          hi[i] < WL_FAR_GATHER - WL_ROW_SLACK
+            ? c.p.rb[5 * c.ci + 4]
             : this._gatherRows(c.s, c.sub, c.t, c.ci, c.mask, eye, true);
         passed++;
       } else this._gatherRows(c.s, c.sub, c.t, c.ci, c.mask, eye);
       c.s = null;
       c.sub = null;
+      c.p = null;
       c.t = null;
       c.mask = null;
     }
@@ -1506,12 +1551,13 @@ export class WindowLightPass {
   /** LIGHT-REACH: a built cell's rows with a lit tile, each by its nearest and farthest tile (the coverage centres: a
    *  row's are on one line, its ends the farthest), within WL_FAR_GATHER. */
   _gatherRows(s, sub, t, ci, mask, eye, count = false) {
-    const P = t.cent;
+    const P = t.cent,
+      ab = t.ab ?? this._litRows(t),
+      lit = t.lit;
     let within = 0;
-    for (const row of t.rows) {
-      if (!row.lit) continue;
-      const a = row.js[0] * 3,
-        b = row.js[row.js.length - 1] * 3;
+    for (let r = 0; r < lit.length; r++) {
+      const a = ab[2 * r],
+        b = ab[2 * r + 1];
       const ax = P[a] - eye[0],
         ay = P[a + 1] - eye[1],
         az = P[a + 2] - eye[2];
@@ -1535,7 +1581,7 @@ export class WindowLightPass {
         t: null,
       });
       this._farUsed++;
-      c.row = row;
+      c.row = lit[r];
       c.dMin = dMin;
       c.dMax = Math.max(len3(ax, ay, az), len3(ax + ex, ay + ey, az + ez));
       c.mask = mask;
@@ -1617,7 +1663,12 @@ export class WindowLightPass {
       nc = C.length / APERTURE_CELL_REC,
       m = s.m,
       sc = Math.hypot(m[0], m[1], m[2]);
-    p = { ball: new Float64Array(4 * nc), all: new Float64Array(4), tiles: new Array(nc).fill(null) };
+    p = {
+      ball: new Float64Array(4 * nc),
+      all: new Float64Array(4),
+      tiles: new Array(nc).fill(null),
+      rb: new Float64Array(5 * nc).fill(NaN), // each built cell's ball of lit rows (_rowBall), NaN until made
+    };
     const B = p.ball,
       A = p.all;
     for (let c = 0; c < nc; c++) {
@@ -1814,8 +1865,13 @@ export class WindowLightPass {
   /** A lit room's light through its window (the frame's one record, rewritten for each). */
   _lampLight(c, lamp, fade) {
     const l = this._lt,
-      curtains = c.t.curtains[c.j];
-    if (!this._aperture(c, curtains, l)) return null;
+      curtains = c.t.curtains[c.j],
+      kept = this.keepNear && c.t.nlMask === c.mask ? c.t.nlOk[c.j] : 0;
+    if (kept) return kept === 1 ? this._keptL : null;
+    if (!this._aperture(c, curtains, l)) {
+      if (this.keepNear) this._keepRoom(c)[c.j] = 2;
+      return null;
+    }
     const whole = curtains && this._aperture(c, null, this._whole) ? this._whole : null;
     if (whole) l.area += (whole.area - l.area) * WL_CURTAIN_PASS;
     // AUDIT LIGHT-REACH W3: the room's lamp behind the whole glass - a curtain hides it, it does not move it (and the far
@@ -1830,6 +1886,52 @@ export class WindowLightPass {
     l.reach = WL_LAMP_RANGE;
     l.beam = true;
     return l;
+  }
+
+  /** A cell's room for its tiles' kept lamp records under the candidate's mask: `nl`, WL_KEEP floats a tile (the
+   *  light's block, then its box), and `nlOk` (0 not kept, 1 kept, 2 no light). Another mask's are let go. */
+  _keepRoom(c) {
+    const t = c.t;
+    if (!t.nlOk) {
+      t.nl = new Float32Array(WL_KEEP * t.street.length);
+      t.nlOk = new Uint8Array(t.street.length);
+    } else if (t.nlMask !== c.mask) t.nlOk.fill(0);
+    t.nlMask = c.mask;
+    return t.nlOk;
+  }
+  /** A LAMP'S RECORD IS ITS TILE'S: the glass, the lamp behind it and the box of its reach are the tile's, the mask's
+   *  and the placement's, and only its colour (the lamp's by the fade) and its mask's layer are the frame's. The light
+   *  just written at `w` is kept with its cell, until the mask or the floating origin changes. */
+  _keepLight(c, w) {
+    const ok = this._keepRoom(c),
+      nl = c.t.nl,
+      at = c.j * WL_KEEP,
+      D = this.data,
+      B = this.boxes;
+    for (let i = 0, o = w * WL_VEC4 * 4; i < WL_VEC4 * 4; i++) nl[at + i] = D[o + i];
+    for (let i = 0, o = w * LC_BOX; i < LC_BOX; i++) nl[at + WL_VEC4 * 4 + i] = B[o + i];
+    ok[c.j] = 1;
+  }
+  /** A kept record written at `w`: the block and the box as they stood, the gobo and the glow by this frame's lamp and
+   *  fade, the layer the mask is on now. */
+  _keptLight(c, lamp, fade, w) {
+    const nl = c.t.nl,
+      at = c.j * WL_KEEP,
+      D = this.data,
+      B = this.boxes,
+      o = w * WL_VEC4 * 4,
+      kg = WL_LAMP_GOBO * fade,
+      ks = WL_LAMP_SPILL * fade;
+    for (let i = 0; i < WL_VEC4 * 4; i++) D[o + i] = nl[at + i];
+    D[o + 20] = lamp[0] * kg;
+    D[o + 21] = lamp[1] * kg;
+    D[o + 22] = lamp[2] * kg;
+    D[o + 23] = c.mask.layer + 256 * WL_KIND.lamp;
+    D[o + 24] = lamp[0] * ks;
+    D[o + 25] = lamp[1] * ks;
+    D[o + 26] = lamp[2] * ks;
+    for (let i = 0, b = w * LC_BOX; i < LC_BOX; i++) B[b + i] = nl[at + WL_VEC4 * 4 + i];
+    this.stats.kept++;
   }
 
   /** The sun's or the moon's light through a building's glass (`key`, toward `dir`, at `keyGain`), and the sky's glow off
