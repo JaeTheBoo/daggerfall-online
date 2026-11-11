@@ -60,6 +60,9 @@ async function boot() {
   // before the renderer makes its first object. Behind a door, as the shell's update notice is: a tab has no shell.
   const gpuTrail = typeof globalThis.daggerShell?.gpuTrail === 'function'
     ? await import('./render/gpuTrail.js').then((m) => m.gpuTrailOn(canvas, globalThis.daggerShell.gpuTrail)).catch(() => null) : null;
+  // The renderer's first programs, started and built before it is made (render/birthPrograms.js): its constructor read
+  // each link at once, and a cold cache held the page's thread for their compile. Behind a door, after the shell's count.
+  await import('./render/birthPrograms.js').then((m) => m.birthProgramsBuilt(canvas)).catch(() => {});
   const renderer = new Renderer(canvas);
   onPageGone(() => { pageGoing = true; loseGlContext(renderer.gl); });   // GL-LEAK: the game's own context, let go as the page goes
   // VULKAN-FLIP (ui/vulkanBackdrop.js): the app on Vulkan drops the windows' backdrop blur, which it drew upside down.

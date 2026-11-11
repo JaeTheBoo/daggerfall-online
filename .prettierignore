@@ -734,6 +734,7 @@
 !/src/render/auraPreview.js
 !/src/render/auroraPass.js
 !/src/render/billboardKey.js
+!/src/render/birthPrograms.js
 !/src/render/bootPrograms.js
 !/src/render/bounds.js
 !/src/render/cardFaces.js

@@ -8,7 +8,7 @@
 // never a frame. Without the extension nothing is started: a link queued ahead would hold the next GL read.
 import { parallelCompile, startPrograms, startedDone } from './glProgram.js';
 import { idleTurn } from './idleTurn.js';
-import { EL_LANE, enhancedLightingOn } from './enhancedLighting.js';
+import { EL_LANE, enhancedLightingOn, syncLightingLane } from './enhancedLighting.js';
 import { airOn, airPassPrograms, airVolLinear } from './airPass.js';
 import {
   worldSetPrograms,
@@ -169,4 +169,39 @@ export function startBootPrograms(
       });
   } else settled = true;
   return programs.length > 0;
+}
+
+/** The longest a mount waits for its lane's programs before it builds whatever the driver says: past any cold compile
+ *  measured on a card, and the page is alive for all of it. */
+export const LANE_WAIT_MS = 90_000;
+
+/**
+ * THE LANE, INSTALLED ONCE ITS PROGRAMS ARE BUILT. A mount's install read each program's link at once, and on a cold
+ * cache that read held the page's thread for the whole compile. This starts what the install will build (the boot's
+ * own start has, on every page it ran), asks the driver each turn whether they are done, never waiting on it, and
+ * installs then: syncLightingLane's answer. `told` hears 'preparing the graphics' once, if there is a wait. With no
+ * way to ask, a lost context, or past LANE_WAIT_MS it installs at once, as a mount always did.
+ * @param {any} renderer @param {((line: string) => void) | null} [told] @param {string} [search]
+ * @param {() => Promise<unknown>} [wait] @param {() => number} [clock] @returns {Promise<boolean>}
+ */
+export async function laneWhenBuilt(
+  renderer,
+  told = null,
+  search = globalThis.location?.search ?? '',
+  wait = idleTurn,
+  clock = () => globalThis.performance?.now?.() ?? 0,
+) {
+  const gl = renderer.gl;
+  if (parallelCompile(gl)) {
+    const lane = enhancedLightingOn(search) ? EL_LANE : null;
+    // not the terrain's clip: it compiles beside the boot's later work, and waiting for it here held the boot for it
+    const reads = laneBootPrograms(renderer, lane, { air: airOn(search) });
+    startPrograms(gl, reads);
+    const from = clock();
+    for (let waited = false; !startedDone(gl, reads) && clock() - from < LANE_WAIT_MS; waited = true) {
+      if (!waited) told?.('preparing the graphics');
+      await wait();
+    }
+  }
+  return syncLightingLane(renderer, search);
 }

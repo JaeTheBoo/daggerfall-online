@@ -1718,6 +1718,10 @@ const CLASSIC_SET = Object.freeze({ key: 'classic', meshFs: FS, bbFs: BB_FS, ter
  *  @param {{ meshFs: string, charFs: string, bbVs?: { head: string, main: string }|null, bbFs: string, terrainFs: string, decalFs?: string }} src
  *  @returns {Array<[string, string]>} */
 export const worldSetPrograms = (src) => [[VS, src.meshFs], [CHAR_SKIN_VS, skinFaceFs(src.charFs)], [bbVertexShader(src.bbVs), src.bbFs], [TERRAIN_VS, src.terrainFs], [DECAL_VS, src.decalFs ?? DECAL_FS]];
+/** The programs the constructor builds first, in the order it starts them: the classic set and the water's two. */
+export const birthPrograms = () => [...worldSetPrograms(CLASSIC_SET), [WATER_VS, WATER_FS], [WATER_SURFACE_VS, waterSurfaceFs(CLOUD_SHADOW_GLSL)]];
+/** What the constructor asks the canvas for. A canvas asked again answers the context it first made. */
+export const CONTEXT_ATTRIBUTES = Object.freeze({ antialias: false, powerPreference: 'high-performance' });
 
 export class Renderer {
   // HARD3: two fields this class mints LAZILY, with `??=` at their point

@@ -50,6 +50,11 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - **A pass never waits.** `compiledPass` builds a pass the first frame its program is done; a fault is that pass's alone,
   warned and not drawn. The clouds arrive when their programs are done (`src/render/cloudsArrival.js`). Auras use one
   program a look, so each compiles small.
+- **The boot's two reads wait by asking.** The renderer's first programs are started and done before it is made
+  (`src/render/birthPrograms.js`), and the world's mount installs the lighting lane once its programs are done
+  (`src/render/bootPrograms.js` `laneWhenBuilt`). Each asks the driver every turn and never reads a link that is not
+  made, so a cold cache compiles with the page alive; the loading screen says "Preparing the graphics". The terrain's
+  clip is left to compile beside the boot's later work.
 - **First visit.** Answers whose inputs never change between launches (the Bay's fit on the Tamriel picture, port sites,
   ground tiles, ship builds, ship stand-ins, land pieces) are kept in the player's IndexedDB under a key naming the
   computation's pin and its inputs (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.
