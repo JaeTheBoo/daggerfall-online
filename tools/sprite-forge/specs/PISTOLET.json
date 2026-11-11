@@ -1,0 +1,87 @@
+{
+ "archive": "PISTOLET",
+ "name": "The Dwarven Pistolet in the right hand, first person: its barrel forward to the crosshair",
+ "weapon": "pistolet",
+ "module": "fpguns",
+ "view": [
+  320,
+  200
+ ],
+ "records": [
+  {
+   "state": "Fire",
+   "frames": 6,
+   "canvas": [
+    200,
+    150
+   ],
+   "screen": [
+    120,
+    50
+   ],
+   "part": "pistolet",
+   "hold": {
+    "grip": [
+     244.0,
+     178.0
+    ],
+    "depth": 0.37,
+    "yaw": 1.5,
+    "pitch": 0.0,
+    "cant": -9.0
+   },
+   "kick": [
+    [
+     0,
+     0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     2.0,
+     -5.0,
+     0.05,
+     11.0,
+     -5.0
+    ],
+    [
+     2.5,
+     -6.0,
+     0.045,
+     15.0,
+     -6.0
+    ],
+    [
+     1.5,
+     -3.5,
+     0.025,
+     8.0,
+     -3.0
+    ],
+    [
+     0.5,
+     -1.2,
+     0.008,
+     2.5,
+     -1.0
+    ],
+    [
+     0,
+     0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "flash": [
+    0.0,
+    1.0,
+    0.3,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

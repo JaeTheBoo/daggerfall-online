@@ -461,6 +461,14 @@ WEAPONS['torch'] = {'parts': {'torch': fptorch.part}, 'mats': fptorch.mats(), 's
                     'root_r': lambda S, part: 0.04, 'joints': {'torch': fptorch.JOINTS}, 'root_seen': True}
 
 
+# the Dwarven Thunderlock and the Dwarven Pistolet: each gun and the fists that hold it one rigid part (fpguns.py)
+import fpguns  # noqa: E402
+for _kind in ('thunderlock', 'pistolet'):
+    WEAPONS[_kind] = {'parts': {_kind: fpguns.part}, 'mats': fptorch.mats(None, fpguns.OWN),
+                      'shape': fpguns.SHAPES[_kind], 'posed': fpguns.posed, 'length': fpguns.length,
+                      'girth': lambda S, part: 0.05, 'root_r': lambda S, part: 0.03, 'joints': {_kind: fpguns.JOINTS},
+                      'root_seen': True}   # the hands' grade the spec's own (fpguns.write_grade)
+
 # the shields in the left fist (Shield Widget's): each kind a part, the shield and the arm one rigid piece (fpshield.py)
 import fpshield  # noqa: E402
 WEAPONS['shield'] = {'parts': {kind: fpshield.part_for(kind) for kind in fpshield.KINDS}, 'mats': fpshield.mats(),

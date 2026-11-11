@@ -1,0 +1,30 @@
+// The guns' default first-person strips, laid from the forge's layers exactly as the game lays them
+// (src/combat/gun/gunForge.js): the plain gun in the bare glove, written where the loaders read a strip when the
+// studio's layers are not in (public/art/thunderlock-frames.png, public/art/pistol-frames.png).
+//   node tools/gunStrips.mjs [--held <dir>]   (the studio's held layers by default)
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { readPng, writePng } from './pngIO.mjs';
+import { forgeGunStrip } from '../src/combat/gun/gunForge.js';
+import { THUNDERLOCK_STRIP } from '../src/combat/gun/thunderlockStrip.js';
+import { PISTOL_STRIP } from '../src/combat/gun/pistolStrip.js';
+
+const ART = new URL('../public/art/', import.meta.url).pathname;
+const at = process.argv.indexOf('--held');
+const HELD = at > 0 ? process.argv[at + 1] : join(ART, 'studio/forge/held');
+
+/** A held layer off the disk, as the studio hands it over (rows top first, RGBA), or null. */
+function ask(archive, record, frame, layer) {
+  try {
+    return readPng(readFileSync(join(HELD, `${archive}_${record}-${frame}_${layer}.png`)));
+  } catch {
+    return null;
+  }
+}
+
+for (const [kind, strip] of [['thunderlock', THUNDERLOCK_STRIP], ['pistolet', PISTOL_STRIP]]) {
+  const laid = await forgeGunStrip(kind, strip, { ask });
+  if (!laid) throw new Error(`${kind}: the forge's layers are not all in ${HELD}`);
+  writeFileSync(join(ART, strip.file), writePng(laid));
+  console.log(`${strip.file}: ${laid.width} x ${laid.height}`);
+}

@@ -436,7 +436,7 @@ test('D11: ONE PISTOL IN THE LEFT HAND is drawn as DFU draws the weapon in use -
   const q = (await rig.frame())[0];
   assert.ok(q, 'drawn');
   assert.ok(!q.uv, 'its picture as painted');
-  assert.ok(q.rect.x > 160, 'on the right of the screen');
+  assert.ok(q.rect.x + q.rect.w / 2 > 160 && q.rect.x + q.rect.w > 300, 'on the right of the screen');
 });
 
 test('D11: THE CHARACTER\'S SPEED EASES THE DIP - the Offset module\'s pace is the live Speed\'s, as the page\'s Speed slider sets it (the game\'s input) (mutants: the speed ignored, or fixed)', async () => {

@@ -111,15 +111,16 @@ export function forgeBowFile(path) {
 /** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,
  *  the held thing's own (`_Torch`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or the hands over it,
  *  bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and
- *  Shield Widget's (112360-3). */
-const FORGE_HELD = new RegExp('^forge/held/(1123(?:59|6[0-3]))_(\\d+)-(\\d+)_(Torch|Shield(?:Iron|Steel|Silver|Elven|Dwarven|'
+ *  Shield Widget's (112360-3), and the guns' own (`THUNDERLOCK`, `PISTOLET`: `_Gun`, `_GunGilded`; gun/gunForge.js). */
+const FORGE_HELD = new RegExp('^forge/held/(1123(?:59|6[0-3])|THUNDERLOCK|PISTOLET)_(\\d+)-(\\d+)_(Torch|Gun(?:Gilded)?|Shield(?:Iron|Steel|Silver|Elven|Dwarven|'
   + `Mithril|Adamantium|Ebony|Orcish|Daedric)?|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|`
   + `Ebony|Orcish|Daedric${GUILD_SETS.map((set) => `|${set}`).join('')})?)\\.png$`);   // and the guilds' own hands
 /** A held layer of the forge's, read off its path under the studio (`forge/held/112359_0-2_Torch.png`), or null. */
 export function forgeHeldFile(path) {
   const match = FORGE_HELD.exec(String(path ?? ''));
   if (!match) return null;
-  const archive = Number(match[1]), record = Number(match[2]), frame = Number(match[3]), layer = match[4];
+  const archive = /^\d+$/.test(match[1]) ? Number(match[1]) : match[1];   // a mod's archive, or a gun's (gunForge.js)
+  const record = Number(match[2]), frame = Number(match[3]), layer = match[4];
   return { path, archive, record, frame, layer, key: `${archive}_${record}-${frame}_${layer}` };
 }
 

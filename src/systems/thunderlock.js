@@ -249,7 +249,7 @@ export const DOLL_FISTS = Object.freeze({ right: Object.freeze({ x: 27, y: 96 })
 export const dollOffset = (fist, grip) => Object.freeze({ x: 200 + Math.round(fist.x - grip.x), y: 8 + Math.round(fist.y - grip.y) });
 /** The Thunderlock's doll picture's fist: the middle of the gap across its grip. It hangs from the right fist, its
  *  muzzle down across the body as the doll's long sword does. */
-export const THUNDERLOCK_DOLL_GRIP = Object.freeze({ x: 23.6, y: 22.86 });
+export const THUNDERLOCK_DOLL_GRIP = Object.freeze({ x: 24.3, y: 22.91 });
 /** Where it hangs on the paper doll: a PNG has no offset of its own, as a classic record's CIF has. */
 export const PAPERDOLL_OFFSET = dollOffset(DOLL_FISTS.right, THUNDERLOCK_DOLL_GRIP);
 

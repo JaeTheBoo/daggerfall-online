@@ -23,11 +23,16 @@ players who hold one keep it. Pellets are a rare find. The gun lab (`Gun-Lab.md`
 - **The shot** is an orb, Daggerfall's own spell-missile billboard, not an arrow (`orbArchiveFor`, read by
   `src/combat/arrowFlight.js`), and leaves no shaft to pull out. The muzzle lights the room on the flash
   (`thunderlockMuzzleLight`).
-- **First-person art** (`src/combat/thunderlockArt.js`): the owner's seven-frame strip
-  (`public/art/thunderlock-frames.png`), cut at a fixed stride and drawn at the owner's placement (`THUNDERLOCK_ART`:
-  44% of the screen's width, offset 0.085, raised -11, seated so the shot's kick never shows the cut). An enchanted gun
-  shimmers blue-violet on the brass and the bright parts (`thunderlockShimmer`); a Gilded gun's brass is gilded
-  (`thunderlockGildKeep`). A gun whose blow carries an element draws the plain frames under the element's outline.
+- **First-person art** (`src/combat/thunderlockArt.js`, `src/combat/gun/gunForge.js`): the forge's seven frames
+  (`tools/sprite-forge/fpguns.py`, `specs/THUNDERLOCK.json`), the gun in both hands with its barrel forward to the
+  crosshair. They are cut from the bottom right of the 320 x 200 screen, 200 x 150, and sit flush in its corner,
+  sunk the kick's height (`THUNDERLOCK_ART`). The shot throws lightning round a white-hot ball and kicks the gun back
+  and up; smoke rolls off after. Each frame is the gun's layer (`_Gun`, `_GunGilded`) under the hands in the gauntlets
+  worn, dyed as the fists' are. Without the studio's layers the loader reads the bare glove's strip
+  (`public/art/thunderlock-frames.png`, `tools/gunStrips.mjs`).
+- **Its looks.** An enchanted gun shimmers blue-violet on the brass and the bright parts (`thunderlockShimmer`). A
+  Gilded gun draws its gold-leaf layer; on the bare strip its brass is gilded (`thunderlockGildKeep`). A gun whose
+  blow carries an element draws the plain frames under the element's outline.
 - **The paperdoll** is the forge's render of the gun (`tools/sprite-forge/gunpics.py`): hung from the right fist,
   its muzzle down across the body, the fist's gap cut across its grip, snapped to the player's palette as it is
   decoded (`PAPERDOLL_OFFSET`, `THUNDERLOCK_DOLL_GRIP`). The Hourlock's is the same gun in gold leaf. The icon is the

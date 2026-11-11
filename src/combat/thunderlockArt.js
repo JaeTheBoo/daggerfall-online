@@ -25,6 +25,7 @@ import { toScreenOrder } from '../formats/color32Order.js';   // FIELD-GUN3: HT3
 import { WEAPON_TYPES, getWeaponAnims } from './fpsWeapon.js';
 import { GUN_FEEL } from './gun/gunFeel.js';   // FIELD-GUN7: the lab's settled pose, one home
 import { APP_ROOT } from '../systems/appRoot.js';   // AUDIT-THUNDERLOCK F7: the SITE root, not the document's
+import { forgeGunStrip } from './gun/gunForge.js';   // the forge's gun and hands, in the gauntlets worn
 
 /** The art, off the SITE ROOT rather than the document.
  *
@@ -122,7 +123,9 @@ export function gildFrame(rgba, keep) {
  *     ENCHANTED: the shimmer on the gun and what is drawn bright, the hands left be (thunderlockShimmer).
  */
 export { THUNDERLOCK_STRIP };
-export const THUNDERLOCK_ART = Object.freeze({ widthPct: 0.44, scale: 0.44 * 320 / THUNDERLOCK_STRIP.cellW, offset: 0.085, raise: -11, alphaCut: 128 });   // THUNDERLOCK-PLACE (the owner, off the lab: 0.085 offset, 44 size, -11 raise)
+// the forge draws the frames on the 320 x 200 screen and cuts them from its bottom right (tools/sprite-forge/specs/
+// THUNDERLOCK.json), so the canvas is seated flush in the corner at its own share of the width, sunk the kick's height
+export const THUNDERLOCK_ART = Object.freeze({ widthPct: THUNDERLOCK_STRIP.cellW / 320, scale: 1, offset: 0, raise: -GUN_FEEL.kick, alphaCut: 128 });
 const hsl = (d, o) => {
   const r = d[o] / 255, g = d[o + 1] / 255, b = d[o + 2] / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
@@ -188,16 +191,19 @@ export function thunderlockFrames(strip, { gilded = false, magic = false } = {})
  * textures' own size, `muzzle`, and `pose` - the width and raise the rig places it by.
  * @returns the art, or null.
  */
-export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, decode = decodePng, magic = false, gilded = false } = {}) {
+export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, decode = decodePng, magic = false, gilded = false,
+  hand = null, handDye = null, palette = null, ask = undefined } = {}) {
+  // the forge's layers first: the gun (gold leaf its own layer) and the hands in the gauntlets worn (gun/gunForge.js)
+  const forged = await forgeGunStrip('thunderlock', THUNDERLOCK_STRIP, { gilded, hand, handDye, palette, ask });
   const file = `art/${THUNDERLOCK_STRIP.file}`;
-  const bytes = fetchStrip
+  const bytes = forged ? null : fetchStrip
     ? await fetchStrip(file)
     : await (async () => {
       const r = await fetch(sheetUrl(file));
       if (!r.ok) throw new Error(`${file}: ${r.status}`);
       return new Uint8Array(await r.arrayBuffer());
     })();
-  const set = thunderlockFrames(await decode(bytes), { gilded, magic });
+  const set = thunderlockFrames(forged ?? await decode(bytes), { gilded: gilded && !forged, magic });
   if (!set) return null;
   const { frames, anchor, union, muzzle } = set, k = THUNDERLOCK_ART.scale;
   const type = magic ? WEAPON_TYPES.Thunderlock_Magic : WEAPON_TYPES.Thunderlock;

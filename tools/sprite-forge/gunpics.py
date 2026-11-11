@@ -49,9 +49,9 @@ def ways(degrees, side):
     return muzzle, top
 
 
-def grip_way(muzzle, top):
-    """Up the raked grip, toward the barrel (guns3p.py GRIP_RAKE)."""
-    r = math.radians(guns3p.GRIP_RAKE)
+def grip_way(muzzle, top, kind):
+    """Up the raked grip, toward the barrel (guns3p.py RAKE)."""
+    r = math.radians(guns3p.rake(kind))
     return top * math.cos(r) + muzzle * math.sin(r)
 
 
@@ -119,7 +119,7 @@ def render(out, name, samples):
     pic = fpforge.outlined(pic, OUTLINE)
     # the fist: the gun's origin, where the fist closes on the grip's middle
     fist = (w / 2 + (0.0 - centre[0]) * DOLL_PX_M, h / 2 - (0.0 - centre[2]) * DOLL_PX_M)
-    g = grip_way(muzzle, top)
+    g = grip_way(muzzle, top, kind)
     cut = gap(pic, fist, (g[0], -g[2]), *GAP[kind])
     ys, xs = np.nonzero(pic[..., 3])
     y0, x0 = ys.min(), xs.min()

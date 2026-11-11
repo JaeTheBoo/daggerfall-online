@@ -36,6 +36,7 @@ export {
   pistolFrameSet,
 } from './pistolStrip.js';
 import { PISTOL_STRIP, cutCell, cropImage, bleedArm, pistolFrameSet } from './pistolStrip.js';
+import { forgeGunStrip } from './gunForge.js'; // the forge's gun and hand, in the gauntlets worn
 
 export const stripUrl = (file = `art/${PISTOL_STRIP.file}`) =>
   new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
@@ -186,19 +187,24 @@ export function bledFrames(strip, { gilded = false, magic = false, cut = PISTOLE
  */
 export async function loadPistoletArt(
   renderer,
-  { fetch: fetchStrip = null, decode = decodePng, magic = false, gilded = false } = {},
+  { fetch: fetchStrip = null, decode = decodePng, magic = false, gilded = false, hand = null, handDye = null, palette = null,
+    ask = undefined } = {},
 ) {
+  // the forge's layers first: the gun (gold leaf its own layer) and the hand in the gauntlets worn (gunForge.js)
+  const forged = await forgeGunStrip('pistolet', PISTOL_STRIP, { gilded, hand, handDye, palette, ask });
   const file = `art/${PISTOL_STRIP.file}`;
-  const bytes = fetchStrip
-    ? await fetchStrip(file)
-    : await (async () => {
-        const r = await fetch(stripUrl(file));
-        if (!r.ok) throw new Error(`${file}: ${r.status}`);
-        return new Uint8Array(await r.arrayBuffer());
-      })();
-  const strip = await decode(bytes);
+  const bytes = forged
+    ? null
+    : fetchStrip
+      ? await fetchStrip(file)
+      : await (async () => {
+          const r = await fetch(stripUrl(file));
+          if (!r.ok) throw new Error(`${file}: ${r.status}`);
+          return new Uint8Array(await r.arrayBuffer());
+        })();
+  const strip = forged ?? (await decode(bytes));
   if (!strip?.width) return null;
-  const { union, anchor, frames: cropped, muzzle } = bledFrames(strip, { gilded, magic }) ?? {};
+  const { union, anchor, frames: cropped, muzzle } = bledFrames(strip, { gilded: gilded && !forged, magic }) ?? {};
   if (!union) return null;
   const scale = PISTOLET_FEEL.scale; // design pixels per art pixel - NATIVE, times the owner's size
   const type = magic ? WEAPON_TYPES.Pistolet_Magic : WEAPON_TYPES.Pistolet;

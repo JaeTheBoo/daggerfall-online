@@ -339,27 +339,27 @@ test('the first-person art the loader cuts: native size, 1-bit, the muzzle on th
   const { frames, boxes } = cutStrip(strip);
   assert.equal(frames.length, 6);
   for (const f of frames) for (let p = 3; p < f.data.length; p += 4) assert.ok(f.data[p] === 0 || f.data[p] === 255);
-  assert.deepEqual(boxes[0], { x: 6, y: 12, w: 82, h: 101 }, 'the rest frame’s box - the anchor');
+  assert.deepEqual(boxes[0], { x: 69, y: 57, w: 131, h: 93 }, 'the rest frame’s box - the anchor');
   const art = await loadPistoletArt({ uploadTexture: (_k, name, t) => ({ name, t }) }, {
     fetch: async (f) => readFileSync(`public/${f}`), decode: async (b) => readPng(b),
   });
   assert.equal(art.weaponType, WEAPON_TYPES.Pistolet);
-  assert.ok(Math.abs(art.pose.widthPct - 82 * 1.05 / 320) < 1e-12, 'one art pixel a design pixel, times the owner’s 1.05');
-  assert.equal(art.pose.raise, -60);
+  assert.ok(Math.abs(art.pose.widthPct - 131 / 320) < 1e-12, 'one art pixel a design pixel, as the forge drew it');
+  assert.equal(art.pose.raise, -PISTOLET_FEEL.kick);
   assert.equal(art.records[1].frames.length, 6);
   // the muzzle: up and left of the union box, where the flame leaves the barrel - not the moved arm's centroid
-  assert.ok(art.muzzle.x < 0.25 && art.muzzle.y < 0.25, `on the flame (${art.muzzle.x.toFixed(2)}, ${art.muzzle.y.toFixed(2)})`);
+  assert.ok(art.muzzle.x < 0.35 && art.muzzle.y < 0.25, `on the flame (${art.muzzle.x.toFixed(2)}, ${art.muzzle.y.toFixed(2)})`);
   assert.equal(flashPoint(frames[0]), null, 'the rest frame has no flash');
-  // the gold keeps the hand: the bracer's leather and the sleeve's grey are never gilded, the brass and the grip are
+  // the gold keeps the hand: the glove's leather is never gilded, the barrel is
   const rest = frames[0], keep = pistoletGildKeep(rest);
   const kept = (x, y) => keep[y * rest.width + x];
-  assert.equal(kept(60, 70), 0, 'the bracer');
-  assert.equal(kept(85, 110), 0, 'the sleeve at the corner');
-  assert.equal(kept(40, 80), 1, 'the teal grip');
+  assert.equal(kept(142, 100), 0, 'the glove');
+  assert.equal(kept(170, 104), 0, 'the glove at the corner');
+  assert.equal(kept(86, 68), 1, 'the barrel');
   const brass = boxes[0];
   let gilt = 0;
   for (let y = brass.y; y < brass.y + 30; y++) for (let x = brass.x; x < brass.x + 40; x++) gilt += kept(x, y);
-  assert.ok(gilt > 400, `the pistol’s barrel and brass are gilded (${gilt} px)`);
+  assert.ok(gilt > 300, `the pistol’s barrel and brass are gilded (${gilt} px)`);
 });
 
 test('the flash’s light: the gun’s own reach, from the hand that fired', () => {

@@ -146,7 +146,7 @@ const PUBLIC_ALLOWLIST = new Map([
     [`public/art/crossbow/crossbow-doll-left-${m}.png`, "OURS - crossbow-doll mirrored (the left hand's doll layer); no ARENA2 pixel in it"],
   ]),
   ['public/art/crossbow/bolt-icon.png', "OURS - the bolt of the owner's Crossbows.blend rendered from above, scaled by area to an arrow's size; no ARENA2 pixel in it"],
-  ['public/art/pistol-frames.png', "OURS - the owner's own six fire frames for the pistol lab (2026-10-21), laid side by side with their pixels unchanged; no ARENA2 pixel in it"],
+  ['public/art/pistol-frames.png', "OURS - the forge's six first-person Pistolet frames (tools/sprite-forge/fpguns.py), 200x150 each, the plain gun in the bare glove laid side by side by tools/gunStrips.mjs; no ARENA2 pixel in it"],
   ['public/art/pistolet-icon.png', "OURS - the owner's own Dwarven Pistolet sprite (PISTOLET, 2026-10-21), its 24x17 pixels recovered from the owner's screenshot; the inventory picture as it is; no ARENA2 pixel in it"],
   ['public/art/pistolet-paperdoll.png', "OURS - pistolet-icon.png with the fist's gap cut across its grip, flipped left to right and tilted barrel-down toward the other hand (RotSprite, no new colour) by tools/pistoletArt.mjs (the right hand's doll layer); no ARENA2 pixel in it"],
   ['public/art/pistolet-paperdoll-left.png', "OURS - pistolet-icon.png with the fist's gap cut across its grip and tilted barrel-down (RotSprite, no new colour) by tools/pistoletArt.mjs (the left hand's doll layer); no ARENA2 pixel in it"],
@@ -165,7 +165,7 @@ const PUBLIC_ALLOWLIST = new Map([
   // THUNDERLOCK-ART + GILDED1 (2026-10-07): the gun's list picture and the Hourlock's gold pair, each DERIVED from the
   // doll layer above by tools/gunIcons.mjs (test/systems/thunderlockart.test.js re-runs it and holds them pixel for pixel)
   // THUNDERLOCK-ART2 (2026-10-24): the owner's new Thunderlock - seven first-person frames and the list picture
-  ['public/art/thunderlock-frames.png', "OURS - the owner's own seven first-person Thunderlock frames (THUNDERLOCK-ART2, 2026-10-24), 160x98 each, laid side by side with their pixels unchanged; no ARENA2 pixel in it"],
+  ['public/art/thunderlock-frames.png', "OURS - the forge's seven first-person Thunderlock frames (tools/sprite-forge/fpguns.py), 200x150 each, the plain gun in the bare glove laid side by side by tools/gunStrips.mjs; no ARENA2 pixel in it"],
   ['public/art/thunderlock-icon.png', "OURS - the owner's own Thunderlock list picture (THUNDERLOCK-ART2, 2026-10-24), 88x31, its pixels unchanged (palette to RGBA); no ARENA2 pixel in it"],
   ['public/art/gun-icon.png', "OURS - thunderlock-icon.png (the owner's own) trimmed to what it draws, by tools/gunIcons.mjs (THUNDERLOCK-ART2; it was gun-paperdoll.png with the fist's gap healed); no ARENA2 pixel in it"],
   ['public/art/gun-icon-gilded.png', 'OURS - gun-icon.png laid on a gold-leaf ramp by tools/gunIcons.mjs (the Hourlock\'s list picture); no ARENA2 pixel in it'],

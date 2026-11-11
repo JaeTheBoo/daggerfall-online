@@ -15,8 +15,12 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   metal once.
 - **One gun in first person.** The pistol lab's strip and viewmodel draw it (`src/combat/gun/pistolStrip.js`,
   `src/combat/gun/pistolViewmodel.js`, wired by `src/combat/gun/pistolLane.js`), placed by `PISTOLET_FEEL`
-  (`src/combat/gun/gunFeel.js`), raised -60. A Pistolet takes the room's light. Each frame's forearm is carried past
-  its canvas along the arm's lean so the sprite never shows an unfilled edge.
+  (`src/combat/gun/gunFeel.js`). Its six frames are the forge's (`specs/PISTOLET.json`): the gun in the right hand,
+  high on the grip, its barrel forward to the crosshair, cut from the bottom right of the 320 x 200 screen. The hand
+  wears the gauntlets worn, as the Thunderlock's do (`src/combat/gun/gunForge.js`). The shot throws a blast of
+  lightning and flips the muzzle up; smoke rolls off after. The frames sit flush in the corner at their own size,
+  sunk the kick's height. A Pistolet takes the room's light. Each frame's forearm is carried
+  past its canvas along the arm's lean so the sprite never shows an unfilled edge.
 - **The pair** (`DUAL_GUN_TYPES`, `src/combat/twoHands/handsLaw.js`). Two machines, one a pistol, each with its own six
   frames and reload (`src/combat/gun/pistolPair.js`). The hands alternate by the flurry law; a pull given to a hand
   still reloading falls to the loaded one; a gun's flurry never skips a frame. The off hand's shot carries the dual
@@ -41,7 +45,7 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
 
 - A dwarven flintlock-style pistol that can be dual wielded, named the Dwarven Pistolet, using the Thunderlock's ammo
   (the owner).
-- The lab's values and sounds exactly (the owner); the pistols sit at raise -60 (Mac).
+- The lab's values and sounds exactly (the owner); the pistols sit flush in the screen's corner, as the forge drew them.
 - Its own stance, idle and active, like the Thunderlock's (the owner).
 - Neither gun drops any more; held guns stay the player's (the owner).
 - A Morrowind model built from the sprite as a real 3D model (the owner).

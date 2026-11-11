@@ -282,8 +282,8 @@ async function redraw() {
 }
 
 // ---- the first person ----
-const GUNS = [['gun:thunderlock', 'Thunderlock', 'thunderlock-frames.png', 7, 160, 98], ['gun:pistolet', 'Pistolet', 'pistol-frames.png', 6, 88, 113],
-  ['gun:pair', 'Pistolet pair', 'pistol-frames.png', 6, 88, 113]];
+const GUNS = [['gun:thunderlock', 'Thunderlock', 'thunderlock-frames.png', 7, 200, 150], ['gun:pistolet', 'Pistolet', 'pistol-frames.png', 6, 200, 150],
+  ['gun:pair', 'Pistolet pair', 'pistol-frames.png', 6, 200, 150]];
 const gunImages = new Map();
 const gunImage = (file) => {
   if (!gunImages.has(file)) gunImages.set(file, fetch(file).then((r) => r.blob()).then((b) => createImageBitmap(b)));
@@ -341,11 +341,11 @@ async function drawFirst() {
     const f = state.fframe % n;
     if (bmp) {
       if (gun[0] === 'gun:pair') {
-        ctx.save(); ctx.translate(160 - cw, 200 - ch); ctx.scale(-1, 1); ctx.drawImage(bmp, f * cw, 0, cw, ch, -cw, 0, cw, ch); ctx.restore();
-        ctx.drawImage(bmp, ((f + 3) % n) * cw, 0, cw, ch, 160, 200 - ch, cw, ch);
-      } else ctx.drawImage(bmp, f * cw, 0, cw, ch, 320 - cw - 20, 200 - ch, cw, ch);
+        ctx.save(); ctx.translate(cw, 200 - ch); ctx.scale(-1, 1); ctx.drawImage(bmp, f * cw, 0, cw, ch, 0, 0, cw, ch); ctx.restore();
+        ctx.drawImage(bmp, ((f + 3) % n) * cw, 0, cw, ch, 320 - cw, 200 - ch, cw, ch);
+      } else ctx.drawImage(bmp, f * cw, 0, cw, ch, 320 - cw, 200 - ch, cw, ch);   // flush in the corner, as the game seats it
     }
-    text = `<b>${name}</b>, frame ${f + 1} of ${n}. The owner's first-person strip.`;
+    text = `<b>${name}</b>, frame ${f + 1} of ${n}. The forge's first-person frames, in the bare glove.`;
   } else {
     const w = fpWeapon(), rec = $('#fpr').value;
     const frames = w.shots.filter((s) => s.startsWith(`${rec}-`)).length;

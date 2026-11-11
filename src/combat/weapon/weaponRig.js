@@ -1029,9 +1029,9 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       (isCrossbowType(type)
         ? loadCrossbowArt(renderer, { material: item?.material ?? 1, magic: type === WEAPON_TYPES.Crossbow_Magic })   // its metal's own strip, undyed
         : isPistoletType(type)
-        ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
+        ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded, hand, handDye: gauntlets?.dye ?? null, palette })   // PISTOLET: its own strip, the hand in the gauntlets worn
         : thunderlock
-        ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
+        ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded, hand, handDye: gauntlets?.dye ?? null, palette })
         : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn), hand, handDye: gauntlets?.dye ?? null, wear }))
         .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));

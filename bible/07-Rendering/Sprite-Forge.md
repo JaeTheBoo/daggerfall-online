@@ -970,13 +970,13 @@ A run renders these animations only when `--anims` names them, since no layer dr
 
 ### The guns
 
-The Dwarven Thunderlock and the Dwarven Pistolet are the forge's own models (`tools/sprite-forge/guns3p.py`), Dwemer
-work in brass and dark steel. The Pistolet is the Morrowind model's parts (`tools/modelPistolet.mjs`): an octagonal
-barrel banded in brass, a brass lock with a teal medallion on each side, a curled hammer, a guard, and a teal grip
-raked 12 degrees to a flared brass butt. It is drawn a quarter larger than life, so its bands read on a sprite. The
-Thunderlock is a long gun of the same make, 1.08 m: a long octagonal barrel to a stepped brass muzzle, the tonal coil
-round its breech, a heavy lock under a curled hammer, a raked grip, and a dark steel stock to a brass butt plate. Each
-has a gilded twin in gold leaf, the Hourlock's and the Sovereign's (`FINISH`). Neither is dyed.
+The Dwarven Thunderlock and the Dwarven Pistolet are the forge's own models (`tools/sprite-forge/guns3p.py`): real
+flintlocks of Dwemer make, each part at a gunsmith's size. The Thunderlock is a 1.11 m rifle: a heavy dark steel
+barrel, octagonal at the breech, to a finned bronze crown; a walnut stock with a raked pistol grip and a full
+forestock held by chevroned bands. Its tonal coil is a fine brass wire wound round barrel and forestock, a teal gem on
+top. A brass lock carries a steel cock and frizzen; Dwemer plates with a cog armour the butt. The Pistolet is a 0.45 m
+horse pistol of the same make: a walnut stock that sweeps from under the barrel down into a grip raked 22 degrees to a
+brass pommel with claws. Each has a gilded twin in gold leaf over dark rosewood (`FINISH`). Neither is dyed.
 
 Each gun is a layer in the right fist (`thunderlock`, `thunderlock_gilded`, `pistolet`, `pistolet_gilded`), and the
 Pistolet in the left for a brace (`pistolet_l`, `pistolet_gilded_l`), a weapon in its depth strip as the right's is. A
@@ -1007,6 +1007,19 @@ the look's `off`, stacked and marked for the weapon glow as the weapon in hand i
 moves in the look's own archive, from record 25, five views. A record that plays a gun's move grows to hold the
 move's cell (`gunGrow`, the record's own `grow`), so an aimed Thunderlock is not cut. The look is used only once its
 guns are drawn in every move it plays (`dressedWhole`).
+
+In first person (`tools/sprite-forge/fpguns.py`) each gun and the fists that hold it are one part, drawn as held
+things are (`fpheldforge.py`): the gun alone in each finish (`Gun`, `GunGilded`), and the hands in the bare glove or
+any set, cut where the gun lies nearer. A spec's records keep a `hold` (the grip's screen point, its depth, the bore's
+turn and lift, its cant) and each frame's `kick` and `flash`; `fpguns.py --spec` makes the poses from them. The right
+fist closes high on the grip, its forearm dropping back to the shoulder. The left hand is open under the
+Thunderlock's forestock (`CRADLE`): its palm up under the wood, its fingers curled up the far side, never over the
+barrel, its forearm rising from below. `--grade` lays the fists' glove and sleeve colours (`WEAPON10`) over the guns'
+own light.
+
+A frame's `flash` draws the shot at the muzzle, sized in metres (`BLAST`): a white-hot ball, a blue tongue and halo,
+spikes, lightning arcs and sparks. It lights the gun and the hands blue (`glow_power`). Shaded smoke billows and rises
+after it (`SMOKE`).
 
 Each gun's paper-doll picture is the forge's render of it (`tools/sprite-forge/gunpics.py`): in profile at the doll's
 85 px a metre, outlined dark, the fist's gap cut across its grip. The Thunderlock hangs from the right fist, its muzzle
@@ -1219,7 +1232,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
   - its layers drawn where the sword is, and its strips and first-person frames in the folder
 - `tools/sprite-forge/guns3p.py`, `gunplay.py` and `gunpics.py` - the guns' models, their moves and their doll
-  pictures; `src/systems/studioArt/forgeGuns.js` - a look holding guns; `test/systems/studioArt/forge_guns.test.js` -
+  pictures; `fpguns.py` and `specs/THUNDERLOCK.json`, `PISTOLET.json` - the guns in first person;
+  `src/combat/gun/gunForge.js` and `tools/gunStrips.mjs` - their frames laid in the gauntlets worn; `src/systems/studioArt/forgeGuns.js` - a look holding guns; `test/systems/studioArt/forge_guns.test.js` -
   the names, the hold, the look, its gate and its canvas; `forge_wardrobe.test.js` FW9 - the left hand's and the guns'
   worn layers
 - `tools/sprite-forge/blunts3p.py` - each metal's mace, flail and warhammer in the third person;
