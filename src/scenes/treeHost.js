@@ -16,20 +16,26 @@
 //   is sunk below the ground in its batch (the batch rewritten in place,
 //   render/renderer.js moveBillboardBatch) and its STUMP stands - the
 //   archive's Tree Trunk (STUMP_RECORD) where World of Daggerfall names
-//   one. On the service's answer it FALLS: its own picture on a one-flat
-//   batch tipped about its root away from the player over FALL_S (the
-//   billboard shader's uTip) and gone once it lies flat - no fade (AUDIT
-//   30 A10: the record said one) - and DFU's own Logs flat lies at
-//   its foot where the archive has one, gone when walked over - a sight:
-//   the logs were the Stores' the moment the service answered (law 3).
+//   one. As its last chop lands it FALLS: the tree itself - its 3D tree
+//   near the eye, its picture farther off - turned about its root away
+//   from the player (scenes/treeFall.js), and where it strikes the ground
+//   it breaks into logs, branches, leaves and dust. The logs lie until
+//   walked over - a sight: they were the Stores' the moment the service
+//   answered.
 //   THE ACT. Foraging's checks with the Wood-Axe's lines; the machine is
-//   systems/chopAct.js; the Wood-Axe draws DFU's War Axe in the hand.
+//   systems/chopAct.js. Each chop lands where the look meets the trunk
+//   (scenes/gatherContact.js), and the cut it opens is drawn on the
+//   trunk and deepens as it is worked.
 // ═══════════════════════════════════════════════════════════════════
 import { trees, nodeKey, WOOD_TABLES } from '../net/nodeLaw.js';
 import { FELLED } from '../ai/cover.js';   // AUDIT TACT B1: a felled tree is no cover
 import { drawnCentre } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a tree drawn on its pixel's ring
 import { createTreeShake } from './treeShake.js';   // a struck tree shudders
-import { tierOpen, TIER_RANKS, woodAxeBand, chopsFor, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS } from '../net/professionLaw.js';
+import { createTreeFalls, FALL } from './treeFall.js';   // a felled tree comes down and breaks apart
+import { trunkContact } from './gatherContact.js';   // where the axe meets the trunk
+import { GATHER_ART_ARCHIVE, GATHER_ART, GATHER_ART_SIZE } from '../systems/gatherDebrisArt.js';
+import { groundAt } from '../world/terrain/terrainNature.js';
+import { tierOpen, TIER_RANKS, woodAxeBand, chopsFor, storesFullIn, goneIn, fullWordsIn, GROUND_WHERE, GROUND_WHERE_WORDS, CHOP_ACT } from '../net/professionLaw.js';
 import { createChopAct } from '../systems/chopAct.js';
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
@@ -47,12 +53,10 @@ export { TREE_RECORDS, isTreeRecord };
  *  the archive's Logs (record 31) where it has them. */
 export const STUMP_RECORD = 19;
 export const STUMP_ARCHIVES = Object.freeze([504, 506, 508, 510]);
-export const LOGS_RECORD = 31;
-export const LOGS_ARCHIVES = Object.freeze([504, 508]);
-/** The fall: its length (s), the angle it ends at (radians - flat on the ground), how near the logs are taken (m). */
-export const FALL_S = 1.5;
-export const FALL_ANGLE = Math.PI / 2;
-export const LOGS_TAKE_M = 1.5;
+/** How long a felled tree takes to strike the ground (s): the felling's sound is cut to it (tools/gatherSfx.mjs). */
+export const FALL_S = FALL.s;
+/** How near the felled tree's logs are taken by the feet (m) - scenes/treeFall.js DEBRIS's. */
+export const LOGS_TAKE_M = 1.3;
 /** Where a tree is struck: the trunk, this high above its root. */
 export const TRUNK_LIFT = 1.2;
 /** NODE-MARKS: a tree's glow about its root (m) - up its trunk, not its crown. */
@@ -88,8 +92,15 @@ export function treeTrunkRadius(n, entry = null) {
   const height = group?.size?.h ? group.size.h * (group.scales?.[flat.i] ?? 1) : 0;
   return height > 0 ? clamp(height * TRUNK_R.share) : 0.25;
 }
-/** The chips a landed chop throws: the woodland's Logs picture (TEXTURE.504, record 31), small. */
-export const CHIPS = Object.freeze({ archive: 504, record: 31, scale: 0.06 });
+/** The chips a landed chop throws: fresh wood, the gathering's own picture (systems/gatherDebrisArt.js). */
+export const CHIPS = Object.freeze({ archive: GATHER_ART_ARCHIVE, record: GATHER_ART.chip, size: GATHER_ART_SIZE.chip });
+/** The cut on the trunk: as wide as a chop's bite when it opens, this much wider and taller when the tree is felled. */
+export const NOTCH_GROW = Object.freeze({ w: 1.4, h: 1.2 });
+/** The cut's place on the trunk, its pixel's frame: on the wood's face at the cut's bearing and height. Pure. */
+export function notchPlace(root, notch, radius) {
+  const out = radius + 0.03;
+  return [root[0] + Math.sin(notch.a) * out, root[1] + notch.h, root[2] + Math.cos(notch.a) * out];
+}
 /** The hand's frame for a swing's phase (1 just struck, 0 none) - Idle between chops. */
 export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', frame: Math.min(CHOP_FRAMES - 1, Math.floor((1 - swing) * CHOP_FRAMES)) } : { state: 'Idle', frame: 0 });
 
@@ -185,23 +196,31 @@ export function treePlan({ node, taken, counting, rank, axe, storesFull, lumberj
  *   uploadRecord?: (a: number, r: number) => void }} deps
  * @returns {import('./gatherHost.js').GatherKind}
  */
-export function treeKind({ book, renderer = null, flatBatchAabb = null, getTexture = null, billboardSize = null, uploadRecord = null }) {
-  /** the falls under way and the logs lying: `{ entry, batch, t, key }` - AUDIT GATHER-SPEED G2: each its node's key */
-  const falls = [];
-  const logsLying = [];
-  /** AUDIT GATHER-SPEED G2: the keys a refusal took a fall back from before its logs were laid - they never lie */
-  const unlaid = new Set();
-  /** AUDIT 30 A11: the pixels torn down - a fall's logs whose texture came after its pixel went are never laid (an
-   *  entry's batch list outlives it, so it could not say so). */
+export function treeKind({ book, renderer = null, getTexture = null, uploadRecord = null }) {
+  /** the trees coming down and the pieces they broke into (scenes/treeFall.js) */
+  const fallen = createTreeFalls({ renderer, getTexture, uploadRecord });
+  /** each pixel's felled trees as last sunk (its `group#i` keys), so a tree that lands is sunk with them */
+  const sunkOf = new WeakMap();
+  /** the trees whose fall is still in the air: they stand until they land */
+  const inFall = new Set();
+  /** the pixels torn down - a cut's picture whose texture came after its pixel went is never stood */
   const torn = new WeakSet();
   /** NODE-OUTLINE: each tree's pictures, made once a batch it stands in (none made a frame) */
   const pictured = new WeakMap();
   const shake = createTreeShake(renderer);
-  const drop = (entry, b) => {
-    const i = entry.batches.indexOf(b);
-    if (i >= 0) entry.batches.splice(i, 1);
-    renderer?.destroyBatch(b);
-  };
+  /** An act's cut taken off the trunk. */
+  function dropCut(a) {
+    const m = a?.cutMark;
+    if (!m) return;
+    m.gone = true;
+    a.cutMark = null;
+    if (!m.batch) return;
+    const i = m.entry.batches.indexOf(m.batch);
+    if (i >= 0) m.entry.batches.splice(i, 1);
+    renderer?.destroyBatch(m.batch);
+  }
+  /** The cut of the act whose tree is falling, taken off as it comes down. */
+  let felledCut = null;
   return {
     id: 'tree',
     professions: Object.freeze(['logging']),
@@ -223,13 +242,14 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     stood(entry, nodes, landing = () => false) {
       const f = entry?.forest;
       if (!f?.groups || !renderer) return;
-      // GATHER-SPEED: or being counted - AUDIT GATHER-FEEL F1: never a tree whose felling chop is still in the air (the
-      // gathering host's `landing`): it falls as that chop lands, whatever stands its pixel again meanwhile
-      const sunk = new Set(nodes.filter((n) => goneIn(book, n.key, 'logs') && !landing(n.key)).map((n) => `${n.flat.group}#${n.flat.i}`));
+      // taken or being counted - never a tree whose felling chop is still in the air (the gathering host's `landing`),
+      // nor one still coming down: it stands until it strikes the ground, whatever stands its pixel again meanwhile
+      const sunk = new Set(nodes.filter((n) => goneIn(book, n.key, 'logs') && !landing(n.key) && !inFall.has(n.key)).map((n) => `${n.flat.group}#${n.flat.i}`));
+      sunkOf.set(entry, sunk);
       sinkFelled(f, sunk, renderer);
     },
     gone: (n) => goneIn(book, n.key, 'logs'),
-    goneSound: 'fall',   // GATHER-FEEL: the tree heard coming down, its ground struck as the picture lies flat (FALL_S)
+    goneSound: 'fall',   // the tree heard coming down, its ground struck as it lands (scenes/treeFall.js FALL)
     mark: (n) => (goneIn(book, n.key, 'logs') ? null : n.flat?.jungle != null ? jungleTreeMark(n.flat) : TREE_MARK),   // NODE-MARKS: a standing tree; a felled one's stump none; AUDIT BANTHA1 TREE-3: a jungle tree's outside its trunk
     /** NODE-OUTLINE (render/nodeGlint.js): a standing tree's picture is its forest's own flat - and near the eye the 3D
      *  tree that stands for it, found by the flat's centre (the very array its pixel's tree set holds). */
@@ -247,7 +267,48 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
       if (a?.world && eye) shake.start([a.world[0], a.world[1] - (a.node.lift ?? TRUNK_LIFT), a.world[2]], eye);
     },
     chips: true,
-    chunkOf: (n) => ({ ...CHIPS, floor: n.local[1] }),
+    chunkOf: (n, entry = null) => ({ ...CHIPS, floor: n.local[1], ground: entry?.samples ? (x, z) => groundAt(entry.samples, x, z) : null }),
+    /** Where the axe meets the trunk now: the look against the trunk's cylinder from its root, within the swing's reach. */
+    contact(a, eye, dir) {
+      const root = [a.world[0], a.world[1] - (a.node.lift ?? TRUNK_LIFT), a.world[2]];
+      return trunkContact(eye, dir, root, { radius: (a.trunk ?? 0.25) + 0.06, low: CHOP_ACT.low, high: CHOP_ACT.high, reach: 4.5 });
+    },
+    /** The cut on the trunk, stood once it opens and grown as it deepens - its pixel's own batch while the act plays. */
+    actFrame(a, _dt, { entry }) {
+      const st = a.act?.state;
+      if (!st?.notch || !entry || !renderer || torn.has(entry)) return;
+      const root = a.node.local;
+      const size = { w: GATHER_ART_SIZE.notch.w * (1 + (NOTCH_GROW.w - 1) * st.depth), h: GATHER_ART_SIZE.notch.h * (1 + (NOTCH_GROW.h - 1) * st.depth) };
+      const at = notchPlace(root, st.notch, a.trunk ?? 0.25);
+      at[1] -= size.h / 2;   // the picture stands on its foot: its middle at the cut
+      if (!a.cutMark) {
+        a.cutMark = { entry, batch: null, at };
+        if (!getTexture) return;
+        getTexture(GATHER_ART_ARCHIVE).then((t) => {
+          const m = a.cutMark;
+          if (!m || m.gone || !t || GATHER_ART.notch >= t.recordCount || torn.has(entry)) return;
+          uploadRecord?.(GATHER_ART_ARCHIVE, GATHER_ART.notch);
+          const b = renderer.createBillboardBatch(GATHER_ART_ARCHIVE, GATHER_ART.notch, { ...size }, [m.at], { dynamic: true });
+          b._box = [root[0] - 2, root[1] - 1, root[2] - 2, root[0] + 2, root[1] + 4, root[2] + 2];
+          b.noShadow = true;
+          entry.batches.push(b);
+          m.batch = b;
+        }, () => {});
+        return;
+      }
+      a.cutMark.at = at;
+      const b = a.cutMark.batch;
+      if (!b) return;
+      b.size = size;
+      renderer.moveBillboardBatch?.(b, [at]);
+    },
+    /** The act let go: its cut closes over (the tree stands whole, as for every other player). A felled tree's cut goes
+     *  as it falls. */
+    actEnded(a, done) {
+      if (!done) return dropCut(a);
+      if (felledCut && felledCut !== a) dropCut(felledCut);
+      felledCut = a;
+    },
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS),   // SETTLE-SAID
     /** PROF-MENU: the menu's title - the tree its wood is. */
     nodeName: (n) => `${materialLabel(n.material).replace(/ Log$/, '')} Tree`,
@@ -272,75 +333,64 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.WoodAxe), profession: 'logging', label: '',
         material: n.material,   // AUDIT BAG1 B4: the logs the tree is, for the held count
         trunk: treeTrunkRadius(n, ctx.entry),   // the edge stops at its side
-        // its edge onto the trunk while a chop is in the air; at rest the axe stands where it rests
-        hand: (a) => (a.tool ? { ...AXE_HAND, ...axeHandFrame(a.act.swing), ...(a.act.swing > 0 ? { swing: a.act.swing, target: { at: a.world, r: a.trunk } } : {}) } : null),
+        // its edge onto the place it was aimed while a chop is in the air; at rest the axe stands where it rests
+        hand: (a) => (a.tool ? { ...AXE_HAND, ...axeHandFrame(a.act.swing), ...(a.act.swing > 0 ? { swing: a.act.swing, target: a.act.state?.at ? { at: a.act.state.at, r: 0 } : { at: a.world, r: a.trunk } } : {}) } : null),
       };
     },
-    /** THE FALL, as the act ends (GATHER-SPEED - it waited on the service's answer; scenes/gatherHost.js fallNow): the
-     *  tree's own picture tips away from the player (`from`, world; `tr` the pixel's translation) and is gone once flat;
-     *  the logs lie at its foot. */
-    async felled(n, { entry, from, tr }) {
+    /** THE FALL, as the last chop lands (scenes/gatherHost.js fallNow): the tree comes down away from the player (`from`,
+     *  the world's; `tr` its pixel's translation) and breaks apart where it strikes; it stands until then. */
+    felled(n, { entry, from, tr }) {
       const f = entry?.forest;
       const g = f?.groups?.get(n.flat.group);
       if (!renderer || !g?.batch || !entry || torn.has(entry)) return;
       const c = g.centers[n.flat.i];
-      if (!c) return;   // AUDIT 30 A5: a flat its wood no longer has (the pixel stood again under the ask)
-      let dx = c[0] + tr[0] - from[0], dz = c[2] + tr[2] - from[2];
-      const l = Math.hypot(dx, dz);
-      if (l < 1e-6) { dx = 0; dz = 1; } else { dx /= l; dz /= l; }
-      const b = renderer.createBillboardBatch(g.batch.archive, g.batch.record, g.size, [c], g.scales ? { scales: [g.scales[n.flat.i]] } : undefined);   // LPT1: a low-poly tree falls as its far picture, at its own size
-      const reach = Math.max(g.size.w, g.size.h);
-      b._box = [c[0] - reach, c[1] - 1, c[2] - reach, c[0] + reach, c[1] + g.size.h, c[2] + reach];
-      b.noShadow = true;
-      b.tip = [dx, dz, 0];
-      entry.batches.push(b);
-      falls.push({ entry, batch: b, t: 0, key: n.key });
-      if (LOGS_ARCHIVES.includes(f.base) && getTexture && billboardSize) {
-        const t = await getTexture(f.archive);
-        if (!t || LOGS_RECORD >= t.recordCount || torn.has(entry)) return;
-        uploadRecord?.(f.archive, LOGS_RECORD);
-        const size = billboardSize(t, LOGS_RECORD);
-        const at = [c[0] + dx * 0.8, c[1], c[2] + dz * 0.8];
-        const logs = renderer.createBillboardBatch(f.archive, LOGS_RECORD, size, [at]);
-        logs._box = flatBatchAabb ? flatBatchAabb([at], size) : [at[0] - size.w, at[1], at[2] - size.w, at[0] + size.w, at[1] + size.h, at[2] + size.w];
-        entry.batches.push(logs);
-        if (unlaid.delete(n.key)) { drop(entry, logs); return; }   // AUDIT GATHER-SPEED G2: refused while its texture came
-        logsLying.push({ entry, batch: logs, at, key: n.key });
+      if (!c) return;   // a flat its wood no longer has (the pixel stood again under the ask)
+      const height = (g.size?.h ?? 6) * (g.scales?.[n.flat.i] ?? 1);
+      const flatKey = `${n.flat.group}#${n.flat.i}`;
+      if (felledCut?.node?.key === n.key) {
+        dropCut(felledCut);
+        felledCut = null;
       }
+      inFall.add(n.key);
+      // the standing tree stays up until its fall strikes the ground (the pixel stood again under the ask stood it)
+      const sunk = new Set(sunkOf.get(entry) ?? []);
+      sunk.delete(flatKey);
+      sunkOf.set(entry, sunk);
+      sinkFelled(f, sunk, renderer);
+      fallen.fall({
+        key: n.key, entry, height, root: [c[0] + tr[0], c[1] + tr[1], c[2] + tr[2]], local: [...c], from,
+        ground: entry.samples ? (x, z) => groundAt(entry.samples, x, z) : null,
+        onLanded: () => {
+          inFall.delete(n.key);
+          if (torn.has(entry)) return;
+          const now = new Set(sunkOf.get(entry) ?? []);
+          now.add(flatKey);
+          sunkOf.set(entry, now);
+          sinkFelled(f, now, renderer);
+        },
+      });
     },
-    /** Every frame: the falls tip, each gone once it lies flat; the logs are taken when walked over - GATHER-FEEL: and
-     *  heard gathered up (`say`, the host's ear). */
+    /** Every frame: the falls come down and the pieces fly, lie and sink; a log is taken when walked over, heard gathered
+     *  up (`say`, the host's ear). */
     frame(dt, { feet, translation, say = null }) {
       shake.frame(dt);
-      for (let i = falls.length - 1; i >= 0; i--) {
-        const fl = falls[i];
-        fl.t += dt;
-        const k = Math.min(1, fl.t / FALL_S);
-        fl.batch.tip[2] = FALL_ANGLE * k * k;   // it goes slowly, then all at once
-        if (k >= 1) { drop(fl.entry, fl.batch); falls.splice(i, 1); }
-      }
-      for (let i = logsLying.length - 1; i >= 0; i--) {
-        const lg = logsLying[i];
-        const tr = translation(lg.entry);
-        if (!tr) { logsLying.splice(i, 1); continue; }
-        if (Math.hypot(lg.at[0] + tr[0] - feet[0], lg.at[2] + tr[2] - feet[2]) <= LOGS_TAKE_M) { drop(lg.entry, lg.batch); logsLying.splice(i, 1); say?.('logs'); }
-      }
+      fallen.frame(dt, { feet, translation, say });
     },
-    /** AUDIT GATHER-SPEED G2: A FELL REFUSED - the fall is the act's end's now (scenes/gatherHost.js fallNow), so a
-     *  harvest the service refuses, or a kept one let go, stands its tree again: its falling picture and its logs go
-     *  with it, never a tree standing over its own fall. */
+    /** A FELL REFUSED - the fall is the act's end's (scenes/gatherHost.js fallNow), so a harvest the service refuses, or
+     *  a kept one let go, stands its tree again: its fall and its pieces go with it, never a tree over its own fall. */
     refused(key) {
       if (typeof key !== 'string') return;
-      let fell = false, laid = false;
-      for (let i = falls.length - 1; i >= 0; i--) if (falls[i].key === key) { drop(falls[i].entry, falls[i].batch); falls.splice(i, 1); fell = true; }
-      for (let i = logsLying.length - 1; i >= 0; i--) if (logsLying[i].key === key) { drop(logsLying[i].entry, logsLying[i].batch); logsLying.splice(i, 1); laid = true; }
-      if (fell && !laid) unlaid.add(key);   // its logs' texture still under way: laid, they go at once
+      inFall.delete(key);
+      fallen.refused(key);
+      if (felledCut?.node?.key === key) {
+        dropCut(felledCut);
+        felledCut = null;
+      }
     },
-    /** A pixel torn down: its falls and logs went with its batches. */
+    /** A pixel torn down: its falls, its pieces and any cut on it went with its batches. */
     dropped(entry) {
       torn.add(entry);
-      for (let i = falls.length - 1; i >= 0; i--) if (falls[i].entry === entry) falls.splice(i, 1);
-      for (let i = logsLying.length - 1; i >= 0; i--) if (logsLying[i].entry === entry) logsLying.splice(i, 1);
+      fallen.dropped(entry);
     },
     cleanNote: () => ' (every chop a Clean Cut)',
     /** QL11: a tree's logs the service answered (the host's one answer to a harvest: the act's own, or a kept one's). */

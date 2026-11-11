@@ -1,43 +1,23 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// PROF-RETICLE (2026-10-01, Mac: "move away from the overcomplicated
-// minigame visuals and instead use the mechanics on something that
-// doesnt cover the screen"; asked, "Around the crosshair"): THE ACT ON
-// THE CROSSHAIR - no box, no title, no picture. Each act's mechanic
-// drawn on and about the reticle (ui/worldPlaque.js reticleAnchor: its
-// middle, and the lens's focal length, so an angle off the look stands
-// `focal * tan(angle)` from it, where the world draws it):
+// THE ACT ON THE CROSSHAIR: no box, no title, no picture - each act's work drawn about the reticle (ui/worldPlaque.js
+// reticleAnchor: its middle, and the lens's focal length, so an angle off the look stands `focal * tan(angle)` from it,
+// where the world draws it). The tools work on the world itself, so the marks only say what the hands are doing:
 //
-//   mine   - the face's five points, marked on the rock itself; the one
-//            glinting shows the reach a blow counts double in; a blow's
-//            flash on the crosshair (gold on the glint);
-//   chop   - the notch a ring round the crosshair, the band a Clean Cut
-//            stands in, the ring closing on it (a short still bar under
-//            reduced motion);
-//   hand / steady, Gentle trace - the hold, an arc round the crosshair
-//            (a bruise turns it);
-//   basket - the glint at its spot about the crosshair, its time left an
-//            arc round it, the three finds as pips;
-//   trace  - the line laid on the body, the tolerance it is scored in a
-//            faint band under it, the first point's reach, the points
-//            passed lit, the line drawn behind the knife;
-//   fish   - the throw an arc while it winds (its metres beside it), the
-//            float under the crosshair while it waits, a ring's flash at
-//            the tug, the haul's band and weight a bar beside the
-//            crosshair, the net's fill an arc.
+//   chop, mine - the count's pips, a flash where each blow lands (gold in the cut or the crack, dim at the air), and a
+//                ring that lights while the look is on the cut or the crack;
+//   hand       - the kneel, an arc round the crosshair;
+//   steady     - the patch's plants as pips, reaped one by one; a bruise turns them;
+//   basket     - the finds as pips, and a mark over the find the look is on;
+//   trace      - the cut's line laid on the body, the knife's place along it; a tear said;
+//   fish       - the cast an arc while it winds (its metres beside it), the float while it waits (a nibble twitches
+//                it), a ring at the bite; in the fight the catch zone about the crosshair, the fish where it runs with
+//                its strength as a ring round it, and the line's strain as a bar beside it.
 //
-// Under the crosshair the count's pips and ONE line of hint, which
-// fades once it has stood HINT_MS unchanged (a number in it changing
-// does not bring it back - the mark shows the number). The rules, the
-// timings and what the service is told stay the acts' (systems/
-// herbAct.js, mineAct.js, chopAct.js, traceAct.js, fishAct.js). Built
-// ONCE an act and moved every frame; every cue a shape AND a sound -
-// the sound the gathering's ear's (systems/gatherSounds.js actBeats,
-// GATHER-FEEL: the cues it read off the act, `actCues`, moved there).
-// ═══════════════════════════════════════════════════════════════════
+// Under the crosshair the count and ONE line of hint, which fades once it has stood HINT_MS unchanged. The rules stay the
+// acts' (systems/herbAct.js, mineAct.js, chopAct.js, traceAct.js, fishAct.js). Built once an act and moved every frame;
+// every cue a shape and a sound - the sound the gathering's ear's (systems/gatherSounds.js actBeats).
 import { BASKET_SPOTS } from '../../systems/herbAct.js';
-import { MINE_POINTS } from '../../systems/mineAct.js';
-import { MINE_ACT, CHOP_ACT, TRACE_ACT, FISH_ACT, throwM } from '../../net/professionLaw.js';
+import { FISH_ACT, throwM } from '../../net/professionLaw.js';
 import { t } from '../../systems/textManager.js'; // L10N4: the hint under the crosshair in the player's language
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -51,8 +31,10 @@ export const BURST_MS = 420;
 export const HINT_MS = 2500;
 /** The lens's focal length in CSS pixels when the host gives none (a 70 degree view over 700 pixels). */
 export const FOCAL_FALLBACK = 500;
-/** The notch's radius round the crosshair, CSS pixels at HUD scale 1: the ring's widest is CHOP_ACT.ringFrom of it. */
+/** The aim's ring round the crosshair, CSS pixels at HUD scale 1: lit while a blow now would land in the cut. */
 export const NOTCH_PX = 12;
+/** The fight's water about the crosshair: how wide it is drawn at most, CSS pixels at HUD scale 1. */
+export const WATER_PX = 130;
 /** The hold's arc round the crosshair, CSS pixels at HUD scale 1. */
 export const ARC_PX = 17;
 /** The Basket's spots spread about the crosshair, CSS pixels at HUD scale 1 (BASKET_SPOTS' unit square), its middle
@@ -177,139 +159,95 @@ function arc(k, parent, cls, r = ARC_PX) {
 
 // ─── THE MARKS ───────────────────────────────────────────────────────
 
-/** The rock's five points where they stand on it; the glinting one's reach; a blow's flash on the crosshair. */
-function mineMarks(k, rc, under, act) {
-  const face = k.div('prof-face prof-rockface', rc);
-  const points = MINE_POINTS.map(() => k.div('prof-point', face));
-  const zones = points.map((n) => k.div('prof-zone', n));
+/** A tool's blows on the wood or the rock: the count's pips, a flash at the crosshair for each blow (gold in the cut or
+ *  the crack, dim at the air), and a ring that lights while a blow now would land in the cut. */
+function blowMarks(k, rc, under, act) {
+  const ring = k.div('prof-aimring', rc);
   const flash = burst(k, rc, 'prof-burst prof-strike');
   let setPips = pips(k, under, act.state.need),
     need = act.state.need,
-    seen = 0,
-    zoneFor = -1;
+    seen = 0;
+  const swung = (st) => (st.kind === 'chop' ? st.chops : st.strikes) + (st.misses ?? 0);
   return {
-    update(a, st, ctx) {
+    update(a, st) {
       if (st.need !== need) {
         need = st.need;
         under.replaceChildren();
         setPips = pips(k, under, need);
       }
-      if (ctx.focal !== zoneFor) {
-        zoneFor = ctx.focal;
-        const d = `${r1(2 * reachPx(MINE_ACT.radiusDeg, ctx.focal))}px`;
-        for (const z of zones) {
-          z.style.width = d;
-          z.style.height = d;
-        }
-      }
-      points.forEach((n, i) => {
-        place(n, offsetOf((st.face ?? MINE_POINTS)[i], st.aim, ctx.focal)); // where it lies on the rock now
-        setClass(n, i === st.glint ? `prof-glint${ctx.reduced ? ' still' : ''}` : 'prof-point');
-      });
+      setClass(ring, a.inBand ? 'prof-aimring on' : st.contact?.on ? 'prof-aimring wood' : 'prof-aimring');
       setPips(Math.min(st.points, st.need));
-      if (st.strikes > seen) {
-        seen = st.strikes;
-        flash.fire([0, 0], st.last === 'glint' ? 'gold' : '');
+      const n = swung(st);
+      if (n > seen) {
+        seen = n;
+        flash.fire([0, 0], st.last === 'clean' || st.last === 'glint' ? 'gold' : st.last === 'miss' ? 'dim' : '');
       }
       flash.frame();
     },
-    hint: (st, label) =>
-      st.gentle
-        ? label || t('prof.reticle.mine.strike', 'click to strike')
-        : label || t('prof.reticle.mine.strikeGlint', 'click to strike the glint'), // ACT-CLICK: the press named
-  };
-}
-
-/** The notch round the crosshair, the band a Clean Cut stands in, the ring closing on it (chopAct ringAt, in notch radii). */
-function chopMarks(k, rc, under, act) {
-  const R = NOTCH_PX,
-    box = Math.ceil(R * CHOP_ACT.ringFrom + 4);
-  const art = k.svg(
-    'svg',
-    { class: 'prof-ring', viewBox: `${-box} ${-box} ${2 * box} ${2 * box}`, 'aria-hidden': 'true' },
-    rc,
-  );
-  art.style.width = `calc(${2 * box}px * var(--hud-scale, 1))`;
-  const band = k.svg('circle', { class: 'ring-band', cx: 0, cy: 0, r: R, 'stroke-width': 0 }, art);
-  k.svg('circle', { class: 'ring-notch', cx: 0, cy: 0, r: R }, art);
-  const ring = k.svg('circle', { class: 'ring-line', cx: 0, cy: 0, r: R * CHOP_ACT.ringFrom }, art);
-  // the still form (reduced motion): the ring's marker along a short bar under the crosshair, the band marked
-  const bar = k.div('prof-ringbar', rc);
-  const bandBar = k.div('prof-ringband', bar);
-  const mark = k.div('prof-ringmark', bar);
-  const span = CHOP_ACT.ringFrom - CHOP_ACT.ringTo;
-  const along = (r) => clamp01((r - CHOP_ACT.ringTo) / span);
-  const flash = burst(k, rc, 'prof-burst prof-strike');
-  const setPips = pips(k, under, act.state.need);
-  let seen = 0;
-  return {
-    update(a, st, ctx) {
-      show(art, !ctx.reduced);
-      show(bar, !!ctx.reduced);
-      const r = Math.max(0, a.ring);
-      if (ctx.reduced) {
-        bandBar.style.left = pc(along(1 - st.band));
-        bandBar.style.width = pc((2 * st.band) / span);
-        mark.style.left = pc(along(r));
-      } else {
-        band.setAttribute('stroke-width', String(Math.round(Math.max(0, 2 * st.band * R) * 100) / 100));
-        ring.setAttribute('r', String(Math.round(r * R * 100) / 100));
+    hint: (st, label) => {
+      if (st.kind === 'chop') {
+        if (st.last === 'miss') return t('prof.reticle.chop.miss', 'aim the axe at the trunk');
+        if (st.creaked) return t('prof.reticle.chop.creaks', 'it creaks - keep chopping');
+        if (st.gentle) return label || t('prof.reticle.chop.chop', 'click to chop');
+        return st.notch
+          ? t('prof.reticle.chop.cut', 'chop into the same cut for a clean fell')
+          : label || t('prof.reticle.chop.start', 'click to chop where you aim');
       }
-      setSvgClass(ring, a.inBand ? 'ring-line in-band' : 'ring-line');
-      setClass(bar, a.inBand ? 'prof-ringbar in-band' : 'prof-ringbar');
-      setPips(Math.min(st.points, st.need));
-      if (st.chops > seen) {
-        seen = st.chops;
-        flash.fire([0, 0], st.last === 'clean' ? 'gold' : '');
-      }
-      flash.frame();
+      if (st.last === 'miss') return t('prof.reticle.mine.miss', 'aim the pick at the rock');
+      if (st.gentle) return label || t('prof.reticle.mine.strike', 'click to strike');
+      return st.strikes > 0
+        ? t('prof.reticle.mine.crack', 'strike the crack to split the rock')
+        : label || t('prof.reticle.mine.heart', 'strike the heart of the rock');
     },
-    hint: (st, label) =>
-      st.creaked
-        ? t('prof.reticle.chop.creaks', 'it creaks - keep chopping')
-        : st.gentle
-          ? label || t('prof.reticle.chop.chop', 'click to chop')
-          : label || t('prof.reticle.chop.notch', 'click as the ring meets the notch'),
   };
 }
 
-/** The hold, an arc round the crosshair - the kneel's, the steady hand's (a bruise turns it), Gentle acts' trace. */
+/** The hold, an arc round the crosshair - the kneel's, and Gentle acts' knife. */
 function holdMarks(k, rc) {
   const hold = arc(k, rc, 'prof-hold');
   return {
-    update(a, st) {
+    update(a) {
       hold.set(a.progress);
-      setSvgClass(hold.el, st.bruised ? 'prof-arc prof-hold bruised' : 'prof-arc prof-hold');
     },
-    // STEADY-SAID (AUDIT 2026-10-01 part four): the key the steady hand holds, where it holds one
-    hint: (st, label, byUse) => {
-      const deg = Math.round(st.window * 10) / 10;
-      return st.kind === 'trace'
+    hint: (st, label, byUse) =>
+      st.kind === 'trace'
         ? byUse
           ? t('prof.reticle.hold.skinning', 'skinning...')
           : t('prof.reticle.hold.hold', 'hold {key}', { key: label || useKey() })
-        : st.kind === 'steady'
-          ? st.bruised
-            ? label
-              ? t('prof.reticle.steady.bruisedKey', 'bruised. Keep {key} held to save what is left', { key: label })
-              : t('prof.reticle.steady.bruised', 'bruised. Hold on to save what is left')
-            : label
-              ? t('prof.reticle.steady.stillKey', 'hold {key} and keep still ({deg} degrees)', { key: label, deg })
-              : t('prof.reticle.steady.still', 'keep still ({deg} degrees)', { deg })
-          : label || t('prof.reticle.hold.kneeling', 'kneeling...');
-    },
+        : label || t('prof.reticle.hold.kneeling', 'kneeling...'),
   };
 }
 
-/** The glint at its spot about the crosshair and the time it has left; the three finds as pips. */
-function basketMarks(k, rc, under) {
-  const glint = k.div('prof-glint', rc);
-  const clock = arc(k, glint, 'prof-glintclock', 9);
+/** The Sickle's reap: the patch's plants as pips, each lit as it is reaped; a bruise turns them. */
+function reapMarks(k, rc, under, act) {
+  const setPips = pips(k, under, act.state.plants);
+  const flash = burst(k, rc, 'prof-burst prof-strike');
+  let seen = 0;
+  return {
+    update(a, st) {
+      setPips(st.reaped.length);
+      if (st.reaped.length > seen) {
+        seen = st.reaped.length;
+        flash.fire([0, 0], st.bruised ? '' : 'gold');
+      }
+      flash.frame();
+    },
+    hint: (st, label, byUse) =>
+      st.bruised
+        ? t('prof.reticle.reap.bruised', 'bruised underfoot. Stand clear of the plants')
+        : byUse || !label
+          ? t('prof.reticle.reap.look', 'the Sickle reaps the plant you look at')
+          : t('prof.reticle.reap.key', 'click, or hold {key}, to reap the plant you look at', { key: label }),
+  };
+}
+
+/** The Basket's search: its finds as pips, and a mark over the find the look is on, where it lies on the ground. */
+function basketMarks(k, rc, under, act) {
+  const over = k.div('prof-findmark', rc);
   const flash = burst(k, rc, 'prof-burst prof-strike');
   const finds = k.div('prof-pips prof-finds', under);
-  const slots = [0, 1, 2].map(() => k.div('prof-slot', finds));
-  let seen = 0,
-    lastSpot = 0; // the spot the last glint stood at - a find's flash is there
+  const slots = act.state.lying.map(() => k.div('prof-slot', finds));
+  let seen = 0;
   const spot = (i) => {
     const [x, y] = BASKET_SPOTS[i];
     return [(x - 0.5) * BASKET_SPREAD[0], (y - 0.5) * BASKET_SPREAD[1] - BASKET_SPREAD[2]];
@@ -321,129 +259,83 @@ function basketMarks(k, rc, under) {
   };
   return {
     update(a, st, ctx) {
-      show(glint, st.spot >= 0);
-      if (st.spot >= 0) {
-        lastSpot = st.spot;
-        put(glint, st, st.spot, ctx);
-        setClass(glint, `prof-glint${ctx.reduced ? ' still' : ''}`);
-        clock.set(1 - clamp01(st.showing / Math.max(0.01, st.glint)));
-      }
-      slots.forEach((s, i) =>
-        setClass(
-          s,
-          i < st.hits.length
-            ? st.hits[i]
-              ? 'prof-slot found'
-              : 'prof-slot missed'
-            : i === st.hits.length
-              ? 'prof-slot next'
-              : 'prof-slot',
-        ),
-      );
-      if (st.hits.length > seen) {
-        seen = st.hits.length;
-        if (st.hits[seen - 1]) {
-          put(flash.el, st, lastSpot, ctx);
-          flash.fire(null, 'gold');
-        }
+      show(over, st.looking >= 0);
+      if (st.looking >= 0) put(over, st, st.looking, ctx);
+      slots.forEach((s, i) => setClass(s, st.taken[i] ? 'prof-slot found' : 'prof-slot'));
+      if (st.finds > seen) {
+        seen = st.finds;
+        put(flash.el, st, st.reachSpot, ctx);
+        flash.fire(null, 'gold');
       }
       flash.frame();
     },
     hint: (st, label) =>
       st.gentle
         ? t('prof.reticle.basket.searching', 'searching...')
-        : label || t('prof.reticle.basket.glint', 'click the glint'), // AUDIT HERB-CURSOR C3: the cursor is free to click it; a gentle search has nothing to press
+        : st.looking >= 0
+          ? t('prof.reticle.basket.take', 'click to take it')
+          : label
+            ? t('prof.reticle.basket.find', 'look for the finds among the leaves, or hold {key}', { key: label })
+            : t('prof.reticle.basket.look', 'look for the finds among the leaves'),
   };
 }
 
-/** The line laid on the body, its tolerance under it, the first point's reach, the points passed lit, the knife's line. */
-function traceMarks(k, rc, under, act) {
-  const st0 = act.state;
-  // AUDIT 32 P11: the line the points are scored against drawn through them, the first marked - and a degree the same
-  // across as up, now by the lens itself (one focal length both ways)
+/** The knife's cut: its line laid on the body, the knife's place along it, the line behind it opened; a tear said. */
+function traceMarks(k, rc, under) {
   const face = k.div('prof-face prof-traceface', rc);
-  const band = k.svg('svg', { class: 'prof-tube', width: 1, height: 1, 'aria-hidden': 'true' }, face); // unedged: an ink edge on a band this wide is a shadow
-  const tube = k.svg('path', { class: 'trace-tube', d: '' }, band);
   const art = k.svg('svg', { class: 'prof-line', width: 1, height: 1, 'aria-hidden': 'true' }, face);
-  const guide = k.svg('polyline', { class: 'trace-guide', points: '' }, art); // the scored line: the face's first polyline
+  const guide = k.svg('polyline', { class: 'trace-guide', points: '' }, art);
   const drawn = k.svg('polyline', { class: 'trace-drawn', points: '' }, art);
-  const pts = st0.points.map((p, i) => k.div(i === 0 ? 'prof-point first' : 'prof-point', face));
-  const zone = k.div('prof-zone', pts[0]);
-  k.div('prof-aim prof-knife', face);
+  const knife = k.div('prof-aim prof-knife', face);
   const nick = burst(k, rc, 'prof-burst prof-nick');
-  const slips = k.div('prof-slips', under);
-  let seenSlips = 0,
-    lineFor = -1;
+  const tear = k.div('prof-slips', under);
+  let torn = false;
   return {
     update(a, st, ctx) {
-      const xy = (p) => offsetOf(p, st.aim, ctx.focal);
-      const laid = st.points.map(xy);
+      const laid = st.points.map((p) => offsetOf(p, st.aim, ctx.focal));
       const line = laid.map(([x, y]) => `${r1(x)},${r1(y)}`).join(' ');
       guide.setAttribute('points', line);
-      tube.setAttribute('d', `M${line.replace(/ /g, ' L')}`);
-      if (ctx.focal !== lineFor) {
-        lineFor = ctx.focal;
-        tube.setAttribute('stroke-width', String(r1(2 * reachPx(st.tol, ctx.focal))));
-        const d = `${r1(2 * reachPx(TRACE_ACT.startDeg, ctx.focal))}px`;
-        zone.style.width = d;
-        zone.style.height = d;
-      }
-      drawn.setAttribute(
-        'points',
-        st.tracing
-          ? (st.path ?? [])
-              .slice(-160)
-              .map((p) => xy(p).map(r1).join(','))
-              .join(' ')
-          : '',
-      );
-      pts.forEach((n, i) => {
-        place(n, laid[i]);
-        setClass(
-          n,
-          st.tracing && i <= st.reached
-            ? `prof-glint${ctx.reduced ? ' still' : ''}`
-            : i === 0
-              ? 'prof-point first'
-              : 'prof-point',
-        );
-      });
-      show(zone, !st.tracing);
-      if (st.slips > seenSlips) {
-        seenSlips = st.slips;
-        nick.fire([0, 0]);
+      const at = Math.min(laid.length - 1, Math.floor(st.along));
+      const f = st.along - at;
+      const next = laid[Math.min(laid.length - 1, at + 1)];
+      const tip = [laid[at][0] + (next[0] - laid[at][0]) * f, laid[at][1] + (next[1] - laid[at][1]) * f];
+      drawn.setAttribute('points', [...laid.slice(0, at + 1), tip].map(([x, y]) => `${r1(x)},${r1(y)}`).join(' '));
+      place(knife, tip);
+      if (st.torn && !torn) {
+        torn = true;
+        nick.fire(tip);
       }
       nick.frame();
-      const s = st.slips > 0 ? t('prof.reticle.trace.slips', 'slips {n}', { n: st.slips }) : '';
-      if (slips.textContent !== s) slips.textContent = s;
+      const s = st.torn ? t('prof.reticle.trace.torn', 'torn') : '';
+      if (tear.textContent !== s) tear.textContent = s;
     },
-    // AUDIT 32 P10 / TOUCH-HOLD: a slip said; a Use's hold names no key
     hint: (s, label, byUse) => {
       const key = label || useKey();
-      return s.tracing
-        ? t('prof.reticle.trace.draw', 'draw the knife along the line')
-        : byUse
-          ? t('prof.reticle.trace.aim', 'aim the knife at the first point')
-          : s.slips > 0
-            ? t('prof.reticle.trace.again', 'let go. Hold {key} on the first point again', { key })
-            : t('prof.reticle.trace.hold', 'hold {key} on the first point', { key });
+      if (s.torn) return t('prof.reticle.trace.tornHint', 'the pelt tore when you moved. Finish the cut');
+      return s.tracing || byUse
+        ? t('prof.reticle.trace.still', 'skinning... keep your feet still')
+        : t('prof.reticle.trace.holdKey', 'hold {key} to skin the body', { key });
     },
   };
 }
 
-/** The throw an arc while it winds, the float while it waits, the tug's flash, the haul's band and weight, the net's fill. */
+/** The cast, the float, the bite, and the fight on the water: the catch zone about the look, the fish where it runs with
+ *  its strength a ring round it, the line's strain a bar beside the crosshair, and the reel-in's arc. */
 function fishMarks(k, rc) {
   const wind = arc(k, rc, 'prof-wind');
   const metres = k.div('prof-rlabel', rc);
   const float = k.div('prof-float', rc);
   const flashRing = k.div('prof-tugring', rc);
-  const haul = k.div('prof-haulbar', rc);
-  const band = k.div('prof-haulband', haul);
-  const weight = k.div('prof-haulweight', haul);
-  const fill = arc(k, rc, 'prof-netfill');
+  const water = k.div('prof-water', rc);
+  const zone = k.div('prof-fishzone', water);
+  const fish = k.div('prof-fish', water);
+  const strength = arc(k, fish, 'prof-fishstam', 8);
+  const strain = k.div('prof-strain', rc);
+  const strainFill = k.div('prof-strainfill', strain);
+  const reel = arc(k, rc, 'prof-netfill');
   const span = FISH_ACT.throwMaxM - FISH_ACT.throwMinM;
   return {
-    update(a, st) {
+    update(a, st, ctx) {
       const phase = st.phase;
       show(wind.el, phase === 'wind');
       show(metres, phase === 'wind');
@@ -455,31 +347,31 @@ function fishMarks(k, rc) {
       }
       const afloat = phase === 'wait' || phase === 'tug';
       show(float, afloat);
-      setClass(float, `prof-float${phase === 'tug' ? ' dip' : ''}${st.school !== null ? ' school' : ''}`);
+      setClass(float, `prof-float${phase === 'tug' || st.nibble > 0.3 ? ' dip' : ''}${st.school !== null ? ' school' : ''}`);
       show(flashRing, phase === 'tug');
-      show(haul, phase === 'haul');
-      show(fill.el, phase === 'haul');
-      if (phase === 'haul') {
-        band.style.bottom = pc(st.bandAt);
-        band.style.height = pc(st.bandW);
-        weight.style.bottom = pc(st.weight);
-        const inside = st.weight >= st.bandAt && st.weight <= st.bandAt + st.bandW;
-        setClass(haul, inside ? 'prof-haulbar' : 'prof-haulbar slipping');
-        fill.set(st.fill);
-      }
+      const fighting = phase === 'haul' && st.fighting;
+      show(water, fighting);
+      show(strain, fighting);
+      show(reel.el, phase === 'haul' && !st.fighting);
+      if (fighting) {
+        const width = `calc(${r1(Math.min(WATER_PX, 2 * reachPx(st.zone, ctx.focal)))}px * var(--hud-scale, 1))`;
+        if (zone.style.width !== width) zone.style.width = width;
+        const x = Math.max(-WATER_PX, Math.min(WATER_PX, offsetOf([st.fishDeg - st.look, 0], { yaw: 0, pitch: 0 }, ctx.focal)[0]));
+        fish.style.left = `${r1(x)}px`;
+        setClass(fish, st.onFish ? 'prof-fish on' : 'prof-fish');
+        setClass(zone, st.onFish ? 'prof-fishzone on' : 'prof-fishzone');
+        strength.set(st.stamina);
+        strainFill.style.height = pc(st.tension);
+        setClass(strain, st.tension > 0.7 ? 'prof-strain hot' : 'prof-strain');
+      } else if (phase === 'haul') reel.set(st.fill);
     },
     hint: (st, label) => {
       const key = label || 'E'; // a key's own name, as the keyboard prints it
       if (st.phase === 'haul') {
-        return st.slip > 0
-          ? t(
-              'prof.reticle.fish.haulSlipping',
-              'hold {key} to raise the band and let go to lower it. Keep the weight inside (slipping, {pct}%)',
-              { key, pct: Math.round(st.slip * 100) },
-            )
-          : t('prof.reticle.fish.haul', 'hold {key} to raise the band and let go to lower it. Keep the weight inside', {
-              key,
-            });
+        if (!st.fighting) return t('prof.reticle.fish.reel', 'reeling it in...');
+        return st.tension > 0.7
+          ? t('prof.reticle.fish.strain', 'the line strains. Let go of {key}', { key })
+          : t('prof.reticle.fish.fight', 'keep the fish in your sights and hold {key} to reel', { key });
       }
       return st.phase === 'wind'
         ? t('prof.reticle.fish.wind', 'hold {key} to draw the rod back, let go to cast ({m} m)', {
@@ -489,28 +381,32 @@ function fishMarks(k, rc) {
         : st.phase === 'fly'
           ? t('prof.reticle.fish.fly', 'the line flies...')
           : st.phase === 'wait'
-            ? st.school !== null
-              ? t('prof.reticle.fish.waitSchool', 'waiting for a bite, over a school...')
-              : t('prof.reticle.fish.wait', 'waiting for a bite...')
-            : t('prof.reticle.fish.tug', 'a tug! press {key} now', { key });
+            ? st.spooks > 0
+              ? t('prof.reticle.fish.spooked', 'too soon - the fish took fright. Wait for the bite')
+              : st.school !== null
+                ? t('prof.reticle.fish.waitSchool', 'waiting for a bite, over a school...')
+                : t('prof.reticle.fish.wait2', 'wait for the float to go under...')
+            : t('prof.reticle.fish.bite', 'a bite! Strike now ({key})', { key });
     },
   };
 }
 
 // ─── THE RETICLE ─────────────────────────────────────────────────────
 
-/** Which marks an act wears - a trace's Gentle acts, the kneel and the steady hand wear the hold's arc. */
+/** Which marks an act wears - Gentle acts' knife and the kneel wear the hold's arc, the Sickle its reap. */
 export const marksOf = (act) => {
   const st = act?.state;
   if (!st) return null;
   if (st.kind === 'trace' && st.gentle) return 'hold';
-  if (st.kind === 'hand' || st.kind === 'steady') return 'hold';
+  if (st.kind === 'hand') return 'hold';
+  if (st.kind === 'steady') return 'reap';
   return st.kind;
 };
 const MARKS = {
-  mine: mineMarks,
-  chop: chopMarks,
+  mine: blowMarks,
+  chop: blowMarks,
   hold: holdMarks,
+  reap: reapMarks,
   basket: basketMarks,
   trace: traceMarks,
   fish: fishMarks,

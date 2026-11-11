@@ -438,18 +438,19 @@ export const PROF_RID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 
 // ─── HERBALISM'S ACTS (PROF0 5.2, FORAGE0 14.6) ──────────────────────
 
-/** A common herb comes up by hand in this long, with no moment. The steady hand holds for `steadyS`, bruised by a turn
- *  past `steadyDeg` (x the band, x Botanist's) or a move past `moveM`. */
+/** A common herb comes up by hand in `commonS`. The Sickle reaps a patch a plant a swing (`reapS`), the uncut plant
+ *  nearest the look; a foot set among the uncut plants, within `trampleM` of one, bruises the patch. A Botanist steps
+ *  `botanist` times as carefully, and wet ground spreads a foot's harm by `wet`. */
 export const HERB_ACT = Object.freeze({
   commonS: 0.8,
-  steadyS: 2.5,
-  steadyDeg: 3,
-  moveM: 0.25,
+  reapS: 0.42,
+  trampleM: 0.32,
   botanist: 1.5,
-  wet: 0.8,
-}); // AUDIT GATHER F7: `wet` - rain wets the herbs, the steady window -20% (5.3)
-/** The Basket's search: three finds glint in turn, each `glintS` long (`masterGlintS` at Master), a `gapS` between. */
-export const BASKET_ACT = Object.freeze({ finds: 3, glintS: 1.0, masterGlintS: 1.4, gapS: 0.4 });
+  wet: 1.25,
+});
+/** The Basket's search: `finds` lie on the patch's ground, each taken by the gathering hand in `takeS` - the find the
+ *  look is on, or the nearest to it while the use key is held. */
+export const BASKET_ACT = Object.freeze({ finds: 3, takeS: 0.8, lookM: 0.5 });
 /** The attribute bands' widening of an act's window (FORAGE0 14.4), by Foraging's own band. */
 export const ACT_BANDS = Object.freeze([0.85, 1.0, 1.15, 1.3]);
 export const actBand = (attribute) => ACT_BANDS[attributeBand(attribute)];
@@ -1005,11 +1006,14 @@ export const FISH_CHANCE = Object.freeze({
  *  catch's tier would have held Fishing at a Novice's pace for good; at the rank's own tier it climbs as the others do. */
 export const haulTier = (rank) => topTierOf(rank);
 /**
- * THE ACT (PROF0 5.2): hold to wind the throw, 0.3-1.5 s, and the net flies 3-12 m; the wait, 5-30 s - halved in the
- * first and last daylight hours (07:00, 17:00), doubled in a storm; the tug, 600 ms to haul (an Angler's +40%); the
- * haul - the net's weight wanders the bar, the tension band rises while held and falls when let go, 20% of the bar at
- * Novice to 30% at Master; the weight kept inside fills the meter (`fillS` inside, OPEN) within 20 s; 2 s outside, in
- * all, and it comes in plain. The band's own speeds are OPEN.
+ * THE ROD: hold to draw it back, `windMinS`-`windMaxS`, and the cast flies `throwMinM`-`throwMaxM`. The float waits
+ * `waitMinS`-`waitMaxS` (halved in the first and last daylight hours, doubled in a storm), nibbled up to `nibbles` times;
+ * a strike before the bite scares the fish off for `spookS` more. At the bite the float goes under: strike within the tug's
+ * window to hook it. A small fish comes straight in over `reelS`; a school's fish fights `schoolFight` the harder. A fighter runs across the water up to `spreadDeg` either
+ * way of the cast; the reel held while the look keeps it in the catch zone (`zoneDeg` to `zoneMaster` either side, x the
+ * band) tires it over `staminaS` and `staminaFight` more by its fight. The reel held off it strains the line by
+ * `tensionUp` a second and let go eases it by `tensionDown`; at full tension the hook slips. Let go, the fish gets back
+ * `recover` of its stamina a second, and a quick snatch of the reel `jerk` more. A fight lasts `haulS` at most.
  */
 export const FISH_ACT = Object.freeze({
   windMinS: 0.3,
@@ -1018,20 +1022,27 @@ export const FISH_ACT = Object.freeze({
   throwMaxM: 12,
   waitMinS: 5,
   waitMaxS: 30,
+  nibbles: 3,
+  spookS: 3,
   tugS: 0.6,
   angler: 1.4,
-  bandLo: 0.2,
-  bandHi: 0.3,
-  haulS: 20,
-  slipS: 2,
-  fillS: 6,
-  rise: 0.9,
-  fall: 0.7,
-  drift: 0.35,
+  reelS: 1.2,
+  spreadDeg: 28,
+  zoneDeg: 5,
+  zoneMaster: 8,
+  staminaS: 3,
+  staminaFight: 5,
+  tensionUp: 0.6,
+  tensionDown: 0.55,
+  recover: 0.06,
+  jerk: 0.05,
+  haulS: 25,
+  smallFight: 0.2,
+  schoolFight: 0.25,
 });
-/** The tension band's width at a rank, a share of the bar: 20% at Novice, 30% at Master. */
-export const fishBand = (rank) =>
-  FISH_ACT.bandLo + (FISH_ACT.bandHi - FISH_ACT.bandLo) * Math.max(0, Math.min(1, rank / PROF_RANK_MAX));
+/** The catch zone's half-width at a rank, degrees either side of the look: Novice to Master. */
+export const fishZone = (rank) =>
+  FISH_ACT.zoneDeg + (FISH_ACT.zoneMaster - FISH_ACT.zoneDeg) * Math.max(0, Math.min(1, rank / PROF_RANK_MAX));
 /** The tug's window, seconds (an Angler's +40%). */
 export const tugWindow = (angler = false) => FISH_ACT.tugS * (angler ? FISH_ACT.angler : 1);
 /** The wait's multiplier: the first and last daylight hours halve it, a storm doubles it. */
@@ -1250,18 +1261,18 @@ export const professionOfFamily = (family) =>
 
 /** The strikes a node takes by its tier: 4 (1-2), 5 (3-4), 7 (5-6). */
 export const strikesFor = (tier) => (tier <= 2 ? 4 : tier <= 4 ? 5 : 7);
-/** The glint: five points, one glinting `glintS` (`masterGlintS` at Master) x the Pick-Axe's band, a strike within
- *  `radiusDeg` of it counting double; one strike a `swingS`. The points' box: `spreadYawDeg` x `spreadPitchDeg` about
- *  the node's centre. */
+/** The pick's work: a strike lands where the look meets the rock. The first one cracks the rock from its heart, and a
+ *  strike in the crack - within `crackDeg` of the heart, `growDeg` more as the crack spreads, x the Pick-Axe's band and
+ *  a Master's `master` - widens it and counts double. One strike a `swingS`. */
 export const MINE_ACT = Object.freeze({
-  points: 5,
-  glintS: 1.2,
-  masterGlintS: 2.0,
-  radiusDeg: 2.5,
+  crackDeg: 2.5,
+  growDeg: 5,
+  master: 1.3,
   swingS: 0.45,
-  spreadYawDeg: 7,
-  spreadPitchDeg: 4,
 });
+/** How far from the rock's heart a strike still lands in its crack, degrees: the crack's reach after `share` of the work. */
+export const crackReach = (share, band = 1, master = false) =>
+  (MINE_ACT.crackDeg + MINE_ACT.growDeg * Math.max(0, Math.min(1, Number(share) || 0))) * band * (master ? MINE_ACT.master : 1);
 /** The most strikes a finish can hold on the glint - every one of them, each counting two. */
 export const glintsMax = (tier) => Math.ceil(strikesFor(tier) / 2);
 /** A gem: 3% a strike on the glint (a Prospector's x1.1), on a confirmed pixel or dungeon only. */
@@ -1281,23 +1292,23 @@ export const pickAxeBand = ({ intelligence, agility }) => actBand(Math.trunc((in
 export const chopsFor = (tier, lumberjack = false) =>
   Math.max(3, (tier <= 2 ? 5 : tier <= 4 ? 6 : 8) - (lumberjack ? 2 : 0));
 /**
- * THE RING: a circle shrinks from `ringFrom` times the notch's radius onto it over `ringS`, and on past it to
- * `ringTo`, then starts again; a chop while it stands within the band of the notch - `bandNovice` of its radius to
- * `bandMaster` at Master, x the Wood-Axe's band - is a Clean Cut, worth two chops. One chop a `swingS`; the tree creaks at
- * `creakAt` of its chops.
+ * THE CUT: a chop lands where the look meets the trunk, from `low` to `high` metres up it. The first opens the cut
+ * there; a chop in the cut - within `notchM` of its height (`masterM` at Master, x the Wood-Axe's band) and `arc`
+ * radians round the trunk - deepens it and is a Clean Cut, worth two chops; elsewhere on the wood it is worth one. One
+ * chop a `swingS`; the tree creaks at `creakAt` of its chops.
  */
 export const CHOP_ACT = Object.freeze({
-  ringS: 0.9,
-  ringFrom: 3,
-  ringTo: 0.5,
-  bandNovice: 0.12,
-  bandMaster: 0.2,
+  notchM: 0.16,
+  masterM: 0.26,
+  arc: 1,
+  low: 0.15,
+  high: 2.4,
   swingS: 0.45,
   creakAt: 0.5,
 });
-/** The ring's band at a rank, x the attribute band: 12% at Novice to 20% at Master. */
-export const ringBand = (rank, band = 1) =>
-  (CHOP_ACT.bandNovice + ((CHOP_ACT.bandMaster - CHOP_ACT.bandNovice) * Math.max(0, Math.min(100, rank))) / 100) * band;
+/** How far from the cut's height a chop still lands in it, metres: Novice to Master, x the attribute band. */
+export const notchReach = (rank, band = 1) =>
+  (CHOP_ACT.notchM + ((CHOP_ACT.masterM - CHOP_ACT.notchM) * Math.max(0, Math.min(100, rank))) / 100) * band;
 /** The most Clean Cuts a finish can hold - every chop clean, each counting two. */
 export const cutsMax = (tier, lumberjack = false) => Math.ceil(chopsFor(tier, lumberjack) / 2);
 /** The Wood-Axe's attribute pair (FORAGE0 14.4): (INT + STR) / 2 - Foraging's own. */
@@ -1310,33 +1321,26 @@ export const RESIN_CHANCE = 0.25;
 // ─── HUNTING'S ACT (PROF0 5.2, 29; FORAGE0 14.4) ─────────────────────
 
 /**
- * THE TRACE: a dotted line of `4 + tier` points over the carcass (5 to 9 - PROF0 5.2), drawn with the crosshair: E held
- * within `startDeg` of the first point and along the line to the last (the Sickle's hold - attack is the weapon's). The points stand across `spanYawDeg`
- * of the body's face, a zigzag of up to `spanPitchDeg`. The score is 1 less the mean deviation over the tolerance -
- * `tolDeg` at Novice, half again at Master (`masterWiden`), x the knife's band - measured along the line the crosshair
- * drew every `stepDeg` (AUDIT 30 A1: a jump between two frames is its chord, never a free leap). A trace that took `minS`
- * to `maxS` and scored `clean` or more is a clean pelt; one under `torn` is torn. Gentle acts hold E `gentleS`.
+ * THE CUT ALONG THE BODY: the Skinning Knife works along the carcass by itself while the use key is held, from the
+ * neck to the tail through `4 + tier` points (5 to 9), one each `pointS` (`masterS` at Master, x the knife's band).
+ * Letting go pauses the knife. A foot moved `tearM` from where the cut began jerks the knife and tears the pelt. The
+ * points lie across `spanYawDeg` of the body's top, a curve of up to `spanPitchDeg`. Gentle acts hold the key `gentleS`.
  */
 export const TRACE_ACT = Object.freeze({
   minPoints: 5,
   maxPoints: 9,
   spanYawDeg: 14,
   spanPitchDeg: 3,
-  startDeg: 2.5,
-  tolDeg: 3,
-  masterWiden: 0.5,
-  stepDeg: 0.25,
-  minS: 0.6,
-  maxS: 6,
-  clean: 0.8,
-  torn: 0.4,
+  pointS: 0.32,
+  masterS: 0.22,
+  tearM: 0.35,
   gentleS: 1.2,
 });
-/** The trace's points by the body's tier: 4 + tier, 5 at tier 1 to 9 at tier 5 and past it. */
+/** The cut's points by the body's tier: 4 + tier, 5 at tier 1 to 9 at tier 5 and past it. */
 export const tracePoints = (tier) => Math.max(TRACE_ACT.minPoints, Math.min(TRACE_ACT.maxPoints, 4 + (tier | 0)));
-/** The trace's tolerance at a rank, x the knife's band (degrees). */
-export const traceTolerance = (rank, band = 1) =>
-  TRACE_ACT.tolDeg * band * (1 + (TRACE_ACT.masterWiden * Math.max(0, Math.min(100, rank))) / 100);
+/** How long the knife takes over one point of the cut at a rank, x the knife's band (seconds). */
+export const tracePointS = (rank, band = 1) =>
+  (TRACE_ACT.pointS - ((TRACE_ACT.pointS - TRACE_ACT.masterS) * Math.max(0, Math.min(100, rank))) / 100) / Math.max(0.5, band);
 /** The Skinning Knife's attribute pair (FORAGE0 14.4): (INT + AGI) / 2, on Foraging's four bands. */
 export const knifeBand = ({ intelligence, agility }) => actBand(Math.trunc((intelligence + agility) / 2));
 

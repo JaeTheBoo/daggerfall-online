@@ -86,7 +86,8 @@ export const ROD_HAUL_FPS = 5;
 
 /**
  * The rod in the hand for a fishing act's state (systems/fishAct.js): drawn back as the wind is held, snapped forward
- * as the line flies, nodding while it waits, snatched down at the tug and bowed against the fish on the haul.
+ * as the line flies, nodding while it waits and twitching at a nibble, snatched down at the bite and bowed against the
+ * fish on the haul - the harder the line strains, the harder it bucks.
  * @param {any} state the act's state
  * @returns {{ tool: string, state: string, frame: number }}
  */
@@ -99,11 +100,14 @@ export function rodHand(state, cast = null, now = nowS()) {
     case 'fly':
       return hand('Fly', toolFrameAt('rod', 'Fly', (state.t ?? 0) / FLY_S));
     case 'wait':
+      if ((state.nibble ?? 0) > 0.3) return hand('Tug', 0);
       return hand('Wait', Math.floor(Math.max(0, (state.waitS ?? 0) - (state.waitLeft ?? 0)) * ROD_WAIT_FPS) % TOOL_FORGE.rod.Wait);
     case 'tug':
       return hand('Tug', toolFrameAt('rod', 'Tug', state.tugS ? 1 - (state.tugLeft ?? 0) / state.tugS : 0));
-    case 'haul':
-      return hand('Haul', Math.floor((state.haulS ?? 0) * ROD_HAUL_FPS) % TOOL_FORGE.rod.Haul);
+    case 'haul': {
+      const fps = ROD_HAUL_FPS * (state.fighting ? 0.6 + 1.6 * (state.tension ?? 0) : 1);
+      return hand('Haul', Math.floor((state.haulS ?? 0) * fps) % TOOL_FORGE.rod.Haul);
+    }
     default:
       return hand('Idle', 0);
   }
@@ -134,7 +138,19 @@ export function castPoint(eye, throwM, waterY = null) {
   const y = waterY?.(at);
   at[1] = Number.isFinite(y) ? /** @type {number} */ (y) : eye.pos[1] - 1.7;
   const near = [eye.pos[0] + forwardX * 1.5, at[1], eye.pos[2] + forwardZ * 1.5];
-  return { at, near, from: [eye.pos[0] + forwardX * 1.2, eye.pos[1] + 0.3, eye.pos[2] + forwardZ * 1.2], side: [forwardZ, 0, -forwardX] };
+  return {
+    at, near, from: [eye.pos[0] + forwardX * 1.2, eye.pos[1] + 0.3, eye.pos[2] + forwardZ * 1.2], side: [forwardZ, 0, -forwardX],
+    origin: [eye.pos[0], eye.pos[2]], forward: [forwardX, forwardZ],
+  };
+}
+
+/** Where a fish on the line is on the water: `deg` off the cast's line (to the right), `metres` from the angler. */
+export function fishOnWater(cast, deg, metres) {
+  const r = (deg * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+  const [fx, fz] = cast.forward ?? [cast.side[2] * -1, cast.side[0]];
+  const [ox, oz] = cast.origin ?? [cast.from[0] - fx * 1.2, cast.from[2] - fz * 1.2];
+  const dx = fx * c + cast.side[0] * s, dz = fz * c + cast.side[2] * s;
+  return [ox + dx * metres, cast.at[1], oz + dz * metres];
 }
 
 /**
@@ -155,14 +171,19 @@ export function floatOf(state, cast, now) {
   }
   if (state.phase === 'wait') {
     const point = [...cast.at];
-    point[1] += FLOAT.bob * Math.sin(2 * Math.PI * FLOAT.bobHz * now);
-    return { hang: false, at: point, sunk: 0.2 };
+    const nibble = Math.max(0, Math.min(1, state.nibble ?? 0));
+    point[1] += FLOAT.bob * Math.sin(2 * Math.PI * FLOAT.bobHz * now) - FLOAT.dip * 0.6 * nibble;
+    return { hang: false, at: point, sunk: 0.2 + 0.45 * nibble };
   }
   if (state.phase === 'tug') return { hang: false, at: [cast.at[0], cast.at[1] - FLOAT.dip, cast.at[2]], sunk: 0.75 };
   if (state.phase === 'haul') {
+    // the fish where it runs on the water, the line drawn in as it tires; a fish reeled in breaks the surface
+    if (Number.isFinite(state.lineM) && state.lineM > 0) {
+      const at = fishOnWater(cast, state.fighting ? state.fishDeg ?? 0 : (state.fishDeg ?? 0) * 0.3, state.lineM);
+      return { hang: false, at, sunk: state.fighting ? 1 : 0.6, splash: state.fighting ? state.darting === true : true };
+    }
     const point = lerp(cast.at, cast.near, FLOAT.reel * Math.min(1, Math.max(0, state.fill ?? 0)));
-    const pull = ((state.weight ?? 0.5) - 0.5) * 2 * FLOAT.fight;
-    return { hang: false, at: [point[0] + cast.side[0] * pull, point[1], point[2] + cast.side[2] * pull], sunk: 1 };
+    return { hang: false, at: point, sunk: 1 };
   }
   return null;
 }

@@ -12,7 +12,6 @@ import { readFileSync } from 'node:fs';
 import { createProfBook } from '../../src/net/profBook.js';
 import { veins, utcDayOfMs, nodeKey } from '../../src/net/nodeLaw.js';
 import { MINE_ACT, xpForRank } from '../../src/net/professionLaw.js';
-import { MINE_POINTS } from '../../src/systems/mineAct.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { standMineNodes, mineKind } from '../../src/scenes/mineHost.js';
 import { createGatherHost, aimAt, NODE_AIM_DEG } from '../../src/scenes/gatherHost.js';
@@ -173,8 +172,6 @@ test('AUDIT 29 C6: the floating origin moves an act\'s node with the player - a 
     t.host.tick(0.016);
     assert.equal(t.host.acting(), true, 'still at the vein');
     for (let i = 0; i < 8 && t.host.acting(); i++) {
-      const g = MINE_POINTS[0];
-      assert.ok(g);
       t.setInput({ attack: true }); t.host.tick(MINE_ACT.swingS + 0.01); t.setInput({}); t.host.tick(0.01);
     }
     await tick(); await tick();
@@ -237,14 +234,16 @@ test('AUDIT 29 C7: one dungeon stand at a time - the entry\'s stand and the witn
   } finally { setForagingHost(null); }
 });
 
-test('AUDIT 29 C9: the Basket is not mashed - a press before a glint shows spends it', () => {
-  const mash = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  for (let i = 0; i < 400 && !mash.state.done; i++) mash.tick(0.05, { attack: true });
-  assert.equal(mash.state.done, true);
-  assert.equal(mash.report().finds, 0, 'every press early: nothing found');
-  const skilled = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  for (let i = 0; i < 400 && !skilled.state.done; i++) skilled.tick(0.05, { attack: skilled.state.spot >= 0 });
-  assert.equal(skilled.report().finds, 3, 'a press while each shows: all three');
+test('AUDIT 29 C9: the Basket takes what the look is on - a click at the bare leaves takes nothing, a click on a find takes it', () => {
+  const places = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0], [4, 0, 0]];
+  const basket = createHerbAct({ kind: 'basket', rng: () => 0.5 });
+  for (let i = 0; i < 40; i++) basket.tick(0.05, { held: false, attack: true, contact: { look: [9, 0, 9], places } });
+  assert.deepEqual([basket.state.done, basket.state.finds], [false, 0], 'clicks at nothing: nothing taken');
+  for (const spot of [...basket.state.lying]) {
+    for (let i = 0; i < 5; i++) basket.tick(0.25, { held: false });   // the hand's last reach done
+    basket.tick(0.05, { held: false, attack: true, contact: { look: places[spot], places } });
+  }
+  assert.deepEqual([basket.state.done, basket.report().finds], [true, 3], 'a click on each: all three');
 });
 
 test('AUDIT 29 C11: a rock\'s foot inside its neighbour stands no node there - a vein takes the stone-tile fallback, a boulder none', () => {

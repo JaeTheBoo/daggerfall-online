@@ -204,26 +204,26 @@ test('AUDIT 32 P8/R4: Standard-bearer\'s Silk says what it waits on; the Outfitt
 
 // ─── P11: THE TRACE'S METER ──────────────────────────────────────────
 
-test('AUDIT 32 P11: the trace\'s meter draws the line through its points, marks the first, and keeps a degree the same across as up; a slip is said', () => {
+test('AUDIT 32 P11: the cut\'s marks draw its line through its points on the body, a degree the same across as up, the knife where it has cut to; a tear is said', () => {
   const hud = createProfHud({ doc: document });
   try {
-    const act = createTraceAct({ tier: 1, rng: () => 0.5 });
+    const act = createTraceAct({ tier: 1 });
     hud.setMeter(act, 'E');
     const face = document.body.querySelector('.prof-face');
     assert.ok(face.classList.contains('prof-traceface'));
     const line = face.querySelector('POLYLINE');
     assert.ok(line, 'the line');
     assert.equal(line.getAttribute('points').split(' ').length, act.state.points.length);
-    // PROF-RETICLE: the line laid on the body through the frame's lens - one focal length across and up
+    // the line laid on the body through the frame's lens - one focal length across and up
     line.getAttribute('points').split(' ').forEach((s, i) => {
       const [x, y] = s.split(',').map(Number), [yaw, pitch] = act.state.points[i];
       assert.ok(Math.abs(x - 500 * Math.tan(yaw * Math.PI / 180)) < 0.06 && Math.abs(y + 500 * Math.tan(pitch * Math.PI / 180)) < 0.06, `point ${i}: a degree the same across as up`);
     });
-    assert.equal(face.querySelectorAll('.first').length, 1, 'the first point marked');
-    act.tick(0.05, { held: true, aim: { yaw: act.state.points[0][0], pitch: act.state.points[0][1] } });
-    act.tick(0.05, { held: false });
+    assert.ok(face.querySelector('.prof-knife'), 'the knife marked');
+    act.tick(0.05, { held: true, pos: { x: 0, z: 0 } });
+    act.tick(0.05, { held: true, pos: { x: 1, z: 0 } });
     hud.setMeter(act, 'E');
-    assert.match(document.body.querySelector('.prof-meter').textContent, /let go\. Hold E on the first point again/);
+    assert.match(document.body.querySelector('.prof-meter').textContent, /the pelt tore when you moved/);
   } finally { hud.dispose(); }
 });
 

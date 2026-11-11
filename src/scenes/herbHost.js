@@ -19,12 +19,17 @@
 //   Basket by the act choice key - or what it needs. TOOL-USE: the
 //   Sickle's Use asks the herbs, the Basket's the food, the choice unmoved.
 //   THE ACT. Foraging's checks first, with the Sickle's lines or the
-//   Basket's (FORAGE0 14.3); the machine is systems/herbAct.js; the
-//   Sickle's steady hand draws DFU's Tanto in the hand.
+//   Basket's (FORAGE0 14.3); the machine is systems/herbAct.js. The
+//   Sickle reaps the plant the look is nearest, each going under as its
+//   stems are drawn back and throwing its leaves; the Basket's finds lie
+//   on the patch's ground as pictures, each gone into the Basket as the
+//   gathering hand takes it.
 // ═══════════════════════════════════════════════════════════════════
 import { fallingWeather } from '../systems/weather/weatherSim.js'; // AUDIT GATHER F7: rain wets the herbs
 import { basketHand, sickleHandFrame } from '../combat/toolForge.js'; // the Sickle's reap and the Basket's search in the hand
 import { onGround, markAt } from './gatherMarks.js'; // the Basket's finds on the patch's ground
+import { groundPoint } from './gatherContact.js'; // where the look meets the patch's ground
+import { GATHER_ART_ARCHIVE, GATHER_ART_SIZE, FIND_RECORDS } from '../systems/gatherDebrisArt.js';
 import { herbPatches, nodeKey, HERB_TABLES } from '../net/nodeLaw.js';
 import {
   tierOpen,
@@ -218,17 +223,57 @@ export function patchPlan({
 /** The Sickle in the hand for the steady hand's length (FORAGE0 14.2): DFU's own Tanto, its idle frame. */
 export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' }); // the tanto's, till the Sickle's own frames are in (combat/toolForge.js)
 
-/** AUDIT GATHER F7 (Professions-Arc 5.3, section 55): rain wets the herbs - rain or thunder falling on the player (WET-FALL's
- *  one truth, systems/weather/weatherSim.js fallingWeather: the street's word, never the sim's over a dry spell) narrows the
- *  steady hand's window (HERB_ACT.wet). */
+/** Rain wets the herbs: rain or thunder falling on the player (systems/weather/weatherSim.js fallingWeather: the street's
+ *  word, never the sim's over a dry spell) spreads a careless foot's harm among the plants (HERB_ACT.wet). */
 export const herbsWet = (weather = fallingWeather().word) => weather === 'rain' || weather === 'thunder';
+
+/** The picture of the find lying at a Basket's spot: a mushroom, a clutch of eggs or a sprig of berries, by the patch
+ *  and the spot. Pure. */
+export function findRecordAt(key, spot) {
+  let h = 2166136261;
+  for (const ch of `${key}:${spot}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return FIND_RECORDS[(h >>> 0) % FIND_RECORDS.length];
+}
 
 /**
  * HERBALISM'S KIND in the gathering host (scenes/gatherHost.js): its patches, their pictures, the plan, the act.
- * @param {{ book: any }} deps
+ * @param {{ book: any, renderer?: any, getTexture?: ((a: number) => Promise<any>) | null, uploadRecord?: ((a: number, r: number) => void) | null }} deps
  * @returns {import('./gatherHost.js').GatherKind}
  */
-export function herbKind({ book }) {
+export function herbKind({ book, renderer = null, getTexture = null, uploadRecord = null }) {
+  /** The finds lying on a patch's ground for the Basket: a batch of pictures per find, its pixel's own, while the search
+   *  plays. Each goes as the gathering hand closes on it. */
+  function standFinds(a, entry) {
+    const st = a.act?.state;
+    if (!renderer || !getTexture || !entry || !st?.lying?.length || a.finds) return;
+    a.finds = { entry, batches: st.lying.map(() => null), gone: false };
+    const centre = a.node.local;
+    getTexture(GATHER_ART_ARCHIVE).then((t) => {
+      const f = a.finds;
+      if (!f || f.gone || !t) return;
+      st.lying.forEach((spot, i) => {
+        const mark = a.marks?.[spot];
+        const record = findRecordAt(a.node.key, spot);
+        if (!mark || record >= t.recordCount || st.taken[i]) return;
+        uploadRecord?.(GATHER_ART_ARCHIVE, record);
+        const kind = record === FIND_RECORDS[0] ? 'mushrooms' : record === FIND_RECORDS[1] ? 'eggs' : 'berries';
+        const at = [centre[0] + mark[0], centre[1], centre[2] + mark[2]];
+        const b = renderer.createBillboardBatch(GATHER_ART_ARCHIVE, record, { ...GATHER_ART_SIZE[kind] }, [at], { dynamic: true });
+        b._box = [at[0] - 1, at[1] - 1, at[2] - 1, at[0] + 1, at[1] + 1, at[2] + 1];
+        b.noShadow = true;
+        entry.batches.push(b);
+        f.batches[i] = b;
+      });
+    }, () => {});
+  }
+  function dropFind(f, i) {
+    const b = f?.batches?.[i];
+    if (!b) return;
+    f.batches[i] = null;
+    const k = f.entry.batches.indexOf(b);
+    if (k >= 0) f.entry.batches.splice(k, 1);
+    renderer?.destroyBatch?.(b);
+  }
   const gone = (p) => goneIn(book, p.key, 'herbs') && goneIn(book, p.key, 'food'); // GATHER-SPEED: or being counted
   /** The patch's plan for its herbs (`basket` false) or its food, `only` that harvest (a tool's Use, a menu's row). */
   const planOf = (p, { entity, info, rank }, basket, only) => {
@@ -278,6 +323,29 @@ export function herbKind({ book }) {
     mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands
     tools: Object.freeze([FT.Sickle, FT.Basket]), // TOOL-USE
     cuts: true, // the Sickle's plants come down as it reaps (scenes/plantCut.js)
+    /** Where the look meets the patch's ground, its plants' or its finds' places in the world, and the player's feet. */
+    contact(a, eye, dir, feet) {
+      const ground = a.world[1] - (a.node.lift ?? 0.3);
+      return { look: groundPoint(eye, dir, ground, 6), places: (a.marks ?? []).map((m) => markAt(a.world, m)), feet: feet ? [feet[0], feet[1], feet[2]] : null };
+    },
+    /** The Basket's finds stood on the ground as its search begins, each taken up as the hand closes on it. */
+    actFrame(a, _dt, { entry }) {
+      if (a.harvest !== 'food') return;
+      standFinds(a, entry);
+      const st = a.act?.state;
+      // a find goes from the ground as the hand closes on it: past the reach's first third
+      st?.taken?.forEach((taken, i) => {
+        if (taken && (st.reachSpot !== st.lying[i] || a.act.swing < 0.66)) dropFind(a.finds, i);
+      });
+    },
+    /** The search let go or done: what is left of its finds taken off the ground. */
+    actEnded(a) {
+      const f = a.finds;
+      if (!f) return;
+      f.gone = true;
+      f.batches.forEach((_, i) => dropFind(f, i));
+      a.finds = null;
+    },
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID
     /** PROF-MENU: the menu's title - the patch's herb. */
     nodeName: (p) => templateByIndex(p.herb)?.name ?? 'Herbs',
@@ -314,6 +382,7 @@ export function herbKind({ book }) {
           master: r >= PROF_RANK_MAX,
           gentle: getPref('gentleActs') === true,
           wet: herbsWet(),
+          plants: patchFlats(p).length,
         }),
         // STEADY-SAID (AUDIT 2026-10-01 part four): the steady hand's key, which E's start must hold to the end - the meter
         // said "hold still" and nothing of the key, and a tap of E ended the act with nothing taken (the Sickle's Use
@@ -321,14 +390,17 @@ export function herbKind({ book }) {
         harvest: plan.harvest,
         tool,
         profession: 'herbalism',
-        label: plan.harvest === 'food' ? 'click the glint' : kind === 'steady' && !used ? keyLabel('Interact') : '',
+        label: kind === 'hand' || used ? '' : keyLabel('Interact'),
         // the Sickle's plants (each reaped in turn), or the Basket's finds on the ground
         marks: (eye, centre) => (plan.harvest === 'food' ? onGround(eye, centre, 0.3) : plantsOf(p, eye, centre)),
         hand: (a) => {
           if (!a.tool) return null;
           if (a.harvest !== 'herbs') return basketHand(a.act?.state, (i) => markAt(a.world, a.marks?.[i]));
-          const frame = sickleHandFrame(a.act?.progress ?? 0, a.marks?.length ?? 1);
-          const target = frame.plant >= 0 ? reapMark(a, frame.plant) : null;
+          // the Sickle's swing over the plant it reaps, its hook seated round the stems and drawn back
+          const st = a.act?.state;
+          const swing = Number(a.act?.swing) || 0;
+          const target = swing > 0 && st?.reaping >= 0 ? reapMark(a, st.reaping) : null;
+          const frame = swing > 0 ? sickleHandFrame(1 - swing, 1) : { state: 'Idle', frame: 0 };
           return {
             ...SICKLE_HAND,
             state: frame.state,
@@ -336,13 +408,15 @@ export function herbKind({ book }) {
             ...(target ? { target, onto: REAP_SEAT } : {}),
           };
         },
-        heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held
+        heldByUse: !!used && kind !== 'hand', // a tool's Use holds the act: the Sickle reaps, the hand takes, no key held
         // AUDIT BAG1 B4: the material the herbs are, by the region the harvest names (the service's own key) - the Basket's
         // food is the service's roll, named nowhere
         ...(plan.harvest === 'herbs' ? { material: (info) => herbKey(p.herb, info?.region ?? 0) } : {}),
       };
     },
     cleanNote: (a) => (a.harvest === 'food' ? ' (every find)' : ' (unbruised)'),
+    /** What the act's report says beside the XP: a bruised patch's word. */
+    actNote: (rep) => (rep?.bruised ? ' (bruised underfoot)' : rep?.clean ? ' (unbruised)' : rep?.finds >= 3 ? ' (every find)' : ''),
     /** QL11: a harvest the service answered - its herbs or the Basket's food, in the Stores or the bag (the host's one
      *  answer to it: the act's own, or a kept one's through the pump). */
     answered() {

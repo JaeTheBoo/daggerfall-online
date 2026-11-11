@@ -316,27 +316,31 @@ test('PROF7 host: a body is a node only while the pack holds a knife; targeted w
   } finally { h.done(); setForagingHost(null); }
 });
 
-test('PROF7 HUD: the trace\'s meter - the carcass\'s face, its dotted line, the points the knife has passed lit, the crosshair on it; a hold\'s bar for Gentle acts', async () => {
+test('PROF7 HUD: the cut\'s marks - its line laid on the body, the knife where it has opened the hide to, a tear said; a hold\'s arc for Gentle acts', async () => {
   const { createTraceAct } = await import('../../src/systems/traceAct.js');
   const hud = createProfHud({ doc: document });
-  const act = createTraceAct({ tier: 1, rng: () => 0.5 });
-  act.tick(0.05, { held: true, aim: { yaw: -7, pitch: 0 } });
-  act.tick(0.05, { held: true, aim: { yaw: -3.5, pitch: 0 } });
+  const act = createTraceAct({ tier: 1 });
+  act.tick(0.4, { held: true, pos: { x: 0, z: 0 }, aim: { yaw: 0, pitch: 0 } });
   hud.setMeter(act);
   const meter = document.body.querySelector('.prof-meter');
   const face = meter.querySelector('.prof-face');
-  assert.equal(face.querySelectorAll('.prof-glint').length + face.querySelectorAll('.prof-point').length, 5);
-  assert.equal(face.querySelectorAll('.prof-glint').length, 2, 'the first point and the second passed');
-  assert.ok(face.querySelector('.prof-aim'));
-  assert.match(meter.textContent, /draw the knife along the line/);
+  assert.ok(face.querySelector('.trace-guide').getAttribute('points').split(' ').length === 5, 'the line through its five points');
+  assert.ok(face.querySelector('.trace-drawn').getAttribute('points').split(' ').length >= 2, 'the hide opened behind the knife');
+  assert.ok(face.querySelector('.prof-aim'), 'the knife');
+  assert.match(meter.textContent, /skinning\.\.\. keep your feet still/);
   hud.setMeter(createTraceAct({ tier: 1 }));
-  assert.match(meter.textContent, /hold the use key on the first point/);
+  assert.match(meter.textContent, /hold the use key to skin the body/);
   hud.setMeter(createTraceAct({ tier: 1 }), 'E');
-  assert.match(meter.textContent, /hold E on the first point/, 'the key the kind names');
+  assert.match(meter.textContent, /hold E to skin the body/, 'the key the kind names');
+  const torn = createTraceAct({ tier: 1 });
+  torn.tick(0.1, { held: true, pos: { x: 0, z: 0 } });
+  torn.tick(0.1, { held: true, pos: { x: 1, z: 0 } });
+  hud.setMeter(torn);
+  assert.match(meter.textContent, /torn/);
   const gentle = createTraceAct({ tier: 1, gentle: true });
   for (let i = 0; i < 3; i++) gentle.tick(0.2, { held: true });
   hud.setMeter(gentle);
-  assert.equal(meter.querySelector('.arc-fill').getAttribute('stroke-dasharray'), '50 100');   // PROF-RETICLE: the hold an arc round the crosshair
+  assert.equal(meter.querySelector('.arc-fill').getAttribute('stroke-dasharray'), '50 100');   // the hold an arc round the crosshair
   assert.match(meter.textContent, /hold the use key/);
   hud.dispose();
 });
@@ -582,6 +586,6 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/characters\/dyes\.js"/);
   assert.match(src('src/systems/foraging/foragingInstall.js'), /hudText\(brokeMessage\(item\.templateIndex, item\.name\)\);/);
   assert.equal(recipeById('knife:iron').templateIndex, SKINNING_KNIFE.templateIndex);
-  assert.equal(TRACE_ACT.startDeg < TRACE_ACT.spanYawDeg, true);
+  assert.equal(TRACE_ACT.tearM > 0 && TRACE_ACT.pointS > TRACE_ACT.masterS, true, 'a step tears it; a Master\'s knife is quicker');
   void bodyKey;
 });

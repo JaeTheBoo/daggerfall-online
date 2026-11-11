@@ -15,7 +15,7 @@ import {
   fishKind, fishPlan, haulLine, speciesOfHaul, keyRng, bearingWord, haulId, standSchools, NET_WHERE_WORDS, CAST_AHEAD_M, SCHOOL_PICTURE,
 } from '../../../src/scenes/fishHost.js';
 import { parseNodeKey, haulKey, utcDayOfMs, SCHOOL_R } from '../../../src/net/nodeLaw.js';
-import { FISH_ACT, tugWindow, PEARL, fishBand } from '../../../src/net/professionLaw.js';
+import { FISH_ACT, tugWindow, PEARL, fishZone } from '../../../src/net/professionLaw.js';
 import { setForagingHost } from '../../../src/systems/foraging/foragingInstall.js';
 import { PASSIVE_FISH_SPECIES } from '../../../src/world/passiveFish.js';
 import { climateToBiome } from '../../../src/world/underwater/underwaterDecorations.js';
@@ -39,8 +39,8 @@ function throwFor(act, s) {
   act.tick(0.05, { held: false });
 }
 const waitOut = (act) => { for (let n = 0; n < 4000 && !act.state.done && (act.state.phase === 'fly' || act.state.phase === 'wait'); n++) act.tick(0.05, { held: false }); };
-/** A hand that follows the weight: the band raised while it is below it. */
-const follow = (st) => ({ held: st.phase === 'haul' ? st.bandAt + st.bandW / 2 < st.weight : false });
+/** An angler who follows the fish with the look and reels while the line is easy, letting go as it strains. */
+const follow = (st) => ({ held: st.phase === 'haul' ? st.tension < 0.6 : false, view: { yaw: st.castYaw + (st.fishDeg ?? 0), pitch: 0 } });
 
 // ─── THE ACT ─────────────────────────────────────────────────────────
 
@@ -100,31 +100,56 @@ test('PROF8 act: the tug - E (a new press) or attack inside 600 ms (an Angler\'s
   assert.equal(e.state.phase, 'haul', 'let go and pressed again: the tug taken');
 });
 
-test('PROF8 act: the haul - the weight kept inside the band fills a full net (clean); two seconds outside in all comes in plain ("slipped"); twenty seconds without filling, plain ("slow"); the band\'s width the rank\'s', () => {
-  const haul = (rng, input) => {
-    const a = createFishAct({ rng });
+test('PROF8 act: the fight - a fish followed with the look and reeled while the line is easy tires and comes in clean; one never reeled fights past its time ("slow"); one reeled off its line strains it till the hook slips ("slipped"); a small fish comes straight in; a school\'s fish fights the harder; the catch zone the rank\'s', () => {
+  const hooked = (o = {}) => {
+    const a = createFishAct({ rng: () => 0.5, fight: 0.6, ...o });
     throwFor(a, 0.3);
     waitOut(a);
-    a.tick(0.05, { attack: true });
+    a.tick(0.05, { attack: true, view: { yaw: 0, pitch: 0 } });
     assert.equal(a.state.phase, 'haul');
-    return run(a, input);
+    return a;
   };
-  const good = haul(() => 0.5, follow);
+  const good = run(hooked(), follow);
   assert.deepEqual([good.report().clean, good.report().tugged, good.report().why], [true, true, null]);
-  assert.ok(good.state.haulS <= FISH_ACT.haulS);
-  const dropped = haul(() => 0.5, (st) => ({ held: false, attack: false, ...(st.phase === 'haul' && st.weight < 0.3 ? {} : {}) }));
-  assert.equal(dropped.report().clean, false);
-  assert.ok(['slipped', 'slow'].includes(dropped.report().why), dropped.report().why);
-  // the weight parked outside a band held at the top: slipped
-  const slip = createFishAct({ rng: () => 0.5 });
-  throwFor(slip, 0.3); waitOut(slip); slip.tick(0.05, { attack: true });
-  slip.state.weight = 0; slip.state.speed = 0;
-  run(slip, () => ({ held: true }));
-  assert.deepEqual([slip.report().clean, slip.report().why, slip.report().slipped], [false, 'slipped', true]);
-  assert.ok(slip.state.haulS >= FISH_ACT.slipS - 0.1 && slip.state.haulS <= FISH_ACT.slipS + 0.2, 'two seconds outside');
-  // the band's width: a Novice's 20%, a Master's 30%, an attribute band's widening on top
-  assert.ok(Math.abs(createFishAct({ rank: 0 }).state.bandW - fishBand(0)) < 1e-9);
-  assert.ok(Math.abs(createFishAct({ rank: 100, band: 1.3 }).state.bandW - 0.39) < 1e-9);
+  assert.ok(good.state.haulS <= FISH_ACT.haulS && good.state.stamina === 0);
+  assert.ok(good.state.lineM < good.state.throwM, 'drawn in as it tired');
+  const idle = run(hooked(), () => ({ held: false, view: { yaw: 0, pitch: 0 } }));
+  assert.deepEqual([idle.report().clean, idle.report().why], [false, 'slow'], 'never reeled: it fights past its time');
+  const away = run(hooked(), () => ({ held: true, view: { yaw: 90, pitch: 0 } }));
+  assert.deepEqual([away.report().clean, away.report().why, away.report().slipped], [false, 'slipped', true], 'reeled hard off its line: the hook slips');
+  assert.ok(away.state.haulS < 5, 'quickly');
+  const small = hooked({ fight: 0.1 });
+  assert.equal(small.state.fighting, false, 'a small fish never runs');
+  run(small, () => ({ held: false }));
+  assert.deepEqual([small.report().clean, small.state.haulS <= FISH_ACT.reelS + 0.1], [true, true], 'it comes straight in, the clean catch');
+  const school = createFishAct({ rng: () => 0.5, fight: 0.4, schoolAt: () => 0 });
+  throwFor(school, 0.3); waitOut(school); school.tick(0.05, { attack: true });
+  assert.ok(Math.abs(school.state.fight - (0.4 + FISH_ACT.schoolFight)) < 1e-9, 'a school\'s fish fights the harder');
+  // a jerk of the reel: a press just after letting go gives the fish its strength back
+  const jerky = hooked();
+  jerky.tick(0.05, { held: true, view: { yaw: jerky.state.castYaw } });
+  jerky.tick(0.05, { held: false, view: { yaw: jerky.state.castYaw } });
+  const before = jerky.state.stamina;
+  jerky.tick(0.05, { held: true, view: { yaw: jerky.state.castYaw + 90 } });
+  assert.ok(jerky.state.stamina > before && jerky.state.jerks === 1, 'snatched: the fish recovers');
+  assert.equal(fishZone(0), FISH_ACT.zoneDeg);
+  assert.equal(fishZone(100), FISH_ACT.zoneMaster);
+  assert.ok(Math.abs(createFishAct({ rank: 100, band: 1.3 }).state.zone - FISH_ACT.zoneMaster * 1.3) < 1e-9, 'an attribute band\'s widening on top');
+});
+
+test('PROF8 act: the wait - the float nibbled now and then; a strike before the bite scares the fish off and the wait starts over the longer', () => {
+  let seen = 0;
+  const a = createFishAct({ rng: () => 0.9 });
+  throwFor(a, 0.3);
+  for (let n = 0; n < 2000 && a.state.phase !== 'tug'; n++) { a.tick(0.05, { held: false }); if (a.state.nibble > 0.5) seen++; }
+  assert.ok(seen > 0, 'a nibble dipped the float');
+  const b = createFishAct({ rng: () => 0.5 });
+  throwFor(b, 0.3);
+  for (let n = 0; n < 30; n++) b.tick(0.05, { held: false });
+  assert.equal(b.state.phase, 'wait');
+  b.tick(0.05, { attack: true });
+  assert.deepEqual([b.state.phase, b.state.spooks], ['wait', 1], 'struck at nothing: still waiting');
+  assert.ok(b.state.waitS >= FISH_ACT.spookS + FISH_ACT.waitMinS, 'the wait over again, the longer');
 });
 
 test('PROF8 act: gentle acts - no moment, a plain net after the wait; Esc - nothing, no report; the school the cast landed in, in the report', () => {
@@ -256,8 +281,8 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     assert.equal(a.tool, NET);
     assert.deepEqual(k.tally(), { n: 5 });   // PIN MOVED (CAP-OFF): the account's day against no cap - it was { n: 5, cap: 40 }
     assert.equal(k.actNote({ clean: true }), ' (a fine catch)');
-    assert.equal(k.actNote({ clean: false, why: 'missed' }), ' (the tug missed: a plain haul)');
-    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (the line slipped: a plain haul)');
+    assert.equal(k.actNote({ clean: false, why: 'missed' }), ' (the bite was missed: a plain haul)');
+    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (it threw the hook: a plain haul)');
     assert.equal(k.title(), 'Angler');
   } finally { setForagingHost(prev); }
 });
@@ -324,24 +349,25 @@ test('PROF8 answers: the goods\' line the kind\'s (the species named), and a tro
 
 // ─── THE METER, THE BOOK, THE PAGE, THE HOST ─────────────────────────
 
-test('PROF8 meter: each phase its words - wind (the throw it makes), the wait (over a school), the tug flashed, the haul\'s band and weight on the bar and its fill under it', () => {
+test('PROF8 meter: each phase its words - the wind (the cast it makes), the wait (over a school), the bite flashed, the fight\'s zone, fish and strain', () => {
   const hud = createProfHud();
   const meter = () => document.body.querySelector('.prof-meter');
-  const a = createFishAct({ rng: () => 0.5, schoolAt: () => 0 });
+  const a = createFishAct({ rng: () => 0.5, schoolAt: () => 0, fight: 0.7 });
   hud.setMeter(a, 'E');
   assert.match(meter().textContent, /hold E to draw the rod back, let go to cast \(3 m\)/);
   throwFor(a, 0.3);
-  a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {});
+  for (let i = 0; i < 13; i++) a.tick(0.05, {});
   hud.setMeter(a, 'E');
   assert.match(meter().textContent, /waiting for a bite, over a school/);
   waitOut(a);
   hud.setMeter(a, 'E');
-  assert.match(meter().textContent, /a tug! press E now/);
-  assert.ok(meter().className.split(' ').includes('fish-tug'), 'the tug flashed (PROF-SCENES: on the panel, whole)');
-  a.tick(0.05, { attack: true });
+  assert.match(meter().textContent, /a bite! Strike now \(E\)/);
+  assert.ok(meter().className.split(' ').includes('fish-tug'), 'the bite flashed, on the panel whole');
+  a.tick(0.05, { attack: true, view: { yaw: 0, pitch: 0 } });
+  a.tick(0.05, { held: true, view: { yaw: 0, pitch: 0 } });
   hud.setMeter(a, 'E');
-  assert.match(meter().textContent, /hold E to raise the band and let go to lower it\. Keep the weight inside/);
-  assert.ok(meter().querySelector('.prof-haulband') && meter().querySelector('.prof-haulweight'));
+  assert.match(meter().textContent, /keep the fish in your sights and hold E to reel/);
+  assert.ok(meter().querySelector('.prof-fishzone') && meter().querySelector('.prof-fish') && meter().querySelector('.prof-strain'));
   hud.setMeter(null);
 });
 

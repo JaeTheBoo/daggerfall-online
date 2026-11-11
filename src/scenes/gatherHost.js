@@ -118,7 +118,7 @@ export const groupLabel = (profession, n) => `${professionName(profession)} \u00
  *  points, a body's line and the net's throw (the school its release lands in - AUDIT C1) are aimed by the look itself:
  *  a cursor the player freed is taken back for them. The rest - the ring, the hand and the steady hold - need neither,
  *  and leave the mouse as it is. */
-export const ACT_POINTER = Object.freeze({ basket: 'cursor', mine: 'look', trace: 'look', fish: 'look' });
+export const ACT_POINTER = Object.freeze({ basket: 'look', steady: 'look', chop: 'look', mine: 'look', trace: 'look', fish: 'look' });
 /** AUDIT HERB-CURSOR C2: what an act's state needs (ACT_POINTER), or null. An act played gently (the Gentle acts
  *  setting) has no moment - its Basket finds nothing to click, its vein's glint and its body's line are not read - so it
  *  needs nothing; the net's gentle throw still lands where the look sends it (its state carries no `gentle`, and is
@@ -286,6 +286,11 @@ export function aimAt(eyePos, at, view) {
  * @property {boolean} [cuts] the Sickle's patch stands apart, each plant reaped going under (scenes/plantCut.js)
  * @property {boolean} [chips] a landed blow throws chunks (`chunkOf`), the node uncracked: a tree's chips
  * @property {(act: any, eye: number[]) => void} [struck] a blow landed on it (a tree shudders, scenes/treeShake.js)
+ * @property {(act: any, eye: number[], dir: number[], feet: number[]) => any} [contact] where the look meets the node now,
+ *   handed to its act every frame (scenes/gatherContact.js): a trunk's cut, a rock's face, a patch's ground
+ * @property {(act: any, dt: number, ctx: { entry: any, translation: number[]|null }) => void} [actFrame] every frame of an act
+ *   on it: what the work leaves on the node as it goes (a trunk's cut, the finds lying on a patch)
+ * @property {(act: any, done: boolean) => void} [actEnded] its act let go (`done` false) or finished: its scenery taken down
  * @property {(node: any, entry?: any) => ({ archive: number, record: number, scale?: number, tint?: ReadonlyArray<number>|null, dye?: number, floor: number, ground?: ((x: number, z: number) => number)|null })} [chunkOf]
  *   VEIN-CRACKS: the picture a node's chunks wear (`scale` their size), the ground's height they fall to in the node's
  *   frame, and the ground about it where it has one (`ground`, (x, z) => height; `entry` the node's pixel's)
@@ -418,7 +423,7 @@ export function createGatherHost(deps) {
   }
   /** VEIN-CRACKS: a burst's chunks, out of the struck face toward the striker - the node's own picture, small (the kind's
    *  `chunkOf`), in the node's own frame (a street node's pixel's, a dungeon's own) */
-  function shed(a, k, n) {
+  function shed(a, k, n, struck = null) {
     const entry = a.dungeon ? null : stood.get(pixelKey(a.px, a.py))?.entry ?? null;
     const look = k.chunkOf?.(a.node, entry);
     if (!look || !(n > 0) || !deps.renderer) return;
@@ -426,7 +431,8 @@ export function createGatherHost(deps) {
     if (!entry && !d) return;   // its pixel torn down, its dungeon left: nowhere to fall
     const tr = entry ? deps.pixelTranslation(a.px, a.py, [0, 0, 0]) : [0, 0, 0];
     const eye = deps.eye().pos;
-    const at = [a.node.local[0], a.node.local[1] + (a.node.lift ?? 0), a.node.local[2]];
+    // from where the blow struck, in the node's own frame - the node's middle where none is known
+    const at = Array.isArray(struck) ? [struck[0] - tr[0], struck[1] - tr[1], struck[2] - tr[2]] : [a.node.local[0], a.node.local[1] + (a.node.lift ?? 0), a.node.local[2]];
     const chunks = shedChunks(at, [eye[0] - tr[0], eye[1] - tr[1], eye[2] - tr[2]], n, rand, look.floor, look.ground ?? null);
     const floor = chunks.reduce((m, c) => Math.min(m, c.floor), look.floor);   // AUDIT GATHER-FEEL V3: the lowest ground any of them comes down on - its box's foot
     const bu = { chunks, floor, at, batch: null, entry, dungeon: d, centers: null, gone: false };
@@ -448,7 +454,8 @@ export function createGatherHost(deps) {
       if (bu.gone || !t || look.record >= t.recordCount) return;
       deps.uploadRecord(look.archive, look.record);
       const base = deps.billboardSize(t, look.record);
-      const size = { w: base.w * (look.scale ?? VEIN_CHUNKS.scale), h: base.h * (look.scale ?? VEIN_CHUNKS.scale) };   // a kind's own (a tree's chips)
+      // a kind's own: its chunks at a size in metres (a tree's chips), or its picture's scaled
+      const size = look.size ? { w: look.size.w, h: look.size.h } : { w: base.w * (look.scale ?? VEIN_CHUNKS.scale), h: base.h * (look.scale ?? VEIN_CHUNKS.scale) };
       b = deps.renderer.createBillboardBatch(look.archive, look.record, size, at, { dynamic: true });
       b._box = chunkBox(bu.at, bu.floor, size.h, size.w);   // EV3: every place a chunk of it can be
       bu.entry.batches.push(b);
@@ -506,6 +513,7 @@ export function createGatherHost(deps) {
   function blowLanded(a) {
     if (a.whiff) return;   // AUDIT GATHER-FEEL R12: its node gone from under it - a swing through the air
     if (a.landing) { a.landing = false; fallNow(a); }
+    if (a.act.state?.last === 'miss') return;   // a swing at the air: no shudder, no chips, no kick
     const b = landedBlow(a.act.state);
     try { feel(b.kind, b.clean); } catch { /* the view's answer never stops an act */ }
     // VEIN-CRACKS: a cracking node opens to the share it has been worked with every blow but the one that ends the act (that
@@ -513,11 +521,11 @@ export function createGatherHost(deps) {
     // node went as it landed; a harvest refused first left it standing, a blow like any other)
     const k = kindOf(a.node);
     try { k?.struck?.(a, deps.eye().pos); } catch { /* the node's answer never stops an act */ }   // a tree shudders
-    if (k?.chips) shed(a, k, chunksFor(false, b.clean));   // and its chips fly from the cut
+    if (k?.chips) shed(a, k, chunksFor(false, b.clean), a.act.state?.at ?? null);   // and its chips fly from the cut
     if (!k?.cracks) return;
     const done = a.act.state.done === true;
     if (!done) crackTo(a.node.key, Number(a.act.progress) || 0);
-    shed(a, k, chunksFor(done && a.fell === true, b.clean));
+    shed(a, k, chunksFor(done && a.fell === true, b.clean), a.act.state?.at ?? null);
   }
   /** GATHER-FEEL: a kind's own beat said through the ear (the tree's logs taken) */
   const sayKind = (name, at = null) => ear.say(name, at);
@@ -530,6 +538,13 @@ export function createGatherHost(deps) {
     if (Number(a.act.landsIn) > 0) pose.stop();
     ear.stop(a.act);
     unwork(a);
+    sceneryDown(a, false);
+  }
+  /** An act's scenery taken down by its kind - once, whether it was let go or finished. */
+  function sceneryDown(a, done) {
+    if (!a || a.sceneryDown) return;
+    a.sceneryDown = true;
+    try { kindOf(a.node)?.actEnded?.(a, done); } catch (e) { console.warn('[gather] an act\'s end', e); }
   }
   /** PROF2: the dungeon the player stands in, as a place: its identity and ground, the wall its veins stand on, and its
    *  own doors for the flats (owned with the dungeon's batches). */
@@ -883,6 +898,7 @@ export function createGatherHost(deps) {
     const report = a.act.report();
     act = null;
     hud.setMeter(null);
+    sceneryDown(a, !!report);
     if (!report) return;
     a.report = report;   // AUDIT 32 P10: the act's own words, said with its answer
     a.clean = report.clean === true || report.finds >= 3;
@@ -1308,11 +1324,20 @@ export function createGatherHost(deps) {
         act.world = w ?? act.world;
         const gone = act.loose ? !w : !act.dungeon && !stood.has(pixelKey(act.px, act.py));   // its pixel torn down under it; PROF7: its body let go
         const points = act.marks ? act.marks.map((mark) => faceDeg(pos, /** @type {number[]} */ (markAt(act.world, mark)), act.world)) : null;   // its marks as the eye sees them now
-        stepAct(act, dt, { held: input.held || act.heldByUse === true, attack, view: v, pos: { x: feet[0], z: feet[2] }, aim: aimAt(pos, act.world, v), points });   // TOOL-USE: a hold the Use made; GATHER-FEEL II: and a blow landed
-        if (act.cutting && act.marks) {   // the plants the Sickle has reaped go under
+        const k = kindOf(act.node);
+        let contact = null;
+        try { contact = k?.contact?.(act, pos, deps.eye().dir, feet) ?? null; } catch (e) { console.warn('[gather] a contact', e); }
+        stepAct(act, dt, { held: input.held || act.heldByUse === true, attack, view: v, pos: { x: feet[0], z: feet[2] }, aim: aimAt(pos, act.world, v), points, contact });   // TOOL-USE: a hold the Use made; GATHER-FEEL II: and a blow landed
+        if (act.cutting && act.marks) {   // the plants the Sickle has reaped go under, in the order it took them
           act.plantSize = cuts.size(act.node.key);
-          cuts.to(act.node.key, act.marks.map((mark) => mark[3]), plantsCut(Number(act.act.progress) || 0, act.marks.length));
+          const reaped = act.act.state?.reaped;
+          if (Array.isArray(reaped)) cuts.to(act.node.key, reaped.map((i) => act.marks[i]?.[3] ?? i), reaped.length);
+          else cuts.to(act.node.key, act.marks.map((mark) => mark[3]), plantsCut(Number(act.act.progress) || 0, act.marks.length));
         }
+        try {
+          const e = act.dungeon || act.loose ? null : stood.get(pixelKey(act.px, act.py))?.entry ?? null;
+          k?.actFrame?.(act, dt, { entry: e, translation: e ? deps.pixelTranslation(act.px, act.py, [0, 0, 0]) : null });
+        } catch (e) { console.warn('[gather] an act\'s frame', e); }
         ear.frame(dt, act.act, act.world, pos);   // GATHER-FEEL: the act heard - its blows as they land, its node's place, the net's
         pose.frame(act.act);   // PEER-ACTS: and its beats counted for the others - here, before its end lets it go, so its last beat counts
         const away = gone || Math.hypot(act.world[0] - pos[0], act.world[2] - pos[2]) > (act.node.reach ?? NODE_REACH) + 1;

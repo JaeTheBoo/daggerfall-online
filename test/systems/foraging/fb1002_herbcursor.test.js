@@ -106,8 +106,8 @@ async function stage() {
   return S;
 }
 
-test('HERB-CURSOR the law: the Basket holds the cursor free; the acts aimed by the look (a vein, a body, the net\'s throw - AUDIT C1) take the look; the ring, the hand and the steady hold leave the mouse alone (mutants: the Basket unlisted; a look act unlisted)', () => {
-  assert.deepEqual({ ...ACT_POINTER }, { basket: 'cursor', mine: 'look', trace: 'look', fish: 'look' });
+test('HERB-CURSOR the law: every tool works where the look meets its work - the Basket\'s finds, the Sickle\'s plants, the axe\'s cut, the pick\'s crack, the knife\'s body and the line\'s fish all take the look; the kneel leaves the mouse alone (mutants: an act unlisted)', () => {
+  assert.deepEqual({ ...ACT_POINTER }, { basket: 'look', steady: 'look', chop: 'look', mine: 'look', trace: 'look', fish: 'look' });
 });
 
 test('HERB-CURSOR the hold: held, no request takes the lock - the release says whether it was the last, once; a host\'s boot clears a hold its last host never let go (mutants: requestLook unguarded; the hold keeping the lock; the late lock kept; the release twice; the boot not clearing)', () => withLockDom((canvas, doc) => {
@@ -138,26 +138,26 @@ test('HERB-CURSOR the hold: held, no request takes the lock - the release says w
   assert.equal(cursorHeld(), false, 'PL3\'s law: the bind is the reset');
 }));
 
-test('HERB-CURSOR the report, answered: the Basket\'s search frees the cursor as it starts, and the glint clicked finds it; the look is handed back at its end (mutants: no ask; never let go; let go before the end)', async () => {
+test('HERB-CURSOR the report, answered: the Basket\'s search takes the look as it starts - a cursor the player freed is taken back, its finds are found by looking - and lets it go at its end (mutants: no ask; never let go; let go before the end)', async () => {
   const s = await stage();
   try {
     const patch = s.nodes('herb')[0];
     assert.equal(s.basket(patch), true);
-    assert.deepEqual(s.pointer, ['cursor'], 'asked in the press\'s own frame - the meter not yet drawn');
+    assert.deepEqual(s.pointer, ['look'], 'asked in the press\'s own frame - the meter not yet drawn');
     s.host.tick(0.016);
     assert.equal(s.meter, 'basket');
-    // the three glints, each clicked as it shows
+    // E held: the hand takes each find nearest the look in turn
     for (let i = 0; i < 400 && s.host.acting(); i++) {
-      s.input = s.act.state.spot >= 0 ? { ...NONE, attack: true } : NONE;
+      s.input = { ...NONE, held: true };
       s.host.tick(0.05);
-      if (s.host.acting()) assert.deepEqual(s.pointer, ['cursor'], 'held through the search');
+      if (s.host.acting()) assert.deepEqual(s.pointer, ['look'], 'held through the search');
     }
     s.input = NONE;
     assert.equal(s.host.acting(), false);
-    assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], 'the look handed back');
-    assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.finds]), [[patch.key, 'food', BASKET_ACT.finds]], 'every glint clicked was found');
+    assert.deepEqual(s.pointer, ['look', 'look let go'], 'the look handed back');
+    assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.finds]), [[patch.key, 'food', BASKET_ACT.finds]], 'every find taken');
     s.host.tick(0.016);
-    assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], 'let go once');
+    assert.deepEqual(s.pointer, ['look', 'look let go'], 'let go once');
   } finally { s.done(); }
 });
 
@@ -176,12 +176,12 @@ test('HERB-CURSOR every end gives the mouse back: Escape, walking off, a window 
       s.host.tick(0.016);
       end(s);
       assert.equal(s.host.acting(), false, name);
-      assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], `${name}: let go`);
+      assert.deepEqual(s.pointer, ['look', 'look let go'], `${name}: let go`);
     } finally { if (name !== 'dispose') s.done(); else { _setForagingRandomForTests(null); setForagingHost(null); delete globalThis.location; } }
   }
 });
 
-test('HERB-CURSOR the other acts: a vein asks the look (its points are aimed by it); a common herb\'s hand and the Sickle\'s steady hold ask nothing (mutants: the vein\'s ask lost; every act frees the cursor)', async () => {
+test('HERB-CURSOR the other acts: a vein asks the look (its strikes land where it meets the rock); the Sickle asks it too (it reaps the plant the look is on); a common herb\'s hand asks nothing (mutants: the vein\'s ask lost; every act frees the cursor)', async () => {
   const s = await stage();
   try {
     const vein = s.nodes('mine')[0];
@@ -198,16 +198,17 @@ test('HERB-CURSOR the other acts: a vein asks the look (its points are aimed by 
     const list = s.host.nodesOf(PX, PY);
     const sickled = { ...other, tier: 2 };
     list.splice(list.indexOf(other), 1, sickled);
-    for (const [patch, kind] of [[common, 'hand'], [sickled, 'steady']]) {
+    for (const [patch, kind, asks] of [[common, 'hand', []], [sickled, 'steady', ['look']]]) {
       s.face(patch);
       s.lit = 'herbs';
       assert.equal(s.host.press(), true, kind);
-      s.input = { ...NONE, held: true };   // E held, as the steady hold asks
+      s.input = { ...NONE, held: true };   // E held: the Sickle reaps with it
       s.host.tick(0.016);
       s.input = NONE;
       assert.equal(s.meter, kind);
-      assert.deepEqual(s.pointer, [], `${kind}: the crosshair's - the mouse as it was`);
+      assert.deepEqual(s.pointer, asks, `${kind}: ${asks.length ? 'the look' : 'the mouse as it was'}`);
       s.host.cancel();
+      s.pointer.length = 0;
     }
   } finally { s.done(); }
 });

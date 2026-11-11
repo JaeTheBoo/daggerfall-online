@@ -108,10 +108,35 @@ ${R} .prof-haulbar.slipping .prof-haulband { background: rgba(224,135,90,0.4); b
 ${R} .prof-haulweight { left: calc(-3px * ${S}); right: calc(-3px * ${S}); top: auto; width: auto; height: 3px; margin: 0 0 -1.5px 0;
   background: #efe0b8; box-shadow: 0 0 0 1px ${T.outline}; }
 
+/* the aim's ring: dim on the work, lit while a blow now would land in the cut or the crack */
+${R} .prof-aimring { position: absolute; left: 0; top: 0; width: calc(24px * ${S}); height: calc(24px * ${S}); margin: calc(-12px * ${S}) 0 0 calc(-12px * ${S});
+  box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(233,228,217,0.0); }
+${R} .prof-aimring.wood { border-color: rgba(233,228,217,0.45); }
+${R} .prof-aimring.on { border: 2px solid ${T.brassHi}; box-shadow: 0 0 0 1px ${T.outline}, 0 0 6px 1px rgba(243,207,134,0.45); }
+${R} .prof-findmark { position: absolute; width: calc(16px * ${S}); height: calc(16px * ${S}); margin: calc(-8px * ${S}) 0 0 calc(-8px * ${S});
+  box-sizing: border-box; border-radius: 50%; border: 2px solid ${T.brassHi}; box-shadow: 0 0 0 1px ${T.outline}; }
+
+/* the fight on the water: the catch zone about the look, the fish with its strength's ring, the line's strain */
+${R} .prof-water { position: absolute; left: 0; top: calc(-26px * ${S}); width: 0; height: 0; }
+${R} .prof-fishzone { position: absolute; left: 0; top: 0; height: calc(12px * ${S}); transform: translate(-50%, -50%); box-sizing: border-box;
+  border-radius: calc(6px * ${S}); background: rgba(120,190,220,0.18); box-shadow: inset 0 0 0 1px rgba(170,220,240,0.7), 0 0 0 1px ${T.outline}; }
+${R} .prof-fishzone.on { background: rgba(243,207,134,0.25); box-shadow: inset 0 0 0 1px ${T.brassHi}, 0 0 0 1px ${T.outline}; }
+${R} .prof-fish { position: absolute; left: 0; top: 0; width: calc(10px * ${S}); height: calc(6px * ${S}); margin: calc(-3px * ${S}) 0 0 calc(-5px * ${S});
+  border-radius: 50% 40% 40% 50%; background: ${WATER}; box-shadow: 0 0 0 1px ${T.outline}; }
+${R} .prof-fish.on { background: #fff6d8; }
+${R} .prof-fish .prof-arc { left: 50%; top: 50%; filter: none; }
+${R} .prof-fishstam .arc-fill { stroke: #f0d060; stroke-width: 2; }
+${R} .prof-fishstam .arc-track { stroke: rgba(5,6,8,0.4); stroke-width: 2; }
+${R} .prof-strain { position: absolute; left: calc(26px * ${S}); top: calc(-24px * ${S}); width: calc(6px * ${S}); height: calc(48px * ${S});
+  background: rgba(5,6,8,0.7); box-shadow: 0 0 0 1px ${T.outline}; }
+${R} .prof-strainfill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: ${WATER}; }
+${R} .prof-strain.hot .prof-strainfill { background: ${HURT}; }
+
 /* a flash where a blow, a chop, a find or a slip lands */
 ${R} .prof-burst { position: absolute; left: 0; top: 0; width: calc(24px * ${S}); height: calc(24px * ${S}); margin: calc(-12px * ${S}) 0 0 calc(-12px * ${S});
   border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(255,246,216,0.95) 0 18%, rgba(239,224,184,0.45) 36%, transparent 68%); }
 ${R} .prof-burst.gold { background: radial-gradient(circle, #fff6d8 0 18%, rgba(243,207,134,0.8) 38%, transparent 70%); }
+${R} .prof-burst.dim { background: radial-gradient(circle, rgba(200,200,200,0.5) 0 14%, rgba(160,160,160,0.25) 32%, transparent 60%); }
 ${R} .prof-nick { background: radial-gradient(circle, rgba(245,189,180,0.95) 0 16%, rgba(224,135,90,0.5) 36%, transparent 66%); }
 ${R} .prof-burst.on.a { animation: prof-flash-a 0.42s ease-out forwards; }
 ${R} .prof-burst.on.b { animation: prof-flash-b 0.42s ease-out forwards; }

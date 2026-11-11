@@ -190,6 +190,11 @@ const beat = (name, delay = 0, pitch = 1, gain = 1, after = null) => ({ name, de
  *  never winds), a blow struck on the frame it began. */
 const BEGUN = Object.freeze({
   chops: 0,
+  misses: 0,
+  reaped: 0,
+  torn: false,
+  nibble: 0,
+  spooks: 0,
   creaked: false,
   strikes: 0,
   bruised: false,
@@ -208,12 +213,15 @@ const BEGUN = Object.freeze({
  * long after it lands (`after`), its `delay` the whole wait as this frame reckons it. An act's first frame (`prev`
  * empty) says its start - the kneel among the leaves - and is read against the machine's beginning (BEGUN).
  *   chop   - every chop: the swing at once, the blow as it lands (a Clean Cut its own), the creak that half its chops
- *            raise just after it (none on the chop that fells it - the fall groans its own);
- *   mine   - every strike: the swing (the pick's, lower), the blow as it lands (on the glint, the ore's ring);
- *   hand, steady - the kneel; a bruise; the herb pulled at the end;
- *   basket - the kneel; a glint showing; a find, or the glint gone unfound;
- *   trace  - the knife going in, each point passed (the pitch climbing along the line), a slip; the pelt off at the end;
- *   fish   - the throw, the net landing, the tug, the haul begun, the net in at the end.
+ *            raise just after it (none on the chop that fells it - the fall groans its own); a swing at the air alone;
+ *   mine   - every strike: the swing (the pick's, lower), the blow as it lands (in the crack, the ore's ring); a swing
+ *            at the air alone;
+ *   hand, steady - the kneel; each plant the Sickle reaps (the pitch climbing through the patch); a bruise; the herb
+ *            pulled at the end;
+ *   basket - the kneel; each find taken;
+ *   trace  - the knife going in, each point passed (the pitch climbing along the line), a tear; the pelt off at the end;
+ *   fish   - the cast, the float landing, a nibble's plip, the fish taking fright, the bite, the fight begun, the
+ *            catch in at the end.
  * Pure.
  * @param {any} prev @param {any} st @param {number} [landsIn] @returns {Array<{ name: string, delay: number, pitch: number, gain: number }>}
  */
@@ -226,6 +234,8 @@ export function actBeats(prev, st, landsIn = 0) {
     Object.assign(prev, BEGUN);
     if (st.kind === 'hand' || st.kind === 'steady' || st.kind === 'basket') out.push(beat('kneel'));
   }
+  if ((st.kind === 'chop' || st.kind === 'mine') && (st.misses ?? 0) > (prev.misses ?? 0))
+    out.push(beat('swing', 0, st.kind === 'mine' ? GATHER_SOUND.PICK_SWING_PITCH : 1));
   if (st.kind === 'chop' && st.chops > (prev.chops ?? 0)) {
     out.push(beat('swing'));
     out.push(beat(st.last === 'clean' ? 'chopClean' : 'chop', lands, 1, 1, rides(0)));
@@ -235,6 +245,10 @@ export function actBeats(prev, st, landsIn = 0) {
   if (st.kind === 'mine' && st.strikes > (prev.strikes ?? 0)) {
     out.push(beat('swing', 0, GATHER_SOUND.PICK_SWING_PITCH));
     out.push(beat(st.last === 'glint' ? 'pickGlint' : 'pick', lands, 1, 1, rides(0)));
+  }
+  if (st.kind === 'steady' && (st.reaped?.length ?? 0) > (prev.reaped ?? 0)) {
+    const share = st.reaped.length / Math.max(1, st.plants ?? 1);
+    out.push(beat('slice', 0, GATHER_SOUND.SLICE_FROM + (GATHER_SOUND.SLICE_TO - GATHER_SOUND.SLICE_FROM) * share));
   }
   if (st.kind === 'steady' && st.bruised && !prev.bruised) out.push(beat('bruise'));
   if ((st.kind === 'hand' || st.kind === 'steady') && st.done && !prev.done) out.push(beat('pluck'));
@@ -249,11 +263,13 @@ export function actBeats(prev, st, landsIn = 0) {
         const share = st.reached / Math.max(1, (st.points?.length ?? 2) - 1);
         out.push(beat('slice', 0, GATHER_SOUND.SLICE_FROM + (GATHER_SOUND.SLICE_TO - GATHER_SOUND.SLICE_FROM) * share));
       }
-      if (st.slips > (prev.slips ?? 0)) out.push(beat('tear'));
+      if (st.torn && !prev.torn) out.push(beat('tear'));
     }
     if (st.done && !prev.done) out.push(beat('peel'));
   }
   if (st.kind === 'fish') {
+    if ((st.nibble ?? 0) > 0.5 && !((prev.nibble ?? 0) > 0.5)) out.push(beat('plip', 0, 1.15, 1.6));
+    if ((st.spooks ?? 0) > (prev.spooks ?? 0)) out.push(beat('thrash', 0, 1.2, 0.7));
     if (st.phase !== prev.phase) {
       const name = { fly: 'throw', wait: 'netLand', tug: 'tug', haul: 'hauling' }[/** @type {string} */ (st.phase)];
       if (name) out.push(beat(name));
@@ -261,6 +277,11 @@ export function actBeats(prev, st, landsIn = 0) {
     if (st.done && !prev.done && !st.cancelled) out.push(beat('netOut'));
   }
   prev.kind = st.kind;
+  prev.misses = st.misses;
+  prev.reaped = st.reaped?.length;
+  prev.torn = st.torn;
+  prev.nibble = st.nibble;
+  prev.spooks = st.spooks;
   prev.chops = st.chops;
   prev.creaked = st.creaked;
   prev.strikes = st.strikes;

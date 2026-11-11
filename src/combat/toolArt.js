@@ -110,6 +110,14 @@ export function createToolHands({ renderer, palette, fetch = (address) => global
       const ringWidth = Math.max(3 * scaleX, Math.round((size * 1.6) / scaleX) * scaleX), waterY = line.sunk >= 1 ? b.y : b.y + size * (1 - 0.6 * line.sunk);
       renderer.drawScreenQuad(texture('tool:ripple', ['S']), { x: Math.round((b.x - ringWidth / 2) / scaleX) * scaleX, y: Math.round(waterY / scaleY) * scaleY, w: ringWidth, h: scaleY }, undefined, tint ?? undefined);
     }
+    if (line.splash) {   // the fish breaking the water as it runs or comes in: white thrown up about the line's end
+      const drop = texture('tool:splash', ['W']);
+      const t = (globalThis.performance?.now?.() ?? Date.now()) / 90;
+      for (let i = 0; i < 6; i++) {
+        const k = (Math.sin(t + i * 2.3) + 1) / 2;
+        renderer.drawScreenQuad(drop, { x: Math.round((b.x + (i - 2.5) * size * 0.35) / scaleX) * scaleX, y: Math.round((b.y - k * size * 0.9) / scaleY) * scaleY, w: scaleX, h: scaleY }, undefined, tint ?? undefined);
+      }
+    }
     if (line.sunk >= 1) return;   // drawn under on the haul: the line runs into the water
     const shown = 1 - 0.6 * line.sunk, floatWidth = Math.max(scaleX, Math.round((size * 0.6) / scaleX) * scaleX);
     renderer.drawScreenQuad(texture('tool:float', ['RRR', 'RRR', 'WWW', 'WWW', 'DDD']),

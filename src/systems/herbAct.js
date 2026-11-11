@@ -1,36 +1,25 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// PROF1 (2026-09-28, Mac: "Active player involvement") - HERBALISM'S
-// ACTS, as machines the host feeds a frame at a time (bible/06-Systems/
-// Professions-Arc.md 5, 22; FORAGE0 14.6). Pure: the host hands in the
-// frame's time, whether Interact is held, whether attack was pressed,
-// the view's yaw and pitch and the player's place; the machine answers
-// where the act stands and, at its end, the report the harvest carries.
+// HERBALISM'S ACTS, machines the host feeds a frame at a time. Pure: the host hands in the frame's time, whether the
+// use key is held, whether attack was pressed, and the patch as the eye stands over it (`contact`: where the look meets
+// its ground, the places of its plants or its finds, and the player's feet); the machine answers where the act stands
+// and, at its end, the report the harvest carries.
 //
-//   hand   - a common herb: kneel, and it comes up in HERB_ACT.commonS.
-//            No moment: its report is plain.
-//   steady - an uncommon or rare herb with the Sickle: hold Interact for
-//            HERB_ACT.steadyS while the meter fills. Turning the view
-//            more than the window (3 degrees x the band x Botanist's
-//            +50%, x0.8 in the rain - AUDIT GATHER F7, 5.3's "rain wets
-//            the herbs") or moving a quarter of a metre BRUISES it; letting go
-//            before the end cancels, nothing lost. Unbruised is clean.
-//   basket - the Basket's search: three finds glint one after another,
-//            each for BASKET_ACT.glintS x the band (masterGlintS at
-//            Master), a short gap between; attack while one glints finds
-//            it. The report is the finds.
+//   hand   - a common herb: kneel, and it comes up in HERB_ACT.commonS. No moment: its report is plain.
+//   steady - an uncommon or rare herb with the Sickle: each swing reaps the uncut plant nearest the look, one a
+//            HERB_ACT.reapS, by attack or with the use key held; the patch is gathered with its last plant. A foot set
+//            among the uncut plants (within HERB_ACT.trampleM of one, a Botanist's the narrower and wet ground's the
+//            wider) bruises the patch. Unbruised is clean.
+//   basket - the Basket's search: BASKET_ACT.finds finds lie on the patch's ground. Attack takes the one the look is on
+//            (within BASKET_ACT.lookM); with the use key held the gathering hand takes the nearest to the look. Each is
+//            taken in BASKET_ACT.takeS. The report is the finds.
 //
-// GENTLE ACTS (a setting, accessibility - PROF0 5.1): every act completes
-// at a plain result - no bruise, no clean bonus; the Basket's search runs
-// its course with nothing to press, and finds are plain.
-//
-// Every act is cancelled by Esc (the host's `cancel`), nothing lost: the
-// node stands, no tool wears, no harvest is asked.
-// ═══════════════════════════════════════════════════════════════════
+// Gentle acts complete plainly: the Sickle reaps with no bruise and no clean bonus, the Basket's finds come to the hand
+// with the key held, and none counts. Every act is cancelled by Esc, nothing lost; the steady hand let go before its
+// last plant is nothing lost either (its plants stand again).
 import { HERB_ACT, BASKET_ACT } from '../net/professionLaw.js';
-import { firmActMult } from './firmamentLive.js'; // FIRM1: the Firmament's steadier hand (act.herbalism)
+import { firmActMult } from './firmamentLive.js'; // the Firmament's steadier hand (act.herbalism)
 
-/** Where the Basket's glints show in the act's panel: five spots among the leaves, fractions of the panel. */
+/** The spots the Basket's finds may lie at among the leaves: fractions across and into the patch. */
 export const BASKET_SPOTS = Object.freeze([
   Object.freeze([0.18, 0.32]),
   Object.freeze([0.5, 0.2]),
@@ -40,151 +29,144 @@ export const BASKET_SPOTS = Object.freeze([
 ]);
 /** How long the gathering hand takes over a find, seconds: it reaches in, closes on it and lays it in the Basket
  *  (combat/toolForge.js basketHand) - the act's last find too, its hand drawn on past its end. */
-export const BASKET_REACH_S = 0.8;
-/** The shortest angle between two headings, degrees. */
-const turnDeg = (a, b) => {
-  let d = (a - b) % 360;
-  if (d > 180) d -= 360;
-  if (d < -180) d += 360;
-  return Math.abs(d);
-};
+export const BASKET_REACH_S = BASKET_ACT.takeS;
+
+/** The index among `places` (world points, null for one taken) nearest `at` on the ground, within `most` metres. */
+function nearest(at, places, most = Infinity) {
+  let best = -1,
+    bestD = most;
+  if (!at || !places) return best;
+  places.forEach((p, i) => {
+    if (!p) return;
+    const d = Math.hypot(p[0] - at[0], p[2] - at[2]);
+    if (d <= bestD) {
+      bestD = d;
+      best = i;
+    }
+  });
+  return best;
+}
+
+/** `count` distinct spots of BASKET_SPOTS drawn by `rng`. */
+function drawSpots(count, rng) {
+  const all = BASKET_SPOTS.map((_, i) => i);
+  const out = [];
+  while (out.length < count && all.length) out.push(all.splice(Math.floor(rng() * all.length) % all.length, 1)[0]);
+  return out;
+}
 
 /**
  * @param {{ kind: 'hand'|'steady'|'basket', band?: number, botanist?: boolean, master?: boolean, gentle?: boolean, wet?: boolean,
- *   rng?: () => number }} o `band` the attribute band's widening (professionLaw actBand); `wet` rain or thunder over the
- *   patch (AUDIT GATHER F7: the steady window HERB_ACT.wet of itself)
+ *   plants?: number, rng?: () => number }} o `band` the attribute band; `wet` rain or thunder over the patch; `plants` the
+ *   patch's plants for the Sickle
  */
-export function createHerbAct({
-  kind,
-  band = 1,
-  botanist = false,
-  master = false,
-  gentle = false,
-  wet = false,
-  rng = Math.random,
-}) {
-  // FIRM1 (bible/06-Systems/Firmament.md): the Firmament's `act.herbalism` widens (or a keystone's price narrows) both
-  // windows - the steady hand's turn and the Basket's glint - 1 with no tree in force
+export function createHerbAct({ kind, band = 1, botanist = false, master = false, gentle = false, wet = false, plants = 1, rng = Math.random }) {
+  // the Firmament's `act.herbalism` makes the steps among the plants surer (1 with no tree in force)
   const sky = firmActMult('herbalism');
-  const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * sky * (wet ? HERB_ACT.wet : 1);
-  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band * sky;
-  const length =
-    kind === 'hand'
-      ? HERB_ACT.commonS
-      : kind === 'steady'
-        ? HERB_ACT.steadyS
-        : BASKET_ACT.finds * (glint + BASKET_ACT.gapS) + BASKET_ACT.gapS;
+  const trample = (HERB_ACT.trampleM * (wet ? HERB_ACT.wet : 1)) / ((botanist ? HERB_ACT.botanist : 1) * Math.max(0.5, band) * sky);
+  const total = Math.max(1, plants | 0);
+  const takeS = BASKET_ACT.takeS * (master ? 0.8 : 1);
+  // a steadier hand finds a find with the look a little off it
+  const lookM = BASKET_ACT.lookM * Math.max(0.5, band) * sky;
   const st = {
     kind,
     t: 0,
-    length,
+    length: kind === 'hand' ? HERB_ACT.commonS : kind === 'steady' ? total : BASKET_ACT.finds,
     done: false,
     cancelled: false,
     bruised: false,
-    window,
-    gentle, // AUDIT HERB-CURSOR C2: said, as the mine's and the trace's are
-    /** the Basket: which find, where it glints, how long it has shown, and what was found */
-    find: 0,
-    spot: -1,
-    showing: 0,
+    gentle,
+    trample,
+    lookM,
+    /** the Sickle: the plants reaped (their indices among the host's marks, in the order cut), the swing under way and
+     *  the plant it is reaping */
+    plants: total,
+    reaped: /** @type {number[]} */ ([]),
+    swing: 0,
+    reaping: -1,
+    /** the Basket: where its finds lie (indices among BASKET_SPOTS), which are taken, and the hand over the last one */
+    lying: kind === 'basket' ? drawSpots(BASKET_ACT.finds, rng) : [],
+    taken: /** @type {boolean[]} */ ([]),
     finds: 0,
-    gap: BASKET_ACT.gapS,
-    glint,
-    early: false,
     hits: /** @type {boolean[]} */ ([]),
-    /** the gathering hand over the last find: the time it has left, and the spot it reaches for */
     reach: 0,
     reachSpot: -1,
-    /** where the crosshair stands on the patch, and the spots as the eye sees them there (scenes/gatherMarks.js
-     *  onGround): the glint's place on the ground */
+    /** the spot the look is on now; and where the crosshair stands on the patch and the marks as the eye sees them
+     *  (scenes/gatherMarks.js onGround), degrees - the reticle's, never the act's to score */
+    looking: -1,
+    spot: -1,
     aim: /** @type {{ yaw: number, pitch: number }|null} */ (null),
     points: /** @type {ReadonlyArray<ReadonlyArray<number>>|null} */ (null),
-    /** the steady hand's start: the view and the place it measures from */
-    from: /** @type {{ yaw: number, pitch: number, x: number, z: number }|null} */ (null),
   };
-  const pickSpot = () => {
-    let s;
-    do s = Math.floor(rng() * BASKET_SPOTS.length);
-    while (s === st.spot && BASKET_SPOTS.length > 1);
-    return s;
-  };
+  st.taken = st.lying.map(() => false);
+  const swingS = HERB_ACT.reapS;
 
   return {
     state: st,
     /** How far the act has come, 0 to 1. */
     get progress() {
-      return Math.min(1, st.t / st.length);
+      if (kind === 'hand') return Math.min(1, st.t / st.length);
+      if (kind === 'steady') return Math.min(1, st.reaped.length / total);
+      return Math.min(1, st.finds / BASKET_ACT.finds);
     },
-    /** The gathering hand's reach over a find, 1 as it begins and 0 once the find is in the Basket: past the act's end
-     *  for its last find, so the hand that took it is drawn to the end. */
+    /** The hand's reach over a find (the Basket), or the Sickle's swing over its plant: 1 as it begins, 0 once done -
+     *  past the act's end for the last, so the hand that took it is drawn to the end. */
     get swing() {
-      return st.reach > 0 ? st.reach / BASKET_REACH_S : 0;
+      if (kind === 'basket') return st.reach > 0 ? st.reach / takeS : 0;
+      return st.swing > 0 ? st.swing / swingS : 0;
     },
     /**
-     * One frame. `held` - Interact held; `attack` - attack pressed this frame (an edge); `view` - `{ yaw, pitch }` in
-     * degrees and `pos` - `{ x, z }` in metres, for the steady hand; `aim` and `points` - the crosshair's bearing from the
-     * patch's centre and the Basket's spots where they lie on its ground, degrees, for the glint. Answers the act's state.
+     * One frame. `held` - the use key held; `attack` - attack pressed this frame (an edge); `contact` - the patch as the
+     * eye stands over it: `look` where the look meets its ground, `places` its plants' or its finds' places (the host's
+     * marks, in their order), `feet` the player's feet; `aim` and `points` the crosshair and the marks as the eye sees
+     * them, for the reticle. Answers the act's state.
      * @param {number} dt seconds
-     * @param {{ held?: boolean, attack?: boolean, view?: { yaw: number, pitch: number }, pos?: { x: number, z: number },
+     * @param {{ held?: boolean, attack?: boolean, contact?: { look?: number[]|null, places?: Array<number[]|null>, feet?: number[]|null } | null,
      *   aim?: { yaw: number, pitch: number }|null, points?: ReadonlyArray<ReadonlyArray<number>>|null }} input
      */
-    tick(
-      dt,
-      {
-        held = true,
-        attack = false,
-        view = { yaw: 0, pitch: 0 },
-        pos = { x: 0, z: 0 },
-        aim = null,
-        points = null,
-      } = {},
-    ) {
+    tick(dt, { held = true, attack = false, contact = null, aim = null, points = null } = {}) {
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
       st.reach = Math.max(0, st.reach - step);
+      st.swing = Math.max(0, st.swing - step);
       if (st.done || st.cancelled) return st;
+      st.t += step;
       st.aim = aim;
-      st.points = kind === 'basket' && Array.isArray(points) && points.length === BASKET_SPOTS.length ? points : null;
-      if (kind === 'steady') {
-        if (!held) {
-          st.cancelled = true;
-          return st;
-        } // let go before the end: nothing lost
-        st.from ??= { yaw: view.yaw, pitch: view.pitch, x: pos.x, z: pos.z };
-        const turned = Math.max(turnDeg(view.yaw, st.from.yaw), Math.abs(view.pitch - st.from.pitch));
-        const moved = Math.hypot(pos.x - st.from.x, pos.z - st.from.z);
-        if (!gentle && (turned > st.window || moved > HERB_ACT.moveM)) st.bruised = true;
-      }
-      if (kind === 'basket') {
-        if (st.spot < 0) {
-          // AUDIT 29 C9: a press before the glint shows spends it - mashing attack found every glint without a look
-          if (!gentle && attack && st.find < BASKET_ACT.finds) st.early = true;
-          st.gap -= step;
-          if (st.gap <= 0 && st.find < BASKET_ACT.finds) {
-            st.spot = pickSpot();
-            st.showing = 0;
-          }
-        } else {
-          st.showing += step;
-          const hit = !gentle && attack && !st.early;
-          if (hit || st.early || st.showing >= st.glint) {
-            st.hits.push(hit);
-            if (hit) {
-              st.finds++;
-              st.reach = BASKET_REACH_S;
-              st.reachSpot = st.spot;
-            }
-            st.find++;
-            st.spot = -1;
-            st.gap = BASKET_ACT.gapS;
-            st.early = false;
-          }
-        }
-        st.t += step;
-        if (st.find >= BASKET_ACT.finds && st.spot < 0) st.done = true;
+      st.points = Array.isArray(points) ? points : null;
+      if (kind === 'hand') {
+        if (st.t >= st.length) st.done = true;
         return st;
       }
-      st.t += step;
-      if (st.t >= st.length) st.done = true;
+      const places = contact?.places ?? [];
+      const look = contact?.look ?? null;
+      if (kind === 'steady') {
+        const standing = places.map((p, i) => (st.reaped.includes(i) ? null : p));
+        const feet = contact?.feet;
+        if (!gentle && feet && standing.some((p) => p && Math.hypot(p[0] - feet[0], p[2] - feet[2]) < trample)) st.bruised = true;
+        st.looking = nearest(look, standing);
+        if (st.swing > 0 || !(attack || held)) return st;
+        const plant = st.looking >= 0 ? st.looking : standing.findIndex(Boolean);
+        if (plant < 0 && places.length) return st;
+        st.swing = swingS;
+        st.reaping = plant;
+        st.reaped.push(plant < 0 ? st.reaped.length : plant);
+        if (st.reaped.length >= total) st.done = true;
+        return st;
+      }
+      // the Basket: a find the look is on, or the nearest to it while the key is held
+      const lying = st.lying.map((spot, i) => (st.taken[i] ? null : places[spot] ?? null));
+      const on = nearest(look, lying, lookM);
+      st.looking = on >= 0 ? st.lying[on] : -1;
+      if (st.reach > 0) return st;
+      const take = attack && on >= 0 ? on : held || gentle ? (on >= 0 ? on : nearest(look, lying)) : -1;
+      if (take < 0 && !(gentle && lying.some(Boolean))) return st; // a gentle search runs its course
+      const which = take >= 0 ? take : lying.findIndex(Boolean);
+      if (which < 0) return st;
+      st.taken[which] = true;
+      st.hits.push(true);
+      st.finds++;
+      st.reach = takeS;
+      st.reachSpot = st.lying[which];
+      if (st.finds >= st.lying.length) st.done = true;
       return st;
     },
     /** Esc: the act ends with nothing lost. */
@@ -192,8 +174,8 @@ export function createHerbAct({
       if (!st.done) st.cancelled = true;
       return st;
     },
-    /** The report a finished act's harvest carries (professions.js reads it, bounded): the steady hand's
-     *  `{ clean, bruised }`, the Basket's `{ finds }`, a hand's plain. Null before the end or after a cancel. */
+    /** The report a finished act's harvest carries (the service reads it, bounded): the Sickle's `{ clean, bruised }`,
+     *  the Basket's `{ finds }`, a hand's plain. Null before the end or after a cancel. */
     report() {
       if (!st.done || st.cancelled) return null;
       if (kind === 'basket') return { finds: gentle ? 0 : st.finds };
