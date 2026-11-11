@@ -51,7 +51,7 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 - The Imperial City's lake and the Niben are part of the sea, sailable by AI and player ships (the owner).
 - Landscapes follow the heightmap and are diverse below its grain; mountains stand as mountains (KPbICA's spec,
   forwarded by the owner). Coasts and borders are smoothed to the most detail (the owner).
-- Daggerfall's Tamriel: nine provinces, SUMURSET spelled the game's way, the Imperial Province at the heart.
+- Daggerfall's Tamriel: nine provinces, the Summerset Isles by their lore name (the game's picture spells it SUMURSET ISLE), the Imperial Province at the heart.
 - Game files are traced on the player's machine; no render of game data enters the repository.
 - `tamriel-map` (Features) shows the continent on the held map, on by default; `?tamriel=off` the kill door.
 - The Bay keeps its own data to the bit.

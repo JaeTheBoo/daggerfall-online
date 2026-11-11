@@ -45,7 +45,7 @@
 //
 // Not a DFU member: DFU has no provinces. Ledger A (R2-5).
 // ═══════════════════════════════════════════════════════════════════
-import { REGION_NAMES, isProvinceRegion, theatreOfRegion } from '../../formats/mapsTables.js';
+import { REGION_NAMES, isProvinceRegion, theatreOfRegion, regionIndexOfName } from '../../formats/mapsTables.js';
 import { SETTLEMENTS_SOURCE } from '../../world/settlement/settlementPlaces.js';
 import { mapPixelToLongitudeLatitude, longitudeLatitudeToMapPixel, DUNGEON_TYPES } from '../../formats/mapsFile.js';
 import {
@@ -386,7 +386,7 @@ export function createQuestProvinceSites({
     picked: () => count.picked,
     /** MapsFile.GetLocationByName for a province's region: the place, or null (any other region: null). */
     locationByName(/** @type {string} */ regionName, /** @type {string} */ locationName) {
-      const r = REGION_NAMES.indexOf(regionName);
+      const r = regionIndexOfName(regionName);
       if (!isProvinceRegion(r)) return null;
       const i = indexOfName(r, locationName);
       return i < 0 ? null : getLocation(r, i);

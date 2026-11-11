@@ -69,9 +69,9 @@ _necs_,
 <ce>
 <ce> I accept. You shall have my first. Use
 <ce> your hold on the King of Firsthold in
-<ce> Sumurset Isle. You alone can let him
-<ce> speak to his dead son, and for that he
-<ce> would wed even Nulfaga.
+<ce> the Summerset Isles. You alone can
+<ce> let him speak to his dead son, and for
+<ce> that he would wed even Nulfaga.
 <ce>
 <ce> -- M
 
@@ -92,8 +92,8 @@ Message:  1012
  the answer within a month.
 
 Message:  1013
-Princess Morgiah has sailed for Sumurset
-Isle and her King of Firsthold.
+Princess Morgiah has sailed for the Summerset
+Isles and her King of Firsthold.
 <--->
 A royal marriage binds Wayrest to
 the High Elves of Firsthold now.
@@ -114,7 +114,7 @@ Message:  1014
 <ce> announce the betrothal
 <ce> of their daughter, Princess Morgiah,
 <ce> to Karoodil,
-<ce> King of Firsthold, Sumurset Isle.
+<ce> King of Firsthold, the Summerset Isles.
 
 Message:  1015
 <ce> A boy wearing the Rose of Wayrest on

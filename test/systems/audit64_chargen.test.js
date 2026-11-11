@@ -79,7 +79,7 @@ const stubRsc = (byId) => ({ linesById: (id) => byId[id] ?? [] });
 // resolve to. Spelled out here so the table cannot drift silently.
 const HPN = {
   Argonian: 'Black Marsh', Breton: 'High Rock', DarkElf: 'Morrowind',
-  HighElf: 'Sumurset', Khajiit: 'Elsweyr', Nord: 'Skyrim',
+  HighElf: 'the Summerset Isles', Khajiit: 'Elsweyr', Nord: 'Skyrim',
   Redguard: 'Hammerfell', WoodElf: 'Valenwood',
 };
 const HPW = {

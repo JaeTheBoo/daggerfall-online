@@ -134,9 +134,8 @@ test('every province has a NAME, and the names are the map\u2019s own spelling',
   }
   assert.equal(PROVINCE_NAMES.Breton, 'High Rock');
   assert.equal(PROVINCE_NAMES.Redguard, 'Hammerfell');
-  // TMAP00I0 paints SUMURSET, and this is Daggerfall's map rather than
-  // a corrected one - the mutation that "fixes" it must fail
-  assert.equal(PROVINCE_NAMES.HighElf, 'Sumurset Isle');
+  // TMAP00I0 paints SUMURSET ISLE; the game uses the lore name
+  assert.equal(PROVINCE_NAMES.HighElf, 'Summerset Isles');
   assert.equal(PROVINCE_NAMES[INERT_REGION.key], 'Imperial Province');
 });
 

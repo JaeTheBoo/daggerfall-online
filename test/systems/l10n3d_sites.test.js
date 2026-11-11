@@ -56,7 +56,7 @@ const ROUTED = {
   'src/systems/answerPipeline.js': 24,
   'src/systems/artifactEffects.js': 1,
   'src/systems/banking.js': 5,
-  'src/systems/biography.js': 16,
+  'src/systems/biography.js': 15,
   'src/systems/bookshelf.js': 1,
   'src/systems/buildingLocks.js': 3,
   'src/systems/controlsConfig.js': 1,

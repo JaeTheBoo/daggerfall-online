@@ -89,7 +89,7 @@ test('TAMRIEL1 frame: the Bay stands whole inside the frame by ONE offset, and e
 
 // ── THE GEOGRAPHY ───────────────────────────────────────────────
 
-test('TAMRIEL1 geography: nine provinces, Daggerfall\'s own names (SUMURSET, the Imperial Province), each ring closed over named vertices that exist', () => {
+test('TAMRIEL1 geography: nine provinces, Daggerfall\'s own names (the Summerset Isles by their lore name, the Imperial Province), each ring closed over named vertices that exist', () => {
   assert.equal(PROVINCES.length, 9);
   const names = new Set(PROVINCES.map((p) => p.name));
   for (const n of Object.values(PROVINCE_NAMES)) assert.ok(names.has(n), `the picker's province ${n} is on the continent`);
@@ -316,7 +316,7 @@ test('TAMRIEL1 ink: off the Bay the paint strokes the coast in the Bay\'s own pe
   assert.ok(dashes.some((d) => d.length === 2 && d[0] === 2 && d[1] === 4), 'the Bay\'s edge dotted');
   const fills = ctx.calls.filter((c) => c.fn === 'fillText').map((c) => c.args[0]);
   const spaced = spacedName;
-  assert.ok(fills.includes(spaced('Skyrim')) && fills.includes(spaced('Sumurset Isle')), 'the provinces, letter-spaced as the Bay\'s regions');
+  assert.ok(fills.includes(spaced('Skyrim')) && fills.includes(spaced('Summerset Isles')), 'the provinces, letter-spaced as the Bay\'s regions');
   assert.ok(fills.includes(spaced('Sea of Ghosts')), 'the seas');
   assert.ok(fills.includes('Solitude') && fills.includes('Imperial City'), 'the capitals');
   assert.ok(!fills.includes('Whiterun'), 'not the towns, on the continent');

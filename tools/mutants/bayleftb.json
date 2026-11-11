@@ -11,7 +11,7 @@
   {
     "name": "BAY-LEFT-B-B1-province-test",
     "file": "src/scenes/bootStartHost.js",
-    "old": "  if (id == null && !isProvinceRegion(REGION_NAMES.indexOf(regionName))) return null;",
+    "old": "  if (id == null && !isProvinceRegion(regionIndexOfName(regionName))) return null;",
     "new": "  if (id == null) return null;",
     "tests": [
       "test/systems/legacy/bayleftb_seat.test.js"

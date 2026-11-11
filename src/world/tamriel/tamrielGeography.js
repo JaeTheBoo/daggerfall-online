@@ -4,7 +4,7 @@
 // grid of world/tamriel/tamrielFrame.js (320 x 200, Daggerfall's own Tamriel picture's grid; 15.36 km a unit).
 //
 // THIS IS OURS, AND IT IS DAGGERFALL'S TAMRIEL. The outlines below are drawn by hand from the lore map of
-// Daggerfall's day - the continent CreateCharRaceSelect shows (nine provinces, SUMURSET spelled the game's way, the
+// Daggerfall's day - the continent CreateCharRaceSelect shows (nine provinces, the Summerset Isles by their lore name, the
 // Imperial Province for the heart of it) - and not traced off TMAP00I0, which is game data and never ships (the
 // Port-Doctrine's RENDER rule; ui/intro/introMap.js is the precedent: authored geography, no raster of the game's). Where
 // the lore maps of later games moved a coast, the 1996 shape is kept, because it is the one the Bay's own data joins.
@@ -152,7 +152,7 @@ export const V = Object.freeze({
   v5: [266, 50],
   v6: [252, 54],
   v7: [240, 48],
-  // ── Sumurset Isle, and Auridon beside it
+  // ── the Summerset Isles: Summerset itself, and Auridon beside it
   s1: [36, 128],
   s2: [48, 124],
   s3: [60, 132],
@@ -306,7 +306,7 @@ const B = (k) => BORDERS[k].run;
 
 /**
  * THE NINE PROVINCES. `key` is TAMRIEL2's race word where there is one and `Imperial` for the ninth
- * (ui/provinceMap.js INERT_REGION); `name` is the picture's own label, SUMURSET and all (its PROVINCE_NAMES);
+ * (ui/provinceMap.js INERT_REGION); `name` is the province's name on every map (ui/provinceMap.js PROVINCE_NAMES);
  * `climate` is the CLIMATE.PAK value the raster lays on the province's ground (formats/mapsTables.js CLIMATES);
  * `label` where the name sits; `rings` the land.
  */
@@ -382,7 +382,7 @@ export const PROVINCES = Object.freeze([
   }),
   Object.freeze({
     key: 'Sumurset',
-    name: 'Sumurset Isle',
+    name: 'Summerset Isles',
     race: 'HighElf',
     climate: 229,
     label: [44, 146],
@@ -652,7 +652,7 @@ export const CITIES = Object.freeze(
     { name: 'Woodhearth', province: 'Valenwood', at: [90, 160], port: true },
     { name: 'Southpoint', province: 'Valenwood', at: [112, 176], port: true },
     { name: 'Arenthia', province: 'Valenwood', at: [136, 132] },
-    // Sumurset Isle
+    // the Summerset Isles
     { name: 'Alinor', province: 'Sumurset', at: [38, 154], capital: true, port: true },
     { name: 'Cloudrest', province: 'Sumurset', at: [56, 138] },
     { name: 'Dusk', province: 'Sumurset', at: [52, 162], port: true },
