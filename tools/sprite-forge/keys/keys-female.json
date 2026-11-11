@@ -119,6 +119,7 @@
  "body_thrust": {"key":"395e05cb0aac5ce9eb363ac1","cell":[[87,113],[43,109]]},
  "body_twinguard": {"key":"aeaa11003d82b443236e7e57","cell":[[67,111],[33,108]]},
  "body_twinmarch": {"key":"9b4cd9f68bc836201ada704a","cell":[[69,115],[34,110]]},
+ "body_twinslash": {"key":"c7cea4faf5a1762f651952f7","cell":[[73,113],[36,109]]},
  "body_walk": {"key":"24835963e3963d298907416d","cell":[[125,120],[62,115]]},
  "body_walk_staff": {"key":"c93db4d11096c02228a72a71","cell":[[109,154],[54,148]]},
  "body_warcry": {"key":"0666a2ca2f75f981d2d4e548","cell":[[165,154],[82,151]]},

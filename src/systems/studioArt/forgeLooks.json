@@ -46,6 +46,17 @@
       79
      ]
     },
+    "block": {
+     "cell": [
+      75,
+      112
+     ],
+     "frames": 1,
+     "root": [
+      37,
+      108
+     ]
+    },
     "bow": {
      "cell": [
       121,
@@ -198,6 +209,17 @@
      "root": [
       43,
       113
+     ]
+    },
+    "guard": {
+     "cell": [
+      67,
+      111
+     ],
+     "frames": 1,
+     "root": [
+      33,
+      108
      ]
     },
     "gunready": {
@@ -376,6 +398,17 @@
       29
      ]
     },
+    "march": {
+     "cell": [
+      69,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      110
+     ]
+    },
     "parry": {
      "cell": [
       97,
@@ -519,6 +552,17 @@
       73
      ]
     },
+    "slash": {
+     "cell": [
+      75,
+      115
+     ],
+     "frames": 6,
+     "root": [
+      37,
+      111
+     ]
+    },
     "smith": {
      "cell": [
       65,
@@ -571,6 +615,39 @@
      "frames": 6,
      "root": [
       43,
+      109
+     ]
+    },
+    "twinguard": {
+     "cell": [
+      67,
+      111
+     ],
+     "frames": 1,
+     "root": [
+      33,
+      108
+     ]
+    },
+    "twinmarch": {
+     "cell": [
+      69,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      110
+     ]
+    },
+    "twinslash": {
+     "cell": [
+      73,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      36,
       109
      ]
     },
@@ -4180,6 +4257,13 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
      "horseidle",
      "horsewalk",
      "horsegallop",
