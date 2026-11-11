@@ -12,8 +12,8 @@ import { SLOT_RULES } from '../../src/characters/equipRules.js';
 import { GARMENTS_OF_TEMPLATE } from '../../src/systems/studioArt/forgeWardrobe.js';
 import { DYE_COLORS } from '../../src/characters/dyes.js';
 import { GUILD_SETS } from '../../src/systems/guildSets.js';
-import { isMain } from '../lib/isMain.mjs';
 import { fileURLToPath } from 'node:url';
+import { isMain } from '../lib/isMain.mjs';
 
 const FORGE = fileURLToPath(new URL('../../public/art/studio/forge/', import.meta.url));
 const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];

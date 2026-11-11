@@ -55,6 +55,6 @@ test('a vendored manifest loses its author, contact and download page and keeps 
 test('the build wears it', () => {
   assert.match(read('vite.config.js'), /import \{ leanBundlePlugin \} from '\.\/scripts\/leanBundle\.mjs';/);
   assert.match(read('vite.config.js'), /licenceFiles\(\), leanBundlePlugin\(\)\]/);
-  assert.match(read('vite.config.js'), /worker: \{ plugins: \(\) => \[leanBundlePlugin\(\)\] \}/, 'and the workers, built apart');
+  assert.match(read('vite.config.js'), /worker: \{ format: 'es', plugins: \(\) => \[leanBundlePlugin\(\)\] \}/, 'and the workers, built apart as ES modules');
   assert.doesNotMatch(read('src/systems/uiPack.js'), /ModAuthor|manifest\.Source/, 'the pack record names no author');
 });

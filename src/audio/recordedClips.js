@@ -1,16 +1,13 @@
+// @ts-check
 // THE RECORDED CLIPS (vendor/cc0-sounds): each clip a sound mod asks for by name, cut from a public-domain recording
 // the owner chose by ear (tools/ownSounds/build.py). On disk each peaks at -1 dBFS; the mod's own law sets its level
 // once it is decoded (audio/synth/clips.js, systems/windfall/windfallClips.js, csaSynth/csaClips.js).
 import CLIPS from '../../vendor/cc0-sounds/clips.json' with { type: 'json' };
 import { crush, filterAll } from './synth/dsp.js';
+import { RECORDED_CLIP_URLS } from './recordedClipUrls.js';
 
 /** @typedef {{ file: string, rate: number, samples: number, sources: string[] }} RecordedClip */
 
-const IN_BROWSER = typeof window !== 'undefined';
-// Vite's glob door, as the vendored packs': each file a URL the build emits beside the bundle. Node sees none.
-const URLS = IN_BROWSER
-  ? import.meta.glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })
-  : {};
 
 /** The clips by `<mod>/<name>` (if, ba, wind, csa) and the packs they were cut from. */
 export const RECORDED = /** @type {{ clips: Record<string, RecordedClip>, packs: Record<string, { name: string, page: string, licence: string }> }} */ (CLIPS);
@@ -60,8 +57,8 @@ async function decode(bytes, rate) {
   if (buf.numberOfChannels === 1) return Float32Array.from(buf.getChannelData(0));
   const out = new Float32Array(buf.length);
   for (let channel = 0; channel < buf.numberOfChannels; channel++) {
-    const data = buf.getChannelData(channel);
-    for (let i = 0; i < out.length; i++) out[i] += data[i] / buf.numberOfChannels;
+    const channelData = buf.getChannelData(channel);
+    for (let i = 0; i < out.length; i++) out[i] += channelData[i] / buf.numberOfChannels;
   }
   return out;
 }
@@ -74,7 +71,7 @@ async function decode(bytes, rate) {
  */
 export async function recordedClip(mod, name, { rate, oneShot = true } = {}) {
   const rec = recordedClipOf(mod, name);
-  const url = rec && /** @type {Record<string, string>} */ (URLS)[`../../vendor/cc0-sounds/${rec.file}`];
+  const url = rec && /** @type {Record<string, string>} */ (RECORDED_CLIP_URLS)[`../../vendor/cc0-sounds/${rec.file}`];
   if (!rec || !url) return null;
   try {
     const res = await fetch(url);

@@ -326,6 +326,8 @@ export default defineConfig({
     },
   },
   plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait(), licenceFiles(), leanBundlePlugin()],
-  // the workers' bundles are built apart and carry the same lean text
-  worker: { plugins: () => [leanBundlePlugin()] },
+  // the workers' bundles are built apart and carry the same lean text. Every worker is a module worker, so they build
+  // as ES modules: a dynamic import in a worker's graph (the studio's placed-people rules) becomes its own chunk, which
+  // an IIFE bundle cannot hold
+  worker: { format: 'es', plugins: () => [leanBundlePlugin()] },
 });

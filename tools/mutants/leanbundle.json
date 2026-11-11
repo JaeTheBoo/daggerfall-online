@@ -20,7 +20,7 @@
   {
     "name": "LEAN-workers-unlean",
     "file": "vite.config.js",
-    "old": "  worker: { plugins: () => [leanBundlePlugin()] },",
+    "old": "  worker: { format: 'es', plugins: () => [leanBundlePlugin()] },",
     "new": "",
     "tests": [
       "test/tooling/leanbundle.test.js"

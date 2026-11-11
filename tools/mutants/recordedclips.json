@@ -163,7 +163,7 @@
   },
   {
     "name": "RECORDED-glob-hidden-from-vite",
-    "file": "src/audio/recordedClips.js",
+    "file": "src/audio/recordedClipUrls.js",
     "old": "  ? import.meta.glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })",
     "new": "  ? /** @type {any} */ (import.meta).glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })",
     "tests": [
