@@ -1517,6 +1517,19 @@
       ]
      }
     },
+    "casual_cloak_hooded_plated_skirted": {
+     "breathe": {
+      "cell": [
+       99,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       114
+      ]
+     }
+    },
     "cuffed_boots": {
      "spell": {
       "cell": [
@@ -1562,6 +1575,131 @@
       "root": [
        59,
        109
+      ]
+     }
+    },
+    "formal_cloak_hooded_plated": {
+     "breathe": {
+      "cell": [
+       99,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       114
+      ]
+     }
+    },
+    "plain_robes_hooded_drape": {
+     "beg": {
+      "cell": [
+       93,
+       96
+      ],
+      "frames": 1,
+      "root": [
+       46,
+       84
+      ]
+     },
+     "breathe": {
+      "cell": [
+       99,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       114
+      ]
+     },
+     "carry": {
+      "cell": [
+       64,
+       118
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       116
+      ]
+     },
+     "charm": {
+      "cell": [
+       75,
+       89
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       77
+      ]
+     },
+     "drink": {
+      "cell": [
+       59,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       115
+      ]
+     },
+     "gesture": {
+      "cell": [
+       87,
+       118
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       116
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       120
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       118
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       80,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       40,
+       131
+      ]
+     },
+     "juggle": {
+      "cell": [
+       61,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       115
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       97
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       85
       ]
      }
     },
@@ -2240,6 +2378,39 @@
       "root": [
        83,
        134
+      ]
+     },
+     "bow": {
+      "cell": [
+       121,
+       140
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       134
+      ]
+     },
+     "chop": {
+      "cell": [
+       94,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       121
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       84,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
       ]
      }
     },
@@ -3913,8 +4084,15 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "breeches": [
      "walk",
@@ -3924,8 +4102,15 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_drape": [
      "walk",
@@ -3973,8 +4158,12 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop"
     ],
     "casual_cloak_hooded_skirted": [
      "walk",
@@ -4587,8 +4776,24 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "kneel",
+     "beg",
+     "carry",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "charm"
     ],
     "evening_gown_drape": [
      "walk",
@@ -5004,8 +5209,12 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop"
     ],
     "formal_cloak_hooded_plated_skirted": [
      "walk",
@@ -5753,8 +5962,12 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop"
     ],
     "kimono_plated": [
      "walk",
@@ -5814,8 +6027,15 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "loincloth_drape": [
      "walk",
@@ -5871,8 +6091,12 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop"
     ],
     "loincloth_plated": [
      "walk",
@@ -5892,11 +6116,26 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "chop",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "kneel",
+     "beg",
+     "carry",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "charm"
     ],
     "long_skirt_drape": [
      "walk",
@@ -5958,11 +6197,14 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "chop"
     ],
     "lute": [
      "play_lute"
@@ -6336,8 +6578,21 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop",
+     "kneel",
+     "beg",
+     "carry",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "charm"
     ],
     "plain_robes_hooded_plated": [
      "walk",
@@ -6445,8 +6700,12 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop"
     ],
     "reversible_tunic_plated": [
      "walk",
@@ -7055,8 +7314,12 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop"
     ],
     "straps": [
      "walk",
@@ -7076,8 +7339,15 @@
      "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "chop",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "straps_disc": [
      "walk",
