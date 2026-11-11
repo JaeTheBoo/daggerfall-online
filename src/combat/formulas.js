@@ -885,6 +885,8 @@ const _resolutionListeners = new Map();
  *  hit, ineffective, damage, attacker, target, weapon }`: a miss is `damage` 0, `critical` the critical-strike roll's
  *  success (skillsToHit). A name re-registered replaces, `null` removes. Reporting only - an answer is ignored. */
 export function registerAttackResolutionListener(name, fn) { if (typeof fn === 'function') _resolutionListeners.set(name, fn); else _resolutionListeners.delete(name); }
+/** The listener registered under `name`, or null (a listener's own tests). */
+export const attackResolutionListener = (name) => _resolutionListeners.get(name) ?? null;
 /** HN1: the enhanced HUD's registration seam for the PLAYER'S attack
  *  resolutions (miss / ineffective / hit with damage, critical strike,
  *  backstab). Reporting only - registered by the enhanced HUD, never by

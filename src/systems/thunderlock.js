@@ -236,38 +236,22 @@ export function spendPellet(items) {
   return false;
 }
 
-/** The art: our own PNGs, through the same vendor-texture door the
- *  survival mod's icons come in by. Record 0 of each archive.
- *
- *  ONE SPRITE, TWO JOBS (characters/paperdoll/paperdollArt.js): the paperdoll
- *  layer and the inventory icon are the same record, which is why
- *  gun-paperdoll.png carries the hand gap and why the icon has a notch
- *  in it - it is a doll layer being shown in a list. */
-/**
- * WHERE IT HANGS ON THE PAPER DOLL (FIELD-GUN4).
- *
- * A classic weapon record carries its own offset inside its CIF, and
- * the doll blits it at `offset - paperDollOrigin`. Our sprite is a
- * PNG and has no such field, so the number is declared here - the one
- * place that knows the sprite is 68x42 and where its grip sits in it.
- *
- * The doll's panel is 110x184 with its origin at (200, 8), so these
- * are panel coordinates plus that origin. The gun hangs muzzle-down
- * across the body's right side (the viewer's left, which is where the
- * doll's right hand is), low enough that the grip meets the hand and
- * the barrel runs past the hip.
- *
- * MAC'S EYE IS THE GATE ON THIS ONE. It is a placement, not a law -
- * there is no DFU number to be right or wrong against - so it is one
- * constant, named, for him to move.
- *
- * FIELD-GUN9: and he moved it. The first guess hung the grip three
- * pixels below the hand ("close, really close, but not quite"), so
- * the sprite rises by that much. `y` is the only number that changed
- * and the panel origin stays written out beside it, because
- * `8 + 93` says "93 down the panel" where `101` says nothing.
- */
-export const PAPERDOLL_OFFSET = Object.freeze({ x: 200 + 8, y: 8 + 93 });
+/** The art: our own PNGs, through the same vendor-texture door the survival mod's icons come in by. Record 0 of each
+ *  archive. The doll's picture is the forge's render of the gun (tools/sprite-forge/gunpics.py), snapped to the
+ *  player's palette as it is decoded (`look`), its fist's gap cut across the grip. */
+
+/** Where the doll's fists close, panel pixels: the gap a classic one-handed weapon's doll record leaves for the fist
+ *  (TEXTURE.234). The doll's panel is 110x184, its origin on the screen at (200, 8). */
+export const DOLL_FISTS = Object.freeze({ right: Object.freeze({ x: 27, y: 96 }), left: Object.freeze({ x: 69, y: 95 }) });
+/** Where a doll picture lays its fist on the doll: its top left, on the screen, so the picture's fist (`grip`, its
+ *  pixels, gunpics.py's print) lands on `fist` (panel pixels). @param {{x: number, y: number}} fist
+ *  @param {{x: number, y: number}} grip */
+export const dollOffset = (fist, grip) => Object.freeze({ x: 200 + Math.round(fist.x - grip.x), y: 8 + Math.round(fist.y - grip.y) });
+/** The Thunderlock's doll picture's fist: the middle of the gap across its grip. It hangs from the right fist, its
+ *  muzzle down across the body as the doll's long sword does. */
+export const THUNDERLOCK_DOLL_GRIP = Object.freeze({ x: 23.6, y: 22.86 });
+/** Where it hangs on the paper doll: a PNG has no offset of its own, as a classic record's CIF has. */
+export const PAPERDOLL_OFFSET = dollOffset(DOLL_FISTS.right, THUNDERLOCK_DOLL_GRIP);
 
 /**
  * THUNDERLOCK-ART (2026-10-07, Mac: "The thunderlock/ammo also doesnt recieve proper artwork in slots like the hotbar or
@@ -285,16 +269,18 @@ export const ICON_FILES = Object.freeze([
     archive: ART.weaponArchive,
     record: ART_RECORDS.doll,
     frame: 0,
-    file: 'gun-paperdoll.png',
+    file: 'thunderlock-doll.png',
     offset: PAPERDOLL_OFFSET,
+    look: true,
   },
   { archive: ART.weaponArchive, record: ART_RECORDS.icon, frame: 0, file: 'gun-icon.png' },
   {
     archive: ART.weaponArchive,
     record: ART_RECORDS.gildedDoll,
     frame: 0,
-    file: 'gun-paperdoll-gilded.png',
+    file: 'thunderlock-doll-gilded.png',
     offset: PAPERDOLL_OFFSET,
+    look: true,
   },
   { archive: ART.weaponArchive, record: ART_RECORDS.gildedIcon, frame: 0, file: 'gun-icon-gilded.png' },
   { archive: ART.ammoArchive, record: 0, frame: 0, file: 'gun-ammo.png' },
@@ -350,13 +336,14 @@ export function installThunderlockIcons({ fetchBytes = null } = {}) {
   // comment right above the function. The audit read that file for F7
   // and took the URL law out of it while walking past the flag.
   return addVendorTextures(
-    ICON_FILES.map(({ archive, record, frame, file, offset }) => ({
+    ICON_FILES.map(({ archive, record, frame, file, offset, look }) => ({
       archive,
       record,
       frame,
       fileName: file,
       standIn: true,
       offset,
+      look,
       load: () => load(file),
     })),
   );

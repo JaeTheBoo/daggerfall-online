@@ -154,6 +154,13 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/art/pistolet-paperdoll-gilded.png', "OURS - pistolet-paperdoll.png in gold leaf by tools/pistoletArt.mjs; no ARENA2 pixel in it"],
   ['public/art/pistolet-paperdoll-left-gilded.png', "OURS - pistolet-paperdoll-left.png in gold leaf by tools/pistoletArt.mjs; no ARENA2 pixel in it"],
   ['public/art/gun-paperdoll.png', "OURS - Mac's own weapon art for the gun lab (2026-09-19), baked down and cut for the doll's hand by tools/gunPaperdoll.mjs; no ARENA2 pixel in it"],
+  // the guns' doll pictures, rendered by the forge from its own models of them (tools/sprite-forge/guns3p.py)
+  ['public/art/thunderlock-doll.png', "OURS - rendered by the forge (tools/sprite-forge/gunpics.py) from its own model of the Thunderlock (guns3p.py), outlined, the fist's gap cut across its grip; no ARENA2 pixel in it"],
+  ['public/art/thunderlock-doll-gilded.png', "OURS - rendered by the forge (tools/sprite-forge/gunpics.py) from its own model of the Thunderlock in its gilded finish (guns3p.py), outlined, the fist's gap cut across its grip; no ARENA2 pixel in it"],
+  ['public/art/pistolet-doll.png', "OURS - rendered by the forge (tools/sprite-forge/gunpics.py) from its own model of the Pistolet (guns3p.py), outlined, the fist's gap cut across its grip (the right hand's); no ARENA2 pixel in it"],
+  ['public/art/pistolet-doll-gilded.png', "OURS - rendered by the forge (tools/sprite-forge/gunpics.py) from its own model of the Pistolet in its gilded finish (guns3p.py), outlined, the fist's gap cut across its grip (the right hand's); no ARENA2 pixel in it"],
+  ['public/art/pistolet-doll-left.png', "OURS - rendered by the forge (tools/sprite-forge/gunpics.py) from its own model of the Pistolet (guns3p.py), outlined, the fist's gap cut across its grip (the left hand's); no ARENA2 pixel in it"],
+  ['public/art/pistolet-doll-left-gilded.png', "OURS - rendered by the forge (tools/sprite-forge/gunpics.py) from its own model of the Pistolet in its gilded finish (guns3p.py), outlined, the fist's gap cut across its grip (the left hand's); no ARENA2 pixel in it"],
   ['public/art/gun-ammo.png', "OURS - Mac's own ammunition art for the gun lab (2026-09-19), baked down by tools/gunPaperdoll.mjs; no ARENA2 pixel in it"],
   // THUNDERLOCK-ART + GILDED1 (2026-10-07): the gun's list picture and the Hourlock's gold pair, each DERIVED from the
   // doll layer above by tools/gunIcons.mjs (test/systems/thunderlockart.test.js re-runs it and holds them pixel for pixel)

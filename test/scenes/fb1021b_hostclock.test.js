@@ -323,6 +323,7 @@ function dungeonFrame(clock, foe) {
     _mobileBatches: [], _npcStood: [], npcLane: lane, isBodyFoe: () => true,
     spaceFoes: (fs, col, d) => { spaced.push(d); clock.ms += 1; },   // the call is seen to cost 1 ms
     foeDraw: () => ({ kind: 'plain' }), mobileBillboardSize: () => ({ w: 1, h: 2 }), renderer: { textures: new Map() },
+    ownMoveFrame: (_f, out) => out, studioPaints: () => [],
   };
   return { state, lane, spaced, step: (dt) => { state.dt = dt; runDungeonStep(scope(state)); return true; } };
 }

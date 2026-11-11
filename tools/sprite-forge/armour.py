@@ -21,7 +21,8 @@ import model
 import shape
 from armourkit import (TAU, Mesh, Outline, angles, box, cap_band, dome, faceted, fleece, fur, keel, rot, sleeve, solid,
                        spike, squared, strap, teeth, tube)
-from gear import hang
+from body import coords
+from gear import BENT, hang
 from rig import arm_z, rest
 
 MATERIALS = ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
@@ -699,9 +700,9 @@ def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.002, faci
     return h
 
 
-def _hang_all(parts, mat, items):
+def _hang_all(parts, mat, items, fit=None):
     """Each (name, mesh, joint) one object hung on its joint, its edges split sharp where the culture's plate turns:
-    the faceted cultures' at every facet."""
+    the faceted cultures' at every facet. With `fit`, a piece on the torso's joints bends with the torso (`_bend`)."""
     split = 0.3 if mat.get('facets') else 0.55
     limb = {**mat, 'mail': mat.get('mail_limb', mat['mail'])}
     for name, mesh, joint in items:
@@ -709,6 +710,25 @@ def _hang_all(parts, mat, items):
             ob = mesh.object(name, _mats(limb if joint.startswith(LIMBS) else mat), split)
             fabric.mark(ob.data)   # where it lies on the body at rest, before it is hung on its joint
             hang(parts, ob, joint)
+            if fit is not None and joint in TORSO:
+                _bend(fit, ob, joint)
+
+
+TORSO = ('pelvis', 'spine', 'chest')   # the joints a cuirass's rings bend with
+
+
+def _bend(fit, ob, joint):
+    """`ob`, hung on `joint`, bent with the torso as the skin under it is: each vertex weighted over the pelvis, the
+    spine and the chest as its nearest skin is, the rest of its weight on its own joint. Each ring meets the next
+    between two joints, so hung rigidly a lean or a twist lifts one off the next and the padding shows between."""
+    from scipy.spatial import cKDTree
+    body = fit.body
+    torso = np.flatnonzero(fit.piece == 'torso')
+    at = coords(ob.data) + rest(joint)
+    near = torso[cKDTree(body.rest[torso]).query(at)[1]]
+    w = body.w[near][:, [body.joints.index(j) for j in TORSO]]
+    w[:, TORSO.index(joint)] += np.clip(1.0 - w.sum(axis=1), 0.0, None)   # an arm's or the neck's share stays put
+    BENT[ob.name] = (at, TORSO, w, np.array([rest(j) for j in TORSO]))
 
 
 def _bump(z, z0, half):
@@ -856,7 +876,7 @@ def cuirass(parts, fit, mat):
         _edge(pelvis, hem, len(hem) - 1, 0.005, S_STRAP)
         _belt(pelvis, fit, 1.06)
         _hang_all(parts, mat, [('armour_cuirass.chest', chest, 'chest'), ('armour_cuirass.spine', spine, 'spine'),
-                               ('armour_cuirass.pelvis', pelvis, 'pelvis')])
+                               ('armour_cuirass.pelvis', pelvis, 'pelvis')], fit)
         _sleeves(parts, fit, mat, S_MAIL, 0.012, short=fit.s['arms'] == 'short')
         return
     top, bottom = (1.5 if s.get('plain') else 1.47), 1.17   # the guard's up to the neck's foot
@@ -1128,7 +1148,7 @@ def cuirass(parts, fit, mat):
                hem=(lambda t: -0.045 * _toward(t, math.pi / 2, 1.3)) if fit.woman else None)
         _belt(pelvis, fit, 1.06, out=0.006 + 0.002 * s.get('lames', 2))
     _hang_all(parts, mat, [('armour_cuirass.chest', chest, 'chest'), ('armour_cuirass.spine', spine, 'spine'),
-                           ('armour_cuirass.pelvis', pelvis, 'pelvis')])
+                           ('armour_cuirass.pelvis', pelvis, 'pelvis')], fit)
     for side in 'LR' if s['tassets'] else '':   # tassets: lames over each thigh's front; iron's over leather strips
         tm = Mesh()
         x = 1.0 if side == 'L' else -1.0

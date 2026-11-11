@@ -20,6 +20,8 @@
 // inventory's doll read or written - the first cut composed through
 // the singleton and could hand the inventory a stranger's doll, or the
 // stranger the player's, panel and all.
+import { forgeMovesArchive, forgeMoveView, hasForgeMove } from '../systems/studioArt/forgeMoves.js';
+import { studioPaints } from '../systems/studioArt/studioArt.js';
 import { composePaperDollPixels } from '../ui/paperDoll.js';
 import { drawnEquipTable, capeShown } from '../systems/capeShown.js';   // CAPE-TOGGLE: my cloak hidden, on everyone's screen
 import { createEquipTable } from '../characters/equipTable.js';
@@ -99,10 +101,15 @@ export const CORPSES_MAX = 32;
 /** RESURRECT1: how near a body (scene metres, on the ground) a player stands to be the one lying there - the rise rule's
  *  reach, and an introduction's test for a body already laid (AUDIT ONLINE 3, the second read: `peerDeath`). */
 export const CORPSE_SAME_M = 2.5;
-/** The corpse row for a look: the class's own, else the Thief's (the class sprite's default). */
-export function corpseTextureFor(look) {
+/** The corpse row for a look: its class sprite's own body lying fallen where the studio forged it (forgeMoves.js), else
+ *  the class's classic corpse, else the Thief's (the class sprite's default). @param {any} look @param {any[]} [worn] */
+export function corpseTextureFor(look, worn = studioPaints()) {
   const t = classMobileType(look?.class) ?? THIEF_MOBILE_TYPE;
-  return ENEMY_BASICS[t]?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null;
+  const basics = ENEMY_BASICS[t];
+  const archive = look?.gender === 'female' && basics?.femaleTexture ? basics.femaleTexture : basics?.maleTexture;
+  if (archive != null && hasForgeMove(archive, 'fallen', worn))
+    return { archive: forgeMovesArchive(archive), record: forgeMoveView('fallen', 0).record };
+  return basics?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null;
 }
 /** The fallen player's death cry: their race's Pain3 for their gender, the classic clip for a race outside the eight. */
 export function peerDeathSound(look) {

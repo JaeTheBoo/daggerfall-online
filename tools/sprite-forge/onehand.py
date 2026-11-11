@@ -4,9 +4,8 @@ keyed in body space, as the idle and the walk are, the same in every view.
 
 A shield is set by where it stands: its middle, the way its face looks and its up. The left fist is solved onto the
 handle behind its middle, and the shield is laid where the fist holds it, so it never floats off the hand. A pair is
-held as the Morrowind body holds it (src/characters/bodyMotion/carry.js `dual`): the left hand the right's mirror, both
-blades down and away from the sides; a blow is the one-hander's, and the other hand's blow is its mirror, the whole
-body with it. What the left hand holds goes to the gear as `off`, its own frame as the
+held ready, high and low, and cut with in turn, each blow the one-hander's and the left's its mirror, the chest turning
+through each and the feet planted. What the left hand holds goes to the gear as `off`, its own frame as the
 weapon's: for a sword, the grip at the origin and the blade up +Z; for a shield, its middle at the origin, +Z its up
 and -Y the way its face looks.
 
@@ -59,16 +58,30 @@ SHIELD_BLOCK = ((0.08, -0.50, 1.46), (0.05, -1.0, 0.25), (0.0, 0.25, 1.0))
 SWORD_BLOCK = ((-0.30, -0.06, 1.05), (-0.1, -0.4, 0.9))
 BLOCK_LEGS = {'thigh_L': (-26, -8, -12), 'shin_L': (28, 0, 0), 'thigh_R': (18, 10, 16), 'shin_R': (28, 0, 0)}
 
-# two swords, held as the Morrowind body holds a pair (carry.js `dual`): the right's row, the left its mirror; each down
-# and away from its side, the blade forward and down. A blow is the slash's keys 1 to 3 in the striking hand, the other
-# holding its blade low; the left hand's blow is the right's in the mirror, the whole body with it
-TWIN_HOLD = ((-0.30, -0.14, 0.92), (-0.24, -0.80, -0.55))
+# two swords, each (the fist, the blade's line), right then left. The guard is high and low: the right blade forward and
+# up, the left lower, its point forward and out to the left, so neither is end on from ahead and the pair reads apart. The march carries
+# them so, ready, each swinging a little against its own foot
+TWIN_GUARD = (((-0.24, -0.36, 1.08), (0.05, -0.65, 0.76)), ((0.22, -0.34, 0.96), (0.5, -0.65, 0.35)))
+TWIN_MARCH = (((-0.28, -0.30, 1.02), (0.0, -0.7, 0.72)), ((0.26, -0.30, 0.98), (0.3, -0.7, 0.6)))
+TWIN_SWING = (0.04, 0.0, -0.04, 0.0)   # each fist's sway fore (-Y) and aft through the march's keys, against the stride
 
 
 def _mirror(key):
     """A right fist's key as the left's: across the body's middle."""
     (x, y, z), (a, b, c) = key
     return (-x, y, z), (-a, b, c)
+
+
+# the combination: the right wound back over its shoulder and thrown down across to the left hip while the left winds
+# up over its own; then the left thrown down across to the right hip while the right comes back to the guard. Each key:
+# (the right's, the left's, the chest's turn and lean, the legs): the weight thrown onto the bent left knee and held
+# there through both cuts, so the feet never change
+TWIN_SLASH = [(SLASH[0], TWIN_GUARD[1], -26, -3, SLASH_LEGS[0]),
+              (SLASH[2], _mirror(SLASH[1]), -6, 8, SLASH_LEGS[2]),
+              (SLASH[4], _mirror(SLASH[0]), 26, 12, SLASH_LEGS[3]),
+              (((-0.26, -0.40, 0.96), (0.0, -0.8, 0.5)), _mirror(SLASH[2]), 6, 10, SLASH_LEGS[3]),
+              (TWIN_GUARD[0], _mirror(SLASH[4]), -24, 12, SLASH_LEGS[3]),
+              (TWIN_GUARD[0], TWIN_GUARD[1], 0, 0, {})]
 
 
 def _rot(extra, turn=0.0, lean=0.0):
@@ -80,12 +93,6 @@ def _rot(extra, turn=0.0, lean=0.0):
 
 def _stance(extra, yaw, turn=0.0, lean=0.0):
     return poses.stance(_rot(extra, turn, lean), yaw)
-
-
-def _mirrored(rot):
-    """A whole pose in the mirror: each side's joint takes its fellow's turn, the turns about Y and Z reversed."""
-    swap = lambda j: j.replace('_L', '_X').replace('_R', '_L').replace('_X', '_R')   # noqa: E731
-    return {swap(j): (x, -y, -z) for j, (x, y, z) in rot.items()}
 
 
 def _march_legs(frame):
@@ -146,28 +153,24 @@ def block(frame, view, yaw):
 
 
 def twinguard(frame, view, yaw):
-    p = _stance({'chest': (4, 0, 0)}, yaw)
-    return p, {'axe': sword(p, 'R', TWIN_HOLD), 'off': sword(p, 'L', _mirror(TWIN_HOLD)), 'fist': dict(FISTS)}
+    p = _stance({'chest': (4, 0, -6)}, yaw)
+    return p, {'axe': sword(p, 'R', TWIN_GUARD[0]), 'off': sword(p, 'L', TWIN_GUARD[1]), 'fist': dict(FISTS)}
 
 
 def twinmarch(frame, view, yaw):
     p = poses.stance(_march_legs(frame), yaw)
-    bob = Vector((0.0, 0.0, (0.0, 0.015, 0.0, 0.015)[frame]))
-    at, way = TWIN_HOLD
-    right = (tuple(Vector(at) + bob), way)
-    return p, {'axe': sword(p, 'R', right), 'off': sword(p, 'L', _mirror(right)), 'fist': dict(FISTS)}
+    lift, sway = (0.0, 0.015, 0.0, 0.015)[frame], TWIN_SWING[frame]
+    (rat, rway), (lat, lway) = TWIN_MARCH
+    right = (tuple(Vector(rat) + Vector((0.0, sway, lift))), rway)
+    left = (tuple(Vector(lat) + Vector((0.0, -sway, lift))), lway)
+    return p, {'axe': sword(p, 'R', right), 'off': sword(p, 'L', left), 'fist': dict(FISTS)}
 
 
 def twinslash(frame, view, yaw):
-    """The right sword cuts (the slash's keys 1 to 3) while the left holds low, then the left cuts: the right's cut in
-    the mirror, the whole body with it (its weight thrown onto the other knee), the right holding low."""
-    k = frame % 3 + 1
-    rot = _rot({'chest': (4 + SLASH_LEAN[k], 0, SLASH_TURN[k]), **SLASH_LEGS[k]})
-    if frame < 3:
-        p = poses.stance(rot, yaw)
-        return p, {'axe': sword(p, 'R', SLASH[k]), 'off': sword(p, 'L', _mirror(TWIN_HOLD)), 'fist': dict(FISTS)}
-    p = poses.stance(_mirrored(rot), yaw)
-    return p, {'axe': sword(p, 'R', TWIN_HOLD), 'off': sword(p, 'L', _mirror(SLASH[k])), 'fist': dict(FISTS)}
+    """The combination (`TWIN_SLASH`): the right cuts across while the left winds up, then the left cuts back across."""
+    right, left, turn, lean, legs = TWIN_SLASH[frame]
+    p = poses.stance(_rot({'chest': (4 + lean, 0, turn), **legs}), yaw)
+    return p, {'axe': sword(p, 'R', right), 'off': sword(p, 'L', left), 'fist': dict(FISTS)}
 
 
 ANIMS = {'guard': guard, 'march': march, 'slash': slash, 'block': block, 'twinguard': twinguard,

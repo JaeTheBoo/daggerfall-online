@@ -1,0 +1,37 @@
+// @ts-check
+// Daggerfall's placed people (the NPC flats: shopkeepers, nobles, guards, children) in the forge's own art. Each person
+// is dressed by rule (forgeStanding.js), and each distinct look is a picture of its own: an archive from
+// FORGE_PEOPLE_ARCHIVE, taken the first time that look is drawn. Kept light: drawnFlat (nudeFlats.js) asks it wherever
+// a placed person is stood, and the studio sets its door once its strips are listed.
+
+/** The first of the forged people's archives. */
+export const FORGE_PEOPLE_ARCHIVE = 61000;
+/** The last of them: 512 looks in all. */
+export const FORGE_PEOPLE_LAST = FORGE_PEOPLE_ARCHIVE + 511;
+
+/** Whether `archive` is one of the forged people's. @param {number} archive */
+export const isForgePeopleArchive = (archive) => archive >= FORGE_PEOPLE_ARCHIVE && archive <= FORGE_PEOPLE_LAST;
+
+/** @type {Map<number, any> | null} the faction table a person's role is read from (townTalk.js sets it) */
+let _factions = null;
+/** The faction table (FACTION.TXT's rows by id), once read. @param {Map<number, any> | null} dict */
+export function setStandingFactions(dict) {
+  _factions = dict ?? null;
+}
+/** The faction table, or null before it is read. */
+export const standingFactions = () => _factions;
+
+/** @typedef {(who: any, archive: number, record: number) => ([number, number] | null)} PeopleDoor */
+/** @type {PeopleDoor | null} */
+let _door = null;
+
+/** The studio's door to the forged people, or null to draw none. @param {PeopleDoor | null} door */
+export function setForgePeopleDoor(door) {
+  _door = typeof door === 'function' ? door : null;
+}
+
+/** The forged picture of placed person `who`, born as `archive` `record`: [its archive, its record], or null while
+ *  the studio draws none of its look. @param {any} who @param {number} archive @param {number} record */
+export function forgedPerson(who, archive, record) {
+  return who && _door ? _door(who, archive, record) : null;
+}

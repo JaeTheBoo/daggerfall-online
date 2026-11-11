@@ -11,6 +11,7 @@
 //   - the metal: each armour layer and its padding dyed on its set's metal, leather and chain on steel's band
 //   - the worn weapon: the right hand's weapon on the body, sheathed or its sheath empty while drawn, each metal's own
 //     bow, staff and dagger, the bow's quiver; none for a mace; each layer drawn on both bodies
+//   - the left hand's: a blade or a Pistolet at the right hip; the guns' holsters and sling in their finish
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -134,7 +135,7 @@ test('FW5b: a skirt to the ankles keeps its own fitted drape over armour, not th
   assert.ok(trousered.gear.includes('greaves_chain'), 'trousers: the greaves over them');
 });
 
-test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s; a look wears either, a mage the wardrobe\'s own robes', () => {
+test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s; a class look wears garments and sets\' pieces, never Daggerfall\'s outfit', () => {
   const wardrobe = new Set([...WARDROBE].flatMap((g) => [g, `${g}_drape`, `${g}_plated`, `${g}_skirted`]));
   const layersPy = readFileSync(join(root, 'tools/sprite-forge/layers.py'), 'utf8');
   const bodies = layersPy.slice(layersPy.indexOf('BODIES = {'), layersPy.indexOf('\n}\n', layersPy.indexOf('BODIES = {')));
@@ -142,8 +143,12 @@ test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips 
   assert.ok(classGear.has('cuirass') && classGear.has('top'), 'the outfits\' gear groups read');
   for (const g of classGear) assert.ok(!wardrobe.has(g), `${g} is a class layer, not a garment's`);
   const shells = new Set(['face', 'hood', 'face_hooded', 'spark']);   // the bare body's own, and the spell's light
+  const armour = /^(face|helm|cuirass|pauldrons|gauntlets|greaves|boots|under)_[a-z]+$/;   // a set's piece (armour.py)
   for (const [num, look] of Object.entries(LOOKS.looks)) {
-    for (const g of look.gear) assert.ok(classGear.has(g) || shells.has(g) || wardrobe.has(g), `${num}: ${g} is neither`);
+    for (const g of look.gear) {
+      assert.ok(shells.has(g) || wardrobe.has(g) || armour.test(g), `${num}: ${g} is a garment or a set's piece`);
+      assert.ok(!classGear.has(g), `${num}: ${g} is Daggerfall's outfit, which no class look wears`);
+    }
   }
   assert.ok(LOOKS.looks['486'].gear.includes('plain_robes_hooded'), 'the mage wears the wardrobe\'s hooded robe');
 });
@@ -202,11 +207,42 @@ test('FW8: the right hand\'s weapon worn on the body - a sword or a dagger sheat
   assert.deepEqual(wornLook(slots, { casual_pants: ['idle'] }).gear, ['casual_pants'], 'only a layer the body has');
 });
 
+test('FW9: the left hand\'s blade or Pistolet worn at the right hip, sheathed or its sheath empty; a gun\'s holster and the Thunderlock\'s sling in its finish; nothing else in the left', () => {
+  const names = ['sheath_sword_l', 'scabbard_sword_l', 'sheath_dagger_iron_l', 'scabbard_dagger_iron_l', 'sheath_pistolet',
+    'sheath_pistolet_gilded', 'scabbard_pistolet', 'sheath_pistolet_l', 'sheath_pistolet_gilded_l', 'scabbard_pistolet_l',
+    'sheath_thunderlock', 'sheath_thunderlock_gilded', 'scabbard_sword', 'sheath_sword', 'sheath_axe', 'sheath_greatsword'];
+  const drawn = Object.fromEntries(names.map((n) => [n, ['idle']]));
+  const gilded = { rarity: 'gilded' };
+  assert.equal(SHEATH_OF_TEMPLATE[560], 'thunderlock');
+  assert.equal(SHEATH_OF_TEMPLATE[562], 'pistolet');
+  assert.deepEqual(sheathOf(piece(120, { material: 1 }), false, drawn, true), ['sheath_sword_l']);
+  assert.deepEqual(sheathOf(piece(120, { material: 1 }), true, drawn, true), ['scabbard_sword_l']);
+  assert.deepEqual(sheathOf(piece(113, { material: 0 }), false, drawn, true), ['sheath_dagger_iron_l']);
+  assert.deepEqual(sheathOf(piece(113, { material: 0 }), true, drawn, true), ['scabbard_dagger_iron_l']);
+  for (const t of [127, 124, 115, 129, 560]) assert.deepEqual(sheathOf(piece(t, { material: 1 }), false, drawn, true), [], `${t}: none in the left`);
+  assert.deepEqual(sheathOf(piece(562), false, drawn), ['sheath_pistolet']);
+  assert.deepEqual(sheathOf(piece(562, gilded), false, drawn), ['sheath_pistolet_gilded'], 'the Sovereign\'s gold');
+  assert.deepEqual(sheathOf(piece(562, gilded), true, drawn), ['scabbard_pistolet'], 'drawn: its holster, one for either finish');
+  assert.deepEqual(sheathOf(piece(562, gilded), false, drawn, true), ['sheath_pistolet_gilded_l']);
+  assert.deepEqual(sheathOf(piece(562), true, drawn, true), ['scabbard_pistolet_l']);
+  assert.deepEqual(sheathOf(piece(560, gilded), false, drawn), ['sheath_thunderlock_gilded'], 'the Hourlock slung');
+  assert.deepEqual(sheathOf(piece(560), true, drawn), [], 'drawn: nothing on the back');
+  const slots = [];
+  slots[EQUIP_SLOTS.RightHand] = piece(120, { material: 1 });
+  slots[EQUIP_SLOTS.LeftHand] = piece(562);
+  assert.deepEqual(wornLook(slots, drawn, true).gear, ['scabbard_sword', 'scabbard_pistolet_l'], 'both drawn: both empty');
+  assert.deepEqual(wornLook(slots, drawn, true, false).gear, ['scabbard_sword', 'sheath_pistolet_l'], 'the left kept holstered');
+  assert.deepEqual(wornLook(slots, drawn).gear, ['sheath_sword', 'sheath_pistolet_l'], 'each at the other hip');
+  assert.deepEqual(wornLook(slots, { scabbard_sword: ['idle'] }, true).gear, ['scabbard_sword'], 'only a layer the body has');
+  slots[EQUIP_SLOTS.LeftHand] = piece(109);
+  assert.deepEqual(wornLook(slots, drawn, true).gear, ['scabbard_sword'], 'a shield is worn as a shield');
+});
+
 // A strip rendered before every garment took its dye keeps fixed colours the dye never reaches: in the game a boot or
 // a vest changes colour as its wearer swings. So a cloth layer is about as grey in every animation as in its walk,
 // which every layer is drawn in. A garment of gilt and cloth (an eodoric's apron and its lining) shows more or less
 // of each as it turns, so only a layer whose walk is mostly grey is held to it.
-test('FW9: a cloth layer is drawn in the dye\'s grey in every animation as in its walk, on each body (mutant: one strip in fixed colours)', () => {
+test('FW10: a cloth layer is drawn in the dye\'s grey in every animation as in its walk, on each body (mutant: one strip in fixed colours)', () => {
   const metal = new Set(LOOKS.metal);
   /** The share of a strip's drawn texels that are grey, which the game dyes; null where it draws none. */
   const greyShare = (body, layer, anim) => {

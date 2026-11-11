@@ -1,5 +1,6 @@
 """Weapons worn on the body: a dagger or a sword at the waist in its sheath, a great sword, a battle axe or a staff on
-the back, a bow across the back with its quiver across the waist. Each starts where the Morrowind body's Weapon
+the back, a bow across the back with its quiver across the waist; a Pistolet in a holster at the waist and the
+Thunderlock slung across the back (guns3p.py). Each starts where the Morrowind body's Weapon
 Sheathing lays it (src/systems/weaponSheathing.js; the addon's bones, vendor/weapon-sheathing xbase_anim_sh.nif): the
 one-handers at the front of the left hip, run back and down past it; the two-handers on the upper back, the grip over
 the right shoulder. Morrowind's units are 0.014 m on the forge's body (its pelvis and head joints at 76 and 119 units,
@@ -14,6 +15,11 @@ a cloak's: a cape hangs over it at the waist. A sword or a dagger is
 two layers: sheathed (`sheath_<kind>`) and its sheath empty while drawn (`scabbard_<kind>`), the sheath lying in both
 where it lies in either. A bow is worn with the quiver, a layer of its own, which stays while the bow is drawn.
 
+Each hand's weapon is worn at the other hip, so the two never share one: the right hand's at the left hip, the left
+hand's (`<layer>_l`) at the right, where the left-hip hold is mirrored. So a pair of a blade and a Pistolet wears
+its holster and its sheath apart. A Pistolet's holster hangs at the front of its hip, the grip up and the butt forward
+to the drawing hand.
+
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
 import numpy as np
 from mathutils import Matrix, Vector
@@ -23,6 +29,9 @@ import bows
 import clothes
 import daggers3p
 import gear
+import gunplay
+import guns3p
+import onehand
 from body import coords
 from rig import rest
 from shapes import tube_path
@@ -42,6 +51,14 @@ HOLDS = {
     # little up and the arrows out past the right hip where the right hand draws, its foot short of the bow's limb
     'bow': ('chest', (-0.02, 0.15, 1.36), (-0.64, 0.0, 0.77), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
     'quiver': ('spine', (-0.077, 0.15, 1.08), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
+    # the left hand's blade at the right hip, the hip's mirror
+    'hip_r': ('pelvis', (-0.151, -0.084, 1.04), (-0.11, 0.63, -0.77), (0.0, -0.77, -0.63), (-1.0, 0.25, 0.0)),
+    # a Pistolet holstered at the front of the hip across from its hand, its muzzle down and back, its butt forward;
+    # the Thunderlock slung across the back, its butt at the left hip, its muzzle up past the right shoulder and its
+    # grip out from the back (guns3p.py's frame: the muzzle +Z, the belly +X)
+    'holster': ('pelvis', (0.17, -0.10, 1.06), (0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (1.0, 0.2, 0.0)),
+    'holster_r': ('pelvis', (-0.17, -0.10, 1.06), (-0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (-1.0, 0.2, 0.0)),
+    'sling': ('chest', (0.0, 0.16, 1.22), (-0.5, 0.0, 0.866), (0.0, 1.0, 0.0), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn
@@ -152,12 +169,38 @@ def _dagger(metal, A):
             _scabbard(f'scabbard_dagger_{name}', tip - top + 0.01, girth, A, top))
 
 
-def build(M, A):
+def _finish(f):
+    """A finish's suffix on a layer's name: none for the plain, `_gilded` for the gold."""
+    return '' if f == 'plain' else f'_{f}'
+
+
+def _guns(lay, A):
+    """The guns worn (guns3p.py): each hand's Pistolet in its holster at the other hip, or the holster empty while it
+    is drawn; the Thunderlock slung on the back. Each in each finish. Pieces as `build` gives them."""
+    kinds = []
+    for hand, hold in (('', 'holster'), ('_l', 'holster_r')):
+        empty = lay(hold, guns3p.build_holster(f'scabbard_pistolet{hand}', A))
+        by_layer, held = {f'scabbard_pistolet{hand}': empty}, None
+        for f in guns3p.FINISHES:
+            name = f'sheath_pistolet{_finish(f)}{hand}'
+            gun = lay(hold, guns3p.build_pistolet(f, name=name))
+            by_layer[name] = lay(hold, guns3p.build_holster(f'{name}.holster', A)) + gun
+            held = held or gun
+        groups = [(empty, LEFT if hand else EMPTY_HOLSTER), (held, LEFT if hand else SHEATHED)]
+        kinds.append([(hold, groups, by_layer, False)])
+    slung = {f'sheath_thunderlock{_finish(f)}': lay('sling', guns3p.build_thunderlock(f, f'sheath_thunderlock_{f}'))
+             for f in guns3p.FINISHES}
+    kinds.append([('sling', [(slung['sheath_thunderlock'], SHEATHED)], slung, False)])
+    return kinds
+
+
+def build(M, A, want=()):
     """Every worn weapon as pieces to be laid clear (`hang_all`), each (its hold, what of it must lie clear in which
     animations, its objects by layer, whether it lies over the pieces of its kind laid before it), laid in body space
     where its hold lays it. A piece moves as one in every layer it is in: a sheath lies where it lay with the sword in
     it once the sword is drawn, and the quiver clear of every bow, worn with it or not. Each metal's bow, staff and
-    dagger is its held one's (layers.py BOW_LAYERS, STAFF_LAYERS, daggers3p.py)."""
+    dagger is its held one's (layers.py BOW_LAYERS, STAFF_LAYERS, daggers3p.py). With `want` (layer names), only the
+    pieces of those layers."""
     lay = lambda hold, obs: _laid(obs, frame(hold))   # noqa: E731
     kinds = []
     for kind, (hold, *_) in SWORDS.items():
@@ -169,6 +212,15 @@ def build(M, A):
         m = metal.lower()
         kinds.append([('hip', [(empty, DRAWN), (hilt, SHEATHED)],
                        {f'sheath_dagger_{m}': sheath + hilt, f'scabbard_dagger_{m}': empty}, False)])
+    # the left hand's sword and each metal's dagger at the right hip
+    sheath, hilt, empty = (lay('hip_r', obs) for obs in _sword('sword', M, A))
+    kinds.append([('hip_r', [(empty, LEFT), (hilt, LEFT)], {'sheath_sword_l': sheath + hilt, 'scabbard_sword_l': empty},
+                   False)])
+    for metal in daggers3p.METALS:
+        sheath, hilt, empty = (lay('hip_r', obs) for obs in _dagger(metal, A))
+        m = metal.lower()
+        kinds.append([('hip_r', [(empty, LEFT), (hilt, LEFT)],
+                       {f'sheath_dagger_{m}_l': sheath + hilt, f'scabbard_dagger_{m}_l': empty}, False)])
     axe = lay('back_up', gear.build_axe(M))
     kinds.append([('back_up', [(axe, SHEATHED)], {'sheath_axe': axe}, False)])
     for metal in bows.METALS:
@@ -181,15 +233,24 @@ def build(M, A):
             pieces.append(('bow', [(bow, SHEATHED)], {f'sheath_bow_{kind}_{metal.lower()}': bow}, False))
     quiver = lay('quiver', _quiver(M, A))
     kinds.append(pieces + [('quiver', [(quiver, NOCKED)], {'quiver': quiver}, True)])
-    return kinds
+    kinds += _guns(lay, A)
+    if want:
+        kinds = [[pc for pc in pieces if set(pc[2]) & set(want)] for pieces in kinds]
+    return [pieces for pieces in kinds if pieces]
 
 
-# every worn weapon's layer: a sword's and each metal's dagger's sheathed and its sheath empty; an axe; each metal's
-# staff; each type of bow in each metal, and the quiver worn with any of them
+# every worn weapon's layer: a sword's and each metal's dagger's sheathed and its sheath empty, the left hand's too; an
+# axe; each metal's staff; each type of bow in each metal, and the quiver worn with any of them; each hand's Pistolet
+# holstered in each finish and its holster empty; the Thunderlock slung in each finish
+LEFT_LAYERS = (*(f'{s}_sword_l' for s in ('sheath', 'scabbard')),
+               *(f'{s}_dagger_{m.lower()}_l' for m in daggers3p.METALS for s in ('sheath', 'scabbard')))
+GUN_LAYERS = (*(f'sheath_pistolet{_finish(f)}{h}' for h in ('', '_l') for f in guns3p.FINISHES),
+              'scabbard_pistolet', 'scabbard_pistolet_l', *(f'sheath_thunderlock{_finish(f)}' for f in guns3p.FINISHES))
 LAYERS = (*(f'{s}_{k}' for k in SWORDS for s in ('sheath', 'scabbard')),
           *(f'{s}_dagger_{m.lower()}' for m in daggers3p.METALS for s in ('sheath', 'scabbard')),
           'sheath_axe', *(f'sheath_staff_{m.lower()}' for m in bows.METALS),
-          *(f'sheath_bow_{k}_{m.lower()}' for k in gear.BOW_KINDS for m in bows.METALS), 'quiver')
+          *(f'sheath_bow_{k}_{m.lower()}' for k in gear.BOW_KINDS for m in bows.METALS), 'quiver', *LEFT_LAYERS,
+          *GUN_LAYERS)
 DYED = ('sheath_bow_', 'sheath_staff_')   # a metal's own bow or staff, its metal grey for the game to dye
 
 
@@ -199,11 +260,19 @@ ARMS = ('uarm', 'farm', 'hand')   # what swings past a worn weapon, never what i
 SHEATHED = ('idle', 'walk')
 DRAWN = SHEATHED + ('attack_sword',)
 NOCKED = SHEATHED + ('bow',)
+# the left hand's weapon is in the left fist only in a brace's moves and the twin blades'. So it lies at its hip,
+# sheathed or its sheath empty, through whatever the right hand does
+LEFT = DRAWN + ('attack_axe', *gunplay.PISTOL, *gunplay.BRACE, *onehand.TWIN)
+EMPTY_HOLSTER = SHEATHED + (*gunplay.PISTOL, *gunplay.BRACE)   # the right's holster while its Pistolet is drawn
 STEP = 0.005    # how finely the push out is found, metres
 
 
 def anims_of(layer):
     """The animations a worn weapon's layer is drawn in."""
+    if layer.endswith('_l'):
+        return list(LEFT)
+    if layer == 'scabbard_pistolet':
+        return list(EMPTY_HOLSTER)
     return list(SHEATHED if layer.startswith('sheath_') else NOCKED if layer == 'quiver' else DRAWN)
 
 
@@ -241,6 +310,10 @@ class Envelope:
             self.cache[(anim, key)] = (W, trees)
         return self.cache[(anim, key)]
 
+    def forget(self, frame):
+        """Let a frame's surfaces go: every armour set's are many, and a frame is made again if asked."""
+        self.cache.pop(frame, None)
+
     def frames(self, anims):
         import layers
         return [(a, k) for a in anims for k in range(layers.ANIMS[a])]
@@ -260,85 +333,107 @@ def _points(obs, at):
     return np.concatenate(v), tris
 
 
-def clear(hold, groups, env, worn=()):
-    """Lay a piece clear: lean it out at its foot about its top (`LEANS`) and push it out along its hold's way out,
-    until in none of its frames does a surface of it cross the body's, an armour's or a piece of `worn` (laid before
-    it: (joint, points, triangles, frames)), and `CLEAR` past that; the lean that needs least push, a degree worth
-    `LEAN_COST`. `groups`: [(objects, animations)], what must lie clear in which. Gives (the move, a function laying an
-    object of it as it moves), the piece as `worn` takes it, the push and the lean."""
-    joint = HOLDS[hold][0]
-    out = np.array(HOLDS[hold][4], float)
-    out /= np.linalg.norm(out)
-    at = np.array(rest(joint))
-    parts = [(*_points(obs, at), env.frames(anims)) for obs, anims in groups]
-    every = np.concatenate([v for v, _, _ in parts])
-    top, foot = every[np.argmax(every[:, 2])], every[np.argmin(every[:, 2])]
-    axis = np.cross((0.0, 0.0, -1.0), out)
-    axis /= np.linalg.norm(axis)
+class _Job:
+    """A piece to be laid clear: its joint, its way out, its rest place about the joint, its parts (points about the
+    joint, triangles, the frames each must lie clear in), and the top it leans about."""
 
-    def turn(deg):
-        R = np.array(Matrix.Rotation(np.radians(deg), 3, Vector(axis)))
-        return R if (R @ (foot - top) - (foot - top)) @ out >= 0 else R.T   # the way that swings the foot out
+    def __init__(self, hold, groups, env):
+        self.joint = HOLDS[hold][0]
+        self.out = np.array(HOLDS[hold][4], float)
+        self.out /= np.linalg.norm(self.out)
+        self.at = np.array(rest(self.joint))
+        self.parts = [(*_points(obs, self.at), set(env.frames(anims))) for obs, anims in groups]
+        self.frames = set().union(*(fs for _, _, fs in self.parts))
+        every = np.concatenate([v for v, _, _ in self.parts])
+        self.top, self.foot = every[np.argmax(every[:, 2])], every[np.argmin(every[:, 2])]
+        axis = np.cross((0.0, 0.0, -1.0), self.out)
+        self.axis = axis / np.linalg.norm(axis)
 
-    def moved(v, deg, d):
-        return (v - top) @ turn(deg).T + top + out * d
+    def turn(self, deg):
+        R = np.array(Matrix.Rotation(np.radians(deg), 3, Vector(self.axis)))
+        reach = self.foot - self.top
+        return R if (R @ reach - reach) @ self.out >= 0 else R.T   # the way that swings the foot out
 
-    def crosses(deg, d):
-        for v, tris, frames in parts:
-            u = moved(v, deg, d)
-            for anim, key in frames:
-                W, trees = env.frame(anim, key)
-                M = W[joint]
-                mine = env.tree((u @ M[:3, :3].T + M[:3, 3]).tolist(), tris)
-                others = [env.tree((p @ W[j][:3, :3].T + W[j][:3, 3]).tolist(), t)
-                          for j, p, t, fs in worn if (anim, key) in fs]
-                if any(mine.overlap(t) for t in trees + others):
-                    return True
+    def moved(self, v, deg, d):
+        return (v - self.top) @ self.turn(deg).T + self.top + self.out * d
+
+    def crosses(self, env, frame, deg, d, worn):
+        """Whether, leant `deg` and pushed out `d`, a surface of it crosses another in `frame`."""
+        W, trees = env.frame(*frame)
+        M = W[self.joint]
+        for v, tris, frames in self.parts:
+            if frame not in frames:
+                continue
+            u = self.moved(v, deg, d)
+            mine = env.tree((u @ M[:3, :3].T + M[:3, 3]).tolist(), tris)
+            others = [env.tree((p @ W[j][:3, :3].T + W[j][:3, 3]).tolist(), t) for j, p, t, fs in worn if frame in fs]
+            if any(mine.overlap(t) for t in trees + others):
+                return True
         return False
 
-    def push(deg):
-        if not crosses(deg, 0.0):
+    def push(self, env, frame, deg, worn):
+        """How far out it must go, leant `deg`, so nothing crosses in `frame`: found to `STEP`, and `CLEAR` past."""
+        if not self.crosses(env, frame, deg, 0.0, worn):
             return 0.0
         lo, hi = 0.0, 0.02
-        while crosses(deg, hi) and hi < 0.5:
+        while self.crosses(env, frame, deg, hi, worn) and hi < 0.5:
             lo, hi = hi, hi * 2
         while hi - lo > STEP:
             mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if crosses(deg, mid) else (lo, mid)
+            lo, hi = (mid, hi) if self.crosses(env, frame, deg, mid, worn) else (lo, mid)
         return hi + CLEAR
 
-    best = None
-    for deg in LEANS:
-        d = push(deg)
-        if best is None or d + LEAN_COST * deg < best[0] + LEAN_COST * best[1]:
-            best = (d, deg)
-        if d == 0.0:
-            break
-    d, deg = best
 
-    def place(ob):
-        p = moved(coords(ob.data) - at, deg, d) + at
-        ob.data.vertices.foreach_set('co', p.astype(np.float32).ravel())
-        ob.data.update()
-    frames = [f for _, _, fs in parts for f in fs]
-    piece = (joint, np.concatenate([moved(v, deg, d) for v, _, _ in parts]),
-             [t for k, (v, tris, _) in enumerate(parts)
-              for t in [tuple(i + sum(len(x) for x, _, _ in parts[:k]) for i in tri) for tri in tris]], set(frames))
-    return place, piece, d, deg
+def clear(pieces, env, worn=()):
+    """Lay pieces clear: lean each out at its foot about its top (`LEANS`) and push it out along its hold's way out,
+    until in none of its frames does a surface of it cross the body's, an armour's or a piece of `worn` (laid before
+    it: (joint, points, triangles, frames)); the lean that needs least push, a degree worth `LEAN_COST`. A lean's push
+    is the most any of its frames needs. The frames are taken one at a time, each frame's surfaces made once for every
+    piece and let go after, so a piece drawn in many frames never holds them all at once. `pieces`: [(hold, [(objects,
+    animations)])], what must lie clear in which. Gives each piece's (a function laying an object of it as it moves,
+    the piece as `worn` takes it, the push, the lean)."""
+    jobs = [_Job(hold, groups, env) for hold, groups in pieces]
+    need = [dict.fromkeys(LEANS, 0.0) for _ in jobs]
+    for frame in sorted(set().union(*(job.frames for job in jobs))):
+        for job, most in zip(jobs, need):
+            if frame in job.frames:
+                for deg in LEANS:
+                    most[deg] = max(most[deg], job.push(env, frame, deg, worn))
+        env.forget(frame)
+    out = []
+    for job, most in zip(jobs, need):
+        d, deg = min(((most[g], g) for g in LEANS), key=lambda pair: pair[0] + LEAN_COST * pair[1])
+
+        def place(ob, job=job, deg=deg, d=d):
+            p = job.moved(coords(ob.data) - job.at, deg, d) + job.at
+            ob.data.vertices.foreach_set('co', p.astype(np.float32).ravel())
+            ob.data.update()
+        counts = np.cumsum([0] + [len(v) for v, _, _ in job.parts])
+        piece = (job.joint, np.concatenate([job.moved(v, deg, d) for v, _, _ in job.parts]),
+                 [tuple(i + counts[k] for i in tri) for k, (_, tris, _) in enumerate(job.parts) for tri in tris],
+                 job.frames)
+        out.append((place, piece, d, deg))
+    return out
 
 
 def hang_all(holder, kinds, env):
-    """Each worn weapon's pieces laid clear of `env` (an `Envelope`) in every frame they are drawn in, each clear of
-    the pieces laid before it too (the quiver of the bow), and hung on their joints in `holder`'s parts: {layer:
-    [object]}."""
+    """Each worn weapon's pieces laid clear of `env` (an `Envelope`) in every frame they are drawn in, a piece laid over
+    those of its kind (the quiver over the bows) clear of them too, and hung on their joints in `holder`'s parts:
+    {layer: [object]}."""
+    laid = {}
+    alone = [pc for pieces in kinds for pc in pieces if not pc[3]]
+    laid.update(zip(map(id, alone), clear([(pc[0], pc[1]) for pc in alone], env)))
+    for pieces in kinds:   # those laid over the rest of their kind, once the rest lie where they will
+        over = [pc for pc in pieces if pc[3]]
+        worn = [laid[id(pc)][1] for pc in pieces if not pc[3]]
+        laid.update(zip(map(id, over), clear([(pc[0], pc[1]) for pc in over], env, worn)))
     layers = {}
     for pieces in kinds:
-        worn = []
-        for hold, groups, by_layer, over in pieces:
-            place, piece, need, deg = clear(hold, groups, env, worn if over else ())
+        for pc in pieces:
+            hold, _, by_layer, _ = pc
+            place, _, need, deg = laid[id(pc)]
             print(f'worn {"/".join(by_layer)} {hold}: leant {deg:.0f} degrees, pushed out {need * 100:.1f} cm',
                   flush=True)
-            worn.append(piece)
             for name, obs in by_layer.items():
                 for ob in obs:
                     place(ob)

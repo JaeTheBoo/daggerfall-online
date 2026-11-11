@@ -41,14 +41,25 @@ export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${b
 /** The horse a rider sits (the forge's riding.py): a layer of its own, drawn in the mounted animations alone. */
 export const HORSE_LAYER = 'horse';
 
-/** The layers a look stacks in `anim`: the bare body (a beast race's own, `body_<race>`, where the body draws it), its
+/** A look's own bare body: a beast race's (`body_<race>`), and in a helm its own under one (`body_<race>_helmed`: no
+ *  Khajiit's ears, no Argonian's frills to stand out of it) once the body draws that; else the bare body.
+ *  @param {any} look @param {Record<string, string[]>} drawn the body's layers */
+export function beastBodyOf(look, drawn) {
+  if (!look.race || !drawn[`body_${look.race}`]) return 'body';
+  const helmed = `body_${look.race}_helmed`;
+  return drawn[helmed] && (look.gear ?? []).some((/** @type {string} */ g) => g.startsWith('helm_')) ? helmed : `body_${look.race}`;
+}
+
+/** The layers a look stacks in `anim`: the bare body (a beast race's own, `beastBodyOf`, where the body draws it), its
  *  gear, its weapon (the bow in the bow's own frames: the look's `bow` where it names the one in hand and the body
  *  draws it, else the class's; a staff, the look's `staff` where it names one the body draws there, else the class's),
- *  and the horse under it in a mounted animation - those its body draws in that animation. */
+ *  the left fist's gun of a brace (`off`, forgeGuns.js), and the horse under it in a mounted animation - those its
+ *  body draws in that animation. */
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
-  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
-  return [own, ...look.gear, heldLayerOf(look, anim, looks), HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
+  const want = beastBodyOf(look, drawn);
+  const own = drawn[want]?.includes(anim) ? want : 'body';
+  return [own, ...look.gear, heldLayerOf(look, anim, looks), look.off, HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
 }
 
 /** The mounted animations a body draws: those it draws the horse in, each with its frames. @returns {Record<string, number>} */
@@ -172,7 +183,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
-    const inHand = layer === hand ? 1 : 0;
+    const inHand = layer === hand || layer === look.off ? 1 : 0;   // the left fist's gun of a brace glows as the right's
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
     const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
@@ -241,14 +252,14 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
 
 /** A frame built for the texture door, its weapon kept (forgeHeld.js) under its archive's record's frame. */
 /**
- * A class record's canvas as the forge draws it: Daggerfall's, grown by the record's `grow` (forgeLooks.json, written
- * by tools/forgeCanvas.mjs) - `side` on each side, so its middle stays Daggerfall's, and `top` over the head, the feet
- * on its bottom - so no layer is cut. `quad` is how much bigger than the record its picture stands, across and up
- * (render/renderer.js draws the billboard that much bigger); null where the canvas is the record's own.
+ * A class record's canvas as the forge draws it: Daggerfall's, grown by the record's `grow` (its own for a gun's move,
+ * forgeGuns.js; else forgeLooks.json's, by tools/forgeCanvas.mjs) - `side` each side, its middle Daggerfall's, `top`
+ * over the head, the feet on its bottom - so no layer is cut. `quad` is how much bigger than the record its picture
+ * stands, across and up (render/renderer.js draws the billboard so); null where the canvas is the record's own.
  * @param {any} looks @param {number | string} base the class archive whose records these are @param {number} record
  */
 export function recordCanvas(looks, base, record, rec = looks.looks[base].records[record]) {
-  const [side, top] = looks.grow?.[base]?.[record] ?? [0, 0];
+  const [side, top] = rec.grow ?? looks.grow?.[base]?.[record] ?? [0, 0];
   const [width, height] = rec.canvas;
   return { canvas: [width + 2 * side, height + top], place: [rec.place[0] + side, rec.place[1] + top],
     quad: side || top ? [(width + 2 * side) / width, (height + top) / height] : null };

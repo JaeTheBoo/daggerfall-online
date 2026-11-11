@@ -22,7 +22,13 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   still reloading falls to the loaded one; a gun's flurry never skips a frame. The off hand's shot carries the dual
   terms (0.8 damage, Agility's to-hit, 0.8 of a blow), read where the shot lands. A reload is kept through a pair broken
   for a frame. A technique is the lead hand's. A blade and a Pistolet also pair (`Two-Hands.md`).
-- **The paperdoll** has both hands' layers (`PISTOLET_PAPERDOLL_OFFSET`, `PISTOLET_ART_RECORDS`), with the hand's gap cut.
+- **The paperdoll** has both hands' pictures, the forge's renders of the gun (`tools/sprite-forge/gunpics.py`), each
+  with the fist's gap cut and hung as the owner hung that hand's (`PISTOLET_PAPERDOLL_OFFSET`, `PISTOLET_DOLL_GRIP`,
+  `PISTOLET_ART_RECORDS`). Each is snapped to the player's palette as it is decoded.
+- **Third person** (`07-Rendering/Sprite-Forge.md`, The guns). The forge's Pistolet is the Morrowind model's parts
+  (`tools/sprite-forge/guns3p.py`). It is held up by the shoulder, fired in a duellist's shot and rammed home in a
+  reload; a brace is held in both fists and fired right then left (`gunplay.py`). Not drawn, it is holstered at the hip
+  across from its hand.
 - **The Morrowind arm.** The model is built part by part and painted (`tools/modelPistolet.mjs`, baked by
   `tools/bakePistolet.mjs`). While drawn, the arms are solved onto the pistol in an idle and an aim stance
   (`src/combat/gun/pistolStance.js`, chosen by `holdAs` in `src/combat/gun/gunHold.js`); a pair holds one in each hand,
@@ -62,4 +68,5 @@ carried past its canvas.
 - The stance was picked on the vendored retail skeleton, not on Morrowind's own bodies.
 - The pistol's sounds are the gun lab's clips; a flintlock's own were never searched for.
 - The doll's placement waits on the owner's eye.
+- Its third-person moves are not rendered into the studio yet, so no look holds it.
 - No Legendary of its own: it borrows The Last Lock.

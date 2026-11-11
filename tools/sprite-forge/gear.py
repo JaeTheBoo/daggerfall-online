@@ -26,6 +26,32 @@ def hang(parts, ob, joint):
     parts.append((ob, joint))
 
 
+# a hung piece that bends with the body under it, by name: where each vertex lies at rest, the joints it is weighted
+# over, its weights over them and their heads (armour.py `_bend`)
+BENT = {}
+
+
+def bent(name, W, which=None):
+    """Where the vertices of `name` (`BENT`; those indexed by `which`) lie in the world under the joints `W`, each
+    blended over its joints as the skin under it is."""
+    at, joints, w, heads = BENT[name]
+    if which is not None:
+        at, w = at[which], w[which]
+    out = np.zeros_like(at)
+    for k, j in enumerate(joints):
+        M = np.array(W[j])
+        out += w[:, k:k + 1] * ((at - heads[k]) @ M[:3, :3].T + M[:3, 3])
+    return out
+
+
+def bend(ob, W, joint):
+    """Lay `ob`, hung on `joint`, as the skin under it is posed (`bent`), in its own joint's frame: the piece is
+    still placed by its joint, and only its shape follows the body."""
+    M = np.array(W[joint])
+    ob.data.vertices.foreach_set('co', ((bent(ob.name, W) - M[:3, 3]) @ M[:3, :3]).ravel())
+    ob.data.update()
+
+
 def mirror(fn):
     for s, x in (('L', 1.0), ('R', -1.0)):
         fn(s, x)
@@ -420,12 +446,13 @@ def _glow(name, rgb, strength):
     return m
 
 
-def build_sparks():
+def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark'):
     """The spark at each size (`SPARKS`), each one object about its own centre: a star of spikes out of a ball,
-    every spike its own length, and threads of lightning that wander out from it, forking once. Lit by itself."""
+    every spike its own length, and threads of lightning that wander out from it, forking once. Lit by itself, in
+    `core` and `thread` (a gun's flash is the same star in its orb's blue, guns3p.py)."""
     import bpy
     import bows
-    core, thread = _glow('spark', SPARK_CORE, 1.0), _glow('spark.thread', SPARK_THREAD, 0.8)
+    core, thread = _glow(name, core, 1.0), _glow(f'{name}.thread', thread, 0.8)
     out = []
     for size, (r, points, threads, reach) in SPARKS.items():
         rng = np.random.default_rng(40 + size)
@@ -466,15 +493,15 @@ def build_sparks():
             fs.append(np.asarray(q) + base)
             ms.append(np.full(len(q), mat))
             base += len(v)
-        name = f'spark_{size}'
-        me = bpy.data.meshes.new(name)
+        made = f'{name}_{size}'
+        me = bpy.data.meshes.new(made)
         me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
         me.materials.append(core)
         me.materials.append(thread)
         me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
         me.update()
         rest_attr(me)
-        ob = bpy.data.objects.new(name, me)
+        ob = bpy.data.objects.new(made, me)
         bpy.context.scene.collection.objects.link(ob)
         ob.hide_render = True
         out.append(ob)
