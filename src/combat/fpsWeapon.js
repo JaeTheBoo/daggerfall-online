@@ -500,10 +500,14 @@ export async function loadFpsWeaponArt(
       left,
       ...(forgeLayer ? { ask: forgeLayer } : {}),
       ...(wearer
-        ? { wear: (bmp, record, frame) => wearer.worn(bmp, record, frame, left ? `${metal ?? ''}${LEFT_HAND}` : metal, { layer: true }) }
+        ? {
+            wear: (bmp, record, frame) =>
+              wearer.worn(bmp, record, frame, left ? `${metal ?? ''}${LEFT_HAND}` : metal, { layer: true }),
+          }
         : {}),
     });
-  const [layered, layeredLefts] = hand !== undefined && !look ? await Promise.all([layers(false), layers(true)]) : [null, null];
+  const [layered, layeredLefts] =
+    hand !== undefined && !look ? await Promise.all([layers(false), layers(true)]) : [null, null];
   // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
   // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
   // look in two layers (a bow's) has none
@@ -543,7 +547,7 @@ export async function loadFpsWeaponArt(
       const own = laid ? null : drawn(forged[r][f]);
       const seen = own ? lookOf(r) : null;
       const top = seen?.over ? overs?.[r]?.[f] : null;
-      const over = top && oneCanvas(own, top) ? top : null;   // laid texel on texel: only on the frame's own canvas
+      const over = top && oneCanvas(own, top) ? top : null; // laid texel on texel: only on the frame's own canvas
       const c32 =
         custom ??
         laid ??
@@ -559,7 +563,7 @@ export async function loadFpsWeaponArt(
           : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}${wearMark(own?.worn)}`;
       frames.push(renderer.uploadTexture('img', key, c32));
       const left = !custom && own && !over ? sameCanvas(own, lefts[r][f] ?? sharedLefts[r][f]) : null;
-      const laidLeft = laid ? sameCanvas(laid, layeredLefts?.[r]?.[f]) : null;   // laid already, dyed layer by layer
+      const laidLeft = laid ? sameCanvas(laid, layeredLefts?.[r]?.[f]) : null; // laid already, dyed layer by layer
       mirrored.push(
         left
           ? renderer.uploadTexture(
@@ -568,7 +572,11 @@ export async function loadFpsWeaponArt(
               frameToColor32(left, palette, seen ? seen.dye : dye),
             )
           : laidLeft
-            ? renderer.uploadTexture('img', `${key}:left${laidLeft.worn === laid?.worn ? '' : wearMark(laidLeft.worn)}`, laidLeft)
+            ? renderer.uploadTexture(
+                'img',
+                `${key}:left${laidLeft.worn === laid?.worn ? '' : wearMark(laidLeft.worn)}`,
+                laidLeft,
+              )
             : null,
       );
     }
@@ -615,7 +623,7 @@ export const frameName = (askName, record, frame, metal) => `${askName}_${record
  */
 export function recordPlace(record, customs, layered, forged) {
   if (customs.some(Boolean)) return null;
-  const chosen = forged.map((own, f) => layered?.[f] ?? own);
+  const chosen = forged.map((own, frame) => layered?.[frame] ?? own);
   const at = rowPlace(chosen);
   if (!at) return null;
   const [first] = chosen;
@@ -624,8 +632,7 @@ export function recordPlace(record, customs, layered, forged) {
 }
 
 /** `left` where it lies on `own`'s canvas (the left hand's frame of a placed record is placed alike), else null. */
-const sameCanvas = (/** @type {any} */ own, /** @type {any} */ left) =>
-  (oneCanvas(own, left) ? left : null);
+const sameCanvas = (/** @type {any} */ own, /** @type {any} */ left) => (oneCanvas(own, left) ? left : null);
 
 /** AUDIT-DW F2: the atlas's custom frames by TryImportCifRci's spelling,
  *  `<FILE>_<record>-<frame>[_<Metal>]`, asked all at once - answers
@@ -749,14 +756,15 @@ export function fpsWeaponQuad(
   const scaleY = canvas.height / NATIVE_H;
   const w = rec.width * scaleX;
   const h = rec.height * scaleY;
-  if (rec.place && !rec.box) {   // a record the forge drew on a canvas of its own: at its own place, mirrored with it
+  if (rec.place && !rec.box) {
+    // a record the forge drew on a canvas of its own: at its own place, mirrored with it
     const x = (flip ? NATIVE_W - rec.place[0] - rec.width : rec.place[0]) * scaleX;
     const src = flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined;
     return { tex, rect: { x, y: rec.place[1] * scaleY - offsetHeight, w, h }, uv: src, rec, frame: f };
   }
   // a record grown past the classic box: the box is laid out as the classic frame, the picture drawn round it
-  const [bx, by, bw, bh] = rec.box ?? [0, 0, rec.width, rec.height];
-  const boxW = bw * scaleX;
+  const [boxLeft, boxTop, boxWidth, boxHeight] = rec.box ?? [0, 0, rec.width, rec.height];
+  const boxW = boxWidth * scaleX;
   let x;
   // AlignRight's flip arm (:459-464) is AlignLeft; AlignLeft itself is
   // not swapped (:439-446).
@@ -765,11 +773,11 @@ export function fpsWeaponQuad(
   else if (alignment === ALIGN.Center) x = canvas.width / 2 - boxW / 2;
   else x = canvas.width * (1 - anim.Offset) - boxW;
   // OnGUI's rect (:388): `screenRect.height - height - weaponOffsetHeight`.
-  const y = canvas.height - bh * scaleY - offsetHeight;
+  const y = canvas.height - boxHeight * scaleY - offsetHeight;
   // The mirror: rect.xMax .. -width (:388), i.e. u from 1 to 0.
   const src = flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined;
-  const grownX = x - (flip ? rec.width - bx - bw : bx) * scaleX;
-  return { tex, rect: { x: grownX, y: y - by * scaleY, w, h }, uv: src, rec, frame: f };
+  const grownX = x - (flip ? rec.width - boxLeft - boxWidth : boxLeft) * scaleX;
+  return { tex, rect: { x: grownX, y: y - boxTop * scaleY, w, h }, uv: src, rec, frame: f };
 }
 
 /** A record's frame `f` as it is drawn mirrored: the forge's left-hand frame where it has one (loadFpsWeaponArt), else

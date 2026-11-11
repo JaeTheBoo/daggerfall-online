@@ -12,7 +12,7 @@ const SLOT = { chest: EQUIP_SLOTS.ChestClothes, legs: EQUIP_SLOTS.LegsClothes, f
 /** By archive: its body, its race (forgeRaces.js) and its clothes by slot, each [template, variant, dye]. */
 export const TOWNSFOLK = Object.freeze({
   // Redguard men: a hooded robe; a tunic; a belted long shirt; a shirt and vest
-  381: { body: 'male', race: 'redguard', kit: { chest: [163, 1, White], feet: [147, 0, LightBrown] } },
+  381: { body: 'male', race: 'redguard', kit: { chest: [163, 0, White], feet: [147, 0, LightBrown] } },
   382: { body: 'male', race: 'redguard', kit: { chest: [158, 0, Yellow], legs: [151, 0, White], feet: [147, 0, DarkBrown] } },
   383: { body: 'male', race: 'redguard', kit: { chest: [172, 0, Red], legs: [152, 0, LightBrown], feet: [149, 0, DarkBrown] } },
   384: { body: 'male', race: 'redguard', kit: { chest: [166, 2, White], legs: [151, 0, Blue], feet: [148, 0, DarkBrown] } },
@@ -26,7 +26,7 @@ export const TOWNSFOLK = Object.freeze({
   387: { body: 'male', race: 'nord', kit: { chest: [172, 0, Grey], legs: [152, 0, DarkBrown], feet: [148, 0, DarkBrown] } },
   388: { body: 'male', race: 'nord', kit: { chest: [158, 0, Green], legs: [151, 0, Grey], feet: [149, 0, DarkBrown] } },
   389: { body: 'male', race: 'nord', kit: { chest: [167, 2, Blue], legs: [152, 0, DarkBrown], feet: [148, 0, DarkBrown] } },
-  390: { body: 'male', race: 'nord', kit: { chest: [163, 1, Grey], feet: [149, 0, DarkBrown] } },
+  390: { body: 'male', race: 'nord', kit: { chest: [163, 0, Grey], feet: [149, 0, DarkBrown] } },
   // Nord women: a belted long shirt and skirt; a blouse and skirt; a hooded cloak; a shirt and vest over trousers
   392: { body: 'female', race: 'nord', kit: { chest: [209, 0, Grey], legs: [212, 0, DarkBrown], feet: [188, 0, DarkBrown] } },
   393: { body: 'female', race: 'nord', kit: { chest: [184, 0, White], legs: [212, 0, Green], feet: [187, 0, DarkBrown] } },

@@ -188,7 +188,7 @@ export function wearFrame(bitmap, map, { tier, metal = null, palette }) {
       out[texel] = 'stain' in look ? stained(shades, index, look.stain) : stepped(shades, index, -look.chip);
     } else if (law.dull) out[texel] = dulled(shades, index, law.dull);
   }
-  return { width, height, data: out, worn: tier, ...placeOf(bitmap) };   // a placed or grown record's stays so
+  return { width, height, data: out, worn: tier, ...placeOf(bitmap) }; // a placed or grown record's stays so
 }
 
 /**
@@ -207,7 +207,9 @@ export function weaponWearer(file, palette, { tier = 0, metal = null, ask = forg
     if (!bitmap) return bitmap;
     const left = typeof set === 'string' && set.endsWith(LEFT_HAND);
     const twin = left ? set.slice(0, -LEFT_HAND.length) || null : set;
-    const asked = new Promise((resolve) => resolve(ask(file, record, frame, twin, left ? { ...how, exact: true } : how)));   // a left layer's, its twin layer's map
+    const asked = new Promise((resolve) =>
+      resolve(ask(file, record, frame, twin, left ? { ...how, exact: true } : how)),
+    ); // a left layer's, its twin layer's map
     const map = await asked.catch(() => null);
     return wearFrame(bitmap, map, { tier, metal, palette });
   };

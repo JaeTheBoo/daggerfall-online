@@ -74,8 +74,8 @@
   {
     "name": "FORGE-PLACED-the-widget-aligns-it",
     "file": "src/combat/weapon/weaponWidget.js",
-    "old": "    if (!custom && rec.place && !box) placed(rec, mirrored);",
-    "new": "    if (false) placed(rec, mirrored);",
+    "old": "    if (!custom && rec.place && !box)\n      placed(rec, mirrored);",
+    "new": "    if (false)\n      placed(rec, mirrored);",
     "tests": [
       "test/combat/forge_placed.test.js"
     ]
@@ -191,8 +191,8 @@
   {
     "name": "GROWN-the-pad-never-mirrored",
     "file": "src/combat/fpsWeapon.js",
-    "old": "  const grownX = x - (flip ? rec.width - bx - bw : bx) * scaleX;",
-    "new": "  const grownX = x - bx * scaleX;",
+    "old": "  const grownX = x - (flip ? rec.width - boxLeft - boxWidth : boxLeft) * scaleX;",
+    "new": "  const grownX = x - boxLeft * scaleX;",
     "tests": [
       "test/combat/forge_grown.test.js"
     ]
@@ -200,7 +200,7 @@
   {
     "name": "GROWN-the-box-row-lost",
     "file": "src/combat/fpsWeapon.js",
-    "old": "  return { tex, rect: { x: grownX, y: y - by * scaleY, w, h }, uv: src, rec, frame: f };",
+    "old": "  return { tex, rect: { x: grownX, y: y - boxTop * scaleY, w, h }, uv: src, rec, frame: f };",
     "new": "  return { tex, rect: { x: grownX, y, w, h }, uv: src, rec, frame: f };",
     "tests": [
       "test/combat/forge_grown.test.js"
@@ -227,7 +227,7 @@
   {
     "name": "GROWN-the-foot-off-the-box",
     "file": "src/combat/fpsWeapon.js",
-    "old": "  const y = canvas.height - bh * scaleY - offsetHeight;",
+    "old": "  const y = canvas.height - boxHeight * scaleY - offsetHeight;",
     "new": "  const y = canvas.height - h - offsetHeight;",
     "tests": [
       "test/combat/forge_grown.test.js"
@@ -263,8 +263,8 @@
   {
     "name": "GROWN-the-widget-pad-never-mirrored",
     "file": "src/combat/weapon/weaponWidget.js",
-    "old": "      x: p.x - (mirrored ? rec.width - bx - bw : bx) * w.weaponScaleX,",
-    "new": "      x: p.x - bx * w.weaponScaleX,",
+    "old": "      x: laid.x - (mirrored ? rec.width - boxLeft - boxWidth : boxLeft) * w.weaponScaleX,",
+    "new": "      x: laid.x - boxLeft * w.weaponScaleX,",
     "tests": [
       "test/combat/forge_grown.test.js"
     ]

@@ -423,20 +423,22 @@ export function createWeaponWidget({
     // answer the port's own FPSWeapon and spellcasting hands reached:
     // every image texture here binds NEAREST, so there is no filter
     // shrink to compensate for (combat/fpsSpellCasting.js's note).
-    if (!custom && rec.place && !box) placed(rec, mirrored);   // a record the forge drew on a canvas of its own (fpsWeapon.js)
-    else switch (anim.Alignment) {
-      case ALIGN.Left:
-        alignLeft(anim, width, height);
-        break;
-      case ALIGN.Center:
-        alignCenter(anim, width, height);
-        break;
-      case ALIGN.Right:
-        alignRight(anim, width, height);
-        break;
-      default:
-        break;
-    }
+    if (!custom && rec.place && !box)
+      placed(rec, mirrored); // a record the forge drew on a canvas of its own (fpsWeapon.js)
+    else
+      switch (anim.Alignment) {
+        case ALIGN.Left:
+          alignLeft(anim, width, height);
+          break;
+        case ALIGN.Center:
+          alignCenter(anim, width, height);
+          break;
+        case ALIGN.Right:
+          alignRight(anim, width, height);
+          break;
+        default:
+          break;
+      }
     if (box) grown(rec, box, mirrored);
     w.animTickTime = widgetAnimTickTime(w.currentWeaponType, liveSpeed(), w.s.swing, animCtx());
   }
@@ -453,11 +455,11 @@ export function createWeaponWidget({
     };
   }
   /** A record grown past the classic box: the picture round the box just laid out, its room mirrored with the frame. */
-  function grown(rec, [bx, by, bw], mirrored) {
-    const p = w.weaponPosition;
+  function grown(rec, [boxLeft, boxTop, boxWidth], mirrored) {
+    const laid = w.weaponPosition;
     w.weaponPosition = {
-      x: p.x - (mirrored ? rec.width - bx - bw : bx) * w.weaponScaleX,
-      y: p.y - by * w.weaponScaleY,
+      x: laid.x - (mirrored ? rec.width - boxLeft - boxWidth : boxLeft) * w.weaponScaleX,
+      y: laid.y - boxTop * w.weaponScaleY,
       w: rec.width * w.weaponScaleX,
       h: rec.height * w.weaponScaleY,
     };
