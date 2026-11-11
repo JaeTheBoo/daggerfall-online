@@ -64,6 +64,10 @@ footprint.
 - Glass is filed in 24 m cells (`src/render/windowApertures.js`), so a frame walks only cells near the eye; cells build
   at most 384 tiles a frame (`WL_BUILD_TILES`). Past the near 128, a street's lit windows are gathered to 160 m as far
   rows (`WL_FAR_GATHER`, a second block at binding 4), one row a storey's run of a wall.
+- The far block holds the nearest 127 rows (`WL_FAR_MAX`), so a frame measures only the rows that can be among them.
+  A cell's lit rows stand inside one ball (`_rowBall`). Once 128 rows are sure to stand by some distance, a cell whose
+  near edge is past it has its rows counted and not measured (`_rowsIn`). The frame is the same with the bound and
+  without it (`test/render/rowbound.test.js`).
 - By day on the street there is no lamp, so nothing is built. Indoors the sun map is drawn only while glass faces the
   sun or moon.
 
