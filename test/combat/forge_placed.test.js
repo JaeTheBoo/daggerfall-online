@@ -255,3 +255,39 @@ test('PL9: the Weapon Widget draws a placed record at its place, as the plain ri
   assert.deepEqual([draws.at(-1).rect.w, draws.at(-1).rect.h], [240, 344], 'at its own canvas, the screen\'s scale');
   assert.equal(draws.at(-1).rect.x, 300, 'at its own place, not the idle\'s right alignment');
 });
+
+test('PL10: the Weapon Widget\'s bob moves a placed record as it moves an aligned one', () => {
+  /** The idle's rect each tick of two seconds' walk, Bob on, the other motions off: placed, or aligned as ever. */
+  const walk = (place) => {
+    _resetModSettings();
+    setModSetting('diverse-weapons', 'WeaponWidgetPreset', false);
+    const settings = { ...modSettingsOf(WEAPON_WIDGET_VENDOR), 'Modules.Inertia': false, 'Modules.Step': false, 'Modules.Offset': false };
+    const widget = createWeaponWidget({ settings: () => readWidgetSettings(() => settings), audio: { playOneShot: () => {} },
+      rolls: () => 0, missEffect: null, envHit: null, handedness: () => false, bowDrawback: () => true });
+    const machine = createWeaponMachine(false, false);
+    const rects = [];
+    const renderer = { drawScreenQuad: (tex, rect) => rects.push({ ...rect }), uploadTexture: () => 'up' };
+    const records = Array.from({ length: 7 }, (_, r) => ({ width: 60, height: 86, frames: Array.from({ length: r ? 5 : 1 }, (_, f) => `t${r}${f}`) }));
+    records[0] = { width: 148, height: 200, ...(place ? { place } : {}), frames: ['idle'] };
+    const ctx = {
+      renderer, canvas: { width: 640, height: 400 }, entity: null, art: { weaponType: WEAPON_TYPES.LongBlade, anims: GENERAL_ANIMS, records },
+      weapon: { templateIndex: WEAPONS.Longsword, group: 'Weapons', name: 'Longsword' }, weaponType: WEAPON_TYPES.LongBlade,
+      material: WEAPON_MATERIALS.Steel, machine, sheathed: false, usingRightHand: true, equipCountdown: 0, shown: true,
+      castPlaying: false, spellArmed: false, thirdPerson: false, reach: 2.5,
+      motion: { grounded: true, crouching: false, riding: false, standing: false, speedRatio: 1, baseSpeed: 4, localVel: [0, 0, 4] },
+      look: [0, 0], swingHeld: false, cursorActive: false, camera: () => ({ pos: [0, 1, 0], forward: [0, 0, 1] }), activateStarted: () => false,
+    };
+    for (let tick = 1; tick <= 40; tick++) {
+      machineStep(machine, 0.05, 50 * tick);
+      widget.lateUpdate(0.05, ctx);
+      widget.draw(renderer, ctx.canvas);
+      widget.endOfFrame();
+    }
+    return rects.map((r) => [r.x - rects[0].x, r.y - rects[0].y]);
+  };
+  const placed = walk([172, 0]), aligned = walk(null);
+  assert.ok(placed.some(([dx, dy]) => Math.abs(dx) > 1 && Math.abs(dy) > 1), 'the walk bobs it');
+  placed.forEach(([dx, dy], tick) => {
+    assert.ok(Math.abs(dx - aligned[tick][0]) < 1e-9 && Math.abs(dy - aligned[tick][1]) < 1e-9, `tick ${tick}: as the aligned sprite bobs`);
+  });
+});
