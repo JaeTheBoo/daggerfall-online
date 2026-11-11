@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { TITLE_IMPACT_TIME, FLASH_END_TIME, PAN_TIME, ASCENT_TIME, MAP_TIME } from '../src/ui/intro/introCue.js';
+import { TITLE_IMPACT_TIME, THEME_ENTER_TIME, PAN_TIME, ASCENT_TIME, MAP_TIME } from '../src/ui/intro/introCue.js';
 
 /** How far a mark may stand from its onset, ms: a soft attack peaks a little after the bar line it starts on. */
 const ONSET_MS = 60;
@@ -80,7 +80,7 @@ function measure(track) {
   // The recording runs at 113.33 BPM, a bar 16.941 / 8 s. The owner's four marks start bars 9, 17, 25 and 33: the
   // theme's entry (the white flash gone), the pan, the ascent and the logo's landing; the map's words land on bar 30's hit.
   // Each is the peak of the flux inside a window of a fifth of a second round its mark.
-  const cue = { flash: FLASH_END_TIME, pan: PAN_TIME, ascent: ASCENT_TIME, map: MAP_TIME, title: TITLE_IMPACT_TIME };
+  const cue = { flash: THEME_ENTER_TIME, pan: PAN_TIME, ascent: ASCENT_TIME, map: MAP_TIME, title: TITLE_IMPACT_TIME };
   const landmarks = Object.fromEntries(Object.entries(cue).map(([k, v]) => [k, peakBetween(v - 0.1, v + 0.1)]));
   return {
     file: track.slice(root.length),

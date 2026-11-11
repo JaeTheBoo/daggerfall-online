@@ -20,8 +20,8 @@
   {
     "name": "INTRO4-TWO-LINES-AT-ONCE",
     "file": "src/ui/intro/introCue.js",
-    "old": "start: 34.81, up: 35.51",
-    "new": "start: 25.9, up: 35.51",
+    "old": "start: 34.0, up: 34.7",
+    "new": "start: 33.0, up: 34.7",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "INTRO4-A-LINE-IN-ENGLISH-ALONE",
     "file": "src/ui/intro/introCue.js",
-    "old": "return t('menu.intro.narration4', 'Beneath",
-    "new": "return ('menu.intro.narration4', 'Beneath",
+    "old": "return t('menu.intro.narration7', 'Beneath",
+    "new": "return ('menu.intro.narration7', 'Beneath",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -297,19 +297,10 @@
     ]
   },
   {
-    "name": "INTRO-THE-CROWN-NOT-HELD",
+    "name": "INTRO-THE-WHITE-FLASH-BACK",
     "file": "src/ui/intro/introCue.js",
-    "old": "    const still = K[k][4] === true;",
-    "new": "    const still = false;",
-    "tests": [
-      "test/ui/intro4_film.test.js"
-    ]
-  },
-  {
-    "name": "INTRO-THE-FLASH-PAST-THE-THEME",
-    "file": "src/ui/intro/introCue.js",
-    "old": "(1 - between(tt, CLOUD_REVEAL_TIME, FLASH_END_TIME))",
-    "new": "(1 - between(tt, CLOUD_REVEAL_TIME, FLASH_END_TIME + 0.3))",
+    "old": "cloud: reducedMotion ? 0 : inDeck * 0.55,",
+    "new": "cloud: Math.max(between(tt, CLOUD_REVEAL_TIME - 1.457, CLOUD_REVEAL_TIME - 0.357), reducedMotion ? 0 : inDeck * 0.55),",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -324,10 +315,46 @@
     ]
   },
   {
-    "name": "INTRO-THE-LAST-LINE-LATE",
+    "name": "INTRO-THE-FIRST-LINE-LATE",
     "file": "src/ui/intro/introCue.js",
-    "old": "start: ASCENT_TIME, up: ASCENT_TIME + 0.7,",
-    "new": "start: ASCENT_TIME + 0.85, up: ASCENT_TIME + 1.55,",
+    "old": "start: OPENING_FADE_SECONDS, up: 2.2,",
+    "new": "start: OPENING_FADE_SECONDS + 2, up: 4.2,",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-TITLE-NOT-HELD",
+    "file": "src/ui/intro/introCue.js",
+    "old": "TITLE_IMPACT_TIME + 1.35 + TITLE_HOLD_SECONDS;",
+    "new": "TITLE_IMPACT_TIME + 1.35;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-CITY-DOT-BACK",
+    "file": "src/ui/intro/introScreen.js",
+    "old": ".intro-label[data-kind=capital]{font-size",
+    "new": ".intro-label[data-kind=capital] span:before{content:'\u0015C6';display:block}\n.intro-label[data-kind=capital]{font-size",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-CROWN-HELD-STILL",
+    "file": "src/ui/intro/introCue.js",
+    "old": "[31.76, at(299, 710, 1330), [0, 1225, 0], 0.99],",
+    "new": "[31.76, at(282, 700, 1290), [0, 1230, 0], 0.99, true],",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO-THE-CIRCLE-LEVEL",
+    "file": "src/ui/intro/introCue.js",
+    "old": "[PAN_TIME, at(317, 740, 1360), [0, 1215, 0], 1.0],",
+    "new": "[PAN_TIME, at(317, 740, 1215), [0, 1215, 0], 1.0],",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
