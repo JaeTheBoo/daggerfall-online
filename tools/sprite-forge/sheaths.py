@@ -58,7 +58,7 @@ HOLDS = {
     # belly toward the right hip and its lock out (guns3p.py's frame: the muzzle +Z, the belly +X)
     'holster': ('pelvis', (0.17, -0.10, 1.06), (0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (1.0, 0.2, 0.0)),
     'holster_r': ('pelvis', (-0.17, -0.10, 1.06), (-0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (-1.0, 0.2, 0.0)),
-    'sling': ('chest', (0.0, 0.16, 1.22), (-0.5, 0.0, 0.866), (-0.866, 0.0, -0.5), (0.0, 1.0, 0.0)),
+    'sling': ('chest', (0.0, 0.16, 1.00), (-0.5, 0.0, 0.866), (-0.866, 0.0, -0.5), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn

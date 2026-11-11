@@ -892,29 +892,35 @@ def build_flashes():
     return gear.build_sparks(FLASH_CORE, FLASH_THREAD, name='gunflash')
 
 
-def class_hold():
-    """A gun's turn in a class weapon's frame (poses.py `in_hand`: up the fist past the thumb +Z, along the knuckles
-    +X), so the fist holds it as gunplay.py's `gun_at` does: the raked grip up the fist, the muzzle out over the
-    knuckles, the top toward the thumb. One turn for both guns, at their grips' mean rake: each grip lies within 4
-    degrees of the fist's line."""
-    from mathutils import Matrix
+def class_hold(pose, m):
+    """A gun's frame in place of a class weapon's frame `m`, held as gunplay.py's `gun_at` holds it: its raked grip up
+    the right fist's line (the hand's +Y, along which `m` runs), its muzzle out over the knuckles (the hand's -Z), its
+    top toward the thumb. `m`'s own turn about the fist is a blade's edge, so the hand sets the muzzle. One rake for
+    both guns, their grips' mean: each grip lies within 4 degrees of the fist's line."""
+    from mathutils import Matrix, Vector
+    H = pose.world()['hand_R'].to_3x3()
+    up, knuckles = (H @ Vector((0.0, 1.0, 0.0))).normalized(), H @ Vector((0.0, 0.0, -1.0))
+    knuckles = (knuckles - knuckles.project(up)).normalized()
     r = math.radians(sum(RAKE.values()) / len(RAKE))
-    belly, muzzle = (math.sin(r), 0.0, -math.cos(r)), (math.cos(r), 0.0, math.sin(r))
-    return Matrix((belly, (0.0, 1.0, 0.0), muzzle)).transposed().to_4x4()
+    muzzle = knuckles * math.cos(r) + up * math.sin(r)
+    belly = knuckles * math.sin(r) - up * math.cos(r)
+    out = Matrix((belly, muzzle.cross(belly), muzzle)).transposed().to_4x4()
+    out.translation = m.translation
+    return out
 
 
 def as_class_weapon(pose, m):
-    """Whether frame `m` is a class weapon's, its business end past the right thumb (the hurt, the spell, the forge's
-    own), and not a gun's laid by its own moves, whose muzzle stands well off the thumb's line."""
+    """Whether frame `m` is a class weapon's (the hurt, the spell, the forge's own), run up the right fist's line (the
+    hand's +Y), and not a gun's laid by its own moves, whose muzzle runs out over the knuckles."""
     from mathutils import Vector
-    thumb = pose.world()['hand_R'].to_3x3() @ Vector((0.0, -1.0, 0.0))
-    return m.to_3x3().col[2].normalized().dot(thumb.normalized()) > math.cos(math.radians(40.0))
+    up = pose.world()['hand_R'].to_3x3() @ Vector((0.0, 1.0, 0.0))
+    return m.to_3x3().col[2].normalized().dot(up.normalized()) > math.cos(math.radians(40.0))
 
 
 def gunner(Bare):
     """`Bare` (layers.py) holding guns: as it, and showing a shot's flash where its frame fires one (the gear's `flash`:
-    where, its size), so the spell's spark never lights a gun. Where the frame is a class weapon's, each gun is turned
-    in it (`class_hold`), so it is held by its grip and never as a blade."""
+    where, its size), so the spell's spark never lights a gun. Where the frame is a class weapon's, the gun is laid
+    by the hand (`class_hold`), so it is held by its grip and never as a blade."""
     class Gunner(Bare):
         flashes = ()
 
@@ -922,7 +928,7 @@ def gunner(Bare):
             m = gear.get('axe')
             if m is not None and as_class_weapon(pose, m):
                 # turned in the frame's own gear: the depth cloud (fit.py) lays the gun from it after this
-                gear['axe'] = m @ class_hold()
+                gear['axe'] = class_hold(pose, m)
             super().place(pose, gear)
             flash = gear.get('flash')
             for size, ob in enumerate(self.flashes, 1):
