@@ -61,7 +61,7 @@ test('the online ground with ARENA2: the Bay fits the player\'s picture as the a
   assert.ok(town, 'Atriga, a village of the Alik\'r');
   const out = await g.ground(town.loc, town.p.px, town.p.py);
   assert.ok(out.withRoads && out.settlement?.growth, 'it grows on its roads');
-  assert.deepEqual(out.settlement.input.roads, [88.5, 178.5, 271.5, 316.5], 'the bearings its four roads leave by: east, south, west and north-west, as painted (no ring round it, no way in read as a road)');
+  assert.deepEqual(out.settlement.input.roads, [88.5, 316.5], 'the bearings its two roads leave by: east and north-west, as the Bay\'s own network lays them (no ring round it, no way in read as a road)');
   // past the Bay (TAMRIEL-WIDE): a town of Cyrodiil grows on the roads the places host lays there, once they have landed
   const place = g.world.places.all().find((p) => p.px === 2643 && p.py === 1018), far = place ? { p: place, loc: g.world.tamriel?.provinceQuestPlaces.standAt(place.px, place.py) } : null;
   assert.equal(far?.loc?.name, 'Medorus', 'a town of Cyrodiil');
