@@ -1,16 +1,16 @@
-// The first-person sword's reference: Diverse Weapons' longsword (public/art/diverse-weapons/, RealAKP's paintings,
-// shipped with the author's permission), read as fpfit.py reads a classic archive. The forge's sword is fitted to it:
+// The first-person sword's reference: Diverse Weapons' longsword (RealAKP's paintings, a folder of the mod's PNGs the
+// tree does not carry), read as fpfit.py reads a classic archive. The forge's sword is fitted to it:
 // its hilt and fist in sight, where Daggerfall's frames cut the blade off below the guard. The idle is the mod's
 // Weapon Widget idle (`w_LONGSWORD.CIF_0-0`), the whole sword in the fist; every strike is the mod's own frame.
 // Each texel is a digit: 0 clear, 5 the blade's grey, 6 the guard's brass and the glove's leather. A dark grey texel
 // within two of the leather is the glove's shadow. `rgb` holds each texel's colour as six hex digits.
-//   node tools/sprite-forge/dwReference.mjs tools/sprite-forge/specs/WEAPON04.json /tmp/ref-SWORD.json
+//   node tools/sprite-forge/dwReference.mjs tools/sprite-forge/specs/WEAPON04.json /tmp/ref-SWORD.json <the mod's PNGs>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { readPng } from '../pngIO.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const FOLDER = join(ROOT, 'public/art/diverse-weapons');
+
 const STEM = 'LONGSWORD.CIF';
 const METAL = 'Steel';   // the fitted sword is steel's; every metal wears its poses
 const GREY = 0.12;   // a texel's saturation under this is the blade's metal
@@ -48,8 +48,12 @@ export function dwClasses(img) {
   return out;
 }
 
-const [specPath, out] = process.argv.slice(2);
+const [specPath, out, folder] = process.argv.slice(2);
 if (specPath && out) {
+  if (!folder) {
+    console.error('name the folder of the mod\'s PNGs: the tree does not carry them');
+    process.exit(2);
+  }
   if (resolve(out).startsWith(ROOT)) {
     console.error('the reference is written outside the repo, as every forge reference is');
     process.exit(2);
@@ -59,7 +63,7 @@ if (specPath && out) {
   const records = spec.records.map((rec, r) => {
     const frames = [], rgb = [];
     for (let f = 0; f < rec.frames; f++) {
-      const img = readPng(readFileSync(join(FOLDER, dwName(r, f))));
+      const img = readPng(readFileSync(join(folder, dwName(r, f))));
       if (img.width !== rec.canvas[0] || img.height !== rec.canvas[1]) {
         throw new Error(`${dwName(r, f)} is ${img.width}x${img.height}, the spec's record ${r} ${rec.canvas.join('x')}`);
       }
