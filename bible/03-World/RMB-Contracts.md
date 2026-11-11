@@ -453,7 +453,7 @@ claim the settlement stands and the town does not.
 A door's room is keyed by its place and building key, so the plans ride the ground's law: `tools/groundPrint.mjs` reads
 Sahr Waters' dressed plan and a grown village's (`Plans`), on a pixel the synthetic network's road crosses, and a change
 that moves a door's key fails `fb1017f_groundgate.test.js` until `GROUND_LAW` moves. `GROUND_LAW` is 6 and the relay
-`world308`: the relay refuses a ground room's hello from the old ground while `groundGate` is on, so the site deploys
+`world309`: the relay refuses a ground room's hello from the old ground while `groundGate` is on, so the site deploys
 before the relay.
 
 Protected property blocks a plan. `settlementPublish.js` `protectedOfTown` reads a town's protected keys from the
