@@ -13,7 +13,7 @@ import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { composeFrame, composeRecord, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE } from './forgeMoves.js';
-import { gunHoldOf, gunLook, offAnims } from './forgeGuns.js';
+import { forgeGunLayerOf, gunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
@@ -24,9 +24,12 @@ const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_)/.test(
 /**
  * The layer a weapon is held as: its metal's own (`sword_iron`, `axe_steel`, `dagger_mithril`) where the body has it,
  * else the class layer of its kind (`sword`, `axe`), else null (a mace, a flail, a hammer: no layer of their own yet).
+ * A gun is held as its own (forgeGuns.js) where the body has it, and never as a class weapon.
  * @param {any} item @param {Record<string, string[]>} drawn the body's layers
  */
 export function heldWeaponLayer(item, drawn) {
+  const gun = forgeGunLayerOf(item);
+  if (gun) return drawn[gun] ? gun : null;
   const kind = SHEATH_OF_TEMPLATE[/** @type {number} */ (item?.templateIndex)];
   const metal = (MATERIAL_NAMES[item?.material ?? -1] ?? '').toLowerCase();
   const own = !metal ? null : kind === 'axe' ? `axe_${metal}` : kind === 'dagger' ? `dagger_${metal}` : BLADES.has(kind) ? `sword_${metal}` : null;

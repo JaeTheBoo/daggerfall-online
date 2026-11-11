@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../../src/characters/thunderlockIds.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { GUN_MOVES, GUN_MOVE_FRAMES, GUN_RELOAD_RECORD, forgeGunLayerOf, gunHoldOf, gunMoveOf, gunGrow, offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
-import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
+import { dressedLook, dressedWhole, dressedKey, heldWeaponLayer } from '../../../src/systems/studioArt/forgeDressed.js';
 import { layersOf, layerPath, recordCanvas, composeFrame } from '../../../src/systems/studioArt/forgeLayers.js';
 import { FORGE_MOVES } from '../../../src/systems/studioArt/forgeMoves.js';
 
@@ -35,6 +35,8 @@ test('GN1: a gun is held as its kind in its finish, the left fist a Pistolet alo
   assert.equal(forgeGunLayerOf(gun(PISTOLET_TEMPLATE, { rarity: 'legendary' })), 'pistolet', 'only gold is gilded');
   assert.equal(forgeGunLayerOf(sword), null);
   assert.equal(forgeGunLayerOf(null), null);
+  assert.equal(heldWeaponLayer(gun(PISTOLET_TEMPLATE), { pistolet: ['pistolshot'] }), 'pistolet');
+  assert.equal(heldWeaponLayer(gun(THUNDERLOCK_TEMPLATE), { sword: ['walk'], axe: ['walk'] }), null, 'never a class weapon');
 });
 
 test('GN2: the hands hold a rifle, a Pistolet alone or a brace; a gun in the left fist alone is no hold', () => {
