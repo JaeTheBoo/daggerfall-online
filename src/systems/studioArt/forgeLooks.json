@@ -10250,6 +10250,41 @@
       ]
      }
     },
+    "helm_leather": {
+     "fallen": {
+      "cell": [
+       311,
+       47
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       35
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       77,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       110
+      ]
+     },
+     "thrust": {
+      "cell": [
+       89,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       110
+      ]
+     }
+    },
     "mace_adamantium": {
      "chop": {
       "cell": [
@@ -13917,15 +13952,30 @@
     "cuirass_chain": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "cuirass_daedric": [
      "walk",
@@ -15373,15 +15423,30 @@
     "helm_leather": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
-     "breathe",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
-     "hurt",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "helm_mages": [
      "walk",
@@ -28457,9 +28522,11 @@
   "476": {
    "body": "male",
    "dyes": {
+    "cuirass_chain": 16,
     "reversible_tunic": 2
    },
    "gear": [
+    "cuirass_chain",
     "reversible_tunic"
    ],
    "own": [
@@ -34936,9 +35003,11 @@
   "488": {
    "body": "male",
    "dyes": {
-    "boots": 3
+    "boots": 3,
+    "cuirass_chain": 16
    },
    "gear": [
+    "cuirass_chain",
     "boots"
    ],
    "own": [
