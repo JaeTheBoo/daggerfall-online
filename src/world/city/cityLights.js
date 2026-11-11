@@ -98,7 +98,9 @@ export const lanternSlot = (px, py) => (Math.imul(px | 0, 73856093) ^ Math.imul(
  *    the day (scenes/seatFestival.js, a Festival town's), pixel-local as its own - after them, on the slots that follow
  *  @returns {{ n: number, ranges: Float32Array }} */
 export function fillLanternPool(pixels, translate, pool, ranges, animRanges, extra = null) {
-  let n = 0;
+  let n = 0, k = 0;
+  let fill = _poolFills.get(pool);
+  if (!fill) _poolFills.set(pool, (fill = []));
   for (const p of pixels) {
     const more = extra ? extra(p) : null;
     const m = more ? more.length : 0;
@@ -106,16 +108,39 @@ export function fillLanternPool(pixels, translate, pool, ranges, animRanges, ext
     const t = translate(p);
     ranges = rangesFor(ranges, n + p.lights.length + m);
     const slot0 = lanternSlot(p.px, p.py);
+    // a pixel the pool holds as it is handed - its lanterns each, its place in the pool, its translation - keeps
+    // its entries: only the ranges are the frame's, since they flicker
+    const held = LANTERN_POOL.keep && k < fill.length && poolHolds(fill[k], p, more, t, n);
+    if (!held) fill[k] = { at: n, t0: t[0], t1: t[1], t2: t[2], own: Array.from(p.lights), more: more ? Array.from(more) : NO_LIGHTS };
+    k++;
     for (let j = 0; j < p.lights.length + m; j++) {
-      const l = j < p.lights.length ? p.lights[j] : more[j - p.lights.length];
-      const e = pool[n] ?? (pool[n] = { x: 0, y: 0, z: 0 });
-      e.x = l[0] + t[0]; e.y = l[1] + t[1]; e.z = l[2] + t[2];
-      adoptLight(e, l);   // LIGHT-ID: the entry is this lantern's this frame - the pool reshuffles when a pixel streams out
+      if (!held) {
+        const l = j < p.lights.length ? p.lights[j] : more[j - p.lights.length];
+        const e = pool[n] ?? (pool[n] = { x: 0, y: 0, z: 0 });
+        e.x = l[0] + t[0]; e.y = l[1] + t[1]; e.z = l[2] + t[2];
+        adoptLight(e, l);   // LIGHT-ID: the entry is this lantern's this frame - the pool reshuffles when a pixel streams out
+      }
       ranges[n] = animRanges[(slot0 + j) % animRanges.length];
       n++;
     }
   }
+  fill.length = k;   // a record past this fill's pixels names entries a later light may be written over, and lights let go
   return { n, ranges };
+}
+/** The pool's switch: `keep` false writes every lantern's entry every fill (a measuring page's off arm, a test's oracle). */
+export const LANTERN_POOL = { keep: true };
+/** What each pool was last filled from: a record a pixel that had lanterns, in the fill's order (fillLanternPool). */
+const _poolFills = new WeakMap();
+const NO_LIGHTS = Object.freeze([]);
+/** Is `p` handed as record `r` has it: at the same place in the pool under the same translation, its own lanterns and
+ *  its day's each the very light the record holds (a list changed in place is a changed list). */
+function poolHolds(r, p, more, t, n) {
+  if (r.at !== n || r.t0 !== t[0] || r.t1 !== t[1] || r.t2 !== t[2]) return false;
+  const own = p.lights, m = more ? more.length : 0;
+  if (own.length !== r.own.length || m !== r.more.length) return false;
+  for (let i = 0; i < own.length; i++) if (own[i] !== r.own[i]) return false;
+  for (let i = 0; i < m; i++) if (more[i] !== r.more[i]) return false;
+  return true;
 }
 /** A range array with room for `n`, keeping what is in it (the same one when it has room). */
 export function rangesFor(ranges, n) {

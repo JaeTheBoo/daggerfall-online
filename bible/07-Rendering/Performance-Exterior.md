@@ -76,6 +76,11 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   is touched (`test/render/keptswap.test.js`).
 - The carved sea's floors send a floor's colours, texture strength and ambient lift only where they differ from the
   floor before it in the pass (`src/render/deepWatersRender.js` `drawFloors`).
+- The street's lantern pool is refilled every frame. A pixel handed as the pool holds it (the same lanterns, the same
+  place in the pool, the same translation) keeps its entries, and only the ranges are written, since they flicker
+  (`src/world/city/cityLights.js` `fillLanternPool`, `test/render/lanternkeep.test.js`).
+- The far trees' band asks which wanted pixels it lacks, and which arts the kept ones' trees are, only when the wanted
+  set or the kept pixels moved (`src/render/farTrees.js` `frame`, `test/render/bandmemo.test.js`).
 - A sky told to hide its clouds skips computing them (the dome's deck at cover 0, Dynamic Skies' sheets under the
   volumetric clouds); the resolve skips images that were not drawn (`src/render/airPass.js`).
 
