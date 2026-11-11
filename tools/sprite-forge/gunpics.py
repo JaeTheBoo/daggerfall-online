@@ -86,16 +86,10 @@ def render(out, name, samples):
     from PIL import Image
     import fpforge
     import stage
-    import fpguns
     icon = name in ICONS
     kind, finish, degrees, side, px_m = ICONS[name] if icon else (*PICTURES[name], DOLL_PX_M)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    obs = guns3p.BUILD[kind](finish)
-    own = {}   # its materials by role, dressed as the first-person gun's are, so every picture of it is one gun
-    for ob in obs:
-        for slot in ob.material_slots:
-            own.setdefault(slot.material.name.split('.')[3], slot.material)
-    fpguns.dress(own, finish)
+    obs = guns3p.BUILD[kind](finish)   # its materials dressed as every view of it is (guns3p.materials_of)
     muzzle, top = ways(degrees, side)
     belly = -top
     M = Matrix((belly, np.cross(muzzle, belly), muzzle)).transposed().to_4x4()   # the gun's frame: +X belly, +Z muzzle

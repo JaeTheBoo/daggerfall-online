@@ -9,7 +9,7 @@ A gun is one part, the gun and its arms rigid. Its space is the barrel's: +Z alo
 on the bore's line under the forestock or over the grip, the gun's belly (its grip, its guard) toward +X at no roll.
 The right fist, the left one mirrored, holds the grip, laid by its forearm leaving behind it; on the Thunderlock the
 left hand lies open under the forestock (`CRADLE`). The shot, its smoke and the gems' flare are drawn per frame
-(`over`, `frame_light`); the metals and the wood are dressed for the eye (`LOOK`)."""
+(`over`, `frame_light`); the metals and the wood are dressed for the eye (guns3p.py `LOOK`)."""
 import math
 import os
 import sys
@@ -272,127 +272,13 @@ def posed(v, pose, S):
     return out
 
 
-# each finish's metals and wood as the eye sees them: (base lift, or a lift each channel; metallic, roughness, sky
-# tint, sky strength, edge radius in metres, how dark a crevice goes). The plain brass is deepened toward gold: the
-# lamps' white highlights would wash a paler one out, and the game finds the brass by its saturation (thunderlockArt.js).
-# A mirror of a dark room is black, so each reflects a sky over the eye (`_look`): bright above, dark below, a glint at
-# its horizon, so a barrel's top reads bright, its flank mid, its belly dark. Its edges are rounded to catch the lamps
-# and its crevices darkened: a coil's grooves, a cog's teeth.
-LOOK = {'plain': {'brass': ((1.15, 1.0, 0.5), 0.65, 0.30, (1.0, 0.56, 0.10), 0.40, 0.0010, 0.45),
-                  'steel': (1.0, 0.55, 0.28, (0.46, 0.58, 0.92), 0.36, 0.0010, 0.40),
-                  'stock': (1.0, 0.0, 1.00, (1.0, 0.70, 0.45), 0.08, 0.0012, 0.55)},
-        'gilded': {'brass': (1.0, 0.5, 0.28, (1.0, 0.80, 0.42), 0.45, 0.0010, 0.35),
-                   'steel': (1.0, 0.5, 0.30, (1.0, 0.78, 0.40), 0.40, 0.0010, 0.40),
-                   'stock': (1.0, 0.0, 1.00, (1.0, 0.65, 0.45), 0.08, 0.0012, 0.55)}}
-GRAIN = (0.5, 1.45)   # the walnut's grain, dark and light against its colour: figured, so it reads at a texel a cm
-GEM_COLOUR = (0.10, 0.95, 0.80)
-
-
-def _socket(node, name, kind):
-    return next(s for s in node.inputs if s.name == name and s.type == kind)
-
-
-def _look(m, tint, sky, edge, cavity):
-    """Material `m` dressed for the eye: its edges rounded (a bevel `edge` metres), its colour darkened toward
-    `cavity` in its crevices, and a sky in `tint` reflected at `sky`'s strength that only the eye sees."""
-    nt = m.node_tree
-    L = nt.links
-    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
-    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
-    bevel = nt.nodes.new('ShaderNodeBevel')
-    bevel.samples = 6
-    bevel.inputs['Radius'].default_value = edge
-    L.new(bevel.outputs['Normal'], b.inputs['Normal'])
-    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
-    ao.samples = 8
-    ao.inputs['Distance'].default_value = 0.006
-    occ = nt.nodes.new('ShaderNodeMapRange')
-    occ.inputs['To Min'].default_value = cavity
-    L.new(ao.outputs['AO'], occ.inputs['Value'])
-    base = b.inputs['Base Color']
-    dark = nt.nodes.new('ShaderNodeMix')
-    dark.data_type, dark.blend_type = 'RGBA', 'MULTIPLY'
-    dark.inputs['Factor'].default_value = 1.0
-    if base.is_linked:
-        L.new(base.links[0].from_socket, _socket(dark, 'A', 'RGBA'))
-    else:
-        _socket(dark, 'A', 'RGBA').default_value = base.default_value
-    L.new(occ.outputs['Result'], _socket(dark, 'B', 'RGBA'))
-    L.new(next(s for s in dark.outputs if s.type == 'RGBA'), base)
-    tc = nt.nodes.new('ShaderNodeTexCoord')
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-    L.new(tc.outputs['Reflection'], sep.inputs['Vector'])
-    up = nt.nodes.new('ShaderNodeMapRange')
-    up.inputs['From Min'].default_value = -1.0
-    L.new(sep.outputs['Z'], up.inputs['Value'])
-    ramp = nt.nodes.new('ShaderNodeValToRGB')   # the sky by how far up the reflection looks: (z + 1) / 2
-    els = ramp.color_ramp.elements
-    for at, val in ((0.0, 0.02), (0.48, 0.05), (0.5, 0.62), (0.53, 0.24), (0.75, 0.42), (1.0, 0.78)):
-        e = els.new(at) if at not in (0.0, 1.0) else (els[0] if at == 0.0 else els[-1])
-        e.position, e.color = at, (val, val, val, 1.0)
-    L.new(up.outputs['Result'], ramp.inputs['Fac'])
-    lit = nt.nodes.new('ShaderNodeMix')
-    lit.data_type, lit.blend_type = 'RGBA', 'MULTIPLY'
-    lit.inputs['Factor'].default_value = 1.0
-    L.new(ramp.outputs['Color'], _socket(lit, 'A', 'RGBA'))
-    L.new(occ.outputs['Result'], _socket(lit, 'B', 'RGBA'))
-    em = nt.nodes.new('ShaderNodeEmission')
-    em.inputs['Color'].default_value = (*tint, 1.0)
-    tinted = nt.nodes.new('ShaderNodeMix')
-    tinted.data_type, tinted.blend_type = 'RGBA', 'MULTIPLY'
-    tinted.inputs['Factor'].default_value = 1.0
-    L.new(next(s for s in lit.outputs if s.type == 'RGBA'), _socket(tinted, 'A', 'RGBA'))
-    _socket(tinted, 'B', 'RGBA').default_value = (*tint, 1.0)
-    L.new(next(s for s in tinted.outputs if s.type == 'RGBA'), em.inputs['Color'])
-    eye = nt.nodes.new('ShaderNodeMath')   # the eye's alone: the sky lights nothing round it
-    eye.operation = 'MULTIPLY'
-    eye.inputs[1].default_value = sky
-    L.new(nt.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray'], eye.inputs[0])
-    L.new(eye.outputs[0], em.inputs['Strength'])
-    add = nt.nodes.new('ShaderNodeAddShader')
-    L.new(b.outputs['BSDF'], add.inputs[0])
-    L.new(em.outputs['Emission'], add.inputs[1])
-    L.new(add.outputs['Shader'], out.inputs['Surface'])
-    return m
-
-
 def palette():
-    """The gun's own materials in the finish the shape names (guns3p.materials_of), by their names in OWN, each
-    dressed for the eye (`dress`)."""
+    """The gun's own materials in the finish the shape names, dressed for the eye (guns3p.materials_of, `dress`), by
+    their names in OWN."""
     import guns3p
     import fpmodel
-    finish = fpmodel.SHAPE.get('finish', 'plain')
-    own = dress(guns3p.materials_of(finish), finish)
+    own = guns3p.materials_of(fpmodel.SHAPE.get('finish', 'plain'))
     return {n: own[n] for n in OWN}
-
-
-def dress(own, finish):
-    """A gun's materials by role (guns3p.materials_of) dressed for the eye (`LOOK`, `_look`): the wood matte, as the
-    fitter lights wood (fpmodel._diffuse), so the lamp by the eye never glares off the stock nearest it, its grain
-    figured (`GRAIN`); the gems glowing (`frame_light`). The paper doll's and the list's pictures wear it too
-    (gunpics.py)."""
-    import guns3p
-    import fpmodel
-    own['stock'] = fpmodel._diffuse(own['stock'])
-    wood = guns3p.FINISH[finish]['stock']
-    for node in own['stock'].node_tree.nodes:
-        if node.type == 'VALTORGB':
-            for e, k in zip(node.color_ramp.elements, GRAIN):
-                e.color = (*(k * c for c in guns3p.metals._linear(wood)), 1.0)
-    for n, (lift, metal, rough, tint, sky, edge, cavity) in LOOK[finish].items():
-        for node in own[n].node_tree.nodes:
-            if node.type == 'BSDF_PRINCIPLED':
-                node.inputs['Metallic'].default_value = metal
-                c = node.inputs['Base Color'].default_value
-                k = lift if isinstance(lift, tuple) else (lift,) * 3
-                node.inputs['Base Color'].default_value = (c[0] * k[0], c[1] * k[1], c[2] * k[2], 1.0)
-                node.inputs['Roughness'].default_value = rough
-        _look(own[n], tint, sky, edge, cavity)
-    for node in own['teal'].node_tree.nodes:
-        if node.type == 'BSDF_PRINCIPLED':
-            node.inputs['Emission Color'].default_value = (*GEM_COLOUR, 1.0)
-            node.inputs['Emission Strength'].default_value = GEM_GLOW[0]
-    return own
 
 
 def variants(rec):
@@ -457,19 +343,17 @@ def glow_power(pose):
     return GLOW_POWER * pose.get('flash', 0.0)
 
 
-GEM_GLOW = (0.5, 9.0)   # the teal gems' own light: a faint glow at rest, flaring with the shot (`frame_light`)
-
-
 def frame_light(pose):
     """Each frame's own light on the gun's materials (fpheldforge.py `_flame_light`): the gems flare as the
     aetherium is unbound, by the frame's `flash`."""
     import bpy
+    import guns3p
     k = pose.get('flash', 0.0)
     for m in bpy.data.materials:
         if m.name.startswith('edge.Gun.') and '.teal' in m.name and m.node_tree:
             for n in m.node_tree.nodes:
                 if n.type == 'BSDF_PRINCIPLED':
-                    n.inputs['Emission Strength'].default_value = GEM_GLOW[0] + GEM_GLOW[1] * k
+                    n.inputs['Emission Strength'].default_value = guns3p.GEM_GLOW[0] + guns3p.GEM_GLOW[1] * k
 
 
 def _ramp(h, stops):

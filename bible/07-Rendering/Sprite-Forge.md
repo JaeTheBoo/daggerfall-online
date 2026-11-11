@@ -1043,10 +1043,13 @@ Smoke billows from the muzzle and the pan and rises, lit from above, its wisps s
 Each pose's `after` counts frames from the shot, so a record that never fires draws no smoke. Fire and smoke thin away
 before the canvas's cut edges (`EDGE_FADE`). The kick settles a little past rest before it stops.
 
-The flash lights the gun and the hands blue (`glow_power`), and the teal gems flare with it (`frame_light`). The
-metals reflect a sky over the eye, bright above and dark below (`LOOK`, `_look`), so a barrel's top reads bright and
-its belly dark in any room. Their edges are rounded to catch the lamps and their crevices darkened. The walnut's grain
-is figured to read at the screen's size (`GRAIN`).
+The flash lights the gun and the hands blue (`glow_power`), and the teal gems flare with it (`frame_light`).
+
+The guns' materials are dressed as the model makes them (`guns3p.py` `materials_of`, `dress`), so every view wears one
+shading: third person, the worn guns, first person, the doll and the list. The metals reflect a sky over the eye,
+bright above and dark below (`LOOK`, `_look`), so a barrel's top reads bright and its belly dark in any room. Their
+edges are rounded to catch the lamps and their crevices darkened. The brass is deepened toward gold, so the game's
+brass test finds it. The walnut's grain is figured to read at the screen's size (`GRAIN`), and the gems glow.
 
 Each gun's paper-doll picture is the forge's render of it (`tools/sprite-forge/gunpics.py`): in profile at the doll's
 85 px a metre, outlined dark, the fist's gap cut across its grip. The Thunderlock hangs from the right fist, its muzzle
@@ -1055,8 +1058,7 @@ down across the body as Daggerfall's long sword hangs. The right hand's Pistolet
 `PISTOLET_DOLL_GRIP`) lands on the doll's (`DOLL_FISTS`), and it is snapped to the player's palette as it is decoded.
 
 Each gun's list picture is the same render whole (`ICONS`): the rifle on a diagonal and the pistol nearly level, each
-lock side out, at about a weapon's median size, which a list's tile shrinks smoothly. The doll's and the list's
-pictures wear the first-person gun's shading (`fpguns.py` `dress`), so every picture of it is one gun.
+lock side out, at about a weapon's median size, which a list's tile shrinks smoothly.
 
 A run renders the guns' moves only when `--anims` names them, and no strip of them is in the studio yet.
 

@@ -422,7 +422,8 @@ def _peep(name, y, base, r, wire, mat):
 
 def materials_of(finish):
     """A finish's materials by role, each named for the palette's own class (`blade.` a fitting, `steel.` a metal,
-    `edge.` the enamel, `haft.` the wood), so the layers keep their render as the swords' do."""
+    `edge.` the enamel, `haft.` the wood), so the layers keep their render as the swords' do; dressed for the eye
+    (`dress`), so the gun is one gun in every view: third person, first person, the doll and the list."""
     import axes
     import materials
     C = FINISH[finish]
@@ -432,13 +433,130 @@ def materials_of(finish):
                       scale=(160.0, 160.0, 6.0))
     b = stock.node_tree.nodes['Principled BSDF']
     b.inputs['Roughness'].default_value, b.inputs['Specular IOR Level'].default_value = 0.5, 0.35   # oiled
-    return {'brass': materials.plain(f'blade.Gun.{finish}.brass', lin(C['brass']), metal=0.85, rough=0.3, spec=0.5),
-            'steel': materials.plain(f'steel.Gun.{finish}.steel', lin(C['steel']), metal=0.8, rough=0.32, spec=0.5),
-            'stock': stock,
-            'teal': materials.speckle(f'edge.Gun.{finish}.teal', tuple(0.85 * c for c in lin(C['teal'])),
-                                      tuple(1.12 * c for c in lin(C['teal'])), scale=420.0, rough=0.36, metal=0.55),
-            'flint': materials.plain(f'steel.Gun.{finish}.flint', lin(C['flint']), rough=0.8),
-            'bore': materials.plain(f'haft.Gun.{finish}.bore', lin(C['bore']), rough=0.9, spec=0.1)}
+    own = {'brass': materials.plain(f'blade.Gun.{finish}.brass', lin(C['brass']), metal=0.85, rough=0.3, spec=0.5),
+           'steel': materials.plain(f'steel.Gun.{finish}.steel', lin(C['steel']), metal=0.8, rough=0.32, spec=0.5),
+           'stock': stock,
+           'teal': materials.speckle(f'edge.Gun.{finish}.teal', tuple(0.85 * c for c in lin(C['teal'])),
+                                     tuple(1.12 * c for c in lin(C['teal'])), scale=420.0, rough=0.36, metal=0.55),
+           'flint': materials.plain(f'steel.Gun.{finish}.flint', lin(C['flint']), rough=0.8),
+           'bore': materials.plain(f'haft.Gun.{finish}.bore', lin(C['bore']), rough=0.9, spec=0.1)}
+    return dress(own, finish)
+
+
+# each finish's metals and wood as the eye sees them: (base lift, or a lift each channel; metallic, roughness, sky
+# tint, sky strength, edge radius in metres, how dark a crevice goes). The plain brass is deepened toward gold: the
+# lamps' white highlights would wash a paler one out, and the game finds the brass by its saturation
+# (thunderlockArt.js).
+# A mirror of a dark room is black, so each reflects a sky over the eye (`_look`): bright above, dark below, a glint at
+# its horizon, so a barrel's top reads bright, its flank mid, its belly dark. Its edges are rounded to catch the lamps
+# and its crevices darkened: a coil's grooves, a cog's teeth.
+LOOK = {'plain': {'brass': ((1.15, 1.0, 0.5), 0.65, 0.30, (1.0, 0.56, 0.10), 0.40, 0.0010, 0.45),
+                  'steel': (1.0, 0.55, 0.28, (0.46, 0.58, 0.92), 0.36, 0.0010, 0.40),
+                  'stock': (1.0, 0.0, 1.00, (1.0, 0.70, 0.45), 0.08, 0.0012, 0.55)},
+        'gilded': {'brass': (1.0, 0.5, 0.28, (1.0, 0.80, 0.42), 0.45, 0.0010, 0.35),
+                   'steel': (1.0, 0.5, 0.30, (1.0, 0.78, 0.40), 0.40, 0.0010, 0.40),
+                   'stock': (1.0, 0.0, 1.00, (1.0, 0.65, 0.45), 0.08, 0.0012, 0.55)}}
+GRAIN = (0.5, 1.45)   # the walnut's grain, dark and light against its colour: figured, so it reads at a texel a cm
+GEM_COLOUR = (0.10, 0.95, 0.80)
+GEM_GLOW = (0.5, 9.0)   # the teal gems' own light: a faint glow at rest, flaring with a shot (fpguns.py)
+
+
+def _socket(node, name, kind):
+    return next(s for s in node.inputs if s.name == name and s.type == kind)
+
+
+def _look(m, tint, sky, edge, cavity):
+    """Material `m` dressed for the eye: its edges rounded (a bevel `edge` metres), its colour darkened toward
+    `cavity` in its crevices, and a sky in `tint` reflected at `sky`'s strength that only the eye sees."""
+    nt = m.node_tree
+    L = nt.links
+    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    bevel = nt.nodes.new('ShaderNodeBevel')
+    bevel.samples = 6
+    bevel.inputs['Radius'].default_value = edge
+    L.new(bevel.outputs['Normal'], b.inputs['Normal'])
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    ao.samples = 8
+    ao.inputs['Distance'].default_value = 0.006
+    occ = nt.nodes.new('ShaderNodeMapRange')
+    occ.inputs['To Min'].default_value = cavity
+    L.new(ao.outputs['AO'], occ.inputs['Value'])
+    base = b.inputs['Base Color']
+    dark = nt.nodes.new('ShaderNodeMix')
+    dark.data_type, dark.blend_type = 'RGBA', 'MULTIPLY'
+    dark.inputs['Factor'].default_value = 1.0
+    if base.is_linked:
+        L.new(base.links[0].from_socket, _socket(dark, 'A', 'RGBA'))
+    else:
+        _socket(dark, 'A', 'RGBA').default_value = base.default_value
+    L.new(occ.outputs['Result'], _socket(dark, 'B', 'RGBA'))
+    L.new(next(s for s in dark.outputs if s.type == 'RGBA'), base)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(tc.outputs['Reflection'], sep.inputs['Vector'])
+    up = nt.nodes.new('ShaderNodeMapRange')
+    up.inputs['From Min'].default_value = -1.0
+    L.new(sep.outputs['Z'], up.inputs['Value'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')   # the sky by how far up the reflection looks: (z + 1) / 2
+    els = ramp.color_ramp.elements
+    for at, val in ((0.0, 0.02), (0.48, 0.05), (0.5, 0.62), (0.53, 0.24), (0.75, 0.42), (1.0, 0.78)):
+        e = els.new(at) if at not in (0.0, 1.0) else (els[0] if at == 0.0 else els[-1])
+        e.position, e.color = at, (val, val, val, 1.0)
+    L.new(up.outputs['Result'], ramp.inputs['Fac'])
+    lit = nt.nodes.new('ShaderNodeMix')
+    lit.data_type, lit.blend_type = 'RGBA', 'MULTIPLY'
+    lit.inputs['Factor'].default_value = 1.0
+    L.new(ramp.outputs['Color'], _socket(lit, 'A', 'RGBA'))
+    L.new(occ.outputs['Result'], _socket(lit, 'B', 'RGBA'))
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = (*tint, 1.0)
+    tinted = nt.nodes.new('ShaderNodeMix')
+    tinted.data_type, tinted.blend_type = 'RGBA', 'MULTIPLY'
+    tinted.inputs['Factor'].default_value = 1.0
+    L.new(next(s for s in lit.outputs if s.type == 'RGBA'), _socket(tinted, 'A', 'RGBA'))
+    _socket(tinted, 'B', 'RGBA').default_value = (*tint, 1.0)
+    L.new(next(s for s in tinted.outputs if s.type == 'RGBA'), em.inputs['Color'])
+    eye = nt.nodes.new('ShaderNodeMath')   # the eye's alone: the sky lights nothing round it
+    eye.operation = 'MULTIPLY'
+    eye.inputs[1].default_value = sky
+    L.new(nt.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray'], eye.inputs[0])
+    L.new(eye.outputs[0], em.inputs['Strength'])
+    add = nt.nodes.new('ShaderNodeAddShader')
+    L.new(b.outputs['BSDF'], add.inputs[0])
+    L.new(em.outputs['Emission'], add.inputs[1])
+    L.new(add.outputs['Shader'], out.inputs['Surface'])
+    return m
+
+
+def dress(own, finish):
+    """A gun's materials by role dressed for the eye (`LOOK`, `_look`): the wood matte, lit as the first-person fitter
+    lights wood, so a lamp by the eye never glares off the stock nearest it, its grain figured (`GRAIN`); the gems
+    glowing (fpguns.py `frame_light` flares them with a shot)."""
+    for node in own['stock'].node_tree.nodes:
+        if node.type == 'BSDF_PRINCIPLED':
+            node.inputs['Metallic'].default_value = 0.0
+            node.inputs['Specular IOR Level'].default_value = 0.0
+            node.inputs['Roughness'].default_value = 1.0
+    wood = FINISH[finish]['stock']
+    for node in own['stock'].node_tree.nodes:
+        if node.type == 'VALTORGB':
+            for e, k in zip(node.color_ramp.elements, GRAIN):
+                e.color = (*(k * c for c in metals._linear(wood)), 1.0)
+    for n, (lift, metal, rough, tint, sky, edge, cavity) in LOOK[finish].items():
+        for node in own[n].node_tree.nodes:
+            if node.type == 'BSDF_PRINCIPLED':
+                node.inputs['Metallic'].default_value = metal
+                c = node.inputs['Base Color'].default_value
+                k = lift if isinstance(lift, tuple) else (lift,) * 3
+                node.inputs['Base Color'].default_value = (c[0] * k[0], c[1] * k[1], c[2] * k[2], 1.0)
+                node.inputs['Roughness'].default_value = rough
+        _look(own[n], tint, sky, edge, cavity)
+    for node in own['teal'].node_tree.nodes:
+        if node.type == 'BSDF_PRINCIPLED':
+            node.inputs['Emission Color'].default_value = (*GEM_COLOUR, 1.0)
+            node.inputs['Emission Strength'].default_value = GEM_GLOW[0]
+    return own
 
 
 COCKED = 38.0   # degrees the cock stands back from the frizzen at rest, cocked: the shot lets it fall (fpguns.py)
