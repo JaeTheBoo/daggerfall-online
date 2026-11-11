@@ -1763,6 +1763,61 @@
        34,
        111
       ]
+     },
+     "gunready": {
+      "cell": [
+       61,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       29,
+       111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       72,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       65,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       111
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       67,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       111
+      ]
+     },
+     "pistolwalk": {
+      "cell": [
+       74,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       110
+      ]
      }
     },
     "casual_dress_drape": {
@@ -2055,6 +2110,138 @@
        46,
        115
       ]
+     },
+     "bracewalk": {
+      "cell": [
+       70,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       114
+      ]
+     },
+     "guard": {
+      "cell": [
+       67,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       112
+      ]
+     },
+     "gunready": {
+      "cell": [
+       64,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       115
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       68,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       117
+      ]
+     },
+     "gunshot": {
+      "cell": [
+       93,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       46,
+       115
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       69,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       114
+      ]
+     },
+     "march": {
+      "cell": [
+       69,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       114
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       64,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       115
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       68,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       117
+      ]
+     },
+     "pistolshot": {
+      "cell": [
+       89,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       115
+      ]
+     },
+     "pistolwalk": {
+      "cell": [
+       71,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       114
+      ]
+     },
+     "slash": {
+      "cell": [
+       77,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       37,
+       113
+      ]
      }
     },
     "kimono_plated": {
@@ -2066,6 +2253,50 @@
       "frames": 1,
       "root": [
        33,
+       111
+      ]
+     },
+     "gunready": {
+      "cell": [
+       61,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       70,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       110
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       64,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       111
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       64,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       32,
        111
       ]
      }
@@ -2244,6 +2475,17 @@
       "root": [
        31,
        111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       70,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       110
       ]
      }
     },
@@ -4839,8 +5081,20 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "casual_cloak_short_drape": [
@@ -5934,8 +6188,20 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "formal_cloak_hooded_skirted": [
@@ -6665,8 +6931,20 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "kimono_drape": [
@@ -6688,8 +6966,20 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "leggings": [
@@ -6797,8 +7087,20 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "loincloth_plated": [
@@ -7400,8 +7702,20 @@
      "bow",
      "death",
      "fallen",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "prop_balls": [
@@ -7789,8 +8103,20 @@
      "parry",
      "warcry",
      "breathe",
+     "guard",
+     "march",
+     "slash",
      "block",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "shirt_short_round": [
@@ -7919,11 +8245,23 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
+     "slash",
      "block",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
      "braceready",
+     "bracewalk",
      "braceshot"
     ],
     "short_tunic_drape": [
