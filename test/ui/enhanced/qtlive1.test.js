@@ -89,13 +89,13 @@ test('QT-LIVE1d the journal arms the once-a-second redraw ONLY under a timer, re
 
 // THE DERIVED LAW. Every interval this screen arms is owned: the
 // variable it lands in is cleared by the rebuild (renderInto) AND by
-// the unmount. The ground clock earned that law (PX1b); the quest timer
-// is the second interval, and a third cannot arrive without both
-// clears - the population is every `X = setInterval(` in the file.
+// the unmount. The quest timer is one; another cannot arrive without
+// both clears - the population is every `X = setInterval(` in the file.
+// The backdrop's clock is the vista's own, paused and disposed the same.
 test('QT-LIVE1e every setInterval in the enhanced menu is cleared by the rebuild and by the unmount (derived)', () => {
   const src = rd('src/ui/enhanced/enhancedMenu.js');
   const owners = new Set([...src.matchAll(/(\w+) = setInterval\(/g)].map((m) => m[1]));
-  assert.ok(owners.has('groundTimer') && owners.has('questTimer'), `the intervals: ${[...owners].join(', ')}`);
+  assert.ok(owners.has('questTimer'), `the intervals: ${[...owners].join(', ')}`);
   const rebuild = src.slice(src.indexOf('function renderInto() {'), src.indexOf('const shell = el(\'div\', \'shell\');'));
   const unmountAt = src.indexOf('unlistenKeys?.();   // the press and the release both');   // COVERED-KEYS: the one key door's unlisten
   assert.ok(unmountAt > 0);
@@ -105,4 +105,8 @@ test('QT-LIVE1e every setInterval in the enhanced menu is cleared by the rebuild
     assert.match(rebuild, new RegExp(`if \\(${v}\\) \\{ clearInterval\\(${v}\\); ${v} = null; \\}`), `${v} cleared by the rebuild`);
     assert.match(unmount, new RegExp(`if \\(${v}\\) \\{ clearInterval\\(${v}\\); ${v} = null; \\}`), `${v} cleared by the unmount`);
   }
+  // the backdrop keeps its own clock in its own worker: the rebuild puts it to rest, the unmount lets it go
+  assert.doesNotMatch(src, /groundTimer|drawPixelGround/, 'no sky redrawn on this thread');
+  assert.match(rebuild, /vista\?\.pause\(true\);/, 'the vista rests while its tree is rebuilt');
+  assert.match(unmount, /vista\?\.dispose\(\); vista = null;/, 'and goes with the unmount');
 });

@@ -13,7 +13,7 @@
 // the window's title carries); a bar that runs while the load does - no percentage, because no load in the port
 // knows its own length and a bar that lies is worse than one that only says "working"; and behind it all, ONE OF THE
 // PLAYER'S OWN SCREENSHOTS (systems/shotGallery.js, the menu's Screenshots pane decides which are in the turn) with
-// where and when it was taken, or - with none, or on the row's Night sky - the menu's own pixel ground (PX1).
+// where and when it was taken, or - with none, or on the row's Night sky - the menu's own backdrop, the vista.
 //
 // HOLDS, NOT A SWITCH. A load can start inside another (the boot loads a save; a travel lands in a dungeon), so a
 // caller BEGINS a hold and ENDS it, and the screen stands while any hold is open. `end` is idempotent and safe from
@@ -27,15 +27,16 @@
 // THE SLOT IS EMPTIED BEFORE THE OCCUPANT IS TOLD (bible Home, Process): the node is taken out of `node` before it is
 // faded or removed, so a hold begun while the last one fades builds a fresh screen rather than reviving a dying one.
 //
-// EVERY ALLOCATION HAS AN OWNER: the shot's object URL is let go in `teardown`, the one path that ends the screen's
-// life. The ground is drawn ONCE per window size and kept (AUDIT LOAD1 1): the menu's 125 ms redraw costs 100 ms a
-// draw at 1080p, and a loading screen that eats the main thread slows the very load it covers.
+// EVERY ALLOCATION HAS AN OWNER: the shot's object URL and the vista are let go in `teardown`, the one path that ends
+// the screen's life. The vista draws in its own worker; without WebGL2 its ground is drawn ONCE per size and kept
+// (AUDIT LOAD1 1) - a ground redrawn on this thread slows the very load it covers.
 //
 // ASIDE, NEVER OVER (AUDIT LOAD1 2): a window the player must act on - the chargen at a new game's boot, a pause, a
 // level-up box - and a full-screen film own the screen while they stand; the loading screen hides under them, its
 // holds untouched, and comes back only if the load is still going when they close.
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { drawPixelGround } from './pixelGround.js';
+import { createVista } from './vista/vista.js';
 import { isEnhanced } from '../systems/uiSkin.js';
 import { pageHas } from '../systems/pageQuery.js';
 import { getPref } from '../systems/uiPrefs.js';
@@ -193,7 +194,11 @@ export function stepAsideLoading(on) {
 }
 export const loadingAside = () => hiddenNow();
 function paintAside() {
-  if (node) node.classList.toggle('aside', hiddenNow() || !!node._keepHidden);
+  if (node) {
+    const hidden = hiddenNow() || !!node._keepHidden;
+    node.classList.toggle('aside', hidden);
+    node._vista?.pause(hidden || node.classList.contains('shot')); // nothing drawn that nobody sees
+  }
   paintHudVeil();
 }
 /** The HUD pieces that stand above the screen's z-index go while it is SEEN - not while it is aside or gone. */
@@ -315,6 +320,8 @@ function leave() {
 
 function teardown(root) {
   root._stop?.();
+  root._vista?.dispose();
+  root._vista = null;
   root.remove();
 }
 
@@ -360,7 +367,7 @@ let groundDraws = 0;
 /** How many times the sky has been drawn this session - the tests' window on the once-per-size law. */
 export const loadingGroundDraws = () => groundDraws;
 function groundFor(w, h) {
-  const c = el('canvas', 'px-ground ld-ground');
+  const c = el('canvas', 'ld-ground');
   if (!groundKept || groundKept.w !== w || groundKept.h !== h) {
     const kept = el('canvas');
     drawPixelGround(kept, w, h, 0, { keep: false }); // AUDIT MEM-AUDIT P9: a still drawn once a size - no image kept beside it
@@ -387,14 +394,16 @@ function build() {
   if (still) root.classList.add('still');
   if (hiddenNow()) root.classList.add('aside');
 
-  // THE GROUND: the menu's own night (PX1), the screen's floor whatever stands on it - drawn once per window size and
-  // kept; its drift is the menu's own CSS (`.px-ground`), on the compositor, never the main thread.
-  const ground = groundFor(globalThis.innerWidth || 1280, globalThis.innerHeight || 720);
+  // THE GROUND: the menu's own backdrop, the screen's floor whatever stands on it. Without WebGL2 it is the pixel
+  // ground, drawn once per window size and kept, its drift the menu's own CSS on the compositor.
+  const vista = createVista({ ground: 'still', groundFor });
+  root._vista = vista;
+  if (hiddenNow()) vista.pause(true);
   const shot = el('img', 'ld-shot');
   shot.alt = '';
   shot.decoding = 'async';
   let shotUrl = null;
-  root.append(ground, shot, el('i', 'px-vignette'), el('i', 'ld-veil'));
+  root.append(vista.el, shot, el('i', 'px-vignette'), el('i', 'ld-veil'));
 
   const plate = el('div', 'ld-plate');
   const rule = el('div', 'ld-rule');
@@ -426,7 +435,9 @@ function build() {
         if (node !== root || !s?.blob) return; // the screen went, or nothing in the turn
         shotUrl = URL.createObjectURL(s.blob);
         shot.onload = () => {
-          if (node === root) root.classList.add('shot');
+          if (node !== root) return;
+          root.classList.add('shot');
+          setTimeout(() => node === root && paintAside(), 700); // once the shot covers it whole, the vista rests
         };
         shot.src = shotUrl;
         const cap = shotCaption(s);

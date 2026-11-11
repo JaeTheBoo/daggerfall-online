@@ -200,8 +200,8 @@
   {
     "name": "LOAD1-aside-paints-nothing",
     "file": "src/ui/loadingScreen.js",
-    "old": "  if (node) node.classList.toggle('aside', hiddenNow() || !!node._keepHidden);\n  paintHudVeil();",
-    "new": "  paintHudVeil();",
+    "old": "    node.classList.toggle('aside', hidden);\n",
+    "new": "",
     "tests": [
       "test/ui/load1_loading.test.js"
     ]

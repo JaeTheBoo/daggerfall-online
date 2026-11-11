@@ -11,8 +11,8 @@
 // Every other enhanced screen is a framed panel over the paused game,
 // because every other screen is a thing a player OPENS. This one is a
 // thing that HAPPENS: the game has stopped to tell you something. So
-// it is the whole screen, on the enhanced skin's own dithered night
-// (ui/pixelGround.js - procedural, no game data, the same sky the
+// it is the whole screen, on the enhanced skin's own night (the vista,
+// ui/vista/vista.js - procedural, no game data, the same backdrop the
 // front door and the wizard stand on), which is also what the
 // reference does.
 //
@@ -45,7 +45,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
-import { drawPixelGround } from '../pixelGround.js';
+import { createVista } from '../vista/vista.js';
 import { registerOverlay } from './enhancedOverlays.js';   // PX28: Tab, which this screen refuses while a point is unspent
 import { overlayAction } from '../input.js';
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
@@ -145,7 +145,6 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
    *  not outlive the state it describes. */
   let refused = false;
   let ribbonAt = 0;
-  let groundTimer = null;
   let unregister = () => {};
   let dead = false;
 
@@ -157,20 +156,9 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
   root.setAttribute('aria-label', t('levelup.aria', 'Level up'));
 
   // ── THE SKY ──────────────────────────────────────────────────
-  // PX1b's cadence and PX1b's opt-out: 8fps, the rate pixel art
-  // animates at, and nothing at all under prefers-reduced-motion.
-  const ground = document.createElement('canvas');
-  ground.className = 'px-ground';
-  const vw = () => (embed && root.clientWidth) || (globalThis.innerWidth ?? 1280);   // GROWTH3: the stage's, in the tab
-  const vh = () => (embed && root.clientHeight) || (globalThis.innerHeight ?? 720);
-  drawPixelGround(ground, vw(), vh(), 0);
-  const still = typeof globalThis.matchMedia === 'function'
-    && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!still) {
-    const t0 = Date.now();
-    groundTimer = setInterval(() => drawPixelGround(ground, vw(), vh(), (Date.now() - t0) / 1000), 125);
-  }
-  root.append(ground, el('div', 'px-vignette'));
+  // The vista sizes itself to where it stands (GROWTH3: the stage's box, in the tab) and keeps reduced motion's still.
+  const vista = createVista();
+  root.append(vista.el, el('div', 'px-vignette'));
 
   // ── THE CROWN ────────────────────────────────────────────────
   const crown = el('header', 'lv-crown');
@@ -584,18 +572,8 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
     e.stopPropagation();
   }
 
-  /** A RESIZE REDRAWS THE SKY. The interval reads the viewport every
-   *  tick, so a moving sky follows a resize on its own - but under
-   *  prefers-reduced-motion there IS no interval, and the canvas kept
-   *  the old viewport's backing store stretched over the new one
-   *  (LV1's audit). One listener, owned by the teardown below. */
-  const onResize = () => { if (!dead) drawPixelGround(ground, vw(), vh(), 0); };
-  if (still) globalThis.addEventListener?.('resize', onResize);
   const unlistenKeys = listenWindowKeys(d.owner, onKey);   // COVERED-KEYS: d.owner, the Ascension's window (ui/charSheetDoor.js; in the Growth tab the pause window's, through growthTab.js)
   if (!embed) unregister = registerOverlay(closeArm);   // GROWTH3: in the tab the pause window is the overlay
-  // GROWTH3: in the tab the stage moves under it - the sky redrawn to its size
-  let watch = null;
-  if (embed) try { watch = new globalThis.ResizeObserver(onResize); watch.observe(root); } catch { watch = null; }
   paint();
   // The first focus goes to the figure, not the document: this screen
   // is reachable by keyboard alone from the moment it opens.
@@ -607,16 +585,13 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
     model: () => levelUpModel(entity, screen, refused),
     destroy() {
       dead = true;
-      if (groundTimer) clearInterval(groundTimer);
-      groundTimer = null;
+      vista.dispose();   // its worker and its context with it
       unlistenKeys();
-      if (still) globalThis.removeEventListener?.('resize', onResize);
-      watch?.disconnect?.();
       unregister();
       root.remove();
     },
     /** GROWTH3: the stage's word that it moved, and the tab's Escape (the level-up keeps nothing of its own to shut). */
-    resize: () => onResize(),
+    resize: () => { if (!dead) vista.resize(); },
     back: () => false,
   };
 }

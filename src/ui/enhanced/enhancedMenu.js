@@ -165,7 +165,7 @@ import { worldMinutes, skyMinutes, trustedWorldMinutes, worldSpanRealWords, ownM
 import { BUILD_TAG, UPDATE } from '../../buildTag.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
 import { repaintKeepingScroll } from '../domRepaint.js';
-import { drawPixelGround } from '../pixelGround.js';
+import { createVista } from '../vista/vista.js';   // the living backdrop, one a mount
 // PX3: the pause window's Stats tab reads the shared player entity
 // through the char sheet's own model - one law, not a restatement.
 // Both are plain modules with no game data; the boot door never
@@ -495,9 +495,9 @@ let cloudBusy = null;    // the slot being pushed or removed, as slotKeyOf write
 let cloudWhy = null;     // { slot, key, error, act } - the last refusal WORD, under the slot it was about, and the ACT it refused (the pre-merge audit 0927b B1) - a restore's under its one local copy
 let cloudArm = null;     // the slot whose Delete is armed - a destructive act asks twice (AUDIT-312 F1); FIELD 2026-09-27: or `restore|key` / `push|key`, a newer backup's two acts - by the LOCAL key, since each replaces one local copy (0927b B5)
 let lockHandler = null;
-let resizeHandler = null;   // PX1: the home ground's redraw-on-resize
+let resizeHandler = null;   // PX1: the home's re-layout on resize
 let textKeyCapture = null;   // DISC28-A: a mod TextKey row waiting for its key (HT1) - the back stack stands down; cleared by the capture and by unmount
-let groundTimer = null;     // PX1b: the home sky's 8fps clock - cleared by every rebuild and by unmount
+let vista = null;           // the backdrop: made on first need, paused by every rebuild, disposed by unmount
 let questTimer = null;      // QT-LIVE1: the journal's once-a-second timer redraw - the same two owners
 let pauseTab = 'system';    // PX3: which tab the pause window shows - System lands on Resume/Save
 let questSel = null;        // PX4: the journal's selected row - 'a:<uid>' | 'f:<index>' | null = first active
@@ -4579,6 +4579,14 @@ function go(id) {
   section = id; pickedKey = null; sheetOpen = false; confirming = null; cloudArm = null; render();   // 0927b B5: an armed press never outlives its pane
 }
 
+/** The vista behind the boot door's home and shell: one a mount, its element moved into each rebuilt tree and woken
+ *  there, so a click never costs a new worker or a new context. */
+function backdrop() {
+  vista ??= createVista();
+  vista.pause(false);
+  return vista.el;
+}
+
 // ── PX1: THE PIXEL HOME (Mac, 2026-08-27) ────────────────────────
 // The boot door's FACE. The prototype of record is menu-pixel.html;
 // what shipped is its structure over the REAL sections: every row
@@ -4598,25 +4606,7 @@ function renderHome() {
   // stand in a row under the mark (uiCalmStyle.js TITLE_DOOR_CSS)
   const title = onTitle();
   const home = el('div', `px-home${paused ? ' px-over' : ''}${title ? ' px-title' : ''}`);
-  if (!paused && !title) {
-    const ground = document.createElement('canvas');
-    ground.className = 'px-ground';
-    const vw = () => globalThis.innerWidth ?? 1280;
-    const vh = () => globalThis.innerHeight ?? 720;
-    drawPixelGround(ground, vw(), vh(), 0);
-    // PX1b: THE SKY LIVES - fog orbits and stars twinkle at 8fps, the
-    // cadence pixel art animates at; a 60fps dither shimmer reads as
-    // noise. The module draws, this mount owns the clock: one interval,
-    // cleared by every rebuild (renderInto) and by unmount, skipped
-    // entirely under prefers-reduced-motion - the same opt-out the CSS
-    // drift honours.
-    const still = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) {
-      const t0 = Date.now();
-      groundTimer = setInterval(() => drawPixelGround(ground, vw(), vh(), (Date.now() - t0) / 1000), 125);
-    }
-    home.append(ground);
-  }
+  if (!paused && !title) home.append(backdrop());
   if (!title) home.append(el('div', 'px-vignette'));   // TITLE-DOOR: the film draws its own
 
   // PX3: PAUSE IS A WINDOW, NOT A SECOND MAIN MENU (Mac's reference:
@@ -6244,7 +6234,7 @@ function render() {
  *  list carries the same steppers, and a repaint that forgets the
  *  scroll throws the player back to the top of 66 Video rows. */
 function renderInto() {
-  if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }
+  vista?.pause(true);   // the tree it stood in goes; a branch below that draws it wakes it
   if (questTimer) { clearInterval(questTimer); questTimer = null; }
   stopTimers();   // TIMERS1: a rebuild builds the window again, with its own tick
   stopPost();   // SERVER-POST: and the mailbox's, and the envelope's count
@@ -6262,19 +6252,7 @@ function renderInto() {
   // translucent (enhancedStyle's PX11 block), so Settings at boot is
   // the one treatment, fullscreen. Same clock, same owner, same
   // reduced-motion opt-out; pause never reaches this branch.
-  if (mode === 'boot') {
-    const ground = document.createElement('canvas');
-    ground.className = 'px-ground';
-    const vw = () => globalThis.innerWidth ?? 1280;
-    const vh = () => globalThis.innerHeight ?? 720;
-    drawPixelGround(ground, vw(), vh(), 0);
-    const still = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) {
-      const t0 = Date.now();
-      groundTimer = setInterval(() => drawPixelGround(ground, vw(), vh(), (Date.now() - t0) / 1000), 125);
-    }
-    app.append(ground, el('div', 'px-vignette'));
-  }
+  if (mode === 'boot') app.append(backdrop(), el('div', 'px-vignette'));
   const shell = el('div', 'shell');
 
   const side = el('aside', 'side');
@@ -6666,7 +6644,7 @@ export function mountEnhancedMenu(host, {
       unlistenKeys?.();   // the press and the release both (AUDIT DISC28 UI-2)
       if (lockHandler && typeof document !== 'undefined') document.removeEventListener('pointerlockchange', lockHandler);
       if (resizeHandler) globalThis.removeEventListener('resize', resizeHandler);
-      if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }
+      vista?.dispose(); vista = null;   // its worker and its context with it
       if (textKeyCapture) { globalThis.removeEventListener('keydown', textKeyCapture, true); textKeyCapture = null; }   // DISC28-A
       if (questTimer) { clearInterval(questTimer); questTimer = null; }
       stopTimers();   // TIMERS1

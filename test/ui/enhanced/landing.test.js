@@ -4,8 +4,9 @@
 // is, how to play, credits, Play. The game is one directory down at
 // /play/. What is pinned here is the shape of that arrangement:
 //
-//   - the landing page is a DOCUMENT. It mounts no game code, draws no
-//     canvas and names no game file - the doctrine's "a render of game
+//   - the landing page is a DOCUMENT with one module: the vista, the
+//     game's own backdrop, drawn from noise alone. It mounts no other game
+//     code and names no game file - the doctrine's "a render of game
 //     data is game data" has nothing to catch on it. BR2 gave it ONE
 //     raster and it is the only one it may have: the WORDMARK, which is
 //     the product's own logo and not a frame of the game;
@@ -37,10 +38,12 @@ const game = read('play/index.html');
 
 // ── THE TWO DOCUMENTS ─────────────────────────────────────────────
 test('U60: the root document is a page about the game, and the game is at /play/', () => {
-  // A document, not a host. No module, no canvas, no picture, no
-  // reference into src/ - and no game file named (the data folder is
+  // A document, not a host. One module - the vista's - and no picture, no
+  // other reference into src/, and no game file named (the data folder is
   // named, which is the point of the page; its files are not).
-  assert.doesNotMatch(landing, /<script/i, 'the landing page runs no script');
+  const VISTA = '<script type="module" src="./src/ui/vista/siteVista.js"></script>';
+  assert.equal(landing.split(VISTA).length, 2, 'the one script is the vista\'s, once');
+  assert.equal((landing.match(/<script/gi) || []).length, 1, 'and the page runs no other');
   // THE DA SITE CLEANUP (Mac, 2026-08-31) retired the pictures whole:
   // the U60c chain - three menu screens under public/site/, their
   // doctrine rows, tools/siteShots.mjs and the pins tying them
@@ -63,14 +66,28 @@ test('U60: the root document is a page about the game, and the game is at /play/
   // stays untracked and the site cannot show a logo the game does not.
   const LOGO = '<h1 class="wordmark"><img src="./src/assets/branding/dfo-online.png" alt="DFO Online" width="1232" height="1034" /></h1>';
   assert.equal(landing.split(LOGO).length, 2, 'the wordmark is the product\'s logo, once');
-  const drawn = landing.replace(LOGO, '').replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/g, '');
+  const drawn = landing.replace(LOGO, '').replace(VISTA, '').replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/g, '');
   assert.doesNotMatch(drawn, /<img\s|<canvas|<video|<picture|url\(/i, 'beyond the logo, the landing page draws nothing but CSS');
   assert.doesNotMatch(drawn, /\.(png|jpe?g|gif|webp|svg|bmp)\b/i, 'and references no other image file');
   assert.equal(execFileSync('git', ['ls-files', 'public/brand'], { cwd: root, encoding: 'utf8' }).trim(), '', 'public/brand/ holds no second copy of the logo (BR3, AUDIT BR5)');
   assert.equal(execFileSync('git', ['ls-files', 'public/site'], { cwd: root, encoding: 'utf8' }).trim(), '',
     'public/site/ is empty - the retired pictures may not quietly return without re-earning their doctrine rows');
   assert.ok(!existsSync(join(root, 'tools/siteShots.mjs')), 'the shots tool went with its pictures');
-  assert.doesNotMatch(landing.replace(LOGO, ''), /\/src\//, 'the landing page reaches into no game code - only the logo\'s file, which is no code');
+  assert.doesNotMatch(landing.replace(LOGO, '').replace(VISTA, ''), /\/src\//, 'the landing page reaches into no game code - only the logo\'s file and the vista');
+  // THE VISTA REACHES NO GAME MODULE: every file its module and its worker import, walked, is the vista's own, the
+  // pixel ground it falls back to, or the one compile seam every pass shares - nothing that reads the player's data.
+  const REACH = new Set(['src/render/glProgram.js', 'src/ui/pixelGround.js']);
+  const seen = new Set();
+  const walk = (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const src = read(file);
+    const specs = [...src.matchAll(/^import [^'"]*['"]([^'"]+)['"]/gm), ...src.matchAll(/new URL\('([^']+)', import\.meta\.url\)/g)].map((m) => m[1]);
+    for (const spec of specs) walk(join(dirname(file), spec).replace(/\\/g, '/'));
+  };
+  walk('src/ui/vista/siteVista.js');
+  assert.ok(seen.has('src/ui/vista/vistaWorker.js') && seen.has('src/ui/vista/vistaShader.js'), `the walk reached the worker and the shader: ${[...seen].join(', ')}`);
+  assert.deepEqual([...seen].filter((f) => !f.startsWith('src/ui/vista/') && !REACH.has(f)), [], 'the vista imports nothing of the game beyond these');
   assert.doesNotMatch(landing, /\.(BSA|IMG|CIF|COL|RSC|VID|DAT|PAK|SND|XMI|HMI)\b/, 'no ARENA2 file is named');
   // The door: one Play in the gate, one in the phone bar, both to ./play/.
   // U63: the door has ONE Play - the pixel face's one box, the About

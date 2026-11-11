@@ -108,8 +108,8 @@
   {
     "name": "QT-LIVE1-rebuild-leaks-the-interval",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "  if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }\n  if (questTimer) { clearInterval(questTimer); questTimer = null; }\n  stopTimers();",
-    "new": "  if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }\n  stopTimers();",
+    "old": "  vista?.pause(true);   // the tree it stood in goes; a branch below that draws it wakes it\n  if (questTimer) { clearInterval(questTimer); questTimer = null; }\n  stopTimers();",
+    "new": "  vista?.pause(true);   // the tree it stood in goes; a branch below that draws it wakes it\n  stopTimers();",
     "tests": [
       "test/ui/enhanced/qtlive1.test.js"
     ]

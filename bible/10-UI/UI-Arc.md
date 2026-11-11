@@ -37,7 +37,8 @@ character wizard (`src/ui/enhanced/enhancedChargen.js`), the character sheet, th
 spellbook and the level-up (the Ascension, `src/ui/enhanced/enhancedLevelUp.js`) are DOM windows. One kit dresses
 them: `src/ui/enhanced/enhancedFrame.js` `FRAME_ROLES` names every surface's role (window, panel, tile, chip, button,
 warn, rail and so on), and a theme or dress paints roles, not windows. Themes (`PLUS_THEMES`): Slate (default), Stone,
-Iron, Ember, Forest, Night. The front door stands on the pixel night ground (`src/ui/pixelGround.js`). Long lists
+Iron, Ember, Forest, Night. The front door's sections, the wizard and the Ascension stand on the vista, a living night
+drawn by its own shader (`10-UI/Vista.md`). Long lists
 draw only the rows on screen (`src/ui/virtualRows.js`). The pause face carries the hourglass (shared timers, in
 groups, `src/ui/enhanced/enhancedTimers.js`), the mailbox (developer messages and item grants, with private reports,
 `src/ui/enhanced/enhancedPost.js`) and the season laurel (`src/ui/enhanced/enhancedSeason.js`).

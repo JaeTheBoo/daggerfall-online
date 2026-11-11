@@ -14,13 +14,12 @@
   <meta property="og:type" content="website" />
   <!--
     THE DOOR IN FRONT OF THE DOOR (U60, restyled U63). The game lives at
-    ./play/. This page mounts none of it: no module, no canvas, no game
-    data. Its palette, its fonts and its NIGHT SKY are injected by
-    scripts/landingHtml.mjs from the game's own sources - the enhanced
-    skin's tokens, the skin's one fonts request, and pixelGround's ramp,
-    seed and star law rebuilt in CSS - so the page cannot drift from the
-    menu it opens onto. Every colour below is a var() or one of the
-    pixel face's own literals; test/ui/enhanced/landing.test.js holds it to that.
+    ./play/. This page runs none of it and reads no game data. Its palette,
+    its fonts and its CSS night are injected by scripts/landingHtml.mjs from
+    the game's own sources, so the page cannot drift from the menu it opens
+    onto. One module runs here: the game's own backdrop, the vista
+    (src/ui/vista/), drawn from nothing but noise. Every colour below is a
+    var() or one of the pixel face's own literals; test/ui/enhanced/landing.test.js holds it to that.
   -->
   <style>
     * { box-sizing: border-box; }
@@ -44,6 +43,12 @@
     /* THE NIGHT is the page itself: one fixed layer behind everything,
        so the sky does not scroll away from the words standing on it. */
     .night { position: fixed; inset: 0; z-index: -1; }
+    /* The vista stands in the night once its first frame is up, and the CSS stars step aside for it. The hush keeps
+       the door's words clear of the sky; the veil dims the sky as the reader goes down into the windows. */
+    .night .hush, .night .veil { position: absolute; inset: 0; pointer-events: none; }
+    .night .hush { background: radial-gradient(58% 42% at 50% 52%, rgba(10,12,17,0.55) 0%, transparent 100%); }
+    .night .veil { background: #0a0c11; opacity: 0; }
+    .night.live::before, .night.live::after { opacity: 0; transition: opacity 700ms ease-out; }
 
     a { color: #d8cfae; text-decoration: none; border-bottom: 2px solid #7d7460; }
     a:hover, a:focus-visible { outline: none; color: rgb(243,239,44); border-color: var(--brass); text-shadow: 2px 2px 0 rgb(93,77,12); }
@@ -220,6 +225,8 @@
       .step { grid-template-columns: 44px 1fr; gap: 0 14px; padding: 14px 14px 4px; }
       .step::before { width: 44px; height: 44px; font-size: 28px; }
       .door { padding-bottom: 140px; }
+      /* the words run over the castle on a narrow screen: the hush reaches the whole column of them */
+      .night .hush { background: radial-gradient(96% 40% at 50% 50%, rgba(10,12,17,0.72) 0%, rgba(10,12,17,0.45) 55%, transparent 100%); }
       /* The asks keep ONE row on a phone, where two plaques in full words
          would wrap onto the wordmark: the mark and the platform's name,
          the "Support on" set down (the row is labelled Support). */
@@ -235,7 +242,7 @@
   </style>
 </head>
 <body>
-  <div class="night" aria-hidden="true"></div>
+  <div class="night" aria-hidden="true"><i class="hush"></i><i class="veil"></i></div>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="door">
@@ -374,5 +381,6 @@
       <a href="./privacy/">Privacy</a>
     </footer>
   </main>
+  <script type="module" src="./src/ui/vista/siteVista.js"></script>
 </body>
 </html>

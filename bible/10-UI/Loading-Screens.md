@@ -2,7 +2,7 @@
 
 Under the enhanced skin a loading screen covers the boot and every world move: fast travel, a teleport, Recall, a
 respawn, a save loaded in play, a dungeon's door. It names the place being loaded and the step, over one of the
-player's own screenshots or the menu's night sky. PrintScreen keeps shots in a gallery the player manages from the
+player's own screenshots or the menu's backdrop, the vista (`10-UI/Vista.md`). PrintScreen keeps shots in a gallery the player manages from the
 menu's **Screenshots** section. A "Preparing graphics" bar on the boot menus shows shader compiling.
 
 ## How it works
@@ -10,7 +10,9 @@ menu's **Screenshots** section. A "Preparing graphics" bar on the boot menus sho
 **The screen** (`src/ui/loadingScreen.js`) is a full-screen layer at `LOADING_Z` (19): over the world and the death
 screen, under the crash banner. HUD pieces that stand higher are hidden while it is seen. It shows the place, the
 current step, a bar that runs but claims no percentage, a tip, and a screenshot with where and when it was taken, or
-the pixel ground (`src/ui/pixelGround.js`) drawn once per window size.
+the vista. The vista draws in its own worker, so it keeps moving while the load holds the page's thread, and it rests
+while a screenshot covers it or the screen steps aside. Without WebGL2 the pixel ground (`src/ui/pixelGround.js`)
+stands in, drawn once per window size.
 
 **Holds.** A caller begins a hold and ends it; the screen stands while any hold is open, since one load can start
 inside another. `withLoading` ends a hold however its load ends.
@@ -50,7 +52,7 @@ ready at once; a browser without parallel shader compile shows no bar. It never 
 ## Rules
 
 - Loading screens are the enhanced skin's; shots can be used as loading screens and reached from the menu (Mac).
-- Features row `loading-screen` (pref `loadingScreen`): Your screenshots (default), Night sky, Off.
+- Features row `loading-screen` (pref `loadingScreen`): Your screenshots (default), Night sky (the vista), Off.
 - A tip names no key, since keys are rebindable.
 - A screenshot is ARENA2's pixels, so it stays in the player's browser: neither the gallery nor the pane reaches the
   network.

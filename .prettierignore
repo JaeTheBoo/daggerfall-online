@@ -2374,6 +2374,10 @@
 !/src/ui/videoPlayer.js
 !/src/ui/viewSettings.js
 !/src/ui/virtualRows.js
+!/src/ui/vista/
+/src/ui/vista/*
+!/src/ui/vista/*.js
+!/src/ui/vista/*.mjs
 !/src/ui/vulkanBackdrop.js
 !/src/ui/waitWindow.js
 !/src/ui/wardrobe/

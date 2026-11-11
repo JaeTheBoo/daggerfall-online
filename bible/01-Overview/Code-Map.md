@@ -22,7 +22,7 @@ change that adds a directory adds its row here.
 | `vendor/` | Daggerfall Unity mods' published files, kept as handed over, for reference and for the bakes. |
 | `locales/` | Translations: one folder per language, string tables in DFU's format (`locales/README.md`). |
 | `play/`, `privacy/`, `terms/` | Static pages served beside the game. |
-| `*.html` at the root | The game's entry (`index.html`) and the labs: one page per prototype or viewer, each registered in `vite.config.js`. |
+| `*.html` at the root | The website's front page (`index.html`, its backdrop the vista), the game's entry (`play/index.html`) and the labs: one page per prototype or viewer, each registered in `vite.config.js`. |
 
 ### The game client, `src/`
 
@@ -391,6 +391,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/town/` | A town on screen: its sheet, its quarters, its marks and the door to its map. |
 | `src/ui/travel/` | Travel's windows: the travel map, its options, paths and junctions, pace, the pop-up and the HUD. |
 | `src/ui/vendor/` | A vendor's page, tab and map mark - its windows. |
+| `src/ui/vista/` | The vista (`10-UI/Vista.md`): the backdrop's shader, layout and clock, its renderer, frame loop and worker, its element and the website's mount. |
 | `src/ui/wardrobe/` | The Wardrobe at a clothier's, armourer's or weaponsmith's counter: its window, its door and its preview (`04-Characters/Wardrobe.md`). |
 | `src/ui/wild/` | The open zone on screen: its map, ink and marks. |
 

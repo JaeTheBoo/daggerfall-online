@@ -59,7 +59,7 @@ import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
 import { repaintKeepingScroll } from '../domRepaint.js';
 // PX13: the wizard stands on the same living sky as every other
 // enhanced face - drawn by the one module, clocked by this mount.
-import { drawPixelGround } from '../pixelGround.js';
+import { createVista } from '../vista/vista.js';   // the living backdrop behind the walk
 import { localizedStrings } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { raceDisplayName } from '../../systems/talk/talkSession.js';   // L10N3d: RaceTemplate.Name, read in the player's language
 
@@ -1590,7 +1590,7 @@ function paint() {
 /** The rebuild itself. Wrapped rather than rewritten, so a tap on a
  *  stepper does not throw the skills list back to the top - see
  *  ui/domRepaint.js for why every repaint needs that. */
-let groundTimer = null;   // PX13: the wizard sky's 8fps clock - cleared by every repaint and by unmount
+let vista = null;   // the backdrop: one a mount, moved into every repaint, disposed by unmount
 
 // CHARGEN-REFLEX: a stage that needs a primary action the player can
 // always reach declares it here, and the action bar draws it beside
@@ -1602,25 +1602,11 @@ let stageSecondary = null;
 let nameOk = null;   // the name stage's own handle on the bar's button
 
 function paintInto() {
-  if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }
   host.innerHTML = '';
-  // PX13: the sky behind the walk - same drawPixelGround, same 8fps
-  // cadence, same reduced-motion opt-out as the menu's faces. Every
-  // repaint replaces the canvas, so every repaint re-owns the clock.
-  {
-    const ground = document.createElement('canvas');
-    ground.className = 'px-ground';
-    const vw = () => globalThis.innerWidth ?? 1280;
-    const vh = () => globalThis.innerHeight ?? 720;
-    drawPixelGround(ground, vw(), vh(), 0);
-    const still = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) {
-      const t0 = Date.now();
-      groundTimer = setInterval(() => drawPixelGround(ground, vw(), vh(), (Date.now() - t0) / 1000), 125);
-    }
-    const vig = el('div', 'px-vignette');
-    host.append(ground, vig);
-  }
+  // PX13: the menu's backdrop behind the walk. A repaint moves the same vista into the new tree, so a press on a
+  // stepper never costs a new worker or a new context.
+  vista ??= createVista();
+  host.append(vista.el, el('div', 'px-vignette'));
   const shell = el('div', 'shell wizard');
 
   const side = el('aside', 'side');
@@ -1888,9 +1874,9 @@ export function mountEnhancedChargen(hostEl, {
     unmount() {
       // EVERY LISTENER HAS AN OWNER. A window-level keydown outlives
       // the DOM it was mounted for, so a wizard torn down without this
-      // keeps eating keys for the whole session. The sky's clock has
-      // the same owner for the same reason (PX13).
-      if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }
+      // keeps eating keys for the whole session. The backdrop has the
+      // same owner for the same reason (PX13): its worker and its context.
+      vista?.dispose(); vista = null;
       if (keyHandler) globalThis.removeEventListener('keydown', keyHandler, { capture: true });
       if (lockHandler) document.removeEventListener('pointerlockchange', lockHandler);
       keyHandler = null;
