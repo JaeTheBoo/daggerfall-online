@@ -1,6 +1,6 @@
 // COME SAIL AWAY'S ASSETS, OURS: the twelve prefabs, their meshes, materials and animation built by
-// world/ships/ownBoats/ (no file of them in the tree), the pictures systems/comeSailAway/csaPictures.js paints and the
-// five clips csaSynth/csaClips.js makes. Each is the same to the byte every time it is made; each hull walks as Come
+// world/ships/ownBoats/ (no file of them in the tree), the pictures systems/comeSailAway/csaPictures.js paints, the
+// two loops csaSynth/csaClips.js makes and the oar's recorded stroke. Each is the same to the byte every time it is made; each hull walks as Come
 // Sail Away's runtime reads it - its lanterns, sails by their names and order, triggers, effects - and nothing of Come
 // Sail Away 2.1's author is left in the tree.
 
@@ -13,9 +13,9 @@ import { comeSailAwayModels, decodeMeshGeometry } from '../../../src/systems/com
 import { spawnBoat, Boat, AUDIO_CLIPS, TRIGGER_MODEL } from '../../../src/systems/comeSailAway/comeSailAwayBoat.js';
 import { windWidgetFrame, splashPicture, WIND_WIDGET_SIZE } from '../../../src/systems/comeSailAway/csaPictures.js';
 import { windWidgetFrameCount } from '../../../src/systems/comeSailAway/comeSailAway.js';
-import { csaClip, CSA_CLIP_FORMAT, CSA_CLIP_LEVEL, CSA_LAYERS, CSA_LAYER_FORMAT, CSA_LAYER_SHARE_DB, csaLayersOf, registerCsaClips } from '../../../src/systems/comeSailAway/csaSynth/csaClips.js';
+import { csaClip, csaClipInTurns, CSA_CLIP_FORMAT, CSA_CLIP_LEVEL, CSA_LAYERS, CSA_LAYER_FORMAT, CSA_LAYER_SHARE_DB, csaLayersOf, CSA_OARS, registerCsaClips } from '../../../src/systems/comeSailAway/csaSynth/csaClips.js';
+import { recordedClipOf } from '../../../src/audio/recordedClips.js';
 import { layeredLoop, layersPeriod } from '../../../src/audio/layeredLoop.js';
-import { loudnessOf } from '../../../src/audio/synth/dsp.js';
 import { CONTROLLERS } from '../../../src/world/ships/ownBoats/ownBoatAnimation.js';
 
 const files = ownBoatFiles();
@@ -124,10 +124,10 @@ test('OWN-WORK4: the pictures - the wind widget\'s arrow a frame a step, frame 0
   assert.ok(solid > 200 && solid < 52 * 41 * 0.8, `cut at a half, ragged (${solid})`);
 });
 
-test('OWN-WORK4: the five clips Start loads - each at its rate, the strokes as long as Come Sail Away\'s, each loop three layers that come round together only after hours; a loop at the mod\'s own loops\' -24 dBFS, a stroke near Daggerfall\'s large splash; never clipped, no DC, every layer seamless, the same every time, made a pass a task (mutants: a level moved, a layer\'s length sharing a factor, a layer dropped)', async () => {
+test('OWN-WORK4: the five clips Start loads - each at its rate; each loop three layers that come round together only after hours, at the mod\'s own loops\' -24 dBFS; the oar one soft, real stroke on the sweep, its catch and lift silent (mutants: a level moved, a layer\'s length sharing a factor, a layer dropped)', async () => {
   assert.deepEqual(Object.keys(CSA_CLIP_FORMAT), [...AUDIO_CLIPS]);
   assert.deepEqual(['Oars_In', 'Oars_Sweep', 'Oars_Out'].map((k) => [CSA_CLIP_FORMAT[k].rate, CSA_CLIP_FORMAT[k].samples]), [[22050, 131982], [22050, 122865], [22050, 134314]]);
-  assert.deepEqual(CSA_CLIP_LEVEL, { loopRmsDb: -24, strokeLoudness: -17 });
+  assert.deepEqual(CSA_CLIP_LEVEL, { loopRmsDb: -24, strokeLoudness: -30 });
   // THE LAYERS: a bed and two kinds of event, each a whole number of seconds, no two sharing a factor
   const seconds = (n) => { const f = CSA_CLIP_FORMAT[n] ?? CSA_LAYER_FORMAT[n]; return f.samples / f.rate; };
   assert.deepEqual(Object.fromEntries(Object.entries(CSA_LAYERS).map(([k, v]) => [k, v.map(seconds)])), { SmallShipAmbience: [29, 41, 37], ShipExteriorAmbience2: [31, 43, 47] });
@@ -150,20 +150,22 @@ test('OWN-WORK4: the five clips Start loads - each at its rate, the strokes as l
     assert.ok(Math.abs(10 * Math.log10(power) - CSA_CLIP_LEVEL.loopRmsDb) < 0.1, `${loop}: the layers together at -24 dBFS`);
   }
   assert.ok(bytes < (32000 + 44100) * 60 * 4, `${(bytes / 2 ** 20).toFixed(1)} MB: less than one minute's loop each`);
-  for (const name of ['Oars_In', 'Oars_Sweep', 'Oars_Out']) {
-    const c = csaClip(name);
-    assert.equal(c.rate, CSA_CLIP_FORMAT[name].rate);
-    assert.equal(c.samples.length, CSA_CLIP_FORMAT[name].samples);
-    let peak = 0, mean = 0;
-    for (const v of c.samples) { peak = Math.max(peak, Math.abs(v)); mean += v; }
-    assert.ok(peak < 0.5 && Math.abs(mean / c.samples.length) < 1e-3, `${name}: peak ${peak}, no DC`);
-    assert.ok(Math.abs(loudnessOf(c.samples, c.rate) - CSA_CLIP_LEVEL.strokeLoudness) < 0.01, name);
-    assert.equal(csaClip(name), c, 'made once');
+  // THE OAR: one soft, real stroke on the sweep (audio/recordedClips.js); the catch and the lift a moment of silence
+  assert.deepEqual({ ...CSA_OARS }, { Oars_In: null, Oars_Sweep: 'Oars_Sweep', Oars_Out: null });
+  assert.equal(recordedClipOf('csa', 'Oars_Sweep').rate, CSA_CLIP_FORMAT.Oars_Sweep.rate);
+  for (const name of ['Oars_In', 'Oars_Out']) {
+    const c = await csaClipInTurns(name);
+    assert.deepEqual([c.rate, c.samples.length, c.samples.every((v) => v === 0)], [22050, 1103, true], `${name}: silent`);
+    assert.equal(await csaClipInTurns(name), c, 'had once');
+    assert.equal(csaClip(name), null, 'an oar is had in turns');
   }
+  assert.equal(await csaClipInTurns('Oars_Sweep'), null, 'node decodes no recording');
+  const loops = AUDIO_CLIPS.filter((n) => !(n in CSA_OARS));
   const taken = [];
-  await registerCsaClips((name, clip) => taken.push([name, clip === csaClip(name)]), AUDIO_CLIPS);
-  assert.deepEqual(taken, AUDIO_CLIPS.flatMap((n) => csaLayersOf(n)).map((n) => [n, true]), 'each loop with its layers, registered once made, in order');
+  await registerCsaClips((name, clip) => taken.push([name, clip === csaClip(name)]), loops);
+  assert.deepEqual(taken, loops.flatMap((n) => csaLayersOf(n)).map((n) => [n, true]), 'each loop with its layers, registered once made, in order');
   await assert.rejects(registerCsaClips(() => false, AUDIO_CLIPS), /refused/);
+  await assert.rejects(registerCsaClips(() => true, ['Oars_Sweep']), /refused/, 'a stroke not had yet: refused, asked again');
   // the loops' frame plays a loop as its layers
   assert.match(readFileSync(new URL('../../../src/scenes/csaAudio.js', import.meta.url), 'utf8'), /ch\.handle \?\?= layeredLoop\(csaLayersOf\(src\.clip\)\.map\(csaClipKey\), \(key\) =>\n\s*audio\.loop3d\(key, pos, 0, \{/);
 });

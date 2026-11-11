@@ -1,0 +1,1486 @@
+{
+ "clips": {
+  "ba/AmbientRaining": {
+   "file": "clips/ba/AmbientRaining.wav",
+   "rate": 22050,
+   "samples": 651489,
+   "sources": [
+    "rain2"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_000": {
+   "file": "clips/ba/sfx_footstep_armor_light_000.mp3",
+   "rate": 44100,
+   "samples": 16921,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg",
+    "rpgpack"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_001": {
+   "file": "clips/ba/sfx_footstep_armor_light_001.mp3",
+   "rate": 44100,
+   "samples": 8269,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_002": {
+   "file": "clips/ba/sfx_footstep_armor_light_002.mp3",
+   "rate": 44100,
+   "samples": 16921,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg",
+    "rpgpack"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_003": {
+   "file": "clips/ba/sfx_footstep_armor_light_003.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_004": {
+   "file": "clips/ba/sfx_footstep_armor_light_004.mp3",
+   "rate": 44100,
+   "samples": 16921,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg",
+    "rpgpack"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_005": {
+   "file": "clips/ba/sfx_footstep_armor_light_005.mp3",
+   "rate": 44100,
+   "samples": 11815,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_006": {
+   "file": "clips/ba/sfx_footstep_armor_light_006.mp3",
+   "rate": 44100,
+   "samples": 16921,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg",
+    "rpgpack"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_007": {
+   "file": "clips/ba/sfx_footstep_armor_light_007.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_008": {
+   "file": "clips/ba/sfx_footstep_armor_light_008.mp3",
+   "rate": 44100,
+   "samples": 16921,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg",
+    "rpgpack"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_009": {
+   "file": "clips/ba/sfx_footstep_armor_light_009.mp3",
+   "rate": 44100,
+   "samples": 8141,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "ba/sfx_footstep_armor_light_010": {
+   "file": "clips/ba/sfx_footstep_armor_light_010.mp3",
+   "rate": 44100,
+   "samples": 24269,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg",
+    "rpgpack"
+   ]
+  },
+  "ba/sfx_footstep_crunchy-grass_000": {
+   "file": "clips/ba/sfx_footstep_crunchy-grass_000.mp3",
+   "rate": 44100,
+   "samples": 17255,
+   "sources": [
+    "kddsteps",
+    "fantozzigrass"
+   ]
+  },
+  "ba/sfx_footstep_crunchy-grass_001": {
+   "file": "clips/ba/sfx_footstep_crunchy-grass_001.mp3",
+   "rate": 44100,
+   "samples": 20916,
+   "sources": [
+    "kddsteps",
+    "fantozzigrass"
+   ]
+  },
+  "ba/sfx_footstep_crunchy-grass_002": {
+   "file": "clips/ba/sfx_footstep_crunchy-grass_002.mp3",
+   "rate": 44100,
+   "samples": 14332,
+   "sources": [
+    "kddsteps",
+    "fantozzigrass"
+   ]
+  },
+  "ba/sfx_footstep_crunchy-grass_003": {
+   "file": "clips/ba/sfx_footstep_crunchy-grass_003.mp3",
+   "rate": 44100,
+   "samples": 16537,
+   "sources": [
+    "kddsteps",
+    "fantozzigrass"
+   ]
+  },
+  "ba/sfx_footstep_stone_000": {
+   "file": "clips/ba/sfx_footstep_stone_000.mp3",
+   "rate": 44100,
+   "samples": 17840,
+   "sources": [
+    "owlish"
+   ]
+  },
+  "ba/sfx_footstep_stone_001": {
+   "file": "clips/ba/sfx_footstep_stone_001.mp3",
+   "rate": 44100,
+   "samples": 14794,
+   "sources": [
+    "owlish"
+   ]
+  },
+  "ba/sfx_footstep_stone_002": {
+   "file": "clips/ba/sfx_footstep_stone_002.mp3",
+   "rate": 44100,
+   "samples": 20868,
+   "sources": [
+    "owlish"
+   ]
+  },
+  "ba/sfx_footstep_stone_003": {
+   "file": "clips/ba/sfx_footstep_stone_003.mp3",
+   "rate": 44100,
+   "samples": 18373,
+   "sources": [
+    "owlish"
+   ]
+  },
+  "ba/sfx_footstep_water_000": {
+   "file": "clips/ba/sfx_footstep_water_000.mp3",
+   "rate": 22050,
+   "samples": 5660,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "ba/sfx_footstep_water_002": {
+   "file": "clips/ba/sfx_footstep_water_002.mp3",
+   "rate": 22050,
+   "samples": 8150,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "ba/sfx_footstep_water_003": {
+   "file": "clips/ba/sfx_footstep_water_003.mp3",
+   "rate": 22050,
+   "samples": 7750,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "ba/sfx_footstep_water_004": {
+   "file": "clips/ba/sfx_footstep_water_004.mp3",
+   "rate": 22050,
+   "samples": 8820,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "ba/sfx_footstep_water_005": {
+   "file": "clips/ba/sfx_footstep_water_005.mp3",
+   "rate": 22050,
+   "samples": 8820,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "ba/sfx_footstep_wood_000": {
+   "file": "clips/ba/sfx_footstep_wood_000.mp3",
+   "rate": 44100,
+   "samples": 9636,
+   "sources": [
+    "cc0sfx100b"
+   ]
+  },
+  "ba/sfx_footstep_wood_001": {
+   "file": "clips/ba/sfx_footstep_wood_001.mp3",
+   "rate": 44100,
+   "samples": 9729,
+   "sources": [
+    "cc0sfx100b"
+   ]
+  },
+  "ba/sfx_footstep_wood_002": {
+   "file": "clips/ba/sfx_footstep_wood_002.mp3",
+   "rate": 44100,
+   "samples": 5754,
+   "sources": [
+    "cc0sfx100b"
+   ]
+  },
+  "ba/sfx_footstep_wood_003": {
+   "file": "clips/ba/sfx_footstep_wood_003.mp3",
+   "rate": 44100,
+   "samples": 10605,
+   "sources": [
+    "cc0sfx100b"
+   ]
+  },
+  "csa/Oars_Sweep": {
+   "file": "clips/csa/Oars_Sweep.mp3",
+   "rate": 22050,
+   "samples": 57330,
+   "sources": [
+    "rowmeare"
+   ]
+  },
+  "if/Chainmail_Footstep_1": {
+   "file": "clips/if/Chainmail_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 16921,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Footstep_2": {
+   "file": "clips/if/Chainmail_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 19520,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Footstep_3": {
+   "file": "clips/if/Chainmail_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 18001,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Footstep_4": {
+   "file": "clips/if/Chainmail_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 20765,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Footstep_5": {
+   "file": "clips/if/Chainmail_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 15963,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Footstep_6": {
+   "file": "clips/if/Chainmail_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 18415,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Hard_Landing_1": {
+   "file": "clips/if/Chainmail_Hard_Landing_1.mp3",
+   "rate": 44100,
+   "samples": 18493,
+   "sources": [
+    "apparel",
+    "towel",
+    "rpg80"
+   ]
+  },
+  "if/Chainmail_Hard_Landing_2": {
+   "file": "clips/if/Chainmail_Hard_Landing_2.mp3",
+   "rate": 44100,
+   "samples": 20794,
+   "sources": [
+    "apparel",
+    "towel",
+    "rpg80"
+   ]
+  },
+  "if/Chainmail_Swaying_1": {
+   "file": "clips/if/Chainmail_Swaying_1.mp3",
+   "rate": 44100,
+   "samples": 16921,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Swaying_2": {
+   "file": "clips/if/Chainmail_Swaying_2.mp3",
+   "rate": 44100,
+   "samples": 19520,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Swaying_3": {
+   "file": "clips/if/Chainmail_Swaying_3.mp3",
+   "rate": 44100,
+   "samples": 18001,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Chainmail_Swaying_4": {
+   "file": "clips/if/Chainmail_Swaying_4.mp3",
+   "rate": 44100,
+   "samples": 20765,
+   "sources": [
+    "rpgpack"
+   ]
+  },
+  "if/Deep_Water_Footstep_1": {
+   "file": "clips/if/Deep_Water_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 24478,
+   "sources": [
+    "splash40"
+   ]
+  },
+  "if/Deep_Water_Footstep_2": {
+   "file": "clips/if/Deep_Water_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 31966,
+   "sources": [
+    "splash40"
+   ]
+  },
+  "if/Deep_Water_Footstep_3": {
+   "file": "clips/if/Deep_Water_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 49146,
+   "sources": [
+    "splash40"
+   ]
+  },
+  "if/Deep_Water_Footstep_4": {
+   "file": "clips/if/Deep_Water_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 9618,
+   "sources": [
+    "splash40"
+   ]
+  },
+  "if/Deep_Water_Footstep_5": {
+   "file": "clips/if/Deep_Water_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 48329,
+   "sources": [
+    "splash40"
+   ]
+  },
+  "if/Deep_Water_Footstep_6": {
+   "file": "clips/if/Deep_Water_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 29604,
+   "sources": [
+    "splash40"
+   ]
+  },
+  "if/Grass_Footstep_1": {
+   "file": "clips/if/Grass_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 15646,
+   "sources": [
+    "fantozzigrass"
+   ]
+  },
+  "if/Grass_Footstep_2": {
+   "file": "clips/if/Grass_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 14332,
+   "sources": [
+    "fantozzigrass"
+   ]
+  },
+  "if/Grass_Footstep_3": {
+   "file": "clips/if/Grass_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 16537,
+   "sources": [
+    "fantozzigrass"
+   ]
+  },
+  "if/Grass_Footstep_4": {
+   "file": "clips/if/Grass_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 14293,
+   "sources": [
+    "fantozzigrass"
+   ]
+  },
+  "if/Grass_Footstep_5": {
+   "file": "clips/if/Grass_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 12475,
+   "sources": [
+    "fantozzigrass"
+   ]
+  },
+  "if/Grass_Footstep_6": {
+   "file": "clips/if/Grass_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 8549,
+   "sources": [
+    "fantozzigrass"
+   ]
+  },
+  "if/Gravel_Footstep_1": {
+   "file": "clips/if/Gravel_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 30296,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Gravel_Footstep_2": {
+   "file": "clips/if/Gravel_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 27074,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Gravel_Footstep_3": {
+   "file": "clips/if/Gravel_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 26911,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Gravel_Footstep_4": {
+   "file": "clips/if/Gravel_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 28421,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Gravel_Footstep_5": {
+   "file": "clips/if/Gravel_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 27670,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Gravel_Footstep_6": {
+   "file": "clips/if/Gravel_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 24421,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Leather_Footstep_1": {
+   "file": "clips/if/Leather_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Leather_Footstep_2": {
+   "file": "clips/if/Leather_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 8269,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Leather_Footstep_3": {
+   "file": "clips/if/Leather_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Leather_Footstep_4": {
+   "file": "clips/if/Leather_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Leather_Footstep_5": {
+   "file": "clips/if/Leather_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 9678,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Leather_Footstep_6": {
+   "file": "clips/if/Leather_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 11815,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Leather_Hard_Landing_1": {
+   "file": "clips/if/Leather_Hard_Landing_1.mp3",
+   "rate": 44100,
+   "samples": 12605,
+   "sources": [
+    "apparel",
+    "towel",
+    "leatherarmor"
+   ]
+  },
+  "if/Leather_Hard_Landing_2": {
+   "file": "clips/if/Leather_Hard_Landing_2.mp3",
+   "rate": 44100,
+   "samples": 20794,
+   "sources": [
+    "apparel",
+    "towel",
+    "leatherarmor"
+   ]
+  },
+  "if/Leather_Swaying_1": {
+   "file": "clips/if/Leather_Swaying_1.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor"
+   ]
+  },
+  "if/Leather_Swaying_2": {
+   "file": "clips/if/Leather_Swaying_2.mp3",
+   "rate": 44100,
+   "samples": 8269,
+   "sources": [
+    "leatherarmor"
+   ]
+  },
+  "if/Leather_Swaying_3": {
+   "file": "clips/if/Leather_Swaying_3.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor"
+   ]
+  },
+  "if/Leather_Swaying_4": {
+   "file": "clips/if/Leather_Swaying_4.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor"
+   ]
+  },
+  "if/Mud_Footstep_1": {
+   "file": "clips/if/Mud_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 18730,
+   "sources": [
+    "mud25"
+   ]
+  },
+  "if/Mud_Footstep_2": {
+   "file": "clips/if/Mud_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 15102,
+   "sources": [
+    "mud25"
+   ]
+  },
+  "if/Mud_Footstep_3": {
+   "file": "clips/if/Mud_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 10229,
+   "sources": [
+    "mud25"
+   ]
+  },
+  "if/Mud_Footstep_4": {
+   "file": "clips/if/Mud_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 19742,
+   "sources": [
+    "mud25"
+   ]
+  },
+  "if/Mud_Footstep_5": {
+   "file": "clips/if/Mud_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 11840,
+   "sources": [
+    "mud25"
+   ]
+  },
+  "if/Mud_Footstep_6": {
+   "file": "clips/if/Mud_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 12108,
+   "sources": [
+    "mud25"
+   ]
+  },
+  "if/Path_Footstep_1": {
+   "file": "clips/if/Path_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 8738,
+   "sources": [
+    "kenneyrpg"
+   ]
+  },
+  "if/Path_Footstep_2": {
+   "file": "clips/if/Path_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 9830,
+   "sources": [
+    "kenneyrpg"
+   ]
+  },
+  "if/Path_Footstep_3": {
+   "file": "clips/if/Path_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 10032,
+   "sources": [
+    "kenneyrpg"
+   ]
+  },
+  "if/Path_Footstep_4": {
+   "file": "clips/if/Path_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 11179,
+   "sources": [
+    "kenneyrpg"
+   ]
+  },
+  "if/Path_Footstep_5": {
+   "file": "clips/if/Path_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 12084,
+   "sources": [
+    "kenneyrpg"
+   ]
+  },
+  "if/Path_Footstep_6": {
+   "file": "clips/if/Path_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 10619,
+   "sources": [
+    "kenneyrpg"
+   ]
+  },
+  "if/Plate_Footstep_1": {
+   "file": "clips/if/Plate_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 7360,
+   "sources": [
+    "metalsteps",
+    "falls75"
+   ]
+  },
+  "if/Plate_Footstep_2": {
+   "file": "clips/if/Plate_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 13343,
+   "sources": [
+    "metalsteps",
+    "falls75"
+   ]
+  },
+  "if/Plate_Footstep_3": {
+   "file": "clips/if/Plate_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 13968,
+   "sources": [
+    "metalsteps",
+    "falls75"
+   ]
+  },
+  "if/Plate_Footstep_4": {
+   "file": "clips/if/Plate_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 10512,
+   "sources": [
+    "metalsteps",
+    "falls75"
+   ]
+  },
+  "if/Plate_Footstep_5": {
+   "file": "clips/if/Plate_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 11484,
+   "sources": [
+    "metalsteps",
+    "falls75"
+   ]
+  },
+  "if/Plate_Footstep_6": {
+   "file": "clips/if/Plate_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 9251,
+   "sources": [
+    "metalsteps",
+    "falls75"
+   ]
+  },
+  "if/Plate_Hard_Landing_1": {
+   "file": "clips/if/Plate_Hard_Landing_1.mp3",
+   "rate": 44100,
+   "samples": 13255,
+   "sources": [
+    "apparel",
+    "towel",
+    "falls75"
+   ]
+  },
+  "if/Plate_Hard_Landing_2": {
+   "file": "clips/if/Plate_Hard_Landing_2.mp3",
+   "rate": 44100,
+   "samples": 20794,
+   "sources": [
+    "apparel",
+    "towel",
+    "falls75"
+   ]
+  },
+  "if/Plate_Swaying_1": {
+   "file": "clips/if/Plate_Swaying_1.mp3",
+   "rate": 44100,
+   "samples": 6831,
+   "sources": [
+    "falls75"
+   ]
+  },
+  "if/Plate_Swaying_2": {
+   "file": "clips/if/Plate_Swaying_2.mp3",
+   "rate": 44100,
+   "samples": 12814,
+   "sources": [
+    "falls75"
+   ]
+  },
+  "if/Plate_Swaying_3": {
+   "file": "clips/if/Plate_Swaying_3.mp3",
+   "rate": 44100,
+   "samples": 13439,
+   "sources": [
+    "falls75"
+   ]
+  },
+  "if/Plate_Swaying_4": {
+   "file": "clips/if/Plate_Swaying_4.mp3",
+   "rate": 44100,
+   "samples": 9983,
+   "sources": [
+    "falls75"
+   ]
+  },
+  "if/Sand_Footstep_1": {
+   "file": "clips/if/Sand_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 19516,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Sand_Footstep_2": {
+   "file": "clips/if/Sand_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 17828,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Sand_Footstep_3": {
+   "file": "clips/if/Sand_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 14094,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Sand_Footstep_4": {
+   "file": "clips/if/Sand_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 15002,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Sand_Footstep_5": {
+   "file": "clips/if/Sand_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 13209,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Sand_Footstep_6": {
+   "file": "clips/if/Sand_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 14529,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Shallow_Water_Footstep_1": {
+   "file": "clips/if/Shallow_Water_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 11321,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "if/Shallow_Water_Footstep_2": {
+   "file": "clips/if/Shallow_Water_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 16301,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "if/Shallow_Water_Footstep_3": {
+   "file": "clips/if/Shallow_Water_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 15499,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "if/Shallow_Water_Footstep_4": {
+   "file": "clips/if/Shallow_Water_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 17640,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "if/Shallow_Water_Footstep_5": {
+   "file": "clips/if/Shallow_Water_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 17640,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "if/Shallow_Water_Footstep_6": {
+   "file": "clips/if/Shallow_Water_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 17640,
+   "sources": [
+    "cc0sfx100b",
+    "splash40"
+   ]
+  },
+  "if/Snow_Footstep_1": {
+   "file": "clips/if/Snow_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 20881,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Snow_Footstep_2": {
+   "file": "clips/if/Snow_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 30594,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Snow_Footstep_3": {
+   "file": "clips/if/Snow_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 28645,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Snow_Footstep_4": {
+   "file": "clips/if/Snow_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 29849,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Snow_Footstep_5": {
+   "file": "clips/if/Snow_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 28266,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Snow_Footstep_6": {
+   "file": "clips/if/Snow_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 29349,
+   "sources": [
+    "snowgravel"
+   ]
+  },
+  "if/Tile_Footstep_1": {
+   "file": "clips/if/Tile_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 16445,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Tile_Footstep_2": {
+   "file": "clips/if/Tile_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 15729,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Tile_Footstep_3": {
+   "file": "clips/if/Tile_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 14584,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Tile_Footstep_4": {
+   "file": "clips/if/Tile_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 14116,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Tile_Footstep_5": {
+   "file": "clips/if/Tile_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 14594,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Tile_Footstep_6": {
+   "file": "clips/if/Tile_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 15085,
+   "sources": [
+    "fantozzi"
+   ]
+  },
+  "if/Unarmored_Footstep_1": {
+   "file": "clips/if/Unarmored_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Unarmored_Footstep_2": {
+   "file": "clips/if/Unarmored_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Unarmored_Footstep_3": {
+   "file": "clips/if/Unarmored_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 11025,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Unarmored_Footstep_4": {
+   "file": "clips/if/Unarmored_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 8141,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Unarmored_Footstep_5": {
+   "file": "clips/if/Unarmored_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 24269,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Unarmored_Footstep_6": {
+   "file": "clips/if/Unarmored_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 15336,
+   "sources": [
+    "leatherarmor",
+    "kenneyrpg"
+   ]
+  },
+  "if/Unarmored_Hard_Landing_1": {
+   "file": "clips/if/Unarmored_Hard_Landing_1.mp3",
+   "rate": 44100,
+   "samples": 12605,
+   "sources": [
+    "apparel",
+    "towel"
+   ]
+  },
+  "if/Unarmored_Hard_Landing_2": {
+   "file": "clips/if/Unarmored_Hard_Landing_2.mp3",
+   "rate": 44100,
+   "samples": 20794,
+   "sources": [
+    "apparel",
+    "towel"
+   ]
+  },
+  "if/Water_Landing_1": {
+   "file": "clips/if/Water_Landing_1.mp3",
+   "rate": 44100,
+   "samples": 22275,
+   "sources": [
+    "splash40",
+    "apparel"
+   ]
+  },
+  "if/Wood_Footstep_1": {
+   "file": "clips/if/Wood_Footstep_1.mp3",
+   "rate": 44100,
+   "samples": 10546,
+   "sources": [
+    "kddsteps",
+    "cc0sfx100b"
+   ]
+  },
+  "if/Wood_Footstep_2": {
+   "file": "clips/if/Wood_Footstep_2.mp3",
+   "rate": 44100,
+   "samples": 10390,
+   "sources": [
+    "kddsteps",
+    "cc0sfx100b"
+   ]
+  },
+  "if/Wood_Footstep_3": {
+   "file": "clips/if/Wood_Footstep_3.mp3",
+   "rate": 44100,
+   "samples": 14020,
+   "sources": [
+    "kddsteps",
+    "cc0sfx100b"
+   ]
+  },
+  "if/Wood_Footstep_4": {
+   "file": "clips/if/Wood_Footstep_4.mp3",
+   "rate": 44100,
+   "samples": 9636,
+   "sources": [
+    "kddsteps",
+    "cc0sfx100b"
+   ]
+  },
+  "if/Wood_Footstep_5": {
+   "file": "clips/if/Wood_Footstep_5.mp3",
+   "rate": 44100,
+   "samples": 9729,
+   "sources": [
+    "kddsteps",
+    "cc0sfx100b"
+   ]
+  },
+  "if/Wood_Footstep_6": {
+   "file": "clips/if/Wood_Footstep_6.mp3",
+   "rate": 44100,
+   "samples": 5754,
+   "sources": [
+    "kddsteps",
+    "cc0sfx100b"
+   ]
+  },
+  "wind/leaf_ruffle_01": {
+   "file": "clips/wind/leaf_ruffle_01.mp3",
+   "rate": 22050,
+   "samples": 30870,
+   "sources": [
+    "rustle"
+   ]
+  },
+  "wind/leaf_ruffle_02": {
+   "file": "clips/wind/leaf_ruffle_02.mp3",
+   "rate": 22050,
+   "samples": 37485,
+   "sources": [
+    "rustle"
+   ]
+  },
+  "wind/leaf_ruffle_03": {
+   "file": "clips/wind/leaf_ruffle_03.mp3",
+   "rate": 22050,
+   "samples": 44100,
+   "sources": [
+    "rustle"
+   ]
+  },
+  "wind/leaf_ruffle_04": {
+   "file": "clips/wind/leaf_ruffle_04.mp3",
+   "rate": 22050,
+   "samples": 35280,
+   "sources": [
+    "rustle"
+   ]
+  },
+  "wind/leaf_ruffle_05": {
+   "file": "clips/wind/leaf_ruffle_05.mp3",
+   "rate": 22050,
+   "samples": 48510,
+   "sources": [
+    "rustle"
+   ]
+  },
+  "wind/leaf_ruffle_06": {
+   "file": "clips/wind/leaf_ruffle_06.mp3",
+   "rate": 22050,
+   "samples": 41895,
+   "sources": [
+    "rustle"
+   ]
+  },
+  "wind/open_wind_01_ultrasoft": {
+   "file": "clips/wind/open_wind_01_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 633381,
+   "sources": [
+    "parkwind"
+   ]
+  },
+  "wind/open_wind_02_ultrasoft": {
+   "file": "clips/wind/open_wind_02_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 633381,
+   "sources": [
+    "parkwind"
+   ]
+  },
+  "wind/open_wind_03_ultrasoft": {
+   "file": "clips/wind/open_wind_03_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 633381,
+   "sources": [
+    "parkwind"
+   ]
+  },
+  "wind/whistling_wind_01_ultrasoft": {
+   "file": "clips/wind/whistling_wind_01_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 610986,
+   "sources": [
+    "parkwind",
+    "redwind"
+   ]
+  },
+  "wind/whistling_wind_02_ultrasoft": {
+   "file": "clips/wind/whistling_wind_02_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 610986,
+   "sources": [
+    "parkwind",
+    "redwind"
+   ]
+  },
+  "wind/whistling_wind_03_ultrasoft": {
+   "file": "clips/wind/whistling_wind_03_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 610986,
+   "sources": [
+    "parkwind",
+    "redwind"
+   ]
+  },
+  "wind/wind_blowing_01_ultrasoft": {
+   "file": "clips/wind/wind_blowing_01_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 793800,
+   "sources": [
+    "parkwind"
+   ]
+  },
+  "wind/wind_blowing_02_ultrasoft": {
+   "file": "clips/wind/wind_blowing_02_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 793800,
+   "sources": [
+    "parkwind"
+   ]
+  },
+  "wind/wind_blowing_03_ultrasoft": {
+   "file": "clips/wind/wind_blowing_03_ultrasoft.mp3",
+   "rate": 44100,
+   "samples": 793800,
+   "sources": [
+    "parkwind"
+   ]
+  },
+  "wind/wind_gust_01": {
+   "file": "clips/wind/wind_gust_01.mp3",
+   "rate": 22050,
+   "samples": 61740,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_02": {
+   "file": "clips/wind/wind_gust_02.mp3",
+   "rate": 22050,
+   "samples": 79380,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_03": {
+   "file": "clips/wind/wind_gust_03.mp3",
+   "rate": 22050,
+   "samples": 97020,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_04": {
+   "file": "clips/wind/wind_gust_04.mp3",
+   "rate": 22050,
+   "samples": 114660,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_05": {
+   "file": "clips/wind/wind_gust_05.mp3",
+   "rate": 22050,
+   "samples": 132300,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_06": {
+   "file": "clips/wind/wind_gust_06.mp3",
+   "rate": 22050,
+   "samples": 68355,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_07": {
+   "file": "clips/wind/wind_gust_07.mp3",
+   "rate": 22050,
+   "samples": 85995,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_08": {
+   "file": "clips/wind/wind_gust_08.mp3",
+   "rate": 22050,
+   "samples": 103635,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_09": {
+   "file": "clips/wind/wind_gust_09.mp3",
+   "rate": 22050,
+   "samples": 121275,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_10": {
+   "file": "clips/wind/wind_gust_10.mp3",
+   "rate": 22050,
+   "samples": 138915,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_11": {
+   "file": "clips/wind/wind_gust_11.mp3",
+   "rate": 22050,
+   "samples": 90405,
+   "sources": [
+    "goldwind"
+   ]
+  },
+  "wind/wind_gust_12": {
+   "file": "clips/wind/wind_gust_12.mp3",
+   "rate": 22050,
+   "samples": 127890,
+   "sources": [
+    "goldwind"
+   ]
+  }
+ },
+ "packs": {
+  "apparel": {
+   "licence": "CC0",
+   "name": "Fantasy Weapons and Apparel SFX Library",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  "cc0sfx100b": {
+   "licence": "CC0",
+   "name": "100 CC0 SFX #2",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  "falls75": {
+   "licence": "CC0",
+   "name": "75 CC0 breaking / falling / hit sfx",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  "fantozzi": {
+   "licence": "CC0",
+   "name": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "page": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"
+  },
+  "fantozzigrass": {
+   "licence": "CC0",
+   "name": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+   "page": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"
+  },
+  "goldwind": {
+   "licence": "CC0 1.0",
+   "name": "GOLD TAPE: 55 56 Weather Wind",
+   "page": "https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind"
+  },
+  "kddsteps": {
+   "licence": "CC0",
+   "name": "Different steps on wood, stone, leaves, gravel and mud",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  "kenneyrpg": {
+   "licence": "CC0",
+   "name": "50 RPG sound effects (Kenney)",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects"
+  },
+  "leatherarmor": {
+   "licence": "CC0 (or OGA-BY 3.0; taken as CC0)",
+   "name": "Footsteps Leather, Cloth, Armor",
+   "page": "https://opengameart.org/content/footsteps-leather-cloth-armor"
+  },
+  "metalsteps": {
+   "licence": "CC0",
+   "name": "Metal footsteps on concrete",
+   "page": "https://opengameart.org/content/metal-footsteps-on-concrete"
+  },
+  "mud25": {
+   "licence": "CC0",
+   "name": "25 CC0 mud sfx",
+   "page": "https://opengameart.org/content/25-cc0-mud-sfx"
+  },
+  "owlish": {
+   "licence": "CC0",
+   "name": "Owlish Media Sound Effects Pack",
+   "page": "https://opengameart.org/content/sound-effects-pack"
+  },
+  "parkwind": {
+   "licence": "CC0",
+   "name": "Park ambiences",
+   "page": "https://opengameart.org/content/park-ambiences"
+  },
+  "rain2": {
+   "licence": "CC0",
+   "name": "AMB Rain Loop 2",
+   "page": "https://opengameart.org/content/amb-rain-loop-2"
+  },
+  "redwind": {
+   "licence": "CC0 1.0",
+   "name": "Red Library: Nature Wind",
+   "page": "https://archive.org/details/Red_Library_Nature_Wind"
+  },
+  "rowmeare": {
+   "licence": "Public Domain Mark 1.0",
+   "name": "Rowing on the Meare, Thorpeness",
+   "page": "https://archive.org/details/aporee_66988_77511"
+  },
+  "rpg80": {
+   "licence": "CC0",
+   "name": "80 CC0 RPG SFX",
+   "page": "https://opengameart.org/content/80-cc0-rpg-sfx"
+  },
+  "rpgpack": {
+   "licence": "CC0",
+   "name": "RPG Sound Pack",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  "rustle": {
+   "licence": "CC0",
+   "name": "20 Rustles of dry leaves",
+   "page": "https://opengameart.org/content/20-rustles-dry-leaves"
+  },
+  "snowgravel": {
+   "licence": "CC0",
+   "name": "42 Snow and Gravel Footsteps",
+   "page": "https://opengameart.org/content/42-snow-and-gravel-footsteps"
+  },
+  "splash40": {
+   "licence": "CC0",
+   "name": "40 CC0 water / splash / slime SFX",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  "towel": {
+   "licence": "CC0",
+   "name": "12 wet towel hitting/falling/punching floor sounds",
+   "page": "https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds"
+  }
+ }
+}

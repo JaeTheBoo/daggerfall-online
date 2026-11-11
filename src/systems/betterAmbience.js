@@ -32,10 +32,10 @@
 // so a player who turns both on is told exactly what a DFU player is told.
 // Every other module is on, as the mod ships it.
 //
-// THE CLIPS ARE OURS. Each name TryImportAudioClips
-// asks for is a clip our synth makes (audio/synth/clips.js: the boards, the
-// flags, the light armour's clank, the dry grass, the wade and the rain
-// loop) at the mod's name, length and rate. The water list asks for six and
+// THE CLIPS ARE RECORDINGS. Each name TryImportAudioClips
+// asks for is a public-domain recording (audio/synth/clips.js: the boards, the
+// flags, the light armour, the dry grass, the wade and the rain
+// loop) at the mod's name and rate. The water list asks for six and
 // the mod carried five (there was never an sfx_footstep_water_001):
 // TryImportAudioClips skips the miss and the list plays five, verbatim - so
 // no clip is made for it here either.
@@ -56,8 +56,8 @@ import { stringHash, NetRandom as SystemRandom } from '../formats/netRuntime.js'
 import { perlinNoise } from '../world/perlin.js'; // Mathf.PerlinNoise's one home   // WeatherManager.IsSnowFreeClimate
 import { setRemoveHealthListener } from '../ui/damageFlash.js'; // the SendMessage("RemoveHealth", amount) edge
 import { playerEntity } from '../characters/playerEntity.js';
-import { betterAmbienceClipInTurn, BA_RAIN_LAYERS } from '../audio/synth/clips.js'; // The clips our synth makes
-import { layeredLoop } from '../audio/layeredLoop.js'; // OWN-WORK4 audit: the rain loop and its eaves, as one
+import { betterAmbienceClipInTurn, BA_RAIN_LAYERS } from '../audio/synth/clips.js'; // The recorded clips, at their levels
+import { layeredLoop } from '../audio/layeredLoop.js'; // the rain loop, as a bed in layers
 
 export const BETTER_AMBIENCE_VENDOR = 'better-ambience';
 export const BETTER_AMBIENCE_MOD = Object.freeze({
@@ -165,7 +165,7 @@ export function baClipNames() {
   return out;
 }
 export const MISSING_CLIPS = Object.freeze(['sfx_footstep_water_001']); // the mod's list asks for it, and it never was
-// Each clip ours, one a task; node has no AudioContext to hold one (registerSamples answers false), so it makes none
+// Each clip decoded once; node has no AudioContext to hold one (registerSamples answers false), so it decodes none
 const CAN_PLAY = typeof window !== 'undefined';
 export const makeAmbienceClip = (name) => (CAN_PLAY ? betterAmbienceClipInTurn(name) : null);
 export const baSoundKey = (name) => `ba:${name}`;
@@ -736,7 +736,7 @@ export function createBetterAmbience({
     return rainLevel() * match * (rainKind === 'interior' ? INDOOR_RAIN_GAIN : 1);
   }
 
-  /** The rain's layers this engine holds: the mod's loop, and its eaves when they were made. */
+  /** The rain's layers this engine holds: its loop, once it is decoded. */
   const rainLayers = () => BA_RAIN_LAYERS.filter((n) => present.has(n));
 
   function updateAmbientSoundSources() {

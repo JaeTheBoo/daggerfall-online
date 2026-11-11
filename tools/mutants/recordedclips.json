@@ -1,0 +1,173 @@
+[
+  {
+    "name": "RECORDED-onset-cut-into",
+    "file": "src/audio/recordedClips.js",
+    "old": "  return i < limit ? samples.subarray(Math.max(0, i - Math.round(rate / 1000))) : samples;",
+    "new": "  return i < limit ? samples.subarray(i) : samples;",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-lead-uncapped",
+    "file": "src/audio/recordedClips.js",
+    "old": "    limit = Math.min(samples.length, Math.round(maxSeconds * rate));",
+    "new": "    limit = samples.length;",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-floor-too-high",
+    "file": "src/audio/recordedClips.js",
+    "old": "  const floor = peak * 0.003,",
+    "new": "  const floor = peak * 0.3,",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-length-short-by-one",
+    "file": "src/audio/recordedClips.js",
+    "old": "  out.set(samples.subarray(0, Math.min(n, samples.length)));",
+    "new": "  out.set(samples.subarray(0, Math.min(n, samples.length - 1)));",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-retro-filter-dropped",
+    "file": "src/audio/recordedClips.js",
+    "old": "  filterAll(buf, RETRO.rate, [['lowpass', RETRO.lowpassHz, 0.707]]);",
+    "new": "  void filterAll;",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-retro-not-crushed",
+    "file": "src/audio/recordedClips.js",
+    "old": "  crush(buf, RETRO.bits);",
+    "new": "  void crush;",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-high-quality-retro",
+    "file": "src/audio/synth/clips.js",
+    "old": "    retro: quality === 'LQ',",
+    "new": "    retro: quality === 'HQ',",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-hurt-landing-misread",
+    "file": "src/audio/synth/clips.js",
+    "old": "  if (stem.endsWith('_Hard_Landing')) return n === 2 ? 'hurtLanding' : 'landing';",
+    "new": "  if (stem.endsWith('_Hard_Landing')) return n === 1 ? 'hurtLanding' : 'landing';",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-wade-and-swim-swapped",
+    "file": "src/audio/synth/clips.js",
+    "old": "  return stem === 'Deep_Water_Footstep' ? 'swim' : stem === 'Shallow_Water_Footstep' ? 'wade' : 'step';",
+    "new": "  return stem === 'Deep_Water_Footstep' ? 'wade' : stem === 'Shallow_Water_Footstep' ? 'swim' : 'step';",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-step-level-not-set",
+    "file": "src/audio/synth/clips.js",
+    "old": "  return { samples: Float32Array.from(loudnessTo(samples, clip.rate, recipe.loudness)), rate: clip.rate };",
+    "new": "  return { samples: Float32Array.from(samples), rate: clip.rate };",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-rain-trimmed-as-a-one-shot",
+    "file": "src/audio/synth/clips.js",
+    "old": "recordedClip('ba', name, { rate: recipe.rate, oneShot: !recipe.loop })",
+    "new": "recordedClip('ba', name, { rate: recipe.rate, oneShot: true })",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-gust-set-by-its-rms",
+    "file": "src/systems/windfall/windfallClips.js",
+    "old": "  if (family === 'gust') return level.gustPeak / peak;",
+    "new": "  if (family === 'gusts') return level.gustPeak / peak;",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-ruffle-set-by-its-rms",
+    "file": "src/systems/windfall/windfallClips.js",
+    "old": "  if (family === 'ruffle') return level.rufflePeak / peak;",
+    "new": "  if (family === 'ruffles') return level.rufflePeak / peak;",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-wind-length-unset",
+    "file": "src/systems/windfall/windfallClips.js",
+    "old": "  const samples = toLength(made.samples, Math.max(2, Math.floor(clip.samples)));",
+    "new": "  const samples = made.samples;",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-oar-catch-played",
+    "file": "src/systems/comeSailAway/csaSynth/csaClips.js",
+    "old": "export const CSA_OARS = Object.freeze({ Oars_In: null, Oars_Sweep: 'Oars_Sweep', Oars_Out: null });",
+    "new": "export const CSA_OARS = Object.freeze({ Oars_In: 'Oars_Sweep', Oars_Sweep: 'Oars_Sweep', Oars_Out: null });",
+    "tests": [
+      "test/systems/comeSailAway/csa_own_assets.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-oar-stroke-loud",
+    "file": "src/systems/comeSailAway/csaSynth/csaClips.js",
+    "old": "export const CSA_CLIP_LEVEL = Object.freeze({ loopRmsDb: -24, strokeLoudness: -30 });",
+    "new": "export const CSA_CLIP_LEVEL = Object.freeze({ loopRmsDb: -24, strokeLoudness: -17 });",
+    "tests": [
+      "test/systems/comeSailAway/csa_own_assets.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-a-name-with-no-clip",
+    "file": "vendor/cc0-sounds/clips.json",
+    "old": "\"if/Grass_Footstep_1\"",
+    "new": "\"if/Grass_Footstep_0\"",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-a-pack-under-other-terms",
+    "file": "vendor/cc0-sounds/clips.json",
+    "old": "\"licence\": \"Public Domain Mark 1.0\"",
+    "new": "\"licence\": \"CC BY 4.0\"",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  },
+  {
+    "name": "RECORDED-glob-hidden-from-vite",
+    "file": "src/audio/recordedClips.js",
+    "old": "    import.meta.glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })",
+    "new": "    /** @type {any} */ (import.meta).glob('../../vendor/cc0-sounds/clips/*/*.{mp3,wav}', { eager: true, query: '?url', import: 'default' })",
+    "tests": [
+      "test/audio/recordedclips.test.js"
+    ]
+  }
+]

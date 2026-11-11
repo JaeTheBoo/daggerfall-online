@@ -46,7 +46,7 @@ import { isRiding } from './transport.js';
 import { modSettingsOf, modSettingIfDeclared } from './modSettings.js'; // ModCompatibilityChecking reads Better Ambience's switch
 import { audio as defaultAudio } from './audio.js';
 import { SOUND } from './soundClips.js';
-import { immersiveFootstepsClipInTurn } from '../audio/synth/clips.js'; // The clips our synth makes
+import { immersiveFootstepsClipInTurn } from '../audio/synth/clips.js'; // The recorded clips, at their levels
 
 export const IMMERSIVE_FOOTSTEPS_VENDOR = 'immersive-footsteps';
 export const IMMERSIVE_FOOTSTEPS_MOD = Object.freeze({
@@ -122,9 +122,9 @@ export function clipTable(quality) {
 /** Every name LoadAudio asks for at one quality (the `success &=` chain). */
 export const clipNames = (quality) => Object.values(clipTable(quality)).flat();
 
-// THE CLIPS ARE OURS. Each name LoadAudio asks for is a clip our synth makes
-// (audio/synth/clips.js): the mod's name, length and rate, our own sound. One is made a task, so a set never stalls a
-// frame. Node has no AudioContext to hold one (the engine's registerSamples answers false there), so it makes none.
+// THE CLIPS ARE RECORDINGS. Each name LoadAudio asks for is a public-domain recording (audio/synth/clips.js): the
+// mod's name and rate, decoded once and set to its level. Node has no AudioContext to hold one (the engine's
+// registerSamples answers false there), so it decodes none.
 const CAN_PLAY = typeof window !== 'undefined';
 export const makeFootstepClip = (name) => (CAN_PLAY ? immersiveFootstepsClipInTurn(name) : null);
 export const soundKey = (name) => `if:${name}`; // the audio engine's registered-buffer key

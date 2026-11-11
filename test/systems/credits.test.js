@@ -118,6 +118,7 @@ const NOT_A_SWITCH = Object.freeze({
   'layered-armor': 'a look on the profile\'s Skin card', 'class-skins': 'a look on the profile\'s Skin card',
   'beautiful-villages': 'OWN-WORK3: our own town dress replaced it', 'beautiful-cities': 'OWN-WORK3: our own town dress replaced it',
   'vorbis-fsb-setups': 'two headers, gone with the clips',
+  'cc0-sounds': 'the sound mods\' recordings: each mod\'s own switch turns them',
   // The Arena of Daggerfall stands in the city in every game (: "the arena is not a switch, it is the city")
   'daggerfall-arena': 'the arena is the city',
 });

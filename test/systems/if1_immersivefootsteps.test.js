@@ -45,6 +45,7 @@ import { SOUND } from '../../src/systems/soundClips.js';
 import { equipTableOf } from '../../src/systems/equip.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 import { immersiveFootstepsRecipe, IF_CLIP_MS, IF_RATE } from '../../src/audio/synth/clips.js';
+import { recordedClipOf } from '../../src/audio/recordedClips.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rd = (p) => readFileSync(join(root, p), 'utf8');
@@ -115,7 +116,7 @@ test('IF1: the Mods pane entry is the shipped modsettings.json - every key, its 
   assert.equal(manifest.DFUnity_Version, IMMERSIVE_FOOTSTEPS_MOD.dfunity);
   assert.equal(m.title, 'Immersive Footsteps'); assert.ok(!('author' in m), 'no author named: the game carries no credits');
   assert.equal(manifest.clips, 210, 'the 210 clips the manifest names - each name now a clip of ours');
-  assert.equal(Object.values(IF_CLIP_MS).flat().length * 2, manifest.clips, 'OWN-WORK4: our synth answers every one, in both qualities');
+  assert.equal(Object.values(IF_CLIP_MS).flat().length * 2, manifest.clips, 'a recording answers every one, in both qualities');
   assert.equal(manifest.scripts.length, 2, 'the two scripts the manifest names, from the author\'s MIT repository');
   // PLAIN-TEXT: every line the mod wrote in Title Case with "|| Default = True", said plainly for a player (the two logging keys say they do nothing here) - their words, exactly
   const PLAIN = {
@@ -182,17 +183,16 @@ test('IF1: LoadAudio\'s 105 names per quality - Main is clips 1-3, Alt 4-6, four
     assert.equal(new Set(names).size, 105, 'no name twice');
     for (const name of names) {
       const r = immersiveFootstepsRecipe(name);
-      assert.ok(r, `${name} is a clip our synth makes`);
+      assert.ok(r, `${name} is a recording`);
       assert.equal(r.rate, q === SOUND_CLIP_QUALITY.High ? 44100 : 22050, `${name}: the quality's rate`);
       assert.equal(r.retro, q === SOUND_CLIP_QUALITY.Low, `${name}: Low is the retro quality`);
-      assert.ok(r.seconds > 0.15 && r.seconds < 1, `${name}: the mod's own length`);
+      assert.ok(recordedClipOf('if', r.recording), `${name}: its recording is cut`);
     }
   }
   assert.deepEqual(IF_RATE, { HQ: 44100, LQ: 22050 });
   assert.equal(immersiveFootstepsRecipe('HQ_Grass_Footstep_7'), null, 'a name LoadAudio never asks for is no clip');
-  assert.equal(immersiveFootstepsRecipe('HQ_Unarmored_Hard_Landing_2').heavy, true, '[1] is the fall that hurt (CheckToUseHardFallSounds)');
-  assert.equal(immersiveFootstepsRecipe('LQ_Unarmored_Hard_Landing_1').heavy, false);
-  assert.equal(immersiveFootstepsRecipe('HQ_Wood_Footstep_2').seed, immersiveFootstepsRecipe('LQ_Wood_Footstep_2').seed, 'one sound in two qualities');
+  assert.equal(immersiveFootstepsRecipe('HQ_Unarmored_Hard_Landing_2').recording, 'Unarmored_Hard_Landing_2', '[1] is the fall that hurt (CheckToUseHardFallSounds)');
+  assert.equal(immersiveFootstepsRecipe('HQ_Wood_Footstep_2').recording, immersiveFootstepsRecipe('LQ_Wood_Footstep_2').recording, 'one sound in two qualities');
   assert.equal(makeFootstepClip('HQ_Grass_Footstep_1'), null, 'node holds no AudioContext: the default maker makes nothing');
   assert.equal(soundKey('HQ_Grass_Footstep_1'), 'if:HQ_Grass_Footstep_1', 'the engine\'s registered-buffer key');
 });
