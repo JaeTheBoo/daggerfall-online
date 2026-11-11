@@ -161,7 +161,8 @@ test('EV6: the skies neither query CURRENT_PROGRAM nor restore - the hosts mark 
     assert.equal((s.match(/renderer\.markForeignPass\(\);/g) || []).length, want,
       `${host} marks its foreign seams (the sky, the rain, the sand, the wisps, the bolts${want === 6 ? ', and the grass' : ''})`);
   }
-  assert.equal((readFileSync('src/scenes/auraHost.js', 'utf8').match(/renderer\.markForeignPass\(\);/g) || []).length, 2, 'the auras\' and the armory\'s, each after its pass drew (ARMORY)');
+  // a third stands where the auras' pass is built to start a look first seen worn: it binds its own arrays
+  assert.equal((readFileSync('src/scenes/auraHost.js', 'utf8').match(/renderer\.markForeignPass\(\);/g) || []).length, 3, 'the auras\' and the armory\'s, each after its pass drew (ARMORY), and the auras\' where a look is started');
 });
 
 test('EV6: both exterior hosts sort their draw lists by mesh at build', () => {
