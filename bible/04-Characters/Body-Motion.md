@@ -26,6 +26,8 @@ default.
 - **The blows** (`src/characters/bodyMotion/melee.js`): the clip machine's three blow sections (wind-up, release,
   follow-through) drive a choreography clock (`blowU`, `U`), so the blade meets the target on the frame Daggerfall
   deals damage. The blow's strength scales the body's wind (`windFor`). `MELEE` holds each family's keys.
+- **The gestures** (`src/characters/bodyMotion/emotes.js`): a wave, a bow, a kneel, laid over the gait and the carry
+  by their own weight (`04-Characters/Emotes.md`).
 - **The solve** (`solveBody`, `src/characters/bodyMotion/bodySolve.js`): legs and arms reach their requests; ankles
   stay inside `ANKLE`.
 
@@ -56,7 +58,8 @@ character controller. Departures from them, with the switch on and a `base_anim`
 
 ## Code and tests
 
-- `src/characters/bodyMotion/` - `bodyMotion.js`, `bodyKit.js`, `gait.js`, `carry.js`, `melee.js`, `bodySolve.js`
+- `src/characters/bodyMotion/` - `bodyMotion.js`, `bodyKit.js`, `gait.js`, `carry.js`, `melee.js`, `bodySolve.js`,
+  `emotes.js`
 - `src/combat/fpArm.js` - the rig that hosts the layer
 - `test/characters/bodyMotion/` - gait, run, carry, steadiness, claims, audit
 - `test/fixtures/mw/retailRig.mjs` - the retail biped the poses are tuned on

@@ -42,6 +42,9 @@ The player turns it on and sizes it under Settings, Combat > With Morrowind data
   (`src/scenes/npcMarksHost.js`, `src/render/npcMarkPass.js`). The mark reads the click's own route
   (`staticNpcRouteIn`), so it never promises a door the click does not open. A quest mark wins over the others.
 
+- **Gestures.** A standing person greets the player as they come near and now and then does their work's gestures, by
+  who they are: a shopkeeper, an innkeeper, a guard, a priest, a quest giver (`04-Characters/Emotes.md`).
+
 ## Rules
 
 - Performance is not traded for bodies (Mac). The NPC lanes share one frame budget, `NPC_FRAME_TIERS`: 24 bodies and

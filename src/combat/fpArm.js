@@ -6263,6 +6263,13 @@ export function createFpArm() {
     /** MWNPC4: has this body died? */
     isDead: () => dead,
 
+    /** A gesture on the third-person body (characters/bodyMotion/emotes.js), played by its motion layer over the clips:
+     *  true, or false for a name the table does not know. */
+    emote: (name, opts) => motion.emote(name, opts),
+    stopEmote: () => motion.stopEmote(),
+    /** The gesture playing, or null. */
+    emoting: () => motion.emoting(),
+
     /** MW-D39: THE SPELL GOES. The key pair is THE SPELL'S RANGE, not a
      *  single "cast": character.cpp:1618-1636 sets mAttackType from the
      *  first effect's range - self / touch / target - and plays

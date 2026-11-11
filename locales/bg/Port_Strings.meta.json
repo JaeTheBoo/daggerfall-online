@@ -27609,6 +27609,196 @@
   "tr": "e8bb8e10260c",
   "by": "claude-in-session"
  },
+ "net.emote.akimbo": {
+  "en": "fb4d50172483",
+  "tr": "30b74e13185a",
+  "by": "claude-in-session"
+ },
+ "net.emote.akimbo.at": {
+  "en": "c7f7d0fcc42d",
+  "tr": "fd149e609c53",
+  "by": "claude-in-session"
+ },
+ "net.emote.attention": {
+  "en": "c196a9f921ee",
+  "tr": "f9027b9f36fe",
+  "by": "claude-in-session"
+ },
+ "net.emote.attention.at": {
+  "en": "3bdd5f04fade",
+  "tr": "2f05a0960631",
+  "by": "claude-in-session"
+ },
+ "net.emote.beckon": {
+  "en": "07a9c93e71b7",
+  "tr": "f36277f71a46",
+  "by": "claude-in-session"
+ },
+ "net.emote.beckon.at": {
+  "en": "d5440e34747c",
+  "tr": "83983c16eba9",
+  "by": "claude-in-session"
+ },
+ "net.emote.bless": {
+  "en": "e49dbfd6c814",
+  "tr": "c740a825cbbb",
+  "by": "claude-in-session"
+ },
+ "net.emote.bless.at": {
+  "en": "30c8466b1341",
+  "tr": "d95a071ab5e9",
+  "by": "claude-in-session"
+ },
+ "net.emote.challenge": {
+  "en": "c10bd8786908",
+  "tr": "1140c0a50edb",
+  "by": "claude-in-session"
+ },
+ "net.emote.challenge.at": {
+  "en": "d0631f286e29",
+  "tr": "f7b5ae2506f5",
+  "by": "claude-in-session"
+ },
+ "net.emote.crossarms": {
+  "en": "2ad3782eb076",
+  "tr": "33cea1baa1cc",
+  "by": "claude-in-session"
+ },
+ "net.emote.crossarms.at": {
+  "en": "c78e64d502e1",
+  "tr": "54d429de43bf",
+  "by": "claude-in-session"
+ },
+ "net.emote.inspect": {
+  "en": "3069a35a9533",
+  "tr": "de7f3517eee4",
+  "by": "claude-in-session"
+ },
+ "net.emote.inspect.at": {
+  "en": "f76cad687014",
+  "tr": "e488f01d9e0a",
+  "by": "claude-in-session"
+ },
+ "net.emote.lookaround": {
+  "en": "552574ab0c68",
+  "tr": "1b162dad0d80",
+  "by": "claude-in-session"
+ },
+ "net.emote.lookaround.at": {
+  "en": "d5e0576ed7df",
+  "tr": "75dcff4582fe",
+  "by": "claude-in-session"
+ },
+ "net.emote.present": {
+  "en": "2c94a6038b08",
+  "tr": "d1d93028ffd9",
+  "by": "claude-in-session"
+ },
+ "net.emote.present.at": {
+  "en": "6b6cc43c519d",
+  "tr": "755c7042bc92",
+  "by": "claude-in-session"
+ },
+ "net.emote.rubhands": {
+  "en": "78ecbac3da37",
+  "tr": "3ae81e46a073",
+  "by": "claude-in-session"
+ },
+ "net.emote.rubhands.at": {
+  "en": "96dad08ef71e",
+  "tr": "d1f7fe1996e2",
+  "by": "claude-in-session"
+ },
+ "net.emote.scoff": {
+  "en": "63885954bc5c",
+  "tr": "43f3e7c252df",
+  "by": "claude-in-session"
+ },
+ "net.emote.scoff.at": {
+  "en": "6837d019cc77",
+  "tr": "b212dffc299b",
+  "by": "claude-in-session"
+ },
+ "net.emote.scratch": {
+  "en": "bae063974fa8",
+  "tr": "65376a080e01",
+  "by": "claude-in-session"
+ },
+ "net.emote.scratch.at": {
+  "en": "0ce59373e691",
+  "tr": "22a470c6390d",
+  "by": "claude-in-session"
+ },
+ "net.emote.shakefist": {
+  "en": "1ba2d41ae82d",
+  "tr": "3050ef1e6ead",
+  "by": "claude-in-session"
+ },
+ "net.emote.shakefist.at": {
+  "en": "fc6f64269bf8",
+  "tr": "77b165ce1ab5",
+  "by": "claude-in-session"
+ },
+ "net.emote.stretch": {
+  "en": "e5361477ded7",
+  "tr": "d669b41c6485",
+  "by": "claude-in-session"
+ },
+ "net.emote.stretch.at": {
+  "en": "af05191a8b6f",
+  "tr": "210bb036a506",
+  "by": "claude-in-session"
+ },
+ "net.emote.taunt": {
+  "en": "f29466a66809",
+  "tr": "191e0f5e4eb5",
+  "by": "claude-in-session"
+ },
+ "net.emote.taunt.at": {
+  "en": "598ead12e1d1",
+  "tr": "8c0e396cca2a",
+  "by": "claude-in-session"
+ },
+ "net.emote.think": {
+  "en": "f607e3c32355",
+  "tr": "580ff257acd5",
+  "by": "claude-in-session"
+ },
+ "net.emote.think.at": {
+  "en": "7c6554fade45",
+  "tr": "c448230b032b",
+  "by": "claude-in-session"
+ },
+ "net.emote.toast": {
+  "en": "28569a7fed6c",
+  "tr": "9f10ae4d3c7c",
+  "by": "claude-in-session"
+ },
+ "net.emote.toast.at": {
+  "en": "74f57e0a9cb7",
+  "tr": "12a62499bbb2",
+  "by": "claude-in-session"
+ },
+ "net.emote.wipe": {
+  "en": "e25a7c852fe0",
+  "tr": "189edb91fb80",
+  "by": "claude-in-session"
+ },
+ "net.emote.wipe.at": {
+  "en": "aef45dece746",
+  "tr": "1d9b80fbd730",
+  "by": "claude-in-session"
+ },
+ "net.emote.write": {
+  "en": "685be2209d02",
+  "tr": "1083b58b7bb9",
+  "by": "claude-in-session"
+ },
+ "net.emote.write.at": {
+  "en": "2b7eb3297310",
+  "tr": "e9455a5263db",
+  "by": "claude-in-session"
+ },
  "net.freeze.body": {
   "en": "48b1c608fc01",
   "tr": "a8d54e40032b",

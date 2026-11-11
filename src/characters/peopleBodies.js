@@ -22,6 +22,7 @@ import { SOCIAL_GROUPS, GUILD_GROUPS, FACTION_TYPES } from '../formats/factionFi
 import { isNpcFlat } from '../world/npcFlatArchives.js'; // STALL-FLATS: RDBLayout.NPCFlatArchives, the people's pictures
 import { dressPerson } from './wardrobe.js'; // MWNPC17: the wardrobe's roles
 import { nativeAt } from './provinceFolk.js'; // PROVINCE-FOLK: the place's own people past the Bay
+import { stepNpcEmotes } from './npcEmotes.js'; // a person's gestures, by who they are
 
 const RACE_NAME = Object.freeze(Object.fromEntries(Object.entries(RACES).map(([k, v]) => [v, k])));
 
@@ -112,6 +113,7 @@ export function personLook(pn, data, faction, feet = null) {
   if (kind === 'none' || !race) return (pn._mwLook = null);
   const gender = data.gender === GENDERS.Female ? 'female' : 'male';
   const seed = mix((data.nameSeed | 0) ^ mix(data.hash | 0));
+  pn._mwRole = KIND_ROLE[kind]; // what their gestures start from (npcEmotes.js emoteRoleOf)
   const d = dressPerson({ role: KIND_ROLE[kind], gender, seed });
   return (pn._mwLook = { race, gender, faceIndex: mix(seed ^ 0xfa) % 10, items: d.items, npc: d.npc });
 }
@@ -240,6 +242,8 @@ export function personActor(pn, look, feet, eye, dt) {
     castRange: 0,
     hits: 0,
     dead: 0,
+    emote: 0,
+    emotes: 0,
   });
   a.look = look;
   a.feet = feet;
@@ -251,5 +255,6 @@ export function personActor(pn, look, feet, eye, dt) {
     pn._mwYaw = wrap(pn._mwYaw + (Math.abs(d) <= step ? d : Math.sign(d) * step));
   }
   a.yaw = pn._mwYaw;
+  stepNpcEmotes(pn, a, Math.hypot(eye[0] - feet[0], eye[2] - feet[2]), dt);
   return a;
 }

@@ -84,8 +84,8 @@
   {
     "name": "TWO-RUN-the-turn-never-laid",
     "file": "src/characters/bodyMotion/bodyMotion.js",
-    "old": "            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave) + runTurn) * (1 - k) + (bp ? bp.chest[0] * RAD * wind : 0),",
-    "new": "            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave)) * (1 - k) + (bp ? bp.chest[0] * RAD * wind : 0),",
+    "old": "            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave) + runTurn) * (1 - k) +",
+    "new": "            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave)) * (1 - k) +",
     "tests": [
       "test/characters/bodyMotion/bodymotion_carry.test.js"
     ]

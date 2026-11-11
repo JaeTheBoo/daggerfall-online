@@ -13,6 +13,7 @@ models for them, and the cosmetic systems worn on a body. Combat itself is in `0
 - `Meaner-Monsters.md` - Meaner Monsters, ported
 - `Morrowind-NPCs.md` - every actor in a Morrowind body: lanes, budget, wardrobe, creatures, marks
 - `Body-Motion.md` - the Morrowind body's own gait, carry and blows in third person
+- `Emotes.md` - gestures: the players' from chat, and the town's people's by who they are
 - `Werewolf-Body.md` - Bloodmoon's werewolf and the Shadow Fang skin
 - `Head-Portraits.md` - faces drawn as the Morrowind head
 - `Own-Heads.md` - the port's own Breton heads, for players

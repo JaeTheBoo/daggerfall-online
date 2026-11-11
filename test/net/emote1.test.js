@@ -107,8 +107,8 @@ test('EMOTE1 the action at the client: asked only of a relay that carries it, th
 test('EMOTE1 the grammar: /me an action on this tab, a gesture on Local ("waves." or "waves at Ann."), /emotes the list, a gesture\'s name bounded and nothing but a name, `:code:` its emoji and an unknown code as typed (mutants: /me with nothing to do said; a gesture\'s target unbounded; a prototype key read as a gesture; a shortcode case-sensitive)', () => {
   assert.deepEqual(parseChatLine('/me looks around'), { kind: 'me', text: 'looks around' });
   assert.deepEqual(parseChatLine('/me'), { kind: 'empty', name: 'me' });
-  assert.deepEqual(parseChatLine('/wave'), { kind: 'emote', text: 'waves.' });
-  assert.deepEqual(parseChatLine('/WAVE  Ann '), { kind: 'emote', text: 'waves at Ann.' });
+  assert.deepEqual(parseChatLine('/wave'), { kind: 'emote', text: 'waves.', name: 'wave' });
+  assert.deepEqual(parseChatLine('/WAVE  Ann '), { kind: 'emote', text: 'waves at Ann.', name: 'wave' });
   assert.deepEqual(parseChatLine('/emotes'), { kind: 'emotes' });
   for (const k of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) assert.equal(parseChatLine(`/${k}`).kind, 'unknown', `/${k} is no gesture`);
   assert.equal(emoteText('bow', 'x'.repeat(80)), `bows to ${'x'.repeat(24)}.`, 'a name, bounded');
@@ -220,7 +220,7 @@ test('EMOTE1 host by source: the shortcodes expanded before the parse; an action
   assert.match(onSend, /const cmd = parseChatLine\(expandShortcodes\(text\)\);/);
   assert.match(onSend, /if \(cmd\.kind === 'emotes'\) \{ for \(const line of EMOTE_LINES\) note\(line\); return 'read'; \}/);
   assert.match(onSend, /if \(cmd\.kind === 'me'\) return chatSend\(tabId, cmd\.text, tabId, \{ \.\.\.opts, me: true \}\);/);
-  assert.match(onSend, /if \(cmd\.kind === 'emote'\) return chatSend\('local', cmd\.text, tabId, \{ \.\.\.opts, me: true \}\);/);
+  assert.match(onSend, /if \(cmd\.kind === 'emote'\) return playerEmotes\.gesture\(cmd\.name, chatSend\('local', cmd\.text, tabId, \{ \.\.\.opts, me: true \}\)\);/);
   const send = w.slice(w.indexOf('const chatSend = '), w.indexOf('const chatRoll = '));
   assert.match(send, /if \(me && s\?\.status === 'open' && !s\.emoteOk\) return why\(EMOTE_OLD_RELAY_TEXT\);/);
   assert.match(send, /return chatLinks\.get\(tabId\)\?\.sendChat\(text, \{ me, item, items \}\) \?\? false;/);

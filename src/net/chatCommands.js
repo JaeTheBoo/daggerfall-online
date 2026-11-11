@@ -15,7 +15,7 @@
 //   /join <trade|lfg>       on the bar and in the channel      /leave <trade|lfg>  off it (a bare /leave is a battle's)
 //   /roll /dice [NdM+K]     dice the RELAY rolls, on the active tab (DICE1, net/dice.js) - a d20 when nothing is said
 //   /me <action>            an ACTION on the active tab - "Bran looks around" (EMOTE1)
-//   /wave /bow ... [name]   a GESTURE, to those near you (Local) - "Bran waves at Ann." (EMOTE1, EMOTES; /emotes lists them)
+//   /wave /bow ... [name]   a GESTURE, to those near you (Local) - "Bran waves at Ann.", and the body plays it (EMOTES)
 //   :smile: :sword: ...     a shortcode is its emoji in anything said (EMOTE1, SHORTCODES)
 //   /find /who <name>       who is online by that name, anywhere in the world - the hub's answer (SCALE5c)
 //   /search <name>          the panel's own search of every tab's lines and the roster - never sent (CHAT-FIND)
@@ -101,14 +101,11 @@ export const JOIN_CHANNELS = Object.freeze(['trade', 'lfg']);
 /** CHAT-TRADE: a /join or /leave that names none of them - through the text core (AUDIT CHAT-TRADE A4). */
 export const badJoinText = (name) => t('net.chat.badJoin', '/{cmd} takes trade or lfg: /{cmd} trade.', { cmd: name });
 /**
- * EMOTE1 (2026-09-23, Addison Knox: "Emotes, be it emojis or additional animations"): THE GESTURES. Each is an ACTION
- * line said on the Local tab - a gesture is the body's, and the bodies near enough to see it are the ones Local
- * reaches - in the third person the chat draws it in ("Bran waves."), with a name after the command making it a
- * gesture AT someone ("/wave Ann" - "Bran waves at Ann."). Words only: the port's bodies have no clip to play for a
- * wave or a bow (the Morrowind rig's base animations are the idles, the moves, the attacks, the casts, a knockdown and
- * the deaths - bible/06-Systems/Community-Arc.md EMOTE1), and a gesture drawn with the wrong one would be a lie.
+ * THE GESTURES. Each is an action line said on the Local tab, since the bodies near enough to see a gesture are the
+ * ones Local reaches, in the third person ("Bran waves."); a name after the command aims it ("Bran waves at Ann.").
+ * Each also plays on the body: characters/bodyMotion/emotes.js holds a gesture of the same name for every row here.
  */
-export const EMOTES = Object.freeze({
+const OWN_EMOTES = {
   wave: ['waves.', 'waves at {t}.'],
   bow: ['bows.', 'bows to {t}.'],
   nod: ['nods.', 'nods at {t}.'],
@@ -129,7 +126,36 @@ export const EMOTES = Object.freeze({
   pray: ['prays.', 'prays for {t}.'],
   flex: ['flexes.', 'flexes at {t}.'],
   facepalm: ['facepalms.', 'facepalms at {t}.'],
-});
+};
+/** The gestures whose words the text core says, read each time they are said: alone, and aimed at `{t}`. */
+const SAID_EMOTES = {
+  beckon: () => [t('net.emote.beckon', 'beckons.'), t('net.emote.beckon.at', 'beckons {t} over.')],
+  taunt: () => [t('net.emote.taunt', 'taunts everyone to come at them.'), t('net.emote.taunt.at', 'taunts {t} to come at them.')],
+  challenge: () => [t('net.emote.challenge', 'beats their chest and points.'), t('net.emote.challenge.at', 'beats their chest and points at {t}.')],
+  scoff: () => [t('net.emote.scoff', 'scoffs.'), t('net.emote.scoff.at', 'scoffs at {t}.')],
+  shakefist: () => [t('net.emote.shakefist', 'shakes a fist.'), t('net.emote.shakefist.at', 'shakes a fist at {t}.')],
+  think: () => [t('net.emote.think', 'thinks it over.'), t('net.emote.think.at', 'thinks over what {t} said.')],
+  stretch: () => [t('net.emote.stretch', 'stretches.'), t('net.emote.stretch.at', 'stretches beside {t}.')],
+  crossarms: () => [t('net.emote.crossarms', 'folds their arms.'), t('net.emote.crossarms.at', 'folds their arms at {t}.')],
+  akimbo: () => [t('net.emote.akimbo', 'stands with hands on hips.'), t('net.emote.akimbo.at', 'stands with hands on hips before {t}.')],
+  lookaround: () => [t('net.emote.lookaround', 'looks around.'), t('net.emote.lookaround.at', 'looks around for {t}.')],
+  scratch: () => [t('net.emote.scratch', 'scratches their head.'), t('net.emote.scratch.at', 'scratches their head at {t}.')],
+  rubhands: () => [t('net.emote.rubhands', 'rubs their hands together.'), t('net.emote.rubhands.at', 'rubs their hands together at {t}.')],
+  present: () => [t('net.emote.present', 'shows off their wares.'), t('net.emote.present.at', 'shows {t} their wares.')],
+  wipe: () => [t('net.emote.wipe', 'wipes down the counter.'), t('net.emote.wipe.at', 'wipes down the counter for {t}.')],
+  toast: () => [t('net.emote.toast', 'raises a toast.'), t('net.emote.toast.at', 'raises a toast to {t}.')],
+  bless: () => [t('net.emote.bless', 'gives a blessing.'), t('net.emote.bless.at', 'blesses {t}.')],
+  attention: () => [t('net.emote.attention', 'stands to attention.'), t('net.emote.attention.at', 'stands to attention for {t}.')],
+  inspect: () => [t('net.emote.inspect', 'inspects something closely.'), t('net.emote.inspect.at', 'looks {t} over closely.')],
+  write: () => [t('net.emote.write', 'writes in a ledger.'), t('net.emote.write.at', 'writes down what {t} says.')],
+};
+/** Every gesture, by name: [alone, aimed at `{t}`]. A row of SAID_EMOTES is read in the player's language when asked. */
+export const EMOTES = Object.freeze(
+  Object.defineProperties(
+    { ...OWN_EMOTES },
+    Object.fromEntries(Object.entries(SAID_EMOTES).map(([name, lines]) => [name, { enumerable: true, get: lines }])),
+  ),
+);
 /** EMOTE1: a gesture's line - the table's own words, a target's name bounded and stripped of what would make it more
  *  than a name (a gesture is a gesture: "/wave everyone and says ..." waves at a name, it does not say things). */
 export function emoteText(name, target = '') {
@@ -364,7 +390,7 @@ export function breachCommandOf(text) {
  *   { kind: 'unknown', name }               - `/name` is no command: refused in words, never said
  *   { kind: 'roll', spec }                  - DICE1: dice the relay rolls, on the active tab
  *   { kind: 'me', text }                    - EMOTE1: an action, on the active tab
- *   { kind: 'emote', text }                 - EMOTE1: a gesture's line, said as an action on the Local tab
+ *   { kind: 'emote', text, name }           - a gesture's line, said as an action on the Local tab; `name` its body's
  *   { kind: 'lang', code }                  - CHAT-LANG: choose the language channel ('off' none, '' the list)
  *   { kind: 'emotes' }                      - EMOTE1: the gestures' list
  *   { kind: 'badroll', name }               - a roll the dice's grammar or bounds refuse
@@ -400,7 +426,7 @@ export function parseChatLine(text, extra = []) {
   } // CHAT-TRADE
   if (name === 'emotes') return { kind: 'emotes' };
   if (name === 'find' || name === 'who') return rest ? { kind: 'find', q: rest } : { kind: 'empty', name }; // SCALE5c (Mac's decision 2)
-  if (Object.hasOwn(EMOTES, name)) return { kind: 'emote', text: emoteText(name, rest) };
+  if (Object.hasOwn(EMOTES, name)) return { kind: 'emote', text: emoteText(name, rest), name };
   const chan = CHANNEL_COMMANDS.find((c) => c.names.includes(name));
   if (chan) return rest ? { kind: 'channel', tab: chan.tab, text: rest, wrap: chan.wrap } : { kind: 'empty', name };
   for (const e of extra) {

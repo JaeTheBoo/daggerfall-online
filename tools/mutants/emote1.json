@@ -147,8 +147,8 @@
   {
     "name": "EM-prototype-gesture",
     "file": "src/net/chatCommands.js",
-    "old": "  if (Object.hasOwn(EMOTES, name)) return { kind: 'emote', text: emoteText(name, rest) };",
-    "new": "  if (name in EMOTES) return { kind: 'emote', text: emoteText(name, rest) };",
+    "old": "  if (Object.hasOwn(EMOTES, name)) return { kind: 'emote', text: emoteText(name, rest), name };",
+    "new": "  if (name in EMOTES) return { kind: 'emote', text: emoteText(name, rest), name };",
     "tests": [
       "test/net/emote1.test.js"
     ]
@@ -219,8 +219,8 @@
   {
     "name": "EM-gesture-on-this-tab",
     "file": "src/scenes/world.js",
-    "old": "        if (cmd.kind === 'emote') return chatSend('local', cmd.text, tabId, { ...opts, me: true });",
-    "new": "        if (cmd.kind === 'emote') return chatSend(tabId, cmd.text, tabId, { ...opts, me: true });",
+    "old": "        if (cmd.kind === 'emote') return playerEmotes.gesture(cmd.name, chatSend('local', cmd.text, tabId, { ...opts, me: true }));",
+    "new": "        if (cmd.kind === 'emote') return playerEmotes.gesture(cmd.name, chatSend(tabId, cmd.text, tabId, { ...opts, me: true }));",
     "tests": [
       "test/net/emote1.test.js"
     ]

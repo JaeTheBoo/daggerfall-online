@@ -278,8 +278,8 @@
   {
     "name": "AUDIT-BODY-MOTION-blow-hips-no-lead",
     "file": "src/characters/bodyMotion/bodyMotion.js",
-    "old": "      const hipYaw = gp.hip.yaw - gait.psi * gp.move * BLOW_TRUNK.steer * k + (bp ? bp.hip * RAD * wind : 0);",
-    "new": "      const hipYaw = gp.hip.yaw - gait.psi * gp.move * BLOW_TRUNK.steer * k;",
+    "old": "        gp.hip.yaw - gait.psi * gp.move * BLOW_TRUNK.steer * k + (bp ? bp.hip * RAD * wind : 0) + (ep ? eHip.yaw * RAD * ek : 0);",
+    "new": "        gp.hip.yaw - gait.psi * gp.move * BLOW_TRUNK.steer * k + (ep ? eHip.yaw * RAD * ek : 0);",
     "tests": [
       "test/characters/bodyMotion/bodymotion_gait.test.js",
       "test/characters/bodyMotion/bodymotion_carry.test.js",
@@ -290,8 +290,8 @@
   {
     "name": "AUDIT-BODY-MOTION-blow-no-weight-shift",
     "file": "src/characters/bodyMotion/bodyMotion.js",
-    "old": "          at: add(gp.hip.at, [0, bp ? bp.shift * L * wind : 0, bp ? -bp.drop * L * wind : 0]),",
-    "new": "          at: gp.hip.at,",
+    "old": "            (bp ? bp.shift * L * wind : 0) + (ep ? eHip.fwd * L * ek : 0),\n            (bp ? -bp.drop * L * wind : 0) - (ep ? eHip.drop * L * ek : 0),",
+    "new": "            ep ? eHip.fwd * L * ek : 0,\n            ep ? -eHip.drop * L * ek : 0,",
     "tests": [
       "test/characters/bodyMotion/bodymotion_gait.test.js",
       "test/characters/bodyMotion/bodymotion_carry.test.js",
@@ -338,8 +338,8 @@
   {
     "name": "AUDIT-BODY-MOTION-knee-backward",
     "file": "src/characters/bodyMotion/bodySolve.js",
-    "old": "  const pole = norm(add([toe[0], toe[1], 0], [out * 0.12, 0, 0.02]));",
-    "new": "  const pole = norm(add([-toe[0], -toe[1], 0], [out * 0.12, 0, 0.02]));",
+    "old": "  const pole = f.pole ? norm(f.pole) : norm(add([toe[0], toe[1], 0], [out * 0.12, 0, 0.02]));",
+    "new": "  const pole = f.pole ? norm(f.pole) : norm(add([-toe[0], -toe[1], 0], [out * 0.12, 0, 0.02]));",
     "tests": [
       "test/characters/bodyMotion/bodymotion_gait.test.js",
       "test/characters/bodyMotion/bodymotion_carry.test.js",

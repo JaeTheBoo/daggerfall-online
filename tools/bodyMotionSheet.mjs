@@ -5,8 +5,9 @@
 // where its stance says. Every frame is the layer's own (characters/bodyMotion/bodyMotion.js), stepped at 60 Hz.
 //
 // Usage: node tools/bodyMotionSheet.mjs [outDir] [scene ...]   (outDir defaults to the system's temporary directory;
-// scenes: walk run sneak strafe back turn idle one two wide spear dual fists, and the blows: one-chop one-slash
-// one-back one-thrust two-chop two-slash two-thrust dual-slash fists-thrust ... - `list` prints them)
+// scenes: walk run sneak strafe back turn idle one two wide spear dual fists, the blows: one-chop one-slash
+// one-back one-thrust two-chop two-slash two-thrust dual-slash fists-thrust ..., and each gesture: emote-wave,
+// emote-wave-one (a sword drawn), emote-wave-walk ... - `list` prints them)
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,6 +22,7 @@ import {
 import { offWeaponBoneAddon } from '../src/combat/twoHands/mirrorRig.js';
 import { retailSkeleton } from '../test/fixtures/mw/retailRig.mjs';
 import { createBodyMotion, sceneInput } from '../src/characters/bodyMotion/bodyMotion.js';
+import { EMOTES } from '../src/characters/bodyMotion/emotes.js';
 import { MW_UNITS_PER_METER } from '../src/formats/morrowind/mwFirstPerson.js';
 
 const out = process.argv[2] && !SCENE_NAME(process.argv[2]) ? process.argv[2] : join(tmpdir(), 'body-motion');
@@ -91,6 +93,13 @@ for (const [cls, type, hands] of [
     };
   }
 }
+// each gesture standing, with a sword drawn (a one-handed one takes the free hand) and on a slow walk
+for (const [n, spec] of Object.entries(EMOTES)) {
+  const seconds = (spec.hold ? spec.length + 0.8 : spec.length) + 0.1;
+  SCENES[`emote-${n}`] = { seconds, frames: 8, emote: n, input: {} };
+  SCENES[`emote-${n}-one`] = { seconds, frames: 8, emote: n, input: { weapon: 1 } };
+  SCENES[`emote-${n}-walk`] = { seconds, frames: 8, emote: n, input: { forward: 1, speed: 1.6 } };
+}
 if (asked[0] === 'list') {
   console.log(Object.keys(SCENES).join(' '));
   process.exit(0);
@@ -103,11 +112,12 @@ const BONE_COLOR = (name) =>
 function shoot(name, scene) {
   const motion = createBodyMotion();
   const dt = 1 / 60;
-  // a blow is watched from a stance already held (PRE_ROLL seconds of it first)
-  const pre = scene.blow ? Math.round(PRE_ROLL / dt) : 0;
+  // a blow or a gesture is watched from a stance already held (PRE_ROLL seconds of it first)
+  const watched = !!(scene.blow || scene.emote);
+  const pre = watched ? Math.round(PRE_ROLL / dt) : 0;
   const total = Math.round(scene.seconds / dt) + pre;
-  const sampleEvery = Math.max(1, Math.floor((scene.blow ? total - pre : Math.round(1 / dt)) / scene.frames));
-  const firstSample = scene.blow ? pre : total - scene.frames * sampleEvery;
+  const sampleEvery = Math.max(1, Math.floor((watched ? total - pre : Math.round(1 / dt)) / scene.frames));
+  const firstSample = watched ? pre : total - scene.frames * sampleEvery;
   const shots = [];
   let travel = [0, 0],
     yaw = 0;
@@ -116,6 +126,7 @@ function shoot(name, scene) {
     yaw += (scene.yawRate ?? 0) * dt;
     const blow = scene.blow && i >= pre ? blowAt(scene.blow, t - pre * dt, scene.seconds) : null;
     const input = sceneInput({ ...scene.input, yaw, blow, kind: 'male' });
+    if (scene.emote && i === pre) motion.emote(scene.emote);
     motion.step(dt, input);
     const sp = scene.input.speed ?? 0;
     const f = scene.input.forward ?? 0,

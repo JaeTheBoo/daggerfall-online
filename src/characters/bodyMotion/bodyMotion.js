@@ -42,6 +42,15 @@ import {
 } from './carry.js';
 import { meleeFamilyOf, blowName, blowU, blowPose, windFor } from './melee.js';
 import { solveBody, gripRequest } from './bodySolve.js';
+import {
+  EMOTES,
+  createEmotePlayer,
+  emotePose,
+  emoteHands,
+  emoteFeet,
+  emoteMirrors,
+  blendFoot,
+} from './emotes.js';
 
 const { add, scale, sub, cross, norm, len, lerp } = algebra;
 
@@ -249,6 +258,8 @@ export function createBodyMotion({ trunkClear = TRUNK_CLEAR } = {}) {
   let lastBlow = null; // the blow last seen - let go of by its weight when the machine drops it part-way (MELEE-6)
   let cut = null; // where a blow that cut the last one begins: that one's hand and trunk as they stood (MELEE-6)
   let drawn = null; // the striking hand as last drawn, as a blow's keys read it
+  const emotes = createEmotePlayer();
+  let emoteNow = null; // the emote's pose this frame (its hands on the sides it plays them) with its weight - or null
   const gaitInput = () => ({
     speed: input.speed,
     forward: input.forward,
@@ -430,6 +441,10 @@ export function createBodyMotion({ trunkClear = TRUNK_CLEAR } = {}) {
       else if (lastBlow && lastBlow.w > 1e-3) lastBlow = { ...lastBlow, w: ease(lastBlow.w, 0, MOTION_EASE.out, dt) };
       else lastBlow = null;
       bpNow = seen ?? lastBlow;
+      // the emote's clock runs whatever the view, so a body seen again mid-gesture is where the gesture is
+      const ew = emotes.step(dt, input);
+      const en = ew > 1e-3 ? emotes.now() : null;
+      emoteNow = en ? { ...emotePose(en.spec, en.clock, { mirror: en.mirror }), w: ew, name: en.name } : null;
       stance = stanceNow(bpNow);
       stepTime = bpNow && bpNow.step > 0 && bpNow.w > 0.05 ? TURN.quick : null;
       if (input.on && body) stepGait(gait, gaitInput(), body, dt);
@@ -462,18 +477,29 @@ export function createBodyMotion({ trunkClear = TRUNK_CLEAR } = {}) {
       // TWO-RUN: a class's chest turned toward its weapon at a run (CARRY's `runTurn`), as the lean, by the run's share
       const runTurn =
         lerp(CARRY[clsFrom]?.runTurn ?? 0, CARRY[cls]?.runTurn ?? 0, clsFrom ? clsMix : 1) * gp.run * gp.move * RAD;
-      const hipYaw = gp.hip.yaw - gait.psi * gp.move * BLOW_TRUNK.steer * k + (bp ? bp.hip * RAD * wind : 0);
+      // an emote's trunk and head are laid over the gait's by its weight: the hips' turn and tilt, the chest's over them,
+      // the head's over the chest's (so a bow's head goes down with the trunk unless its key lifts it)
+      const ep = emoteNow,
+        ek = ep ? ep.w : 0;
+      const eHip = ep ? ep.hip : null;
+      const eTrunk = ep
+        ? [(eHip.yaw + ep.chest[0]) * RAD * ek, (eHip.roll + ep.chest[1]) * RAD * ek, (eHip.pitch + ep.chest[2]) * RAD * ek]
+        : null;
+      const hipYaw =
+        gp.hip.yaw - gait.psi * gp.move * BLOW_TRUNK.steer * k + (bp ? bp.hip * RAD * wind : 0) + (ep ? eHip.yaw * RAD * ek : 0);
       /** The chest's turn with `wave` of the stride's own counter-turn and counter-drop on it. */
       const chestAt = (wave) => ({
         yaw: Math.max(
           hipYaw - BLOW_TRUNK.twist * RAD,
           Math.min(
             hipYaw + BLOW_TRUNK.twist * RAD,
-            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave) + runTurn) * (1 - k) + (bp ? bp.chest[0] * RAD * wind : 0),
+            (gp.chest.yaw - gp.chest.wave.yaw * (1 - wave) + runTurn) * (1 - k) +
+              (bp ? bp.chest[0] * RAD * wind : 0) +
+              (eTrunk ? eTrunk[0] : 0),
           ),
         ),
-        roll: gp.chest.roll - gp.chest.wave.roll * (1 - wave) + (bp ? bp.chest[1] * RAD * wind : 0),
-        pitch: gp.chest.pitch + runLean + (bp ? bp.chest[2] * RAD * wind : 0),
+        roll: gp.chest.roll - gp.chest.wave.roll * (1 - wave) + (bp ? bp.chest[1] * RAD * wind : 0) + (eTrunk ? eTrunk[1] : 0),
+        pitch: gp.chest.pitch + runLean + (bp ? bp.chest[2] * RAD * wind : 0) + (eTrunk ? eTrunk[2] : 0),
       });
       // HELD-STEADY (carry.js strideRide, carryHands): the chest takes the stride's wave as far as its arms are free to ride
       // it (a weapon in both hands binds the shoulders), each arm as far as its row swings - turned back from the chest as
@@ -493,25 +519,68 @@ export function createBodyMotion({ trunkClear = TRUNK_CLEAR } = {}) {
           w * Math.max(armW.L, armW.R),
         ),
       };
+      const eFeet = ep && ek > 0 ? emoteFeet(ep, body) : null;
+      // the arms an emote's hands take are the layer's as far as the emote is, whatever the carry left to the clip
+      const armsW = {
+        L: Math.max(armW.L, ep?.L ? ek : 0),
+        R: Math.max(armW.R, ep?.R ? ek : 0),
+      };
       const plan = {
         w,
         hip: {
-          at: add(gp.hip.at, [0, bp ? bp.shift * L * wind : 0, bp ? -bp.drop * L * wind : 0]),
+          at: add(gp.hip.at, [
+            ep ? eHip.side * L * ek : 0,
+            (bp ? bp.shift * L * wind : 0) + (ep ? eHip.fwd * L * ek : 0),
+            (bp ? -bp.drop * L * wind : 0) - (ep ? eHip.drop * L * ek : 0),
+          ]),
           yaw: hipYaw,
-          roll: gp.hip.roll,
-          pitch: gp.hip.pitch,
+          roll: gp.hip.roll + (ep ? eHip.roll * RAD * ek : 0),
+          pitch: gp.hip.pitch + (ep ? eHip.pitch * RAD * ek : 0),
         },
         chest,
-        head: { yaw: 0, roll: 0, pitch: 0 },
-        feet: gp.feet,
-        armW: { L: armW.L, R: armW.R },
-        arms: (ctx) => handsFor(ctx, gp, bp, steady),
+        head: eTrunk
+          ? {
+              yaw: eTrunk[0] + ep.head[0] * RAD * ek,
+              roll: eTrunk[1] + ep.head[1] * RAD * ek,
+              pitch: eTrunk[2] + ep.head[2] * RAD * ek,
+            }
+          : { yaw: 0, roll: 0, pitch: 0 },
+        feet: eFeet ? { L: blendFoot(gp.feet.L, eFeet.L, ek), R: blendFoot(gp.feet.R, eFeet.R, ek) } : gp.feet,
+        armW: armsW,
+        arms: (ctx) => {
+          const hands = handsFor(ctx, gp, bp, steady);
+          if (!ep || !(ek > 0) || (!ep.L && !ep.R)) return hands;
+          const eh = emoteHands(ep, ctx);
+          return {
+            L: eh.L ? blendHand(hands.L, eh.L, ek) : hands.L,
+            R: eh.R ? blendHand(hands.R, eh.R, ek) : hands.R,
+          };
+        },
       };
       const report = solveBody(skeleton, pose, rootRef, skelMats, plan);
       last = { gp, bp, report };
       return report;
     },
     hands: handsFor,
+    /** Play an emote (emotes.js EMOTES) on this body: true, or false for a name the table does not know. A one-handed
+     *  gesture takes the free left hand while the right holds a weapon, unless `mirror` says which. */
+    emote(name, { mirror = null, held = false, hold = Infinity } = {}) {
+      const spec = Object.hasOwn(EMOTES, name) ? EMOTES[/** @type {keyof typeof EMOTES} */ (name)] : null;
+      if (!spec) return false;
+      const side =
+        mirror ??
+        emoteMirrors(spec, {
+          cls,
+          torch: input.torch,
+          shield: !!input.shield && (cls === 'one' || cls === 'free'),
+          spellHand: input.spellHand,
+        });
+      return emotes.play(name, { mirror: !!side, held, hold });
+    },
+    /** Let the emote go (by its ease). */
+    stopEmote: () => emotes.stop(),
+    /** The emote playing, or null (one letting go is done). */
+    emoting: () => emotes.name(),
     /** poseAssembly's `motion` slot (formats/morrowind/mwFirstPerson.js): the request laid on this frame's skeleton. */
     slot: (skeleton, pose, rootRef, skelMats) => motion.apply(skeleton, pose, rootRef, skelMats),
     /** The layer's weight now (0 the clip's body, 1 the motion's). */
@@ -534,7 +603,10 @@ export function createBodyMotion({ trunkClear = TRUNK_CLEAR } = {}) {
         bank: gait.bank,
         stepping: gait.feet.L?.swing?.kind === 'step' ? 'L' : gait.feet.R?.swing?.kind === 'step' ? 'R' : null,
         blow: last?.bp ? `${last.bp.family} u=${last.bp.u.toFixed(2)}` : null,
-        label: `${cls} ${mode}${last?.bp ? ` u${last.bp.u.toFixed(2)}` : ` psi${(gait.psi / RAD).toFixed(0)}`}`,
+        emote: emoteNow ? emoteNow.name : null,
+        label: emoteNow
+          ? `${emoteNow.name} w${emoteNow.w.toFixed(2)}`
+          : `${cls} ${mode}${last?.bp ? ` u${last.bp.u.toFixed(2)}` : ` psi${(gait.psi / RAD).toFixed(0)}`}`,
         blade: SHEET_BLADE[cls] ? { R: SHEET_BLADE[cls], L: cls === 'dual' ? SHEET_BLADE[cls] : null } : {},
         arms: { L: armW.L, R: armW.R }, // AUDIT SPELL-HAND L3-5: each arm's weight under the layer (0: the clip's)
       };
@@ -552,6 +624,8 @@ export function createBodyMotion({ trunkClear = TRUNK_CLEAR } = {}) {
       lastBlow = null;
       cut = null;
       drawn = null;
+      emotes.reset();
+      emoteNow = null;
     },
   };
   return motion;

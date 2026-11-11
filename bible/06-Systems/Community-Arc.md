@@ -28,7 +28,8 @@ out-of-character aside.
 `/say` `/s`, `/ooc`, `/lang`, `/lc`, `/join`, `/leave`, `/help` `/?`, and `//text` for a line starting with a slash. A
 line starting with a slash is a command or is refused in words, kept in the field to mend. `((text))` on any tab is an
 aside out of character, drawn dimmed. `/me` says an action ("Bran looks around"); emote gestures are aimed at players
-nearby (`EMOTES`). `/rp` draws a roleplay line in green italics. Emoji stay whole.
+nearby (`EMOTES`), and the body plays each one (`04-Characters/Emotes.md`). `/rp` draws a roleplay line in green
+italics. Emoji stay whole.
 
 **Dice** (`src/net/dice.js`). The client asks `{t:'roll', n, m, k}` (up to `ROLL_DICE_MAX` dice of up to
 `ROLL_SIDES_MAX` sides); the relay rolls from its own CSPRNG without bias and says the result as a frame no player can
