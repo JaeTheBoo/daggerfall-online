@@ -28,11 +28,12 @@ anywhere, and a song not yet known three times in four (`songSheetFind`).
 
 **Playing** (`instrumentPlay.js`). With an instrument up, the ninth hotbar key opens the songbook and the tenth stops a
 song. The songbook (`src/ui/songStage.js`) lists the songs near the player with a part free for the instrument held,
-then every song known. Keys 1 to 8 choose a row and the ninth turns the page. A song begun alone starts the lane's lead
-(`LANE_LEAD_S`) away. The part played is the held instrument's, and raising another instrument stops the song.
+then every song known. The up and down arrows move the pick, the right arrow plays it and the left turns a page back.
+Keys 1 to 8 choose a row and the ninth turns the page. A song begun alone starts the lane's lead (`LANE_LEAD_S`) away. The part played is the held instrument's, and raising another instrument stops the song.
 
-**The lane.** Each key has a column, and each note falls to the line as its moment comes. A press within
-`HIT_GREAT_S` of its note is great, within `HIT_GOOD_S` good, and a note past its window unpressed is a miss
+**The lane.** Each note falls to the line in its key's column as its moment comes. The lane is drawn the way the player
+last played (`noteKeys.js` `noteLayout`, kept on the prefs' shelf): four arrow columns, a square mark for a plain
+arrow and a round one for Shift with it, or eight number columns. A press within `HIT_GREAT_S` of its note is great, within `HIT_GOOD_S` good, and a note past its window unpressed is a miss
 (`performance.js` `judgePress`). Every press sounds its key, so a wrong key is heard as a wrong note. The quality is the
 hits' worth over the notes judged: a great hit counts whole, a good one `GOOD_WORTH`. When the song ends the HUD says
 how well it was played.

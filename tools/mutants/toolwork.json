@@ -66,8 +66,8 @@
   {
     "name": "TOOLWORK-reap-never-bruises",
     "file": "src/systems/herbAct.js",
-    "old": "        if (!gentle && feet && standing.some(",
-    "new": "        if (false && feet && standing.some(",
+    "old": "        if (\n          !gentle &&\n          feet &&\n",
+    "new": "        if (\n          false &&\n          feet &&\n",
     "tests": [
       "test/systems/prof1_client.test.js",
       "test/systems/gatherfeel.test.js"
@@ -76,8 +76,8 @@
   {
     "name": "TOOLWORK-reap-reaped-still-bruise",
     "file": "src/systems/herbAct.js",
-    "old": "        const standing = places.map((p, i) => (st.reaped.includes(i) ? null : p));",
-    "new": "        const standing = places.map((p) => p);",
+    "old": "        const standing = places.map((place, i) => (st.reaped.includes(i) ? null : place));",
+    "new": "        const standing = places.map((place) => place);",
     "tests": [
       "test/systems/prof1_client.test.js"
     ]
@@ -158,8 +158,8 @@
   {
     "name": "TOOLWORK-tree-falls-toward",
     "file": "src/scenes/treeFall.js",
-    "old": "  else [dx, dz] = [dx / l, dz / l];\n  return { heading: Math.atan2(dx, dz), dx, dz };",
-    "new": "  else [dx, dz] = [-dx / l, -dz / l];\n  return { heading: Math.atan2(dx, dz), dx, dz };",
+    "old": "  else [dx, dz] = [dx / length, dz / length];\n  return { heading: Math.atan2(dx, dz), dx, dz };",
+    "new": "  else [dx, dz] = [-dx / length, -dz / length];\n  return { heading: Math.atan2(dx, dz), dx, dz };",
     "tests": [
       "test/systems/prof4_client.test.js"
     ]
@@ -167,8 +167,8 @@
   {
     "name": "TOOLWORK-logs-never-taken",
     "file": "src/scenes/treeFall.js",
-    "old": "Math.hypot(c.p[0] + tr[0] - feet[0], c.p[2] + tr[2] - feet[2]) <= DEBRIS.takeM) {",
-    "new": "Math.hypot(c.p[0] + tr[0] - feet[0], c.p[2] + tr[2] - feet[2]) <= -1) {",
+    "old": "Math.hypot(piece.p[0] + shift[0] - feet[0], piece.p[2] + shift[2] - feet[2]) <= DEBRIS.takeM) {",
+    "new": "Math.hypot(piece.p[0] + shift[0] - feet[0], piece.p[2] + shift[2] - feet[2]) <= -1) {",
     "tests": [
       "test/systems/prof4_client.test.js",
       "test/systems/gatherfeel.test.js"

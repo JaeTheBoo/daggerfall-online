@@ -12,7 +12,7 @@ import {
   GATHER_REACH, plantsCut, REAP_CUT,
 } from '../../src/combat/toolForge.js';
 import { onto, strikeOnto, markOnScreen, lookPoint, TOOL_REACH, BITE, BITE_HOLD } from '../../src/combat/toolAim.js';
-import { faceDeg, onRock, onBody, onGround, lookBox, markAt, SPOTS_ACROSS } from '../../src/scenes/gatherMarks.js';
+import { faceDeg, onBody, onGround, markAt, SPOTS_ACROSS } from '../../src/scenes/gatherMarks.js';
 import { createPlantCut } from '../../src/scenes/plantCut.js';
 import { createTreeShake, shakeAt, SHAKE } from '../../src/scenes/treeShake.js';
 import { BASKET_REACH_S, BASKET_SPOTS, createHerbAct } from '../../src/systems/herbAct.js';
@@ -21,7 +21,6 @@ import { GATHER_ART_ARCHIVE, GATHER_ART } from '../../src/systems/gatherDebrisAr
 import { rockContact } from '../../src/scenes/mineHost.js';
 
 /** The points a rock's face was once marked with, degrees from its centre: any five do for laying marks on a rock. */
-const FACE_POINTS = [[0, 0], [-5, 2.5], [5, 2.5], [-4, -2.5], [4, -2.5]];
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { MELEE_HIT_SHARE } from '../../src/characters/weaponStates.js';
 import { treeTrunkRadius, TRUNK_R, CHIPS } from '../../src/scenes/treeHost.js';
@@ -324,20 +323,12 @@ test('TOOLS11: the hand draws a strike onto its trunk and a free hand onto its f
   assert.equal(p4[1] + drawn.at(-1)[1].y / 2 - 90, 180 + TOOL_REACH, 'sunk out of sight');
 });
 
-test('TOOLS12: an act\'s marks lie on its node in the world - the glints on the rock, the line on the body, the finds on the ground - and the acts score them where the eye sees them', () => {
+test('TOOLS12: an act\'s marks lie on its node in the world - the line on the body, the finds on the ground - and the pick lands where the look meets the rock', () => {
   const eye = [0, 1.7, 0], c = [0, 0.5, 3];
   assert.deepEqual(faceDeg(eye, c, c), [0, 0]);
-  const box = [-1, 0, 2.6, 1, 1.4, 4];
-  const rock = onRock(eye, c, box, FACE_POINTS);
-  for (const [i, o] of rock.entries()) {
-    const p = markAt(c, o);
-    assert.ok(Math.abs(p[2] - 2.6) < 1e-9, `point ${i} on the rock's near face`);
-    const d = faceDeg(eye, p, c);
-    assert.ok(Math.abs(d[0] - FACE_POINTS[i][0]) < 1e-9 && Math.abs(d[1] - FACE_POINTS[i][1]) < 1e-9, `seen where the face has it from where it was laid (${d})`);
-  }
-  const moved = faceDeg([0.5, 1.7, 0.5], markAt(c, rock[1]), c);
-  assert.notDeepEqual(moved, [...FACE_POINTS[1]], 'and where it lies from anywhere else');
-  assert.equal(lookBox([0, 0, 0], [0, 0, 1], [5, 5, 5], [6, 6, 6]), null, 'a look that misses');
+  const mark = markAt(c, [0.4, 0.3, 0]);
+  assert.deepEqual(mark, [0.4, 0.8, 3], 'a mark is its offset from the node now');
+  assert.notDeepEqual(faceDeg(eye, mark, c), faceDeg([0.5, 1.7, 0.5], mark, c), 'and is seen where it lies from anywhere else');
   // the pick lands where the look meets the rock: at its heart, off it to its side, and past it
   const size = { w: 1.6, h: 1.3 };
   const toHeart = [c[0] - eye[0], c[1] - eye[1], c[2] - eye[2]];

@@ -1149,9 +1149,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The fishing line.** The game runs the rod's line itself (`src/combat/fishLine.js`), from the frame's tip to a float
   in the world. The cast lands `throwM` ahead along the look, on the water there (`castPoint`). The float dangles under
   the tip while the rod is drawn back, arcs out as the line flies, bobs where it landed while it waits, is snatched under
-  at the tug, and on the haul is drawn in under the water, the fish pulling it side to side (`floatOf`). It is seen
-  through the world's own lens; the line is laid in whole texels, slack while it waits, taut at the tug, with a ripple
-  where it meets the water.
+  at the tug. On the haul a fighter drags it under across the water where it runs, splashing as it darts, and the line
+  shortens as it tires (`floatOf`, `fishOnWater`). A small fish breaks the surface as it comes in. The float is seen
+  through the world's own lens; the line is laid in whole texels, slack while it waits, taut at the tug and on the haul,
+  with a ripple where it meets the water.
 - **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them
   (`_Iron`, `fparmour.py --spec`). The rig lays them on the fists' art in the gauntlets' set (`src/combat/runForge.js`):
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.

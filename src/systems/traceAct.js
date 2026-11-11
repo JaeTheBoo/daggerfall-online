@@ -59,7 +59,11 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false }) {
     state: st,
     /** How far the cut has come, 0 to 1. */
     get progress() {
-      return st.done ? 1 : gentle ? Math.min(1, st.held / TRACE_ACT.gentleS) : Math.min(1, st.along / Math.max(1, last));
+      return st.done
+        ? 1
+        : gentle
+          ? Math.min(1, st.held / TRACE_ACT.gentleS)
+          : Math.min(1, st.along / Math.max(1, last));
     },
     /**
      * One frame. `held` - the use key held; `pos` - the player's feet, `{ x, z }` metres; `aim` and `points` - the

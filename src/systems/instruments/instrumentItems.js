@@ -47,7 +47,7 @@ INSTRUMENT_KINDS.forEach((kind, i) => registerTemplateLore(LUTE_TEMPLATE + i, IN
 
 /** The HUD's word as one is raised, in the player's language. */
 export const raisedText = () =>
-  t('instruments.raised', 'The arrows play its low notes, and Shift with an arrow plays the high notes. The number keys work too. {book} opens your songbook and {stop} stops a song.', instrumentKeyWords());
+  t('instruments.raised', 'The arrows play its low notes, and Shift with an arrow plays the high notes. The number keys work too. {book} opens your songbook and {stop} stops a song. Use it again to put it away.', instrumentKeyWords());
 
 export const instrumentItemsForGroup = (group) =>
   group === INSTRUMENT_GROUP ? INSTRUMENT_TEMPLATES.map((template) => template.index) : [];

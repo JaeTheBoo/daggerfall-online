@@ -146,11 +146,11 @@ export function castPoint(eye, throwM, waterY = null) {
 
 /** Where a fish on the line is on the water: `deg` off the cast's line (to the right), `metres` from the angler. */
 export function fishOnWater(cast, deg, metres) {
-  const r = (deg * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
-  const [fx, fz] = cast.forward ?? [cast.side[2] * -1, cast.side[0]];
-  const [ox, oz] = cast.origin ?? [cast.from[0] - fx * 1.2, cast.from[2] - fz * 1.2];
-  const dx = fx * c + cast.side[0] * s, dz = fz * c + cast.side[2] * s;
-  return [ox + dx * metres, cast.at[1], oz + dz * metres];
+  const turn = (deg * Math.PI) / 180, along = Math.cos(turn), aside = Math.sin(turn);
+  const [forwardX, forwardZ] = cast.forward ?? [cast.side[2] * -1, cast.side[0]];
+  const [originX, originZ] = cast.origin ?? [cast.from[0] - forwardX * 1.2, cast.from[2] - forwardZ * 1.2];
+  const dx = forwardX * along + cast.side[0] * aside, dz = forwardZ * along + cast.side[2] * aside;
+  return [originX + dx * metres, cast.at[1], originZ + dz * metres];
 }
 
 /**

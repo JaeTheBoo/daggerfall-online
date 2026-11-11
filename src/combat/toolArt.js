@@ -112,9 +112,9 @@ export function createToolHands({ renderer, palette, fetch = (address) => global
     }
     if (line.splash) {   // the fish breaking the water as it runs or comes in: white thrown up about the line's end
       const drop = texture('tool:splash', ['W']);
-      const t = (globalThis.performance?.now?.() ?? Date.now()) / 90;
+      const beat = (globalThis.performance?.now?.() ?? Date.now()) / 90;
       for (let i = 0; i < 6; i++) {
-        const k = (Math.sin(t + i * 2.3) + 1) / 2;
+        const k = (Math.sin(beat + i * 2.3) + 1) / 2;
         renderer.drawScreenQuad(drop, { x: Math.round((b.x + (i - 2.5) * size * 0.35) / scaleX) * scaleX, y: Math.round((b.y - k * size * 0.9) / scaleY) * scaleY, w: scaleX, h: scaleY }, undefined, tint ?? undefined);
       }
     }

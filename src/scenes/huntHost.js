@@ -55,13 +55,13 @@ export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, 
  *  none laid. */
 export function knifeAt(a) {
   const marks = a?.marks;
-  const st = a?.act?.state;
-  if (!Array.isArray(marks) || !marks.length || !a.world || !st) return null;
-  const i = Math.max(0, Math.min(marks.length - 1, Math.floor(st.along ?? 0)));
+  const state = a?.act?.state;
+  if (!Array.isArray(marks) || !marks.length || !a.world || !state) return null;
+  const i = Math.max(0, Math.min(marks.length - 1, Math.floor(state.along ?? 0)));
   const j = Math.min(marks.length - 1, i + 1);
-  const f = Math.max(0, Math.min(1, (st.along ?? 0) - i));
-  const m = marks[i].map((v, k) => v + (marks[j][k] - v) * f);
-  return [a.world[0] + m[0], a.world[1] + m[1], a.world[2] + m[2]];
+  const share = Math.max(0, Math.min(1, (state.along ?? 0) - i));
+  const offset = marks[i].map((value, k) => value + (marks[j][k] - value) * share);
+  return [a.world[0] + offset[0], a.world[1] + offset[1], a.world[2] + offset[2]];
 }   // the dagger's, till the knife's own frames are in
 /** A body answers E within this many metres of the eye - DFU's own reach for a corpse (CorpseActivationDistance, 3.75:
  *  AUDIT 32 H7 - the knife reaches the body the loot does; it was 2.5 against the eye's height, and a body a metre
@@ -259,8 +259,8 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
         marks: (eye, centre, a) => onBody(eye, centre, a.act.state.line),
         hand: (a) => {
           if (!a.tool) return null;
-          const st = a.act?.state;
-          const frame = knifeHandFrame(a.act?.progress ?? 0, st?.tracing === true);
+          const state = a.act?.state;
+          const frame = knifeHandFrame(a.act?.progress ?? 0, state?.tracing === true);
           const at = knifeAt(a);
           return { ...KNIFE_HAND, ...frame, ...(frame.state === 'Cut' ? { target: at ? { at } : { look: true } } : {}) };
         },

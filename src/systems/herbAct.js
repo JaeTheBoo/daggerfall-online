@@ -36,11 +36,11 @@ function nearest(at, places, most = Infinity) {
   let best = -1,
     bestD = most;
   if (!at || !places) return best;
-  places.forEach((p, i) => {
-    if (!p) return;
-    const d = Math.hypot(p[0] - at[0], p[2] - at[2]);
-    if (d <= bestD) {
-      bestD = d;
+  places.forEach((place, i) => {
+    if (!place) return;
+    const metres = Math.hypot(place[0] - at[0], place[2] - at[2]);
+    if (metres <= bestD) {
+      bestD = metres;
       best = i;
     }
   });
@@ -60,10 +60,20 @@ function drawSpots(count, rng) {
  *   plants?: number, rng?: () => number }} o `band` the attribute band; `wet` rain or thunder over the patch; `plants` the
  *   patch's plants for the Sickle
  */
-export function createHerbAct({ kind, band = 1, botanist = false, master = false, gentle = false, wet = false, plants = 1, rng = Math.random }) {
+export function createHerbAct({
+  kind,
+  band = 1,
+  botanist = false,
+  master = false,
+  gentle = false,
+  wet = false,
+  plants = 1,
+  rng = Math.random,
+}) {
   // the Firmament's `act.herbalism` makes the steps among the plants surer (1 with no tree in force)
   const sky = firmActMult('herbalism');
-  const trample = (HERB_ACT.trampleM * (wet ? HERB_ACT.wet : 1)) / ((botanist ? HERB_ACT.botanist : 1) * Math.max(0.5, band) * sky);
+  const trample =
+    (HERB_ACT.trampleM * (wet ? HERB_ACT.wet : 1)) / ((botanist ? HERB_ACT.botanist : 1) * Math.max(0.5, band) * sky);
   const total = Math.max(1, plants | 0);
   const takeS = BASKET_ACT.takeS * (master ? 0.8 : 1);
   // a steadier hand finds a find with the look a little off it
@@ -139,9 +149,14 @@ export function createHerbAct({ kind, band = 1, botanist = false, master = false
       const places = contact?.places ?? [];
       const look = contact?.look ?? null;
       if (kind === 'steady') {
-        const standing = places.map((p, i) => (st.reaped.includes(i) ? null : p));
+        const standing = places.map((place, i) => (st.reaped.includes(i) ? null : place));
         const feet = contact?.feet;
-        if (!gentle && feet && standing.some((p) => p && Math.hypot(p[0] - feet[0], p[2] - feet[2]) < trample)) st.bruised = true;
+        if (
+          !gentle &&
+          feet &&
+          standing.some((place) => place && Math.hypot(place[0] - feet[0], place[2] - feet[2]) < trample)
+        )
+          st.bruised = true;
         st.looking = nearest(look, standing);
         if (st.swing > 0 || !(attack || held)) return st;
         const plant = st.looking >= 0 ? st.looking : standing.findIndex(Boolean);
@@ -153,7 +168,7 @@ export function createHerbAct({ kind, band = 1, botanist = false, master = false
         return st;
       }
       // the Basket: a find the look is on, or the nearest to it while the key is held
-      const lying = st.lying.map((spot, i) => (st.taken[i] ? null : places[spot] ?? null));
+      const lying = st.lying.map((spot, i) => (st.taken[i] ? null : (places[spot] ?? null)));
       const on = nearest(look, lying, lookM);
       st.looking = on >= 0 ? st.lying[on] : -1;
       if (st.reach > 0) return st;

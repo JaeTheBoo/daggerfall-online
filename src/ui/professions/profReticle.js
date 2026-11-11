@@ -347,7 +347,10 @@ function fishMarks(k, rc) {
       }
       const afloat = phase === 'wait' || phase === 'tug';
       show(float, afloat);
-      setClass(float, `prof-float${phase === 'tug' || st.nibble > 0.3 ? ' dip' : ''}${st.school !== null ? ' school' : ''}`);
+      setClass(
+        float,
+        `prof-float${phase === 'tug' || st.nibble > 0.3 ? ' dip' : ''}${st.school !== null ? ' school' : ''}`,
+      );
       show(flashRing, phase === 'tug');
       const fighting = phase === 'haul' && st.fighting;
       show(water, fighting);
@@ -356,7 +359,10 @@ function fishMarks(k, rc) {
       if (fighting) {
         const width = `calc(${r1(Math.min(WATER_PX, 2 * reachPx(st.zone, ctx.focal)))}px * var(--hud-scale, 1))`;
         if (zone.style.width !== width) zone.style.width = width;
-        const x = Math.max(-WATER_PX, Math.min(WATER_PX, offsetOf([st.fishDeg - st.look, 0], { yaw: 0, pitch: 0 }, ctx.focal)[0]));
+        const x = Math.max(
+          -WATER_PX,
+          Math.min(WATER_PX, offsetOf([st.fishDeg - st.look, 0], { yaw: 0, pitch: 0 }, ctx.focal)[0]),
+        );
         fish.style.left = `${r1(x)}px`;
         setClass(fish, st.onFish ? 'prof-fish on' : 'prof-fish');
         setClass(zone, st.onFish ? 'prof-fishzone on' : 'prof-fishzone');

@@ -29,8 +29,8 @@ export const JERK_S = 0.3;
 export const LINE_NEAR_M = 1.5;
 
 /** The shortest signed angle a - b, degrees. */
-const wrap = (d) => {
-  let x = d % 360;
+const wrap = (degrees) => {
+  let x = degrees % 360;
   if (x > 180) x -= 360;
   if (x <= -180) x += 360;
   return x;
@@ -195,7 +195,8 @@ export function createFishAct({
         // a nibble dips the float from the moment it comes (a time left on the wait) for NIBBLE_S
         while (st.nibbleAt.length && st.waitLeft <= st.nibbleAt[0] - NIBBLE_S) st.nibbleAt.shift();
         const next = st.nibbleAt[0];
-        st.nibble = next != null && st.waitLeft <= next ? Math.sin(Math.PI * Math.min(1, (next - st.waitLeft) / NIBBLE_S)) : 0;
+        st.nibble =
+          next != null && st.waitLeft <= next ? Math.sin(Math.PI * Math.min(1, (next - st.waitLeft) / NIBBLE_S)) : 0;
         if (st.waitLeft <= 0) {
           if (gentle) {
             land(false);
@@ -233,13 +234,13 @@ export function createFishAct({
       // the fish runs: a dart to a new bearing, then a rest, by its kind - slower as it tires
       const tire = 0.35 + 0.65 * st.stamina;
       if (st.darting) {
-        const d = st.fishTo - st.fishDeg;
+        const gap = st.fishTo - st.fishDeg;
         const move = runSpeed * tire * step;
-        if (Math.abs(d) <= move) {
+        if (Math.abs(gap) <= move) {
           st.fishDeg = st.fishTo;
           st.darting = false;
           st.rest = holdMin + rng() * (holdMax - holdMin);
-        } else st.fishDeg += Math.sign(d) * move;
+        } else st.fishDeg += Math.sign(gap) * move;
       } else {
         st.rest -= step;
         st.fishDeg += (rng() * 2 - 1) * 2 * step; // it holds against the line, never quite still

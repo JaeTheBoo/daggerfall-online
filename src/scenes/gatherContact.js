@@ -15,36 +15,42 @@ const DEG = 180 / Math.PI;
  * @param {{ radius: number, low?: number, high?: number, reach?: number }} o
  */
 export function trunkContact(eye, dir, root, { radius, low = 0, high = 2.5, reach = 4 }) {
-  const ox = eye[0] - root[0],
-    oz = eye[2] - root[2];
-  const dl = Math.hypot(dir[0], dir[1], dir[2]) || 1;
-  const dx = dir[0] / dl,
-    dy = dir[1] / dl,
-    dz = dir[2] / dl;
+  const offX = eye[0] - root[0],
+    offZ = eye[2] - root[2];
+  const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+  const dx = dir[0] / length,
+    dy = dir[1] / length,
+    dz = dir[2] / length;
+  // the look's flat path against the trunk's circle: a quadratic in the distance along it
   const a = dx * dx + dz * dz,
-    b = 2 * (ox * dx + oz * dz),
-    c = ox * ox + oz * oz - radius * radius;
-  let t = -1;
+    b = 2 * (offX * dx + offZ * dz),
+    gap = offX * offX + offZ * offZ - radius * radius;
+  let hitAt = -1;
   if (a > 1e-9) {
-    const disc = b * b - 4 * a * c;
+    const disc = b * b - 4 * a * gap;
     if (disc >= 0) {
-      const s = Math.sqrt(disc);
-      t = (-b - s) / (2 * a);
-      if (t < 0) t = (-b + s) / (2 * a);
+      const sqrtDisc = Math.sqrt(disc);
+      hitAt = (-b - sqrtDisc) / (2 * a);
+      if (hitAt < 0) hitAt = (-b + sqrtDisc) / (2 * a);
     }
   }
   const point = (k) => [eye[0] + dx * k, eye[1] + dy * k, eye[2] + dz * k];
-  if (t >= 0 && t <= reach) {
-    const p = point(t);
-    const h = p[1] - root[1];
-    if (h >= low && h <= high) return { on: true, h, a: Math.atan2(p[0] - root[0], p[2] - root[2]), point: p };
+  if (hitAt >= 0 && hitAt <= reach) {
+    const hit = point(hitAt);
+    const height = hit[1] - root[1];
+    if (height >= low && height <= high) return { on: true, h: height, a: Math.atan2(hit[0] - root[0], hit[2] - root[2]), point: hit };
   }
   // missed: the trunk's point nearest the look's closest pass, for the act's words and the hand's aim
-  const k = a > 1e-9 ? Math.max(0, -(ox * dx + oz * dz) / a) : 0;
-  const p = point(Math.min(k, reach));
-  const h = Math.max(low, Math.min(high, p[1] - root[1]));
-  const ax = Math.atan2(eye[0] - root[0], eye[2] - root[2]);
-  return { on: false, h, a: ax, point: [root[0] + Math.sin(ax) * radius, root[1] + h, root[2] + Math.cos(ax) * radius] };
+  const k = a > 1e-9 ? Math.max(0, -(offX * dx + offZ * dz) / a) : 0;
+  const pass = point(Math.min(k, reach));
+  const height = Math.max(low, Math.min(high, pass[1] - root[1]));
+  const facing = Math.atan2(eye[0] - root[0], eye[2] - root[2]);
+  return {
+    on: false,
+    h: height,
+    a: facing,
+    point: [root[0] + Math.sin(facing) * radius, root[1] + height, root[2] + Math.cos(facing) * radius],
+  };
 }
 
 /**
@@ -55,9 +61,9 @@ export function trunkContact(eye, dir, root, { radius, low = 0, high = 2.5, reac
  */
 export function faceContact(aim, size, dist) {
   if (!aim || !Number.isFinite(aim.yaw) || !Number.isFinite(aim.pitch)) return { on: false, off: Infinity };
-  const d = Math.max(0.3, Number(dist) || 0.3);
-  const halfW = Math.atan2(size.w / 2, d) * DEG,
-    halfH = Math.atan2(size.h / 2, d) * DEG;
+  const metres = Math.max(0.3, Number(dist) || 0.3);
+  const halfW = Math.atan2(size.w / 2, metres) * DEG,
+    halfH = Math.atan2(size.h / 2, metres) * DEG;
   const on = Math.abs(aim.yaw) <= halfW && Math.abs(aim.pitch) <= halfH;
   return { on, off: Math.hypot(aim.yaw, aim.pitch) };
 }
@@ -78,11 +84,11 @@ export function groundPoint(eye, dir, y, reach = 4) {
 export function nearestOnGround(at, points) {
   let best = -1,
     bestD = Infinity;
-  points.forEach((p, i) => {
-    if (!p) return;
-    const d = Math.hypot(p[0] - at[0], p[2] - at[2]);
-    if (d < bestD) {
-      bestD = d;
+  points.forEach((place, i) => {
+    if (!place) return;
+    const metres = Math.hypot(place[0] - at[0], place[2] - at[2]);
+    if (metres < bestD) {
+      bestD = metres;
       best = i;
     }
   });
@@ -91,8 +97,8 @@ export function nearestOnGround(at, points) {
 
 /** The shortest turn between two bearings round a trunk, radians. */
 export const turnBetween = (a, b) => {
-  let d = (a - b) % (2 * Math.PI);
-  if (d > Math.PI) d -= 2 * Math.PI;
-  if (d < -Math.PI) d += 2 * Math.PI;
-  return Math.abs(d);
+  let turn = (a - b) % (2 * Math.PI);
+  if (turn > Math.PI) turn -= 2 * Math.PI;
+  if (turn < -Math.PI) turn += 2 * Math.PI;
+  return Math.abs(turn);
 };

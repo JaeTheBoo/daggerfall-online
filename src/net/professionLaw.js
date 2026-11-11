@@ -1270,7 +1270,9 @@ export const MINE_ACT = Object.freeze({
 });
 /** How far from the rock's heart a strike still lands in its crack, degrees: the crack's reach after `share` of the work. */
 export const crackReach = (share, band = 1, master = false) =>
-  (MINE_ACT.crackDeg + MINE_ACT.growDeg * Math.max(0, Math.min(1, Number(share) || 0))) * band * (master ? MINE_ACT.master : 1);
+  (MINE_ACT.crackDeg + MINE_ACT.growDeg * Math.max(0, Math.min(1, Number(share) || 0))) *
+  band *
+  (master ? MINE_ACT.master : 1);
 /** The most strikes a finish can hold on the glint - every one of them, each counting two. */
 export const glintsMax = (tier) => Math.ceil(strikesFor(tier) / 2);
 /** A gem: 3% a strike on the glint (a Prospector's x1.1), on a confirmed pixel or dungeon only. */
@@ -1338,7 +1340,8 @@ export const TRACE_ACT = Object.freeze({
 export const tracePoints = (tier) => Math.max(TRACE_ACT.minPoints, Math.min(TRACE_ACT.maxPoints, 4 + (tier | 0)));
 /** How long the knife takes over one point of the cut at a rank, x the knife's band (seconds). */
 export const tracePointS = (rank, band = 1) =>
-  (TRACE_ACT.pointS - ((TRACE_ACT.pointS - TRACE_ACT.masterS) * Math.max(0, Math.min(100, rank))) / 100) / Math.max(0.5, band);
+  (TRACE_ACT.pointS - ((TRACE_ACT.pointS - TRACE_ACT.masterS) * Math.max(0, Math.min(100, rank))) / 100) /
+  Math.max(0.5, band);
 /** The Skinning Knife's attribute pair (FORAGE0 14.4): (INT + AGI) / 2, on Foraging's four bands. */
 export const knifeBand = ({ intelligence, agility }) => actBand(Math.trunc((intelligence + agility) / 2));
 

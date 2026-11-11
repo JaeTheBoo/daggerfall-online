@@ -19,16 +19,16 @@ export const DEBRIS = Object.freeze({ logLieS: 45, lieS: 9, sinkS: 1.2, takeM: 1
 const DUST_TINT = Object.freeze([0.65, 0.58, 0.45]);
 
 /** The angle a fall has leaned `t` seconds after it began: slowly, then all at once (as it accelerates). Pure. */
-export const fallAngle = (t) => (t <= 0 ? 0 : t >= FALL.s ? FALL.lie : FALL.lie * (t / FALL.s) ** 2);
+export const fallAngle = (seconds) => (seconds <= 0 ? 0 : seconds >= FALL.s ? FALL.lie : FALL.lie * (seconds / FALL.s) ** 2);
 
 /** The way a tree falls from `root`, struck from `from` (both the world's): away from the striker, as a heading (radians,
  *  0 toward +z, a quarter turn toward +x) and its unit direction. Pure. */
 export function fallWay(root, from) {
   let dx = root[0] - from[0],
     dz = root[2] - from[2];
-  const l = Math.hypot(dx, dz);
-  if (l < 1e-6) [dx, dz] = [0, 1];
-  else [dx, dz] = [dx / l, dz / l];
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-6) [dx, dz] = [0, 1];
+  else [dx, dz] = [dx / length, dz / length];
   return { heading: Math.atan2(dx, dz), dx, dz };
 }
 
@@ -39,28 +39,28 @@ export function fallWay(root, from) {
  * @param {number[]} root @param {{ dx: number, dz: number }} way @param {number} height @param {() => number} rand
  */
 export function breakApart(root, way, height, rand = Math.random) {
-  const h = Math.max(3, Number(height) || 6);
+  const tall = Math.max(3, Number(height) || 6);
   const across = [-way.dz, way.dx];
   const at = (along, side, up) => [root[0] + way.dx * along + across[0] * side, root[1] + up, root[2] + way.dz * along + across[1] * side];
   const out = [];
-  const logs = Math.max(3, Math.min(6, Math.round(h / 2.2)));
+  const logs = Math.max(3, Math.min(6, Math.round(tall / 2.2)));
   for (let i = 0; i < logs; i++) {
-    const along = 0.9 + ((h * 0.62 - 0.9) * (i + 0.5)) / logs;
+    const along = 0.9 + ((tall * 0.62 - 0.9) * (i + 0.5)) / logs;
     const side = (rand() * 2 - 1) * 0.25;
     out.push({ kind: 'log', p: at(along, side, 0.35), v: [across[0] * (rand() * 2 - 1) * 0.8, 1 + rand() * 1.4, across[1] * (rand() * 2 - 1) * 0.8] });
   }
-  const crown = h * 0.78;
+  const crown = tall * 0.78;
   for (let i = 0; i < 9; i++) {
     const kind = i % 3 === 2 ? 'twig' : 'leaves';
     const out2 = 1 + rand() * 2.4,
       side = (rand() * 2 - 1) * 2.2;
     out.push({
       kind,
-      p: at(crown + (rand() * 2 - 1) * h * 0.15, side * 0.4, 0.5 + rand() * 0.6),
+      p: at(crown + (rand() * 2 - 1) * tall * 0.15, side * 0.4, 0.5 + rand() * 0.6),
       v: [way.dx * out2 * 0.5 + across[0] * side, 1.8 + rand() * 2.4, way.dz * out2 * 0.5 + across[1] * side],
     });
   }
-  for (let i = 0; i < 4; i++) out.push({ kind: 'dust', p: at(h * (0.25 + 0.18 * i), (rand() * 2 - 1) * 0.6, 0), v: [0, DEBRIS.dustRise, 0] });
+  for (let i = 0; i < 4; i++) out.push({ kind: 'dust', p: at(tall * (0.25 + 0.18 * i), (rand() * 2 - 1) * 0.6, 0), v: [0, DEBRIS.dustRise, 0] });
   for (let i = 0; i < 6; i++) {
     const a = rand() * Math.PI * 2;
     out.push({ kind: 'chip', p: at(0.1, 0, 0.5), v: [Math.cos(a) * (1 + rand() * 1.5), 1.5 + rand() * 1.5, Math.sin(a) * (1 + rand() * 1.5)] });
@@ -79,30 +79,29 @@ export function launch(piece, floor, ground = null) {
 
 /** One piece's frame: the arc flown to its landing (dust rising), then lying. Answers its share sunk (0 to 1), or -1
  *  once it is gone. */
-export function stepPiece(c, dt) {
-  const D = DEBRIS;
-  if (c.kind === 'dust') {
-    c.t += dt;
-    c.p[1] += D.dustRise * dt * Math.max(0, 1 - c.t / D.dustS);
-    return c.t >= D.dustS ? -1 : c.t / D.dustS;
+export function stepPiece(piece, dt) {
+  if (piece.kind === 'dust') {
+    piece.t += dt;
+    piece.p[1] += DEBRIS.dustRise * dt * Math.max(0, 1 - piece.t / DEBRIS.dustS);
+    return piece.t >= DEBRIS.dustS ? -1 : piece.t / DEBRIS.dustS;
   }
-  if (c.lie < 0) {
-    const left = c.land - c.t,
-      s = Math.max(0, Math.min(dt, left));
-    c.p[0] += c.v[0] * s;
-    c.p[2] += c.v[2] * s;
-    c.p[1] += c.v[1] * s - 0.5 * D.gravity * s * s;
-    c.v[1] -= D.gravity * s;
-    c.t += s;
+  if (piece.lie < 0) {
+    const left = piece.land - piece.t,
+      span = Math.max(0, Math.min(dt, left));
+    piece.p[0] += piece.v[0] * span;
+    piece.p[2] += piece.v[2] * span;
+    piece.p[1] += piece.v[1] * span - 0.5 * DEBRIS.gravity * span * span;
+    piece.v[1] -= DEBRIS.gravity * span;
+    piece.t += span;
     if (left > dt) return 0;
-    c.p[1] = c.floor;
-    c.lie = dt - s;
+    piece.p[1] = piece.floor;
+    piece.lie = dt - span;
     return 0;
   }
-  c.lie += dt;
-  const lieS = c.kind === 'log' ? D.logLieS : D.lieS;
-  if (c.lie < lieS) return 0;
-  const sunk = (c.lie - lieS) / D.sinkS;
+  piece.lie += dt;
+  const lieS = piece.kind === 'log' ? DEBRIS.logLieS : DEBRIS.lieS;
+  if (piece.lie < lieS) return 0;
+  const sunk = (piece.lie - lieS) / DEBRIS.sinkS;
   return sunk >= 1 ? -1 : sunk;
 }
 
@@ -127,45 +126,45 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
     if (i >= 0) entry.batches.splice(i, 1);
     renderer?.destroyBatch?.(b);
   }
-  async function mint(bu) {
+  async function mint(pile) {
     if (!renderer || !getTexture) return;
-    const t = await getTexture(GATHER_ART_ARCHIVE);
-    const record = GATHER_ART[/** @type {keyof typeof GATHER_ART} */ (bu.kind)];
-    if (bu.gone || !t || record >= t.recordCount) return;
+    const texture = await getTexture(GATHER_ART_ARCHIVE);
+    const record = GATHER_ART[/** @type {keyof typeof GATHER_ART} */ (pile.kind)];
+    if (pile.gone || !texture || record >= texture.recordCount) return;
     uploadRecord?.(GATHER_ART_ARCHIVE, record);
-    const size = { ...GATHER_ART_SIZE[/** @type {keyof typeof GATHER_ART_SIZE} */ (bu.kind)] };
-    const b = renderer.createBillboardBatch(GATHER_ART_ARCHIVE, record, size, bu.pieces.map((c) => [...c.p]), { dynamic: true });
-    const r = bu.reach + 3;
-    b._box = [bu.root[0] - r, bu.root[1] - 2, bu.root[2] - r, bu.root[0] + r, bu.root[1] + 6, bu.root[2] + r];
-    b.noShadow = bu.kind !== 'log';
-    bu.entry.batches.push(b);
-    bu.batch = b;
+    const size = { ...GATHER_ART_SIZE[/** @type {keyof typeof GATHER_ART_SIZE} */ (pile.kind)] };
+    const b = renderer.createBillboardBatch(GATHER_ART_ARCHIVE, record, size, pile.pieces.map((piece) => [...piece.p]), { dynamic: true });
+    const spread = pile.reach + 3;
+    b._box = [pile.root[0] - spread, pile.root[1] - 2, pile.root[2] - spread, pile.root[0] + spread, pile.root[1] + 6, pile.root[2] + spread];
+    b.noShadow = pile.kind !== 'log';
+    pile.entry.batches.push(b);
+    pile.batch = b;
   }
-  function burst(f) {
-    const ground = f.ground ?? null;
-    const pieces = breakApart(f.local, f.way, f.height, rand).map((p) => launch(p, f.local[1], ground));
+  function breakFall(felled) {
+    const ground = felled.ground ?? null;
+    const pieces = breakApart(felled.local, felled.way, felled.height, rand).map((piece) => launch(piece, felled.local[1], ground));
     for (const kind of ['log', 'leaves', 'twig', 'dust', 'chip']) {
-      const mine = pieces.filter((p) => p.kind === kind);
+      const mine = pieces.filter((piece) => piece.kind === kind);
       if (!mine.length) continue;
-      const bu = { key: f.key, entry: f.entry, kind, pieces: mine, batch: null, gone: false, root: f.local, reach: f.height };
-      bursts.push(bu);
-      mint(bu);
+      const pile = { key: felled.key, entry: felled.entry, kind, pieces: mine, batch: null, gone: false, root: felled.local, reach: felled.height };
+      bursts.push(pile);
+      mint(pile);
     }
   }
   /** A fall struck the ground: the tree taken away, its pieces flying. */
-  function land(f) {
-    if (f.landed) return;
-    f.landed = true;
-    if (shown === f) {
+  function land(felled) {
+    if (felled.landed) return;
+    felled.landed = true;
+    if (shown === felled) {
       shown = null;
       renderer?.setFell?.(null);
     }
     try {
-      f.onLanded?.();
+      felled.onLanded?.();
     } catch (e) {
       console.warn('[gather] a fall\'s landing', e);
     }
-    burst(f);
+    breakFall(felled);
   }
   return {
     land,
@@ -177,7 +176,7 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
      *   ground?: ((x: number, z: number) => number) | null, onLanded?: (() => void) | null }} o
      */
     fall({ key, root, local, from, height, entry, ground = null, onLanded = null }) {
-      for (const f of falls) if (!f.landed) land(f);   // one tree comes down at a time: an earlier one lies at once
+      for (const felled of falls) if (!felled.landed) land(felled);   // one tree comes down at a time: an earlier one lies at once
       const way = fallWay(root, from);
       falls.push({ key, entry, root: [...root], local: [...local], way, height, t: 0, landed: false, onLanded, ground });
     },
@@ -189,94 +188,94 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
      */
     frame(dt, { feet = null, translation = () => null, say = null } = {}) {
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
-      for (const f of falls) {
-        if (f.landed) continue;
-        f.t += step;
-        shown = f;
-        lean[0] = f.root[0];
-        lean[1] = f.root[2];
-        lean[2] = f.way.heading;
-        lean[3] = fallAngle(f.t);
+      for (const felled of falls) {
+        if (felled.landed) continue;
+        felled.t += step;
+        shown = felled;
+        lean[0] = felled.root[0];
+        lean[1] = felled.root[2];
+        lean[2] = felled.way.heading;
+        lean[3] = fallAngle(felled.t);
         renderer?.setFell?.(lean);
-        if (f.t >= FALL.s) land(f);
+        if (felled.t >= FALL.s) land(felled);
       }
-      if (falls.some((f) => f.landed)) falls = falls.filter((f) => !f.landed);
-      for (const bu of bursts) {
+      if (falls.some((felled) => felled.landed)) falls = falls.filter((felled) => !felled.landed);
+      for (const pile of bursts) {
         let live = false;
         let worst = 0;
-        const tr = translation(bu.entry);
-        for (const c of bu.pieces) {
-          if (c.gone) continue;
-          const sunk = stepPiece(c, step);
+        const shift = translation(pile.entry);
+        for (const piece of pile.pieces) {
+          if (piece.gone) continue;
+          const sunk = stepPiece(piece, step);
           if (sunk < 0) {
-            c.gone = true;
+            piece.gone = true;
             continue;
           }
-          if (bu.kind === 'log' && feet && tr && c.lie >= 0 && Math.hypot(c.p[0] + tr[0] - feet[0], c.p[2] + tr[2] - feet[2]) <= DEBRIS.takeM) {
-            c.gone = true;
+          if (pile.kind === 'log' && feet && shift && piece.lie >= 0 && Math.hypot(piece.p[0] + shift[0] - feet[0], piece.p[2] + shift[2] - feet[2]) <= DEBRIS.takeM) {
+            piece.gone = true;
             say?.('logs');
             continue;
           }
           live = true;
           worst = Math.max(worst, sunk);
         }
-        if (!live || !tr) {
-          bu.gone = true;
-          drop(bu.entry, bu.batch);
-          bu.batch = null;
+        if (!live || !shift) {
+          pile.gone = true;
+          drop(pile.entry, pile.batch);
+          pile.batch = null;
           continue;
         }
-        if (!bu.batch) continue;
-        const h = bu.batch.size?.h ?? 0;
-        if (bu.kind === 'dust') setBatchDissolve(bu.batch, worst, DUST_TINT);
+        if (!pile.batch) continue;
+        const tall = pile.batch.size?.h ?? 0;
+        if (pile.kind === 'dust') setBatchDissolve(pile.batch, worst, DUST_TINT);
         renderer?.moveBillboardBatch?.(
-          bu.batch,
-          bu.pieces.map((c) => (c.gone ? [c.p[0], c.p[1] - 50, c.p[2]] : bu.kind === 'dust' ? [...c.p] : [c.p[0], c.p[1] - stepSink(c, h), c.p[2]])),
+          pile.batch,
+          pile.pieces.map((piece) => (piece.gone ? [piece.p[0], piece.p[1] - 50, piece.p[2]] : pile.kind === 'dust' ? [...piece.p] : [piece.p[0], piece.p[1] - stepSink(piece, tall), piece.p[2]])),
         );
       }
-      if (bursts.some((bu) => bu.gone)) bursts = bursts.filter((bu) => !bu.gone);
+      if (bursts.some((pile) => pile.gone)) bursts = bursts.filter((pile) => !pile.gone);
     },
     /** A harvest refused: its tree's fall and its pieces taken back - the tree stands again. */
     refused(key) {
-      for (const f of falls) if (f.key === key && !f.landed) f.landed = true;
+      for (const felled of falls) if (felled.key === key && !felled.landed) felled.landed = true;
       if (shown?.key === key) {
         shown = null;
         renderer?.setFell?.(null);
       }
-      falls = falls.filter((f) => f.key !== key);
-      for (const bu of bursts) if (bu.key === key) {
-        bu.gone = true;
-        drop(bu.entry, bu.batch);
-        bu.batch = null;
+      falls = falls.filter((felled) => felled.key !== key);
+      for (const pile of bursts) if (pile.key === key) {
+        pile.gone = true;
+        drop(pile.entry, pile.batch);
+        pile.batch = null;
       }
-      bursts = bursts.filter((bu) => !bu.gone);
+      bursts = bursts.filter((pile) => !pile.gone);
     },
     /** A pixel torn down: its falls and pieces went with its batches. */
     dropped(entry) {
-      for (const f of falls) if (f.entry === entry) {
-        f.landed = true;
-        if (shown === f) {
+      for (const felled of falls) if (felled.entry === entry) {
+        felled.landed = true;
+        if (shown === felled) {
           shown = null;
           renderer?.setFell?.(null);
         }
       }
-      falls = falls.filter((f) => f.entry !== entry);
-      for (const bu of bursts) if (bu.entry === entry) bu.gone = true;
-      bursts = bursts.filter((bu) => !bu.gone);
+      falls = falls.filter((felled) => felled.entry !== entry);
+      for (const pile of bursts) if (pile.entry === entry) pile.gone = true;
+      bursts = bursts.filter((pile) => !pile.gone);
     },
     /** What stands for the pins: the falls under way and the pieces lying. */
     get falling() {
-      return falls.map((f) => ({ key: f.key, angle: fallAngle(f.t) }));
+      return falls.map((felled) => ({ key: felled.key, angle: fallAngle(felled.t) }));
     },
     get lying() {
-      return bursts.map((bu) => ({ key: bu.key, kind: bu.kind, n: bu.pieces.filter((c) => !c.gone).length }));
+      return bursts.map((pile) => ({ key: pile.key, kind: pile.kind, n: pile.pieces.filter((piece) => !piece.gone).length }));
     },
   };
 }
 
-/** How far a lying piece has sunk into the ground, metres, of its height `h`. */
-function stepSink(c, h) {
-  if (c.lie < 0) return 0;
-  const lieS = c.kind === 'log' ? DEBRIS.logLieS : DEBRIS.lieS;
-  return c.lie < lieS ? 0 : Math.min(1, (c.lie - lieS) / DEBRIS.sinkS) * h;
+/** How far a lying piece has sunk into the ground, metres, of its height `tall`. */
+function stepSink(piece, tall) {
+  if (piece.lie < 0) return 0;
+  const lieS = piece.kind === 'log' ? DEBRIS.logLieS : DEBRIS.lieS;
+  return piece.lie < lieS ? 0 : Math.min(1, (piece.lie - lieS) / DEBRIS.sinkS) * tall;
 }

@@ -447,10 +447,10 @@ export function rockContact(eye, dir, centre, size) {
   if (dy > 180) dy -= 360;
   if (dy <= -180) dy += 360;
   const dist = Math.hypot(centre[0] - eye[0], centre[1] - eye[1], centre[2] - eye[2]);
-  const c = faceContact({ yaw: dy, pitch: pitch - b.pitch }, { w: size.w * 1.1, h: size.h * 1.1 }, dist);
-  const dl = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+  const face = faceContact({ yaw: dy, pitch: pitch - b.pitch }, { w: size.w * 1.1, h: size.h * 1.1 }, dist);
+  const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;
   const reach = Math.max(0.3, dist - 0.25);
-  return { ...c, point: [eye[0] + (dir[0] / dl) * reach, eye[1] + (dir[1] / dl) * reach, eye[2] + (dir[2] / dl) * reach] };
+  return { ...face, point: [eye[0] + (dir[0] / length) * reach, eye[1] + (dir[1] / length) * reach, eye[2] + (dir[2] / length) * reach] };
 }
 
 /** A node's rock (its piece's box, pixel-local) where it stands now, its centre at `c` (the act's world): null for a

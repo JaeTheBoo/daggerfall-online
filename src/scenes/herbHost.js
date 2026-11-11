@@ -235,9 +235,9 @@ const NOTES = Object.freeze({
 /** The picture of the find lying at a Basket's spot: a mushroom, a clutch of eggs or a sprig of berries, by the patch
  *  and the spot. Pure. */
 export function findRecordAt(key, spot) {
-  let h = 2166136261;
-  for (const ch of `${key}:${spot}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return FIND_RECORDS[(h >>> 0) % FIND_RECORDS.length];
+  let hash = 2166136261;
+  for (const letter of `${key}:${spot}`) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
+  return FIND_RECORDS[(hash >>> 0) % FIND_RECORDS.length];
 }
 
 /**
@@ -249,34 +249,39 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
   /** The finds lying on a patch's ground for the Basket: a batch of pictures per find, its pixel's own, while the search
    *  plays. Each goes as the gathering hand closes on it. */
   function standFinds(a, entry) {
-    const st = a.act?.state;
-    if (!renderer || !getTexture || !entry || !st?.lying?.length || a.finds) return;
-    a.finds = { entry, batches: st.lying.map(() => null), gone: false };
+    const state = a.act?.state;
+    if (!renderer || !getTexture || !entry || !state?.lying?.length || a.finds) return;
+    a.finds = { entry, batches: state.lying.map(() => null), gone: false };
     const centre = a.node.local;
-    getTexture(GATHER_ART_ARCHIVE).then((t) => {
-      const f = a.finds;
-      if (!f || f.gone || !t) return;
-      st.lying.forEach((spot, i) => {
-        const mark = a.marks?.[spot];
-        const record = findRecordAt(a.node.key, spot);
-        if (!mark || record >= t.recordCount || st.taken[i]) return;
-        uploadRecord?.(GATHER_ART_ARCHIVE, record);
-        const kind = record === FIND_RECORDS[0] ? 'mushrooms' : record === FIND_RECORDS[1] ? 'eggs' : 'berries';
-        const at = [centre[0] + mark[0], centre[1], centre[2] + mark[2]];
-        const b = renderer.createBillboardBatch(GATHER_ART_ARCHIVE, record, { ...GATHER_ART_SIZE[kind] }, [at], { dynamic: true });
-        b._box = [at[0] - 1, at[1] - 1, at[2] - 1, at[0] + 1, at[1] + 1, at[2] + 1];
-        b.noShadow = true;
-        entry.batches.push(b);
-        f.batches[i] = b;
-      });
-    }, () => {});
+    getTexture(GATHER_ART_ARCHIVE).then(
+      (texture) => {
+        const finds = a.finds;
+        if (!finds || finds.gone || !texture) return;
+        state.lying.forEach((spot, i) => {
+          const mark = a.marks?.[spot];
+          const record = findRecordAt(a.node.key, spot);
+          if (!mark || record >= texture.recordCount || state.taken[i]) return;
+          uploadRecord?.(GATHER_ART_ARCHIVE, record);
+          const kind = record === FIND_RECORDS[0] ? 'mushrooms' : record === FIND_RECORDS[1] ? 'eggs' : 'berries';
+          const at = [centre[0] + mark[0], centre[1], centre[2] + mark[2]];
+          const b = renderer.createBillboardBatch(GATHER_ART_ARCHIVE, record, { ...GATHER_ART_SIZE[kind] }, [at], {
+            dynamic: true,
+          });
+          b._box = [at[0] - 1, at[1] - 1, at[2] - 1, at[0] + 1, at[1] + 1, at[2] + 1];
+          b.noShadow = true;
+          entry.batches.push(b);
+          finds.batches[i] = b;
+        });
+      },
+      () => {},
+    );
   }
-  function dropFind(f, i) {
-    const b = f?.batches?.[i];
+  function dropFind(finds, i) {
+    const b = finds?.batches?.[i];
     if (!b) return;
-    f.batches[i] = null;
-    const k = f.entry.batches.indexOf(b);
-    if (k >= 0) f.entry.batches.splice(k, 1);
+    finds.batches[i] = null;
+    const k = finds.entry.batches.indexOf(b);
+    if (k >= 0) finds.entry.batches.splice(k, 1);
     renderer?.destroyBatch?.(b);
   }
   const gone = (p) => goneIn(book, p.key, 'herbs') && goneIn(book, p.key, 'food'); // GATHER-SPEED: or being counted
@@ -331,24 +336,28 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
     /** Where the look meets the patch's ground, its plants' or its finds' places in the world, and the player's feet. */
     contact(a, eye, dir, feet) {
       const ground = a.world[1] - (a.node.lift ?? 0.3);
-      return { look: groundPoint(eye, dir, ground, 6), places: (a.marks ?? []).map((m) => markAt(a.world, m)), feet: feet ? [feet[0], feet[1], feet[2]] : null };
+      return {
+        look: groundPoint(eye, dir, ground, 6),
+        places: (a.marks ?? []).map((mark) => markAt(a.world, mark)),
+        feet: feet ? [feet[0], feet[1], feet[2]] : null,
+      };
     },
     /** The Basket's finds stood on the ground as its search begins, each taken up as the hand closes on it. */
     actFrame(a, _dt, { entry }) {
       if (a.harvest !== 'food') return;
       standFinds(a, entry);
-      const st = a.act?.state;
+      const state = a.act?.state;
       // a find goes from the ground as the hand closes on it: past the reach's first third
-      st?.taken?.forEach((taken, i) => {
-        if (taken && (st.reachSpot !== st.lying[i] || a.act.swing < 0.66)) dropFind(a.finds, i);
+      state?.taken?.forEach((taken, i) => {
+        if (taken && (state.reachSpot !== state.lying[i] || a.act.swing < 0.66)) dropFind(a.finds, i);
       });
     },
     /** The search let go or done: what is left of its finds taken off the ground. */
     actEnded(a) {
-      const f = a.finds;
-      if (!f) return;
-      f.gone = true;
-      f.batches.forEach((_, i) => dropFind(f, i));
+      const finds = a.finds;
+      if (!finds) return;
+      finds.gone = true;
+      finds.batches.forEach((_, i) => dropFind(finds, i));
       a.finds = null;
     },
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID
@@ -402,9 +411,9 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
           if (!a.tool) return null;
           if (a.harvest !== 'herbs') return basketHand(a.act?.state, (i) => markAt(a.world, a.marks?.[i]));
           // the Sickle's swing over the plant it reaps, its hook seated round the stems and drawn back
-          const st = a.act?.state;
+          const state = a.act?.state;
           const swing = Number(a.act?.swing) || 0;
-          const target = swing > 0 && st?.reaping >= 0 ? reapMark(a, st.reaping) : null;
+          const target = swing > 0 && state?.reaping >= 0 ? reapMark(a, state.reaping) : null;
           const frame = swing > 0 ? sickleHandFrame(1 - swing, 1) : { state: 'Idle', frame: 0 };
           return {
             ...SICKLE_HAND,
@@ -421,7 +430,8 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
     },
     cleanNote: (a) => (a.harvest === 'food' ? NOTES.everyFind() : NOTES.unbruised()),
     /** What the act's report says beside the XP: a bruised patch's word too. */
-    actNote: (rep) => (rep?.bruised ? NOTES.bruised() : rep?.clean ? NOTES.unbruised() : rep?.finds >= 3 ? NOTES.everyFind() : ''),
+    actNote: (rep) =>
+      rep?.bruised ? NOTES.bruised() : rep?.clean ? NOTES.unbruised() : rep?.finds >= 3 ? NOTES.everyFind() : '',
     /** QL11: a harvest the service answered - its herbs or the Basket's food, in the Stores or the bag (the host's one
      *  answer to it: the act's own, or a kept one's through the pump). */
     answered() {

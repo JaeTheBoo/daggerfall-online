@@ -37,15 +37,26 @@ does (`server-account/src/witnessTiles.js`). The map reads the tiles in view (`P
 professions' book (`src/net/profBook.js` `askGround`). A pixel the player's own reads hear confirmed shows at once.
 Ground other players confirm today shows the next UTC day.
 
-**The acts.** Every harvest is played, and a clean act yields and pays more within a fixed bound:
+**The acts.** Every harvest is worked with its tool on the thing itself, and a clean act yields and pays more within a
+fixed bound. Only fishing has a contest; the rest ask for care, never timing. A blow lands where the look meets the
+work (`src/scenes/gatherContact.js`), and a swing at the air counts nothing and wears nothing.
 
 | Profession | Tool | Act |
 |---|---|---|
-| Herbalism | Sickle, Basket | hold steady in a window; the Basket's glints for food |
-| Mining, quarrying | Pick-Axe | strike glinting points on the vein; the vein cracks in stages |
-| Logging | Wood-Axe | swing as a closing ring meets its band |
-| Hunting | Skinning Knife | trace the cut along a body the player's own blow felled |
-| Fishing | Fishing Rod | cast, wait, pull in the tug window |
+| Herbalism | Sickle | reap the plants nearest the look; feet among the uncut plants bruise the patch |
+| Herbalism | Basket | take the finds lying on the patch's ground, the one looked at or the nearest |
+| Mining, quarrying | Pick-Axe | strike the rock; a strike in its spreading crack counts double and may free a gem |
+| Logging | Wood-Axe | chop the trunk; a blow in the cut deepens it and counts double; the tree falls |
+| Hunting | Skinning Knife | hold the knife to open the hide neck to tail; moving the feet tears it |
+| Fishing | Fishing Rod | cast, wait out the nibbles, strike at the bite, tire a fighter and reel it in |
+
+**The rod.** The cast flies 3 to 12 m along the look, by how long the key was held. A strike at a nibble spooks the
+fish for longer. A strike within the bite's window hooks it (`tugWindow`). A small fish comes straight in. A fighter
+runs across the water, darting and resting as its species does, and is held in the catch zone with the look while the
+reel is held (`fishZone`, wider with rank). That tires it. Reeling while it is off the zone strains the line, and full
+strain slips the hook. Letting go eases the strain but gives the fish its strength back, and snatching at the reel
+gives it more. A fish's fight comes from its Deep Waters species, its size and rarity (`src/scenes/fishHost.js`
+`fishFight`); a school fights harder.
 
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
 bench, facet at the jeweller's bench, the pan at a fire.
@@ -122,13 +133,21 @@ the Bay has a market hub: its capital, else its largest city (`src/systems/regio
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
 an outline, or both, by the Resource highlights setting.
 
-**The tool on its work.** Each act's marks are laid on its node in the world when it starts (`src/scenes/gatherMarks.js`),
-and the acts score them where the eye sees them. A vein's five points lie on its rock, the knife's line along the
-body's top, and the Basket's finds on the patch's ground. The tool in the hand is moved onto its mark. The Wood-Axe's
-edge stops at the trunk's near side, so a thick trunk takes the blow earlier in the swing; each landed chop shudders
-the tree away from the player and throws chips (`src/scenes/treeShake.js`). The Pick-Axe comes down on the glint. The
-Sickle reaps the patch's plants nearest first, each going under as its stems are drawn back (`src/scenes/plantCut.js`);
-let go early, they stand again. The Basket's free hand reaches for each find, closes on it and lays it in.
+**The tool on its work.** The tool in the hand is moved onto the point its blow lands on. The Wood-Axe's edge stops
+at the trunk's near side, so a thick trunk takes the blow earlier in the swing. Its first blow opens a cut where it
+lands, drawn on the bark and deepening blow by blow; each blow shudders the tree away from the player and throws
+chips from the struck point (`src/scenes/treeShake.js`). The tree creaks at half its chops.
+
+**A tree falls** (`src/scenes/treeFall.js`). On the last chop the tree itself, its 3D tree or its picture, turns about
+its root away from the player, slowly and then all at once (`renderer.setFell`). Where it lands it breaks apart: its
+trunk into logs that bounce and lie along its line, its crown into leafy clumps and branches, under a cloud of dust.
+The logs lie until walked over or a while passes; the rest settles and sinks away.
+
+**The rest.** The Pick-Axe's crack spreads from the rock's heart as the eye sees it (`src/systems/veinCrack.js`), and
+chips fly from each strike. The Sickle reaps the patch's plants nearest the look first, each going under as its stems
+are drawn back (`src/scenes/plantCut.js`); let go early, they stand again. The Basket's finds lie on the patch's ground
+(`src/scenes/gatherMarks.js`), and its free hand reaches for each, closes on it and lays it in. The knife's line lies
+along the body's top. The debris is the gathering's own art, drawn from numbers (`src/systems/gatherDebrisArt.js`).
 
 ## Rules
 
@@ -160,6 +179,8 @@ let go early, they stand again. The Basket's free hand reaches for each find, cl
 DFU has no crafting skill, no gathering and no player market. Its three makers (`DaggerfallPotionMakerWindow`,
 `DaggerfallSpellMakerWindow`, `DaggerfallItemMakerWindow`) are kept as they are, and Alchemy and Enchanting are layers
 beside them online. The professions are this game's own: online play needed a skill path the service can witness.
+The rod's contest takes Destiny: Rising's fishing as its model: nibbles, a bite, a catch zone held with the look, and a
+line that strains.
 
 ## Code and tests
 
@@ -175,8 +196,10 @@ beside them online. The professions are this game's own: online play needed a sk
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
   world, the station pages, the Crafting page
 - `src/ui/nodeMarks.js`, `src/render/nodeGlint.js` - compass marks and the glint
-- `src/scenes/gatherMarks.js`, `src/scenes/treeShake.js`, `src/scenes/plantCut.js` - the marks in the world, the
-  struck tree's shudder, the Sickle's cut plants; `test/combat/toolforge.test.js`
+- `src/scenes/gatherContact.js`, `src/scenes/gatherMarks.js` - where the look meets the work, the marks in the world
+- `src/scenes/treeShake.js`, `src/scenes/treeFall.js`, `src/scenes/plantCut.js` - the struck tree's shudder, its fall
+  and breaking, the Sickle's cut plants; `src/systems/gatherDebrisArt.js` - the cut, chips, logs, leaves and dust
+- `test/combat/toolforge.test.js`, `test/systems/prof4_client.test.js` - the tools on their work, the falling tree
 - `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js`, `src/ui/witnessMapMark.js` - the witnessed ground's
   tiles, their law and the held map's wash
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
