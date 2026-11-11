@@ -1006,14 +1006,12 @@ export const FISH_CHANCE = Object.freeze({
  *  catch's tier would have held Fishing at a Novice's pace for good; at the rank's own tier it climbs as the others do. */
 export const haulTier = (rank) => topTierOf(rank);
 /**
- * THE ROD: hold to draw it back, `windMinS`-`windMaxS`, and the cast flies `throwMinM`-`throwMaxM`. The float waits
- * `waitMinS`-`waitMaxS` (halved in the first and last daylight hours, doubled in a storm), nibbled up to `nibbles` times;
- * a strike before the bite scares the fish off for `spookS` more. At the bite the float goes under: strike within the tug's
- * window to hook it. A small fish comes straight in over `reelS`; a school's fish fights `schoolFight` the harder. A fighter runs across the water up to `spreadDeg` either
- * way of the cast; the reel held while the look keeps it in the catch zone (`zoneDeg` to `zoneMaster` either side, x the
- * band) tires it over `staminaS` and `staminaFight` more by its fight. The reel held off it strains the line by
- * `tensionUp` a second and let go eases it by `tensionDown`; at full tension the hook slips. Let go, the fish gets back
- * `recover` of its stamina a second, and a quick snatch of the reel `jerk` more. A fight lasts `haulS` at most.
+ * THE ROD: drawn back `windMinS`-`windMaxS`, cast `throwMinM`-`throwMaxM`. The float waits `waitMinS`-`waitMaxS`, nibbled
+ * up to `nibbles` times; a strike before the bite scares the fish off `spookS` more. A small fish (under `smallFight`)
+ * comes straight in over `reelS`; a school's fights `schoolFight` the harder. A fighter runs `spreadDeg` either way of the
+ * cast; the reel held with it in the catch zone (`zoneDeg` to `zoneMaster` either side) tires it over `staminaS` and
+ * `staminaFight` more; held off it strains the line `tensionUp` a second, let go eases it `tensionDown` and the fish gets
+ * back `recover`, a quick snatch `jerk` more. At full strain the hook slips; a fight lasts `haulS` at most.
  */
 export const FISH_ACT = Object.freeze({
   windMinS: 0.3,

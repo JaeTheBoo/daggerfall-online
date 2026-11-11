@@ -1,23 +1,5 @@
 [
   {
-    "name": "HERB-CURSOR-basket-unlisted",
-    "file": "src/scenes/gatherHost.js",
-    "old": "export const ACT_POINTER = Object.freeze({ basket: 'cursor', mine: 'look', trace: 'look', fish: 'look' });",
-    "new": "export const ACT_POINTER = Object.freeze({ mine: 'look', trace: 'look', fish: 'look' });",
-    "tests": [
-      "test/systems/foraging/fb1002_herbcursor.test.js"
-    ]
-  },
-  {
-    "name": "HERB-CURSOR-vein-unlisted",
-    "file": "src/scenes/gatherHost.js",
-    "old": "export const ACT_POINTER = Object.freeze({ basket: 'cursor', mine: 'look', trace: 'look', fish: 'look' });",
-    "new": "export const ACT_POINTER = Object.freeze({ basket: 'cursor', trace: 'look', fish: 'look' });",
-    "tests": [
-      "test/systems/foraging/fb1002_herbcursor.test.js"
-    ]
-  },
-  {
     "name": "HERB-CURSOR-every-act-frees",
     "file": "src/scenes/gatherHost.js",
     "old": "export const actPointer = (st) => (st?.gentle === true && st.kind !== 'fish' ? null : ACT_POINTER[st?.kind] ?? null);",

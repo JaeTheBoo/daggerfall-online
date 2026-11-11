@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 
 import { haulKey, parseNodeKey, haulYield, haulFinds, haulAtSea, SEA_REGION, schoolSpots, SCHOOL_SPOTS, SCHOOLS_PER_PIXEL, SCHOOL_R, material, MARCH_MULT } from '../../src/net/nodeLaw.js';
 import {
-  HAUL_YIELD, SCHOOL_FISH, FISH_CHANCE, FISH_ACT, FISH_KEY, PEARL, SLAUGHTERFISH_SCALES, haulTier, fishBand, tugWindow, waitMult, throwM,
+  HAUL_YIELD, SCHOOL_FISH, FISH_CHANCE, FISH_ACT, FISH_KEY, PEARL, SLAUGHTERFISH_SCALES, haulTier, fishZone, tugWindow, waitMult, throwM,
   harvestXp, topTierOf, TIER_RANKS, TIER_VALUES, MINED_KEYS, PROF_RANK_MAX, SPECIALISATIONS, ACT_YIELD_MAX,
 } from '../../src/net/professionLaw.js';
 import { SEA_REGION as FORAGING_SEA_REGION, FT } from '../../src/systems/foraging/foragingLaw.js';
@@ -87,17 +87,17 @@ test('PROF8 law: XP FOLLOWS THE RANK (Mac) - a haul is worked at the highest tie
   assert.ok(harvestXp(1, 55, false) < harvestXp(haulTier(55), 55, false) / 10, 'at its catch\'s own tier a rank 55 haul earned a tenth');
 });
 
-test('PROF8 law: the act\'s numbers (Appendix B) - the throw 3-12 m over a 0.3-1.5 s wind; the wait 5-30 s, halved at 07:00 and 17:00, doubled in a storm; the tug 600 ms (an Angler\'s +40%); the band 20% to 30%; 20 s, 2 s slip', () => {
-  assert.deepEqual([FISH_ACT.windMinS, FISH_ACT.windMaxS, FISH_ACT.throwMinM, FISH_ACT.throwMaxM, FISH_ACT.waitMinS, FISH_ACT.waitMaxS, FISH_ACT.tugS, FISH_ACT.haulS, FISH_ACT.slipS],
-    [0.3, 1.5, 3, 12, 5, 30, 0.6, 20, 2]);
+test('PROF8 law: the act\'s numbers - the throw 3-12 m over a 0.3-1.5 s wind; the wait 5-30 s, halved at 07:00 and 17:00, doubled in a storm; the bite 600 ms (an Angler\'s +40%); the catch zone 5 to 8 degrees either side; a fight 25 s at most', () => {
+  assert.deepEqual([FISH_ACT.windMinS, FISH_ACT.windMaxS, FISH_ACT.throwMinM, FISH_ACT.throwMaxM, FISH_ACT.waitMinS, FISH_ACT.waitMaxS, FISH_ACT.tugS, FISH_ACT.haulS],
+    [0.3, 1.5, 3, 12, 5, 30, 0.6, 25]);
   assert.deepEqual([throwM(0), throwM(0.3), throwM(1.5), throwM(9)], [3, 3, 12, 12]);
   assert.ok(Math.abs(throwM(0.9) - 7.5) < 1e-9, 'straight between');
   assert.deepEqual([waitMult(6), waitMult(7), waitMult(12), waitMult(17), waitMult(12, true), waitMult(7, true)], [1, 0.5, 1, 0.5, 2, 1]);
   assert.equal(tugWindow(false), 0.6);
   assert.ok(Math.abs(tugWindow(true) - 0.84) < 1e-9);
-  assert.equal(fishBand(0), 0.2);
-  assert.equal(fishBand(100), 0.3);
-  assert.ok(Math.abs(fishBand(50) - 0.25) < 1e-9);
+  assert.equal(fishZone(0), 5);
+  assert.equal(fishZone(100), 8);
+  assert.ok(Math.abs(fishZone(50) - 6.5) < 1e-9);
 });
 
 test('PROF8 law: the day\'s schools - two a pixel, each SCHOOL_SPOTS candidate places in [0, 1), the clock\'s and the same for every client; the next day, other places', () => {

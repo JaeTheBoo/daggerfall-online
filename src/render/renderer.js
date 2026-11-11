@@ -2120,6 +2120,7 @@ export class Renderer {
     }
     this._shake = new Float32Array(4);   // a struck tree's shudder (setShake): its root's x, z and its crown's lean
     this._fell = new Float32Array(4);   // a felled tree coming down (setFell): its root's x, z, its way and its lean
+    this._fellDirty = true;   // the fall not yet sent to the flats' program
     this._shakeDirty = true;   // the shudder not yet sent to the flats' program
     this._flatWind = new Float32Array(4);   // WIND3: rate x, z, clock, gust - zero until an exterior host sets it, and zero is still
     this._windfall = new Float32Array(8);   // WINDFALL1: the mod's law (render/windfallSway.js windfallUniforms) - zero is WIND3's
@@ -8006,10 +8007,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   /** OW-HORIZON: the deck the frame's ground takes (null for none) - the far ring takes the same map and far law. */
   get cloudShadow() { return this._cloudShadow; }
   /** A felled tree coming down (scenes/treeFall.js): [root x, z, the way it falls in radians, the angle it has leaned], or
-   *  null for none. Numbers only; sent with every call of the flats and the trees. */
+   *  null for none. Numbers only; sent to the flats' program when it moves, as the shudder is. */
   setFell(value) {
     const held = this._fell;
-    for (let i = 0; i < 4; i++) held[i] = value ? Number(value[i]) || 0 : 0;
+    for (let i = 0; i < 4; i++) {
+      const to = value ? Number(value[i]) || 0 : 0;
+      if (held[i] !== to) { held[i] = to; this._fellDirty = true; }
+    }
   }
   setShake(value) {   // a struck tree's shudder (scenes/treeShake.js): [root x, z, lean x, z], its height's share; null none
     const held = this._shake;
@@ -8782,7 +8786,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.uniform3f(this.bbUOrigin, 0, 0, 0);
     if (this._bbTipOn) { gl.uniform3f(this.bbUTip, 0, 0, 0); this._bbTipOn = false; }
     if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder, its 3D model's
-    if (this.bbUFell) gl.uniform4fv(this.bbUFell, this._fell);   // a felled tree coming down, its 3D model
+    if (this.bbUFell && this._fellDirty) { gl.uniform4fv(this.bbUFell, this._fell); this._fellDirty = false; }   // a felled tree coming down, its 3D model
     this._bindVao(f.gpu.vao);
     this._bindEmission(this._blackTex);   // a tree glows nowhere
     let lastAlpha = -1, lastCull = 0, lr = -1, lg = -1, lb = -1;
@@ -8966,7 +8970,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     bbU[0] = camUp[0]; bbU[1] = camUp[1]; bbU[2] = camUp[2];
     if (this.bbUFlatWind) gl.uniform4fv(this.bbUFlatWind, this._flatWind ?? ZERO_FLAT_WIND);   // WIND3: one upload a call; uSway is the batch's
     if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder: the frame's, sent when it moves
-    if (this.bbUFell) gl.uniform4fv(this.bbUFell, this._fell);   // a felled tree coming down: one upload a call
+    if (this.bbUFell && this._fellDirty) { gl.uniform4fv(this.bbUFell, this._fell); this._fellDirty = false; }   // a felled tree coming down: sent when it moves
     if (this.bbUWindfallAxis) { gl.uniform4fv(this.bbUWindfallSway, this._windfallSway); gl.uniform4fv(this.bbUWindfallAxis, this._windfallAxis); }   // WINDFALL1: the mod's law, one upload a call
     const wfLaw = windfallLawOn(this._windfall);   // WINDFALL1: a batch's share is its mask under the mod's law
     // LA-COST1 (2026-09-27, Mac: "a deep audit on the enhanced lighting system ... performance improvements"): THE

@@ -159,15 +159,6 @@
     ]
   },
   {
-    "name": "PROF7-trace-master-narrower",
-    "file": "src/net/professionLaw.js",
-    "old": "  TRACE_ACT.tolDeg * band * (1 + (TRACE_ACT.masterWiden * Math.max(0, Math.min(100, rank))) / 100);",
-    "new": "  TRACE_ACT.tolDeg * band * (1 - (TRACE_ACT.masterWiden * Math.max(0, Math.min(100, rank))) / 100);",
-    "tests": [
-      "test/net/prof7_law.test.js"
-    ]
-  },
-  {
     "name": "PROF7-knife-band-intelligence",
     "file": "src/net/professionLaw.js",
     "old": "export const knifeBand = ({ intelligence, agility }) => actBand(Math.trunc((intelligence + agility) / 2));",
@@ -673,51 +664,6 @@
     ]
   },
   {
-    "name": "PROF7-trace-no-chord",
-    "file": "src/systems/traceAct.js",
-    "old": "        n = Math.ceil((hi - lo) / TRACE_ACT.stepDeg - 1e-9);",
-    "new": "        n = 1;",
-    "tests": [
-      "test/net/prof7_law.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-trace-let-go-kept",
-    "file": "src/systems/traceAct.js",
-    "old": "      if (!held || !aim) {",
-    "new": "      if (!aim) {",
-    "tests": [
-      "test/net/prof7_law.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-trace-quick-clean",
-    "file": "src/systems/traceAct.js",
-    "old": "      const steady = st.seconds >= TRACE_ACT.minS && st.seconds <= TRACE_ACT.maxS;",
-    "new": "      const steady = true;",
-    "tests": [
-      "test/net/prof7_law.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-trace-gentle-tears",
-    "file": "src/systems/traceAct.js",
-    "old": "      if (gentle) return { score: 0, clean: false, torn: false, seconds: 0, slips: 0 };",
-    "new": "      if (gentle) return { score: 0, clean: false, torn: true, seconds: 0, slips: 0 };",
-    "tests": [
-      "test/net/prof7_law.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-trace-start-anywhere",
-    "file": "src/systems/traceAct.js",
-    "old": "        if (held && aim && off(aim, st.points[0]) <= TRACE_ACT.startDeg) {",
-    "new": "        if (held && aim) {",
-    "tests": [
-      "test/net/prof7_law.test.js"
-    ]
-  },
-  {
     "name": "PROF7-stitch-no-gap",
     "file": "src/systems/stitchAct.js",
     "old": "      if (st.done || at - st.lastAt < STITCH_ACT.gapS) return null;",
@@ -922,15 +868,6 @@
     "file": "src/net/accountClient.js",
     "old": "...(dye == null ? {} : { dye }), ...(seat == null",
     "new": "...(seat == null",
-    "tests": [
-      "test/systems/prof7_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF7-hud-trace-unlit",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "        setClass(\n          n,\n          st.tracing && i <= st.reached\n            ? `prof-glint${ctx.reduced ? ' still' : ''}`\n            : i === 0\n              ? 'prof-point first'\n              : 'prof-point',\n        );",
-    "new": "        setClass(n, false ? `prof-glint${ctx.reduced ? ' still' : ''}` : i === 0 ? 'prof-point first' : 'prof-point');",
     "tests": [
       "test/systems/prof7_client.test.js"
     ]

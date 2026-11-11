@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  WOODS, LOGS, PLANKS, CHARCOAL, RESIN, HEARTWOOD, WOOD_TEMPLATES, woodOf, chopsFor, CHOP_ACT, ringBand, cutsMax, woodAxeBand,
+  WOODS, LOGS, PLANKS, CHARCOAL, RESIN, HEARTWOOD, WOOD_TEMPLATES, woodOf, chopsFor, CHOP_ACT, notchReach, cutsMax, woodAxeBand,
   HEARTWOOD_CHANCE, FORESTER_MULT, RESIN_CHANCE, BURN_RECIPES, SAW_RECIPES, WORK_RECIPES, SMELT_RECIPES, smeltRecipe, workPer,
   WORKBENCH_FEE, FORGE_FEE, FURNISHER_STOCK, SMITH_STOCK, STOCKS, stockOf, withdrawable, NO_PACK_FORM, LINEN, BEAR_HIDE,
   professionOfFamily, specOk, SPECIALISATIONS, materialOf, TIER_VALUES,
@@ -80,8 +80,8 @@ test('PROF4 law: a tree yields 2-4 logs (a march +25%, the fraction a chance); R
   assert.deepEqual([1, 2, 3, 4, 5, 6].map((t) => chopsFor(t)), [5, 5, 6, 6, 8, 8]);
   assert.deepEqual([1, 3, 5].map((t) => chopsFor(t, true)), [3, 4, 6]);
   assert.deepEqual([1, 2, 5].map((t) => cutsMax(t)), [3, 3, 4]);
-  assert.deepEqual({ ...CHOP_ACT }, { ringS: 0.9, ringFrom: 3, ringTo: 0.5, bandNovice: 0.12, bandMaster: 0.2, swingS: 0.45, creakAt: 0.5 });
-  assert.deepEqual([ringBand(0), ringBand(100), ringBand(50), ringBand(200), ringBand(0, 1.3)].map((x) => Math.round(x * 1000) / 1000), [0.12, 0.2, 0.16, 0.2, 0.156]);
+  assert.deepEqual({ ...CHOP_ACT }, { notchM: 0.16, masterM: 0.26, arc: 1, low: 0.15, high: 2.4, swingS: 0.45, creakAt: 0.5 });
+  assert.deepEqual([notchReach(0), notchReach(100), notchReach(50), notchReach(200), notchReach(0, 1.3)].map((x) => Math.round(x * 1000) / 1000), [0.16, 0.26, 0.21, 0.26, 0.208]);
   assert.equal(woodAxeBand({ intelligence: 80, strength: 80 }), 1.3);
   assert.equal(woodAxeBand({ intelligence: 30, strength: 45 }), 0.85, '(30 + 45) / 2 = 37, the lowest band');
   assert.equal(woodAxeBand({ intelligence: 30, strength: 100 }), woodAxeBand({ intelligence: 65, strength: 65 }), 'the pair\'s mean, STR its half');

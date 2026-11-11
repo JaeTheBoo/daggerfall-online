@@ -181,8 +181,12 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
       const way = fallWay(root, from);
       falls.push({ key, entry, root: [...root], local: [...local], way, height, t: 0, landed: false, onLanded, ground });
     },
-    /** Every frame: the falls come down; the pieces fly, lie and sink, and a log is taken by the feet near it. `feet` the
-     *  world's; `translation(entry)` a pixel's, or null once it is gone; `say` a beat of the gathering's ear. */
+    /**
+     * Every frame: the falls come down; the pieces fly, lie and sink, and a log is taken by the feet near it. `feet` the
+     * world's; `translation(entry)` a pixel's, or null once it is gone; `say` a beat of the gathering's ear.
+     * @param {number} dt
+     * @param {{ feet?: ArrayLike<number> | null, translation?: (entry: any) => (number[] | null), say?: ((name: string) => void) | null }} [o]
+     */
     frame(dt, { feet = null, translation = () => null, say = null } = {}) {
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
       for (const f of falls) {

@@ -16,16 +16,12 @@
 //   is sunk below the ground in its batch (the batch rewritten in place,
 //   render/renderer.js moveBillboardBatch) and its STUMP stands - the
 //   archive's Tree Trunk (STUMP_RECORD) where World of Daggerfall names
-//   one. As its last chop lands it FALLS: the tree itself - its 3D tree
-//   near the eye, its picture farther off - turned about its root away
-//   from the player (scenes/treeFall.js), and where it strikes the ground
-//   it breaks into logs, branches, leaves and dust. The logs lie until
-//   walked over - a sight: they were the Stores' the moment the service
-//   answered.
+//   one. As its last chop lands the tree itself FALLS away from the
+//   player and breaks into logs, branches and dust where it strikes
+//   (scenes/treeFall.js); the logs lie until walked over, a sight.
 //   THE ACT. Foraging's checks with the Wood-Axe's lines; the machine is
-//   systems/chopAct.js. Each chop lands where the look meets the trunk
-//   (scenes/gatherContact.js), and the cut it opens is drawn on the
-//   trunk and deepens as it is worked.
+//   systems/chopAct.js. Each chop lands where the look meets the trunk,
+//   and the cut it opens is drawn there as it deepens.
 // ═══════════════════════════════════════════════════════════════════
 import { trees, nodeKey, WOOD_TABLES } from '../net/nodeLaw.js';
 import { FELLED } from '../ai/cover.js';   // AUDIT TACT B1: a felled tree is no cover

@@ -230,6 +230,8 @@ const NO_PERSON = Object.freeze({
   'src/scenes/witchesHost.js': 'the Hearth Offerings at the homes\' doors (the festival\'s painted bowl, FESTIVAL_ARCHIVE) - never a person; the Wyrd Sisters stand with the street\'s people through drawnFlat (scenes/pixelBuild.js)',   // WITCH1
   'src/scenes/spoilsPool.js': 'a boss\'s spoils',
   'src/scenes/treeHost.js': 'felled trees',
+  'src/scenes/treeFall.js': 'a felled tree\'s logs, branches and dust',
+  'src/scenes/herbHost.js': 'the Basket\'s finds on the ground',
   'src/scenes/yardNature.js': 'a yard\'s trees and plants',
   'src/tools/floraPlayground.js': 'the Skyrim flora playground - Lands nature flats and a catalog overlay, never a person',
   'src/ui/automap/automapWindow.js': 'the automap\'s markers',

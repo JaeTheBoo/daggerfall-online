@@ -212,16 +212,12 @@ const BEGUN = Object.freeze({
  * the act's blow still in the air (the machines' own - 0 for an act that swings nothing): a beat that rides it says how
  * long after it lands (`after`), its `delay` the whole wait as this frame reckons it. An act's first frame (`prev`
  * empty) says its start - the kneel among the leaves - and is read against the machine's beginning (BEGUN).
- *   chop   - every chop: the swing at once, the blow as it lands (a Clean Cut its own), the creak that half its chops
- *            raise just after it (none on the chop that fells it - the fall groans its own); a swing at the air alone;
- *   mine   - every strike: the swing (the pick's, lower), the blow as it lands (in the crack, the ore's ring); a swing
- *            at the air alone;
- *   hand, steady - the kneel; each plant the Sickle reaps (the pitch climbing through the patch); a bruise; the herb
- *            pulled at the end;
+ *   chop, mine - every blow: the swing (the pick's lower), the blow as it lands (in the cut or the crack its own), the
+ *            creak half a tree's chops raise (never on the felling chop); a swing at the air the swing alone;
+ *   hand, steady - the kneel; each plant reaped (its pitch climbing); a bruise; the herb pulled at the end;
  *   basket - the kneel; each find taken;
  *   trace  - the knife going in, each point passed (the pitch climbing along the line), a tear; the pelt off at the end;
- *   fish   - the cast, the float landing, a nibble's plip, the fish taking fright, the bite, the fight begun, the
- *            catch in at the end.
+ *   fish   - the cast, the float landing, a nibble, the fish taking fright, the bite, the fight, the catch in.
  * Pure.
  * @param {any} prev @param {any} st @param {number} [landsIn] @returns {Array<{ name: string, delay: number, pitch: number, gain: number }>}
  */

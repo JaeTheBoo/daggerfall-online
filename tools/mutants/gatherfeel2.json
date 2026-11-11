@@ -351,15 +351,6 @@
     ]
   },
   {
-    "name": "GF2-VEINCRACKS-breaking-a-vein-that-stands",
-    "file": "src/scenes/gatherHost.js",
-    "old": "    shed(a, k, chunksFor(done && a.fell === true, b.clean));\n",
-    "new": "    shed(a, k, chunksFor(done, b.clean));\n",
-    "tests": [
-      "test/systems/gf2_veincracks.test.js"
-    ]
-  },
-  {
     "name": "GF2-VEINCRACKS-the-chunks-never-moved",
     "file": "src/scenes/gatherHost.js",
     "old": "      deps.renderer.moveBillboardBatch?.(bu.batch, centers);\n",

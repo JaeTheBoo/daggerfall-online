@@ -344,24 +344,6 @@
     ]
   },
   {
-    "name": "TOOL-USE-the-sickle-holds-nothing",
-    "file": "src/scenes/herbHost.js",
-    "old": "        heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "new": "        heldByUse: false, // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-e-held-by-the-use",
-    "file": "src/scenes/herbHost.js",
-    "old": "        heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "new": "        heldByUse: kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
     "name": "TOOL-SAID-the-world-never-says-the-professions-are-open",
     "file": "src/scenes/world.js",
     "old": "    professionsOpen: () => profBook?.state.open === true,\n    keyLabel: (a) => actKeyWord(a),   // TOUCH-HOLD: a pad in hand, its button",

@@ -315,7 +315,7 @@ test('BOULDER-GLINT (FIELD BUGS 2026-10-15c, the Discord: "Boulder\'s glint offs
       s.face(n, [x, y + 0.1, z]);
       assert.equal(s.host.press(), true);
       s.host.tick(0.016);
-      const deg = -s.act.state.aim.pitch;   // the face's centre over the crosshair (offsetOf's input)
+      const deg = s.act.state.contact.off;   // how far the look on the stones is from the rock's heart
       s.host.cancel(); s.host.tick(0.016);
       return deg;
     };

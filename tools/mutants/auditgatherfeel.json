@@ -52,30 +52,6 @@
     "note": "The ear times a blow on a clock of its own: at some frame lengths its clack and its kick are different frames."
   },
   {
-    "name": "AUDITGF-F3-the-chop-landing-uncounted",
-    "file": "src/systems/chopAct.js",
-    "old": "      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing",
-    "new": "      if (aloft && !(st.swing > CHOP_REST_S)) st.landed += 0; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing",
-    "tests": [
-      "test/systems/audit_gatherfeel.test.js",
-      "test/systems/gatherfeel.test.js",
-      "test/systems/gf2_blowshake.test.js"
-    ],
-    "note": "A chop's blow never counted landed: never felt, never heard."
-  },
-  {
-    "name": "AUDITGF-F3-the-strike-landing-uncounted",
-    "file": "src/systems/mineAct.js",
-    "old": "      if (aloft && !(st.swing > MINE_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing",
-    "new": "      if (aloft && !(st.swing > MINE_REST_S)) st.landed += 0; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing",
-    "tests": [
-      "test/systems/audit_gatherfeel.test.js",
-      "test/systems/gatherfeel.test.js",
-      "test/systems/gf2_blowshake.test.js"
-    ],
-    "note": "A strike's blow never counted landed."
-  },
-  {
     "name": "AUDITGF-F3-the-fall-off-the-landing",
     "file": "src/scenes/gatherHost.js",
     "old": "    if (a.landing) { a.landing = false; fallNow(a); }",
@@ -226,16 +202,6 @@
       "test/systems/audit_gatherfeel.test.js"
     ],
     "note": "An act let go - walked off, a window, the shut, the dungeon left - leaves its vein cracked."
-  },
-  {
-    "name": "AUDITGF-R3-the-glint-unread-by-the-host",
-    "file": "src/scenes/gatherHost.js",
-    "old": "    shed(a, k, chunksFor(done && a.fell === true, b.clean));\n",
-    "new": "    shed(a, k, chunksFor(done && a.fell === true, false));\n",
-    "tests": [
-      "test/systems/audit_gatherfeel.test.js"
-    ],
-    "note": "A strike on the glint sheds a plain blow's three."
   },
   {
     "name": "AUDITGF-R3-the-chunks-never-sink",

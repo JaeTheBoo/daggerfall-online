@@ -272,28 +272,23 @@ export function aimAt(eyePos, at, view) {
  * @property {(data: any, toast: (text: string) => void, o?: { hauled?: boolean, entity?: any }) => void} [answered] PROF8: a harvest's answer heard - the kind's
  *   own after-step (a trophy into the pack, once)
  * @property {(node: any, ctx: { specs: (profession: string) => any }) => ({ w: number, h: number, reach?: number }|null)} [mark]
- *   NODE-MARKS: the node on the compass and in the glow - its footprint about its base (`w` across, `h` up, metres) and
- *   how far off the compass marks it (`reach`, NODE_MARK_M without one); null for a node never marked. Without it, a
- *   node is marked at NODE_MARK_SIZE while it is not gone for the day.
+ *   the node on the compass and in the glow: its footprint about its base (`w` across, `h` up, metres) and the compass's
+ *   reach (`reach`, NODE_MARK_M without one); null for one never marked; without it, NODE_MARK_SIZE while it stands.
  * @property {(node: any, entry: any) => (Array<{ batch: any, first: number, count: number, centers?: number[][]|null, center?: number[]|null, entry?: any }>|null)} [picturesOf]
- *   NODE-OUTLINE (render/nodeGlint.js): the node's pictures where they are not the flats the host stood for it (a tree:
- *   its forest's flat, and its centre - the 3D tree that stands for it near the eye); without it, the host's own
- * @property {(node: any) => (string|null)} [where] SETTLE-SAID: the act's check of the ground the node stands on, in the
- *   prompt's words (GROUND_WHERE_WORDS) - a ready plan there is no ready plan; null where it passes
+ *   the node's pictures (render/nodeGlint.js) where not the host's flats: a tree's forest flat and the 3D tree near the eye
+ * @property {(node: any) => (string|null)} [where] the ground's check in the prompt's words (GROUND_WHERE_WORDS); null passes
  * @property {boolean} [marksLoose] NODE-MARKS: its loose nodes are walked for the marks (Hunting's bodies); without it
  *   they are never asked for there (Fishing's cast - the look itself, and its water's check is Foraging's whole world)
  * @property {boolean} [cracks] VEIN-CRACKS: it cracks as blows land (systems/veinCrack.js), apart while worked; sheds chunks
  * @property {boolean} [cuts] the Sickle's patch stands apart, each plant reaped going under (scenes/plantCut.js)
  * @property {boolean} [chips] a landed blow throws chunks (`chunkOf`), the node uncracked: a tree's chips
  * @property {(act: any, eye: number[]) => void} [struck] a blow landed on it (a tree shudders, scenes/treeShake.js)
- * @property {(act: any, eye: number[], dir: number[], feet: number[]) => any} [contact] where the look meets the node now,
- *   handed to its act every frame (scenes/gatherContact.js): a trunk's cut, a rock's face, a patch's ground
- * @property {(act: any, dt: number, ctx: { entry: any, translation: number[]|null }) => void} [actFrame] every frame of an act
- *   on it: what the work leaves on the node as it goes (a trunk's cut, the finds lying on a patch)
+ * @property {(act: any, eye: number[], dir: number[], feet: number[]) => any} [contact] where the look meets the node, each frame
+ * @property {(act: any, dt: number, ctx: { entry: any, translation: number[]|null }) => void} [actFrame] what the work leaves on it
  * @property {(act: any, done: boolean) => void} [actEnded] its act let go (`done` false) or finished: its scenery taken down
- * @property {(node: any, entry?: any) => ({ archive: number, record: number, scale?: number, tint?: ReadonlyArray<number>|null, dye?: number, floor: number, ground?: ((x: number, z: number) => number)|null })} [chunkOf]
- *   VEIN-CRACKS: the picture a node's chunks wear (`scale` their size), the ground's height they fall to in the node's
- *   frame, and the ground about it where it has one (`ground`, (x, z) => height; `entry` the node's pixel's)
+ * @property {(node: any, entry?: any) => ({ archive: number, record: number, scale?: number, size?: { w: number, h: number }, tint?: ReadonlyArray<number>|null, dye?: number, floor: number, ground?: ((x: number, z: number) => number)|null })} [chunkOf]
+ *   the picture a node's chunks wear (`scale` or `size`), the ground's height they fall to in the node's frame, and the
+ *   ground about it (`ground`, (x, z) => height; `entry` the node's pixel's)
  * @property {string} [goneSound] GATHER-FEEL: what the ear hears as a node of it goes (systems/gatherSounds.js
  *   GATHER_SAY) - a tree's fall, a vein's rubble; none where the act's own end says it (a herb pulled)
  * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] MINE-PERKS: a node

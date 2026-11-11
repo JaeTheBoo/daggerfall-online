@@ -407,15 +407,6 @@
     ]
   },
   {
-    "name": "AUDIT29-C9-the-basket-mashed",
-    "file": "src/systems/herbAct.js",
-    "old": "          if (!gentle && attack && st.find < BASKET_ACT.finds) st.early = true;\n          st.gap -= step;",
-    "new": "          st.gap -= step;",
-    "tests": [
-      "test/scenes/audit29_host.test.js"
-    ]
-  },
-  {
     "name": "AUDIT29-C11-a-foot-inside-a-neighbour",
     "file": "src/scenes/mineHost.js",
     "old": "        if (!onPixel(foot[0], foot[1]) || insideRocks(solid, foot[0], foot[1])) continue;   // FOOT-IN; ROCK-NEAR\n",

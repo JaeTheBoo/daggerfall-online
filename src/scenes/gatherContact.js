@@ -7,11 +7,10 @@
 const DEG = 180 / Math.PI;
 
 /**
- * The look from `eye` along `dir` against a standing trunk: a cylinder of `radius` about `root` (its foot's centre, the
- * world's), from `low` to `high` metres up it. `{ on, h, a, point }` - whether the look meets the wood within `reach`
- * metres of the eye, the height up the trunk it meets it at, the bearing round the trunk (radians, the trunk's own:
- * atan2 of the hit's x and z off its axis), and the point. A look that misses meets nothing: `on` false and the rest the
- * trunk's nearest point to the look, so an act may still say where it would have landed.
+ * The look from `eye` along `dir` against a standing trunk: a cylinder of `radius` about `root` (its foot, the world's),
+ * `low` to `high` metres up. `{ on, h, a, point }`: whether the look meets the wood within `reach` metres, the height up
+ * the trunk, the bearing round it (radians, atan2 of the hit's x and z off its axis) and the point. A look that misses
+ * has `on` false and the trunk's nearest point to it, so an act may still say where it would have landed.
  * @param {ArrayLike<number>} eye @param {ArrayLike<number>} dir @param {ArrayLike<number>} root
  * @param {{ radius: number, low?: number, high?: number, reach?: number }} o
  */

@@ -18,14 +18,12 @@
 //   THE PLAN. What E does at a patch - the herbs first while untaken, the
 //   Basket by the act choice key - or what it needs. TOOL-USE: the
 //   Sickle's Use asks the herbs, the Basket's the food, the choice unmoved.
-//   THE ACT. Foraging's checks first, with the Sickle's lines or the
-//   Basket's (FORAGE0 14.3); the machine is systems/herbAct.js. The
-//   Sickle reaps the plant the look is nearest, each going under as its
-//   stems are drawn back and throwing its leaves; the Basket's finds lie
-//   on the patch's ground as pictures, each gone into the Basket as the
-//   gathering hand takes it.
+//   THE ACT. Foraging's checks first (FORAGE0 14.3); the machine is
+//   systems/herbAct.js. The Sickle reaps the plant the look is on; the
+//   Basket's finds lie on the ground as pictures, taken by the hand.
 // ═══════════════════════════════════════════════════════════════════
 import { fallingWeather } from '../systems/weather/weatherSim.js'; // AUDIT GATHER F7: rain wets the herbs
+import { t } from '../systems/textManager.js';
 import { basketHand, sickleHandFrame } from '../combat/toolForge.js'; // the Sickle's reap and the Basket's search in the hand
 import { onGround, markAt } from './gatherMarks.js'; // the Basket's finds on the patch's ground
 import { groundPoint } from './gatherContact.js'; // where the look meets the patch's ground
@@ -227,6 +225,13 @@ export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114,
  *  word, never the sim's over a dry spell) spreads a careless foot's harm among the plants (HERB_ACT.wet). */
 export const herbsWet = (weather = fallingWeather().word) => weather === 'rain' || weather === 'thunder';
 
+/** The words a harvest's XP line ends with, in the player's language. */
+const NOTES = Object.freeze({
+  everyFind: () => t('gather.note.everyFind', ' (every find)'),
+  unbruised: () => t('gather.note.unbruised', ' (unbruised)'),
+  bruised: () => t('gather.note.bruised', ' (bruised underfoot)'),
+});
+
 /** The picture of the find lying at a Basket's spot: a mushroom, a clutch of eggs or a sprig of berries, by the patch
  *  and the spot. Pure. */
 export function findRecordAt(key, spot) {
@@ -414,9 +419,9 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
         ...(plan.harvest === 'herbs' ? { material: (info) => herbKey(p.herb, info?.region ?? 0) } : {}),
       };
     },
-    cleanNote: (a) => (a.harvest === 'food' ? ' (every find)' : ' (unbruised)'),
-    /** What the act's report says beside the XP: a bruised patch's word. */
-    actNote: (rep) => (rep?.bruised ? ' (bruised underfoot)' : rep?.clean ? ' (unbruised)' : rep?.finds >= 3 ? ' (every find)' : ''),
+    cleanNote: (a) => (a.harvest === 'food' ? NOTES.everyFind() : NOTES.unbruised()),
+    /** What the act's report says beside the XP: a bruised patch's word too. */
+    actNote: (rep) => (rep?.bruised ? NOTES.bruised() : rep?.clean ? NOTES.unbruised() : rep?.finds >= 3 ? NOTES.everyFind() : ''),
     /** QL11: a harvest the service answered - its herbs or the Basket's food, in the Stores or the bag (the host's one
      *  answer to it: the act's own, or a kept one's through the pump). */
     answered() {

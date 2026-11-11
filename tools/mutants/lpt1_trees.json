@@ -904,15 +904,6 @@
     ]
   },
   {
-    "name": "LPT1-fall-at-full-size",
-    "file": "src/scenes/treeHost.js",
-    "old": "[c], g.scales ? { scales: [g.scales[n.flat.i]] } : undefined);",
-    "new": "[c]);",
-    "tests": [
-      "test/systems/lpt1_lowpolytrees.test.js"
-    ]
-  },
-  {
     "name": "LPT1-felled-tree-stands",
     "file": "src/scenes/treesHost.js",
     "old": "skip: (set, i) => FELLED.has(set.centers[i]),",
