@@ -29111,7 +29111,12 @@
   },
   "476": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "tall_boots": 3
+   },
+   "gear": [
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
