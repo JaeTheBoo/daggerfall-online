@@ -24,11 +24,10 @@ import { rockContact } from '../../src/scenes/mineHost.js';
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { MELEE_HIT_SHARE } from '../../src/characters/weaponStates.js';
 import { treeTrunkRadius, TRUNK_R, CHIPS } from '../../src/scenes/treeHost.js';
-import { rockBox } from '../../src/scenes/mineHost.js';
 import { plantsOf, reapMark, patchFlats, REAP_AT } from '../../src/scenes/herbHost.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from '../../src/combat/fishLine.js';
 import { createToolHands } from '../../src/combat/toolArt.js';
-import { FLY_S } from '../../src/systems/fishAct.js';
+import { FLY_S, createFishAct } from '../../src/systems/fishAct.js';
 import { SICKLE_HAND } from '../../src/scenes/herbHost.js';
 import { KNIFE_HAND } from '../../src/scenes/huntHost.js';
 import { PICK_HAND, pickHandFrame } from '../../src/scenes/mineHost.js';
@@ -99,7 +98,20 @@ test('TOOLS3: the rod follows the fishing act - drawn back with the wind, snappe
   assert.ok(FLY_S > 0.59);
   assert.deepEqual([0, 0.5, 1.0].map((done) => rodHand({ phase: 'wait', waitS: 10, waitLeft: 10 - done }).frame), [0, 0, 1]);
   assert.deepEqual([1, 0.5, 0].map((left) => rodHand({ phase: 'tug', tugS: 1, tugLeft: left }).frame), [0, 1, 2]);
-  assert.deepEqual([0, 1, 2, 3, 4].map((k) => rodHand({ phase: 'haul', haulS: k / ROD_HAUL_FPS }).frame), [0, 1, 2, 3, 0]);
+  assert.deepEqual([0, 1, 2, 3, 4].map((k) => rodHand({ phase: 'haul', buck: k / ROD_HAUL_FPS }).frame), [0, 1, 2, 3, 0]);
+  // the buck runs on the act's own clock, quicker as the line strains: its frames only ever step forward, one at a time
+  const fight = createFishAct({ rng: () => 0.2, fight: 0.8 });
+  fight.tick(0.1, { held: true });
+  fight.tick(0.05, { held: false });
+  for (let i = 0; i < 4000 && fight.state.phase !== 'tug'; i++) fight.tick(0.05, {});
+  fight.tick(0.02, { attack: true });
+  let frame = rodHand(fight.state).frame;
+  for (let i = 0; i < 300 && !fight.state.done; i++) {
+    fight.tick(1 / 60, { held: true, view: { yaw: fight.state.castYaw + 40, pitch: 0 } });   // off the fish: the strain climbs
+    const next = rodHand(fight.state).frame;
+    assert.ok(next === frame || next === (frame + 1) % TOOL_FORGE.rod.Haul, `the rod bucks on, never back (${frame} -> ${next})`);
+    frame = next;
+  }
   assert.deepEqual(rodHand(null), { tool: 'rod', state: 'Idle', frame: 0, line: null });
 });
 
@@ -409,6 +421,12 @@ test('TOOLS14: a struck tree shudders away from the one who struck it and settle
   assert.ok(lx > 0 && lz > 0 && lx > lz, 'across the striker\'s view to its right, and a little away');
   shake.frame(SHAKE.s);
   assert.deepEqual([sent.at(-1), shake.on], [null, false]);
+  // its pixel's place kept: the world's origin moves under a shudder, and the shudder stays on its tree
+  const entry0 = {};
+  shake.start([10, 0, 10], [10, 1.7, 7], { entry: entry0, local: [10, 0, 10] });
+  shake.frame(0.05, (e) => (e === entry0 ? [-800, 0, 0] : null));
+  assert.deepEqual(sent.at(-1).slice(0, 2), [-790, 10], 'its root where its pixel stands now');
+  shake.frame(SHAKE.s);
   const group = { size: { w: 4, h: 10 } };
   const entry = { forest: { groups: new Map([['g', group]]) } };
   assert.equal(treeTrunkRadius({ flat: { group: 'g', i: 0 } }, entry), 10 * TRUNK_R.share);
@@ -416,7 +434,4 @@ test('TOOLS14: a struck tree shudders away from the one who struck it and settle
   assert.ok(treeTrunkRadius({ flat: { jungle: 0, js: 1 } }) > 0.5, 'a banyan\'s is thick');
   assert.equal(treeTrunkRadius({ flat: null }), 0.25);
   assert.deepEqual([CHIPS.archive, CHIPS.record], [GATHER_ART_ARCHIVE, GATHER_ART.chip], 'chips of fresh wood, the gathering\'s own picture');
-  const box = rockBox({ local: [1, 0, 1], lift: 0.5, rock: [0, 0, 0, 2, 2, 2] }, [101, 50.5, 101]);
-  assert.deepEqual(box, [100, 50, 100, 102, 52, 102], 'its rock where the act\'s centre stands');
-  assert.equal(rockBox({ local: [1, 0, 1] }, [1, 1, 1]), null);
 });

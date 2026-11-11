@@ -453,15 +453,6 @@ export function rockContact(eye, dir, centre, size) {
   return { ...face, point: [eye[0] + (dir[0] / length) * reach, eye[1] + (dir[1] / length) * reach, eye[2] + (dir[2] / length) * reach] };
 }
 
-/** A node's rock (its piece's box, pixel-local) where it stands now, its centre at `c` (the act's world): null for a
- *  dungeon's vein, which stands on its wall alone. */
-export function rockBox(n, centre) {
-  const rock = n?.rock;
-  if (!Array.isArray(rock) || rock.length < 6 || !centre) return null;
-  const offset = [centre[0] - n.local[0], centre[1] - n.local[1] - (n.lift ?? 0.3), centre[2] - n.local[2]];
-  return [rock[0] + offset[0], rock[1] + offset[1], rock[2] + offset[2], rock[3] + offset[0], rock[4] + offset[1], rock[5] + offset[2]];
-}
-
 /** The hand's StrikeDown frame for a swing's phase (1 just struck, 0 none) - Idle between swings. */
 export const pickHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDown', frame: Math.min(STRIKE_FRAMES - 1, Math.floor((1 - swing) * STRIKE_FRAMES)) } : { state: 'Idle', frame: 0 });
 

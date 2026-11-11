@@ -128,8 +128,8 @@
   {
     "name": "GATHER-FEEL-find-crossed",
     "file": "src/systems/gatherSounds.js",
-    "old": "    if (st.hits.length > (prev.hits ?? 0)) out.push(beat(st.hits[st.hits.length - 1] ? 'find' : 'miss'));",
-    "new": "    if (st.hits.length > (prev.hits ?? 0)) out.push(beat(st.hits[st.hits.length - 1] ? 'miss' : 'find'));",
+    "old": "    if ((st.finds ?? 0) > (prev.finds ?? 0)) out.push(beat('find'));",
+    "new": "    if ((st.finds ?? 0) > (prev.finds ?? 0)) out.push(beat('sparkle'));",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "GATHER-FEEL-net-in-unheard",
     "file": "src/systems/gatherSounds.js",
-    "old": "    if (st.done && !prev.done && !st.cancelled) out.push(beat('netOut'));",
-    "new": "    if (st.done && !prev.done && !st.cancelled) void 0;",
+    "old": "      out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));",
+    "new": "      void 0;",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]
@@ -245,7 +245,7 @@
   {
     "name": "GATHER-FEEL-slip-haste",
     "file": "src/systems/gatherSounds.js",
-    "old": "              slipping\n                ? GATHER_SOUND.THRASH_SLIP_S\n                : GATHER_SOUND.THRASH_MIN_S + rand() * (GATHER_SOUND.THRASH_MAX_S - GATHER_SOUND.THRASH_MIN_S);",
+    "old": "              hard\n                ? GATHER_SOUND.THRASH_SLIP_S\n                : GATHER_SOUND.THRASH_MIN_S + rand() * (GATHER_SOUND.THRASH_MAX_S - GATHER_SOUND.THRASH_MIN_S);",
     "new": "              GATHER_SOUND.THRASH_MIN_S + rand() * (GATHER_SOUND.THRASH_MAX_S - GATHER_SOUND.THRASH_MIN_S);",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -254,7 +254,7 @@
   {
     "name": "GATHER-FEEL-slip-as-loud",
     "file": "src/systems/gatherSounds.js",
-    "old": "              queue(beat('thrash', 0, 1, slipping ? GATHER_SOUND.THRASH_SLIP_GAIN : 1));",
+    "old": "              queue(beat('thrash', 0, 1, hard ? GATHER_SOUND.THRASH_SLIP_GAIN : 1));",
     "new": "              queue(beat('thrash', 0, 1, 1));",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -299,7 +299,7 @@
   {
     "name": "GATHER-FEEL-follow-never-put-away",
     "file": "src/scenes/gatherHost.js",
-    "old": "        if (follow && !(follow.act.swing > 0)) follow = null;\n",
+    "old": "        if (follow && !(follow.act.swing > 0)) { follow = null; if (!act) hud.setMeter(null); }   // the last blow down: its marks go\n",
     "new": "",
     "tests": [
       "test/systems/gatherfeel.test.js"

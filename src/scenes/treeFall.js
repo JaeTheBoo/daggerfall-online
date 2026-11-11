@@ -11,7 +11,7 @@ import { chunkLandingOf } from '../systems/gatherBlow.js';
 import { setBatchDissolve } from '../systems/dissolve.js';
 
 /** The fall: how long it takes to strike the ground (s, the felling's sound is cut to it), and the angle it lies at. */
-export const FALL = Object.freeze({ s: 1.5, lie: Math.PI / 2 - 0.04 });
+export const TREE_FALL = Object.freeze({ s: 1.5, lie: Math.PI / 2 - 0.04 });
 /** The pieces: how long a log lies (s) before it sinks away, how long the rest lie, how long a sinking takes, how near a
  *  log is taken by the feet (m), the dust's rise (m/s) and its fade (s). */
 export const DEBRIS = Object.freeze({ logLieS: 45, lieS: 9, sinkS: 1.2, takeM: 1.3, dustRise: 0.45, dustS: 2.2, gravity: 9.81 });
@@ -19,7 +19,7 @@ export const DEBRIS = Object.freeze({ logLieS: 45, lieS: 9, sinkS: 1.2, takeM: 1
 const DUST_TINT = Object.freeze([0.65, 0.58, 0.45]);
 
 /** The angle a fall has leaned `t` seconds after it began: slowly, then all at once (as it accelerates). Pure. */
-export const fallAngle = (seconds) => (seconds <= 0 ? 0 : seconds >= FALL.s ? FALL.lie : FALL.lie * (seconds / FALL.s) ** 2);
+export const fallAngle = (seconds) => (seconds <= 0 ? 0 : seconds >= TREE_FALL.s ? TREE_FALL.lie : TREE_FALL.lie * (seconds / TREE_FALL.s) ** 2);
 
 /** The way a tree falls from `root`, struck from `from` (both the world's): away from the striker, as a heading (radians,
  *  0 toward +z, a quarter turn toward +x) and its unit direction. Pure. */
@@ -112,7 +112,7 @@ export function stepPiece(piece, dt) {
  *   rand?: () => number }} deps
  */
 export function createTreeFalls({ renderer, getTexture = null, uploadRecord = null, rand = Math.random }) {
-  /** the falls coming down: `{ key, entry, root, local, way, height, t, landed, onLanded, ground }` */
+  /** the falls coming down: `{ key, entry, root, local, way, height, t, landed, onLanded, ground, batch }` */
   let falls = [];
   /** the bursts lying: `{ key, entry, kind, pieces, batch, gone }` */
   let bursts = [];
@@ -151,10 +151,15 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
       mint(pile);
     }
   }
+  /** A fall's wood is a mover in the shadows while it comes down, so its shadow falls with it; still again once down. */
+  const settle = (felled) => {
+    if (felled.batch) felled.batch._falling = false;
+  };
   /** A fall struck the ground: the tree taken away, its pieces flying. */
   function land(felled) {
     if (felled.landed) return;
     felled.landed = true;
+    settle(felled);
     if (shown === felled) {
       shown = null;
       renderer?.setFell?.(null);
@@ -170,15 +175,16 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
     land,
     /**
      * A tree begins to fall: `root` its foot (the world's) and `local` the same in its pixel's frame, `from` the striker's
-     * eye, `height` the tree's, `entry` its pixel, `ground` the ground about it ((x, z) => height, its pixel's frame),
-     * `onLanded` told as it strikes the ground (the standing tree taken away then).
-     * @param {{ key: string, root: number[], local: number[], from: number[], height: number, entry: any,
+     * eye, `height` the tree's, `entry` its pixel, `batch` the wood's batch that stands it, `ground` the ground about it
+     * ((x, z) => height, its pixel's frame), `onLanded` told as it strikes the ground (the standing tree taken away then).
+     * @param {{ key: string, root: number[], local: number[], from: number[], height: number, entry: any, batch?: any,
      *   ground?: ((x: number, z: number) => number) | null, onLanded?: (() => void) | null }} o
      */
-    fall({ key, root, local, from, height, entry, ground = null, onLanded = null }) {
+    fall({ key, root, local, from, height, entry, batch = null, ground = null, onLanded = null }) {
       for (const felled of falls) if (!felled.landed) land(felled);   // one tree comes down at a time: an earlier one lies at once
       const way = fallWay(root, from);
-      falls.push({ key, entry, root: [...root], local: [...local], way, height, t: 0, landed: false, onLanded, ground });
+      if (batch) batch._falling = true;
+      falls.push({ key, entry, root: [...root], local: [...local], way, height, t: 0, landed: false, onLanded, ground, batch });
     },
     /**
      * Every frame: the falls come down; the pieces fly, lie and sink, and a log is taken by the feet near it. `feet` the
@@ -192,12 +198,14 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
         if (felled.landed) continue;
         felled.t += step;
         shown = felled;
-        lean[0] = felled.root[0];
-        lean[1] = felled.root[2];
+        // its root where its pixel stands now: the world's origin may move under a fall
+        const at = translation(felled.entry);
+        lean[0] = at ? felled.local[0] + at[0] : felled.root[0];
+        lean[1] = at ? felled.local[2] + at[2] : felled.root[2];
         lean[2] = felled.way.heading;
         lean[3] = fallAngle(felled.t);
         renderer?.setFell?.(lean);
-        if (felled.t >= FALL.s) land(felled);
+        if (felled.t >= TREE_FALL.s) land(felled);
       }
       if (falls.some((felled) => felled.landed)) falls = falls.filter((felled) => !felled.landed);
       for (const pile of bursts) {
@@ -237,7 +245,11 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
     },
     /** A harvest refused: its tree's fall and its pieces taken back - the tree stands again. */
     refused(key) {
-      for (const felled of falls) if (felled.key === key && !felled.landed) felled.landed = true;
+      for (const felled of falls)
+        if (felled.key === key && !felled.landed) {
+          felled.landed = true;
+          settle(felled);
+        }
       if (shown?.key === key) {
         shown = null;
         renderer?.setFell?.(null);
@@ -254,6 +266,7 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
     dropped(entry) {
       for (const felled of falls) if (felled.entry === entry) {
         felled.landed = true;
+        settle(felled);
         if (shown === felled) {
           shown = null;
           renderer?.setFell?.(null);
@@ -265,7 +278,7 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
     },
     /** What stands for the pins: the falls under way and the pieces lying. */
     get falling() {
-      return falls.map((felled) => ({ key: felled.key, angle: fallAngle(felled.t) }));
+      return falls.filter((felled) => !felled.landed).map((felled) => ({ key: felled.key, angle: fallAngle(felled.t) }));
     },
     get lying() {
       return bursts.map((pile) => ({ key: pile.key, kind: pile.kind, n: pile.pieces.filter((piece) => !piece.gone).length }));

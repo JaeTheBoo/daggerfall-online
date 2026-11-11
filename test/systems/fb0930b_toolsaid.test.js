@@ -174,7 +174,7 @@ async function stage({ online = true, open = true, world = {}, rank = 100, under
   /** The frames of an act played through - `every` the input each frame, `dt` its length - to its end or `s` seconds. */
   S.play = (every, dt = 0.1, s = 20) => { for (let t = 0; t < s && S.host.acting(); t += dt) { S.input = every(t); S.host.tick(dt); } S.input = { held: false, attack: false, choice: false }; };
   /** The chop, as test/systems/prof4_client.test.js plays it: attack as the ring meets the notch. */
-  S.chop = () => { for (let i = 0; i < 20 && S.host.acting(); i++) { S.input = { held: false, attack: false, choice: false }; S.host.tick(CHOP_ACT.ringS); S.input = { held: false, attack: true, choice: false }; S.host.tick(0.001); } S.input = { held: false, attack: false, choice: false }; };
+  S.chop = () => { for (let i = 0; i < 20 && S.host.acting(); i++) { S.input = { held: false, attack: false, choice: false }; S.host.tick(CHOP_ACT.swingS + 0.01); S.input = { held: false, attack: true, choice: false }; S.host.tick(0.001); } S.input = { held: false, attack: false, choice: false }; };
   /** Every strike its own swing. */
   S.strike = () => S.play((t) => ({ held: false, attack: Math.round(t * 10) % 5 === 0, choice: false }), 0.1, 10);
   /** Nothing of Foraging's: no yield in the pack, no quest, no wear. */

@@ -1,15 +1,10 @@
 // @ts-check
-// HUNTING'S ACT: the Skinning Knife at a body the player's own blow felled, a machine the host feeds a frame at a time.
-// Pure: the host hands in the frame's time, whether the use key is held (`held`: attack held would be the weapon's), and
-// where the player's feet are; the machine answers where the act stands and, at its end, the report the harvest carries.
-//
-//   THE CUT. The knife opens the hide along the body's top, from the neck to the tail, through professionLaw
-//   tracePoints(tier) points (5 at tier 1 to 9) laid on the body (scenes/gatherMarks.js onBody). While the key is held
-//   it works on by itself, one point each professionLaw tracePointS (quicker with the rank and the knife's band); let go,
-//   it waits in the cut. A foot moved TRACE_ACT.tearM from where the cut began jerks the knife and tears the pelt (`torn`,
-//   once); a cut finished with the feet planted is a clean pelt. Neither fails the harvest: a torn pelt gives less.
-//
-// Gentle acts: the key held TRACE_ACT.gentleS completes it plainly - no clean pelt, no tear. Esc ends it, nothing lost.
+// HUNTING'S ACT: the Skinning Knife at a body the player's own blow felled, fed a frame at a time - the time, whether
+// the use key is held, and where the feet are. Pure. The knife opens the hide along the body's top, neck to tail,
+// through professionLaw tracePoints(tier) points laid on the body (scenes/gatherMarks.js onBody): while the key is held
+// it works on, a point each tracePointS; let go, it waits in the cut. A foot moved TRACE_ACT.tearM from where the cut
+// began tears the pelt (`torn`, once), and it gives less; a cut finished with the feet planted is a clean pelt. Gentle
+// acts: the key held TRACE_ACT.gentleS completes it plainly. Esc ends it with nothing lost.
 import { TRACE_ACT, tracePoints, tracePointS } from '../net/professionLaw.js';
 
 /** The cut's line of `n` points: along the body's top from left to right, curving with its back. Pure. */

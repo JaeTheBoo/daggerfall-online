@@ -82,7 +82,6 @@ export const GATHER_SFX_FILES = Object.freeze(
 export const GATHER_SOUND = Object.freeze({
   PITCH_JITTER: 0.05, // a clip's pitch moved by up to this, either way (none for a chime - a note keeps its pitch)
   PICK_SWING_PITCH: 0.85, // the pick's swing, a heavier head than the axe's
-  MISS_PITCH: 0.85, // a find missed: the rustle, lower and quieter
   SLICE_FROM: 0.92, // the knife's first stroke...
   SLICE_TO: 1.22, // ...and its last: the pitch climbs along the line
   CREAK_AFTER_S: 0.12, // the tree groans this long after the blow that bent it lands
@@ -90,8 +89,9 @@ export const GATHER_SOUND = Object.freeze({
   PLIP_MAX_S: 5.5, // ...to this
   THRASH_MIN_S: 0.5, // the haul: the catch fights in the mesh every this...
   THRASH_MAX_S: 1.1, // ...to this
-  THRASH_SLIP_S: 0.32, // ...and this often while it slips outside the band
+  THRASH_SLIP_S: 0.32, // ...and this often while a fighter runs or strains the line
   THRASH_SLIP_GAIN: 1.35, // ...louder
+  SNAP_PITCH: 1.45, // the hook slipping: the line let go, a sharp tear higher than a pelt's
   NET_REF_M: 8, // the net's sounds at their full volume out to this (the throw is 3-12 m - professionLaw FISH_ACT)
 });
 
@@ -119,7 +119,6 @@ export const GATHER_SAY = Object.freeze({
   bruise: Object.freeze({ sfx: 'bruise', volume: 0.47, where: 'node', classic: 'slip' }),
   sparkle: Object.freeze({ sfx: 'sparkle', volume: 0.2, where: 'ear', jitter: 0, classic: null }),
   find: Object.freeze({ sfx: 'find', volume: 0.6, where: 'node', classic: 'tick' }),
-  miss: Object.freeze({ sfx: 'rustle', volume: 0.3, where: 'node', pitch: GATHER_SOUND.MISS_PITCH, classic: 'slip' }),
   knife: Object.freeze({ sfx: 'slice', volume: 0.44, where: 'node', pitch: GATHER_SOUND.SLICE_FROM, classic: null }),
   slice: Object.freeze({ sfx: 'slice', volume: 0.44, where: 'node', classic: 'tick' }),
   tear: Object.freeze({ sfx: 'tear', volume: 0.75, where: 'node', classic: 'slip' }),
@@ -131,6 +130,7 @@ export const GATHER_SAY = Object.freeze({
   hauling: Object.freeze({ sfx: 'thrash', volume: 0.56, where: 'net', classic: 'tick' }),
   thrash: Object.freeze({ sfx: 'thrash', volume: 0.4, where: 'net', classic: null }),
   netOut: Object.freeze({ sfx: 'netOut', volume: 0.57, where: 'ear', classic: null }),
+  snap: Object.freeze({ sfx: 'tear', volume: 0.6, where: 'net', pitch: GATHER_SOUND.SNAP_PITCH, classic: 'slip' }),
   clean: Object.freeze({ sfx: 'clean', volume: 0.42, where: 'ear', jitter: 0, classic: 'clean' }),
   haul: Object.freeze({ sfx: 'haul', volume: 0.37, where: 'ear', gap: 0.3, classic: null }),
   rank: Object.freeze({ sfx: 'rank', volume: 0.53, where: 'ear', jitter: 0, gap: 1, after: 0.35, classic: null }),
@@ -199,13 +199,15 @@ const BEGUN = Object.freeze({
   strikes: 0,
   bruised: false,
   done: false,
-  spot: -1,
-  hits: 0,
+  looking: -1,
+  finds: 0,
+  crushed: 0,
   tracing: false,
   reached: 0,
-  slips: 0,
   phase: 'wind',
 });
+
+const crushedOf = (st) => (Array.isArray(st?.crushed) ? st.crushed.filter(Boolean).length : 0); // the Basket's finds a step crushed
 
 /**
  * THE BEATS an act's frame says, read off its state against the last frame's (`prev`, mutated to this one); `landsIn`
@@ -215,9 +217,9 @@ const BEGUN = Object.freeze({
  *   chop, mine - every blow: the swing (the pick's lower), the blow as it lands (in the cut or the crack its own), the
  *            creak half a tree's chops raise (never on the felling chop); a swing at the air the swing alone;
  *   hand, steady - the kneel; each plant reaped (its pitch climbing); a bruise; the herb pulled at the end;
- *   basket - the kneel; each find taken;
+ *   basket - the kneel; the look come onto a find; each find taken; a find crushed underfoot;
  *   trace  - the knife going in, each point passed (the pitch climbing along the line), a tear; the pelt off at the end;
- *   fish   - the cast, the float landing, a nibble, the fish taking fright, the bite, the fight, the catch in.
+ *   fish   - the cast, the float landing, a nibble, the fish taking fright, the bite, the fight, the catch in, a slip.
  * Pure.
  * @param {any} prev @param {any} st @param {number} [landsIn] @returns {Array<{ name: string, delay: number, pitch: number, gain: number }>}
  */
@@ -249,8 +251,9 @@ export function actBeats(prev, st, landsIn = 0) {
   if (st.kind === 'steady' && st.bruised && !prev.bruised) out.push(beat('bruise'));
   if ((st.kind === 'hand' || st.kind === 'steady') && st.done && !prev.done) out.push(beat('pluck'));
   if (st.kind === 'basket') {
-    if (st.spot >= 0 && !(prev.spot >= 0)) out.push(beat('sparkle'));
-    if (st.hits.length > (prev.hits ?? 0)) out.push(beat(st.hits[st.hits.length - 1] ? 'find' : 'miss'));
+    if (st.looking >= 0 && st.looking !== prev.looking) out.push(beat('sparkle'));
+    if ((st.finds ?? 0) > (prev.finds ?? 0)) out.push(beat('find'));
+    if (crushedOf(st) > (prev.crushed ?? 0)) out.push(beat('bruise'));
   }
   if (st.kind === 'trace') {
     if (!st.gentle) {
@@ -270,7 +273,8 @@ export function actBeats(prev, st, landsIn = 0) {
       const name = { fly: 'throw', wait: 'netLand', tug: 'tug', haul: 'hauling' }[/** @type {string} */ (st.phase)];
       if (name) out.push(beat(name));
     }
-    if (st.done && !prev.done && !st.cancelled) out.push(beat('netOut'));
+    if (st.done && !prev.done && !st.cancelled)
+      out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));
   }
   prev.kind = st.kind;
   prev.misses = st.misses;
@@ -283,11 +287,11 @@ export function actBeats(prev, st, landsIn = 0) {
   prev.strikes = st.strikes;
   prev.bruised = st.bruised;
   prev.done = st.done;
-  prev.spot = st.spot;
-  prev.hits = st.hits?.length;
+  prev.looking = st.looking;
+  prev.finds = st.finds;
+  prev.crushed = crushedOf(st);
   prev.tracing = st.tracing;
-  prev.reached = st.tracing ? st.reached : 0;
-  prev.slips = st.slips;
+  prev.reached = st.reached; // the knife waits in the cut when let go: a point already sounded is never sounded again
   prev.phase = st.phase;
   return out;
 }
@@ -447,7 +451,7 @@ export function createGatherEar({
           queue(b, null, act);
         }
         // the water's own beats: a plip by the floats while the net waits, the catch fighting while it hauls - more
-        // often and louder while it slips outside the band
+        // often and louder while a fighter runs or the line strains
         if (st?.kind === 'fish' && !st.done && !st.cancelled) {
           if (st.phase === 'wait') {
             if (wasPhase !== 'wait')
@@ -458,14 +462,14 @@ export function createGatherEar({
             }
           }
           if (st.phase === 'haul') {
-            const slipping = !(st.weight >= st.bandAt && st.weight <= st.bandAt + st.bandW);
+            const hard = st.fighting === true && (st.darting === true || st.tension > 0.7);
             const span = () =>
-              slipping
+              hard
                 ? GATHER_SOUND.THRASH_SLIP_S
                 : GATHER_SOUND.THRASH_MIN_S + rand() * (GATHER_SOUND.THRASH_MAX_S - GATHER_SOUND.THRASH_MIN_S);
             if (wasPhase !== 'haul') thrashIn = span();
             else if ((thrashIn -= step) <= 0) {
-              queue(beat('thrash', 0, 1, slipping ? GATHER_SOUND.THRASH_SLIP_GAIN : 1));
+              queue(beat('thrash', 0, 1, hard ? GATHER_SOUND.THRASH_SLIP_GAIN : 1));
               thrashIn = span();
             }
           }

@@ -1,7 +1,6 @@
-// AUDIT 32 (2026-09-30, Mac: "Audit this") - PROF7'S LAW AS THE AUDIT FOUND IT (src/net/recipeLaw.js): every garment
-// takes a dye, DFU's "unchangeable" shirts being its variant's word (L3); and a recipe made wholly of goods only a
-// counter sells pays no first-craft bonus (S1). The skinning knife's own law is test/net/prof7_law.test.js's.
-// bible/06-Systems/Online-Arc.md "AUDIT 32"; bible/06-Systems/Professions-Arc.md 29.
+// The crafting law's garments and counter goods (src/net/recipeLaw.js): every garment takes a dye, DFU's unchangeable
+// shirts being its variant's word; and a recipe made wholly of goods only a counter sells pays no first-craft bonus.
+// The skinning knife's own law is test/net/prof7_law.test.js's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

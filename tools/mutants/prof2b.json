@@ -141,8 +141,8 @@
   {
     "name": "PROF2b-svc-rank-unread",
     "file": "server-account/src/motherlodes.js",
-    "old": "  if (rank < MOTHERLODE_RANK) return { error: 'prof-rank' };\n  // THE ACT, bounded as a vein's: the glints at most tier 6's, a clean finish only with every strike on the glint",
-    "new": "  // THE ACT, bounded as a vein's: the glints at most tier 6's, a clean finish only with every strike on the glint",
+    "old": "  if (rank < MOTHERLODE_RANK) return { error: 'prof-rank' };\n  // THE ACT, bounded as a vein's: the strikes in the crack at most tier 6's, a clean finish only with every one in it",
+    "new": "  // THE ACT, bounded as a vein's: the strikes in the crack at most tier 6's, a clean finish only with every one in it",
     "tests": [
       "test/net/prof2b_motherlode.test.js"
     ]

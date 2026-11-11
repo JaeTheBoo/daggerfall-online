@@ -1,17 +1,11 @@
 // @ts-check
-// MINING'S ACT: the Pick-Axe at a vein or a boulder, a machine the host feeds a frame at a time. Pure: the host hands
-// in the frame's time, whether attack was pressed this frame, and where the look meets the rock now (`contact`,
-// scenes/gatherContact.js faceContact: on the rock or not, and how far its point is from the rock's heart, degrees).
-//
-//   THE CRACK. A strike lands where it was aimed. The rock cracks from its heart, and the crack spreads with every
-//   strike as the eye sees it (systems/veinCrack.js). A strike in the crack - within professionLaw crackReach of the
-//   heart, a reach that grows as the crack spreads - widens it and counts double; a strike elsewhere on the rock chips
-//   it and counts once; a swing that misses the rock counts nothing and wears nothing. A node takes strikesFor(tier).
-//   Every strike in the crack is the clean finish (the clean act; Cut Stone at a boulder), and each is a gem chance,
-//   the service's (the report's `glints`, bounded there by glintsMax).
-//
-// Gentle acts land every strike wherever it is aimed, each counted once, with no clean finish and no gem. Esc ends it
-// with nothing lost. A strike counts on its press and lands on its swing's hit frame (`landsIn`, `landed`), as a chop.
+// MINING'S ACT: the Pick-Axe at a vein or a boulder, fed a frame at a time - the time, attack's edge, and where the
+// look meets the rock (`contact`, scenes/gatherContact.js faceContact: on it or not, how far from its heart). Pure. The
+// rock cracks from its heart, spreading with every strike (systems/veinCrack.js). A strike in the crack - within
+// professionLaw crackReach of the heart, a reach that grows as it spreads - counts two and is a gem chance; elsewhere
+// on the rock it counts one; at the air nothing, and it wears nothing. A node takes strikesFor(tier); every strike in
+// the crack is the clean finish. A strike counts on its press and lands on its swing's hit frame (`landsIn`, `landed`).
+// Gentle acts land every strike, each worth one, with no clean finish and no gem. Esc ends it with nothing lost.
 import { MINE_ACT, strikesFor, crackReach } from '../net/professionLaw.js';
 import { MELEE_HIT_SHARE } from '../characters/weaponStates.js';
 
@@ -70,7 +64,7 @@ export function createMineAct({ tier, band = 1, master = false, gentle = false }
      */
     tick(dt, { attack = false, contact = null } = {}) {
       const aloft = st.swing > MINE_REST_S;
-      st.swing = Math.max(0, st.swing - dt); // the last swing runs out past the end, so its blow lands
+      st.swing = Math.max(0, st.swing - Math.max(0, Number(dt) || 0)); // the last swing runs out past the end, so its blow lands
       if (aloft && !(st.swing > MINE_REST_S)) st.landed++; // counted before a press can begin the next swing
       if (st.done || st.cancelled) return;
       st.contact = contact;

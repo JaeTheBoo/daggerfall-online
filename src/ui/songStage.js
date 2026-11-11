@@ -242,13 +242,20 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
       if (!open) return false;
       if (dir === 'choose') return choose(pick);
       if (dir === 'up' || dir === 'down') {
-        const n = onPage();
-        if (n) pick = (pick + (dir === 'up' ? n - 1 : 1)) % n;
+        // the pick walks the whole book, onto the next page past a page's last row and back past its first
+        const total = rows.length;
+        if (total) {
+          const at = (page * SONGBOOK_ROWS + pick + (dir === 'up' ? total - 1 : 1)) % total;
+          page = Math.floor(at / SONGBOOK_ROWS);
+          pick = at % SONGBOOK_ROWS;
+        }
       } else if (dir === 'back' && page > 0) {
         page--;
         pick = 0;
-      } else if (dir === 'back') return true;
-      else return false;
+      } else if (dir === 'back') {
+        show(false);   // back from the first page closes the book
+        return true;
+      } else return false;
       drawPanel();
       return true;
     },

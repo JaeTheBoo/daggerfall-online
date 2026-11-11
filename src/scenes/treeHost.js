@@ -1,33 +1,15 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// PROF4 (2026-09-28, Mac: "Continue") - LOGGING IN THE STREAMING WORLD
-// (bible/06-Systems/Professions-Arc.md 4.2, 5.2, 6, 25): Logging's KIND
-// in the one gathering host (scenes/gatherHost.js).
-//
-//   THE TREES ARE THE FOREST'S. A built pixel keeps its tree flats -
-//   Daggerfall's own nature flats (world/terrain/terrainNature.js, one seeded
-//   layout every client stands the same) whose record World of
-//   Daggerfall names a Tree (TREE_RECORDS, its LocationHelper table by
-//   the climate's summer archive; a winter archive is its summer
-//   archive's records under snow). The day's trees (net/nodeLaw.js - the
-//   clock's) each stand AT the tree flat nearest their law point, one
-//   node a flat: the player chops a tree of the forest.
-//   FELLED, for the rest of the character's UTC day: the tree's own flat
-//   is sunk below the ground in its batch (the batch rewritten in place,
-//   render/renderer.js moveBillboardBatch) and its STUMP stands - the
-//   archive's Tree Trunk (STUMP_RECORD) where World of Daggerfall names
-//   one. As its last chop lands the tree itself FALLS away from the
-//   player and breaks into logs, branches and dust where it strikes
-//   (scenes/treeFall.js); the logs lie until walked over, a sight.
-//   THE ACT. Foraging's checks with the Wood-Axe's lines; the machine is
-//   systems/chopAct.js. Each chop lands where the look meets the trunk,
-//   and the cut it opens is drawn there as it deepens.
-// ═══════════════════════════════════════════════════════════════════
+// LOGGING'S KIND in the gathering host (scenes/gatherHost.js). The trees are the forest's: a built pixel's own nature
+// flats whose record names a Tree (TREE_RECORDS), the day's trees (net/nodeLaw.js) each at the flat nearest its law
+// point, so every client stands the same. The act is systems/chopAct.js: each chop lands where the look meets the
+// trunk, and the cut it opens is drawn there. As the last chop lands the tree itself falls away from the player and
+// breaks into logs, branches and dust (scenes/treeFall.js); then its flat is sunk in its batch for the rest of the
+// character's UTC day and its stump stands, where the archive has one (STUMP_RECORD).
 import { trees, nodeKey, WOOD_TABLES } from '../net/nodeLaw.js';
 import { FELLED } from '../ai/cover.js';   // AUDIT TACT B1: a felled tree is no cover
 import { drawnCentre } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a tree drawn on its pixel's ring
 import { createTreeShake } from './treeShake.js';   // a struck tree shudders
-import { createTreeFalls, FALL } from './treeFall.js';   // a felled tree comes down and breaks apart
+import { createTreeFalls, TREE_FALL } from './treeFall.js';   // a felled tree comes down and breaks apart
 import { trunkContact } from './gatherContact.js';   // where the axe meets the trunk
 import { GATHER_ART_ARCHIVE, GATHER_ART, GATHER_ART_SIZE } from '../systems/gatherDebrisArt.js';
 import { groundAt } from '../world/terrain/terrainNature.js';
@@ -50,9 +32,7 @@ export { TREE_RECORDS, isTreeRecord };
 export const STUMP_RECORD = 19;
 export const STUMP_ARCHIVES = Object.freeze([504, 506, 508, 510]);
 /** How long a felled tree takes to strike the ground (s): the felling's sound is cut to it (tools/gatherSfx.mjs). */
-export const FALL_S = FALL.s;
-/** How near the felled tree's logs are taken by the feet (m) - scenes/treeFall.js DEBRIS's. */
-export const LOGS_TAKE_M = 1.3;
+export const FALL_S = TREE_FALL.s;
 /** Where a tree is struck: the trunk, this high above its root. */
 export const TRUNK_LIFT = 1.2;
 /** NODE-MARKS: a tree's glow about its root (m) - up its trunk, not its crown. */
@@ -225,10 +205,11 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
     },
     /** A standing tree is the forest's own flat: the node adds none. */
     flatsOf: () => [],
-    /** A felled tree's stump, where the archive has one. */
+    /** A felled tree's stump, where the archive has one - once its tree has struck the ground: the fall turns whatever
+     *  stands at its root, so a stump stood sooner would come down with it. */
     goneFlatsOf(n, entry) {
       const f = entry?.forest;
-      if (!f) return [];
+      if (!f || inFall.has(n.key)) return [];
       const base = n.flat?.base ?? f.base, archive = n.flat?.archive ?? f.archive;   // ECOTONE1: a border tree's own climate's stump
       if (!STUMP_ARCHIVES.includes(base)) return [];
       return [{ archive, record: STUMP_RECORD, scale: 1, centers: [n.local] }];
@@ -245,7 +226,7 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
       sinkFelled(f, sunk, renderer);
     },
     gone: (n) => goneIn(book, n.key, 'logs'),
-    goneSound: 'fall',   // the tree heard coming down, its ground struck as it lands (scenes/treeFall.js FALL)
+    goneSound: 'fall',   // the tree heard coming down, its ground struck as it lands (scenes/treeFall.js TREE_FALL)
     mark: (n) => (goneIn(book, n.key, 'logs') ? null : n.flat?.jungle != null ? jungleTreeMark(n.flat) : TREE_MARK),   // NODE-MARKS: a standing tree; a felled one's stump none; AUDIT BANTHA1 TREE-3: a jungle tree's outside its trunk
     /** NODE-OUTLINE (render/nodeGlint.js): a standing tree's picture is its forest's own flat - and near the eye the 3D
      *  tree that stands for it, found by the flat's centre (the very array its pixel's tree set holds). */
@@ -260,7 +241,9 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
     tools: Object.freeze([FT.WoodAxe]),   // TOOL-USE: the Wood-Axe's Use at a tree is E there
     /** A chop landed: the tree shudders away from the one who struck it, and throws chips from the cut. */
     struck(a, eye) {
-      if (a?.world && eye) shake.start([a.world[0], a.world[1] - (a.node.lift ?? TRUNK_LIFT), a.world[2]], eye);
+      if (!a?.world || !eye) return;
+      const place = a.standEntry ? { entry: a.standEntry, local: a.node.local } : null;   // its pixel, as the frame last stood it
+      shake.start([a.world[0], a.world[1] - (a.node.lift ?? TRUNK_LIFT), a.world[2]], eye, place);
     },
     chips: true,
     chunkOf: (n, entry = null) => ({ ...CHIPS, floor: n.local[1], ground: entry?.samples ? (x, z) => groundAt(entry.samples, x, z) : null }),
@@ -271,6 +254,7 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
     },
     /** The cut on the trunk, stood once it opens and grown as it deepens - its pixel's own batch while the act plays. */
     actFrame(a, _dt, { entry }) {
+      a.standEntry = entry;
       const st = a.act?.state;
       if (!st?.notch || !entry || !renderer || torn.has(entry)) return;
       const root = a.node.local;
@@ -334,8 +318,13 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
       };
     },
     /** THE FALL, as the last chop lands (scenes/gatherHost.js fallNow): the tree comes down away from the player (`from`,
-     *  the world's; `tr` its pixel's translation) and breaks apart where it strikes; it stands until then. */
-    felled(n, { entry, from, tr }) {
+     *  the world's; `tr` its pixel's translation) and breaks apart where it strikes; it stands until then. `restand` stands
+     *  what is left as it lands: its stump. */
+    felled(n, { entry, from, tr, restand = null }) {
+      if (felledCut?.node?.key === n.key) {   // the act's cut goes as its tree does, whether or not a fall is drawn
+        dropCut(felledCut);
+        felledCut = null;
+      }
       const f = entry?.forest;
       const g = f?.groups?.get(n.flat.group);
       if (!renderer || !g?.batch || !entry || torn.has(entry)) return;
@@ -343,10 +332,6 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
       if (!c) return;   // a flat its wood no longer has (the pixel stood again under the ask)
       const height = (g.size?.h ?? 6) * (g.scales?.[n.flat.i] ?? 1);
       const flatKey = `${n.flat.group}#${n.flat.i}`;
-      if (felledCut?.node?.key === n.key) {
-        dropCut(felledCut);
-        felledCut = null;
-      }
       inFall.add(n.key);
       // the standing tree stays up until its fall strikes the ground (the pixel stood again under the ask stood it)
       const sunk = new Set(sunkOf.get(entry) ?? []);
@@ -354,7 +339,7 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
       sunkOf.set(entry, sunk);
       sinkFelled(f, sunk, renderer);
       fallen.fall({
-        key: n.key, entry, height, root: [c[0] + tr[0], c[1] + tr[1], c[2] + tr[2]], local: [...c], from,
+        key: n.key, entry, height, root: [c[0] + tr[0], c[1] + tr[1], c[2] + tr[2]], local: [...c], from, batch: g.batch,
         ground: entry.samples ? (x, z) => groundAt(entry.samples, x, z) : null,
         onLanded: () => {
           inFall.delete(n.key);
@@ -363,13 +348,14 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
           now.add(flatKey);
           sunkOf.set(entry, now);
           sinkFelled(f, now, renderer);
+          restand?.();   // its stump, now the tree is down
         },
       });
     },
     /** Every frame: the falls come down and the pieces fly, lie and sink; a log is taken when walked over, heard gathered
      *  up (`say`, the host's ear). */
     frame(dt, { feet, translation, say = null }) {
-      shake.frame(dt);
+      shake.frame(dt, translation);
       fallen.frame(dt, { feet, translation, say });
     },
     /** A FELL REFUSED - the fall is the act's end's (scenes/gatherHost.js fallNow), so a harvest the service refuses, or

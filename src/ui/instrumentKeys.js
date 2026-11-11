@@ -3,9 +3,10 @@
 // notes and Shift with an arrow for the high four, the keypad's 1 to 8, and the hotbar keys the player has bound (the
 // quickslots' four and the hotbar's 5 to 10: the notes, the songbook and the stop). This listener takes them first, on
 // the window's capture, and stops them there: no slot is used, no turn is made and no host sees the press. While the
-// songbook is open the arrows move its pick. An arrow the player has bound to walking stays theirs. The attack button
-// plays the last note again. Nothing is taken while a window is up, while text is typed, or with no instrument up.
-import { eventActions, isTextEntryTarget, hostPaused, isSwingButton } from './input.js';
+// songbook is open the arrows move its pick. A key the player bound to a hotbar slot plays that slot's key, and an arrow
+// or keypad key bound to walking stays theirs. The attack button plays the last note again. Nothing is taken while a
+// window is up, while text is typed or a page control has the focus, or with no instrument up.
+import { eventActions, isTextEntryTarget, isDomControlTarget, hostPaused, isSwingButton } from './input.js';
 import {
   instrumentHoldsKeys, instrumentKeyOfAction, instrumentKey, replayNote, instrumentMenuOpen, instrumentNav,
 } from '../systems/instruments/instrumentPlay.js';
@@ -24,7 +25,7 @@ export function noteOfEvent(e) {
 /** The songbook's way an arrow moves its pick. */
 const ARROW_NAV = Object.freeze({ ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'choose', ArrowLeft: 'back' });
 
-/** Whether an arrow is the player's to walk with: bound, plain, to one of the moves. */
+/** Whether a key is the player's to walk with: bound, plain, to one of the moves. */
 const walksOn = (code) => eventActions({ code }).some((a) => MOVE_ACTIONS.includes(a));
 
 /**
@@ -34,17 +35,19 @@ const walksOn = (code) => eventActions({ code }).some((a) => MOVE_ACTIONS.includ
  */
 export function instrumentKeyOf(e) {
   const code = e?.code ?? '';
+  // the player's own hotbar binding first: a key they bound to a slot is that slot's key, arrow or keypad alike
+  const bound = noteOfEvent(e);
+  if (bound) return { key: bound, layout: bound <= NOTES ? 'numbers' : null };
+  if (walksOn(code)) return null;
   const pad = numpadKey(code);
   if (pad) return { key: pad, layout: pad <= NOTES ? 'numbers' : null };
-  if (ARROW_CODES.includes(code) && !walksOn(code)) {
-    if (instrumentMenuOpen()) return { nav: ARROW_NAV[/** @type {keyof typeof ARROW_NAV} */ (code)] };
-    return { key: arrowNote(code, !!e.shiftKey), layout: 'arrows' };
-  }
-  const bound = noteOfEvent(e);
-  return bound ? { key: bound, layout: bound <= NOTES ? 'numbers' : null } : null;
+  if (!ARROW_CODES.includes(code)) return null;
+  if (instrumentMenuOpen()) return { nav: ARROW_NAV[/** @type {keyof typeof ARROW_NAV} */ (code)] };
+  return { key: arrowNote(code, !!e.shiftKey), layout: 'arrows' };
 }
 
-const free = (e) => instrumentHoldsKeys() && hostPaused() !== true && !isTextEntryTarget(e?.target);
+const free = (e) =>
+  instrumentHoldsKeys() && hostPaused() !== true && !isTextEntryTarget(e?.target) && !isDomControlTarget(e?.target);
 
 let _installed = null;
 /** Listen once on `win`. Answers whether the listeners stand. */

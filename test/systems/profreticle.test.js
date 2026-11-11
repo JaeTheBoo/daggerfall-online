@@ -10,7 +10,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createProfHud } from '../../src/ui/professions/profHud.js';
-import { buildActReticle, marksOf, offsetOf, reachPx, HINT_MS, FOCAL_FALLBACK, NOTCH_PX } from '../../src/ui/professions/profReticle.js';
+import { buildActReticle, marksOf, offsetOf, reachPx, HINT_MS, FOCAL_FALLBACK, NOTCH_PX, WATER_PX, ZONE_SHARE } from '../../src/ui/professions/profReticle.js';
+import { MELEE_HIT_SHARE } from '../../src/characters/weaponStates.js';
 import { reticleAnchor } from '../../src/ui/worldPlaque.js';
 import { PROF_CUES, profCue, setProfCueSink } from '../../src/systems/professions/profSounds.js';
 import { PROF_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
@@ -92,12 +93,19 @@ test('PROF-RETICLE mine, chop: no ring to time and no glint to chase - the strik
   a.tick(0.01, { attack: true, contact: { on: true, off: 0 } });
   p.update(a, { focal: 600 });
   assert.equal(lit(root, 'prof-pip', 'on').length, 2, 'a strike in the crack: two of the four');
-  assert.ok(root.querySelector('.prof-strike').className.includes('gold'));
+  assert.ok(!root.querySelector('.prof-strike').className.includes(' on'), 'no flash on the press: the pick is still in the air');
+  a.tick(MINE_ACT.swingS * MELEE_HIT_SHARE + 0.01, { contact: { on: true, off: 0 } });
+  p.update(a, { focal: 600 });
+  assert.ok(root.querySelector('.prof-strike').className.includes('gold'), 'the flash as it lands, with its sound and its chips');
   a.tick(MINE_ACT.swingS + 0.01, {});
   a.tick(0.01, { attack: true, contact: { on: false, off: 40 } });
+  a.tick(MINE_ACT.swingS * MELEE_HIT_SHARE + 0.01, { contact: { on: false, off: 40 } });
   p.update(a, { focal: 600 });
   assert.ok(root.querySelector('.prof-strike').className.includes('dim'), 'a swing at the air: dim');
   assert.match(root.querySelector('.prof-hint').textContent, /aim the pick at the rock/);
+  a.tick(0.01, { contact: { on: true, off: 20 } });
+  p.update(a, { focal: 600 });
+  assert.doesNotMatch(root.querySelector('.prof-hint').textContent, /aim the pick/, 'the look back on the rock: said no more');
   const chop = createChopAct({ tier: 1 });
   const cr = document.createElement('div');
   const cp = buildActReticle(document, cr, chop);
@@ -178,10 +186,29 @@ test('PROF-RETICLE fish: the cast an arc while it winds, its metres beside it; t
   const fish = root.querySelector('.prof-fish');
   assert.ok(near(px(fish.style.left), offsetOf([a.state.fishDeg - a.state.look, 0], { yaw: 0, pitch: 0 }, 600)[0]), 'the fish where it runs');
   assert.equal(fish.className, 'prof-fish', 'out of the zone');
-  assert.ok(px(root.querySelector('.prof-fishzone').style.width.match(/calc\(([\d.]+)px/)[1]) > 0, 'the zone sized');
+  const zoneW = () => px(root.querySelector('.prof-fishzone').style.width);
+  assert.ok(near(zoneW(), 2 * reachPx(a.state.zone, 600)), 'the zone sized by the lens, as the fish is placed');
   assert.match(root.querySelector('.prof-hint').textContent, /keep the fish in your sights and hold E to reel/);
+  // the fish shows in the zone exactly when the act counts it on the fish - a master's wide zone through a long lens too
+  for (const focal of [400, 600, 1200]) {
+    for (const zone of [5, 8]) {
+      for (const off of [-9, -7.9, -4, 0, 4.9, 6, 8.1, 20]) {
+        a.state.zone = zone;
+        a.state.fishDeg = a.state.look + off;
+        a.state.onFish = Math.abs(off) <= zone;
+        p.update(a, { label: 'E', focal });
+        const inside = Math.abs(px(fish.style.left)) <= zoneW() / 2 + 1e-6;
+        assert.equal(inside, a.state.onFish, `focal ${focal}, zone ${zone}, ${off} degrees off: drawn ${inside ? 'in' : 'out'}`);
+        assert.ok(zoneW() / 2 <= ZONE_SHARE * WATER_PX + 0.1 && Math.abs(px(fish.style.left)) <= WATER_PX, 'within the water drawn');
+      }
+    }
+  }
+  a.state.tension = 0.4;
+  p.update(a, { label: 'E', focal: 600 });
+  assert.equal(root.querySelector('.prof-strainfill').style.height, '40%', 'the strain\'s bar as full as the line is strained');
   a.state.tension = 0.9;
   p.update(a, { label: 'E', focal: 600 });
+  assert.equal(root.querySelector('.prof-strainfill').style.height, '90%');
   assert.ok(root.querySelector('.prof-strain').className.includes('hot'), 'the strain warms');
   assert.match(root.querySelector('.prof-hint').textContent, /the line strains/);
   assert.ok(FISH_ACT.zoneMaster > FISH_ACT.zoneDeg);
@@ -248,5 +275,28 @@ test('PROF-RETICLE host: the marks stand round the crosshair\'s middle and read 
   assert.match(PROF_ACT_CSS, /\.prof-meter\.prof-reticle \{ position: fixed; left: var\(--rx, 50%\); top: var\(--ry, 50%\); transform: translate\(-50%, -50%\);/);
   assert.match(PROF_ACT_CSS, /padding: 0; margin: 0; background: none; border: 0; box-shadow: none;/, 'no plate');
   assert.match(PROF_ACT_CSS, /\.prof-meter\.prof-reticle \.prof-hint\.faded \{ opacity: 0; \}/);
-  assert.match(PROF_ACT_CSS, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.prof-meter\.prof-reticle \.prof-glint::before, \.prof-meter\.prof-reticle \.prof-glint::after, \.prof-meter\.prof-reticle \.prof-float, \.prof-meter\.prof-reticle \.prof-tugring \{ animation: none; \}/);
+  assert.match(PROF_ACT_CSS, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.prof-meter\.prof-reticle \.prof-float, \.prof-meter\.prof-reticle \.prof-tugring \{ animation: none; \}/);
+});
+
+test('PROF-RETICLE trace: the cut\'s line laid on the body as the lens sees it, the knife at the tip of the line opened, the line behind it drawn; a tear said once, its nick where the knife was', () => {
+  const root = document.createElement('div');
+  const a = createTraceAct({ tier: 2 });
+  const p = buildActReticle(document, root, a);
+  a.tick(0.05, { held: true, pos: { x: 0, z: 0 }, aim: { yaw: -3, pitch: 1 } });
+  for (let i = 0; i < 4; i++) a.tick(0.1, { held: true, pos: { x: 0, z: 0 }, aim: { yaw: -3, pitch: 1 } });
+  p.update(a, { focal: 600 });
+  const st = a.state;
+  const laid = st.points.map((pt) => offsetOf(pt, st.aim, 600));
+  const k = Math.min(laid.length - 1, Math.floor(st.along)), f = st.along - k;
+  const next = laid[Math.min(laid.length - 1, k + 1)];
+  const tip = [laid[k][0] + (next[0] - laid[k][0]) * f, laid[k][1] + (next[1] - laid[k][1]) * f];
+  const knife = root.querySelector('.prof-knife');
+  assert.ok(st.along > 0.5, 'the knife has worked on');
+  assert.ok(near(px(knife.style.left), Math.round(tip[0] * 10) / 10) && near(px(knife.style.top), Math.round(tip[1] * 10) / 10), `the knife at the tip (${knife.style.left}, ${knife.style.top})`);
+  assert.equal(root.querySelector('.trace-guide').getAttribute('points').split(' ').length, laid.length, 'the whole line laid');
+  assert.equal(root.querySelector('.trace-drawn').getAttribute('points').split(' ').length, k + 2, 'the line opened to the knife');
+  a.tick(0.05, { held: true, pos: { x: 1, z: 0 }, aim: { yaw: -3, pitch: 1 } });
+  p.update(a, { focal: 600 });
+  assert.equal(root.querySelector('.prof-slips').textContent, 'torn');
+  assert.match(root.querySelector('.prof-hint').textContent, /the pelt tore/);
 });

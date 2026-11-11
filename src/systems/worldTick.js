@@ -823,14 +823,15 @@ function tickPlayerMinutesOnce({
     // Roleplay Realism's overload is its own round and keeps the mod's rule. A departure: Ledger A, FATIGUE-IDLE.
     let loss = activity.standing && !activity.swimming ? 0 : FATIGUE_LOSS.Default;
     // A musician strolls: with an instrument up the band is a step lighter - nothing at a walk, the walk's price at a
-    // run - so a bard can play through a market or a tavern without tiring. A departure from the same PlayerEntity band.
+    // run - so a bard can play through a market or a tavern without tiring. In the water a run with one up is a swim,
+    // and pays the swim's price. A departure from the same PlayerEntity band.
     // AUDIT 26 F083: the CLIMBING arm heads DFU's band
     // (PlayerEntity.cs:405-408 - climbing, else running, else the
     // swimming arms; ClimbingFatigueLoss 22 at :110). The port tested
     // running and swimming alone and FATIGUE_LOSS.Climbing had zero
     // consumers - a climber paid half the classic drain per minute.
     if (activity.climbing) loss = FATIGUE_LOSS.Climbing;
-    else if (activity.running) loss = heldInstrument() ? FATIGUE_LOSS.Default : FATIGUE_LOSS.Running;
+    else if (activity.running && !(heldInstrument() && activity.swimming)) loss = heldInstrument() ? FATIGUE_LOSS.Default : FATIGUE_LOSS.Running;
     else if (heldInstrument() && !activity.swimming) loss = 0;
     else if (activity.swimming) {
       // AUDIT 21 F8: THE ARGONIAN EXEMPTION, and its short-circuit.

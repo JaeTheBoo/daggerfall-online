@@ -1150,7 +1150,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   in the world. The cast lands `throwM` ahead along the look, on the water there (`castPoint`). The float dangles under
   the tip while the rod is drawn back, arcs out as the line flies, bobs where it landed while it waits, is snatched under
   at the tug. On the haul a fighter drags it under across the water where it runs, splashing as it darts, and the line
-  shortens as it tires (`floatOf`, `fishOnWater`). A small fish breaks the surface as it comes in. The float is seen
+  shortens as it tires (`floatOf`, `fishOnWater`). A tired or small fish breaks the surface and is drawn in from where
+  it was, easing onto the line's bearing. The float is seen
   through the world's own lens; the line is laid in whole texels, slack while it waits, taut at the tug and on the haul,
   with a ripple where it meets the water.
 - **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them

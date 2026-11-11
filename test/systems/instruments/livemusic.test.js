@@ -34,6 +34,7 @@ import { SONG_SHEET_PRICE, sheetSongOf } from '../../../src/systems/instruments/
 import { HIT_GREAT_S } from '../../../src/systems/instruments/performance.js';
 import { NOTE_LAYOUT_PREF } from '../../../src/systems/instruments/noteKeys.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
+import { instrumentKeyOf } from '../../../src/ui/instrumentKeys.js';
 
 const L0 = { x: 0, y: 0, z: 0 };
 const frame = (o) => liveMusicFrame({ mine: null, kind: null, listener: L0, entity: null, ctxNow: 100, sound: () => {}, ...o });
@@ -615,4 +616,37 @@ test('STAGE4: played on the arrows the lane is four columns, a high note a round
   lowerInstrument();
   setPref(NOTE_LAYOUT_PREF, 'arrows');
   stage.dispose();
+});
+
+test('STAGE5: the songbook\'s pick walks the whole book on the arrows - past a page\'s last row onto the next page, back past its first onto the last; the left arrow turns a page back, and on the first page closes the book; while it is open the arrows move it and play nothing', () => {
+  _resetSongbookForTests();
+  lowerInstrument();
+  for (const s of SONGS) learnSong(s.key, 1);
+  const doc = fakeDocument();
+  const stage = /** @type {any} */ (createSongStage({ doc, now: () => 0 }));
+  raiseInstrument(createInstrument(LUTE_TEMPLATE));
+  try {
+    stage.frame({ perf: null, nowMs: 0, kind: 'lute', joinable: [] });
+    instrumentKey(SONGBOOK_KEY, 0, () => {});
+    const rows = songbookRows({ kind: 'lute', joinable: [], known: SONGS.map((s) => s.key) }).length;
+    assert.ok(rows > SONGBOOK_ROWS, `more songs than a page holds (${rows})`);
+    const picked = () => byClass(doc, 'song-row').findIndex((r) => String(r.className).includes('picked'));
+    assert.deepEqual(instrumentKeyOf({ code: 'ArrowDown' }), { nav: 'down' }, 'the book open: an arrow moves the pick');
+    for (let i = 0; i < SONGBOOK_ROWS; i++) instrumentNav('down');
+    assert.equal(picked(), 0, 'past the first page\'s last row: the next page\'s first');
+    assert.equal(stage.open, true);
+    instrumentNav('up');
+    assert.equal(picked(), SONGBOOK_ROWS - 1, 'back past its first: the first page\'s last');
+    instrumentNav('down');   // onto the second page again
+    instrumentNav('back');
+    assert.equal(stage.open, true, 'a page back: still open');
+    assert.equal(picked(), 0, 'on the first page, its first row');
+    instrumentNav('back');
+    assert.equal(stage.open, false, 'on the first page, back closes the book');
+    assert.equal(instrumentMenuOpen(), false);
+  } finally {
+    lowerInstrument();
+    stage.dispose();
+    _resetSongbookForTests();
+  }
 });

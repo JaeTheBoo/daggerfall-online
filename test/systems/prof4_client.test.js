@@ -20,7 +20,7 @@ import { recipeById, QUALITY_EFFECTS, TOOL_LIFE, PLANE_ACT, grainAt } from '../.
 import { decorPieceOf } from '../../src/net/decorLaw.js';
 import { createChopAct, inNotch } from '../../src/systems/chopAct.js';
 import { GATHER_ART_ARCHIVE, GATHER_ART } from '../../src/systems/gatherDebrisArt.js';
-import { FALL, fallAngle, fallWay, breakApart } from '../../src/scenes/treeFall.js';
+import { TREE_FALL, fallAngle, fallWay, breakApart } from '../../src/scenes/treeFall.js';
 import { createPlaneAct } from '../../src/systems/planeAct.js';
 import { mintPiece, mintPieces, craftedText, isCraftedFurniture } from '../../src/systems/smithItems.js';
 import { mintMaterialItem, materialCountLabel, withdrawIntoPack } from '../../src/systems/professions/profItems.js';
@@ -164,9 +164,9 @@ test('PROF4 cut: a chop lands where the look meets the trunk - the first opens t
 
 test('PROF4 fall: a felled tree comes down away from the striker, slowly then all at once, and breaks where it strikes - logs along its line, leaves and branches where its crown landed, dust; the pieces fly, lie and sink', () => {
   assert.equal(fallAngle(0), 0);
-  assert.ok(fallAngle(FALL.s / 2) < FALL.lie / 3, 'slowly at first');
-  assert.equal(fallAngle(FALL.s), FALL.lie);
-  assert.equal(FALL_S, FALL.s, 'the felling\'s sound is cut to it');
+  assert.ok(fallAngle(TREE_FALL.s / 2) < TREE_FALL.lie / 3, 'slowly at first');
+  assert.equal(fallAngle(TREE_FALL.s), TREE_FALL.lie);
+  assert.equal(FALL_S, TREE_FALL.s, 'the felling\'s sound is cut to it');
   const way = fallWay([0, 0, 10], [0, 1.6, 7]);
   assert.deepEqual([+way.dx.toFixed(6), +way.dz.toFixed(6), +way.heading.toFixed(6)], [0, 1, 0], 'away from the striker');
   const pieces = breakApart([0, 0, 10], way, 8, () => 0.5);
@@ -328,11 +328,14 @@ test('PROF4 host: the tree targeted, E starts the Wood-Axe\'s act (DFU\'s War Ax
     const [rx, rz, heading] = fells.at(-1);
     assert.deepEqual([rx, rz, Math.round(heading * 1e6)], [forest.groups.get('504_12').centers[n.flat.i][0], forest.groups.get('504_12').centers[n.flat.i][2], 0], 'at its root, away from the player (north of them)');
     assert.ok(!moved.some(([b, c]) => b === forest.groups.get('504_12').batch && c[n.flat.i][1] < forest.trees[n.flat.i].y), 'it stands until it strikes the ground');
-    assert.ok(made.some((b) => b.record === STUMP_RECORD && b.centers.some((c) => c[0] === x && c[2] === z)), 'its stump stood');
+    const stump = () => made.some((b) => b.record === STUMP_RECORD && b.centers.some((c) => c[0] === x && c[2] === z));
+    assert.equal(stump(), false, 'no stump while it falls: the fall turns whatever stands at its root');
     host.tick(FALL_S / 2);
-    assert.ok(fells.at(-1)[3] > 0 && fells.at(-1)[3] < FALL.lie, 'falling');
+    assert.ok(fells.at(-1)[3] > 0 && fells.at(-1)[3] < TREE_FALL.lie, 'falling');
+    assert.equal(stump(), false);
     for (let i = 0; i < 8; i++) { host.tick(FALL_S / 4); await tick(); }
     assert.equal(fells.at(-1), null, 'struck the ground: the renderer turns it no more');
+    assert.ok(stump(), 'its stump stood as it lands');
     assert.ok(moved.some(([b, c]) => b === forest.groups.get('504_12').batch && c[n.flat.i][1] < forest.trees[n.flat.i].y), 'its flat sunk as it lands');
     const logs = made.find((b) => b.archive === GATHER_ART_ARCHIVE && b.record === GATHER_ART.log);
     assert.ok(logs && entry.batches.includes(logs), 'broken into logs on the ground');
@@ -526,5 +529,87 @@ test('PROF4 wiring: a built pixel keeps its forest (the tree flats by World of D
   assert.match(g, /for \(const k of kinds\) k\.stood\?\.\(entry, rec\.nodes\.filter\(\(n\) => n\.kind === k\.id\), landingOn\);/);
   assert.match(g, /for \(const f of shownGone\(k, n\) \? \(k\.goneFlatsOf\?\.\(n, entry\) \?\? \[\]\) : k\.flatsOf\(n\)\) \{/);
   // AUDIT 30 A5: the node as its pixel stands now, the fall's failure its own
-  assert.match(g, /const now = s\?\.nodes\.find\(\(x\) => x\.key === a\.node\.key\) \?\? null;\n\s*if \(now && k\.felled\) \{\n\s*try \{ Promise\.resolve\(k\.felled\(now, \{ entry: s\.entry, from: deps\.eye\(\)\.pos, tr: deps\.pixelTranslation\(a\.px, a\.py, \[0, 0, 0\]\) \}\)\)\.catch/);
+  assert.match(g, /const now = s\?\.nodes\.find\(\(x\) => x\.key === a\.node\.key\) \?\? null;\n\s*if \(now && k\.felled\) \{\n\s*try \{ Promise\.resolve\(k\.felled\(now, \{ entry: s\.entry, from: deps\.eye\(\)\.pos, tr: deps\.pixelTranslation\(a\.px, a\.py, \[0, 0, 0\]\), restand: \(\) => restandOf\(a\) \}\)\)\.catch/);
+});
+
+test('PROF4 the fall\'s shadow: the wood that stands a falling tree is a mover in the shadows while it comes down - on the ground, refused or torn down it is still again; the movers\' replays take the fall, a cache never bakes it', async () => {
+  const { createTreeFalls } = await import('../../src/scenes/treeFall.js');
+  const { ShadowPass } = await import('../../src/render/shadowPass.js');
+  const renderer = { setFell: () => {}, createBillboardBatch: () => ({}), destroyBatch: () => {}, moveBillboardBatch: () => {} };
+  const falls = createTreeFalls({ renderer });
+  const wood = {}, entry = { batches: [] };
+  const fall = (key) => falls.fall({ key, root: [0, 0, 0], local: [0, 0, 0], from: [0, 1.6, -3], height: 6, entry, batch: wood });
+  fall('a');
+  assert.equal(wood._falling, true, 'coming down: a mover');
+  // its root where its pixel stands now: the world's origin moved under the fall
+  const fells = [];
+  const moving = createTreeFalls({ renderer: { ...renderer, setFell: (v) => fells.push(v ? [...v] : null) } });
+  moving.fall({ key: 'm', root: [10, 0, 20], local: [10, 0, 20], from: [10, 1.6, 17], height: 6, entry: {} });
+  moving.frame(0.1, { translation: () => [0, 0, 0] });
+  moving.frame(0.1, { translation: () => [-800, 0, 0] });
+  assert.deepEqual(fells.at(-1).slice(0, 2), [-790, 20], 'the fall follows the land as the origin moves');
+  for (let i = 0; i < 20; i++) falls.frame(0.1, { translation: () => [0, 0, 0] });
+  assert.equal(wood._falling, false, 'on the ground: still again');
+  fall('b');
+  falls.refused('b');
+  assert.equal(wood._falling, false, 'refused: still again');
+  fall('c');
+  falls.dropped(entry);
+  assert.equal(wood._falling, false, 'torn down: still again');
+  // the flats' program hears the fall in a replay of the movers, none in one a cache keeps; sent only when it changes
+  const sent = [];
+  const pass = { gl: { uniform4fv: (_loc, v) => sent.push([...v]) }, fell: new Float32Array([1, 2, 0.5, 0.75]) };
+  const prog = { fell: {}, fellSent: new Float32Array(4) };
+  ShadowPass.prototype._fellUniform.call(pass, prog, true);
+  ShadowPass.prototype._fellUniform.call(pass, prog, true);
+  assert.deepEqual(sent, [[1, 2, 0.5, 0.75]], 'the movers\' replay: the fall, sent once');
+  ShadowPass.prototype._fellUniform.call(pass, prog, false);
+  assert.deepEqual(sent.at(-1), [0, 0, 0, 0], 'a cache\'s replay: none');
+});
+
+test('PROF4 the pieces\' lives: a tree refused or torn down while its pictures load mints none; one tree comes down at a time, an earlier one laid at once; logs taken by the feet, every piece sunk and freed in its time', async () => {
+  const { createTreeFalls, DEBRIS } = await import('../../src/scenes/treeFall.js');
+  let release = () => {};
+  const made = [], freed = [];
+  const renderer = {
+    setFell: () => {},
+    createBillboardBatch: (archive, record, size, centers) => { const b = { archive, record, centers }; made.push(b); return b; },
+    destroyBatch: (b) => freed.push(b),
+    moveBillboardBatch: () => {},
+  };
+  const gated = () => new Promise((r) => { release = () => r({ recordCount: 99 }); });
+  // refused after it struck the ground, its texture still on its way: nothing stood, nothing left on the pixel
+  for (const end of ['refused', 'dropped']) {
+    const falls = createTreeFalls({ renderer, getTexture: gated, uploadRecord: () => {}, rand: () => 0.5 });
+    const entry = { batches: [] };
+    falls.fall({ key: 'k', root: [0, 0, 0], local: [0, 0, 0], from: [0, 1.6, -3], height: 6, entry });
+    for (let i = 0; i < 20; i++) falls.frame(0.1, { translation: () => [0, 0, 0] });
+    if (end === 'refused') falls.refused('k'); else falls.dropped(entry);
+    release();
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(entry.batches, [], `${end} while loading: no piece stood`);
+  }
+  // one at a time: a second fall lays the first down at once
+  const falls = createTreeFalls({ renderer, getTexture: async () => ({ recordCount: 99 }), uploadRecord: () => {}, rand: () => 0.5 });
+  const entry = { batches: [] };
+  let landed = 0;
+  falls.fall({ key: 'a', root: [0, 0, 0], local: [0, 0, 0], from: [0, 1.6, -3], height: 6, entry, onLanded: () => landed++ });
+  falls.frame(0.1, { translation: () => [0, 0, 0] });
+  falls.fall({ key: 'b', root: [5, 0, 0], local: [5, 0, 0], from: [5, 1.6, -3], height: 6, entry, onLanded: () => landed++ });
+  assert.equal(landed, 1, 'the first laid down as the second begins');
+  assert.deepEqual(falls.falling.map((f) => f.key), ['b']);
+  for (let i = 0; i < 20; i++) falls.frame(0.1, { translation: () => [0, 0, 0] });
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(landed, 2);
+  assert.ok(entry.batches.length > 0, 'their pieces stood on the pixel');
+  // a log walked over is taken; the rest lie, then sink and are freed - none left
+  const said = [];
+  const logs = falls.lying.find((l) => l.kind === 'log');
+  assert.ok(logs?.n > 0);
+  for (let i = 0; i < 60; i++) falls.frame(0.1, { translation: () => [0, 0, 0], feet: [0, 0, 1.5], say: (n) => said.push(n) });
+  assert.ok(said.includes('logs'), 'a log under the feet taken, heard');
+  for (let i = 0; i < Math.ceil((DEBRIS.logLieS + DEBRIS.sinkS + 1) / 0.25); i++) falls.frame(0.25, { translation: () => [0, 0, 0] });
+  assert.deepEqual(falls.lying, [], 'every piece sunk away');
+  assert.deepEqual(entry.batches, [], 'and its batch freed');
+  assert.ok(made.every((b) => freed.includes(b)), 'every picture made was freed');
 });

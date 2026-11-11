@@ -188,10 +188,14 @@ test('AUDIT GATHER F7: rain wets the herbs (5.3) - rain or thunder FALLING sprea
   const dry = createHerbAct({ kind: 'steady' }), wet = createHerbAct({ kind: 'steady', wet: true });
   assert.ok(Math.abs(wet.state.trample - dry.state.trample * HERB_ACT.wet) < 1e-12);
   const between = (HERB_ACT.trampleM + HERB_ACT.trampleM * HERB_ACT.wet) / 2;
-  const step = (a) => { a.tick(0.1, { held: false, contact: { look: [9, 0, 9], places: [[0, 0, 0]], feet: [between, 0, 0] } }); return a.state.bruised; };
+  const step = (a) => {
+    a.tick(0.1, { held: false, contact: { look: [9, 0, 9], places: [[0, 0, 0]], feet: [3, 0, 3] } });   // begun off the patch
+    a.tick(0.1, { held: false, contact: { look: [9, 0, 9], places: [[0, 0, 0]], feet: [between, 0, 0] } });   // a step in
+    return a.state.bruised;
+  };
   assert.deepEqual([step(createHerbAct({ kind: 'steady' })), step(createHerbAct({ kind: 'steady', wet: true }))], [false, true]);
   assert.equal(step(createHerbAct({ kind: 'steady', wet: true, gentle: true })), false, 'Gentle Acts still bruise nothing');
-  assert.equal(createHerbAct({ kind: 'basket', wet: true }).state.lookM, createHerbAct({ kind: 'basket' }).state.lookM, 'the rain wets the Sickle\'s patch alone - the Basket\'s finds stand');
+  assert.equal(createHerbAct({ kind: 'basket', wet: true }).state.lookM, createHerbAct({ kind: 'basket' }).state.lookM, 'the rain spreads a step\'s harm, never the look\'s reach for a find');
   // the host's own act: Herbalism's kind reads the fall when the Sickle's work begins
   setForagingHost({ world: () => OUTDOORS });
   const kind = herbKind({ book: { track: () => ({ specs: {} }) } });

@@ -28,12 +28,19 @@ export const TOOL_FORGE = Object.freeze({
 /** The tools drawn in the gauntlets worn: the instruments, rendered again in each armour set beside the bare hands. */
 export const ARMOURED_TOOLS = Object.freeze(Object.keys(INSTRUMENT_FRAMES));
 
-/** How large a tool's frames stand against the canvas its table gives them, about the middle of its foot: the
- *  instruments are drawn smaller than they were forged, so the Lute no longer spans the screen and the Tambourine no
- *  longer fills its height. Every other tool stands at its forged size. */
+/** How large a tool's frames stand against the canvas its table gives them: the instruments are drawn smaller than
+ *  they were forged, so the Lute no longer spans the screen and the Tambourine no longer fills its height. Every other
+ *  tool stands at its forged size. */
 export const TOOL_SCALE = Object.freeze({ lute: 0.6, flute: 0.78, recorder: 0.85, tambourine: 0.58 });
 /** A tool's scale on the screen, 1 for one that names none. */
 export const toolScale = (tool) => TOOL_SCALE[/** @type {keyof typeof TOOL_SCALE} */ (tool)] ?? 1;
+/** Where on the 320 x 200 screen's bottom edge a smaller tool shrinks toward, its x: one point for all its states, so it
+ *  never jumps as it moves, and on the side an arm leaves the screen, so no sleeve ends in a cut. The Lute's right arm
+ *  leaves at the right edge, the Tambourine's left hand at the left; the rest leave by the bottom and shrink toward the
+ *  middle. */
+export const TOOL_ANCHOR_X = Object.freeze({ lute: 320, tambourine: 0 });
+/** A tool's anchor on the screen's bottom edge, the middle for one that names none. */
+export const toolAnchorX = (tool) => TOOL_ANCHOR_X[/** @type {keyof typeof TOOL_ANCHOR_X} */ (tool)] ?? 160;
 
 /** A tool's frame `k` of `state`, as served: `set` an armour set's own (`_Daedric`), none the bare hands'. */
 export const toolFrameFile = (tool, state, k, set = null) => `${TOOL_FORGE_DIR}${tool}/${state}-${k}${set ? `_${set}` : ''}.png`;
@@ -104,10 +111,8 @@ export function rodHand(state, cast = null, now = nowS()) {
       return hand('Wait', Math.floor(Math.max(0, (state.waitS ?? 0) - (state.waitLeft ?? 0)) * ROD_WAIT_FPS) % TOOL_FORGE.rod.Wait);
     case 'tug':
       return hand('Tug', toolFrameAt('rod', 'Tug', state.tugS ? 1 - (state.tugLeft ?? 0) / state.tugS : 0));
-    case 'haul': {
-      const fps = ROD_HAUL_FPS * (state.fighting ? 0.6 + 1.6 * (state.tension ?? 0) : 1);
-      return hand('Haul', Math.floor((state.haulS ?? 0) * fps) % TOOL_FORGE.rod.Haul);
-    }
+    case 'haul':
+      return hand('Haul', Math.floor((state.buck ?? 0) * ROD_HAUL_FPS) % TOOL_FORGE.rod.Haul);
     default:
       return hand('Idle', 0);
   }
@@ -179,7 +184,7 @@ export function floatOf(state, cast, now) {
   if (state.phase === 'haul') {
     // the fish where it runs on the water, the line drawn in as it tires; a fish reeled in breaks the surface
     if (Number.isFinite(state.lineM) && state.lineM > 0) {
-      const at = fishOnWater(cast, state.fighting ? state.fishDeg ?? 0 : (state.fishDeg ?? 0) * 0.3, state.lineM);
+      const at = fishOnWater(cast, state.fishDeg ?? 0, state.lineM);
       return { hang: false, at, sunk: state.fighting ? 1 : 0.6, splash: state.fighting ? state.darting === true : true };
     }
     const point = lerp(cast.at, cast.near, FLOAT.reel * Math.min(1, Math.max(0, state.fill ?? 0)));
@@ -221,7 +226,7 @@ export const GATHER_REACH = Object.freeze([
 export function basketHand(state, spotAt = () => null) {
   const rest = { tool: 'basket', state: 'Idle', frame: 0 };
   if (!state || typeof state !== 'object' || !(state.reach > 0)) return rest;
-  const untilReach = BASKET_REACH_S - state.reach;
+  const untilReach = (Number(state.takeS) || BASKET_REACH_S) - state.reach;
   let at = 0,
     k = 0;
   for (; k < GATHER_REACH.length && untilReach >= at + GATHER_REACH[k][1]; k++) at += GATHER_REACH[k][1];

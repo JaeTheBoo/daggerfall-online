@@ -97,11 +97,12 @@ function huntStand(book, { entity = { items: [knifeOf()] }, nowMs = () => NOON *
     return at;
   };
   /** The knife drawn along the act's own line, E held, `steps` frames of `dt`. */
-  const trace = (f, { steps = 40, dt = 0.05, off = 0 } = {}) => {
+  const trace = (f, { steps = 40, dt = 0.05, off = 0, stepAt = -1 } = {}) => {
     const at0 = lookAt(f);
     host.tick(0.001);   // the act's first frame draws its meter - its line read off it
     const pts = said.meter.state.points;
     for (let i = 0; i <= steps; i++) {
+      if (i === stepAt) feet[0] += 1;   // a step mid-cut
       const u = (i / steps) * (pts.length - 1);
       const k = Math.min(pts.length - 2, Math.floor(u)), t = u - k;
       view.yaw = -at0.yaw + pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t;
@@ -150,12 +151,21 @@ test('PROF7 DONE WHEN: a bear felled by the player\'s own blow, skinned online w
       await answered(book);
       assert.equal(h.host.acting(), false);
     }
+    // a third, the player stepping mid-cut: the host hands the act the feet, and the pelt tears
+    h.feet[0] = 12; h.feet[2] = 0;
+    const stepped = h.kill(MOBILE_TYPES.GrizzlyBear, [12, 0, 2.2]);
+    h.lookAt(stepped);
+    h.host.tick(0.016);
+    assert.equal(h.host.press(), true);
+    h.trace(stepped, { stepAt: 6 });
+    await answered(book);
+    assert.ok(h.said.some((x) => / Hunting XP \(torn by a step, its part lost\)$/.test(x)), 'a step mid-cut: a torn pelt');
     assert.ok(book.held('hide:bear') >= 2, `two bears' hides at the least: ${book.held('hide:bear')}`);
     assert.ok(h.said.some((x) => /^\+[12] Bear Hides?(, .+)? and (\d+ )?Raw Meat to your Stores$/.test(x)), h.said.join(' | '));   // GATHER-SAID: the butchery in the hides' line
     assert.ok(h.said.some((x) => / Hunting XP \(a clean pelt\)$/.test(x)), 'a line traced true: a clean pelt');
     assert.ok(h.said.some((x) => / Raw Meat to your Stores$/.test(x)), 'the butchery said');
-    assert.equal(h.entity.items[0].currentCondition, 48, 'the knife worn by one a body');
-    assert.deepEqual([book.state.hunt.hides, book.state.today.hunting], [book.held('hide:bear'), 2], 'the day in hides (AUDIT 32 L2), the harvests two');
+    assert.equal(h.entity.items[0].currentCondition, 47, 'the knife worn by one a body');
+    assert.deepEqual([book.state.hunt.hides, book.state.today.hunting], [book.held('hide:bear'), 3], 'the day in hides (AUDIT 32 L2), the harvests three');
   } finally { h.done(); setForagingHost(null); }
   // at a Clothing Store's rack: a Tanner cures two hides to two leathers
   const cure = await book.smelt('cure:bear', 1);

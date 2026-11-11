@@ -1,19 +1,12 @@
 // @ts-check
-// FISHING'S ACT: the rod at the water, a pure machine the gathering host ticks with the use key's level, the attack's
-// edge and the look (`view`, degrees), and reads for the reticle (ui/professions/profReticle.js), the rod in the hand
-// and its float (combat/toolForge.js), and the report the harvest carries.
-//
-//   WIND   hold the key: the rod draws back 0.3-1.5 s; let go and the cast flies 3-12 m along the look.
-//   WAIT   5-30 s (halved in the first and last daylight hours, doubled in a storm). The float is nibbled now and then;
-//          a strike before the bite - at a nibble or at nothing - scares the fish off for a while longer.
-//   TUG    the bite: the float goes under. Strike within the tug's window to hook it; missed, the line comes in plain.
-//   HAUL   a small fish comes straight in, the clean catch. A fighter runs across the water, darting and resting by its
-//          kind (`fight`, `darts`). Hold the reel while the look keeps it in the catch zone and it tires; hold it off the
-//          fish and the line strains; let go and the strain eases while the fish gets its strength back, and a quick
-//          snatch of the reel gives it more. Tired out, it is reeled in, the clean catch. At full strain the hook slips;
-//          a fight past its time comes in plain.
-//
-// A missed moment never fails the haul: it gives less. Gentle acts have no moment: the line comes in plain after its wait.
+// FISHING'S ACT: the rod at the water, ticked with the use key, attack's edge and the look (`view`, degrees). Pure.
+//   WIND  hold the key: the rod draws back; let go and the cast flies 3-12 m along the look.
+//   WAIT  5-30 s by the hour and the weather; the float is nibbled now and then. A strike before the bite scares the
+//         fish, and the wait runs longer.
+//   TUG   the bite: strike in its window to hook the fish; missed, the line comes in plain.
+//   HAUL  a small fish comes straight in, clean. A fighter darts and rests by its kind: hold the reel with it in the
+//         catch zone and it tires; off it the line strains; let go and it recovers. Tired, it comes in clean; at full
+//         strain the hook slips. Gentle acts have no moment: the line comes in plain after its wait.
 import { FISH_ACT, fishZone, tugWindow, waitMult, throwM } from '../net/professionLaw.js';
 import { firmActMult } from './firmamentLive.js'; // the Firmament's patient line (act.fishing)
 
@@ -66,6 +59,8 @@ export function createFishAct({
     cancelled: false,
     clean: false,
     why: /** @type {string|null} */ (null),
+    /** a Gentle act: no bite to strike, the line comes in plain after its wait */
+    gentle,
     /** the wind held, 0 to 1 of its range, the throw it made (m), and the look's bearing it was cast along (degrees) */
     wind: 0,
     windS: 0,
@@ -99,8 +94,13 @@ export function createFishAct({
     lineM: 0,
     releasedAt: -Infinity,
     jerks: 0,
-    /** the reel-in of a small or a tired fish, seconds left; the fight's clock; the hook slipped */
+    /** the reel-in of a small or a tired fish: seconds left of it and its whole, and how far out it began (m); the
+     *  fight's clock; the hook slipped */
     reelLeft: 0,
+    reelOf: 0,
+    reelFromM: 0,
+    /** how far the rod's buck has run, its own seconds: quicker as the line strains (combat/toolForge.js rodHand) */
+    buck: 0,
     haulS: 0,
     slipped: false,
     fill: 0,
@@ -123,6 +123,13 @@ export function createFishAct({
     st.school = schoolAt ? schoolAt(st.throwM) : null;
     st.phase = 'fly';
     st.t = 0;
+    st.releasedAt = -Infinity; // the wind's let-go is on the old clock: never a snatch of the reel
+  }
+  /** The reel-in begins, `seconds` long, from where the fish is now. */
+  function reelIn(seconds) {
+    st.reelLeft = seconds;
+    st.reelOf = seconds;
+    st.reelFromM = st.lineM;
   }
   function beginWait(extra = 0) {
     st.phase = 'wait';
@@ -141,7 +148,7 @@ export function createFishAct({
     staminaS = FISH_ACT.staminaS + FISH_ACT.staminaFight * strength;
     runSpeed = (8 + 26 * strength) * Math.max(0.3, Number(darts?.speed) || 1);
     if (strength < FISH_ACT.smallFight) {
-      st.reelLeft = FISH_ACT.reelS;
+      reelIn(FISH_ACT.reelS);
       return;
     }
     st.fighting = true;
@@ -187,9 +194,12 @@ export function createFishAct({
       if (st.phase === 'wait') {
         st.waitLeft -= step;
         if (pressed && !gentle) {
-          // a strike at nothing: the fish nearby take fright, and the wait starts over a little longer
+          // a strike at nothing: the fish nearby take fright, the nibble under way ends, and the wait runs spookS longer
           st.spooks++;
-          beginWait(FISH_ACT.spookS);
+          st.nibbleAt = st.nibbleAt.filter((at) => at < st.waitLeft).map((at) => at + FISH_ACT.spookS);
+          st.waitLeft += FISH_ACT.spookS;
+          st.waitS += FISH_ACT.spookS;
+          st.nibble = 0;
           return st;
         }
         // a nibble dips the float from the moment it comes (a time left on the wait) for NIBBLE_S
@@ -223,11 +233,16 @@ export function createFishAct({
       }
       // THE HAUL
       st.haulS += step;
+      st.buck += step * (st.fighting ? 0.6 + 1.6 * st.tension : 1);
       if (!st.fighting) {
+        // the line drawn in from where the fish was, its bearing easing onto the line's as it comes
         st.reeling = true;
+        const was = st.reelLeft;
         st.reelLeft -= step;
+        const left = Math.max(0, st.reelLeft) / Math.max(1e-6, st.reelOf);
         st.fill = Math.min(1, st.fill + step / FISH_ACT.reelS);
-        st.lineM = LINE_NEAR_M + (st.throwM - LINE_NEAR_M) * Math.max(0, st.reelLeft / FISH_ACT.reelS);
+        st.lineM = LINE_NEAR_M + (st.reelFromM - LINE_NEAR_M) * left;
+        st.fishDeg *= was > 0 ? Math.max(0, st.reelLeft) / was : 0;
         if (st.reelLeft <= 0) land(true);
         return st;
       }
@@ -276,7 +291,7 @@ export function createFishAct({
         land(false, 'slipped');
       } else if (st.stamina <= 0) {
         st.fighting = false;
-        st.reelLeft = FISH_ACT.reelS * 0.5;
+        reelIn(FISH_ACT.reelS * 0.5);
       } else if (st.haulS >= FISH_ACT.haulS) land(false, 'slow');
       return st;
     },

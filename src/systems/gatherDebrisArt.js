@@ -20,7 +20,6 @@ export const GATHER_ART = Object.freeze({
   eggs: 7,
   berries: 8,
   herbBits: 9,
-  splash: 10,
 });
 /** How big each stands in the world, metres. */
 export const GATHER_ART_SIZE = Object.freeze({
@@ -34,7 +33,6 @@ export const GATHER_ART_SIZE = Object.freeze({
   eggs: Object.freeze({ w: 0.3, h: 0.18 }),
   berries: Object.freeze({ w: 0.3, h: 0.24 }),
   herbBits: Object.freeze({ w: 0.12, h: 0.08 }),
-  splash: Object.freeze({ w: 0.9, h: 0.5 }),
 });
 /** The finds the Basket's search may turn up, as pictures: one is drawn for each spot, by the patch. */
 export const FIND_RECORDS = Object.freeze([GATHER_ART.mushrooms, GATHER_ART.eggs, GATHER_ART.berries]);
@@ -200,17 +198,6 @@ function herbBits() {
   pic.set(3, 3, [196, 176, 80]);
   return pic;
 }
-/** A fish's splash: white water thrown up in drops. */
-function splash(rng) {
-  const pic = canvas(22, 12);
-  for (let i = 0; i < 40; i++) {
-    const a = Math.PI * rng(),
-      thrown = 2 + rng() * 9;
-    pic.set(11 + Math.cos(a) * thrown, 11 - Math.sin(a) * thrown * 0.9, rng() < 0.5 ? [236, 244, 248] : [178, 210, 224]);
-  }
-  for (let x = 2; x < 20; x++) pic.set(x, 11, [200, 226, 236]);
-  return pic;
-}
 
 /** Every picture by its record, made from its own seed. */
 export const GATHER_ART_MAKERS = Object.freeze({
@@ -224,7 +211,6 @@ export const GATHER_ART_MAKERS = Object.freeze({
   [GATHER_ART.eggs]: () => eggs(),
   [GATHER_ART.berries]: () => berries(seeded(53)),
   [GATHER_ART.herbBits]: () => herbBits(),
-  [GATHER_ART.splash]: () => splash(seeded(61)),
 });
 
 /** A picture as the texture pipeline takes it: `{ width, height, data }`, top-down RGBA. */

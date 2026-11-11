@@ -439,12 +439,14 @@ export const PROF_RID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 // ─── HERBALISM'S ACTS (PROF0 5.2, FORAGE0 14.6) ──────────────────────
 
 /** A common herb comes up by hand in `commonS`. The Sickle reaps a patch a plant a swing (`reapS`), the uncut plant
- *  nearest the look; a foot set among the uncut plants, within `trampleM` of one, bruises the patch. A Botanist steps
- *  `botanist` times as carefully, and wet ground spreads a foot's harm by `wet`. */
+ *  nearest the look; a foot set among the uncut plants, within `trampleM` of one, bruises the patch, and on the Basket's
+ *  patch it crushes a find. Only a step does harm: the feet count once they have moved `stepM` from where they stood as
+ *  the act began. A Botanist steps `botanist` times as carefully, and wet ground spreads a foot's harm by `wet`. */
 export const HERB_ACT = Object.freeze({
   commonS: 0.8,
   reapS: 0.42,
   trampleM: 0.32,
+  stepM: 0.15,
   botanist: 1.5,
   wet: 1.25,
 });
@@ -662,7 +664,7 @@ export const ICON_DIAMOND = Object.freeze([254, 3]);
 /** THE SIEGE-CRACKED GEM (4.7, 4.8: 678): a Siege Honour's Spoils, a gem only war yields - the Diamond's tier, on the
  *  Diamond's own picture. DECIDED (AUDIT-SEATS): undyed and without 4.8's "cracked overlay" - the icon's one door is a
  *  dye (systems/item/itemTemplates.js inventoryItemImage), no overlay crosses the renderers; the name says what it is.
- *  Mining never strikes one: GEMS is the glint's table, and this row is not in it. */
+ *  Mining never strikes one: GEMS is the crack's table, and this row is not in it. */
 export const SIEGE_GEM = made('gem:siege', 'gems', gemTierOfPrice(500), 678, 'Siege-cracked Gem', ICON_DIAMOND, null);
 /** Every new template PROF2 registers, by template. */
 export const MINING_TEMPLATES = Object.freeze([...ORES, ...INGOTS, ...STONES]);
@@ -1006,12 +1008,12 @@ export const FISH_CHANCE = Object.freeze({
  *  catch's tier would have held Fishing at a Novice's pace for good; at the rank's own tier it climbs as the others do. */
 export const haulTier = (rank) => topTierOf(rank);
 /**
- * THE ROD: drawn back `windMinS`-`windMaxS`, cast `throwMinM`-`throwMaxM`. The float waits `waitMinS`-`waitMaxS`, nibbled
- * up to `nibbles` times; a strike before the bite scares the fish off `spookS` more. A small fish (under `smallFight`)
- * comes straight in over `reelS`; a school's fights `schoolFight` the harder. A fighter runs `spreadDeg` either way of the
- * cast; the reel held with it in the catch zone (`zoneDeg` to `zoneMaster` either side) tires it over `staminaS` and
- * `staminaFight` more; held off it strains the line `tensionUp` a second, let go eases it `tensionDown` and the fish gets
- * back `recover`, a quick snatch `jerk` more. At full strain the hook slips; a fight lasts `haulS` at most.
+ * THE ROD: drawn back `windMinS`-`windMaxS`, cast `throwMinM`-`throwMaxM`; the float waits `waitMinS`-`waitMaxS`, nibbled
+ * up to `nibbles` times, a strike before the bite `spookS` more. A fish under `smallFight` comes straight in over `reelS`;
+ * a school's fights `schoolFight` the harder. A fighter runs `spreadDeg` either way of the cast: the reel held with it in
+ * the catch zone (`zoneDeg` to `zoneMaster`) tires it over `staminaS` + `staminaFight` (a dart strains the line a little);
+ * off it the line strains `tensionUp` a second, faster for a stronger fish; let go, it eases `tensionDown` and the fish
+ * gets back `recover`, a snatch `jerk` more. Full strain slips the hook; a fight past `haulS` comes in plain.
  */
 export const FISH_ACT = Object.freeze({
   windMinS: 0.3,
@@ -1273,9 +1275,9 @@ export const crackReach = (share, band = 1, master = false) =>
   (MINE_ACT.crackDeg + MINE_ACT.growDeg * Math.max(0, Math.min(1, Number(share) || 0))) *
   band *
   (master ? MINE_ACT.master : 1);
-/** The most strikes a finish can hold on the glint - every one of them, each counting two. */
+/** The most strikes in the crack a finish can hold - every one of them, each counting two. */
 export const glintsMax = (tier) => Math.ceil(strikesFor(tier) / 2);
-/** A gem: 3% a strike on the glint (a Prospector's x1.1), on a confirmed pixel or dungeon only. */
+/** A gem: 3% a strike in the crack (a Prospector's x1.1), on a confirmed pixel or dungeon only. */
 export const GEM_CHANCE = 0.03;
 export const PROSPECTOR_GEM = 1.1;
 /** Deep Delver's dungeon veins, x2 - MINE-PERKS (Professions-Arc 43; it was x1.5: "50% more from the veins is kinda
@@ -1322,7 +1324,7 @@ export const RESIN_CHANCE = 0.25;
 
 /**
  * THE CUT ALONG THE BODY: the Skinning Knife works along the carcass by itself while the use key is held, from the
- * neck to the tail through `4 + tier` points (5 to 9), one each `pointS` (`masterS` at Master, x the knife's band).
+ * neck to the tail through `4 + tier` points (5 to 9), one each `pointS` (`masterS` at Master, quicker by the knife's band).
  * Letting go pauses the knife. A foot moved `tearM` from where the cut began jerks the knife and tears the pelt. The
  * points lie across `spanYawDeg` of the body's top, a curve of up to `spanPitchDeg`. Gentle acts hold the key `gentleS`.
  */
@@ -1338,7 +1340,7 @@ export const TRACE_ACT = Object.freeze({
 });
 /** The cut's points by the body's tier: 4 + tier, 5 at tier 1 to 9 at tier 5 and past it. */
 export const tracePoints = (tier) => Math.max(TRACE_ACT.minPoints, Math.min(TRACE_ACT.maxPoints, 4 + (tier | 0)));
-/** How long the knife takes over one point of the cut at a rank, x the knife's band (seconds). */
+/** How long the knife takes over one point of the cut at a rank, divided by the knife's band (seconds). */
 export const tracePointS = (rank, band = 1) =>
   (TRACE_ACT.pointS - ((TRACE_ACT.pointS - TRACE_ACT.masterS) * Math.max(0, Math.min(100, rank))) / 100) /
   Math.max(0.5, band);

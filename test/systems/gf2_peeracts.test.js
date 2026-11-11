@@ -205,8 +205,8 @@ test('PEER-ACTS P3 the sender: the act machines\' own beats (the ear\'s law), ea
   assert.equal(gatherBeatOf(pose.fields(null).gb), 'out', 'the net in, counted at its end');
   // round and round: the 256th beat is the first count again, never 0
   const w = createGatherPose();
-  const basket = { state: { kind: 'basket', spot: -1, hits: [] } };
-  for (let i = 0; i < 256; i++) { basket.state.hits = [...basket.state.hits, true]; w.frame(basket); }
+  const basket = { state: { kind: 'basket', looking: -1, finds: 0 } };
+  for (let i = 0; i < 256; i++) { basket.state.finds = i + 1; w.frame(basket); }
   assert.equal(w.fields(null).gb, beat(1, 'find'));
 });
 
@@ -318,7 +318,7 @@ test('PEER-ACTS P5 the receiver\'s ear: a peer\'s blow - its swing at once, its 
   assert.ok(near(PEER_BLOW_DELAY_S.chop, CHOP_ACT.swingS * MELEE_HIT_SHARE));
 });
 
-test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s beats - the kneel among the leaves as a herb\'s or the Basket\'s act begins (never the knife\'s), a bruise, the herb pulled, a find and a miss, the knife going in and each stroke, a tear, the pelt off; the net thrown, landing where it was thrown, the water\'s plip while it waits, the tug, the haul and the catch fighting at the net, the net in at the body (mutants: the kneel lost or the knife kneeling; the net landing at the body; the water silent; a beat crossed)', () => {
+test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s beats - the kneel among the leaves as a herb\'s or the Basket\'s act begins (never the knife\'s), a bruise, the herb pulled, a find (a miss no act makes, unheard), the knife going in and each stroke, a tear, the pelt off; the net thrown, landing where it was thrown, the water\'s plip while it waits, the tug, the haul and the catch fighting at the net, the net in at the body, a hook slipping at the net (mutants: the kneel lost or the knife kneeling; the net landing at the body; the water silent; a beat crossed)', () => {
   const { s, shots, step } = ear();
   const at = (o) => ({ yaw: 0, ...o });
   s.update('p', at({}), FEET);
@@ -335,9 +335,9 @@ test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s
   go({ ga: code('trace'), gb: beat(6, 'slice') });
   go({ ga: code('trace'), gb: beat(7, 'tear') });
   go({ gb: beat(8, 'peel') });
-  assert.deepEqual(sfx(shots), ['rustle', 'pluck', 'rustle', 'bruise', 'rustle', 'find', 'rustle', 'slice', 'slice', 'tear', 'peel'], 'the knife kneels unheard, as the gatherer\'s own ear has it');
-  assert.ok(near(shots[6].pitch, GATHER_SOUND.MISS_PITCH), 'a miss: the rustle, lower');
-  assert.ok(near(shots[7].pitch, GATHER_SAY.knife.pitch), 'the knife going in');
+  assert.deepEqual(sfx(shots), ['rustle', 'pluck', 'rustle', 'bruise', 'rustle', 'find', 'slice', 'slice', 'tear', 'peel'], 'the knife kneels unheard, as the gatherer\'s own ear has it');
+  assert.ok(near(shots[6].pitch, GATHER_SAY.knife.pitch), 'the knife going in');
+  assert.equal(GATHER_POSE_BEATS.indexOf('miss'), 5, 'the old beat keeps its number, so every later beat keeps its own');
   // the net
   shots.length = 0;
   go({ ga: code('wind') });
@@ -364,6 +364,16 @@ test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s
   go({ gb: beat(9, 'out') });
   assert.equal(sfx(shots).at(-1), 'netOut');
   assert.deepEqual(shots.at(-1).at, [FEET[0], FEET[1] + 0.8, FEET[2]], 'the net in, at the body');
+  // a hook slipping: the line let go, heard at the net
+  go({ ga: code('wind') });
+  go({ ga: code('fly'), gm: 7 });
+  go({ ga: code('wait'), gm: 7 });
+  go({ ga: code('tug'), gm: 7 });
+  go({ ga: code('haul'), gm: 7 });
+  go({ gb: beat(10, 'snap') });
+  assert.equal(sfx(shots).at(-1), 'tear');
+  assert.deepEqual(shots.at(-1).at, net, 'the line let go at the net');
+  assert.ok(near(shots.at(-1).pitch, GATHER_SAY.snap.pitch), 'higher than a pelt\'s tear');
 });
 
 test('PEER-ACTS P7 the receiver\'s ear: the classic skin says the DFU cue the gatherer\'s own ear says, positional; out of earshot or behind the switch it says nothing and replays nothing later, its blows in the air dropped; a floor under one peer\'s cues; a peer forgotten is met afresh; the recentre carries what was held with the land (mutants: the classic skin silent; a beat replayed; the held blow kept; the floor; the rebase)', () => {

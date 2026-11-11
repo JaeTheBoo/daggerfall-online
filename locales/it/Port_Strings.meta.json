@@ -35054,6 +35054,11 @@
   "tr": "2abf1892e433",
   "by": "claude-in-session"
  },
+ "prof.reticle.basket.crushed": {
+  "en": "232d281c9527",
+  "tr": "68ebe8ccdfef",
+  "by": "claude-in-session"
+ },
  "prof.reticle.basket.find": {
   "en": "94183cc09002",
   "tr": "a62280a344da",
@@ -35137,6 +35142,11 @@
  "prof.reticle.fish.wait2": {
   "en": "540f18721f6f",
   "tr": "5e40db7d27b1",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.fish.waitGentle": {
+  "en": "e93dbbb5a1a5",
+  "tr": "c21cbf1fad7d",
   "by": "claude-in-session"
  },
  "prof.reticle.fish.waitSchool": {

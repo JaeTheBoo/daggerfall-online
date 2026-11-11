@@ -16,12 +16,13 @@ export const shakeAt = (seconds) => (seconds >= 0 && seconds < SHAKE.s ? SHAKE.l
  * @param {{ setShake?: (v: number[]|null) => void }|null} renderer
  */
 export function createTreeShake(renderer) {
-  let now = /** @type {{ x: number, z: number, dx: number, dz: number, t: number }|null} */ (null);
+  let now = /** @type {{ x: number, z: number, dx: number, dz: number, t: number, place: { entry: any, local: ArrayLike<number> } | null }|null} */ (null);
   const shake = [0, 0, 0, 0];
   return {
     /** A blow landed on the tree whose root stands at `root` (world), struck from `from` (the eye): its crown goes
-     *  first to the right of the striker's view, the way the Wood-Axe's swing carries. */
-    start(root, from) {
+     *  first to the right of the striker's view, the way the Wood-Axe's swing carries. `place` - its pixel's `entry` and
+     *  the root in that pixel's frame (`local`) - keeps it on the tree as the world's origin moves under it. */
+    start(root, from, place = null) {
       if (!root || !from) return;
       let dx = root[0] - from[0],
         dz = root[2] - from[2];
@@ -32,11 +33,17 @@ export function createTreeShake(renderer) {
       const awayX = dz + dx * SHAKE.away,
         awayZ = -dx + dz * SHAKE.away,
         awayLength = Math.hypot(awayX, awayZ);
-      now = { x: root[0], z: root[2], dx: awayX / awayLength, dz: awayZ / awayLength, t: 0 };
+      now = { x: root[0], z: root[2], dx: awayX / awayLength, dz: awayZ / awayLength, t: 0, place };
     },
-    /** Every frame: the shudder's lean handed to the renderer, none once it has settled. */
-    frame(dt) {
+    /** Every frame: the shudder's lean handed to the renderer, none once it has settled. `translation(entry)` a pixel's
+     *  translation now, or null once it is gone. */
+    frame(dt, translation = null) {
       if (!now) return;
+      const at = now.place && translation ? translation(now.place.entry) : null;
+      if (at) {
+        now.x = now.place.local[0] + at[0];
+        now.z = now.place.local[2] + at[2];
+      }
       now.t += Math.max(0, Number(dt) || 0);
       if (now.t >= SHAKE.s) {
         now = null;

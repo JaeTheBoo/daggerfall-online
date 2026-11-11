@@ -1,17 +1,11 @@
 // @ts-check
-// LOGGING'S ACT: the Wood-Axe at a tree, a machine the host feeds a frame at a time. Pure: the host hands in the
-// frame's time, whether attack was pressed this frame, and where the look meets the trunk now (`contact`,
-// scenes/gatherContact.js trunkContact: on the wood or not, the height up it and the bearing round it).
-//
-//   THE CUT. A blow lands where it was aimed. The first blow on the wood opens the cut there. A blow in the cut - near
-//   its height and on its side of the trunk (professionLaw notchReach) - deepens it and counts as two chops, a Clean
-//   Cut; a blow elsewhere on the wood scars the bark and counts as one; a swing at the air counts nothing and wears
-//   nothing. The tree takes chopsFor(tier) chops, creaks at half and falls on the last. Every chop a Clean Cut is the
-//   clean act; each Clean Cut is a Heartwood chance, the service's (the report's `cuts`, bounded there by cutsMax).
-//
-// Gentle acts land every blow wherever it is aimed, each worth one, with no clean act. Esc (the host's `cancel`) ends
-// it with nothing lost. A chop counts on its press and lands on its swing's hit frame (`landsIn`), and the machine
-// counts the blows landed (`landed`), the one clock the host and the ear feel a blow on.
+// LOGGING'S ACT: the Wood-Axe at a tree, fed a frame at a time - the time, attack's edge, and where the look meets the
+// trunk (`contact`, scenes/gatherContact.js trunkContact). Pure. The first blow on the wood opens the cut there; a blow
+// in the cut (near its height and side, professionLaw notchReach) deepens it and counts two, a Clean Cut and a
+// Heartwood chance; elsewhere on the wood it counts one; at the air nothing, and it wears nothing. The tree takes
+// chopsFor(tier) chops, creaks at half and falls on the last; every chop a Clean Cut is the clean act. A chop counts on
+// its press and lands on its swing's hit frame (`landsIn`, `landed` - the one clock the host and the ear feel it on).
+// Gentle acts land every blow, each worth one, with no clean act. Esc ends it with nothing lost.
 import { CHOP_ACT, chopsFor, notchReach } from '../net/professionLaw.js';
 import { MELEE_HIT_SHARE } from '../characters/weaponStates.js';
 
@@ -86,7 +80,7 @@ export function createChopAct({ tier, rank = 0, band = 1, lumberjack = false, ge
      */
     tick(dt, { attack = false, contact = null } = {}) {
       const aloft = st.swing > CHOP_REST_S;
-      st.swing = Math.max(0, st.swing - dt); // the last swing runs out past the end, so its blow lands
+      st.swing = Math.max(0, st.swing - Math.max(0, Number(dt) || 0)); // the last swing runs out past the end, so its blow lands
       if (aloft && !(st.swing > CHOP_REST_S)) st.landed++; // counted before a press can begin the next swing
       if (st.done || st.cancelled) return;
       st.contact = contact;

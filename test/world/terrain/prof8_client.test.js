@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { createFishAct, FLY_S, WIND_HOLD_S } from '../../../src/systems/fishAct.js';
 import {
   fishKind, fishPlan, haulLine, speciesOfHaul, keyRng, bearingWord, haulId, standSchools, NET_WHERE_WORDS, CAST_AHEAD_M, SCHOOL_PICTURE,
+  fishFight, fishDarts,
 } from '../../../src/scenes/fishHost.js';
 import { parseNodeKey, haulKey, utcDayOfMs, SCHOOL_R } from '../../../src/net/nodeLaw.js';
 import { FISH_ACT, tugWindow, PEARL, fishZone } from '../../../src/net/professionLaw.js';
@@ -137,7 +138,7 @@ test('PROF8 act: the fight - a fish followed with the look and reeled while the 
   assert.ok(Math.abs(createFishAct({ rank: 100, band: 1.3 }).state.zone - FISH_ACT.zoneMaster * 1.3) < 1e-9, 'an attribute band\'s widening on top');
 });
 
-test('PROF8 act: the wait - the float nibbled now and then; a strike before the bite scares the fish off and the wait starts over the longer', () => {
+test('PROF8 act: the wait - the float nibbled now and then; a strike before the bite scares the fish off, and the wait runs spookS longer, never shorter', () => {
   let seen = 0;
   const a = createFishAct({ rng: () => 0.9 });
   throwFor(a, 0.3);
@@ -150,6 +151,43 @@ test('PROF8 act: the wait - the float nibbled now and then; a strike before the 
   b.tick(0.05, { attack: true });
   assert.deepEqual([b.state.phase, b.state.spooks], ['wait', 1], 'struck at nothing: still waiting');
   assert.ok(b.state.waitS >= FISH_ACT.spookS + FISH_ACT.waitMinS, 'the wait over again, the longer');
+  for (const roll of [0.05, 0.5, 0.95]) {
+    let r = roll;
+    const c = createFishAct({ rng: () => ((r = (r + 0.37) % 1)) });
+    throwFor(c, 0.3);
+    for (let n = 0; n < 100 && c.state.phase !== 'wait'; n++) c.tick(0.05, { held: false });
+    c.tick(0.05, { held: false });
+    const left = c.state.waitLeft;
+    c.tick(0.05, { attack: true });
+    assert.ok(Math.abs(c.state.waitLeft - (left - 0.05 + FISH_ACT.spookS)) < 1e-9, `a strike lengthens what is left by spookS (${left} -> ${c.state.waitLeft})`);
+    assert.equal(c.state.nibble, 0, 'and the nibble it struck at is gone');
+  }
+});
+
+test('PROF8 act: a tired fish comes in from where it tired, never jumping back out; the wind\'s let-go is no snatch of the reel', () => {
+  const a = createFishAct({ rng: () => 0.2, fight: 0.5 });
+  throwFor(a, 1.5);
+  for (let n = 0; n < 4000 && a.state.phase !== 'tug'; n++) a.tick(0.05, {});
+  a.tick(0.02, { attack: true });
+  assert.equal(a.state.fighting, true);
+  let lineM = a.state.lineM, deg = Math.abs(a.state.fishDeg);
+  let reeled = false, from = null;
+  for (let n = 0; n < 2000 && !a.state.done; n++) {
+    const wasFighting = a.state.fighting;
+    a.tick(1 / 60, { held: true, view: { yaw: a.state.castYaw + a.state.fishDeg, pitch: 0 } });
+    assert.ok(a.state.lineM <= lineM + 1e-9, `the line only ever comes in (${lineM} -> ${a.state.lineM})`);
+    if (!wasFighting) {
+      reeled = true;
+      from ??= deg;   // where its bearing was as the reel-in began
+      assert.ok(Math.abs(a.state.fishDeg) <= deg + 1e-9, 'its bearing eases onto the line');
+      const most = (from * (1 / 60)) / a.state.reelOf + 1e-6;   // an even ease over the reel-in, never a snap
+      if (!a.state.done) assert.ok(deg - Math.abs(a.state.fishDeg) <= most, `never snapping onto it (${deg} -> ${a.state.fishDeg})`);
+    }
+    lineM = a.state.lineM;
+    deg = Math.abs(a.state.fishDeg);
+  }
+  assert.equal(reeled, true, 'it tired and was reeled in');
+  assert.deepEqual([a.state.done, a.state.clean, a.state.jerks], [true, true, 0], 'clean, and no reel snatched by the wind');
 });
 
 test('PROF8 act: gentle acts - no moment, a plain net after the wait; Esc - nothing, no report; the school the cast landed in, in the report', () => {
@@ -278,6 +316,9 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     assert.equal(a.act.state.kind, 'fish');
     assert.ok(Math.abs(a.act.state.tugS - tugWindow(true) * actBand(0)) < 1e-9, 'an Angler\'s tug - PIN MOVED (AUDIT GATHER F6): at the net\'s attribute band, FORAGE0 14.5\'s "600 ms x the band" (a character of no stats the lowest, x0.85)');
     assert.deepEqual([a.harvest, a.profession, a.label, a.ask], ['fish', 'fishing', 'E', { climate: WOODS, region: 17 }]);
+    const species = speciesOfHaul(cast.key, WOODS);
+    assert.ok(species, 'the haul names its fish');
+    assert.equal(a.act.state.fight, fishFight(species), 'the fish that bites fights as its kind does');
     assert.equal(a.tool, NET);
     assert.deepEqual(k.tally(), { n: 5 });   // PIN MOVED (CAP-OFF): the account's day against no cap - it was { n: 5, cap: 40 }
     assert.equal(k.actNote({ clean: true }), ' (a fine catch)');
@@ -385,4 +426,87 @@ test('PROF8 book, page, words and wiring: the book keeps the account\'s hauls (t
   assert.match(w, /const item = createFishItem\(species\);\n\s+if \(!item\) return false;\n\s+addItem\(\(playerEntity\.items \?\?= \[\]\), item\);/);
   assert.doesNotMatch(src('server-account/src/index.js'), /'prof-fish-cap':/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): a status for a refusal said no more
   assert.equal(utcDayOfMs(86_400_000 * 3 + 5), 3);
+});
+
+const near = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
+
+test('PROF8 act: the fight\'s own rules - let go, the line eases and the fish gets its strength back; it darts across the water and rests; a dart strains even a line held on the fish; the look\'s bearing wraps at the back of the turn', () => {
+  const hooked = (o = {}) => {
+    const a = createFishAct({ rng: () => 0.2, fight: 0.8, ...o });
+    throwFor(a, 0.6);
+    for (let n = 0; n < 4000 && a.state.phase !== 'tug'; n++) a.tick(0.05, {});
+    a.tick(0.02, { attack: true });
+    assert.equal(a.state.fighting, true);
+    return a;
+  };
+  const a = hooked();
+  for (let n = 0; n < 20; n++) a.tick(0.05, { held: true, view: { yaw: a.state.castYaw + 60, pitch: 0 } });   // off the fish: strained
+  const strained = a.state.tension, weak = a.state.stamina;
+  a.state.stamina = 0.5;
+  a.tick(0.25, { held: false });
+  assert.ok(a.state.tension < strained, 'let go: the line eases');
+  assert.ok(near(a.state.stamina, 0.5 + FISH_ACT.recover * 0.25), 'and the fish gets its strength back');
+  assert.ok(weak <= 1);
+  // it darts and rests, by its kind: its bearing moves away from where it was hooked
+  const b = hooked();
+  const seen = new Set();
+  let run = 0;
+  for (let n = 0; n < 200 && !b.state.done; n++) {
+    const was = b.state.fishDeg;
+    b.tick(0.05, { held: false });
+    seen.add(b.state.darting);
+    run = Math.max(run, Math.abs(b.state.fishDeg - was));
+  }
+  assert.deepEqual([...seen].sort(), [false, true], 'darting and resting');
+  assert.ok(run > 0.5, `a dart crosses the water far faster than a rest drifts (${run} degrees a frame at most)`);
+  assert.ok(Math.abs(b.state.fishDeg) > 1, `it ran across the water (${b.state.fishDeg})`);
+  assert.ok(Math.abs(b.state.fishDeg) <= FISH_ACT.spreadDeg);
+  // a dart strains a held line even with the fish in the zone; a rest eases it
+  const c = hooked();
+  c.state.darting = true; c.state.fishTo = c.state.fishDeg + 20; c.state.tension = 0.2;
+  c.tick(0.1, { held: true, view: { yaw: c.state.castYaw + c.state.fishDeg, pitch: 0 } });
+  assert.equal(c.state.onFish, true);
+  assert.ok(c.state.tension > 0.2, 'a dart strains it');
+  c.state.darting = false; c.state.rest = 99;
+  const was = c.state.tension;
+  c.tick(0.1, { held: true, view: { yaw: c.state.castYaw + c.state.fishDeg, pitch: 0 } });
+  assert.ok(c.state.tension < was, 'a rest on the fish eases it');
+  // cast facing behind the turn's seam: the look at -179 is two degrees from a cast at 179, never 358
+  const d = createFishAct({ rng: () => 0.2, fight: 0.8 });
+  for (let n = 0; n < 12; n++) d.tick(0.05, { held: true, view: { yaw: 179, pitch: 0 } });
+  d.tick(0.05, { held: false, view: { yaw: 179, pitch: 0 } });
+  for (let n = 0; n < 4000 && d.state.phase !== 'tug'; n++) d.tick(0.05, {});
+  d.tick(0.02, { attack: true });
+  d.state.fishDeg = 2; d.state.darting = false; d.state.rest = 99;
+  d.tick(0.01, { held: true, view: { yaw: -179, pitch: 0 } });
+  assert.ok(near(d.state.look, 2, 1e-6), `the look ${d.state.look} degrees off the cast`);
+  assert.equal(d.state.onFish, true, 'on the fish across the seam');
+});
+
+test('PROF8 the fish\'s fight: a small common fish next to nothing, a big or a rare one the hardest; never past 0 to 1; with no species, a middling fight; its darts its kind\'s rests and speed', () => {
+  const fry = { billboardHeight: 0.4, minHeightMultiplier: 1, maxHeightMultiplier: 1, spawnWeight: 10 };
+  const bass = { billboardHeight: 1, minHeightMultiplier: 0.9, maxHeightMultiplier: 1.3, spawnWeight: 6 };
+  const pike = { billboardHeight: 2, minHeightMultiplier: 1, maxHeightMultiplier: 1.4, spawnWeight: 2 };
+  assert.ok(fishFight(fry) < FISH_ACT.smallFight, 'small fry come straight in');
+  assert.ok(fishFight(fry) < fishFight(bass) && fishFight(bass) < fishFight(pike), 'bigger and rarer, harder');
+  assert.ok(fishFight(pike) <= 1 && fishFight({ billboardHeight: 9, minHeightMultiplier: 3, maxHeightMultiplier: 3, spawnWeight: -5 }) === 1);
+  assert.equal(fishFight(null), 0.5);
+  assert.deepEqual(fishDarts({ fleeDartHoldMin: 0.5, fleeDartHoldMax: 1, fleeSpeedMultiplier: 1.6 }), { hold: [0.5, 1], speed: 1.6 });
+  assert.deepEqual(fishDarts(null), { hold: [1.4, 2.6], speed: 1 }, 'a kind that names none: its own pace');
+  for (const s of PASSIVE_FISH_SPECIES) {
+    const f = fishFight(s);
+    assert.ok(f >= 0 && f <= 1, `${s.name ?? '?'}: ${f}`);
+  }
+});
+
+test('PROF8 act: the wind\'s let-go is on the cast\'s old clock - a short dawn wait and the reel\'s first press in the fight is never a snatch that hands the fish its strength', () => {
+  const a = createFishAct({ rng: () => 0, hour: 7, fight: 0.8 });
+  for (let t = 0; t < 3 - 1e-9; t += 0.05) a.tick(0.05, { held: true });
+  a.tick(0.05, { held: false });   // let go at the wind's three seconds
+  for (let n = 0; n < 400 && a.state.phase !== 'tug'; n++) a.tick(0.05, {});
+  a.tick(0.01, { attack: true });
+  assert.equal(a.state.fighting, true);
+  assert.ok(a.state.t < 3.3, `the fight begun inside the old let-go's reach (${a.state.t})`);
+  a.tick(0.01, { held: true, view: { yaw: a.state.castYaw + a.state.fishDeg, pitch: 0 } });
+  assert.equal(a.state.jerks, 0, 'the reel taken up: no snatch');
 });

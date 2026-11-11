@@ -69,14 +69,16 @@ export function faceContact(aim, size, dist) {
 }
 
 /**
- * Where the look meets the level ground at height `y`, at most `reach` metres along the ground from the eye - a look
- * at the sky or level meets it at that reach, straight ahead. `[x, y, z]`.
+ * Where the look meets the level ground at height `y`, at most `reach` metres along the ground from the eye - the ground
+ * above the eye (a patch up a slope) as well as below it. A look that never meets it ahead (level with it, or turned
+ * away from it) meets it at that reach, straight ahead. `[x, y, z]`.
  * @param {ArrayLike<number>} eye @param {ArrayLike<number>} dir @param {number} y
  */
 export function groundPoint(eye, dir, y, reach = 4) {
   const flat = Math.hypot(dir[0], dir[2]) || 1e-6;
   let along = reach;
-  if (dir[1] < -1e-4) along = Math.min(reach, ((eye[1] - y) / -dir[1]) * flat);
+  const ahead = Math.abs(dir[1]) > 1e-4 ? (y - eye[1]) / dir[1] : -1; // how far along the look the plane lies
+  if (ahead > 0) along = Math.min(reach, ahead * flat);
   return [eye[0] + (dir[0] / flat) * along, y, eye[2] + (dir[2] / flat) * along];
 }
 

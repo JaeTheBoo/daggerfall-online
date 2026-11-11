@@ -49,8 +49,9 @@ it stands as a picture of the same tree, so the woods look the same to the horiz
 - Seasonal 3D trees follow the flats they stand for (the owner); in DFU the mod's materials never take a season.
 - What the flat is for gameplay stays the flat's: its cover, its sway share, its Logging node, its forest and the far
   rings' rule read the classic or seasonal size, never the tree's. Gameplay is the same with the mod off. A felled tree
-  comes down as itself: its 3D tree or far picture turns about its root (`uFell`, `renderer.setFell`), then goes with
-  its batch (`06-Systems/Professions-Arc.md`).
+  comes down as itself: its 3D tree or far picture turns about its root (`uFell`, `renderer.setFell`), and so does the
+  shadow its picture casts, its wood drawn with the shadows' movers while it falls (`_falling`) and never baked into a
+  cache. Then it goes with its batch, and its stump stands (`06-Systems/Professions-Arc.md`).
 - The far pictures cast the shadows at every distance; the 3D trees cast none of their own.
 - Every allocation has an owner: handles, atlases and pictures are released by the sweep above.
 - Which picture a nature flat stands as (the mod's far picture, the season's, the record) is one choice every host asks:

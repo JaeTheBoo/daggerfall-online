@@ -178,22 +178,30 @@ test('PROF1 acts: a common herb comes up by hand in 0.8 s, plain; the Sickle rea
   assert.ok(HERB_ACT.reapS > 0 && HERB_ACT.reapS < 1);
 });
 
-test('PROF1 acts: a foot set among the uncut plants bruises the patch (a Botanist\'s step the surer, wet ground the worse); one by a plant already reaped does not; unbruised is clean; Gentle acts never bruise', () => {
+test('PROF1 acts: a step among the uncut plants bruises the patch (a Botanist\'s step the surer, wet ground the worse); where the feet stood as it began harms nothing; one by a plant already reaped does not; unbruised is clean; an Apothecary\'s Friend and Gentle acts never bruise', () => {
   const places = [[0, 0, 2], [1, 0, 2]];
-  const run = (o, feet) => {
+  // the feet stand off the patch as the act begins, then step to `feet`
+  const run = (o, feet, from = [5, 0, 5]) => {
     const a = createHerbAct({ kind: 'steady', plants: 2, ...o });
+    a.tick(0.01, { held: false, contact: { look: [0, 0, 2], places, feet: from } });
     for (let i = 0; i < 10 && !a.state.done; i++) a.tick(0.25, { held: true, contact: { look: [0, 0, 2], places, feet } });
-    return a.report();
+    return a;
   };
-  assert.deepEqual(run({}, [5, 0, 5]), { clean: true, bruised: false });
-  assert.deepEqual(run({}, [1, 0, 2.2]), { clean: false, bruised: true }, 'a step on a plant still standing');
-  assert.deepEqual(run({ botanist: true }, [1, 0, 2 + HERB_ACT.trampleM * 0.8]), { clean: true, bruised: false }, 'a Botanist\'s step clears it');
-  assert.deepEqual(run({ wet: true }, [1, 0, 2 + HERB_ACT.trampleM * 1.1]), { clean: false, bruised: true }, 'wet ground spreads the harm');
+  assert.deepEqual(run({}, [1, 0, 2.2], [1, 0, 2.2]).report(), { clean: true, bruised: false }, 'kneeling where it began among them: no step, no bruise');
+  assert.deepEqual(run({}, [1, 0, 2.2], [1 + HERB_ACT.stepM * 0.5, 0, 2.2]).report(), { clean: true, bruised: false }, 'a shuffle short of a step');
+  assert.deepEqual(run({ apothecary: true }, [1, 0, 2.2]).report(), { clean: true, bruised: false }, 'an Apothecary\'s Friend: every herb unbruised, as the service counts it');
+  const gentleSteps = run({ gentle: true }, [1, 0, 2.2]);
+  assert.equal(gentleSteps.state.bruised, false, 'a Gentle act\'s meter never says a bruise');
+  const report = (o, feet) => run(o, feet).report();
+  assert.deepEqual(report({}, [5, 0, 5]), { clean: true, bruised: false });
+  assert.deepEqual(report({}, [1, 0, 2.2]), { clean: false, bruised: true }, 'a step on a plant still standing');
+  assert.deepEqual(report({ botanist: true }, [1, 0, 2 + HERB_ACT.trampleM * 0.8]), { clean: true, bruised: false }, 'a Botanist\'s step clears it');
+  assert.deepEqual(report({ wet: true }, [1, 0, 2 + HERB_ACT.trampleM * 1.1]), { clean: false, bruised: true }, 'wet ground spreads the harm');
   const reapedFirst = createHerbAct({ kind: 'steady', plants: 2 });
   reapedFirst.tick(0.05, { held: true, contact: { look: [0, 0, 2], places, feet: [5, 0, 5] } });
   reapedFirst.tick(0.05, { held: false, contact: { look: [0, 0, 2], places, feet: [0, 0, 2] } });
   assert.equal(reapedFirst.state.bruised, false, 'a foot where a plant was reaped harms nothing');
-  assert.deepEqual(run({ gentle: true }, [1, 0, 2]), { clean: false, bruised: false }, 'gentle: plain, whatever the feet do');
+  assert.deepEqual(report({ gentle: true }, [1, 0, 2]), { clean: false, bruised: false }, 'gentle: plain, whatever the feet do');
 });
 
 test('PROF1 acts: the Basket\'s search - its three finds lie on the patch\'s ground; attack takes the one the look is on, E held the nearest to the look; the report is the finds; Gentle acts search plainly', () => {
@@ -402,4 +410,67 @@ test('PROF1 keys and hosts: the act choice is KB1\'s, on ;, in a Professions gro
   assert.match(rig, /const tool = c && !paralyzed && !fpArm\.active\(\) && !eotbHidesWeapon\(\) \? actTool\(\) \?\? instrumentHand\(\) \?\? toolClipHand\(\) : null;/);   // an act's tool first, then an instrument up, then a clip
   assert.ok(rig.indexOf('actTool()') < rig.indexOf('const torchOnly ='), 'above every sheathe gate');
   assert.equal(accountRefusalText('writ-cap'), 'You have filled 3 writs today, the most a day allows.');   // PIN MOVED (CHAP2a): the three are the Court's and the halls' together
+});
+
+test('PROF1 the Basket\'s finds on the ground: stood as the search begins, each one gone as the hand closes on it, one a step crushed gone at once, and the last one only as the hand closes on it after the act has ended', async () => {
+  const { herbKind, FIND_TAKEN_AT } = await import('../../src/scenes/herbHost.js');
+  const made = [], freed = [];
+  const renderer = { createBillboardBatch: (archive, record) => { const b = { archive, record }; made.push(b); return b; }, destroyBatch: (b) => freed.push(b) };
+  const kind = herbKind({ book: { track: () => ({ specs: {} }) }, renderer, getTexture: async () => ({ recordCount: 99 }), uploadRecord: () => {} });
+  const spots = BASKET_SPOTS.map((_, i) => [i, 0, 1]);
+  const entry = { batches: [] };
+  const run = async () => {
+    const act = createHerbAct({ kind: 'basket', rng: () => 0.5 });
+    const a = { harvest: 'food', act, node: { key: 'herb:1:1:1:0', local: [0, 0, 0] }, marks: spots, world: [0, 0, 0] };
+    kind.actFrame(a, 0.016, { entry });
+    await new Promise((r) => setTimeout(r, 0));
+    return { a, act };
+  };
+  const { a, act } = await run();
+  assert.equal(entry.batches.length, BASKET_ACT.finds, 'its finds stood on the ground');
+  const placesOf = () => act.state.lying.map((spot) => spots[spot]);
+  act.tick(0.05, { held: false, attack: true, contact: { look: placesOf()[0], places: spots } });
+  kind.actFrame(a, 0.016, { entry });
+  assert.equal(entry.batches.length, BASKET_ACT.finds, 'still there as the hand reaches in');
+  while (act.swing >= FIND_TAKEN_AT) act.tick(0.05, { held: false, contact: { look: null, places: spots } });
+  kind.actFrame(a, 0.016, { entry });
+  assert.equal(entry.batches.length, BASKET_ACT.finds - 1, 'gone as the hand closes on it');
+  // a step onto the second crushes it: gone at once
+  act.tick(0.5, { held: false, contact: { look: null, places: spots, feet: [9, 0, 9] } });
+  act.tick(0.05, { held: false, contact: { look: null, places: spots, feet: placesOf()[1] } });
+  assert.equal(act.state.crushed[1], true);
+  kind.actFrame(a, 0.016, { entry });
+  assert.equal(entry.batches.length, BASKET_ACT.finds - 2);
+  // the last one taken ends the search: it stays till the hand closes on it
+  while (act.state.reach > 0) act.tick(0.05, { held: false, contact: { look: null, places: spots, feet: placesOf()[1] } });
+  act.tick(0.05, { held: false, attack: true, contact: { look: placesOf()[2], places: spots, feet: placesOf()[1] } });
+  assert.equal(act.state.done, true);
+  kind.actEnded(a, true);
+  assert.equal(entry.batches.length, 1, 'the last find under the hand still lies there');
+  kind.frame();
+  assert.equal(entry.batches.length, 1);
+  while (act.swing >= FIND_TAKEN_AT) act.tick(0.05, {});
+  kind.frame();
+  assert.equal(entry.batches.length, 0, 'gone as the hand closes on it');
+  assert.equal(freed.length, BASKET_ACT.finds, 'every picture freed');
+  // a search let go: every find off the ground at once
+  const second = await run();
+  assert.equal(entry.batches.length, BASKET_ACT.finds);
+  kind.actEnded(second.a, false);
+  assert.equal(entry.batches.length, 0);
+});
+
+test('PROF1 the Sickle\'s leaves: each reap bites as it is swung, from the plant it cut - the gathering host throws that plant\'s leaves from there (the herb kind\'s chips, the gathering\'s own art)', async () => {
+  const { herbKind } = await import('../../src/scenes/herbHost.js');
+  const { GATHER_ART, GATHER_ART_ARCHIVE } = await import('../../src/systems/gatherDebrisArt.js');
+  const places = [[0, 0, 2], [1, 0, 2]];
+  const a = createHerbAct({ kind: 'steady', plants: 2 });
+  a.tick(0.05, { held: false, attack: true, contact: { look: [1, 0, 2], places, feet: [0, 0, -2] } });
+  assert.deepEqual([a.state.landed, a.state.at], [1, [1, 0, 2]], 'the plant looked at, cut where it stood');
+  a.tick(0.05, { held: false, attack: true, contact: { look: [1, 0, 2], places, feet: [0, 0, -2] } });
+  assert.equal(a.state.landed, 1, 'never mid-swing');
+  const kind = herbKind({ book: { track: () => ({ specs: {} }) } });
+  assert.equal(kind.chips, true);
+  const look = kind.chunkOf({ local: [5, 2, 5], lift: 0.3 }, null);
+  assert.deepEqual([look.archive, look.record, look.floor], [GATHER_ART_ARCHIVE, GATHER_ART.herbBits, 1.7], 'its leaves, down on the patch\'s ground');
 });

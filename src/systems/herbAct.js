@@ -1,21 +1,12 @@
 // @ts-check
-// HERBALISM'S ACTS, machines the host feeds a frame at a time. Pure: the host hands in the frame's time, whether the
-// use key is held, whether attack was pressed, and the patch as the eye stands over it (`contact`: where the look meets
-// its ground, the places of its plants or its finds, and the player's feet); the machine answers where the act stands
-// and, at its end, the report the harvest carries.
-//
-//   hand   - a common herb: kneel, and it comes up in HERB_ACT.commonS. No moment: its report is plain.
-//   steady - an uncommon or rare herb with the Sickle: each swing reaps the uncut plant nearest the look, one a
-//            HERB_ACT.reapS, by attack or with the use key held; the patch is gathered with its last plant. A foot set
-//            among the uncut plants (within HERB_ACT.trampleM of one, a Botanist's the narrower and wet ground's the
-//            wider) bruises the patch. Unbruised is clean.
-//   basket - the Basket's search: BASKET_ACT.finds finds lie on the patch's ground. Attack takes the one the look is on
-//            (within BASKET_ACT.lookM); with the use key held the gathering hand takes the nearest to the look. Each is
-//            taken in BASKET_ACT.takeS. The report is the finds.
-//
-// Gentle acts complete plainly: the Sickle reaps with no bruise and no clean bonus, the Basket's finds come to the hand
-// with the key held, and none counts. Every act is cancelled by Esc, nothing lost; the steady hand let go before its
-// last plant is nothing lost either (its plants stand again).
+// HERBALISM'S ACTS, fed a frame at a time: the time, the use key, attack's edge, and the patch as the eye stands over
+// it (`contact`: where the look meets its ground, its plants' or finds' places, the feet). Pure.
+//   hand   - a common herb: a kneel of HERB_ACT.commonS, plain.
+//   steady - the Sickle reaps the uncut plant nearest the look, one a swing, by attack or the key held. A step among
+//            the uncut plants bruises the patch (an Apothecary's Friend's never); unbruised is clean.
+//   basket - BASKET_ACT.finds finds lie on the ground: attack takes the one looked at, the key held the nearest; a
+//            step onto one crushes it. The report is the finds taken. Only a step harms: feet count once moved stepM.
+// Gentle acts complete plainly. An act ended early loses nothing, and the Sickle's plants stand again.
 import { HERB_ACT, BASKET_ACT } from '../net/professionLaw.js';
 import { firmActMult } from './firmamentLive.js'; // the Firmament's steadier hand (act.herbalism)
 
@@ -27,8 +18,9 @@ export const BASKET_SPOTS = Object.freeze([
   Object.freeze([0.3, 0.72]),
   Object.freeze([0.7, 0.7]),
 ]);
-/** How long the gathering hand takes over a find, seconds: it reaches in, closes on it and lays it in the Basket
- *  (combat/toolForge.js basketHand) - the act's last find too, its hand drawn on past its end. */
+/** How long the gathering hand takes over a find, seconds, a Master's quicker (the state's `takeS`): it reaches in,
+ *  closes on it and lays it in the Basket (combat/toolForge.js basketHand) - the act's last find too, its hand drawn on
+ *  past its end. */
 export const BASKET_REACH_S = BASKET_ACT.takeS;
 
 /** The index among `places` (world points, null for one taken) nearest `at` on the ground, within `most` metres. */
@@ -57,8 +49,9 @@ function drawSpots(count, rng) {
 
 /**
  * @param {{ kind: 'hand'|'steady'|'basket', band?: number, botanist?: boolean, master?: boolean, gentle?: boolean, wet?: boolean,
- *   plants?: number, rng?: () => number }} o `band` the attribute band; `wet` rain or thunder over the patch; `plants` the
- *   patch's plants for the Sickle
+ *   plants?: number, apothecary?: boolean, rng?: () => number }} o `band` the attribute band; `wet` rain or thunder over
+ *   the patch; `plants` the patch's plants for the Sickle; `apothecary` an Apothecary's Friend, whose every herb is
+ *   unbruised (the service's rule too)
  */
 export function createHerbAct({
   kind,
@@ -68,6 +61,7 @@ export function createHerbAct({
   gentle = false,
   wet = false,
   plants = 1,
+  apothecary = false,
   rng = Math.random,
 }) {
   // the Firmament's `act.herbalism` makes the steps among the plants surer (1 with no tree in force)
@@ -94,21 +88,32 @@ export function createHerbAct({
     reaped: /** @type {number[]} */ ([]),
     swing: 0,
     reaping: -1,
+    /** the reaps the hook has bitten (its leaves thrown from the plant cut), and where the last one was, the world's */
+    landed: 0,
+    at: /** @type {number[]|null} */ (null),
     /** the Basket: where its finds lie (indices among BASKET_SPOTS), which are taken, and the hand over the last one */
     lying: kind === 'basket' ? drawSpots(BASKET_ACT.finds, rng) : [],
     taken: /** @type {boolean[]} */ ([]),
+    crushed: /** @type {boolean[]} */ ([]),
     finds: 0,
+    takeS,
     hits: /** @type {boolean[]} */ ([]),
     reach: 0,
     reachSpot: -1,
     /** the spot the look is on now; and where the crosshair stands on the patch and the marks as the eye sees them
      *  (scenes/gatherMarks.js onGround), degrees - the reticle's, never the act's to score */
     looking: -1,
-    spot: -1,
+    /** where the feet stood as the act began, and whether they have stepped since: only a step does harm */
+    from: /** @type {number[]|null} */ (null),
+    stepped: false,
     aim: /** @type {{ yaw: number, pitch: number }|null} */ (null),
     points: /** @type {ReadonlyArray<ReadonlyArray<number>>|null} */ (null),
   };
   st.taken = st.lying.map(() => false);
+  st.crushed = st.lying.map(() => false);
+  /** Whether the feet, having stepped, stand within the trample's reach of `place`. */
+  const underfoot = (place, feet) =>
+    !gentle && st.stepped && !!feet && !!place && Math.hypot(place[0] - feet[0], place[2] - feet[2]) < trample;
   const swingS = HERB_ACT.reapS;
 
   return {
@@ -148,15 +153,13 @@ export function createHerbAct({
       }
       const places = contact?.places ?? [];
       const look = contact?.look ?? null;
+      const feet = contact?.feet ?? null;
+      if (feet && !st.from) st.from = [feet[0], feet[1], feet[2]];
+      if (feet && st.from && Math.hypot(feet[0] - st.from[0], feet[2] - st.from[2]) >= HERB_ACT.stepM)
+        st.stepped = true;
       if (kind === 'steady') {
         const standing = places.map((place, i) => (st.reaped.includes(i) ? null : place));
-        const feet = contact?.feet;
-        if (
-          !gentle &&
-          feet &&
-          standing.some((place) => place && Math.hypot(place[0] - feet[0], place[2] - feet[2]) < trample)
-        )
-          st.bruised = true;
+        if (!apothecary && standing.some((place) => underfoot(place, feet))) st.bruised = true;
         st.looking = nearest(look, standing);
         if (st.swing > 0 || !(attack || held)) return st;
         const plant = st.looking >= 0 ? st.looking : standing.findIndex(Boolean);
@@ -164,11 +167,20 @@ export function createHerbAct({
         st.swing = swingS;
         st.reaping = plant;
         st.reaped.push(plant < 0 ? st.reaped.length : plant);
+        st.at = plant >= 0 && places[plant] ? [places[plant][0], places[plant][1], places[plant][2]] : null;
+        st.landed++; // the hook bites as it is swung: the plant goes under, its leaves thrown
         if (st.reaped.length >= total) st.done = true;
         return st;
       }
-      // the Basket: a find the look is on, or the nearest to it while the key is held
-      const lying = st.lying.map((spot, i) => (st.taken[i] ? null : (places[spot] ?? null)));
+      // the Basket: a step onto a find crushes it; a find the look is on, or the nearest to it while the key is held
+      st.lying.forEach((spot, i) => {
+        if (!st.taken[i] && !st.crushed[i] && underfoot(places[spot], feet)) st.crushed[i] = true;
+      });
+      if (st.lying.every((_, i) => st.taken[i] || st.crushed[i])) {
+        st.done = true;
+        return st;
+      }
+      const lying = st.lying.map((spot, i) => (st.taken[i] || st.crushed[i] ? null : (places[spot] ?? null)));
       const on = nearest(look, lying, lookM);
       st.looking = on >= 0 ? st.lying[on] : -1;
       if (st.reach > 0) return st;
@@ -181,7 +193,7 @@ export function createHerbAct({
       st.finds++;
       st.reach = takeS;
       st.reachSpot = st.lying[which];
-      if (st.finds >= st.lying.length) st.done = true;
+      if (st.lying.every((_, i) => st.taken[i] || st.crushed[i])) st.done = true;
       return st;
     },
     /** Esc: the act ends with nothing lost. */

@@ -66,8 +66,8 @@
   {
     "name": "TOOLWORK-reap-never-bruises",
     "file": "src/systems/herbAct.js",
-    "old": "        if (\n          !gentle &&\n          feet &&\n",
-    "new": "        if (\n          false &&\n          feet &&\n",
+    "old": "        if (!apothecary && standing.some((place) => underfoot(place, feet))) st.bruised = true;",
+    "new": "        if (false) st.bruised = true;",
     "tests": [
       "test/systems/prof1_client.test.js",
       "test/systems/gatherfeel.test.js"
@@ -223,8 +223,8 @@
   {
     "name": "TOOLWORK-songbook-pick-frozen",
     "file": "src/ui/songStage.js",
-    "old": "        if (n) pick = (pick + (dir === 'up' ? n - 1 : 1)) % n;",
-    "new": "        void n;",
+    "old": "          pick = at % SONGBOOK_ROWS;",
+    "new": "          void at;",
     "tests": [
       "test/systems/instruments/livemusic.test.js"
     ]
@@ -236,6 +236,341 @@
     "new": "export const TOOL_SCALE = Object.freeze({ lute: 1,",
     "tests": [
       "test/systems/instruments/notekeys.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-instrument-anchor-per-state",
+    "file": "src/combat/toolArt.js",
+    "old": "    const footX = toolAnchorX(hand.tool) + shift.x, footY = NATIVE_H + shift.y;",
+    "new": "    const footX = rectX + rectW / 2 + shift.x, footY = NATIVE_H + shift.y;",
+    "tests": [
+      "test/systems/instruments/notekeys.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-move-key-taken-for-a-note",
+    "file": "src/ui/instrumentKeys.js",
+    "old": "  if (walksOn(code)) return null;",
+    "new": "  if (false) return null;",
+    "tests": [
+      "test/systems/instruments/notekeys.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-hotbar-binding-after-tables",
+    "file": "src/ui/instrumentKeys.js",
+    "old": "  const bound = noteOfEvent(e);\n  if (bound) return",
+    "new": "  const bound = 0;\n  if (bound) return",
+    "tests": [
+      "test/systems/instruments/notekeys.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-page-control-arrows-taken",
+    "file": "src/ui/instrumentKeys.js",
+    "old": "&& !isTextEntryTarget(e?.target) && !isDomControlTarget(e?.target);",
+    "new": "&& !isTextEntryTarget(e?.target);",
+    "tests": [
+      "test/systems/instruments/notekeys.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-run-swim-walk-price",
+    "file": "src/systems/worldTick.js",
+    "old": "    else if (activity.running && !(heldInstrument() && activity.swimming)) loss",
+    "new": "    else if (activity.running) loss",
+    "tests": [
+      "test/systems/instruments/notekeys.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-book-back-stays-open",
+    "file": "src/ui/songStage.js",
+    "old": "        show(false);   // back from the first page closes the book",
+    "new": "        // back from the first page closes the book",
+    "tests": [
+      "test/systems/instruments/livemusic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-pick-stays-on-its-page",
+    "file": "src/ui/songStage.js",
+    "old": "          const at = (page * SONGBOOK_ROWS + pick + (dir === 'up' ? total - 1 : 1)) % total;",
+    "new": "          const at = page * SONGBOOK_ROWS + ((pick + (dir === 'up' ? SONGBOOK_ROWS - 1 : 1)) % SONGBOOK_ROWS);",
+    "tests": [
+      "test/systems/instruments/livemusic.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-reel-from-the-throw",
+    "file": "src/systems/fishAct.js",
+    "old": "    st.reelFromM = st.lineM;",
+    "new": "    st.reelFromM = st.throwM;",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-bearing-snaps",
+    "file": "src/systems/fishAct.js",
+    "old": "        st.fishDeg *= was > 0 ? Math.max(0, st.reelLeft) / was : 0;",
+    "new": "        st.fishDeg *= 0.3;",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-spook-rerolls",
+    "file": "src/systems/fishAct.js",
+    "old": "          st.waitLeft += FISH_ACT.spookS;",
+    "new": "          st.waitLeft = FISH_ACT.spookS;",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-jerk-on-old-clock",
+    "file": "src/systems/fishAct.js",
+    "old": "    st.releasedAt = -Infinity; // the wind's let-go is on the old clock: never a snatch of the reel",
+    "new": "    // the wind's let-go is on the old clock: never a snatch of the reel",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-recovers-nothing",
+    "file": "src/systems/fishAct.js",
+    "old": "        st.stamina = Math.min(1, st.stamina + FISH_ACT.recover * step);",
+    "new": "        st.stamina = Math.min(1, st.stamina);",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-never-darts",
+    "file": "src/systems/fishAct.js",
+    "old": "          st.fishTo = (rng() < 0.75 ? side : -side) * far;",
+    "new": "          st.fishTo = st.fishDeg;",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-look-unwrapped",
+    "file": "src/systems/fishAct.js",
+    "old": "      st.look = wrap((Number(view?.yaw) || 0) - st.castYaw);",
+    "new": "      st.look = (Number(view?.yaw) || 0) - st.castYaw;",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fish-held-is-no-press",
+    "file": "src/systems/fishAct.js",
+    "old": "      const pressed = attack || (held && !st.wasHeld);",
+    "new": "      const pressed = attack;",
+    "tests": [
+      "test/world/terrain/prof8_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-rod-buck-on-the-fight-clock",
+    "file": "src/combat/toolForge.js",
+    "old": "      return hand('Haul', Math.floor((state.buck ?? 0) * ROD_HAUL_FPS) % TOOL_FORGE.rod.Haul);",
+    "new": "      return hand('Haul', Math.floor((state.haulS ?? 0) * ROD_HAUL_FPS * (0.6 + 1.6 * (state.tension ?? 0))) % TOOL_FORGE.rod.Haul);",
+    "tests": [
+      "test/combat/toolforge.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-bruise-where-it-began",
+    "file": "src/systems/herbAct.js",
+    "old": "!gentle && st.stepped && !!feet",
+    "new": "!gentle && !!feet",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-gentle-bruises",
+    "file": "src/systems/herbAct.js",
+    "old": "!gentle && st.stepped && !!feet",
+    "new": "st.stepped && !!feet",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-apothecary-bruised",
+    "file": "src/systems/herbAct.js",
+    "old": "if (!apothecary && standing.some(",
+    "new": "if (standing.some(",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-find-never-crushed",
+    "file": "src/systems/herbAct.js",
+    "old": "if (!st.taken[i] && !st.crushed[i] && underfoot(places[spot], feet)) st.crushed[i] = true;",
+    "new": "if (false) st.crushed[i] = true;",
+    "tests": [
+      "test/systems/gatherfeel.test.js",
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-reap-throws-no-leaves",
+    "file": "src/systems/herbAct.js",
+    "old": "        st.landed++; // the hook bites as it is swung: the plant goes under, its leaves thrown",
+    "new": "        // the hook bites as it is swung: the plant goes under, its leaves thrown",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-thrash-always-hard",
+    "file": "src/systems/gatherSounds.js",
+    "old": "            const hard = st.fighting === true && (st.darting === true || st.tension > 0.7);",
+    "new": "            const hard = true;",
+    "tests": [
+      "test/systems/gatherfeel.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-slip-heard-as-a-catch",
+    "file": "src/systems/gatherSounds.js",
+    "old": "      out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));",
+    "new": "      out.push(beat('netOut'));",
+    "tests": [
+      "test/systems/gatherfeel.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-slice-sounded-again",
+    "file": "src/systems/gatherSounds.js",
+    "old": "  prev.reached = st.reached; // the knife waits in the cut when let go: a point already sounded is never sounded again",
+    "new": "  prev.reached = st.tracing ? st.reached : 0;",
+    "tests": [
+      "test/systems/gatherfeel.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-tear-unheard",
+    "file": "src/systems/gatherSounds.js",
+    "old": "      if (st.torn && !prev.torn) out.push(beat('tear'));",
+    "new": "      if (false) out.push(beat('tear'));",
+    "tests": [
+      "test/systems/gatherfeel.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-zone-and-fish-on-two-scales",
+    "file": "src/ui/professions/profReticle.js",
+    "old": "        const width = `${r1(2 * half * shrink)}px`;",
+    "new": "        const width = `${r1(Math.min(WATER_PX, 2 * half))}px`;",
+    "tests": [
+      "test/systems/profreticle.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-flash-on-the-press",
+    "file": "src/ui/professions/profReticle.js",
+    "old": "      const n = st.landed ?? swung(st); // as the blow lands, with its sound and its chips - never on the press",
+    "new": "      const n = swung(st); // as the blow lands, with its sound and its chips - never on the press",
+    "tests": [
+      "test/systems/profreticle.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-strain-bar-frozen",
+    "file": "src/ui/professions/profReticle.js",
+    "old": "        if (strainFill.style.height !== height) strainFill.style.height = height;",
+    "new": "        if (false) strainFill.style.height = height;",
+    "tests": [
+      "test/systems/profreticle.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-knife-unplaced",
+    "file": "src/ui/professions/profReticle.js",
+    "old": "      place(knife, tip);",
+    "new": "      place(knife, [0, 0]);",
+    "tests": [
+      "test/systems/profreticle.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-stump-falls-with-its-tree",
+    "file": "src/scenes/treeHost.js",
+    "old": "      if (!f || inFall.has(n.key)) return [];",
+    "new": "      if (!f) return [];",
+    "tests": [
+      "test/systems/prof4_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-falling-wood-still-in-the-shadows",
+    "file": "src/scenes/treeFall.js",
+    "old": "      if (batch) batch._falling = true;",
+    "new": "      if (batch) batch._falling = false;",
+    "tests": [
+      "test/systems/prof4_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-fall-root-left-behind",
+    "file": "src/scenes/treeFall.js",
+    "old": "        lean[0] = at ? felled.local[0] + at[0] : felled.root[0];",
+    "new": "        lean[0] = felled.root[0];",
+    "tests": [
+      "test/systems/prof4_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-pieces-minted-after-refusal",
+    "file": "src/scenes/treeFall.js",
+    "old": "    if (pile.gone || !texture || record >= texture.recordCount) return;",
+    "new": "    if (!texture || record >= texture.recordCount) return;",
+    "tests": [
+      "test/systems/prof4_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-two-falls-at-once",
+    "file": "src/scenes/treeFall.js",
+    "old": "      for (const felled of falls) if (!felled.landed) land(felled);",
+    "new": "      for (const felled of falls) if (felled.landed) land(felled);",
+    "tests": [
+      "test/systems/prof4_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-ground-behind-the-eye",
+    "file": "src/scenes/gatherContact.js",
+    "old": "  if (ahead > 0) along = Math.min(reach, ahead * flat);",
+    "new": "  if (ahead !== -1) along = Math.min(reach, ahead * flat);",
+    "tests": [
+      "test/scenes/gathercontact.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-last-find-gone-early",
+    "file": "src/scenes/herbHost.js",
+    "old": "        if (i !== reaching) dropFind(finds, i);",
+    "new": "        dropFind(finds, i);",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-mine-landing-uncounted",
+    "file": "src/systems/mineAct.js",
+    "old": "      if (aloft && !(st.swing > MINE_REST_S)) st.landed++;",
+    "new": "      if (false) st.landed++;",
+    "tests": [
+      "test/systems/profreticle.test.js",
+      "test/systems/gatherfeel.test.js"
     ]
   }
 ]

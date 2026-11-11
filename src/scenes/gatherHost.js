@@ -112,17 +112,13 @@ export const GROUP_REFRESH_MS = 500;
 export const GROUP_LIFT_M = 2;
 /** GATHER-OW: a group's words - the profession and its count today. */
 export const groupLabel = (profession, n) => `${professionName(profession)} \u00d7${n}`;
-/** HERB-CURSOR (FIELD BUGS 2026-10-02 part four, "Doesn't make mouse appear when the minigame starts, so cant click on
- *  the targets"): WHAT AN ACT NEEDS OF THE MOUSE, by its machine's kind. The Basket's glints stand about the crosshair,
- *  where no look reaches them (the look turns the view, and they turn with it): its act holds the cursor free. A vein's
- *  points, a body's line and the net's throw (the school its release lands in - AUDIT C1) are aimed by the look itself:
- *  a cursor the player freed is taken back for them. The rest - the ring, the hand and the steady hold - need neither,
- *  and leave the mouse as it is. */
+/** WHAT AN ACT NEEDS OF THE MOUSE, by its machine's kind: every act is worked by the look - a blow lands where it meets
+ *  the work, the Sickle reaps and the Basket takes where it falls, the net flies along it - so a cursor the player freed
+ *  is taken back for each. */
 export const ACT_POINTER = Object.freeze({ basket: 'look', steady: 'look', chop: 'look', mine: 'look', trace: 'look', fish: 'look' });
-/** AUDIT HERB-CURSOR C2: what an act's state needs (ACT_POINTER), or null. An act played gently (the Gentle acts
- *  setting) has no moment - its Basket finds nothing to click, its vein's glint and its body's line are not read - so it
- *  needs nothing; the net's gentle throw still lands where the look sends it (its state carries no `gentle`, and is
- *  named here so it never will by accident). */
+/** What an act's state needs (ACT_POINTER), or null. An act played gently (the Gentle acts setting) reads no aim, so it
+ *  needs nothing; the net's gentle throw still lands where the look sends it, so the net keeps the look whatever its
+ *  `gentle` says. */
 export const actPointer = (st) => (st?.gentle === true && st.kind !== 'fish' ? null : ACT_POINTER[st?.kind] ?? null);
 /** SKIN-PLAQUE (FIELD BUGS 2026-10-16c, "Quick loot is not suppressed when skinning"): WHILE AN ACT PLAYS THE LOOK IS
  *  THE ACT'S - hoverHit's pick names nothing (systems/worldHover.js resolveHover: `if (key == null) return null`), so
@@ -254,7 +250,7 @@ export function aimAt(eyePos, at, view) {
  * @property {(node: any, entry: any) => Array<{ archive: number, record: number, scale: number, centers: number[][], tint?: ReadonlyArray<number>|null, dye?: number }>} [goneFlatsOf]
  *   PROF4: what a node gone for the day leaves standing (a felled tree's stump)
  * @property {(entry: any, nodes: any[], landing?: (key: string) => boolean) => void} [stood] PROF4: a pixel's nodes of this kind stood (the felled trees sunk) - AUDIT GATHER-FEEL F1: `landing`, whether a node's last blow is still in the air (it stands until it lands)
- * @property {(node: any, at: { entry: any, from: number[], tr: number[] }) => void} [felled] PROF4: a node taken on the
+ * @property {(node: any, at: { entry: any, from: number[], tr: number[], restand?: () => void }) => void} [felled] PROF4: a node taken on the
  *   service's answer, this session (the tree's fall)
  * @property {(dt: number, ctx: { feet: number[], translation: (entry: any) => number[]|null, say?: (name: string, at?: number[]|null) => void }) => void} [frame] PROF4: every frame
  *   (GATHER-FEEL: `say` - a beat of the kind's own through the host's ear, the logs taken)
@@ -892,15 +888,15 @@ export function createGatherHost(deps) {
   function finish(a) {
     const report = a.act.report();
     act = null;
-    hud.setMeter(null);
     sceneryDown(a, !!report);
-    if (!report) return;
+    if (!report) { hud.setMeter(null); return; }
     a.report = report;   // AUDIT 32 P10: the act's own words, said with its answer
     a.clean = report.clean === true || report.finds >= 3;
     // GATHER-FEEL: an act that ended on a chop or a strike ended on its PRESS - its blow is still in the air: the tool
     // stays in the hand until its swing runs out, and the clean finish rings as the blow lands
     const lands = Number(a.act.landsIn) > 0 ? Number(a.act.landsIn) : 0;
     if (lands > 0 || Number(a.act.swing) > 0) { follow = a; swings.push(a); }   // AUDIT GATHER-FEEL LANDING: stepped until its swing runs out - the Basket's hand over its last find too
+    if (follow !== a) hud.setMeter(null);   // else its marks stay while its last blow is in the air: its last pip and its flash seen as it lands
     if (a.clean) ear.say('clean', null, { of: a.act });   // PROF-SCENES: a clean finish rings - as its last blow lands
     if (a.tool) wearForagingTool(a.tool, deps.entity());   // FORAGE0 14.1: a completed act wears its tool by one
     const before = rank(a.profession);
@@ -937,7 +933,7 @@ export function createGatherHost(deps) {
     const s = a.dungeon ? null : stood.get(pixelKey(a.px, a.py));
     const now = s?.nodes.find((x) => x.key === a.node.key) ?? null;
     if (now && k.felled) {
-      try { Promise.resolve(k.felled(now, { entry: s.entry, from: deps.eye().pos, tr: deps.pixelTranslation(a.px, a.py, [0, 0, 0]) })).catch((e) => console.warn('[gather] a fall', e)); } catch (e) { console.warn('[gather] a fall', e); }
+      try { Promise.resolve(k.felled(now, { entry: s.entry, from: deps.eye().pos, tr: deps.pixelTranslation(a.px, a.py, [0, 0, 0]), restand: () => restandOf(a) })).catch((e) => console.warn('[gather] a fall', e)); } catch (e) { console.warn('[gather] a fall', e); }   // `restand`: what stands after the fall (a stump) stood as it lands
     }
     if (k.goneSound) ear.say(k.goneSound, actWorld(a) ?? a.world, { voice: a.node.key });   // GATHER-FEEL: the node heard going - a tree's fall, a vein's rubble (AUDIT GATHER-FEEL F7: kept by its key, to be taken back)
     if (worked === a.node.key) worked = null;   // VEIN-CRACKS: worked out - its cracks go with it
@@ -1277,6 +1273,10 @@ export function createGatherHost(deps) {
       const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}` : standSpecs;
       if (eye !== standSpecs) { if (standSpecs !== undefined) restandAll(); standSpecs = eye; }
       if (bursts.length) stepBursts(dt);   // VEIN-CRACKS: the chunks fly, fall, lie and sink away - AUDIT GATHER-FEEL V2: shut or open (a vein's own answer can shut the professions: its chunks hung in the air, drawn, till the page went)
+      // the kinds' own frame - a felled tree's fall, the logs at its foot - shut or open, as the chunks: a fall shut mid-way
+      // still comes down, never left leaning
+      const feetNow = deps.feet();
+      for (const k of kinds) k.frame?.(dt, { feet: feetNow, translation: (e) => (stood.get(pixelKey(e.px, e.py))?.entry === e ? deps.pixelTranslation(e.px, e.py, [0, 0, 0]) : null), say: sayKind });   // GATHER-FEEL: `say` - a kind's own beat (the logs taken)
       if (book.state.open !== true) {
         if (act) { letGo(act); act.act.cancel(); act = null; }   // AUDIT 29 C5: shut mid-act - the act ends (the swing was held off, the tool in the hand); GATHER-FEEL: its blows with it; VEIN-CRACKS: its cracks close
         for (const sw of swings) letGo(sw);   // GATHER-FEEL: ...and a finished one's last swing is put away, nothing left to land (AUDIT GATHER-FEEL LANDING: nor heard)
@@ -1298,15 +1298,12 @@ export function createGatherHost(deps) {
       // AUDIT 29 C4: a kept harvest's answer said with the rank it rose from (the book hands it - the track moved before
       // this call), and its node stood again by its key
       book.pump((h, r, before) => answered(null, r, before ?? rank(r?.data?.track?.profession ?? 'herbalism'), h?.node));
-      // PROF4: the kinds' own frame - a felled tree's fall, the logs at its foot
-      const feetNow = deps.feet();
-      for (const k of kinds) k.frame?.(dt, { feet: feetNow, translation: (e) => (stood.get(pixelKey(e.px, e.py))?.entry === e ? deps.pixelTranslation(e.px, e.py, [0, 0, 0]) : null), say: sayKind });   // GATHER-FEEL: `say` - a kind's own beat (the logs taken)
       // GATHER-FEEL: the last blows in the air land - their nodes go - and the tool that struck one is put away as its
       // swing runs out. AUDIT GATHER-FEEL LANDING: every last swing, the hand's or not, through stepAct - the one clock
       if (swings.length) {
         for (const sw of swings) stepAct(sw, dt, {});
         if (swings.some((sw) => !(sw.act.swing > 0))) swings = swings.filter((sw) => sw.act.swing > 0);
-        if (follow && !(follow.act.swing > 0)) follow = null;
+        if (follow && !(follow.act.swing > 0)) { follow = null; if (!act) hud.setMeter(null); }   // the last blow down: its marks go
       }
       const input = deps.input();
       const attack = input.attack || (!!act && struck === act);   // ACT-TOUCH: the edge ring's press, or the hooks' - on the act it struck
@@ -1321,7 +1318,7 @@ export function createGatherHost(deps) {
         const points = act.marks ? act.marks.map((mark) => faceDeg(pos, /** @type {number[]} */ (markAt(act.world, mark)), act.world)) : null;   // its marks as the eye sees them now
         const k = kindOf(act.node);
         let contact = null;
-        try { contact = k?.contact?.(act, pos, deps.eye().dir, feet) ?? null; } catch (e) { console.warn('[gather] a contact', e); }
+        try { contact = k?.contact?.(act, pos, deps.eye().dir, feet) ?? null; } catch (e) { contact = { on: false }; console.warn('[gather] a contact', e); }   // a contact that failed lands nothing: never a free blow
         stepAct(act, dt, { held: input.held || act.heldByUse === true, attack, view: v, pos: { x: feet[0], z: feet[2] }, aim: aimAt(pos, act.world, v), points, contact });   // TOOL-USE: a hold the Use made; GATHER-FEEL II: and a blow landed
         if (act.cutting && act.marks) {   // the plants the Sickle has reaped go under, in the order it took them
           act.plantSize = cuts.size(act.node.key);
@@ -1348,6 +1345,7 @@ export function createGatherHost(deps) {
         else hud.setMeter(act.act, act.label ?? '', { byUse: act.heldByUse === true });   // TOUCH-HOLD: a Use's hold says no key
         hud.setPrompt(null);
       } else {
+        if (follow) hud.setMeter(follow.act, follow.label ?? '', { byUse: follow.heldByUse === true });   // a finished act's marks, till its last blow lands
         ear.frame(dt, null);   // GATHER-FEEL: a finished act's last blow still lands, its chime still rings
         target = live() ? findTarget() : null;
         if (target) {

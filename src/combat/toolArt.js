@@ -14,7 +14,7 @@ import { weaponOffsetHeight } from '../ui/hud/hudLarge.js';
 import { snapForgeFrame } from './forgeFrames.js';
 import { fistRecordLook } from './fistArmour.js';
 import { frameToColor32 } from './fpsWeapon.js';
-import { TOOL_FORGE, ARMOURED_TOOLS, toolFrameFile, toolTableFile, toolScale, FLOAT } from './toolForge.js';
+import { TOOL_FORGE, ARMOURED_TOOLS, toolFrameFile, toolTableFile, toolScale, toolAnchorX, FLOAT } from './toolForge.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from './fishLine.js';
 import { onto, strikeOnto, markOnScreen, TOOL_REACH } from './toolAim.js';
 
@@ -148,10 +148,11 @@ export function createToolHands({ renderer, palette, fetch = (address) => global
     }
     if (hand.sink > 0) shift = { x: shift.x, y: shift.y + Math.min(1, hand.sink) * TOOL_REACH };
     const [rectX, rectY, rectW, rectH] = rec.rect;
-    // the canvas scaled about the middle of its foot, so a smaller instrument still rises from the screen's bottom
+    // the canvas scaled about the tool's one anchor on the screen's bottom, so a smaller instrument still rises from it
+    // and an arm that left the screen at a side still does
     const size = toolScale(hand.tool);
-    const footX = rectX + rectW / 2 + shift.x, footY = rectY + rectH + shift.y;
-    const left = footX - (rectW * size) / 2, top = footY - rectH * size;
+    const footX = toolAnchorX(hand.tool) + shift.x, footY = NATIVE_H + shift.y;
+    const left = footX + (rectX + shift.x - footX) * size, top = footY + (rectY + shift.y - footY) * size;
     const w = rectW * size * scaleX, height = rectH * size * scaleY;
     const point = rec.points?.[frame];
     return {

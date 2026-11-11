@@ -362,8 +362,8 @@
   {
     "name": "DISC29-E-walker-in-place",
     "file": "src/render/shadowPass.js",
-    "old": "      const anim = moving && !swaying && b._dyn !== true && b.selfCard !== true && o == null;",
-    "new": "      const anim = moving && !swaying && b._dyn !== true && b.selfCard !== true;",
+    "old": "      const anim = moving && !swaying && b._dyn !== true && b.selfCard !== true && b._falling !== true && o == null;",
+    "new": "      const anim = moving && !swaying && b._dyn !== true && b.selfCard !== true && b._falling !== true;",
     "tests": [
       "test/render/disc29_lamps.test.js"
     ]
