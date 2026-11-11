@@ -45,6 +45,9 @@ weapon and a spell.
   cast. Either way the hands are the forge's casting hands where they are in, a layer a garment and the element's light
   over them (`07-Rendering/First-Person-Forge.md`), and the classic archive's where not.
 - **Peers** see both hands: the look carries the pair and the lead, and each strike plays with the hand that made it.
+- **The forge's third person** (`07-Rendering/Sprite-Forge.md`). Each hand's weapon is worn at the other hip, the left
+  hand's blade or Pistolet at the right. A brace of Pistolets is held in both fists and fired right then left. Any
+  other pair holds the right hand's weapon, the left's sheathed.
 
 ## Rules
 

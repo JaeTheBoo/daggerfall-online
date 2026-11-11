@@ -28,7 +28,13 @@ players who hold one keep it. Pellets are a rare find. The gun lab (`Gun-Lab.md`
   44% of the screen's width, offset 0.085, raised -11, seated so the shot's kick never shows the cut). An enchanted gun
   shimmers blue-violet on the brass and the bright parts (`thunderlockShimmer`); a Gilded gun's brass is gilded
   (`thunderlockGildKeep`). A gun whose blow carries an element draws the plain frames under the element's outline.
-- **The paperdoll and icon** are the port's own pictures (`installThunderlockIcons`, `PAPERDOLL_OFFSET`).
+- **The paperdoll** is the forge's render of the gun (`tools/sprite-forge/gunpics.py`): hung from the right fist,
+  its muzzle down across the body, the fist's gap cut across its grip, snapped to the player's palette as it is
+  decoded (`PAPERDOLL_OFFSET`, `THUNDERLOCK_DOLL_GRIP`). The Hourlock's is the same gun in gold leaf. The icon is the
+  owner's own picture (`installThunderlockIcons`).
+- **Third person** (`07-Rendering/Sprite-Forge.md`, The guns). The forge builds it in brass and dark steel
+  (`tools/sprite-forge/guns3p.py`) and keys its moves (`gunplay.py`): port arms, a walk, an aimed shot with its kick
+  and flash, and the coil wound again. Not drawn, it is slung across the back.
 - **Morrowind.** With Morrowind's data, the gun is a baked NIF held by its grip (`GUN_GRIP_ATTITUDE`,
   `src/characters/ownModels/ownWeaponModels.js`), and the arms hold it as a long gun: a low ready at rest, the aim in
   combat (`src/combat/gun/rifleStance.js`).
@@ -59,10 +65,13 @@ templates, the skill table, the ranged machine, the ammunition question and the 
 
 - `src/characters/thunderlockIds.js`, `src/systems/thunderlock.js` - ids, templates, numbers, finds, lore, sounds
 - `src/combat/thunderlockArt.js`, `src/combat/gun/` - art, feel, flash, stance
+- `tools/sprite-forge/guns3p.py`, `gunplay.py`, `gunpics.py`, `src/systems/studioArt/forgeGuns.js` - the forge's
+  gun, its moves, its doll picture and its look; `test/systems/studioArt/forge_guns.test.js`
 - `test/systems/thunderlock.test.js`, `thunderlockart.test.js`, `thunderlockart2.test.js` - the weapon, its art
 - `test/systems/pelletsscarce.test.js`, `test/systems/gunlore.test.js` - Pellets, lore
 - `test/combat/riflestance.test.js`, `test/combat/mwgunfeel.test.js` - the Morrowind hold and feel
 
 ## Open
 
-- The paperdoll layer is still the old art; its placement is the owner's to make.
+- The doll picture's placement is the owner's to make.
+- Its third-person moves are not rendered into the studio yet, so no look holds it.
