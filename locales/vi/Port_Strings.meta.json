@@ -4,6 +4,51 @@
   "tr": "b466fc37274b",
   "by": "claude-in-session"
  },
+ "account.discord.how": {
+  "en": "72f833ee4145",
+  "tr": "0fba8617ea61",
+  "by": "claude-in-session"
+ },
+ "account.discord.label": {
+  "en": "bccc14ee7da1",
+  "tr": "bccc14ee7da1",
+  "by": "claude-in-session"
+ },
+ "account.discord.link": {
+  "en": "efcea7fc25e2",
+  "tr": "e86902d66211",
+  "by": "claude-in-session"
+ },
+ "account.discord.linked": {
+  "en": "83f371807217",
+  "tr": "1c8d2c449563",
+  "by": "claude-in-session"
+ },
+ "account.discord.newCode": {
+  "en": "6499c7afe865",
+  "tr": "f13522d0df1e",
+  "by": "claude-in-session"
+ },
+ "account.discord.unlink": {
+  "en": "0dc2913c6ee9",
+  "tr": "5f50b732d0a8",
+  "by": "claude-in-session"
+ },
+ "account.discord.why": {
+  "en": "0c96ce810a64",
+  "tr": "b81059afbc89",
+  "by": "claude-in-session"
+ },
+ "account.flow.discordLinked": {
+  "en": "48b3e4088f66",
+  "tr": "acd6a886f9d4",
+  "by": "claude-in-session"
+ },
+ "account.flow.discordUnlinked": {
+  "en": "29ece301403c",
+  "tr": "0574598aac4b",
+  "by": "claude-in-session"
+ },
  "account.refusal.badText": {
   "en": "003919932dc4",
   "tr": "148c773d5e7e",
@@ -27,6 +72,16 @@
  "account.refusal.devTargetGuest": {
   "en": "9c93024bcd0c",
   "tr": "3b6600310c15",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordNeedsAccount": {
+  "en": "cb902b1a0e0b",
+  "tr": "91e86a20cf2e",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordRate": {
+  "en": "86f65c4d639c",
+  "tr": "b1adf00cf546",
   "by": "claude-in-session"
  },
  "account.refusal.embers": {
@@ -102,6 +157,11 @@
  "account.refusal.noThread": {
   "en": "369e813471db",
   "tr": "444b12034386",
+  "by": "claude-in-session"
+ },
+ "account.refusal.notLinked": {
+  "en": "43c64a354c0e",
+  "tr": "acbf7762227a",
   "by": "claude-in-session"
  },
  "account.refusal.profEmbers": {

@@ -104,7 +104,7 @@ export function frame(who, key, bodyParts, { actions = [], title, accent, nav = 
         ...(actions.length ? [divider(), ...rows(actions)] : []),
         ...(nav ? [divider(), navMenu(key, who)] : []),
       ],
-      accent ?? (s?.staff ? ACCENT.STAFF : ACCENT.PDA),
+      accent ?? (s?.staff ? ACCENT.STAFF : Number(who?.link?.pda_theme) || ACCENT.PDA), // a theme bought with expedition points
     ),
   ];
 }

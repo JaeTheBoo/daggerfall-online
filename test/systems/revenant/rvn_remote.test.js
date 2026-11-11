@@ -134,7 +134,7 @@ test('REMOTE: a pending errand for one abroad, or past the most at once, is refu
 test('REMOTE: a recall is taken up for the errand it names, and only that one', () => {
   const a = sworn({ state: 'away' });
   RC.sendOnErrand(a.id, 'Skyrim', 'forage', { now: T0, seed: 9 });
-  assert.deepEqual(R.takeUp({ id: 'x0000000000000000000d', kind: 'recall', companion: a.id, seed: 8 }, T0 + 5, acts()), { id: 'x0000000000000000000d', taken: false, why: 'It is not abroad on that errand.' });
+  assert.deepEqual(R.takeUp({ id: 'x0000000000000000000d', kind: 'recall', companion: a.id, seed: 8 }, T0 + 5, acts()), { id: 'x0000000000000000000d', taken: false, why: 'not-abroad' });
   assert.equal(rec(a).companion.state, 'errand');
   assert.deepEqual(R.takeUp({ id: 'x0000000000000000000d', kind: 'recall', companion: a.id, seed: 9 }, T0 + 5, acts()), { id: 'x0000000000000000000d', taken: true });
   assert.equal(rec(a).companion.state, 'resting', 'it brings nothing back and must rest');

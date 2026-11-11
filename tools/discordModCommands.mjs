@@ -161,7 +161,13 @@ export async function discordSetup({
     overwrites: chan.permission_overwrites ?? [],
   });
   const missing = MOD_CHANNEL_NEEDS.filter(([, bit]) => (have & bit) !== bit).map(([name]) => name);
-  const base = channelPermissions({ guildId: chan.guild_id, roles: roles ?? [], memberRoles: member?.roles ?? [], userId: app.bot.id, overwrites: [] });
+  const base = channelPermissions({
+    guildId: chan.guild_id,
+    roles: roles ?? [],
+    memberRoles: member?.roles ?? [],
+    userId: app.bot.id,
+    overwrites: [],
+  });
   const pdaMissing = PDA_SERVER_NEEDS.filter(([, bit]) => (base & bit) !== bit).map(([name]) => name);
   return { app: app.id, guild: chan.guild_id, pointed, commands: commands.map((c) => c.name), missing, pdaMissing };
 }

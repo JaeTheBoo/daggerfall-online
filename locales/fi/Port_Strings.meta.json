@@ -274,6 +274,41 @@
   "tr": "c0c6549c8258",
   "by": "claude-in-session"
  },
+ "account.discord.how": {
+  "en": "72f833ee4145",
+  "tr": "777e9797d005",
+  "by": "claude-in-session"
+ },
+ "account.discord.label": {
+  "en": "bccc14ee7da1",
+  "tr": "bccc14ee7da1",
+  "by": "claude-in-session"
+ },
+ "account.discord.link": {
+  "en": "efcea7fc25e2",
+  "tr": "ab19e3d8eb0a",
+  "by": "claude-in-session"
+ },
+ "account.discord.linked": {
+  "en": "83f371807217",
+  "tr": "183f22bcb834",
+  "by": "claude-in-session"
+ },
+ "account.discord.newCode": {
+  "en": "6499c7afe865",
+  "tr": "df1b80fdeff9",
+  "by": "claude-in-session"
+ },
+ "account.discord.unlink": {
+  "en": "0dc2913c6ee9",
+  "tr": "8710159fca97",
+  "by": "claude-in-session"
+ },
+ "account.discord.why": {
+  "en": "0c96ce810a64",
+  "tr": "774bc070f5ff",
+  "by": "claude-in-session"
+ },
  "account.field.code": {
   "en": "3cb5fd8e47c4",
   "tr": "de2216662917",
@@ -317,6 +352,16 @@
  "account.flow.auraRemoved": {
   "en": "8464269d38b7",
   "tr": "c68d47dfde7c",
+  "by": "claude-in-session"
+ },
+ "account.flow.discordLinked": {
+  "en": "48b3e4088f66",
+  "tr": "261bf2d5a61b",
+  "by": "claude-in-session"
+ },
+ "account.flow.discordUnlinked": {
+  "en": "29ece301403c",
+  "tr": "680b9967e07f",
   "by": "claude-in-session"
  },
  "account.flow.glyphHidden": {
@@ -1187,6 +1232,16 @@
  "account.refusal.devTargetGuest": {
   "en": "9c93024bcd0c",
   "tr": "974fdd16641f",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordNeedsAccount": {
+  "en": "cb902b1a0e0b",
+  "tr": "37f7928d0f13",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordRate": {
+  "en": "86f65c4d639c",
+  "tr": "814a888ae444",
   "by": "claude-in-session"
  },
  "account.refusal.edictTier": {
@@ -2192,6 +2247,11 @@
  "account.refusal.notHeld": {
   "en": "7af81227eb3b",
   "tr": "0ccae65a3c5b",
+  "by": "claude-in-session"
+ },
+ "account.refusal.notLinked": {
+  "en": "43c64a354c0e",
+  "tr": "8d97d2030abf",
   "by": "claude-in-session"
  },
  "account.refusal.notMaster": {

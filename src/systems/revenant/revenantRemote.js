@@ -10,6 +10,7 @@ import { appStorage } from '../appStorage.js';
 import { characterIdOf } from '../characterId.js';
 import { sharedClockOn } from '../worldTick.js';
 import { remoteErrandOf, remoteRoadMinutes } from './revenantRemoteLaw.js';
+import { t } from '../textManager.js';
 
 /** How often the game asks the service, while it plays an online character. */
 export const REMOTE_POLL_MS = 90_000;
@@ -68,8 +69,8 @@ export function takeUp(e, now, acts) {
   const r = acts.record(e.companion);
   const errand = r?.companion?.state === 'errand' ? r.companion.errand : null;
   if (e.kind === 'recall') {
-    if (!errand || errand.seed !== e.seed) return { id: e.id, taken: false, why: 'It is not abroad on that errand.' };
-    return acts.recall(e.companion, now) ? { id: e.id, taken: true } : { id: e.id, taken: false, why: 'It could not be called home.' };
+    if (!errand || errand.seed !== e.seed) return { id: e.id, taken: false, why: 'not-abroad' };
+    return acts.recall(e.companion, now) ? { id: e.id, taken: true } : { id: e.id, taken: false, why: 'no-recall' };
   }
   if (errand && errand.seed === e.seed) return { id: e.id, taken: true, ...(Number.isInteger(errand.due) ? { due: errand.due } : {}) };
   state.applying = true;
@@ -106,7 +107,7 @@ export function remoteErrandsStep(player, now, acts, { io = undefined, clock = (
     if (a.taken) taken++;
     else if (e.kind === 'send') {
       try {
-        say(`An errand from your PDA could not set out: ${a.why}`);
+        say(t('rvn.errand.backLine', '{name}: {body}', { name: acts.record(e.companion)?.name ?? '', body: a.why }));
       } catch {
         /* a word is nobody's failure */
       }

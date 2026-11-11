@@ -296,6 +296,7 @@ export const friendsPda = {
     const g = await guildOfCharacter(who.ctx.db, c?.id);
     const lines = [
       `## ${md(displayName(target.player), 40)}`,
+      ...(target.link.pda_title ? [`*${md(target.link.pda_title, 40)}*`] : []),
       c
         ? `**${md(c.name, 40)}** · ${[s.level ? `Level ${s.level}` : '', [s.race, s.className].filter(Boolean).map((x) => md(x, 30)).join(' ')].filter(Boolean).join(' · ') || 'no details yet'}`
         : '-# No online character yet.',

@@ -35,14 +35,10 @@ export const CONTRACTS_A_DAY = 3;
 /** The UTC day of a wall second. */
 export const utcDayOf = (/** @type {number} */ s) => Math.floor(s / 86400);
 
+/** @typedef {{ n: number, kind: 'scout'|'venture'|'veteran', place: string, venture: string|null, rank: number, reward: number, words: string }} Contract */
 /**
- * A contract: `n` its place in the day's three, `kind`, what it asks, what it pays and its words.
- * @typedef {{ n: number, kind: 'scout'|'venture'|'veteran', place: string, venture: string|null, rank: number, reward: number, words: string }} Contract
- */
-/**
- * The day's three contracts of an account: the same three every time they are asked for that day.
- * @param {string} playerId @param {number} day
- * @returns {Contract[]}
+ * The day's three contracts of an account, the same three every time that day is asked: `n` each one's place, what it
+ * asks, what it pays and its words. @param {string} playerId @param {number} day @returns {Contract[]}
  */
 export function dayContracts(playerId, day) {
   const roll = stream(hash32(`contracts:${playerId}:${day}`));

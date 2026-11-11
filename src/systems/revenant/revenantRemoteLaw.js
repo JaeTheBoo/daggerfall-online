@@ -10,29 +10,70 @@ import { idStream, isDevoted } from './revenantFeud.js';
 import { CITIES } from '../../world/tamriel/tamrielGeography.js';
 import { MINUTES_PER_DAY } from '../gameDate.js';
 import { sharedClassicMinutes, wallMsForClassicMinutes } from '../../net/wire.js';
+import { t } from '../textManager.js';
 
+/** Each place's name in the player's language, through the game's own keys. */
+const PLACE_WORDS = Object.freeze({
+  HighRock: () => t('rvn.errand.place.highRock', 'High Rock'),
+  Hammerfell: () => t('rvn.errand.place.hammerfell', 'Hammerfell'),
+  Imperial: () => t('rvn.errand.place.imperial', 'Imperial Province'),
+  Skyrim: () => t('rvn.errand.place.skyrim', 'Skyrim'),
+  Valenwood: () => t('rvn.errand.place.valenwood', 'Valenwood'),
+  Sumurset: () => t('rvn.errand.place.sumurset', 'Sumurset Isle'),
+  Elsweyr: () => t('rvn.errand.place.elsweyr', 'Elsweyr'),
+  Morrowind: () => t('rvn.errand.place.morrowind', 'Morrowind'),
+  BlackMarsh: () => t('rvn.errand.place.blackMarsh', 'Black Marsh'),
+});
+const place = (/** @type {keyof typeof PLACE_WORDS} */ key, /** @type {number} */ days, /** @type {number} */ danger) =>
+  Object.freeze({
+    key,
+    get name() {
+      return PLACE_WORDS[key]();
+    },
+    days,
+    danger,
+  });
 /** The places, as revenantErrands.js ERRAND_PLACES has them: days there and back, and danger 1 to 5. */
-export const REMOTE_PLACES = Object.freeze(
-  [
-    ['HighRock', 'High Rock', 1, 1],
-    ['Hammerfell', 'Hammerfell', 1, 2],
-    ['Imperial', 'Imperial Province', 2, 2],
-    ['Skyrim', 'Skyrim', 2, 3],
-    ['Valenwood', 'Valenwood', 2, 3],
-    ['Sumurset', 'Sumurset Isle', 3, 3],
-    ['Elsweyr', 'Elsweyr', 3, 3],
-    ['Morrowind', 'Morrowind', 3, 4],
-    ['BlackMarsh', 'Black Marsh', 4, 5],
-  ].map(([key, name, days, danger]) => Object.freeze({ key: String(key), name: String(name), days: Number(days), danger: Number(danger) })),
-);
+export const REMOTE_PLACES = Object.freeze([
+  place('HighRock', 1, 1),
+  place('Hammerfell', 1, 2),
+  place('Imperial', 2, 2),
+  place('Skyrim', 2, 3),
+  place('Valenwood', 2, 3),
+  place('Sumurset', 3, 3),
+  place('Elsweyr', 3, 3),
+  place('Morrowind', 3, 4),
+  place('BlackMarsh', 4, 5),
+]);
 /** A place by its key, or null. */
 export const remotePlace = (/** @type {unknown} */ key) => REMOTE_PLACES.find((p) => p.key === key) ?? null;
 
-/** The ventures, as revenantErrands.js VENTURES has them, in the game's English. */
+/** The ventures, as revenantErrands.js VENTURES has them, in the player's language. */
 export const REMOTE_VENTURES = Object.freeze({
-  plunder: Object.freeze({ label: 'Plunder', blurb: 'Loot first' }),
-  forage: Object.freeze({ label: 'Forage', blurb: 'Crafting materials first' }),
-  contract: Object.freeze({ label: 'Sell-sword', blurb: 'Gold first' }),
+  plunder: Object.freeze({
+    get label() {
+      return t('rvn.errand.venture.plunder', 'Plunder');
+    },
+    get blurb() {
+      return t('rvn.errand.venture.plunderBlurb', 'Loot first');
+    },
+  }),
+  forage: Object.freeze({
+    get label() {
+      return t('rvn.errand.venture.forage', 'Forage');
+    },
+    get blurb() {
+      return t('rvn.errand.venture.forageBlurb', 'Crafting materials first');
+    },
+  }),
+  contract: Object.freeze({
+    get label() {
+      return t('rvn.errand.venture.contract', 'Sell-sword');
+    },
+    get blurb() {
+      return t('rvn.errand.venture.contractBlurb', 'Gold first');
+    },
+  }),
 });
 export const isRemoteVenture = (/** @type {unknown} */ v) =>
   typeof v === 'string' && Object.prototype.hasOwnProperty.call(REMOTE_VENTURES, v);
@@ -67,7 +108,11 @@ export function remoteErrandOdds(/** @type {any} */ r, /** @type {unknown} */ ke
 }
 /** The odds in the game's words: good, fair or grim. */
 export const remoteOddsWord = (/** @type {number} */ odds) =>
-  odds >= 0.75 ? 'Good odds' : odds >= 0.5 ? 'Fair odds' : 'Grim odds';
+  odds >= 0.75
+    ? t('rvn.errand.odds.good', 'Good odds')
+    : odds >= 0.5
+      ? t('rvn.errand.odds.fair', 'Fair odds')
+      : t('rvn.errand.odds.grim', 'Grim odds');
 
 /** The city an errand names, drawn as newErrand draws it, or null. */
 export function remoteErrandCity(/** @type {any} */ r, /** @type {unknown} */ key, /** @type {number} */ seed) {
@@ -92,7 +137,7 @@ export function swornInSave(save) {
     const state = ['with', 'away', 'resting', 'errand'].includes(c.state) ? c.state : 'with';
     out.push({
       id: r.id,
-      name: typeof r.name === 'string' && r.name ? r.name.slice(0, 64) : 'A sworn revenant',
+      name: (typeof r.name === 'string' && r.name ? r.name : String(r.given || r.id)).slice(0, 64),
       rank: Math.max(1, Math.min(5, Number.isInteger(r.rank) ? r.rank : 1)),
       state,
       until: Number.isFinite(c.until) ? Number(c.until) : null,
