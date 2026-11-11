@@ -111,7 +111,7 @@ export const TOWN_STALL = Object.freeze({
   overhang: 0.2, valance: 0.25,              // the awning past the posts, and its cloth hanging at the front
 });
 /** A stall's ground in its own frame, [x0, z0, x1, z1] - the awning's reach. */
-export const STALL_FOOT = Object.freeze([-TOWN_STALL.half - TOWN_STALL.overhang, TOWN_STALL.back - TOWN_STALL.overhang, TOWN_STALL.half + TOWN_STALL.overhang, TOWN_STALL.front + TOWN_STALL.overhang]);
+export const TOWN_STALL_FOOT = Object.freeze([-TOWN_STALL.half - TOWN_STALL.overhang, TOWN_STALL.back - TOWN_STALL.overhang, TOWN_STALL.half + TOWN_STALL.overhang, TOWN_STALL.front + TOWN_STALL.overhang]);
 /** Where a stall's wares stand on its counter, [x, z] in its frame. */
 const COUNTER_AT = Object.freeze([[-0.85, 0.55], [0, 0.55], [0.85, 0.55]]);
 /** A counter ware's YPos: its foot on the counter's top (a flat stands (-YPos - 6) units over the plane). */
@@ -329,7 +329,7 @@ export function* townDressSteps(loc, dfLocation, { nav, modelOf, plan = null }) 
 
   // 1. THE MARKET: our stalls on the open ground nearest the town's middle, each front to a street
   if (rule.stalls > 0) {
-    const mid = [(loc.width * RMB_SIDE) / 2, (loc.height * RMB_SIDE) / 2], foot = STALL_FOOT, cands = [];
+    const mid = [(loc.width * RMB_SIDE) / 2, (loc.height * RMB_SIDE) / 2], foot = TOWN_STALL_FOOT, cands = [];
     for (let gy = 0; gy < H; gy++) for (let gx = 0; gx < W; gx++) {
       if (gx === 0 && gy % 32 === 0) yield;
       if (weight(gx, gy) !== ROAD_WEIGHT) continue;

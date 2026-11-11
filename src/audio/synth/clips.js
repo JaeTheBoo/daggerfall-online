@@ -3,7 +3,7 @@
 // two qualities and Better Ambience 0.1.4 for 29; each name here answers with a clip our synth makes (steps.js, rain.js)
 // - the same name, the same length, the same rate as the clip it stands for, and nothing of that clip but its name and
 // its length. The two mods' laws (systems/immersiveFootsteps.js, systems/betterAmbience.js) are unchanged.
-import { inTurn, mulberry32, seedOf } from './dsp.js';
+import { inTurn, mulberry32, soundSeed } from './dsp.js';
 import { stepSound } from './steps.js';
 import { rainEaves, rainLoop, rainLoopInTurns, RAIN_EAVES, RAIN_LOOP } from './rain.js';
 
@@ -101,7 +101,7 @@ export function immersiveFootstepsRecipe(name) {
   else if (land) [family, heavy] = [`landing:${land[1]}`, n === 2]; // [1] is the fall that hurt (CheckToUseHardFallSounds)
   else if (stem === 'Water_Landing') family = 'waterLanding';
   if (!family) return null;
-  const seed = seedOf(`if:${stem}_${n}`);
+  const seed = soundSeed(`if:${stem}_${n}`);
   return {
     family,
     heavy,
@@ -157,7 +157,7 @@ export function betterAmbienceClip(name) {
   const lengthMs = list?.ms[Number(match?.[2])];
   if (!list || !lengthMs) return null;
   const rate = list.rate;
-  const seed = seedOf(`ba:${name}`);
+  const seed = soundSeed(`ba:${name}`);
   const samples = stepSound(list.family, { seed, seconds: lengthMs / 1000, rate, loudness: list.loudness + spread(seed) });
   return { samples, rate };
 }

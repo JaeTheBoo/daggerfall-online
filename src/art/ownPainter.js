@@ -124,8 +124,8 @@ export function stroke(points, startRadius, endRadius = startRadius) {
   };
 }
 
-/** Two shapes as one: inside either (`union`), inside the first and not the second (`minus`), inside both (`and`). */
-export const union = (a, b) => ({ box: [Math.min(a.box[0], b.box[0]), Math.min(a.box[1], b.box[1]), Math.max(a.box[2], b.box[2]), Math.max(a.box[3], b.box[3])], has: (x, y) => a.has(x, y) || b.has(x, y), tone: (x, y) => (a.has(x, y) ? a.tone(x, y) : b.tone(x, y)) });
+/** Two shapes as one: inside either (`paintUnion`), inside the first and not the second (`minus`), inside both (`and`). */
+export const paintUnion = (a, b) => ({ box: [Math.min(a.box[0], b.box[0]), Math.min(a.box[1], b.box[1]), Math.max(a.box[2], b.box[2]), Math.max(a.box[3], b.box[3])], has: (x, y) => a.has(x, y) || b.has(x, y), tone: (x, y) => (a.has(x, y) ? a.tone(x, y) : b.tone(x, y)) });
 export const minus = (a, b) => ({ box: a.box, has: (x, y) => a.has(x, y) && !b.has(x, y), tone: a.tone });
 export const and = (a, b) => ({ box: a.box, has: (x, y) => a.has(x, y) && b.has(x, y), tone: a.tone });
 

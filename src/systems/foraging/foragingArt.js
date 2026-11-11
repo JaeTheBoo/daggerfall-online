@@ -1,7 +1,7 @@
 // THE SEVEN FORAGING PICTURES, OUR OWN. Each tool, the wood bundle and the egg is a recipe for our painter
 // (art/ownPainter.js) at the size and archive the game reads (`<archive>_0-0`, 64 x 64, the Fishing-Net 128
 // x 128). No pixel of the retired release is read.
-import { createPainter, RAMP, ellipse, poly, stroke, union } from '../../art/ownPainter.js';
+import { createPainter, RAMP, ellipse, poly, stroke, paintUnion } from '../../art/ownPainter.js';
 
 /** A frame along a tool's handle: `up` the handle from (fromX, fromY) toward (toX, toY), `across` it to the right. */
 const along = (fromX, fromY, toX, toY) => {
@@ -100,7 +100,7 @@ function sickle() {
 
 function fishingNet() {
   const painter = createPainter(128, 128);
-  const body = union(union(ellipse(66, 74, 50, 38, -0.2), ellipse(44, 92, 30, 26)), ellipse(88, 52, 30, 26));
+  const body = paintUnion(paintUnion(ellipse(66, 74, 50, 38, -0.2), ellipse(44, 92, 30, 26)), ellipse(88, 52, 30, 26));
   painter.fill(
     stroke(
       [
@@ -199,7 +199,7 @@ function woodBundle() {
 
 function egg() {
   const painter = createPainter(64, 64);
-  const shell = union(ellipse(32, 38, 15, 16), ellipse(32, 30, 12.5, 17));
+  const shell = paintUnion(ellipse(32, 38, 15, 16), ellipse(32, 30, 12.5, 17));
   painter.fill(shell, RAMP.egg, { seed: 5, rough: 0.12, gain: 1.15 });
   painter.fill(shell, ({ px, py }) => ((px * 7 + py * 13) % 23 === 0 ? RAMP.egg[1] : null), { over: true });
   painter.fill(ellipse(26, 24, 3, 5, -0.4), RAMP.egg[5], { over: true });

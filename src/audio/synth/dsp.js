@@ -11,7 +11,7 @@ export { section, mulberry32 };
 /** @typedef {['lowpass' | 'bandpass' | 'highpass', number, number]} Stage a filter: type, Hz, Q */
 
 /** FNV-1a over a name: a clip's seed is its name's, so a clip is the same sound every boot. */
-export function seedOf(text) {
+export function soundSeed(text) {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return hash >>> 0;

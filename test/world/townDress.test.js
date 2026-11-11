@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   townDressOf, dressedBlock, dressLocation, carveTownDress, buildTownStall, doorReach, inDoorway, DRESS, DRESSED_TYPES,
-  DRESS_PIECES, TRADE_GOODS, WELL_FLORA, STALL_WARES, TOWN_STALL, STALL_FOOT, TOWN_STALL_MODEL, WARE_Y, DRESS_FLAT_Y,
+  DRESS_PIECES, TRADE_GOODS, WELL_FLORA, STALL_WARES, TOWN_STALL, TOWN_STALL_FOOT, TOWN_STALL_MODEL, WARE_Y, DRESS_FLAT_Y,
   DOOR_CLEAR_M,
 } from '../../src/world/townDress.js';
 import { CityNavigation, NAV_CELL, ROAD_WEIGHT } from '../../src/world/city/cityNavigation.js';
@@ -128,7 +128,7 @@ test('TOWN-DRESS a town dressed: lamps beside its road, never on it and never ne
   const stall = pieces.find((p) => p.kind === 'stall');
   assert.ok(stall, 'a hamlet\'s market');
   const front = [Math.sin((-stall.yRotation * Math.PI) / 1024), Math.cos((-stall.yRotation * Math.PI) / 1024)];
-  const ahead = [stall.x + front[0] * (STALL_FOOT[3] + 1.2), stall.z + front[1] * (STALL_FOOT[3] + 1.2)];
+  const ahead = [stall.x + front[0] * (TOWN_STALL_FOOT[3] + 1.2), stall.z + front[1] * (TOWN_STALL_FOOT[3] + 1.2)];
   assert.equal(weightAt(ahead[0], ahead[1]), ROAD_WEIGHT, 'its counter to the street');
   assert.equal(dress.stalls.length, DRESSED_TYPES[LOCATION_TYPES.TownHamlet].stalls, 'a hamlet\'s two, in a row along the street');
   assert.equal(pieces.filter((p) => p.ware).length, 3 * dress.stalls.length, 'three wares on each counter');
@@ -204,7 +204,7 @@ test('TOWN-DRESS our stall: the port\'s own shapes in the capitals\' own picture
   assert.ok(m.subMeshes.every((s) => s.textureArchive === CAPITAL_ARCHIVE), 'our own pictures');
   let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < m.positions.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], m.positions[i + k]); hi[k] = Math.max(hi[k], m.positions[i + k]); }
-  assert.ok(lo[0] >= STALL_FOOT[0] - 1e-6 && hi[0] <= STALL_FOOT[2] + 1e-6 && lo[2] >= STALL_FOOT[1] - 1e-6 && hi[2] <= STALL_FOOT[3] + 1e-6, 'within its footprint');
+  assert.ok(lo[0] >= TOWN_STALL_FOOT[0] - 1e-6 && hi[0] <= TOWN_STALL_FOOT[2] + 1e-6 && lo[2] >= TOWN_STALL_FOOT[1] - 1e-6 && hi[2] <= TOWN_STALL_FOOT[3] + 1e-6, 'within its footprint');
   assert.ok(lo[1] < 0, 'its posts in the ground');
   assert.ok(Math.abs(hi[1] - (TOWN_STALL.backH + ((TOWN_STALL.backH - TOWN_STALL.frontH) / (TOWN_STALL.front - TOWN_STALL.back)) * TOWN_STALL.overhang + 0.02)) < 1e-6, 'the awning\'s back edge its top');
   assert.equal(WARE_Y, -43, 'a ware\'s foot on the counter: (-YPos - 6) units, 0.925 m');

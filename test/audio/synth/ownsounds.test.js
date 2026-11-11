@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
 import {
-  seedOf, canvas, addBurst, addMode, addBubble, crush, filterSpan, inTurn, mulberry32, rmsOf, loudnessOf,
+  soundSeed, canvas, addBurst, addMode, addBubble, crush, filterSpan, inTurn, mulberry32, rmsOf, loudnessOf,
 } from '../../../src/audio/synth/dsp.js';
 import { stepSound, STEP_FAMILIES, RETRO } from '../../../src/audio/synth/steps.js';
 import { rainLoop, rainLoopInTurns, RAIN_LOOP, RAIN_EAVES } from '../../../src/audio/synth/rain.js';
@@ -79,9 +79,9 @@ const corr = (a, b) => {
 // ═══ the primitives ══════════════════════════════════════════════════════════
 
 test('OWN-WORK4 synth: the primitives are what they say - a name\'s seed, a burst\'s level whatever its band, a mode\'s decay by e every tau, a bubble\'s rising pitch, the retro depth, the seamless pass, one clip a task', async () => {
-  assert.equal(seedOf('if:Grass_Footstep_1'), seedOf('if:Grass_Footstep_1'));
-  assert.notEqual(seedOf('if:Grass_Footstep_1'), seedOf('if:Grass_Footstep_2'));
-  assert.equal(seedOf(''), 0x811c9dc5, 'FNV-1a\'s offset basis');
+  assert.equal(soundSeed('if:Grass_Footstep_1'), soundSeed('if:Grass_Footstep_1'));
+  assert.notEqual(soundSeed('if:Grass_Footstep_1'), soundSeed('if:Grass_Footstep_2'));
+  assert.equal(soundSeed(''), 0x811c9dc5, 'FNV-1a\'s offset basis');
   const rate = 44100;
   // a burst: the top of its envelope at half its amp, in a narrow band or a wide one
   for (const stages of [[['bandpass', 2000, 8]], [['lowpass', 8000, 0.7]]]) {

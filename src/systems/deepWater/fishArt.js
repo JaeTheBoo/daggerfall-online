@@ -2,7 +2,7 @@
 // texture name the species reads, at the power-of-two size the sea samples. A fish is drawn in the shape it shows
 // (its billboard's aspect, `space`) and sampled at its picture's size, so restoreIconAspect gives its icon that shape
 // back. All face left. No pixel of the retired release is read.
-import { createPainter, RAMP, ellipse, poly, stroke, union, rampShade } from '../../art/ownPainter.js';
+import { createPainter, RAMP, ellipse, poly, stroke, paintUnion, rampShade } from '../../art/ownPainter.js';
 
 /** A body lit from above: `back` over the line `split` (a y), `belly` under it. */
 const twoTone =
@@ -85,7 +85,7 @@ function butterflyfish(queue = null) {
 
 function bass(queue = null) {
   const painter = createPainter(64, 32, { space: [73, 32], queue });
-  const body = union(ellipse(34, 17, 27, 10), ellipse(22, 16, 16, 10.5));
+  const body = paintUnion(ellipse(34, 17, 27, 10), ellipse(22, 16, 16, 10.5));
   painter.fill(
     poly([
       [22, 8],
@@ -159,7 +159,7 @@ function bass(queue = null) {
 
 function rockfish(queue = null) {
   const painter = createPainter(32, 16, { space: [44, 16], queue });
-  const body = union(ellipse(21, 8.5, 16, 5.6), ellipse(13, 8, 10, 6));
+  const body = paintUnion(ellipse(21, 8.5, 16, 5.6), ellipse(13, 8, 10, 6));
   painter.fill(
     poly([
       [10, 4],
@@ -251,7 +251,7 @@ function carp(queue = null) {
 
 function mackerel(queue = null) {
   const painter = createPainter(32, 16, { space: [36, 16], queue });
-  const body = union(ellipse(16, 8, 13, 4.4), ellipse(10, 8, 8, 4.6));
+  const body = paintUnion(ellipse(16, 8, 13, 4.4), ellipse(10, 8, 8, 4.6));
   painter.fill(
     poly([
       [27, 8],
@@ -343,7 +343,7 @@ function angelfish(queue = null) {
 
 function grouper(queue = null) {
   const painter = createPainter(32, 32, { space: [55, 32], queue });
-  const body = union(ellipse(28, 17, 23, 11), ellipse(16, 17, 14, 12));
+  const body = paintUnion(ellipse(28, 17, 23, 11), ellipse(16, 17, 14, 12));
   painter.fill(
     poly([
       [18, 7],
