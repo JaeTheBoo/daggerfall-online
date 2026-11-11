@@ -50,7 +50,8 @@
     "old": "      const c32 =\n        custom ??\n        laid ??\n",
     "new": "      const c32 =\n        (own ? null : custom) ??\n        laid ??\n",
     "tests": [
-      "test/combat/forge_firstperson.test.js"
+      "test/combat/forge_firstperson.test.js",
+      "test/combat/forge_placed.test.js"
     ]
   },
   {

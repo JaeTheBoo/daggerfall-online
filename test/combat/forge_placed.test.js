@@ -291,3 +291,16 @@ test('PL10: the Weapon Widget\'s bob moves a placed record as it moves an aligne
     assert.ok(Math.abs(dx - aligned[tick][0]) < 1e-9 && Math.abs(dy - aligned[tick][1]) < 1e-9, `tick ${tick}: as the aligned sprite bobs`);
   });
 });
+
+test('PL11: a mod\'s frame answers before a forge frame at the classic size, and the forge\'s frames fill the rest', async () => {
+  const bytes = async () => cifBytes([6, 5], 6, [6, 5], 2);
+  const forgeImage = async () => pic(6, 5, 90);   // every frame the forge's, at the classic size, unplaced
+  const modded = { width: 6, height: 5, colors: new Uint32Array(30).fill(0xff0000ff) };
+  const { renderer, uploads } = uploader();
+  const art = await loadFpsWeaponArt(bytes, palette, renderer, WEAPON_TYPES.LongBlade, WEAPON_MATERIALS.Steel, null,
+    { customImage: async (name) => (name.includes('_1-1') ? modded : null), forgeImage, forgeLayer: async () => null });
+  assert.match(art.records[1].frames[1], /^fpw:WEAPON04\.CIF_1-1/, 'the mod\'s frame');
+  assert.equal(uploads.get(art.records[1].frames[1]).colors, modded.colors, 'the mod\'s pixels, over the forge\'s');
+  assert.match(art.records[1].frames[0], /^fpw:forge:/, 'beside it the forge\'s');
+  assert.deepEqual([art.records[1].width, art.records[1].height, art.records[1].place], [6, 5, undefined], 'in the classic box');
+});
