@@ -8,8 +8,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
-  CLOUD_REVEAL_TIME, FLASH_END_TIME, CREST_TIME, PAN_TIME, DISTRICTS_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME,
+  CLOUD_REVEAL_TIME, THEME_ENTER_TIME, CREST_TIME, PAN_TIME, DISTRICTS_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME,
   LANDSCAPE_HOLD_TIME, INTRO_BAR_SECONDS, INTRO_NARRATION, INTRO_KEYS, introCameraAt, introFrameAt, introSunAt, introAtmosphereAt, introNarrationOpacity,
+  OPENING_FADE_SECONDS, TITLE_HOLD_SECONDS, TITLE_READY_TIME,
 } from '../../src/ui/intro/introCue.js';
 import {
   buildIntroLandmarks, buildIntroBuildings, buildIntroTrees, buildIntroGround, introCityTransfers, buildIntroCity, introArena,
@@ -34,49 +35,74 @@ const RELIEF = decodeRelief(RELIEF_DATA);
 const SET = decodeSet(new Uint8Array(gunzipSync(readFileSync(new URL('../../src/assets/intro/imperialSet.bin', import.meta.url)))));
 const ARENA_BIN = new Uint8Array(readFileSync(new URL('../../vendor/daggerfall-arena/Models/864102.bin', import.meta.url)));
 
-test('INTRO5: the film is cut on the owner’s phrase marks - bars 9, 17, 25 and 33 - and on the bar grid between them: the crest on bar 15, the dive on bar 21, the map’s words on bar 30; the white flash gone as the theme enters, the crown held to the pan', () => {
-  assert.deepEqual([FLASH_END_TIME, PAN_TIME, ASCENT_TIME, TITLE_IMPACT_TIME], [16.941, 33.882, 50.824, 67.765]);
+test('INTRO5: the film is cut on the owner’s phrase marks - bars 9, 17, 25 and 33 - and on the bar grid between them: the crest on bar 15, the dive on bar 21, the map’s words on bar 30; no white flash; the camera circles the crown from the crest, looking down on it', () => {
+  assert.deepEqual([THEME_ENTER_TIME, PAN_TIME, ASCENT_TIME, TITLE_IMPACT_TIME], [16.941, 33.882, 50.824, 67.765]);
   assert.equal(INTRO_BAR_SECONDS, 16.941 / 8);
-  for (const [at, bars] of [[FLASH_END_TIME, 8], [CREST_TIME, 14], [PAN_TIME, 16], [DISTRICTS_TIME, 20], [ASCENT_TIME, 24], [MAP_TIME, 29], [TITLE_IMPACT_TIME, 32]]) {
+  for (const [at, bars] of [[THEME_ENTER_TIME, 8], [CREST_TIME, 14], [PAN_TIME, 16], [DISTRICTS_TIME, 20], [ASCENT_TIME, 24], [MAP_TIME, 29], [TITLE_IMPACT_TIME, 32]]) {
     assert.ok(Math.abs(at - bars * INTRO_BAR_SECONDS) < 0.002, `${at} starts bar ${bars + 1}`);
   }
   assert.ok(Math.abs(INTRO_BAR_SECONDS - 4 * 60 / 113.33) < 0.001, '113.33 beats a minute, four to the bar');
-  // the mist's white flash: at its whitest as the mist breaks, gone on the theme's first beat
-  assert.ok(introFrameAt(CLOUD_REVEAL_TIME).cloud > 0.99);
-  assert.equal(introFrameAt(FLASH_END_TIME).cloud, 0);
+  // no white flash: nothing veils the opening shots, from the fade's end through the theme's entry
+  for (let time = 0; time <= THEME_ENTER_TIME + 1; time += 0.1) assert.equal(introFrameAt(time).cloud, 0, `no veil at ${time.toFixed(1)} s`);
   // the keyed shots change on those landmarks, and the camera is at rest before the mark moves
   const keyTimes = INTRO_KEYS.map((k) => k[0]);
   for (const at of [CLOUD_REVEAL_TIME, CREST_TIME, PAN_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(keyTimes.includes(at), `a key on ${at}`);
-  // held on the crown from the crest to the pan: at rest on both, never farther from the crest than the pan's place
-  const eye = (t) => introCameraAt(t).eye, apart = (a, b) => Math.hypot(...a.map((q, j) => q - b[j]));
-  const crest = eye(CREST_TIME), drift = apart(eye(PAN_TIME), crest);
-  assert.ok(drift > 5 && drift < 80, `a breath of drift (${drift.toFixed(1)} m)`);
-  for (let t = CREST_TIME; t <= PAN_TIME; t += 0.25) assert.ok(apart(eye(t), crest) <= drift + 1e-6, `held at ${t.toFixed(2)}`);
-  for (const at of [CREST_TIME, PAN_TIME]) assert.ok(apart(eye(at + 0.05), eye(at - 0.05)) < 1, `at rest on ${at}`);
-  assert.ok(apart(eye(PAN_TIME + 3), eye(PAN_TIME)) > 300, 'then across the city');
-  assert.equal(INTRO_NARRATION[4].start, ASCENT_TIME, 'the last line with the ascent from the coast');
+  // from the crest to the pan the camera circles the crown: always turning north round it, close to it, a little above
+  // it and looking down on it
+  const eye = (time) => introCameraAt(time).eye, apart = (a, b) => Math.hypot(...a.map((value, axis) => value - b[axis]));
+  const bearingOf = (time) => { const [east, , south] = eye(time); return (Math.atan2(east, -south) * 180 / Math.PI + 360) % 360; };
+  let lastBearing = bearingOf(CREST_TIME);
+  for (let time = CREST_TIME + 0.25; time <= PAN_TIME; time += 0.25) {
+    const bearing = bearingOf(time), [east, height, south] = eye(time);
+    assert.ok(bearing > lastBearing, `still turning at ${time.toFixed(2)} s`);
+    assert.ok(Math.hypot(east, south) < 800, `close to the crown at ${time.toFixed(2)} s`);
+    const camera = introCameraAt(time), [aimEast, aimHeight, aimSouth] = camera.aim;
+    const downDegrees = Math.atan2(height - aimHeight, Math.hypot(east - aimEast, south - aimSouth)) * 180 / Math.PI;
+    assert.ok(downDegrees > 2 && downDegrees < 20, `looking down at a slight angle at ${time.toFixed(2)} s (${downDegrees.toFixed(1)} degrees)`);
+    lastBearing = bearing;
+  }
+  assert.ok(bearingOf(PAN_TIME) - bearingOf(CREST_TIME) > 25, 'a real turn round the crown, not a drift');
+  assert.ok(apart(eye(CREST_TIME + 0.05), eye(CREST_TIME - 0.05)) > 1, 'already moving as it reaches the crown');
+  assert.ok(apart(eye(PAN_TIME + 3), eye(PAN_TIME)) > 300, 'then out across the city');
   assert.ok(LANDSCAPE_HOLD_TIME < TITLE_ENTER_TIME - 0.5);
   assert.deepEqual(introCameraAt(TITLE_IMPACT_TIME + 5), introCameraAt(LANDSCAPE_HOLD_TIME));
 });
 
-test('INTRO5: the narrator - five lines in the player’s language, one at a time, readable, between the cuts and clear of the mark', () => {
-  assert.equal(INTRO_NARRATION.length, 5);
+test('INTRO5: the narrator - nine lines in the player’s language, one at a time, readable, each over its own shot and clear of the mark (mutants: two lines at once; a line in English alone; the first line late)', () => {
+  assert.equal(INTRO_NARRATION.length, 9);
   const cue = read('src/ui/intro/introCue.js');
-  INTRO_NARRATION.forEach((line, i) => {
-    assert.equal(line.key, `narration${i + 1}`);
+  INTRO_NARRATION.forEach((line, index) => {
+    assert.equal(line.key, `narration${index + 1}`);
     assert.match(cue, new RegExp(`t\\('menu\\.intro\\.${line.key}', '`), 'routed through the text core');
     assert.ok(line.start < line.up && line.up < line.out && line.out < line.end);
-    assert.ok(line.out - line.up >= 4.3, `${line.key} is up long enough to read`);
-    assert.ok(line.text.length / (line.out - line.up) <= 21, `${line.key} reads at ${(line.text.length / (line.out - line.up)).toFixed(1)} characters a second`);
-    if (i > 0) assert.ok(INTRO_NARRATION[i - 1].end <= line.start, 'no two lines at once');
-    for (const cut of [CLOUD_REVEAL_TIME, CREST_TIME, PAN_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(!(line.start < cut && cut < line.end), `${line.key} does not run across the cut at ${cut}`);
-    assert.ok(line.end <= TITLE_ENTER_TIME, 'gone before the mark moves');
-    assert.ok(line.out <= MAP_TIME, 'fading before the map’s words come up');
-    const st = introFrameAt((line.up + line.out) / 2);
-    assert.deepEqual(st.narration.filter((n) => n.opacity > 0).map((n) => n.key), [line.key]);
+    const heldSeconds = line.out - line.up, charactersPerSecond = line.text.length / heldSeconds;
+    assert.ok(heldSeconds >= 2.5, `${line.key} is up long enough to read`);
+    assert.ok(charactersPerSecond <= 21, `${line.key} reads at ${charactersPerSecond.toFixed(1)} characters a second`);
+    if (index > 0) assert.ok(INTRO_NARRATION[index - 1].end <= line.start, 'no two lines at once');
+    assert.ok(line.end <= LANDSCAPE_HOLD_TIME, 'gone as the camera comes to rest, before the mark moves');
+    const middle = introFrameAt((line.up + line.out) / 2);
+    assert.deepEqual(middle.narration.filter((shown) => shown.opacity > 0).map((shown) => shown.key), [line.key]);
     assert.equal(introNarrationOpacity(line, (line.up + line.out) / 2), 1);
   });
-  for (const t of [0, TITLE_IMPACT_TIME, 600]) assert.ok(introFrameAt(t).narration.every((n) => n.opacity === 0));
+  // each line over the shot it speaks of
+  const lineNamed = (key) => INTRO_NARRATION.find((line) => line.key === key);
+  assert.equal(lineNamed('narration1').start, OPENING_FADE_SECONDS, 'the first line as the fade from black ends');
+  assert.equal(introFrameAt(OPENING_FADE_SECONDS).opening, 1);
+  assert.ok(lineNamed('narration2').end <= CLOUD_REVEAL_TIME, 'the opening two lines over the approach on the lake');
+  assert.ok(lineNamed('narration3').start > THEME_ENTER_TIME && lineNamed('narration3').end <= CREST_TIME, 'the Emperor over the climb up the Tower');
+  assert.ok(Math.abs(lineNamed('narration4').start - 30) < 0.5 && lineNamed('narration4').start >= CREST_TIME && lineNamed('narration4').end <= PAN_TIME, 'peace ending at about 30 s, over the circle round the crown');
+  assert.ok(Math.abs(lineNamed('narration5').start - 34) < 0.5, 'word from the west at about 34 s');
+  assert.ok(lineNamed('narration7').up <= ASCENT_TIME && lineNamed('narration7').out >= ASCENT_TIME + 3, 'the power beneath the land, up as the ascent begins');
+  assert.ok(lineNamed('narration9').start >= MAP_TIME, 'the last line over the map’s words');
+  for (const time of [0, TITLE_IMPACT_TIME, 600]) assert.ok(introFrameAt(time).narration.every((shown) => shown.opacity === 0));
+});
+
+test('INTRO: the landed title holds alone a second before the menu, and the Imperial City’s name stands with no dot over it (mutants: the title not held; the dot back)', () => {
+  assert.equal(TITLE_HOLD_SECONDS, 1);
+  assert.ok(Math.abs(TITLE_READY_TIME - (TITLE_IMPACT_TIME + 1.35 + 1)) < 1e-9, 'the impact settles, then a second alone');
+  assert.equal(introFrameAt(TITLE_READY_TIME - 0.5).ready, false, 'no menu while the title holds');
+  assert.equal(introFrameAt(TITLE_READY_TIME).ready, true);
+  assert.doesNotMatch(read('src/ui/intro/introScreen.js'), /data-kind=capital\][^{]*:before/, 'no mark drawn before the capital’s name');
 });
 
 /** How far out the Tower and the palace round its foot stand at a height (world/capitalImperial.js's measures). */

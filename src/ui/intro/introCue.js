@@ -1,22 +1,22 @@
 // The film's cue sheet: every time is seconds in the DECODED recording, the film's clock the music's from its first
 // sample. Its four phrase marks are the owner's: 16.941, 33.882, 50.824 and 67.765 s, the starts of bars 9, 17, 25 and
 // 33 at 113.33 BPM. tools/introAudioCheck.mjs measures the recording's onset at each in both shipped files.
-// The film follows the music over the game's own Imperial City: pre-dawn on Lake Rumare beside Talos Bridge; the mist's
-// white flash, gone as the theme enters; a flight over the west gate and up the White-Gold Tower; a hold on its crown to
-// the next phrase; an orbit of the wheel; a dive over the Arena District and out across the city wall; the slow ascent to
+// The film follows the music over the game's own Imperial City: pre-dawn on Lake Rumare beside Talos Bridge; the mist
+// breaking as the theme enters; a flight over the west gate and up the White-Gold Tower; a circle round its crown,
+// looking down on it, that widens over the wheel; a dive over the Arena District and out across the city wall; the slow ascent to
 // the whole of Tamriel; the map's words; and the mark landing on the fourth phrase.
 import { t } from '../../systems/textManager.js';   // The narrator's words in the player's language
 import { tamrielCentre, tamrielSpan } from './introTamriel.js';
 
 /** The recording's bar, seconds (113.33 BPM): the owner's phrase over its eight bars. */
 export const INTRO_BAR_SECONDS = 16.941 / 8;
-/** Bar 9, the owner's first mark: the theme enters and the mist's white flash is gone. */
-export const FLASH_END_TIME = 16.941;
-/** The white flash at its whitest, the mist breaking: it clears over the last 0.633 s before the theme. */
-export const CLOUD_REVEAL_TIME = FLASH_END_TIME - 0.633;
-/** Bar 15: the camera eases onto the White-Gold Tower's crown and holds there. */
+/** Bar 9, the owner's first mark: the theme enters. */
+export const THEME_ENTER_TIME = 16.941;
+/** The mist breaking, 0.633 s before the theme: the camera rises off the water and the sun comes up. */
+export const CLOUD_REVEAL_TIME = THEME_ENTER_TIME - 0.633;
+/** Bar 15: the camera reaches the White-Gold Tower's crown and starts to circle it. */
 export const CREST_TIME = 14 * INTRO_BAR_SECONDS;
-/** Bar 17, the owner's second mark: the hold ends and the camera pans across the city. */
+/** Bar 17, the owner's second mark: the circle widens out across the city. */
 export const PAN_TIME = 33.882;
 /** Bar 21: the dive over the districts. */
 export const DISTRICTS_TIME = 20 * INTRO_BAR_SECONDS;
@@ -27,7 +27,10 @@ export const MAP_TIME = 29 * INTRO_BAR_SECONDS;
 /** Bar 33, the owner's fourth mark: the mark lands and stops. */
 export const TITLE_IMPACT_TIME = 67.765;
 export const TITLE_ENTER_TIME = TITLE_IMPACT_TIME - 0.78;
-export const TITLE_READY_TIME = TITLE_IMPACT_TIME + 1.35;
+/** How long the landed title holds alone before the menu comes up over it, seconds. */
+export const TITLE_HOLD_SECONDS = 1;
+/** The menu comes up: the impact settled (1.35 s), then the title held alone. */
+export const TITLE_READY_TIME = TITLE_IMPACT_TIME + 1.35 + TITLE_HOLD_SECONDS;
 export const MENU_FADE_SECONDS = 1.1;
 export const INTRO_HOLD_TIME = TITLE_IMPACT_TIME + 2.4;
 // The camera must be at rest BEFORE the logo starts moving, so the landing is
@@ -40,15 +43,32 @@ const between = (t, a, b) => introEase((t - a) / (b - a));
 const lerp = (a, b, k) => a + (b - a) * k;
 const rad = (d) => (d * Math.PI) / 180;
 
-/** THE NARRATOR - five lines over the flight, each up while its shot holds and gone before the next cut, none over the
- *  mark. The words are the port's own (3E 405: Uriel Septim VII on the throne, Lysandus dead at
- *  Cryngaine Field, the Numidium sunk in the Bay), in the player's language. */
+/** The opening fade from black, seconds: the first line starts as it ends. */
+export const OPENING_FADE_SECONDS = 1.5;
+
+/**
+ * THE NARRATOR - nine lines, one at a time, none over the mark. The words are the port's own (3E 405: Uriel Septim VII
+ * on the throne, Lysandus dead at Cryngaine Field, the Numidium beneath the land), in the player's language.
+ * Each line fades in from `start` to `up`, holds, and fades out from `out` to `end`. Lines are placed by the shot they
+ * belong to, not by the camera's keys: the camera is one continuous flight, so a line may carry across a key.
+ * @type {ReadonlyArray<{ key: string, text: string, start: number, up: number, out: number, end: number }>}
+ */
 export const INTRO_NARRATION = Object.freeze([
-  Object.freeze({ key: 'narration1', get text() { return t('menu.intro.narration1', 'Four hundred and five years since Tiber Septim forged the Empire, Tamriel endures.'); }, start: 3.5, up: 4.3, out: 12.3, end: 13.1 }),
-  Object.freeze({ key: 'narration2', get text() { return t('menu.intro.narration2', 'From the White-Gold Tower, the Emperor holds nine provinces as one.'); }, start: 17.65, up: 18.39, out: 25.49, end: 26.29 }),
-  Object.freeze({ key: 'narration3', get text() { return t('menu.intro.narration3', 'But in the west, a murdered king walks the streets of Daggerfall, and the Iliac Bay drifts toward war.'); }, start: 34.81, up: 35.51, out: 40.86, end: 41.61 }),
-  Object.freeze({ key: 'narration4', get text() { return t('menu.intro.narration4', 'Beneath its waters, a power that once broke kingdoms waits for a hand to wake it.'); }, start: 43.32, up: 44.02, out: 49.32, end: 50.07 }),
-  Object.freeze({ key: 'narration5', get text() { return t('menu.intro.narration5', 'Nine provinces. A thousand roads. The story of this age is yours to write.'); }, start: ASCENT_TIME, up: ASCENT_TIME + 0.7, out: MAP_TIME - 0.415, end: MAP_TIME + 0.285 }),
+  // the approach over the lake, from the end of the fade
+  Object.freeze({ key: 'narration1', get text() { return t('menu.intro.narration1', 'It has been four hundred and five years since Tiber Septim forged the Empire to unite Tamriel as one.'); }, start: OPENING_FADE_SECONDS, up: 2.2, out: 7.6, end: 8.3 }),
+  Object.freeze({ key: 'narration2', get text() { return t('menu.intro.narration2', 'Many have challenged his rule, yet the Empire endures, and so too the peace he brings.'); }, start: 8.6, up: 9.3, out: 15.0, end: 15.7 }),
+  // the flight up the White-Gold Tower
+  Object.freeze({ key: 'narration3', get text() { return t('menu.intro.narration3', 'From his resplendent ivory tower of gold, Emperor Uriel Septim VII watched over his nine provinces.'); }, start: 17.65, up: 18.39, out: 25.49, end: 26.29 }),
+  // the circle round the Tower's crown
+  Object.freeze({ key: 'narration4', get text() { return t('menu.intro.narration4', 'But peace only lasts for so long...'); }, start: 30.0, up: 30.7, out: 33.2, end: 33.8 }),
+  // the circle widening over the districts
+  Object.freeze({ key: 'narration5', get text() { return t('menu.intro.narration5', 'Word reaches from the west: a murdered king in Daggerfall, haunting the very kingdom he once shepherded.'); }, start: 34.0, up: 34.7, out: 39.8, end: 40.5 }),
+  Object.freeze({ key: 'narration6', get text() { return t('menu.intro.narration6', 'The Iliac Bay now splintered, and war on the horizon...'); }, start: 45.2, up: 45.9, out: 48.8, end: 49.5 }),
+  // the ascent from the coast to the whole of Tamriel
+  Object.freeze({ key: 'narration7', get text() { return t('menu.intro.narration7', 'Beneath the very land, a power stirs that has ushered the end of ages, waiting to be awoken...'); }, start: 49.7, up: 50.4, out: 55.0, end: 55.6 }),
+  Object.freeze({ key: 'narration8', get text() { return t('menu.intro.narration8', 'Heroes from the nine provinces are called upon to bring peace once again to these lands.'); }, start: 55.8, up: 56.5, out: 60.9, end: 61.4 }),
+  // over the map's words, gone as the camera comes to rest before the mark
+  Object.freeze({ key: 'narration9', get text() { return t('menu.intro.narration9', 'This is your story...'); }, start: 61.6, up: 62.3, out: 65.4, end: 66.1 }),
 ]);
 
 export function introNarrationOpacity(line, time) {
@@ -95,7 +115,7 @@ export function introTitleAt(time, reducedMotion = false) {
 
 const at = (b, r, y) => [r * Math.sin(rad(b)), y, -r * Math.cos(rad(b))];
 
-/** The keyed shots up to the ascent: [time, eye, aim, horizontal field of view, still]. A still key is passed at rest. */
+/** The keyed shots up to the ascent: [time, eye, aim, horizontal field of view]. */
 export const INTRO_KEYS = Object.freeze([
   // pre-dawn on the lake beside the bridge, long-lensed on the Tower, a silhouette against the first light
   [0, [-9420, 26, -150], [0, 560, 0], 0.6],
@@ -107,12 +127,14 @@ export const INTRO_KEYS = Object.freeze([
   [19.87, [-6950, 210, -100], [0, 800, 0], 0.76],
   [22.21, [-5350, 460, -80], [0, 880, 0], 0.84],
   [24.65, [-3500, 780, -80], [0, 1000, 0], 0.9],
-  // the crest: level with the crown as the sun clears the spire, held there to the next phrase with a breath of drift
-  [CREST_TIME, at(282, 700, 1250), [0, 1230, 0], 0.98, true],
-  [PAN_TIME, at(286, 705, 1258), [0, 1232, 0], 0.99, true],
-  // the orbit: north round the crown, opening onto the wheel of the districts
-  [36.66, at(318, 1050, 1420), [0, 1000, 0], 1.04],
-  [39.46, at(352, 1500, 1640), at(40, 1500, 300), 1.08],
+  // the crest and the circle: from the crown's height as the sun clears the spire, the camera rises a little and turns
+  // north round the crown, looking down on it at a slight angle, at an even 8 degrees a second from here to the dive
+  [CREST_TIME, at(282, 700, 1290), [0, 1230, 0], 0.98],
+  [31.76, at(299, 710, 1330), [0, 1225, 0], 0.99],
+  [PAN_TIME, at(317, 740, 1360), [0, 1215, 0], 1.0],
+  // the circle widens, opening onto the wheel of the districts
+  [36.66, at(340, 1050, 1440), [0, 1000, 0], 1.04],
+  [39.46, at(3, 1500, 1640), at(40, 1500, 300), 1.08],
   [DISTRICTS_TIME, at(26, 2050, 1700), at(70, 2600, 0), 1.1],
   // the dive: down over the Arena District and Daggerfall's arena, then out across the city wall toward the lake
   [44.86, at(64, 3500, 700), [4557, 10, 51], 1.04],
@@ -121,24 +143,36 @@ export const INTRO_KEYS = Object.freeze([
   [ASCENT_TIME, at(89, 6450, 260), at(88, 7250, 0), 1.08],
 ]);
 
-/** Non-uniform Catmull-Rom through the keys' `field` (1 eye, 2 aim, 3 fov), C1 at every key, a still key's tangent nil;
- *  the last key's tangent the ascent's opening velocity. */
+/**
+ * One field of the keyed camera at `time`: a non-uniform Catmull-Rom spline through the keys, smooth (C1) at every key.
+ * Each key's tangent is the slope between its two neighbours, so the camera never stops at a key.
+ * @param {number} time seconds
+ * @param {1 | 2 | 3} field 1 the eye, 2 the aim, 3 the horizontal field of view
+ */
 function keyed(time, field) {
-  const K = INTRO_KEYS;
-  let i = 0;
-  while (i < K.length - 2 && time > K[i + 1][0]) i++;
-  const t0 = K[i][0], t1 = K[i + 1][0], h = t1 - t0, s = unit((time - t0) / h);
-  const v = (k) => K[k][field];
-  const tangent = (k) => {
-    const a = Math.max(0, k - 1), b = Math.min(K.length - 1, k + 1);
-    const pa = v(a), pb = v(b), dt = K[b][0] - K[a][0];
-    const still = K[k][4] === true;
-    return Array.isArray(pa) ? pa.map((q, j) => (still ? 0 : (pb[j] - q) / dt)) : still ? 0 : (pb - pa) / dt;
+  const keys = INTRO_KEYS;
+  let segment = 0;
+  while (segment < keys.length - 2 && time > keys[segment + 1][0]) segment++;
+  const startTime = keys[segment][0], segmentSeconds = keys[segment + 1][0] - startTime;
+  const progress = unit((time - startTime) / segmentSeconds);
+  const valueAt = (keyIndex) => keys[keyIndex][field];
+  const tangentAt = (keyIndex) => {
+    const before = Math.max(0, keyIndex - 1), after = Math.min(keys.length - 1, keyIndex + 1);
+    const valueBefore = valueAt(before), valueAfter = valueAt(after), seconds = keys[after][0] - keys[before][0];
+    return Array.isArray(valueBefore)
+      ? valueBefore.map((component, axis) => (valueAfter[axis] - component) / seconds)
+      : (valueAfter - valueBefore) / seconds;
   };
-  const h00 = 2 * s ** 3 - 3 * s ** 2 + 1, h10 = s ** 3 - 2 * s ** 2 + s, h01 = -2 * s ** 3 + 3 * s ** 2, h11 = s ** 3 - s ** 2;
-  const p0 = v(i), p1 = v(i + 1), m0 = tangent(i), m1 = tangent(i + 1);
-  if (!Array.isArray(p0)) return h00 * p0 + h10 * h * m0 + h01 * p1 + h11 * h * m1;
-  return p0.map((q, j) => h00 * q + h10 * h * m0[j] + h01 * p1[j] + h11 * h * m1[j]);
+  // the cubic Hermite basis: the weights of the two ends and their two tangents
+  const p2 = progress ** 2, p3 = progress ** 3;
+  const startWeight = 2 * p3 - 3 * p2 + 1, startTangentWeight = p3 - 2 * p2 + progress;
+  const endWeight = -2 * p3 + 3 * p2, endTangentWeight = p3 - p2;
+  const startValue = valueAt(segment), endValue = valueAt(segment + 1);
+  const startTangent = tangentAt(segment), endTangent = tangentAt(segment + 1);
+  const blend = (start, end, tangentStart, tangentEnd) =>
+    startWeight * start + startTangentWeight * segmentSeconds * tangentStart + endWeight * end + endTangentWeight * segmentSeconds * tangentEnd;
+  if (!Array.isArray(startValue)) return blend(startValue, endValue, startTangent, endTangent);
+  return startValue.map((component, axis) => blend(component, endValue[axis], startTangent[axis], endTangent[axis]));
 }
 
 /** The last frame: north up, looking down at the middle of the land from the south, the whole of it in frame. */
@@ -250,9 +284,9 @@ export function introFrameAt(time, reducedMotion = false) {
   return {
     time: tt,
     landscapeTime: held,
-    opening: between(tt, 0, 1.5),
-    // the mist's white flash, gone as the theme enters, and the cloud deck as the ascent passes through it
-    cloud: Math.max(between(tt, CLOUD_REVEAL_TIME - 1.457, CLOUD_REVEAL_TIME - 0.357) * (1 - between(tt, CLOUD_REVEAL_TIME, FLASH_END_TIME)), reducedMotion ? 0 : inDeck * 0.55),
+    opening: between(tt, 0, OPENING_FADE_SECONDS),
+    // the cloud deck, as the ascent passes through it
+    cloud: reducedMotion ? 0 : inDeck * 0.55,
     shade: 0.1 + 0.52 * between(tt, LANDSCAPE_HOLD_TIME, TITLE_IMPACT_TIME + 0.25),
     // the map's words, and the provinces' borders inked under them
     labels: reducedMotion ? 1 : between(tt, MAP_TIME, MAP_TIME + 1.6),

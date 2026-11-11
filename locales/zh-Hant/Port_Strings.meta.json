@@ -3380,28 +3380,48 @@
   "by": "claude-in-session"
  },
  "menu.intro.narration1": {
-  "en": "6cdda13c60fe",
-  "tr": "14436fa273f7",
+  "en": "ba3fc640a7e7",
+  "tr": "cabfc0119005",
   "by": "claude-in-session"
  },
  "menu.intro.narration2": {
-  "en": "a73d722e6148",
-  "tr": "02d25b21b4ff",
+  "en": "6a92dfe80c3c",
+  "tr": "9a22a8c3d139",
   "by": "claude-in-session"
  },
  "menu.intro.narration3": {
-  "en": "b0db5c7d2264",
-  "tr": "e26c06f005bd",
+  "en": "da98365bee66",
+  "tr": "82f9f070fb6b",
   "by": "claude-in-session"
  },
  "menu.intro.narration4": {
-  "en": "02e54d9b7bf2",
-  "tr": "96d9c46451e7",
+  "en": "c549ee455225",
+  "tr": "fa25f6688f3a",
   "by": "claude-in-session"
  },
  "menu.intro.narration5": {
-  "en": "bb1aec630851",
-  "tr": "b600cf9e8b82",
+  "en": "7ce927d41597",
+  "tr": "2e4d5c3884d9",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration6": {
+  "en": "6fd83a37eea0",
+  "tr": "1f3d97b75726",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration7": {
+  "en": "46694b55349b",
+  "tr": "a93c4ff372c0",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration8": {
+  "en": "cf1e02540b99",
+  "tr": "60e93c96bb24",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration9": {
+  "en": "8be6ff50f0b8",
+  "tr": "d269a8a79de6",
   "by": "claude-in-session"
  },
  "menu.rail.about": {
