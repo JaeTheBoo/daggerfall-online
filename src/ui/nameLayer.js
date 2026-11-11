@@ -584,7 +584,8 @@ export function createNameLayer({ doc = document, now = () => Date.now(), armsOf
         const px = namePixelSize(p.scale ?? 1, vp, hudScale);
         if (tag.sizeOf !== px) {
           tag.sizeOf = px;
-          tag.sizeText = `${px.toFixed(1)}px`;
+          // whole pixels: in tenths, a walking crowd's every label took a new size - and a layout - every frame
+          tag.sizeText = `${px.toFixed(0)}px`;
         }
         put(tag, 'size', tag.sizeText, writeSize);
         // PERF-NAMES1: the words are worked out when the stamp they come from changes, not every frame

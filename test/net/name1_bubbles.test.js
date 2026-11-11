@@ -247,9 +247,9 @@ test('NAME1: the enhanced face - a DOM layer in PIXEL_STACK on bone, one element
   // PERF-NAMES1: the anchor rides the transform - the same whole pixels `left`/`top` held, then the sheet's own lift
   assert.equal(bran.node.style.transform, `translate(100px, ${300 - NAME_GAP_PX}px) translate(-50%, -100%)`, 'the element sits the gap ABOVE the head point and grows upward from there');
   assert.equal(bran.node.style.left, undefined, 'PERF-NAMES1: and no box is moved - a move lays nothing out');
-  assert.equal(bran.node.style.fontSize, `${NAME_BASE_PX.toFixed(1)}px`, 'the reference frame: the base size, exactly');
+  assert.equal(bran.node.style.fontSize, `${NAME_BASE_PX.toFixed(0)}px`, 'the reference frame: the base size, exactly');
   // AUDIT NAME1 F3: half the scale is half the face until the legible floor takes over - 8 px is not a word.
-  assert.equal(layer.tagFor('zed').node.style.fontSize, `${NAME_PX_MIN.toFixed(1)}px`, 'half the scale, held at the floor');
+  assert.equal(layer.tagFor('zed').node.style.fontSize, `${NAME_PX_MIN.toFixed(0)}px`, 'half the scale, held at the floor');
   assert.equal(namePixelSize(0.5), NAME_PX_MIN, '...which is the law\'s own answer, not this layer\'s');
   assert.equal(namePixelSize(0.75), NAME_BASE_PX * 0.75, 'and inside the band it is simply the base times the scale');
   // THE GREEN IS THE PICTURE'S, converted - not a second constant
@@ -469,7 +469,7 @@ test('AUDIT NAME1 F7 + OVH3: the DOM face is the CHAT\'S gate - a document, on e
 
 const PROJ120 = mirrorProjectionX(perspective((120 * Math.PI) / 180, 16 / 9, 0.2, 6000));
 
-test('AUDIT NAME1 F3 (the size law ignored the frame): a name is sized by the VIEWPORT it is drawn into and the LENS it is drawn through - the same peer at the same depth wears 16.0px on a 900-px view at FOV 60 and 9.0px at FOV 120, where the sprite under it is three times smaller, and 10.7px on a 600-px view; the HUD scale multiplies the answer and the legible band holds the ends (mutants: the lens term dropped; the viewport term dropped; the terms inverted; the band dropped; the HUD scale dropped or taken inside the band)', () => {
+test('AUDIT NAME1 F3 (the size law ignored the frame): a name is sized by the VIEWPORT it is drawn into and the LENS it is drawn through - the same peer at the same depth wears 16px on a 900-px view at FOV 60 and 9px at FOV 120, where the sprite under it is three times smaller, and 10.7px on a 600-px view; the HUD scale multiplies the answer and the legible band holds the ends (mutants: the lens term dropped; the viewport term dropped; the terms inverted; the band dropped; the HUD scale dropped or taken inside the band)', () => {
   // the two terms, by value
   assert.equal(nameViewportScale(NAME_REF_H), 1, 'the reference height is the reference');
   assert.equal(nameViewportScale(450), 0.5, 'half the view, half the size');
@@ -500,11 +500,11 @@ test('AUDIT NAME1 F3 (the size law ignored the frame): a name is sized by the VI
     layer.render({ points, viewport: h, hudScale });
     return layer.tagFor('bran').node.style.fontSize;
   };
-  assert.equal(px(PROJ, 900), '16.0px', 'the reference frame: the base size');
-  assert.equal(px(PROJ, 600), '10.7px', 'a two-thirds-height view: two thirds of it');
-  assert.equal(px(PROJ120, 900), '9.0px', 'THE FINDING: at FOV 120 the sprite is a third the size and the name used to be 16.0px too');
-  assert.equal(px(PROJ120, 900), `${NAME_PX_MIN.toFixed(1)}px`, '...held at the legible floor, because a third of 16 is not a word');
-  assert.equal(px(PROJ, 900, 2), '32.0px', 'and the HUD scale the player set moves it like every other enhanced surface');
+  assert.equal(px(PROJ, 900), '16px', 'the reference frame: the base size');
+  assert.equal(px(PROJ, 600), '11px', 'a two-thirds-height view: two thirds of it');
+  assert.equal(px(PROJ120, 900), '9px', 'THE FINDING: at FOV 120 the sprite is a third the size and the name used to be 16px too');
+  assert.equal(px(PROJ120, 900), `${NAME_PX_MIN.toFixed(0)}px`, '...held at the legible floor, because a third of 16 is not a word');
+  assert.equal(px(PROJ, 900, 2), '32px', 'and the HUD scale the player set moves it like every other enhanced surface');
   assert.notEqual(px(PROJ, 900), px(PROJ120, 900), 'the lens is read, not ignored');
   assert.notEqual(px(PROJ, 900), px(PROJ, 600), 'and so is the viewport');
 
@@ -516,10 +516,10 @@ test('AUDIT NAME1 F3 (the size law ignored the frame): a name is sized by the VI
   // the rect is NORMALISED, as ui/hud/hudLarge.js largeHudViewportRect mints it: a docked bar taking a third of the
   // canvas leaves the world two thirds of 900 px
   rp.nameFrame({ proj: PROJ, view: VIEW, w: W, h: 900, eye: EYE, rect: { x: 0, y: 1 / 3, w: 1, h: 2 / 3 }, layer });
-  assert.equal(layer.tagFor('bran').node.style.fontSize, '10.7px', 'the docked HUD shrank the world to 600 px and the name went with it');
+  assert.equal(layer.tagFor('bran').node.style.fontSize, '11px', 'the docked HUD shrank the world to 600 px and the name went with it');
   const full = createNameLayer({ doc: fakeDocument(), now: () => 1000 });
   rp.nameFrame({ proj: PROJ, view: VIEW, w: W, h: 900, eye: EYE, rect: null, layer: full });
-  assert.equal(full.tagFor('bran').node.style.fontSize, '16.0px', 'and with no docked bar the whole canvas is the frame');
+  assert.equal(full.tagFor('bran').node.style.fontSize, '16px', 'and with no docked bar the whole canvas is the frame');
 });
 
 // ── AUDIT NAME1 F2: THE RAY'S BUDGET, AND THE BUCKET'S OWN BOX ────────────────────────────────────
@@ -904,7 +904,7 @@ test('AUDIT NAME1 F9 / F10 / F11: a bubble with nothing to show is not shown - a
   // a scale that is not a number is still a readable name, because the size law answers for it
   const l3 = createNameLayer({ doc: fakeDocument(), now: () => clock.t });
   l3.render({ points: [{ id: 'q', name: 'Q', x: 10, y: 20, scale: NaN }] });
-  assert.equal(l3.tagFor('q').node.style.fontSize, `${NAME_BASE_PX.toFixed(1)}px`);
+  assert.equal(l3.tagFor('q').node.style.fontSize, `${NAME_BASE_PX.toFixed(0)}px`);
 });
 
 // ── ACC1d-MARK IS RETIRED (ACC1g) ────────────────────────────────────────────────────────────────

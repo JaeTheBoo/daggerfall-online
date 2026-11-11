@@ -58,6 +58,11 @@ lost its seat waits for its player to take it back.
 arrows, mount, torch, seat and concealment, so a peer looks as they play. Names and badges are drawn over heads within
 `NAME_RANGE`.
 
+In a crowd a frame names the nearest `NAMES_SHOWN` (40) players in range. My party, my foe, a friend, a player with a
+PvP skull or bar and the player I look at are always named (`nearestNames`). A name shown the frame before holds its
+place against one a little nearer. A label's text size is in whole pixels (`src/ui/nameLayer.js`). A step of the size,
+and each label, costs the browser a layout (`test/net/namecap.test.js`).
+
 ### A room's memory and its foes
 
 Each world room has a host, chosen by the relay (`{t:'host'}`). The host:

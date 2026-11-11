@@ -236,6 +236,33 @@ export function nameViewportScale(h) {
   return h / NAME_REF_H;
 }
 
+/** The most names shown at once, by nearness. A crowd's every label is an element the browser styles and places a
+ *  frame, so past this many only the nearest are named - and my party, my friends, a player in a PvP fight and the
+ *  one I look at, however far (nearestNames). */
+export const NAMES_SHOWN = 40;
+/** A player within this many degrees of the crosshair is the one looked at. */
+export const NAME_LOOK_DEG = 4;
+/** A name shown the frame before counts as this much nearer, so two players at the edge do not trade their names
+ *  every frame. */
+export const NAME_KEEP_EDGE = 0.9;
+/**
+ * The points a frame names when there are more than `max`: the `max` nearest (by `depth`; one named the frame
+ * before, `was`, a little nearer), and with them every point that is always named - `near` (my party, my foe),
+ * `friend`, one wearing a `skull` or a `bar`, and the one nearest the crosshair inside NAME_LOOK_DEG. In the order
+ * they came. `max` or fewer are answered as they are.
+ * @param {any[]} points @param {number} [max] @param {Set<any>|null} [was]
+ */
+export function nearestNames(points, max = NAMES_SHOWN, was = null) {
+  if (points.length <= max) return points;
+  let look = -1, lookOff = NAME_LOOK_DEG;
+  for (let i = 0; i < points.length; i++) { const o = points[i].off; if (typeof o === 'number' && o < lookOff) { lookOff = o; look = i; } }
+  const keyOf = (i) => (points[i].depth ?? Infinity) * (was?.has(points[i].id) ? NAME_KEEP_EDGE : 1);
+  const order = points.map((_, i) => i).sort((a, b) => keyOf(a) - keyOf(b) || a - b);
+  const keep = new Uint8Array(points.length);
+  for (let n = 0; n < max; n++) keep[order[n]] = 1;
+  for (let i = 0; i < points.length; i++) { const p = points[i]; if (i === look || p.near || p.friend || p.skull || p.bar) keep[i] = 1; }
+  return points.filter((_, i) => keep[i] === 1);
+}
 /**
  * THE DOM FACE'S FONT SIZE, in CSS px: the point's own scale (depth and lens), the viewport term, held inside the
  * legible band, and the player's HUD scale on top of that.
@@ -1532,6 +1559,11 @@ export class RemotePlayers {
       for (const p of points) if (p.tint) (tints ??= new Map()).set(p.id, p.tint);
       if (tints) { const base = colorOf, tinted = tints; colorOf = (id) => tinted.get(id) ?? base?.(id) ?? null; }
     }
+    // a crowd: the nearest NAMES_SHOWN, and those always named (after the mask, which says who they are)
+    const named = (this._named ??= new Set());
+    points = nearestNames(points, NAMES_SHOWN, named);
+    named.clear();
+    for (const p of points) named.add(p.id);
     let anyHid = false;
     for (const p of points) if (p.hid) { anyHid = true; break; }
     if (anyHid) points = points.filter((p) => !p.hid || p.skull || p.bar);   // PVP-SEEN: a hidden player's tag is its skull and bar, or nothing
