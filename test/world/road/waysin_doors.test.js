@@ -237,7 +237,8 @@ test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game bui
         const loc = g.maps.getLocation(r, l), t = loc?.mapTableData;
         if (t?.locationType !== type || !loc.exterior?.exteriorData) continue;
         const p = longitudeLatitudeToMapPixel(t.longitude, t.latitude);
-        if (g.locationAt(p.x, p.y) !== loc) continue;
+        const at = g.locationAt(p.x, p.y);   // a fresh read each call: the same row, never the same object
+        if (at?.regionIndex !== r || at?.locationIndex !== l) continue;
         const { eligible, reached, under } = await check(loc, p.x, p.y);
         if (!eligible) continue;
         tried++;

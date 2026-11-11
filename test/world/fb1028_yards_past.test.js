@@ -49,13 +49,18 @@ test('FB1028 YARDS Y2 with ARENA2: past the Bay the yards on the ground and ring
       const yards = [...ys.yardSitesOn(g), ...ys.craftYardSitesOn(g)].map(siteStr);
       for (const y of want.split('|')) assert.ok(yards.includes(y), `city-state #${j}: ${y} (${yards.join(', ')})`);
     }
-    // today's ring off the yards' paths, as the host reads them, where it crosses their ground: 16 of the 407 templates,
-    // the four it crosses most (44 to 77 tiles); every one of those tiles in today's paths
+    // the ring the yards' copy paints (a town has no ring road of its own), as the host reads it: where today's ring
+    // crosses the yards' ground, 16 of the 407 templates, the four it crosses most (44 to 77 tiles), none of it; off
+    // that ground, all of it
     for (const j of [5, 22, 350, 373]) {
       const { t } = laid(j), ring = townRoadRing(t.townGround), paths = t.yardPaths ?? t.paths;
-      let on = 0, now = 0, kept = 0;
-      for (let i = 0; i < ring.length; i++) if (ring[i] && t.yardGround[i]) { on++; if (t.paths[i]) now++; if (paths[i]) kept++; }
-      assert.ok(on > 40 && now === on && kept === 0, `city-state #${j}: ${kept} of the ring's ${on} tiles on the yards' ground in their paths (${now} in today's)`);
+      let on = 0, kept = 0, off = 0, offKept = 0;
+      for (let i = 0; i < ring.length; i++) {
+        if (!ring[i]) continue;
+        if (t.yardGround[i]) { on++; if (paths[i]) kept++; } else { off++; if (paths[i]) offKept++; }
+      }
+      assert.ok(on > 40 && kept === 0, `city-state #${j}: ${kept} of the ring's ${on} tiles on the yards' ground in their paths`);
+      assert.ok(off > 0 && offKept === off, `city-state #${j}: ${offKept} of the ring's ${off} tiles off the yards' ground in their paths`);
     }
   } finally { setTownWallPaths(null); }
 });

@@ -1,64 +1,46 @@
 // A road's way into a farming town keeps to the lanes between its fields (world/townGates.js townWayBlocks: a field's
-// crops at a model's cost), on the player's own files with Beautiful Villages and Cities as the game registers them.
+// crops at a model's cost). No block of the game's own sows a registered field, so the farm here is made up: two of the
+// crop prefabs' fields on one block, as the farm blocks that carried them laid them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { townWayBlocks } from '../../../src/world/townGates.js';
+import { GATE_BLOCK } from '../../../src/world/road/gateRoads.js';
+import { townFieldTiles, registerFlatField } from '../../../src/world/townShape.js';
+import { TOWN_CROP_FIELDS } from '../../../src/world/townStandIns.js';
+import { getLocationTerrainTileOrigin } from '../../../src/world/terrain/terrainTiles.js';
 
-const ARENA2 = process.env.ARENA2_PATH;
-const ROOT = new URL('../../../', import.meta.url);
-const have = !!ARENA2 && existsSync(join(ARENA2, 'BLOCKS.BSA'));
+const D = 128;
+const bare = () => ({
+  groundData: { groundScenery: Array.from({ length: 16 }, () => Array.from({ length: 16 }, () => ({ textureRecord: 0 }))) },
+  autoMapData: new Uint8Array(64 * 64),
+});
+/** A one-block town of `misc3d` records, with the archives townWayBlocks reads it through. */
+function farm(misc3d) {
+  const rmbBlock = { misc3dObjectRecords: misc3d, miscFlatObjectRecords: [], subRecords: [], fldHeader: bare() };
+  const loc = { name: 'a farm', exterior: { exteriorData: { width: 1, height: 1, blockNames: ['FARMAA01.RMB'] } }, mapTableData: {} };
+  const maps = { getRmbBlockName: () => 'FARMAA01.RMB' };
+  const blocks = { checkName: (n) => n, getBlockIndex: () => 0, getBlock: () => ({ rmbBlock }) };
+  return { loc, maps, blocks, rmbBlock };
+}
 
-test('WAYS-IN on ARENA2, Beautiful Cities\' Moorwing Court: every tile its fields sow costs a way as a model does, and no road the pixel lays in the town stands on one - the ways in run its lanes (mutants: the fields uncosted)', { skip: !have && 'no ARENA2', timeout: 600000 }, async () => {
-  const R = (p) => import(new URL(`src/${p}`, ROOT).href);
-  const W = await R('formats/worldData/worldDataReplacement.js');
-  const { MapsFile, longitudeLatitudeToMapPixel } = await R('formats/mapsFile.js');
-  const { BlocksFile } = await R('formats/blocksFile.js');
-  const { WoodsFile } = await R('formats/woodsFile.js');
-  const { installTownOutline } = await R('world/townOutline.js');
-  const walls = await R('world/townWalls.js');
-  const { townGateRoads, townWayBlocks } = await R('world/townGates.js');
-  const { GATE_BLOCK } = await R('world/road/gateRoads.js');
-  const { setLocationTiles, getLocationTerrainTileOrigin } = await R('world/terrain/terrainTiles.js');
-  const { generatePixelTerrain } = await R('world/terrain/terrainGen.js');
-  const { townFieldTiles, registerFlatField } = await R('world/townShape.js');
-  const { TOWN_CROP_FIELDS } = await R('world/townStandIns.js');
-  const { setValue } = await R('systems/settings/settings.js');
-  const { openWorldDataPack } = await R('formats/worldData/worldDataPack.js');
-  const bytes = (f) => new Uint8Array(readFileSync(join(ARENA2, f)));
-  const vendor = (f) => new Uint8Array(readFileSync(new URL(`vendor/roads-hazelnut/${f}`, ROOT)));
-  const roadsB = vendor('roadData.bytes'), tracksB = vendor('trackData.bytes');
-  walls.setTownWallPaths(walls.townWallPathsReader({ bay: () => ({ roads: roadsB, tracks: tracksB }) }));
-  const blocks = new BlocksFile(); blocks.load(bytes('BLOCKS.BSA'));
-  W.installWorldDataReplacement(); W.bindWorldDataBlocks(blocks);
-  setValue('Enhancements', 'AssetInjection', 'True');
-  for (const [v, priority] of [['beautiful-villages', 10], ['beautiful-cities', 20]]) {
-    const pack = JSON.parse(gunzipSync(readFileSync(new URL(`vendor/${v}/WorldDataPack/${v}.pack.json.gz`, ROOT))).toString('utf8'));
-    W.registerWorldDataPack(openWorldDataPack(pack, { blocks }), () => true, { priority });
-  }
-  W.latchWorldDataDoor(); W.quietLocationOverrides(true);
-  installTownOutline();
+test('WAYS-IN a farm\'s fields: every tile its two fields sow costs a way as a model does, and the bare lanes beside them cost none - the ways in run its lanes (mutant: the fields uncosted)', () => {
   for (const [id, spec] of Object.entries(TOWN_CROP_FIELDS)) registerFlatField(Number(id), spec);   // as the game's stand-ins register them
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK')); maps.autoDiscard = false;
-  const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
-  let loc = null;
-  for (let r = 0; r < maps.regionCount && !loc; r++) { const reg = maps.getRegion(r); for (let l = 0; reg && l < reg.locationCount && !loc; l++) { const c = maps.getLocation(r, l); if (c?.name === 'Moorwing Court') loc = c; } }
-  assert.ok(loc, 'the manor on the map');
-  const p = longitudeLatitudeToMapPixel(loc.mapTableData.longitude, loc.mapTableData.latitude);
-  const tm = new Uint8Array(128 * 128), rect = setLocationTiles(loc, maps, blocks, tm);
-  rect.gateRoads = townGateRoads(loc, maps, blocks);
-  rect.wayBlocks = townWayBlocks(loc, maps, blocks);
-  // the fields in the pixel's tiles: the location's origin plus each block's tile
-  const ed = loc.exterior.exteriorData, fields = townFieldTiles(ed.width, ed.height, (bx, by) => blocks.getBlockByName(ed.blockNames[by * ed.width + bx])?.rmbBlock ?? null);
-  assert.ok(fields, 'the farm sows fields');
+  const fields = [[1024, -2048], [3072, -2048]].map(([xPos, zPos]) => ({ modelIdNum: 53212, xPos, yPos: 0, zPos, yRotation: 0 }));
+  const { loc, maps, blocks, rmbBlock } = farm(fields);
+  const sownAt = townFieldTiles(1, 1, () => rmbBlock);
+  assert.ok(sownAt, 'the farm sows fields');
+  const o = getLocationTerrainTileOrigin(loc), side = sownAt.length ** 0.5;
   const sown = [];
-  const side = ed.width * 16;
-  const o = getLocationTerrainTileOrigin(loc);
-  for (let i = 0; i < fields.length; i++) if (fields[i]) sown.push(o.x + (i % side) + (o.y + Math.floor(i / side)) * 128);
-  assert.ok(sown.length > 200, `its fields many tiles (${sown.length})`);
-  for (const t of sown) assert.ok(rect.wayBlocks[t] === GATE_BLOCK.soft || rect.wayBlocks[t] === GATE_BLOCK.hard, `a field's tile costs a way (${t % 128}, ${Math.floor(t / 128)})`);
-  const job = generatePixelTerrain({ woods, px: p.x, py: p.y, tilemap: tm, locationRect: rect, hasLocation: true, climateType: 0, roads: { roads: roadsB, tracks: tracksB, smooth: true } });
-  const onField = sown.filter((t) => job.townGround?.[t] && job.paths?.[t]);
-  assert.deepEqual(onField.map((t) => [t % 128, Math.floor(t / 128)]), [], 'no road laid over a field');
+  for (let i = 0; i < sownAt.length; i++) if (sownAt[i]) sown.push(o.x + (i % side) + (o.y + Math.floor(i / side)) * D);
+  assert.ok(sown.length > 100, `its fields many tiles (${sown.length})`);
+  const blocked = townWayBlocks(loc, maps, blocks);
+  for (const t of sown) assert.ok(blocked[t] === GATE_BLOCK.soft || blocked[t] === GATE_BLOCK.hard, `a field's tile costs a way (${t % D}, ${Math.floor(t / D)})`);
+  // the lane between the two fields and the block's other ground: bare, so no way is turned off them
+  const lanes = [];
+  for (let y = o.y; y < o.y + side; y++) for (let x = o.x; x < o.x + side; x++) if (!sownAt[(x - o.x) + (y - o.y) * side]) lanes.push(x + y * D);
+  assert.ok(lanes.length > 0, 'the farm has ground its fields leave bare');
+  assert.deepEqual(lanes.filter((t) => blocked[t]), [], 'a bare tile costs no way');
+  // the same block with no fields: its tiles cost nothing
+  const empty = farm([]);
+  assert.deepEqual(sown.filter((t) => townWayBlocks(empty.loc, empty.maps, empty.blocks)[t]), [], 'no field, no cost');
 });

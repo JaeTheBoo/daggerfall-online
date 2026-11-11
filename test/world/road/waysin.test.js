@@ -266,7 +266,8 @@ test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every ro
       const loc = g.maps.getLocation(r, l), t = loc?.mapTableData;
       if (!t || !loc.exterior?.exteriorData) continue;
       const p = longitudeLatitudeToMapPixel(t.longitude, t.latitude), key = `${p.x},${p.y}`;
-      if (seen.has(key) || g.locationAt(p.x, p.y) !== loc) continue;
+      const at = g.locationAt(p.x, p.y);   // a fresh read each call: the same row, never the same object
+      if (seen.has(key) || at?.regionIndex !== r || at?.locationIndex !== l) continue;
       seen.add(key);
       if (seen.size % 25) continue;
       const b = await g.ground(loc, p.x, p.y);
