@@ -27,9 +27,9 @@
 // THE SLOT IS EMPTIED BEFORE THE OCCUPANT IS TOLD (bible Home, Process): the node is taken out of `node` before it is
 // faded or removed, so a hold begun while the last one fades builds a fresh screen rather than reviving a dying one.
 //
-// EVERY ALLOCATION HAS AN OWNER: the shot's object URL and the vista are let go in `teardown`, the one path that ends
-// the screen's life. The vista draws in its own worker; without WebGL2 its ground is drawn ONCE per size and kept
-// (AUDIT LOAD1 1) - a ground redrawn on this thread slows the very load it covers.
+// EVERY ALLOCATION HAS AN OWNER: the shot's object URL is let go in `teardown`, the one path that ends a screen's life.
+// The vista is the session's, paused between loads and let go by `removeLoadingScreen`. It draws in its own worker and
+// never on this thread; without a worker its ground is drawn ONCE per size and kept - a load is no time for more.
 //
 // ASIDE, NEVER OVER (AUDIT LOAD1 2): a window the player must act on - the chargen at a new game's boot, a pause, a
 // level-up box - and a full-screen film own the screen while they stand; the loading screen hides under them, its
@@ -197,7 +197,7 @@ function paintAside() {
   if (node) {
     const hidden = hiddenNow() || !!node._keepHidden;
     node.classList.toggle('aside', hidden);
-    node._vista?.pause(hidden || node.classList.contains('shot')); // nothing drawn that nobody sees
+    node._vista?.pause(hidden || !node._skyShown); // nothing drawn that nobody sees
   }
   paintHudVeil();
 }
@@ -320,7 +320,7 @@ function leave() {
 
 function teardown(root) {
   root._stop?.();
-  root._vista?.dispose();
+  if (root._vista?.el.parentNode === root) root._vista.pause(true); // a screen built since has taken it: its own now
   root._vista = null;
   root.remove();
 }
@@ -344,6 +344,8 @@ export function removeLoadingScreen() {
   place = '';
   line = '';
   if (gone) teardown(gone);
+  keptVista?.dispose();
+  keptVista = null;
   paintHudVeil();
   document?.getElementById?.(LOADING_ID)?.remove();
 }
@@ -363,6 +365,8 @@ function paint() {
 }
 
 let groundKept = null; // { w, h, canvas } - the last size drawn
+/** The screen's vista, kept for the session as the ground is: a load is no time to start a worker and a context. */
+let keptVista = null;
 let groundDraws = 0;
 /** How many times the sky has been drawn this session - the tests' window on the once-per-size law. */
 export const loadingGroundDraws = () => groundDraws;
@@ -394,11 +398,12 @@ function build() {
   if (still) root.classList.add('still');
   if (hiddenNow()) root.classList.add('aside');
 
-  // THE GROUND: the menu's own backdrop, the screen's floor whatever stands on it. Without WebGL2 it is the pixel
-  // ground, drawn once per window size and kept, its drift the menu's own CSS on the compositor.
-  const vista = createVista({ ground: 'still', groundFor });
+  // THE GROUND: the menu's own backdrop, the screen's floor whatever stands on it. One for the session, moved from screen
+  // to screen; it wakes only once the screen knows no shot covers it (`_skyShown`).
+  const vista = (keptVista ??= createVista({ ground: 'still', groundFor, pageThread: false }));
   root._vista = vista;
-  if (hiddenNow()) vista.pause(true);
+  vista.pause(true);
+  vista.resize();
   const shot = el('img', 'ld-shot');
   shot.alt = '';
   shot.decoding = 'async';
@@ -428,23 +433,28 @@ function build() {
   paintHudVeil();
 
   // THE PICTURE: asked once per screen, and only on the row's Your screenshots. It arrives when the gallery answers;
-  // the ground stands until then, and for good if the gallery holds nothing in the turn.
+  // the sky wakes when it holds nothing in the turn, or the picture will not show - never under a shot that covers it.
+  const showSky = () => {
+    if (node !== root) return;
+    root._skyShown = true;
+    paintAside();
+  };
   if (loadingMode() === 'shots') {
     loadingShot()
       .then((s) => {
-        if (node !== root || !s?.blob) return; // the screen went, or nothing in the turn
+        if (node !== root) return; // the screen went
+        if (!s?.blob) return showSky(); // nothing in the turn
         shotUrl = URL.createObjectURL(s.blob);
         shot.onload = () => {
-          if (node !== root) return;
-          root.classList.add('shot');
-          setTimeout(() => node === root && paintAside(), 700); // once the shot covers it whole, the vista rests
+          if (node === root) root.classList.add('shot');
         };
+        shot.onerror = showSky;
         shot.src = shotUrl;
         const cap = shotCaption(s);
         if (cap) corner.replaceChildren(el('span', 'ld-cap', cap));
       })
-      .catch(() => {});
-  }
+      .catch(showSky);
+  } else showSky();
   return root;
 }
 

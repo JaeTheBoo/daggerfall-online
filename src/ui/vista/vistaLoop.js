@@ -12,7 +12,8 @@ export const FRAME_MS = 1000 / VISTA_FPS - 2;
 const unit = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
 /**
- * @param {{ size: (w: number, h: number) => void, frame: (ms: number, par: number[]) => boolean, readonly failed: string|null, dispose: () => void }} r
+ * @param {{ size: (w: number, h: number) => void, frame: (ms: number, par: number[]) => boolean, readonly failed: string|null,
+ *   readonly lost?: boolean, onRestored?: (() => void)|null, dispose: () => void }} r
  * @param {{ still?: boolean, at?: number|null, raf?: ((f: (t: number) => void) => unknown)|null, now?: () => number,
  *   clock?: () => number, onReady?: () => void, onFail?: (why: string) => void }} [opts]
  */
@@ -36,9 +37,14 @@ export function createVistaLoop(r, opts = {}) {
     frames = 0;
 
   const kick = () => {
-    if (pending || dead || !running || (still && !want)) return;
+    if (pending || dead || !running || r.lost || (still && !want)) return;
     pending = true;
     raf(tick);
+  };
+  // a lost context asks for nothing; back, it is a blank canvas - the next frame is owed even to a still vista
+  r.onRestored = () => {
+    want = true;
+    kick();
   };
   function tick(t) {
     pending = false;

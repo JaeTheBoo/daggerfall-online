@@ -1603,7 +1603,7 @@ let nameOk = null;   // the name stage's own handle on the bar's button
 
 function paintInto() {
   host.innerHTML = '';
-  // PX13: the menu's backdrop behind the walk. A repaint moves the same vista into the new tree, so a press on a
+  // The menu's backdrop behind the walk. A repaint moves the same vista into the new tree, so a press on a
   // stepper never costs a new worker or a new context.
   vista ??= createVista();
   host.append(vista.el, el('div', 'px-vignette'));
@@ -1875,7 +1875,7 @@ export function mountEnhancedChargen(hostEl, {
       // EVERY LISTENER HAS AN OWNER. A window-level keydown outlives
       // the DOM it was mounted for, so a wizard torn down without this
       // keeps eating keys for the whole session. The backdrop has the
-      // same owner for the same reason (PX13): its worker and its context.
+      // same owner for the same reason: its worker and its context.
       vista?.dispose(); vista = null;
       if (keyHandler) globalThis.removeEventListener('keydown', keyHandler, { capture: true });
       if (lockHandler) document.removeEventListener('pointerlockchange', lockHandler);

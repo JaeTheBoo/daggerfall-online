@@ -98,15 +98,22 @@ export function createVistaRenderer(canvas) {
   const onRestored = () => {
     lost = false;
     res = build();
+    api.onRestored?.();
   };
   canvas.addEventListener?.('webglcontextlost', onLost);
   canvas.addEventListener?.('webglcontextrestored', onRestored);
   res = build();
 
-  return {
+  const api = {
     gl,
+    /** Told when a lost context comes back, so a loop resting on its last frame asks for another. */
+    onRestored: /** @type {(() => void) | null} */ (null),
     get failed() {
       return failed;
+    },
+    /** The context is gone until the browser gives it back: no frame can be drawn. */
+    get lost() {
+      return lost;
     },
     /** The art grid's size in pixels. */
     size(w, h) {
@@ -160,4 +167,5 @@ export function createVistaRenderer(canvas) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
+  return api;
 }

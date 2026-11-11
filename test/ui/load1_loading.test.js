@@ -363,6 +363,37 @@ test('LOAD1 the screen stands on a shot from the turn, with its caption; with no
   } finally { removeLoadingScreen(); setGalleryBackend(null); }
 });
 
+test('LOAD1 the sky is the session\'s: one vista serves every screen until the reset, and it wakes only when no shot covers the screen - an empty turn or a picture that will not load (mutants: a vista made per screen; the sky woken under a shot)', async () => {
+  setGalleryBackend(memoryGalleryBackend());
+  try {
+    removeLoadingScreen();
+    let h = beginLoading({ delay: 0 });
+    await flush();
+    const first = screen().querySelector('.px-vista');
+    assert.ok(first, 'the screen stands on the vista');
+    assert.equal(screen()._skyShown, true, 'an empty turn: the sky wakes');
+    h.end();
+    await new Promise((r) => setTimeout(r, MIN_SHOWN_MS + LOADING_FADE_MS + 40));
+    assert.equal(screen(), null, 'the screen went');
+    h = beginLoading({ delay: 0 });
+    await flush();
+    assert.equal(screen().querySelector('.px-vista'), first, 'the next screen stands on the same one - no new worker for a load');
+    h.end();
+    removeLoadingScreen();
+    h = beginLoading({ delay: 0 });
+    assert.notEqual(screen().querySelector('.px-vista'), first, 'the reset let it go');
+    h.end();
+    removeLoadingScreen();
+    await keepShot(new Blob(['png']), { place: 'Privateer’s Hold', at: new Date(2026, 9, 4, 9).getTime(), encode: enc });
+    h = beginLoading({ delay: 0 });
+    await flush();
+    assert.notEqual(screen()._skyShown, true, 'a shot in the turn: the sky never wakes under it');
+    screen().querySelector('.ld-shot').onerror();
+    assert.equal(screen()._skyShown, true, 'a picture that will not load: the sky after all');
+    h.end();
+  } finally { removeLoadingScreen(); setGalleryBackend(null); }
+});
+
 test('LOAD1 the hosts: the boot raises the screen at once and its title steps are its line, ended at status(null); the world frame asks AUDIT 68 S22\'s one question and a door\'s build; a claimed loop lets go; a film takes the screen aside (mutants: the frame sync gone; the boot hold never ended; the claimed loop keeps the screen)', () => {
   const w = hostText('src/scenes/world.js');
   const boot = w.slice(w.indexOf('export async function bootWorld('));

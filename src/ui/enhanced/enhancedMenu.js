@@ -495,7 +495,6 @@ let cloudBusy = null;    // the slot being pushed or removed, as slotKeyOf write
 let cloudWhy = null;     // { slot, key, error, act } - the last refusal WORD, under the slot it was about, and the ACT it refused (the pre-merge audit 0927b B1) - a restore's under its one local copy
 let cloudArm = null;     // the slot whose Delete is armed - a destructive act asks twice (AUDIT-312 F1); FIELD 2026-09-27: or `restore|key` / `push|key`, a newer backup's two acts - by the LOCAL key, since each replaces one local copy (0927b B5)
 let lockHandler = null;
-let resizeHandler = null;   // PX1: the home's re-layout on resize
 let textKeyCapture = null;   // DISC28-A: a mod TextKey row waiting for its key (HT1) - the back stack stands down; cleared by the capture and by unmount
 let vista = null;           // the backdrop: made on first need, paused by every rebuild, disposed by unmount
 let questTimer = null;      // QT-LIVE1: the journal's once-a-second timer redraw - the same two owners
@@ -6616,11 +6615,6 @@ export function mountEnhancedMenu(host, {
   // are the box's, and a press armed before the box came up never answers on a release after it
   unlistenKeys?.();   // a mount over a mount lays one listener, as the window's own addEventListener of one function did
   unlistenKeys = listenWindowKeys(owner, onKey, { types: ['keydown', 'keyup'], onCovered: () => { backArmed = null; } });
-  // PX1: the pixel ground is drawn for the viewport it mounted on; a
-  // rotate or a resize while the home is up redraws it, or the sky
-  // stretches - the prototype's own phone-shot lesson.
-  resizeHandler = () => { if (mode === 'boot' && section === 'home') render(); };
-  globalThis.addEventListener('resize', resizeHandler);
   lockHandler = releaseLock;
   releaseLock();
   if (typeof document !== 'undefined') document.addEventListener('pointerlockchange', lockHandler);
@@ -6643,7 +6637,6 @@ export function mountEnhancedMenu(host, {
       // again.
       unlistenKeys?.();   // the press and the release both (AUDIT DISC28 UI-2)
       if (lockHandler && typeof document !== 'undefined') document.removeEventListener('pointerlockchange', lockHandler);
-      if (resizeHandler) globalThis.removeEventListener('resize', resizeHandler);
       vista?.dispose(); vista = null;   // its worker and its context with it
       if (textKeyCapture) { globalThis.removeEventListener('keydown', textKeyCapture, true); textKeyCapture = null; }   // DISC28-A
       if (questTimer) { clearInterval(questTimer); questTimer = null; }
@@ -6666,7 +6659,6 @@ export function mountEnhancedMenu(host, {
       unlistenKeys = null;
       windowOwner = null;
       lockHandler = null;
-      resizeHandler = null;
       host.innerHTML = '';
       app = null;
       onAction = () => {};

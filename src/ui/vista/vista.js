@@ -10,6 +10,7 @@ import { createVistaRenderer } from './vistaGl.js';
 import { createVistaLoop } from './vistaLoop.js';
 import { vistaGrid } from './vistaLayout.js';
 import { drawPixelGround } from '../pixelGround.js';
+import { VISTA_DEV } from './vistaDev.js';
 
 export const VISTA_STYLE_ID = 'vista-style';
 /** The vista's own rules: standalone, so the website, which has no skin sheet, wears it the same. */
@@ -24,15 +25,18 @@ export const VISTA_CSS = `.px-vista { position: absolute; inset: 0; overflow: hi
 
 /** What draws, by the page's `?vista=`: 'worker', 'main', 'ground' or 'off' to force one; otherwise the best there is. */
 export const VISTA_MODES = Object.freeze(['worker', 'main', 'ground', 'off']);
+/** The dev server's own doors (`?vistaat`, the probes' handle) - never a shipped page's, as the intro's `?introat`. */
+export { VISTA_DEV };
 
 const prefersStill = () =>
   typeof globalThis.matchMedia === 'function' && !!globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function asked(search) {
+/** What the page's URL asks of the vista: a forced `mode`, and on the dev server alone a frozen instant `at` (ms). */
+export function vistaAsk(search, dev = VISTA_DEV) {
   try {
     const q = new URLSearchParams(search ?? globalThis.location?.search ?? '');
     const mode = q.get('vista');
-    const at = q.has('vistaat') ? Number(q.get('vistaat')) * 1000 : null;
+    const at = dev && q.has('vistaat') ? Number(q.get('vistaat')) * 1000 : null;
     return { mode: VISTA_MODES.includes(mode ?? '') ? mode : null, at: Number.isFinite(at) ? at : null };
   } catch {
     return { mode: null, at: null };
@@ -54,16 +58,18 @@ const canTransfer = () =>
   typeof globalThis.HTMLCanvasElement?.prototype?.transferControlToOffscreen === 'function';
 
 /**
- * A vista for its caller to place: it sizes itself to where it stands, follows a mouse's aim, rests while paused or
- * hidden, and lets its worker, context and listeners go in `dispose`. `ground` is what stands in without WebGL2 (the
- * pixel ground moving, still, or nothing); `groundFor`, the caller's own kept still; `onReady`, told at the first frame.
+ * A vista for its caller to place: it sizes itself to where it stands, follows a mouse's aim, rests while paused,
+ * hidden or styled away, and lets its worker, context and listeners go in `dispose`. `ground` stands in without WebGL2
+ * (moving, still or none); `groundFor` is the caller's own kept still; `pageThread: false` never draws on the page's
+ * thread, the ground standing in where no worker can; `onReady` is told at the first frame.
  * @param {{ doc?: Document, still?: boolean, ground?: 'moving'|'still'|'none', groundFor?: ((w: number, h: number) => HTMLCanvasElement)|null,
- *   search?: string, onReady?: () => void }} [opts]
+ *   pageThread?: boolean, search?: string, dev?: boolean, onReady?: () => void }} [opts]
  */
 export function createVista(opts = {}) {
   const doc = opts.doc ?? globalThis.document;
   const still = opts.still ?? prefersStill();
-  const want = asked(opts.search);
+  const want = vistaAsk(opts.search, opts.dev ?? VISTA_DEV);
+  const pageThread = opts.pageThread ?? true;
   injectVistaStyle(doc);
   const el = doc.createElement('div');
   el.className = 'px-ground px-vista';
@@ -80,7 +86,9 @@ export function createVista(opts = {}) {
   let aimed = null;
   let aimPending = false;
   let told = false;
+  let groundAt = ''; // the size the ground was last drawn for
   const counted = []; // the probes' asks for the frame count, answered by the worker
+  const answerCounts = (n) => counted.splice(0).forEach((f) => f(n));
   const shown = (c) => {
     c.classList.add('on');
     if (told || disposed) return;
@@ -115,6 +123,7 @@ export function createVista(opts = {}) {
     stopGround();
     mode = 'ground';
     const [w, h] = view();
+    groundAt = `${w}x${h}`;
     let c;
     if (opts.groundFor) {
       canvas?.remove();
@@ -137,12 +146,13 @@ export function createVista(opts = {}) {
     groundTimer = null;
   }
   function fallBack() {
+    answerCounts(0);
     worker?.terminate();
     worker = null;
     loop?.dispose();
     loop = null;
     if (disposed) return;
-    if (mode === 'worker' && want.mode !== 'worker' && startMain()) return;
+    if (mode === 'worker' && want.mode !== 'worker' && pageThread && startMain()) return;
     if ((opts.ground ?? 'moving') === 'none' || want.mode === 'off') {
       canvas?.remove();
       canvas = null;
@@ -203,12 +213,16 @@ export function createVista(opts = {}) {
   function resize() {
     if (disposed || mode === 'none') return;
     if (mode === 'ground') {
-      if (!opts.groundFor && !groundTimer) drawPixelGround(canvas, ...view(), 0, { keep: false });
-      else if (opts.groundFor) drawGround();
+      const [w, h] = view();
+      if (groundTimer || `${w}x${h}` === groundAt) return; // the moving ground reads the size every tick
+      groundAt = `${w}x${h}`;
+      if (opts.groundFor) drawGround();
+      else drawPixelGround(canvas, w, h, 0, { keep: false });
       return;
     }
     const [w, h] = view();
     if (!el.isConnected || !w || !h) return;
+    setRun(); // placed or restyled: a theme may have put it away, or brought it back
     const g = vistaGrid(w, h, globalThis.devicePixelRatio);
     place(canvas, g);
     if (grid && g.w === grid.w && g.h === grid.h) return;
@@ -216,18 +230,22 @@ export function createVista(opts = {}) {
     if (worker) worker.postMessage({ t: 'size', w: g.w, h: g.h });
     else loop?.size(g.w, g.h);
   }
-  const setRun = () => {
+  let running = null; // the last word sent, so a resize storm sends none twice
+  function setRun() {
     const on = awake();
+    if (on === running) return;
+    running = on;
     if (worker) worker.postMessage({ t: 'run', on });
     else loop?.run(on);
-  };
+  }
+  const nextFrame = (f) => (globalThis.requestAnimationFrame ?? ((g) => setTimeout(g, 16)))(f);
   const onVisibility = () => setRun();
   const onMove = (e) => {
     if (e.pointerType === 'touch' || still) return;
     aimed = [(e.clientX / (globalThis.innerWidth || 1)) * 2 - 1, (e.clientY / (globalThis.innerHeight || 1)) * 2 - 1];
     if (aimPending) return;
     aimPending = true;
-    (globalThis.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(() => {
+    nextFrame(() => {
       aimPending = false;
       if (!aimed || disposed) return;
       if (worker) worker.postMessage({ t: 'par', x: aimed[0], y: aimed[1] });
@@ -239,9 +257,11 @@ export function createVista(opts = {}) {
   else if (want.mode === 'ground') drawGround();
   else if ((want.mode === 'worker' || !want.mode) && canTransfer() && startWorker()) {
     /* drawing in its worker */
-  } else if (want.mode !== 'worker' && startMain()) {
+  } else if (want.mode !== 'worker' && pageThread && startMain()) {
     /* drawing on the page's thread */
   } else fallBack();
+  // every caller places it in the task that made it: one frame on, its styles can be read (a theme may hide it)
+  nextFrame(() => !disposed && setRun());
 
   doc.addEventListener?.('visibilitychange', onVisibility);
   globalThis.addEventListener?.('pointermove', onMove, { passive: true });
@@ -263,7 +283,7 @@ export function createVista(opts = {}) {
       if (!paused) {
         resize();
         // placed in the same task it is woken in: its styles are read once it stands in the page
-        (globalThis.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(() => !disposed && !paused && setRun());
+        nextFrame(() => !disposed && !paused && setRun());
       }
     },
     resize,
@@ -285,6 +305,7 @@ export function createVista(opts = {}) {
       else globalThis.removeEventListener?.('resize', resize);
       watch = null;
       stopGround();
+      answerCounts(0);
       worker?.terminate();
       worker = null;
       loop?.dispose();

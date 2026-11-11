@@ -4,7 +4,8 @@
 //   3. the ground mode stands in, and ?vista=off leaves the CSS night alone;
 //   4. the front door's section stands on the vista, one element however many rebuilds;
 //   5. desktop, phone upright and an ultrawide each get a picture, kept under PROBE_SHOTS for a person to look at;
-//   6. in its worker it keeps drawing while the page's thread is held, as a load holds it; on the page's thread it stops.
+//   6. in its worker it keeps drawing while the page's thread is held, as a load holds it; on the page's thread it stops;
+//   7. a theme that puts the backdrop away stops its frames, and bringing it back starts them.
 // Boots vite itself:
 //     node tools/vistaProbe.mjs            (CHROMIUM=/path/to/chrome for a browser of the machine's own)
 import { createServer } from 'vite';
@@ -46,9 +47,14 @@ try {
     const drawn = await page.evaluate(() => document.querySelector('.px-vista canvas')?.className ?? '');
     check(`the website goes live in the ${mode} thread`, up && /\bon\b/.test(drawn), drawn);
     check(`no page error (${mode})`, errors.length === 0, errors.join(' | '));
-    await page.waitForTimeout(900); // the stars' 700 ms fade
-    const stars = await page.evaluate(() => getComputedStyle(document.querySelector('.night'), '::after').opacity);
-    check(`the CSS stars step aside (${mode})`, stars === '0', stars);
+    // the stars' fade, on a thread a software GPU may keep busy: waited for, not timed
+    const faded = await page
+      .waitForFunction(() => getComputedStyle(document.querySelector('.night'), '::after').opacity === '0', null, {
+        timeout: 15000,
+      })
+      .then(() => true, () => false);
+    check(`the CSS stars step aside (${mode})`, faded);
+    await page.waitForTimeout(300);
     pics[mode] = await page.screenshot({ path: `${shots}/vista-site-${mode}.png` });
     await ctx.close();
   }
@@ -73,6 +79,32 @@ try {
     const ok = mode === 'worker' ? held > 0 && held >= free * 0.7 : held <= 2;
     const what = mode === 'worker' ? 'the worker keeps drawing' : 'the page thread waits, as it must';
     check(`a 3 s held thread: ${what}`, ok, `${free} frames free, ${held} held`);
+    await ctx.close();
+  }
+
+  // 7: a theme that puts the backdrop away stops its frames; brought back, they run again
+  {
+    const { page, ctx } = await open('/?vista=worker');
+    await live(page);
+    const counts = await page.evaluate(async () => {
+      const v = globalThis.__vista;
+      const nap = (ms) => new Promise((f) => setTimeout(f, ms));
+      const away = document.createElement('style');
+      away.textContent = '.px-ground { opacity: 0 !important; }';
+      document.head.append(away);
+      v.resize(); // what a theme's repaint or a resize asks; the vista reads its own styles there
+      await nap(400);
+      const a = await v.frames();
+      await nap(2000);
+      const hidden = (await v.frames()) - a;
+      away.remove();
+      v.resize();
+      await nap(400);
+      const b = await v.frames();
+      await nap(2000);
+      return { hidden, back: (await v.frames()) - b };
+    });
+    check('styled away, it draws nothing; back, it draws again', counts.hidden === 0 && counts.back > 0, JSON.stringify(counts));
     await ctx.close();
   }
 

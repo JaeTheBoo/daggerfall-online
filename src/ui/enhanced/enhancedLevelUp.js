@@ -156,7 +156,7 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
   root.setAttribute('aria-label', t('levelup.aria', 'Level up'));
 
   // ── THE SKY ──────────────────────────────────────────────────
-  // The vista sizes itself to where it stands (GROWTH3: the stage's box, in the tab) and keeps reduced motion's still.
+  // The vista sizes itself to where it stands (the stage's box, in the Growth tab) and keeps reduced motion's still.
   const vista = createVista();
   root.append(vista.el, el('div', 'px-vignette'));
 

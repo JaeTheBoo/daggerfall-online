@@ -247,6 +247,14 @@ vec3 dmix(vec3 a, vec3 b, float t, vec2 P) {
 // A stepped level: 0, 1/3, 2/3 or 1, never in between, as a sprite fades.
 float steps4(float v) { return floor(clamp(v, 0.0, 0.999) * 4.0) / 3.0; }
 
+// The clock wraps every hour. Every oscillator turns a whole number of times an hour and every scroll crosses a whole
+// number of noise tiles, so the wrap lands on the phase it left and nothing on screen jumps.
+const float TAU = 6.28318530718;
+const float TURN_HOUR = TAU / 3600.0;
+const float TILE_HOUR = 256.0 / 3600.0;
+float turns(float t, float rate) { return mod(t * (floor(rate / TURN_HOUR + 0.5) * TURN_HOUR), TAU); }
+float slide(float t, float rate) { return mod(t * (floor(rate / TILE_HOUR + 0.5) * TILE_HOUR), 256.0); }
+
 // ── the sky ──────────────────────────────────────────────────────
 float skyV(vec2 P) { return (P.y - uHz) / uRes.y; }
 
@@ -296,7 +304,7 @@ vec3 stars(vec2 P, float band) {
   if (h < dens) {
     float h2 = rnd(ip, 2), h3 = rnd(ip, 3);
     float b = h2 < 0.72 ? 0.2 : (h2 < 0.94 ? 0.42 : 0.72);
-    float tw = steps4(0.5 + 0.5 * sin(uTime * (0.6 + h3 * 2.2) + h3 * 40.0));
+    float tw = steps4(0.5 + 0.5 * sin(turns(uTime, 0.6 + h3 * 2.2) + h3 * 40.0));
     b *= (h2 < 0.72) ? 1.0 : (0.55 + 0.45 * tw);
     vec3 tint = h3 < 0.18 ? vec3(0.76, 0.84, 1.0) : (h3 < 0.3 ? vec3(1.0, 0.82, 0.66) : vec3(0.95, 0.94, 0.9));
     c += tint * b;
@@ -308,7 +316,7 @@ vec3 stars(vec2 P, float band) {
     vec2 s = cell * 26.0 + vec2(4.0 + floor(rnd(ic, 8) * 18.0), 4.0 + floor(rnd(ic, 9) * 18.0));
     vec2 d = abs(P - s);
     float m = d.x + d.y;
-    float pulse = steps4(0.5 + 0.5 * sin(uTime * (0.45 + rnd(ic, 10) * 0.6) + rnd(ic, 11) * 30.0));
+    float pulse = steps4(0.5 + 0.5 * sin(turns(uTime, 0.45 + rnd(ic, 10) * 0.6) + rnd(ic, 11) * 30.0));
     float big = rnd(ic, 12);
     vec3 tint = big < 0.25 ? vec3(0.8, 0.88, 1.0) : vec3(1.0, 0.95, 0.85);
     if (m == 0.0) c = max(c, tint * (0.78 + 0.22 * pulse));
@@ -427,7 +435,7 @@ bool batPixel(ivec2 q, int frame) {
   return frame == 0 ? (ax == 2 && q.y == 1) : (ax == 2 && q.y == -1);
 }
 bool bats(vec2 P) {
-  float period = 41.0;
+  float period = 40.0;
   float slot = floor(uTime / period);
   float ts = uTime - slot * period;
   ivec2 is = ivec2(int(slot), 9);
@@ -549,7 +557,7 @@ float windowLight(ivec2 id) {
   float h = rnd(id, 70);
   float epoch = floor((uTime + h * 500.0) / (50.0 + h * 40.0));
   if (rnd(id + ivec2(int(epoch), 0), 71) > 0.68) return 0.0;
-  float flick = steps4(0.75 + 0.25 * sin(uTime * (2.0 + h * 5.0) + h * 20.0) + (tex1(vec2(uTime * 3.0, h * 200.0)) - 0.5) * 0.3);
+  float flick = steps4(0.75 + 0.25 * sin(turns(uTime, 2.0 + h * 5.0) + h * 20.0) + (tex1(vec2(slide(uTime, 3.0), h * 200.0)) - 0.5) * 0.3);
   return 0.72 + 0.28 * flick;
 }
 
@@ -563,7 +571,7 @@ bool castle(ivec2 q, out vec4 o) {
   // the banner, flying east from the spire
   if (x >= 1 && x <= 9 && y >= 56 && y <= 64) {
     float fx = float(x);
-    int wave = int(floor(sin(fx * 0.85 - tq * 7.0) * 1.2 * fx / 9.0 + 0.5));
+    int wave = int(floor(sin(fx * 0.85 - turns(tq, 7.0)) * 1.2 * fx / 9.0 + 0.5));
     int yy = y - wave;
     int rows = x <= 4 ? 3 : (x <= 7 ? 2 : 1);
     if (yy <= 61 && yy > 61 - rows) {
@@ -592,7 +600,7 @@ bool castle(ivec2 q, out vec4 o) {
   if (ax <= 7 && y < 37) {
     // the gate: an arch of light from the hall, a portcullis across it, a torch either side
     if (ax <= 2 && y < 6 && !(ax == 2 && y == 5)) {
-      float flick = 0.85 + 0.15 * steps4(0.5 + 0.5 * sin(uTime * 9.0 + tex1(vec2(uTime * 4.0, 3.0)) * 6.0));
+      float flick = 0.85 + 0.15 * steps4(0.5 + 0.5 * sin(turns(uTime, 9.0) + tex1(vec2(slide(uTime, 4.0), 3.0)) * 6.0));
       vec3 g = mix(K_EMBER, K_LAMP_LO, flick);
       if ((x + 2) % 2 == 0 && y > 0) g *= 0.5;
       if (y == 5 || ax == 2) g = mix(g, K_LAMP, 0.4);
@@ -601,7 +609,7 @@ bool castle(ivec2 q, out vec4 o) {
     }
     if (ax == 4 && y >= 4 && y <= 6) {
       if (y == 4) { o = vec4(C(10.0, 9.0, 8.0), 0.0); return true; }
-      float f = steps4(0.5 + 0.5 * sin(uTime * 13.0 + float(x) * 3.0) + (tex1(vec2(uTime * 6.0, float(x) * 9.0 + 50.0)) - 0.5));
+      float f = steps4(0.5 + 0.5 * sin(turns(uTime, 13.0) + float(x) * 3.0) + (tex1(vec2(slide(uTime, 6.0), float(x) * 9.0 + 50.0)) - 0.5));
       if (y == 6 && f < 0.4) { o = vec4(K_STONE_M, 0.0); return true; }
       o = vec4(mix(K_LAMP_LO, K_LAMP_HI, y == 5 ? f : f * 0.5), 1.0);
       return true;
@@ -703,7 +711,7 @@ bool dock(vec2 P, out vec4 o) {
   if (y == 0.0 && (int(-dx) % 5 == 1)) { o = vec4(C(26.0, 19.0, 15.0), 0.0); return true; }
   if (dx == -15.0 && y >= 2.0 && y <= 5.0) { o = vec4(C(30.0, 22.0, 16.0), 0.0); return true; }
   if (dx == -15.0 && y == 6.0) {
-    float f = steps4(0.7 + 0.3 * sin(uTime * 4.0 + tex1(vec2(uTime * 2.0, 90.0)) * 4.0));
+    float f = steps4(0.7 + 0.3 * sin(turns(uTime, 4.0) + tex1(vec2(slide(uTime, 2.0), 90.0)) * 4.0));
     o = vec4(mix(K_LAMP_LO, K_LAMP_HI, f), 1.0);
     return true;
   }
@@ -755,7 +763,7 @@ float smoke(vec2 P, out float side) {
   float h = P.y - uIsle.z - 50.0;
   side = 0.0;
   if (h < 0.0 || h > 70.0) return 0.0;
-  float cx = -4.5 + h * 0.55 + sin(h * 0.11 - uTime * 0.7) * 2.2;
+  float cx = -4.5 + h * 0.55 + sin(h * 0.11 - turns(uTime, 0.7)) * 2.2;
   float w = 1.2 + h * 0.2;
   float d = (dx - cx) / w;
   if (abs(d) > 1.8) return 0.0;
@@ -779,7 +787,7 @@ bool lighthouse(ivec2 q, out vec4 o) {
   int x = q.x, y = q.y, ax = abs(x);
   o = vec4(0.0);
   if (y < 0 || y > 40 || ax > 4) return false;
-  float pulse = 0.85 + 0.15 * steps4(0.5 + 0.5 * sin(uTime * 2.4));
+  float pulse = 0.85 + 0.15 * steps4(0.5 + 0.5 * sin(turns(uTime, 2.4)));
   if (y == 40 && x == 0) { o = vec4(K_STONE_L, 0.0); return true; }
   if (y >= 36) {
     int hw = 3 - (y - 36);
@@ -825,7 +833,7 @@ bool headland(vec2 P, out vec4 o) {
 // The lighthouse's beam: a wedge of light turning on the tower, foreshortened as it swings, a flash when it faces us.
 vec3 beam(vec2 P, float fogDensity) {
   vec2 L = vec2(uHead.x, uHead.z + 34.0);
-  float th = uTime * 6.2831853 / 18.0;
+  float th = turns(uTime, TAU / 18.0);
   float s = sin(th), cz = cos(th);
   vec2 d = P + 0.5 - L;
   vec3 c = vec3(0.0);
@@ -848,7 +856,7 @@ vec3 beam(vec2 P, float fogDensity) {
 bool ship(vec2 P, out vec4 o) {
   o = vec4(0.0);
   float sx = floor(mix(-30.0, uRes.x + 30.0, uShip));
-  float bob = steps4(0.5 + 0.5 * sin(uTime * 1.3)) > 0.5 ? 1.0 : 0.0;
+  float bob = steps4(0.5 + 0.5 * sin(turns(uTime, 1.3))) > 0.5 ? 1.0 : 0.0;
   ivec2 q = ivec2(P - vec2(sx, uShipRow + bob));
   int x = q.x, y = q.y;
   if (y < 0 || y > 16 || x < -9 || x > 10) return false;
@@ -860,7 +868,7 @@ bool ship(vec2 P, out vec4 o) {
   if (y == 4 && x >= -8 && x <= -6) { o = vec4(C(30.0, 22.0, 16.0), 0.0); return true; }
   // the stern lantern
   if (x == -8 && y == 5) {
-    float f = steps4(0.6 + 0.4 * sin(uTime * 5.0));
+    float f = steps4(0.6 + 0.4 * sin(turns(uTime, 5.0)));
     o = vec4(mix(K_LAMP_LO, K_LAMP, f), 1.0);
     return true;
   }
@@ -887,7 +895,7 @@ vec3 water(vec2 P, vec2 par) {
   float depth = clamp((uHz - P.y) / uHz, 0.0, 1.0);
   float tq = floor(uTime * 8.0) / 8.0;
   float row = P.y;
-  float swell = sin(row * (1.25 - depth * 0.7) + tq * 2.3) + (tex1(vec2(row * 0.4, uDrift2.y)) - 0.5) * 1.6;
+  float swell = sin(row * (1.25 - depth * 0.7) + turns(tq, 2.3)) + (tex1(vec2(row * 0.4, uDrift2.y)) - 0.5) * 1.6;
   float wob = floor(swell * (0.4 + depth * 2.4) + 0.5);
   vec3 refl;
   vec4 o;
@@ -983,7 +991,7 @@ bool trees(vec2 P, float side) {
     float reach = side < 0.0 ? uFg.x : uFg.z;
     float grow = 1.0 - off / reach;
     float h = floor(mix(16.0, 58.0, rnd(is, 92)) * (0.4 + 0.85 * grow * grow) * uRes.y / 300.0);
-    float sway = sin(tq * 1.1 + x0 * 0.21) * 1.4 + sin(tq * 0.37 - x0 * 0.05) * 0.8;
+    float sway = sin(turns(tq, 1.1) + x0 * 0.21) * 1.4 + sin(turns(tq, 0.37) - x0 * 0.05) * 0.8;
     if (pine(vec2(P.x - x0, P.y - top + 1.0), h, sway)) return true;
   }
   return false;
@@ -1004,7 +1012,7 @@ bool foreground(vec2 P, out vec3 c) {
   if (top >= 0.0 && P.y < top + 4.0) {
     float tq = floor(uTime * 8.0) / 8.0;
     float k = P.y - top;
-    float lean = floor((sin(tq * 1.7 - P.x * 0.08) * 0.5 + 0.5) * 1.99) * step(1.0, k);
+    float lean = floor((sin(turns(tq, 1.7) - P.x * 0.08) * 0.5 + 0.5) * 1.99) * step(1.0, k);
     float xb = P.x - lean;
     float bh = floor(rnd(ivec2(int(xb), 7), 96) * 4.5);
     if (k < bh) { c = k >= bh - 1.0 ? K_PINE_RIM : K_GROUND; return true; }
@@ -1033,9 +1041,9 @@ vec3 fireflies(vec2 P) {
     float bx = onLeft > 0.5 ? hx / 0.65 * uFg.x : uRes.x - (hx - 0.65) / 0.35 * uFg.z;
     float by = (onLeft > 0.5 ? uFg.y : uFg.w) * (0.3 + 1.2 * hy) + 4.0;
     vec2 pos = floor(vec2(
-      bx + sin(uTime * (0.15 + hp * 0.25) + hp * 40.0) * 16.0 + sin(uTime * 0.53 + hx * 9.0) * 3.0,
-      by + sin(uTime * (0.21 + hy * 0.2) + hx * 30.0) * 8.0));
-    float blink = sin(uTime * (0.55 + hp * 0.8) + hp * 70.0);
+      bx + sin(turns(uTime, 0.15 + hp * 0.25) + hp * 40.0) * 16.0 + sin(turns(uTime, 0.53) + hx * 9.0) * 3.0,
+      by + sin(turns(uTime, 0.21 + hy * 0.2) + hx * 30.0) * 8.0));
+    float blink = sin(turns(uTime, 0.55 + hp * 0.8) + hp * 70.0);
     float on = steps4(smoothstep(0.25, 0.9, blink));
     if (on <= 0.0) continue;
     vec2 d = abs(P - pos);

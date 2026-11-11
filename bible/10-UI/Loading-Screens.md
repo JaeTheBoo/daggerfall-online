@@ -10,9 +10,9 @@ menu's **Screenshots** section. A "Preparing graphics" bar on the boot menus sho
 **The screen** (`src/ui/loadingScreen.js`) is a full-screen layer at `LOADING_Z` (19): over the world and the death
 screen, under the crash banner. HUD pieces that stand higher are hidden while it is seen. It shows the place, the
 current step, a bar that runs but claims no percentage, a tip, and a screenshot with where and when it was taken, or
-the vista. The vista draws in its own worker, so it keeps moving while the load holds the page's thread, and it rests
-while a screenshot covers it or the screen steps aside. Without WebGL2 the pixel ground (`src/ui/pixelGround.js`)
-stands in, drawn once per window size.
+the vista. One vista serves every screen of the session. It draws only in its own worker, so it keeps moving while the
+load holds the page's thread; where no worker can, the pixel ground (`src/ui/pixelGround.js`) stands in, drawn once per
+window size. It wakes only when no screenshot covers the screen, and rests while the screen steps aside.
 
 **Holds.** A caller begins a hold and ends it; the screen stands while any hold is open, since one load can start
 inside another. `withLoading` ends a hold however its load ends.

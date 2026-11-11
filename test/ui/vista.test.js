@@ -12,7 +12,7 @@ import {
 } from '../../src/ui/vista/vistaLayout.js';
 import { VISTA_PALETTE, VISTA_FS, VISTA_VS, oklab } from '../../src/ui/vista/vistaShader.js';
 import { createVistaLoop, FRAME_MS, PARALLAX_EASE } from '../../src/ui/vista/vistaLoop.js';
-import { createVista, VISTA_CSS } from '../../src/ui/vista/vista.js';
+import { createVista, VISTA_CSS, vistaAsk } from '../../src/ui/vista/vista.js';
 import { VISTA_UNIFORMS } from '../../src/ui/vista/vistaGl.js';
 import { siteVeil, SITE_VEIL_MAX } from '../../src/ui/vista/siteVista.js';
 
@@ -211,6 +211,70 @@ test('VISTA the loop: the parallax eases toward the aim and never past it, clamp
   assert.equal(bc.queued, 0);
 });
 
+test('VISTA the loop through a lost context: nothing asked for while it is gone; back, a frame is owed even to a still vista resting on its last (mutants: the restore forgotten; asking on while lost)', () => {
+  const r = fakeRenderer(), c = fakeClock();
+  let lost = false;
+  Object.defineProperty(r, 'lost', { get: () => lost });
+  r.onRestored = null;
+  const loop = createVistaLoop(r, { raf: c.raf, still: true });
+  loop.size(10, 10);
+  c.step(40);
+  assert.equal(r.frames.length, 1);
+  assert.equal(c.queued, 0, 'still: resting');
+  lost = true;
+  r.draws = false;
+  lost = false;
+  r.draws = true;
+  assert.equal(typeof r.onRestored, 'function', 'the loop listens for the context coming back');
+  r.onRestored(); // no resize in between: the restore alone owes the frame
+  c.step(40);
+  assert.equal(r.frames.length, 2, 'the blank canvas drawn again');
+  assert.equal(c.queued, 0, 'and resting once more');
+  lost = true;
+  loop.size(12, 12);
+  assert.equal(c.queued, 0, 'a resize while lost asks for nothing');
+  lost = false;
+  r.onRestored();
+  c.step(40);
+  assert.equal(r.frames.length, 3, 'the restore draws the new size');
+  // a moving vista stops asking while lost and starts again on the restore
+  const m = fakeRenderer(), mc = fakeClock();
+  let gone = false;
+  Object.defineProperty(m, 'lost', { get: () => gone });
+  createVistaLoop(m, { raf: mc.raf }).size(10, 10);
+  mc.step(40);
+  gone = true;
+  mc.step(40);
+  assert.equal(mc.queued, 0, 'moving, lost: the beat stops');
+  gone = false;
+  m.onRestored();
+  assert.equal(mc.queued, 1, 'back: the beat again');
+});
+
+test('VISTA the URL\'s doors: ?vista= forces a mode anywhere; ?vistaat= freezes an instant on the dev server alone, as the intro\'s ?introat (mutants: the freeze on a shipped page; a bogus mode taken)', () => {
+  assert.deepEqual(vistaAsk('?vista=off', false), { mode: 'off', at: null });
+  assert.deepEqual(vistaAsk('?vista=main&vistaat=5', true), { mode: 'main', at: 5000 });
+  assert.deepEqual(vistaAsk('?vistaat=5', false), { mode: null, at: null }, 'a shipped page never freezes');
+  assert.deepEqual(vistaAsk('?vista=bogus', true), { mode: null, at: null });
+  assert.deepEqual(vistaAsk('', true), { mode: null, at: null });
+  assert.match(read('src/ui/vista/siteVista.js'), /if \(VISTA_DEV\) globalThis\.__vista = vista;/, 'the probes\' handle, on the dev server alone');
+});
+
+test('VISTA the shader\'s clock: every oscillator and scroll goes through turns() or slide(), whole turns and whole tiles an hour, so the hourly wrap lands on the phase it left; every slot divides the hour (mutants: a raw oscillator; a slot off the hour)', () => {
+  assert.match(VISTA_FS, /float turns\(float t, float rate\) \{ return mod\(t \* \(floor\(rate \/ TURN_HOUR \+ 0\.5\) \* TURN_HOUR\), TAU\); \}/);
+  assert.match(VISTA_FS, /float slide\(float t, float rate\) \{ return mod\(t \* \(floor\(rate \/ TILE_HOUR \+ 0\.5\) \* TILE_HOUR\), 256\.0\); \}/);
+  assert.doesNotMatch(VISTA_FS, /(sin|cos)\(uTime|tex1\(vec2\(uTime|\btq \* |uTime \* \d[\d.]* \/|- uTime \*/, 'no oscillator reads the raw clock');
+  // the law, in numbers: a rate snapped to whole turns an hour comes back to its phase at the wrap
+  const TURN = (2 * Math.PI) / VISTA_HOUR;
+  for (const rate of [0.53, 13, 2.4, 0.15 + 0.25 * 0.37, Math.PI / 9]) {
+    const q = Math.round(rate / TURN) * TURN;
+    const off = (q * VISTA_HOUR) % (2 * Math.PI);
+    assert.ok(Math.min(off, 2 * Math.PI - off) < 1e-9, `${rate}: whole turns an hour`);
+    assert.ok(Math.abs(q - rate) <= TURN / 2, `${rate}: moved by under half a turn an hour`);
+  }
+  for (const [, period] of VISTA_FS.matchAll(/float (?:period|T) = ([\d.]+);/g)) assert.equal(VISTA_HOUR % Number(period), 0, `a ${period} s slot divides the hour`);
+});
+
 test('VISTA with no WebGL2 (this node) it stands in as the pixel ground, or as nothing where the caller asks; it carries .px-ground so every theme\'s backdrop rule reaches it; dispose takes it out and lets its listeners go (mutants: a fake context taken for WebGL2; the class dropped; a listener left behind)', () => {
   const host = document.createElement('div');
   document.body.append(host);
@@ -247,6 +311,14 @@ test('VISTA with no WebGL2 (this node) it stands in as the pixel ground, or as n
   assert.equal(own.mode, 'ground');
   assert.equal(drawn, 1, 'the caller\'s own still, asked once');
   assert.equal(own.el.children[0], kept);
+  own.resize();
+  own.resize();
+  assert.equal(drawn, 1, 'a resize at the same size asks for nothing');
+  const w0 = globalThis.innerWidth;
+  globalThis.innerWidth = w0 + 1;
+  own.resize();
+  globalThis.innerWidth = w0;
+  assert.equal(drawn, 2, 'a new size asks once more');
   own.dispose();
   // the worker's spelling is the one Vite bundles
   assert.match(read('src/ui/vista/vista.js'), /new Worker\(new URL\('\.\/vistaWorker\.js', import\.meta\.url\), \{ type: 'module' \}\)/);
@@ -265,9 +337,10 @@ test('VISTA the screens it stands behind: one a mount in the menu and the wizard
   assert.match(lv, /vista\.dispose\(\);/);
   assert.match(lv, /resize: \(\) => \{ if \(!dead\) vista\.resize\(\); \},/, 'the Growth stage\'s resize reaches it');
   const ld = read('src/ui/loadingScreen.js');
-  assert.match(ld, /const vista = createVista\(\{ ground: 'still', groundFor \}\);/, 'a still ground under a load, never the 8fps redraw');
-  assert.match(ld, /root\._vista\?\.dispose\(\);/);
-  assert.match(ld, /node\._vista\?\.pause\(hidden \|\| node\.classList\.contains\('shot'\)\);/, 'it rests behind a shot or aside');
+  assert.match(ld, /const vista = \(keptVista \?\?= createVista\(\{ ground: 'still', groundFor, pageThread: false \}\)\);/,
+    'one for the session, never on the page\'s thread under a load, its fallback a still ground');
+  assert.match(ld, /keptVista\?\.dispose\(\);\n  keptVista = null;/, 'let go by the reset');
+  assert.match(ld, /node\._vista\?\.pause\(hidden \|\| !node\._skyShown\);/, 'it rests aside, and until the screen knows no shot covers it');
   for (const f of ['src/ui/enhanced/enhancedMenu.js', 'src/ui/enhanced/enhancedChargen.js', 'src/ui/enhanced/enhancedLevelUp.js']) {
     assert.doesNotMatch(read(f), /drawPixelGround|groundTimer/, `${f}: no sky drawn on the page's thread`);
   }

@@ -20,22 +20,25 @@ half-width, so a phone held upright keeps the castle, the moons and the lighthou
 on the water.
 
 **The clock** (`vistaClock`) reads the wall clock, so everyone sees the same sky at the same moment. The shader's own
-time wraps hourly to keep its float precise. Each drift is wrapped to the noise tile in JavaScript; the noise's octave
-matrix is whole numbers, so a wrap leaves no seam. The ship crosses every `SHIP_PERIOD` (15 minutes).
+time wraps hourly to keep its float precise, and nothing jumps at the wrap. Every oscillator turns a whole number of
+times an hour and every scroll crosses a whole number of noise tiles (the shader's `turns` and `slide`), and every
+event's slot divides the hour. Each drift is wrapped to the noise tile in JavaScript; the noise's octave matrix is
+whole numbers, so a wrap leaves no seam. The ship crosses every `SHIP_PERIOD` (15 minutes).
 
 **Where it draws** (`src/ui/vista/vista.js` `createVista`). Where the browser can hand a canvas to a worker, the vista
 draws in its own thread (`src/ui/vista/vistaWorker.js`), so a load that holds the page's thread cannot stall it. Without
 that it draws on the page's thread; without WebGL2 the pixel ground (`src/ui/pixelGround.js`) stands in. Both threads
 run one loop (`src/ui/vista/vistaLoop.js`): at most `VISTA_FPS` (30) frames a second, nothing while paused, hidden
-or put away by a theme.
-A mouse's aim pans the layers apart by depth; touch does not. Reduced motion draws one frame per size and rests.
+or put away by a theme, and nothing while the context is lost; back, the next frame is drawn. A mouse's aim pans the
+layers apart by depth; touch does not. Reduced motion draws one frame per size and rests.
 
 **Its owners.** The front door (`src/ui/enhanced/enhancedMenu.js` `backdrop`) and the wizard
 (`src/ui/enhanced/enhancedChargen.js`) each keep one vista per mount, move it into every rebuilt tree and dispose of it
 at unmount, so a press never costs a new worker. The Ascension (`src/ui/enhanced/enhancedLevelUp.js`) owns one per
-window. The loading screen (`src/ui/loadingScreen.js`) owns one per screen; it rests while a screenshot covers it or
-the screen steps aside, and its pixel ground fallback is drawn once per window size. The element keeps `.px-ground`, so
-each theme's rule for the backdrop still reaches it.
+window. The loading screen (`src/ui/loadingScreen.js`) keeps one for the session, moved from screen to screen, so a
+load never starts a worker or a context. It never draws on the page's thread (`pageThread: false`): without a worker
+its pixel ground stands in, drawn once per window size. It wakes only when no screenshot covers the screen, and rests
+while the screen steps aside. The element keeps `.px-ground`, so each theme's rule for the backdrop still reaches it.
 
 **The website** (`index.html`, `src/ui/vista/siteVista.js`) runs one module, the vista's. The night drawn in CSS
 (`scripts/landingHtml.mjs` `groundCss`) stays beneath it: it is what a reader without script or WebGL2 sees, and its
@@ -48,7 +51,8 @@ the sky as the reader goes down into the windows (`siteVeil`).
 - The vista is the project's own art. It reads no game data and names no game file, so it may stand on the website.
   Its module and worker reach no game module beyond the pixel ground and the shared compile seam
   (`src/render/glProgram.js`).
-- `?vista=worker|main|ground|off` forces where it draws; `?vistaat=<seconds>` freezes it at one instant for a probe.
+- `?vista=worker|main|ground|off` forces where it draws. On the dev server alone, `?vistaat=<seconds>` freezes it at one
+  instant for a probe, and the website keeps a handle on it (`__vista`).
 - The film's held title stays the front door's home (TITLE-DOOR, `10-UI/UI-Arc.md`); the vista stands behind the home
   only when no title is held.
 
