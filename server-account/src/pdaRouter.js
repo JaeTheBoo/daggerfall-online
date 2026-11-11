@@ -1,0 +1,217 @@
+// @ts-check
+// The PDA's door: every press, menu choice, form and Apps command a player makes in Discord, routed to the screen module
+// that answers it. discord.js hands over what is the PDA's (pdaInteraction answers null for anything else, which stays
+// the moderators' queue). Who acts is Discord's signed user, through their link to an account; every act then runs the
+// same code the game's own routes run, as that account.
+//
+// A custom id is `pda:<screen>[:<act>[:<args>]]` inside the PDA (the screen is drawn again in place), `open:<screen>`
+// on a public card or a direct message (a private PDA opens), `pdam:<screen>:<form>[:<args>]` for a submitted form.
+// Public cards of their own (a poll, a feedback card) use their module's own head.
+import { reply, update, modal, formValues, ANSWER } from './pdaUi.js';
+import { frame, linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
+import { linkOf, redeemLinkCode } from './pdaLink.js';
+import { overAccountRate, displayName } from './accounts.js';
+import { isBanned, bannedUntil } from './sanctions.js';
+import { isFrozen } from './staffFreeze.js';
+import { canModerate, isDeveloper } from './titles.js';
+import { listRealm } from './realm.js';
+import { homePda } from './pdaHome.js';
+import { settingsPda } from './pdaSettings.js';
+import { mailPda } from './pdaMail.js';
+import { feedbackPda } from './pdaFeedback.js';
+import { pollsPda } from './pdaPolls.js';
+import { staffPda } from './pdaStaff.js';
+import { guildPda } from './pdaGuild.js';
+import { marketPda } from './pdaMarket.js';
+import { eventsPda } from './pdaEvents.js';
+import { mapPda } from './pdaMap.js';
+import { friendsPda, PROFILE_COMMAND_NAME } from './pdaFriends.js';
+import { expPda } from './pdaExpeditions.js';
+
+/**
+ * A screen module: `screen` draws it, `acts` answer its buttons and menus, `forms` its submitted forms, `glance` gives
+ * Home one line, `press` answers its public cards' buttons (their head is `heads`).
+ * @typedef {{ key: string, screen: (who: any, args: string[]) => Promise<any>, acts?: Record<string, (who: any, args: string[], values: string[]) => Promise<any>>, forms?: Record<string, (who: any, values: Record<string, string>, args: string[]) => Promise<any>>, glance?: (who: any) => Promise<string|null>, heads?: string[], press?: (who: any, parts: string[], values: string[]) => Promise<any> }} PdaModule
+ */
+/** @type {PdaModule[]} */
+export const MODULES = [
+  homePda,
+  settingsPda,
+  mailPda,
+  friendsPda,
+  guildPda,
+  marketPda,
+  eventsPda,
+  mapPda,
+  expPda,
+  pollsPda,
+  feedbackPda,
+  staffPda,
+];
+const BY_KEY = new Map(MODULES.map((m) => [m.key, m]));
+const BY_HEAD = new Map(MODULES.flatMap((m) => (m.heads ?? []).map((h) => /** @type {[string, PdaModule]} */ ([h, m]))));
+/** The heads of every custom id the PDA answers. */
+export const PDA_HEADS = new Set(['pda', 'open', 'pdam', ...BY_HEAD.keys()]);
+/** Presses one Discord user may make a minute, counted in this isolate: a ceiling on a script, not on a person. */
+export const PDA_PRESS_MAX = 90;
+
+/** Home's lines from every module that has one, each asked alone so one failing hides only its own line. */
+export async function glances(/** @type {any} */ who) {
+  const out = [];
+  for (const m of MODULES) {
+    if (!m.glance || m.key === 'home') continue;
+    try {
+      const g = await m.glance(who);
+      if (g) out.push(g);
+    } catch (e) {
+      console.warn(`[pda] ${m.key}'s glance failed:`, /** @type {any} */ (e)?.message ?? e);
+    }
+  }
+  return out;
+}
+
+/** The realm character the PDA acts as: the one chosen in Settings while it lives, else the one played last. */
+async function characterOf(ctx, link, player) {
+  const list = await listRealm(ctx, player.id);
+  const chosen = list.find((c) => c.id === link?.char_id) ?? list[0] ?? null;
+  return { characters: list, character: chosen };
+}
+
+/**
+ * Who is pressing: the Discord user, and, when linked, their account and character. Banned and frozen accounts are
+ * linked but `barred`.
+ * @param {any} ctx @param {any} env @param {any} body @param {any} io
+ */
+export async function whoOf(ctx, env, body, io) {
+  const user = body?.member?.user ?? body?.user ?? null;
+  const found = user ? await linkOf(ctx.db, user.id) : null;
+  /** @type {any} */
+  const who = {
+    ctx,
+    env,
+    io,
+    body,
+    user,
+    discordId: String(user?.id ?? ''),
+    link: found?.link ?? null,
+    player: found?.player ?? null,
+    name: found ? displayName(found.player) : String(user?.username ?? ''),
+    staff: false,
+    admin: false,
+    character: null,
+    characters: [],
+    origin: String(ctx.self ?? ''),
+    barred: null,
+  };
+  who.glances = () => glances(who);
+  if (!found) return who;
+  const p = found.player;
+  who.staff = canModerate(p, env);
+  who.admin = isDeveloper(p, env);
+  if (isBanned(p, ctx.nowS)) who.barred = 'banned';
+  else if (isFrozen(p, ctx.nowS)) who.barred = 'frozen';
+  Object.assign(who, await characterOf(ctx, found.link, p));
+  return who;
+}
+
+/** A module's answer as Discord takes it: a screen drawn in place, or opened anew from a public card. */
+const answerOf = (result, launcher) => (Array.isArray(result) ? (launcher ? reply(result) : update(result)) : result);
+
+/** The form the link code is typed into. */
+const CODE_FORM = modal('pdam:link:code', 'Link your DFO account', [
+  { id: 'code', label: 'Code from the game', hint: 'Account › Link Discord shows it', min: 8, max: 9, placeholder: 'ABCD-EFGH' },
+]);
+
+/** A screen drawn for `who`, refused when it needs what they lack. */
+async function screenFor(who, key, args) {
+  const s = screenOf(key);
+  const m = BY_KEY.get(key);
+  if (!s || !m) return refusalScreen(who, refusalText('gone'));
+  if (!s.open && !who.player) return linkScreen();
+  if (s.staff && !who.staff) return refusalScreen(who, refusalText('not-staff'));
+  if (who.barred && !s.open && key !== 'settings') return refusalScreen(who, barredWords(who), 'settings');
+  return m.screen(who, args);
+}
+
+const barredWords = (who) =>
+  who.barred === 'banned'
+    ? `${refusalText('banned')} It ends <t:${bannedUntil(who.player)}:f>.`
+    : refusalText('frozen');
+
+/**
+ * THE PDA'S INTERACTIONS. Answers Discord's reply, or null for an interaction that is not the PDA's.
+ * @param {{ db: any, nowS: number, subtle: SubtleCrypto, rand: (b: Uint8Array) => void, self?: string, bucket?: any }} ctx
+ * @param {any} env @param {any} body @param {{ fetchFn: any, later: (p: Promise<unknown>) => void }} io
+ */
+export async function pdaInteraction(ctx, env, body, io) {
+  const type = body?.type;
+  const cid = String(body?.data?.custom_id ?? '');
+  const head = cid.split(':')[0];
+  const command = type === 2 && body?.data?.name === PROFILE_COMMAND_NAME;
+  if (!command && !((type === 3 || type === 5) && PDA_HEADS.has(head))) return null;
+  const userId = String(body?.member?.user?.id ?? body?.user?.id ?? '');
+  if (overAccountRate(`pda:${userId}`, ctx.nowS, PDA_PRESS_MAX, 60)) return refusalNote(refusalText('rate'));
+  const who = await whoOf(ctx, env, body, io);
+  try {
+    if (command) return await friendsPda.profileCommand(who, String(body?.data?.target_id ?? ''));
+    const parts = cid.split(':');
+    if (type === 5) return await onForm(who, parts, formValues(body?.data));
+    const values = Array.isArray(body?.data?.values) ? body.data.values.map(String) : [];
+    if (head === 'open') {
+      if (parts[1] === 'link') return reply(who.player ? await screenFor(who, 'settings', []) : linkScreen());
+      return answerOf(await screenFor(who, parts[1], parts.slice(2)), true);
+    }
+    if (head === 'pda') return await onPress(who, parts, values);
+    const m = BY_HEAD.get(head);
+    return m?.press ? answerOf(await m.press(who, parts, values), true) : refusalNote(refusalText('gone'));
+  } catch (e) {
+    console.warn('[pda] an interaction failed:', /** @type {any} */ (e)?.stack ?? e);
+    return refusalNote('Something went wrong. Try again.');
+  }
+}
+
+/** A press inside the PDA, or the menu. */
+async function onPress(who, parts, values) {
+  const [, key, act, ...args] = parts;
+  if (key === 'nav') return update(await screenFor(who, SCREEN_KEYS.includes(values[0]) ? values[0] : 'home', []));
+  if (key === 'link' && act === 'code') return CODE_FORM;
+  if (!act) return update(await screenFor(who, key, []));
+  const m = BY_KEY.get(key);
+  const s = screenOf(key);
+  const fn = m?.acts?.[act];
+  if (!m || !s || !fn) return update(await screenFor(who, 'home', []));
+  if (!s.open && !who.player) return update(linkScreen());
+  if (s.staff && !who.staff) return update(refusalScreen(who, refusalText('not-staff')));
+  if (who.barred && !(key === 'settings' && act.startsWith('unlink'))) return update(refusalScreen(who, barredWords(who), 'settings'));
+  return answerOf(await fn(who, args, values), false);
+}
+
+/** A submitted form. */
+async function onForm(who, parts, values) {
+  const [, key, form, ...args] = parts;
+  const launched = !who.body?.message || !(Number(who.body.message.flags) & 64);
+  if (key === 'link' && form === 'code') {
+    const r = await redeemLinkCode(who.ctx, who.user, values.code);
+    if ('error' in r) return answerOf(linkScreen(refusalText(r.error)), launched);
+    const now = await whoOf(who.ctx, who.env, who.body, who.io);
+    return answerOf(
+      frame(now, 'home', [...(await homePda.screenParts(now)), ...[]], {
+        title: 'Linked',
+        actions: homePda.actionsOf(now),
+      }),
+      launched,
+    );
+  }
+  const m = BY_KEY.get(key);
+  const s = screenOf(key);
+  const fn = m?.forms?.[form];
+  if (!m || !s || !fn) return refusalNote(refusalText('gone'));
+  if (!s.open && !who.player) return answerOf(linkScreen(), launched);
+  if (s.staff && !who.staff) return refusalNote(refusalText('not-staff'));
+  if (who.barred) return refusalNote(barredWords(who));
+  return answerOf(await fn(who, values, args), launched);
+}
+
+/** For a module: a modal answer passes through untouched. */
+export const isRaw = (/** @type {any} */ r) => r && !Array.isArray(r) && typeof r.type === 'number';
+export { ANSWER };

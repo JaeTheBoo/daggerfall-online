@@ -43,6 +43,8 @@ import { importPublicKey, ID_RE } from '../../src/net/identityToken.js';
 import { findAccount, strikesLook, pushLaw, strikesOf, isBanned, bannedUntil } from './sanctions.js';
 import { CASE_CLAIM_S, modAct, CLICK_RE } from './safety.js';
 import { usageOf } from './discordCommands.js';
+import { pdaInteraction } from './pdaRouter.js';
+import { linkOf } from './pdaLink.js';
 import { GRANT_CASE_TAB } from './grants.js'; // FOE-BOUNDS: a spawn grants' case is its count's, not the chat reviewer's (read at a card's call, never at load)
 import {
   LADDER_BAN_AT,
@@ -389,11 +391,13 @@ const say = (text) => {
   return { type: 4, data: { content: out || text.slice(0, SAY_MAX), flags: 64, allowed_mentions: { parse: [] } } };
 };
 
-/** The moderator's account for a Discord user, or null - a moderator in the game now, and not banned. */
+/** The moderator's account for a Discord user, or null - a moderator in the game now, and not banned. A user listed in
+ *  DISCORD_MODERATORS is that handle's; any other is the account their PDA link names. */
 async function actorOf(db, env, discordId, nowS) {
   const handle = discordModerators(env).get(String(discordId ?? ''));
-  if (!handle) return null;
-  const row = await db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first();
+  const row = handle
+    ? await db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first()
+    : (await linkOf(db, discordId))?.player;
   return row && canModerate(row, env) && !isBanned(row, nowS) ? row : null;
 }
 
@@ -686,10 +690,12 @@ export async function discordInteraction(ctx, env, body, { fetchFn = (u, i) => g
         p.catch(() => {});
       }),
   };
+  const pda = await pdaInteraction(ctx, env, body, io); // a player's PDA, answered before the moderators' queue
+  if (pda) return pda;
   const actor = await actorOf(ctx.db, env, body?.member?.user?.id ?? body?.user?.id, ctx.nowS);
   if (!actor)
     return say(
-      "Only the game's moderators can do that - ask a developer to add your Discord id to DISCORD_MODERATORS.",
+      "Only the game's moderators can do that. Link your account in the PDA, or ask a developer to add your Discord id to DISCORD_MODERATORS.",
     );
   if (body?.type === 3 && isLogoPress(body))
     return onLogoPress({ ...ctx, bucket: ctx.bucket ?? env?.SAVES }, body, actor); // GUILD-LOGO: a guild's logo approved or turned down

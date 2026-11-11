@@ -376,6 +376,7 @@ import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
 import { HIDDEN_SEEN_PATH, HIDDEN_SEEN_MAX_BYTES, HIDDEN_SEEN_SIG_HEADER } from '../../src/net/hiddenSeen.js';
 import { discordSigned, discordInteraction, DISCORD_BODY_MAX } from './discord.js';
+import { pdaRouteOf, answerPdaRoute } from './pdaRoutes.js';   // the Discord PDA's routes the game and Discord's picture fetch call
 import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GUILD-SHOP: the guild shop, in silver; every guild's arms by its tag
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
@@ -895,7 +896,7 @@ const service = {
     const realmSlot = realmPathOf(path);   // REALM P1: a realm character's save, matched as a save slot is
     const poiPath = poiPathOf(path);   // POI-1: the POI store's paths, matched the same way
     const logoPath = guildLogoPathOf(path);   // GUILD-LOGO: a guild's logo, by its id
-    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath) return no('not-found', 404, origin);
+    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !pdaRouteOf(path)) return no('not-found', 404, origin);
 
     if (!env.DB) return no('no-database', 503, origin);
     // ADMIT-LINE (admit.js): A SIGN-IN TAKES ITS PLACE IN THE LINE before it costs the database a statement - the open
@@ -1106,6 +1107,14 @@ const service = {
       if (body === undefined && path === '/v1/realm/lineage') return no('lineage-too-large', 413, origin);
       if (body === undefined && path === '/v1/homes/decor/batch') return no('too-large', 413, origin);   // DECOR-BATCH: past 128 KiB, before a session is read
       if (!body) return no('body', 400, origin);
+      // THE PDA'S OPEN ROUTES need no session: the map's picture, which Discord fetches. Bounded per address, as a logo is.
+      const pdaRoute = pdaRouteOf(path);
+      if (pdaRoute?.open) {
+        const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+        if (overAccountRate(`pda:${ip}`, nowS, POI_OPEN_MAX, ACCOUNT_WINDOW_S)) return no('rate', 429, origin);
+        const r = await answerPdaRoute({ ...ctx, db: env.DB, bucket: env.SAVES, self: url.origin }, env, path, null, body, request);
+        return r instanceof Response ? r : json(r.json, r.status, origin);
+      }
       // YARD-SHED (2026-10-06, the service down - "D1 DB is overloaded. Requests queued for too long."): A TOWN'S YARDS NEED
       // NO SESSION. Their answer is every caller's alike, any guest's to read, and the two reads a session costs were most
       // of the database's day - so they are answered here, from the isolate's kept cells (yardCells.js yardCellsKept),
@@ -2678,6 +2687,13 @@ const service = {
         }
         const r = path === '/v1/mail/read' ? await readLetter(ctx, who.player, env, body.id) : await deleteLetter(ctx, who.player, body.id);
         return 'error' in r ? no(r.error, 404, origin) : json(r, 200, origin);
+      }
+
+      // THE DISCORD PDA's routes behind a session: the link code, the link's state, and each PDA module's own
+      // (pdaRoutes.js). A route that needs a registered account says so itself.
+      if (pdaRoute) {
+        const r = await answerPdaRoute({ ...ctx, bucket: env.SAVES, self: url.origin }, env, path, who.player, body, request);
+        return r instanceof Response ? r : json(r.json, r.status, origin);
       }
 
       // SERVER-POST (2026-10-08, Mac: "an ingame server mailbox that goes next to the hourglass in the pause menu ... First
