@@ -713,7 +713,7 @@
   "src/net/peer/peerClimb.js": 9,
   "src/net/peer/peerFx.js": 18,
   "src/net/peer/peerGather.js": 34,
-  "src/net/peer/peerRange.js": 27,
+  "src/net/peer/peerRange.js": 25,
   "src/net/peer/peerRiders.js": 55,
   "src/net/playClock.js": 35,
   "src/net/postLaw.js": 3,
