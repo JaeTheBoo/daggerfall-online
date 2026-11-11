@@ -46,7 +46,7 @@ test('FORGE-LEFT every forged frame or layer a pair\'s hand holds has its left-h
         return e && !e.depth ? e.look ?? '' : null;
       }]);
     }
-    let lit = 0, frames = 0;
+    let lit = 0, frames = 0, drawn = 0;
     for (const [dir, setOf] of shelves) {
       const names = new Set(readdirSync(dir));
       for (const name of names) {
@@ -57,11 +57,13 @@ test('FORGE-LEFT every forged frame or layer a pair\'s hand holds has its left-h
         const a = readPng(readFileSync(join(dir, name))), b = readPng(readFileSync(join(dir, twin)));
         assert.deepEqual([b.width, b.height], [a.width, a.height], twin);
         frames++;
+        if (!a.data.some((v, i) => i % 4 === 3 && v > 0)) continue;   // a hand off the screen: nothing to light
+        drawn++;
         if (Buffer.compare(Buffer.from(a.data), Buffer.from(b.data)) !== 0) lit++;
       }
     }
     assert.ok(frames > 100, `${file}: ${frames} frames`);
-    assert.ok(lit > frames * 0.9, `${file}: the left hand's are rendered apart (${lit} of ${frames})`);
+    assert.ok(lit > drawn * 0.9, `${file}: the left hand's are rendered apart (${lit} of ${drawn} drawn)`);
   }
 });
 
