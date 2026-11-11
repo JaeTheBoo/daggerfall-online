@@ -2189,6 +2189,7 @@
  "face_mithril_gunshot": {"key":"f8fc01b094c7a221515f2038","cell":[[93,113],[46,110]]},
  "face_mithril_gunwalk": {"key":"093908790f1844007aa845e7","cell":[[69,115],[34,110]]},
  "face_mithril_horsegallop": {"key":"177286307e26d2d7ef410ca3","cell":[[201,167],[100,161]]},
+ "face_mithril_horseidle": {"key":"c8fe719539f3d8af9fb45fb2","cell":[[195,167],[97,161]]},
  "face_mithril_march": {"key":"feec1e7cc245fe73c31e4adb","cell":[[69,115],[34,110]]},
  "face_mithril_pistolready": {"key":"eff396c1e51f311c435aec1e","cell":[[63,113],[31,111]]},
  "face_mithril_pistolreload": {"key":"68c7fc60a77a36e302d43699","cell":[[63,113],[31,111]]},
