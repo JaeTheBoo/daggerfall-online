@@ -55,7 +55,7 @@ test('FA1: each armour set has its own frame for each of the fists\' frames, at 
       const at = `${spec.archive}_${r}-${f}_${set}`;
       assert.ok(names.has(`${at}.png`), `${at} is in the folder`);
       const p = png(at), shared = png(`${spec.archive}_${r}-${f}`);
-      assert.deepEqual([p.width, p.height], rec.canvas, at);
+      assert.deepEqual([p.width, p.height], spec.grown ? rec.drawn.slice(2) : rec.canvas, at);   // grown round its box (fpgrow.py)
       let opaque = 0;
       for (let i = 0; i < p.data.length; i += 4) {
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
@@ -92,7 +92,7 @@ test('FA6: each guild\'s set has its own frame for each of the fists\' frames, a
       const at = `${spec.archive}_${r}-${f}_${set}`;
       assert.ok(names.has(`${at}.png`), `${at} is in the folder`);
       const p = png(at), shared = png(`${spec.archive}_${r}-${f}`);
-      assert.deepEqual([p.width, p.height], rec.canvas, at);
+      assert.deepEqual([p.width, p.height], spec.grown ? rec.drawn.slice(2) : rec.canvas, at);   // grown round its box (fpgrow.py)
       let opaque = 0;
       for (let i = 0; i < p.data.length; i += 4) {
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
