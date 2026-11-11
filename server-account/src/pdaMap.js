@@ -24,8 +24,8 @@ import { HERALD_FAMILIES } from '../../src/net/herald/heraldCard.js';
 
 /** Raster pixels a picture unit. */
 export const MAP_SCALE = 2;
-export const MAP_W = PICTURE_W * MAP_SCALE;
-export const MAP_H = PICTURE_H * MAP_SCALE;
+export const IMAGE_W = PICTURE_W * MAP_SCALE;
+export const IMAGE_H = PICTURE_H * MAP_SCALE;
 /** Pins the map draws at most: every event live now, then the soonest. */
 export const MAP_PINS_MAX = 12;
 /** An event begins within this many seconds to be on the map. */
@@ -89,10 +89,10 @@ const toRaster = (/** @type {{ x: number, y: number }} */ p) => [p.x * MAP_SCALE
 let base = null;
 function baseMap() {
   if (base) return base;
-  const r = raster(MAP_W, MAP_H, P.SEA);
-  for (let y = 1; y < MAP_H; y += 2) r.px.fill(P.SEA_LINE, y * MAP_W, (y + 1) * MAP_W);
-  for (let x = 0; x < PICTURE_W; x += 20) strokePath(r, [[x * MAP_SCALE, 0], [x * MAP_SCALE, MAP_H - 1]], P.GRID);
-  for (let y = 0; y < PICTURE_H; y += 20) strokePath(r, [[0, y * MAP_SCALE], [MAP_W - 1, y * MAP_SCALE]], P.GRID);
+  const r = raster(IMAGE_W, IMAGE_H, P.SEA);
+  for (let y = 1; y < IMAGE_H; y += 2) r.px.fill(P.SEA_LINE, y * IMAGE_W, (y + 1) * IMAGE_W);
+  for (let x = 0; x < PICTURE_W; x += 20) strokePath(r, [[x * MAP_SCALE, 0], [x * MAP_SCALE, IMAGE_H - 1]], P.GRID);
+  for (let y = 0; y < PICTURE_H; y += 20) strokePath(r, [[0, y * MAP_SCALE], [IMAGE_W - 1, y * MAP_SCALE]], P.GRID);
   PROVINCES.forEach((prov, i) =>
     fillRings(r, prov.rings.map((ring) => pts(ring).map(toRaster)), P.LAND + i),
   );
@@ -110,9 +110,9 @@ function baseMap() {
     drawText(r, name, Math.round(x - textWidth(name, 1) / 2), Math.round(y - 2), P.LABEL, 1);
   }
   drawText(r, 'ILIAC BAY', BAY_MARK[0] * MAP_SCALE - 16, (BAY_MARK[1] + 4) * MAP_SCALE, P.LABEL, 1);
-  for (let y = 0; y < 14; y++) r.px.fill(P.BAR, y * MAP_W, y * MAP_W + MAP_W);
+  for (let y = 0; y < 14; y++) r.px.fill(P.BAR, y * IMAGE_W, y * IMAGE_W + IMAGE_W);
   drawText(r, 'DFO PDA - TAMRIEL', 6, 2, P.TITLE, 2);
-  strokePath(r, [[0, 0], [MAP_W - 1, 0], [MAP_W - 1, MAP_H - 1], [0, MAP_H - 1]], P.COAST, { closed: true, width: 1 });
+  strokePath(r, [[0, 0], [IMAGE_W - 1, 0], [IMAGE_W - 1, IMAGE_H - 1], [0, IMAGE_H - 1]], P.COAST, { closed: true, width: 1 });
   base = r;
   return r;
 }
