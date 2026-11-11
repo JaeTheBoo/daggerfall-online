@@ -1,0 +1,922 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat_drape",
+    "casual_cloak_hooded_drape",
+    "day_gown_drape",
+    "dwynnen_surcoat_drape",
+    "eodoric_drape",
+    "formal_brassiere",
+    "formal_cloak_drape",
+    "khajiit_suit",
+    "loincloth_long",
+    "long_skirt_slit_drape",
+    "plain_robes_drape",
+    "shirt_short_deep"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 10816.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "boots_laced",
+    "casual_cloak_short_skirted",
+    "casual_cloak_skirted",
+    "dwynnen_surcoat",
+    "evening_gown_drape",
+    "fancy_armbands",
+    "formal_cloak_hooded_skirted",
+    "kimono_drape",
+    "loincloth_long_drape",
+    "long_skirt_drape",
+    "peasant_blouse",
+    "plain_robes",
+    "priestess_robes_drape",
+    "reversible_tunic_drape",
+    "shirt_short_round"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 12384.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "helm_leather"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "helm_chain"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "cuirass_iron"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "cuirass_steel"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "cuirass_silver"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "cuirass_elven"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "cuirass_dwarven"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "cuirass_mithril"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "cuirass_adamantium"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "cuirass_ebony"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "cuirass_orcish"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "cuirass_daedric"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_khajiit_helmed"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "dagger_adamantium",
+    "helm",
+    "leggings",
+    "mace_dwarven",
+    "pistolet_l",
+    "scabbard_dagger_ebony_l",
+    "scabbard_dagger_elven_l",
+    "scabbard_sword_l",
+    "shield_buckler_daedric",
+    "shield_buckler_ebony",
+    "shield_buckler_elven",
+    "shield_buckler_mithril",
+    "shield_buckler_plain",
+    "shield_buckler_steel",
+    "sword_iron",
+    "sword_orcish",
+    "thunderlock"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 965.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "cuirass_leather"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "cuirass_chain"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "pauldrons_iron"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "pauldrons_steel"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "pauldrons_silver"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "pauldrons_elven"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "pauldrons_dwarven"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "pauldrons_mithril"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "pauldrons_adamantium"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "pauldrons_ebony"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "pauldrons_orcish"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "pauldrons_daedric"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "female",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_argonian"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 144.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "dagger_mithril",
+    "mace_elven",
+    "scabbard_pistolet",
+    "sheath_dagger_dwarven_l",
+    "sheath_dagger_orcish_l",
+    "shield_buckler_adamantium",
+    "shield_buckler_dwarven",
+    "shield_buckler_iron",
+    "shield_buckler_orcish",
+    "shield_buckler_silver",
+    "sword",
+    "sword_ebony"
+   ],
+   "anims": [
+    "block",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "guard",
+    "march",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "slash",
+    "twinguard",
+    "twinmarch",
+    "twinslash"
+   ],
+   "cost": 567.0
+  }
+ ]
+}

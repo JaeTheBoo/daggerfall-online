@@ -1,0 +1,90 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "crossbow_dwarven",
+    "crossbow_elven",
+    "crossbow_iron",
+    "crossbow_mithril",
+    "crossbow_silver",
+    "crossbow_steel",
+    "pistolet",
+    "pistolet_gilded",
+    "scabbard_pistolet",
+    "scabbard_pistolet_l",
+    "sheath_pistolet",
+    "sheath_pistolet_gilded",
+    "sheath_pistolet_gilded_l",
+    "sheath_pistolet_l",
+    "sheath_thunderlock",
+    "sheath_thunderlock_gilded",
+    "thunderlock",
+    "thunderlock_gilded"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "hurt",
+    "idle",
+    "parry",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "warcry"
+   ],
+   "cost": 594.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "crossbow_dwarven",
+    "crossbow_elven",
+    "crossbow_iron",
+    "crossbow_mithril",
+    "crossbow_silver",
+    "crossbow_steel",
+    "pistolet",
+    "pistolet_gilded",
+    "scabbard_pistolet",
+    "scabbard_pistolet_l",
+    "sheath_pistolet",
+    "sheath_pistolet_gilded",
+    "sheath_pistolet_gilded_l",
+    "sheath_pistolet_l",
+    "sheath_thunderlock",
+    "sheath_thunderlock_gilded",
+    "thunderlock",
+    "thunderlock_gilded"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "hurt",
+    "idle",
+    "parry",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "warcry"
+   ],
+   "cost": 594.0
+  }
+ ]
+}
