@@ -29,7 +29,7 @@ import { addVendorTextures, vendorTextureCount } from './textureReplacement.js';
 import { SKILLS } from './skills.js';
 import { APP_ROOT } from './appRoot.js';
 import { PISTOLET_FEEL } from '../combat/gun/gunFeel.js';
-import { WEAPON_GROUP, GUN_LORE } from './thunderlock.js'; // the Pellet's home - one gun's laws, the other's to read; GUN-LORE: the family's words
+import { WEAPON_GROUP, GUN_LORE, DOLL_FISTS, dollOffset } from './thunderlock.js'; // the Pellet's home - one gun's laws, the other's to read; GUN-LORE: the family's words
 import { EQUIP_SLOTS } from '../characters/paperdoll/paperdoll.js'; // the slot a hand's weapon is worn in
 import { PISTOLET_TEMPLATE, PISTOLET_ARCHIVE, PISTOLET_SPAN } from '../characters/thunderlockIds.js';
 
@@ -103,28 +103,17 @@ export function createPistolet({ material = 4, condition = null } = {}) {
 // each hand and they cannot share a place. The Pistolet's two are each hand's own layer, at each hand's own offset.
 
 /**
- * WHERE EACH HANGS (FIELD-GUN4's question, the Thunderlock's PAPERDOLL_OFFSET, for two hands). The doll's fists were
- * MEASURED, not guessed: the gap a classic one-handed weapon's doll record leaves for the fist (TEXTURE.234, the
- * player's own ARENA2 - dagger, mace, shortsword, war axe, each hand's record) closes at panel (27, 96) for the right
- * hand and (69, 95) for the left.
- *
- * THE LEFT HAND (the picture's right) wears the sprite as drawn, tilted 45 degrees barrel-down to the picture's left
- * (the owner, 2026-10-22: "It should be at a downward angle in the right hand in the picture. Not mirrored" - and of
- * it, "Much better"). Its band centre - the grip's middle, where the fist closes (tools/pistoletArt.mjs
- * dollGrip('left'), layer pixel (20.8, 9.9)) - goes on the measured gap: panel (69 - 20.8, 95 - 9.9).
- *
- * THE RIGHT HAND (the picture's left) wears the sprite FLIPPED, tilted 60 degrees barrel-down to the picture's right,
- * toward the other gun - the owner's pick from rendered options after five rejected cuts of this hand: "#4 is the
- * closest but needs adjusting", "C but lower", then 2 px lower ("Sorry I meant #2"). Its band centre (dollGrip('right'),
- * (9.7, 8.6)) sits 2 px below the measured gap - panel (27, 98), the layer at (27 - 9.7, 98 - 8.6) - the owner's eye,
- * not a rule: the right fist is not the left's mirror, so no one rule seats both. The owner names hands as the picture
- * shows them. Screen coordinates, the panel's origin (200, 8) written beside them as the Thunderlock's are.
+ * WHERE EACH HANGS. Each hand's picture is the forge's render of the Pistolet (tools/sprite-forge/gunpics.py), its fist
+ * (`PISTOLET_DOLL_GRIP`, the middle of the gap across its grip) laid on that hand's fist (thunderlock.js `DOLL_FISTS`).
+ * The left hand's (the picture's right) points down and out to the picture's left at 45 degrees, as the owner hung it.
+ * The right hand's (the picture's left) points down at 60 degrees toward the other gun, 2 px below the measured fist:
+ * the owner's pick, as the right fist is not the left's mirror. The owner names hands as the picture shows them.
  */
-// AUDIT PISTOLET M8: the Pistolet's own names - the Thunderlock's records are PAPERDOLL_OFFSET, ART_RECORDS, ICON_FILES,
-// SFX, SFX_FILES, iconUrl and sfxUrl, and two modules declaring one name is AUDIT 24's ONE HOME gate (audit24_onehome).
+export const PISTOLET_DOLL_GRIP = Object.freeze({ right: Object.freeze({ x: 8.78, y: 9.67 }), left: Object.freeze({ x: 26.36, y: 12.61 }) });
+// The Pistolet's own names: two modules declaring one name fails the one-home gate (audit24_onehome).
 export const PISTOLET_PAPERDOLL_OFFSET = Object.freeze({
-  right: Object.freeze({ x: 200 + 17, y: 8 + 89 }),
-  left: Object.freeze({ x: 200 + 48, y: 8 + 85 }),
+  right: dollOffset({ x: DOLL_FISTS.right.x, y: DOLL_FISTS.right.y + 2 }, PISTOLET_DOLL_GRIP.right),
+  left: dollOffset(DOLL_FISTS.left, PISTOLET_DOLL_GRIP.left),
 });
 
 /** The records of archive 562, by job. */
@@ -141,31 +130,35 @@ export const PISTOLET_ICON_FILES = Object.freeze([
     archive: PISTOLET_ARCHIVE,
     record: PISTOLET_ART_RECORDS.doll,
     frame: 0,
-    file: 'pistolet-paperdoll.png',
+    file: 'pistolet-doll.png',
     offset: PISTOLET_PAPERDOLL_OFFSET.right,
+    look: true,
   },
   { archive: PISTOLET_ARCHIVE, record: PISTOLET_ART_RECORDS.icon, frame: 0, file: 'pistolet-icon.png' },
   {
     archive: PISTOLET_ARCHIVE,
     record: PISTOLET_ART_RECORDS.gildedDoll,
     frame: 0,
-    file: 'pistolet-paperdoll-gilded.png',
+    file: 'pistolet-doll-gilded.png',
     offset: PISTOLET_PAPERDOLL_OFFSET.right,
+    look: true,
   },
   { archive: PISTOLET_ARCHIVE, record: PISTOLET_ART_RECORDS.gildedIcon, frame: 0, file: 'pistolet-icon-gilded.png' },
   {
     archive: PISTOLET_ARCHIVE,
     record: PISTOLET_ART_RECORDS.dollLeft,
     frame: 0,
-    file: 'pistolet-paperdoll-left.png',
+    file: 'pistolet-doll-left.png',
     offset: PISTOLET_PAPERDOLL_OFFSET.left,
+    look: true,
   },
   {
     archive: PISTOLET_ARCHIVE,
     record: PISTOLET_ART_RECORDS.gildedDollLeft,
     frame: 0,
-    file: 'pistolet-paperdoll-left-gilded.png',
+    file: 'pistolet-doll-left-gilded.png',
     offset: PISTOLET_PAPERDOLL_OFFSET.left,
+    look: true,
   },
 ]);
 /** Which of them an item wears for a job: on the doll its HAND's layer (the left hand's only when it is worn there - an
@@ -200,13 +193,14 @@ export function installPistoletIcons({ fetchBytes = null } = {}) {
       return new Uint8Array(await r.arrayBuffer());
     });
   return addVendorTextures(
-    PISTOLET_ICON_FILES.map(({ archive, record, frame, file, offset }) => ({
+    PISTOLET_ICON_FILES.map(({ archive, record, frame, file, offset, look }) => ({
       archive,
       record,
       frame,
       fileName: file,
       standIn: true,
       offset,
+      look,
       load: () => load(file),
     })),
   );
