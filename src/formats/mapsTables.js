@@ -29,7 +29,7 @@ export const PROVINCE_REGION_NAMES = Object.freeze([
   'Hammerfell',
   'Skyrim',
   'Morrowind',
-  'Sumurset Isle',
+  'Summerset Isles',
   'Valenwood',
   'Elsweyr',
   'Black Marsh',
@@ -118,6 +118,15 @@ export const REGION_NAMES = Object.freeze([
   'Cybiades',
   ...PROVINCE_REGION_NAMES,
 ]);
+
+/** Region names the game once used, each with the name it uses now. A save or a quest written before a rename still
+ *  names the old one. */
+export const FORMER_REGION_NAMES = Object.freeze({ 'Sumurset Isle': PROVINCE_REGION_NAMES[4] });
+
+/** The index of the region called `regionName` - its current name or a former one - or -1.
+ *  @param {string} regionName */
+export const regionIndexOfName = (regionName) =>
+  REGION_NAMES.indexOf(FORMER_REGION_NAMES[/** @type {keyof typeof FORMER_REGION_NAMES} */ (regionName)] ?? regionName);
 
 /** Region races from FALL.EXE (0 = Breton, 1 = Redguard). Used for townsfolk names. The value is DFU's Races less one
  *  (PlayerGPS.GetRaceOfCurrentRegion: `(Races)(race + 1)`) and, for these two, its name bank (MapsFile.GetNameBankOfRegion).

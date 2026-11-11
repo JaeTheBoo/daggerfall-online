@@ -427,7 +427,7 @@ in the running game, shoots it and walks through a door; `tools/townGrowthProbe.
 ## The published settlements
 
 `settlements.json` publishes ten settlements, one in each province past the Bay and a tenth: Corvel Keep (High Rock, a fort), Sahr
-Waters (Hammerfell, an oasis), Kolvar's Cut (Skyrim, a mine), Velas Rest (Morrowind), Aleth Quay (Sumurset, a river town),
+Waters (Hammerfell, an oasis), Kolvar's Cut (Skyrim, a mine), Velas Rest (Morrowind), Aleth Quay (the Summerset Isles, a river town),
 Thorn Canopy (Valenwood, on decks), Tasha's Bend (Elsweyr), Hatchwater (Black Marsh, on stilts), Corrol Ford
 (Cyrodiil, a river town on the White Rose) and Hrolfsfork (Skyrim, a village of lanes, the street tree's own). `tools/settlementSites.mjs` searched each on the player's own files: the
 province's land, no Arena town, capital, countryside place or lair on its pixel or beside it, and a fit that is `ok`. A

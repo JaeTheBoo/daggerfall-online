@@ -57,7 +57,7 @@ test('EVERY-STANDING: every organization by group - the guilds and temples the p
   // PIN MOVED (PROVINCE-COURTS): every store carries the nine provinces' own kingdoms past the Bay (systems/faction/
   // provinceFactions.js), listed by name among FACTION.TXT's - their Courts and People, like the Bay's, are no kingdom
   assert.deepEqual(groups[3].rows.map((r) => [r.name, r.rep]), [['Black Marsh', 0], ['Cyrodiil', 0], ['Daggerfall', 0], ['Elsweyr', 0], ['Hammerfell', 0], ['High Rock', 0],
-    ['Morrowind', 0], ['Orsinium', 0], ['Skyrim', 0], ['Sumurset Isle', 0], ['Valenwood', 0], ['Wayrest', 22]], 'by name');
+    ['Morrowind', 0], ['Orsinium', 0], ['Skyrim', 0], ['Summerset Isles', 0], ['Valenwood', 0], ['Wayrest', 22]], 'by name');
   assert.ok(!groups.flatMap((g) => g.rows).some((r) => r.factionId === 6264 || r.factionId === 6364 || r.factionId === 6164), 'Skyrim\'s Court, People and ruler are no kingdom');
   assert.deepEqual(groups[6].rows.map((r) => [r.name, r.rep]), [['Clavicus Vile', 0], ['Sheogorath', 10]]);
   assert.ok(!groups.flatMap((g) => g.rows).some((r) => r.factionId === 517 || r.factionId === 595 || r.factionId === RANDOM_RULER));

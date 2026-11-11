@@ -4684,6 +4684,11 @@
   "tr": "46c329ea3f88",
   "by": "claude-in-session"
  },
+ "biography.homeProvince.summerset": {
+  "en": "6c6aceebf0b0",
+  "tr": "f7cb5b45efa0",
+  "by": "claude-in-session"
+ },
  "body.beast.feet": {
   "en": "0dd8f94fcd11",
   "tr": "9dc3c593ea96",
@@ -37760,8 +37765,8 @@
   "by": "claude-in-session"
  },
  "rvn.errand.place.sumurset": {
-  "en": "6b477a4e4134",
-  "tr": "49cfd5c8c5e0",
+  "en": "1c47c1055626",
+  "tr": "f7cb5b45efa0",
   "by": "claude-in-session"
  },
  "rvn.errand.place.valenwood": {
@@ -43350,8 +43355,8 @@
   "by": "claude-in-session"
  },
  "start.Sumurset.title": {
-  "en": "6b477a4e4134",
-  "tr": "49cfd5c8c5e0",
+  "en": "1c47c1055626",
+  "tr": "f7cb5b45efa0",
   "by": "claude-in-session"
  },
  "start.Sumurset.where": {

@@ -143,7 +143,7 @@ export const PLACE_NAMES = Object.freeze({
     return t('rvn.errand.place.valenwood', 'Valenwood');
   },
   get Sumurset() {
-    return t('rvn.errand.place.sumurset', 'Sumurset Isle');
+    return t('rvn.errand.place.sumurset', 'Summerset Isles');
   },
   get Elsweyr() {
     return t('rvn.errand.place.elsweyr', 'Elsweyr');
