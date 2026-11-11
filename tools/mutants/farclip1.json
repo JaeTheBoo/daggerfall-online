@@ -218,7 +218,7 @@
   {
     "name": "FAR-CLIP1-world-no-warm",
     "file": "src/scenes/world.js",
-    "old": "  if (dwRender) renderer.prepareTerrainClip();   // FAR-CLIP1: the cap's clip program, built with the mod's own at mount - not inside the first frame that draws a coast\n",
+    "old": "  if (dwRender) await terrainClipSoon(renderer);   // the cap's clip program, built once the driver has compiled it - never read while it compiles, never inside the first frame that draws a coast; the boot takes one breath here\n",
     "new": "",
     "tests": [
       "test/world/terrain/farclip1.test.js"

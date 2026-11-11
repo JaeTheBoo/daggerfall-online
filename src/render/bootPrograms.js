@@ -59,7 +59,7 @@ export function outdoorPasses(search) {
     !!getPref('enhancedEnvironments') &&
     Number(getPref('grassDensity')) > 0 &&
     pageParam('grass', search) !== 'off';
-  // scenes/world.js:"if (dwRender) renderer.prepareTerrainClip();"
+  // scenes/world.js:"if (dwRender) await terrainClipSoon(renderer);"
   const terrainClip = deepWatersOn();
   return { clouds, dynamicSky, grass, terrainClip, outdoors: true, enhancedSky };
 }
@@ -203,4 +203,32 @@ export async function laneWhenBuilt(
     }
   }
   return syncLightingLane(renderer, search);
+}
+
+/**
+ * THE TERRAIN'S CLIP, BUILT ONCE ITS PROGRAM IS DONE. The mount asked for it at once and read its link while the driver
+ * still compiled it. This starts it (the boot's own start has), builds it the turn the driver says done - at once
+ * where it cannot ask, and past LANE_WAIT_MS - and answers after one turn of the page, so the boot's work before it
+ * and after it is two tasks. A frame that draws a coast first builds the clip itself, as it always did.
+ * @param {any} renderer @param {string} [search] @param {() => Promise<unknown>} [wait] @param {() => number} [clock]
+ * @returns {Promise<{ built: Promise<void> }>} `built`: settled once the clip stands (the tests' window)
+ */
+export async function terrainClipSoon(
+  renderer,
+  search = globalThis.location?.search ?? '',
+  wait = idleTurn,
+  clock = () => globalThis.performance?.now?.() ?? 0,
+) {
+  const gl = renderer.gl;
+  const built = (async () => {
+    if (parallelCompile(gl)) {
+      const reads = laneBootPrograms(renderer, enhancedLightingOn(search) ? EL_LANE : null, { clip: true });
+      startPrograms(gl, reads);
+      for (const from = clock(); !startedDone(gl, reads) && clock() - from < LANE_WAIT_MS;) await wait();
+    }
+    renderer.prepareTerrainClip();
+  })();
+  built.catch((err) => console.warn("[boot] the terrain's clip could not be built ahead:", err?.message ?? err));
+  await wait();
+  return { built };
 }

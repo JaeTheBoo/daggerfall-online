@@ -54,7 +54,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   (`src/render/birthPrograms.js`), and the world's mount installs the lighting lane once its programs are done
   (`src/render/bootPrograms.js` `laneWhenBuilt`). Each asks the driver every turn and never reads a link that is not
   made, so a cold cache compiles with the page alive; the loading screen says "Preparing the graphics". The terrain's
-  clip is left to compile beside the boot's later work.
+  clip is built the turn the driver says done (`terrainClipSoon`), and the boot takes one breath there, so its work
+  before and after is two tasks.
 - **First visit.** Answers whose inputs never change between launches (the Bay's fit on the Tamriel picture, port sites,
   ground tiles, ship builds, ship stand-ins, land pieces) are kept in the player's IndexedDB under a key naming the
   computation's pin and its inputs (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.

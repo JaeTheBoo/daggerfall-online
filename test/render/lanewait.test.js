@@ -10,7 +10,7 @@ import { stateGl, E } from '../retroGl.mjs';
 import { Renderer, TERRAIN_VS, terrainClipFs } from '../../src/render/renderer.js';
 import { startPrograms } from '../../src/render/glProgram.js';
 import { EL_LANE } from '../../src/render/enhancedLighting.js';
-import { laneWhenBuilt, laneBootPrograms, startBootPrograms, LANE_WAIT_MS } from '../../src/render/bootPrograms.js';
+import { laneWhenBuilt, terrainClipSoon, laneBootPrograms, startBootPrograms, LANE_WAIT_MS } from '../../src/render/bootPrograms.js';
 import { airOn } from '../../src/render/airPass.js';
 import { bootLine } from '../../src/ui/loadingScreen.js';
 import { getPref, setPref } from '../../src/systems/uiPrefs.js';
@@ -153,9 +153,91 @@ test('the world\'s mount waits for the lane through this door, tells the loading
   const world = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
   assert.ok(world.includes('\n  const lightingOn = await laneWhenBuilt(renderer, status);'), 'the host\'s one call, awaited');
   assert.ok(!/[^.\w]syncLightingLane\(renderer/.test(world), 'and no install that reads a link at once');
-  assert.ok(world.includes('import { laneWhenBuilt } from \'../render/bootPrograms.js\';'));
-  assert.ok(world.indexOf('const lightingOn = await laneWhenBuilt(renderer, status);') < world.indexOf('if (dwRender) renderer.prepareTerrainClip();'), 'before the terrain\'s clip is asked for');
+  assert.ok(world.includes('import { laneWhenBuilt, terrainClipSoon } from \'../render/bootPrograms.js\';'));
+  const lane = world.indexOf('const lightingOn = await laneWhenBuilt(renderer, status);'), clip = world.indexOf('\n  if (dwRender) await terrainClipSoon(renderer);');
+  assert.ok(lane > 0 && clip > lane, 'the lane first, then the terrain\'s clip - awaited, so the boot takes its breath there');
+  assert.ok(clip < world.indexOf('\n  const deepWaters = dwRender ? createDeepWatersHost({'), 'before the sea\'s own work, which the breath parts from what came before');
+  assert.ok(!/renderer\.prepareTerrainClip\(\)/.test(world), 'and the host never reads the clip\'s link at once');
   assert.equal(bootLine('preparing the graphics'), 'Preparing the graphics');
+});
+
+test('the terrain\'s clip is built the turn the driver says done: the mount is answered after one breath, nothing is read while it compiles', async () => {
+  await under(ALL_ON, async () => {
+    const clipFs = terrainClipFs(EL_LANE.terrainFs);
+    let done = false;
+    const rec = recordingGl({ complete: (p) => done || p.shaders[1]?.src !== clipFs });   // the clip alone still compiles
+    const r = new Renderer(rec.canvas);
+    startBootPrograms(r, SEARCH, async () => {}, async () => {});
+    startPrograms(rec.gl, [[TERRAIN_VS, clipFs]]);   // as the boot starts it where Deep Waters stands
+    await laneWhenBuilt(r, null, SEARCH, async () => {});
+    const linked = rec.linked.length, read = rec.read.length;
+    const turns = [];
+    let answered = null;
+    const going = terrainClipSoon(r, SEARCH, () => new Promise((res) => turns.push(res))).then((a) => { answered = a; });
+    await tick();
+    assert.equal(answered, null, 'not before a turn of the page');
+    assert.equal(turns.length, 2, 'two wait for a turn: the build, and the mount\'s breath');
+    turns.shift()();   // the build's turn: the driver still compiles
+    turns.shift()();   // the mount's breath
+    await going;
+    assert.ok(answered?.built instanceof Promise, 'the mount goes on after one breath');
+    assert.equal(r._laneSet.terrainClip ?? null, null, 'the clip not built yet');
+    assert.equal(rec.read.length, read, 'and not one link read while it compiles');
+    assert.equal(rec.linked.length, linked, 'nor started twice');
+    for (let i = 0; i < 3; i++) { await tick(); turns.shift()?.(); }
+    assert.equal(r._laneSet.terrainClip ?? null, null, 'turn after turn, until the driver is done');
+    done = true;
+    for (let i = 0; i < 3 && !r._laneSet.terrainClip; i++) { turns.shift()?.(); await tick(); }
+    await answered.built;
+    assert.ok(r._laneSet.terrainClip, 'built the turn it is done');
+    assert.equal(rec.read.length, read + 1, 'one link read, made');
+    assert.equal(rec.linked.length, linked, 'the started program taken: none compiled for it');
+  });
+});
+
+test('the clip\'s other ways: done already it is built before the breath; a frame that draws a coast first builds it; no way to ask builds at once; a stuck driver ends the wait', async () => {
+  await under(ALL_ON, async () => {
+    // done already: built in the same turn, and still one breath
+    const ready = recordingGl();
+    const r1 = new Renderer(ready.canvas);
+    await laneWhenBuilt(r1, null, SEARCH, async () => {});
+    let turns = 0;
+    const a1 = terrainClipSoon(r1, SEARCH, async () => { turns++; });
+    assert.ok(r1._laneSet.terrainClip, 'built at once');
+    await (await a1).built;
+    assert.equal(turns, 1, 'one breath');
+    // a frame draws a coast while it compiles: that frame builds it, and the door's own build finds it standing
+    let done = false;
+    const slow = recordingGl({ complete: (p) => done || p.shaders[1]?.src !== terrainClipFs(EL_LANE.terrainFs) });
+    const r2 = new Renderer(slow.canvas);
+    await laneWhenBuilt(r2, null, SEARCH, async () => {});
+    const waits = [];
+    const a2 = await (async () => { const p = terrainClipSoon(r2, SEARCH, () => new Promise((res) => waits.push(res))); await tick(); waits.splice(0).forEach((w) => w()); return p; })();
+    r2.prepareTerrainClip();
+    const stood = r2._laneSet.terrainClip, links = slow.linked.length;
+    assert.ok(stood, 'the frame\'s own build');
+    done = true;
+    for (let i = 0; i < 3; i++) { await tick(); waits.splice(0).forEach((w) => w()); }
+    await a2.built;
+    assert.equal(r2._laneSet.terrainClip, stood, 'the same program: nothing built twice');
+    assert.equal(slow.linked.length, links);
+    // no way to ask: built at once, as a mount always did
+    const plain = recordingGl({ ext: false });
+    const r3 = new Renderer(plain.canvas);
+    await laneWhenBuilt(r3, null, SEARCH, async () => {});
+    const a3 = terrainClipSoon(r3, SEARCH, async () => {});
+    assert.ok(r3._laneSet.terrainClip);
+    await (await a3).built;
+    // a driver that never says done: the clip is built at LANE_WAIT_MS by the clock
+    const stuck = recordingGl({ complete: (p) => p.shaders[1]?.src !== terrainClipFs(EL_LANE.terrainFs) });
+    const r4 = new Renderer(stuck.canvas);
+    await laneWhenBuilt(r4, null, SEARCH, async () => {});
+    let now = 0, asked = 0;
+    const a4 = await terrainClipSoon(r4, SEARCH, async () => { asked++; now += LANE_WAIT_MS / 5; }, () => now);
+    await a4.built;
+    assert.ok(r4._laneSet.terrainClip, 'built all the same');
+    assert.ok(asked >= 5 && asked <= 7, `the build's five turns and the mount's breath (${asked})`);
+  });
 });
 
 test('the wait leaves the terrain\'s clip to compile beside the boot\'s later work: a clip still compiling holds nothing', async () => {
