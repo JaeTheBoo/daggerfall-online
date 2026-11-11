@@ -1,15 +1,15 @@
 """The Dwarven Thunderlock and the Dwarven Pistolet in first person: the forge's own guns (guns3p.py, brass and dark
 steel) in the arm every first-person hand wears (fparm.py, closed as the torch's fist closes, fptorch.arm), drawn as
 held things are (fpheldforge.py): the gun alone in each finish, and the hands alone in the bare glove or any armour
-set, cut where the gun lies nearer the eye. The frames are the game's own strips' (combat/gun/thunderlockStrip.js,
-pistolStrip.js): the Thunderlock's seven 160 x 98 (the rest, the shot, two of smoke, three settling) and the Pistolet's
-six 88 x 113 (the rest, the shot, four settling), so the gun lanes draw them as they drew the strips before.
+set, cut where the gun lies nearer the eye. Each spec's record 0 is the shot in the game's strips' cells
+(combat/gun/thunderlockStrip.js, pistolStrip.js), 200 x 150 from the screen's bottom right: the Thunderlock's seven
+(the rest, the shot, the flicker, four settling) and the Pistolet's six. Record 1 is the carry at a run (gunSprint.js).
 
 A gun is one part, the gun and its arms rigid. Its space is the barrel's: +Z along the bore toward the muzzle, the root
-on the bore's line where the fist holds it, the gun's belly (its grip, its guard) toward +X at no roll. The
-Thunderlock's left fist closes round its forestock, the bore its handle's axis, and the right holds its grip; the
-Pistolet's one right fist holds its grip. The right fist is the left one mirrored. Each is laid by its own forearm:
-the fist on what it holds, the forearm turned to leave behind the grip or below the forestock."""
+on the bore's line under the forestock or over the grip, the gun's belly (its grip, its guard) toward +X at no roll.
+The right fist, the left one mirrored, holds the grip, laid by its forearm leaving behind it; on the Thunderlock the
+left hand lies open under the forestock (`CRADLE`). The shot, its smoke and the gems' flare are drawn per frame
+(`over`, `frame_light`); the metals and the wood are dressed for the eye (`LOOK`)."""
 import math
 import os
 import sys
@@ -272,22 +272,114 @@ def posed(v, pose, S):
     return out
 
 
+# each finish's metals and wood as the eye sees them: (base lift, metallic, roughness, sky tint, sky strength, edge
+# radius in metres, how dark a crevice goes). A mirror of a dark room is black, so each reflects a sky over the eye
+# (`_look`): bright above, dark below, a glint at its horizon, so a barrel's top reads bright, its flank mid, its belly
+# dark. Its edges are rounded to catch the lamps and its crevices darkened: a coil's grooves, a cog's teeth.
+LOOK = {'plain': {'brass': (1.0, 0.5, 0.30, (1.0, 0.72, 0.38), 0.45, 0.0010, 0.35),
+                  'steel': (1.0, 0.55, 0.28, (0.46, 0.58, 0.92), 0.36, 0.0010, 0.40),
+                  'stock': (1.0, 0.0, 1.00, (1.0, 0.70, 0.45), 0.08, 0.0012, 0.55)},
+        'gilded': {'brass': (1.0, 0.5, 0.28, (1.0, 0.80, 0.42), 0.45, 0.0010, 0.35),
+                   'steel': (1.0, 0.5, 0.30, (1.0, 0.78, 0.40), 0.40, 0.0010, 0.40),
+                   'stock': (1.0, 0.0, 1.00, (1.0, 0.65, 0.45), 0.08, 0.0012, 0.55)}}
+GRAIN = (0.5, 1.45)   # the walnut's grain, dark and light against its colour: figured, so it reads at a texel a cm
+GEM_COLOUR = (0.10, 0.95, 0.80)
+
+
+def _socket(node, name, kind):
+    return next(s for s in node.inputs if s.name == name and s.type == kind)
+
+
+def _look(m, tint, sky, edge, cavity):
+    """Material `m` dressed for the eye: its edges rounded (a bevel `edge` metres), its colour darkened toward
+    `cavity` in its crevices, and a sky in `tint` reflected at `sky`'s strength that only the eye sees."""
+    nt = m.node_tree
+    L = nt.links
+    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    bevel = nt.nodes.new('ShaderNodeBevel')
+    bevel.samples = 6
+    bevel.inputs['Radius'].default_value = edge
+    L.new(bevel.outputs['Normal'], b.inputs['Normal'])
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    ao.samples = 8
+    ao.inputs['Distance'].default_value = 0.006
+    occ = nt.nodes.new('ShaderNodeMapRange')
+    occ.inputs['To Min'].default_value = cavity
+    L.new(ao.outputs['AO'], occ.inputs['Value'])
+    base = b.inputs['Base Color']
+    dark = nt.nodes.new('ShaderNodeMix')
+    dark.data_type, dark.blend_type = 'RGBA', 'MULTIPLY'
+    dark.inputs['Factor'].default_value = 1.0
+    if base.is_linked:
+        L.new(base.links[0].from_socket, _socket(dark, 'A', 'RGBA'))
+    else:
+        _socket(dark, 'A', 'RGBA').default_value = base.default_value
+    L.new(occ.outputs['Result'], _socket(dark, 'B', 'RGBA'))
+    L.new(next(s for s in dark.outputs if s.type == 'RGBA'), base)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(tc.outputs['Reflection'], sep.inputs['Vector'])
+    up = nt.nodes.new('ShaderNodeMapRange')
+    up.inputs['From Min'].default_value = -1.0
+    L.new(sep.outputs['Z'], up.inputs['Value'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')   # the sky by how far up the reflection looks: (z + 1) / 2
+    els = ramp.color_ramp.elements
+    for at, val in ((0.0, 0.02), (0.48, 0.05), (0.5, 0.62), (0.53, 0.24), (0.75, 0.42), (1.0, 0.78)):
+        e = els.new(at) if at not in (0.0, 1.0) else (els[0] if at == 0.0 else els[-1])
+        e.position, e.color = at, (val, val, val, 1.0)
+    L.new(up.outputs['Result'], ramp.inputs['Fac'])
+    lit = nt.nodes.new('ShaderNodeMix')
+    lit.data_type, lit.blend_type = 'RGBA', 'MULTIPLY'
+    lit.inputs['Factor'].default_value = 1.0
+    L.new(ramp.outputs['Color'], _socket(lit, 'A', 'RGBA'))
+    L.new(occ.outputs['Result'], _socket(lit, 'B', 'RGBA'))
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = (*tint, 1.0)
+    tinted = nt.nodes.new('ShaderNodeMix')
+    tinted.data_type, tinted.blend_type = 'RGBA', 'MULTIPLY'
+    tinted.inputs['Factor'].default_value = 1.0
+    L.new(next(s for s in lit.outputs if s.type == 'RGBA'), _socket(tinted, 'A', 'RGBA'))
+    _socket(tinted, 'B', 'RGBA').default_value = (*tint, 1.0)
+    L.new(next(s for s in tinted.outputs if s.type == 'RGBA'), em.inputs['Color'])
+    eye = nt.nodes.new('ShaderNodeMath')   # the eye's alone: the sky lights nothing round it
+    eye.operation = 'MULTIPLY'
+    eye.inputs[1].default_value = sky
+    L.new(nt.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray'], eye.inputs[0])
+    L.new(eye.outputs[0], em.inputs['Strength'])
+    add = nt.nodes.new('ShaderNodeAddShader')
+    L.new(b.outputs['BSDF'], add.inputs[0])
+    L.new(em.outputs['Emission'], add.inputs[1])
+    L.new(add.outputs['Shader'], out.inputs['Surface'])
+    return m
+
+
 def palette():
-    """The gun's own materials in the finish the shape names (guns3p.materials_of), by their names in OWN: its metals
-    as they shine, its wood matte, as the fitter lights wood (fpmodel._diffuse), so the lamp by the eye never glares
-    off the stock nearest it."""
+    """The gun's own materials in the finish the shape names (guns3p.materials_of), by their names in OWN, each
+    dressed for the eye (`LOOK`, `_look`): the wood matte, as the fitter lights wood (fpmodel._diffuse), so the lamp
+    by the eye never glares off the stock nearest it, its grain figured (`GRAIN`); the gems glowing (`frame_light`)."""
     import guns3p
     import fpmodel
     finish = fpmodel.SHAPE.get('finish', 'plain')
     own = guns3p.materials_of(finish)
     own['stock'] = fpmodel._diffuse(own['stock'])
-    for n, lift in (('brass', 1.0), ('steel', 2.2)):   # a mirror of a dark room is black: the metals take the lamp's
-        for node in own[n].node_tree.nodes:           # light as well, the dark steel lifted to read as steel, not soot
+    wood = guns3p.FINISH[finish]['stock']
+    for node in own['stock'].node_tree.nodes:
+        if node.type == 'VALTORGB':
+            for e, k in zip(node.color_ramp.elements, GRAIN):
+                e.color = (*(k * c for c in guns3p.metals._linear(wood)), 1.0)
+    for n, (lift, metal, rough, tint, sky, edge, cavity) in LOOK[finish].items():
+        for node in own[n].node_tree.nodes:
             if node.type == 'BSDF_PRINCIPLED':
-                node.inputs['Metallic'].default_value = 0.35
+                node.inputs['Metallic'].default_value = metal
                 c = node.inputs['Base Color'].default_value
                 node.inputs['Base Color'].default_value = (c[0] * lift, c[1] * lift, c[2] * lift, 1.0)
-                node.inputs['Roughness'].default_value = max(node.inputs['Roughness'].default_value, 0.38)
+                node.inputs['Roughness'].default_value = rough
+        _look(own[n], tint, sky, edge, cavity)
+    for node in own['teal'].node_tree.nodes:
+        if node.type == 'BSDF_PRINCIPLED':
+            node.inputs['Emission Color'].default_value = (*GEM_COLOUR, 1.0)
+            node.inputs['Emission Strength'].default_value = GEM_GLOW[0]
     return {n: own[n] for n in OWN}
 
 
@@ -308,28 +400,36 @@ def record_name(rec, r, variant):
 
 
 # the shot: a Pellet's aetherium unbound as lightning at the muzzle. Sizes in metres at the muzzle, so the blast is the
-# gun's own size however far it lies. The flash: a white-hot core (the game finds the muzzle by its brightest body,
-# gunFlash.js), a blue bloom, a flame tongue thrown ahead along the barrel, spikes round it, lightning arcs and sparks.
-# A frame's `flash` (its pose's, from the spec) scales it: the shot's frame whole, the next a dying flicker.
-BLAST = {'core': 0.026, 'bloom': 0.068, 'halo': 0.12, 'tongue': 0.22, 'spikes': 11, 'spike': (0.07, 0.16), 'arcs': 6,
-         'arc': (0.12, 0.26), 'sparks': 22, 'spark': (0.06, 0.32)}
+# gun's own size however far it lies. The game cuts every texel at half alpha, so a glow is a field of heat coloured by
+# HEAT and drawn solid, its faint fringe stippled: a white-hot heart (the game finds the muzzle by its largest
+# white-hot body, gunFlash.js), a jet thrown ahead, four petals off the crown, a shock ring round the bore, lightning
+# and sparks. A frame's `flash` (its pose's, from the spec) scales it: the shot's frame whole, the next a flicker.
+BLAST = {'core': 0.012, 'jet': (0.22, 0.020), 'petals': (4, 0.07, 0.010), 'ring': (0.035, 0.07),
+         'arcs': (4, 0.12, 0.22), 'sparks': 16, 'spark': (0.05, 0.26)}
 WHITE, PALE, BLUE = (255, 255, 250), (196, 230, 255), (92, 170, 255)
-# the flicker's own: its heat a step down, under the white-hot the game reads the shot's frame by (gunFlash.js)
-FLICKER_WHITE, FLICKER_PALE = (176, 212, 246), (140, 190, 240)
-# the smoke after it, each frame's puffs: (radius, alpha, rise, drift along the barrel), metres; it billows, rises and
-# thins over the frames that follow the shot
-SMOKE = {1: [(0.045, 0.70, 0.000, 0.06), (0.035, 0.60, 0.010, 0.12)],
-         2: [(0.070, 0.92, 0.006, 0.07), (0.055, 0.85, 0.028, 0.03), (0.050, 0.80, 0.004, 0.14), (0.040, 0.70, 0.030,
-                                                                                               0.19)],
-         3: [(0.090, 0.82, 0.028, 0.09), (0.072, 0.74, 0.060, 0.04), (0.066, 0.66, 0.036, 0.17), (0.052, 0.56, 0.066,
-                                                                                               0.21)],
-         4: [(0.104, 0.60, 0.058, 0.11), (0.084, 0.52, 0.095, 0.06), (0.076, 0.46, 0.074, 0.20)],
-         5: [(0.114, 0.34, 0.088, 0.13), (0.094, 0.28, 0.126, 0.08)],
-         6: [(0.122, 0.16, 0.118, 0.15)]}
-SMOKE_TONES = ((122, 120, 116), (172, 170, 164), (206, 204, 198))   # its foot, its body, its lit crown: never white-hot
+HEAT = ((0.0, (40, 84, 200)), (0.22, BLUE), (0.42, (128, 196, 255)), (0.66, PALE), (0.86, WHITE))
+BLAST_SCALE = {'thunderlock': 1.5, 'pistolet': 1.15}   # each gun's blast and smoke: the long rifle's the larger
+FLICKER_HEAT = 0.58   # the flicker's hottest: its colour under the white-hot the game reads the shot's frame by
+# the priming flashing in the pan as the flint strikes: warm, never white-hot, so the muzzle stays the brightest body
+PAN_HEAT = ((0.0, (140, 52, 28)), (0.25, (206, 92, 36)), (0.5, (240, 150, 64)), (0.75, (246, 200, 130)))
+PAN = {'burst': 0.0055, 'tongues': 4, 'tongue': 0.016, 'sparks': 8, 'spark': (0.012, 0.045)}
+# the smoke after it, each frame's billows: (radius, density, rise, drift along the barrel), metres. Each billow is a
+# knot of puffs; it grows, rises and thins, its fringe stippled away as it goes
+SMOKE = {1: [(0.036, 0.95, 0.000, 0.05)],
+         2: [(0.058, 0.95, 0.008, 0.07), (0.046, 0.85, 0.030, 0.03), (0.042, 0.80, 0.006, 0.14)],
+         3: [(0.078, 0.85, 0.030, 0.09), (0.064, 0.78, 0.060, 0.04), (0.058, 0.70, 0.036, 0.17)],
+         4: [(0.094, 0.66, 0.060, 0.11), (0.080, 0.58, 0.095, 0.06), (0.072, 0.52, 0.075, 0.20)],
+         5: [(0.106, 0.46, 0.090, 0.13), (0.090, 0.40, 0.130, 0.08)],
+         6: [(0.116, 0.32, 0.122, 0.15)]}
+PAN_SMOKE = {1: [(0.006, 0.8, 0.008, 0.0)], 2: [(0.010, 0.8, 0.020, 0.0)], 3: [(0.014, 0.6, 0.034, 0.0)],
+             4: [(0.017, 0.4, 0.048, 0.0)]}
+SMOKE_TONES = ((0.0, (72, 74, 80)), (0.3, (108, 109, 114)), (0.6, (146, 146, 149)), (0.85, (180, 179, 176)),
+               (1.0, (198, 196, 191)))
 GLINT_TOP = 208.0   # the brightest the gun's own metal may be: under the game's white-hot (gunFlash.js FLASH_LUMA)
-GLOW_POWER = 160.0   # watts of the flash's light on the gun and the hands, at a frame's whole flash
+GLOW_POWER = 320.0   # watts of the flash's light on the gun and the hands, at a frame's whole flash
 GLOW_COLOUR = (0.62, 0.8, 1.0)
+EDGE_FADE = 10.0   # texels over which the shot's fire and smoke thin away before the canvas's cut edges
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 + 1.0 / 32.0
 
 
 def glow_point(S):
@@ -342,80 +442,197 @@ def glow_power(pose):
     return GLOW_POWER * pose.get('flash', 0.0)
 
 
+GEM_GLOW = (0.5, 9.0)   # the teal gems' own light: a faint glow at rest, flaring with the shot (`frame_light`)
+
+
+def frame_light(pose):
+    """Each frame's own light on the gun's materials (fpheldforge.py `_flame_light`): the gems flare as the
+    aetherium is unbound, by the frame's `flash`."""
+    import bpy
+    k = pose.get('flash', 0.0)
+    for m in bpy.data.materials:
+        if m.name.startswith('edge.Gun.') and '.teal' in m.name and m.node_tree:
+            for n in m.node_tree.nodes:
+                if n.type == 'BSDF_PRINCIPLED':
+                    n.inputs['Emission Strength'].default_value = GEM_GLOW[0] + GEM_GLOW[1] * k
+
+
+def _ramp(h, stops):
+    """Colours along `stops` ((heat, rgb), ...) at each heat of `h`."""
+    at = np.array([s[0] for s in stops])
+    cols = np.array([s[1] for s in stops], dtype=np.float64)
+    return np.stack([np.interp(h, at, cols[:, c]) for c in range(3)], axis=-1)
+
+
+def _segment(xx, yy, a, b):
+    """Each texel's distance to the screen segment a-b and its share along it."""
+    ab = np.asarray(b, dtype=np.float64) - np.asarray(a, dtype=np.float64)
+    L2 = max(float(ab @ ab), 1e-9)
+    t = np.clip(((xx - a[0]) * ab[0] + (yy - a[1]) * ab[1]) / L2, 0.0, 1.0)
+    return np.hypot(xx - (a[0] + t * ab[0]), yy - (a[1] + t * ab[1])), t
+
+
+def _union(h, more):
+    """Heat `more` laid into `h`: two glows together burn hotter than either."""
+    return 1.0 - (1.0 - h) * (1.0 - np.clip(more, 0.0, 1.0))
+
+
+def _paint(out, heat, stops, cap=1.0, solid=0.12, faint=0.04, tint=0.3):
+    """A heat field drawn over `out`: coloured along `stops`, solid where it is `solid` or hotter, stippled down to
+    `faint`; over the gun's own texels a faint heat tints them instead of covering them."""
+    h = np.minimum(heat, cap)
+    hh, ww = h.shape
+    dither = np.tile(BAYER, (hh // 4 + 1, ww // 4 + 1))[:hh, :ww]
+    col = _ramp(h, stops)
+    under = out[..., 3] > 0
+    cover = (h >= solid) | ((h >= faint) & ((h - faint) / (solid - faint) > dither))
+    a = np.where(under & (h < tint), h / tint, 1.0)[..., None]
+    out[cover, :3] = (col * a + out[..., :3] * (1 - a))[cover]
+    out[cover, 3] = 255.0
+
+
+def _smoke(out, xx, yy, billows, at, way, ppm, rng, fade=1.0):
+    """Billows of smoke at screen point `at`, each a knot of puffs (`SMOKE`'s rows), lit from above the eye's left;
+    thinned by `fade` toward the canvas's cut edges."""
+    from scipy import ndimage as ndi
+    dens = np.zeros(xx.shape)
+    for r, d, rise, drift in billows:
+        cx, cy, R = at[0] + way[0] * drift * ppm, at[1] + way[1] * drift * ppm - rise * ppm, max(r * ppm, 1.5)
+        for _ in range(11):
+            ang, far = rng.uniform(0, 2 * np.pi), rng.uniform(0.0, 0.7) * R
+            px, py, pr = cx + far * np.cos(ang), cy + far * np.sin(ang), R * rng.uniform(0.3, 0.58)
+            q = np.clip(1.0 - (np.hypot(xx - px, yy - py) / pr) ** 2, 0.0, 1.0) ** 2
+            dens += d * rng.uniform(0.6, 1.0) * q * 1.5
+    if not dens.any():
+        return
+    hh, ww = dens.shape
+    cell = max(2.0, 0.012 * ppm)   # its wisps: a smooth mottle about a centimetre across
+    grid = rng.uniform(0.0, 1.0, (int(hh / cell) + 3, int(ww / cell) + 3))
+    mottle = ndi.zoom(grid, cell, order=1)[:hh, :ww]
+    s = max(1, int(round(0.016 * ppm)))
+    shape = ndi.gaussian_filter(dens, 0.015 * ppm)   # the billow's shape, its puffs run together
+    toward = np.roll(np.roll(shape, s, axis=0), s, axis=1)   # a step toward the light, up and left
+    lit = np.clip(0.5 + 2.2 * (shape - toward) / np.maximum(shape, 0.05) + 0.3 * (mottle - 0.5), 0.0, 1.0)
+    dens = dens * (0.55 + 0.8 * mottle) * fade   # the wisps break its edge; its light is the billow's
+    dither = np.tile(BAYER, (hh // 4 + 1, ww // 4 + 1))[:hh, :ww]
+    cover = (dens >= 0.55) | ((dens >= 0.22) & ((dens - 0.22) / 0.33 > dither))
+    out[cover, :3] = _ramp(lit, SMOKE_TONES)[cover]
+    out[cover, 3] = 255.0
+
+
+def _blast(xx, yy, u, v, way, ppm, k, rng, ring_pts):
+    """The aetherium's heat at a frame's `flash` `k`: its heart, jet, petals, ring, lightning and sparks."""
+    B = BLAST
+    core = max(B['core'] * ppm * k, 2.0)
+    r = np.hypot(xx - u - way[0] * 0.3 * core, yy - v - way[1] * 0.3 * core)
+    heat = np.exp(-(r / core) ** 2) + 0.55 * np.exp(-(r / (2.4 * core)) ** 2)
+    jet_len, jet_w = B['jet'][0] * ppm * k, max(B['jet'][1] * ppm * k, 1.2)
+    d, t = _segment(xx, yy, (u, v), (u + way[0] * jet_len, v + way[1] * jet_len))
+    heat = _union(heat, 0.9 * (1 - t) ** 0.9 * np.exp(-(d / (jet_w * (1 - t) ** 0.7 + 0.8)) ** 2))
+    for a, b, wide in ring_pts['petals']:   # the petals: tapering flames off the crown
+        d, t = _segment(xx, yy, a, b)
+        heat = _union(heat, 0.8 * (1 - t) * np.exp(-(d / (wide * (1 - 0.7 * t) + 0.8)) ** 2))
+    ring = ring_pts['ring']
+    for a, b in zip(ring, np.roll(ring, -1, axis=0)):   # the shock ring round the bore, broken as it flies
+        d, _ = _segment(xx, yy, a, b)
+        heat = _union(heat, ring_pts['ring_heat'] * rng.uniform(0.3, 1.0) * np.exp(-(d / 0.75) ** 2))
+    n, lo, hi = B['arcs']
+    for _ in range(max(1, int(round(n * k)))):   # lightning: jagged arcs leaping ahead and out
+        ang = rng.uniform(-1.2, 1.2)
+        dirn = np.array([way[0] * np.cos(ang) - way[1] * np.sin(ang), way[0] * np.sin(ang) + way[1] * np.cos(ang)])
+        length = rng.uniform(lo, hi) * ppm * k
+        p = np.array([u, v])
+        for _ in range(7):
+            kink = rng.uniform(-1.1, 1.1)
+            step = np.array([dirn[0] * np.cos(kink) - dirn[1] * np.sin(kink),
+                             dirn[0] * np.sin(kink) + dirn[1] * np.cos(kink)]) * length / 7
+            d, _ = _segment(xx, yy, p, p + step)
+            heat = _union(heat, 0.92 * np.exp(-(d / 0.7) ** 2) + 0.3 * np.exp(-(d / 2.0) ** 2))
+            p = p + step
+    for _ in range(int(B['sparks'] * k)):   # sparks flung ahead
+        ang = rng.normal(0.0, 0.9)
+        dirn = np.array([way[0] * np.cos(ang) - way[1] * np.sin(ang), way[0] * np.sin(ang) + way[1] * np.cos(ang)])
+        far = rng.uniform(*B['spark']) * ppm * k
+        heat = _union(heat, 0.8 * np.exp(-(np.hypot(xx - u - dirn[0] * far, yy - v - dirn[1] * far) / 0.8) ** 2))
+    return heat
+
+
+def _pan_burst(xx, yy, pu, pv, ppm, rng):
+    """The priming's flash out of the pan: a burst thrown up, tongues of flame and a fountain of sparks."""
+    P = PAN
+    R = max(P['burst'] * ppm, 1.5)
+    cy = pv - 0.6 * R
+    heat = 0.85 * np.exp(-(np.hypot(xx - pu, yy - cy) / R) ** 2)
+    for i in range(P['tongues']):
+        ang = -np.pi / 2 + rng.uniform(-0.7, 0.7)
+        L = P['tongue'] * ppm * rng.uniform(0.6, 1.0)
+        d, t = _segment(xx, yy, (pu, cy), (pu + np.cos(ang) * L, cy + np.sin(ang) * L))
+        heat = _union(heat, 0.7 * (1 - t) * np.exp(-(d / (0.35 * R * (1 - 0.6 * t) + 0.7)) ** 2))
+    for _ in range(P['sparks']):
+        ang = -np.pi / 2 + rng.normal(0.0, 0.8)
+        far = rng.uniform(*P['spark']) * ppm
+        heat = _union(heat, 0.7 * np.exp(-(np.hypot(xx - pu - np.cos(ang) * far, yy - cy - np.sin(ang) * far) / 0.7)
+                                         ** 2))
+    return heat
+
+
 def over(eye, scr, pose, part, frame):
-    """The shot's blast and the smoke after it, drawn at the muzzle over the gun's own layer."""
+    """The shot's blast, the priming's flash in the pan and the smoke after both, over the gun's own layer."""
+    import guns3p
     import fpmodel
     import fpstage
     S = fpmodel.SHAPE
+    kind = S['kind']
     M = eye.matrix(pose, part, S)
-    tip = (M @ np.array([*muzzle(S['kind']), 1.0]))[:3]
-    ahead = (M @ np.array([*(muzzle(S['kind']) + np.array([0.0, 0.0, 0.05])), 1.0]))[:3]
+
+    def cam(p):
+        return (M @ np.array([*p, 1.0]))[:3]
+    mz = muzzle(kind)
+    tip, ahead = cam(mz), cam(mz + np.array([0.0, 0.0, 0.05]))
     (u, a), (v, b) = (tuple(float(x) for x in c) for c in fpstage.project(np.stack([tip, ahead]), S)[:2])
     way = np.array([a - u, b - v])
     way = way / max(np.linalg.norm(way), 1e-6)   # the barrel's way on the screen, toward the muzzle
     ppm = S['focal'] / max(float(tip[1]), 0.05)   # pixels a metre at the muzzle
+    big = BLAST_SCALE[kind]
+    pan = cam(guns3p.pan_point(kind) - root(kind))
+    (pu,), (pv,) = (tuple(float(x) for x in c) for c in fpstage.project(pan[None], S)[:2])
+    pan_ppm = S['focal'] / max(float(pan[1]), 0.05)
     out = np.array(scr, dtype=np.float64, copy=True)
     h, w = out.shape[:2]
     lum = out[..., 0] * 0.299 + out[..., 1] * 0.587 + out[..., 2] * 0.114
     glint = lum > GLINT_TOP   # the metal's own glints kept under white-hot: only the shot burns so (gunFlash.js)
     out[glint, :3] *= (GLINT_TOP / lum[glint])[:, None]
     yy, xx = np.mgrid[0:h, 0:w] + 0.5
-    rng = np.random.default_rng(97 * frame + (1 if S['kind'] == 'thunderlock' else 2))
-
-    def blot(cx, cy, r, rgb, alpha, soft=1.0):
-        r = max(r, 0.8)
-        k = np.clip(1.0 - np.hypot(xx - cx, yy - cy) / r, 0.0, 1.0) ** soft * alpha
-        under = out[..., 3] / 255.0
-        a_out = k + under * (1 - k)
-        rgb_out = (np.array(rgb) * k[..., None] + out[..., :3] * (under * (1 - k))[..., None])
-        out[..., :3] = np.where(a_out[..., None] > 0, rgb_out / np.maximum(a_out[..., None], 1e-6), out[..., :3])
-        out[..., 3] = 255.0 * a_out
-
-    def dot(x, y, rgb):
-        if 0 <= int(y) < h and 0 <= int(x) < w:
-            out[int(y), int(x)] = (*rgb, 255.0)
-
-    def turned(t):   # the barrel's way turned t radians on the screen
-        return np.array([way[0] * np.cos(t) - way[1] * np.sin(t), way[0] * np.sin(t) + way[1] * np.cos(t)])
-    for r, alpha, rise, drift in SMOKE.get(frame, []):   # the smoke first: the fire burns in front of it
-        cx, cy, rr = u + way[0] * drift * ppm, v + way[1] * drift * ppm - rise * ppm, r * ppm
-        blot(cx, cy + 0.15 * rr, rr, SMOKE_TONES[0], alpha, 1.3)
-        blot(cx - 0.1 * rr, cy - 0.1 * rr, 0.85 * rr, SMOKE_TONES[1], alpha, 1.4)
-        blot(cx - 0.25 * rr, cy - 0.3 * rr, 0.5 * rr, SMOKE_TONES[2], alpha * 0.8, 1.6)
+    # the canvas's top and left are cut out of the screen (its right and foot are the screen's own): what reaches them
+    # thins away before it, never cut along a straight line
+    cx, cy = pose.get('canvas', [0, 0])[:2]
+    fade = np.clip(np.minimum(xx - cx, yy - cy) / EDGE_FADE, 0.0, 1.0)
+    rng = np.random.default_rng(97 * frame + (1 if kind == 'thunderlock' else 2))
     k = pose.get('flash', 0.0)
-    white, pale = (WHITE, PALE) if k >= 0.5 else (FLICKER_WHITE, FLICKER_PALE)   # the flicker after: never white-hot
+    after = pose.get('after', 0)   # frames since the shot: a record that never fires (the sprint's) draws no smoke
+    _smoke(out, xx, yy, PAN_SMOKE.get(after, []), (pu, pv), np.array([0.0, -1.0]), pan_ppm, rng, fade)
+    _smoke(out, xx, yy, SMOKE.get(after, []), (u, v), way, ppm * big, rng, fade)   # the fire burns before the smoke
+    if k >= 0.5:
+        _paint(out, _pan_burst(xx, yy, pu, pv, pan_ppm, rng), PAN_HEAT, solid=0.16)
     if k > 0:
-        B = {n: (val * ppm * k if isinstance(val, float) else val) for n, val in BLAST.items()}
-        blot(u, v, B['halo'], BLUE, 0.6, 1.2)   # the halo
-        for t in np.linspace(0.0, 1.0, 12):   # the tongue thrown ahead, narrowing
-            c = np.array(pale) * (1 - t) + np.array(BLUE) * t
-            blot(u + way[0] * B['tongue'] * t, v + way[1] * B['tongue'] * t, B['bloom'] * (1.0 - 0.75 * t), c, 0.85)
-        for n in range(B['spikes']):   # spikes round it, the longest ahead
-            ang = rng.uniform(-2.4, 2.4) if n % 3 else rng.uniform(-0.6, 0.6)
-            d = turned(ang)
-            length = rng.uniform(*BLAST['spike']) * ppm * k * (1.0 if abs(ang) < 0.8 else 0.6)
-            for t in np.linspace(0.0, 1.0, 10):
-                blot(u + d[0] * length * t, v + d[1] * length * t, (1.0 - t) * B['bloom'] * 0.35 + 0.6,
-                     np.array(white) * (1 - t) + np.array(BLUE) * t, 0.9)
-        for n in range(B['arcs']):   # lightning: jagged arcs leaping ahead and out
-            d = turned(rng.uniform(-1.3, 1.3))
-            length = rng.uniform(*BLAST['arc']) * ppm * k
-            px, py = u, v
-            for step in range(8):
-                kink = turned(rng.uniform(-1.3, 1.3))
-                nx = px + (d[0] * 0.65 + kink[0] * 0.35) * length / 8
-                ny = py + (d[1] * 0.65 + kink[1] * 0.35) * length / 8
-                for t in np.linspace(0.0, 1.0, 8):
-                    blot(px + (nx - px) * t, py + (ny - py) * t, 2.2, BLUE, 0.6)
-                    blot(px + (nx - px) * t, py + (ny - py) * t, 1.1, white, 1.0)
-                px, py = nx, ny
-        for n in range(B['sparks']):   # sparks flung ahead
-            d = turned(rng.normal(0.0, 0.9))
-            r = rng.uniform(*BLAST['spark']) * ppm * k
-            blot(u + d[0] * r, v + d[1] * r, 1.4, pale, 0.7)
-            dot(u + d[0] * r, v + d[1] * r, white)
-        blot(u, v, B['bloom'], pale, 1.0, 0.8)   # the fireball
-        blot(u + way[0] * B['core'], v + way[1] * B['core'], max(B['core'], 3.0), white, 1.0, 0.3)   # its white heart
+        bore, e1, e2 = M[:3, 2], M[:3, 0], M[:3, 1]
+        n, reach, wide = BLAST['petals']
+        petals = []
+        for i in range(n):   # each petal off the crown, square to the bore and thrown a little ahead
+            ang = np.pi / 4 + i * 2 * np.pi / n
+            out3 = np.cos(ang) * e1 + np.sin(ang) * e2
+            end = tip + (out3 + 0.45 * bore) * reach * k * big
+            (eu,), (ev,) = (tuple(float(x) for x in c) for c in fpstage.project(end[None], S)[:2])
+            petals.append(((u, v), (eu, ev), wide * ppm * k * big))
+        R = BLAST['ring'][0 if k >= 0.5 else 1] * big
+        ring3 = [tip + bore * 0.03 + R * (np.cos(t) * e1 + np.sin(t) * e2) for t in np.linspace(0, 2 * np.pi, 40,
+                                                                                                endpoint=False)]
+        ru, rv = fpstage.project(np.stack(ring3), S)[:2]
+        shape = {'petals': petals, 'ring': np.stack([ru, rv], axis=1), 'ring_heat': 0.42 if k >= 0.5 else 0.3}
+        heat = _blast(xx, yy, u, v, way, ppm * big, max(k, 0.5), rng, shape)
+        if k < 0.5:   # the flicker: the jet and the heart dying, the ring flown wide
+            heat = heat * (k / 0.5)
+        _paint(out, heat * fade, HEAT, cap=1.0 if k >= 0.5 else FLICKER_HEAT)
     out[..., 3] = np.where(out[..., 3] < 24, 0.0, out[..., 3])   # the faintest wisps dropped: the game cuts at half
     return np.clip(out, 0, 255).astype(scr.dtype)
 
@@ -442,10 +659,12 @@ def write_fit(spec_path):
     for r, rec in enumerate(spec['records']):
         S = fpmodel.shape_for(r)
         flash, lock = rec.get('flash', []), rec.get('lock', [])
+        shot = next((f for f, k in enumerate(flash) if k > 0), None)
         for f, h in enumerate(holds(rec)):
             cock, frizzen = lock[f] if f < len(lock) else (0.0, 0.0)
             table[f'{r}:{f}'] = {**hold_pose(S, h), 'flash': flash[f] if f < len(flash) else 0.0, 'cock': cock,
-                                 'frizzen': frizzen}
+                                 'frizzen': frizzen, 'after': 0 if shot is None or f < shot else f - shot + 1,
+                                 'canvas': fpforge.rect(rec)}
     fpforge.write_table(spec_path[:-len('.json')] + '-fit.json', table)
     return table
 

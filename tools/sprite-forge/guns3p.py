@@ -397,6 +397,29 @@ def _cylinder(name, a, b, r, mat, sides=12):
     return _swept(name, [a, b], lambda t: (r, r), mat, sec='round')
 
 
+def _conduits(name, y0, y1, r0, r1, bz, mat, pipe, clamps=(), lift=0.0015):
+    """Dwemer conduits: a brass pipe hugging each side of a barrel from `y0` to `y1` (the barrel's radius `r0` to `r1`
+    there), `lift` over the bore's height, held by a clamp at each y of `clamps`."""
+    obs = []
+    for s, tag in ((1.0, 'R'), (-1.0, 'L')):
+        def x(y):
+            return s * (float(np.interp(y, (y0, y1), (r0, r1))) + 0.9 * pipe)
+        obs.append(_cylinder(f'{name}{tag}', (x(y0), y0, bz + lift), (x(y1), y1, bz + lift), pipe, mat))
+        obs += [_cylinder(f'{name}{tag}clamp{k}', (x(y), y - 0.0024, bz + lift), (x(y), y + 0.0024, bz + lift),
+                          1.5 * pipe, mat) for k, y in enumerate(clamps)]
+    return obs
+
+
+def _peep(name, y, base, r, wire, mat):
+    """A Dwemer ring sight on the barrel's top at `y`: a ring of radius `r` the eye looks through along the bore, on a
+    post rising from height `base`."""
+    z = base + 0.0012 + r
+    return [_coil(f'{name}.peep', y, y, r, wire, 1.0, mat, (0.0, z)),
+            _slab(f'{name}.peeppost', [(y - 0.0022, base - 0.001), (y + 0.0022, base - 0.001),
+                                       (y + 0.0012, z - r + 0.0004), (y - 0.0012, z - r + 0.0004)],
+                  -0.0009, 0.0009, mat, bevel=0.0002)]
+
+
 def materials_of(finish):
     """A finish's materials by role, each named for the palette's own class (`blade.` a fitting, `steel.` a metal,
     `edge.` the enamel, `haft.` the wood), so the layers keep their render as the swords' do."""
@@ -532,6 +555,17 @@ def lock_pivots(kind):
             p = p * np.asarray(PISTOL_SCALE) - np.asarray(PISTOL_SHIFT)
         out.append(p)
     return tuple(out)
+
+
+def pan_point(kind):
+    """The top of a gun's priming pan, where the flint's sparks light the powder, in its own frame (`_lock` builds
+    the pan just ahead of the jaws: its middle across the plate's face, over its top)."""
+    zc, at, x = LOCKS[kind]
+    (py, _), _ = _lock_pivots(zc, at)
+    p = _frame((x + 0.0026, py + 0.025 + 0.008, zc + 0.016))
+    if kind == 'pistolet':
+        p = p * np.asarray(PISTOL_SCALE) - np.asarray(PISTOL_SHIFT)
+    return p
 # the Thunderlock's forestock and butt, each (y, top, bottom, half across): the walnut, and the plates bent to it
 FORE_ROWS = [(0.600, _TB - 0.004, _TB - 0.034, 0.0136), (0.565, _TB - 0.004, _TB - 0.041, 0.0152),
              (0.480, _TB - 0.004, _TB - 0.049, 0.0172), (0.430, _TB - 0.004, _TB - 0.052, 0.0176),
@@ -553,10 +587,15 @@ def build_thunderlock(finish='plain', name='thunderlock'):
         # the barrel: octagonal from the breech, a brass ring, round to the Dwemer crown at its muzzle
         _along_y(f'{name}.breech', [(0.0172, -0.005), (0.0160, 0.302)], M['steel'], 'octagon', at, sides=8),
         _along_y(f'{name}.barrel', [(0.0148, 0.300), (0.0134, 0.730)], M['steel'], at=at),
-        _rib(f'{name}.rib', 0.312, 0.726, 0.0148, 0.0135, bz, M['brass']),
+        _rib(f'{name}.rib', 0.312, 0.696, 0.0148, 0.0136, bz, M['brass']),
         _along_y(f'{name}.ring', [(0.0158, 0.297), (0.0172, 0.300), (0.0172, 0.305), (0.0150, 0.308)], M['brass'],
                  at=at),
-        # the Dwemer spine stepped along the breech's top, its highest terrace the rear sight; the front sight a
+        # the focus ring behind the crown, where the conduits end, a teal gem in a bronze cup on its top
+        _along_y(f'{name}.focus', [(0.0138, 0.699), (0.0160, 0.7015), (0.0160, 0.7165), (0.0138, 0.719)], M['brass'],
+                 at=at),
+        _cylinder(f'{name}.focuscup', (0.0, 0.709, bz + 0.0150), (0.0, 0.709, bz + 0.0182), 0.0031, M['brass']),
+        _gem(f'{name}.focusgem', (0.0, 0.709, bz + 0.0202), 0.0026, M['teal']),
+        # the Dwemer spine stepped along the breech's top, a ring sight on its highest terrace; the front sight a
         # bronze blade on the crown
         _spine(f'{name}.spine', 0.210, 0.296, bz + 0.0150, bz, 3, M['brass']),
         _slab(f'{name}.frontsight', [(0.770, bz + 0.0140), (0.756, bz + 0.0140), (0.760, bz + 0.0200),
@@ -589,11 +628,15 @@ def build_thunderlock(finish='plain', name='thunderlock'):
                                     (-0.3290, bz - 0.0088, bz - 0.1300, 0.0215),
                                     (-0.3310, bz - 0.0105, bz - 0.1280, 0.0200)], M['brass'], p=2.3),
     ]
-    for k, y in enumerate((0.335, 0.525)):   # the barrel bands, round barrel and forestock both
+    obs += _peep(name, 0.253, bz + 0.0204, 0.0040, 0.0009, M['brass'])
+    # the conduits from the coil's front collar to the focus ring, standing off the barrel on their clamps
+    obs += _conduits(f'{name}.conduit', 0.2035, 0.7015, 0.0166, 0.0136, bz, M['brass'], 0.0019,
+                     clamps=(0.27, 0.43, 0.62, 0.68))
+    for k, y in enumerate((0.335, 0.525)):   # the barrel bands, round barrel, conduits and forestock all
         bottom = bz - (0.0505 if y < 0.47 else 0.0465) - 0.0012
-        obs.append(_body(f'{name}.band{k}', [(y + 0.004, bz + 0.0158, bottom, 0.0177),
-                                             (y, bz + 0.0161, bottom - 0.0003, 0.0179),
-                                             (y - 0.004, bz + 0.0158, bottom, 0.0177)], M['brass'], p=6.0))
+        obs.append(_body(f'{name}.band{k}', [(y + 0.004, bz + 0.0158, bottom, 0.0188),
+                                             (y, bz + 0.0161, bottom - 0.0003, 0.0191),
+                                             (y - 0.004, bz + 0.0158, bottom, 0.0188)], M['brass'], p=6.0))
         obs += _chevrons(f'{name}.chevron{k}', y, bz - 0.004, bottom + 0.006, 0.0163 if y < 0.47 else 0.0153,
                          M['brass'])
     # the ramrod under the barrel, out past the nose cap through a brass pipe, its tip brass
@@ -658,9 +701,13 @@ def build_pistolet(finish='plain', name='pistolet'):
         _along_y(f'{name}.ring', [(0.0124, 0.149), (0.0142, 0.151), (0.0142, 0.155), (0.0120, 0.157)], M['brass'],
                  'octagon', at, sides=8),
         _along_y(f'{name}.barrel', [(0.0111, 0.155), (0.0101, 0.281)], M['steel'], at=at),
-        _along_y(f'{name}.band', [(0.0106, 0.2275), (0.0113, 0.228), (0.0113, 0.232), (0.0106, 0.2325)], M['brass'],
+        _along_y(f'{name}.band', [(0.0118, 0.2265), (0.0142, 0.2275), (0.0142, 0.2325), (0.0118, 0.2335)], M['brass'],
                  at=at),
         _spine(f'{name}.spine', 0.062, 0.140, bz + 0.0114, bz, 2, M['brass'], thick=0.0022),
+        *_peep(name, 0.101, bz + 0.0150, 0.0030, 0.0008, M['brass']),
+        # the conduits from the breech's ring to the band, as the Thunderlock's
+        *_conduits(f'{name}.conduit', 0.157, 0.2275, 0.0111, 0.0105, bz, M['brass'], 0.0014, clamps=(0.192,),
+                   lift=0.0010),
         _slab(f'{name}.frontsight', [(0.310, bz + 0.0110), (0.300, bz + 0.0110), (0.303, bz + 0.0160),
                                      (0.308, bz + 0.0164)], -0.0009, 0.0009, M['brass'], bevel=0.0003),
         _flow(f'{name}.stock', stock, M['stock']),

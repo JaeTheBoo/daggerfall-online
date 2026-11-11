@@ -18,7 +18,7 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   (`src/combat/gun/gunFeel.js`). Its six frames are the forge's (`specs/PISTOLET.json`): the gun in the right hand,
   high on the grip, its barrel forward to the crosshair, cut from the bottom right of the 320 x 200 screen. The hand
   wears the gauntlets worn, as the Thunderlock's do (`src/combat/gun/gunForge.js`). The shot throws a blast of
-  lightning and flips the muzzle up; smoke rolls off after. The frames sit flush in the corner at their own size,
+  lightning, the priming flashes in the pan, and the muzzle flips up; smoke rolls off after. The frames sit flush in the corner at their own size,
   sunk the kick's height. A Pistolet takes the room's light. Each frame's forearm is carried
   past its canvas along the arm's lean so the sprite never shows an unfilled edge.
 - **At a run** it is held up, muzzle to the sky, a six-frame stride as the Thunderlock's carry is

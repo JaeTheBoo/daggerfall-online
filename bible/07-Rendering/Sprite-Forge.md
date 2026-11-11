@@ -985,6 +985,10 @@ top. A brass lock carries a steel cock and frizzen; Dwemer plates with a cog arm
 horse pistol of the same make: a walnut stock that sweeps from under the barrel down into a grip raked 22 degrees to a
 brass pommel with claws. Each has a gilded twin in gold leaf over dark rosewood (`FINISH`). Neither is dyed.
 
+Both carry Dwemer brass along the barrel: a conduit down each side on its clamps (`_conduits`), and a ring sight on
+the spine (`_peep`). The Thunderlock's conduits run from the coil to a focus ring behind the crown, a teal gem on its
+top; the Pistolet's run from the breech's ring to its band.
+
 Each gun is a layer in the right fist (`thunderlock`, `thunderlock_gilded`, `pistolet`, `pistolet_gilded`), and the
 Pistolet in the left for a brace (`pistolet_l`, `pistolet_gilded_l`), a weapon in its depth strip as the right's is. A
 gun's frame is a held weapon's: the grip's middle at the origin, the muzzle up +Z, the grip and the guard toward +X.
@@ -1026,12 +1030,23 @@ own light.
 
 Each frame's `lock` turns the cock and the frizzen about their pivots (`guns3p.py` `lock_pivots`): the model stands
 cocked (`COCKED`), the shot lets the cock fall and flings the frizzen open, and the settling frames bring both back.
-Each spec's record 1 is the sprint: the Thunderlock carried low across the chest, muzzle down, the Pistolet held up,
-six frames of a stride, its `kick` the sway, the footfall's dip and the roll.
+Each spec's record 1 is the sprint: the Thunderlock carried low, its muzzle down and turned out ahead, its top to
+the eye, and the Pistolet held up; six frames of a stride, its `kick` the sway, the footfall's dip and the roll.
 
-A frame's `flash` draws the shot at the muzzle, sized in metres (`BLAST`): a white-hot ball, a blue tongue and halo,
-spikes, lightning arcs and sparks. It lights the gun and the hands blue (`glow_power`). Shaded smoke billows and rises
-after it (`SMOKE`).
+The shot is drawn over the gun's layer (`over`), sized in metres at the muzzle and larger on the rifle
+(`BLAST_SCALE`). The game cuts each texel at half alpha, so the fire is a heat field drawn solid and stippled at its
+fringe (`_paint`, `HEAT`): a white-hot heart, a jet thrown ahead, four petals off the crown, a shock ring round the
+bore, lightning and sparks. Only the shot's frame burns white-hot, the game's mark of the muzzle. The next frame
+flickers under it, its ring flown wide. The priming flashes orange in the pan (`PAN`).
+
+Smoke billows from the muzzle and the pan and rises, lit from above, its wisps stippled away (`SMOKE`, `PAN_SMOKE`).
+Each pose's `after` counts frames from the shot, so a record that never fires draws no smoke. Fire and smoke thin away
+before the canvas's cut edges (`EDGE_FADE`). The kick settles a little past rest before it stops.
+
+The flash lights the gun and the hands blue (`glow_power`), and the teal gems flare with it (`frame_light`). The
+metals reflect a sky over the eye, bright above and dark below (`LOOK`, `_look`), so a barrel's top reads bright and
+its belly dark in any room. Their edges are rounded to catch the lamps and their crevices darkened. The walnut's grain
+is figured to read at the screen's size (`GRAIN`).
 
 Each gun's paper-doll picture is the forge's render of it (`tools/sprite-forge/gunpics.py`): in profile at the doll's
 85 px a metre, outlined dark, the fist's gap cut across its grip. The Thunderlock hangs from the right fist, its muzzle

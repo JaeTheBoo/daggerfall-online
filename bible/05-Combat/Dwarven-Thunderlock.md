@@ -26,12 +26,12 @@ players who hold one keep it. Pellets are a rare find. The gun lab (`Gun-Lab.md`
 - **First-person art** (`src/combat/thunderlockArt.js`, `src/combat/gun/gunForge.js`): the forge's seven frames
   (`tools/sprite-forge/fpguns.py`, `specs/THUNDERLOCK.json`), the gun in both hands with its barrel forward to the
   crosshair. They are cut from the bottom right of the 320 x 200 screen, 200 x 150, and sit flush in its corner,
-  sunk the kick's height (`THUNDERLOCK_ART`). The shot throws lightning round a white-hot ball and kicks the gun back
-  and up; smoke rolls off after. Each frame is the gun's layer (`_Gun`, `_GunGilded`) under the hands in the gauntlets
+  sunk the kick's height (`THUNDERLOCK_ART`). The shot throws lightning and a shock ring round a white-hot heart,
+  the priming flashes in the pan, and the gun kicks back and up; smoke rolls off after. Each frame is the gun's layer (`_Gun`, `_GunGilded`) under the hands in the gauntlets
   worn, dyed as the fists' are. Without the studio's layers the loader reads the bare glove's strip
   (`public/art/thunderlock-frames.png`, `tools/gunStrips.mjs`).
 - **At a run** (`src/combat/gun/gunSprint.js`): running on the ground with the gun idle, it is carried low across
-  the chest, its muzzle angled down to the left, a six-frame stride on the head bob's clock (the spec's record 1,
+  the chest, its muzzle down and turned out ahead, its top to the eye, a six-frame stride on the head bob's clock (the spec's record 1,
   `public/art/thunderlock-sprint.png`). Into and out of the carry the gun dips below the view. With no sprint strip in,
   it keeps its own hold.
 - **The lock** falls on the shot: the cock drops forward onto the frizzen, which flips open, and both come back as the

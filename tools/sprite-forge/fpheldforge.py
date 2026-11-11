@@ -24,9 +24,11 @@ HANDS = 'Hands'
 
 def _flame_light(eye, held, pose, part):
     """A point light where the held thing burns (its `glow` point, if it has one): the flame lights the hand. A held
-    thing may give each pose its own power (`glow_power`, a gun's shot) and its own colour (`GLOW_COLOUR`)."""
+    thing may give each pose its own power (`glow_power`, a gun's shot) and its own colour (`GLOW_COLOUR`), and light
+    its own materials frame by frame (`frame_light`, a gun's gems flaring with the shot)."""
     import bpy
     import numpy as np
+    getattr(held, 'frame_light', lambda pose: None)(pose)
     point = getattr(held, 'glow_point', None)
     if not point:
         return
