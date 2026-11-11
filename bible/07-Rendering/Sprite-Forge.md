@@ -346,6 +346,29 @@ race's skin and the wardrobe's own clothes (`characters/mobile/townsfolkKits.js`
 Nords warm and dark, Bretons in the Bay's colours. Its records are read off its own archive (`peopleSpecs.mjs`,
 `specs/people/`): the walk in five views, and the idle, its two frames the forge's one. A person holds nothing.
 
+Each of Daggerfall's placed people (the NPC flat archives, `world/npcFlatArchives.js`) is dressed by rule
+(`src/systems/studioArt/forgeStanding.js`). Their role is their faction's, as the Morrowind bodies read it
+(`peopleBodies.js` `wardrobeOf`): a knightly order wears the knights' own plate, a temple's priest robes, a mage a robe
+and a staff, a noble formal clothes, the street its own. Their race is their place's: on the Bay their region's
+(`REGION_RACES`), past it one of the place's own people by their seed (`provinceFolk.js`), an Imperial in the Breton
+skin. Their sex is their record's, and their clothes and dyes are one of their role's (`OUTFITS`) by their seed.
+
+The people's poses are keyed in body space (`people.py` `PEOPLE`): crouched, sat on a stool or a chest or
+cross-legged, knelt, begging, lying, leant on a cane, serving, carrying a yoke, praying, addressing someone, holding
+a bowl or a book, drinking, dancing, juggling, at the anvil, sweeping and charming a snake. A seated or kneeling body
+rests on its lowest point. Each prop (`props3p.py`) is a layer of its own, drawn only in the poses that set it out
+(`PROPS_OF`). A child (`boy`, `girl`) is the man's or the woman's body at two thirds the height, the head larger and
+the limbs slimmer (`layers.py` `CHILD`). It wears the grown body's garments, in the children's poses alone.
+`poseview.py` shows a pose's frames on the bare body before any layer is drawn.
+
+A person's pose is their picture's: Daggerfall's words for it name a smith, a beggar, a dancer or a musician
+(`peopleLooks.mjs` reads them once and keeps only each record's frames and pose, `specs/people/npc-records.json`).
+Everyone else stands, a mage with a staff, and a knight or a fighter always stands armed. Each distinct look is a
+picture of its own, from archive 61000, taken the first time it is drawn once the studio holds every strip of it
+(`standingArchive`). `drawnFlat` stands a placed person in it where a room, a dungeon or a town lists them. The
+Princes and anyone of no mortal faction keep Daggerfall's picture. `peopleLooks.mjs` also lists, by body, each layer's
+poses that some rule can ask for (`specs/people-worn.json`), so a render draws only those.
+
 A dressed look (`src/systems/studioArt/forgeDressed.js`) draws the same
 body in the same records in what a character has: each armour piece in its own metal, the clothes under it dyed, its
 race's skin, and its own weapon (`heldWeaponLayer`: its metal's sword, axe or dagger, else the class one of its kind).
@@ -1101,6 +1124,10 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   - the rider astride it and the mounted animations; `horsegrade.py` and `rideReference.mjs` - the horse's grade; `test/systems/studioArt/forge_riding.test.js` - the game's horse, seat and
   saddle, the mount tables' frames, the horse drawn and stacked in them alone, and (the real layers) the rider on its
   back with the far leg behind it
+- `tools/sprite-forge/people.py` - the placed people's poses; `props3p.py` - their props; `poseview.py` - a pose on the
+  bare body; `peopleLooks.mjs` - the records' poses and the worn list; `src/systems/studioArt/forgeStanding.js` - a
+  person's look by rule; `forgePeopleIds.js` - their pictures' door; `test/systems/studioArt/forge_people.test.js` -
+  the role, the race by place, the look, its picture, `drawnFlat`, and the lists current
 - `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
   - its layers drawn where the sword is, and its strips and first-person frames in the folder
 - `tools/sprite-forge/blunts3p.py` - each metal's mace, flail and warhammer in the third person;
@@ -1147,6 +1174,7 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
+- The placed people's strips are not drawn yet, so each keeps Daggerfall's picture until its own are.
 - Every class archive is forged. The fighters (487, 488), the archers (481, 482), the mages (485, 486) and the
   guard (399) have specs of their own; the other ten play theirs (`STAND_IN`). Each class's kit has strips only in
   some moves, so a look whose layers are not all drawn is drawn without them until they are rendered.

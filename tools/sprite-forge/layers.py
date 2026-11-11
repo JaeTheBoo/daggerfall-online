@@ -45,6 +45,8 @@ import daggers3p  # noqa: E402
 import playing  # noqa: E402
 import riding  # noqa: E402
 import onehand  # noqa: E402
+import people  # noqa: E402
+import props3p  # noqa: E402
 import shields3p  # noqa: E402
 import sheaths  # noqa: E402
 import rendercache  # noqa: E402
@@ -86,7 +88,15 @@ BODIES = {
         'archer_f': {'top': ['top'], 'helm': ['helm', 'cheek_L', 'cheek_R', 'nasal'],
                      'loin_panels': ['loin_front', 'loin_back']},
     }},
+    # the children (people.py's placed boys and girls): the man's and the woman's bodies at a child's size and
+    # make (`CHILD`), wearing the same garments; strips and an index body of their own
+    'boy': {'spec': 488, 'moves': 'male', 'base': 'male', 'gear': {}},
+    'girl': {'spec': 487, 'moves': 'male', 'base': 'female', 'gear': {}},
 }
+# a child's make over the grown body's own: about two-thirds the height on screen, the head larger to it, the limbs
+# and the trunk slighter
+CHILD = {'scale': 0.66, 'head': 1.3, 'head_w': 1.1, 'torso_w': 0.86, 'torso_d': 0.9, 'arm_r': 0.82, 'leg_r': 0.84,
+         'hand': 0.85}
 # What each class archive wears (specs/class-looks.json: the class's kit over its armour, written from
 # src/characters/enemy/classKits.js by classLooks.mjs), with the dye each layer takes, and the weapon its records swing
 CLASS_LOOKS = json.load(open(os.path.join(SPECS, 'class-looks.json')))
@@ -123,8 +133,15 @@ def class_records(archive):
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
-         **playing.PLAY, **onehand.ONEHAND, **riding.RIDE}
+         **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **people.PEOPLE}
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
+# the placed people's props (props3p.py), each a layer drawn in the poses that set it out (people.py `PROPS_OF`)
+PROP_LAYERS = tuple(f'prop_{n}' for n in props3p.LAYERS)
+# the poses the placed people take and each layer's poses they wear it in, by body (specs/people-worn.json,
+# peopleLooks.mjs): all that is drawn in their poses and on a child's body, so neither draws the whole wardrobe
+PEOPLE_WORN = (json.load(open(os.path.join(SPECS, 'people-worn.json')))
+               if os.path.exists(os.path.join(SPECS, 'people-worn.json')) else {})
+CHILDREN = ('boy', 'girl')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
 BOW_LAYERS = tuple(f'bow_{kind}_{metal.lower()}' for kind in BOW_KINDS for metal in bows.METALS)
@@ -170,8 +187,10 @@ def weapon_anims(weapon):
         return list(riding.RIDE)
     if weapon in SHEATH_LAYERS:   # a weapon worn on the body, in the frames it is cleared in
         return sheaths.anims_of(weapon)
-    if weapon in INSTRUMENT_LAYERS:
-        return [f'play_{weapon}']
+    if weapon in INSTRUMENT_LAYERS:   # and the flute in the snake charmer's pose
+        return [f'play_{weapon}', *(a for a, k in people.PLAYS.items() if k == weapon)]
+    if weapon in PROP_LAYERS:
+        return [a for a, ps in people.PROPS_OF.items() if weapon[len('prop_'):] in ps]
     if weapon in SHIELD_LAYERS:
         return list(onehand.SHIELDED)
     if weapon == 'sword_l':
@@ -375,6 +394,7 @@ class Layer:
         held = held_as(name)
         self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else held if held in ('axe', 'sword')
                        else 'crossbow' if name in CROSSBOW_LAYERS else None)
+        self.prop = name[len('prop_'):] if name in PROP_LAYERS else None   # laid where its pose sets it out
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
         self.under = under   # how far behind it a drape may lie and still be drawn over it (a worn weapon's)
         self.casters = list(casters)   # unseen, but casting their shadow on it (a helm's on the face under it)
@@ -401,7 +421,8 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS} | gear
+            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS,
+            *PROP_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -606,6 +627,10 @@ def build_layers(body, classify, want=None):
     out.append(Layer('sword_l', holder, holder.off, classify))
     # the horse under the rider (riding.py), the Morrowind lane's Courser whole: posed by the frame, held by no hand
     out.append(Layer('horse', naked['axe'], riding.mount().objects, classify))
+    holder = Bare(body, 'axe')   # a body holding every prop of the placed people's poses, each a layer of its own
+    made = props3p.build_all()
+    holder.arm_staffs([ob for obs in made.values() for ob in obs])
+    out += [Layer(f'prop_{name}', holder, obs, classify) for name, obs in made.items()]
     holder = Bare(body, 'axe')   # a body holding every instrument, each a layer in its own colours
     made = playing.build_instruments()
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
@@ -751,6 +776,8 @@ def render(layer, anim, frame, view, per, tmp, names):
         W = p.world()
         gear = {k: v for k, v in gear.items() if k not in ('bow', 'nock', 'draw', 'arrow')} | {
             'axe': crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation)}
+    if layer.prop:   # a prop is held in the weapon's place, laid where its pose sets it out (people.py)
+        gear = {**gear, 'axe': gear.get('props', {}).get(layer.prop)}
     for ob in layer.obs:
         ob.hide_render = False
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
@@ -983,14 +1010,19 @@ def main():
     ap.add_argument('--index', action='store_true',
                     help="the body's class looks written to the index (class-looks.json changed), nothing rendered")
     args = ap.parse_args()
+    body_name = args.body   # the body drawn: a child is built from its grown body (`base`), drawn at a child's make
+    args.body = BODIES[body_name].get('base', body_name)
     if args.index:
         index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
-        index.setdefault('looks', {}).update(class_looks(args.body, index['bodies'][args.body]['layers']))
-        write_index(index, args.body)
-        print(f'{args.body}: the class looks -> {LOOKS}')
+        index.setdefault('looks', {}).update(class_looks(body_name, index['bodies'][body_name]['layers']))
+        write_index(index, body_name)
+        print(f'{body_name}: the class looks -> {LOOKS}')
         return
     spec, per = load_body(args.body)
     PER.update(per)
+    if body_name != args.body:
+        for k, f in CHILD.items():
+            shape.SHAPE[k] = shape.SHAPE.get(k, 1.0) * f
     poses.CARRY[0] = True   # the forge's own carry in the walk and the idle (poses.py)
     stage.PX_PER_M *= shape.SHAPE['scale']
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -999,7 +1031,8 @@ def main():
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
-    names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
+    names = sorted({*probe.M, *props3p.materials_(), 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint',
+                    'spark', 'staffwood',
                     'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_(),
                     *riding.horse.MATERIAL_OF.values()})
     for ob in bpy.data.objects:
@@ -1029,28 +1062,33 @@ def main():
             forge.GRADE.update(json.load(open(riding.HORSE_GRADE)))
     # the one-handed animations (onehand.py) only when named: a run of every animation draws them for no layer yet
     want_anims = args.anims.split(',') if args.anims else [a for a in ANIMS if a not in onehand.ONEHAND]
-    out = os.path.join(args.out, args.body)
+    if body_name in CHILDREN and not args.anims:   # a child draws only the poses the placed children take
+        want_anims = [a for a in ANIMS if a in PEOPLE_WORN.get(body_name, {}).get('anims', ())]
+    out = os.path.join(args.out, body_name)
     os.makedirs(out, exist_ok=True)
     tmp = os.path.join(tempfile.mkdtemp(), 'l.png')
     index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
-    cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
-    drawn = index['bodies'][args.body].setdefault('layers', {})
+    cells = index.setdefault('bodies', {}).setdefault(body_name, {}).setdefault('anims', {})
+    drawn = index['bodies'][body_name].setdefault('layers', {})
     # each strip's key (rendercache.py): one whose key is unchanged is kept as it stands, never drawn again
     keys = Keys(per, names)
     keys.made_all([ly for ly in layers if not want_layers or ly.name in want_layers])
     CLOTH.keys = keys
     studio = os.path.abspath(args.out) == os.path.join(ROOT, 'public', 'art', 'studio', 'forge', 'layers')
     keys_at = os.environ.get('FORGE_KEYS') or (os.path.join(HERE, 'keys') if studio else args.out)
-    manifest = rendercache.Manifest(keys_at, args.body)
+    manifest = rendercache.Manifest(keys_at, body_name)
     plan, drew = [], []
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-                                                        *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
+                                                        *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *PROP_LAYERS,
                                                         *SHEATH_LAYERS, *riding.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)
-                and not (anim in riding.RIDE and ly.drapes)]   # what hangs is not yet hung clear of the horse
-        own_cells = index['bodies'][args.body].get('cells', {})
+                and not (anim in riding.RIDE and ly.drapes)   # what hangs is not yet hung clear of the horse
+                # a placed person's pose: the body and what the people wear, hold and set out in it alone
+                and ((anim not in people.PEOPLE and body_name not in CHILDREN) or ly.name == 'body'
+                     or anim in PEOPLE_WORN.get(body_name, {}).get('layers', {}).get(ly.name, ()))]
+        own_cells = index['bodies'][body_name].get('cells', {})
         stale, kept = [], []
         for ly in mine:
             at = own_cells.get(ly.name, {}).get(anim) or cells.get(anim)
@@ -1063,7 +1101,7 @@ def main():
                      for ly in stale]
             continue
         if not stale:
-            print(f'{args.body} {anim}: all {len(kept)} layers kept, their keys unchanged', flush=True)
+            print(f'{body_name} {anim}: all {len(kept)} layers kept, their keys unchanged', flush=True)
             continue
         mine = stale
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
@@ -1085,7 +1123,7 @@ def main():
         own.update({n: got for n, got in grown.items() if list(got) != [cell, root]})
         for name, rows in works.items():
             rgba, zimg = strip(rows, *own.get(name, (cell, root)))
-            mine_cells = index['bodies'][args.body].setdefault('cells', {})
+            mine_cells = index['bodies'][body_name].setdefault('cells', {})
             if name in own:   # drawn past the animation's cell: a cell of its own, round it (forgeLayers.js `layerCellOf`)
                 mine_cells.setdefault(name, {})[anim] = {'frames': ANIMS[anim], 'cell': own[name][0],
                                                          'root': own[name][1]}
@@ -1114,21 +1152,21 @@ def main():
                     index.setdefault(key, [])
                     if name not in index[key]:
                         index[key].append(name)
-        print(f'{args.body} {anim}: {len(works)} layers drawn, {len(kept)} kept, cell {cell}, root {root}', flush=True)
+        print(f'{body_name} {anim}: {len(works)} layers drawn, {len(kept)} kept, cell {cell}, root {root}', flush=True)
         manifest.write()
     if args.plan:
-        json.dump({'body': args.body, 'set': args.set, 'materials': args.materials, 'strips': plan},
+        json.dump({'body': body_name, 'set': args.set, 'materials': args.materials, 'strips': plan},
                   open(args.plan, 'w'), indent=1)
-        print(f'{args.body}: {len(plan)} strips stale, {sum(p["frames"] for p in plan)} frames -> {args.plan}')
+        print(f'{body_name}: {len(plan)} strips stale, {sum(p["frames"] for p in plan)} frames -> {args.plan}')
         return
     index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
     looks = index.setdefault('looks', {})
-    looks.update(class_looks(args.body, drawn))
+    looks.update(class_looks(body_name, drawn))
     for d in index['bodies'].values():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
-    write_index(index, args.body, drew if (want_layers or args.anims) else None)
-    print(f'{args.body}: the index -> {LOOKS}')
+    write_index(index, body_name, drew if (want_layers or args.anims) else None)
+    print(f'{body_name}: the index -> {LOOKS}')
 
 
 def class_looks(body, drawn):

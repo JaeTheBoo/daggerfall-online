@@ -203,6 +203,12 @@ export function folkWhere(feet = null) {
   const p = _pixelOf && _regionAt ? _pixelOf(feet) : null;
   return p ? folkAt(p.x, p.y, _regionAt?.(p.x, p.y) ?? -1) : null;
 }
+/** The region where scene feet stand (the player's for none), any of the world's 0..70; null with no host.
+ *  @param {number[]|null} [feet] */
+export function regionWhere(feet = null) {
+  const at = _regionAt ? _pixelOf?.(feet) : null;
+  return at && _regionAt ? _regionAt(at.x, at.y) : null;
+}
 /** SKYRIM-AURORA: the map pixel the player stands on, through the same door - null with no host (the fixed-city bench
  *  sets none). The sky's aurora reads it (scenes/auroraHost.js), so no host hands the sky a pixel of its own. */
 export const pixelHere = () => (_pixelOf ? _pixelOf(null) : null);

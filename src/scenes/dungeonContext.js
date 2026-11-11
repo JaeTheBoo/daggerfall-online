@@ -4095,7 +4095,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const bornT = await getTexture(pn.textureArchive);
     if (!bornT || pn.textureRecord >= bornT.recordCount) continue;
     const bornSize = billboardSize(bornT, pn.textureRecord);
-    const [archive, record] = drawnFlat(pn.textureArchive, pn.textureRecord);
+    const [archive, record] = drawnFlat(pn.textureArchive, pn.textureRecord, null, pn);
     const t = archive === pn.textureArchive ? bornT : await getTexture(archive);
     if (!t || record >= t.recordCount) continue;
     uploadRecord(archive, record);
@@ -4114,7 +4114,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (!t || pn.textureRecord >= t.recordCount) continue;
     const size = billboardSize(t, pn.textureRecord);
     // NUDE-FLATS: the box is the picture the batch above drew, on the same born feet
-    const [da, dr] = drawnFlat(pn.textureArchive, pn.textureRecord);
+    const [da, dr] = drawnFlat(pn.textureArchive, pn.textureRecord, null, pn);
     const dt = da === pn.textureArchive ? t : await getTexture(da);
     const drawn = dt && dr < dt.recordCount ? billboardSize(dt, dr) : size;
     pn.width = drawn.w;

@@ -9,6 +9,7 @@ import { EQUIP_SLOTS } from '../equip.js';
 import { isChain, isLeather, plateMetal } from '../armorMaterials.js';
 import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { DYE_COLORS } from '../../characters/dyes.js';
+import { GUILD_SETS } from '../guildSets.js';
 import { forgeBowDye, forgeBowLayerOf } from './forgeBows.js';
 import { forgeStaffDye, forgeStaffLayerOf } from './forgeStaffs.js';
 
@@ -98,11 +99,15 @@ const WORN = [EQUIP_SLOTS.Head, EQUIP_SLOTS.Cloak1, EQUIP_SLOTS.Cloak2, EQUIP_SL
   EQUIP_SLOTS.ChestArmor, EQUIP_SLOTS.LegsClothes, EQUIP_SLOTS.LegsArmor, EQUIP_SLOTS.Feet, EQUIP_SLOTS.Gloves,
   EQUIP_SLOTS.RightArm, EQUIP_SLOTS.LeftArm];
 
+/** The guilds' own sets as the forge names their layers. */
+const GUILD_SET_NAMES = new Set(GUILD_SETS.map((set) => set.toLowerCase()));
+
 /**
- * A piece of armour's set as the forge names its layers: its plate metal's name, `leather` or `chain` (lower case), or
- * null past the forge's sets. @param {any} item
+ * A piece of armour's set as the forge names its layers: a guild's own (`set`, guildSets.js), else its plate metal's
+ * name, `leather` or `chain` (lower case), or null past the forge's sets. @param {any} item
  */
 export function armourSet(item) {
+  if (item?.set != null) return GUILD_SET_NAMES.has(String(item.set).toLowerCase()) ? String(item.set).toLowerCase() : null;
   const material = item?.material ?? 0;
   if (isLeather(material)) return 'leather';
   if (isChain(material)) return 'chain';
@@ -113,9 +118,11 @@ export function armourSet(item) {
 /**
  * The dye a set's metal is laid on (forgeLayers.js `dyeRamp`, the armour tables): its own metal's. Leather's buckles
  * and chain's mail take the steel band Daggerfall draws a sprite's metal in, as their own dye (Unchanged) is
- * silver's. @param {string} set a set as `armourSet` names it
+ * silver's. A guild's set keeps its own colours: none. @param {string} set a set as `armourSet` names it
+ * @returns {number | null}
  */
 export function metalDye(set) {
+  if (GUILD_SET_NAMES.has(set)) return null;
   const name = set.charAt(0).toUpperCase() + set.slice(1);
   return set === 'leather' || set === 'chain' ? DYE_COLORS.Steel : DYE_COLORS[name] ?? DYE_COLORS.Steel;
 }

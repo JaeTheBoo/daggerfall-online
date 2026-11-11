@@ -95,6 +95,7 @@ import { MODES, MODE_ACTIONS, getInteractionMode, setInteractionMode, nextIntera
 import { modeWheel, MODE_WHEEL_ACTION } from '../ui/modeWheel.js';   // MODE-WHEEL: the held key's wheel
 import { getClassicQuestionIndex } from '../systems/answerPipeline.js';   // F042
 import { friendLine } from '../systems/livingWorld/friendWord.js';   // FIELD BUGS 2026-10-21d REGARD-OWN: a friend made, said
+import { setStandingFactions } from '../systems/studioArt/forgeStanding.js';   // the forge's placed people read their faction
 // AUDIT 58 (talk lane): the four modes ride the keybinding registry
 // now - MODE_ACTIONS lives beside the mode it sets
 // (player/interactionMode.js), because PlayerActivate.cs:221-228 reads
@@ -281,7 +282,8 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
       try {
         factions = new FactionFile();
         factions.load(await fetchBytes('FACTION.TXT'));
-        addCustomFactions(factions.factionDict, factions.factionNameToId);   // RR3: DFU's TalkManager reads PlayerEntity.FactionData, which AddCustomFactions has filled - this reader stands in for it
+        addCustomFactions(factions.factionDict, factions.factionNameToId);
+        setStandingFactions(factions.factionDict);   // a placed person's role in the forge's art (forgeStanding.js)   // RR3: DFU's TalkManager reads PlayerEntity.FactionData, which AddCustomFactions has filled - this reader stands in for it
         _peopleRegion = regionNow();
         people = getPeopleOfCurrentRegion(factions.factionDict, _peopleRegion);
       } catch (e) { console.warn('[town] FACTION.TXT unavailable:', e.message); }

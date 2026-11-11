@@ -81,9 +81,11 @@ export const isNudeFlat = (archive, record) => Object.hasOwn(NUDE_FLAT_STAND_INS
 
 /** The flat a billboard DRAWS for the flat it was born as: the clothed
  *  stand-in while Show Nudity is off, the flat itself otherwise. Answers
- *  [archive, record]; the setting is read only for a flat in the table. */
-export function drawnFlat(archive, record, show = null) {
+ *  [archive, record]; the setting is read only for a flat in the table.
+ *  `who`, a placed person's record, draws them in the forge's own art
+ *  where the studio holds their look (forgePeopleIds.js), always clothed. */
+export function drawnFlat(archive, record, show = null, who = null) {
   const s = NUDE_FLAT_STAND_INS[`${archive}_${record}`];
   const [a, r] = s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];
-  return forgedPerson(a, r) ?? [a, r];   // the person in the forge's own art, where the studio draws it (forgePeopleIds.js)
+  return forgedPerson(who, archive, record) ?? [a, r];
 }
