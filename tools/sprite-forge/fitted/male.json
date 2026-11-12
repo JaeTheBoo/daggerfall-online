@@ -96,7 +96,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -137,7 +136,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -180,7 +178,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -303,12 +300,18 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "80bfad7f447c": [
    "belt",
@@ -344,7 +347,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -372,7 +374,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -505,7 +506,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_iron",
@@ -562,7 +562,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -695,13 +694,19 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "beg": {},
  "block": {
   "7947dca87ddc": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "bow": {
@@ -807,7 +812,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_iron",
@@ -864,7 +868,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -965,22 +968,34 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "breathe": {
@@ -1046,7 +1061,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -1098,7 +1112,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -1193,19 +1206,28 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "carry": {},
  "charm": {},
  "chop": {
   "58ff42c82443": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "crouch": {},
@@ -1273,7 +1295,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -1325,7 +1346,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -1421,13 +1441,19 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1491,7 +1517,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -1543,7 +1568,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -1642,33 +1666,51 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "gunready": {
   "515a39e48d95": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "gunshot": {
   "220a6c226574": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1693,7 +1735,10 @@
  },
  "horseidle": {
   "069e2e2be066": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1718,7 +1763,10 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1838,7 +1886,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_iron",
@@ -1905,7 +1952,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -2036,17 +2082,26 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "hurt_staff": {
   "0f46bda90810": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2082,7 +2137,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -2110,7 +2164,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -2264,7 +2317,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -2305,7 +2357,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2348,7 +2399,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -2548,17 +2598,26 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "87710088aea4": [
    "belt",
@@ -2594,7 +2653,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -2622,7 +2680,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -2675,7 +2732,10 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "parry": {
@@ -2741,7 +2801,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -2793,7 +2852,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -2889,37 +2947,58 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "cb49c9e34ccb": [
    "arm_plate",
@@ -2944,7 +3023,10 @@
  },
  "play_lute": {
   "94256228bb88": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "e431adfedf94": [
    "arm_plate",
@@ -2969,7 +3051,10 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "9990fd5dc68e": [
    "arm_plate",
@@ -2994,7 +3079,10 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ],
   "bf78f0e2da8a": [
    "arm_plate",
@@ -3023,7 +3111,10 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "smith": {},
@@ -3083,7 +3174,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -3121,7 +3211,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -3200,13 +3289,19 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
-   "cuirass_fighters"
+   "cuirass_fighters",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron"
   ]
  },
  "thrust": {
@@ -3215,6 +3310,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ]
@@ -3225,6 +3323,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ]
@@ -3235,6 +3336,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ]
@@ -3245,6 +3349,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ]
@@ -3255,6 +3362,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ],
@@ -3361,7 +3471,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -3402,7 +3511,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3445,7 +3553,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -3650,6 +3757,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ]
@@ -3689,7 +3799,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -3717,7 +3826,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -3767,6 +3875,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ]
@@ -3777,6 +3888,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ],
@@ -3842,7 +3956,6 @@
    "face_adamantium",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_hooded",
@@ -3894,7 +4007,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_iron",
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
@@ -3995,6 +4107,9 @@
    "champion_straps",
    "cuirass_fighters",
    "evening_gown_plated",
+   "face_dwarven",
+   "gauntlets_brotherhood",
+   "helm_iron",
    "mage_belt",
    "shirt_long_round"
   ]
