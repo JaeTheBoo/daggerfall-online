@@ -2975,7 +2975,8 @@
    "pauldrons",
    "thigh_plates",
    "top"
-  ]
+  ],
+  "d00923ffaee3": []
  },
  "play_lute": {
   "4ab62d2c42cb": [
@@ -2995,7 +2996,8 @@
    "pauldrons",
    "thigh_plates",
    "top"
-  ]
+  ],
+  "4d8a17a2fee4": []
  },
  "play_recorder": {
   "1d63cd93f3c5": [
@@ -3015,9 +3017,11 @@
    "recorder",
    "thigh_plates",
    "top"
-  ]
+  ],
+  "7885888bff6a": []
  },
  "play_tambourine": {
+  "0a409ea0181d": [],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3037,7 +3041,26 @@
    "top"
   ]
  },
+ "pray": {
+  "b736f6dae3b8": []
+ },
+ "serve": {
+  "949768053e78": []
+ },
+ "sit": {
+  "b109f91cd3c4": []
+ },
+ "sit_ground": {
+  "41a8de4e8e5c": []
+ },
+ "slash": {
+  "ce6e7024c6a1": []
+ },
+ "smith": {
+  "49d6770d2b70": []
+ },
  "spell": {
+  "59b9623459b2": [],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3212,7 +3235,26 @@
    "warhammer_steel"
   ]
  },
+ "sweep": {
+  "0d1be6835250": []
+ },
+ "swing2h": {
+  "0e42dcc351e5": []
+ },
+ "thrust": {
+  "d5649d68bbcd": []
+ },
+ "twinguard": {
+  "d52bdea9aef3": []
+ },
+ "twinmarch": {
+  "44a40a4d1720": []
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": []
+ },
  "walk": {
+  "358d728daea5": [],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3603,7 +3645,11 @@
    "wrap_plated"
   ]
  },
+ "walk_bow": {
+  "49f91177cace": []
+ },
  "walk_staff": {
+  "eb540caaaabf": [],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3716,6 +3762,7 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3927,5 +3974,8 @@
    "warhammer_silver",
    "warhammer_steel"
   ]
+ },
+ "warcry_bow": {
+  "e03bfbaabf09": []
  }
 }

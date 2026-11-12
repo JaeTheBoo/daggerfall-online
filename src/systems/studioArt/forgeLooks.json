@@ -1919,7 +1919,250 @@
    }
   },
   "female": {
-   "anims": {},
+   "anims": {
+    "play_flute": {
+     "cell": [
+      71,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      35,
+      112
+     ]
+    },
+    "play_lute": {
+     "cell": [
+      79,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      39,
+      112
+     ]
+    },
+    "play_recorder": {
+     "cell": [
+      53,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      26,
+      112
+     ]
+    },
+    "play_tambourine": {
+     "cell": [
+      65,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      32,
+      112
+     ]
+    },
+    "pray": {
+     "cell": [
+      45,
+      114
+     ],
+     "frames": 1,
+     "root": [
+      22,
+      112
+     ]
+    },
+    "serve": {
+     "cell": [
+      73,
+      114
+     ],
+     "frames": 1,
+     "root": [
+      36,
+      112
+     ]
+    },
+    "sit": {
+     "cell": [
+      79,
+      92
+     ],
+     "frames": 1,
+     "root": [
+      39,
+      87
+     ]
+    },
+    "sit_ground": {
+     "cell": [
+      65,
+      78
+     ],
+     "frames": 1,
+     "root": [
+      32,
+      73
+     ]
+    },
+    "slash": {
+     "cell": [
+      75,
+      115
+     ],
+     "frames": 6,
+     "root": [
+      37,
+      111
+     ]
+    },
+    "smith": {
+     "cell": [
+      65,
+      113
+     ],
+     "frames": 4,
+     "root": [
+      32,
+      110
+     ]
+    },
+    "spell": {
+     "cell": [
+      109,
+      123
+     ],
+     "frames": 4,
+     "root": [
+      54,
+      119
+     ]
+    },
+    "sweep": {
+     "cell": [
+      51,
+      113
+     ],
+     "frames": 4,
+     "root": [
+      25,
+      110
+     ]
+    },
+    "swing2h": {
+     "cell": [
+      75,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      37,
+      109
+     ]
+    },
+    "thrust": {
+     "cell": [
+      87,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      43,
+      109
+     ]
+    },
+    "twinguard": {
+     "cell": [
+      67,
+      111
+     ],
+     "frames": 1,
+     "root": [
+      33,
+      108
+     ]
+    },
+    "twinmarch": {
+     "cell": [
+      69,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      110
+     ]
+    },
+    "twinslash": {
+     "cell": [
+      73,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      36,
+      109
+     ]
+    },
+    "walk": {
+     "cell": [
+      77,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      38,
+      111
+     ]
+    },
+    "walk_bow": {
+     "cell": [
+      77,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      38,
+      111
+     ]
+    },
+    "walk_staff": {
+     "cell": [
+      89,
+      117
+     ],
+     "frames": 4,
+     "root": [
+      44,
+      111
+     ]
+    },
+    "warcry": {
+     "cell": [
+      95,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      47,
+      111
+     ]
+    },
+    "warcry_bow": {
+     "cell": [
+      99,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      49,
+      111
+     ]
+    }
+   },
    "cells": {
     "axe": {
      "attack_axe": {
@@ -32176,7 +32419,9 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "warcry_bow"
     ],
     "body_argonian": [
      "walk",
@@ -100620,12 +100865,12 @@
     "shoes": 5
    },
    "gear": [
-    "shoes",
     "face_hooded",
+    "casual_cloak_hooded_skirted",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
-    "casual_cloak_hooded_skirted"
+    "shoes"
    ],
    "own": [
     {
@@ -101451,11 +101696,11 @@
    },
    "gear": [
     "face_hooded",
+    "casual_cloak_hooded_skirted",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
-    "boots",
-    "casual_cloak_hooded_skirted"
+    "boots"
    ],
    "own": [
     {
@@ -102968,12 +103213,12 @@
     "shoes": 3
    },
    "gear": [
-    "shoes",
     "face_hooded",
+    "casual_cloak_hooded_skirted",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
-    "casual_cloak_hooded_skirted"
+    "shoes"
    ],
    "own": [
     {
@@ -103275,10 +103520,10 @@
    },
    "gear": [
     "cuirass_chain",
-    "casual_pants",
-    "tall_boots",
     "casual_cloak_short_plated",
-    "open_tunic"
+    "open_tunic",
+    "casual_pants",
+    "tall_boots"
    ],
    "own": [
     {
@@ -106627,6 +106872,7 @@
    },
    "gear": [
     "cuirass_leather",
+    "face_hooded",
     "casual_cloak_hooded_plated",
     "open_tunic",
     "casual_pants",
@@ -107722,6 +107968,7 @@
     "shirt_long_round": 3
    },
    "gear": [
+    "face_hooded",
     "casual_cloak_hooded_drape",
     "shirt_long_round",
     "belt",
@@ -108814,11 +109061,11 @@
     "shoes": 3
    },
    "gear": [
-    "shoes",
-    "spark",
     "face_hooded",
     "plain_robes_hooded",
-    "plain_robes_hooded_drape"
+    "plain_robes_hooded_drape",
+    "shoes",
+    "spark"
    ],
    "own": [
     {
@@ -111042,10 +111289,10 @@
    },
    "gear": [
     "cuirass_steel",
-    "casual_pants",
-    "boots",
     "dwynnen_surcoat",
-    "dwynnen_surcoat_plated"
+    "dwynnen_surcoat_plated",
+    "casual_pants",
+    "boots"
    ],
    "own": [
     {
