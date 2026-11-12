@@ -80,7 +80,7 @@ function playedAs(/** @type {any} */ look, /** @type {any} */ rec, /** @type {nu
   const frames = framesOf(look, anim, looks);
   /** @type {any} */
   const out = { ...rec, anim };
-  if (rec.frames !== frames || rec.keys) out.keys = Array.from({ length: rec.frames }, (_, f) => Math.min(rec.keys?.[f] ?? f, frames - 1));
+  if (rec.frames !== frames || rec.keys) out.keys = Array.from({ length: rec.frames }, (_, key) => Math.min(rec.keys?.[key] ?? key, frames - 1));
   if (looks.bodies?.[look.body]?.anims?.[anim]) out.grow = gunGrow(rec, lookCell(look, anim, looks), looks.grow?.[look.base]?.[record]);
   return out;
 }

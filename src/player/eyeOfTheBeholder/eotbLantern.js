@@ -248,7 +248,7 @@ export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, s
   const side = L.side * scale;
   const hook = l.hook;
   hook[0] = base[0] + rx * side + (ex / el) * L.towardEye;
-  hook[1] = base[1] + (hipUp ?? spriteH * L.heightFraction);   // a forge picture's own hip, else the quad's share
+  hook[1] = base[1] + (hipUp ?? spriteH * L.heightFraction); // a forge picture's own hip, else the quad's share
   hook[2] = base[2] + rz * side + (ez / el) * L.towardEye;
   // the swing, from the facing frame into the view plane: the tilt in it, and how far it swings toward the eye
   const d = lanternSwingDown(l.swing, l.d);

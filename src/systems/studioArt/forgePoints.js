@@ -92,15 +92,15 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   const table = forgePointsTable(at.look.body, read);
   const anim = table?.anims?.[rec.anim];
   // a person's own record on a class record's canvas stands as that record does (forgeLayers.js ownOnRecord)
-  const onRecord = at.own ? ownOnRecord(at.look, rec, looks) : rec, as = lookAs(at.look, rec);
+  const onRecord = at.own ? ownOnRecord(at.look, rec, looks) : rec, stacked = lookAs(at.look, rec);
   const keyed = onRecord ? rec.keys?.[frame] ?? frame : frame;
   const got = anim?.views?.[rec.view]?.[keyed];
   if (!got) return null;
   // the picture: a class record's forge canvas with its root at its place; the forge's own records are the look's cell
   const grown = onRecord ? recordCanvas(looks, at.base, at.own ? rec.record : record, onRecord) : null;
-  const known = grown ? recordLift(as, onRecord, keyed, looks) : 0;   // its soles on the bottom row
+  const known = grown ? recordLift(stacked, onRecord, keyed, looks) : 0;   // its soles on the bottom row
   const lift = known ?? 0;   // its body not read yet: as fitted, and asked again next time
-  const { cell, root } = grown ? { cell: grown.canvas, root: grown.place } : lookCell(as, rec.anim, looks);
+  const { cell, root } = grown ? { cell: grown.canvas, root: grown.place } : lookCell(stacked, rec.anim, looks);
   const [width, height] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1] - lift;
   const pts = new Float32Array(got.length * 4);
   got.forEach((/** @type {number[]} */ point, /** @type {number} */ i) => {

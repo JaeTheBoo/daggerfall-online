@@ -487,8 +487,8 @@ function answerKeysOf(answer) {
  *  end. A peer's Speed is not on the wire, so the Thunderlock's is its reload at the middle of the range. */
 function walkerReload(walker, archive, now) {
   const gun = dressedLookOf(archive)?.gun;
-  const ms = gun === 'rifle' ? thunderlockReloadSeconds(PEER_SWING_SPEED) * 1000 : gun === 'pistol' ? PISTOLET_FEEL.reloadMs : 0;
-  const share = ms && walker.shotEnd != null ? (now - walker.shotEnd) / ms : null;
+  const reloadMs = gun === 'rifle' ? thunderlockReloadSeconds(PEER_SWING_SPEED) * 1000 : gun === 'pistol' ? PISTOLET_FEEL.reloadMs : 0;
+  const share = reloadMs && walker.shotEnd != null ? (now - walker.shotEnd) / reloadMs : null;
   return share != null && share >= 0 && share < 1 ? share : null;
 }
 

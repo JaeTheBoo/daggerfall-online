@@ -85,9 +85,9 @@ export function personRecord(look, table, view, state = {}) {
 export function dressedSprite(table, view, frame, tableFrames, archive, base, mirror, state = {}) {
   const own = personRecord(dressedLookOf(archive), table, view, state);
   if (own) {
-    const t = Math.max(1, tableFrames | 0), n = Math.max(1, own.frames);
-    const f = own.at != null ? Math.min(n - 1, Math.floor(Math.max(0, own.at) * n)) : Math.floor((Math.min(Math.max(frame | 0, 0), t - 1) * n) / t);
-    return { archive: archive + 1, record: own.record, frame: f, mirror, key: `${PREFIX}${archive + 1}:${own.record}:${f}`, rec: `${own.record}-${f}${mirror ? 'm' : ''}`, view };
+    const spans = Math.max(1, tableFrames | 0), n = Math.max(1, own.frames);
+    const shown = own.at != null ? Math.min(n - 1, Math.floor(Math.max(0, own.at) * n)) : Math.floor((Math.min(Math.max(frame | 0, 0), spans - 1) * n) / spans);
+    return { archive: archive + 1, record: own.record, frame: shown, mirror, key: `${PREFIX}${archive + 1}:${own.record}:${shown}`, rec: `${own.record}-${shown}${mirror ? 'm' : ''}`, view };
   }
   if (dressedLookOf(archive)?.mounted) return null;   // a rider's look plays the mounted tables alone
   const record = dressedRecord(table, view, base);

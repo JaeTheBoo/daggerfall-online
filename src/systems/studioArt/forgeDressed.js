@@ -115,15 +115,15 @@ export function dressedWhole(look, listed, looks = LOOKS) {
   if (look.race && drawn[`body_${look.race}`] && !forgeLookAnims(look).every((anim) => has(`body_${look.race}`, anim))) return false;
   const seen = new Set();
   return [...look.records, ...look.own].every((rec) => {
-    const as = lookAs(look, rec), anim = rec.anim;
+    const stacked = lookAs(look, rec), anim = rec.anim;
     if (seen.has(`${anim}|${rec.worn ?? ''}`)) return true;
     seen.add(`${anim}|${rec.worn ?? ''}`);
-    const beast = beastOf(as, anim, looks);
+    const beast = beastOf(stacked, anim, looks);
     // a beast's own face where the index draws one; else none, never a man's (layersOf)
     const own = (/** @type {string} */ layer) => (beast && beast.face(layer) !== layer && !drawn[beast.face(layer)]) || has(beast ? beast.face(layer) : layer, anim);
-    const held = heldLayerOf(as, anim, looks);   // a person's bare fist or weapon worn holds nothing
-    return (!as.hair || has(as.hair.layer, anim)) &&
-      as.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || own(layer)) &&
+    const held = heldLayerOf(stacked, anim, looks);   // a person's bare fist or weapon worn holds nothing
+    return (!stacked.hair || has(stacked.hair.layer, anim)) &&
+      stacked.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || own(layer)) &&
       has(beast?.body ?? 'body', anim) && (held ? has(held, anim) : !!look.person) &&
       (!look.mounted || has(HORSE_LAYER, anim));
   }) && offAnims(look).every((anim) => has(look.off, anim));   // a brace's or a pair's left-hand weapon in its own frames
@@ -188,13 +188,13 @@ function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, 
     }
   });
   look.own.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
-    const as = lookAs(look, rec), batch = `${rec.anim}${rec.worn ? `:${rec.worn}` : ''}`;
+    const stacked = lookAs(look, rec), batch = `${rec.anim}${rec.worn ? `:${rec.worn}` : ''}`;
     // a move on a class record's canvas (a person's weapon worn) stands as that record does; any other on its own cell
     const onRecord = ownOnRecord(look, rec, looks);
-    const { cell, root } = onRecord ? { cell: null, root: null } : lookCell(as, rec.anim, looks);
+    const { cell, root } = onRecord ? { cell: null, root: null } : lookCell(stacked, rec.anim, looks);
     for (let frame = 0; frame < rec.frames; frame++) {
-      const pic = () => (onRecord ? composeRecord(as, look.base, /** @type {number} */ (rec.record), onRecord, rec.keys?.[frame] ?? frame, strip, looks)
-        : composeFrame(as, rec.anim, rec.view, frame, /** @type {any} */ (cell), /** @type {any} */ (root), strip, looks).then((p) => laidOnGround(rec.anim, p)));
+      const pic = () => (onRecord ? composeRecord(stacked, look.base, /** @type {number} */ (rec.record), onRecord, rec.keys?.[frame] ?? frame, strip, looks)
+        : composeFrame(stacked, rec.anim, rec.view, frame, /** @type {any} */ (cell), /** @type {any} */ (root), strip, looks).then((picture) => laidOnGround(rec.anim, picture)));
       entries.push({ archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
         build: ownGroup.add(batch, async () => ({ ...(await buildKeptHeld(own, record, frame, pic())), scale: FORGE_MOVES_SCALE })) });
     }

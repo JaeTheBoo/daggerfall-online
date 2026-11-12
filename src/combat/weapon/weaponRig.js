@@ -1300,11 +1300,11 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   gunReloadShare = () => {
     if (playerWeapon.sheathed || !gunUp()) return null;
     if (pistolsUp()) {
-      const p = playerWeapon.pistols, g = p?.[p.hands().includes(p.last) ? p.last : p.lead];
-      return g?.state === 'Cooling' && g.cooldownMs > 0 ? Math.min(1, g.cooledMs / g.cooldownMs) : null;
+      const pack = playerWeapon.pistols, gun = pack?.[pack.hands().includes(pack.last) ? pack.last : pack.lead];
+      return gun?.state === 'Cooling' && gun.cooldownMs > 0 ? Math.min(1, gun.cooledMs / gun.cooldownMs) : null;
     }
-    const m = playerWeapon.machine, from = _tlShotAt >= 0 ? tlReloadFrom(m) : Infinity;
-    return m.now < m.cooldownUntil && m.now >= from && m.cooldownUntil > from ? (m.now - from) / (m.cooldownUntil - from) : null;
+    const machine = playerWeapon.machine, from = _tlShotAt >= 0 ? tlReloadFrom(machine) : Infinity;
+    return machine.now < machine.cooldownUntil && machine.now >= from && machine.cooldownUntil > from ? (machine.now - from) / (machine.cooldownUntil - from) : null;
   };
   const flashFromClock = (dt) => {
     if (_tlFlashClock < 0) return 0;

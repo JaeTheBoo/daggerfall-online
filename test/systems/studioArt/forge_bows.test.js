@@ -55,12 +55,15 @@ test('FB2: a look stacks the bow it names in the bow\'s frames where its body dr
   assert.deepEqual(layersOf({ ...look, bow: 'bow_long_iron' }, 'idle', index), ['body', 'axe'], 'no bow out of its frames');
 });
 
-test('FB3: both bodies draw every bow in the bow\'s frames, its metal grey for the weapon tables, its strips in the studio', () => {
-  // the two grown bodies: a child draws only the poses the placed children take, and holds no bow
+test('FB3: both bodies draw every bow in the bow\'s frames, at rest, and let fall in the death and the fall, its metal grey for the weapon tables, its strips in the studio', () => {
+  // the two grown bodies: a child draws only the poses the placed children take, and holds no bow (layers.py `anims_of`)
+  const moves = ['bow', ...new Set(Object.values(AT_REST)), 'death', 'fallen'].sort();
   for (const [name, body] of Object.entries(LOOKS.bodies).filter(([n]) => n === 'male' || n === 'female')) {
     for (const layer of FORGE_BOW_LAYERS) {
-      assert.deepEqual(body.layers[layer], ['bow'], `${name} ${layer}`);
-      for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(name, layer, 'bow', depth))), `${name} ${layer}`);
+      assert.deepEqual([...(body.layers[layer] ?? [])].sort(), moves, `${name} ${layer}`);
+      for (const anim of moves) {
+        for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(name, layer, anim, depth))), `${name} ${layer} ${anim}`);
+      }
     }
   }
   for (const layer of FORGE_BOW_LAYERS) assert.ok(LOOKS.dye.includes(layer) && LOOKS.metal.includes(layer), `${layer} dyed as metal`);
