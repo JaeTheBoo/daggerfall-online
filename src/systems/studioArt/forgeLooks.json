@@ -10791,6 +10791,28 @@
        110
       ]
      },
+     "horsegallop": {
+      "cell": [
+       71,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       155
+      ]
+     },
      "pistolreload": {
       "cell": [
        71,
@@ -24766,6 +24788,41 @@
       ]
      }
     },
+    "reversible_tunic_plated": {
+     "horsegallop": {
+      "cell": [
+       70,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     }
+    },
     "sandals": {
      "beg": {
       "cell": [
@@ -34551,6 +34608,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -34766,6 +34826,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -42493,6 +42556,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -42536,6 +42602,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -57627,6 +57696,28 @@
        109
       ]
      },
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
      "march": {
       "cell": [
        74,
@@ -64630,6 +64721,41 @@
       "root": [
        55,
        145
+      ]
+     }
+    },
+    "formal_tunic_plated": {
+     "horsegallop": {
+      "cell": [
+       73,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       72,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
       ]
      }
     },
@@ -76858,6 +76984,28 @@
        109
       ]
      },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       72,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -77177,6 +77325,39 @@
       "root": [
        50,
        109
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       74,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       77,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       42,
+       156
       ]
      },
      "idle_staff": {
@@ -82534,6 +82715,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -82762,6 +82946,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -86408,6 +86595,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "kneel",
      "beg",
      "lean_cane",
@@ -86464,6 +86654,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -92858,6 +93051,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -92901,6 +93097,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",

@@ -1812,9 +1812,21 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "casual_cloak_plated_skirted",
+   "casual_cloak_skirted",
+   "reversible_tunic_drape",
+   "reversible_tunic_plated"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "casual_cloak_plated_skirted",
+   "casual_cloak_skirted",
+   "reversible_tunic_drape",
+   "reversible_tunic_plated"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1847,12 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "casual_cloak_plated_skirted",
+   "casual_cloak_skirted",
+   "reversible_tunic_drape",
+   "reversible_tunic_plated"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
