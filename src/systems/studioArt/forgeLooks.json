@@ -23120,6 +23120,54 @@
       ]
      }
     },
+    "mage_loincloth_drape": {
+     "horsewalk": {
+      "cell": [
+       75,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       40,
+       156
+      ]
+     }
+    },
+    "mage_loincloth_plated": {
+     "horsegallop": {
+      "cell": [
+       70,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       73,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       156
+      ]
+     }
+    },
     "pauldrons_daedric": {
      "braceready": {
       "cell": [
@@ -41174,6 +41222,16 @@
      "twinguard",
      "twinmarch",
      "twinslash"
+    ],
+    "mage_loincloth_drape": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "mage_loincloth_plated": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "open_tunic": [
      "walk",
@@ -95186,6 +95244,8 @@
   "long_skirt_slit",
   "long_skirt_slit_drape",
   "long_skirt_slit_plated",
+  "mage_loincloth_drape",
+  "mage_loincloth_plated",
   "mage_robes_drape",
   "mage_robes_plated",
   "open_tunic",
@@ -114956,6 +115016,8 @@
   "long_skirt_slit": 0.0015,
   "long_skirt_slit_drape": 0.045,
   "long_skirt_slit_plated": 0.045,
+  "mage_loincloth_drape": 0.045,
+  "mage_loincloth_plated": 0.045,
   "mage_robes_drape": 0.045,
   "mage_robes_plated": 0.045,
   "open_tunic": 0.006,
