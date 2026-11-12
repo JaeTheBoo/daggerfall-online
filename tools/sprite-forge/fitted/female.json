@@ -301,6 +301,14 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
   ]
  },
  "attack_staff": {
@@ -688,6 +696,14 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
   ]
  },
  "beg": {},
@@ -950,6 +966,27 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel",
+   "sheath_dagger_adamantium_l",
+   "sheath_dagger_daedric_l",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_ebony_l",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_iron_l",
+   "sheath_dagger_mithril_l",
+   "sheath_dagger_orcish_l",
+   "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
+   "sheath_pistolet_gilded_l",
+   "sheath_pistolet_l",
+   "sheath_sword_l"
   ]
  },
  "braceready": {},
@@ -1478,6 +1515,16 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
   ]
  },
  "drink": {},
@@ -1785,6 +1832,16 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
   ]
  },
  "gesture": {},
@@ -1812,9 +1869,29 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1912,16 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +1942,16 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2148,7 +2245,29 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel",
+   "sheath_dagger_adamantium_l",
+   "sheath_dagger_daedric_l",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_ebony_l",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_iron_l",
+   "sheath_dagger_mithril_l",
+   "sheath_dagger_orcish_l",
+   "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
+   "sheath_pistolet_gilded_l",
+   "sheath_pistolet_l",
+   "sheath_sword_l"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2262,6 +2381,16 @@
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2652,7 +2781,29 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel",
+   "sheath_dagger_adamantium_l",
+   "sheath_dagger_daedric_l",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_ebony_l",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_iron_l",
+   "sheath_dagger_mithril_l",
+   "sheath_dagger_orcish_l",
+   "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
+   "sheath_pistolet_gilded_l",
+   "sheath_pistolet_l",
+   "sheath_sword_l"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2984,10 +3135,46 @@
   ]
  },
  "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3075,6 +3262,16 @@
  "slash": {},
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3251,11 +3448,30 @@
  },
  "sweep": {},
  "swing2h": {},
- "thrust": {},
+ "thrust": {
+  "d5649d68bbcd": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ]
+ },
  "twinguard": {},
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "358d728daea5": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_mithril_kite",
+   "sheath_crossbow_mithril_tower",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3646,7 +3862,29 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel",
+   "sheath_dagger_adamantium_l",
+   "sheath_dagger_daedric_l",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_ebony_l",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_iron_l",
+   "sheath_dagger_mithril_l",
+   "sheath_dagger_orcish_l",
+   "sheath_dagger_silver_l",
+   "sheath_dagger_steel_l",
+   "sheath_pistolet_gilded_l",
+   "sheath_pistolet_l",
+   "sheath_sword_l"
+  ]
+ },
  "walk_staff": {
   "f0a26f07ea3c": [
    "belt",

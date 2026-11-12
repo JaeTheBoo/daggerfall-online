@@ -25339,6 +25339,198 @@
     "sheath_bow_short_orcish": {},
     "sheath_bow_short_silver": {},
     "sheath_bow_short_steel": {},
+    "sheath_crossbow_dwarven": {
+     "death": {
+      "cell": [
+       219,
+       130
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       56
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_elven": {
+     "death": {
+      "cell": [
+       219,
+       128
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_iron": {
+     "death": {
+      "cell": [
+       219,
+       124
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_mithril": {
+     "death": {
+      "cell": [
+       219,
+       128
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_mithril_kite": {
+     "death": {
+      "cell": [
+       219,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       62
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_mithril_tower": {
+     "death": {
+      "cell": [
+       219,
+       132
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_silver": {
+     "death": {
+      "cell": [
+       219,
+       124
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_steel": {
+     "death": {
+      "cell": [
+       219,
+       124
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
     "sheath_staff_adamantium": {
      "walk": {
       "cell": [
@@ -25480,6 +25672,17 @@
        110
       ]
      },
+     "idle_bow": {
+      "cell": [
+       84,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       109
+      ]
+     },
      "pistolready": {
       "cell": [
        77,
@@ -25555,6 +25758,17 @@
       "root": [
        36,
        109
+      ]
+     },
+     "walk_bow": {
+      "cell": [
+       90,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       42,
+       111
       ]
      }
     },
@@ -43000,6 +43214,160 @@
      "walk",
      "idle"
     ],
+    "sheath_crossbow_dwarven": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "spell",
+     "death",
+     "fallen",
+     "thrust",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "sheath_crossbow_elven": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "spell",
+     "death",
+     "fallen",
+     "thrust",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "sheath_crossbow_iron": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "spell",
+     "death",
+     "fallen",
+     "thrust",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "sheath_crossbow_mithril": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "spell",
+     "death",
+     "fallen",
+     "thrust",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "sheath_crossbow_mithril_kite": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_mithril_tower": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_silver": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "spell",
+     "death",
+     "fallen",
+     "thrust",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "sheath_crossbow_steel": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "spell",
+     "death",
+     "fallen",
+     "thrust",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
     "sheath_dagger_adamantium": [
      "walk",
      "idle"
@@ -43009,6 +43377,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43018,7 +43387,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_daedric": [
      "walk",
@@ -43029,6 +43401,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43038,7 +43411,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_dwarven": [
      "walk",
@@ -43049,6 +43425,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43058,7 +43435,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_ebony": [
      "walk",
@@ -43069,6 +43449,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43078,7 +43459,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_elven": [
      "walk",
@@ -43089,6 +43473,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43098,7 +43483,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_iron": [
      "walk",
@@ -43109,6 +43497,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43118,7 +43507,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_mithril": [
      "walk",
@@ -43129,6 +43521,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43138,7 +43531,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_orcish": [
      "walk",
@@ -43149,6 +43545,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43158,7 +43555,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_silver": [
      "walk",
@@ -43169,6 +43569,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43178,7 +43579,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_dagger_steel": [
      "walk",
@@ -43189,6 +43593,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43198,7 +43603,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_greatsword": [
      "walk",
@@ -43217,6 +43625,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43226,13 +43635,17 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_pistolet_l": [
      "walk",
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43242,7 +43655,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_staff_adamantium": [
      "walk",
@@ -43293,6 +43709,7 @@
      "attack_axe",
      "attack_sword",
      "idle",
+     "bow",
      "twinguard",
      "twinmarch",
      "twinslash",
@@ -43302,7 +43719,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_thunderlock": [
      "walk",
@@ -114671,6 +115091,14 @@
   "sheath_bow_short_orcish": 0.066,
   "sheath_bow_short_silver": 0.066,
   "sheath_bow_short_steel": 0.066,
+  "sheath_crossbow_dwarven": 0.066,
+  "sheath_crossbow_elven": 0.066,
+  "sheath_crossbow_iron": 0.066,
+  "sheath_crossbow_mithril": 0.066,
+  "sheath_crossbow_mithril_kite": 0.066,
+  "sheath_crossbow_mithril_tower": 0.066,
+  "sheath_crossbow_silver": 0.066,
+  "sheath_crossbow_steel": 0.066,
   "sheath_dagger_adamantium": 0.066,
   "sheath_dagger_adamantium_l": 0.066,
   "sheath_dagger_daedric": 0.066,
@@ -115691,6 +116119,14 @@
   "sheath_bow_short_orcish": 0.2,
   "sheath_bow_short_silver": 0.2,
   "sheath_bow_short_steel": 0.2,
+  "sheath_crossbow_dwarven": 0.2,
+  "sheath_crossbow_elven": 0.2,
+  "sheath_crossbow_iron": 0.2,
+  "sheath_crossbow_mithril": 0.2,
+  "sheath_crossbow_mithril_kite": 0.2,
+  "sheath_crossbow_mithril_tower": 0.2,
+  "sheath_crossbow_silver": 0.2,
+  "sheath_crossbow_steel": 0.2,
   "sheath_dagger_adamantium": 0.2,
   "sheath_dagger_adamantium_l": 0.2,
   "sheath_dagger_daedric": 0.2,
