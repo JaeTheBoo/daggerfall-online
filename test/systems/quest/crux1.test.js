@@ -13,7 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QuestMachine } from '../../../src/systems/quest/machine.js';
+import { QuestMachine, STARTS_OWED_MAX, owedStarts } from '../../../src/systems/quest/machine.js';
+import { SPINE_CHECK_TICKS } from '../../../src/systems/quest/mainSpine.js';
 import { loadQuestTables } from '../../../src/systems/quest/tables.js';
 import { makeVideoQueue } from '../../../src/systems/quest/videoQueue.js';
 
@@ -84,4 +85,48 @@ test('CRUX1: by source - the dungeon start falls back to the host\'s doorless si
   assert.equal((w.match(/_questVideos\(name\)/g) ?? []).length, 1, 'one door into the queue');
   const m = rd('src/systems/quest/machine.js');
   assert.match(m, /scheduleQuestByName\(questName, factionId = 0, opts = \{\}\) \{[\s\S]*?try \{\s*\n\s*return this\.scheduleQuest\(lines, factionId, opts\);\s*\n\s*\} catch \(ex\) \{/);
+});
+
+test('a `start quest` whose child will not parse where the player stands is owed: asked again on the spine\'s clock, kept in the save, and started once it can be made', () => {
+  const warned = [];
+  const orig = console.warn; console.warn = (...a) => warned.push(a.join(' '));
+  try {
+    // the child's places cannot be found here: its script parses once the player stands elsewhere
+    let here = false;
+    const sources = (n) => (n === 'S0000016' ? (here ? GOOD_CHILD : BROKEN_CHILD) : null);
+    const m = new QuestMachine({ nowSeconds: () => 0, getQuestSourceLines: sources });
+    m.scheduleQuest([...HEADER, ' start quest 16 16', ' start quest 77 77'], 0, { rolls: () => 0 });
+    m.tick(); m.tick();
+    assert.deepEqual(m.startsOwed, [{ name: 'S0000016', factionId: 0 }], 'the child that would not parse is owed; a name with no script is not');
+    // it rides the save, and a load reads it back as written
+    const saved = JSON.parse(JSON.stringify(m.getSaveData()));
+    assert.deepEqual(saved.startsOwed, [{ name: 'S0000016', factionId: 0 }]);
+    const again = new QuestMachine({ nowSeconds: () => 0, getQuestSourceLines: sources });
+    again.restoreSaveData(saved);
+    assert.deepEqual(again.startsOwed, [{ name: 'S0000016', factionId: 0 }]);
+    // still unplaceable: asked on the clock, nothing starts, and nothing more is said
+    const said = warned.length;
+    for (let k = 0; k < SPINE_CHECK_TICKS * 2; k++) again.tick();
+    assert.equal(again.startsOwed.length, 1);
+    assert.equal(warned.length, said, 'a try that fails again is quiet');
+    // the player stands where it can be made: the next check schedules it, and it is owed no more
+    here = true;
+    for (let k = 0; k < SPINE_CHECK_TICKS + 1; k++) again.tick();
+    assert.deepEqual(again.startsOwed, []);
+    assert.ok([...again.quests.values()].some((q) => q.questName === '__CHILD'), 'the child runs');
+    assert.ok(warned.some((w) => /S0000016 was owed by a start quest - scheduled/.test(w)));
+    assert.equal('startsOwed' in again.getSaveData(), false, 'a save with none owed is the shape it was');
+    // one running under its name is owed nothing; the list is bounded and reads only what is well made
+    assert.equal(again.oweStart('__CHILD'), true);
+    for (let k = 0; k < SPINE_CHECK_TICKS; k++) again.tick();
+    assert.deepEqual(again.startsOwed, [], 'already running: dropped, not started twice');
+    assert.equal([...again.quests.values()].filter((q) => q.questName === '__CHILD').length, 1);
+    for (let k = 0; k < STARTS_OWED_MAX + 4; k++) again.oweStart(`Q${k}`);
+    assert.equal(again.startsOwed.length, STARTS_OWED_MAX);
+    assert.equal(again.oweStart('Q0'), false, 'once a name');
+    assert.deepEqual(owedStarts([{ name: 'A1', factionId: 5 }, { name: 'A1' }, { name: 'bad name' }, { name: 7 }, null, { name: 'B2', factionId: 'x' }]), [{ name: 'A1', factionId: 5 }, { name: 'B2', factionId: 0 }]);
+    assert.deepEqual(owedStarts(undefined), []);
+    again.clearState();
+    assert.deepEqual(again.startsOwed, []);
+  } finally { console.warn = orig; }
 });

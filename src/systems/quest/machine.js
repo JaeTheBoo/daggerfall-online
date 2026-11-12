@@ -325,6 +325,18 @@ export { QUEST_MESSAGES } from './quest.js'; // QuestMachine.cs:260's enum, defi
 /** QuestMachine.cs:45 - how often DFU ticks quest logic per second
  *  of real time. The host paces tick() by this. */
 export const TICKS_PER_SECOND = 10;
+/** The most `start quest`s owed at once (oweStart): a story has a handful of steps in flight, never more. */
+export const STARTS_OWED_MAX = 16;
+/** A save's owed starts, read as written: each a name and a faction, the first STARTS_OWED_MAX. */
+export function owedStarts(v) {
+  const out = [];
+  for (const o of Array.isArray(v) ? v : []) {
+    if (out.length >= STARTS_OWED_MAX) break;
+    if (typeof o?.name !== 'string' || !/^[\w$]{1,32}$/.test(o.name) || out.some((p) => p.name === o.name)) continue;
+    out.push({ name: o.name, factionId: Number.isSafeInteger(o.factionId) ? o.factionId : 0 });
+  }
+  return out;
+}
 /** AUDIT STAR8 S1: how many of the machine's ticks a quest foe's behaviour may go undriven and still stand (questFoeStands)
  *  - five minutes of play. A body stands while its pool drives its behaviour (resourceBehaviour.js update, each frame it
  *  lives); a cull, a teleport's sweep or a load that did not bring it back stops that, and none of them says so to the
@@ -511,6 +523,8 @@ export class QuestMachine {
     this._behaviourSweepAt = BEHAVIOUR_SWEEP_MIN; // AUDIT 68 S29-behaviour-registry-leak: the size that prunes it next
     this.beat = 0; // AUDIT STAR8 S1: the ticks this machine has run - a behaviour's own `beat` is the last it was driven at
     this.questsToInvoke = [];
+    /** The `start quest`s whose child could not be made where the player stood, asked again (oweStart). */
+    this.startsOwed = [];
     // QUEST1: quest names currently kept in LIVE sync with a party -
     // set on both a fresh receive AND on a manual share (bidirectional:
     // either side's later progress should resync the other), read by
@@ -697,7 +711,7 @@ export class QuestMachine {
       onOfferPending: (givePc) => this.deps.onOfferPending?.(givePc),
       // StartQuest schedules child quests through the machine's own
       // data seam (QuestListsManager.GetQuest -> ScheduleQuest).
-      startQuest: (questName) => this.scheduleQuestByName(questName),
+      startQuest: (questName) => this.startQuestOwed(questName),
       globalVars: this.globalVars,
       // The Q3-i world seam + site machinery. deps.world is the
       // world-data/player-state surface a running host wires (contract
@@ -825,6 +839,61 @@ export class QuestMachine {
       console.warn(`[quest] Parsing quest ${questName} FAILED!\r\n${ex?.message ?? ex}`);
       return null;
     }
+  }
+
+  /**
+   * A `start quest` whose child cannot be made where the player stands: no such site in the town, no remote place
+   * in the region, the open sea. DFU starts once and the child is gone, so a story step or a cure never comes. The
+   * port owes it: it is asked again on the spine's clock (keepStarts) and starts where it can be made.
+   */
+  startQuestOwed(questName) {
+    const quest = this.scheduleQuestByName(questName);
+    // a name with no script is owed nothing: only a script that would not parse here
+    if (!quest && this.deps.getQuestSourceLines?.(questName)) this.oweStart(questName);
+    return quest;
+  }
+
+  /** One start owed by name, once, to the bound. Answers whether it was added. */
+  oweStart(questName, factionId = 0) {
+    const name = String(questName ?? '');
+    if (!name || this.startsOwed.length >= STARTS_OWED_MAX || this.startsOwed.some((o) => o.name === name))
+      return false;
+    this.startsOwed.push({ name, factionId: Number.isSafeInteger(factionId) ? factionId : 0 });
+    return true;
+  }
+
+  /** Whether a quest of this name runs or waits to start. */
+  _runsNamed(name) {
+    const wanted = String(name).toUpperCase();
+    const named = (q) => String(q.questName ?? '').toUpperCase() === wanted;
+    return this.questsToInvoke.some(named) || [...this.quests.values()].some((q) => !q.questTombstoned && named(q));
+  }
+
+  /** The owed starts asked again: one that parses now is scheduled, one running under its name is owed no more,
+   *  and the rest wait. Answers how many it scheduled. */
+  keepStarts() {
+    if (!this.startsOwed.length) return 0;
+    const still = [];
+    let scheduled = 0;
+    for (const owed of this.startsOwed) {
+      if (this._runsNamed(owed.name)) continue;
+      const lines = this.deps.getQuestSourceLines?.(owed.name);
+      let quest = null;
+      if (lines)
+        try {
+          quest = this.scheduleQuest(lines, owed.factionId);
+        } catch {
+          quest = null;
+        }
+      if (!quest) {
+        still.push(owed);
+        continue;
+      }
+      scheduled++;
+      console.warn(`[quest] ${owed.name} was owed by a start quest - scheduled`);
+    }
+    this.startsOwed = still;
+    return scheduled;
   }
 
   /** StartQuest(quest) (QuestMachine.cs:719-735) - the IMMEDIATE arm:
@@ -1252,6 +1321,10 @@ export class QuestMachine {
       // for good, its `start quest` spent. Written only when one waits, so a save with none is the shape it always was
       ...(this.questsToInvoke.length ? { toInvoke: this.questsToInvoke.map((q) => q.getSaveData()) } : {}),
       ...this._spineData(), // MAIN-SPINE: written once the opener begins
+      // the `start quest`s still owed (oweStart), written only when one waits
+      ...(this.startsOwed.length
+        ? { startsOwed: this.startsOwed.map((o) => ({ name: o.name, factionId: o.factionId })) }
+        : {}),
       ...this._shareMemoryData(),
     };
   }
@@ -1324,6 +1397,7 @@ export class QuestMachine {
     this.storyStarted.clear(); // STORY-AGAIN: the loaded game's story is its own
     this.storyEnded.clear();
     this.questsToInvoke = [];
+    this.startsOwed = [];
     this.lastNPCClicked = null;
     this.lastNPCClickedHost = null; // AUDIT 68 S29-behaviour-registry-leak: the click's scene half goes with it
   }
@@ -1331,6 +1405,7 @@ export class QuestMachine {
   restoreSaveData(data) {
     this.restores = (this.restores ?? 0) + 1; // AUDIT STARTS Q5: a load landed - what a start still on its way reads (scenes/startsHost.js begin)
     this.siteLinks = (data.siteLinks ?? []).map((l) => structuredClone(l));
+    this.startsOwed = owedStarts(data.startsOwed);
     // AUDIT 24: the globals ride the envelope now. A pre-AUDIT-24 save
     // carries none, which leaves whatever the fresh machine holds -
     // the all-false start, which is the additive-field shape DFU's own
@@ -2034,6 +2109,7 @@ export class QuestMachine {
   tick() {
     this.beat++; // AUDIT STAR8 S1 (questFoeStands)
     if (this.beat % SPINE_CHECK_TICKS === 0) this.keepSpine(); // MAIN-SPINE: before the invoke loop, so a start lands this tick
+    if (this.beat % SPINE_CHECK_TICKS === 0) this.keepStarts();
     // Invoke scheduled quests (QuestMachine.cs StartQuest:719-725):
     // Start, then the talk-topic registration, then the live table.
     // The questor-behaviour relink that follows in C# is scene work

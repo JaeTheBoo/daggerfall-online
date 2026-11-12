@@ -63,6 +63,10 @@ Every rule below is a departure from DFU, named for that reason.
   that did is drawn again at load (`place.js` `_reseatStoryDungeon`).
 - **The main quest's backbone is kept**: if S0000999 failed to start, it is started again (`src/systems/quest/mainSpine.js`
   `spineOwed`). A classic import is owed nothing.
+- **A `start quest` that cannot be made here is owed**: DFU starts a child quest once, and one whose places cannot be
+  found where the player stands (no such site in the town, no remote place in the region, the open sea) is gone. The
+  machine owes it (`machine.js` `startQuestOwed`, `oweStart`), asks again on the backbone's clock (`keepStarts`) and
+  keeps the list in the save (`startsOwed`), so a story step or a cure starts where it can be made.
 - **A No that leads nowhere asks again** on the next click (`src/systems/quest/noAsksAgain.js`).
 - **Guard the Guild online** (Mac): the watch window opens ten game minutes after the player arrives and stands a game
   hour (`src/systems/quest/onlineGuard.js` `ONLINE_GUARD_WINDOWS`).
