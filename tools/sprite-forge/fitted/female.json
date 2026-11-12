@@ -4146,14 +4146,59 @@
   ]
  },
  "climb": {
-  "7f7faf5aac49": []
+  "7f7faf5aac49": [
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "top"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "75f11f77f9fe": []
+  "75f11f77f9fe": [
+   "axe_mithril",
+   "flail_dwarven",
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "scabbard_dagger_daedric",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "staff_orcish",
+   "sword",
+   "sword_ebony",
+   "top"
+  ]
  },
  "crouch_walk": {
-  "036eba199b0e": []
+  "036eba199b0e": [
+   "axe_mithril",
+   "flail_dwarven",
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "scabbard_dagger_daedric",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "staff_orcish",
+   "sword",
+   "sword_ebony",
+   "top"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -7085,7 +7130,18 @@
   ]
  },
  "hang": {
-  "965fdb90a374": []
+  "965fdb90a374": [
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "top"
+  ]
  },
  "hold": {
   "b2e42ffc1286": [
@@ -10936,7 +10992,24 @@
   ]
  },
  "jump": {
-  "2db7f94644b3": []
+  "2db7f94644b3": [
+   "axe_mithril",
+   "flail_dwarven",
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "scabbard_dagger_daedric",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "staff_orcish",
+   "sword",
+   "sword_ebony",
+   "top"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -11011,7 +11084,18 @@
  },
  "lie": {},
  "mantle": {
-  "a803ad28321b": []
+  "a803ad28321b": [
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "top"
+  ]
  },
  "march": {
   "e1e8732c8dda": [
@@ -14916,7 +15000,18 @@
  },
  "serve": {},
  "shimmy": {
-  "44f3323980f5": []
+  "44f3323980f5": [
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "top"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17873,7 +17968,18 @@
   ]
  },
  "vault": {
-  "b5d1f95a1dd8": []
+  "b5d1f95a1dd8": [
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "top"
+  ]
  },
  "walk": {
   "358d728daea5": [
@@ -17888,7 +17994,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -18002,7 +18107,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -18016,7 +18120,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -18074,7 +18177,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18124,7 +18226,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -18159,19 +18260,16 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -18267,14 +18365,12 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
-   "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
@@ -18307,7 +18403,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -18316,7 +18411,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -18348,11 +18442,9 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -18365,7 +18457,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -18398,7 +18489,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "57391e4e9c5f": []
+  "57391e4e9c5f": [
+   "axe_mithril",
+   "flail_dwarven",
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "scabbard_dagger_daedric",
+   "sheath_pistolet_gilded",
+   "sheath_staff_elven",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "sword",
+   "sword_ebony",
+   "top"
+  ]
  },
  "walk_bow": {
   "49f91177cace": [
@@ -18446,7 +18553,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -18536,7 +18642,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -18594,7 +18699,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18634,7 +18738,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -18669,12 +18772,10 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -18721,7 +18822,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -18730,7 +18830,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -18768,7 +18867,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -18791,7 +18889,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d85ebad5fbbe": []
+  "d85ebad5fbbe": [
+   "bow_short_silver",
+   "formal_cloak_plated",
+   "hair_tails_plated_cloaked",
+   "mage_gloves",
+   "priest_robes_plated",
+   "reversible_tunic",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_orcish",
+   "top"
+  ]
  },
  "walk_staff": {
   "eb540caaaabf": [
