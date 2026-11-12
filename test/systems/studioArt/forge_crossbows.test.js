@@ -14,7 +14,7 @@ import {
 } from '../../../src/systems/studioArt/forgeCrossbows.js';
 import { FORGE_BOW_LAYERS, forgeBowArchive, isForgeBowArchive } from '../../../src/systems/studioArt/forgeBows.js';
 import { FORGE_STAFF_LAYERS, forgeStaffArchive, isForgeStaffArchive } from '../../../src/systems/studioArt/forgeStaffs.js';
-import { forgeLookEntries, layerPath, layersOf } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLookEntries, layerPath, layersOf, AT_REST } from '../../../src/systems/studioArt/forgeLayers.js';
 import { forgedWeaponArchive, wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';
 import { PSEUDO_ARCHIVES } from '../../../src/world/eliteGates/pseudoArchives.js';
 import { createCrossbow } from '../../../src/systems/crossbow.js';
@@ -53,12 +53,15 @@ test('FX2: a foe carrying a crossbow draws its class archive with it; a bow or a
   assert.equal(forgedWeaponArchive(482, { templateIndex: WEAPONS.Dagger, material: 0 }), null, 'a dagger is drawn as the class weapon');
 });
 
-test('FX3: both bodies hold every crossbow in the bow\'s frames, undyed, its strips in the studio', () => {
-  // the two grown bodies: a child draws only the poses the placed children take, and holds no bow
+test('FX3: both bodies hold every crossbow in the bow\'s frames, at rest, and let fall in the death and the fall, undyed, its strips in the studio', () => {
+  // the two grown bodies: a child draws only the poses the placed children take, and holds no bow (layers.py `anims_of`)
+  const moves = ['bow', ...new Set(Object.values(AT_REST)), 'death', 'fallen'].sort();
   for (const [name, body] of Object.entries(LOOKS.bodies).filter(([n]) => n === 'male' || n === 'female')) {
     for (const layer of FORGE_CROSSBOW_LAYERS) {
-      assert.deepEqual(body.layers[layer], ['bow'], `${name} ${layer}`);
-      for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(name, layer, 'bow', depth))), `${name} ${layer}`);
+      assert.deepEqual([...(body.layers[layer] ?? [])].sort(), moves, `${name} ${layer}`);
+      for (const anim of moves) {
+        for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(name, layer, anim, depth))), `${name} ${layer} ${anim}`);
+      }
     }
   }
   for (const layer of FORGE_CROSSBOW_LAYERS) assert.ok(!LOOKS.dye?.includes(layer) && !LOOKS.metal?.includes(layer), `${layer} keeps its colours`);
