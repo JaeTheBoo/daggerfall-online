@@ -1158,7 +1158,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -1215,14 +1214,49 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "shirt_long_v"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "shirt_long_v"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "shirt_long_v"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1375,7 +1409,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -1432,10 +1465,28 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "shirt_long_v"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1587,7 +1638,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -1646,14 +1696,67 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "shirt_long_v"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "shirt_long_v"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "mage_robes",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1676,6 +1779,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "mage_robes",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1698,6 +1806,11 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "mage_robes",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1766,7 +1879,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -1940,7 +2052,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -1952,7 +2063,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -1967,7 +2077,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -2012,10 +2121,32 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2100,7 +2231,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -2177,7 +2307,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -2382,7 +2511,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -2450,7 +2578,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -2465,7 +2592,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -2515,10 +2641,32 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2603,7 +2751,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -2628,11 +2775,31 @@
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "shirt_long_v"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "shirt_long_v"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "shirt_long_v"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2785,7 +2952,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -2842,14 +3008,68 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2872,6 +3092,13 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2894,6 +3121,13 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2916,6 +3150,13 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2937,12 +3178,28 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "shirt_long_v"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "shirt_long_v"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3069,7 +3326,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -3114,10 +3370,29 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
   ]
  },
- "sweep": {},
- "swing2h": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "shirt_long_v"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
  "thrust": {},
  "twinguard": {},
  "twinmarch": {},
