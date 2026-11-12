@@ -650,7 +650,7 @@ export function readGsHarm(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], g: number[][] }} GsVit
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], g: number[][], cv: number|null }} GsVit
  * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
  * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
  * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), and `g`, its door's claims.
