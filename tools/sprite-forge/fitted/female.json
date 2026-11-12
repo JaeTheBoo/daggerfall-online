@@ -1892,10 +1892,35 @@
    "formal_eodoric_drape"
   ]
  },
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gunreload": {
+  "d7d804a18aaa": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "formal_eodoric_drape"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1914,9 +1939,15 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "brassiere"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "brassiere"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1937,6 +1968,9 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "brassiere"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1957,6 +1991,12 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1991,7 +2031,6 @@
    "boots_silver",
    "boots_steel",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -2002,12 +2041,10 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -2081,7 +2118,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -2250,7 +2286,14 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2361,9 +2404,21 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2403,7 +2458,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -2414,12 +2468,10 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -2504,7 +2556,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -2754,7 +2805,14 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2865,14 +2923,45 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "cc757378217a": [
+   "formal_eodoric_drape"
+  ]
+ },
+ "kneel": {
+  "e72cb15ce9af": [
+   "formal_eodoric_drape"
+  ]
+ },
+ "lean_cane": {
+  "be63c05ff1ac": [
+   "formal_eodoric_drape"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -3085,11 +3174,46 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3108,6 +3232,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
   ]
  },
  "play_lute": {
@@ -3128,6 +3258,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
   ]
  },
  "play_recorder": {
@@ -3148,9 +3284,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3170,13 +3318,34 @@
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "formal_eodoric_drape"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "smith": {
+  "49d6770d2b70": [
+   "formal_eodoric_drape"
+  ]
+ },
  "spell": {
+  "59b9623459b2": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3351,10 +3520,35 @@
    "warhammer_steel"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
+ "sweep": {
+  "0d1be6835250": [
+   "formal_eodoric_drape"
+  ]
+ },
+ "swing2h": {
+  "0e42dcc351e5": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "brassiere",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress_plated",
+   "formal_eodoric_drape"
+  ]
+ },
  "twinmarch": {},
  "twinslash": {},
  "walk": {
