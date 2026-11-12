@@ -5,7 +5,7 @@
 // Each body's table is read once, when first asked; until it is, a frame has none and the armory's guess stands in.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { forgeMovesArchive } from './forgeMoves.js';
-import { lookCell, recordCanvas, recordLift } from './forgeLayers.js';
+import { lookCell, recordCanvas, recordLift, lookAs, ownOnRecord } from './forgeLayers.js';
 import { depthKept } from './forgeDepth.js';
 import { LOCAL_BUILD } from '../../localBuild.js';
 
@@ -91,13 +91,16 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   if (!rec) return null;
   const table = forgePointsTable(at.look.body, read);
   const anim = table?.anims?.[rec.anim];
-  const got = anim?.views?.[rec.view]?.[at.own ? frame : rec.keys?.[frame] ?? frame];
+  // a person's own record on a class record's canvas stands as that record does (forgeLayers.js ownOnRecord)
+  const onRecord = at.own ? ownOnRecord(at.look, rec, looks) : rec, as = lookAs(at.look, rec);
+  const keyed = onRecord ? rec.keys?.[frame] ?? frame : frame;
+  const got = anim?.views?.[rec.view]?.[keyed];
   if (!got) return null;
   // the picture: a class record's forge canvas with its root at its place; the forge's own records are the look's cell
-  const grown = at.own ? null : recordCanvas(looks, at.base, record, rec);
-  const known = grown ? recordLift(at.look, rec, rec.keys?.[frame] ?? frame, looks) : 0;   // its soles on the bottom row
+  const grown = onRecord ? recordCanvas(looks, at.base, at.own ? rec.record : record, onRecord) : null;
+  const known = grown ? recordLift(as, onRecord, keyed, looks) : 0;   // its soles on the bottom row
   const lift = known ?? 0;   // its body not read yet: as fitted, and asked again next time
-  const { cell, root } = grown ? { cell: grown.canvas, root: grown.place } : lookCell(at.look, rec.anim, looks);
+  const { cell, root } = grown ? { cell: grown.canvas, root: grown.place } : lookCell(as, rec.anim, looks);
   const [width, height] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1] - lift;
   const pts = new Float32Array(got.length * 4);
   got.forEach((/** @type {number[]} */ point, /** @type {number} */ i) => {

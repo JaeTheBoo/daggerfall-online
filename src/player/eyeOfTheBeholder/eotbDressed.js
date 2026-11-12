@@ -8,6 +8,9 @@ import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' 
 import { CLASS_TABLE_BASE, classRecord, classFrame } from '../classSkins.js';
 import { preloadTextureRecord } from '../../systems/textureReplacement.js';
 import { heldKept } from '../../systems/studioArt/forgeHeld.js';
+import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
+import { personMove, RIDE_MOVES } from '../../systems/studioArt/forgePersonLook.js';
+import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
 
 /** A dressed picture's key starts so: `FD:<archive>:<record>:<frame>`. */
 const PREFIX = 'FD:';
@@ -32,13 +35,53 @@ export function dressedRecord(table, view, base) {
   return record != null && record < skin.frames.length ? record : null;
 }
 
+/** The tables a person's weapon worn plays: the idle and the walk sheathed or a spell readied, and the cast. */
+const WORN_TABLES = Object.freeze({ Idle: 'idle', IdleSpell: 'idle', Move: 'walk', MoveSpell: 'walk', AttackSpell: 'spell' });
+/** The tables a gun's reload stands in for while it runs: the gun held ready, walked or idle. */
+const RELOAD_TABLES = new Set(['IdleMelee', 'MoveMelee', 'IdleRanged', 'MoveRanged']);
+
+/**
+ * A person's own move a table plays (forgePersonLook.js), seen from `view`: `{ record, frames, at }` in the look's own
+ * archive, `at` a share of the move to show (null: the table's own frame, spread). `state`: `sheathed`, `dead` (the
+ * Death table is the death; else it is a flinch) and `reload` (the reload's share, null when none runs). Null where
+ * the class records play it. @param {any} look @param {string} table @param {number} view
+ * @param {{ sheathed?: boolean, dead?: boolean, reload?: number | null }} state
+ */
+export function personRecord(look, table, view, state = {}) {
+  if (!look?.person) return null;
+  const at = (/** @type {string} */ anim, worn = false, share = /** @type {number | null} */ (null)) => {
+    const record = personMove(look, anim, view, worn);
+    return record < 0 ? null : { record, frames: look.own[record].frames, at: share };
+  };
+  const ride = RIDE_MOVES[/** @type {keyof typeof RIDE_MOVES} */ (table)];
+  if (ride) return at(ride, true);
+  if (table === 'Death') {
+    if (state.dead) return at('death', !!state.sheathed) ?? at('death');
+    if (look.shield && !state.sheathed) return at('block');   // struck with a shield up: it blocks
+    return state.sheathed ? at('hurt', true) : null;   // drawn, the class hurt
+  }
+  const reload = look.gun && GUN_MOVES[/** @type {'rifle'} */ (look.gun)]?.reload;
+  if (reload && state.reload != null && RELOAD_TABLES.has(table)) return at(reload, false, state.reload);
+  const worn = WORN_TABLES[/** @type {keyof typeof WORN_TABLES} */ (table)];
+  return worn ? at(worn, true) : null;
+}
+
 /**
  * The sprite a table wants of a dressed look (`archive` on class archive `base`): eotbSprite.js spriteFor's answer, its
- * frame spread over the record's as a class skin's is. Null where the look has no record for the table.
+ * frame spread over the record's as a class skin's is. A person's own moves (`personRecord`) are drawn from the look's
+ * own archive beside it. Null where the look has no record for the table.
  * @param {string} table @param {number} view the wheel's offset, 0..4 @param {number} frame @param {number} tableFrames
  * @param {number} archive @param {number} base @param {boolean} mirror
+ * @param {{ sheathed?: boolean, dead?: boolean, reload?: number | null }} [state]
  */
-export function dressedSprite(table, view, frame, tableFrames, archive, base, mirror) {
+export function dressedSprite(table, view, frame, tableFrames, archive, base, mirror, state = {}) {
+  const own = personRecord(dressedLookOf(archive), table, view, state);
+  if (own) {
+    const t = Math.max(1, tableFrames | 0), n = Math.max(1, own.frames);
+    const f = own.at != null ? Math.min(n - 1, Math.floor(Math.max(0, own.at) * n)) : Math.floor((Math.min(Math.max(frame | 0, 0), t - 1) * n) / t);
+    return { archive: archive + 1, record: own.record, frame: f, mirror, key: `${PREFIX}${archive + 1}:${own.record}:${f}`, rec: `${own.record}-${f}${mirror ? 'm' : ''}`, view };
+  }
+  if (dressedLookOf(archive)?.mounted) return null;   // a rider's look plays the mounted tables alone
   const record = dressedRecord(table, view, base);
   if (record == null) return null;
   const at = classFrame(/** @type {any} */ (SKINS.get(base)), record, frame, tableFrames);

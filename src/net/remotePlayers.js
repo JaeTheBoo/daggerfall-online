@@ -22,6 +22,9 @@
 // stranger the player's, panel and all.
 import { forgeMovesArchive, forgeMoveView, hasForgeMove } from '../systems/studioArt/forgeMoves.js';
 import { studioPaints } from '../systems/studioArt/studioArt.js';
+import { personArchive } from '../systems/studioArt/forgePeople.js';   // a fallen player lies in the forge's dress of their kit
+import { holdDressed, dressedLookOf } from '../systems/studioArt/forgeDressed.js';
+import { personMove } from '../systems/studioArt/forgePersonLook.js';
 import { composePaperDollPixels } from '../ui/paperDoll.js';
 import { drawnEquipTable, capeShown } from '../systems/capeShown.js';   // CAPE-TOGGLE: my cloak hidden, on everyone's screen
 import { createEquipTable } from '../characters/equipTable.js';
@@ -56,7 +59,7 @@ import { ENEMY_BASICS, ENEMY_NAMES } from '../characters/enemy/enemyBasics.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';   // DISC12: the beast a peer in beast form stands as
 import { mobileBillboardSize } from '../world/rmbFlats.js';
 import { quadHalfDiagonal } from '../render/bounds.js';   // OW-PEERS: a grown sprite's reach, as the batch is made with
-import { LAYERED_OWN } from '../player/eyeOfTheBeholder/layeredArmor.js';   // LAYERED-GEAR-ON: the own-body choice, resolved before it is sent
+import { LAYERED_OWN, layeredGenderOf } from '../player/eyeOfTheBeholder/layeredArmor.js';   // LAYERED-GEAR-ON: the own-body choice, resolved before it is sent
 import { modSetting, storedModSetting } from '../systems/modSettings.js';   // DISC23-B: the Eye Of The Beholder set the look carries
 import { getPref } from '../systems/uiPrefs.js';   // 2026-09-17: the 'peerClassSprites' on/off, read once a sync (Other players, enhancedMenu.js peerSpritesCard)
 import { CLASS_CAREERS } from '../systems/chargen.js';   // 2026-09-17 (bugfix): a stock class's CFG-loaded career carries no `.name` of its own - chargenSession.js's own class list already falls back to this array by careerIndex (`cf.career.name || CLASS_CAREERS[i]`), and composeLook needs the same fallback or every stock-class peer sends class:null
@@ -112,6 +115,20 @@ export function corpseTextureFor(look, worn = studioPaints()) {
     return { archive: forgeMovesArchive(archive), record: forgeMoveView('fallen', 0).record };
   return basics?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null;
 }
+/** A fallen player in the forge's dress of their kit (systems/studioArt/forgePersonLook.js): their look's own fall from
+ *  the front, the weapon worn where they died with it put away; null where the forge has no whole look of the kit.
+ *  @param {any} look @param {boolean} [sheathed] */
+export function dressedCorpseOf(look, sheathed = true, archiveOf = personArchive) {
+  if (!look || typeof look !== 'object') return null;
+  const stub = peerStubEntity(look);
+  const got = archiveOf({ gender: layeredGenderOf(look.lg) ?? stub.gender, race: stub.race, face: stub.faceIndex, slots: stub.equip.slots });
+  if (!got) return null;
+  const dressed = dressedLookOf(got.archive);
+  const worn = personMove(dressed, 'fallen', 0, sheathed);
+  const record = worn >= 0 ? worn : personMove(dressed, 'fallen', 0, false);
+  return record < 0 ? null : { archive: got.archive + 1, record, dressed: got.archive };
+}
+
 /** The fallen player's death cry: their race's Pain3 for their gender, the classic clip for a race outside the eight. */
 export function peerDeathSound(look) {
   const clip = raceGenderPain3Sound(RACES[look?.race] ?? RACES.Breton, look?.gender === 'female' ? 'female' : 'male');
@@ -607,8 +624,10 @@ export class RemotePlayers {
    *  from the next sync on; the cry plays now, at the distance the last sync placed the listener. */
   addCorpse(peer, pose, room = null, { until = null, quiet = false } = {}) {
     if (!pose) return;
-    const ct = corpseTextureFor(peer?.look);
-    const c = { id: peer?.id ?? null, acct: peer?.acct ?? null, pose: { x: pose.x, y: pose.y, z: pose.z, ...(Number.isFinite(pose.fy) ? { fy: pose.fy } : {}) }, room, until: until ?? this._now() + CORPSE_MS, ct, batch: null, building: false };   // AUDIT FB1030 N1: and its room's floor (INDOOR-FLOOR)
+    const dressed = dressedCorpseOf(peer?.look, !pose.wd);   // in their dress where the forge has it, else the class's body
+    const ct = dressed ?? corpseTextureFor(peer?.look);
+    const c = { id: peer?.id ?? null, acct: peer?.acct ?? null, pose: { x: pose.x, y: pose.y, z: pose.z, ...(Number.isFinite(pose.fy) ? { fy: pose.fy } : {}) }, room, until: until ?? this._now() + CORPSE_MS, ct, batch: null, building: false, holder: dressed ? Symbol('fallen player') : null };   // AUDIT FB1030 N1: and its room's floor (INDOOR-FLOOR)
+    if (dressed) holdDressed(c.holder, [dressed.dressed]);   // its pictures kept while it lies
     this._corpses.push(c);
     while (this._corpses.length > CORPSES_MAX) this._dropCorpse(this._corpses.shift());
     const audio = this.deps?.audio;
@@ -690,6 +709,7 @@ export class RemotePlayers {
     const i = this._corpses.indexOf(c);
     if (i >= 0) this._corpses.splice(i, 1);
     c.dead = true;
+    if (c.holder) holdDressed(c.holder, []);
     if (c.batch) this.renderer.destroyBillboardBatch?.(c.batch);
     c.batch = null;
   }

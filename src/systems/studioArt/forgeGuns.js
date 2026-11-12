@@ -94,5 +94,7 @@ export function gunLook(look, hold, right, left, looks, cellOf) {
   return out;
 }
 
-/** The moves a look's left fist holds its gun in: the brace's its records play. @param {any} look */
-export const offAnims = (look) => (look.off ? [...new Set(look.records.map((/** @type {any} */ rec) => rec.anim))].filter((anim) => Object.values(GUN_MOVES.brace).includes(anim)) : []);
+/** The moves a left fist holds its own in: a brace's Pistolet, a pair's second blade (forgePersonLook.js). */
+const OFF_MOVES = new Set([...Object.values(GUN_MOVES.brace), 'twinguard', 'twinmarch', 'twinslash']);
+/** The moves a look's left fist holds its weapon in, of those its records play. @param {any} look */
+export const offAnims = (look) => (look.off ? [...new Set(look.records.map((/** @type {any} */ rec) => rec.anim))].filter((anim) => OFF_MOVES.has(anim)) : []);

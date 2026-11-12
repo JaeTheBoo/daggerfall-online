@@ -23,6 +23,10 @@ export const DRESSED_KEPT = 4096;
 /** Whether `archive` is a dressed look's class records (forgeDressed.js), not its own moves. */
 export const isDressedArchive = (archive) =>
   Number.isInteger(archive) && archive >= DRESSED_ARCHIVE && archive < DRESSED_ARCHIVE + 2 * DRESSED_KEPT && (archive - DRESSED_ARCHIVE) % 2 === 0;
+/** The dressed look a picture of `archive` is drawn from: its class records' archive, whether `archive` is that or its
+ *  own moves' beside it; null for any other. */
+export const dressedLookArchive = (archive) =>
+  isDressedArchive(archive) ? archive : isDressedArchive(archive - 1) ? archive - 1 : null;
 /** The view each of MobileUnit's eight orientations is drawn from (MOVE_ANIMS' records: 5-7 are 3-1 mirrored). */
 const VIEW_OF = Object.freeze([0, 1, 2, 3, 4, 3, 2, 1]);
 

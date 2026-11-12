@@ -164,9 +164,13 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   const st = stateFor(table, orientation);
   if (!st) return null;
   const mirror = st.mirror !== !!flip;
-  // a person in the forge's dress of their kit (eotbDressed.js) draws it over any skin or worn armour, once composed
-  if (look.dressed != null && !table.endsWith('Horse') && !table.endsWith('Lycan')) {
-    const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), look.dressed, look.dressedBase, mirror);
+  // a person in the forge's dress of their kit (eotbDressed.js) draws it over any skin or worn armour, once composed;
+  // in the saddle, the dress of their kit mounted (`dressedRide`) over the mounted set
+  const ride = table.endsWith('Horse');
+  const dressedAs = ride ? look.dressedRide : look.dressed;
+  if (dressedAs != null && !table.endsWith('Lycan')) {
+    const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), dressedAs, ride ? look.dressedRideBase : look.dressedBase, mirror,
+      { sheathed: !!look.dressSheathed, dead: !!look.dressDead, reload: look.dressReload ?? null });
     if (dressed) return dressed;
   }
   // An on-foot table of a CLASS skin reads the class sheet's own record and frame (player/classSkins.js); the

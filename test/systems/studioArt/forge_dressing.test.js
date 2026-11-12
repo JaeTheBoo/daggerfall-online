@@ -8,7 +8,7 @@ import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 
 import { personClassOf, personBase, personArchive, personKey, createDressing } from '../../../src/systems/studioArt/forgePeople.js';
 import { layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
 import { _resetDressed, holdDressed, wornByPeople } from '../../../src/systems/studioArt/forgeDressed.js';
-import { isDressedArchive, DRESSED_ARCHIVE } from '../../../src/systems/studioArt/forgeMoves.js';
+import { isDressedArchive, dressedLookArchive, DRESSED_ARCHIVE } from '../../../src/systems/studioArt/forgeMoves.js';
 import { keepHeld } from '../../../src/systems/studioArt/forgeHeld.js';
 import { sweepDressed, dressedHeld, wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
@@ -253,7 +253,7 @@ test('PEOPLE6: with the forge\'s art off my sprite is the layered body as before
     setPref('forgeArt', true);
     await off.frame();
     await off.frame();
-    assert.ok(isDressedArchive(off.drawn()), 'on: dressed');
+    assert.ok(dressedLookArchive(off.drawn()) != null, 'on: dressed (its records, or its own moves beside them: sheathed, the idle worn)');
   } finally {
     setPref('forgeArt', true);
     dressing.drop();

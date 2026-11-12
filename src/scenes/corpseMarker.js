@@ -69,7 +69,7 @@ import {
   hasForgeMove,
   forgeMovesArchive,
   forgeMoveView,
-  isDressedArchive,
+  dressedLookArchive,
   FORGE_DEATH_FPS,
 } from '../systems/studioArt/forgeMoves.js'; // a forged foe's own fall
 import { studioPaints } from '../systems/studioArt/studioArt.js';
@@ -100,7 +100,7 @@ export const FRESH_FALL_MS = 1500;
  *   studio paints
  */
 export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.now(), worn = studioPaints()) {
-  const archive = isDressedArchive(foe?.batch?.archive) ? foe.batch.archive : (foe?.mobileArchive ?? foe?.archive); // dressed, it falls in its dress
+  const archive = dressedLookArchive(foe?.batch?.archive) ?? foe?.mobileArchive ?? foe?.archive; // dressed, it falls in its dress (from an own move too)
   const fresh = now - (foe?.mobile?.drivenAt ?? -Infinity) <= FRESH_FALL_MS;
   const move = fresh ? 'death' : 'fallen';
   if (!hasForgeMove(archive, move, worn)) return corpseTextureOf(foe);

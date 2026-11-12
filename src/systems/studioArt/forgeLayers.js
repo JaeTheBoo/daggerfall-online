@@ -18,6 +18,7 @@ import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for t
 import { keepDepth, forgeDepthByte } from './forgeDepth.js';   // and its body's depth, for what is worn on it
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
+import { recolorHorse } from '../horse/horseCoats.js';   // a rider's horse in its coat
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -144,6 +145,21 @@ export function heldLayerOf(look, anim, looks = LOOKS) {
 export function layerCellOf(looks, body, layer, anim) {
   const own = looks.bodies[body];
   return own.cells?.[layer]?.[anim] ?? own.anims[anim];
+}
+
+/** The look a record is drawn in: a record of the weapon worn (`worn: 'sheath'`, forgePersonLook.js) wears what its look
+ *  wears with every weapon put away, nothing in either fist; any other record the look itself.
+ *  @param {any} look @param {{ worn?: string }} rec */
+export function lookAs(look, rec) {
+  if (rec?.worn !== 'sheath' || !look.sheath) return look;
+  return { ...look, gear: look.sheath.gear, dyes: look.sheath.dyes, weapon: null, off: undefined, bow: undefined,
+    staff: undefined, gun: undefined, shield: undefined };
+}
+
+/** A person's own record drawn on a class record's canvas (forgePersonLook.js: the weapon worn in the idle, the walk
+ *  and the hurt), as that class record with its move; null for any other. @param {any} look @param {any} rec */
+export function ownOnRecord(look, rec, looks = LOOKS) {
+  return rec?.record == null ? null : { ...looks.looks[look.base].records[rec.record], anim: rec.anim, keys: rec.keys, grow: rec.grow };
 }
 
 /** The box every layer a look stacks in `anim` fills, about the body's root: its canvas, and the root's place on it. */
@@ -305,6 +321,11 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         out[at * 4 + 3] = 255;
       }
     }
+  }
+  if (look.coat) {   // the ridden horse in its coat, dyed as the mounted sets' horse is; the rider spared
+    const spare = new Uint8Array(width * height);
+    for (let at = 0; at < spare.length; at++) spare[at] = bestPart[at] === PART.horse ? 0 : 1;
+    out.set(recolorHorse({ width, height, colors: out }, look.coat, { bottomFirst: false, spare, view }).colors);
   }
   const pic = /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
   pic.held = held;   // 1 where the weapon in hand shows (forgeHeld.js), top row first

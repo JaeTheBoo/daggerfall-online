@@ -872,6 +872,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // built owned the body's state thunk - after a building visit the
   // sprite read the interior rig's machine and `sheathed` for ever,
   // AUDIT 39's fpArm failure repeated on the other body.
+  /** The held gun's reload, its share run while it runs (set beside the Thunderlock's clock, below). */
+  let gunReloadShare = () => null;
   const eotbState = () => ({
     weaponReady: !playerWeapon.sheathed || spellArmed(),   // posOffset's weapon arm, as the IL tests it
     sheathed: playerWeapon.sheathed,
@@ -904,6 +906,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     handWraps: playerWeapon.wrapsOf(playerWeapon.leadHand),   // BACK-HOLSTER GLOW: and a bare fist's Hand Wraps, as handGlowOf asks them
     hasAmmo: hasAmmoFor(entity?.items, playerWeapon.handItem(playerWeapon.leadHand)),   // QUIVER: arrows in the quiver on the sprite's back (WS1's)
     layeredTool: layeredTool(),   // AUDIT: a gathering act's tool, for the layered body's hands
+    health: entity?.health ?? null,   // a blow is the health falling: the forge's dress flinches
+    gunReload: gunReloadShare(),   // and plays the gun's reload while it runs
   });
   const bindBody = () => eotbBody.attach(renderer, eotbState);
   bindBody();
@@ -1290,6 +1294,16 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
    *  THUNDERLOCK_NUM_FRAMES on GUN_FEEL's tick), which is exactly when the classic lane's cooldown begins. Under the arm
    *  the cooldown began before the shot, so the open - and the arm's pump with it - waits for this instead. */
   const tlReloadFrom = (m) => _tlShotAt + Math.max(0, ((m.frames?.StrikeDown ?? THUNDERLOCK_NUM_FRAMES.StrikeDown) - (m.hitFrame ?? 1)) * (m.tick ?? GUN_TICK_SECONDS));
+  // the reload's share as the viewmodel's dip runs it: the pistol in use's own machine, else the Thunderlock's clock
+  gunReloadShare = () => {
+    if (playerWeapon.sheathed || !gunUp()) return null;
+    if (pistolsUp()) {
+      const p = playerWeapon.pistols, g = p?.[p.hands().includes(p.last) ? p.last : p.lead];
+      return g?.state === 'Cooling' && g.cooldownMs > 0 ? Math.min(1, g.cooledMs / g.cooldownMs) : null;
+    }
+    const m = playerWeapon.machine, from = _tlShotAt >= 0 ? tlReloadFrom(m) : Infinity;
+    return m.now < m.cooldownUntil && m.now >= from && m.cooldownUntil > from ? (m.now - from) / (m.cooldownUntil - from) : null;
+  };
   const flashFromClock = (dt) => {
     if (_tlFlashClock < 0) return 0;
     const frame = Math.floor(_tlFlashClock / (playerWeapon.machine.tick ?? GUN_TICK_SECONDS));   // PISTOLET: the held gun's own tick

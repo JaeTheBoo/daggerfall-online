@@ -11,7 +11,8 @@ import { RACES } from '../races.js';
 import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
 import { forgeStaffLayerOf } from './forgeStaffs.js';
-import { dressedLook, dressedArchive } from './forgeDressed.js';
+import { dressedArchive } from './forgeDressed.js';
+import { personLook, leadSlots } from './forgePersonLook.js';
 import { forgeRaceOf } from './forgeRaces.js';
 import { forgeArtOn, studioForgeStrips, studioGeneration } from './studioArt.js';
 import { addVendorTextures } from '../textureReplacement.js';
@@ -33,18 +34,22 @@ export function personBase(gender, right, looks = LOOKS) {
 }
 
 /**
- * A person's dressed archive: `slots` (an equip table's) worn on their base, in their body and race (a name or an id).
- * Answers `{ archive, base, mobileType, gender }`, or null with the forge's art off, its strips not installed, the
- * look not whole, or every archive taken.
- * @param {{ gender?: string | null, race?: string | number | null, face?: number | null, slots?: any }} person
+ * A person's dressed archive (forgePersonLook.js): `slots` (an equip table's) worn on their base, in their body and race
+ * (a name or an id), the hand in use (`lead`, 'L' or 'R') drawn as the right, two weapons held as a pair (`paired`); in
+ * the saddle (`mounted`) on a horse in coat `coat`. Answers `{ archive, base, mobileType, gender }`, or null with the
+ * forge's art off, its strips not installed, the look not whole, or every archive taken.
+ * @param {{ gender?: string | null, race?: string | number | null, face?: number | null, slots?: any, lead?: string,
+ *   paired?: boolean, mounted?: boolean, coat?: number }} person
  */
 export function personArchive(person, { on = forgeArtOn, strips = studioForgeStrips(), register = addVendorTextures, looks = LOOKS } = {}) {
   if (!person || !on()) return null;
-  const right = person.slots?.[EQUIP_SLOTS.RightHand] ?? null;
+  const slots = leadSlots(person.slots, person.lead);
+  const right = slots?.[EQUIP_SLOTS.RightHand] ?? null;
   const base = personBase(person.gender, right, looks);
   if (base == null) return null;
   const raceId = typeof person.race === 'string' ? RACES[/** @type {keyof typeof RACES} */ (person.race)] : person.race;
-  const look = dressedLook(base, person.slots, { race: forgeRaceOf(raceId), face: person.face ?? null, looks });
+  const look = personLook(base, slots, { race: forgeRaceOf(raceId), face: person.face ?? null, paired: !!person.paired,
+    mounted: !!person.mounted, coat: person.coat ?? 0, looks });
   const archive = look ? dressedArchive(look, { strips, register, looks }) : null;
   return archive == null ? null : { archive, base, mobileType: personClassOf(right), gender: person.gender === 'female' ? 'female' : 'male' };
 }
@@ -52,7 +57,7 @@ export function personArchive(person, { on = forgeArtOn, strips = studioForgeStr
 /** What a person's look is drawn from: their body, race, face and each piece worn, as one string. @param {any} person */
 export function personKey(person) {
   if (!person) return '';
-  let out = `${person.gender}|${person.race}|${person.face ?? ''}`;
+  let out = `${person.gender}|${person.race}|${person.face ?? ''}|${person.lead ?? ''}${person.paired ? '2' : ''}|${person.mounted ? `m${person.coat ?? 0}` : ''}`;
   const slots = person.slots ?? [];
   for (let slot = 0; slot < slots.length; slot++) {
     const item = slots[slot];
@@ -69,14 +74,19 @@ export const dressingKey = (person, kit = personKey(person)) => `${forgeArtOn() 
  * One person's dressed look as their kit changes. `step(person, key)` once a frame asks for the look when the key
  * moves and composes it (`compose(got)`, its answer kept as `made`, null a failure). `shown()` is the look composed
  * last: it stands while the next composes, so nobody is drawn from an archive with nothing in it, and goes once the
- * kit has no look. `hold(archives)` is told what it draws or composes. `step` answers whether `shown()` changed.
- * @param {{ compose: (got: any) => any, hold?: (archives: number[]) => void, archiveOf?: (person: any) => any }} o
+ * kit has no look. `hold(archives)` is told what it draws or composes, and with `keep` past one the looks it showed
+ * just before, so a pair that turns between two hands keeps both composed. `step` answers whether `shown()` changed.
+ * @param {{ compose: (got: any) => any, hold?: (archives: number[]) => void, archiveOf?: (person: any) => any, keep?: number }} o
  */
-export function createDressing({ compose, hold = () => {}, archiveOf = personArchive }) {
+export function createDressing({ compose, hold = () => {}, archiveOf = personArchive, keep = 1 }) {
   let key = /** @type {string | null} */ (null), moved = false, holding = '';
   let shown = /** @type {any} */ (null), next = /** @type {any} */ (null);
+  /** @type {number[]} the looks shown last, newest first */
+  let recent = [];
   const held = () => {
-    const archives = [shown?.archive, next?.archive].filter((archive) => archive != null);
+    if (shown && recent[0] !== shown.archive) recent = [shown.archive, ...recent.filter((a) => a !== shown.archive)].slice(0, Math.max(1, keep));
+    if (!shown && !next) recent = [];   // a kit with no look lets every one go
+    const archives = [...new Set([shown?.archive, next?.archive, ...recent].filter((archive) => archive != null))];
     if (archives.join() === holding) return;   // told only of a change
     holding = archives.join();
     hold(archives);
@@ -110,6 +120,6 @@ export function createDressing({ compose, hold = () => {}, archiveOf = personArc
     },
     shown: () => shown,
     /** Let it all go: nothing is drawn or composed for this person any more. */
-    drop() { key = null; next = null; shown = null; held(); },
+    drop() { key = null; next = null; shown = null; recent = []; held(); },
   };
 }
