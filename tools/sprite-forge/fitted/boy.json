@@ -4,6 +4,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -14,6 +16,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -24,6 +28,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -34,6 +40,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -44,6 +52,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -54,6 +64,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -64,6 +76,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -73,7 +87,8 @@
   "11d34347202f": [
    "boots",
    "boots_laced",
-   "breeches"
+   "breeches",
+   "casual_pants"
   ]
  },
  "idle": {
@@ -81,6 +96,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -91,6 +108,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -101,6 +120,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -111,6 +132,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -121,6 +144,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -131,6 +156,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -141,6 +168,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -151,6 +180,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -161,6 +192,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -171,6 +204,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "short_tunic_drape"
@@ -181,6 +216,8 @@
    "boots",
    "boots_laced",
    "breeches",
+   "casual_pants",
+   "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
    "prop_broom",
