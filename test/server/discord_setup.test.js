@@ -51,7 +51,7 @@ test('DISCORD-SETUP: from the token alone - the application read, the server rea
   const d = fakeDiscord();
   const two = [MOD_COMMAND, { name: 'probe', description: 'A second command', type: 1 }];
   const done = await discordSetup(args(d, { commands: two }));
-  assert.deepEqual(done, { app: APP, guild: GUILD, pointed: true, commands: ['mod', 'probe'], missing: [], pdaMissing: ['Manage Channels', 'Manage Messages'] });
+  assert.deepEqual(done, { app: APP, guild: GUILD, pointed: true, commands: ['mod', 'probe'], missing: [], pdaMissing: ['Manage Channels', 'Pin Messages'] });
   assert.deepEqual(d.calls.map(route),
     ['GET /applications/@me', `GET /channels/${CHANNEL}`, 'PATCH /applications/@me', `PUT /applications/${APP}/guilds/${GUILD}/commands`, `GET /guilds/${GUILD}/roles`, `GET /guilds/${GUILD}/members/${BOT}`]);
   assert.deepEqual(JSON.parse(d.calls[2].body), { interactions_endpoint_url: DOOR }, 'the PATCH carries the URL and nothing else');
@@ -142,7 +142,7 @@ test('DISCORD-CODE: what the cards need and the bot lacks in the moderators\' ch
   assert.equal(red.lines.length, 3);
   assert.match(red.lines[0], /set now/);
   assert.match(red.lines[1], /\/mod, DFO Profile \(Apps menu\), written in server 222222222222222222/);
-  assert.match(red.lines[2], /the PDA: the bot lacks Manage Channels, Manage Messages across the server/, 'the PDA\'s gap is said, never red');
+  assert.match(red.lines[2], /the PDA: the bot lacks Manage Channels, Pin Messages across the server/, 'the PDA\'s gap is said, never red');
   const green = setupReport({ ...done, missing: [], pointed: false }, DOOR);
   assert.equal(green.error, null);
   assert.match(green.lines[0], /already set/);

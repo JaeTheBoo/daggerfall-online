@@ -2,6 +2,9 @@
 // unlink it. Drawn with the card's own element helpers, so it wears the card's look. A registered account only.
 import { t } from '../../systems/textManager.js';
 
+/** How often the card asks whether a live code was typed in Discord, ms. */
+export const DISCORD_WATCH_MS = 8000;
+
 /** Minutes left on a code, at least one while it lives. @param {number} expiresAt @param {number} nowMs */
 export const codeMinutesLeft = (expiresAt, nowMs) => Math.max(0, Math.ceil((expiresAt * 1000 - nowMs) / 60000));
 

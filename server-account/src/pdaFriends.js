@@ -6,7 +6,7 @@
 // choice in Settings, and never between two accounts where either blocks the other.
 import { text, select, button, STYLE, md, when, divider, ACCENT, modal, reply, container, line, plural, note } from './pdaUi.js';
 import { frame } from './pdaFrame.js';
-import { relayCall } from './pdaEvents.js';
+import { RELAY_AWAY_MS, relayCall } from './pdaEvents.js';
 import { linkOf } from './pdaLink.js';
 import { displayName } from './accounts.js';
 import { listRealm } from './realm.js';
@@ -58,7 +58,7 @@ const nonceOf = (/** @type {(b: Uint8Array) => void} */ rand) => {
 export async function askFriends(ctx, env, playerId, act = 'read', target) {
   if (act === 'read') {
     const k = kept.get(playerId);
-    if (k && Date.now() - k.at < FRIENDS_KEEP_MS) return k.body;
+    if (k && Date.now() - k.at < (k.body ? FRIENDS_KEEP_MS : RELAY_AWAY_MS)) return k.body;
   }
   const subtle = ctx.subtle ?? globalThis.crypto.subtle;
   const key = await signingKey(env, subtle);
@@ -74,7 +74,9 @@ export async function askFriends(ctx, env, playerId, act = 'read', target) {
     body: JSON.stringify({ ask }),
   });
   if (!body || !Array.isArray(body.friends)) {
-    kept.delete(playerId);
+    // a relay that did not answer is left alone a little while; an act is never answered from the kept word
+    if (act === 'read') kept.set(playerId, { at: Date.now(), body: null });
+    else kept.delete(playerId);
     return null;
   }
   kept.set(playerId, { at: Date.now(), body });
@@ -251,7 +253,6 @@ export const friendsPda = {
     /** @param {any} who @param {string[]} args */
     cancel: async (who, args) => act(who, 'cancel', args[0]),
     /** @param {any} who @param {string[]} args */
-    add: async (who, args) => act(who, 'request', args[0]),
     /** Removing, asked once more. @param {any} who @param {string[]} args */
     async remove(who, args) {
       const acct = String(args[0] ?? '');
@@ -317,7 +318,7 @@ export const friendsPda = {
       else if (mine?.in?.some((/** @type {any} */ f) => f.acct === id))
         actions.push(button('Accept their request', `pda:friends:accept:${id}`, { style: STYLE.SUCCESS }));
       else if (mine?.out?.some((/** @type {any} */ f) => f.acct === id)) foot = '-# You asked them to be friends.';
-      else if (mine?.known) actions.push(button('Add friend', `pda:friends:add:${id}`));
+      else if (mine?.known) foot = '-# Meet them in the game to become friends.'; // the hub asks a stranger by meeting, never by account
     }
     return reply([
       container([

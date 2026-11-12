@@ -6,7 +6,8 @@ import { body } from './pdaUi.js';
 import { terminalCard, TERMINAL_VERSION } from './pdaFrame.js';
 import { discordApi, botOn } from './pdaDiscordApi.js';
 
-/** The channel's name when the service makes it. */
+/** The channel's name when the service makes it. The bot's own overwrite there grants only what posting needs:
+ *  Discord refuses an overwrite that grants a permission the bot does not hold, and pinning is its role's. */
 export const TERMINAL_CHANNEL_NAME = 'dfo-terminal';
 /** How long an isolate waits before trying again after Discord refused. */
 export const TERMINAL_RETRY_S = 600;
@@ -14,7 +15,6 @@ const SNOWFLAKE_RE = /^\d{5,25}$/;
 const P = Object.freeze({
   VIEW: 1n << 10n,
   SEND: 1n << 11n,
-  MANAGE_MESSAGES: 1n << 13n,
   EMBED: 1n << 14n,
   ATTACH: 1n << 15n,
   HISTORY: 1n << 16n,
@@ -22,7 +22,6 @@ const P = Object.freeze({
   PUBLIC_THREADS: 1n << 35n,
   PRIVATE_THREADS: 1n << 36n,
   THREAD_SEND: 1n << 38n,
-  PIN: 1n << 51n,
 });
 
 /** One of the bot's kept settings. @param {any} db @param {string} key */
@@ -95,7 +94,7 @@ export async function terminalChannelOf(ctx, env, fetchFn) {
           deny: String(P.SEND | P.REACT | P.PUBLIC_THREADS | P.PRIVATE_THREADS | P.THREAD_SEND),
         },
         ...(bot
-          ? [{ id: bot, type: 1, allow: String(P.VIEW | P.SEND | P.EMBED | P.ATTACH | P.HISTORY | P.MANAGE_MESSAGES | P.PIN), deny: '0' }]
+          ? [{ id: bot, type: 1, allow: String(P.VIEW | P.SEND | P.EMBED | P.ATTACH | P.HISTORY), deny: '0' }]
           : []),
       ],
     });

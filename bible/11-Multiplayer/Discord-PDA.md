@@ -11,7 +11,9 @@ or a form. The moderators' case cards and `/mod` (`Chat-Safety-Arc.md`) are the 
 `/v1/discord/interactions`, signed by Discord and checked over the exact bytes (`server-account/src/discord.js`
 `discordSigned`). `discordInteraction` hands everything the PDA owns to `server-account/src/pdaRouter.js`
 `pdaInteraction` first; anything else stays the moderators' queue. The bot's own calls to Discord go through one door,
-`server-account/src/pdaDiscordApi.js` `discordApi`, with a timeout and the User-Agent Discord asks for.
+`server-account/src/pdaDiscordApi.js` `discordApi`, with a timeout and the User-Agent Discord asks for. Discord
+waits three seconds for an answer: one not ready in `PDA_ANSWER_MS` is deferred, the pressed screen kept (or a private
+one promised), and drawn after through the interaction's own token (`editOriginal`).
 
 **No typed commands** (the owner). A player opens the PDA from the Terminal's buttons, from a direct message's
 button, or from a member's Apps menu (**DFO Profile**, `server-account/src/discordCommands.js` `PROFILE_COMMAND`, a
@@ -22,7 +24,7 @@ it finds the server from the moderators' channel, finds or makes `#dfo-terminal`
 it when `TERMINAL_VERSION` moves. What it found is kept in `discord_state`. `DISCORD_TERMINAL_CHANNEL`,
 `DISCORD_POLL_CHANNEL` and `DISCORD_FEEDBACK_CHANNEL` in `server-account/wrangler.toml` override its choices; empty,
 polls go beside the Terminal and feedback cards to the moderators' channel. The deploy's Discord step says whether
-the bot holds Manage Channels and Manage Messages, never red (`tools/discordModCommands.mjs` `PDA_SERVER_NEEDS`).
+the bot holds Manage Channels, Pin Messages and Send Messages, never red (`tools/discordModCommands.mjs` `PDA_SERVER_NEEDS`).
 
 **The look** (`server-account/src/pdaUi.js`, `server-account/src/pdaFrame.js`). Every screen is one container of
 Discord's layout components: a header, the character line, the body, the screen's buttons, and a menu at the foot that
@@ -59,7 +61,7 @@ listed in `DISCORD_MODERATORS` still acts on the case cards; the Staff desk need
 ## The screens
 
 **Home** (`server-account/src/pdaHome.js`). The character card (level, race, class, region, last played) and one line
-from each screen that has news, each module's own `glance`.
+from each screen that has news, each module's own `glance`, asked together and each bounded by `GLANCE_MS`.
 
 **Mail** (`server-account/src/pdaMail.js`). The inbox in pages, a letter opened, **Reply** by the sender's account,
 **Write**, **Delete**, and the developers' post. Every act is `server-account/src/letters.js` or
@@ -103,7 +105,9 @@ with a fresh seed. The game takes a Discord errand up through `sendOnErrand` on 
 (`src/systems/revenant/revenantRemote.js`, `GET /v1/expeditions/pending`, `POST /v1/expeditions/ack`), so the haul is
 still the game's own at return. **Recall** cancels an errand not yet taken up, or asks the game to recall it.
 
-Errands sent in the game are told to the service (`POST /v1/expeditions/game`), so the PDA shows everyone abroad.
+Errands sent in the game are told to the service (`POST /v1/expeditions/game`), so the PDA shows everyone abroad;
+they are shown and earn nothing, since the service did not send or time them. A Discord errand the game already took
+home is never set out again: its seed is among the save's paid ones.
 On top sits a Discord-only game: `CONTRACTS_A_DAY` contracts an account a day, drawn the same for everyone that day,
 and one encounter half-way on each PDA errand, answered from a direct message. The choice changes the report's words
 and points, never the haul. Points come once at return and buy only PDA frame colours and profile titles (`THEMES`,
@@ -132,16 +136,19 @@ unban and staff notes. Polls and the feedback queue. A Moderator sees no Admin-o
 Each module writes what a player should hear into the outbox (`server-account/src/pdaNotices.js`, `discord_notices`),
 one row a user, kind and subject, so nothing is told twice. Kinds are switched in Settings (`pdaLink.js`
 `NOTICE_KINDS`): letters, the developers' post, market sales, expeditions, guild news, polls, feedback. Each scan moves
-the link's mark even where the kind is off, and a kind turned on starts from now. The minute clock sends at most
-`NOTICES_A_MINUTE`. A user Discord will not deliver to is marked and asked nothing more until **Test** in Settings
-delivers. Every message's button opens the PDA where the news is.
+the link's mark even where the kind is off, and a kind turned on starts from now. A scan reads a page at a time and
+stops before a full page's last second (`noticeBound`), and leaves the last `NOTICE_SETTLE_S`, so nothing is passed
+over. The clock takes at most `NOTICES_A_MINUTE` in one statement before sending, so two firings never send one twice,
+and a player's own news goes before a poll announced to everyone. A user Discord will not deliver to is marked and asked
+nothing more until **Test** in Settings delivers. Every message's button opens the PDA where the news is.
 
 ## The clock
 
 `server-account/src/pdaClock.js` is a job on each of the service's clocks (`server-account/src/cron.js`). Each
-minute: the Terminal kept, the mail's news, each module's own minute (polls posted, redrawn and closed, feedback cards,
-sales, guild news, reminders, expeditions), then the outbox sent. Each hour: each module's sweep, sent notices past
-`NOTICE_KEEP_S`, spent codes. A module that throws is logged and stops no other.
+minute: the Terminal kept, the outbox sent, then the mail's news and each module's own minute (polls posted, redrawn
+and closed, feedback cards, sales, guild news, reminders, expeditions). The firing's statements are shared: each job's
+share is what the firing has left over the jobs still to run, and the PDA stops between steps once its share is spent.
+Each hour: each module's sweep, sent notices past `NOTICE_KEEP_S`, spent codes. A module that throws stops no other.
 
 ## The relay's two doors
 
@@ -172,6 +179,7 @@ Daggerfall Unity has no Discord and no online service; none of this is a DFU mem
 - `server-account/migrations/0215_discord_pda.sql` and the PDA's migrations after it
 - `test/pdaRig.mjs` - the rig: linked players and the interactions Discord sends
 - `src/systems/revenant/revenantRemote.js`, `src/systems/revenant/revenantRemoteLaw.js` - the game's side of expeditions
+- `test/server/pda_crawl.test.js` - every screen reachable from Home pressed, held to Discord's layout law
 - `test/server/pda_core.test.js` (the core and Mail), `pda_staff.test.js`, `pda_feedback.test.js`, `pda_polls.test.js`, `pda_guild.test.js`, `pda_market.test.js`, `pda_events.test.js`, `pda_map.test.js`, `pda_friends.test.js`, `pda_relay.test.js`, `pda_exp.test.js`, `rvn_remote.test.js`, `test/ui/enhanced/discord_row.test.js`
 
 ## Open
@@ -179,5 +187,4 @@ Daggerfall Unity has no Discord and no online service; none of this is a DFU mem
 - The Privacy Policy does not yet name a linked Discord id; adding it re-dates the policy, which is the owner's call.
 - The map's Bay is the authored rough inlet, drawn where the game itself draws WOODS.WLD's coast: Mac to confirm.
 - The herald's world-event cards still post through a webhook and carry no PDA buttons.
-- An errand the game reports is taken on the game's word; it earns points alone, at most `EXP_GAME_MAX` an hour.
 - A save rolled back past a taken-up errand loses that errand rather than sending it twice.

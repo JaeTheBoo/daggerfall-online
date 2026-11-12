@@ -57,3 +57,33 @@ test('the flow: a code asked for is kept for the row, a link the next read repor
   assert.equal(flow.discord.linked, false);
   assert.ok(calls.includes('/v1/discord/code') && calls.includes('/v1/discord/unlink'));
 });
+
+test('the card: while a code lives it asks the service now and then, so a link typed on another device shows; it stops when the card goes', async () => {
+  const { accountCard } = await import('../../../src/ui/enhanced/enhancedAccount.js');
+  let linked = false;
+  const accountRead = () => ({ account: { id: 'acct-aaaaaaaaaaaa', name: 'Avel', kind: 'linked', handle: 'Avel' }, devices: [], discord: { linked, name: linked ? 'avel' : null, linkedAt: linked ? 1 : null, canLink: true } });
+  const fetch = async (url) => {
+    const path = url.replace(DEFAULT_ACCOUNT_SERVICE, '').replace(/^https?:\/\/[^/]+/, '');
+    const body = path === '/v1/account' ? accountRead() : path === '/v1/discord/code' ? { ok: true, code: 'ABCD-EFGH', expiresAt: Math.floor(Date.now() / 1000) + 600 } : null;
+    return { ok: !!body, status: body ? 200 : 404, json: async () => body ?? { error: 'not-found' } };
+  };
+  const m = new Map([[SESSION_KEY, JSON.stringify({ id: 'acct-aaaaaaaaaaaa', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'sec' })]]);
+  const flow = AccountFlow({ io: { fetch }, storage: { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) } });
+  await flow.start();
+  const ticks = [];
+  let cleared = 0;
+  const win = { addEventListener() {}, removeEventListener() {}, setInterval: (fn, ms) => { ticks.push({ fn, ms }); return 7; }, clearInterval: (h) => { if (h === 7) cleared++; } };
+  const mk = (tag) => { const n = { tag, children: [], attrs: {}, append: (...k) => n.children.push(...k.filter(Boolean)), setAttribute: (k, v) => { n.attrs[k] = v; } }; return n; };
+  const card = accountCard({ createElement: mk, defaultView: win }, flow);
+  card.root.isConnected = true;
+  assert.equal(ticks.length, 1);
+  await ticks[0].fn();
+  assert.equal(flow.discord.linked, false, 'no code, nothing asked');
+  await flow.askDiscordCode();
+  linked = true;
+  ticks[0].fn();
+  await new Promise((res) => setTimeout(res, 5));
+  assert.equal(flow.discord.linked, true, 'the link typed in Discord shows');
+  card.off();
+  assert.equal(cleared, 1, 'the card lets its timer go');
+});

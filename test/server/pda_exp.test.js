@@ -57,6 +57,21 @@ test('EXPEDITIONS: the sworn are read from the save, never written; the screen s
   assert.equal(JSON.stringify(recordOf(r.env, p.character)), before, 'the save is untouched');
 });
 
+test('EXPEDITIONS: one press reads the save from storage once, however many of its screens need it', async () => {
+  const { r, p } = await rig();
+  const get = r.env.SAVES.get.bind(r.env.SAVES);
+  let reads = 0;
+  r.env.SAVES.get = async (...a) => { reads++; return get(...a); };
+  try {
+    await r.choose(p, 'pda:exp:venture:kael:Skyrim', ['plunder']);
+    reads = 0;
+    assert.match(screenText(await r.press(p, 'pda:exp:go:kael:Skyrim:plunder')), /Sent to/);
+    assert.equal(reads, 1, 'the send and the screen after it share one read');
+  } finally {
+    r.env.SAVES.get = get;
+  }
+});
+
 test('EXPEDITIONS: an errand sent from the PDA - every rule asked again at the press, its due the world\'s minute plus the road the game reads', async () => {
   const { r, p } = await rig();
   const t0 = r.nowS();
@@ -177,6 +192,15 @@ test('EXPEDITIONS: errands the game sent are told here once (by their seed), cou
   assert.equal((await r.call('/v1/expeditions/game', { ...body, character: 'r00000000000000000000' }, p.secret)).status, 404);
   await r.call('/v1/expeditions/game', { character: p.character, kind: 'recall', companion: 'tull', seed: 99 }, p.secret);
   assert.equal(rows(r, p)[0].state, 'recalled');
+  // the game's word earns nothing: one told back at once pays no points and meets no contract (mutant: game rows paid)
+  assert.equal((await r.call('/v1/expeditions/game', { ...body, companion: 'mora', seed: 200, due: w - 1 }, p.secret)).status, 200);
+  const told = rows(r, p).find((x) => x.seed === 200);
+  assert.equal(told.contract, null);
+  await expMinute({ db: r.env.DB, nowS: Math.floor(Date.now() / 1000) + 120 });
+  assert.equal(r.raw.prepare('SELECT state FROM exp_errands WHERE id = ?').get(told.id).state, 'back');
+  assert.equal(r.raw.prepare('SELECT COALESCE(SUM(amount), 0) AS n FROM exp_points WHERE player_id = ?').get(p.id).n, 0);
+  // and one long past its return is refused
+  assert.equal((await r.call('/v1/expeditions/game', { ...body, companion: 'mora', seed: 201, due: w - 1000 }, p.secret)).status, 400);
 });
 
 test('EXPEDITIONS: the day\'s three contracts are the same each time asked, an account\'s own; an errand that meets one reserves it', async () => {

@@ -132,7 +132,16 @@ export async function redeemLinkCode(ctx, user, typed) {
     .bind(discordId, player.id)
     .all();
   const moved = (before?.results ?? []).filter((r) => r.player_id !== player.id);
+  // Every Discord user whose link ends here (this one's old account, or this account's old user) keeps nothing waiting:
+  // a notice queued for the old pairing would tell the wrong person. Reminders are a Discord user's own, kept unless
+  // that user is left with no link.
+  const losing = (before?.results ?? []).filter((r) => r.discord_id !== discordId).map((r) => r.discord_id);
   await ctx.db.batch([
+    ctx.db.prepare('DELETE FROM discord_notices WHERE discord_id = ?1 AND sent_at IS NULL').bind(discordId),
+    ...losing.flatMap((id) => [
+      ctx.db.prepare('DELETE FROM discord_notices WHERE discord_id = ?1 AND sent_at IS NULL').bind(id),
+      ctx.db.prepare('DELETE FROM discord_reminders WHERE discord_id = ?1').bind(id),
+    ]),
     ctx.db.prepare('DELETE FROM discord_links WHERE discord_id = ?1 OR player_id = ?2').bind(discordId, player.id),
     ctx.db
       .prepare(

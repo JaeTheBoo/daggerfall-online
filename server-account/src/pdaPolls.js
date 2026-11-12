@@ -44,7 +44,7 @@ export const POLL_ELIGIBLE = Object.freeze({
 /** A card is edited at most this often, however fast the votes come; the clock catches the rest up. */
 export const POLL_REDRAW_S = 30;
 /** Players told of a new poll in one minute. The outbox sends them at its own pace. */
-export const POLL_ANNOUNCE_A_MINUTE = 200;
+export const POLL_ANNOUNCE_A_MINUTE = 60;
 /** Votes are kept this long after a poll closes; its counts are kept for good. */
 export const POLL_VOTES_KEEP_S = 90 * 24 * 3600;
 /** Closed polls a screen shows, from the last fortnight. */

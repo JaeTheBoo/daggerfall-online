@@ -4,7 +4,8 @@
 // answers null for the rest, which stays the moderators' queue.
 // Custom ids: `pda:<screen>[:<act>[:<args>]]` redraws in place; `open:<screen>` on a public card or a direct message
 // opens a private PDA; `pdam:<screen>:<form>[:<args>]` is a submitted form; a module's public cards use its own head.
-import { reply, update, modal, formValues, ANSWER } from './pdaUi.js';
+import { reply, update, modal, formValues, ANSWER, EPHEMERAL, V2, container, text, ACCENT } from './pdaUi.js';
+import { editOriginal } from './pdaDiscordApi.js';
 import { frame, linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
 import { linkOf, redeemLinkCode } from './pdaLink.js';
 import { overAccountRate, displayName } from './accounts.js';
@@ -27,7 +28,8 @@ import { expPda } from './pdaExpeditions.js';
 
 /**
  * A screen module: `screen` draws it, `acts` answer its buttons and menus, `forms` its submitted forms, `glance` gives
- * Home one line, `press` answers its public cards' buttons (their head is `heads`).
+ * Home one line, `press` answers its public cards' buttons (their head is `heads`; `pressUpdates` when a press redraws
+ * the card itself rather than answering privately).
  * @typedef {{ key: string, screen: (who: any, args: string[]) => Promise<any>, acts?: Record<string, (who: any, args: string[], values: string[]) => Promise<any>>, forms?: Record<string, (who: any, values: Record<string, string>, args: string[]) => Promise<any>>, glance?: (who: any) => Promise<string|null>, heads?: string[], press?: (who: any, parts: string[], values: string[]) => Promise<any> }} PdaModule
  */
 /** The tables of modules, built on first use: a module imported before the router (a cycle through discord.js) is
@@ -47,20 +49,37 @@ export const pdaModules = () => tablesOf().list;
 export const pdaHeads = () => tablesOf().heads;
 /** Presses one Discord user may make a minute, counted in this isolate: a ceiling on a script, not on a person. */
 export const PDA_PRESS_MAX = 90;
+/** How long the PDA works on an answer before telling Discord it is still working: Discord gives three seconds. */
+export const PDA_ANSWER_MS = 2200;
+/** How long Home waits on any one module's line before drawing without it. */
+export const GLANCE_MS = 1200;
 
-/** Home's lines from every module that has one, each asked alone so one failing hides only its own line. */
-export async function glances(/** @type {any} */ who) {
-  const out = [];
-  for (const m of pdaModules()) {
-    if (!m.glance || m.key === 'home') continue;
-    try {
-      const g = await m.glance(who);
-      if (g) out.push(g);
-    } catch (e) {
-      console.warn(`[pda] ${m.key}'s glance failed:`, /** @type {any} */ (e)?.message ?? e);
-    }
+const LATE = Symbol('late');
+/** A promise's value, or LATE once `ms` have passed. The timer never outlives the race. */
+async function within(/** @type {Promise<any>} */ p, /** @type {number} */ ms) {
+  /** @type {any} */
+  let timer;
+  try {
+    return await Promise.race([p, new Promise((r) => (timer = setTimeout(() => r(LATE), ms)))]);
+  } finally {
+    clearTimeout(timer);
   }
-  return out;
+}
+
+/** Home's lines from every module that has one, asked together, each bounded so a slow one hides only its own line. */
+export async function glances(/** @type {any} */ who) {
+  const asks = pdaModules()
+    .filter((m) => m.glance && m.key !== 'home')
+    .map(async (m) => {
+      try {
+        const g = await within(/** @type {any} */ (m).glance(who), GLANCE_MS);
+        return g === LATE ? null : g;
+      } catch (e) {
+        console.warn(`[pda] ${m.key}'s glance failed:`, /** @type {any} */ (e)?.message ?? e);
+        return null;
+      }
+    });
+  return (await Promise.all(asks)).filter(Boolean);
 }
 
 /** The realm character the PDA acts as: the one chosen in Settings while it lives, else the one played last. */
@@ -143,7 +162,32 @@ export async function pdaInteraction(ctx, env, body, io) {
   const command = type === 2 && body?.data?.name === PROFILE_COMMAND_NAME;
   if (!command && !((type === 3 || type === 5) && pdaHeads().has(head))) return null;
   const userId = String(body?.member?.user?.id ?? body?.user?.id ?? '');
-  if (overAccountRate(`pda:${userId}`, ctx.nowS, PDA_PRESS_MAX, 60)) return refusalNote(refusalText('rate'));
+  if (overAccountRate(`pda:${userId}`, ctx.nowS, Number(env?.PDA_PRESS_MAX) || PDA_PRESS_MAX, 60)) return refusalNote(refusalText('rate'));
+  const work = answerInteraction(ctx, env, body, io, { type, cid, head, command });
+  const quick = await within(work, Number(env?.PDA_ANSWER_MS) || PDA_ANSWER_MS);
+  if (quick !== LATE) return quick;
+  // Too slow for Discord's three seconds (the relay, a save read): say the PDA is working, and draw the answer after.
+  io.later(work.then((answer) => editOriginal(io.fetchFn, String(body?.application_id ?? ''), body?.token, lateData(answer))));
+  return deferredOf(body, head);
+}
+
+/** What Discord is told while the answer is still being drawn: the pressed screen kept, or a private one to come. */
+function deferredOf(body, head) {
+  const keeps = head === 'pda' || /** @type {any} */ (tablesOf().byHead.get(head))?.pressUpdates === true;
+  const inPda = body?.type === 3 ? keeps : body?.type === 5 && !!body?.message && (Number(body.message.flags) & EPHEMERAL) !== 0;
+  return inPda ? { type: ANSWER.DEFER_UPDATE } : { type: ANSWER.DEFER_MESSAGE, data: { flags: EPHEMERAL } };
+}
+
+/** An answer as the late edit carries it. A form cannot open after a wait, so it is asked for again. */
+function lateData(answer) {
+  if (answer?.type === ANSWER.MODAL)
+    return { flags: V2, components: [container([text('Press that again to open its form.')], ACCENT.WARN)], allowed_mentions: { parse: [] } };
+  const data = answer?.data ?? {};
+  return { ...data, flags: (Number(data.flags) || 0) & ~EPHEMERAL };
+}
+
+/** The interaction answered, whatever time it takes. */
+async function answerInteraction(ctx, env, body, io, { type, cid, head, command }) {
   const who = await whoOf(ctx, env, body, io);
   try {
     if (command) return await friendsPda.profileCommand(who, String(body?.data?.target_id ?? ''));

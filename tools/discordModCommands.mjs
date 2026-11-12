@@ -76,7 +76,7 @@ export function channelPermissions({ guildId, roles, memberRoles, userId, overwr
  *  and post its cards and direct messages. A gap here is said, never red: the PDA's other screens still work. */
 export const PDA_SERVER_NEEDS = Object.freeze([
   ['Manage Channels', 1n << 4n],
-  ['Manage Messages', 1n << 13n],
+  ['Pin Messages', 1n << 51n],
   ['Send Messages', 1n << 11n],
 ]);
 

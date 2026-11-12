@@ -21,7 +21,7 @@ import {
 import { marksOpenFor, balanceOf } from './marks.js';
 import { mintId } from './accounts.js';
 import { NOTICE_KINDS } from './pdaLink.js';
-import { noticeStatement } from './pdaNotices.js';
+import { noticeBound, noticeStatement } from './pdaNotices.js';
 import { REGION_NAMES } from '../../src/formats/mapsTables.js';
 import { material, regionOk } from '../../src/net/nodeLaw.js';
 import { minedMaterial } from '../../src/net/professionLaw.js';
@@ -41,7 +41,7 @@ import {
 /** Rows a page of the Stores, a search or the orders shows. */
 export const MARKET_PAGE = 10;
 /** Sales and fills the clock tells of in one minute, all users together. */
-export const MARKET_NOTICES_A_MINUTE = 100;
+export const MARKET_NOTICES_A_MINUTE = 50;
 
 const MARKET_WORDS = Object.freeze({
   'market-closed': 'The market is not open yet.',
@@ -826,11 +826,18 @@ export async function marketNotices(ctx) {
         .bind(upTo, MARKET_NOTICES_A_MINUTE)
         .all()
     )?.results ?? [];
+  const page = MARKET_NOTICES_A_MINUTE;
+  const bound = noticeBound(upTo, [
+    { rows: sales, limit: page, at: (r) => Number(r.at) },
+    { rows: fills, limit: page, at: (r) => Number(r.at) },
+    { rows: auctions, limit: page, at: (r) => Number(r.at) },
+  ]);
+  const kept = (/** @type {any[]} */ list) => list.filter((r) => Number(r.at) <= bound);
   const st = [];
   const marks = new Map();
   const mark = (/** @type {string} */ id, /** @type {number} */ at) => marks.set(id, Math.max(marks.get(id) ?? 0, at));
   const wants = (/** @type {any} */ row) => (Number(row.dm) & NOTICE_KINDS.market.bit) !== 0;
-  for (const s of sales) {
+  for (const s of kept(sales)) {
     mark(s.discord_id, Number(s.at));
     if (!wants(s)) continue;
     let item = null;
@@ -861,7 +868,7 @@ export async function marketNotices(ctx) {
       ),
     );
   }
-  for (const f of fills) {
+  for (const f of kept(fills)) {
     mark(f.discord_id, Number(f.at));
     if (!wants(f)) continue;
     st.push(
@@ -880,7 +887,7 @@ export async function marketNotices(ctx) {
       ),
     );
   }
-  for (const a of auctions) {
+  for (const a of kept(auctions)) {
     mark(a.discord_id, Number(a.at));
     if (!wants(a)) continue;
     st.push(
@@ -897,7 +904,7 @@ export async function marketNotices(ctx) {
   for (const [id, at] of marks)
     st.push(db.prepare('UPDATE discord_links SET sale_seen = MAX(sale_seen, ?1) WHERE discord_id = ?2').bind(at, id));
   if (st.length) await db.batch(st);
-  return sales.length + fills.length + auctions.length;
+  return kept(sales).length + kept(fills).length + kept(auctions).length;
 }
 
 export const _marketWords = MARKET_WORDS;

@@ -56,6 +56,8 @@ export const EXP_KEEP_S = 30 * 24 * 3600;
 export const EXP_CLOCK_ROWS = 100;
 /** The furthest a client's word of an errand's minute may stand from the world's now. */
 const WORLD_SLACK_MIN = 5 * 1440;
+/** How long past its return a game's errand may still be told, in world minutes: an answer that waited out a blip. */
+const GAME_LATE_MIN = 60;
 /** States an errand is still on its road in, or waiting to set out. */
 const OPEN_STATES = "('sent', 'out', 'recall')";
 const COMPANION_ID_RE = /^[A-Za-z0-9_.-]{1,40}$/;
@@ -166,7 +168,8 @@ const ventureName = (/** @type {unknown} */ key) =>
 async function stateOf(who) {
   const c = who.character;
   if (!c) return null;
-  const save = await saveOf(who.ctx, who.player.id, c.id);
+  // The save is read from storage once a press: the service never writes it, so every screen of one press shares it.
+  const save = await (who.expSave ??= saveOf(who.ctx, who.player.id, c.id));
   const rows = await openRows(who.ctx.db, who.player.id, c.id);
   return { save, rows, roster: save ? rosterOf(save, rows, who.ctx.nowS) : [] };
 }
@@ -664,12 +667,17 @@ const acts = {
 
 /** The link of each account, when it wants Expeditions' direct messages. */
 async function linksOf(db, playerIds) {
-  const ids = [...new Set(playerIds)].slice(0, 90);
-  if (!ids.length) return new Map();
-  const rows =
-    (await db.prepare(`SELECT * FROM discord_links WHERE player_id IN (${ids.map((_, i) => `?${i + 1}`).join(', ')})`).bind(...ids).all())
-      ?.results ?? [];
-  return new Map(rows.filter((l) => wantsDm(l, 'exp')).map((l) => [l.player_id, l]));
+  const ids = [...new Set(playerIds)];
+  const out = new Map();
+  // D1 binds at most 100 values a statement, so the accounts are asked about 90 at a time
+  for (let at = 0; at < ids.length; at += 90) {
+    const part = ids.slice(at, at + 90);
+    const rows =
+      (await db.prepare(`SELECT * FROM discord_links WHERE player_id IN (${part.map((_, i) => `?${i + 1}`).join(', ')})`).bind(...part).all())
+        ?.results ?? [];
+    for (const l of rows) if (wantsDm(l, 'exp')) out.set(l.player_id, l);
+  }
+  return out;
 }
 
 /**
@@ -715,8 +723,10 @@ export async function expMinute(ctx) {
     const links = await linksOf(db, back.map((r) => r.player_id));
     for (const r of back) {
       const days = remotePlace(r.place)?.days ?? 1;
-      const lines = [{ amount: POINTS_A_DAY * days, why: 'errand', ref: `back:${r.id}` }];
-      if (r.contract != null && r.contract_day != null) {
+      // Points come only from errands the service itself sent and timed; one the game reports is shown, never paid.
+      const paid = r.source === 'discord';
+      const lines = paid ? [{ amount: POINTS_A_DAY * days, why: 'errand', ref: `back:${r.id}` }] : [];
+      if (paid && r.contract != null && r.contract_day != null) {
         const c = dayContracts(r.player_id, r.contract_day).find((x) => x.n === r.contract);
         if (c) lines.push({ amount: c.reward, why: 'contract', ref: `contract:${r.contract_day}:${c.n}` });
       }
@@ -738,7 +748,7 @@ export async function expMinute(ctx) {
           db.prepare('INSERT OR IGNORE INTO exp_points (player_id, amount, why, ref, at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(r.player_id, x.amount, x.why, x.ref, nowS),
         ),
         ...(l
-          ? [noticeStatement(db, l.discord_id, 'exp', `back:${r.id}`, { title: `${line(r.name, 40)} is back`, lines: [report, `-# +${points} points`], open: 'exp', label: 'Open PDA' }, nowS)]
+          ? [noticeStatement(db, l.discord_id, 'exp', `back:${r.id}`, { title: `${line(r.name, 40)} is back`, lines: [report, ...(points ? [`-# +${points} points`] : [])], open: 'exp', label: 'Open PDA' }, nowS)]
           : []),
       ]);
       n++;
@@ -847,10 +857,11 @@ async function gameRoute(ctx, _env, player, body) {
   }
   if (body?.kind !== 'send' || !remotePlace(body.place) || !isRemoteVenture(body.venture)) return refused('body');
   const world = worldMinuteAt(nowS * 1000);
-  const due = Number.isInteger(body.due) && Math.abs(body.due - world) <= WORLD_SLACK_MIN ? body.due : null;
+  // An errand the game sent is on its road now: back within the longest road, and not long past its own return.
+  const due = Number.isInteger(body.due) && body.due >= world - GAME_LATE_MIN && body.due - world <= WORLD_SLACK_MIN ? body.due : null;
   if (due == null) return refused('body');
   const rank = Math.max(1, Math.min(5, Number(body.rank) | 0));
-  const contract = await openContractFor(db, player.id, nowS, { place: body.place, venture: body.venture, rank });
+  const contract = null; // a contract is met by an errand the PDA sent; the game's word earns nothing
   const worldAt = Number.isInteger(body.world) && body.world <= due ? body.world : due - remoteRoadMinutes(null, body.place);
   await db
     .prepare(

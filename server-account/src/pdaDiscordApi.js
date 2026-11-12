@@ -53,3 +53,25 @@ export async function discordApi(env, fetchFn, method, path, payload) {
 
 /** Discord's code for "this user takes no direct messages from this bot". */
 export const CANNOT_DM = 50007;
+
+/**
+ * The answer to an interaction, drawn after Discord was told the PDA is working: the original response edited through
+ * the interaction's own token (no bot token needed; it lives fifteen minutes). Answers whether Discord took it.
+ * @param {(url: string, init: any) => Promise<Response>} fetchFn @param {string} appId @param {string} token @param {any} data
+ */
+export async function editOriginal(fetchFn, appId, token, data) {
+  if (!/^\d{5,25}$/.test(String(appId)) || typeof token !== 'string' || !token) return false;
+  try {
+    const res = await fetchFn(`${DISCORD_API}/webhooks/${appId}/${encodeURIComponent(token)}/messages/@original`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json', 'user-agent': DISCORD_USER_AGENT },
+      body: JSON.stringify(data),
+      signal: AbortSignal.timeout(DISCORD_POST_MS),
+    });
+    if (!res.ok) console.warn(`[pda] Discord refused a late answer: ${res.status}`);
+    return res.ok;
+  } catch (e) {
+    console.warn('[pda] a late answer did not reach Discord:', /** @type {any} */ (e)?.message ?? e);
+    return false;
+  }
+}

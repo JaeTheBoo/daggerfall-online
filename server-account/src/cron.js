@@ -572,8 +572,11 @@ export async function runCron(
 ) {
   if (!env?.DB || maintaining(env) || !Number.isSafeInteger(nowS)) return [];
   const out = [];
-  const share = Math.floor(FIRING_STATEMENTS_MAX / Math.max(1, jobs.length));
-  for (const [name, job] of jobs) {
+  // Each job's share is what the firing has left over the jobs still to run, so a quiet job's unspent share passes on
+  // and the firing as a whole is still bounded by FIRING_STATEMENTS_MAX.
+  let spent = 0;
+  for (const [i, [name, job]] of jobs.entries()) {
+    const share = Math.floor(Math.max(0, FIRING_STATEMENTS_MAX - spent) / Math.max(1, jobs.length - i));
     const tally = { n: 0 };
     const started = Date.now();
     let ok = true,
@@ -586,6 +589,7 @@ export async function runCron(
       console.warn(`[cron] ${name} failed`, e?.message ?? e);
     }
     const ms = Date.now() - started;
+    spent += tally.n;
     out.push({ name, ok, changed, statements: tally.n, ms });
     try {
       env.METRICS?.writeDataPoint?.({

@@ -73,6 +73,9 @@ export function takeUp(e, now, acts) {
     return acts.recall(e.companion, now) ? { id: e.id, taken: true } : { id: e.id, taken: false, why: 'no-recall' };
   }
   if (errand && errand.seed === e.seed) return { id: e.id, taken: true, ...(Number.isInteger(errand.due) ? { due: errand.due } : {}) };
+  // Already home from this very errand: its seed is among the paid ones the save keeps, so it is never set out twice.
+  const paid = r?.companion?.paid;
+  if (Array.isArray(paid) && paid.includes(e.seed)) return { id: e.id, taken: true };
   state.applying = true;
   let why;
   try {
@@ -100,6 +103,9 @@ export function remoteErrandsStep(player, now, acts, { io = undefined, clock = (
     state.last = -Infinity;
   }
   let taken = 0;
+  // The device's session is read only when something is to be answered or asked: this runs every frame.
+  const due = !state.asking && clock() - state.last >= REMOTE_POLL_MS;
+  if (!state.waiting.length && !due) return 0;
   const reach = io === undefined ? deviceIo() : io;
   while (state.waiting.length) {
     const e = state.waiting.shift();
@@ -114,8 +120,8 @@ export function remoteErrandsStep(player, now, acts, { io = undefined, clock = (
     }
     if (reach) ackCall(reach, a).catch(() => {});
   }
-  if (!reach || state.asking || clock() - state.last < REMOTE_POLL_MS) return taken;
-  state.last = clock();
+  if (due) state.last = clock(); // a device with no session waits its pause too, never asking every frame
+  if (!reach || !due) return taken;
   state.asking = true;
   pendingCall(reach, character)
     .then((list) => {

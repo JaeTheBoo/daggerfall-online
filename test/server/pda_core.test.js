@@ -216,8 +216,10 @@ test('PDA notices: a letter that comes is queued once for a link that wants it, 
   const b = await r.linked('Lyra');
   r.raw.prepare('UPDATE discord_links SET mail_seen = 0').run();
   await r.submit(a, 'pdam:mail:send', { to: 'Lyra', subject: 'News', body: 'Read me.' });
-  assert.equal(await mailNotices(r.ctx()), 1);
-  assert.equal(await mailNotices(r.ctx()), 0, 'told once');
+  const later = () => ({ ...r.ctx(), nowS: r.nowS() + 3 });
+  assert.equal(await mailNotices(r.ctx()), 0, 'a letter of this very second waits, in case another comes in it');
+  assert.equal(await mailNotices(later()), 1);
+  assert.equal(await mailNotices(later()), 0, 'told once');
   const n = r.raw.prepare('SELECT * FROM discord_notices WHERE discord_id = ?').all(b.discordId);
   assert.equal(n.length, 1);
   assert.equal(n[0].kind, 'mail');
@@ -231,7 +233,7 @@ test('PDA notices: a letter that comes is queued once for a link that wants it, 
   // a user who wants no letters is told of none, and the mark still moves
   r.raw.prepare('UPDATE discord_links SET dm = 0 WHERE discord_id = ?').run(b.discordId);
   await r.submit(a, 'pdam:mail:send', { to: 'Lyra', subject: 'Again', body: 'Quiet.' });
-  await mailNotices(r.ctx());
+  await mailNotices(later());
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_notices WHERE discord_id = ?').get(b.discordId).n, 1);
   // Discord will not deliver: marked, and nothing waits for them
   await queueNotice(r.env.DB, a.discordId, 'test', 'x', { title: 't', lines: ['l'] }, r.nowS());
@@ -307,4 +309,181 @@ test('PDA routes: the game mints a code behind a session, reads the link, and un
   assert.equal((await r.call('/v1/discord/unlink', {}, a.secret)).status, 404);
   assert.equal((await r.call('/v1/discord/code', {})).status, 401, 'no session, no code');
   assert.ok(pdaRoutes().has('/v1/discord/code'));
+});
+
+test('PDA router: an answer past Discord\'s three seconds is deferred - the pressed screen kept, or a private one promised - and drawn after through the interaction\'s own token', async () => {
+  const r = await pdaRig({ PDA_ANSWER_MS: '1' });
+  const p = await r.linked('Nyx');
+  const { mailPda } = await import('../../server-account/src/pdaMail.js');
+  const slow = mailPda.screen;
+  mailPda.screen = async (who) => { await new Promise((res) => setTimeout(res, 30)); return slow(who); };
+  try {
+    const inPda = await r.press(p, 'pda:mail');
+    assert.deepEqual(inPda, { type: 6 }, 'a press inside the PDA keeps its screen while the answer is drawn');
+    const edit = r.discord.calls.find((c) => c.method === 'PATCH' && c.path === '/webhooks/700000000000000001/tok/messages/@original');
+    assert.ok(edit, 'the answer is drawn into the original response');
+    assert.equal(edit.payload.flags & 64, 0, 'an edit carries no flag Discord will not change');
+    assert.ok(edit.payload.flags & (1 << 15));
+    assert.match(JSON.stringify(edit.payload.components), /Letters/);
+    r.discord.calls.length = 0;
+    const launched = await r.press(p, 'open:mail', { message: { flags: 1 << 15 } });
+    assert.deepEqual(launched, { type: 5, data: { flags: 64 } }, 'a public card promises a private screen');
+    assert.equal(r.discord.calls.filter((c) => c.method === 'PATCH').length, 1);
+  } finally {
+    mailPda.screen = slow;
+  }
+  // fast answers are never deferred
+  const q = await pdaRig();
+  const quick = await q.linked('Oro');
+  const fast = await q.press(quick, 'pda:settings');
+  assert.equal(fast.type, 7);
+  assert.match(screenText(fast), /Direct messages/);
+  assert.equal(q.discord.calls.filter((c) => c.path.startsWith('/webhooks/')).length, 0);
+});
+
+test('PDA home: the lines are asked together and a slow one is drawn without, so Home answers inside its bound', async () => {
+  const r = await pdaRig();
+  const p = await r.linked('Pell');
+  const { mailPda } = await import('../../server-account/src/pdaMail.js');
+  const was = mailPda.glance;
+  mailPda.glance = () => new Promise(() => {});
+  try {
+    const t0 = Date.now();
+    const home = assertScreenOk(await r.press(p, 'pda:home'), 'home');
+    assert.ok(Date.now() - t0 < 2000, 'not held by the slow line');
+    assert.equal(home.type, 7);
+    assert.doesNotMatch(screenText(home), /Mail:/);
+  } finally {
+    mailPda.glance = was;
+  }
+});
+
+test('PDA link: a linked moderator acts on the case cards and /mod without a DISCORD_MODERATORS row - and not while banned or frozen', async () => {
+  const r = await pdaRig({ MODERATOR_HANDLES: 'Quill' });
+  const m = await r.linked('Quill');
+  await r.registered('Rook');
+  const look = () => r.send({ type: 2, member: { user: m.user }, data: { name: 'mod', options: [{ type: 1, name: 'lookup', options: [{ name: 'player', type: 3, value: 'Rook' }] }] } });
+  assert.match((await look()).data.content, /Rook/);
+  r.raw.prepare('UPDATE players SET frozen_until = ? WHERE id = ?').run(r.nowS() + 3600, m.id);
+  assert.match((await look()).data.content, /Only the game's moderators/, 'a frozen moderator acts in nothing');
+  r.raw.prepare('UPDATE players SET frozen_until = NULL, banned_until = ? WHERE id = ?').run(r.nowS() + 3600, m.id);
+  assert.match((await look()).data.content, /Only the game's moderators/);
+});
+
+test('PDA notices: a scan whose page is full stops before its last second, so nothing past the page is passed over; a full page of one second is taken whole', async () => {
+  const { noticeBound } = await import('../../server-account/src/pdaNotices.js');
+  const at = (r) => r.at;
+  const page = (...ats) => ats.map((a) => ({ at: a }));
+  assert.equal(noticeBound(100, [{ rows: page(10, 20), limit: 3, at }]), 100, 'a page not full binds nothing');
+  assert.equal(noticeBound(100, [{ rows: page(10, 20, 30), limit: 3, at }]), 29, 'a full page: before its last second');
+  assert.equal(noticeBound(100, [{ rows: page(10, 20, 30), limit: 3, at }, { rows: page(5, 15, 25), limit: 3, at }]), 24, 'the earliest full page binds both');
+  assert.equal(noticeBound(100, [{ rows: page(40, 40, 40), limit: 3, at }]), 40, 'one second whole, never a stall');
+  // a page of letters past the minute's share: the rest are told next minute, none lost
+  const r = await pdaRig();
+  const a = await r.linked('Sable');
+  const b = await r.linked('Tamsin');
+  const { MAIL_NOTICES_A_MINUTE } = await import('../../server-account/src/pdaMail.js');
+  r.raw.prepare('UPDATE discord_links SET mail_seen = 0').run();
+  const ins = r.raw.prepare('INSERT INTO letters (id, to_id, from_id, from_name, subject, body, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const t0 = r.nowS() - 1000;
+  for (let i = 0; i < MAIL_NOTICES_A_MINUTE + 5; i++) ins.run(`letter-${String(i).padStart(12, '0')}`, b.id, a.id, 'Sable', `n${i}`, 'x', t0 + Math.floor(i / 2));
+  let told = 0;
+  for (let k = 0; k < 4; k++) told += await mailNotices(r.ctx());
+  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM discord_notices WHERE discord_id = ? AND kind = 'mail'").get(b.discordId).n, MAIL_NOTICES_A_MINUTE + 5, 'every letter told once');
+  assert.equal(told, MAIL_NOTICES_A_MINUTE + 5);
+});
+
+test('PDA notices: two clock firings at once never send the same notice - each takes its notices in one statement first', async () => {
+  const r = await pdaRig();
+  const a = await r.linked('Ulla');
+  const b = await r.linked('Vane');
+  for (const [who, ref] of [[a, 'x1'], [a, 'x2'], [b, 'x3']]) await queueNotice(r.env.DB, who.discordId, 'test', ref, { title: 't', lines: ['l'] }, r.nowS());
+  const d = fakeDiscord();
+  const slow = async (u, i) => { await new Promise((res) => setTimeout(res, 15)); return d.fetchFn(u, i); };
+  const [one, two] = await Promise.all([sendNotices(r.ctx(), r.env, slow), sendNotices(r.ctx(), r.env, slow)]);
+  assert.equal(one + two, 3);
+  assert.equal(d.calls.filter((c) => c.method === 'POST' && /^\/channels\/\d+\/messages$/.test(c.path)).length, 3, 'each sent once');
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_notices WHERE sent_at IS NULL').get().n, 0);
+});
+
+test('PDA link: a link that moves leaves no notice waiting for the old pairing - the user who lost the account hears none of its news', async () => {
+  const r = await pdaRig();
+  const a = await r.linked('Wren');
+  await queueNotice(r.env.DB, a.discordId, 'mail', 'old', { title: 'A letter', lines: ['for the old pairing'] }, r.nowS());
+  r.raw.prepare("INSERT INTO discord_reminders (discord_id, family, at) VALUES (?, 'gate:0', 1)").run(a.discordId);
+  const row = r.raw.prepare('SELECT * FROM players WHERE id = ?').get(a.id);
+  const m = await mintLinkCode(r.ctx(), row);
+  const other = { id: snowflake(), username: 'newowner' };
+  assert.equal((await redeemLinkCode(r.ctx(), other, m.code)).ok, true);
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_notices WHERE discord_id = ? AND sent_at IS NULL').get(a.discordId).n, 0);
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_reminders WHERE discord_id = ?').get(a.discordId).n, 0, 'a user left with no link keeps no reminders');
+});
+
+test('PDA UI: a message past Discord\'s text total is cut at its longest blocks, a code fence closed again, so it is never refused whole', async () => {
+  const { fitText, text: t, container: box, body: msg, textLength } = await import('../../server-account/src/pdaUi.js');
+  const long = '```\n' + 'line of chat\n'.repeat(400) + '```';
+  const comps = [box([t('### Case'), t(long), t('x'.repeat(1500))])];
+  const out = msg(comps);
+  assert.ok(textLength(out.components) <= 4000, `${textLength(out.components)} characters`);
+  const fencedBlock = out.components[0].components[1].content;
+  assert.equal((fencedBlock.match(/```/g) ?? []).length % 2, 0, 'the fence is closed');
+  assert.equal(out.components[0].components[0].content, '### Case', 'the short header untouched');
+  assert.deepEqual(fitText([box([t('short')])]), [box([t('short')])], 'within the total, nothing changes');
+});
+
+test('PDA clock: the firing passes a quiet job\'s unspent statements on, still bounded whole; the PDA sends its outbox first and stops its scans when its share is spent', async () => {
+  const { runCron, FIRING_STATEMENTS_MAX } = await import('../../server-account/src/cron.js');
+  const r = await pdaRig();
+  const seen = [];
+  const job = (name, use) => [name, async (ctx) => { seen.push({ name, budget: ctx.budget() }); for (let i = 0; i < use; i++) await ctx.db.prepare('SELECT 1').first(); return 0; }];
+  const out = await runCron(r.env, { cron: '* * * * *', nowS: r.nowS(), jobs: [job('a', 0), job('b', 0), job('c', 50)] });
+  assert.deepEqual(out.map((o) => o.statements), [0, 0, 50]);
+  const shares = [];
+  await runCron(r.env, {
+    cron: '* * * * *', nowS: r.nowS(),
+    jobs: [0, 1, 2].map((i) => [`j${i}`, async (ctx) => { let n = 0; while (ctx.budget()) { await ctx.db.prepare('SELECT 1').first(); n++; } shares.push(n); return 0; }]),
+  });
+  assert.equal(shares.reduce((a, b) => a + b, 0), FIRING_STATEMENTS_MAX, 'the firing as a whole is still bounded');
+  // the outbox first, and no scan once the share is spent
+  const order = [];
+  const { pdaModules } = await import('../../server-account/src/pdaRouter.js');
+  const polls = pdaModules().find((m) => m.key === 'polls');
+  const was = polls.minute;
+  polls.minute = async () => { order.push('polls'); return 0; };
+  try {
+    let left = 2;
+    const { pdaMinute } = await import('../../server-account/src/pdaClock.js');
+    await pdaMinute({ ...r.ctx(), fetchFn: fakeDiscord().fetchFn, budget: () => left-- > 0 }, r.env);
+    assert.ok(!order.includes('polls'), 'scans wait once the share is spent');
+  } finally {
+    polls.minute = was;
+  }
+});
+
+test('PDA notices: a player\'s own news goes before a poll announced to everyone', async () => {
+  const r = await pdaRig();
+  const a = await r.linked('Xan');
+  for (let i = 0; i < 3; i++) await queueNotice(r.env.DB, a.discordId, 'polls', `p${i}`, { title: 'A poll', lines: ['vote'] }, r.nowS() - 10);
+  await queueNotice(r.env.DB, a.discordId, 'mail', 'm1', { title: 'A letter', lines: ['news'] }, r.nowS());
+  const d = fakeDiscord();
+  assert.equal(await sendNotices(r.ctx(), r.env, d.fetchFn, 1), 1);
+  assert.equal(r.raw.prepare("SELECT kind FROM discord_notices WHERE sent_at IS NOT NULL").get().kind, 'mail');
+});
+
+test('PDA router: a late answer to a press on a public card keeps that card when the press redraws it (a staff card), and promises a private screen otherwise', async () => {
+  const r = await pdaRig({ PDA_ANSWER_MS: '1', MODERATOR_HANDLES: 'Yves' });
+  const m = await r.linked('Yves');
+  const { feedbackPda } = await import('../../server-account/src/pdaFeedback.js');
+  const { pollsPda } = await import('../../server-account/src/pdaPolls.js');
+  const slowF = feedbackPda.press;
+  const slowP = pollsPda.press;
+  feedbackPda.press = async (...a) => { await new Promise((res) => setTimeout(res, 20)); return slowF.apply(feedbackPda, a); };
+  pollsPda.press = async (...a) => { await new Promise((res) => setTimeout(res, 20)); return slowP.apply(pollsPda, a); };
+  try {
+    assert.deepEqual(await r.press(m, 'fbk:seen:0000000000000000', { message: { flags: 1 << 15 } }), { type: 6 });
+    assert.deepEqual(await r.press(m, 'poll:v:0000000000000000:0', { message: { flags: 1 << 15 } }), { type: 5, data: { flags: 64 } });
+  } finally {
+    feedbackPda.press = slowF;
+    pollsPda.press = slowP;
+  }
 });

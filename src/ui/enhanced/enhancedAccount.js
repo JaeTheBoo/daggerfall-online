@@ -30,7 +30,7 @@ import { STAGES, FIELDS, FIELD_SPEC, AGREEMENTS, AGREEMENT_SPEC, recoveryCodesTe
 import { profileIconNode, ICON_TEXT } from '../profileIcons.js';   // WITCH1: the profile icons, worn in the portrait well
 import { TITLE_TEXT, glyphBadges, glyphArtNode, badgeClass } from '../playerBadge.js';
 import { characterSlots } from '../characterSlots.js';   // PROFILE-SLOTS: the character on its stage between its slots - the wardrobe's picker now
-import { discordRow } from './discordRow.js';   // the Discord PDA's link row
+import { discordRow, DISCORD_WATCH_MS } from './discordRow.js';   // the Discord PDA's link row
 import { setTitleFlame } from '../titleFlame.js';   // SHOP: a flame title's plate - a class, as every colour here is   // ACC3c: the SAME table the name over a head reads, so the picker shows what a player will actually wear - the COLOUR is the skin's (this card may not style itself, and a pin holds that)
 import { duelRecordText } from '../../net/duel/duelRecord.js';   // DUEL1: the account card's K/D row
 import { renownText, renownProgressText, renownProgress } from '../../net/renown.js';   // RENOWN1: Renown, left of the name and in its rows
@@ -470,10 +470,14 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   if (win && typeof win.addEventListener === 'function') {
     const onFocus = () => {
       if (!root.isConnected) { win.removeEventListener('focus', onFocus); return; }
-      if (flow.stage === 'in' && flow.patreon?.on && typeof flow.refresh === 'function') Promise.resolve(flow.refresh()).catch(() => {});
+      if (flow.stage === 'in' && (flow.patreon?.on || flow.discordCode) && typeof flow.refresh === 'function') Promise.resolve(flow.refresh()).catch(() => {});
     };
     win.addEventListener('focus', onFocus);
-    off = () => { win.removeEventListener('focus', onFocus); charSlots.dispose(); };
+    // A Discord code is typed on another screen, often another device: while one lives, the card asks now and then.
+    const watch = typeof win.setInterval === 'function'
+      ? win.setInterval(() => { if (root.isConnected && flow.stage === 'in' && flow.discordCode?.expiresAt * 1000 > Date.now() && !flow.busy) Promise.resolve(flow.refresh()).catch(() => {}); }, DISCORD_WATCH_MS)
+      : null;
+    off = () => { win.removeEventListener('focus', onFocus); if (watch != null) win.clearInterval(watch); charSlots.dispose(); };
   }
 
   function build(stage) {

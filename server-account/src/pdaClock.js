@@ -25,14 +25,22 @@ async function step(/** @type {string} */ name, /** @type {() => Promise<number>
 export async function pdaMinute(ctx, env) {
   const fetchFn = fetchOf(ctx);
   const c = { ...ctx, subtle: ctx.subtle ?? globalThis.crypto.subtle };
+  // The firing's statements are shared with every other job: once this job's share is spent, the rest wait a minute.
+  // The outbox goes first, so what earlier minutes found is sent even on a minute with no share left for scans.
+  const more = () => typeof ctx.budget !== 'function' || ctx.budget();
+  const steps = [
+    ['terminal', () => ensureTerminal(c, env, fetchFn)],
+    ['send', () => sendNotices(c, env, fetchFn, NOTICES_A_MINUTE)],
+    ['mail', () => mailNotices(c)],
+    ...pdaModules()
+      .filter((m) => typeof (/** @type {any} */ (m).minute) === 'function')
+      .map((m) => [m.key, () => /** @type {any} */ (m).minute(c, env, fetchFn)]),
+  ];
   let n = 0;
-  n += await step('terminal', () => ensureTerminal(c, env, fetchFn));
-  n += await step('mail', () => mailNotices(c));
-  for (const m of pdaModules()) {
-    const minute = /** @type {any} */ (m).minute;
-    if (typeof minute === 'function') n += await step(m.key, () => minute(c, env, fetchFn));
+  for (const [name, fn] of /** @type {[string, () => Promise<number>][]} */ (steps)) {
+    if (!more()) break;
+    n += await step(name, fn);
   }
-  n += await step('send', () => sendNotices(c, env, fetchFn, NOTICES_A_MINUTE));
   return n;
 }
 

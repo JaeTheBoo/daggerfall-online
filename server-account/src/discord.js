@@ -44,6 +44,7 @@ import { findAccount, strikesLook, pushLaw, strikesOf, isBanned, bannedUntil } f
 import { CASE_CLAIM_S, modAct, CLICK_RE } from './safety.js';
 import { usageOf } from './discordCommands.js';
 import { pdaInteraction } from './pdaRouter.js';
+import { isFrozen } from './staffFreeze.js';
 import { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT } from './pdaDiscordApi.js'; // the bot's calls share one door's constants
 
 export { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT };
@@ -394,7 +395,7 @@ async function actorOf(db, env, discordId, nowS) {
   const row = handle
     ? await db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first()
     : (await linkOf(db, discordId))?.player;
-  return row && canModerate(row, env) && !isBanned(row, nowS) ? row : null;
+  return row && canModerate(row, env) && !isBanned(row, nowS) && !isFrozen(row, nowS) ? row : null; // a frozen moderator acts in nothing, as in the game
 }
 
 /** The order to the relay's door, pushed after Discord is answered where the Worker allows (DISCORD-4). */

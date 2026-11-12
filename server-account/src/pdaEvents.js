@@ -22,7 +22,9 @@ export const REMIND_LEAD_S = 10 * 60;
 /** How long the relay's live facts are kept in this isolate, ms. */
 export const LIVE_KEEP_MS = 30_000;
 /** How long the service waits on the relay, ms. */
-export const RELAY_ASK_MS = 3000;
+export const RELAY_ASK_MS = 1500;
+/** How long a relay that did not answer is left alone, ms, so every press does not wait on it again. */
+export const RELAY_AWAY_MS = 15_000;
 /** Rows a list shows before it says how many more. */
 export const EVENTS_SHOWN = 8;
 /** How long after a Hollow is found a reminder of it may still go, seconds. */
@@ -85,9 +87,10 @@ export const _resetPdaEventsForTests = () => {
 /** The relay's live facts, kept a little while: `{ gates, serpent, abyss, spire }`, or null when the relay is away. */
 export async function liveFacts(/** @type {any} */ env, nowMs = Date.now()) {
   if (liveHeld.body && nowMs - liveHeld.at < LIVE_KEEP_MS) return liveHeld.body;
+  if (!liveHeld.body && liveHeld.at && nowMs - liveHeld.at < RELAY_AWAY_MS) return null;
   const body = await relayCall(env, PDA_LIVE_PATH);
-  if (body && typeof body === 'object') liveHeld = { at: nowMs, body };
-  return body && typeof body === 'object' ? body : null;
+  liveHeld = body && typeof body === 'object' ? { at: nowMs, body } : { at: nowMs, body: null };
+  return liveHeld.body;
 }
 
 // ── The events ─────────────────────────────────────────────────────

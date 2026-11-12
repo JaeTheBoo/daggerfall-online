@@ -371,6 +371,8 @@ export const feedbackPda = {
     },
   },
   /** A staff answer pressed on a card in the staff's channel: the card drawn again in place. @param {any} who @param {string[]} parts */
+  /** A press on the staff's card redraws that card. */
+  pressUpdates: true,
   async press(who, parts) {
     const [, status, id] = parts;
     const actor = await staffActorOf(who);

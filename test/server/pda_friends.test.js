@@ -59,10 +59,13 @@ test('PDA friends: accepting from Discord is the hub\'s own accept - the friend\
       assert.ok(customIds(ask).includes(`pda:friends:removeyes:${c.id}`));
       assert.match(screenText(await r.press(a, `pda:friends:removeyes:${c.id}`)), /Removed from your list/);
       r.tick();
-      // a stranger by account: the hub's own law, in the PDA's words
+      // a stranger: the hub asks by meeting, never by account, so the card says so and offers no button that cannot work
       const d = await r.linked('Dell');
       await r.online(d, 'Dell');
-      assert.match(screenText(await r.press(a, `pda:friends:add:${d.id}`)), /Meet them in the game first/);
+      r.raw.prepare('UPDATE discord_links SET profile_open = 1 WHERE player_id = ?').run(d.id);
+      const card = assertScreenOk(await r.command(a, PROFILE_COMMAND_NAME, d.discordId), 'stranger\'s card');
+      assert.match(screenText(card), /Meet them in the game to become friends/);
+      assert.ok(!customIds(card).some((id) => id.startsWith('pda:friends:add')), 'no Add friend');
     });
   } finally {
     r.done();

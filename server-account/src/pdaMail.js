@@ -11,12 +11,12 @@ import { LETTER_SUBJECT_MAX, LETTER_BODY_MAX, LETTER_ID_RE } from '../../src/net
 import { POST_ID_RE } from '../../src/net/postLaw.js';
 import { ID_RE } from '../../src/net/identityToken.js';
 import { NOTICE_KINDS } from './pdaLink.js';
-import { noticeStatement } from './pdaNotices.js';
+import { noticeStatement, noticeBound, NOTICE_SETTLE_S } from './pdaNotices.js';
 
 /** Letters a page shows. */
 export const MAIL_PAGE = 8;
 /** Letters the clock tells of in one minute, all users together. */
-export const MAIL_NOTICES_A_MINUTE = 100;
+export const MAIL_NOTICES_A_MINUTE = 50;
 
 const MAIL_WORDS = Object.freeze({
   'no-subject': 'A letter needs a subject.',
@@ -246,15 +246,16 @@ export const mailPda = {
  */
 export async function mailNotices(ctx) {
   const { db, nowS } = ctx;
+  const upTo = nowS - NOTICE_SETTLE_S;
   const letters =
     (
       await db
         .prepare(
           `SELECT d.discord_id, d.dm, l.id, l.from_name, l.subject, l.sent_at FROM discord_links d
-           JOIN letters l ON l.to_id = d.player_id AND l.sent_at > d.mail_seen AND l.read_at IS NULL
+           JOIN letters l ON l.to_id = d.player_id AND l.sent_at > d.mail_seen AND l.sent_at <= ?2 AND l.read_at IS NULL
            WHERE d.dm_dead = 0 ORDER BY l.sent_at LIMIT ?1`,
         )
-        .bind(MAIL_NOTICES_A_MINUTE)
+        .bind(MAIL_NOTICES_A_MINUTE, upTo)
         .all()
     )?.results ?? [];
   const pieces =
@@ -262,15 +263,20 @@ export async function mailNotices(ctx) {
       await db
         .prepare(
           `SELECT d.discord_id, d.dm, p.id, p.sender, p.subject, p.item, p.sent_at FROM discord_links d
-           JOIN server_post p ON p.to_id = d.player_id AND p.sent_at > d.post_seen AND p.read_at IS NULL
+           JOIN server_post p ON p.to_id = d.player_id AND p.sent_at > d.post_seen AND p.sent_at <= ?2 AND p.read_at IS NULL
            WHERE d.dm_dead = 0 ORDER BY p.sent_at LIMIT ?1`,
         )
-        .bind(MAIL_NOTICES_A_MINUTE)
+        .bind(MAIL_NOTICES_A_MINUTE, upTo)
         .all()
     )?.results ?? [];
+  // letters and post keep marks of their own, so each is bounded by its own page
+  const lettersTo = noticeBound(upTo, [{ rows: letters, limit: MAIL_NOTICES_A_MINUTE, at: (r) => Number(r.sent_at) }]);
+  const postTo = noticeBound(upTo, [{ rows: pieces, limit: MAIL_NOTICES_A_MINUTE, at: (r) => Number(r.sent_at) }]);
   const st = [];
   const marks = new Map();
-  for (const l of letters) {
+  const toldLetters = letters.filter((r) => Number(r.sent_at) <= lettersTo);
+  const toldPieces = pieces.filter((r) => Number(r.sent_at) <= postTo);
+  for (const l of toldLetters) {
     if (Number(l.dm) & NOTICE_KINDS.mail.bit)
       st.push(
         noticeStatement(db, l.discord_id, 'mail', l.id, {
@@ -282,7 +288,7 @@ export async function mailNotices(ctx) {
       );
     marks.set(`m${l.discord_id}`, Math.max(marks.get(`m${l.discord_id}`) ?? 0, Number(l.sent_at)));
   }
-  for (const p of pieces) {
+  for (const p of toldPieces) {
     if (Number(p.dm) & NOTICE_KINDS.post.bit)
       st.push(
         noticeStatement(db, p.discord_id, 'post', p.id, {
@@ -299,7 +305,7 @@ export async function mailNotices(ctx) {
     st.push(db.prepare(`UPDATE discord_links SET ${col} = MAX(${col}, ?1) WHERE discord_id = ?2`).bind(at, k.slice(1)));
   }
   if (st.length) await db.batch(st);
-  return letters.length + pieces.length;
+  return toldLetters.length + toldPieces.length;
 }
 
 export const _mailWords = MAIL_WORDS;

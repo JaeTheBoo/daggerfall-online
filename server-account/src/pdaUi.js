@@ -184,10 +184,40 @@ export function textLength(/** @type {any[]} */ list) {
   return n;
 }
 
-/** A message body of layout components: never mentions anyone. @param {any[]} components @param {{ ephemeral?: boolean }} [o] */
+/**
+ * A tree's text held to Discord's total: past it, the longest blocks are cut until it fits, a code fence closed again
+ * where the cut fell inside one. Discord refuses a whole message past its total, so a long case or report still shows.
+ * @param {any[]} list @param {number} [max]
+ */
+export function fitText(list, max = LIMITS.TEXT) {
+  /** @type {any[]} */
+  const texts = [];
+  const walk = (/** @type {any[]} */ l) => {
+    for (const c of l ?? []) {
+      if (c?.type === C.TEXT) texts.push(c);
+      if (Array.isArray(c?.components)) walk(c.components);
+    }
+  };
+  walk(list);
+  let over = texts.reduce((n, t) => n + String(t.content).length, 0) - max;
+  while (over > 0 && texts.length) {
+    const t = texts.reduce((a, b) => (String(b.content).length > String(a.content).length ? b : a));
+    const was = String(t.content);
+    const room = Math.max(1, was.length - over - 8);
+    let cut = `${was.slice(0, room)}…`;
+    if ((cut.match(/```/g) ?? []).length % 2 === 1) cut += '\n```';
+    if (cut.length >= was.length) break;
+    t.content = cut;
+    over -= was.length - cut.length;
+  }
+  return list;
+}
+
+/** A message body of layout components: never mentions anyone, and never past Discord's text total.
+ *  @param {any[]} components @param {{ ephemeral?: boolean }} [o] */
 export const body = (components, { ephemeral = false } = {}) => ({
   flags: V2 | (ephemeral ? EPHEMERAL : 0),
-  components,
+  components: fitText(components),
   allowed_mentions: { parse: [] },
 });
 /** A new private screen for the presser. */

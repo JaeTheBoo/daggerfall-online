@@ -116,6 +116,38 @@ test('REMOTE: a pending errand sets out exactly as the Companions page would set
   assert.equal(rec(a).rev, rev);
 });
 
+test('REMOTE: an errand already home is never set out again - its seed is among the paid ones, so an answer the service never heard cannot pay its haul twice (mutant: the paid seeds unasked)', () => {
+  const a = sworn({ state: 'away' });
+  const ask = { id: 'x0000000000000000000f', kind: 'send', companion: a.id, seed: 7777, place: 'HighRock', venture: 'forage', world: 600000 };
+  assert.equal(R.takeUp(ask, T0, acts()).taken, true);
+  assert.ok(RC.returnFromErrand(a.id, T0 + 10_000), 'it comes home with its haul');
+  assert.ok(rec(a).companion.paid.includes(7777));
+  const state = rec(a).companion.state;
+  const rev = rec(a).rev;
+  assert.deepEqual(R.takeUp(ask, T0 + 10_001, acts()), { id: ask.id, taken: true }, 'answered taken, not sent');
+  assert.equal(rec(a).companion.state, state);
+  assert.equal(rec(a).rev, rev, 'nothing written');
+});
+
+test('REMOTE: the step reads nothing from the device while nothing waits and no ask is due - it runs every frame', () => {
+  WT.setSharedClock(() => 600000);
+  let reads = 0;
+  const get = globalThis.localStorage.getItem;
+  globalThis.localStorage.getItem = (k) => { reads++; return get(k); };
+  try {
+    let clock = 5_000_000;
+    R.remoteErrandsStep(me, T0, acts(), { clock: () => clock, io: null });
+    reads = 0;
+    for (let i = 0; i < 100; i++) R.remoteErrandsStep(me, T0, acts(), { clock: () => clock });
+    assert.equal(reads, 0, 'no session read on a quiet frame');
+    clock += R.REMOTE_POLL_MS;
+    R.remoteErrandsStep(me, T0, acts(), { clock: () => clock });
+    assert.ok(reads > 0, 'read when an ask is due');
+  } finally {
+    globalThis.localStorage.getItem = get;
+  }
+});
+
 test('REMOTE: a pending errand for one abroad, or past the most at once, is refused in the game\'s own words', () => {
   const a = sworn({ state: 'away' });
   const b = sworn({ state: 'away' });

@@ -12,7 +12,7 @@
 --                     account; asking again replaces it.
 -- discord_state       the bot's own settings found or made at run time: the server, the Terminal's channel and message.
 -- discord_notices     a direct message waiting to go, or gone. One a user, kind and subject (`ref`), so a notice is
---                     never sent twice.
+--                     never sent twice. `claimed_at` holds it for the one clock firing sending it.
 -- discord_reminders   the world events a player asked to be told of before they begin.
 
 CREATE TABLE IF NOT EXISTS discord_links (
@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS discord_notices (
   made_at     INTEGER NOT NULL,
   sent_at     INTEGER,
   tries       INTEGER NOT NULL DEFAULT 0,
+  claimed_at  INTEGER,
   UNIQUE (discord_id, kind, ref)
 );
 CREATE INDEX IF NOT EXISTS discord_notices_due ON discord_notices (sent_at, made_at);

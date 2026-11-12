@@ -23,7 +23,7 @@ import { readGuildBoard, pinGuildNote, takeDownGuildNote } from './guildBoard.js
 import { vaultOf } from './guildVault.js';
 import { mintId } from './accounts.js';
 import { NOTICE_KINDS } from './pdaLink.js';
-import { noticeStatement } from './pdaNotices.js';
+import { noticeBound, noticeStatement } from './pdaNotices.js';
 import {
   guildMay,
   guildMayMove,
@@ -45,7 +45,7 @@ import { REGION_NAMES } from '../../src/formats/mapsTables.js';
 /** Members a page of the roster shows. */
 export const GUILD_PAGE = 10;
 /** Invitations and requests the clock tells of in one minute, all users together. */
-export const GUILD_NOTICES_A_MINUTE = 100;
+export const GUILD_NOTICES_A_MINUTE = 50;
 
 const GUILD_WORDS = Object.freeze({
   'no-guild': 'This character is in no guild.',
@@ -659,10 +659,14 @@ export async function guildNotices(ctx) {
         .bind(upTo, nowS - GUILD_REQUEST_TTL_S, GUILD_NOTICES_A_MINUTE)
         .all()
     )?.results ?? [];
+  const bound = noticeBound(upTo, [
+    { rows: invites, limit: GUILD_NOTICES_A_MINUTE, at: (r) => Number(r.at) },
+    { rows: asks, limit: GUILD_NOTICES_A_MINUTE, at: (r) => Number(r.at) },
+  ]);
   const st = [];
   const marks = new Map();
   const mark = (/** @type {string} */ id, /** @type {number} */ at) => marks.set(id, Math.max(marks.get(id) ?? 0, at));
-  for (const i of invites) {
+  for (const i of invites.filter((r) => Number(r.at) <= bound)) {
     if (Number(i.dm) & NOTICE_KINDS.guild.bit)
       st.push(
         noticeStatement(
@@ -682,7 +686,7 @@ export async function guildNotices(ctx) {
     mark(i.discord_id, Number(i.at));
   }
   const told = new Set();
-  for (const q of asks) {
+  for (const q of asks.filter((r) => Number(r.at) <= bound)) {
     mark(q.discord_id, Number(q.at));
     if (!(Number(q.dm) & NOTICE_KINDS.guild.bit)) continue;
     if (!guildMay(Number(q.rank), 'invite', guildPowersOfRow(q))) continue;
@@ -708,7 +712,7 @@ export async function guildNotices(ctx) {
   for (const [id, at] of marks)
     st.push(db.prepare('UPDATE discord_links SET invite_seen = MAX(invite_seen, ?1) WHERE discord_id = ?2').bind(at, id));
   if (st.length) await db.batch(st);
-  return invites.length + asks.length;
+  return invites.filter((r) => Number(r.at) <= bound).length + asks.filter((r) => Number(r.at) <= bound).length;
 }
 
 export const _guildWords = GUILD_WORDS;
