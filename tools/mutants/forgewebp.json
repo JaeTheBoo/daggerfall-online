@@ -1,0 +1,83 @@
+[
+  {
+    "name": "FORGE-WEBP-every-studio-png-mapped",
+    "file": "src/systems/studioArt/forgeWebp.js",
+    "old": "return webp && name.startsWith(`${LAYER_DIR}/`) && name.endsWith('.png')",
+    "new": "return webp && name.endsWith('.png')",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-flag-on-by-default",
+    "file": "src/systems/studioArt/forgeWebp.js",
+    "old": "export const FORGE_WEBP = import.meta.env?.FORGE_WEBP === '1';",
+    "new": "export const FORGE_WEBP = import.meta.env?.FORGE_WEBP !== '0';",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-blob-always-png",
+    "file": "src/systems/textureReplacement.js",
+    "old": "const blob = new Blob([bytes], { type: pictureType(bytes) });",
+    "new": "const blob = new Blob([bytes], { type: 'image/png' });",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-stale-webp-shipped",
+    "file": "scripts/forgeWebp.mjs",
+    "old": "else if (entry.sha256 !== sha) problems.push",
+    "new": "else if (entry.sha256 === null) problems.push",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-swapped-before-the-refusal",
+    "file": "scripts/forgeWebp.mjs",
+    "old": "      const { swaps, problems } = forgeWebpPlan(layers, resolve(cache));\n      if (problems.length) {",
+    "new": "      const { swaps, problems } = forgeWebpPlan(layers, resolve(cache));\n      swapForgeStrips(swaps);\n      if (problems.length) {",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-changed-strip-kept",
+    "file": "tools/studioWebp.py",
+    "old": "if known and known.get('sha256') == sha and os.path.isfile(out)",
+    "new": "if known and os.path.isfile(out)",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-gone-strip-left-behind",
+    "file": "tools/studioWebp.py",
+    "old": "            if rel != MANIFEST and rel not in keep:",
+    "new": "            if rel != MANIFEST and rel.endswith('.tmp'):",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-production-built-without-the-cache",
+    "file": ".github/workflows/deploy.yml",
+    "old": "      - name: Build production\n        env:\n          FORGE_WEBP_CACHE: ${{ runner.temp }}/forge-webp-main\n        run: npm run build\n",
+    "new": "      - name: Build production\n        run: npm run build\n",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-next-asked-for-an-encoder-it-lacks",
+    "file": ".github/workflows/deploy.yml",
+    "old": "        if: steps.next.outcome == 'success' && hashFiles('next/tools/studioWebp.py') != ''\n",
+    "new": "        if: steps.next.outcome == 'success'\n",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  }
+]
