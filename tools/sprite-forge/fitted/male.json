@@ -139,7 +139,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -186,7 +185,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -302,7 +300,9 @@
   ],
   "c7d3834230ce": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -310,7 +310,9 @@
  "attack_staff": {
   "13b184045a97": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -379,7 +381,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -534,7 +535,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -568,7 +568,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -697,7 +696,9 @@
   ],
   "fbd776ce262a": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -706,7 +707,9 @@
  "block": {
   "7947dca87ddc": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -840,7 +843,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -874,7 +876,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -971,7 +972,9 @@
   ],
   "5ed550f99b77": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -979,7 +982,9 @@
  "braceready": {
   "b1c27a2d9295": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -987,7 +992,9 @@
  "braceshot": {
   "fb59adf6d609": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -995,7 +1002,9 @@
  "bracewalk": {
   "c7d0c0d445d3": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1084,7 +1093,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -1118,7 +1126,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "loin_panels",
@@ -1209,7 +1216,9 @@
   ],
   "b3e62325d2dc": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1217,7 +1226,9 @@
  "breathe_bow": {
   "0bc7e0b99b6d": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1227,7 +1238,9 @@
  "chop": {
   "58ff42c82443": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1318,7 +1331,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -1352,7 +1364,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "loin_panels",
@@ -1444,7 +1455,9 @@
   ],
   "c62497600e33": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1453,7 +1466,9 @@
  "fallen": {
   "a805fe4435e4": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -1540,7 +1555,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -1574,7 +1588,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "loin_panels",
@@ -1669,7 +1682,9 @@
  "guard": {
   "0b254215e0f8": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1677,7 +1692,9 @@
  "gunready": {
   "515a39e48d95": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1685,7 +1702,9 @@
  "gunreload": {
   "6c15aa280ea9": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1693,7 +1712,9 @@
  "gunshot": {
   "220a6c226574": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1701,7 +1722,9 @@
  "gunwalk": {
   "52383aa33faf": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -1710,7 +1733,9 @@
  "horsegallop": {
   "634ab4339d1b": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -1738,7 +1763,9 @@
  "horseidle": {
   "069e2e2be066": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -1766,7 +1793,9 @@
  "horsewalk": {
   "09c2fffc0d1f": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -1924,7 +1953,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -1958,7 +1986,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -2085,7 +2112,9 @@
   ],
   "4236235a86b7": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2093,7 +2122,9 @@
  "hurt_bow": {
   "a29acd541ab9": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2101,7 +2132,9 @@
  "hurt_staff": {
   "0f46bda90810": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -2170,7 +2203,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -2363,7 +2395,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -2410,7 +2441,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -2603,7 +2633,9 @@
   ],
   "e81f46247c88": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2611,7 +2643,9 @@
  "idle_bow": {
   "4459a1a4b1b9": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2619,7 +2653,9 @@
  "idle_staff": {
   "06312ab90066": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -2688,7 +2724,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -2738,7 +2773,9 @@
  "march": {
   "304b3cc1907f": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2827,7 +2864,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -2861,7 +2897,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "loin_panels",
@@ -2953,7 +2988,9 @@
   ],
   "ced8e4b3d297": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2961,7 +2998,9 @@
  "parry_bow": {
   "e4f9708fad49": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2969,7 +3008,9 @@
  "pistolready": {
   "3ffe8a7e428d": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2977,7 +3018,9 @@
  "pistolreload": {
   "a15e4f0a9d69": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2985,7 +3028,9 @@
  "pistolshot": {
   "5ae8225e6a41": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -2993,7 +3038,9 @@
  "pistolwalk": {
   "4b26ea8f6309": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3001,7 +3048,9 @@
  "play_flute": {
   "2ff3d22635b2": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -3029,7 +3078,9 @@
  "play_lute": {
   "94256228bb88": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -3057,7 +3108,9 @@
  "play_recorder": {
   "40ec395fa8d6": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -3085,7 +3138,9 @@
  "play_tambourine": {
   "7f628b59edc2": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -3117,7 +3172,9 @@
  "slash": {
   "4486ad844a02": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3220,7 +3277,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "mace_adamantium",
    "mace_daedric",
@@ -3296,7 +3352,9 @@
   ],
   "b4ae8d3437d1": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3305,7 +3363,9 @@
  "swing2h": {
   "bbb38ff4e5d2": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3313,7 +3373,9 @@
  "thrust": {
   "06dbe8639c4b": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3321,7 +3383,9 @@
  "twinguard": {
   "fb9f60730852": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3329,7 +3393,9 @@
  "twinmarch": {
   "cc2846b302b9": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3337,7 +3403,9 @@
  "twinslash": {
   "a3475be45f7d": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3345,7 +3413,9 @@
  "walk": {
   "29ec813c08fc": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -3498,7 +3568,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -3545,7 +3614,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -3740,7 +3808,9 @@
  "walk_bow": {
   "13ae601db6e3": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3811,7 +3881,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -3855,7 +3924,9 @@
   ],
   "63302d6fd213": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
@@ -3863,7 +3934,9 @@
  "warcry": {
   "39c1917ff8dc": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ],
@@ -3950,7 +4023,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -3984,7 +4056,6 @@
    "helm_iron",
    "helm_leather",
    "helm_mithril",
-   "helm_silver",
    "helm_steel",
    "hood",
    "loin_panels",
@@ -4078,7 +4149,9 @@
  "warcry_bow": {
   "44733f87586c": [
    "face_khajiit",
+   "gauntlets_chain",
    "helm_orcish",
+   "helm_silver",
    "pauldrons_thieves",
    "under_chain"
   ]
