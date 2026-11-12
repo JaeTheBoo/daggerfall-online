@@ -76,9 +76,9 @@
   },
   {
     "name": "WEAPON-GLOW1-the-ramp-left-open",
-    "file": "src/systems/weaponGlow.js",
-    "old": "        ramp: Object.freeze(GLOW_RAMPS[/** @type {keyof typeof GLOW_RAMPS} */ (look)].flat()),",
-    "new": "        ramp: GLOW_RAMPS[/** @type {keyof typeof GLOW_RAMPS} */ (look)].flat(),",
+    "file": "src/systems/weaponGlowLooks.js",
+    "old": "    ramp: Object.freeze(ramp.flat()),",
+    "new": "    ramp: ramp.flat(),",
     "tests": [
       "test/systems/weaponglow1.test.js"
     ],

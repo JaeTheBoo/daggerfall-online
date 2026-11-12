@@ -48,6 +48,8 @@ on:
     # DISCORD-CODE: and the deploy's last step runs tools/discordModCommands.mjs, so its own graph is listed (after this
     # workflow's own line) - test/server/discord_setup.test.js holds it, and the commands it writes live under
     # server-account/. No comment inside the list: the pins read it as one run of lines.
+    # The journal's kit (tools/journalKit.mjs, the Cabinet's pictures) is bundled from src/ui/cabinetPreview.js at the
+    # deploy, so its graph is listed last, with the tool - test/server/accountdeploy.test.js holds it.
     paths:
       - "server-account/**"
       - "src/net/identityToken.js"
@@ -509,6 +511,31 @@ on:
       - "src/net/invasion/invasionWire.js"
       - "src/net/invasion/invasionBlows.js"
       - "src/systems/toybox/toyboxSpecial.js"
+      - "src/ui/cabinetPreview.js"
+      - "src/render/auraPreview.js"
+      - "src/render/auraRing.js"
+      - "src/ui/playerBadge.js"
+      - "src/ui/titleFlame.js"
+      - "src/render/fogGlsl.js"
+      - "src/render/hazeGlsl.js"
+      - "src/render/auraPixel.js"
+      - "src/render/orderedDither.js"
+      - "src/render/glProgram.js"
+      - "src/render/armoryPass.js"
+      - "src/render/armoryPose.js"
+      - "src/net/guild/guildArmsBook.js"
+      - "src/ui/guild/guildCrestArt.js"
+      - "src/ui/heraldryArt.js"
+      - "src/ui/guild/guildLogoImages.js"
+      - "src/render/weaponPiecePreview.js"
+      - "src/render/weaponGlowGlsl.js"
+      - "src/systems/weaponGlowLooks.js"
+      - "src/ui/profileIcons.js"
+      - "src/ui/icons/seasonIconArt.js"
+      - "src/ui/icons/iconKit.js"
+      - "src/ui/icons/dailyIconArt.js"
+      - "src/ui/icons/cabinetIconArt.js"
+      - "tools/journalKit.mjs"
   workflow_dispatch:
 
 permissions:
@@ -795,6 +822,21 @@ jobs:
             echo "::warning::could not turn on the database's read replicas (HTTP $code) - every statement stays on the primary"
             jq -c '.errors // empty' /tmp/replicas.json 2>/dev/null || true
           fi
+
+      # THE JOURNAL'S KIT: the Cabinet in Discord's Activity draws each ware with the game's own painters, bundled
+      # from src/ui/cabinetPreview.js into journal/kit/ (never committed). It is built here, from this commit, so the
+      # Deploy below uploads it with the journal; a kit past its size budget fails the job rather than ship.
+      - uses: actions/cache@v4
+        id: kitdeps
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Build the journal's kit
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.kitdeps.outputs.cache-hit }}" != "true" ]; then npm ci --no-audit --no-fund; fi
+          node tools/journalKit.mjs
+          test -s server-account/journal/kit/cabinetPreview.js
 
       # ── 3. DEPLOY, AND IT COMES BEFORE THE KEY ───────────────────
       #

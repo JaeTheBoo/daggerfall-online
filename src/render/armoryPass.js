@@ -6,7 +6,7 @@
 // the auras. THE CARD LAW: on a sprite every point is lifted toward the eye (ARMORY_LIFT_M), so a piece lies on the card's
 // near side and what stands behind the body is hidden by the card. One program a piece (the auras' AURA-SPLIT law), and
 // every rate whole over the auras' clock, so nothing jumps at its wrap. Not a DFU member.
-import { FOG_FACTOR_GLSL } from './labGrass.js';
+import { FOG_FACTOR_GLSL } from './fogGlsl.js';
 import { buildProgram, compiledPass } from './glProgram.js';
 import { AURA_NOISE_GLSL, auraClock, AURA_CLOCK_PERIOD, ETERNAL_RGB } from './auraRing.js';
 import { AURA_PIXEL_GLSL } from './auraPixel.js';   // the levels the auras are cut to

@@ -8,8 +8,8 @@ Tamriel and the Eltheric Ocean as views of their own. Nothing in it is a typed c
 
 **The files** (`server-account/journal/`). Plain modules served by the account Worker as its static files
 (`server-account/wrangler.toml` `[assets]`): `index.html`, `desk.js` (the opening), `book.js`, `render.js`,
-`sheet.js`, `mapView.js`, `seaView.js`, `paper.js`, `sound.js`, `frame.js`, `api.js`, `md.js` and `journal.css`.
-Discord reaches them through one URL mapping, `/` to the Worker's host. Nothing loads from another host, since
+`sheet.js`, `mapView.js`, `seaView.js`, `cabinetView.js`, `paper.js`, `sound.js`, `frame.js`, `api.js`, `md.js`
+and `journal.css`, with the kit below in `kit/`. Discord reaches them through one URL mapping, `/` to the Worker's host. Nothing loads from another host, since
 Discord's frame refuses it: the lettering (Jacquard 12) and the hand (IM Fell English, SIL OFL) are in `fonts/`.
 
 **Discord's frame** (`server-account/journal/frame.js`). The handshake, commands and events the Embedded App SDK
@@ -40,6 +40,17 @@ book is one page with its tabs across the top. Motion stops for a player who ask
 
 **The map** (`mapView.js`). The worn-paper chart, dragged, wheeled or pinched about the hand. Each pin breathes while
 its event is live; its card says when and where, and keeps its reminder.
+
+**The Cabinet** (`cabinetView.js`). A shelf for each kind of ware. Each card shows the ware as the game draws it, by the
+game's own painters (`src/ui/cabinetPreview.js`). An aura stands on the shop's figure (`render/auraPreview.js`). An
+armory piece is worn by the figure, framed on its slot. The weapon piece stands on the blade's stage. A title sits on
+its plate over the character's name, a glyph beside the name, and a portrait in its bezel. A card's picture opens the
+ware up close, moving, with its seal to buy it. With less motion asked for, it is a still.
+
+**The kit** (`tools/journalKit.mjs`). The painters are bundled from the game's tree into `kit/cabinetPreview.js`,
+never committed. The account deploy builds it before the Worker goes up, so the pictures are the game of that commit.
+Its path filter lists every file the kit bundles. The kit stays under `KIT_BUDGET`. Without the kit, or without
+WebGL2, a card shows the ware's wax seal.
 
 ## The Eltheric Ocean in the journal
 
@@ -108,8 +119,10 @@ Daggerfall Unity has no Discord, no online service and no journal Activity; none
 - `server-account/src/journalDoor.js` - the door; `server-account/src/pdaRouter.js` `journalPress` - its presses
 - `server-account/src/seaJournal.js`, `server-account/src/seaJournalLaw.js`, `server-account/src/pdaSea.js` - the Ocean in the journal
 - `server-account/migrations/0219_journal_sea_cabinet.sql` - the captains, fights and log, and the Cabinet's wares
+- `src/ui/cabinetPreview.js` - the Cabinet's wares as the game draws them; `tools/journalKit.mjs` - its bundle
 - `test/journalRig.mjs` - the proxy's signed word, driven through the Worker's own door
-- `test/server/journal_activity.test.js`, `test/server/sea_journal.test.js`, `test/server/pda_journal.test.js`
+- `test/server/journal_activity.test.js`, `test/server/sea_journal.test.js`, `test/server/pda_journal.test.js`,
+  `test/server/journal_kit.test.js`
 
 ## Open
 

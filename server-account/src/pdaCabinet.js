@@ -150,6 +150,8 @@ export async function cabinetOf(who) {
   return {
     seals,
     word: SEALS_WORD,
+    // the name a title or a glyph is shown with: the character's own
+    name: String(who.character?.name ?? '').slice(0, 40) || null,
     kinds: SEAL_KINDS.map((k) => ({ key: k, ...(/** @type {Record<string, { label: string, what: string }>} */ (KIND_WORDS)[k]) })),
     wares: SEAL_WARES.map((w) => {
       const price = sealPrice(row, w.id);

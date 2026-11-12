@@ -204,7 +204,7 @@
   },
   {
     "name": "ARMORY-the-edge-read-as-the-brand",
-    "file": "src/systems/weaponGlow.js",
+    "file": "src/systems/weaponGlowLooks.js",
     "old": "export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'edge', tideedge: 'tide' });",
     "new": "export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'brand', tideedge: 'tide' });",
     "tests": [
@@ -259,9 +259,9 @@
   },
   {
     "name": "ARMORY-a-body-kit-on-the-blades-stage",
-    "file": "src/systems/weaponGlow.js",
-    "old": "  Object.entries(armoryKitPieces(kit)).every(([s, k]) => s === 'weapon' || !k) ? armoryWeaponLook(kit) : null;",
-    "new": "  Object.entries(armoryKitPieces(kit)).every(() => true) ? armoryWeaponLook(kit) : null;",
+    "file": "src/systems/weaponGlowLooks.js",
+    "old": "  Object.entries(armoryKitPieces(kit)).every(([s, k]) => s === 'weapon' || !k) ? armoryKitLook(kit) : null;",
+    "new": "  Object.entries(armoryKitPieces(kit)).every(() => true) ? armoryKitLook(kit) : null;",
     "tests": [
       "test/render/armory.test.js"
     ]
