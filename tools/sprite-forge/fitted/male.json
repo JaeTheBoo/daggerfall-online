@@ -27,7 +27,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -108,7 +107,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -296,7 +294,9 @@
   ],
   "c7d3834230ce": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -309,7 +309,9 @@
  },
  "attack_staff": {
   "13b184045a97": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -691,7 +693,9 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -710,7 +714,9 @@
  },
  "block": {
   "7947dca87ddc": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -974,8 +980,10 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -987,7 +995,9 @@
  },
  "braceready": {
   "b1c27a2d9295": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1001,7 +1011,9 @@
  },
  "braceshot": {
   "fb59adf6d609": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1015,7 +1027,9 @@
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1230,7 +1244,9 @@
   ],
   "b3e62325d2dc": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1246,8 +1262,10 @@
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1270,7 +1288,9 @@
  "chop": {
   "58ff42c82443": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1494,8 +1514,10 @@
   ],
   "c62497600e33": [
    "axe_adamantium",
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1520,8 +1542,10 @@
  "fallen": {
   "a805fe4435e4": [
    "axe_adamantium",
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1746,7 +1770,9 @@
  },
  "guard": {
   "0b254215e0f8": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1760,7 +1786,9 @@
  },
  "gunready": {
   "515a39e48d95": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1772,7 +1800,9 @@
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1784,7 +1814,9 @@
  },
  "gunshot": {
   "220a6c226574": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1796,7 +1828,9 @@
  },
  "gunwalk": {
   "52383aa33faf": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -1813,7 +1847,9 @@
  },
  "horsegallop": {
   "634ab4339d1b": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "pauldrons_silver",
@@ -1843,7 +1879,9 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "pauldrons_silver",
@@ -1873,7 +1911,9 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "pauldrons_silver",
@@ -2187,7 +2227,9 @@
   ],
   "4236235a86b7": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -2204,8 +2246,10 @@
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -2217,7 +2261,9 @@
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -2360,7 +2406,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -2451,7 +2496,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -2713,7 +2757,9 @@
   ],
   "e81f46247c88": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -2729,8 +2775,10 @@
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -2742,7 +2790,9 @@
  },
  "idle_staff": {
   "06312ab90066": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -2875,7 +2925,9 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3091,7 +3143,9 @@
   ],
   "ced8e4b3d297": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3107,8 +3161,10 @@
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3120,7 +3176,9 @@
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3134,7 +3192,9 @@
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3148,7 +3208,9 @@
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3162,7 +3224,9 @@
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3176,7 +3240,9 @@
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3208,7 +3274,9 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3240,7 +3308,9 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3272,7 +3342,9 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3312,7 +3384,9 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3498,7 +3572,9 @@
   ],
   "b4ae8d3437d1": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3522,7 +3598,9 @@
  "swing2h": {
   "bbb38ff4e5d2": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3539,7 +3617,9 @@
  "thrust": {
   "06dbe8639c4b": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3555,7 +3635,9 @@
  },
  "twinguard": {
   "fb9f60730852": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3569,7 +3651,9 @@
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3583,7 +3667,9 @@
  },
  "twinslash": {
   "a3475be45f7d": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3598,7 +3684,9 @@
  "walk": {
   "29ec813c08fc": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -3638,7 +3726,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -3729,7 +3816,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -3992,8 +4078,10 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -4109,7 +4197,9 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -4123,7 +4213,9 @@
  "warcry": {
   "39c1917ff8dc": [
    "axe_adamantium",
+   "boots_knights",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
@@ -4340,8 +4432,10 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "boots_knights",
    "bow_short_orcish",
    "evening_gown",
+   "face_thieves",
    "gauntlets_leather",
    "helm_adamantium",
    "loincloth_plated",
