@@ -12,7 +12,7 @@ import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
 import { forgeStaffLayerOf } from './forgeStaffs.js';
 import { dressedArchive } from './forgeDressed.js';
-import { personLook, leadSlots, pairedBlades } from './forgePersonLook.js';
+import { personDressLook, leadSlots, pairedBlades } from './forgePersonLook.js';
 import { forgeRaceOf } from './forgeRaces.js';
 import { forgeArtOn, studioForgeStrips, studioGeneration } from './studioArt.js';
 import { addVendorTextures, preloadTextureArchive } from '../textureReplacement.js';
@@ -49,7 +49,7 @@ export function personArchive(person, { on = forgeArtOn, strips = studioForgeStr
   const base = personBase(person.gender, right, looks);
   if (base == null) return null;
   const raceId = typeof person.race === 'string' ? RACES[/** @type {keyof typeof RACES} */ (person.race)] : person.race;
-  const look = personLook(base, slots, { race: forgeRaceOf(raceId), face: person.face ?? null, paired: !!person.paired,
+  const look = personDressLook(base, slots, { race: forgeRaceOf(raceId), face: person.face ?? null, paired: !!person.paired,
     mounted: !!person.mounted, coat: person.coat ?? 0, looks });
   const archive = look ? dressedArchive(look, { strips, register, looks }) : null;
   return archive == null ? null : { archive, base, mobileType: personClassOf(right), gender: person.gender === 'female' ? 'female' : 'male' };

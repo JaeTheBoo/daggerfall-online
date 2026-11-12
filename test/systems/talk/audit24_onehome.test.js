@@ -89,8 +89,6 @@ const HOMONYMS = new Map([
   ['union', "the item art kit's shape held by any of its parts (systems/itemArt/itemArtKit.js) vs World 2.0's rectangle holding two (world/gen2/stageGraph.js)"],
   ['intersect', "the item art kit's shape held by all of its parts (systems/itemArt/itemArtKit.js) vs World 2.0's overlap of two rectangles (world/gen2/stageGraph.js)"],
   ['bench', "the item art's stone bench picture (systems/itemArt/itemArtMaterials.js) vs our boats' mesh bench in their archive (world/ships/ownBoats/ownBoatParts.js)"],
-  ['gunHoldOf', "the first-person hands' hold of the weapons up (combat/twoHands/mixedArm.js) vs the forge body's rifle, pistol or brace (systems/studioArt/forgeGuns.js)"],
-  ['keysOf', "a forge pose's frames spread over a record (systems/studioArt/forgeStanding.js) vs a settings tab's DFU keys (ui/settings/settingsMap.js)"],
   ['ellipse', "our painter's ellipse lit as a dome (art/ownPainter.js) vs the item art kit's flat ellipse shape (systems/itemArt/itemArtKit.js)"],
   ['rect', "our painter's rectangle as a polygon (art/ownPainter.js) vs the item art kit's rectangle with round corners (systems/itemArt/itemArtKit.js)"],
   ['canvas', "an empty sound clip of a length (audio/synth/dsp.js) vs the item art kit's empty picture of a size (systems/itemArt/itemArtKit.js)"],

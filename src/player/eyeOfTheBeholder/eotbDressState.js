@@ -16,7 +16,7 @@ export const FLINCH_S = 0.25;
  * cannot be read.
  * @param {any} entity @param {any} slots @param {any} last the body's state (eotbBody.js bodyState) @param {number} choice
  */
-export function dressPerson(entity, slots, last, choice) {
+export function playerDressPerson(entity, slots, last, choice) {
   if (!entity || !slots) return null;
   const left = slots[EQUIP_SLOTS.LeftHand] ?? null, right = slots[EQUIP_SLOTS.RightHand] ?? null;
   const paired = !!(last?.pairRight && last?.pairLeft);

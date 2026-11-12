@@ -387,10 +387,10 @@ export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, deco
     // The form picks the lycan archive (tableArchive: 112380, or 112381 for the wereboar); a mounted table
     // still reads the rider's own set
     const yaw = peerBodyYaw(pose), view = viewOf(yaw, feet, eye);   // A beast on the wall faces it
-    const horse = peerMountLook(peer.id, pose.rc | 0, feet);   // `rc` the look their horse wears; STOREFRONT: their mount look over it, by the Others' effects choice
+    const look = { onHorse: pose.rv | 0, lycanthropyType: beast, horse: peerMountLook(peer.id, pose.rc | 0, feet) };   // `rc` the look their horse wears; STOREFRONT: their mount look over it, by the Others' effects choice
     // on the horse, the forge's dress of their kit mounted, once composed (net/peer/peerDress.js)
-    const dress = !beast && pose.rd === POSE_RIDE.Horse ? dressings.shownFor(peer, { mounted: true, coat: horse }) : null;
-    const s = spriteFor(table, view, r.frame, { onHorse: pose.rv | 0, lycanthropyType: beast, horse, ...(dress ? { dressedRide: dress.archive, dressedRideBase: dress.base, dressSheathed: true } : {}) });
+    const dress = !beast && pose.rd === POSE_RIDE.Horse ? dressings.shownFor(peer, { mounted: true, coat: look.horse }) : null;
+    const s = spriteFor(table, view, r.frame, dress ? { ...look, dressedRide: dress.archive, dressedRideBase: dress.base, dressSheathed: true } : look);
     if (!s) return;
     faceDrawn(r, view, yaw, feet, eye);   // The way it is drawn facing, for an aura on it
     // The transformed forms take the saddle's size (sizeMod - one constant serves both); the forge draws a rider at a

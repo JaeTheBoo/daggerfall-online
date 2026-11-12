@@ -489,7 +489,7 @@ form keeps its own sprite. Each look is composed whole before it is drawn (`crea
 stands until then. Where no look is whole, or the art is off, the sprite is drawn as before.
 
 A person's look grows a class foe's with what a player does (`src/systems/studioArt/forgePersonLook.js`
-`personLook`). The weapon in use is drawn in the right fist and the other worn (`leadSlots`); a pair follows the hand
+`personDressLook`). The weapon in use is drawn in the right fist and the other worn (`leadSlots`); a pair follows the hand
 that struck last. A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the
 march and the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty.
 The dressing keeps the look it showed before, so a pair turning between its hands never composes again.

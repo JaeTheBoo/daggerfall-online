@@ -5,7 +5,7 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { personLook, personMove, leadSlots, forgeShieldOf, pairedBlades, RIDE_MOVES } from '../../../src/systems/studioArt/forgePersonLook.js';
+import { personDressLook, personMove, leadSlots, forgeShieldOf, pairedBlades, RIDE_MOVES } from '../../../src/systems/studioArt/forgePersonLook.js';
 import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
 import { lookAs, layerPath, forgeLookAnims } from '../../../src/systems/studioArt/forgeLayers.js';
 import { offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
@@ -46,7 +46,7 @@ test('FPL2: a shield is its kind in its plate metal, leather and chain plain, in
 });
 
 test('FPL3: every person wears the weapon on the class canvases in the idle, the walk and the hurt, and casts, dies and falls with it worn', () => {
-  const look = personLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }));
+  const look = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }));
   assert.ok(look?.person);
   for (const anim of ['idle', 'walk', 'hurt']) {
     for (let view = 0; view < 5; view++) {
@@ -68,7 +68,7 @@ test('FPL3: every person wears the weapon on the class canvases in the idle, the
 });
 
 test('FPL4: a bare fist holds nothing and jabs where the class swings', () => {
-  const look = personLook(WARRIOR, slotsOf({}));
+  const look = personDressLook(WARRIOR, slotsOf({}));
   assert.equal(look?.weapon, null);
   assert.ok(look.records.some((/** @type {any} */ rec) => rec.anim === 'thrust'), 'the jab');
   assert.ok(!look.records.some((/** @type {any} */ rec) => /^attack_/.test(rec.anim)), 'no class swing');
@@ -76,7 +76,7 @@ test('FPL4: a bare fist holds nothing and jabs where the class swings', () => {
 });
 
 test('FPL5: a blade and a shield play the shield\'s guard, march and slash and block when struck; slung on the back worn', () => {
-  const look = personLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }));
+  const look = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }));
   assert.equal(look.shield, 'shield_kite_iron');
   assert.ok(look.gear.includes('shield_kite_iron'));
   const anims = new Set(look.records.map((/** @type {any} */ rec) => rec.anim));
@@ -89,34 +89,34 @@ test('FPL5: a blade and a shield play the shield\'s guard, march and slash and b
 
 test('FPL6: two blades held as a pair play the twin moves, the left\'s sheath empty; not paired, the left is worn', () => {
   const slots = slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger });
-  const pair = personLook(WARRIOR, slots, { paired: true });
+  const pair = personDressLook(WARRIOR, slots, { paired: true });
   assert.equal(pair.off, 'sword_l');
   const anims = new Set(pair.records.map((/** @type {any} */ rec) => rec.anim));
   for (const anim of ['twinguard', 'twinmarch', 'twinslash']) assert.ok(anims.has(anim), anim);
   assert.deepEqual(offAnims(pair).sort(), ['twinguard', 'twinmarch', 'twinslash']);
   assert.ok(pair.gear.some((/** @type {string} */ l) => /^scabbard_dagger_.*_l$/.test(l)), 'the left\'s sheath empty');
-  const one = personLook(WARRIOR, slots);
+  const one = personDressLook(WARRIOR, slots);
   assert.equal(one.off, undefined);
   assert.ok(one.gear.some((/** @type {string} */ l) => /^sheath_dagger_.*_l$/.test(l)), 'the left\'s blade sheathed');
   assert.notEqual(dressedKey(pair), dressedKey(one), 'a pair is a look of its own');
 });
 
 test('FPL7: in the saddle, a look of its own: the mounted moves alone, the weapon worn, the horse in its coat', () => {
-  const look = personLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }), { mounted: true, coat: 5 });
+  const look = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }), { mounted: true, coat: 5 });
   assert.equal(look.mounted, true);
   assert.equal(look.coat, 5);
   assert.deepEqual(look.records, []);
   assert.deepEqual(forgeLookAnims(look).sort(), Object.values(RIDE_MOVES).sort());
   assert.ok(look.own.every((/** @type {any} */ rec) => rec.worn === 'sheath'));
-  const foot = personLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }));
+  const foot = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }));
   assert.notEqual(dressedKey(look), dressedKey(foot));
 });
 
 test('FPL8: a person\'s look is whole once every layer its records and moves draw is drawn, nothing in a bare fist asked', () => {
   const listed = everyStrip();
-  const bare = personLook(WARRIOR, slotsOf({}));
+  const bare = personDressLook(WARRIOR, slotsOf({}));
   assert.equal(dressedWhole(bare, listed), true, 'a bare fist, its jab and its moves');
-  const dressed = personLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }));
+  const dressed = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }));
   assert.equal(dressedWhole(dressed, listed), true, 'a blade and a shield');
   const missing = new Set([...listed].filter((p) => !p.includes('/body_guard')));
   assert.equal(dressedWhole(dressed, missing), false, 'the guard\'s bare body missing');
@@ -145,7 +145,7 @@ test('FPL10: a person\'s look is composed whole before it shows - its records an
 });
 
 test('FPL11: a shield with an empty right fist still plays the shield\'s moves, its cut for the swing', () => {
-  const look = personLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.LeftHand]: kite }));
+  const look = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.LeftHand]: kite }));
   assert.equal(look.weapon, null);
   assert.equal(look.shield, 'shield_kite_iron');
   const anims = new Set(look.records.map((/** @type {any} */ rec) => rec.anim));

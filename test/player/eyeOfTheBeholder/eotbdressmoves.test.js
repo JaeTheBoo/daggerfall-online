@@ -5,8 +5,8 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { personRecord } from '../../../src/player/eyeOfTheBeholder/eotbDressed.js';
-import { dressPerson, createDressState, FLINCH_S } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
-import { personLook, personMove } from '../../../src/systems/studioArt/forgePersonLook.js';
+import { playerDressPerson, createDressState, FLINCH_S } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
+import { personDressLook, personMove } from '../../../src/systems/studioArt/forgePersonLook.js';
 import { gunLook } from '../../../src/systems/studioArt/forgeGuns.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { THUNDERLOCK_TEMPLATE } from '../../../src/characters/thunderlockIds.js';
@@ -14,8 +14,8 @@ import { THUNDERLOCK_TEMPLATE } from '../../../src/characters/thunderlockIds.js'
 const slotsOf = (/** @type {Record<number, any>} */ pieces) => Object.assign([], pieces);
 const longsword = { templateIndex: 120, material: 0 }, dagger = { templateIndex: 113, material: 0 };
 const kite = { templateIndex: 111, material: 0x0200 };
-const sworder = personLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }));
-const shielded = personLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }));
+const sworder = personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }));
+const shielded = personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }));
 
 test('EDM1: the idle and the walk sheathed, a spell readied too, wear the weapon; the cast is the hands-free spell', () => {
   for (const [table, anim] of [['Idle', 'idle'], ['Move', 'walk'], ['IdleSpell', 'idle'], ['MoveSpell', 'walk'], ['AttackSpell', 'spell']]) {
@@ -41,7 +41,7 @@ test('EDM2: the Death table is the death when dead, its weapon worn or let fall;
 
 test('EDM3: a gun\'s reload stands in for its ready and its walk while it runs, at its share', () => {
   const right = { templateIndex: THUNDERLOCK_TEMPLATE, material: 0 };
-  const look = { ...personLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: right })) };
+  const look = { ...personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: right })) };
   const gun = look.gun ? look : gunLook(look, 'rifle', right, null, { bodies: {}, grow: {} }, () => ({ cell: [1, 1], root: [0, 0] }));
   const got = personRecord(gun, 'IdleMelee', 2, { reload: 0.5 });
   assert.equal(gun.own[got.record].anim, 'gunreload');
@@ -52,7 +52,7 @@ test('EDM3: a gun\'s reload stands in for its ready and its walk while it runs, 
 
 test('EDM4: a foe\'s look plays only its class records here; a rider\'s plays the mounted tables', () => {
   assert.equal(personRecord({ own: [], records: [] }, 'Idle', 0), null);
-  const rider = personLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }), { mounted: true, coat: 3 });
+  const rider = personDressLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }), { mounted: true, coat: 3 });
   for (const [table, anim] of [['IdleHorse', 'horseidle'], ['MoveHorse', 'horsewalk'], ['GallopHorse', 'horsegallop']]) {
     assert.equal(rider.own[personRecord(rider, table, 2)?.record]?.anim, anim, table);
   }
@@ -61,14 +61,14 @@ test('EDM4: a foe\'s look plays only its class records here; a rider\'s plays th
 test('EDM5: the person dressed: the Layered Gearing Skin\'s body, the hand in use, a pair, the saddle and its coat', () => {
   const slots = slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger });
   const entity = { gender: 'male', race: 'Breton', faceIndex: 2 };
-  assert.equal(dressPerson(entity, slots, {}, 0).gender, 'male', 'no choice: their own');
-  assert.equal(dressPerson(entity, slots, {}, 1).gender, 'female', 'the woman chosen');
-  assert.equal(dressPerson(entity, slots, { handItem: dagger }, 0).lead, 'L');
-  assert.equal(dressPerson(entity, slots, { handItem: longsword }, 0).lead, 'R');
-  assert.equal(dressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger }, 0).paired, true);
-  assert.equal(dressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: 'L' }, 0).lead, 'L', 'a pair: the hand that struck');
-  assert.deepEqual([dressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).mounted, dressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).coat], [true, 9]);
-  assert.equal(dressPerson(null, slots, {}, 0), null);
+  assert.equal(playerDressPerson(entity, slots, {}, 0).gender, 'male', 'no choice: their own');
+  assert.equal(playerDressPerson(entity, slots, {}, 1).gender, 'female', 'the woman chosen');
+  assert.equal(playerDressPerson(entity, slots, { handItem: dagger }, 0).lead, 'L');
+  assert.equal(playerDressPerson(entity, slots, { handItem: longsword }, 0).lead, 'R');
+  assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger }, 0).paired, true);
+  assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: 'L' }, 0).lead, 'L', 'a pair: the hand that struck');
+  assert.deepEqual([playerDressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).mounted, playerDressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).coat], [true, 9]);
+  assert.equal(playerDressPerson(null, slots, {}, 0), null);
 });
 
 test('EDM6: a blow is the health falling while alive; the flinch shows the Death table\'s first frame for its moment, where it can', () => {

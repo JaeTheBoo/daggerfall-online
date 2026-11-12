@@ -78,7 +78,7 @@ import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from './eotbBackShie
 import { ammoCountFor } from '../../systems/inventory.js';   // QUIVER: arrows in it, with no rig to say
 import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the toybox's ghost: my own body drawn see-through
 import { createDressing, composeDressed } from '../../systems/studioArt/forgePeople.js';   // the forge's dress of my own kit
-import { createDressState, dressPerson } from './eotbDressState.js';   // and what it shows: the weapon worn, a death, a reload, a flinch
+import { createDressState, playerDressPerson } from './eotbDressState.js';   // and what it shows: the weapon worn, a death, a reload, a flinch
 import { classSkinOf } from '../classSkins.js';
 import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
 import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
@@ -229,9 +229,9 @@ const norm2 = (v) => { const l = Math.hypot(v[0], v[2]); return l > 0 ? [v[0] / 
 const handWeapon = () => { try { return equipTableOf(playerEntity)?.[HOLSTER_HAND_SLOT] ?? null; } catch { return null; } };
 
 /** The player as the forge dresses them: their body (the Layered Gearing Skin's choice), race, face and kit as drawn
- *  (a hidden cloak is not worn), the hand in use, a pair, the saddle (eotbDressState.js dressPerson). */
+ *  (a hidden cloak is not worn), the hand in use, a pair, the saddle (eotbDressState.js playerDressPerson). */
 function playerPerson(last, choice) {
-  try { return dressPerson(playerEntity, drawnEquipTable(playerEntity), last, choice); } catch { return null; }
+  try { return playerDressPerson(playerEntity, drawnEquipTable(playerEntity), last, choice); } catch { return null; }
 }
 /** My own sprite's dressing: a look is composed whole by the texture door before it is drawn, and held while it is. */
 const ownDressing = (holder) => createDressing({ compose: composeDressed, hold: (archives) => holdDressed(holder, archives), keep: 2 });   // a pair turns between two looks

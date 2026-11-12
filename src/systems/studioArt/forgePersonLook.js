@@ -92,7 +92,7 @@ function playedAs(/** @type {any} */ look, /** @type {any} */ rec, /** @type {nu
  * look. @param {number} base @param {any} slots
  * @param {{ race?: string | null, face?: number | null, paired?: boolean, mounted?: boolean, coat?: number, looks?: any }} [o]
  */
-export function personLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, looks = LOOKS } = {}) {
+export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, looks = LOOKS } = {}) {
   const look = dressedLook(base, slots, { race, face, looks });
   if (!look) return null;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
