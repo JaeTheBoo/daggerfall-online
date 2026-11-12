@@ -31,6 +31,10 @@ CHAR_HOME=${CHAR_HOME:-on}
 # Each value group's mode in the homes (src/net/realm/ownedFields.js): page commits the page's save, and measure also
 # logs where it differs from the server's copy. A developer's `/relay ownMode` at the hub stands over it.
 OWN_MODE=${OWN_MODE:-page}
+# How the homes hold gold and pieces (src/net/realm/claimBook.js, pieceBook.js): log counts what each rule would say
+# and takes nothing, on holds them, off answers none. Left unset, the relay's file keeps what it holds.
+CLAIMS=${CLAIMS:-}
+case "$CLAIMS" in '' | log | on | off) ;; *) echo "CLAIMS is log, on or off, not $CLAIMS"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
@@ -39,7 +43,7 @@ if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secre
 fi
 
 echo "== keys and configs"
-sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
 cd "$APP"
@@ -99,6 +103,11 @@ grep '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/gs.env" >> "$BETA/secrets/relay.env
 printf 'GS_GRANT_AUDIENCE=beta\n' >> "$BETA/secrets/relay.env"
 sed -i '/^CHAR_HOME=/d; /^OWN_MODE=/d' "$BETA/secrets/relay.env"
 printf 'CHAR_HOME=%s\nOWN_MODE=%s\n' "$CHAR_HOME" "$OWN_MODE" >> "$BETA/secrets/relay.env"
+# the claims setting moves only when the caller names one, so a deploy that says nothing keeps it
+if [ -n "$CLAIMS" ]; then
+  sed -i '/^CLAIMS=/d' "$BETA/secrets/relay.env"
+  printf 'CLAIMS=%s\n' "$CLAIMS" >> "$BETA/secrets/relay.env"
+fi
 node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
 AS_DFO

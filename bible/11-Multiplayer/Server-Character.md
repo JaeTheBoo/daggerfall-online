@@ -887,7 +887,8 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 
 **The setting.** The relay setting `claims` (`CLAIMS` beneath it) is `on`, `log` or unset. Unset, the home answers
 `off`. Under `log` it pays every claim whole and counts what each rule would have said, as `log-` and the rule's
-name.
+name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
+names none keeps what the file holds (`infra/beta/beta-stack.sh`).
 
 | Line | When |
 | --- | --- |

@@ -28,7 +28,10 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
     [],
     'names the step reads but neither sets nor is handed',
   );
-  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES']) assert.ok(handed.has(v), `the step hears ${v}`);
+  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS']) assert.ok(handed.has(v), `the step hears ${v}`);
+  // the claims setting is written only when the caller names one of its three values, so a later run keeps it
+  assert.ok(script.split('\n').includes("case \"$CLAIMS\" in '' | log | on | off) ;; *) echo \"CLAIMS is log, on or off, not $CLAIMS\"; exit 1 ;; esac"));
+  assert.match(body, /if \[ -n "\$CLAIMS" \]; then\n\s*sed -i '\/\^CLAIMS=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'CLAIMS=%s\\n' "\$CLAIMS" >> "\$BETA\/secrets\/relay\.env"\nfi/);
 });
 
 test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {
