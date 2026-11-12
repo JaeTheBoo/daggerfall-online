@@ -271,10 +271,12 @@ export function claimModeNow(env) {
   return v === 'on' || v === 'log' ? v : 'off';
 }
 
-/** Whether the rooms' step counts are kept (stepLaw.js): `log`, or `off`, read as the modes are. @param {any} env */
+/** How the rooms judge steps (stepLaw.js): `log` counts them, `on` puts a body back too, else `off`; read as the
+ *  modes are. @param {any} env */
 export function movesModeNow(env) {
   ownModesNow(env);
-  return relayCfgValue(cfgHeld.cfg, env, 'moves') === 'log' ? 'log' : 'off';
+  const v = relayCfgValue(cfgHeld.cfg, env, 'moves');
+  return v === 'log' || v === 'on' ? v : 'off';
 }
 /** How long after a room asked a character's pace its checkpoints still send the judge the new save. */
 const PACE_WANTED_MS = 120_000;
@@ -285,8 +287,8 @@ const firmOk = (v) => typeof v === 'string' && v.length > 0 && v.length <= 4096;
 /** Whether `m` is a room's tell of steps: its room, three counts, the metres over and the top speed. @param {any} m */
 const stepsFrameOk = (m) =>
   seatRoomOk(m.room) &&
-  [m.f, m.j, m.d, m.o, m.v, m.lf ?? 0, m.lr ?? 0].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1_000_000_000) &&
-  m.f + m.j + m.d > 0;
+  [m.f, m.j, m.d, m.b ?? 0, m.o, m.v, m.lf ?? 0, m.lr ?? 0].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1_000_000_000) &&
+  m.f + m.j + m.d + (m.b ?? 0) > 0;
 
 /** The game server's public half (GS_GRANT_PUBLIC_KEY, base64url raw), imported once a value. */
 let evKeyHeld = { raw: '', key: /** @type {CryptoKey|null} */ (null) };
@@ -2251,7 +2253,7 @@ export class Character {
   async _paced() {
     await this._ready();
     const h = this.held;
-    if (!h?.owned || h.dead || typeof h.save !== 'string' || movesModeNow(this.env) !== 'log') return { ok: false };
+    if (!h?.owned || h.dead || typeof h.save !== 'string' || movesModeNow(this.env) === 'off') return { ok: false };
     this.pace.wanted = Date.now();
     this._firmAsk(h);
     this._paceAsk(h);
@@ -2318,7 +2320,7 @@ export class Character {
       const q = Number.isSafeInteger(m.q) ? m.q : null;
       const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'sheeted', q, ok: false, why });
       if (!h?.owned || !saidHello(ws)) return no('hello');
-      if (movesModeNow(this.env) !== 'log') return no('off');
+      if (movesModeNow(this.env) === 'off') return no('off');
       if (!sheetFrameOk(m)) return no('shape');
       if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
       if (!this.gains.take()) return no('busy');
@@ -2345,15 +2347,18 @@ export class Character {
   /**
    * What a room counted of this character's steps (stepWatch.js): the steps too fast (`f`), the jumps nobody declared
    * (`j`) and the jumps its page declared (`d`), kept as flags and said in the log with the metres over and the top
-   * speed. Nothing is taken or pulled back. @param {{ room: string, f: number, j: number, d: number, o: number, v: number, lf?: number, lr?: number }} m
+   * speed, and the times a room put the body back (`b`). @param {{ room: string, f: number, j: number, d: number, b?: number, o: number, v: number, lf?: number, lr?: number }} m
    */
   _steps(m) {
     return this._serial(async () => {
       await this._ready();
       const h = this.held;
-      if (!h?.owned || h.dead || movesModeNow(this.env) !== 'log') return { ok: false };
-      for (const [name, n] of /** @type {[string, number][]} */ ([['log-step-fast', m.f], ['log-step-jump', m.j], ['log-step-told', m.d]])) h.flags = flagsAdded(h.flags, name, n);
-      console.log(`moves: ${h.id} log in ${m.room}: fast ${m.f}, jumps ${m.j}, told ${m.d}, ${m.o} m over, top ${m.v} m/s, held to ${m.lf ?? '?'} on foot and ${m.lr ?? '?'} riding`);
+      const mode = movesModeNow(this.env);
+      if (!h?.owned || h.dead || mode === 'off') return { ok: false };
+      // where the rooms only watch, each count is named so: `log-step-fast`; where they put a body back, `step-fast`
+      const pre = mode === 'log' ? 'log-step-' : 'step-';
+      for (const [name, n] of /** @type {[string, number][]} */ ([['fast', m.f], ['jump', m.j], ['told', m.d], ['back', m.b ?? 0]])) h.flags = flagsAdded(h.flags, `${pre}${name}`, n);
+      console.log(`moves: ${h.id} ${mode} in ${m.room}: fast ${m.f}, jumps ${m.j}, told ${m.d}, put back ${m.b ?? 0}, ${m.o} m over, top ${m.v} m/s, held to ${m.lf ?? '?'} on foot and ${m.lr ?? '?'} riding`);
       h.dirty = true;
       h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       await this._keepLight();

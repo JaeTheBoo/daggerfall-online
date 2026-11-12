@@ -3645,7 +3645,7 @@ export class Room {
     if (posed && isEgRoom(a.key) && typeof a.sub === 'string' && a.sub) this._egPoseIn(ws, a, m.p, now);   // EG-H1: a breach member's pose at its shared time - its trail and THE FAIR TRAIL
     if (posed && a.vid && a.ly && isGateRoom(a.key)) this._hubUpOwe(a.vid, 'p', m.p);   // SCALE5d part two: a court copy's pose is the court's too - where its body stands, and its trail
     if (posed) tellCell(this, ws, a, m.p, now);   // the cell a realm character stands in on the road, told to its home
-    if (posed) watchStep(this, ws, a, m.p, now);   // how fast it moved since its last pose, counted where the setting says
+    if (posed && !watchStep(this, ws, a, m.p, now)) return;   // how fast it moved since its last pose, counted where the setting says; a body put back is heard again once it stands there
     if (posed && isCellRoom(a.key) && this._refereesPoses() !== this._rfSaid) this._rfSay();   // SCALE5b: a referee begun or ended here - the halos told
     // AUDIT-SEATS T2 (Seats-Arc 6.6: "no body drawn to fighters, no collider, excluded from every banner count, a free
     // camera over the town"): A SPECTATOR IS NO BODY - in a battle room a socket that is no fighter (a spectator's pass,

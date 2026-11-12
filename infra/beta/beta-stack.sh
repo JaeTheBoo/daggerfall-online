@@ -35,10 +35,10 @@ OWN_MODE=${OWN_MODE:-page}
 # and takes nothing, on holds them, off answers none. Left unset, the relay's file keeps what it holds.
 CLAIMS=${CLAIMS:-}
 case "$CLAIMS" in '' | log | on | off) ;; *) echo "CLAIMS is log, on or off, not $CLAIMS"; exit 1 ;; esac
-# Whether the rooms count a step past its speed and a jump (src/net/realm/stepLaw.js): log counts and pulls nothing
-# back, off counts none. Left unset, the relay's file keeps what it holds.
+# How the rooms judge a step past its speed and a jump (src/net/realm/stepLaw.js): log counts and pulls nothing
+# back, on puts a body back too, off judges none. Left unset, the relay's file keeps what it holds.
 MOVES=${MOVES:-}
-case "$MOVES" in '' | log | off) ;; *) echo "MOVES is log or off, not $MOVES"; exit 1 ;; esac
+case "$MOVES" in '' | log | on | off) ;; *) echo "MOVES is log, on or off, not $MOVES"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then

@@ -7,7 +7,7 @@ import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { PACE_KIND, STEP_MPS, STEP_HEADROOM, STEP_PACE_MS, STEP_GRACE_MS, stepCeilings } from '../../src/net/realm/stepLaw.js';
+import { PACE_KIND, STEP_MPS, STEP_HEADROOM, STEP_PACE_MS, STEP_GRACE_MS, STEP_PIN_M, STEP_REPIN_MS, STEP_TOLD_MOST, stepCeilings } from '../../src/net/realm/stepLaw.js';
 import { FIRM_NODES, START_KEYS } from '../../src/net/firmament/firmamentTree.js';
 import { packTree, unpackTree, treeStats } from '../../src/net/firmament/firmamentLaw.js';
 import { worldRoom, PIXEL_UNITS } from '../../src/net/wire.js';
@@ -71,7 +71,7 @@ test('step watch: off unless the setting says log, and only a realm character\'s
     return _stepsWaiting(ws);
   };
   assert.equal(far({ env: H.env }, {}), null, 'the setting unset');
-  H.env.MOVES = 'on';
+  H.env.MOVES = 'yes';
   assert.equal(far({ env: H.env }, {}), null, 'a value the watch does not know');
   H.env.MOVES = 'log';
   assert.equal(far({ env: H.env }, {}, { ...a, key: 'chat:general' }), null, 'no place');
@@ -206,6 +206,51 @@ test('step watch: a buff the page tells reaches the pace at once, and the steps 
   delete H.env.MOVES;
   await H.send({ t: 'sheet', q: 4, n: 0, worn: [], fx: [] });
   assert.deepEqual(H.ws.last('sheeted'), { t: 'sheeted', q: 4, ok: false, why: 'off' });
+});
+
+test('step watch: where the rule is held, a body its stats do not explain is put back, and heard again once it stands there', async () => {
+  const H = await standHome('log');
+  H.env.MOVES = 'on';
+  /** @type {any[]} */
+  const sent = [];
+  const room = { env: H.env, _send: (/** @type {any} */ _ws, /** @type {string} */ text) => sent.push(JSON.parse(text)) };
+  const a = { key: 'town:5:7', ci: H.a.character };
+  const ws = {};
+  const hear = (/** @type {any} */ p, /** @type {number} */ at) => watchStep(room, ws, a, p, at);
+  // an honest walk is heard, and nothing is said to it
+  assert.deepEqual([hear(pose(0), 1000), hear(pose(10), 2000), sent.length], [true, true, 0]);
+  // ten times a run: heard through its hold, since a buff may yet explain it
+  assert.deepEqual([hear(pose(170), 3000), hear(pose(330), 4000), sent.length], [true, true, 0]);
+  // the hold ends with nothing to explain it: the body is put back where it last stood within its pace, and this
+  // pose is not heard
+  assert.equal(hear(pose(490), 3000 + STEP_GRACE_MS), false);
+  assert.deepEqual(sent, [{ t: 'back', p: { x: 10, y: 0, z: 0 } }]);
+  await settle();
+  assert.deepEqual(H.home.held.flags, { 'step-jump': 1, 'step-back': 1 }, 'counted under the names of a rule that is held');
+  // a page that does not go back is not heard, and is told again, at most once a while
+  assert.deepEqual([hear(pose(650), 3100 + STEP_GRACE_MS), hear(pose(650), 3200 + STEP_GRACE_MS), sent.length], [false, false, 1]);
+  assert.deepEqual([hear(pose(650, { jp: 9 }), 3000 + STEP_GRACE_MS + STEP_REPIN_MS), sent.length], [false, 2], 'nor one that declares a jump where it stands');
+  // it goes back (within a few metres), and is heard from there on
+  assert.deepEqual([hear(pose(10 + STEP_PIN_M - 1, { jp: 10 }), 9000), hear(pose(20), 10_000), sent.length], [true, true, 2]);
+  assert.deepEqual([_stepsWaiting(ws).pin, _stepsWaiting(ws).held.length], [null, 0]);
+
+  // a page may declare so many jumps a minute: the one past them is judged as any step, held, and put back
+  const far = {};
+  const leap = (/** @type {number} */ n) => watchStep(room, far, a, pose(n * 5000, { jp: n + 1 }), 20_000 + n * 1000);
+  for (let n = 0; n <= STEP_TOLD_MOST; n++) assert.equal(leap(n), true, `declared jump ${n}`);
+  assert.deepEqual([_stepsWaiting(far).tolds.length, _stepsWaiting(far).held.length], [STEP_TOLD_MOST, 0], 'the first pose declares nothing, the twelve after it do');
+  assert.equal(leap(STEP_TOLD_MOST + 1), true);
+  assert.equal(_stepsWaiting(far).held.length, 1, 'one more than it may: held');
+  sent.length = 0;
+  assert.equal(watchStep(room, far, a, pose((STEP_TOLD_MOST + 1) * 5000), 20_000 + (STEP_TOLD_MOST + 1) * 1000 + STEP_GRACE_MS), false);
+  assert.deepEqual(sent, [{ t: 'back', p: { x: STEP_TOLD_MOST * 5000, y: 0, z: 0 } }]);
+
+  // where the rooms only watch, the same body is counted and never put back
+  H.env.MOVES = 'log';
+  const seen = {};
+  sent.length = 0;
+  for (const [x, at] of [[0, 1000], [10, 2000], [170, 3000], [330, 4000], [490, 3000 + STEP_GRACE_MS]]) assert.equal(watchStep(room, seen, a, pose(x), at), true);
+  assert.deepEqual([sent.length, _stepsWaiting(seen).pin, _stepsWaiting(seen).b], [0, null, 0]);
 });
 
 test('step watch: the home keeps a tell only where the setting says log, and holds it to its shape', async () => {

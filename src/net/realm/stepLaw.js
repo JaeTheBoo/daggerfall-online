@@ -76,6 +76,19 @@ export const stepSaidOf = (jp, tv) => ({
  *  of the character's pace while it holds one: a buff or a piece put on reaches the pace in that time. */
 export const STEP_GRACE_MS = 4_000;
 export const STEP_REASK_MS = 2_000;
+/** The most jumps a page may declare in STEP_TOLD_MS: one past it is judged as any other step. */
+export const STEP_TOLD_MOST = 12;
+export const STEP_TOLD_MS = 60_000;
+/** How near the place it was put back to a pinned body's pose must stand to be taken, in metres, and the fewest
+ *  milliseconds between two words that put it back. */
+export const STEP_PIN_M = 6;
+export const STEP_REPIN_MS = 1_000;
+
+/**
+ * How far the pose `p` stands from the place `at`, in metres across the ground. `native` says the room's x and z are
+ * the map's units. @param {{ x: number, z: number }} p @param {{ x: number, z: number }} at @param {boolean} native
+ */
+export const stepApart = (p, at, native) => Math.hypot(p.x - at.x, p.z - at.z) / (native ? STEP_UNITS_PER_M : 1);
 
 /**
  * A step measured against the ceilings `top`: its cost in metres (`len`), the allowance it may spend (`have`) and
@@ -94,14 +107,14 @@ export function stepOver(step, top) {
 }
 
 /**
- * One pose judged against the state the last one left, under the ceilings `top` (stepCeilings). `native` says the
- * room's x and z are the map's units. Answers the state after and a verdict `v`: `first` (no state, or a gap past
- * STEP_GAP_MS), `told` (a jump the page declared), `carried` (aboard a boat or on a moving piece), `ok`, or `fast`
- * and `jump` with the metres over, the step's speed and the step, to judge again under other ceilings.
- * @param {StepState | null} last @param {any} p the pose @param {number} at @param {boolean} native @param {{ foot: number, ride: number, wing: number, up?: number }} [top]
+ * One pose judged against the state the last one left, under the ceilings `top` (stepCeilings); `native`: the room's
+ * x and z are the map's units. Answers the state after and a verdict `v`: `first` (no state, or a gap past
+ * STEP_GAP_MS), `told` (a jump the page declared, unless `heed` is false), `carried` (aboard a boat or on a moving
+ * piece), `ok`, or `fast` and `jump` with the metres over, the step's speed and the step, to judge again later.
+ * @param {StepState | null} last @param {any} p the pose @param {number} at @param {boolean} native @param {{ foot: number, ride: number, wing: number, up?: number }} [top] @param {boolean} [heed]
  * @returns {{ state: StepState, v: string, over?: number, mps?: number, step?: Step }}
  */
-export function stepJudged(last, p, at, native, top = STEP_MPS) {
+export function stepJudged(last, p, at, native, top = STEP_MPS, heed = true) {
   const said = Number.isInteger(p.jp);
   const pace = Number.isInteger(p.tv) ? Math.min(STEP_PACE_MAX, Math.max(1, p.tv)) : 1;
   const dt = last ? at - last.at : 0;
@@ -116,7 +129,7 @@ export function stepJudged(last, p, at, native, top = STEP_MPS) {
     jp: said ? p.jp : (last?.jp ?? 0),
   };
   if (!last || dt < 0 || dt > STEP_GAP_MS) return { state, v: 'first' };
-  if (said && p.jp !== last.jp) return { state, v: 'told' };
+  if (heed && said && p.jp !== last.jp) return { state, v: 'told' };
   if (p.ab || p.pl) return { state, v: 'carried' };
   const k = native ? STEP_UNITS_PER_M : 1;
   /** @type {Step} */

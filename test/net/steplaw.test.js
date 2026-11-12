@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stepJudged, stepOver, stepSaidOf, stepCeilings, paceOk, STEP_MPS, STEP_HEADROOM, STEP_SLACK_M, STEP_GAP_MS, STEP_SAY_MS, STEP_PLACED_MAX } from '../../src/net/realm/stepLaw.js';
 import { validPose } from '../../src/net/wire.js';
-import { PlayerMotor } from '../../src/player/motor.js';
+import { PlayerMotor, liveBody } from '../../src/player/motor.js';
 import { readFileSync } from 'node:fs';
-import { stepWords, bodyPlaced, _resetStepSay } from '../../src/net/stepSay.js';
+import { stepWords, bodyPlaced, poseTrailed, stepBack, _resetStepSay } from '../../src/net/stepSay.js';
 import { setTimeScale, resetTimeScale } from '../../src/systems/timeScale.js';
 
 const stood = (more = {}) => ({ x: 0, y: 0, z: 0, at: 0, have: 0, jp: 4, ...more });
@@ -128,6 +128,33 @@ test('step say: a placement is said for a while after the game made it, and a jo
   _resetStepSay();
 });
 
+test('step back: the body is put back where it stood when it said the pose a room names, through a shift of the world\'s origin', () => {
+  _resetStepSay();
+  const body = new PlayerMotor({});
+  body.spawn(100, 5, 100);
+  body.update(0, {}, 0);
+  assert.equal(liveBody(), body, 'the body that stepped last is the live one');
+  // three poses said as it walks; the wire's frame is not the scene's
+  for (const n of [0, 1, 2]) {
+    body.pos[0] = 100 + n * 10;
+    poseTrailed({ x: 5000 + n * 400, y: 5, z: 7000 });
+  }
+  // the world's origin shifts under it: the ground it stood on is the same ground
+  body.offsetOrigin([-1000, 0, 250]);
+  assert.deepEqual([...body.pos], [-880, 5, 350]);
+  const before = stepWords().jp ?? 0;
+  assert.equal(stepBack({ x: 5410, y: 5, z: 7000 }), true, 'the pose nearest the one named');
+  assert.deepEqual([...body.pos], [110 - 1000, 5, 100 + 250]);
+  assert.equal(stepWords().jp, before + 1, 'placed as the game places it: its next pose says the jump');
+  assert.equal(stepBack({ x: 5410, y: 5, z: 7000 }), false, 'the trail starts afresh from where it was put');
+  // a word that names no place, and a body that is live no more, move nothing
+  poseTrailed({ x: 1, y: 1, z: 1 });
+  assert.equal(stepBack({ x: 1, y: NaN, z: 1 }), false);
+  new PlayerMotor({}).update(0, {}, 0);
+  assert.equal(stepBack({ x: 1, y: 1, z: 1 }), false);
+  _resetStepSay();
+});
+
 test('step say: the session lays the words on every pose it sends, and a server\'s motor says nothing', () => {
   const read = (/** @type {string} */ p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
   assert.match(read('src/net/online.js'), /\.\.\.\(ab \? \{ ab \} : \{\}\), \.\.\.stepWords\(\), ts: this\._stampTs\(\) \};/);
@@ -135,4 +162,7 @@ test('step say: the session lays the words on every pose it sends, and a server\
   // the motor only calls what a page set: the relay and the game server import no stepSay
   assert.doesNotMatch(read('src/player/motor.js'), /stepSay\.js'/);
   assert.match(read('src/player/motor.js'), /_placed\?\.\(\);/);
+  // and the session keeps where the body stood beside each pose, and obeys its own room's word that puts it back
+  assert.match(read('src/net/online.js'), /_poseOut\(pose\) \{\n\s*poseTrailed\(pose\);/);
+  assert.match(read('src/net/online.js'), /\} else if \(m\.t === 'back'\) \{\n[^\n]*\n\s*if \(primary\) stepBack\(m\.p\);/);
 });

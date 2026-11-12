@@ -973,16 +973,32 @@ says. A server's motor has no session and says nothing.
 whose `jp` moved is `told`: a jump the page declared. A pose aboard a boat or on a moving piece is `carried`, and not
 judged. A gap past `STEP_GAP_MS` starts afresh.
 
-**What is done with them.** Nothing is refused or pulled back. The room counts `told`, and `fast` and `jump` once
-their hold has ended, and tells the character's home at most once each `STEP_TELL_MS`. The home keeps them as the flags `log-step-fast`, `log-step-jump`
-and `log-step-told`.
+**What is counted.** The room counts `told`, and `fast` and `jump` once their hold has ended, and tells the
+character's home at most once each `STEP_TELL_MS`. The home keeps them as flags: `log-step-fast`, `log-step-jump`
+and `log-step-told` where the rooms only watch, and `step-fast`, `step-jump`, `step-told` and `step-back` where
+the rule is held.
 
-**The setting.** The relay setting `moves` (`MOVES` beneath it) is `log` or unset. Unset, no pose is judged. On the
-beta the stack writes it as it writes `CLAIMS`.
+**Putting a body back.** Where the setting is `on`, a step still over when its hold ends is one the character's
+stats do not explain. The room pins the body at the last place it stood with no step held against it and says
+`{ t: 'back', p }` to its socket. A pose of a pinned body is not kept by the watch and reaches nobody until one
+stands within `STEP_PIN_M` of that place. The word is said again at most each `STEP_REPIN_MS`. A declared jump
+does not free a pinned body.
+
+**The page obeys.** The session keeps where the live body stood beside each pose it said (`poseTrailed`,
+`src/net/stepSay.js`), less the shifts of the floating origin (`PlayerMotor.origin`). At its own room's `back` it
+places the body where it stood when it said the pose nearest the one named (`stepBack`), as the game places it.
+The live body is the motor that stepped last (`liveBody`), so each mode's motor is served and no host is edited.
+
+**Declared jumps.** A page may declare `STEP_TOLD_MOST` jumps in `STEP_TOLD_MS`. One past that is judged as any
+other step. The jumps are not yet checked against what the server knows of them, so a page that lies about one is
+held only by that count.
+
+**The setting.** The relay setting `moves` (`MOVES` beneath it) is `log`, `on` or unset. Unset, no pose is judged.
+`log` counts and puts nobody back. On the beta the stack writes it as it writes `CLAIMS`.
 
 | Line | When |
 | --- | --- |
-| `moves: <id> log in <room>: fast N, jumps N, told N, M m over, top V m/s` | A room's tell that the home kept. |
+| `moves: <id> <mode> in <room>: fast N, jumps N, told N, put back N, M m over, top V m/s, held to F on foot and R riding` | A room's tell that the home kept. |
 
 ## The modes
 

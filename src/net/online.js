@@ -2,7 +2,7 @@
 import { validStaffEventIn, validStaffEventOut, relaySupportsStaffEvents } from './staffEvent/staffEventLaw.js';   // STAFF-EVENT
 import { yardLinkWelcomed, yardLinkClosed, hearYardFrame } from './yardPush.js';   // YARD-CELL YC2: the hub link's end of the yard push
 import { relaySupportsFoeInventory } from './wire.js';
-import { stepWords } from './stepSay.js';
+import { stepWords, poseTrailed, stepBack } from './stepSay.js';
 import { loneStep, loneWake, loneAhead, loneSupported, aloneOf, LONE_HOLD, LONE_SAY } from './loneSleep.js';   // LONE-SLEEP: a lone session's pose at LONE_POSE_MS
 // ONLINE1 (2026-09-12, Mac: "the basic bones of multiplayer. The goal is
 // being able to see others in the world while allowing you to bring
@@ -2827,6 +2827,7 @@ export class OnlineSession {
 
   /** A pose frame's body, one home (sendPose, _poseCurrent): my pose with what it rides on, and its send time. */
   _poseOut(pose) {
+    poseTrailed(pose);   // where the body stands as it says this pose, for a room's word that puts it back (stepSay.js)
     const pl = this.poseRide?.() ?? null;   // EG-H1: RIDDEN POSES - my ride on a breach's moving piece, when I stand on one
     const ab = this.poseAboard?.() ?? null;   // DECK-POSE: and my place on a boat's deck, when I stand aboard one
     const dn = this.poseDown?.() ?? null;   // AUDIT WORLD-EVENTS L1-4: my body lying down where it fell (a made level keeps me for a raise) - its place, still, dying
@@ -4405,6 +4406,9 @@ export class OnlineSession {
       if (!primary || !isSocialRoom(room)) return;   // STAFF-PANEL5-FOLLOW: the hub alone says it
       const f = validFollowOut(m);
       if (f) this._deliver('staff follow', () => this.onFollow?.(f));
+    } else if (m.t === 'back') {
+      // my own room's word that my stats do not explain how fast I moved: the body goes back where it stood (stepSay.js)
+      if (primary) stepBack(m.p);
     } else if (m.t === 'rf') {
       // SCALE5b: a cell's word that it judges the poses that reach it now (or no longer) - its socket's, for my halo there
       const ws = primary ? this._ws : this._halo.get(room)?.ws;
