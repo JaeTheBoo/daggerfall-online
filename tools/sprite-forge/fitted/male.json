@@ -3301,6 +3301,11 @@
   ]
  },
  "walk": {
+  "29ec813c08fc": [
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "day_gown_drape"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3339,13 +3344,11 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -3392,7 +3395,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -3692,7 +3694,13 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "day_gown_drape"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3801,9 +3809,19 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "day_gown_drape"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "day_gown_drape"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -4014,5 +4032,11 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "day_gown_drape"
+  ]
+ }
 }
