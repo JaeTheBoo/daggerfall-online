@@ -697,7 +697,7 @@ function viewOf(s) {
     v.detail = 'GitHub did not answer. This version plays as it is, and the next launch asks again.';
   } else if (u.status === 'skipped') {
     v.status = 'Update checks are off';
-    v.detail = 'Turn them on under Updates to hear of new versions.';
+    v.detail = 'Turn them on in Settings, under Updates, to hear of new versions.';
   } else if (justUpdated(s)) {
     v.status = `Updated to v${s.current}`;
     v.detail = 'What changed is in the patch notes.';

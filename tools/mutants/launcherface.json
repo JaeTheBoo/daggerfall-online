@@ -20,8 +20,8 @@
   {
     "name": "LAUNCHER-FACE-3-the-shell-sizes-the-window-by-hand-again",
     "file": "app/main.cjs",
-    "old": "    width: size.width,\n",
-    "new": "    width: 1120,\n",
+    "old": "    ...launcherBounds(require('electron').screen),\n",
+    "new": "    width: 1120,\n    height: 680,\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
@@ -65,7 +65,7 @@
   {
     "name": "LAUNCHER-FACE-8-the-headline-takes-the-last-heading",
     "file": "app/launcher/launcher.js",
-    "old": "if (heading) { if (!title) title = heading[1]",
+    "old": "if (heading) { title ??= heading[1]",
     "new": "if (heading) { title = heading[1]",
     "tests": [
       "test/tooling/launcher_face.test.js"
@@ -101,7 +101,7 @@
   {
     "name": "LAUNCHER-FACE-12-the-page-is-reachable-behind-a-window",
     "file": "app/launcher/launcher.js",
-    "old": "    $('front').toggleAttribute('inert', !!over);\n",
+    "old": "    for (const region of document.querySelectorAll('[data-behind]')) region.toggleAttribute('inert', !!over);\n",
     "new": "",
     "tests": [
       "test/tooling/launcher_face.test.js"
@@ -128,8 +128,8 @@
   {
     "name": "LAUNCHER-FACE-15-escape-closes-nothing",
     "file": "app/launcher/launcher.js",
-    "old": "if (e.key === 'Escape' && back()) e.preventDefault();",
-    "new": "if (e.key === 'Esc' && back()) e.preventDefault();",
+    "old": "if (e.key === 'Escape' && !e.isComposing && back()) e.preventDefault();",
+    "new": "if (e.key === 'Esc' && !e.isComposing && back()) e.preventDefault();",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "LAUNCHER-FACE-16-escape-skips-the-question",
     "file": "app/launcher/launcher.js",
-    "old": "    else if (screen) show(screen === 'private' ? 'choose' : null);\n",
-    "new": "    else if (screen) show(null);\n",
+    "old": "  const stepBack = () => show(screen === 'private' && !privateOn ? 'choose' : null);",
+    "new": "  const stepBack = () => show(null);",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "LAUNCHER-FACE-17-a-window-stays-over-the-first-run-card",
     "file": "app/launcher/launcher.js",
-    "old": "    if (v.panel !== 'news') screen = null;\n",
-    "new": "",
+    "old": "    if (v.panel !== 'news' || v.launching) screen = null;\n",
+    "new": "    if (v.launching) screen = null;\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "LAUNCHER-FACE-18-the-drawer-stays-over-the-first-run-card",
     "file": "app/launcher/launcher.js",
-    "old": "    if (v.panel === 'setup' && drawer) settings(false);\n",
-    "new": "",
+    "old": "    if (drawer && ((v.panel === 'setup' && lastPanel !== 'setup') || v.launching)) settings(false);\n",
+    "new": "    if (drawer && v.launching) settings(false);\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
@@ -200,8 +200,8 @@
   {
     "name": "LAUNCHER-FACE-23-minutes-said-in-seconds",
     "file": "app/launcher/launcher.js",
-    "old": "${left < 60 ? `${Math.max(1, Math.ceil(left))} s left`",
-    "new": "${left < 600 ? `${Math.max(1, Math.ceil(left))} s left`",
+    "old": "${secs < 60 ? `${secs} s left`",
+    "new": "${secs < 600 ? `${secs} s left`",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
@@ -299,8 +299,8 @@
   {
     "name": "LAUNCHER-FACE-34-the-focus-lands-on-a-held-button",
     "file": "app/launcher/launcher.js",
-    "old": "    const into = next ? [...$(next).querySelectorAll('button')].find((b) => !b.hidden && !b.disabled) : $('play');\n",
-    "new": "    const into = next ? $(next).querySelector('button') : $('play');\n",
+    "old": "  const firstAnswer = (root) => [...root.querySelectorAll('button, input')].find((b) => !b.disabled && b.checkVisibility());",
+    "new": "  const firstAnswer = (root) => root.querySelector('button');",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
@@ -436,6 +436,150 @@
     "file": "src/ui/plus/plusCursor.js",
     "old": "import {\n  GAUNTLET_POINT_1X as N1,\n  GAUNTLET_POINT_2X as N2,\n  GAUNTLET_PRESS_1X as P1,\n  GAUNTLET_PRESS_2X as P2,\n} from './gauntletArt.js';\n",
     "new": "import { GAUNTLET_POINT_1X as N1, GAUNTLET_POINT_2X as N2, GAUNTLET_PRESS_2X as P2 } from './gauntletArt.js';\nconst P1 = N1;\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-50-the-window-opens-on-another-display",
+    "file": "app/lib/launcherWindow.cjs",
+    "old": "    return Number.isFinite(x) && Number.isFinite(y) ? { x, y, ...size } : size;\n",
+    "new": "    return size;\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-51-no-screen-no-window",
+    "file": "app/lib/launcherWindow.cjs",
+    "old": "  } catch {\n    return { ...LAUNCHER_SIZE };\n  }\n",
+    "new": "  } finally {\n    // no fallback\n  }\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-52-a-failed-read-kept-for-the-session",
+    "file": "app/main.cjs",
+    "old": "      launcherPointer = null;\n",
+    "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-53-every-failed-read-shouted",
+    "file": "app/main.cjs",
+    "old": "      if (!launcherPointerWarned) { launcherPointerWarned = true; console.warn(",
+    "new": "      if (true) { launcherPointerWarned = true; console.warn(",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-54-settings-on-the-card-shut-at-every-view",
+    "file": "app/launcher/launcher.js",
+    "old": "(v.panel === 'setup' && lastPanel !== 'setup')",
+    "new": "(v.panel === 'setup')",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-55-the-question-over-the-game-starting",
+    "file": "app/launcher/launcher.js",
+    "old": "    if (v.panel !== 'news' || v.launching) screen = null;\n",
+    "new": "    if (v.panel !== 'news') screen = null;\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-56-a-lost-focus-left-lost",
+    "file": "app/launcher/launcher.js",
+    "old": "    if ((screen || drawer) && lost(document.activeElement)) firstAnswer(drawer ? $('settings') : $(screen))?.focus({ preventScroll: true });\n",
+    "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-57-the-status-line-silenced-under-a-window",
+    "file": "app/launcher/index.html",
+    "old": "      <div class=\"state\">\n        <p id=\"status\" aria-live=\"polite\"></p>",
+    "new": "      <div class=\"state\" data-behind>\n        <p id=\"status\" aria-live=\"polite\"></p>",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-58-no-play-in-the-private-window",
+    "file": "app/launcher/launcher.js",
+    "old": "      $('private-play').hidden = !pv.on;\n",
+    "new": "      $('private-play').hidden = true;\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-59-no-mark-that-a-server-is-on",
+    "file": "app/launcher/launcher.js",
+    "old": "    $('private-chip').hidden = !privateOn;\n",
+    "new": "    $('private-chip').hidden = true;\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-60-enter-in-the-address-does-nothing",
+    "file": "app/launcher/launcher.js",
+    "old": "    document.querySelector('[data-act=\"private-join\"]').click();\n",
+    "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-61-a-composed-key-taken-for-escape",
+    "file": "app/launcher/launcher.js",
+    "old": "e.key === 'Escape' && !e.isComposing && back()",
+    "new": "e.key === 'Escape' && back()",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-62-back-lands-on-the-first-answer",
+    "file": "app/launcher/launcher.js",
+    "old": "from === 'private' && !$('private-open').disabled ? $('private-open') : firstAnswer($(next))",
+    "new": "firstAnswer($(next))",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-63-headline-from-a-code-block",
+    "file": "app/launcher/launcher.js",
+    "old": "      if (/^(```|~~~)/.test(line)) { fenced = !fenced; continue; }\n",
+    "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-64-untitled-notes-titled-patch-notes",
+    "file": "app/launcher/launcher.js",
+    "old": "heading[1].replace(/^Patch Notes:?\\s*/i, '')",
+    "new": "heading[1].replace(/^Patch Notes:\\s*/i, '')",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-65-the-last-byte-said-as-one-second",
+    "file": "app/launcher/launcher.js",
+    "old": "    if (p.transferred >= p.total) return '';\n",
+    "new": "",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]

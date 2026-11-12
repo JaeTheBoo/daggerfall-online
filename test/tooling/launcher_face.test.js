@@ -9,7 +9,7 @@ import { bootLauncher } from '../launcherDom.mjs';
 
 const require = createRequire(import.meta.url);
 const L = require('../../app/lib/launcherState.cjs');
-const { launcherSize, LAUNCHER_SIZE, LAUNCHER_MIN, FRAME } = require('../../app/lib/launcherWindow.cjs');
+const { launcherSize, launcherBounds, LAUNCHER_SIZE, LAUNCHER_MIN, FRAME } = require('../../app/lib/launcherWindow.cjs');
 const { POINTER_FILES, pointerFiles } = require('../../app/lib/launcherPointer.cjs');
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const run = (s, ...events) => events.reduce((st, e) => L.reduce(st, e), s);
@@ -20,6 +20,15 @@ const NOTES = [
   { version: '0.1.4700', update: '0.0.211', date: '2026-11-09T12:00:00Z', text: '# Patch Notes: House trader stock\n\n- Each trader shows its stock.' },
 ];
 const view = (s) => L.viewOf(s);
+/** Whether the page under a window is out of reach: every [data-behind] region inert, or none - and the status line,
+ *  which must keep speaking, in none of them. */
+const behind = (p) => {
+  const regions = p.doc.querySelectorAll('[data-behind]').map((r) => r.hasAttribute('inert'));
+  assert.equal(regions.length, 5, 'the header, the middle, the dock\'s actions, its private-server mark and PLAY');
+  assert.ok(regions.every((x) => x === regions[0]), 'all of them or none');
+  assert.equal(p.$('status').closest('[inert]'), null, 'the status line is never inert');
+  return regions[0];
+};
 const ready = (over) => run(fresh(over), { type: 'check-none' }, { type: 'news', items: NOTES });
 
 // ---- the window ----------------------------------------------------------------------------------------------------
@@ -33,8 +42,20 @@ test('LAUNCHER-FACE: the window takes its full size where the screen has room, t
   for (const bad of [null, undefined, {}, { width: 'x', height: -4 }]) assert.deepEqual(launcherSize(bad), LAUNCHER_SIZE, `${JSON.stringify(bad)}: no answer is the full size`);
   const main = rd('app/main.cjs');
   const win = main.slice(main.indexOf('function openLauncherWindow()'), main.indexOf('function renderLauncher()'));
-  assert.match(win, /const size = launcherSize\(screen\.getDisplayNearestPoint\(screen\.getCursorScreenPoint\(\)\)\.workAreaSize\);/, 'the display the player is looking at');
-  assert.match(win, /width: size\.width,\s*height: size\.height,\s*useContentSize: true,\s*resizable: false,/);
+  assert.match(win, /new BrowserWindow\(\{\s*\.\.\.launcherBounds\(require\('electron'\)\.screen\),\s*useContentSize: true,\s*resizable: false,/);
+});
+
+test('LAUNCHER-FACE: the window opens on the display the player is looking at, centred in its room - and opens anyway when the screen cannot say', () => {
+  const screenAt = (workArea) => ({ getCursorScreenPoint: () => ({ x: 3000, y: 200 }), getDisplayNearestPoint: () => ({ workArea }) });
+  // a second, larger display to the right of the primary: the window opens there, not on the primary
+  assert.deepEqual(launcherBounds(screenAt({ x: 1920, y: 0, width: 2560, height: 1400 })),
+    { x: 1920 + (2560 - 1120 - FRAME.width) / 2, y: (1400 - 680 - FRAME.height) / 2, width: 1120, height: 680 });
+  // a 1080p laptop at 150%: smaller, and its title bar on the screen
+  assert.deepEqual(launcherBounds(screenAt({ x: 0, y: 0, width: 1280, height: 672 })), { x: 72, y: 0, width: 1120, height: 672 - FRAME.height });
+  const broken = { getCursorScreenPoint: () => { throw new Error('not on this compositor'); }, getDisplayNearestPoint: () => null };
+  assert.deepEqual(launcherBounds(broken), LAUNCHER_SIZE, 'no answer: the full size, placed by the platform');
+  assert.deepEqual(launcherBounds(screenAt({})), LAUNCHER_SIZE, 'a work area with no numbers: the same');
+  assert.deepEqual(launcherBounds(null), LAUNCHER_SIZE);
 });
 
 // ---- the view ------------------------------------------------------------------------------------------------------
@@ -71,6 +92,16 @@ test('LAUNCHER-FACE: the headline is the newest release - its title, its first p
   assert.equal(r.$('hero-kind').textContent, 'Latest update');
   assert.equal(r.doc.querySelector('#news .feed .release').getAttribute('data-badge'), null, 'an unmarked release has no mark');
   assert.equal(q.doc.querySelector('#news .feed .release').getAttribute('data-badge'), 'new', 'a marked one carries its mark for the stylesheet');
+  // notes of other shapes: untitled, a point first, a code block first - never "Patch Notes" or a stray fence as words
+  const headline = (text) => {
+    const h = bootLauncher();
+    h.show(view(run(fresh(), { type: 'check-none' }, { type: 'news', items: [{ ...NOTES[0], text }, NOTES[1]] })));
+    return [h.$('hero-title').textContent, h.$('hero-text').textContent];
+  };
+  assert.deepEqual(headline('# Patch Notes\n\n## Market\n- Stacks.\n- Search.'), ['Stacks.', 'Search.'], 'untitled: the first point is the title');
+  assert.deepEqual(headline('- **Stacks** in the Goods tab.\n- Search by name.'), ['Stacks in the Goods tab.', 'Search by name.']);
+  assert.deepEqual(headline('```\ncode\n```\n# Patch Notes: Fences\n- After the block.'), ['Fences', 'After the block.']);
+  assert.deepEqual(headline(''), ['Update 0.0.212', ''], 'nothing said: the update\'s name');
   // no notes, or the first run's card: no headline
   const s = bootLauncher();
   s.show(view(fresh({ news: [] })));
@@ -83,30 +114,40 @@ test('LAUNCHER-FACE: the headline is the newest release - its title, its first p
 test('LAUNCHER-FACE: Settings opens over the page and makes it inert; Escape, the close button and the shade close it, and the focus comes home', () => {
   const p = bootLauncher();
   p.show(view(ready()));
-  const front = p.$('front');
   assert.equal(p.$('settings').hasAttribute('inert'), true, 'shut, the drawer is out of reach');
   p.$('settings-open').click();
-  assert.deepEqual([front.hasAttribute('inert'), p.$('settings').hasAttribute('inert')], [true, false]);
+  assert.deepEqual([behind(p), p.$('settings').hasAttribute('inert')], [true, false]);
   assert.equal(p.doc.body.getAttribute('data-over'), 'settings');
   assert.equal(p.$('settings-open').getAttribute('aria-expanded'), 'true');
   assert.equal(p.doc.activeElement.getAttribute('data-act'), 'choose-folder', 'the focus goes into the drawer');
   p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
-  assert.deepEqual([front.hasAttribute('inert'), p.$('settings').hasAttribute('inert'), p.doc.body.hasAttribute('data-over')], [false, true, false]);
+  assert.deepEqual([behind(p), p.$('settings').hasAttribute('inert'), p.doc.body.hasAttribute('data-over')], [false, true, false]);
   assert.equal(p.doc.activeElement.id, 'settings-open', 'and back to the button that opened it');
   p.$('settings-open').click();
   p.$('settings-close').click();
-  assert.equal(front.hasAttribute('inert'), false);
+  assert.equal(behind(p), false);
   p.$('settings-open').click();
   p.$('scrim').click();
-  assert.equal(front.hasAttribute('inert'), false);
+  assert.equal(behind(p), false);
   // a switch in the drawer still works, and a view while it is open leaves the player's focus there
   p.$('settings-open').click();
   p.$('update-check').focus();
   p.show(view(run(ready(), { type: 'check-on-launch', on: false })));
   assert.equal(p.doc.activeElement.id, 'update-check');
   // the first run's card is the player's to answer: a card that comes up closes the drawer
-  p.show(view(run(fresh({ arena2Dir: null }), { type: 'found', found: [] }, { type: 'detect-done' })));
-  assert.deepEqual([front.hasAttribute('inert'), p.$('settings').hasAttribute('inert')], [false, true]);
+  const card = (...events) => view(run(fresh({ arena2Dir: null }), { type: 'found', found: [] }, { type: 'detect-done' }, ...events));
+  p.show(card());
+  assert.deepEqual([behind(p), p.$('settings').hasAttribute('inert')], [false, true]);
+  // but Settings opened ON the card stays open as views come - the update check answering, a download's ticks
+  p.$('settings-open').click();
+  p.show(card({ type: 'check-none' }));
+  p.show(card({ type: 'check-none' }, { type: 'news', items: NOTES }));
+  assert.deepEqual([behind(p), p.$('settings').hasAttribute('inert')], [true, false], 'it closes only as the card comes up');
+  // and a game starting closes it
+  p.show(view(ready()));
+  p.$('settings-open').click();
+  p.show(view(run(ready(), { type: 'play' })));
+  assert.deepEqual([behind(p), p.$('settings').hasAttribute('inert')], [false, true]);
 });
 
 test('LAUNCHER-FACE: PLAY asks where to play in a window over the page; Escape steps back one window at a time', () => {
@@ -115,7 +156,7 @@ test('LAUNCHER-FACE: PLAY asks where to play in a window over the page; Escape s
   p.$('play').click();
   assert.equal(p.$('choose').hidden, false);
   assert.equal(p.$('news').hidden, false, 'the notes stay under the shade');
-  assert.equal(p.$('front').hasAttribute('inert'), true);
+  assert.equal(behind(p), true);
   assert.equal(p.doc.activeElement.id, 'play-main', 'Enter plays online or offline');
   assert.deepEqual(p.sent, [], 'the question sends nothing');
   p.$('private-open').click();
@@ -123,7 +164,7 @@ test('LAUNCHER-FACE: PLAY asks where to play in a window over the page; Escape s
   p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
   assert.deepEqual([p.$('choose').hidden, p.$('private').hidden], [false, true], 'back to the question');
   p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
-  assert.deepEqual([p.$('choose').hidden, p.$('front').hasAttribute('inert')], [true, false], 'and back to the page');
+  assert.deepEqual([p.$('choose').hidden, behind(p)], [true, false], 'and back to the page');
   assert.equal(p.doc.activeElement.id, 'play');
   // back from the Private server while Play is held (a download began): the focus skips the held answer
   p.$('play').click();
@@ -143,7 +184,61 @@ test('LAUNCHER-FACE: PLAY asks where to play in a window over the page; Escape s
   q.show(view(ready({ current: '0.1.4712' })));
   q.$('play').click();
   q.show(view(run(fresh({ arena2Dir: null }), { type: 'found', found: [] }, { type: 'detect-done' })));
-  assert.deepEqual([q.$('choose').hidden, q.$('front').hasAttribute('inert')], [true, false]);
+  assert.deepEqual([q.$('choose').hidden, behind(q)], [true, false]);
+  // the game starting closes the question too: no greyed answers over "Starting DFO Online"
+  const r = bootLauncher();
+  r.show(view(ready({ current: '0.1.4712' })));
+  r.$('play').click();
+  r.$('play-main').click();
+  r.show(view(run(ready({ current: '0.1.4712' }), { type: 'play' })));
+  assert.deepEqual([r.$('choose').hidden, behind(r)], [true, false]);
+  // Play held and freed while the question is open: the focus is on an answer that can be pressed, every time
+  const f = bootLauncher();
+  f.show(view(ready({ current: '0.1.4712' })));
+  f.$('play').click();
+  f.show(view(fresh({ current: '0.1.4712', news: NOTES })));
+  assert.equal(f.doc.activeElement.id, 'private-open', 'held: the other answer');
+  f.show(view(ready({ current: '0.1.4712' })));
+  assert.equal(f.$('choose').hidden, false);
+  assert.ok(['play-main', 'private-open'].includes(f.doc.activeElement.id), 'freed: still on an answer, never on the PLAY under the shade');
+});
+
+test('LAUNCHER-FACE: the Private server window has its own PLAY once a server is on, the dock says one is on, and Escape never offers "Online or offline" over it', () => {
+  const hosting = (over = {}) => run(ready({ current: '0.1.4712', ...over }), { type: 'private', priv: { status: 'hosting', port: 7777, players: 1, max: 10, addresses: ['192.168.1.20'] } });
+  const p = bootLauncher();
+  p.show(view(ready({ current: '0.1.4712' })));
+  p.$('play').click();
+  p.$('private-open').click();
+  assert.deepEqual([p.$('private-play').hidden, p.$('private-chip').hidden], [true, true], 'off: no PLAY of its own, no mark');
+  p.$('private-address').value = '10.0.0.5:7777';
+  p.$('private-address').dispatchEvent({ type: 'keydown', key: 'Enter', preventDefault() {} });
+  assert.deepEqual(p.sent, [['private-join', '10.0.0.5:7777']], 'Enter in the address joins');
+  p.show(view(hosting()));
+  assert.deepEqual([p.$('private-play').hidden, p.$('private-play').disabled, p.$('private-stop').hidden], [false, false, false]);
+  assert.equal(p.doc.activeElement.id, 'private-play', 'the focus, lost as Host went, is on the window\'s PLAY');
+  p.$('private-play').click();
+  assert.deepEqual(p.sent.at(-1), ['play'], 'it plays: there is no question while a server is on');
+  // Escape closes the window outright: "Online or offline" would load the game on the server
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.deepEqual([p.$('choose').hidden, p.$('private').hidden, behind(p)], [true, true, false]);
+  assert.equal(p.$('private-chip').hidden, false, 'the dock says a server is on');
+  p.$('private-chip').click();
+  assert.equal(p.$('private').hidden, false, 'and opens its window again');
+  assert.equal(p.doc.activeElement.id, 'private-play', 'on an answer that is there - never the hidden Host');
+  // the dialog's back button behaves as Escape does
+  p.doc.querySelector('#private .back').click();
+  assert.equal(p.$('choose').hidden, true);
+  // with no server on, back from the Private server goes to the question, on the answer that opened it
+  const q = bootLauncher();
+  q.show(view(ready({ current: '0.1.4712' })));
+  q.$('play').click();
+  q.$('private-open').click();
+  q.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.equal(q.$('choose').hidden, false);
+  assert.equal(q.doc.activeElement.id, 'private-open');
+  // a key that finishes a composed character is not the player's Escape
+  q.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', isComposing: true, preventDefault() {} });
+  assert.equal(q.$('choose').hidden, false);
 });
 
 test('LAUNCHER-FACE: the dock says the download\'s speed and time left from the bytes as they come, once there are seconds enough to tell', () => {
@@ -170,6 +265,9 @@ test('LAUNCHER-FACE: the dock says the download\'s speed and time left from the 
   clock += 2000;
   p.show(at(3e5, 10e6));
   assert.equal(p.$('rate').textContent, '100 KB/s - 2 min left', '97 s, in minutes past one');
+  clock += 1000;
+  p.show(at(10e6, 10e6));
+  assert.equal(p.$('rate').textContent, '', 'every byte in: no time left to tell');
   p.show(view(fresh()));
   assert.equal(p.$('rate').textContent, '', 'and goes with the progress');
 });
@@ -265,6 +363,22 @@ test('LAUNCHER-FACE: the pointer is the game\'s own gauntlet - one art file, whi
   assert.match(main, /const LAUNCHER_POINTER_ART = app\.isPackaged \? path\.join\(LAUNCHER_DIR, 'gauntletArt\.js'\) : path\.join\(__dirname, '\.\.', 'src', 'ui', 'plus', 'gauntletArt\.js'\);/);
   assert.match(rd('scripts/desktopRelease.mjs'), /\{ from: 'src\/ui\/plus\/gauntletArt\.js', to: 'app\/launcher\/gauntletArt\.js' \}/, 'staged beside the page');
   assert.match(rd('.gitignore'), /^app\/launcher\/gauntletArt\.js$/m, 'and the staged copy never committed');
+});
+
+test('LAUNCHER-FACE: a pointer art read that fails is tried again at the next request, and said once - never kept for the session', async () => {
+  const main = rd('app/main.cjs');
+  const src = main.slice(main.indexOf('let launcherPointer = null;'), main.indexOf('async function serveLauncherFile'));
+  const art = rd('src/ui/plus/gauntletArt.js');
+  const answers = [Promise.reject(new Error('EBUSY')), Promise.resolve('export const NOTHING = 1;'), Promise.resolve(art)];
+  let reads = 0, warned = 0;
+  const fsStub = { promises: { readFile: () => answers[reads++] } };
+  const files = new Function('fs', 'pointerFiles', 'POINTER_FILES', 'LAUNCHER_POINTER_ART', 'console', `${src}\nreturn launcherPointerFiles;`)(
+    fsStub, pointerFiles, POINTER_FILES, '/x/gauntletArt.js', { warn: () => { warned++; } });
+  assert.equal((await files()).size, 0, 'the file was held');
+  assert.equal((await files()).size, 0, 'then it held no frames');
+  assert.equal((await files()).size, 4, 'then it was whole: read again, and served');
+  assert.equal((await files()).size, 4);
+  assert.deepEqual([reads, warned], [3, 1], 'a whole read is kept; the failure is said once');
 });
 
 test('LAUNCHER-FACE: the page wears the gauntlet over every element, the press frame while a button is held, and the OS arrow if the art fails', () => {

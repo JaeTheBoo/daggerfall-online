@@ -160,8 +160,13 @@ GitHub's notes included, reaches the page as text.
   `DOWNLOAD_STALL_MS`, or an install that never starts within `INSTALL_GIVEUP_MS`, frees Play.
 - **Over the page.** Play asks where to play in a window: online or offline (the game's own menu asks which), or the
   Private server. **Settings** is a drawer from the right: Game files (Change folder), Saves (Open saves folder),
-  Updates (the check switch, Reinstall), and on Windows Graphics (Use Vulkan). Whatever is over the page makes it
-  `inert`, so neither the keys nor a pad reach behind it. Escape, or B on a pad, closes one at a time.
+  Updates (the check switch, Reinstall), and on Windows Graphics (Use Vulkan). Whatever is over the page makes the
+  regions under it `inert` (`data-behind`), so neither the keys nor a pad reach behind it. The status line is not
+  among them, so it is still read aloud. Escape, or B on a pad, closes one at a time, and the game starting closes
+  them all.
+- **A private server on.** Its window has its own Play beside Stop, since the dock's is under it, and Escape closes
+  it outright: "Online or offline" would load the game on the server. The dock says a server is on, and opens the
+  window again.
 - **No backdrop blur** anywhere on the page, so it draws the same on Vulkan.
 - **`--play`** goes straight into the game (`runDirect`), for game managers and Steam shortcuts. With no game files, or
   a saved folder that is not whole, the launcher opens instead.

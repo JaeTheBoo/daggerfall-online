@@ -91,14 +91,18 @@ html .address { cursor: text !important; }
   background-image: linear-gradient(rgba(192,138,62,0.12), rgba(192,138,62,0));
 }
 .feed { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 20px 16px; user-select: text; cursor: auto; scrollbar-width: thin; scrollbar-color: rgba(125,116,96,0.45) transparent; }
-.feed:focus-visible { outline: 2px solid rgba(192,138,62,0.5); outline-offset: -2px; }
+.feed:focus-visible { outline: 2px solid rgba(192,138,62,0.8); outline-offset: -2px; }
 .feed::-webkit-scrollbar { width: 10px; }
 .feed::-webkit-scrollbar-thumb { background: rgba(125,116,96,0.45); }
 .feed::-webkit-scrollbar-thumb:hover { background: rgba(192,138,62,0.5); }
 /* no notes yet, or none to be had: the feed gives way and the reason stands in the middle of the column */
 .feed:empty { display: none; }
 .news .note { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px 32px; text-align: center; color: #a89f88; }
-.release { padding: 14px 0 14px 14px; border-left: 2px solid #3a424d; }
+.release { padding: 14px 0 14px 14px; border-left: 2px solid #3a424d; overflow-wrap: anywhere; }
+/* Read the patch notes marks the release it brings up; a release takes the focus but is never a tab stop */
+.release:focus { outline: none; }
+.release[data-flash] { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background-color: rgba(192,138,62,0.18); border-left-color: #f2c46b; } }
 .release + .release { margin-top: 10px; }
 .release[data-badge="new"] { border-left-color: var(--ruby); }
 .release[data-badge="update"] { border-left-color: var(--brass); }
@@ -151,6 +155,8 @@ html .address { cursor: text !important; }
 .found .where { flex: 1; min-width: 0; }
 .found .from { display: block; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #f2c46b; }
 .path { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d8cfae; direction: rtl; text-align: left; }
+/* on the first run's card the whole path shows: two Steam libraries differ only at the drive */
+.found .path { white-space: normal; overflow-wrap: anywhere; direction: ltr; }
 .actions { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
 .actions .plaque { padding: 8px 18px; }
 .actions:empty { display: none; }
@@ -200,6 +206,8 @@ body[data-tone="off"] #status::before { color: #7d7460; }
 .rate:empty { display: none; }
 .status-actions { flex: none; display: flex; gap: 10px; }
 .status-actions .plaque { min-height: 38px; padding: 4px 16px; font-size: 13px; }
+.chip { flex: none; color: #f2c46b; border-color: rgba(192,138,62,0.6); }
+.chip .icon { color: var(--brass); }
 .status-actions:empty { display: none; }
 .go { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 #version { font-size: 12px; letter-spacing: 0.14em; text-transform: none; }
@@ -248,6 +256,9 @@ body[data-tone="off"] #status::before { color: #7d7460; }
 }
 .play:not(:disabled):hover::after, .play:not(:disabled):focus-visible::after { left: 130%; transition: left 700ms ease-out; }
 .play:not(:disabled):active { transform: translateY(2px); }
+/* the keys' and the pad's mark on PLAY: a ring of its own, apart from the hover's light */
+.play:not(:disabled):focus-visible, .play:not(:disabled).pad-focus { outline: 2px solid rgb(243,239,44); outline-offset: 5px; }
+.play.small-play { min-width: 168px; height: 48px; padding: 0 22px; font-size: 20px; }
 .play:disabled {
   cursor: default; animation: none; color: #7d7460; text-shadow: none;
   background: rgba(10,12,17,0.55); background-image: none; border-color: #7d7460; box-shadow: none;
@@ -257,11 +268,13 @@ body[data-tone="off"] #status::before { color: #7d7460; }
 .link { padding: 2px 4px; border: 0; background: none; cursor: pointer; color: #a89f88; letter-spacing: inherit; text-transform: inherit; }
 .link:hover, .link:focus-visible { outline: none; color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
 .read.link { letter-spacing: 0.2em; text-transform: uppercase; color: #f2c46b; }
+.read.link:hover, .read.link:focus-visible, .read.link.pad-focus { color: rgb(243,239,44); }
 
 /* OVER THE PAGE: a shade, then PLAY's question and the Private server as windows in the middle, and Settings as a
    drawer from the right. Whatever is over the page makes it inert (launcher.js), so the keys and the pad stay here. */
-.scrim { position: fixed; inset: 0; z-index: 5; background: rgba(10,12,17,0.72); opacity: 0; visibility: hidden; transition: opacity 220ms, visibility 0s 220ms; }
-body[data-over] .scrim { opacity: 1; visibility: visible; transition: opacity 220ms; }
+/* the shade takes clicks only while something is over the page: fading out, it lets them through */
+.scrim { position: fixed; inset: 0; z-index: 5; background: rgba(10,12,17,0.72); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 220ms, visibility 0s 220ms; }
+body[data-over] .scrim { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 220ms; }
 .dialog {
   position: fixed; z-index: 6; left: 50%; top: 50%; width: min(720px, calc(100vw - 80px)); max-height: calc(100vh - 60px); overflow-y: auto;
   transform: translate(-50%, -50%); padding: 26px 30px 22px;
@@ -280,9 +293,9 @@ body[data-over] .scrim { opacity: 1; visibility: visible; transition: opacity 22
 .mode .icon { margin-bottom: 6px; color: var(--brass); }
 .mode-name { font-size: 20px; line-height: 1.2; letter-spacing: 0.1em; text-transform: uppercase; text-shadow: 2px 2px 0 rgba(0,0,0,0.8); }
 .mode-line { font-size: 14px; line-height: 1.45; color: #a89f88; }
-.mode:hover, .mode:focus-visible, .mode.pad-focus { outline: none; border-color: var(--brass); background: rgba(192,138,62,0.14); transform: translateY(-3px); }
-.mode:hover .mode-name, .mode:focus-visible .mode-name, .mode.pad-focus .mode-name { color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
-.mode:hover .icon, .mode:focus-visible .icon, .mode.pad-focus .icon { color: #f2c46b; }
+.mode:not(:disabled):hover, .mode:focus-visible, .mode.pad-focus { outline: none; border-color: var(--brass); background: rgba(192,138,62,0.14); transform: translateY(-3px); }
+.mode:not(:disabled):hover .mode-name, .mode:focus-visible .mode-name, .mode.pad-focus .mode-name { color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
+.mode:not(:disabled):hover .icon, .mode:focus-visible .icon, .mode.pad-focus .icon { color: #f2c46b; }
 .mode:disabled { cursor: default; opacity: 0.5; transform: none; }
 #private-note { margin: 16px 0 14px; font-size: 15px; line-height: 1.45; color: #c5bda2; overflow-wrap: anywhere; }
 #private-off { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; }
@@ -290,11 +303,12 @@ body[data-over] .scrim { opacity: 1; visibility: visible; transition: opacity 22
 #private-off .address { flex: 1; min-width: 160px; width: auto; }
 #private-off .files { width: auto; flex: none; }
 .dialog .hint { margin: 16px 0 4px; font-size: 13px; }
+.private-on { display: flex; align-items: center; gap: 14px; }
 .address {
   width: 100%; padding: 6px 10px; font: inherit; font-size: 14px; color: #d8cfae; caret-color: #f2c46b;
   border: 2px solid #7d7460; background: rgba(10,12,17,0.72); user-select: text;
 }
-.address::placeholder { color: #6a6353; }
+.address::placeholder { color: #8b8578; }
 .address:focus-visible { outline: none; border-color: var(--brass); }
 
 .drawer {
@@ -334,6 +348,9 @@ body[data-over="settings"] .drawer { transform: none; visibility: visible; trans
 .check input:checked::before { transform: translateX(18px); background: #f2c46b; }
 .check input:disabled { cursor: default; opacity: 0.5; }
 .check input:focus-visible { outline: none; border-color: var(--brass); }
+/* a switch that is on already wears the brass border: the focus is a ring outside it, and its words light */
+.check input:focus-visible, .check input.pad-focus { box-shadow: 0 0 0 2px #0a0c11, 0 0 0 4px rgb(243,239,44); }
+.check:has(input:focus-visible), .check:has(input.pad-focus) { color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
 .check:hover { color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
 
 @keyframes fade { from { opacity: 0; } }

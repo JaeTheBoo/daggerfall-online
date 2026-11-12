@@ -17,4 +17,20 @@ function launcherSize(workArea) {
   };
 }
 
-module.exports = { LAUNCHER_SIZE, LAUNCHER_MIN, FRAME, launcherSize };
+/** Where the window opens: sized for the display the player is looking at (the one under the pointer) and centred in
+ *  that display's work area, since a window given no place opens on the primary display, whose room may differ. A
+ *  screen that cannot answer (a compositor that keeps the pointer to itself) gets the full size wherever the platform
+ *  puts it: no answer must ever stop the window from opening. `screen` is Electron's. */
+function launcherBounds(screen) {
+  try {
+    const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+    const size = launcherSize(area);
+    const x = Math.round(area.x + Math.max(0, (area.width - size.width - FRAME.width) / 2));
+    const y = Math.round(area.y + Math.max(0, (area.height - size.height - FRAME.height) / 2));
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y, ...size } : size;
+  } catch {
+    return { ...LAUNCHER_SIZE };
+  }
+}
+
+module.exports = { LAUNCHER_SIZE, LAUNCHER_MIN, FRAME, launcherSize, launcherBounds };
