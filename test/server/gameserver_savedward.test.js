@@ -34,7 +34,7 @@ function spellsOver(bodies = []) {
     foes: [],
     rest: new Map(),
     bodies,
-    vitals: { allyCast: (seat, _spell, _level, rid) => bodies.some((b) => b.seat !== seat && b.seat.rid === rid), spent() {}, healCast() {} },
+    vitals: { allyCast: (seat, _spell, _level, rid) => bodies.some((b) => b.seat !== seat && b.seat.rid === rid), spent() {}, healCast() {}, affords: () => true, castRead: () => null },
   };
   const spells = new RoomSpells(room);
   spells.book = new Map([

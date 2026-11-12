@@ -68,7 +68,7 @@ test('shot verdict: a shaft that meets a foe is answered to its seat with the sh
   const [hit] = blows(seat);
   assert.deepEqual([hit.t, hit.i, hit.sh, hit.q, hit.no], ['blow', f.i, 7, undefined, undefined], 'named by its shot, not by a swing');
   assert.ok(hit.d > 0 && f.entity.health === 500 - hit.d, 'the damage that reached its health');
-  assert.deepEqual(readGsBlow(hit), { i: f.i, d: hit.d, no: false, pz: false, q: null, sh: 7 }, 'as the page reads it');
+  assert.deepEqual(readGsBlow(hit), { i: f.i, d: hit.d, no: false, pz: false, q: null, sh: 7, sp: null }, 'as the page reads it');
   // a shaft whose roll lands nothing is a miss on the foe it met
   roll = 0;
   assert.ok(foes.shots.loose(seat, shotAt(8, seat, [0, 0.9, -6]), 3000));

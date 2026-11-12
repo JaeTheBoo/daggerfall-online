@@ -132,8 +132,10 @@ test('blow wire: a hit may carry its swing\'s number, and a verdict is a foe, a 
   assert.deepEqual(readGsHit({ t: 'hit', i: 3, q: 65535 }), { i: 3, kind: 'melee', dmg: 0, q: 65535 });
   assert.deepEqual(readGsHit({ t: 'hit', i: 3 }), { i: 3, kind: 'melee', dmg: 0 });
   for (const q of [0, -1, 65536, 1.5, '1', true]) assert.equal(readGsHit({ t: 'hit', i: 3, q }), null, JSON.stringify(q));
-  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 5.5, q: 9 }), { i: 2, d: 5.5, no: false, pz: false, q: 9, sh: null });
-  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, xs: 1, d: 0, no: 1, pz: 1 }), { i: 2, d: 0, no: true, pz: true, q: null, sh: null, xs: true });
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 5.5, q: 9 }), { i: 2, d: 5.5, no: false, pz: false, q: 9, sh: null, sp: null });
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, xs: 1, d: 0, no: 1, pz: 1 }), { i: 2, d: 0, no: true, pz: true, q: null, sh: null, sp: null, xs: true });
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 7, sp: 0 }), { i: 2, d: 7, no: false, pz: false, q: null, sh: null, sp: 0 }, 'a spell\'s landing names its cast');
+  assert.equal(readGsBlow({ t: 'blow', i: 2, d: 7, sp: -1 }), null);
   for (const bad of [null, {}, { i: -1, d: 1 }, { i: 0 }, { i: 0, d: -1 }, { i: 0, d: Infinity }, { i: 0, d: '3' }, { i: 0, d: 1, q: 0 }, { i: 0, d: 1, q: 70000 }, { i: 0, xs: 2, d: 1 }]) {
     assert.equal(readGsBlow(bad), null, JSON.stringify(bad));
   }
