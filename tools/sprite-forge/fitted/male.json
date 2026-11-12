@@ -1164,12 +1164,37 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l"
   ]
  },
  "breathe_bow": {},
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1381,10 +1406,56 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1603,6 +1674,20 @@
  "gunwalk": {},
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "quiver",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1710,20 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "quiver",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1746,20 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "quiver",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1961,6 +2074,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
   ]
  },
  "hurt_bow": {},
@@ -2464,6 +2590,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
   ]
  },
  "idle_bow": {},
@@ -2791,6 +2930,18 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l"
   ]
  },
  "parry_bow": {},
@@ -3063,15 +3214,78 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "quiver",
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l"
+  ]
+ },
  "twinguard": {},
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "29ec813c08fc": [
+   "slung_shield_buckler_adamantium",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_buckler_ebony",
+   "slung_shield_buckler_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_buckler_mithril",
+   "slung_shield_buckler_orcish",
+   "slung_shield_buckler_plain",
+   "slung_shield_buckler_silver",
+   "slung_shield_buckler_steel"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3575,6 +3789,18 @@
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_dagger_steel_l",
+   "scabbard_sword_l"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",

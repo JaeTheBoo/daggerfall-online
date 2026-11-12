@@ -1478,6 +1478,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
   ]
  },
  "drink": {},
@@ -1785,6 +1798,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
   ]
  },
  "gesture": {},
@@ -1812,9 +1838,35 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1887,19 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +1920,19 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2262,6 +2340,19 @@
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3075,6 +3166,19 @@
  "slash": {},
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3256,6 +3360,19 @@
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "358d728daea5": [
+   "slung_shield_kite_adamantium",
+   "slung_shield_kite_daedric",
+   "slung_shield_kite_dwarven",
+   "slung_shield_kite_ebony",
+   "slung_shield_kite_elven",
+   "slung_shield_kite_iron",
+   "slung_shield_kite_mithril",
+   "slung_shield_kite_orcish",
+   "slung_shield_kite_plain",
+   "slung_shield_kite_silver",
+   "slung_shield_kite_steel"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
