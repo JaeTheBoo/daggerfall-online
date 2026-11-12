@@ -1636,7 +1636,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - In the hurt's front and three-quarter views the legs stand wider apart than Daggerfall's mages' (their fit scores
   above the hips alone), so a robe spans them wider than Daggerfall's does.
 
-- The placed people's strips are not drawn yet, so each keeps Daggerfall's picture until its own are.
+- The hair's strips are not drawn yet (`--set hair`, 1,250 strips on the two bodies, which no plan's sets name), so
+  every person stands bare-headed until they are. A look wears its hair only where its strips are listed.
 - Every class archive is forged. The fighters (487, 488), the archers (481, 482), the mages (485, 486) and the
   guard (399) have specs of their own; the other ten play theirs (`STAND_IN`). Each class's kit has strips only in
   some moves, so a look whose layers are not all drawn is drawn without them until they are rendered.
