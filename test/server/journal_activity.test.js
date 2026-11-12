@@ -9,6 +9,7 @@ import { journalRig, proxyKeys } from '../journalRig.mjs';
 import { mintTicket, ticketUser, TICKET_TTL_S, journalAnswerOf, chaptersOf } from '../../server-account/src/journalDoor.js';
 import { mdToHtml, mdToPlain } from '../../server-account/journal/md.js';
 import { frameQuery, clientIdOf } from '../../server-account/journal/frame.js';
+import { SEA_WORDS, DOOR_WORDS } from '../../server-account/journal/words.js';
 
 test('Journal door: the proxy\'s signed word names the player - base64 or hex; a forged, altered, lapsed or missing one is refused before a page is read', async () => {
   const r = await journalRig();
@@ -127,4 +128,14 @@ test('Journal md: the bot\'s marks read into the book, a player\'s words never b
   assert.equal(clientIdOf('evil.example.com'), null);
   assert.equal(frameQuery('?frame_id=f&instance_id=i&platform=desktop').frameId, 'f');
   assert.equal(frameQuery('?instance_id=i&platform=desktop'), null);
+});
+
+test('Journal words: every refusal the door and the sea can answer has the book\'s sentence - walked from their source, not listed', () => {
+  const said = new Set();
+  for (const f of ['server-account/src/journalDoor.js', 'server-account/src/seaJournal.js', 'server-account/src/seaJournalLaw.js'])
+    for (const m of readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').matchAll(/error:\s*'([a-z-]+)'/g)) said.add(m[1]);
+  assert.ok(said.size >= 20, `the walk found ${said.size} words - it has stopped seeing its subject`);
+  const known = { ...SEA_WORDS, ...DOOR_WORDS };
+  assert.deepEqual([...said].filter((w) => !(w in known)), [], 'a refusal the book has no sentence for');
+  for (const [w, line] of Object.entries(known)) assert.ok(line.split(/\s+/).length <= 25, `${w}: a sentence of 25 words at most`);
 });

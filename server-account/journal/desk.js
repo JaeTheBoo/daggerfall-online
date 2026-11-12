@@ -12,6 +12,7 @@ import { renderPage } from './render.js';
 import { escapeHtml } from './md.js';
 import { wake, sounds, isMuted, setMuted } from './sound.js';
 import { mountMap } from './mapView.js';
+import { wordsFor } from './words.js';
 
 const desk = /** @type {HTMLElement} */ (document.getElementById('desk'));
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -21,11 +22,9 @@ let frame = null;
 /** Words for an ask the service refused, in the book's voice. @param {unknown} e */
 function refusalWords(e) {
   const err = e instanceof AskError ? e : null;
-  const why = String(err?.body?.error ?? '');
-  if (err?.status === 429 || why === 'rate') return 'Slow down a little: the ink needs a moment to dry.';
-  if (err?.status === 0 || why === 'offline') return 'The courier could not reach the service. Try again in a moment.';
-  if (why === 'not-linked') return 'Link your DFO Online account to use this page.';
-  return 'Something went wrong. Try again.';
+  if (!err) return 'Something went wrong. Try again.';
+  if (err.status === 429) return wordsFor('rate');
+  return wordsFor(err.status === 0 ? 'offline' : err.body?.error);
 }
 
 /** The desk's candle and the dust in its light: drawn on a canvas behind the book, quietly. */
@@ -141,7 +140,7 @@ async function boot() {
   } catch (e) {
     const why = e instanceof AskError ? e.body?.error : '';
     if (!q && !location.hash) return shutCover('Open this journal in Discord', 'Your journal opens from the DFO Online Discord: from the Courier, or the Apps button in any channel.');
-    return shutCover('The journal is shut', why === 'who' || why === 'ticket' ? 'Discord did not say who you are. Close the journal and open it again.' : refusalWords(e));
+    return shutCover('The journal is shut', why ? wordsFor(why) : refusalWords(e));
   }
   if (h.barred) document.documentElement.classList.add('barred');
 

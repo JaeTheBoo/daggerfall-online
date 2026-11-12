@@ -7,29 +7,13 @@
 import { ask, AskError } from './api.js';
 import { escapeHtml } from './md.js';
 import { sounds } from './sound.js';
+import { wordsFor } from './words.js';
 
 const TAU = Math.PI * 2;
 const BAND_SEA = { shallows: ['#2f6f78', '#3f8a8f'], reaches: ['#1f4f63', '#2b6274'], deep: ['#182a4f', '#22386a'], abyss: ['#120f2a', '#1d1640'] };
 const HELM_WORDS = { close: ['Close', 'Bear down on her: the bow chasers bear'], hold: ['Hold', 'Lie beam-on: the broadside bears'], open: ['Open', 'Bear away: half the broadside and the stern'], flee: ['Flee', 'Run: only the stern bears; the faster ship escapes'] };
 const HANDS_WORDS = { guns: ['To the guns', 'Faster reloading'], sails: ['To the sails', 'More way, mend canvas'], repair: ['Repair', 'Spend a store, or patch'], board: ['Boarders', 'Board her when alongside'] };
-const ERRORS = /** @type {Record<string, string>} */ ({
-  peace: 'Veilhaven’s peace holds here: no fight in sight of her.',
-  'too-far': 'Out of hail. Close to within a league first.',
-  asleep: 'That captain lies at anchor and is not at the helm.',
-  busy: 'That ship is already fighting.',
-  gone: 'She is gone from these waters.',
-  'too-hurt': 'Your ship is too hurt to fight. Mend her first.',
-  'no-isle': 'No isle lies in reach to land on.',
-  'no-way': 'No way leads there.',
-  'done-today': 'You have done that here today.',
-  'yard-busy': 'The yard is busy. Come back in a little while.',
-  'no-stores': 'There are no Carpenter’s Stores left aboard.',
-  whole: 'She is whole already.',
-  'in-battle': 'Not while the guns are run out.',
-  'no-character': 'Your account has no online character yet.',
-  'not-linked': 'Link your DFO Online account first.',
-});
-const errWords = (/** @type {unknown} */ e) => (e instanceof AskError ? (ERRORS[String(e.body?.error)] ?? 'That could not be done.') : 'The sea did not answer.');
+const errWords = (/** @type {unknown} */ e) => (e instanceof AskError ? wordsFor(e.body?.error) : 'The sea did not answer.');
 const pct = (/** @type {number} */ a, /** @type {number} */ b) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0);
 const bar = (/** @type {string} */ label, /** @type {number} */ now, /** @type {number} */ max, /** @type {string} */ cls) =>
   max > 0 ? `<div class="gauge ${cls}"><span>${escapeHtml(label)}</span><i style="--p:${pct(now, max)}%"></i><b>${now} / ${max}</b></div>` : '';
