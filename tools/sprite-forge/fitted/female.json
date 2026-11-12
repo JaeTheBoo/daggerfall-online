@@ -30,7 +30,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -148,7 +147,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -299,7 +297,9 @@
   ],
   "fb4cc0536e57": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -308,7 +308,9 @@
  },
  "attack_staff": {
   "58721740dd15": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated",
@@ -325,7 +327,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -440,7 +441,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -541,7 +541,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -693,7 +692,9 @@
    "wrap_plated"
   ],
   "eeef87aae44e": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -708,7 +709,9 @@
  },
  "block": {
   "c65eb128e9c3": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "shield_tower_dwarven",
@@ -733,7 +736,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -849,7 +851,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -969,9 +970,11 @@
    "wrap_plated"
   ],
   "f2103e76977f": [
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -979,7 +982,9 @@
  },
  "braceready": {
   "1e834c92a284": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -988,7 +993,9 @@
  },
  "braceshot": {
   "8739dd70b26c": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -997,7 +1004,9 @@
  },
  "bracewalk": {
   "b8582e595b97": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -1028,7 +1037,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -1095,7 +1103,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -1214,7 +1221,9 @@
   ],
   "d101af7567c2": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -1224,9 +1233,11 @@
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -1248,7 +1259,9 @@
  "chop": {
   "9bffab3d669e": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -1291,7 +1304,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -1403,7 +1415,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -1564,9 +1575,11 @@
   ],
   "d23254f981fe": [
    "axe_iron",
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -1611,7 +1624,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -1723,7 +1735,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -1884,9 +1895,11 @@
   ],
   "8e46dc550768": [
    "axe_iron",
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -1905,7 +1918,9 @@
  },
  "guard": {
   "3392db89e4ae": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "shield_tower_dwarven",
@@ -1914,7 +1929,9 @@
  },
  "gunready": {
   "0338ce357503": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -1922,7 +1939,9 @@
  },
  "gunreload": {
   "d7d804a18aaa": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -1930,7 +1949,9 @@
  },
  "gunshot": {
   "b4bc1bf069fc": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -1938,7 +1959,9 @@
  },
  "gunwalk": {
   "7730b84702aa": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -1969,7 +1992,9 @@
    "top"
   ],
   "afbe42c81fcf": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "horse",
    "loincloth_long",
    "long_skirt",
@@ -1979,7 +2004,9 @@
  },
  "horseidle": {
   "1666cee2b5a8": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "horse",
    "loincloth_long",
    "long_skirt",
@@ -2006,7 +2033,9 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "horse",
    "loincloth_long",
    "long_skirt",
@@ -2034,7 +2063,9 @@
  "hurt": {
   "d1e1cf894109": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -2069,7 +2100,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -2180,7 +2210,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2332,9 +2361,11 @@
  },
  "hurt_bow": {
   "3a79c1999eec": [
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -2352,7 +2383,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -2449,7 +2479,9 @@
    "waist_sash"
   ],
   "c4515ae81747": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated",
@@ -2459,7 +2491,9 @@
  "idle": {
   "81c782c62fea": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -2497,7 +2531,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2625,7 +2658,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -2853,9 +2885,11 @@
  },
  "idle_bow": {
   "1cfb45cffc0f": [
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -2873,7 +2907,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -2970,7 +3003,9 @@
    "waist_sash"
   ],
   "977d439dfd97": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated",
@@ -2998,7 +3033,9 @@
  "lie": {},
  "march": {
   "e1e8732c8dda": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "shield_tower_dwarven",
@@ -3008,7 +3045,9 @@
  "parry": {
   "84ed23ecbf74": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3038,7 +3077,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -3105,7 +3143,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -3225,9 +3262,11 @@
  },
  "parry_bow": {
   "3d48d4252cc3": [
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -3235,7 +3274,9 @@
  },
  "pistolready": {
   "25f04bfdfc2a": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3244,7 +3285,9 @@
  },
  "pistolreload": {
   "24ab416eab75": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3253,7 +3296,9 @@
  },
  "pistolshot": {
   "ac824d62dc13": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3262,7 +3307,9 @@
  },
  "pistolwalk": {
   "0414b8b61787": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3289,7 +3336,9 @@
    "top"
   ],
   "d00923ffaee3": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -3315,7 +3364,9 @@
    "top"
   ],
   "4d8a17a2fee4": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -3340,7 +3391,9 @@
    "top"
   ],
   "7885888bff6a": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "recorder",
@@ -3349,7 +3402,9 @@
  },
  "play_tambourine": {
   "0a409ea0181d": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -3384,7 +3439,9 @@
  "sit_ground": {},
  "slash": {
   "ce6e7024c6a1": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "shield_tower_dwarven",
@@ -3400,7 +3457,9 @@
  "spell": {
   "59b9623459b2": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3430,7 +3489,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -3588,7 +3646,9 @@
  "swing2h": {
   "0e42dcc351e5": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3599,7 +3659,9 @@
  "thrust": {
   "d5649d68bbcd": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3609,7 +3671,9 @@
  },
  "twinguard": {
   "d52bdea9aef3": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3618,7 +3682,9 @@
  },
  "twinmarch": {
   "44a40a4d1720": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3627,7 +3693,9 @@
  },
  "twinslash": {
   "e2d5a5f28a4a": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3637,7 +3705,9 @@
  "walk": {
   "358d728daea5": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -3675,7 +3745,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3803,7 +3872,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -4031,9 +4099,11 @@
  },
  "walk_bow": {
   "49f91177cace": [
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
@@ -4041,7 +4111,9 @@
  },
  "walk_staff": {
   "eb540caaaabf": [
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated",
@@ -4058,7 +4130,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -4158,7 +4229,9 @@
  "warcry": {
   "065d2b482f7f": [
    "axe_iron",
+   "boots_leather",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "scabbard_dagger_daedric_l",
@@ -4188,7 +4261,6 @@
    "boots_elven",
    "boots_iron",
    "boots_laced",
-   "boots_leather",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -4255,7 +4327,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -4375,9 +4446,11 @@
  },
  "warcry_bow": {
   "e03bfbaabf09": [
+   "boots_leather",
    "bow_short_adamantium",
    "crossbow_steel",
    "day_gown",
+   "gauntlets_steel",
    "loincloth_long",
    "long_skirt",
    "short_tunic_plated"
