@@ -105,11 +105,12 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /**
      * The rules of a blow the server rolled at my player, in the shape a pool's own blow reads them: it connects
      * unless the server found it out of reach, its roll is the server's with its riders, its weight is already on
-     * it, and its dodge is the server's to count.
+     * it, and its dodge is the server's to count. `roll` is that roll by its own name: no call of the formula.
      */
     rulesOf: (harm) => ({
       blowConnects: () => !harm.far,
       calculateAttackDamage: servedRoll(harm).calculateAttackDamage,
+      roll: servedRoll(harm).calculateAttackDamage,
       partyHit: (dmg) => dmg,
       blowScaled: (_ai, dmg) => dmg,
       tallySkill: () => {},

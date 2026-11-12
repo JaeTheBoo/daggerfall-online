@@ -71,7 +71,7 @@ import { getPref } from '../systems/uiPrefs.js';   // INDOOR-WATCH: the Enhanced
 import { spaceFoes, DOORWAY_DEPTH } from '../characters/foeSpacing.js';   // FOE-SPACING: the watch keeps apart   // TACT3c: past the threshold
 import { runTargetMachine, isPlayerTarget, PLAYER_TARGET, resetAllyTeamOnPlayerAttack, wireRecipient, bumpAtkCount, staticTeamOf } from '../characters/enemy/enemyTargets.js';   // AUDIT WATCH1: the wire's spellings, one home   // MT-ii   // ROAD-G G1: MakeEnemyHostileToAttacker's entity-side half, for the watch too
 import { ledDoorOf, ledWatchNumberOf } from '../systems/ledDoor.js';
-import { applyDamageToNonPlayer, spawnEnemyLoot, windupDoor, tellCues, landBlowEffect } from './hostCombat.js';   // MT-ii: EnemyAttack.ApplyDamageToNonPlayer; TELL1: the poise door
+import { applyDamageToNonPlayer, spawnEnemyLoot, windupDoor, tellCues, landBlowEffect, playFoeVoice } from './hostCombat.js';   // MT-ii: EnemyAttack.ApplyDamageToNonPlayer; TELL1: the poise door
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { stampWonWeapons } from '../systems/loot/lootRarity.js';   // SIGIL1: a body's weapons won online
 import { EnemyAttack } from '../characters/enemy/enemyAttack.js';
@@ -1921,7 +1921,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     const chest = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
     const whiff = () => audio?.play3d?.(enemyMissSound(blade), chest, 1, { maxDistance: 16 });
     if (struck.blowConnects()) {
-      const took = struck.calculateAttackDamage(g.entity, playerEntity, {
+      const took = struck.roll(g.entity, playerEntity, {
         weapon: blade,
         onInflictPoison: (_att, _tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(currentMinute()) }),
         say,
@@ -1933,8 +1933,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       } else whiff();
       landBlowEffect(g, before - playerEntity.health, _ledFeet ?? g.ai.feet);
     } else whiff();
-    const cry = enemyAttackVoice(g);
-    if (cry && cry.clip >= 0) audio?.play3d?.(cry.clip, chest, 1, { maxDistance: 16, pitch: 1 + cry.pitchLift });
+    if (audio?.play3d) playFoeVoice(audio, g, enemyAttackVoice(g), () => 1);
   }
   /** The health the server holds for a watchman it holds: taken whole once, never raised after, and a death it called. */
   function ledSync(g, r) {
@@ -1963,7 +1962,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     releaseGuardBatch(g);
     g.dead = true;   // no `corpse` - a removed guard is destroyed, not killed
   }
-  return { guards, ledLand, ledBlow, ledSync, spawnCityGuards, makeNpcGuardsIntoEnemies, anyWatchStanding, frighten, guardSeesPlayer, update, offsetAll, groundMoved, collectPixel, clearLive, resolvePlayerHit, resolveCivilianHit, drawBodies, drawVeiledBodies, playerSpares, playerSparesPerson, activeCount, summonDefenders, standDefender, dismissDefenders, defenderCount, lootTargets, hoverName, hoverContents, liveTargets, liveHoverName, takeLoot, pileBody: (key) => pileBody(corpseEntryFor(guards, key, 'guardCorpse', corpseLens)), physicalCorpses: () => physicalCorpseSources(guards, 'guardCorpse', corpseLens), snapshotWorld, restoreWorld, removeGuard, handleAttackFromPlayer,   // LOOT-STACK: a body as the loot window's tab; PI1: physicalCorpses, the bodies whose items stand round them (scenes/physicalItemsLayer.js)
+  return { guards, spawnCityGuards, makeNpcGuardsIntoEnemies, anyWatchStanding, frighten, guardSeesPlayer, update, offsetAll, groundMoved, collectPixel, clearLive, resolvePlayerHit, resolveCivilianHit, drawBodies, drawVeiledBodies, playerSpares, playerSparesPerson, activeCount, summonDefenders, standDefender, dismissDefenders, defenderCount, lootTargets, hoverName, hoverContents, liveTargets, liveHoverName, takeLoot, pileBody: (key) => pileBody(corpseEntryFor(guards, key, 'guardCorpse', corpseLens)), physicalCorpses: () => physicalCorpseSources(guards, 'guardCorpse', corpseLens), snapshotWorld, restoreWorld, removeGuard, handleAttackFromPlayer,   // LOOT-STACK: a body as the loot window's tab; PI1: physicalCorpses, the bodies whose items stand round them (scenes/physicalItemsLayer.js)
     /** RR2: PlayerEntity.SpawnCityGuard(position, direction) (PlayerEntity.cs:678-694) for a caller
      *  outside the watch's own call - the ONE watchman minted where a walker stood, facing their
      *  way, hostile to the player. Resolves to the guard record (or null when the world moved on). */
@@ -1985,6 +1984,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     // DaggerfallMissile.cs:681-687 hands the arrow's forward in as that
     // direction - Knight_CityWatch is EnemyClass, so the first arm
     // fires. A caller with no direction (a spell) still passes none.
+    ledLand, ledBlow, ledSync,
     hurtGuard: (g, dmg, playerFeet, knockDir = null, opts = undefined) => damageGuard(g, dmg, playerFeet, knockDir, opts),   // AUDIT WORLD6b-iii(a) B2: and the provenance (a foe's blast on a guard is not my blow)
     // ROAD-G G1 (review): the seam forwards the OPTIONS bag too, so the
     // `fromPlayer` gate (F035's law, DaggerfallEntityBehaviour.cs:203)
