@@ -50,6 +50,8 @@ import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, soldPiece } from './homeStock.js';
+import { askPace } from './homePace.js';
+import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { stockFrameOk } from '../../src/net/realm/stockBook.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
@@ -273,10 +275,16 @@ export function movesModeNow(env) {
   ownModesNow(env);
   return relayCfgValue(cfgHeld.cfg, env, 'moves') === 'log' ? 'log' : 'off';
 }
+/** How long after a room asked a character's pace its checkpoints still send the judge the new save. */
+const PACE_WANTED_MS = 120_000;
+/** The fewest milliseconds between two reads of a character's sky from the vault, while a room judges its steps. */
+const FIRM_AGAIN_MS = 60_000;
+/** Whether `v` is a sky as the vault hands it: the tree packed, a short line. @param {unknown} v */
+const firmOk = (v) => typeof v === 'string' && v.length > 0 && v.length <= 4096;
 /** Whether `m` is a room's tell of steps: its room, three counts, the metres over and the top speed. @param {any} m */
 const stepsFrameOk = (m) =>
   seatRoomOk(m.room) &&
-  [m.f, m.j, m.d, m.o, m.v].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1_000_000_000) &&
+  [m.f, m.j, m.d, m.o, m.v, m.lf ?? 0, m.lr ?? 0].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1_000_000_000) &&
   m.f + m.j + m.d > 0;
 
 /** The game server's public half (GS_GRANT_PUBLIC_KEY, base64url raw), imported once a value. */
@@ -499,6 +507,8 @@ export class Character {
     this.pieces = { text: null, held: null };
     /** @type {Map<string, any>} the pieces accepted since the last save, as they arrived: a change of power is read against them */
     this.arrived = new Map();
+    /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
+    this.pace = { text: null, firm: null, mps: null, at: -Infinity, busy: false, wanted: -Infinity, firmAt: -Infinity };
     /** @type {{ text: string | null, total: number }} the gold of the save held, coin and paper, read once a save */
     this.goldAt = { text: null, total: 0 };
     /** @type {{ n: number | null, m: string | null } | null} */
@@ -1325,6 +1335,8 @@ export class Character {
         // the sequence of the service's last move: a page's copy from before it never plays over what it took
         svc: Number.isSafeInteger(out.svc) ? out.svc : null,
         save,
+        // the character's sky as the service keeps it, for the judge of its pace (homePace.js)
+        firm: firmOk(out.firm) ? out.firm : null,
         // the boot can lower the level, so the tile is the booted record's
         summary: booted && typeof booted === 'object' && !Array.isArray(booted) ? summaryOwned(out.summary ?? null, booted) : (out.summary ?? null),
         sent: printOf(parsed(out.save ?? null), out.summary ?? null),
@@ -1591,6 +1603,7 @@ export class Character {
       if (!stepsFrameOk(m)) return json({ error: 'body' }, 400);
       return json(await this._steps(m));
     }
+    if (m?.t === 'pace') return json(await this._paced());
     if (m?.t === 'fall') {
       if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
       return json(await this._fall(m.i));
@@ -1876,6 +1889,8 @@ export class Character {
     this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
     if (cut) this._tell({ t: 'own', ...cut });
     if (packed?.cut) this._tell({ t: 'own', ...packed.cut });
+    // a room is judging this character's steps: its pace is read again off the save that just came
+    if (Date.now() - this.pace.wanted < PACE_WANTED_MS) this._paceAsk(h);
     await this._arm();
   }
 
@@ -2222,9 +2237,59 @@ export class Character {
   }
 
   /**
+   * A room's ask for the character's own top speeds, which its steps are judged by (stepLaw.js stepCeilings). The
+   * home answers what it holds and never waits for the judge: a save the pace was not read off is sent to the judge
+   * behind the answer (_paceAsk), and the room's next ask hears it. Answers `{ ok, foot, ride }`, or `{ ok: false }`.
+   */
+  async _paced() {
+    await this._ready();
+    const h = this.held;
+    if (!h?.owned || h.dead || typeof h.save !== 'string' || movesModeNow(this.env) !== 'log') return { ok: false };
+    this.pace.wanted = Date.now();
+    this._firmAsk(h);
+    this._paceAsk(h);
+    return this.pace.mps ? { ok: true, ...this.pace.mps } : { ok: false };
+  }
+  /**
+   * The judge asked for the pace of the save held and the sky held, where the pace kept was read off others: one ask
+   * at a time, and PACE_ASK_MS apart. An answer for a character let go meanwhile is dropped. @param {any} h
+   */
+  _paceAsk(h) {
+    const p = this.pace;
+    const now = Date.now();
+    const firm = h.firm ?? null;
+    if (p.busy || (p.text === h.save && p.firm === firm) || now - p.at < PACE_ASK_MS || typeof h.save !== 'string') return;
+    const text = h.save;
+    Object.assign(p, { busy: true, at: now });
+    void askPace(this.env, h.id, text, firm).then(
+      (mps) => {
+        p.busy = false;
+        if (mps && this.held === h) Object.assign(p, { mps, text, firm });
+      },
+      () => (p.busy = false),
+    );
+  }
+  /**
+   * The character's sky read again from the vault, without its save, where the copy held is older than FIRM_AGAIN_MS:
+   * a star taken or given back since reaches the pace within that. Never while the record is lent. @param {any} h
+   */
+  _firmAsk(h) {
+    const p = this.pace;
+    const now = Date.now();
+    if (h.lent || now - p.firmAt < FIRM_AGAIN_MS) return;
+    p.firmAt = now;
+    void vaultAsk(this.env, VAULT_PEEK_PATH, { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, firm: true }).then(
+      (r) => {
+        if (this.held === h && r && !r.error) h.firm = firmOk(r.firm) ? r.firm : null;
+      },
+      () => null,
+    );
+  }
+
+  /**
    * What a room counted of this character's steps (stepWatch.js): the steps too fast (`f`), the jumps nobody declared
    * (`j`) and the jumps its page declared (`d`), kept as flags and said in the log with the metres over and the top
-   * speed. Nothing is taken or pulled back. @param {{ room: string, f: number, j: number, d: number, o: number, v: number }} m
+   * speed. Nothing is taken or pulled back. @param {{ room: string, f: number, j: number, d: number, o: number, v: number, lf?: number, lr?: number }} m
    */
   _steps(m) {
     return this._serial(async () => {
@@ -2232,7 +2297,7 @@ export class Character {
       const h = this.held;
       if (!h?.owned || h.dead || movesModeNow(this.env) !== 'log') return { ok: false };
       for (const [name, n] of /** @type {[string, number][]} */ ([['log-step-fast', m.f], ['log-step-jump', m.j], ['log-step-told', m.d]])) h.flags = flagsAdded(h.flags, name, n);
-      console.log(`moves: ${h.id} log in ${m.room}: fast ${m.f}, jumps ${m.j}, told ${m.d}, ${m.o} m over, top ${m.v} m/s`);
+      console.log(`moves: ${h.id} log in ${m.room}: fast ${m.f}, jumps ${m.j}, told ${m.d}, ${m.o} m over, top ${m.v} m/s, held to ${m.lf ?? '?'} on foot and ${m.lr ?? '?'} riding`);
       h.dirty = true;
       h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       await this._keepLight();
@@ -2402,6 +2467,7 @@ export class Character {
       Object.assign(h, { lent: null, seq: r.seq, dead: r.dead === true, dirty: false, due: null, stuck: null, unsure: false });
       if (Number.isSafeInteger(r.svc)) h.svc = r.svc;
       if (!h.dead) {
+        h.firm = firmOk(r.firm) ? r.firm : null;
         h.save = r.save ?? null;
         h.summary = r.summary ?? h.summary;
         h.sent = h.print = printOf(parsed(h.save), h.summary);

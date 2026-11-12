@@ -22,7 +22,8 @@ import { snapshotPlayer, SAVE_VERSION } from '../../src/systems/save/save.js';
 import { crossLeveling, crossDeeds } from '../../src/systems/realmCustoms.js';
 import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../../src/systems/oblivionLeveling.js';
 import { atLevelCap } from '../../src/systems/levelCap.js';
-import { restoredSheet, foldsLoaded } from './character.js';
+import { restoredSheet, foldsLoaded, recordPace } from './character.js';
+import { PACE_KIND } from '../../src/net/realm/stepLaw.js';
 import { magicFiles } from './magicFiles.js';
 import { storedBook } from './spellBook.js';
 import { curseSpells } from '../../src/systems/spell/spellActs.js';
@@ -169,6 +170,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   // a place's stock, which reads no save
   if (record(m) && m.k === STOCK_ROLL_KIND && m.save === undefined) return stockRolledBody(m);
   if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
+  // a character's own top speeds, which run no rule and change nothing
+  if (m.k === PACE_KIND) return asOnlinePage(() => paced(m.save, idOf(m.id), spellsByIndex, m.firm));
   const k = kindOf(m.k);
   const id = idOf(m.id);
   const boot = m.k === BOOT_KIND;
@@ -176,6 +179,27 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   // a book read without the records would lose its stock spells' places
   if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };
   return asOnlinePage(() => judged(m, k, id, boot, spellsByIndex));
+}
+
+/**
+ * A save's pace (character.js recordPace) as the relay's rooms ask it for their step watch: the save restored as a
+ * seat's record is, so what the character wears and the effects on it count, and its sky with them where the home
+ * hands one (`firm`, the tree packed as the account service keeps it).
+ * @param {any} save @param {string} id @param {Map<number, any>|null} spellsByIndex @param {unknown} [firm]
+ */
+function paced(save, id, spellsByIndex, firm = null) {
+  let entity = null;
+  try {
+    entity = restoredSheet({ ...save, v: SAVE_VERSION }, spellsByIndex);
+  } catch {
+    entity = null;
+  }
+  if (!entity) return { status: 400, body: UNREAD, k: PACE_KIND, id };
+  try {
+    return { status: 200, body: { ok: true, ...recordPace(entity, typeof firm === 'string' ? firm : null) }, k: PACE_KIND, id };
+  } catch (e) {
+    return { status: 500, body: FAILED, k: PACE_KIND, id, note: e?.name ?? 'Error' };
+  }
 }
 
 /** One request judged as an online page. @param {any} m @param {string} k @param {string} id @param {boolean} boot @param {Map<number, any>|null} spellsByIndex */

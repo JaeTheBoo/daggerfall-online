@@ -8,7 +8,7 @@ import { inCover } from './cellNodes.js';
 import { seatRoomOk } from './homeSeats.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { relayCfgValue } from '../../src/net/relayCfg.js';
-import { stepJudged } from '../../src/net/realm/stepLaw.js';
+import { stepJudged, stepCeilings, paceOk, STEP_MPS, STEP_PACE_MS } from '../../src/net/realm/stepLaw.js';
 import { cellRoomOfWire, isCellRoom, nativePoseRoom } from '../../src/net/wire.js';
 
 /** The fewest milliseconds between two tells of one socket's counts. */
@@ -16,8 +16,9 @@ export const STEP_TELL_MS = 10_000;
 
 /**
  * What each socket's steps came to since its last tell: the law's state, the steps too fast (`f`), the jumps nobody
- * declared (`j`), the jumps declared (`d`), the metres past the allowance (`o`), the top speed (`v`) and the tell's time.
- * @type {WeakMap<object, { state: any, f: number, j: number, d: number, o: number, v: number, at: number }>}
+ * declared (`j`), the jumps declared (`d`), the metres past the allowance (`o`), the top speed (`v`) and the tell's
+ * time; and the ceilings its character is held to (`top`) with the time they were last asked for.
+ * @type {WeakMap<object, { state: any, f: number, j: number, d: number, o: number, v: number, at: number, top: { foot: number, ride: number, wing: number, up?: number }, asked: number }>}
  */
 const watched = new WeakMap();
 
@@ -32,8 +33,16 @@ export function watchStep(room, ws, a, pose, now) {
   if (!charHomesOn(env) || !env.CHARACTERS) return;
   if (isCellRoom(a.key) && !inCover(a, cellRoomOfWire(pose.x, pose.z))) return;
   let w = watched.get(ws);
-  if (!w) watched.set(ws, (w = { state: null, f: 0, j: 0, d: 0, o: 0, v: 0, at: -Infinity }));
-  const r = stepJudged(w.state, pose, now, nativePoseRoom(a.key));
+  if (!w) watched.set(ws, (w = { state: null, f: 0, j: 0, d: 0, o: 0, v: 0, at: -Infinity, top: STEP_MPS, asked: -Infinity }));
+  // the character's own ceilings, asked of its home when it moves and the last ask is old: the game's top speeds till then
+  if (now - w.asked >= STEP_PACE_MS && (!w.state || pose.x !== w.state.x || pose.z !== w.state.z)) {
+    const heard = w;
+    heard.asked = now;
+    void askHome(env, a.ci, { t: 'pace' }).then((p) => {
+      if (p?.ok === true && paceOk(p)) heard.top = stepCeilings(p);
+    });
+  }
+  const r = stepJudged(w.state, pose, now, nativePoseRoom(a.key), w.top);
   w.state = r.state;
   if (r.v === 'told') w.d += 1;
   else if (r.v === 'fast' || r.v === 'jump') {
@@ -42,7 +51,8 @@ export function watchStep(room, ws, a, pose, now) {
     w.v = Math.max(w.v, r.mps ?? 0);
   }
   if (!(w.f || w.j || w.d) || now - w.at < STEP_TELL_MS) return;
-  const said = { t: 'steps', room: a.key, f: w.f, j: w.j, d: w.d, o: Math.round(w.o), v: Math.round(w.v) };
+  // with the ceilings in force, so the log says what the character was held to
+  const said = { t: 'steps', room: a.key, f: w.f, j: w.j, d: w.d, o: Math.round(w.o), v: Math.round(w.v), lf: Math.round(w.top.foot), lr: Math.round(w.top.ride) };
   Object.assign(w, { f: 0, j: 0, d: 0, o: 0, v: 0, at: now });
   void askHome(env, a.ci, said).catch(() => null);
 }

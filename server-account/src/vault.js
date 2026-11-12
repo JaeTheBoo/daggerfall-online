@@ -113,7 +113,7 @@ export async function vaultDoor(ctx, env, path, request, read) {
         : path === VAULT_RELEASE_PATH
           ? await vaultRelease(ctx, body)
           : path === VAULT_PEEK_PATH
-            ? await vaultPeek(ctx, body)
+            ? await vaultPeek(ctx, body, env)
             : path === VAULT_FALL_PATH
               ? await vaultFall(ctx, body)
               : { error: 'not-found' };
@@ -161,7 +161,19 @@ export async function vaultCheckout(ctx, env, body) {
   if (!row) return { error: 'stale' };
   const record = await recordOf(ctx, row);
   if ('error' in record) return record;
-  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, svc: row.svc_seq ?? null, seq: row.seq, door: homeDoorOf(env), ...record };
+  const firm = await firmOf(ctx, env, s, ci);
+  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, svc: row.svc_seq ?? null, seq: row.seq, door: homeDoorOf(env), ...record, ...firm };
+}
+
+/**
+ * A character's sky as the service keeps it (firmament.js), for its home: `{ firm }`, the tree packed, or nothing
+ * while the sky is shut to the player or the character chose no sign. The home hands it to the judge of its pace.
+ * @param {any} ctx @param {any} env @param {string} player @param {string} id
+ */
+async function firmOf({ db }, env, player, id) {
+  if (!(await firmOpenOf(db, env, [player]))(player)) return {};
+  const row = await db.prepare('SELECT tree FROM firmament WHERE player = ?1 AND char_id = ?2').bind(player, id).first();
+  return typeof row?.tree === 'string' && row.tree ? { firm: row.tree } : {};
 }
 
 /** A row's save text and summary: `save` null for a character whose first save never landed. */
@@ -381,10 +393,11 @@ export async function vaultRelease({ db }, body) {
  * A PEEK: the record as it stands under the home's checkout, read again after an act the home lent its lease to.
  * Answers `{ id, seq, svc, save, summary }` (`svc` as the checkout's), or `{ id, seq, dead: true }` for a death held
  * for a Resurrect under that lease (legacy.js keeps it as `rez_lease`), or `{ error }`: 'stale' once the checkout no
- * longer stands.
- * @param {any} ctx @param {any} body `{ player, id, lease, epoch }`
+ * longer stands. Each carries the character's sky (`firm`, firmOf). With `firm: true` in the body the save is not
+ * read and the answer is `{ id, seq, firm }` alone: a home asks so while a room judges its character's steps.
+ * @param {any} ctx @param {any} body `{ player, id, lease, epoch, firm? }` @param {any} [env]
  */
-export async function vaultPeek(ctx, body) {
+export async function vaultPeek(ctx, body, env = null) {
   const at = checkoutOf(body);
   if (!at) return { error: 'body' };
   // no join since the checkout, or the epoch would have moved
@@ -397,8 +410,10 @@ export async function vaultPeek(ctx, body) {
   if (!row) return { error: 'stale' };
   if (row.dead_at != null) return row.rez_lease === at.lease ? { id: at.id, seq: row.seq, dead: true } : { error: 'dead' };
   if (row.lease !== at.lease) return { error: 'stale' };
+  const firm = await firmOf(ctx, env, at.player, at.id);
+  if (body.firm === true) return { id: at.id, seq: row.seq, ...firm };
   const record = await recordOf(ctx, row);
-  return 'error' in record ? record : { id: at.id, seq: row.seq, svc: row.svc_seq ?? null, ...record };
+  return 'error' in record ? record : { id: at.id, seq: row.seq, svc: row.svc_seq ?? null, ...record, ...firm };
 }
 
 export const _resetVaultKey = () => {

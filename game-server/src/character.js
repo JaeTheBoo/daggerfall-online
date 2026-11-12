@@ -8,6 +8,10 @@ import { restorePlayer } from '../../src/systems/save/save.js';
 import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
+import { runSpeed, JUMP_SPEED } from '../../src/player/motor.js';
+import { DF_RIDE_BASE } from '../../src/systems/transport.js';
+import { steedSpeedScale } from '../../src/systems/steedCare.js';
+import { treeStats, unpackTree } from '../../src/net/firmament/firmamentLaw.js';
 import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
 import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
@@ -26,6 +30,8 @@ let folds = null;
 /** Every fold loaded, once a thread. */
 export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../src/systems/${m}.js`))));
 
+/** A horse's Speed past which its pace rises no more (steedCare.js steedSpeedScale): the best horse there is. */
+const STEED_SPEED_TOP = 1000;
 /** How far past its record a client's claim may go before it is held there: five points of each skill. */
 export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });
 const RECORDS_KEPT = 256;
@@ -147,6 +153,29 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   const lootSpent = validBonusRecord(snap?.modData?.[ROOM_BONUS_SAVE_VENDOR]);
   const spells = { dropped, held };
   return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
+}
+
+/**
+ * A restored character's top speeds in metres a second, by the game's own formulas (player/motor.js): the run on
+ * foot, and the gallop on the best horse there is. Its live Speed and Running go in, so what it wears, the effects
+ * on it and its powers count as they do on its page. Athleticism moves the jump alone, as in the game. With `firm`,
+ * the character's sky packed as the account service keeps it, the sheet is folded again under that sky
+ * (firmamentPowers.js servedSky), so a star's Speed and Running count too.
+ * @param {any} entity a sheet as restoredSheet answers it @param {string | null} [firm]
+ */
+export function recordPace(entity, firm = null) {
+  if (firm) {
+    entity.servedSky = treeStats(unpackTree(firm));
+    computeEntityMods(entity);
+  }
+  const live = motorStats(entity);
+  const two = (/** @type {number} */ n) => Math.round(n * 100) / 100;
+  return {
+    foot: two(runSpeed(live.speed, live.running)),
+    ride: two(runSpeed(live.speed, live.running, false, DF_RIDE_BASE) * steedSpeedScale(STEED_SPEED_TOP)),
+    // the speed its jump leaves the ground at: Jumping, Athleticism and a Jump spell on it
+    jump: two(JUMP_SPEED * jumpSpeedMultiplier(entity)),
+  };
 }
 
 /**

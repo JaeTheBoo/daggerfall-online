@@ -132,8 +132,11 @@ const attributeGain = (entity, a, read) => capAt(a, read(a) + pctOf(entity.stats
 /** THE ENTITY FOLD: the attributes, the skills, the saving throws, armour on every part, the carry, standing and the
  *  wardrobe's channels - the combat ones while awake, the life ones while in force. */
 export function firmamentFold(entity) {
-  const f = fight(entity),
-    l = life(entity);
+  // a record a server plays under the sky its server handed it (`servedSky`, the tree's capped channels), whole
+  const sky =
+    servedRecord(entity) && entity.servedSky && typeof entity.servedSky === 'object' ? entity.servedSky : null;
+  const f = sky ?? fight(entity),
+    l = sky ?? life(entity);
   if (f === NONE && l === NONE) return EMPTY_MODS;
   const mods = newMods();
   const read = (key) => (statDef(key)?.kind === 'life' ? l[key] : f[key]) ?? 0;

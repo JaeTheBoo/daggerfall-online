@@ -2,7 +2,7 @@
 // keeps them, and what a page says of its own moves (src/net/stepSay.js, fed by the motor's spawn).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stepJudged, stepSaidOf, STEP_GAP_MS, STEP_SAY_MS, STEP_PLACED_MAX } from '../../src/net/realm/stepLaw.js';
+import { stepJudged, stepSaidOf, stepCeilings, paceOk, STEP_MPS, STEP_HEADROOM, STEP_GAP_MS, STEP_SAY_MS, STEP_PLACED_MAX } from '../../src/net/realm/stepLaw.js';
 import { validPose } from '../../src/net/wire.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { readFileSync } from 'node:fs';
@@ -50,6 +50,28 @@ test('step law: a pose judged against the last, as a table', () => {
   // a placement count once heard is kept, so the next move of it is a jump declared
   assert.equal(stepJudged(stood(), pose(1), 1000, false).state.jp, 4);
   assert.equal(stepJudged(stood(), pose(1, { jp: 9 }), 1000, false).state.jp, 9);
+});
+
+test('step law: a character is held to its own pace with a little headroom, and to the game\'s top speeds where it has none', () => {
+  assert.equal(stepCeilings(null), STEP_MPS);
+  for (const bad of [{ foot: 0, ride: 9 }, { foot: 9 }, { foot: 9, ride: Infinity }, { foot: '9', ride: 9 }, { foot: 9, ride: 501 }])
+    assert.deepEqual([paceOk(bad), stepCeilings(/** @type {any} */ (bad))], [false, STEP_MPS], JSON.stringify(bad));
+  const slow = stepCeilings({ foot: 8, ride: 19, jump: 5 });
+  assert.deepEqual(slow, { foot: 8 * STEP_HEADROOM, ride: 19 * STEP_HEADROOM, wing: STEP_MPS.wing, up: 5 * STEP_HEADROOM });
+  // a slope climbs as fast as the body runs, and a run up it costs the run alone, not the two together
+  assert.equal(stepJudged(stood(), { x: 8, y: 8, z: 0 }, 1000, false, slow).v, 'ok');
+  // a jump rises no faster than the character's own leaves the ground: a master of Jumping rises where another cannot
+  const leaper = stepCeilings({ foot: 8, ride: 19, jump: 18 });
+  const leap = (/** @type {any} */ top) => stepJudged(stood({ have: 0 }), { x: 0, y: 17, z: 0 }, 1000, false, top).v;
+  assert.deepEqual([leap(leaper), leap(slow)], ['ok', 'fast']);
+  // fourteen metres in a second: within the game's top run, past this character's own
+  assert.equal(stepJudged(stood(), pose(14), 1000, false).v, 'ok');
+  const held = stepJudged(stood(), pose(14), 1000, false, slow);
+  assert.deepEqual([held.v, Math.round((held.over ?? 0) * 10) / 10], ['fast', 2.2]);
+  // and a faster character than the game's flat ceiling is given its own
+  assert.equal(stepJudged(stood(), pose(20), 1000, false, stepCeilings({ foot: 18, ride: 30 })).v, 'ok');
+  assert.equal(stepJudged(stood(), pose(22), 1000, false, slow).v, 'fast');
+  assert.equal(stepJudged(stood(), pose(22, { rd: 1 }), 1000, false, slow).v, 'ok', 'riding, its gallop');
 });
 
 test('step law: the pose keeps its two words within their bounds, and a pose that says neither keeps its bytes', () => {

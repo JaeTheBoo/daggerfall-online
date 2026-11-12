@@ -923,8 +923,30 @@ Under `log` nothing is taken, and each rule that would have spoken is counted as
 
 A room judges how fast a realm character moves (`src/net/realm/stepLaw.js`, `server/src/stepWatch.js`). Each pose a
 town, a building, a dungeon or a world cell takes is read against the last from that socket. An allowance fills at the
-ceiling of what carries the body (`STEP_MPS`: on foot, riding, flying) and each step spends its length. A climb counts
-with the run; a fall is never judged. A halo's socket is not watched: the cell whose cover holds the pose is.
+ceiling of what carries the body (on foot, riding, flying) and each step spends its length. A climb counts with the
+run; a fall is never judged. A halo's socket is not watched: the cell whose cover holds the pose is.
+
+**The character's own pace.** The ceilings are the character's own top speeds with `STEP_HEADROOM` over them
+(`stepCeilings`). The judge on the game server works them out (`PACE_KIND`, `game-server/src/character.js`
+`recordPace`): it restores the save the home holds, as a seat's record is restored, and runs the game's formulas on
+it. So the Speed attribute, the Running skill, what the character wears, the effects on it and its powers all count,
+and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed`; the gallop is the ride
+base on the best horse there is. Flight has no pace of its own yet. Until a pace is known, the game's top speeds
+stand (`STEP_MPS`).
+
+**The jump.** The pace carries the speed the character's jump leaves the ground at (`jump`): its Jumping,
+Athleticism and a Jump spell on it. A step costs its run across the ground or its rise, the greater. A rise is
+allowed as fast as the body runs, since a slope climbs so, or as fast as the jump where that is more.
+
+**The sky.** The Firmament's tree is the account service's. The vault hands the home the tree packed, with a
+checkout and with a peek, and a peek that asks for the sky alone reads no save. The home sends it to the judge beside
+the save, and the judge folds the sheet again under that sky (`servedSky`, `src/systems/firmamentPowers.js`), so a
+star's Speed and Running count.
+
+**How a pace stays fresh.** A room asks the home each `STEP_PACE_MS` while the body moves. The home answers what it
+holds and never waits. It asks the judge again when its save or its sky is not the one the pace was read off, at
+most each `PACE_ASK_MS`, and at each checkpoint while a room is judging. It reads the sky again from the vault at
+most once a minute. So a change the page has not yet saved is not in the pace, and a step run on it is counted.
 
 **What the page says.** Each time the game itself puts the body somewhere (`PlayerMotor.spawn`: a teleport, a door,
 a load, a respawn), the motor tells the page's session, which counts it. Every pose the session sends carries that
