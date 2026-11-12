@@ -873,6 +873,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // sprite read the interior rig's machine and `sheathed` for ever,
   // AUDIT 39's fpArm failure repeated on the other body.
   let gunReloadShare = () => null;   // the held gun's reload, its share run while it runs (set beside the Thunderlock's clock)
+  let pairLastHand = () => null;   // the hand a pair struck with last, kept between blows as the wire's `ah` (set beside the swing)
   const eotbState = () => ({
     weaponReady: !playerWeapon.sheathed || spellArmed(),   // posOffset's weapon arm, as the IL tests it
     sheathed: playerWeapon.sheathed,
@@ -907,6 +908,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     layeredTool: layeredTool(),   // AUDIT: a gathering act's tool, for the layered body's hands
     health: entity?.health ?? null,   // a blow is the health falling: the forge's dress flinches
     gunReload: gunReloadShare(),   // and plays the gun's reload while it runs
+    pairLast: pairLastHand(),   // and a pair's look follows the hand that struck last, between blows too
   });
   const bindBody = () => eotbBody.attach(renderer, eotbState);
   bindBody();
@@ -1294,6 +1296,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
    *  the cooldown began before the shot, so the open - and the arm's pump with it - waits for this instead. */
   const tlReloadFrom = (m) => _tlShotAt + Math.max(0, ((m.frames?.StrikeDown ?? THUNDERLOCK_NUM_FRAMES.StrikeDown) - (m.hitFrame ?? 1)) * (m.tick ?? GUN_TICK_SECONDS));
   // the reload's share as the viewmodel's dip runs it: the pistol in use's own machine, else the Thunderlock's clock
+  pairLastHand = () => (pairUp() ? swing.hand : null);   // the wire's record of the swing, above
   gunReloadShare = () => {
     if (playerWeapon.sheathed || !gunUp()) return null;
     if (pistolsUp()) {

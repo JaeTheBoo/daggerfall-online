@@ -490,7 +490,7 @@ stands until then. Where no look is whole, or the art is off, the sprite is draw
 
 A person's look grows a class foe's with what a player does (`src/systems/studioArt/forgePersonLook.js`
 `personDressLook`). The weapon in use is drawn in the right fist and the other worn (`leadSlots`); a pair follows the hand
-that struck last. A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the
+that struck last, between blows too (the wire's `ah`, the rig's `pairLast`). A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the
 march and the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty.
 The dressing keeps the look it showed before, so a pair turning between its hands never composes again.
 
@@ -507,7 +507,9 @@ the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.
 
 In the saddle a person has a look of its own (`mounted`): the three mounted moves, the weapon worn, the horse dyed in
 its coat (`composeFrame`, `horseCoats.js` `recolorHorse`, the rider spared). It is drawn at a body's own size, not
-the mounted sets' (`spriteSize`).
+the mounted sets' (`spriteSize`). A cart off its bench plays the mounted tables, so it wears this look too; a dragon's
+rider is the dragon's own art. A fallen player lies in the look they walked in, their hands as they last stood
+(`peerBodies.js` `peerDressHow`).
 
 ### Memory
 

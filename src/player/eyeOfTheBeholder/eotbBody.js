@@ -188,6 +188,7 @@ export function bodyState(s = {}) {
     usingBow: !!s.usingBow,
     heldWeapon: s.heldWeapon ?? null,   // The item in the hand in use (weaponRig's eotbState)
     pairRight: s.pairRight ?? null, pairLeft: s.pairLeft ?? null, pairStrike: s.pairStrike ?? null,   // A pair's two and the hand striking
+    pairLast: s.pairLast ?? null,   // and the hand that struck last, kept between blows (the dress's look)
     castElement: Number.isInteger(s.castElement) ? s.castElement : null, spellHand: !!s.spellHand,   // The cast's element, the spell hand
     layeredTool: s.layeredTool ?? null,   // AUDIT: a gathering act's tool, for the layered body alone (tick)
     toolInHand: false,
@@ -1173,7 +1174,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       rideDress ??= ownDressing(rideHolder);
       dressState.step(last);
       if (renderer && !last.transformed && !last.riding && dress.step(playerPerson(last, cfg.layeredChoice))) preload();
-      if (renderer && !last.transformed && last.riding && rideDress.step(playerPerson(last, cfg.layeredChoice))) preloadHorse();   // in the saddle, its own look
+      if (renderer && !last.transformed && last.riding && !state.dragon && rideDress.step(playerPerson(last, cfg.layeredChoice))) preloadHorse();   // in the saddle, its own look (a dragon's rider is the dragon's art)
       update(dt);
       runDelayed();
       advanceClip(dt);

@@ -315,6 +315,13 @@ export function peerHandsOf(look, shown) {
   };
 }
 
+/** How the forge's dress draws a peer's hands (net/peer/peerDress.js peerPerson): a pair as the hand that struck last
+ *  (`ah`), else the hand in use. One answer for the walker, the class sprite and the body they leave. */
+export function peerDressHow(look, shown) {
+  const hands = peerHandsOf(look, shown);
+  return { lead: hands.dual ? (shown?.ah ? 'L' : 'R') : hands.lead, paired: hands.dual };
+}
+
 /** WEREWOLF1: is this peer Morrowind's werewolf right now - the pose's `wb` 1 (LycanthropyTypes Werewolf)? The
  *  wereboar (2) has no Morrowind form and stays Eye Of The Beholder's boar (net/peer/peerRiders.js). */
 export const peerIsWolf = (shown) => (shown?.wb | 0) === 1;

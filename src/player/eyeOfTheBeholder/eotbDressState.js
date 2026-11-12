@@ -21,7 +21,8 @@ export function playerDressPerson(entity, slots, last, choice) {
   const left = slots[EQUIP_SLOTS.LeftHand] ?? null, right = slots[EQUIP_SLOTS.RightHand] ?? null;
   const paired = !!(last?.pairRight && last?.pairLeft);
   // a pair follows the hand that struck last (a blade-and-Pistolet pair's shot is the Pistolet's); else the hand in use
-  const lead = paired && last.pairStrike ? last.pairStrike : last?.handItem && last.handItem === left && last.handItem !== right ? 'L' : 'R';
+  const struck = last?.pairStrike ?? last?.pairLast ?? null;
+  const lead = paired && struck ? struck : last?.handItem && last.handItem === left && last.handItem !== right ? 'L' : 'R';
   return { gender: layeredGenderOf(choice, entity.gender) ?? entity.gender, race: entity.race, face: entity.faceIndex,
     slots, lead, paired,
     ...(last?.riding ? { mounted: true, coat: last.horseLook ?? 0 } : {}) };

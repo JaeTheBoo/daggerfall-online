@@ -59,7 +59,7 @@ import { ENEMY_BASICS, ENEMY_NAMES } from '../characters/enemy/enemyBasics.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';   // DISC12: the beast a peer in beast form stands as
 import { mobileBillboardSize } from '../world/rmbFlats.js';
 import { quadHalfDiagonal } from '../render/bounds.js';   // OW-PEERS: a grown sprite's reach, as the batch is made with
-import { LAYERED_OWN, layeredGenderOf } from '../player/eyeOfTheBeholder/layeredArmor.js';   // LAYERED-GEAR-ON: the own-body choice, resolved before it is sent
+import { LAYERED_OWN } from '../player/eyeOfTheBeholder/layeredArmor.js';   // LAYERED-GEAR-ON: the own-body choice, resolved before it is sent
 import { modSetting, storedModSetting } from '../systems/modSettings.js';   // DISC23-B: the Eye Of The Beholder set the look carries
 import { getPref } from '../systems/uiPrefs.js';   // 2026-09-17: the 'peerClassSprites' on/off, read once a sync (Other players, enhancedMenu.js peerSpritesCard)
 import { CLASS_CAREERS } from '../systems/chargen.js';   // 2026-09-17 (bugfix): a stock class's CFG-loaded career carries no `.name` of its own - chargenSession.js's own class list already falls back to this array by careerIndex (`cf.career.name || CLASS_CAREERS[i]`), and composeLook needs the same fallback or every stock-class peer sends class:null
@@ -80,7 +80,8 @@ import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGath
 import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
 import { PeerMusic } from './peer/peerMusic.js';   // INSTRUMENTS: a peer's instrument heard - free notes at them, a song's part in time
 import { createPeerPlaying } from './peer/peerPlaying.js';   // INSTRUMENTS: a forged class sprite with its instrument up, drawn playing it
-import { createPeerDressings } from './peer/peerDress.js';   // a class sprite in the forge's dress of the peer's kit
+import { createPeerDressings, peerPerson } from './peer/peerDress.js';
+import { peerDressHow } from './peer/peerBodies.js';   // a fallen player and a class sprite hold their hands as the walker does   // a class sprite in the forge's dress of the peer's kit
 import { soundLiveNote } from '../systems/instruments/liveMusic.js';   // INSTRUMENTS: their notes as the songs' engine plays them
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
@@ -116,12 +117,12 @@ export function corpseTextureFor(look, worn = studioPaints()) {
   return basics?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null;
 }
 /** A fallen player in the forge's dress of their kit (systems/studioArt/forgePersonLook.js): their look's own fall from
- *  the front, the weapon worn where they died with it put away; null where the forge has no whole look of the kit.
- *  @param {any} look @param {boolean} [sheathed] */
-export function dressedCorpseOf(look, sheathed = true, archiveOf = personArchive) {
+ *  the front, the weapon worn where they died with it put away, their hands as they last stood (`how`, peerDressHow),
+ *  so it is the look they walked in; null where the forge has no whole look of the kit.
+ *  @param {any} look @param {boolean} [sheathed] @param {{ lead?: string, paired?: boolean }} [how] */
+export function dressedCorpseOf(look, sheathed = true, how = {}, archiveOf = personArchive) {
   if (!look || typeof look !== 'object') return null;
-  const stub = peerStubEntity(look);
-  const got = archiveOf({ gender: layeredGenderOf(look.lg) ?? stub.gender, race: stub.race, face: stub.faceIndex, slots: stub.equip.slots });
+  const got = archiveOf(peerPerson(look, how));
   if (!got) return null;
   const dressed = dressedLookOf(got.archive);
   const worn = personMove(dressed, 'fallen', 0, sheathed);
@@ -624,7 +625,7 @@ export class RemotePlayers {
    *  from the next sync on; the cry plays now, at the distance the last sync placed the listener. */
   addCorpse(peer, pose, room = null, { until = null, quiet = false } = {}) {
     if (!pose) return;
-    const dressed = dressedCorpseOf(peer?.look, !pose.wd);   // in their dress where the forge has it, else the class's body
+    const dressed = dressedCorpseOf(peer?.look, !pose.wd, peerDressHow(peer?.look, pose));   // in their dress where the forge has it, else the class's body
     const ct = dressed ?? corpseTextureFor(peer?.look);
     const c = { id: peer?.id ?? null, acct: peer?.acct ?? null, pose: { x: pose.x, y: pose.y, z: pose.z, ...(Number.isFinite(pose.fy) ? { fy: pose.fy } : {}) }, room, until: until ?? this._now() + CORPSE_MS, ct, batch: null, building: false, holder: dressed ? Symbol('fallen player') : null };   // AUDIT FB1030 N1: and its room's floor (INDOOR-FLOOR)
     if (dressed) holdDressed(c.holder, [dressed.dressed]);   // its pictures kept while it lies
@@ -1016,7 +1017,7 @@ export class RemotePlayers {
       const mobileType = beast ? (beast === 2 ? MOBILE_TYPES.Wereboar : MOBILE_TYPES.Werewolf) : peer.shown.rd === POSE_RIDE.Dragon && ENEMY_BASICS[DWARVEN_DRAGON_ID] ? DWARVEN_DRAGON_ID : spritesOn && peer.look ? classMobileType(peer.look.class) : null;
       const bundle = mobileType != null && ENEMY_BASICS[mobileType] ? this._mobileFor(peer.id, mobileType, peer.look?.gender === 'female' ? 'female' : 'male', mobileType === DWARVEN_DRAGON_ID ? dragonArchiveOf(peer.shown.rc) : null) : null;
       // a person on foot in the forge's dress of their kit, once its look is composed; a beast and a rider as ever
-      const dressed = spritesOn && peer.look && !beast && !peer.shown.rd ? this._dress.shownFor(peer)?.made ?? null : null;
+      const dressed = spritesOn && peer.look && !beast && !peer.shown.rd ? this._dress.shownFor(peer, peerDressHow(peer.look, peer.shown))?.made ?? null : null;
       const drawn = dressed ?? bundle;
       if (drawn && typeof drawn.then !== 'function') { this._syncMobilePeer(peer, drawn, toScene, dt, view ?? eye, veil); continue; }   // AUDIT CAPE-CARD A1: turned to the camera that draws it
       // BEAST-PEER (2026-09-26, Mac: "Wereform uses daggerfall paperdoll when others see you transform"): A BEAST IS

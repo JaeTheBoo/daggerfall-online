@@ -50,7 +50,7 @@ import { quadHalfDiagonal } from '../../render/bounds.js';   // AUDIT FLICKER R1
 import { stepPeerPace } from './peerPace.js';   // The pace off the drawn pose, MWBODY1's law
 import { peerBodyYaw, peerMoving } from './peerClimb.js';   // A walker on the wall faces it and takes no stride
 import { gatherActOf, peerGatherTool, peerGatherSwing } from './peerGather.js';   // A walker at a gathering act
-import { peerWeaponOf, peerHandsOf } from './peerBodies.js';   // The weapon in the hand the peer uses (LAYERED-DUAL: or its pair)
+import { peerWeaponOf, peerHandsOf, peerDressHow } from './peerBodies.js';   // The weapon in the hand the peer uses (LAYERED-DUAL: or its pair)
 import { layeredWeaponOf, layeredHands } from '../../player/eyeOfTheBeholder/layeredWeapon.js';
 import { warmSigOf, warmFramesOf, LAYERED_WARM_A_FRAME } from '../../player/eyeOfTheBeholder/layeredWarm.js';
 import { loadBackPicture } from '../../player/eyeOfTheBeholder/eotbHolsterFlail.js';
@@ -389,7 +389,7 @@ export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, deco
     const yaw = peerBodyYaw(pose), view = viewOf(yaw, feet, eye);   // A beast on the wall faces it
     const look = { onHorse: pose.rv | 0, lycanthropyType: beast, horse: peerMountLook(peer.id, pose.rc | 0, feet) };   // `rc` the look their horse wears; STOREFRONT: their mount look over it, by the Others' effects choice
     // on the horse, the forge's dress of their kit mounted, once composed (net/peer/peerDress.js)
-    const dress = !beast && pose.rd === POSE_RIDE.Horse ? dressings.shownFor(peer, { mounted: true, coat: look.horse }) : null;
+    const dress = !beast && riding ? dressings.shownFor(peer, { mounted: true, coat: look.horse }) : null;   // a cart's too, as mine
     const s = spriteFor(table, view, r.frame, dress ? { ...look, dressedRide: dress.archive, dressedRideBase: dress.base, dressSheathed: true } : look);
     if (!s) return;
     faceDrawn(r, view, yaw, feet, eye);   // The way it is drawn facing, for an aura on it
@@ -630,8 +630,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       // A CLASS SKIN STRUCK SHOWS ITS HURT POSE for a moment - Daggerfall's own one-frame flinch (records
       // 10-14, the table class skins read for Death, player/classSkins.js). Eye Of The Beholder's sets carry no hurt
       // table (their Death is the fall), so they flinch by the red flash alone.
-      const hands = peerHandsOf(peer.look, pose);   // a pair, or the hand in use, as the dress draws them (forgePersonLook.js)
-      const dress = dressings.shownFor(peer, { lead: hands.dual ? (pose.ah ? 'L' : 'R') : hands.lead, paired: hands.dual });   // the forge's look of their kit, once composed: it flinches as a class skin does
+      const dress = dressings.shownFor(peer, peerDressHow(peer.look, pose));   // the forge's look of their kit, once composed: it flinches as a class skin does
       const flinch = (set >= EOTB_FOOT_SET_COUNT || !!dress) && hurt(peer.id);
       // Such a walker wears what its look says it wears - the helmet, chest and legs pieces (and a cloak's
       // dye) its own client sent (net/wire.js look items) - in the body it chose (LAYERED-PEERS: or its own); leather

@@ -67,6 +67,8 @@ test('EDM5: the person dressed: the Layered Gearing Skin\'s body, the hand in us
   assert.equal(playerDressPerson(entity, slots, { handItem: longsword }, 0).lead, 'R');
   assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger }, 0).paired, true);
   assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: 'L' }, 0).lead, 'L', 'a pair: the hand that struck');
+  assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: null, pairLast: 'L' }, 0).lead, 'L', 'between blows: the hand that struck last, as the wire keeps it');
+  assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: 'R', pairLast: 'L' }, 0).lead, 'R', 'a blow in flight is its own hand');
   assert.deepEqual([playerDressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).mounted, playerDressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).coat], [true, 9]);
   assert.equal(playerDressPerson(null, slots, {}, 0), null);
 });
@@ -89,4 +91,19 @@ test('EDM6: a blow is the health falling while alive; the flinch shows the Death
   s.step({ health: 30 });
   s.step({ health: 35 });
   assert.equal(s.shown(shown, true), shown, 'healed: no blow');
+});
+
+test('EDM7: another player is dressed as they hold their hands, walking or fallen: a pair as the hand that struck last, else the hand in use', async () => {
+  const { peerDressHow } = await import('../../../src/net/peer/peerBodies.js');
+  const { dressedCorpseOf } = await import('../../../src/net/remotePlayers.js');
+  const sword = { templateIndex: 120, group: 'Weapons', material: 0, equipSlot: EQUIP_SLOTS.RightHand };
+  const knife = { templateIndex: 113, group: 'Weapons', material: 0, equipSlot: EQUIP_SLOTS.LeftHand };
+  const look = { race: 'Breton', gender: 'male', faceIndex: 0, items: [sword, knife] };
+  assert.deepEqual(peerDressHow(look, { ah: 1 }), { lead: 'L', paired: true });
+  assert.deepEqual(peerDressHow(look, {}), { lead: 'R', paired: true });
+  assert.deepEqual(peerDressHow({ ...look, items: [sword] }, { lh: 1 }), { lead: 'L', paired: false });
+  const asked = [];
+  dressedCorpseOf(look, true, { lead: 'L', paired: true }, (/** @type {any} */ person) => { asked.push(person); return null; });
+  assert.equal(asked[0].lead, 'L');
+  assert.equal(asked[0].paired, true, 'the fallen body is the look they walked in');
 });
