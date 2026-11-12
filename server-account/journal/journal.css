@@ -332,6 +332,7 @@ body:has(.sea-open) .bell { display: none; }
   .corner-l { display: none; }
   .chart { height: 52vh; }
   .book.shut { width: 80vw; }
+  .bell { top: auto; bottom: calc(10px + var(--safe-b)); right: 10px; width: 32px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ink, .note, .pin.live::after, #desk { animation: none !important; }

@@ -14,6 +14,8 @@ export const COURSE_MAX_PX = 120;
 const NEAR_BOX = L.SIGHT_PX + L.LOOKOUT_PX + COURSE_MAX_PX;
 /** Lines of the log kept in a fight's state, newest last. */
 const FIGHT_LOG_MAX = 40;
+/** The share of her complement a ship's hands mend to once a fight is over (navalDamage.js: half, with no hits). */
+export const CREW_MEND_SHARE = 0.5;
 /** An ended fight is shown to its captains this long, or until they have seen it. */
 export const SEEN_FIGHT_S = 600;
 /** The harbour's yard mends a ship whole, at most once in this long. */
@@ -187,8 +189,14 @@ async function endFight(/** @type {any} */ ctx, /** @type {any} */ b, /** @type 
   const AI = !!b.foe;
   const foe = AI ? JSON.parse(b.foe) : null;
   const caps = AI ? [b.a] : [b.a, b.b];
-  // each keeps the fight's id until they have seen how it ended (sea/ack, or a while after)
-  await ctx.db.batch(caps.map((c) => ctx.db.prepare("UPDATE sea_captains SET state = 'sea' WHERE char_id = ?1 AND battle = ?2").bind(c, b.id)));
+  // each keeps the fight's id until they have seen how it ended (sea/ack, or a while after); the wounded hands mend
+  // to half the ship's complement once the firing stops, as the game's own crews do
+  const half = (/** @type {any} */ s) => Math.round((s?.ship?.max?.crew ?? 0) * CREW_MEND_SHARE);
+  await ctx.db.batch(
+    caps.map((c, i) =>
+      ctx.db.prepare("UPDATE sea_captains SET state = 'sea', crew = MAX(crew, ?3) WHERE char_id = ?1 AND battle = ?2").bind(c, b.id, half(i === 0 ? sides.a : sides.b)),
+    ),
+  );
   const day = dayOf(ctx.nowS);
   const words = (/** @type {string} */ who, /** @type {string} */ them) =>
     r.over === 'won' ? (r.why === 'boarded' ? `${who} boarded and took ${them}.` : `${them} struck her colours to ${who}.`) : r.over === 'fled' ? `${who} and ${them} parted: one ran clear.` : `${who} and ${them} fought till dark and parted.`;

@@ -103,6 +103,7 @@ export function createBook({ root, hello, load }) {
     const wrap = el('div', 'chapter');
     const title = leaf.facts?.title;
     const label = chapterOf(leaf.chapter).label;
+    wrap.append(el('h1', 'narrow-title', escapeHtml(label)));
     if (title && title !== label) wrap.append(el('h2', 'page-title ink', `${escapeHtml(title)}${leaf.facts?.sub ? `<small>${escapeHtml(leaf.facts.sub)}</small>` : ''}`));
     else wrap.append(el('div', 'page-orn ink', '<svg viewBox="0 0 120 20" aria-hidden="true"><path d="M4 10 Q30 0 60 10 T116 10"/><path d="M52 10 l8 -6 l8 6 l-8 6 z"/></svg>'));
     wrap.append(leaf.body);
