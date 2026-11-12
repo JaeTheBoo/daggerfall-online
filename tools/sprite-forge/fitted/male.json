@@ -4080,7 +4080,10 @@
   "062f152f4ddc": [
    "arm_plate",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -4088,7 +4091,9 @@
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "crouch": {},
@@ -4097,8 +4102,11 @@
    "arm_plate",
    "dagger_ebony",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -4108,7 +4116,9 @@
    "slung_shield_tower_plain",
    "staff",
    "strapless_dress_plated",
-   "sword"
+   "sword",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "crouch_walk": {
@@ -4116,8 +4126,11 @@
    "arm_plate",
    "dagger_ebony",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -4127,7 +4140,9 @@
    "slung_shield_tower_plain",
    "staff",
    "strapless_dress_plated",
-   "sword"
+   "sword",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "dance": {
@@ -7018,7 +7033,10 @@
   "e9e9b4cd5faa": [
    "arm_plate",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -7026,7 +7044,9 @@
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "hold": {
@@ -10826,8 +10846,11 @@
    "arm_plate",
    "dagger_ebony",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -10837,7 +10860,9 @@
    "slung_shield_tower_plain",
    "staff",
    "strapless_dress_plated",
-   "sword"
+   "sword",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "kneel": {
@@ -10914,7 +10939,10 @@
   "087e42b7556c": [
    "arm_plate",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -10922,7 +10950,9 @@
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "march": {
@@ -14764,7 +14794,10 @@
   "fe96252c9358": [
    "arm_plate",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -14772,7 +14805,9 @@
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "sit": {},
@@ -17689,7 +17724,10 @@
   "57237f5e90d4": [
    "arm_plate",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -17697,7 +17735,9 @@
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "walk": {
@@ -17814,7 +17854,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -17951,14 +17990,12 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18176,14 +18213,12 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18207,8 +18242,11 @@
    "arm_plate",
    "dagger_ebony",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "sheath_dagger_steel",
    "sheath_staff_adamantium",
@@ -18217,7 +18255,9 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
    "strapless_dress_plated",
-   "sword"
+   "sword",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "walk_bow": {
@@ -18339,7 +18379,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18457,14 +18496,12 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
-   "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18579,14 +18616,12 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18600,12 +18635,17 @@
    "arm_plate",
    "bow_short_mithril",
    "dwynnen_surcoat_plated",
+   "face_khajiit",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_leather",
    "reversible_tunic",
    "short_skirt_plated",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "walk_staff": {

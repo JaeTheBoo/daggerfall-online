@@ -4148,15 +4148,19 @@
  "climb": {
   "7f7faf5aac49": [
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "crouch": {},
@@ -4164,36 +4168,44 @@
   "75f11f77f9fe": [
    "axe_ebony",
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mace_mithril",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
    "sword_daedric",
    "sword_steel",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "crouch_walk": {
   "036eba199b0e": [
    "axe_ebony",
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mace_mithril",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
    "sword_daedric",
    "sword_steel",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "dance": {
@@ -7128,15 +7140,19 @@
  "hang": {
   "965fdb90a374": [
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "hold": {
@@ -10991,18 +11007,22 @@
   "2db7f94644b3": [
    "axe_ebony",
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mace_mithril",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
    "sword_daedric",
    "sword_steel",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "kneel": {
@@ -11080,15 +11100,19 @@
  "mantle": {
   "a803ad28321b": [
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "march": {
@@ -14996,15 +15020,19 @@
  "shimmy": {
   "44f3323980f5": [
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "sit": {},
@@ -17964,15 +17992,19 @@
  "vault": {
   "b5d1f95a1dd8": [
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "walk": {
@@ -18088,7 +18120,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18236,7 +18267,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18458,14 +18488,12 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18487,18 +18515,22 @@
   "57391e4e9c5f": [
    "axe_ebony",
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mace_mithril",
    "mage_top",
+   "pauldrons_leather",
    "sheath_staff_mithril",
    "sheath_thunderlock",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
    "sword_daedric",
    "sword_steel",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "walk_bow": {
@@ -18619,7 +18651,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18748,7 +18779,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18867,14 +18897,12 @@
    "under_daedric",
    "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18886,13 +18914,17 @@
   "d85ebad5fbbe": [
    "bow_short_dwarven",
    "evening_gown_plated",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "kimono_plated",
    "loin_panels",
    "mage_top",
+   "pauldrons_leather",
    "slung_shield_buckler_dwarven",
    "slung_shield_tower_plain",
-   "toga"
+   "toga",
+   "under_elven",
+   "under_orcish"
   ]
  },
  "walk_staff": {
