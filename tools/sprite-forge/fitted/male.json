@@ -1381,10 +1381,36 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1603,6 +1629,19 @@
  "gunwalk": {},
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1664,19 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1699,19 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1961,6 +2026,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
   ]
  },
  "hurt_bow": {},
@@ -2464,6 +2542,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
   ]
  },
  "idle_bow": {},
@@ -3063,6 +3154,19 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
   ]
  },
  "sweep": {},
@@ -3072,6 +3176,19 @@
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "29ec813c08fc": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
