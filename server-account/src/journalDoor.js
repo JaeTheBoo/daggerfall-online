@@ -220,13 +220,21 @@ export const _resetJournalDoorForTests = () => {
   proxyKey = { raw: '', key: null };
 };
 
-/** The map's pins as the Activity draws them, each with its words and where it stands on the chart. @param {any} ctx @param {any} env */
-export async function mapOf(ctx, env) {
+/**
+ * The map's pins as the Activity draws them, each with its words and where it stands on the chart, and the reminders
+ * the player keeps (null for one not linked, who may keep none).
+ * @param {any} ctx @param {any} env @param {any} [who]
+ */
+export async function mapOf(ctx, env, who = null) {
+  const reminders = who?.player
+    ? ((await ctx.db.prepare('SELECT family FROM discord_reminders WHERE discord_id = ?1').bind(who.discordId).all())?.results ?? []).map((/** @type {any} */ r) => String(r.family))
+    : null;
   const facts = await liveFacts(env, ctx.nowS * 1000);
   const pins = mapPins(await worldEvents(ctx, env, ctx.nowS * 1000, facts), ctx.nowS);
   return {
     chart: { w: CHART_W, h: CHART_H, unit: MAP_PX },
     known: !!facts,
+    reminders,
     pins: pins.map((p) => ({
       n: p.n,
       family: p.e.family,
@@ -303,6 +311,6 @@ export async function journalDoor(ctx, env, request, path, io = {}) {
     if (!answer) return jsonOf({ error: 'not-journal' }, 404);
     return jsonOf(journalAnswerOf(answer));
   }
-  if (route === 'map') return jsonOf(await mapOf(ctx, env));
+  if (route === 'map') return jsonOf(await mapOf(ctx, env, await whoOf(ctx, env, { user: { id: who0.id } }, pio)));
   return jsonOf({ error: 'not-found' }, 404);
 }

@@ -377,6 +377,7 @@ import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL
 import { HIDDEN_SEEN_PATH, HIDDEN_SEEN_MAX_BYTES, HIDDEN_SEEN_SIG_HEADER } from '../../src/net/hiddenSeen.js';
 import { discordSigned, discordInteraction, DISCORD_BODY_MAX } from './discord.js';
 import { pdaRouteOf, answerPdaRoute } from './pdaRoutes.js';
+import { isJournalPath, journalDoor } from './journalDoor.js';   // the journal's Activity: its own door, no session
 import { discordLinkView } from './pdaLink.js';   // the account card's Discord row   // the Discord PDA's routes the game and Discord's picture fetch call
 import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GUILD-SHOP: the guild shop, in silver; every guild's arms by its tag
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
@@ -897,7 +898,7 @@ const service = {
     const realmSlot = realmPathOf(path);   // REALM P1: a realm character's save, matched as a save slot is
     const poiPath = poiPathOf(path);   // POI-1: the POI store's paths, matched the same way
     const logoPath = guildLogoPathOf(path);   // GUILD-LOGO: a guild's logo, by its id
-    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !pdaRouteOf(path)) return no('not-found', 404, origin);
+    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !pdaRouteOf(path) && !isJournalPath(path)) return no('not-found', 404, origin);
 
     if (!env.DB) return no('no-database', 503, origin);
     // ADMIT-LINE (admit.js): A SIGN-IN TAKES ITS PLACE IN THE LINE before it costs the database a statement - the open
@@ -930,6 +931,11 @@ const service = {
     const ctx = { db, primary: env.DB, subtle, rand, nowS };   // SCALE4g: `primary` the binding, for a read-then-store a session must not make (board.js)
 
     try {
+      // THE JOURNAL'S ACTIVITY (journalDoor.js): Discord's proxy vouches for the player, so no session is read
+      if (isJournalPath(path)) {
+        const exec = /** @type {any} */ (held).exec;
+        return await journalDoor({ ...ctx, bucket: env.SAVES, self: url.origin }, env, request, path, typeof exec?.waitUntil === 'function' ? { later: (p) => exec.waitUntil(p) } : {});
+      }
       // PATREON-LINK: THE THREE DOORS A BROWSER AND PATREON KNOCK AT. No session: each is proven by what it carries
       // (patreon.js says what, and why the link asks before it writes). Answered before the JSON ladder below, because
       // none of them is JSON going in - a callback is a GET a person reads, the confirm a form, and the webhook a body

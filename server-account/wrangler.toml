@@ -49,6 +49,12 @@ compatibility_date = "2026-09-01"
 account_id = "a27adccb38c8e8b82fa32e5736274a94"
 workers_dev = true
 
+# The journal's Activity: the book Discord opens inside itself, served from journal/ as static files beside the
+# service. A path that names a file there is answered without the Worker; every other path, /v1/ included, runs it.
+# Discord reaches it through one URL mapping, `/` to this Worker's host (bible/11-Multiplayer/Discord-PDA.md).
+[assets]
+directory = "./journal"
+
 # An uncaught error is logged, not lost - AUDIT ONLINE A17's law, on
 # this side too.
 [observability]
