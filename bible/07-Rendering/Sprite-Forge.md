@@ -1467,9 +1467,12 @@ seconds, a solid one about half a second). `shard` splits them into shards of ab
 one. `run` draws a shard with several processes at once (`--jobs`; `FORGE_THREADS` gives each its share of the
 cores). Several runs side by side lay their strips into the index and the keys one by one, under a lock. The bare
 body is drawn first, alone (`shard-first.json`), since it sets each animation's cell. Across machines, each shard is
-drawn in a session of its own, on a branch from the commit that holds the body. `merge --branches` lays each
-branch's strips, keys and index back: only what the branch changed since it began, so a cell it carried unchanged never
-puts back one another branch has drawn anew.
+drawn in a session of its own, on a branch from the commit that holds the body.
+
+`merge --branches` lays each branch's strips, keys and index back: only what the branch changed since it began, so a
+cell it carried unchanged never puts back one another branch has drawn anew. A layer's cell the branch let go, its
+strip now inside the animation's own, is let go too, unless another branch has drawn it anew since. The merge is the
+same each time it is run, so a later wave laid again after an earlier one holds its own strips.
 
 `run` draws each run in groups of a few animations, about twenty minutes' work each, with a process for each group.
 A process lists its strips in the index only as it ends, and a strip the index does not list is drawn again. So when

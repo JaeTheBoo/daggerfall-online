@@ -177,6 +177,13 @@ def _merge_index(base, theirs, began=None):
         cur.setdefault('anims', {}).update(_changed(mine.get('anims', {}), was.get('anims', {})))
         for name, own in mine.get('cells', {}).items():
             cur.setdefault('cells', {}).setdefault(name, {}).update(_changed(own, was.get('cells', {}).get(name, {})))
+        # a cell the shard let go (its strip now fits the animation's own): let go here too, unless drawn anew since
+        for name, had in was.get('cells', {}).items():
+            for anim in [a for a in had if a not in mine.get('cells', {}).get(name, {})]:
+                if cur.get('cells', {}).get(name, {}).get(anim) == had[anim]:
+                    del cur['cells'][name][anim]
+            if name in cur.get('cells', {}) and not cur['cells'][name]:
+                del cur['cells'][name]
     for key in ('looks', 'order', 'cover', 'under', 'grow'):
         if key in theirs:
             base.setdefault(key, {}).update(_changed(theirs[key], began.get(key, {})))
