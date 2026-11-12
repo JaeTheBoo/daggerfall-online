@@ -2579,9 +2579,21 @@
  },
  "juggle": {},
  "kneel": {},
- "lean_cane": {},
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "boots"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2597,7 +2609,6 @@
    "axe_silver",
    "axe_steel",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
@@ -2791,14 +2802,68 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "armbands",
+   "boots",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_plated",
+   "mage_top"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
