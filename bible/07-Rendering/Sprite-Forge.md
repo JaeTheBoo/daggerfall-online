@@ -1473,7 +1473,8 @@ its author raises the version, which draws every strip again. `version.json` rec
 `test/tooling/forgeversion.test.js` fails where the code moved and neither was raised nor recorded:
 `python3 tools/sprite-forge/rendercache.py --record`. A name is hashed without the `.001` Blender adds where the name
 is taken, and a frame's pose is kept by whose hold lays its gear (a shield's, a gun's), so a strip's key does not depend
-on what else its process built.
+on what else its process built. A mesh's faces are hashed in a fixed order, whatever order they were built in: some
+pieces (the helm) are built with their faces in an order that changes from run to run.
 
 A drape's cloth is kept on its own, in the run's cache (`FORGE_CACHE`, else `~/.cache/dfo-forge`): its vertices each
 frame, keyed without its materials. So a cloth whose colour or grade changed is drawn again without being hung again.

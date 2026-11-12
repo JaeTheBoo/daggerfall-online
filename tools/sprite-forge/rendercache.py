@@ -133,6 +133,28 @@ def material_digest(m):
     return _MATS[m.name]
 
 
+def faces_digest(me):
+    """A mesh's faces whatever order they were built in: each its corners from its lowest vertex on, winding kept, with
+    its material slot and smoothing, sorted. Some pieces (the helm) are built with their faces in an order that changes
+    from run to run, and a key read off that order changed with it."""
+    n = len(me.polygons)
+    corners = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get('vertex_index', corners)
+    start, total, slot = (np.empty(n, np.int32) for _ in range(3))
+    smooth = np.empty(n, bool)
+    me.polygons.foreach_get('loop_start', start)
+    me.polygons.foreach_get('loop_total', total)
+    me.polygons.foreach_get('material_index', slot)
+    me.polygons.foreach_get('use_smooth', smooth)
+    faces = []
+    for s, t, m, sm in zip(start.tolist(), total.tolist(), slot.tolist(), smooth.tolist()):
+        ring = corners[s:s + t].tolist()
+        low = ring.index(min(ring)) if ring else 0
+        faces.append((ring[low:] + ring[:low], m, sm))
+    faces.sort()
+    return hashlib.sha1(json.dumps(faces, separators=(',', ':')).encode()).hexdigest()
+
+
 def mesh_digest(me, co=None, shaded=True):
     """A mesh as built: its vertices (`co`, where its rest is not what it holds now), faces, smoothing, slots and
     every attribute on its points (the patterns read them), and (`shaded`) its materials."""
@@ -141,11 +163,7 @@ def mesh_digest(me, co=None, shaded=True):
         co = np.empty(len(me.vertices) * 3, np.float32)
         me.vertices.foreach_get('co', co)
     feed(h, np.asarray(co, np.float32))
-    for coll, attr, dtype in ((me.loops, 'vertex_index', np.int32), (me.polygons, 'loop_total', np.int32),
-                              (me.polygons, 'material_index', np.int32), (me.polygons, 'use_smooth', bool)):
-        a = np.empty(len(coll), dtype)
-        coll.foreach_get(attr, a)
-        feed(h, a)
+    feed(h, faces_digest(me))
     for a in sorted(me.attributes, key=lambda a: a.name):
         if a.domain == 'POINT' and a.data_type in ('FLOAT_VECTOR', 'FLOAT', 'FLOAT_COLOR') and a.name != 'position':
             key = {'FLOAT_VECTOR': 'vector', 'FLOAT': 'value', 'FLOAT_COLOR': 'color'}[a.data_type]
