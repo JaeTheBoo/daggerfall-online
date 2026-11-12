@@ -24,6 +24,8 @@ pair of a blade and a Pistolet wears its holster and its sheath apart. A Pistole
 hip, the grip up and the butt forward to the drawing hand.
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
+import math
+
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -352,6 +354,51 @@ def anims_of(layer):
     if layer.startswith('slung_shield_'):   # and while an axe, a Pistolet or a crossbow is out (not a blade: a guard)
         return list(dict.fromkeys(SHEATHED + STRUCK + ('attack_axe', *gunplay.PISTOL, *SHOT)))
     return list(dict.fromkeys(SHEATHED + STRUCK if layer.startswith(('sheath_', 'slung_')) else EMPTY))
+
+
+# a hip's sheath runs down and back, so under a body on its back it would run into the ground: in the death and the
+# fall it is laid along its thigh instead, clear of the floor (a piece on the back lies under the body)
+FELL = ('death', 'fallen')
+FLOOR = 0.01
+
+
+def hip_hold(layer):
+    """The hip hold a worn layer rides (a blade's sheath or a Pistolet's holster), or None."""
+    if layer.startswith(('sheath_pistolet', 'scabbard_pistolet')):
+        return 'holster_r' if layer.endswith('_l') else 'holster'
+    if layer.startswith(('sheath_sword', 'scabbard_sword', 'sheath_dagger_', 'scabbard_dagger_')):
+        return 'hip_r' if layer.endswith('_l') else 'hip'
+    return None
+
+
+def grounded(layer, anim, obs, W):
+    """`layer`'s objects, as posed for a frame of `anim` (joints `W`), laid on the floor where they would run under it:
+    turned about the grip of their hip hold onto the thigh of that side, hip to knee, then raised until none lies
+    under the floor. The death's and the fall's alone, and only a hip's."""
+    hold = hip_hold(layer)
+    if hold is None or anim not in FELL or not obs:
+        return
+    joint, at, way = HOLDS[hold][:3]
+    grip = obs[0].matrix_world @ (Vector(at) - rest(joint))
+    pts = [ob.matrix_world @ v.co for ob in obs for v in ob.data.vertices]
+    if min(p.z for p in pts) >= FLOOR:
+        return
+    side = 'L' if at[0] > 0 else 'R'   # body +X is its left
+    thigh = (W[f'shin_{side}'].translation - W[f'thigh_{side}'].translation).normalized()
+    now = (obs[0].matrix_world.to_3x3() @ Vector(way)).normalized()
+    about = lambda r: Matrix.Translation(grip) @ r @ Matrix.Translation(-grip)   # noqa: E731
+    m = about(now.rotation_difference(thigh).to_matrix().to_4x4())
+    low = min((m @ p for p in pts), key=lambda p: p.z)
+    axis = (low - grip).cross(Vector((0.0, 0.0, 1.0)))
+    if low.z < FLOOR and axis.length > 1e-6:
+        axis.normalize()
+        for deg in range(2, 92, 2):   # the least turn more, its lowest end raised to the floor's level
+            lift = about(Matrix.Rotation(math.radians(deg), 4, axis)) @ m
+            if min((lift @ p).z for p in pts) >= FLOOR:
+                break
+        m = lift
+    for ob in obs:
+        ob.matrix_world = m @ ob.matrix_world
 
 
 def _tris(me):

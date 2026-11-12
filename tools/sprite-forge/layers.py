@@ -809,8 +809,9 @@ class Keys:
 
     def strip(self, ly, anim):
         held = getattr(ly.fighter, 'key_gear', None)
+        ground = ('grounded',) if sheaths.hip_hold(ly.name) and anim in sheaths.FELL else ()   # sheaths.py `grounded`
         return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon, held)
-                                                          for f in range(ANIMS[anim])] for v in range(5)])
+                                                          for f in range(ANIMS[anim])] for v in range(5)], *ground)
 
 
 class ClothRows:
@@ -870,6 +871,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     if hung is None:
         swing(layer, anim, view, per)   # a cloak carried through the whole animation in this view first
     layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
+    if layer.name in SHEATH_LAYERS:   # a hip's sheath laid on the floor under a fallen body, never through it
+        sheaths.grounded(layer.name, anim, [ob for ob in layer.obs], p.world())
     if layer.drapes and hung is not None:   # hung as it hung before
         for d, verts in zip(layer.drapes, hung[frame]):
             d.verts = verts
