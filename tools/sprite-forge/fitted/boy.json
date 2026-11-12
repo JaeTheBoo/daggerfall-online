@@ -1,21 +1,115 @@
 {
- "beg": {},
- "carry": {},
- "charm": {},
- "dance": {},
- "drink": {},
- "gesture": {},
- "hold": {},
- "horseidle": {},
- "idle": {},
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
- "play_flute": {},
- "play_lute": {},
- "play_recorder": {},
- "play_tambourine": {},
- "pray": {},
- "smith": {},
- "sweep": {}
+ "beg": {
+  "018b4e813bcf": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "carry": {
+  "8ea4f30c913a": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "charm": {
+  "3432756a618d": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "dance": {
+  "e5c6097301a4": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "drink": {
+  "8824c5e32b0f": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "gesture": {
+  "a0eadf1dc1d2": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "hold": {
+  "d2310aebe29d": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "horseidle": {
+  "11d34347202f": [
+   "casual_pants"
+  ]
+ },
+ "idle": {
+  "2ebd5dcf473a": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "juggle": {
+  "860e9e814112": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "kneel": {
+  "bc949476b59d": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "lean_cane": {
+  "8c2b02d273dd": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "play_flute": {
+  "b1145a71f92d": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "play_lute": {
+  "b21cad542174": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "play_recorder": {
+  "50ffd5d0bdbc": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "play_tambourine": {
+  "77cbd218dd2b": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "pray": {
+  "eff51717e86f": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "smith": {
+  "70d295fd64fb": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ },
+ "sweep": {
+  "1c0468624877": [
+   "casual_pants",
+   "dwynnen_surcoat_drape"
+  ]
+ }
 }

@@ -185,7 +185,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -289,7 +288,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -304,7 +302,9 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "warhammer_elven"
   ]
  },
  "attack_staff": {
@@ -314,6 +314,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ],
   "80bfad7f447c": [
@@ -568,7 +569,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -632,7 +632,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
@@ -700,7 +699,9 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven"
   ]
  },
  "beg": {
@@ -716,7 +717,11 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "shield_buckler_iron",
+   "shield_kite_ebony"
   ]
  },
  "bow": {
@@ -752,7 +757,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -880,7 +884,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -976,10 +979,12 @@
   ],
   "5ed550f99b77": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -990,6 +995,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1000,6 +1006,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1010,6 +1017,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1133,7 +1141,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "loin_panels",
    "mace_adamantium",
    "mace_daedric",
@@ -1214,7 +1221,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -1227,16 +1233,21 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "warhammer_elven"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1259,7 +1270,10 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "warhammer_elven"
   ]
  },
  "crouch": {},
@@ -1389,7 +1403,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "loin_panels",
    "loincloth",
    "mace_adamantium",
@@ -1471,7 +1484,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -1480,11 +1492,18 @@
   ],
   "c62497600e33": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "sheath_staff_orcish",
+   "shield_buckler_iron",
+   "shield_kite_ebony",
+   "warhammer_elven"
   ]
  },
  "drink": {
@@ -1496,11 +1515,18 @@
  "fallen": {
   "a805fe4435e4": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "sheath_staff_orcish",
+   "shield_buckler_iron",
+   "shield_kite_ebony",
+   "warhammer_elven"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1621,7 +1647,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "loin_panels",
    "loincloth",
    "mace_adamantium",
@@ -1703,7 +1728,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -1724,7 +1748,11 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "shield_buckler_iron",
+   "shield_kite_ebony"
   ]
  },
  "gunready": {
@@ -1734,6 +1762,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1744,6 +1773,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1754,6 +1784,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1764,6 +1795,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -1777,7 +1809,9 @@
   "634ab4339d1b": [
    "boots_laced",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "sheath_staff_orcish"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1792,7 +1826,6 @@
    "face_hooded",
    "helm",
    "helm_dark",
-   "hood",
    "horse",
    "loin_panels",
    "mail",
@@ -1804,7 +1837,9 @@
   "069e2e2be066": [
    "boots_laced",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "sheath_staff_orcish"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1819,7 +1854,6 @@
    "face_hooded",
    "helm",
    "helm_dark",
-   "hood",
    "horse",
    "loin_panels",
    "mail",
@@ -1831,7 +1865,9 @@
   "09c2fffc0d1f": [
    "boots_laced",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "sheath_staff_orcish"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1846,7 +1882,6 @@
    "face_hooded",
    "helm",
    "helm_dark",
-   "hood",
    "horse",
    "loin_panels",
    "mail",
@@ -2019,7 +2054,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -2134,7 +2168,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -2149,16 +2182,22 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "sheath_staff_orcish",
+   "warhammer_elven"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -2169,6 +2208,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ],
   "882ee8ff2c1a": [
@@ -2475,7 +2515,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -2545,7 +2584,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
@@ -2592,7 +2630,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -2656,7 +2693,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -2671,16 +2707,22 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "sheath_staff_orcish",
+   "warhammer_elven"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -2691,6 +2733,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ],
   "87710088aea4": [
@@ -2827,7 +2870,11 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "shield_buckler_iron",
+   "shield_kite_ebony"
   ]
  },
  "parry": {
@@ -2950,7 +2997,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "loin_panels",
    "loincloth",
    "mace_adamantium",
@@ -3032,7 +3078,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -3045,16 +3090,21 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "warhammer_elven"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -3065,6 +3115,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -3075,6 +3126,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -3085,6 +3137,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -3095,6 +3148,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -3105,6 +3159,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ],
   "cb49c9e34ccb": [
@@ -3121,7 +3176,6 @@
    "flute",
    "helm",
    "helm_dark",
-   "hood",
    "loin_panels",
    "mail",
    "pauldrons",
@@ -3135,6 +3189,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ],
   "e431adfedf94": [
@@ -3150,7 +3205,6 @@
    "face_hooded",
    "helm",
    "helm_dark",
-   "hood",
    "loin_panels",
    "lute",
    "mail",
@@ -3165,7 +3219,9 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "recorder"
   ],
   "9990fd5dc68e": [
    "arm_plate",
@@ -3180,11 +3236,9 @@
    "face_hooded",
    "helm",
    "helm_dark",
-   "hood",
    "loin_panels",
    "mail",
    "pauldrons",
-   "recorder",
    "war_belt"
   ]
  },
@@ -3195,6 +3249,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ],
   "bf78f0e2da8a": [
@@ -3210,7 +3265,6 @@
    "face_hooded",
    "helm",
    "helm_dark",
-   "hood",
    "loin_panels",
    "mail",
    "pauldrons",
@@ -3234,7 +3288,11 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "shield_buckler_iron",
+   "shield_kite_ebony"
   ]
  },
  "smith": {
@@ -3407,7 +3465,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -3420,7 +3477,11 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "sheath_staff_orcish",
+   "warhammer_elven"
   ]
  },
  "sweep": {
@@ -3436,7 +3497,10 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "warhammer_elven"
   ]
  },
  "thrust": {
@@ -3446,7 +3510,10 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "warhammer_elven"
   ]
  },
  "twinguard": {
@@ -3456,7 +3523,9 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven"
   ]
  },
  "twinmarch": {
@@ -3466,7 +3535,9 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven"
   ]
  },
  "twinslash": {
@@ -3476,7 +3547,9 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven"
   ]
  },
  "walk": {
@@ -3486,7 +3559,11 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "sheath_staff_orcish",
+   "warhammer_elven"
   ],
   "e0e9023c8350": [
    "anticlere_surcoat",
@@ -3683,7 +3760,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -3753,7 +3829,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
@@ -3800,7 +3875,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -3864,7 +3938,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -3877,10 +3950,12 @@
  "walk_bow": {
   "13ae601db6e3": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -3998,6 +4073,7 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  },
@@ -4008,7 +4084,10 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
-   "mage_loincloth"
+   "hood",
+   "mage_loincloth",
+   "scabbard_dagger_elven",
+   "warhammer_elven"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -4129,7 +4208,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "loin_panels",
    "loincloth",
    "mace_adamantium",
@@ -4211,7 +4289,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -4222,10 +4299,12 @@
  "warcry_bow": {
   "44733f87586c": [
    "boots_laced",
+   "bow_short_daedric",
    "casual_cloak_hooded_drape",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "fancy_armbands",
+   "hood",
    "mage_loincloth"
   ]
  }
