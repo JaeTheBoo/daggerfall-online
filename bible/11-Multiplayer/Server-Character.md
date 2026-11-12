@@ -990,8 +990,8 @@ places the body where it stood when it said the pose nearest the one named (`ste
 The live body is the motor that stepped last (`liveBody`), so each mode's motor is served and no host is edited.
 
 **Declared jumps.** A page may declare `STEP_TOLD_MOST` jumps in `STEP_TOLD_MS`. One past that is judged as any
-other step. The jumps are not yet checked against what the server knows of them, so a page that lies about one is
-held only by that count.
+other step. A declared jump longer than `LEAP_LOCAL_M` is told to the character's home, which checks it against
+what the server knows (Landings, below).
 
 **The setting.** The relay setting `moves` (`MOVES` beneath it) is `log`, `on` or unset. Unset, no pose is judged.
 `log` counts and puts nobody back. On the beta the stack writes it as it writes `CLAIMS`.
@@ -999,6 +999,69 @@ held only by that count.
 | Line | When |
 | --- | --- |
 | `moves: <id> <mode> in <room>: fast N, jumps N, told N, put back N, M m over, top V m/s, held to F on foot and R riding` | A room's tell that the home kept. |
+
+## Landings
+
+The home of a realm character keeps the map pixel the character last stood in (`src/net/realm/leapLaw.js`,
+`server/src/homeLeap.js`). A landing is the server's word of where a pose stands, and the home decides whether it
+knows why the character is there. What nothing explains is a warp.
+
+**What a room tells.** Each ask of the pace says where the pose stands (`server/src/stepWatch.js`): the room, the
+kind of landing and, in a world cell, the map pixel read off the pose. The kinds are `first` (a socket's first
+pose, or the first after `STEP_GAP_MS`), `told` (a declared jump longer than `LEAP_LOCAL_M` in a cell, with its
+metres) and `seen` (the place of a body as it moves, each `STEP_PACE_MS`, and a pose that says a death). A place
+room names no pixel: the home asks the judge where the room stands (`PLACE_KIND`,
+`game-server/src/actVerdict.js`), once a room for the relay's life (`askPlace`, `server/src/homePace.js`). A room
+the files do not place is not judged.
+
+**The leap book.** It rides the held clock as `lp`: the pixel the character stands in (`s`), the anchor the home
+saw it lay (`a`), and with the time of each the last journey's end (`j`), the far end of the last portal it opened
+(`p`) and where it last said it died (`d`). The book goes to the vault with the save, so a new sitting starts from
+the pixel the last one ended in.
+
+**What explains a landing.** `landingJudged` answers one of these, in this order.
+
+| Verdict | When |
+| --- | --- |
+| `start` | The home never heard a place for this character. |
+| `near` | Within `LEAP_NEAR_PX` and the ground a body covers at `LEAP_MPS` in the time since the home heard its place, at most `LEAP_GAP_MS`. A declared jump covers no ground: it is near only when no longer than `LEAP_LOCAL_M`. |
+| `journey` | Within `LEAP_NEAR_PX` of the end of a journey the home kept in the last `LEAP_JOURNEY_MS`. |
+| `portal` | Within `LEAP_NEAR_PX` of the far end of a portal the character opened in the last `LEAP_PORTAL_MS`, or the hub holds a portal open from where it stood to here. |
+| `anchor` | Within `LEAP_NEAR_PX` of the anchor in the book. |
+| `fall` | Within `LEAP_HAVEN_PX` of where it said it died in the last `LEAP_FALL_MS`. |
+| `paced` | Ground covered only at the travel pace the pose said (`tv`). |
+| `warp` | Nothing above. |
+
+**A journey.** When the home keeps a `journey` act it keeps where the journey ends (`clockJourneyed`), so every way
+that goes by that act is known: a ship's passage, the carriage, travel to a party's leader and a wagon's rider.
+
+**A portal.** A page that opens a portal tells its home at once (`src/systems/portalSay.js`, from the opener's
+`open` in `src/scenes/portalGates.js`): a `portal` frame with the far end's pixel and the count of the last save
+it took. The home takes one portal stone out of the save it holds, keeps the far end in the book, and tells the hub
+the portal stands open from the pixel the character stands in (`server/src/portalRing.js`). A save the page took
+before it spent the stone still holds it, so the stone leaves that save as the home takes it. A save with no stone
+opens no portal: the home answers `stone` and counts it. Any traveller may step through another's portal, so a
+home with nothing else to explain a landing asks the hub.
+
+**An anchor.** The anchor is the page's field. At each save it takes, the home looks at the save's anchor
+(`leapAnchored`). The first look takes it as it stands. After that a new anchor is taken only within `LEAP_NEAR_PX`
+of where the character stands. One laid elsewhere is counted once, and the book keeps the last anchor it saw.
+
+**What is counted.** A warp is the flag `log-step-warp` where the rooms only watch and `step-warp` where the rule
+is held. An anchor laid elsewhere is `step-anchor`, and a portal with no stone `step-stone`, each with `log-` before
+it where the rooms only watch. No body is put back for a warp under either setting.
+
+**What the server does not know yet.** These moves are the game's own and land as warps: the Mages Guild's
+teleport, a quest's teleport, the move to the character's own ship and back, the voyage to Veilhaven, a vampire's
+crypt, the unstuck command outdoors and a staff member's pull. A death and a travel pace are the page's word. Each
+becomes known when the server keeps the act behind it.
+
+| Line | When |
+| --- | --- |
+| `moves: <id> <mode> landed in <room> by <verdict>: <from> to <at>, N px, <kind>` | A landing that is not `start` or `near`. |
+| `moves: <id> <mode> portal opened from <from> to <to>` | The home spent a stone for a portal. |
+| `moves: <id> <mode> portal to <to> with no stone held` | A portal told with no stone in the save. |
+| `moves: <id> <mode> anchor at <pixel> laid while it stood at <pixel>` | An anchor the book did not take. |
 
 ## The modes
 

@@ -53,6 +53,9 @@ import { askStock, stockAsksOf, soldPiece } from './homeStock.js';
 import { askPace } from './homePace.js';
 import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
+import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
+import { leapBookHeld, clockLeapt, clockJourneyed, landingPixel, landed, anchorLooked, stonesOut } from './homeLeap.js';
+import { portalOpened } from './portalRing.js';
 import { stockFrameOk } from '../../src/net/realm/stockBook.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
@@ -514,6 +517,14 @@ export class Character {
     this.pace = { text: null, firm: null, mps: null, at: -Infinity, busy: false, wanted: -Infinity, firmAt: -Infinity };
     /** @type {{ n: number, worn: [string, number][], fx: any[] } | null} the slice of its sheet the page told last (sheetSlice.js), with the count of the save it was told after: laid again over a save taken before it */
     this.sliceSaid = null;
+    /** @type {Promise<unknown>} the landings the rooms told, judged one at a time in the order they came (leapLaw.js) */
+    this.landing = Promise.resolve();
+    /** @type {{ h: any, at: number } | null} when the home last heard where the character it holds stands */
+    this.leapHeard = null;
+    /** @type {{ n: number, c: number } | null} the stones portals took since the page's save numbered `n`: they leave a save taken before */
+    this.stoneSaid = null;
+    /** @type {string | null} the last anchor the home did not take, counted once */
+    this.anchorNo = null;
     /** @type {{ text: string | null, total: number }} the gold of the save held, coin and paper, read once a save */
     this.goldAt = { text: null, total: 0 };
     /** @type {{ n: number | null, m: string | null } | null} */
@@ -1264,6 +1275,7 @@ export class Character {
     if (m.t === 'gain') return this._gain(ws, m);
     if (m.t === 'pack') return this._pack(ws, m);
     if (m.t === 'sheet') return this._slice(ws, m);
+    if (m.t === 'portal') return this._portal(ws, m);
     if (m.t === 'roll') return this._roll(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
@@ -1609,7 +1621,11 @@ export class Character {
       if (!stepsFrameOk(m)) return json({ error: 'body' }, 400);
       return json(await this._steps(m));
     }
-    if (m?.t === 'pace') return json(await this._paced());
+    if (m?.t === 'pace') {
+      // the room says where the pose stands beside its ask: judged behind the answer
+      if (seatRoomOk(m.room) && landFrameOk(m)) this._leapTold(m);
+      return json(await this._paced());
+    }
     if (m?.t === 'fall') {
       if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
       return json(await this._fall(m.i));
@@ -1870,8 +1886,12 @@ export class Character {
     const caught = this._caught(h, paged, m.ca);
     const cut = kept ? this._purse(h, paged, had, mode) : null;
     if (cut) caught.moved = true;
+    // a stone a portal took after the page took this save is still in it: it leaves here, as it left the page's pack
+    if (this.stoneSaid && m.n <= this.stoneSaid.n) caught.moved = stonesOut(paged, this.stoneSaid.c) > 0 || caught.moved;
+    else this.stoneSaid = null;
     const packed = heldSave ? this._packed(h, paged, heldSave, mode) : null;
     if (packed) caught.moved = true;
+    this._anchorSeen(h, paged);
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
     const merged = mergeServerFields(fields, paged, { now, held: h.heldClock });
     h.heldClock = merged.held;
@@ -2115,6 +2135,8 @@ export class Character {
         // last journey, which a failed arrival asks back
         if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());
         if (homeKind(m.k) && gold) next.held = h.heldClock = m.k === 'journeyBack' ? heldJourneyBack(next.held) : stationKeptMark(h.heldClock, m.k, m.a, m.a.i, gold);
+        // where the journey ends is kept, so the landing there is one the home knows
+        if (m.k === 'journey') next.held = h.heldClock = clockJourneyed(next.held ?? h.heldClock, job.a?.to, Date.now());
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -2342,6 +2364,97 @@ export class Character {
     h.dirty = true;
     h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
     return true;
+  }
+
+  /** A landing a room told, queued behind the ones before it. @param {any} m */
+  _leapTold(m) {
+    this.landing = this.landing.then(() => this._leapJudged(m)).catch((err) => console.warn('moves: a landing failed', err));
+  }
+  /**
+   * A landing judged on the leap book (leapLaw.js): the home keeps the pixel as where the character stands, and what
+   * nothing it holds explains is a warp, counted as a flag and said in the log with both pixels. A landing a journey,
+   * a portal, an anchor, a death or a said travel pace explains is said in the log too. The rooms are not answered:
+   * no body is put back for a warp yet. @param {any} m the room's word: `room`, `k`, and `at`, `far`, `tv`, `dd`
+   */
+  async _leapJudged(m) {
+    const env = this.env;
+    if (movesModeNow(env) === 'off') return;
+    const at = await landingPixel(env, m);
+    await this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      const mode = movesModeNow(env);
+      if (!h?.owned || h.dead || mode === 'off') return;
+      const now = Date.now();
+      // a room the files do not place: only a death its pose said is kept, where the character last stood
+      if (!at) return void (m.dd === 1 && (h.heldClock = clockLeapt(h.heldClock, leapFell(leapBookHeld(h), now))));
+      const r = await landed(env, h, m, at, { now, heard: this.leapHeard?.h === h ? this.leapHeard.at : null });
+      if (this.held !== h) return;
+      h.heldClock = clockLeapt(h.heldClock, r.book);
+      this.leapHeard = { h, at: now };
+      const moved = !r.from || r.from[0] !== at[0] || r.from[1] !== at[1];
+      if (r.v !== 'start' && r.v !== 'near') console.log(`moves: ${h.id} ${mode} landed in ${m.room} by ${r.v}: ${r.from} to ${at}, ${Math.round(r.px)} px, ${m.k}${m.far !== undefined ? `, ${m.far} m` : ''}${m.tv !== undefined ? `, pace ${m.tv}` : ''}`);
+      if (r.v === 'warp') h.flags = flagsAdded(h.flags, mode === 'log' ? 'log-step-warp' : 'step-warp', 1);
+      if (r.v !== 'warp' && !moved) return;
+      h.dirty = true;
+      h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      if (r.v !== 'warp') return;
+      await this._keepLight();
+      await this._arm();
+    });
+  }
+  /** The anchor of a save the home is taking, looked at (leapLaw.js leapAnchored): one laid where the character does
+   *  not stand is not the book's, and is counted once. @param {any} h @param {any} paged */
+  _anchorSeen(h, paged) {
+    const mode = movesModeNow(this.env);
+    if (mode === 'off') return;
+    const r = anchorLooked(h, paged);
+    h.heldClock = clockLeapt(h.heldClock, r.book);
+    const no = r.refused ? r.refused.join(',') : null;
+    if (no && no !== this.anchorNo) {
+      h.flags = flagsAdded(h.flags, mode === 'log' ? 'log-step-anchor' : 'step-anchor', 1);
+      console.log(`moves: ${h.id} ${mode} anchor at ${no} laid while it stood at ${r.book.s ?? '?'}`);
+    }
+    this.anchorNo = no;
+  }
+  /**
+   * A page's word that its character opened a portal to pixel `to` (leapLaw.js portalFrameOk): the stone is spent on
+   * the save the home holds, the far end is kept in the leap book, and the hub is told the portal stands open from
+   * where the character stands, so another traveller's home can ask for it. A save with no stone opens none: it is
+   * counted, and the landing has nothing to explain it. Answers `portaled`. @param {any} ws @param {any} m
+   */
+  _portal(ws, m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      const q = Number.isSafeInteger(m.q) ? m.q : null;
+      const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'portaled', q, ok: false, why });
+      if (!h?.owned || !saidHello(ws)) return no('hello');
+      const mode = movesModeNow(this.env);
+      if (mode === 'off') return no('off');
+      if (!portalFrameOk(m)) return no('shape');
+      if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
+      if (!this.gains.take()) return no('busy');
+      const save = parsed(h.save);
+      const from = leapBookHeld(h)?.s ?? null;
+      h.dirty = true;
+      h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      if (!stonesOut(save)) {
+        h.flags = flagsAdded(h.flags, mode === 'log' ? 'log-step-stone' : 'step-stone', 1);
+        console.log(`moves: ${h.id} ${mode} portal to ${m.to} with no stone held`);
+        await this._keepLight();
+        return no('stone');
+      }
+      h.save = JSON.stringify(save);
+      this._sheetSet(h.save, save);
+      this.stoneSaid = { n: m.n, c: this.stoneSaid?.n === m.n ? this.stoneSaid.c + 1 : 1 };
+      h.heldClock = clockLeapt(h.heldClock, leapBound(leapBookHeld(h), 'p', m.to, Date.now()));
+      await this._keepLight();
+      if (from) await portalOpened(this.env, from, m.to);
+      console.log(`moves: ${h.id} ${mode} portal opened from ${from ?? '?'} to ${m.to}`);
+      this._tellOne(ws, { t: 'portaled', q, ok: true });
+      await this._arm();
+    });
   }
 
   /**

@@ -45,7 +45,7 @@ export async function journeyHubInternal(room, path, request, now = Date.now()) 
 }
 
 /** A home's call to the hub. @param {any} env @param {string} path @param {any} body */
-async function hubCall(env, path, body) {
+export async function hubCall(env, path, body) {
   const rooms = env?.ROOMS;
   if (!rooms?.idFromName || !rooms?.get) return null;
   try {

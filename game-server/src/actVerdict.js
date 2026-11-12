@@ -24,6 +24,8 @@ import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../../src/s
 import { atLevelCap } from '../../src/systems/levelCap.js';
 import { restoredSheet, foldsLoaded, recordPace } from './character.js';
 import { PACE_KIND } from '../../src/net/realm/stepLaw.js';
+import { PLACE_KIND } from '../../src/net/realm/leapLaw.js';
+import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { magicFiles } from './magicFiles.js';
 import { storedBook } from './spellBook.js';
 import { curseSpells } from '../../src/systems/spell/spellActs.js';
@@ -169,6 +171,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   }
   // a place's stock, which reads no save
   if (record(m) && m.k === STOCK_ROLL_KIND && m.save === undefined) return stockRolledBody(m);
+  // where a place room stands on the map, which reads no save either
+  if (record(m) && m.k === PLACE_KIND && m.save === undefined) return placedBody(m);
   if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
   // a character's own top speeds, which run no rule and change nothing
   if (m.k === PACE_KIND) return asOnlinePage(() => paced(m.save, idOf(m.id), spellsByIndex, m.firm));
@@ -179,6 +183,17 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   // a book read without the records would lose its stock spells' places
   if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };
   return asOnlinePage(() => judged(m, k, id, boot, spellsByIndex));
+}
+
+/**
+ * The map pixel of the place room `m.room` names, from the game's files (judgePlaces.js), as a character's home asks
+ * it to know where a landing stands (leapLaw.js). A room the files do not place answers `{ ok: false }`. @param {any} m
+ */
+function placedBody(m) {
+  const p = typeof m.room === 'string' && m.room.length <= 200 ? actPlaceOf({ at: m.room }) : null;
+  const at = p ? p.mapPixel : null;
+  const body = at ? { ok: true, at: [at.x, at.y] } : { ok: false, why: 'place' };
+  return { status: 200, body, k: PLACE_KIND, id: '-' };
 }
 
 /**

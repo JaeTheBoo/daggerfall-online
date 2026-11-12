@@ -5,7 +5,7 @@
 // reaches the pace first. What is still over, a jump nobody declared and a jump the page declared are counted, and
 // the counts are told to the character's home at most once each STEP_TELL_MS. The relay setting `moves` says what
 // else is done: `log`, nothing; `on`, a body still over is put back where it last stood within its pace, and its
-// poses are heard no more until it stands there. Elsewhere the watch costs nothing.
+// poses are heard no more until it stands there. Each ask of the pace says where the pose stands (leapLaw.js).
 import { askHome, charHomesOn } from './characterHome.js';
 import { inCover } from './cellNodes.js';
 import { seatRoomOk } from './homeSeats.js';
@@ -15,7 +15,8 @@ import {
   stepJudged, stepOver, stepCeilings, stepApart, paceOk, STEP_MPS, STEP_PACE_MS, STEP_GRACE_MS, STEP_REASK_MS, STEP_JUMP_M,
   STEP_TOLD_MOST, STEP_TOLD_MS, STEP_PIN_M, STEP_REPIN_MS,
 } from '../../src/net/realm/stepLaw.js';
-import { cellRoomOfWire, isCellRoom, nativePoseRoom } from '../../src/net/wire.js';
+import { LEAP_LOCAL_M } from '../../src/net/realm/leapLaw.js';
+import { cellRoomOfWire, isCellRoom, mapPixelOfWire, nativePoseRoom } from '../../src/net/wire.js';
 
 /** The fewest milliseconds between two tells of one socket's counts, and the most steps a socket holds to judge again. */
 export const STEP_TELL_MS = 10_000;
@@ -61,18 +62,37 @@ export function watchStep(room, ws, a, pose, now) {
     }
     Object.assign(w, { pin: null, state: null, held: [] });
   }
-  /** The character's own ceilings asked of its home: the game's top speeds stand until it answers. */
-  const ask = () => {
+  const cell = isCellRoom(a.key);
+  /**
+   * The character's own ceilings asked of its home: the game's top speeds stand until it answers. The ask says where
+   * the pose stands, which the home judges as a landing: `k` its kind, `far` the metres a declared jump ran. A cell
+   * reads the map pixel off the pose; a place room is its own. @param {string} [k] @param {number} [far]
+   */
+  const ask = (k = 'seen', far = undefined) => {
     heard.asked = now;
-    void askHome(env, a.ci, { t: 'pace' }).then((p) => {
+    const land = {
+      room: a.key,
+      k,
+      ...(cell ? { at: mapPixelOfWire(pose.x, pose.z) } : {}),
+      ...(far !== undefined ? { far } : {}),
+      ...(Number.isInteger(pose.tv) ? { tv: pose.tv } : {}),
+      ...(pose.dd === 1 ? { dd: 1 } : {}),
+    };
+    void askHome(env, a.ci, { t: 'pace', ...land }).then((p) => {
       if (p?.ok === true && paceOk(p)) heard.top = stepCeilings(p);
     });
   };
-  if (now - w.asked >= STEP_PACE_MS && (!w.state || pose.x !== w.state.x || pose.z !== w.state.z)) ask();
+  const last = w.state;
   // a page may declare so many jumps a minute: one past that is judged as any other step
   w.tolds = w.tolds.filter((t) => now - t < STEP_TOLD_MS);
   const r = stepJudged(w.state, pose, now, native, w.top, w.tolds.length < STEP_TOLD_MOST);
   w.state = r.state;
+  // a socket's first pose, a declared jump too long for a ladder or a door, and a death are told as they come;
+  // a body that moves says where it stands each STEP_PACE_MS
+  const far = r.v === 'told' && cell && last ? Math.round(stepApart(pose, last, native)) : 0;
+  if (r.v === 'first') ask('first');
+  else if (far > LEAP_LOCAL_M) ask('told', far);
+  else if (pose.dd === 1 || (now - w.asked >= STEP_PACE_MS && (!last || pose.x !== last.x || pose.z !== last.z))) ask();
   if (r.v === 'told') {
     w.d += 1;
     w.tolds.push(now);

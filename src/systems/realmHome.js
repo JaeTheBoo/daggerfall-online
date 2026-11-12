@@ -932,6 +932,20 @@ export function createHomeSession({
       return f.ok === true ? { ok: true } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     /**
+     * A portal the character opened, told to the home (net/realm/leapLaw.js): the far end's map pixel, with the
+     * count of the last save taken before the stone was spent (`n`, which a second ask hands back), so the home
+     * takes the stone out of a save that old. Answers `{ ok, n }`, or `{ ok: false, why, n }`.
+     * @param {number[]} to @param {number} [n]
+     */
+    async portal(to, n = ckN) {
+      if (lost || !link) return { ok: false, why: 'offline', n };
+      const q = ++gainN;
+      link.send({ t: 'portal', q, n, to });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'portaled' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout', n };
+      return f.ok === true ? { ok: true, n } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused', n };
+    },
+    /**
      * Gains asked of the home (claimBook.js), each claim with its id. Answers `{ ok: true, rs }`, the home's answer a
      * claim, or `{ ok: false, why }`: `offline` when the frame never went, `timeout` when no answer came. The coin
      * comes as a numbered change, and a claim asked again by its id is paid once. `sp` is gold the page paid out.

@@ -433,6 +433,7 @@ import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill u
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
+import { PORTAL_OPENED_PATH, PORTAL_THROUGH_PATH, portalHubInternal } from './portalRing.js';
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
 import { tellSeat, tellCell, tellFall } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
@@ -1120,6 +1121,7 @@ export class Room {
     if (path === SEV_INTERNAL_TELL) return staffTellInternal(this, request);   // STAFF-EVENT: a cell telling the hub an event's meter
     if (path === PUPIL_NEAR_PATH) return pupilNearInternal(this, request);   // a character's home asking whether a mentor of its party stands by it here
     if (path === JOURNEY_LED_PATH || path === JOURNEY_RODE_PATH) return journeyHubInternal(this, path, request);   // a home telling the hub a wagon's journey, or a rider's asking it
+    if (path === PORTAL_OPENED_PATH || path === PORTAL_THROUGH_PATH) return portalHubInternal(this, path, request);   // a home telling the hub a portal stands open, or a traveller's asking it
     if (path === SEV_INTERNAL_CALL) return staffCallInternal(this, request);   // STAFF-EVENT: the hub telling a cell a boss called or an event ended
     if (path === STAR_INTERNAL_HELD) return this._starHeldInternal(request);   // STAR3: a fallen star held, said to the hub
     if (path === RELAY_INTERNAL_CFG) return json(await this._relayCfgOf());   // SCALE5b: a boss's room asking the hub for the relay's settings
