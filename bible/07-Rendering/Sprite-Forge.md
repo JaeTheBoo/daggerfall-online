@@ -1413,8 +1413,9 @@ a run stops part way, it keeps every group that ended. A machine that stops long
 - They follow Daggerfall's class sprites: the same records, frames, views, gear and palette (Mac), and its canvases,
   grown only where a layer would be cut.
   Daggerfall's poses are their reference and starting point. The forge improves on them where that reads better,
-  and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors. The second
-  is cloth: a loincloth's front panel lifts as a thigh swings forward and its back panel as one swings back, about
+  and names each departure (the owner). The first is asymmetry at rest: no figure stands with its two sides as
+  mirrors. Its walk keeps Daggerfall's even steps, the right foot's the left's mirror (the owner). The second is
+  cloth: a loincloth's front panel lifts as a thigh swings forward and its back panel as one swings back, about
   the belt, by 0.55 of the swing (`poses.py` `cloth`). Daggerfall's frames hold it rigid. The fit swings it the same.
   The third is the forge's own animations (above). The fourth is the bow at rest in the left fist (above).
 - The forge's horse is the Morrowind lane's, reused whole: its bake and pictures are read where the game ships them

@@ -89,15 +89,15 @@ def _stance(extra, yaw, turn=0.0, lean=0.0):
 
 
 def _walk_legs(frame):
-    legs = poses.WALK_LEGS[frame % 2] if frame < 2 else poses._mirror_legs(poses.WALK_LEGS[frame % 2], stride=0.9)
+    legs = poses.WALK_LEGS[frame % 2] if frame < 2 else poses._mirror_legs(poses.WALK_LEGS[frame % 2])
     lead_left = frame in (0, 1)
-    return {**legs, 'pelvis': (0, 0, -5 if lead_left else 4), 'spine': (8, 0, 0),
-            'chest': (3, 0, 3 if lead_left else -2), 'neck': (6, 0, 0), 'head': (-8, 3, 0)}
+    return {**legs, 'pelvis': (0, 0, -5 if lead_left else 5), 'spine': (8, 0, 0),
+            'chest': (3, 0, 3 if lead_left else -3), 'neck': (6, 0, 0), 'head': (-8, 0, 0)}
 
 
 def _swing_l(frame):
     """The free left arm through the walk, as poses.py's walk swings it."""
-    swing = (16 if frame == 0 else -12 if frame == 2 else 0)
+    swing = (16 if frame == 0 else -16 if frame == 2 else 0)
     return {'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8)}
 
 

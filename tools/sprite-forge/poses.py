@@ -274,33 +274,28 @@ WALK_LEGS = [
 ]
 
 
-def _mirror_legs(legs, stride=1.0):
-    """The other foot's step: the legs mirrored, the thighs' swing scaled by `stride`."""
+def _mirror_legs(legs):
+    """The other foot's step: the legs mirrored."""
     out = {}
     for j, (x, y, z) in legs.items():
-        out[j.replace('_L', '_X').replace('_R', '_L').replace('_X', '_R')] = (x * stride if 'thigh' in j else x, -y, -z)
+        out[j.replace('_L', '_X').replace('_R', '_L').replace('_X', '_R')] = (x, -y, -z)
     return out
 
 
 def walk(frame, view, yaw, rest=False):
-    # the right foot's step is not the left's mirror: a little shorter, the foot turned out a little more, the hips
-    # and chest twisting a little less; the free arm swings back less than forward, the head keeps a slight tilt and
-    # the axe's shoulder sits lower, so the walk does not move like a mirror
-    legs = WALK_LEGS[frame % 2] if frame < 2 else _mirror_legs(WALK_LEGS[frame % 2], stride=0.9)
+    # the right foot's step mirrors the left's, the free arm swings as far back as forward
+    legs = WALK_LEGS[frame % 2] if frame < 2 else _mirror_legs(WALK_LEGS[frame % 2])
     lead_left = frame in (0, 1)
-    if not lead_left:
-        x, y, z = legs['foot_R']
-        legs['foot_R'] = (x, y, z - 3)
-    swing = (16 if frame == 0 else -12 if frame == 2 else 0)
+    swing = (16 if frame == 0 else -16 if frame == 2 else 0)
     arm = {'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8)}
     if rest:   # the right arm empty, swinging against the left leg as the free arm swings against the right
         back = (-14 if frame == 0 else 11 if frame == 2 else 0)
         arm.update({'clav_R': (0, 6, 0), 'uarm_R': (back, 15, 0), 'farm_R': (-16, 0, -8)})
     else:
-        arm['clav_R'] = (0, 4, 0)
+        arm['clav_R'] = (0, 6, 0)
     p = stance({
-        'pelvis': (0, 0, -5 if lead_left else 4), 'spine': (8, 0, 0), 'chest': (3, 0, 3 if lead_left else -2),
-        'neck': (6, 0, 0), 'head': (-8, 3, 0), **arm, **legs}, yaw)
+        'pelvis': (0, 0, -5 if lead_left else 5), 'spine': (8, 0, 0), 'chest': (3, 0, 3 if lead_left else -3),
+        'neck': (6, 0, 0), 'head': (-8, 0, 0), **arm, **legs}, yaw)
     if rest:
         return p, bow_in_left(p, BOW_WALK[frame])
     if WEAPON[0] == 'staff':

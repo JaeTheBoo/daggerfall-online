@@ -96,10 +96,10 @@ def _stance(extra, yaw, turn=0.0, lean=0.0):
 
 
 def _march_legs(frame):
-    legs = poses.WALK_LEGS[frame % 2] if frame < 2 else poses._mirror_legs(poses.WALK_LEGS[frame % 2], stride=0.9)
+    legs = poses.WALK_LEGS[frame % 2] if frame < 2 else poses._mirror_legs(poses.WALK_LEGS[frame % 2])
     lead_left = frame in (0, 1)
-    return {**legs, 'pelvis': (0, 0, -5 if lead_left else 4), 'spine': (8, 0, 0),
-            'chest': (3, 0, 3 if lead_left else -2), 'neck': (6, 0, 0), 'head': (-8, 3, 0)}
+    return {**legs, 'pelvis': (0, 0, -5 if lead_left else 5), 'spine': (8, 0, 0),
+            'chest': (3, 0, 3 if lead_left else -3), 'neck': (6, 0, 0), 'head': (-8, 0, 0)}
 
 
 def sword(p, side, key, blade=BLADE):
