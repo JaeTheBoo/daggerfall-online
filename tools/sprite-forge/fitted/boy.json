@@ -2,6 +2,7 @@
  "beg": {
   "018b4e813bcf": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -9,11 +10,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "prop_bowl",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -22,6 +26,7 @@
  "carry": {
   "8ea4f30c913a": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -29,10 +34,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "prop_yoke",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -41,6 +50,7 @@
  "charm": {
   "3432756a618d": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -49,11 +59,14 @@
    "dwynnen_surcoat_drape",
    "flute",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "prop_snake_basket",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -62,6 +75,7 @@
  "dance": {
   "e5c6097301a4": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -69,10 +83,13 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -81,6 +98,7 @@
  "drink": {
   "8824c5e32b0f": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -88,11 +106,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "prop_bottle",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -101,6 +122,7 @@
  "gesture": {
   "a0eadf1dc1d2": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -108,10 +130,13 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -120,6 +145,7 @@
  "hold": {
   "d2310aebe29d": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -127,11 +153,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "prop_bowl",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -145,9 +174,12 @@
    "boots_laced",
    "breeches",
    "casual_pants",
+   "formal_tunic",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "tall_boots",
    "vest"
   ]
@@ -155,6 +187,7 @@
  "idle": {
   "2ebd5dcf473a": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -162,10 +195,13 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -174,6 +210,7 @@
  "juggle": {
   "860e9e814112": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -181,11 +218,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "prop_balls",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -194,6 +234,7 @@
  "kneel": {
   "bc949476b59d": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -201,10 +242,13 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -213,6 +257,7 @@
  "lean_cane": {
   "8c2b02d273dd": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -220,10 +265,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "prop_cane",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -232,6 +281,7 @@
  "play_flute": {
   "b1145a71f92d": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -240,10 +290,13 @@
    "dwynnen_surcoat_drape",
    "flute",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -252,6 +305,7 @@
  "play_lute": {
   "b21cad542174": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -259,11 +313,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "lute",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -272,6 +329,7 @@
  "play_recorder": {
   "50ffd5d0bdbc": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -279,11 +337,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "recorder",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -292,6 +353,7 @@
  "play_tambourine": {
   "77cbd218dd2b": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -299,10 +361,13 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "tambourine",
@@ -312,6 +377,7 @@
  "pray": {
   "eff51717e86f": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -319,10 +385,13 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -331,6 +400,7 @@
  "smith": {
   "70d295fd64fb": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -338,12 +408,15 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "prop_anvil",
    "prop_hammer",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -352,6 +425,7 @@
  "sweep": {
   "1c0468624877": [
    "anticlere_surcoat",
+   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -359,11 +433,14 @@
    "casual_pants",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
+   "formal_tunic",
    "formal_tunic_drape",
    "prop_broom",
+   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
+   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
