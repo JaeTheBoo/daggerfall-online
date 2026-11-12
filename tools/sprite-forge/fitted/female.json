@@ -4149,9 +4149,19 @@
   "7f7faf5aac49": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron"
   ]
  },
  "crouch": {},
@@ -4159,18 +4169,44 @@
   "75f11f77f9fe": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_iron",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron",
+   "staff_iron",
+   "warhammer_steel"
   ]
  },
  "crouch_walk": {
   "036eba199b0e": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_iron",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron",
+   "staff_iron",
+   "warhammer_steel"
   ]
  },
  "dance": {
@@ -7106,9 +7142,19 @@
   "965fdb90a374": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron"
   ]
  },
  "hold": {
@@ -10963,9 +11009,22 @@
   "2db7f94644b3": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_iron",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron",
+   "staff_iron",
+   "warhammer_steel"
   ]
  },
  "kneel": {
@@ -11044,9 +11103,19 @@
   "a803ad28321b": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron"
   ]
  },
  "march": {
@@ -14955,9 +15024,19 @@
   "44f3323980f5": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron"
   ]
  },
  "sit": {},
@@ -17918,9 +17997,19 @@
   "b5d1f95a1dd8": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron"
   ]
  },
  "walk": {
@@ -17981,7 +18070,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -18092,14 +18180,12 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -18130,14 +18216,12 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -18213,7 +18297,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
@@ -18222,7 +18305,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
@@ -18252,7 +18334,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -18260,7 +18341,6 @@
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
-   "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
@@ -18303,7 +18383,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
@@ -18357,7 +18436,6 @@
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
-   "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
@@ -18437,16 +18515,27 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "57391e4e9c5f": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "scabbard_dagger_adamantium_l",
+   "scabbard_dagger_iron",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron",
+   "warhammer_steel"
   ]
  },
  "walk_bow": {
@@ -18516,7 +18605,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
@@ -18613,14 +18701,12 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -18651,14 +18737,12 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -18736,7 +18820,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -18772,7 +18855,6 @@
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
-   "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
@@ -18838,9 +18920,16 @@
   "d85ebad5fbbe": [
    "breeches",
    "casual_cloak_hooded_plated",
+   "coif_neck",
    "formal_brassiere",
+   "greaves_ebony",
+   "greaves_mithril",
    "hair_short_plated_cloaked",
-   "loincloth_plated"
+   "helm_knights",
+   "helm_thieves",
+   "loincloth_plated",
+   "sheath_dagger_orcish_l",
+   "slung_shield_kite_iron"
   ]
  },
  "walk_staff": {
