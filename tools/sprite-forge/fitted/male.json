@@ -1164,12 +1164,21 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l"
   ]
  },
  "breathe_bow": {},
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1381,10 +1390,44 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_bow_long_daedric",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_long_ebony",
+   "sheath_bow_long_elven",
+   "sheath_bow_long_mithril",
+   "sheath_bow_long_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_bow_short_elven",
+   "sheath_bow_short_iron",
+   "sheath_bow_short_mithril",
+   "sheath_bow_short_silver",
+   "sheath_bow_short_steel"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_bow_long_daedric",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_long_ebony",
+   "sheath_bow_long_elven",
+   "sheath_bow_long_mithril",
+   "sheath_bow_long_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_bow_short_elven",
+   "sheath_bow_short_iron",
+   "sheath_bow_short_mithril",
+   "sheath_bow_short_silver",
+   "sheath_bow_short_steel"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1603,6 +1646,21 @@
  "gunwalk": {},
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "sheath_bow_long_adamantium",
+   "sheath_bow_long_daedric",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_long_ebony",
+   "sheath_bow_long_elven",
+   "sheath_bow_long_mithril",
+   "sheath_bow_long_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_bow_short_elven",
+   "sheath_bow_short_iron",
+   "sheath_bow_short_mithril",
+   "sheath_bow_short_silver",
+   "sheath_bow_short_steel"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1683,21 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "sheath_bow_long_adamantium",
+   "sheath_bow_long_daedric",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_long_ebony",
+   "sheath_bow_long_elven",
+   "sheath_bow_long_mithril",
+   "sheath_bow_long_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_bow_short_elven",
+   "sheath_bow_short_iron",
+   "sheath_bow_short_mithril",
+   "sheath_bow_short_silver",
+   "sheath_bow_short_steel"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1720,21 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "sheath_bow_long_adamantium",
+   "sheath_bow_long_daedric",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_long_ebony",
+   "sheath_bow_long_elven",
+   "sheath_bow_long_mithril",
+   "sheath_bow_long_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_bow_short_elven",
+   "sheath_bow_short_iron",
+   "sheath_bow_short_mithril",
+   "sheath_bow_short_silver",
+   "sheath_bow_short_steel"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1961,6 +2049,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "sheath_bow_long_adamantium",
+   "sheath_bow_long_daedric",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_long_ebony",
+   "sheath_bow_long_elven",
+   "sheath_bow_long_mithril",
+   "sheath_bow_long_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_bow_short_elven",
+   "sheath_bow_short_iron",
+   "sheath_bow_short_mithril",
+   "sheath_bow_short_silver",
+   "sheath_bow_short_steel"
   ]
  },
  "hurt_bow": {},
@@ -2791,6 +2894,10 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l"
   ]
  },
  "parry_bow": {},
@@ -3063,11 +3170,38 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_bow_long_daedric",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_long_ebony",
+   "sheath_bow_long_elven",
+   "sheath_bow_long_mithril",
+   "sheath_bow_long_orcish",
+   "sheath_bow_short_dwarven",
+   "sheath_bow_short_elven",
+   "sheath_bow_short_iron",
+   "sheath_bow_short_mithril",
+   "sheath_bow_short_silver",
+   "sheath_bow_short_steel"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l"
+  ]
+ },
  "twinguard": {},
  "twinmarch": {},
  "twinslash": {},
@@ -3575,6 +3709,10 @@
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "scabbard_dagger_daedric_l",
+   "scabbard_pistolet_l"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
