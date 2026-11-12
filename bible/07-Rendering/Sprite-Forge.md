@@ -455,9 +455,12 @@ already calls): its rolled pieces as rolled, and its class's own clothes in ever
 glance: a mage's hooded robe, a knight's surcoat and cloak, a ranger's hooded cloak, a bard's tunic. The roll and the
 loot stay Daggerfall Unity's, which dresses every class alike (`enemyEquipment.js`). A foe of no class takes the
 shirt, legs and shoes the Morrowind lane gives it (`FOE_WARDROBE`). Its race is a Bay person's, seeded by its kind and
-its pieces. A dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`), and a posted watchman in his
-(`cityGuards.js`). A fallen peer lies as its class sprite's own body, fallen (`remotePlayers.js` `corpseTextureFor`).
-Each keeps Daggerfall's corpse only where the studio has no fall for it.
+its pieces.
+
+A dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`), and a posted watchman in his
+(`cityGuards.js`). A fallen player lies in their dress (`remotePlayers.js` `dressedCorpseOf`), the weapon worn if they
+died with it put away; with no whole look, as their class sprite's own body, fallen (`corpseTextureFor`). Each keeps
+Daggerfall's corpse only where the studio has no fall for it.
 
 A Mage or a Healer is dressed too. Each piece a foe can roll, in each of the twelve sets (the helm, the pauldrons,
 the cuirass, the greaves, the boots and the face under the helm), and the shirts, legs and shoes it can wear under
@@ -480,9 +483,27 @@ the Warrior's for anything else (`personClassOf`). It is that class's archive in
 and in each piece they wear (`personArchive`). DFU draws no player in the world, so this is the game's own.
 
 My own sprite wears my kit as drawn: a hidden cloak is not worn (`eotbBody.js` `playerPerson`). Another player wears
-the kit their look carries (`src/net/peer/peerDress.js`, `peerStubEntity`), as a walker or a class sprite. A beast form
-and a rider keep their own sprites. Each look is composed whole before it is drawn (`createDressing`), and the look
-before it stands until then. Where no look is whole, or the art is off, the sprite is drawn as before.
+the kit their look carries (`src/net/peer/peerDress.js`, `peerStubEntity`), as a walker or a class sprite. Each is
+drawn in the body chosen for the Layered Gearing Skin, else their own; every garment is drawn on both bodies. A beast
+form keeps its own sprite. Each look is composed whole before it is drawn (`createDressing`), and the look before it
+stands until then. Where no look is whole, or the art is off, the sprite is drawn as before.
+
+A person's look grows a class foe's with what a player does (`src/systems/studioArt/forgePersonLook.js`
+`personLook`). The weapon in use is drawn in the right fist and the other worn (`leadSlots`); a pair follows the hand
+that struck last. A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the
+march and the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty.
+The dressing keeps the look it showed before, so a pair turning between its hands never composes again.
+
+Every look wears its weapon put away (`forgeLayers.js` `lookAs`, `worn: 'sheath'`): the idle, the walk and the hurt on
+the class records' own canvases, so nothing moves when the weapon is drawn; the cast with the hands free; the death and
+the fall. A shield is slung on the back. The tables map to them (`eotbDressed.js` `personRecord`): Idle and Move, and
+a spell readied, wear the weapon; the cast is the spell; Death is the death once dead, else a flinch for a quarter of
+a second, the hurt (a block behind a shield). A gun's reload plays over its ready and its walk while it runs: mine at
+the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`).
+
+In the saddle a person has a look of its own (`mounted`): the three mounted moves, the weapon worn, the horse dyed in
+its coat (`composeFrame`, `horseCoats.js` `recolorHorse`, the rider spared). It is drawn at a body's own size, not
+the mounted sets' (`spriteSize`).
 
 ### Memory
 
@@ -955,13 +976,17 @@ Drawn, the holster is empty (`scabbard_pistolet`, `scabbard_pistolet_l`), and it
 brace's moves. The Thunderlock is slung across the back (`sling`; `sheath_thunderlock`, `sheath_thunderlock_gilded`),
 its butt at the left hip and its muzzle up past the right shoulder. Drawn, it leaves nothing.
 
-Each piece rides the pelvis, the spine or the chest, so it moves with the body. It is drawn sheathed in the idle and
-the walk, an empty sheath in the sword's attack as well, and the quiver in the bow's and with a bow at rest. In none
-of those frames may a surface of it cross the body's or any piece of any armour set, the guilds' included (`Envelope`,
-`clear`). The arms are left out: they swing past a sheath, not under it. Where it would cross, it leans out at its
-foot, as a sheath against a hip plate does, and only then is pushed out. A sheath lies where it lay with the sword in
-it, and the quiver over every bow. A worn weapon that passes its animation's cell, as a staff's head does, has a cell
-of its own.
+Each piece rides the pelvis, the spine or the chest, so it moves with the body. It is laid clear in its standing
+frames: sheathed in the idle and the walk, an empty sheath in the sword's attack as well, and the quiver in the bow's
+and with a bow at rest. In none of those frames may a surface of it cross the body's or any piece of any armour set,
+the guilds' included (`Envelope`, `clear`). The arms are left out: they swing past a sheath, not under it. Where it
+would cross, it leans out at its foot, as a sheath against a hip plate does, and only then is pushed out.
+
+It is drawn, rigid where it was laid, in more frames (`anims_of`): sheathed while the body is struck, casts, falls,
+lies and rides; an empty sheath in every move the blade is in the hand. A sheath lies where it lay with the sword in
+it, and the quiver over every bow. A shield is slung flat on the back while the weapon is put away
+(`slung_shield_<kind>_<metal>`, the `shield` hold), laid over whatever else is worn there. A worn weapon that passes
+its animation's cell, as a staff's head does, has a cell of its own.
 
 The frames are taken one at a time (`clear`). Each frame's body and every armour set are posed once for all the pieces
 that frame holds, and let go before the next. A lean's push is the most any of a piece's frames needs. Every set in
@@ -1145,12 +1170,13 @@ handle behind its middle, the forearm coming in behind it, and the shield is lai
 floats off the hand. What the left hand holds is a second held slot beside the weapon (`forge.py`, `fit.py` `off`).
 
 The shield is its own layer, one for each kind and metal (`layers.py` `SHIELD_LAYERS`: `shield_round_silver`), drawn
-in the shield's animations alone; the left sword is `sword_l`, drawn in the twin animations. A shield's outline is the
+in the shield's animations and in the death and the fall. There it rides the left fist, turned about it until its face
+looks up, so a fallen arm lays it flat (`ShieldBearer`); the left sword is `sword_l`, drawn in the twin animations. A shield's outline is the
 first-person shield's at a body's scale, face out (`shields3p.py`): boards or its metal's plate, a slim rim, a boss,
 and its metal's own front. Silver's is a cross broadening to the rim and a ring, steel's two loops, dwarven's dome and
 spine, ebony's vee. Its metal is its armour set's, so the layer is graded as that set's plate is.
 
-A run renders these animations only when `--anims` names them, since no layer draws them yet.
+A run renders these animations only when `--anims` names them. A dressed player plays them (`forgePersonLook.js`).
 
 ### The guns
 

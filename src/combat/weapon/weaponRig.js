@@ -872,8 +872,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // built owned the body's state thunk - after a building visit the
   // sprite read the interior rig's machine and `sheathed` for ever,
   // AUDIT 39's fpArm failure repeated on the other body.
-  /** The held gun's reload, its share run while it runs (set beside the Thunderlock's clock, below). */
-  let gunReloadShare = () => null;
+  let gunReloadShare = () => null;   // the held gun's reload, its share run while it runs (set beside the Thunderlock's clock)
   const eotbState = () => ({
     weaponReady: !playerWeapon.sheathed || spellArmed(),   // posOffset's weapon arm, as the IL tests it
     sheathed: playerWeapon.sheathed,
