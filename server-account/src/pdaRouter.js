@@ -172,6 +172,32 @@ export async function pdaInteraction(ctx, env, body, io) {
   return deferredOf(body, head);
 }
 
+/**
+ * A PRESS FROM THE JOURNAL'S ACTIVITY (journalDoor.js): the answer a Discord press gets, built from the Activity's own
+ * words for a press, a choice or a form. No three seconds bind it, so it is never deferred. Null for an id that is not
+ * the journal's. `user` is the one Discord's proxy vouched for.
+ * @param {any} ctx @param {any} env @param {{ id: string, username?: string }} user
+ * @param {{ id?: unknown, values?: unknown, fields?: unknown }} press @param {{ fetchFn: any, later: (p: Promise<unknown>) => void }} io
+ */
+export async function journalPress(ctx, env, user, press, io) {
+  const cid = String(press?.id ?? '').slice(0, 100);
+  const head = cid.split(':')[0];
+  if (!pdaHeads().has(head) || !user?.id) return null;
+  if (overAccountRate(`pda:${user.id}`, ctx.nowS, Number(env?.PDA_PRESS_MAX) || PDA_PRESS_MAX, 60)) return refusalNote(refusalText('rate'));
+  const fields = press?.fields && typeof press.fields === 'object' && !Array.isArray(press.fields) ? Object.entries(press.fields).slice(0, 5) : null;
+  const values = Array.isArray(press?.values) ? press.values.slice(0, 25).map((v) => String(v).slice(0, 100)) : [];
+  const type = fields ? 5 : 3;
+  const body = {
+    type,
+    user: { id: user.id, username: user.username ?? '' },
+    message: { flags: EPHEMERAL | V2 },
+    data: fields
+      ? { custom_id: cid, components: fields.map(([k, v]) => ({ type: 18, component: { custom_id: String(k).slice(0, 100), value: String(v ?? '').slice(0, 4000) } })) }
+      : { custom_id: cid, component_type: values.length ? 3 : 2, values },
+  };
+  return answerInteraction(ctx, env, body, io, { type, cid, head, command: false });
+}
+
 /** What Discord is told while the answer is still being drawn: the pressed screen kept, or a private one to come. */
 function deferredOf(body, head) {
   const keeps = head === 'pda' || /** @type {any} */ (tablesOf().byHead.get(head))?.pressUpdates === true;
