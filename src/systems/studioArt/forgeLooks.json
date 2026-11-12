@@ -59589,6 +59589,127 @@
      "horsewalk",
      "horsegallop"
     ],
+    "slung_shield_buckler_adamantium": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_daedric": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_dwarven": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_ebony": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_elven": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_iron": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_mithril": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_orcish": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_plain": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_silver": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_buckler_steel": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
     "slung_shield_kite_adamantium": [
      "walk",
      "hurt",
@@ -59978,7 +60099,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_silver": [
      "walk",
@@ -120717,6 +120847,17 @@
      "idle_bow",
      "hurt_bow"
     ],
+    "slung_shield_kite_iron": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
     "slung_shield_kite_mithril": [
      "attack_axe",
      "bow",
@@ -120729,6 +120870,17 @@
      "hurt_bow"
     ],
     "slung_shield_kite_orcish": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_kite_plain": [
      "attack_axe",
      "bow",
      "pistolready",
@@ -120770,7 +120922,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_daedric": [
      "walk",
@@ -120781,7 +120942,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_dwarven": [
      "walk",
@@ -120792,7 +120962,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_ebony": [
      "walk",
@@ -120803,7 +120982,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_elven": [
      "walk",
@@ -120814,7 +121002,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_iron": [
      "walk",
@@ -120825,7 +121022,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_mithril": [
      "walk",
@@ -120836,7 +121042,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_orcish": [
      "walk",
@@ -120847,7 +121062,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_plain": [
      "walk",
@@ -120878,7 +121102,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_steel": [
      "walk",
@@ -120889,7 +121122,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_adamantium": [
      "walk",
