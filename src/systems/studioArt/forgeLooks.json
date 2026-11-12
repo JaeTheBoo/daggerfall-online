@@ -9244,59 +9244,48 @@
        103
       ]
      },
+     "fallen": {
+      "cell": [
+       219,
+       83
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       32
+      ]
+     },
      "gunready": {
       "cell": [
-       63,
+       62,
        113
       ],
       "frames": 1,
       "root": [
-       32,
+       29,
        111
       ]
      },
      "pistolreload": {
       "cell": [
-       70,
+       66,
        113
       ],
       "frames": 4,
       "root": [
-       36,
+       33,
        111
-      ]
-     },
-     "pistolwalk": {
-      "cell": [
-       75,
-       115
-      ],
-      "frames": 4,
-      "root": [
-       35,
-       110
       ]
      },
      "play_recorder": {
       "cell": [
-       59,
-       120
+       60,
+       114
       ],
       "frames": 4,
       "root": [
-       29,
-       118
-      ]
-     },
-     "twinmarch": {
-      "cell": [
-       71,
-       115
-      ],
-      "frames": 4,
-      "root": [
-       35,
-       110
+       30,
+       112
       ]
      }
     },
@@ -21692,6 +21681,17 @@
       "root": [
        109,
        103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       39
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
       ]
      },
      "gunready": {
@@ -34346,6 +34346,10 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "casual_cloak_hooded_drape": [
@@ -40230,6 +40234,10 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "leggings": [
@@ -40412,6 +40420,10 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "loincloth_long": [
@@ -40792,6 +40804,10 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "long_skirt_slit_drape": [
