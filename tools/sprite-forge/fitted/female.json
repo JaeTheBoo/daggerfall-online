@@ -116,7 +116,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -298,9 +297,11 @@
    "wrap_plated"
   ],
   "fb4cc0536e57": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -590,7 +591,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -661,7 +661,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -696,8 +695,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "quiver",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "beg": {
@@ -710,8 +713,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "shield_round_elven",
+   "shield_tower_plain",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "bow": {
@@ -920,7 +927,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -972,6 +978,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "quiver",
    "strapless_dress_drape",
    "straps"
   ]
@@ -981,6 +988,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -990,6 +998,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -999,6 +1008,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -1080,7 +1090,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -1136,7 +1145,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -1179,7 +1187,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -1215,11 +1222,15 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "breathe_bow": {
@@ -1227,6 +1238,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "quiver",
    "strapless_dress_drape",
    "straps"
   ]
@@ -1243,11 +1255,15 @@
  },
  "chop": {
   "9bffab3d669e": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "crouch": {},
@@ -1368,7 +1384,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -1445,7 +1460,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -1515,7 +1529,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -1557,11 +1570,20 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "quiver",
+   "scabbard_dagger_dwarven_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_orcish",
+   "shield_round_elven",
+   "shield_tower_plain",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "drink": {
@@ -1681,7 +1703,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -1758,7 +1779,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -1828,7 +1848,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -1870,11 +1889,20 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "quiver",
+   "scabbard_dagger_dwarven_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_orcish",
+   "shield_round_elven",
+   "shield_tower_plain",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "gesture": {
@@ -1887,8 +1915,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "shield_round_elven",
+   "shield_tower_plain",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "gunready": {
@@ -2006,11 +2038,18 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "quiver",
+   "scabbard_dagger_dwarven_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_orcish",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -2122,7 +2161,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -2199,7 +2237,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -2258,7 +2295,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -2305,6 +2341,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "quiver",
    "strapless_dress_drape",
    "straps"
   ]
@@ -2429,11 +2466,18 @@
  },
  "idle": {
   "81c782c62fea": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "quiver",
+   "scabbard_dagger_dwarven_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_orcish",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2561,7 +2605,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -2653,7 +2696,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -2690,7 +2732,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -2724,7 +2765,6 @@
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
-   "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
@@ -2736,7 +2776,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
-   "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
@@ -2773,7 +2812,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -2825,6 +2863,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "quiver",
    "strapless_dress_drape",
    "straps"
   ]
@@ -2959,7 +2998,8 @@
  },
  "lean_cane": {
   "be63c05ff1ac": [
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "prop_cane"
   ]
  },
  "lie": {},
@@ -2968,17 +3008,25 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "shield_round_elven",
+   "shield_tower_plain",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -3056,7 +3104,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -3112,7 +3159,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -3155,7 +3201,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -3196,6 +3241,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "quiver",
    "strapless_dress_drape",
    "straps"
   ]
@@ -3205,6 +3251,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -3214,6 +3261,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -3223,6 +3271,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -3232,6 +3281,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
    "straps"
   ]
@@ -3357,8 +3407,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "shield_round_elven",
+   "shield_tower_plain",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "smith": {
@@ -3368,11 +3422,18 @@
  },
  "spell": {
   "59b9623459b2": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "quiver",
+   "scabbard_dagger_dwarven_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_orcish",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ],
   "e5230eaa19ea": [
    "axe",
@@ -3444,7 +3505,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -3481,7 +3541,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -3524,7 +3583,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -3554,20 +3612,28 @@
  },
  "swing2h": {
   "0e42dcc351e5": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "thrust": {
   "d5649d68bbcd": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "twinguard": {
@@ -3575,8 +3641,11 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "twinmarch": {
@@ -3584,8 +3653,11 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "twinslash": {
@@ -3593,17 +3665,27 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ]
  },
  "walk": {
   "358d728daea5": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "quiver",
+   "scabbard_dagger_dwarven_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_orcish",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ],
   "976ea0f33af4": [
    "anticlere_surcoat",
@@ -3731,7 +3813,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -3823,7 +3904,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -3860,7 +3940,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -3894,7 +3973,6 @@
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
-   "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
@@ -3906,7 +3984,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
-   "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
@@ -3943,7 +4020,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -3995,6 +4071,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "quiver",
    "strapless_dress_drape",
    "straps"
   ]
@@ -4119,11 +4196,15 @@
  },
  "warcry": {
   "065d2b482f7f": [
+   "flail_mithril",
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "mace_elven",
+   "scabbard_dagger_dwarven_l",
    "strapless_dress_drape",
-   "straps"
+   "straps",
+   "sword_ebony"
   ],
   "223f3814277b": [
    "axe",
@@ -4201,7 +4282,6 @@
    "flail_ebony",
    "flail_elven",
    "flail_iron",
-   "flail_mithril",
    "flail_orcish",
    "flail_silver",
    "flail_steel",
@@ -4257,7 +4337,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -4300,7 +4379,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -4341,6 +4419,7 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "long_skirt_drape",
+   "quiver",
    "strapless_dress_drape",
    "straps"
   ]

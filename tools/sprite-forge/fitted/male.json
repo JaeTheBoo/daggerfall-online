@@ -14,7 +14,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -286,7 +285,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -301,16 +299,21 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
    "casual_cloak_short_skirted",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "80bfad7f447c": [
    "belt",
@@ -409,7 +412,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -481,7 +483,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -634,7 +635,6 @@
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
-   "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
@@ -689,22 +689,30 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "fbd776ce262a": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "beg": {},
  "block": {
   "7947dca87ddc": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "shield_buckler_ebony",
+   "shield_kite_plain",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "bow": {
@@ -778,7 +786,6 @@
    "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
-   "crossbow_steel",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -960,35 +967,42 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "5ed550f99b77": [
    "casual_cloak_short_skirted",
+   "crossbow_steel",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "breathe": {
@@ -1002,7 +1016,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -1041,7 +1054,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -1155,7 +1167,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -1188,7 +1199,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -1201,25 +1211,39 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
    "casual_cloak_short_skirted",
+   "crossbow_steel",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "carry": {},
  "charm": {},
  "chop": {
   "58ff42c82443": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "crouch": {},
@@ -1235,7 +1259,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -1274,7 +1297,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -1389,7 +1411,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -1422,7 +1443,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -1435,17 +1455,39 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "crossbow_steel",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
+   "shield_buckler_ebony",
+   "shield_kite_plain",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "crossbow_steel",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
+   "shield_buckler_ebony",
+   "shield_kite_plain",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1457,7 +1499,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -1496,7 +1537,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -1611,7 +1651,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -1644,7 +1683,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -1661,42 +1699,55 @@
  "guard": {
   "0b254215e0f8": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "shield_buckler_ebony",
+   "shield_kite_plain",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "gunready": {
   "515a39e48d95": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "gunshot": {
   "220a6c226574": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
-   "toga"
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
+   "toga",
+   "war_belt"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1715,13 +1766,16 @@
    "horse",
    "loin_panels",
    "mail",
-   "pauldrons",
-   "war_belt"
+   "pauldrons"
   ]
  },
  "horseidle": {
   "069e2e2be066": [
-   "toga"
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
+   "toga",
+   "war_belt"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1740,13 +1794,16 @@
    "horse",
    "loin_panels",
    "mail",
-   "pauldrons",
-   "war_belt"
+   "pauldrons"
   ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
-   "toga"
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
+   "toga",
+   "war_belt"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1765,8 +1822,7 @@
    "horse",
    "loin_panels",
    "mail",
-   "pauldrons",
-   "war_belt"
+   "pauldrons"
   ]
  },
  "hurt": {
@@ -1784,7 +1840,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -1840,7 +1895,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -2046,7 +2100,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -2061,23 +2114,34 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
    "casual_cloak_short_skirted",
+   "crossbow_steel",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "hurt_staff": {
   "0f46bda90810": [
    "casual_cloak_short_skirted",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2176,7 +2240,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -2203,7 +2266,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -2269,7 +2331,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -2459,7 +2520,6 @@
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
-   "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
@@ -2502,7 +2562,6 @@
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
-   "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
@@ -2562,7 +2621,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -2577,23 +2635,34 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
    "casual_cloak_short_skirted",
+   "crossbow_steel",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
    "casual_cloak_short_skirted",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "87710088aea4": [
    "belt",
@@ -2692,7 +2761,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -2711,8 +2779,13 @@
  "march": {
   "304b3cc1907f": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "shield_buckler_ebony",
+   "shield_kite_plain",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "parry": {
@@ -2726,7 +2799,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -2765,7 +2837,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -2880,7 +2951,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -2913,7 +2983,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -2926,51 +2995,68 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
    "casual_cloak_short_skirted",
+   "crossbow_steel",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
    "casual_cloak_short_skirted",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "cb49c9e34ccb": [
    "arm_plate",
@@ -2989,15 +3075,15 @@
    "hood",
    "loin_panels",
    "mail",
-   "pauldrons",
-   "war_belt"
+   "pauldrons"
   ]
  },
  "play_lute": {
   "94256228bb88": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "e431adfedf94": [
    "arm_plate",
@@ -3016,15 +3102,15 @@
    "loin_panels",
    "lute",
    "mail",
-   "pauldrons",
-   "war_belt"
+   "pauldrons"
   ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "9990fd5dc68e": [
    "arm_plate",
@@ -3043,15 +3129,15 @@
    "loin_panels",
    "mail",
    "pauldrons",
-   "recorder",
-   "war_belt"
+   "recorder"
   ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
    "casual_cloak_short_skirted",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ],
   "bf78f0e2da8a": [
    "arm_plate",
@@ -3070,8 +3156,7 @@
    "loin_panels",
    "mail",
    "pauldrons",
-   "tambourine",
-   "war_belt"
+   "tambourine"
   ]
  },
  "pray": {},
@@ -3081,8 +3166,13 @@
  "slash": {
   "4486ad844a02": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "shield_buckler_ebony",
+   "shield_kite_plain",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "smith": {},
@@ -3096,7 +3186,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -3129,7 +3218,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -3226,7 +3314,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -3259,48 +3346,92 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
+   "axe_orcish",
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "staff_ebony",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
    "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
    "strapless_dress_drape",
-   "toga"
+   "toga",
+   "war_belt"
   ]
  },
  "walk": {
+  "29ec813c08fc": [
+   "axe_orcish",
+   "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "sheath_staff_elven",
+   "sheath_thunderlock_gilded",
+   "strapless_dress_drape",
+   "toga",
+   "war_belt"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3315,7 +3446,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -3351,7 +3481,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -3382,7 +3511,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -3572,7 +3700,6 @@
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
-   "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
@@ -3615,7 +3742,6 @@
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
-   "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
@@ -3637,7 +3763,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -3655,7 +3780,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -3677,7 +3801,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -3692,7 +3815,15 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "casual_cloak_short_skirted",
+   "crossbow_steel",
+   "strapless_dress_drape",
+   "toga",
+   "war_belt"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3791,7 +3922,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -3801,9 +3931,27 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "casual_cloak_short_skirted",
+   "staff_ebony",
+   "strapless_dress_drape",
+   "toga",
+   "war_belt"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "axe_orcish",
+   "casual_cloak_short_skirted",
+   "dagger_daedric",
+   "scabbard_dagger_iron",
+   "sheath_dagger_ebony_l",
+   "staff_ebony",
+   "strapless_dress_drape",
+   "toga",
+   "war_belt"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3814,7 +3962,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -3853,7 +4000,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -3968,7 +4114,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -4001,7 +4146,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -4014,5 +4158,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "casual_cloak_short_skirted",
+   "crossbow_steel",
+   "strapless_dress_drape",
+   "toga",
+   "war_belt"
+  ]
+ }
 }
