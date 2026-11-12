@@ -690,6 +690,8 @@
    "wrap_plated"
   ]
  },
+ "beg": {},
+ "block": {},
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -950,6 +952,9 @@
    "wrap_plated"
   ]
  },
+ "braceready": {},
+ "braceshot": {},
+ "bracewalk": {},
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -1163,6 +1168,12 @@
    "warhammer_steel"
   ]
  },
+ "breathe_bow": {},
+ "carry": {},
+ "charm": {},
+ "chop": {},
+ "crouch": {},
+ "dance": {},
  "death": {
   "1d90534d8ef3": [
    "anticlere_surcoat",
@@ -1469,6 +1480,7 @@
    "wrap_plated"
   ]
  },
+ "drink": {},
  "fallen": {
   "0933820f2636": [
    "anticlere_surcoat",
@@ -1775,6 +1787,13 @@
    "wrap_plated"
   ]
  },
+ "gesture": {},
+ "guard": {},
+ "gunready": {},
+ "gunreload": {},
+ "gunshot": {},
+ "gunwalk": {},
+ "hold": {},
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -2129,6 +2148,7 @@
    "wrap_plated"
   ]
  },
+ "hurt_bow": {},
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2632,6 +2652,7 @@
    "wrap_plated"
   ]
  },
+ "idle_bow": {},
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2744,6 +2765,11 @@
    "waist_sash"
   ]
  },
+ "juggle": {},
+ "kneel": {},
+ "lean_cane": {},
+ "lie": {},
+ "march": {},
  "parry": {
   "a70bdd0b2a1f": [
    "axe",
@@ -2957,6 +2983,11 @@
    "warhammer_steel"
   ]
  },
+ "parry_bow": {},
+ "pistolready": {},
+ "pistolreload": {},
+ "pistolshot": {},
+ "pistolwalk": {},
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3037,6 +3068,12 @@
    "top"
   ]
  },
+ "pray": {},
+ "serve": {},
+ "sit": {},
+ "sit_ground": {},
+ "slash": {},
+ "smith": {},
  "spell": {
   "e5230eaa19ea": [
    "axe",
@@ -3212,6 +3249,12 @@
    "warhammer_steel"
   ]
  },
+ "sweep": {},
+ "swing2h": {},
+ "thrust": {},
+ "twinguard": {},
+ "twinmarch": {},
+ "twinslash": {},
  "walk": {
   "976ea0f33af4": [
    "anticlere_surcoat",
@@ -3603,6 +3646,7 @@
    "wrap_plated"
   ]
  },
+ "walk_bow": {},
  "walk_staff": {
   "f0a26f07ea3c": [
    "belt",
@@ -3927,5 +3971,6 @@
    "warhammer_silver",
    "warhammer_steel"
   ]
- }
+ },
+ "warcry_bow": {}
 }
