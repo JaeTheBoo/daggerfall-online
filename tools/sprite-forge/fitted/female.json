@@ -58,7 +58,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -123,7 +122,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -229,7 +227,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -301,9 +298,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -458,7 +469,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -512,7 +522,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -608,7 +617,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -688,10 +696,29 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "c600a45f11ad": [
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "block": {
+  "c65eb128e9c3": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -756,7 +783,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
@@ -806,7 +832,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -892,7 +917,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -950,11 +974,42 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -1166,14 +1221,49 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "carry": {
+  "2e2d3136d68f": [
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "charm": {
+  "36530c59e27e": [
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "chop": {
+  "9bffab3d669e": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "f05790f01427": [
+   "plain_robes_hooded_drape"
+  ]
+ },
  "death": {
   "1d90534d8ef3": [
    "anticlere_surcoat",
@@ -1228,7 +1318,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -1293,7 +1382,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -1389,7 +1477,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -1478,9 +1565,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
- "drink": {},
+ "drink": {
+  "cfb1951fe70d": [
+   "plain_robes_hooded_drape"
+  ]
+ },
  "fallen": {
   "0933820f2636": [
    "anticlere_surcoat",
@@ -1535,7 +1633,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -1600,7 +1697,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -1696,7 +1792,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -1785,15 +1880,70 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "8f9bd71b60ae": [
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "guard": {
+  "3392db89e4ae": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "plain_robes_hooded_drape"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1812,9 +1962,17 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "champion_straps",
+   "mage_belt"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "champion_straps",
+   "mage_belt"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1993,10 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "champion_straps",
+   "mage_belt"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +2017,13 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1908,7 +2077,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -1972,7 +2140,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -2068,7 +2235,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -2148,7 +2314,15 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2259,9 +2433,23 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2320,7 +2508,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -2395,7 +2582,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -2511,7 +2697,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -2652,7 +2837,15 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2763,9 +2956,20 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
   ]
  },
- "juggle": {},
+ "juggle": {
+  "cc757378217a": [
+   "plain_robes_hooded_drape"
+  ]
+ },
  "kneel": {},
  "lean_cane": {},
  "lie": {},
