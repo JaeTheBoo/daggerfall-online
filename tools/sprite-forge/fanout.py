@@ -74,10 +74,21 @@ def plan(args):
     print(f'{len(strips)} strips stale, {sum(s["cost"] for s in strips) / 3600:.1f} h on one machine -> {args.out}')
 
 
+def plan_anims(body, given=''):
+    """The animations a plan names: those given, else every one the index draws on a grown body (a run left to
+    itself leaves out the one-handed fighting and the guns' moves, which a strip is drawn in all the same); a child's
+    own poses, which its run picks."""
+    if given:
+        return given.split(',')
+    if body in ('boy', 'girl'):
+        return None
+    return sorted(json.load(open(LOOKS))['bodies'].get(body, {}).get('anims', {})) or None
+
+
 def _plan_one(args, body, kind, material):
     """One layers.py run's stale strips, each with its body, set, cost and armour set."""
     tmp = os.path.join(args.tmp, f'plan-{body}-{kind}{f"-{material}" if material else ""}.json')
-    subprocess.run(layers_py(body, kind, args.anims.split(',') if args.anims else None, args.studio,
+    subprocess.run(layers_py(body, kind, plan_anims(body, args.anims), args.studio,
                              args.layers.split(',') if args.layers else None, material, extra=['--plan', tmp]), check=True)
     strips = json.load(open(tmp))['strips']
     for s in strips:

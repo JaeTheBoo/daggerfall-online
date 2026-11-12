@@ -1483,7 +1483,8 @@ frame, keyed without its materials. So a cloth whose colour or grade changed is 
 `FORGE_CACHE=off` turns both off.
 
 `fanout.py` spreads a render. `plan` lists every set's stale strips with their cost (a cloth frame about four
-seconds, a solid one about half a second), the armour one set a run, as `run` draws it. `shard` splits them into shards of about equal cost, each layer whole in
+seconds, a solid one about half a second), the armour one set a run, as `run` draws it, and on a grown body every
+animation the index draws: a run left to itself leaves out the one-handed fighting and the guns' moves. `shard` splits them into shards of about equal cost, each layer whole in
 one. `run` draws a shard with several processes at once (`--jobs`; `FORGE_THREADS` gives each its share of the
 cores). Several runs side by side lay their strips into the index and the keys one by one, under a lock. The bare
 body is drawn first, alone (`shard-first.json`), since it sets each animation's cell. Across machines, each shard is
