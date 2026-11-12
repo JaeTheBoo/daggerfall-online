@@ -12,6 +12,8 @@ import { RoomTable } from '../../game-server/src/rooms.js';
 import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
+import { createCityGuards } from '../../src/scenes/cityGuards.js';
+import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsLedHost, LED_REPORT_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
 import { audio } from '../../src/systems/audio.js';
@@ -53,6 +55,14 @@ function craftMonsterBsa(records) {
   return out;
 }
 const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()]]);
+/** The watch's class, as the page reads it: CLASS18.CFG. */
+function stubClassCfg() {
+  const b = new Uint8Array(80);
+  const v = new DataView(b.buffer);
+  v.setUint16(52, 10, true);
+  for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, 50, true);
+  return b;
+}
 const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 1 };
 const playerEntity = () => ({
   level: 1, reflexes: 2, health: 500, maxHealth: 500, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [],
@@ -66,6 +76,7 @@ const poolRig = (extra = {}) => ({
   },
   fetchBytes: async (n) => {
     if (n === 'MONSTER.BSA') return bsa;
+    if (n === 'CLASS18.CFG') return stubClassCfg();
     throw new Error(`no ${n} in this pin`);
   },
   getTexture: async () => stubTex,
@@ -186,6 +197,36 @@ test('led, both ends: a foe the page stands in a building is held by the server,
   assert.equal(rat.dead, true, 'the page\'s foe died by the server\'s word');
   host.pump((now += LED_REPORT_MS));
   assert.equal(room.foes.rest.size, 0, 'and the server forgot it');
+  // a watchman in the same room, from the watch's own pool: the server builds a watchman of its own and holds him
+  pe.crimeCommitted = 4;
+  const guards = createCityGuards(poolRig({ playerEntity: pe, onPlayerHurt: (d) => hurt.push(d), currentMinute: () => 523530, say: () => {} }));
+  guards.update(0.001, me, [me[0], me[1] + 1.7, me[2]]);
+  host.pump((now += LED_REPORT_MS));
+  await guards.spawnCityGuards(true, { playerFeet: me, playerFwd: [0, 0, 1], pool: [{ pos: onPage([spot[0] + 0.8, spot[1], spot[2]]), fwdYaw: 0, guard: true, disable: () => {} }] });
+  await settle();
+  const g = guards.guards[0];
+  assert.equal(host.door.held(g), true, lines.join(' | '));
+  const his = room.foes.rest.get(g._gs);
+  assert.deepEqual([his.t, his.led], [g.mobileType, true], 'the server built a watchman');
+  room.step((now += 150));
+  room.step((now += 150));
+  assert.equal(g.entity.health, his.entity.health, 'at the health the server holds');
+  // his blow at me is asked, and the server's frame answers it
+  const harms = heard.filter((f) => f.t === 'harm').length;
+  Object.assign(g.ai, { update: () => {}, justEncountered: false, target: PLAYER_TARGET, inSight: true, detected: true, _dist: 0.2 });
+  g.attack.update = () => {};
+  g.mobile.doMeleeDamage = true;
+  room.step((now += 700));
+  guards.update(0.016, me, [me[0], me[1] + 1.7, me[2]]);
+  assert.equal(heard.filter((f) => f.t === 'harm').length, harms + 1, 'one blow asked, one rolled');
+  assert.equal(heard.filter((f) => f.t === 'harm').at(-1).i, g._gs);
+  // my swing on him is the server's roll
+  const his0 = g.entity.health;
+  room.step((now += 1500));
+  guards.resolvePlayerHit(weaponOver([g]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+  const cut = heard.filter((f) => f.t === 'blow').at(-1);
+  assert.ok(cut.i === g._gs && cut.d < 9999, JSON.stringify(cut));
+  assert.equal(g.entity.health, Math.max(0, his0 - cut.d));
   seatLeave(rooms, seat, now, (l) => lines.push(l));
   assert.equal(lines.some((l) => /closed:/.test(l)), false, lines.join('\n'));
 });
