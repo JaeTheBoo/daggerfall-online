@@ -10758,25 +10758,69 @@
      }
     },
     "casual_cloak_skirted": {
-     "guard": {
+     "breathe": {
       "cell": [
-       68,
-       111
+       66,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       66,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       110
+      ]
+     },
+     "chop": {
+      "cell": [
+       81,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       39,
+       121
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       153
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       83
       ],
       "frames": 1,
       "root": [
-       34,
-       108
+       109,
+       32
       ]
      },
      "gunready": {
       "cell": [
-       69,
+       65,
        113
       ],
       "frames": 1,
       "root": [
-       33,
+       31,
        111
       ]
      },
@@ -10791,15 +10835,48 @@
        110
       ]
      },
-     "pistolreload": {
+     "gunwalk": {
       "cell": [
        71,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       67,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       109
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       69,
        113
       ],
       "frames": 4,
       "root": [
-       35,
+       33,
        111
+      ]
+     },
+     "pistolwalk": {
+      "cell": [
+       75,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       110
       ]
      },
      "play_recorder": {
@@ -34776,7 +34853,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "casual_dress": [
      "walk",
@@ -36183,7 +36264,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "dwynnen_surcoat_drape": [
      "walk",
@@ -36401,7 +36486,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "evening_gown": [
      "walk",
@@ -40443,7 +40532,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "loincloth_long_plated": [
      "walk",
