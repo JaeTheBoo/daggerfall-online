@@ -101129,7 +101129,7 @@
     "casual_cloak_short_plated_skirted": {
      "breathe": {
       "cell": [
-       68,
+       69,
        112
       ],
       "frames": 4,
@@ -101140,19 +101140,19 @@
      },
      "breathe_bow": {
       "cell": [
-       62,
+       69,
        112
       ],
       "frames": 4,
       "root": [
-       30,
+       35,
        108
       ]
      },
      "death": {
       "cell": [
        225,
-       129
+       131
       ],
       "frames": 6,
       "root": [
@@ -101163,7 +101163,7 @@
      "fallen": {
       "cell": [
        225,
-       56
+       60
       ],
       "frames": 1,
       "root": [
@@ -132415,12 +132415,12 @@
      },
      "horsewalk": {
       "cell": [
-       76,
+       71,
        105
       ],
       "frames": 8,
       "root": [
-       41,
+       36,
        156
       ]
      },
@@ -148657,47 +148657,47 @@
      "parry",
      "warcry",
      "breathe",
-     "beg",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "carry",
-     "charm",
+     "thrust",
      "chop",
-     "dance",
-     "drink",
-     "gesture",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "hold",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "juggle",
-     "kneel",
-     "lean_cane",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
-     "pray",
+     "guard",
+     "march",
      "slash",
-     "smith",
-     "sweep",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -150921,6 +150921,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -150932,15 +150935,12 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
-     "breathe_bow",
-     "walk_bow",
-     "warcry_bow"
+     "warcry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_short_skirted": [
      "walk",
@@ -161778,6 +161778,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -161789,15 +161792,12 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
-     "breathe_bow",
-     "walk_bow",
-     "warcry_bow"
+     "warcry_bow",
+     "breathe_bow"
     ],
     "priestess_robes_plated": [
      "walk",
@@ -168426,6 +168426,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -168437,9 +168440,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
