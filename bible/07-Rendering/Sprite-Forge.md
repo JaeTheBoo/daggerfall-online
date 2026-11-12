@@ -682,8 +682,8 @@ rim (`aventail`), so its profile reads as a face, a keeled comb along its crown 
 middle, its edges rolled bold, and the back is ridged down the spine. A plackart arches over its foot, a gorget of two
 lames stands at the neck, and a fauld of three rolled lames hangs under a narrow belt.
 
-Steel's pauldrons are not round: one broad flat plate over each shoulder, flat across its top and folded hard down
-the front and back, its outer edge turned up in a standing flange, a narrower plate stepped under it. The arms are smooth plate to a round cop at the elbow, fanned on its
+Steel's pauldrons are articulated: a cap wrapped far over the front and back of the shoulder, a comb along its crown,
+and three rolled lames stepping down the arm. The arms are smooth plate to a round cop at the elbow, fanned on its
 outer side. The vambrace has a raised rib and a bell of a cuff, and a bar crosses the knuckles. A round knee cop,
 fanned outside, stands over a smooth shin arched under the knee. Its boots are cuffed.
 
@@ -713,8 +713,8 @@ dwarven's yellow; never grey, so the game lays no dye on it. Its trim is darker 
 draws a line between the plates.
 
 Elven's helm is drawn up to a peak under a crest, with two plates swept back along each
-side and broad cheek guards drawn forward to a point. Each shoulder is leaves alone, no cap: a broad leaf laid over its top from the neck,
-pointing out past the arm, a spiral at its root, and three leaves lapped down the upper arm, each pointing down and back. Three ridges run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each forearm and knee
+side and broad cheek guards drawn forward to a point. Each shoulder is a small cap with a spiral, three broad leaves lapped down the upper arm
+from its foot, each pointing down and back. Three ridges run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each forearm and knee
 (`spirals`). Its arms are full plate. Its dark red tunic shows on the thighs between the cuirass and the knee, with no
 tassets or cuisses. The tunic and the belt are graded onto the palette's copper (`SET_GRADE`), never salmon.
 
@@ -785,8 +785,8 @@ brim at the brow (`brim`) under a pale blue gem lit in its `seam` colour (`gem`)
 (`side_fins`) over a guard down the neck. Its breastplate is muscled, with a ridge down its middle
 (`breast_ridge`). A plackart over its foot arches up into it to a point and comes down to a V over the belly
 (`plackart_point`). Lit as the breastplate and stood proud of it (`bright`), its arched top catches the light and its
-foot casts a shadow. Its pauldrons are great faceted plates, cut in broad flat faces with hard ridges
-between, a faceted lame under each, a haute-piece by the neck and a spike thrust out past the arm. It has tassets, a round buckle and a dark slate under-cloth.
+foot casts a shadow. Its pauldrons are faceted plates, cut in broad flat faces with hard ridges between,
+a faceted lame under each, a haute-piece by the neck and a short spike out past the arm. It has tassets, a round buckle and a dark slate under-cloth.
 
 Adamantium's limbs are swollen. A thick vambrace carries a great domed cop over the elbow and a broad bell of a cuff
 under a raised rib, a thick roll over the knuckles. A heavy cuisse sits over a great domed knee, and the shin is
@@ -829,8 +829,9 @@ sides, so it reads from the front and never as a tall hat from the side, its edg
 is bound at its back (`topknot`), and leaf ribs fan back along each side (`leaf_ribs`). Her helm is already grown
 over her hair, so hers has a lower crest and no topknot.
 
-Orcish shoulders are jagged, no dome: three flat lames stepped down each shoulder, folded hard front and back, each
-outer edge cut in saw teeth and rolled, a bone horn swept up off the top one's outer corner (`S_HORN`). A studded yoke lies over the top of the breast, dipped in a V (`yoke`).
+Orcish shoulders are rounded caps over three lames down the arm, each cap's outer corner swept up into a horn
+(`horn`): a broad plate rooted along the cap's outer side, so its face is to the front, stopped just short of a single
+point so its rim has a length to run along. A studded yoke lies over the top of the breast, dipped in a V (`yoke`).
 Five chevron plates are stacked down the middle under it (`chevron_stack`), from the breast on through the waist and
 over the belt to a point over the groin, each narrower than the one above. They are shingled: each top tucks under
 the plate above and each foot stands out, rolled bright over a dark line of shadow, so every V reads at a sprite's
@@ -875,8 +876,8 @@ Four crimson plates are layered in a V across the breast, their feet rolled blac
 crimson panel rimmed black runs down the belly to a point (`belly_panel`). One wide belt is studded along its front
 (`belt_studs`), and the jacket is fitted under it: no skirt, no sash.
 
-Every brotherhood plate is drawn to a point. Three flat crimson blades are laid over each shoulder like knives, each
-drawn to a point past the arm and ridged black, the lowest the longest. The crimson bracers are drawn to a point toward the elbow and banded black three times. A
+Every brotherhood plate is drawn to a point. Two crimson plates are layered over each shoulder, rimmed black and
+drawn to a point over the arm. The crimson bracers are drawn to a point toward the elbow and banded black three times. A
 crimson plate lies down each thigh's front, pointed at each end, and a crimson knee is drawn up to a point. Tall
 crimson boots are cut to a point over the knee.
 

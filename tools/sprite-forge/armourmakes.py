@@ -230,23 +230,6 @@ def back_of_hand(P, d):
     return np.array(P(0.03, 0.002, d)), out / np.linalg.norm(out)
 
 
-def shell_rows(m, centre, zs, rx, ry, thick, slot, power=2.0, lid=False):
-    """A shell of rows round an upright axis through `centre`: at each height a superellipse `rx` across and `ry`
-    front to back, squarer as `power` grows; `lid` shuts its top, a little domed."""
-    zs = np.asarray(zs, float)
-    t = A.angles(36)
-    c, s_ = np.cos(t), np.sin(t)
-    k = (np.abs(c) ** power + np.abs(s_) ** power) ** (-1.0 / power)
-    rows = [np.stack([centre[0] + rx * c * k, centre[1] + ry * s_ * k, np.full_like(t, z)], axis=1) for z in zs]
-    if lid:
-        mid = np.array([centre[0], centre[1], zs[-1]])
-        rows += [mid + (rows[-1] - mid) * f + np.array([0.0, 0.0, dz]) for f, dz in ((0.6, 0.005), (0.2, 0.008))]
-    g = np.array(rows)
-    solid(m, g, thick, slot, closed=True,
-          inward=lambda gg: np.stack([centre[0] - gg[..., 0], centre[1] - gg[..., 1], 0 * gg[..., 2]], axis=-1))
-    return g
-
-
 def eye_z(p):
     """The eyes' height on this head: a little above its nose's tip."""
     ridge = p[(np.abs(p[:, 0]) < 0.006) & (p[:, 2] > 1.58) & (p[:, 2] < 1.72)]
@@ -549,8 +532,8 @@ def iron_helm(parts, fit, mat):
 # ===================================================================================================================
 # STEEL: plain polished plate, well made. Its round helm with a nasal and mail hung from it is armour.py's shared
 # builder, which only steel wears so, and its own comb keels the crown. Its own: a ridged breastplate under an arched
-# plackart and a gorget, a fauld of rolled lames; a broad flat flanged plate a shoulder; smooth arms to a fanned
-# elbow; a vambrace with a raised rib and a bell of a cuff; a round knee cop fanned outside; a cuffed boot
+# plackart and a gorget, a fauld of rolled lames; articulated pauldrons combed along the crown; smooth arms to a
+# fanned elbow; a vambrace with a raised rib and a bell of a cuff; a round knee cop fanned outside; a cuffed boot
 # ===================================================================================================================
 
 def steel_cuirass(parts, fit, mat):
@@ -1010,7 +993,7 @@ def silver_cuirass(parts, fit, mat):
 
 # ===================================================================================================================
 # ELVEN: gold worked like leaves. Its helm and its breast's chevrons are armour.py's shared builders, which only
-# elven wears so. Its own: leaves over each shoulder and lapped down the upper arm; leaves down the forearm, a
+# elven wears so. Its own: leaves lapped down each upper arm from a small cap; leaves down the forearm, a
 # cuff drawn to a leaf's point over the back of the hand; a knee plate drawn to a point above and below round a
 # spiral, a shin ridged in a long S; boots whose toes curl up, a leaf swept back from each ankle
 # ===================================================================================================================
@@ -1256,8 +1239,8 @@ def mithril_boots(parts, fit, mat):
 
 # ===================================================================================================================
 # ADAMANTIUM: polished, massive, rounded: everything swollen. Its peaked and jewelled helm and its plackarted breast
-# are armour.py's shared builders, which only adamantium wears so. Its own: great faceted pauldrons spiked out past
-# the arm; a thick
+# are armour.py's shared builders, which only adamantium wears so. Its own: faceted pauldrons, a short spike off
+# each; a thick
 # vambrace, a great domed cop over the elbow, a broad bell of a cuff under a raised rib; a heavy cuisse over a great
 # domed knee, a shin ribbed round its middle under a flared top; broad sabatons whose toes spread like a paw
 # ===================================================================================================================
@@ -1409,9 +1392,8 @@ def ebony_hand(m, x, closed, P):
 
 
 # ===================================================================================================================
-# ORCISH: dark old bronze, hammered heavy and hung with tusks. Its crested helm and its chevroned breast are
-# armour.py's shared builders, which only orcish wears so. Its own: jagged lames stepped down each shoulder under a
-# bone horn; a thick bracer, three bone tusks
+# ORCISH: dark old bronze, hammered heavy and hung with tusks. Its crested helm, its chevroned breast and its horned
+# round pauldrons are armour.py's shared builders, which only orcish wears so. Its own: a thick bracer, three bone tusks
 # curving back off the outer forearm, leather wound round the wrist; tall boot-greaves flared under the knee, a tusk
 # standing up from each knee, fur round the ankle; big round toes, two straps buckled over the instep; spikes on the
 # knuckles
@@ -1673,8 +1655,8 @@ def thieves_boots(parts, fit, mat):
 
 # ===================================================================================================================
 # DARK BROTHERHOOD: black leather plated in deep crimson, every plate drawn to a point. Its close hood and its breast
-# of crimson plates in a V are armour.py's shared builders, which only the brotherhood wears so. Its own: three flat
-# crimson blades laid over each shoulder; a crimson bracer drawn to a point toward the elbow, banded black;
+# of crimson plates in a V are armour.py's shared builders, which only the brotherhood wears so. Its own: two crimson
+# plates layered over each shoulder, pointed; a crimson bracer drawn to a point toward the elbow, banded black;
 # crimson plates down the thighs, a knee drawn up to a point, a crimson shin guard; tall crimson boots cut to a point
 # over the knee
 # ===================================================================================================================
@@ -1971,7 +1953,7 @@ def dwarven_pauldrons(parts, fit, mat):
             u = np.linspace(0.0, 1.0, 8)[:, None]
             v = np.linspace(-1.0, 1.0, 7)[None, :]
             half = (hi[1] - lo[1]) / 2 + 0.03 - 0.008 * k
-            X = xin + x * (0.02 + 0.3 * k * span + (span * (1.0 - 0.3 * k) + 0.035) * u) + 0 * v
+            X = xin + x * (0.02 + 0.3 * k * span + (span * (1.0 - 0.3 * k) + 0.015) * u) + 0 * v
             Y = cy + half * v + 0 * u
             Z = hi[2] + 0.02 - 0.05 * k - 0.07 * u - 0.03 * np.abs(v) ** 3
             X, Y, Z = (np.array(a, float) for a in np.broadcast_arrays(X, Y, Z))
@@ -2138,53 +2120,6 @@ def steel_helm(parts, fit, mat):
     hang(parts, mat, fit, [('armour_helm.comb', m, 'head')])
 
 
-def steel_pauldrons(parts, fit, mat):
-    """One broad flat plate over each shoulder, flat across its top and folded hard down the front and the back, its
-    outer edge turned up in a standing flange; a narrower plate stepped under it over the arm."""
-    s = fit.s
-    v = np.array([-1.0, -0.72, -0.42, 0.0, 0.42, 0.72, 1.0])
-    fold = lambda U, V: 0.075 * np.clip(np.abs(V) - 0.42, 0.0, None) / 0.58   # noqa: E731
-    for side in 'LR':
-        m = Mesh()
-        x = 1.0 if side == 'L' else -1.0
-        u = np.linspace(0.0, 1.0, 8)
-        g = over_shoulder(fit, side, u, v, lambda U, V: 0.02 - 0.06 * U ** 1.4 - fold(U, V), s['gap'] + 0.02,
-                          reach=0.045, spread=0.04)
-        flat(m, g, s['thick'], A.S_PLATE, rim=0.0055)
-        edge = g[-1]   # the flange standing up along its outer edge
-        lip = np.array([edge, edge + np.array([x * 0.006, 0.0, 0.028])])
-        solid(m, lip, s['thick'], A.S_PLATE, closed=False, inward=lambda gg: np.broadcast_to([-x, 0.0, 0.0], gg.shape))
-        tube(m, lip[-1], 0.0045, A.S_TRIM, n=5)
-        g2 = over_shoulder(fit, side, np.linspace(0.45, 1.0, 5), v * 0.85,
-                           lambda U, V: -0.05 - 0.06 * U ** 1.4 - fold(U, V), s['gap'] + 0.008, reach=0.06,
-                           spread=0.02)
-        flat(m, g2, s['thick'], A.S_PLATE, rim=0.005)
-        hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
-
-
-def elven_pauldrons(parts, fit, mat):
-    """Leaves alone, no cap: a broad leaf laid over the shoulder's top from the neck, pointing out past the arm, a
-    spiral at its root, and three leaves lapped down the upper arm under it, each pointing down and back."""
-    s = fit.s
-    for side in 'LR':
-        m = Mesh()
-        c, r, mid, x, lo, hi = shoulder_frame(fit, side)
-        xin = lo[0] if x > 0 else hi[0]
-        top = np.array([xin + x * 0.02, (lo[1] + hi[1]) / 2, hi[2] + s['gap'] + 0.02])
-        tip = top + np.array([x * (abs(hi[0] - lo[0]) + 0.08), 0.02, -0.05])
-        blade(m, top, tip, 0.12, np.array([0.25 * x, 0.0, 1.0]), 0.005, A.S_PLATE, curve=(0.0, 0.0, 0.025), rim=0.0035,
-              belly=0.4)
-        A._spiral(m, top + np.array([x * 0.035, 0.0, 0.012]), np.array([0.2 * x, -0.3, 1.0]), 0.026)
-        o = np.array([x, 0.0, 0.0])
-        foot = np.array([hi[0] if x > 0 else lo[0], (lo[1] + hi[1]) / 2, hi[2] - 0.045]) + o * (s['gap'] + 0.012)
-        for k in range(3):   # the lowest first, so each above laps it
-            j = 2 - k
-            root = foot + o * 0.006 * k + np.array([0.0, 0.0, 0.02 - 0.05 * j])
-            blade(m, root, root + o * 0.02 + np.array([0.0, 0.03, -0.12]), 0.095 - 0.01 * j, o, 0.005, A.S_PLATE,
-                  curve=o * 0.02, rim=0.0035, belly=0.35)
-        hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
-
-
 def adamantium_pauldrons(parts, fit, mat):
     """A great faceted plate over each shoulder, cut in broad flat faces with hard ridges between, its foot rolled
     bold; a faceted lame under it; a haute-piece by the neck and a spike thrust out past the arm."""
@@ -2192,7 +2127,7 @@ def adamantium_pauldrons(parts, fit, mat):
     for side in 'LR':
         m = Mesh()
         c, r, mid, x, lo, hi = shoulder_frame(fit, side)
-        radii = (r + s['gap'] + 0.014) * np.array([1.3, 1.25, 1.1])
+        radii = (r + s['gap'] + 0.01) * np.array([1.08, 1.12, 0.95])
         R = rot((0, 1, 0), -22 * x)
         lon = (mid - 2.3, mid + 2.3)
         cap = cap_band(m, c, radii, (-0.3, 1.4), lon, s['thick'] * 1.2, A.S_PLATE, tilt=R, rows=3, cols=5)
@@ -2201,9 +2136,9 @@ def adamantium_pauldrons(parts, fit, mat):
         lg = cap_band(m, ck, radii * 0.92, (-0.4, 0.15), lon, s['thick'], A.S_PLATE, tilt=rot((0, 1, 0), -34 * x),
                       rows=1, cols=5)
         tube(m, lg[0], 0.0065, A.S_TRIM, n=6)
-        standing_lip(m, fit, side, 0.05, width=0.085, lean=0.12, peak=True)
+        standing_lip(m, fit, side, 0.035, width=0.075, lean=0.12, peak=True)
         q = A._on_shell(c, radii, R, [0.45], mid, 0.0)[0]
-        spike(m, q, q + R @ np.array([x * 0.07, 0.0, 0.03]), 0.02, A.S_PLATE, n=6)
+        spike(m, q, q + R @ np.array([x * 0.04, 0.0, 0.015]), 0.014, A.S_PLATE, n=6)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
@@ -2229,26 +2164,6 @@ def thieves_pauldrons(parts, fit, mat):
             flat(m, strap_w, 0.004, A.S_TRIM)
             box(m, strap_w[0, 4] + np.array([0.0, 0.0, 0.005]), (0.02, 0.018, 0.006), (0.0, 0.0, 1.0), (x, 0, 0),
                 A.S_GLOW)
-        hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
-
-
-def brotherhood_pauldrons(parts, fit, mat):
-    """Three crimson blades layered over each shoulder like knives laid out, each flat, drawn to a point past the
-    arm and rimmed black, the lowest the longest."""
-    for side in 'LR':
-        m = Mesh()
-        c, r, mid, x, lo, hi = shoulder_frame(fit, side)
-        xin = lo[0] if x > 0 else hi[0]
-        span = abs(hi[0] - lo[0])
-        for k in range(3):   # the lowest first
-            j = 2 - k
-            root = np.array([xin + x * (0.02 + 0.02 * j), (lo[1] + hi[1]) / 2 + 0.01 * (j - 1),
-                             hi[2] + fit.s['gap'] + 0.014 + 0.012 * k - 0.03 * j])
-            tip = root + np.array([x * (span + 0.06 + 0.025 * j), 0.0, -0.07 - 0.02 * j])
-            blade(m, root, tip, 0.1 - 0.015 * k, np.array([0.3 * x, 0.0, 1.0]), 0.005, A.S_TRIM,
-                  curve=(0.0, 0.0, 0.02), belly=0.25)
-            tube(m, [root + np.array([x * 0.01, 0.0, 0.004]), tip + np.array([0.0, 0.0, 0.002])], 0.003, A.S_PLATE,
-                 n=4)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
@@ -2278,7 +2193,7 @@ def fighters_pauldrons(parts, fit, mat):
         x = 1.0 if side == 'L' else -1.0
         v = np.linspace(-1.0, 1.0, 9)
         z = lambda U, V: 0.012 - 0.07 * U ** 1.5 - 0.055 * np.abs(V) ** 1.6   # noqa: E731
-        pad = over_shoulder(fit, side, np.linspace(0.0, 1.0, 8), v, z, s['gap'] + 0.014, reach=0.04, spread=0.03)
+        pad = over_shoulder(fit, side, np.linspace(0.0, 1.0, 8), v, z, s['gap'] + 0.012, reach=0.015, spread=0.02)
         flat(m, pad, 0.006, A.S_LEATHER, rim=0.0035, rim_slot=A.S_STRAP)
         for j in (1, 3, 5, 7):
             line = pad[:, j] + np.array([0.0, 0.0, 0.006])
@@ -2301,7 +2216,7 @@ def knights_pauldrons(parts, fit, mat):
         x = 1.0 if side == 'L' else -1.0
         g = over_shoulder(fit, side, np.linspace(0.0, 1.0, 7), v,
                           lambda U, V: 0.015 - 0.055 * U ** 1.4 - 0.06 * np.clip(np.abs(V) - 0.3, 0, None) / 0.7,
-                          s['gap'] + 0.018, reach=0.04, spread=0.035)
+                          s['gap'] + 0.014, reach=0.015, spread=0.02)
         flat(m, g, s['thick'], A.S_PLATE, rim=0.005)
         foot = g[4, 3] + np.array([0.0, 0.0, 0.004])   # the ailette, standing on the plate's outer half
         w, h, lean = 0.055, 0.12, 0.28
@@ -2367,27 +2282,72 @@ def knights_helm(parts, fit, mat):
     hang(parts, mat, fit, [('armour_helm', m, 'head')])
 
 
-def orcish_pauldrons(parts, fit, mat):
-    """Jagged plates, no dome: three flat lames stepped down each shoulder, folded hard front and back, each foot cut
-    in saw teeth and rolled; a bone horn swept up off the top one's outer corner."""
+def steel_pauldrons(parts, fit, mat):
+    """Articulated pauldrons: a cap wrapped far over the front and the back of the shoulder, a comb standing along
+    its crown from front to back, its foot rolled bold; three lames under it stepping down the arm, each rolled."""
     s = fit.s
-    v = np.array([-1.0, -0.65, -0.35, 0.0, 0.35, 0.65, 1.0])
     for side in 'LR':
         m = Mesh()
-        x = 1.0 if side == 'L' else -1.0
+        c, r, mid, x, lo, hi = shoulder_frame(fit, side)
+        radii = (r + s['gap'] + 0.008) * np.array([1.06, 1.3, 1.0])
+        R = rot((0, 1, 0), -20 * x)
+        lon = (mid - 2.55, mid + 2.55)
+        cap = cap_band(m, c, radii, (-0.28, 1.38), lon, s['thick'] * 1.1, A.S_PLATE, tilt=R, rows=9, cols=30)
+        tube(m, cap[0], 0.0058, A.S_TRIM, n=6)
+        line = A._crest(c, radii, R, 0.0, 0.4)
+        o = (line - c) / np.linalg.norm(line - c, axis=1, keepdims=True)
+        comb = line + o * (0.022 * np.sin(np.linspace(0.2, math.pi - 0.2, len(line))) ** 0.6)[:, None]
+        side_n = R @ np.array([1.0, 0.0, 0.0])
+        solid(m, np.stack([line, comb], axis=1), 0.007, A.S_PLATE, closed=False,
+              inward=lambda g: -np.broadcast_to(side_n, g.shape))
+        tube(m, comb, 0.0045, A.S_TRIM, n=5)
         for k in range(3):
-            j = 2 - k   # the lowest first
-            u = np.linspace(0.3 * j, 1.0, 7)
-            g = over_shoulder(fit, side, u, v * (1.0 - 0.08 * j),
-                              lambda U, V, j=j: (0.018 - 0.045 * j - 0.06 * U ** 1.4
-                                                 - 0.065 * np.clip(np.abs(V) - 0.35, 0, None) / 0.65),
-                              s['gap'] + 0.01 + 0.012 * (2 - j), reach=0.05 + 0.02 * j, spread=0.035)
-            teeth = 0.02 * np.abs(((np.arange(len(v)) % 2) * 2 - 1) + 1) / 2   # the outer edge cut in saw teeth
-            g[-1, :, 0] += x * teeth
-            flat(m, g, s['thick'], A.S_PLATE, rim=0.005)
-            if j == 0:
-                q = g[-1, 1]
-                spike(m, q, q + np.array([x * 0.05, -0.01, 0.1]), 0.018, A.S_HORN, n=6, curve=(x * 0.02, 0.0, 0.0))
+            ck = c + np.array([0.025 * x * (k + 1), 0.0, -0.048 * (k + 1)])
+            Rk = rot((0, 1, 0), -(32 + 9 * k) * x)
+            g = cap_band(m, ck, radii * (0.94 - 0.06 * k), (-0.35, 0.22), (mid - 2.0, mid + 2.0), s['thick'],
+                         A.S_PLATE, tilt=Rk, rows=3, cols=24)
+            tube(m, g[0], 0.0048, A.S_TRIM, n=5)
+        hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
+
+
+def brotherhood_pauldrons(parts, fit, mat):
+    for side in 'LR':
+        m = Mesh()
+        c, r, mid, x, lo, hi = shoulder_frame(fit, side)
+        R = rot((0, 1, 0), -26 * x)
+        for k in range(2):
+            radii = (r + fit.s['gap'] + 0.01 - 0.004 * k) * np.array([1.0, 1.0 - 0.12 * k, 0.8])
+            ck = c + np.array([0.025 * x * k, 0.0, -0.045 * k])
+            g = cap_band(m, ck, radii, (-0.25, 1.25 - 0.45 * k), (mid - 1.75, mid + 1.75), 0.006, A.S_TRIM,
+                         tilt=R @ rot((0, 1, 0), -12 * k * x), rows=5, cols=18,
+                         edge=lambda b: 0.42 * max(0.0, math.cos(b - mid)) ** 3)   # drawn out to a point over the arm
+            A._rim(m, g, 0.0035, A.S_PLATE)
+        hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
+
+
+def elven_pauldrons(parts, fit, mat):
+    """A small cap over each shoulder with a spiral on it, and three leaves lapped down the upper arm from its foot,
+    each pointing down and back, the one above over the one below, rimmed in the darker trim."""
+    s = fit.s
+    for side in 'LR':
+        m = Mesh()
+        c, r, mid, x, lo, hi = shoulder_frame(fit, side)
+        R = rot((0, 1, 0), -24 * x)
+        radii = (r + s['gap'] + 0.006) * np.array([0.98, 1.06, 0.88])
+        cap = cap_band(m, c, radii, (0.05, 1.35), (mid - 2.1, mid + 2.1), s['thick'], A.S_PLATE, tilt=R, rows=7,
+                       cols=22)
+        tube(m, cap[0], 0.004, A.S_TRIM, n=5)
+        q = A._on_shell(c, radii, R, [0.7], mid, 0.0)[0]
+        A._spiral(m, q, q - c, 0.03)
+        foot = A._on_shell(c, radii, R, [0.05], mid, 0.0)[0]   # where the cap's foot lies over the arm
+        o = foot - c
+        o[2] = 0.0
+        o /= np.linalg.norm(o)
+        for k in range(3):   # the lowest first, so each above laps it
+            j = 2 - k
+            root = foot + o * (0.008 + 0.006 * k) + np.array([0.0, 0.0, 0.02 - 0.05 * j])
+            tip = root + o * 0.02 + np.array([0.0, 0.03, -0.12])
+            blade(m, root, tip, 0.095 - 0.01 * j, o, 0.005, A.S_PLATE, curve=o * 0.02, rim=0.0035, belly=0.35)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
@@ -2409,7 +2369,7 @@ MAKES = {
     'Adamantium': {'pauldrons': adamantium_pauldrons, 'gauntlets': adamantium_gauntlets,
                    'greaves': adamantium_greaves, 'boots': adamantium_boots},
     'Ebony': {'gauntlets': ebony_gauntlets, 'greaves': ebony_greaves, 'boots': ebony_boots},
-    'Orcish': {'pauldrons': orcish_pauldrons, 'gauntlets': orcish_gauntlets, 'greaves': orcish_greaves,
+    'Orcish': {'gauntlets': orcish_gauntlets, 'greaves': orcish_greaves,
                'boots': orcish_boots},
     'Daedric': {'gauntlets': daedric_gauntlets, 'greaves': daedric_greaves, 'boots': daedric_boots},
     'Thieves': {'pauldrons': thieves_pauldrons, 'gauntlets': thieves_gauntlets, 'greaves': thieves_greaves,
