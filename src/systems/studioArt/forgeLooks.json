@@ -27974,6 +27974,303 @@
       ]
      }
     },
+    "sheath_crossbow_dwarven_buckler": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_dwarven_kite": {
+     "death": {
+      "cell": [
+       219,
+       137
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       63
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       109
+      ]
+     }
+    },
+    "sheath_crossbow_dwarven_round": {
+     "death": {
+      "cell": [
+       219,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       62
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_dwarven_tower": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       109
+      ]
+     }
+    },
+    "sheath_crossbow_elven_buckler": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_elven_kite": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_elven_round": {
+     "death": {
+      "cell": [
+       219,
+       132
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_elven_tower": {
+     "death": {
+      "cell": [
+       219,
+       132
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       58
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       109
+      ]
+     }
+    },
+    "sheath_crossbow_mithril_buckler": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_mithril_round": {
+     "death": {
+      "cell": [
+       219,
+       135
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       61
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_silver_tower": {
+     "death": {
+      "cell": [
+       219,
+       130
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       56
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
     "sheath_dagger_adamantium_l": {
      "death": {
       "cell": [
@@ -48473,6 +48770,127 @@
      "horsewalk",
      "horsegallop"
     ],
+    "sheath_crossbow_dwarven_buckler": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_dwarven_kite": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_dwarven_round": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_dwarven_tower": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_elven_buckler": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_elven_kite": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_elven_round": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_elven_tower": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_mithril_buckler": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_mithril_round": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_silver_tower": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
     "sheath_dagger_adamantium": [
      "walk",
      "idle"
@@ -50189,7 +50607,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_daedric": [
      "walk",
@@ -50200,7 +50627,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_dwarven": [
      "walk",
@@ -50211,7 +50647,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_ebony": [
      "walk",
@@ -50222,7 +50667,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_elven": [
      "walk",
@@ -50233,7 +50687,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_iron": [
      "walk",
@@ -50255,7 +50718,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_orcish": [
      "walk",
@@ -50266,7 +50738,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_plain": [
      "walk",
@@ -50288,7 +50769,16 @@
      "fallen",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_steel": [
      "walk",
@@ -124718,6 +125208,17 @@
   "sheath_bow_short_orcish": 0.066,
   "sheath_bow_short_silver": 0.066,
   "sheath_bow_short_steel": 0.066,
+  "sheath_crossbow_dwarven_buckler": 0.066,
+  "sheath_crossbow_dwarven_kite": 0.066,
+  "sheath_crossbow_dwarven_round": 0.066,
+  "sheath_crossbow_dwarven_tower": 0.066,
+  "sheath_crossbow_elven_buckler": 0.066,
+  "sheath_crossbow_elven_kite": 0.066,
+  "sheath_crossbow_elven_round": 0.066,
+  "sheath_crossbow_elven_tower": 0.066,
+  "sheath_crossbow_mithril_buckler": 0.066,
+  "sheath_crossbow_mithril_round": 0.066,
+  "sheath_crossbow_silver_tower": 0.066,
   "sheath_dagger_adamantium": 0.066,
   "sheath_dagger_adamantium_l": 0.066,
   "sheath_dagger_daedric": 0.066,
@@ -125782,6 +126283,17 @@
   "sheath_bow_short_orcish": 0.2,
   "sheath_bow_short_silver": 0.2,
   "sheath_bow_short_steel": 0.2,
+  "sheath_crossbow_dwarven_buckler": 0.2,
+  "sheath_crossbow_dwarven_kite": 0.2,
+  "sheath_crossbow_dwarven_round": 0.2,
+  "sheath_crossbow_dwarven_tower": 0.2,
+  "sheath_crossbow_elven_buckler": 0.2,
+  "sheath_crossbow_elven_kite": 0.2,
+  "sheath_crossbow_elven_round": 0.2,
+  "sheath_crossbow_elven_tower": 0.2,
+  "sheath_crossbow_mithril_buckler": 0.2,
+  "sheath_crossbow_mithril_round": 0.2,
+  "sheath_crossbow_silver_tower": 0.2,
   "sheath_dagger_adamantium": 0.2,
   "sheath_dagger_adamantium_l": 0.2,
   "sheath_dagger_daedric": 0.2,
