@@ -224,7 +224,7 @@ function figureLayer(art) {
         r.batchKey = key;
       }
       r.sprite = s;   // the frame its batch shows (a forge picture's points are that frame's: forgePoseOf)
-      r.size = size; r.xml = xml; r.mirror = s.mirror; r.g = g; r.px = up.h; r.form = mode?.riding ? 'rider' : mode?.transformed ? 'beast' : 'walker'; r.marks = up.marks ?? null; r.pxW = up.w; r.held = up.held ?? null; r.heldOff = up.heldOff ?? null; r.pair = s.pair ?? null; r.artScale = spriteArtScale(s.archive, s.record);   // AUDIT 3 (SERAPH-WINGS): its pixels tall and its form - an aura's figure (figureOf); ARMORY: and where the body stands in its picture
+      r.size = size; r.xml = xml; r.mirror = s.mirror; r.g = g; r.px = up.h; r.form = mode?.riding ? 'rider' : mode?.transformed ? 'beast' : 'walker'; r.marks = up.marks ?? null; r.pxW = up.w; r.held = up.held ?? null; r.heldOff = up.heldOff ?? null; r.pair = s.pair ?? null; r.artScale = spriteArtScale(s.archive, s.record);   // Its pixels tall and its form - an aura's figure (figureOf); ARMORY: and where the body stands in its picture
       if (r.batch) r.batch.noShadow = g > 1;
     }
     if (r.batch && r.xml) {

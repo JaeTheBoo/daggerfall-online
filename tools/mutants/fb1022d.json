@@ -542,8 +542,8 @@
   {
     "name": "FB1022D-AUDIT-D4-old-outfit-kept",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "        releaseOutfits(s, lk);   // The new outfit up - the last one goes\n        const xml = spriteOffset(s.archive, s.record);",
-    "new": "        const xml = spriteOffset(s.archive, s.record);",
+    "old": "        releaseOutfits(s, lk);   // The new outfit up - the last one goes\n        releaseDress(s);\n        const xml = spriteOffset(s.archive, s.record);",
+    "new": "        releaseDress(s);\n        const xml = spriteOffset(s.archive, s.record);",
     "tests": [
       "test/net/peer/fb1022d_peerart.test.js"
     ]
