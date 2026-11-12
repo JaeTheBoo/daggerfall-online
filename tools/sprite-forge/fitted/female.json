@@ -2585,7 +2585,8 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "e87747f68c34": []
  },
  "bracewalk": {
   "b8582e595b97": [
@@ -12988,6 +12989,7 @@
   ]
  },
  "pistolshot": {
+  "6fc7b2d3b303": [],
   "ac824d62dc13": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
