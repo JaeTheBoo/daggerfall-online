@@ -4,8 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readGsLed, readGsSwing, GS_LED_MAX } from '../../src/net/gsWire.js';
+import { readGsLed, readGsSwing, readGsShot, GS_LED_MAX } from '../../src/net/gsWire.js';
 import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { registerFormulaOverride } from '../../src/combat/formulas.js';
+import { stockSheet } from '../../game-server/src/character.js';
 import { loadGameFiles, createLevelSource, fieldLevel } from '../../game-server/src/levels.js';
 import { roomAccepted, RoomTable } from '../../game-server/src/rooms.js';
 import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
@@ -19,6 +22,8 @@ const files = skip ? null : loadGameFiles(ARENA2);
 const ROOT = new URL('../../', import.meta.url);
 const CELL = 'world:12,27';
 const RAT = 0;
+const LONG_BOW = 130;
+const ARROWS = 131;
 const HERE = [40000, 12, 90000];
 
 const batch = (pos, more = {}) => ({ frames: [[0.05, 1.5, 0, 1, 0, 0]], pos: [...pos], water: null, free: false, anchor: false, turn: null, fix: 0, jumps: null, phase: null, sheathed: false, ...more });
@@ -195,4 +200,32 @@ test('field: a seat in a cell is welcomed as led, stands where its page says, an
   assert.deepEqual(closed, ['bad led']);
   seatLeave(rooms, seat, now, (l) => lines.push(l));
   assert.ok(lines.some((l) => /batches taken as told/.test(l)), lines.join('\n'));
+});
+
+test('led foes: a shaft the server flies meets a led foe where its page put it, and is rolled on the seat\'s own bow', { skip }, async (t) => {
+  registerFormulaOverride('calculateAttackDamage', () => 7);
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const foes = await room();
+  const seat = seatAt(HERE);
+  Object.defineProperty(seat.shadow.motor, 'eye', { get() { return [this.pos[0], this.pos[1] + 1.6, this.pos[2]]; } });
+  const bow = createWeapon(LONG_BOW, 0, () => 0.5);
+  const quiver = createWeapon(ARROWS, 0, () => 0.5);
+  quiver.stackCount = 20;
+  seat.sheet = Object.assign(stockSheet(), { servedPlayer: true, _online: true, items: [bow, quiver] });
+  seat.sheetFrom = 'record';
+  const spot = [HERE[0], HERE[1], HERE[2] - 8];
+  const foe = await foes.askStand(seat, ask(1, spot), 1000).stood;
+  foes.step(1050, new Map([[seat.rid, seat]]));
+  const before = foe.entity.health;
+  const eye = seat.shadow.motor.eye;
+  const aim = [spot[0] - eye[0], spot[1] + 0.9 - eye[1], spot[2] - eye[2]];
+  const len = Math.hypot(...aim);
+  const shot = readGsShot({ t: 'shot', n: 1, o: eye, d: aim.map((v) => v / len), dr: 1000, w: [LONG_BOW, 0] });
+  assert.ok(foes.shots.loose(seat, shot, 2000), 'judged and flown');
+  const bodies = [{ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height }];
+  for (let k = 0; k < 200 && foes.shots.flights.size; k++) foes.shots.step(0.05, bodies);
+  assert.equal(foes.shots.flights.size, 0, 'the flight ended');
+  assert.match(foes.summary(seat), /1 shots flown, 1 landed, 0 refused/);
+  assert.ok(foe.entity.health < before, 'the roll of the server came off the health it holds');
+  assert.equal(foe.by, seat, 'it turns on the shooter');
 });
