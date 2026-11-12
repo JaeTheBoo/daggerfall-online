@@ -290,7 +290,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -303,6 +302,8 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
@@ -630,7 +631,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -663,7 +663,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -697,6 +696,9 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
    "wrap_drape"
   ]
  },
@@ -710,6 +712,10 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "shield_round_iron",
+   "shield_tower_ebony",
+   "sword_dwarven",
    "wrap_drape"
   ]
  },
@@ -736,7 +742,6 @@
    "boots_silver",
    "boots_steel",
    "bow",
-   "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
@@ -970,6 +975,7 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "bow_long_adamantium",
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
@@ -981,6 +987,7 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
    "wrap_drape"
   ]
  },
@@ -989,6 +996,7 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
    "wrap_drape"
   ]
  },
@@ -997,6 +1005,7 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
    "wrap_drape"
   ]
  },
@@ -1174,7 +1183,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -1201,7 +1209,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -1213,11 +1220,16 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "bow_long_adamantium",
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
@@ -1239,6 +1251,10 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
@@ -1423,7 +1439,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -1450,7 +1465,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -1459,9 +1473,17 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "bow_long_adamantium",
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sheath_bow_long_iron",
+   "shield_round_iron",
+   "shield_tower_ebony",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
@@ -1472,9 +1494,17 @@
  },
  "fallen": {
   "a805fe4435e4": [
+   "bow_long_adamantium",
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sheath_bow_long_iron",
+   "shield_round_iron",
+   "shield_tower_ebony",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ],
   "af537f48b954": [
@@ -1651,7 +1681,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -1678,7 +1707,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -1697,6 +1725,10 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "shield_round_iron",
+   "shield_tower_ebony",
+   "sword_dwarven",
    "wrap_drape"
   ]
  },
@@ -2065,7 +2097,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -2096,7 +2127,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -2109,11 +2139,17 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sheath_bow_long_iron",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "bow_long_adamantium",
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
@@ -2502,7 +2538,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -2518,7 +2553,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -2578,7 +2612,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -2614,7 +2647,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -2627,11 +2659,17 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sheath_bow_long_iron",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "bow_long_adamantium",
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
@@ -2775,6 +2813,10 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "shield_round_iron",
+   "shield_tower_ebony",
+   "sword_dwarven",
    "wrap_drape"
   ]
  },
@@ -2953,7 +2995,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -2980,7 +3021,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -2992,11 +3032,16 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "bow_long_adamantium",
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
@@ -3008,6 +3053,7 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
    "wrap_drape"
   ]
  },
@@ -3016,6 +3062,7 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
    "wrap_drape"
   ]
  },
@@ -3024,6 +3071,7 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
    "wrap_drape"
   ]
  },
@@ -3032,6 +3080,7 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_steel_l",
    "wrap_drape"
   ]
  },
@@ -3160,12 +3209,17 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "shield_round_iron",
+   "shield_tower_ebony",
+   "sword_dwarven",
    "wrap_drape"
   ]
  },
  "smith": {
   "0632d9195de9": [
-   "priest_robes"
+   "priest_robes",
+   "prop_hammer"
   ]
  },
  "spell": {
@@ -3318,7 +3372,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -3332,7 +3385,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -3344,6 +3396,11 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sheath_bow_long_iron",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
@@ -3357,6 +3414,10 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
@@ -3365,13 +3426,58 @@
    "day_gown",
    "loincloth_long_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "warhammer_ebony",
    "wrap_drape"
   ]
  },
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "twinguard": {
+  "fb9f60730852": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "wrap_drape"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "wrap_drape"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "wrap_drape"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sheath_bow_long_iron",
+   "sword_dwarven",
+   "warhammer_ebony",
+   "wrap_drape"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3462,7 +3568,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -3581,7 +3686,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -3626,7 +3730,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -3640,7 +3743,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -3656,7 +3758,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -3716,7 +3817,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -3752,18 +3852,24 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "bow_long_adamantium",
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3872,9 +3978,25 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_steel_l",
+   "sword_dwarven",
+   "warhammer_ebony",
+   "wrap_drape"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -4049,7 +4171,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -4076,7 +4197,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -4085,5 +4205,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "bow_long_adamantium",
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ }
 }
