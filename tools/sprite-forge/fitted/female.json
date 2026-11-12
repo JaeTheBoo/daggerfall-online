@@ -1787,13 +1787,58 @@
    "wrap_plated"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "8f9bd71b60ae": [
+   "peasant_blouse",
+   "priestess_robes_drape"
+  ]
+ },
+ "guard": {
+  "3392db89e4ae": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "peasant_blouse",
+   "priestess_robes_drape"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1812,9 +1857,17 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "peasant_blouse",
+   "toga"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "peasant_blouse",
+   "toga"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -3026,6 +3079,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
   ]
  },
  "play_recorder": {
@@ -3046,9 +3105,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3068,13 +3139,36 @@
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "peasant_blouse",
+   "priestess_robes_drape"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ]
+ },
+ "smith": {
+  "49d6770d2b70": [
+   "peasant_blouse",
+   "priestess_robes_drape"
+  ]
+ },
  "spell": {
+  "59b9623459b2": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3200,7 +3294,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3249,8 +3342,20 @@
    "warhammer_steel"
   ]
  },
- "sweep": {},
- "swing2h": {},
+ "sweep": {
+  "0d1be6835250": [
+   "peasant_blouse",
+   "priestess_robes_drape"
+  ]
+ },
+ "swing2h": {
+  "0e42dcc351e5": [
+   "dwynnen_surcoat_plated",
+   "peasant_blouse",
+   "priestess_robes_drape",
+   "toga"
+  ]
+ },
  "thrust": {},
  "twinguard": {},
  "twinmarch": {},
