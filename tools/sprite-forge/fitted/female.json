@@ -62,7 +62,6 @@
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -299,6 +298,7 @@
   ],
   "fb4cc0536e57": [
    "belt",
+   "cuirass_chain",
    "flail_silver",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
@@ -309,6 +309,7 @@
  "attack_staff": {
   "58721740dd15": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -331,7 +332,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -467,7 +467,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -690,6 +689,7 @@
   ],
   "eeef87aae44e": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -708,6 +708,7 @@
  "block": {
   "c65eb128e9c3": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -789,7 +790,6 @@
    "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -974,6 +974,7 @@
   "f2103e76977f": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -982,6 +983,7 @@
  "braceready": {
   "1e834c92a284": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
@@ -991,6 +993,7 @@
  "braceshot": {
   "8739dd70b26c": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
@@ -1000,6 +1003,7 @@
  "bracewalk": {
   "b8582e595b97": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
@@ -1041,7 +1045,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1214,6 +1217,7 @@
   ],
   "d101af7567c2": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -1228,6 +1232,7 @@
   "e2e189d5420a": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -1248,6 +1253,7 @@
  "chop": {
   "9bffab3d669e": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -1322,7 +1328,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1566,6 +1571,7 @@
   "d23254f981fe": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -1641,7 +1647,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1885,6 +1890,7 @@
   "8e46dc550768": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -1906,6 +1912,7 @@
  "guard": {
   "3392db89e4ae": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -1918,6 +1925,7 @@
  "gunready": {
   "0338ce357503": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -1926,6 +1934,7 @@
  "gunreload": {
   "d7d804a18aaa": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -1934,6 +1943,7 @@
  "gunshot": {
   "b4bc1bf069fc": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -1942,6 +1952,7 @@
  "gunwalk": {
   "7730b84702aa": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -1974,6 +1985,7 @@
   ],
   "afbe42c81fcf": [
    "belt",
+   "cuirass_chain",
    "shirt_short_deep",
    "tall_boots"
   ]
@@ -1981,6 +1993,7 @@
  "horseidle": {
   "1666cee2b5a8": [
    "belt",
+   "cuirass_chain",
    "shirt_short_deep",
    "tall_boots"
   ],
@@ -2006,6 +2019,7 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "belt",
+   "cuirass_chain",
    "shirt_short_deep",
    "tall_boots"
   ],
@@ -2031,6 +2045,7 @@
  "hurt": {
   "d1e1cf894109": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -2097,7 +2112,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2331,6 +2345,7 @@
   "3a79c1999eec": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -2355,7 +2370,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2446,6 +2460,7 @@
   ],
   "c4515ae81747": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -2454,6 +2469,7 @@
  "idle": {
   "81c782c62fea": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -2526,7 +2542,6 @@
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2849,6 +2864,7 @@
   "1cfb45cffc0f": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -2873,7 +2889,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2964,6 +2979,7 @@
   ],
   "977d439dfd97": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -2991,6 +3007,7 @@
  "march": {
   "e1e8732c8dda": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -3003,6 +3020,7 @@
  "parry": {
   "84ed23ecbf74": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -3046,7 +3064,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3222,6 +3239,7 @@
   "3d48d4252cc3": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -3230,6 +3248,7 @@
  "pistolready": {
   "25f04bfdfc2a": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
@@ -3239,6 +3258,7 @@
  "pistolreload": {
   "24ab416eab75": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
@@ -3248,6 +3268,7 @@
  "pistolshot": {
   "ac824d62dc13": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
@@ -3257,6 +3278,7 @@
  "pistolwalk": {
   "0414b8b61787": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "sheath_dagger_silver_l",
    "shirt_short_deep",
@@ -3284,6 +3306,7 @@
   ],
   "d00923ffaee3": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -3310,6 +3333,7 @@
   ],
   "4d8a17a2fee4": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -3336,6 +3360,7 @@
   ],
   "7885888bff6a": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -3344,6 +3369,7 @@
  "play_tambourine": {
   "0a409ea0181d": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -3379,6 +3405,7 @@
  "slash": {
   "ce6e7024c6a1": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -3397,6 +3424,7 @@
  "spell": {
   "59b9623459b2": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -3436,7 +3464,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3584,6 +3611,7 @@
  "swing2h": {
   "0e42dcc351e5": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -3597,6 +3625,7 @@
  "thrust": {
   "d5649d68bbcd": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -3610,6 +3639,7 @@
  "twinguard": {
   "d52bdea9aef3": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -3622,6 +3652,7 @@
  "twinmarch": {
   "44a40a4d1720": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -3634,6 +3665,7 @@
  "twinslash": {
   "e2d5a5f28a4a": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "reversible_tunic_plated",
    "scabbard_dagger_dwarven",
@@ -3646,6 +3678,7 @@
  "walk": {
   "358d728daea5": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -3718,7 +3751,6 @@
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4041,6 +4073,7 @@
   "49f91177cace": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -4049,6 +4082,7 @@
  "walk_staff": {
   "eb540caaaabf": [
    "belt",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
@@ -4071,7 +4105,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4164,6 +4197,7 @@
  "warcry": {
   "065d2b482f7f": [
    "belt",
+   "cuirass_chain",
    "dagger_orcish",
    "flail_silver",
    "reversible_tunic_plated",
@@ -4207,7 +4241,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4383,6 +4416,7 @@
   "e03bfbaabf09": [
    "belt",
    "bow_short_iron",
+   "cuirass_chain",
    "reversible_tunic_plated",
    "shirt_short_deep",
    "tall_boots"
