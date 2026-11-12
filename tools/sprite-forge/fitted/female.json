@@ -1256,7 +1256,11 @@
   ]
  },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "f05790f01427": [
+   "formal_cloak_skirted"
+  ]
+ },
  "death": {
   "1d90534d8ef3": [
    "anticlere_surcoat",
@@ -1380,8 +1384,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -1480,7 +1482,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1515,7 +1516,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -1561,9 +1561,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
   ]
  },
- "drink": {},
+ "drink": {
+  "cfb1951fe70d": [
+   "formal_cloak_skirted"
+  ]
+ },
  "fallen": {
   "0933820f2636": [
    "anticlere_surcoat",
@@ -1687,8 +1698,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -1787,7 +1796,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1822,7 +1830,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -1868,15 +1875,70 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "8f9bd71b60ae": [
+   "formal_cloak_skirted"
+  ]
+ },
+ "guard": {
+  "3392db89e4ae": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "formal_cloak_skirted"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1895,9 +1957,17 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "mage_robes",
+   "straps_cross"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "mage_robes",
+   "straps_cross"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1918,6 +1988,10 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "mage_robes",
+   "straps_cross"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1938,6 +2012,13 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2059,8 +2140,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -2159,7 +2238,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -2183,7 +2261,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -2231,7 +2308,15 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2342,9 +2427,23 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2482,8 +2581,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -2602,7 +2699,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -2682,7 +2778,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -2735,7 +2830,15 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2846,14 +2949,48 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "cc757378217a": [
+   "formal_cloak_skirted"
+  ]
+ },
+ "kneel": {
+  "e72cb15ce9af": [
+   "formal_cloak_skirted"
+  ]
+ },
+ "lean_cane": {
+  "be63c05ff1ac": [
+   "formal_cloak_skirted"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -3066,9 +3203,33 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "formal_cloak_plated_skirted",
+   "formal_cloak_skirted",
+   "mage_robes",
+   "priestess_robes_plated",
+   "straps_cross"
+  ]
+ },
  "pistolshot": {},
  "pistolwalk": {},
  "play_flute": {
