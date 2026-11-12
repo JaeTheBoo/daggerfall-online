@@ -36,6 +36,7 @@ import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries, forgeStripsOf, forgeLayersListed } from './forgeLayers.js';
+import { servedStudioPath } from './forgeWebp.js';
 import { DOLL_SETS, dollDyeEntries, holdDollSets, isClothingArchive, isForgeDollPath } from './forgeDollAsk.js';
 import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
@@ -208,9 +209,9 @@ export function forgeCifLayerFile(path) {
   return { path, file, record: Number(record), frame: Number(frame), layer, look, depth: !!depth, slot, key: `${slot}${depth ?? ''}` };
 }
 
-/** A studio path's served URL. */
+/** A studio path's served URL; a forge layer strip's is its WebP where the build ships the strips as WebP (forgeWebp.js). */
 export const studioUrl = (path, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
-  new URL(`${STUDIO_DIR}/${String(path).split('/').map(encodeURIComponent).join('/')}`, root).href;
+  new URL(`${STUDIO_DIR}/${servedStudioPath(path).split('/').map(encodeURIComponent).join('/')}`, root).href;
 
 /** @type {Promise<number> | null} */
 let _install = null;

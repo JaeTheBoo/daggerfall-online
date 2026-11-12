@@ -473,8 +473,8 @@
   {
     "name": "STUDIO1-url-unencoded",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "String(path).split('/').map(encodeURIComponent).join('/')",
-    "new": "String(path)",
+    "old": "servedStudioPath(path).split('/').map(encodeURIComponent).join('/')",
+    "new": "servedStudioPath(path)",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -950,8 +950,8 @@
   {
     "name": "STUDIO1-plugin-unwired",
     "file": "vite.config.js",
-    "old": "  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait(), licenceFiles(), leanBundlePlugin()],",
-    "new": "  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait(), licenceFiles(), leanBundlePlugin()].concat(studioArtIndex ? [] : []),",
+    "old": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait(), licenceFiles(), leanBundlePlugin()],",
+    "new": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait(), licenceFiles(), leanBundlePlugin()].concat(studioArtIndex ? [] : []),",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]

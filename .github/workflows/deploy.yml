@@ -105,7 +105,44 @@ jobs:
         run: npm ci
         working-directory: production
 
+      # The forge's layer strips ship as lossless WebP, about 62% of the PNGs' bytes (scripts/forgeWebp.mjs). The encoded
+      # strips are cached between runs under the strips' git tree, and a run starts from the newest cache, so only the
+      # strips that changed are encoded again. The build refuses a cache that does not match the strips it ships.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install the WebP encoder
+        run: python3 -m pip install pillow==12.3.0
+
+      - name: Name the production strips' WebP cache
+        id: webpkey
+        working-directory: production
+        run: echo "tree=$(git rev-parse -q --verify HEAD:public/art/studio/forge/layers || echo none)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the production strips' WebP cache
+        id: webpcache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/forge-webp-main
+          key: forge-webp-main-${{ hashFiles('production/tools/studioWebp.py') }}-${{ steps.webpkey.outputs.tree }}
+          restore-keys: forge-webp-main-
+
+      - name: Encode the production strips as WebP
+        run: python3 -I tools/studioWebp.py --cache "$RUNNER_TEMP/forge-webp-main"
+        working-directory: production
+
+      - name: Keep the production strips' WebP cache
+        if: steps.webpcache.outputs.cache-hit != 'true'
+        continue-on-error: true   # a cache not kept costs the next run its time, never this deploy
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/forge-webp-main
+          key: ${{ steps.webpcache.outputs.cache-primary-key }}
+
       - name: Build production
+        env:
+          FORGE_WEBP_CACHE: ${{ runner.temp }}/forge-webp-main
         run: npm run build
         working-directory: production
 
@@ -184,12 +221,50 @@ jobs:
           ref: ${{ vars.NEXT_PREVIEW_BRANCH || 'ccr-6ba9dd61-62ihj7' }}
           path: next
 
+      # The release's strips go as WebP too, where its tree has the encoder; an older branch builds with its PNGs. A first
+      # run starts from production's encoded strips, linked, since the release shares most of them; the encoder never
+      # writes into a file it made, so the two caches never change each other.
+      - name: Name the next release's strips' WebP cache
+        id: nextwebpkey
+        if: steps.next.outcome == 'success' && hashFiles('next/tools/studioWebp.py') != ''
+        continue-on-error: true
+        working-directory: next
+        run: echo "tree=$(git rev-parse -q --verify HEAD:public/art/studio/forge/layers || echo none)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the next release's strips' WebP cache
+        id: nextwebpcache
+        if: steps.nextwebpkey.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/forge-webp-next
+          key: forge-webp-next-${{ hashFiles('next/tools/studioWebp.py') }}-${{ steps.nextwebpkey.outputs.tree }}
+          restore-keys: forge-webp-next-
+
+      - name: Encode the next release's strips as WebP
+        id: nextwebp
+        if: steps.nextwebpkey.outcome == 'success'
+        continue-on-error: true
+        working-directory: next
+        run: |
+          [ -d "$RUNNER_TEMP/forge-webp-next" ] || cp -al "$RUNNER_TEMP/forge-webp-main" "$RUNNER_TEMP/forge-webp-next"
+          python3 -I tools/studioWebp.py --cache "$RUNNER_TEMP/forge-webp-next"
+
+      - name: Keep the next release's strips' WebP cache
+        if: steps.nextwebp.outcome == 'success' && steps.nextwebpcache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/forge-webp-next
+          key: ${{ steps.nextwebpcache.outputs.cache-primary-key }}
+
       - name: Build the next release, offline only
         id: nextbuild
         if: steps.next.outcome == 'success' && hashFiles('next/src/world/offlineOnly.js') != ''
         continue-on-error: true
         env:
           VITE_OFFLINE_ONLY: '1'
+          FORGE_WEBP_CACHE: ${{ steps.nextwebp.outcome == 'success' && format('{0}/forge-webp-next', runner.temp) || '' }}
         run: npm ci && npm run build
         working-directory: next
 

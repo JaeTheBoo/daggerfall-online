@@ -298,6 +298,10 @@ the keyed frames. The fitter's raster gives the depth pixel for pixel as Cycles 
 bowstring and an arrow are thinner than a pixel, so the raster misses them; each of their pixels takes the depth of
 its line where it passes (`layers.py` `on_lines`), and the body hides a string drawn behind it.
 
+The tree keeps the strips as PNG, and the forge writes PNG. The deployed site serves each strip as lossless WebP, every
+texel exact, and the game asks for its `.webp` under the PNG name the listing gives
+(`src/systems/studioArt/forgeWebp.js`; `Home.md`, Deploy). The dev server and the tests read the PNGs.
+
 A layer drawn past its animation's cell has a cell of its own, round every frame it draws, so nothing of it is cut
 (`layers.py`, `beastfolk.py` `own_cells`, `forgeLooks.json` `cells`). A run that draws a few layers keeps the cell an
 earlier run set, so a layer that reaches past it takes its own. The death and the fall render with 60 rows under the
