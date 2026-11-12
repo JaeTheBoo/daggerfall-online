@@ -10,7 +10,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -190,7 +189,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -299,9 +297,12 @@
    "wrap_plated"
   ],
   "fb4cc0536e57": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -310,6 +311,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "staff_silver",
    "wrap_drape"
   ],
   "d64245418cdc": [
@@ -414,7 +417,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "tall_boots",
    "top",
@@ -571,7 +573,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -696,6 +697,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -705,6 +708,9 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "shield_buckler_elven",
+   "shield_kite_plain",
    "wrap_drape"
   ]
  },
@@ -772,7 +778,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -874,7 +879,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -966,7 +970,9 @@
   "f2103e76977f": [
    "casual_cloak_short_skirted",
    "casual_pants",
+   "crossbow_dwarven",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -975,6 +981,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -983,6 +991,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -991,6 +1001,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -1001,7 +1013,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -1113,7 +1124,6 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "leggings",
    "loin_panels",
    "loincloth_long",
    "loincloth_long_drape",
@@ -1164,7 +1174,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "sword",
    "sword_adamantium",
@@ -1206,9 +1215,13 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "staff_silver",
    "wrap_drape"
   ]
  },
@@ -1216,7 +1229,9 @@
   "e2e189d5420a": [
    "casual_cloak_short_skirted",
    "casual_pants",
+   "crossbow_dwarven",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -1224,9 +1239,13 @@
  "charm": {},
  "chop": {
   "9bffab3d669e": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "staff_silver",
    "wrap_drape"
   ]
  },
@@ -1243,7 +1262,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -1403,7 +1421,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -1481,7 +1498,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -1534,9 +1550,18 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
+   "crossbow_dwarven",
    "day_gown_plated",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l",
+   "shield_buckler_elven",
+   "shield_kite_plain",
+   "staff_silver",
    "wrap_drape"
   ]
  },
@@ -1552,7 +1577,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -1712,7 +1736,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -1790,7 +1813,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -1843,9 +1865,18 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
+   "crossbow_dwarven",
    "day_gown_plated",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l",
+   "shield_buckler_elven",
+   "shield_kite_plain",
+   "staff_silver",
    "wrap_drape"
   ]
  },
@@ -1855,6 +1886,9 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "shield_buckler_elven",
+   "shield_kite_plain",
    "wrap_drape"
   ]
  },
@@ -1863,6 +1897,7 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -1871,6 +1906,7 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -1879,6 +1915,7 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -1887,6 +1924,7 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -1904,19 +1942,26 @@
    "helm_horned",
    "hood",
    "horse",
-   "leggings",
    "loin_panels",
    "pauldrons",
    "thigh_plates",
    "top"
   ],
   "afbe42c81fcf": [
-   "casual_pants"
+   "casual_pants",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
-   "casual_pants"
+   "casual_pants",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
@@ -1930,7 +1975,6 @@
    "helm_horned",
    "hood",
    "horse",
-   "leggings",
    "loin_panels",
    "pauldrons",
    "thigh_plates",
@@ -1939,7 +1983,11 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
-   "casual_pants"
+   "casual_pants",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l"
   ],
   "fa1046899321": [
    "back_plate",
@@ -1953,7 +2001,6 @@
    "helm_horned",
    "hood",
    "horse",
-   "leggings",
    "loin_panels",
    "pauldrons",
    "thigh_plates",
@@ -1962,9 +2009,14 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ],
   "d8e89b242b66": [
@@ -1977,7 +2029,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -2136,7 +2187,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -2260,7 +2310,9 @@
   "3a79c1999eec": [
    "casual_cloak_short_skirted",
    "casual_pants",
+   "crossbow_dwarven",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -2367,7 +2419,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "tall_boots",
    "top",
@@ -2378,14 +2429,21 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "staff_silver",
    "wrap_drape"
   ]
  },
  "idle": {
   "81c782c62fea": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ],
   "be8dcc603073": [
@@ -2398,7 +2456,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -2588,7 +2645,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -2663,7 +2719,6 @@
    "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -2685,7 +2740,6 @@
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
-   "sheath_dagger_ebony",
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
@@ -2778,7 +2832,9 @@
   "1cfb45cffc0f": [
    "casual_cloak_short_skirted",
    "casual_pants",
+   "crossbow_dwarven",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -2885,7 +2941,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "tall_boots",
    "top",
@@ -2896,6 +2951,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "staff_silver",
    "wrap_drape"
   ]
  },
@@ -2908,14 +2965,21 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "shield_buckler_elven",
+   "shield_kite_plain",
    "wrap_drape"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
+   "axe_elven",
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "staff_silver",
    "wrap_drape"
   ],
   "a70bdd0b2a1f": [
@@ -2924,7 +2988,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -3036,7 +3099,6 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "leggings",
    "loin_panels",
    "loincloth_long",
    "loincloth_long_drape",
@@ -3087,7 +3149,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "sword",
    "sword_adamantium",
@@ -3133,7 +3194,9 @@
   "3d48d4252cc3": [
    "casual_cloak_short_skirted",
    "casual_pants",
+   "crossbow_dwarven",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -3142,6 +3205,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -3150,6 +3215,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -3158,6 +3225,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -3166,6 +3235,8 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
    "wrap_drape"
   ]
  },
@@ -3182,7 +3253,6 @@
    "helm",
    "helm_horned",
    "hood",
-   "leggings",
    "loin_panels",
    "pauldrons",
    "thigh_plates",
@@ -3192,6 +3262,7 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -3207,7 +3278,6 @@
    "helm",
    "helm_horned",
    "hood",
-   "leggings",
    "loin_panels",
    "lute",
    "pauldrons",
@@ -3218,6 +3288,7 @@
    "casual_cloak_short_skirted",
    "casual_pants",
    "day_gown_plated",
+   "leggings",
    "wrap_drape"
   ]
  },
@@ -3233,15 +3304,28 @@
    "helm",
    "helm_horned",
    "hood",
-   "leggings",
    "loin_panels",
    "pauldrons",
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "wrap_drape"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "wrap_drape"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3253,7 +3337,6 @@
    "helm",
    "helm_horned",
    "hood",
-   "leggings",
    "loin_panels",
    "pauldrons",
    "tambourine",
@@ -3265,16 +3348,37 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "shield_buckler_elven",
+   "shield_kite_plain",
+   "wrap_drape"
+  ]
+ },
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "axe_elven",
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l",
+   "staff_silver",
+   "wrap_drape"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -3296,7 +3400,6 @@
    "boots_silver",
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "casual_pants",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -3413,7 +3516,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "sword",
    "sword_adamantium",
@@ -3443,12 +3545,72 @@
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "0e42dcc351e5": [
+   "axe_elven",
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "staff_silver",
+   "wrap_drape"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "axe_elven",
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "staff_silver",
+   "wrap_drape"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "wrap_drape"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "wrap_drape"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "wrap_drape"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "axe_elven",
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded_l",
+   "wrap_drape"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3459,7 +3621,6 @@
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -3500,12 +3661,10 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif_neck",
@@ -3539,7 +3698,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -3652,7 +3810,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -3727,7 +3884,6 @@
    "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -3749,7 +3905,6 @@
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
-   "sheath_dagger_ebony",
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
@@ -3835,12 +3990,28 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "crossbow_dwarven",
+   "day_gown_plated",
+   "leggings",
+   "wrap_drape"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "casual_cloak_short_skirted",
+   "casual_pants",
+   "day_gown_plated",
+   "leggings",
+   "staff_silver",
+   "wrap_drape"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3858,7 +4029,6 @@
    "boots_silver",
    "boots_steel",
    "casual_cloak_hooded_drape",
-   "casual_pants",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -3944,7 +4114,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "tall_boots",
    "top",
@@ -3953,13 +4122,18 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "axe_elven",
+   "leggings",
+   "sheath_pistolet_gilded_l",
+   "staff_silver"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
-   "axe_elven",
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
@@ -4072,7 +4246,6 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "leggings",
    "loin_panels",
    "loincloth_long",
    "loincloth_long_drape",
@@ -4123,7 +4296,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "sword",
    "sword_adamantium",
@@ -4165,5 +4337,10 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "crossbow_dwarven",
+   "leggings"
+  ]
+ }
 }

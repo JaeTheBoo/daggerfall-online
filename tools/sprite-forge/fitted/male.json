@@ -3301,6 +3301,11 @@
   ]
  },
  "walk": {
+  "29ec813c08fc": [
+   "casual_cloak_short_drape",
+   "casual_dress_drape",
+   "peasant_blouse"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3348,13 +3353,11 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
-   "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
@@ -3548,7 +3551,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -3692,7 +3694,13 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "casual_cloak_short_drape",
+   "casual_dress_drape",
+   "peasant_blouse"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3801,9 +3809,19 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "casual_cloak_short_drape",
+   "casual_dress_drape",
+   "peasant_blouse"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "casual_cloak_short_drape",
+   "casual_dress_drape",
+   "peasant_blouse"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -4014,5 +4032,11 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "casual_cloak_short_drape",
+   "casual_dress_drape",
+   "peasant_blouse"
+  ]
+ }
 }
