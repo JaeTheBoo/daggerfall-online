@@ -75,7 +75,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -144,7 +143,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -271,7 +269,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -302,9 +299,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -331,7 +338,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -470,7 +476,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -688,10 +693,21 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -775,7 +791,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -951,11 +966,34 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1001,7 +1039,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -1164,12 +1201,29 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1217,7 +1271,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -1381,10 +1434,20 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1429,7 +1492,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -1596,13 +1658,48 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1722,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1749,11 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1735,7 +1842,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -1961,10 +2067,26 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -1991,7 +2113,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2150,7 +2271,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2229,7 +2349,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -2433,7 +2552,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -2464,10 +2582,26 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2494,7 +2628,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2581,7 +2714,13 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2627,7 +2766,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2791,14 +2929,54 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +2999,11 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3026,11 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3053,11 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2890,7 +3083,13 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -2930,7 +3129,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -3063,22 +3261,60 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "cuirass_mithril",
+   "gauntlets_fighters",
+   "under_brotherhood"
+  ]
+ },
  "walk": {
   "29ec813c08fc": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "cuirass_mithril",
    "formal_cloak_plated_skirted",
+   "gauntlets_fighters",
    "mage_robes_drape",
    "reversible_tunic",
-   "shirt_short_v"
+   "shirt_short_v",
+   "under_brotherhood"
   ],
   "e0e9023c8350": [
    "anticlere_surcoat",
@@ -3153,7 +3389,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -3231,7 +3466,6 @@
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
-   "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
@@ -3433,7 +3667,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3470,10 +3703,13 @@
   "13ae601db6e3": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "cuirass_mithril",
    "formal_cloak_plated_skirted",
+   "gauntlets_fighters",
    "mage_robes_drape",
    "reversible_tunic",
-   "shirt_short_v"
+   "shirt_short_v",
+   "under_brotherhood"
   ]
  },
  "walk_staff": {
@@ -3503,7 +3739,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -3587,20 +3822,26 @@
   "63302d6fd213": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "cuirass_mithril",
    "formal_cloak_plated_skirted",
+   "gauntlets_fighters",
    "mage_robes_drape",
    "reversible_tunic",
-   "shirt_short_v"
+   "shirt_short_v",
+   "under_brotherhood"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "cuirass_mithril",
    "formal_cloak_plated_skirted",
+   "gauntlets_fighters",
    "mage_robes_drape",
    "reversible_tunic",
-   "shirt_short_v"
+   "shirt_short_v",
+   "under_brotherhood"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -3646,7 +3887,6 @@
    "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -3815,10 +4055,13 @@
   "44733f87586c": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "cuirass_mithril",
    "formal_cloak_plated_skirted",
+   "gauntlets_fighters",
    "mage_robes_drape",
    "reversible_tunic",
-   "shirt_short_v"
+   "shirt_short_v",
+   "under_brotherhood"
   ]
  }
 }
