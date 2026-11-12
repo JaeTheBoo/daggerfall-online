@@ -73,7 +73,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -102,7 +101,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -151,7 +149,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -300,7 +297,10 @@
   "fb4cc0536e57": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -310,6 +310,9 @@
   "58721740dd15": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ],
@@ -340,7 +343,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "face_adamantium",
    "face_chain",
@@ -351,12 +353,10 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -475,7 +475,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -508,7 +507,6 @@
    "face_elven",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -541,7 +539,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -691,6 +688,9 @@
   "eeef87aae44e": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -709,6 +709,9 @@
   "c65eb128e9c3": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "shield_buckler_orcish",
@@ -797,7 +800,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "day_gown",
    "day_gown_drape",
@@ -820,7 +822,6 @@
    "face_elven",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -853,7 +854,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -975,6 +975,9 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -983,6 +986,9 @@
   "1e834c92a284": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -992,6 +998,9 @@
   "8739dd70b26c": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -1001,6 +1010,9 @@
   "b8582e595b97": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -1050,7 +1062,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -1072,7 +1083,6 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1098,7 +1108,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1215,7 +1224,10 @@
   "d101af7567c2": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -1229,6 +1241,9 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -1249,7 +1264,10 @@
   "9bffab3d669e": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -1330,7 +1348,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -1364,7 +1381,6 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1406,7 +1422,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1567,7 +1582,10 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -1650,7 +1668,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -1684,7 +1701,6 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1726,7 +1742,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1887,7 +1902,10 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -1909,6 +1927,9 @@
   "3392db89e4ae": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "shield_buckler_orcish",
@@ -1921,6 +1942,9 @@
   "0338ce357503": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -1929,6 +1953,9 @@
   "d7d804a18aaa": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -1937,6 +1964,9 @@
   "b4bc1bf069fc": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -1945,6 +1975,9 @@
   "7730b84702aa": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -1976,6 +2009,9 @@
   ],
   "afbe42c81fcf": [
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -1983,6 +2019,9 @@
  "horseidle": {
   "1666cee2b5a8": [
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ],
@@ -2008,6 +2047,9 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ],
@@ -2034,7 +2076,10 @@
   "d1e1cf894109": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -2108,7 +2153,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -2141,7 +2185,6 @@
    "face_elven",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -2183,7 +2226,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2335,6 +2377,9 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -2367,7 +2412,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "face_adamantium",
    "face_chain",
@@ -2378,12 +2422,10 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2450,6 +2492,9 @@
   "c4515ae81747": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -2458,7 +2503,10 @@
   "81c782c62fea": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -2541,7 +2589,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -2580,7 +2627,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -2629,7 +2675,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2853,6 +2898,9 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -2885,7 +2933,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "face_adamantium",
    "face_chain",
@@ -2896,12 +2943,10 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2968,6 +3013,9 @@
   "977d439dfd97": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -2995,6 +3043,9 @@
   "e1e8732c8dda": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "shield_buckler_orcish",
@@ -3007,7 +3058,10 @@
   "84ed23ecbf74": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3058,7 +3112,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -3080,7 +3133,6 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3106,7 +3158,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3226,6 +3277,9 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -3234,6 +3288,9 @@
   "25f04bfdfc2a": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -3243,6 +3300,9 @@
   "24ab416eab75": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -3252,6 +3312,9 @@
   "ac824d62dc13": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -3261,6 +3324,9 @@
   "0414b8b61787": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "sheath_dagger_elven_l",
    "shirt_long_deep",
    "shirt_long_v"
@@ -3288,6 +3354,9 @@
   "d00923ffaee3": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -3314,6 +3383,9 @@
   "4d8a17a2fee4": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -3340,6 +3412,9 @@
   "7885888bff6a": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -3348,6 +3423,9 @@
   "0a409ea0181d": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ],
@@ -3383,6 +3461,9 @@
   "ce6e7024c6a1": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "shield_buckler_orcish",
@@ -3401,7 +3482,10 @@
   "59b9623459b2": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3449,7 +3533,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -3470,7 +3553,6 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3484,7 +3566,6 @@
    "flail_silver",
    "flail_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3590,7 +3671,10 @@
   "0e42dcc351e5": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3603,7 +3687,10 @@
   "d5649d68bbcd": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3616,6 +3703,9 @@
   "d52bdea9aef3": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3628,6 +3718,9 @@
   "44a40a4d1720": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3640,6 +3733,9 @@
   "e2d5a5f28a4a": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3652,7 +3748,10 @@
   "358d728daea5": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -3735,7 +3834,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -3774,7 +3872,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3823,7 +3920,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4047,6 +4143,9 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
@@ -4055,6 +4154,9 @@
   "eb540caaaabf": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ],
@@ -4085,7 +4187,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "face_adamantium",
    "face_chain",
@@ -4096,12 +4197,10 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4170,7 +4269,10 @@
   "065d2b482f7f": [
    "anticlere_surcoat_plated",
    "boots_laced",
+   "cuirass_silver",
+   "face_mithril",
    "flail_elven",
+   "greaves_chain",
    "mace_iron",
    "scabbard_dagger_adamantium",
    "sheath_dagger_elven_l",
@@ -4221,7 +4323,6 @@
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
@@ -4243,7 +4344,6 @@
    "face_hooded",
    "face_iron",
    "face_leather",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -4269,7 +4369,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4389,6 +4488,9 @@
    "anticlere_surcoat_plated",
    "boots_laced",
    "bow_short_silver",
+   "cuirass_silver",
+   "face_mithril",
+   "greaves_chain",
    "shirt_long_deep",
    "shirt_long_v"
   ]
