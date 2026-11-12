@@ -54,7 +54,8 @@ test('FX2: a foe carrying a crossbow draws its class archive with it; a bow or a
 });
 
 test('FX3: both bodies hold every crossbow in the bow\'s frames, undyed, its strips in the studio', () => {
-  for (const [name, body] of Object.entries(LOOKS.bodies)) {
+  // the two grown bodies: a child draws only the poses the placed children take, and holds no bow
+  for (const [name, body] of Object.entries(LOOKS.bodies).filter(([n]) => n === 'male' || n === 'female')) {
     for (const layer of FORGE_CROSSBOW_LAYERS) {
       assert.deepEqual(body.layers[layer], ['bow'], `${name} ${layer}`);
       for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(name, layer, 'bow', depth))), `${name} ${layer}`);
