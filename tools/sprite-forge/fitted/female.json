@@ -155,7 +155,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -178,7 +177,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -209,7 +207,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -266,7 +263,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -300,20 +296,28 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "attack_staff": {
   "58721740dd15": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ],
   "d64245418cdc": [
    "belt",
@@ -363,7 +367,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -377,7 +380,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -390,7 +392,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -548,7 +549,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -564,7 +564,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -602,7 +601,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -677,7 +675,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -696,10 +693,14 @@
   "eeef87aae44e": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "beg": {},
@@ -707,12 +708,16 @@
   "c65eb128e9c3": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "shield_buckler_plain",
    "shield_kite_silver",
-   "shield_tower_daedric"
+   "shield_tower_daedric",
+   "under_chain"
   ]
  },
  "bow": {
@@ -854,7 +859,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -870,7 +874,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -898,7 +901,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -951,7 +953,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -972,39 +973,55 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "braceready": {
   "1e834c92a284": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "braceshot": {
   "8739dd70b26c": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "bracewalk": {
   "b8582e595b97": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "breathe": {
@@ -1103,7 +1120,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -1119,7 +1135,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1148,7 +1163,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -1191,7 +1205,6 @@
    "thigh_plates",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -1219,11 +1232,15 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "breathe_bow": {
@@ -1232,9 +1249,13 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "carry": {},
@@ -1244,11 +1265,15 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "crouch": {},
@@ -1398,7 +1423,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -1414,7 +1438,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1452,7 +1475,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -1525,7 +1547,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -1557,7 +1578,10 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
@@ -1566,7 +1590,8 @@
    "shield_buckler_plain",
    "shield_kite_silver",
    "shield_tower_daedric",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "drink": {
@@ -1719,7 +1744,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -1735,7 +1759,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1773,7 +1796,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -1846,7 +1868,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -1878,7 +1899,10 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
@@ -1887,7 +1911,8 @@
    "shield_buckler_plain",
    "shield_kite_silver",
    "shield_tower_daedric",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "gesture": {},
@@ -1895,48 +1920,68 @@
   "3392db89e4ae": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "shield_buckler_plain",
    "shield_kite_silver",
-   "shield_tower_daedric"
+   "shield_tower_daedric",
+   "under_chain"
   ]
  },
  "gunready": {
   "0338ce357503": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "gunreload": {
   "d7d804a18aaa": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "gunwalk": {
   "7730b84702aa": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "hold": {},
@@ -1960,17 +2005,25 @@
   ],
   "afbe42c81fcf": [
    "bodice",
+   "greaves_elven",
+   "helm_leather",
+   "pauldrons_ebony",
    "sash",
    "sheath_bow_long_ebony",
-   "sheath_dagger_mithril"
+   "sheath_dagger_mithril",
+   "under_chain"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
    "bodice",
+   "greaves_elven",
+   "helm_leather",
+   "pauldrons_ebony",
    "sash",
    "sheath_bow_long_ebony",
-   "sheath_dagger_mithril"
+   "sheath_dagger_mithril",
+   "under_chain"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
@@ -1993,9 +2046,13 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "bodice",
+   "greaves_elven",
+   "helm_leather",
+   "pauldrons_ebony",
    "sash",
    "sheath_bow_long_ebony",
-   "sheath_dagger_mithril"
+   "sheath_dagger_mithril",
+   "under_chain"
   ],
   "fa1046899321": [
    "back_plate",
@@ -2020,12 +2077,16 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
    "sheath_bow_long_ebony",
-   "sheath_dagger_mithril"
+   "sheath_dagger_mithril",
+   "under_chain"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -2170,7 +2231,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -2186,7 +2246,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2224,7 +2283,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -2287,7 +2345,6 @@
    "toga_plated",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -2320,9 +2377,13 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "hurt_staff": {
@@ -2374,7 +2435,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -2388,7 +2448,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2401,7 +2460,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -2437,10 +2495,14 @@
   "c4515ae81747": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "idle": {
@@ -2448,12 +2510,16 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
    "sheath_bow_long_ebony",
-   "sheath_dagger_mithril"
+   "sheath_dagger_mithril",
+   "under_chain"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2620,7 +2686,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -2643,7 +2708,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -2684,7 +2748,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -2806,7 +2869,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -2843,9 +2905,13 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "idle_staff": {
@@ -2897,7 +2963,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -2911,7 +2976,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2924,7 +2988,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -2960,10 +3023,14 @@
   "977d439dfd97": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "juggle": {},
@@ -2974,12 +3041,16 @@
   "e1e8732c8dda": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "shield_buckler_plain",
    "shield_kite_silver",
-   "shield_tower_daedric"
+   "shield_tower_daedric",
+   "under_chain"
   ]
  },
  "parry": {
@@ -2987,11 +3058,15 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -3088,7 +3163,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -3104,7 +3178,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3133,7 +3206,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -3176,7 +3248,6 @@
    "thigh_plates",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -3207,49 +3278,69 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "pistolready": {
   "25f04bfdfc2a": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "pistolreload": {
   "24ab416eab75": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "pistolshot": {
   "ac824d62dc13": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "pistolwalk": {
   "0414b8b61787": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "play_flute": {
@@ -3273,9 +3364,13 @@
   "d00923ffaee3": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "play_lute": {
@@ -3299,9 +3394,13 @@
   "4d8a17a2fee4": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "play_recorder": {
@@ -3325,18 +3424,26 @@
   "7885888bff6a": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ],
   "4c7dce4f6365": [
    "back_plate",
@@ -3364,12 +3471,16 @@
   "ce6e7024c6a1": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "shield_buckler_plain",
    "shield_kite_silver",
-   "shield_tower_daedric"
+   "shield_tower_daedric",
+   "under_chain"
   ]
  },
  "smith": {},
@@ -3378,13 +3489,17 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
    "sheath_bow_long_ebony",
    "sheath_dagger_mithril",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ],
   "e5230eaa19ea": [
    "axe",
@@ -3464,7 +3579,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -3478,7 +3592,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3501,7 +3614,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -3563,11 +3675,15 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "thrust": {
@@ -3575,41 +3691,57 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ]
  },
  "twinguard": {
   "d52bdea9aef3": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "twinmarch": {
   "44a40a4d1720": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "twinslash": {
   "e2d5a5f28a4a": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_chain"
   ]
  },
  "walk": {
@@ -3617,12 +3749,16 @@
    "axe_steel",
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
    "scabbard_pistolet_l",
    "sheath_bow_long_ebony",
-   "sheath_dagger_mithril"
+   "sheath_dagger_mithril",
+   "under_chain"
   ],
   "976ea0f33af4": [
    "anticlere_surcoat",
@@ -3789,7 +3925,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3812,7 +3947,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -3853,7 +3987,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -3975,7 +4108,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -4012,19 +4144,27 @@
    "bow_short_orcish",
    "casual_cloak_short_drape",
    "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
-   "sash"
+   "sash",
+   "under_chain"
   ]
  },
  "walk_staff": {
   "eb540caaaabf": [
    "bodice",
    "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
    "long_skirt_slit_drape",
+   "pauldrons_ebony",
    "priest_robes_plated",
    "sash",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ],
   "f0a26f07ea3c": [
    "belt",
@@ -4074,7 +4214,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -4088,7 +4227,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -4101,7 +4239,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -4139,8 +4276,16 @@
   "065d2b482f7f": [
    "axe_steel",
    "bodice",
+   "casual_cloak_short_drape",
+   "greaves_elven",
+   "helm_leather",
+   "long_skirt_slit_drape",
+   "pauldrons_ebony",
+   "priest_robes_plated",
+   "sash",
    "scabbard_pistolet_l",
-   "staff_iron"
+   "staff_iron",
+   "under_chain"
   ],
   "223f3814277b": [
    "axe",
@@ -4237,7 +4382,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -4253,7 +4397,6 @@
    "helm_elven",
    "helm_horned",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -4267,7 +4410,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -4283,7 +4425,6 @@
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
@@ -4326,7 +4467,6 @@
    "thigh_plates",
    "top",
    "under_adamantium",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -4355,7 +4495,15 @@
   "e03bfbaabf09": [
    "bodice",
    "bow_short_orcish",
-   "crossbow_silver"
+   "casual_cloak_short_drape",
+   "crossbow_silver",
+   "greaves_elven",
+   "helm_leather",
+   "long_skirt_slit_drape",
+   "pauldrons_ebony",
+   "priest_robes_plated",
+   "sash",
+   "under_chain"
   ]
  }
 }

@@ -289,7 +289,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -303,7 +302,8 @@
   "c7d3834230ce": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "warhammer_dwarven"
   ]
  },
  "attack_staff": {
@@ -588,7 +588,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -638,7 +637,6 @@
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
-   "scabbard_sword",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -665,7 +663,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -696,7 +693,10 @@
   "fbd776ce262a": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron"
   ]
  },
  "beg": {},
@@ -704,7 +704,11 @@
   "7947dca87ddc": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "shield_round_adamantium",
+   "sword_iron"
   ]
  },
  "bow": {
@@ -1117,7 +1121,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -1168,7 +1171,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -1191,7 +1193,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -1203,7 +1204,11 @@
   "b3e62325d2dc": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "breathe_bow": {
@@ -1219,7 +1224,11 @@
   "58ff42c82443": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "crouch": {},
@@ -1351,7 +1360,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -1402,7 +1410,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -1425,7 +1432,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -1437,7 +1443,14 @@
   "c62497600e33": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sheath_pistolet",
+   "sheath_staff_iron",
+   "shield_round_adamantium",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "drink": {},
@@ -1445,7 +1458,14 @@
   "a805fe4435e4": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sheath_pistolet",
+   "sheath_staff_iron",
+   "shield_round_adamantium",
+   "sword_iron",
+   "warhammer_dwarven"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1573,7 +1593,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -1624,7 +1643,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -1647,7 +1665,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -1662,7 +1679,11 @@
   "0b254215e0f8": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "shield_round_adamantium",
+   "sword_iron"
   ]
  },
  "gunready": {
@@ -1957,7 +1978,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -2022,7 +2042,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -2049,7 +2068,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -2063,7 +2081,13 @@
   "4236235a86b7": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sheath_pistolet",
+   "sheath_staff_iron",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "hurt_bow": {
@@ -2407,7 +2431,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -2463,7 +2486,6 @@
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
-   "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -2501,7 +2523,6 @@
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
-   "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
@@ -2533,7 +2554,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -2565,7 +2585,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -2579,7 +2598,13 @@
   "e81f46247c88": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sheath_pistolet",
+   "sheath_staff_iron",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "idle_bow": {
@@ -2712,7 +2737,11 @@
   "304b3cc1907f": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "shield_round_adamantium",
+   "sword_iron"
   ]
  },
  "parry": {
@@ -2842,7 +2871,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -2893,7 +2921,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -2916,7 +2943,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -2928,7 +2954,11 @@
   "ced8e4b3d297": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "parry_bow": {
@@ -3082,7 +3112,11 @@
   "4486ad844a02": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "shield_round_adamantium",
+   "sword_iron"
   ]
  },
  "smith": {},
@@ -3189,7 +3223,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -3239,7 +3272,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -3249,7 +3281,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -3261,7 +3292,13 @@
   "b4ae8d3437d1": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sheath_pistolet",
+   "sheath_staff_iron",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "sweep": {},
@@ -3269,42 +3306,65 @@
   "bbb38ff4e5d2": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron",
+   "warhammer_dwarven"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron"
   ]
  },
  "walk": {
   "29ec813c08fc": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sheath_pistolet",
+   "sheath_staff_iron",
+   "sword_iron",
+   "warhammer_dwarven"
   ],
   "e0e9023c8350": [
    "anticlere_surcoat",
@@ -3524,7 +3584,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -3580,7 +3639,6 @@
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
-   "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -3618,7 +3676,6 @@
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
-   "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
@@ -3650,7 +3707,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -3682,7 +3738,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -3820,7 +3875,11 @@
   "39c1917ff8dc": [
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "mace_ebony",
+   "scabbard_sword",
+   "sword_iron",
+   "warhammer_dwarven"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -3948,7 +4007,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -3999,7 +4057,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
@@ -4022,7 +4079,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
