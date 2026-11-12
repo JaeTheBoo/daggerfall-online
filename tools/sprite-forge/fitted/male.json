@@ -63,7 +63,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -301,6 +300,7 @@
   "c7d3834230ce": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -312,6 +312,7 @@
   "13b184045a97": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -335,7 +336,6 @@
    "breeches",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -471,7 +471,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -697,6 +696,7 @@
   "fbd776ce262a": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -713,6 +713,7 @@
   "7947dca87ddc": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shield_tower_mithril",
@@ -793,7 +794,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -979,6 +979,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -988,6 +989,7 @@
   "b1c27a2d9295": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -998,6 +1000,7 @@
   "fb59adf6d609": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -1008,6 +1011,7 @@
   "c7d0c0d445d3": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -1052,7 +1056,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1223,6 +1226,7 @@
   "b3e62325d2dc": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -1236,6 +1240,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -1255,6 +1260,7 @@
   "58ff42c82443": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -1307,7 +1313,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1480,6 +1485,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -1501,6 +1507,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -1548,7 +1555,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1727,6 +1733,7 @@
   "0b254215e0f8": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shield_tower_mithril",
@@ -1738,6 +1745,7 @@
   "515a39e48d95": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -1747,6 +1755,7 @@
   "6c15aa280ea9": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -1756,6 +1765,7 @@
   "220a6c226574": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -1765,6 +1775,7 @@
   "52383aa33faf": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -1778,6 +1789,7 @@
  "horsegallop": {
   "634ab4339d1b": [
    "challenger_straps",
+   "cuirass_chain",
    "mage_gloves",
    "shirt_long_deep"
   ],
@@ -1805,6 +1817,7 @@
  "horseidle": {
   "069e2e2be066": [
    "challenger_straps",
+   "cuirass_chain",
    "mage_gloves",
    "shirt_long_deep"
   ],
@@ -1832,6 +1845,7 @@
  "horsewalk": {
   "09c2fffc0d1f": [
    "challenger_straps",
+   "cuirass_chain",
    "mage_gloves",
    "shirt_long_deep"
   ],
@@ -1914,7 +1928,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2147,6 +2160,7 @@
   "4236235a86b7": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -2162,6 +2176,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -2171,6 +2186,7 @@
   "0f46bda90810": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -2194,7 +2210,6 @@
    "breeches",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2347,7 +2362,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2669,6 +2683,7 @@
   "e81f46247c88": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -2684,6 +2699,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -2693,6 +2709,7 @@
   "06312ab90066": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -2716,7 +2733,6 @@
    "breeches",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2825,6 +2841,7 @@
   "304b3cc1907f": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shield_tower_mithril",
@@ -2870,7 +2887,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3042,6 +3058,7 @@
   "ced8e4b3d297": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3055,6 +3072,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -3064,6 +3082,7 @@
   "3ffe8a7e428d": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3074,6 +3093,7 @@
   "a15e4f0a9d69": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3084,6 +3104,7 @@
   "5ae8225e6a41": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3094,6 +3115,7 @@
   "4b26ea8f6309": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3104,6 +3126,7 @@
   "2ff3d22635b2": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -3133,6 +3156,7 @@
   "94256228bb88": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -3162,6 +3186,7 @@
   "40ec395fa8d6": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -3191,6 +3216,7 @@
   "7f628b59edc2": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -3228,6 +3254,7 @@
   "4486ad844a02": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shield_tower_mithril",
@@ -3271,7 +3298,6 @@
    "breeches",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3412,6 +3438,7 @@
   "b4ae8d3437d1": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3431,6 +3458,7 @@
   "bbb38ff4e5d2": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3443,6 +3471,7 @@
   "06dbe8639c4b": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3455,6 +3484,7 @@
   "fb9f60730852": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3466,6 +3496,7 @@
   "cc2846b302b9": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3477,6 +3508,7 @@
   "a3475be45f7d": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3488,6 +3520,7 @@
   "29ec813c08fc": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -3560,7 +3593,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3885,6 +3917,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -3910,7 +3943,6 @@
    "breeches",
    "casual_pants",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4001,6 +4033,7 @@
   "63302d6fd213": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
@@ -4010,6 +4043,7 @@
   "39c1917ff8dc": [
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "scabbard_sword_l",
@@ -4054,7 +4088,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4229,6 +4262,7 @@
    "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
+   "cuirass_chain",
    "evening_gown_drape",
    "mage_gloves",
    "shirt_long_deep"
