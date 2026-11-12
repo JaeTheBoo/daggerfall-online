@@ -107,7 +107,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -136,7 +135,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -215,7 +213,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -270,7 +267,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -302,11 +298,21 @@
    "wrap_plated"
   ],
   "fb4cc0536e57": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
+   "under_adamantium",
    "warhammer_mithril"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -349,7 +355,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -510,7 +515,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -673,7 +677,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -691,18 +694,26 @@
    "wrap_plated"
   ],
   "eeef87aae44e": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
  "beg": {},
  "block": {
   "c65eb128e9c3": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "shield_buckler_iron",
    "shield_kite_elven",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
  "bow": {
@@ -814,7 +825,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -947,7 +957,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -963,21 +972,39 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
   ]
  },
  "braceready": {
   "1e834c92a284": [
-   "sheath_dagger_mithril_l"
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "sheath_dagger_mithril_l",
+   "under_adamantium"
   ]
  },
  "braceshot": {
   "8739dd70b26c": [
-   "sheath_dagger_mithril_l"
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "sheath_dagger_mithril_l",
+   "under_adamantium"
   ]
  },
  "bracewalk": {
   "b8582e595b97": [
-   "sheath_dagger_mithril_l"
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "sheath_dagger_mithril_l",
+   "under_adamantium"
   ]
  },
  "breathe": {
@@ -1050,7 +1077,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -1165,7 +1191,6 @@
    "tall_boots",
    "thigh_plates",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1190,20 +1215,35 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
  "carry": {},
  "charm": {},
  "chop": {
   "9bffab3d669e": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ]
  },
@@ -1313,7 +1353,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -1485,7 +1524,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1512,13 +1550,17 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_bow_short_steel",
    "sheath_dagger_daedric",
    "sheath_dagger_mithril_l",
    "shield_buckler_iron",
    "shield_kite_elven",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ]
  },
@@ -1627,7 +1669,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -1799,7 +1840,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -1826,29 +1866,65 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_bow_short_steel",
    "sheath_dagger_daedric",
    "sheath_dagger_mithril_l",
    "shield_buckler_iron",
    "shield_kite_elven",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ]
  },
  "gesture": {},
  "guard": {
   "3392db89e4ae": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "shield_buckler_iron",
    "shield_kite_elven",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "gunready": {
+  "0338ce357503": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "68bb97202623": [
@@ -1868,9 +1944,21 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1891,6 +1979,12 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1912,11 +2006,15 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_bow_short_steel",
    "sheath_dagger_daedric",
    "sheath_dagger_mithril_l",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ],
   "d8e89b242b66": [
@@ -2021,7 +2119,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -2182,7 +2279,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -2209,7 +2305,14 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2253,7 +2356,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2320,15 +2422,25 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
   ]
  },
  "idle": {
   "81c782c62fea": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_bow_short_steel",
    "sheath_dagger_daedric",
    "sheath_dagger_mithril_l",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ],
   "be8dcc603073": [
@@ -2448,7 +2560,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -2477,7 +2588,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2565,7 +2675,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -2684,7 +2793,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2716,7 +2824,14 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2760,7 +2875,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2827,6 +2941,12 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
   ]
  },
  "juggle": {},
@@ -2835,17 +2955,25 @@
  "lie": {},
  "march": {
   "e1e8732c8dda": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "shield_buckler_iron",
    "shield_kite_elven",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ],
   "a70bdd0b2a1f": [
@@ -2917,7 +3045,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -3032,7 +3159,6 @@
    "tall_boots",
    "thigh_plates",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -3057,25 +3183,48 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
  "pistolready": {
   "25f04bfdfc2a": [
-   "sheath_dagger_mithril_l"
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "sheath_dagger_mithril_l",
+   "under_adamantium"
   ]
  },
  "pistolreload": {
   "24ab416eab75": [
-   "sheath_dagger_mithril_l"
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "sheath_dagger_mithril_l",
+   "under_adamantium"
   ]
  },
  "pistolshot": {
   "ac824d62dc13": [
-   "sheath_dagger_mithril_l"
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "sheath_dagger_mithril_l",
+   "under_adamantium"
   ]
  },
  "pistolwalk": {
   "0414b8b61787": [
-   "sheath_dagger_mithril_l"
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "sheath_dagger_mithril_l",
+   "under_adamantium"
   ]
  },
  "play_flute": {
@@ -3096,6 +3245,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
   ]
  },
  "play_lute": {
@@ -3116,6 +3271,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
   ]
  },
  "play_recorder": {
@@ -3136,9 +3297,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3164,15 +3337,19 @@
  "sit_ground": {},
  "slash": {
   "ce6e7024c6a1": [
+   "face_steel",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "gauntlets_brotherhood",
    "mace_dwarven",
    "mage_robes",
+   "pauldrons_fighters",
    "priestess_robes_plated",
    "shield_buckler_iron",
    "shield_kite_elven",
    "straps_cross",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
  "smith": {
@@ -3182,16 +3359,20 @@
  },
  "spell": {
   "59b9623459b2": [
+   "face_steel",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "gauntlets_brotherhood",
    "mace_dwarven",
    "mage_robes",
+   "pauldrons_fighters",
    "priestess_robes_plated",
    "sheath_bow_short_steel",
    "sheath_dagger_daedric",
    "sheath_dagger_mithril_l",
    "straps_cross",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ],
   "e5230eaa19ea": [
@@ -3257,7 +3438,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -3372,63 +3552,87 @@
  },
  "swing2h": {
   "0e42dcc351e5": [
+   "face_steel",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "gauntlets_brotherhood",
    "mace_dwarven",
    "mage_robes",
+   "pauldrons_fighters",
    "priestess_robes_plated",
    "sheath_dagger_mithril_l",
    "straps_cross",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ]
  },
  "thrust": {
   "d5649d68bbcd": [
+   "face_steel",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "gauntlets_brotherhood",
    "mace_dwarven",
    "mage_robes",
+   "pauldrons_fighters",
    "priestess_robes_plated",
    "sheath_dagger_mithril_l",
    "straps_cross",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ]
  },
  "twinguard": {
   "d52bdea9aef3": [
+   "face_steel",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "gauntlets_brotherhood",
    "mace_dwarven",
    "mage_robes",
+   "pauldrons_fighters",
    "priestess_robes_plated",
    "sheath_dagger_mithril_l",
    "straps_cross",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
  "twinmarch": {
   "44a40a4d1720": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
  "twinslash": {
   "e2d5a5f28a4a": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
-   "sword_orcish"
+   "sword_orcish",
+   "under_adamantium"
   ]
  },
  "walk": {
   "358d728daea5": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_bow_short_steel",
    "sheath_dagger_daedric",
    "sheath_dagger_mithril_l",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ],
   "976ea0f33af4": [
@@ -3548,7 +3752,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -3577,7 +3780,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3665,7 +3867,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3784,7 +3985,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3816,8 +4016,21 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3860,7 +4073,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -3931,9 +4143,13 @@
  },
  "warcry": {
   "065d2b482f7f": [
+   "face_steel",
+   "gauntlets_brotherhood",
    "mace_dwarven",
+   "pauldrons_fighters",
    "sheath_dagger_mithril_l",
    "sword_orcish",
+   "under_adamantium",
    "warhammer_mithril"
   ],
   "223f3814277b": [
@@ -4005,7 +4221,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -4120,7 +4335,6 @@
    "tall_boots",
    "thigh_plates",
    "top",
-   "under_adamantium",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -4145,5 +4359,12 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "face_steel",
+   "gauntlets_brotherhood",
+   "pauldrons_fighters",
+   "under_adamantium"
+  ]
+ }
 }
