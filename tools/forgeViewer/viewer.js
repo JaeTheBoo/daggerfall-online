@@ -74,7 +74,9 @@ let saving = 0;
 function save() {
   clearTimeout(saving);
   const kept = (key, value) => (key === 'playing' ? undefined : value);
-  saving = setTimeout(() => history.replaceState(null, '', `#${encodeURIComponent(JSON.stringify(state, kept))}`), 200);
+  saving = setTimeout(() => {
+    try { history.replaceState(null, '', `#${encodeURIComponent(JSON.stringify(state, kept))}`); } catch { /* a frame that keeps its own address */ }
+  }, 200);
 }
 /** Change the choice and draw it again; `fresh` starts the move over (a new subject). */
 function set(change, fresh = false) {
@@ -109,6 +111,53 @@ async function decodeOther(bytes, path) {
   return { width: img.width, height: img.height, data: new Uint8Array(img.data.buffer) };
 }
 
+/** Built for a published page (VITE_FORGE_PACK): every picture is read out of the packs beside the page
+ *  (tools/forgeViewer/pack.py), its bytes by their range, the studio's and the site's own alike. */
+const PACKED = import.meta.env?.VITE_FORGE_PACK === '1';
+let pack = null;
+/** Each pack's way of answering: by range, or whole (then kept, the last few). */
+const PACK_MODE = new Map();
+const PACK_WHOLE = new Map();
+async function packedBytes(path) {
+  const at = pack?.pictures?.[path];
+  if (!at) return null;
+  const [n, offset, length] = at;
+  const url = new URL(pack.packs[n], document.baseURI);
+  const whole = () => {
+    if (!PACK_WHOLE.has(n)) {
+      if (PACK_WHOLE.size >= 4) PACK_WHOLE.delete(PACK_WHOLE.keys().next().value);
+      PACK_WHOLE.set(n, fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)));
+    }
+    return PACK_WHOLE.get(n).then((buf) => (buf ? new Uint8Array(buf, offset, length) : null));
+  };
+  if (PACK_MODE.has(n)) {
+    if (await PACK_MODE.get(n) === 'whole') return whole();
+    const r = await fetch(url, { headers: { Range: `bytes=${offset}-${offset + length - 1}` } });
+    return r.status === 206 ? new Uint8Array(await r.arrayBuffer()) : null;
+  }
+  let answer;
+  PACK_MODE.set(n, new Promise((done) => { answer = done; }));
+  const r = await fetch(url, { headers: { Range: `bytes=${offset}-${offset + length - 1}` } }).catch(() => null);
+  if (r?.status === 206) {
+    answer('range');
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  answer('whole');
+  if (r?.ok) PACK_WHOLE.set(n, r.arrayBuffer());
+  return whole();
+}
+
+/** A packed picture decoded as the game decodes a PNG, whatever its type. */
+async function decodePacked(bytes, type) {
+  if (type === 'image/png') return decodePng(bytes);
+  const bmp = await createImageBitmap(new Blob([bytes], { type }));
+  const ctx = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0);
+  const img = ctx.getImageData(0, 0, bmp.width, bmp.height);
+  bmp.close?.();
+  return { width: img.width, height: img.height, data: new Uint8Array(img.data.buffer) };
+}
+
 function strip(path) {
   if (STRIPS.has(path)) {
     const held = STRIPS.get(path);
@@ -117,6 +166,11 @@ function strip(path) {
     return held;
   }
   if (STRIPS.size >= 600) STRIPS.delete(STRIPS.keys().next().value);
+  if (PACKED) {
+    const got = packedBytes(path).then((bytes) => (bytes ? decodePacked(bytes, pack.pictures[path][3]) : null)).catch(() => null);
+    STRIPS.set(path, got);
+    return got;
+  }
   const own = path.startsWith(ART);   // one of the site's own pictures, outside the studio
   const got = fetch(own ? new URL(`art/${path.slice(ART.length)}`, document.baseURI) : studioUrl(path)).then((r) => (r.ok ? r.arrayBuffer() : null))
     .then((bytes) => (!bytes ? null : own && !/\.png$/i.test(path) ? decodeOther(bytes, path) : decodePng(new Uint8Array(bytes)))).catch(() => null);
@@ -170,6 +224,18 @@ function showStatus(note = '') {
 }
 
 async function boot() {
+  if (PACKED) {
+    const [, index] = await Promise.all([findPalette(), fetch(new URL('index.json', document.baseURI)).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+    pack = index;
+    const paths = Object.keys(index?.pictures ?? {});
+    listed = new Set(paths.filter((path) => K.forgeLayerFile(path)));
+    files = paths.filter((path) => !path.startsWith(ART) && !listed.has(path));
+    artFiles = paths.filter((path) => path.startsWith(ART));
+    folders = K.studioFolders([...files, ...artFiles]);
+    showStatus();
+    refresh();
+    return;
+  }
   const [, index, art] = await Promise.all([
     findPalette(),
     fetch(studioUrl(STUDIO_INDEX)).then((r) => (r.ok ? r.json() : null)).catch(() => null),

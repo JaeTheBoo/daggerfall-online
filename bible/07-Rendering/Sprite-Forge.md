@@ -1462,6 +1462,12 @@ no game data: the viewer reads the palette the game stored for a visitor, or one
 Each move plays in each view, frame by frame. The viewer shows the depth and the weapon in hand, can hide a layer or
 show it alone, and says whether the game draws the look whole. The address keeps the choice, so a look can be sent.
 
+The viewer can also be published as a page of its own, with no deploy (a claude.ai page). `tools/forgeViewer/pack.py`
+re-encodes every picture as lossless WebP, its texels exact, and lays them end to end in packs, about 1.1 GiB. Its index
+gives each picture's pack and byte range. `tools/forgeViewer/publish.mjs` builds the viewer in pack mode
+(`VITE_FORGE_PACK`), which reads a picture's bytes out of its pack. The first packs go up as the page's files and the
+rest into its asset store, whose addresses are written into the index. A visitor picks `ART_PAL.COL` for the dyes.
+
 ### Drawing only what changed
 
 Each strip has a key (`rendercache.py`): a fingerprint of everything that goes into its frames. That is each object
