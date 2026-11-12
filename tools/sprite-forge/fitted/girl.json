@@ -2,132 +2,169 @@
  "beg": {
   "ac8443142020": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "carry": {
   "375d8f25cfdf": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "charm": {
   "4226729efb9b": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "dance": {
   "23d19b81e568": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "drink": {
   "74796929f91c": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "gesture": {
   "9f56877b1e00": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "hold": {
   "121631119ba8": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "horseidle": {
   "21a5f84194f7": [
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "idle": {
   "f2945f03f29a": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "juggle": {
   "e883e6dab0ce": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "kneel": {
   "347e085fe3ae": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "lean_cane": {
   "ad16db56202e": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "play_flute": {
   "9ac4a3374880": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "play_lute": {
   "84a2467bb699": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "play_recorder": {
   "8e24343f01c0": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "play_tambourine": {
   "e2f90de0b3db": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "pray": {
   "7e2b2b949d64": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "smith": {
   "35447f30898a": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  },
  "sweep": {
   "17d83a0e5163": [
    "casual_dress_drape",
+   "day_gown_drape",
    "long_skirt_drape",
-   "tall_boots"
+   "tall_boots",
+   "vest"
   ]
  }
 }
