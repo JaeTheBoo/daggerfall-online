@@ -111,7 +111,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -301,8 +300,10 @@
   ],
   "c7d3834230ce": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -668,7 +669,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -698,8 +698,10 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "beg": {
@@ -712,8 +714,10 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "shield_kite_mithril",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "bow": {
@@ -743,7 +747,6 @@
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
-   "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
@@ -973,6 +976,7 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "bow_long_elven",
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
@@ -985,6 +989,7 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -994,6 +999,7 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -1003,6 +1009,7 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -1080,7 +1087,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -1185,7 +1191,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -1217,14 +1222,18 @@
   ],
   "b3e62325d2dc": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "bow_long_elven",
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
@@ -1245,10 +1254,13 @@
  "chop": {
   "58ff42c82443": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "crouch": {},
@@ -1330,7 +1342,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -1436,7 +1447,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -1467,11 +1477,18 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "bow_long_elven",
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_bow_short_ebony",
+   "sheath_dagger_orcish",
+   "sheath_sword_l",
+   "shield_kite_mithril",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "drink": {
@@ -1481,11 +1498,18 @@
  },
  "fallen": {
   "a805fe4435e4": [
+   "bow_long_elven",
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_bow_short_ebony",
+   "sheath_dagger_orcish",
+   "sheath_sword_l",
+   "shield_kite_mithril",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1559,7 +1583,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -1665,7 +1688,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -1706,8 +1728,10 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "shield_kite_mithril",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "gunready": {
@@ -1938,7 +1962,6 @@
    "face_silver",
    "face_steel",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -2086,7 +2109,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -2124,14 +2146,20 @@
   ],
   "4236235a86b7": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_bow_short_ebony",
+   "sheath_dagger_orcish",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "bow_long_elven",
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
@@ -2377,7 +2405,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -2546,7 +2573,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -2560,7 +2586,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
-   "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
@@ -2601,7 +2626,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -2644,14 +2668,20 @@
   ],
   "e81f46247c88": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_bow_short_ebony",
+   "sheath_dagger_orcish",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "bow_long_elven",
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
@@ -2796,8 +2826,10 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "shield_kite_mithril",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "parry": {
@@ -2873,7 +2905,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -2979,7 +3010,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -3011,14 +3041,18 @@
   ],
   "ced8e4b3d297": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "bow_long_elven",
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
@@ -3031,6 +3065,7 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -3040,6 +3075,7 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -3049,6 +3085,7 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -3058,6 +3095,7 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -3191,8 +3229,10 @@
    "casual_cloak_skirted",
    "mage_robes",
    "priest_robes_plated",
+   "shield_kite_mithril",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "smith": {
@@ -3266,7 +3306,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -3354,7 +3393,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -3373,10 +3411,15 @@
   ],
   "b4ae8d3437d1": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_bow_short_ebony",
+   "sheath_dagger_orcish",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
  "sweep": {
@@ -3387,17 +3430,73 @@
  "swing2h": {
   "bbb38ff4e5d2": [
    "casual_cloak_skirted",
+   "flail_adamantium",
    "mage_robes",
    "priest_robes_plated",
+   "sheath_sword_l",
    "shirt_long_v",
-   "straps_cross"
+   "straps_cross",
+   "sword_orcish"
   ]
  },
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "thrust": {
+  "06dbe8639c4b": [
+   "casual_cloak_skirted",
+   "flail_adamantium",
+   "mage_robes",
+   "priest_robes_plated",
+   "sheath_sword_l",
+   "shirt_long_v",
+   "straps_cross",
+   "sword_orcish"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "sheath_sword_l",
+   "shirt_long_v",
+   "straps_cross",
+   "sword_orcish"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "sheath_sword_l",
+   "shirt_long_v",
+   "straps_cross",
+   "sword_orcish"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "sheath_sword_l",
+   "shirt_long_v",
+   "straps_cross",
+   "sword_orcish"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "casual_cloak_skirted",
+   "flail_adamantium",
+   "mage_robes",
+   "priest_robes_plated",
+   "sheath_bow_short_ebony",
+   "sheath_dagger_orcish",
+   "sheath_sword_l",
+   "shirt_long_v",
+   "straps_cross",
+   "sword_orcish"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3449,7 +3548,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -3520,7 +3618,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -3654,7 +3751,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -3690,7 +3786,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -3704,7 +3799,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
-   "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
@@ -3722,7 +3816,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -3737,7 +3830,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -3747,7 +3839,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -3789,7 +3880,16 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "bow_long_elven",
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3875,7 +3975,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -3898,9 +3997,26 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "casual_cloak_skirted",
+   "flail_adamantium",
+   "mage_robes",
+   "priest_robes_plated",
+   "sheath_sword_l",
+   "shirt_long_v",
+   "straps_cross",
+   "sword_orcish"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3973,7 +4089,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -4052,7 +4167,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -4080,7 +4194,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -4111,5 +4224,14 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "bow_long_elven",
+   "casual_cloak_skirted",
+   "mage_robes",
+   "priest_robes_plated",
+   "shirt_long_v",
+   "straps_cross"
+  ]
+ }
 }
