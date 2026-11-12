@@ -1,0 +1,38 @@
+{
+ "first": true,
+ "runs": [
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "body"
+   ],
+   "anims": [
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "pray",
+    "serve",
+    "sit",
+    "sit_ground",
+    "slash",
+    "smith",
+    "spell",
+    "sweep",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 163.78676470588235
+  }
+ ]
+}

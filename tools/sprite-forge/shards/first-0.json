@@ -1,0 +1,39 @@
+{
+ "first": true,
+ "runs": [
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "body"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "beg",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "carry",
+    "charm",
+    "chop",
+    "crouch",
+    "dance",
+    "death",
+    "drink",
+    "fallen",
+    "gesture",
+    "guard",
+    "gunready",
+    "gunreload"
+   ],
+   "cost": 171.2316176470588
+  }
+ ]
+}
