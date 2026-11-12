@@ -1290,25 +1290,28 @@ def mithril_boots(parts, fit, mat):
 
 
 # ===================================================================================================================
-# ADAMANTIUM: polished, massive, rounded: everything swollen. Its peaked and jewelled helm and its plackarted breast
-# are armour.py's shared builders, which only adamantium wears so. Its own: faceted pauldrons, a short spike off
-# each; a thick
-# vambrace, a great domed cop over the elbow, a broad bell of a cuff under a raised rib; a heavy cuisse over a great
-# domed knee, a shin ribbed round its middle under a flared top; broad sabatons whose toes spread like a paw
+# ADAMANTIUM: polished, massive, rounded. Its plackarted breast is armour.py's shared builder, which only adamantium
+# wears so. Its own: a smooth closed helm opened in a dark T under a comb and the pale blue gem; rounded pauldrons
+# ribbed and gemmed, swept up before; keeled arms to a domed cop fanned outside; a vambrace drawn up behind the elbow;
+# a heavy cuisse over a great domed knee, a shin ribbed round under a flared top; broad sabatons spread like a paw
 # ===================================================================================================================
 
 def adamantium_gauntlets(parts, fit, mat):
+    """A vambrace keeled down its outer side, its top drawn up behind into a rounded tongue over the elbow's foot, two
+    bands round it above the wrist, a cuff a little flared over the wrist, its lip rolled."""
     s = fit.s
     for side in 'LR':
         m = Mesh()
         wrist, elbow, out, x = arm_frame(side)
         region = [f'arm_{side}']
-        g = fit.band(region, np.linspace(elbow, wrist + 0.05, 7), 0.011, keel_h=0.004, facing=out)
+        g = fit.band(region, np.linspace(elbow + 0.005, wrist + 0.045, 8), 0.011, keel_h=0.007, facing=out,
+                     top=lambda t: 0.035 * A._toward(t, BACK, 0.9) ** 1.5)
         solid(m, g, s['thick'], A.S_PLATE)
-        A._cop(fit, m, region, elbow + 0.015, BACK, 0.013, 0.05, 0.03, span=1.9)
-        hoop(m, fit, region, wrist + 0.07, 0.011 + s['thick'] + 0.002, half=0.008, thick=0.006, slot=A.S_TRIM)
-        cf = cuff(m, fit, region, wrist, 0.06, 0.045, 0.012, s['thick'], A.S_PLATE, out)
-        tube(m, A._out(cf, len(cf) - 1, 0.004)[0], 0.0065, A.S_TRIM, n=6, closed=True)
+        tube(m, A._out(g, 0, 0.004)[0], 0.0055, A.S_TRIM, n=5, closed=True)
+        for z in (wrist + 0.075, wrist + 0.105):
+            hoop(m, fit, region, z, 0.011 + s['thick'] + 0.002, half=0.006, thick=0.005, slot=A.S_PLATE)
+        cf = cuff(m, fit, region, wrist, 0.045, 0.024, 0.012, s['thick'], A.S_PLATE, out)
+        tube(m, A._out(cf, len(cf) - 1, 0.004)[0], 0.006, A.S_TRIM, n=6, closed=True)
         hang(parts, mat, fit, [(f'armour_gauntlets.{side}', m, f'farm_{side}')])
 
 
@@ -2189,24 +2192,35 @@ def steel_helm(parts, fit, mat):
 
 
 def adamantium_pauldrons(parts, fit, mat):
-    """A great faceted plate over each shoulder, cut in broad flat faces with hard ridges between, its foot rolled
-    bold; a faceted lame under it; a haute-piece by the neck and a spike thrust out past the arm."""
+    """A smooth rounded cap over each shoulder, a rib raised along its crown, its foot swept up toward the front and
+    down behind, two lames under it cut the same; a pale blue gem set in a ring on its outer face. At a shoulder's
+    own size."""
     s = fit.s
     for side in 'LR':
         m = Mesh()
         c, r, mid, x, lo, hi = shoulder_frame(fit, side)
-        radii = (r + s['gap'] + 0.01) * np.array([1.08, 1.12, 0.95])
         R = rot((0, 1, 0), -22 * x)
+        radii = (r + s['gap'] + 0.01) * np.array([1.06, 1.14, 0.95])
         lon = (mid - 2.3, mid + 2.3)
-        cap = cap_band(m, c, radii, (-0.3, 1.4), lon, s['thick'] * 1.2, A.S_PLATE, tilt=R, rows=3, cols=5)
-        tube(m, cap[0], 0.0075, A.S_TRIM, n=6)
-        ck = c + np.array([0.03 * x, 0.0, -0.06])
-        lg = cap_band(m, ck, radii * 0.92, (-0.4, 0.15), lon, s['thick'], A.S_PLATE, tilt=rot((0, 1, 0), -34 * x),
-                      rows=1, cols=5)
-        tube(m, lg[0], 0.0065, A.S_TRIM, n=6)
-        standing_lip(m, fit, side, 0.035, width=0.075, lean=0.12, peak=True)
-        q = A._on_shell(c, radii, R, [0.45], mid, 0.0)[0]
-        spike(m, q, q + R @ np.array([x * 0.04, 0.0, 0.015]), 0.014, A.S_PLATE, n=6)
+        back = mid + x * math.pi / 2
+        sweep = lambda b: 0.28 * float(A._toward(b, back, 1.7))   # noqa: E731  (lower behind, lifted before)
+        cap = cap_band(m, c, radii, (-0.1, 1.38), lon, s['thick'] * 1.1, A.S_PLATE, tilt=R, rows=9, cols=28,
+                       edge=sweep)
+        tube(m, cap[0], 0.0065, A.S_TRIM, n=6)
+        tube(m, A._crest(c, radii, R, 0.005, 0.3), 0.0065, A.S_PLATE, n=6)   # the rib along its crown
+        for k in range(2):
+            ck = c + np.array([0.024 * x * (k + 1), 0.0, -0.05 * (k + 1)])
+            lg = cap_band(m, ck, radii * (0.93 - 0.06 * k), (-0.35, 0.2), lon, s['thick'], A.S_PLATE,
+                          tilt=rot((0, 1, 0), -(32 + 9 * k) * x), rows=3, cols=24, edge=sweep)
+            tube(m, lg[0], 0.0055, A.S_TRIM, n=5)
+        q = A._on_shell(c, radii, R, [0.5], mid, 0.002)[0]   # the gem in its ring
+        n = (q - c) / np.linalg.norm(q - c)
+        u = np.cross(n, [0.0, 0.0, 1.0])
+        u /= np.linalg.norm(u)
+        w = np.cross(n, u)
+        tube(m, [q + 0.017 * (math.cos(t) * u + math.sin(t) * w) for t in np.linspace(0, TAU, 17)[:-1]], 0.0045,
+             A.S_PLATE, n=5, closed=True)
+        dome(m, q, 0.012, n, A.S_GLOW, height=0.008)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
@@ -2439,7 +2453,7 @@ def dwarven_cuirass(parts, fit, mat):
                            th=np.linspace(at - 1.15, at + 1.15, 21), keel_h=0.0, bulge=swell)
             solid(chest, rib, 0.008, A.S_PLATE, closed=False)
     strip_ = fit.band(torso, np.linspace(1.47, 1.2, 8), gap + thick + 0.006,
-                      th=np.linspace(FRONT - 0.14, FRONT + 0.14, 5), keel_h=0.0, bulge=swell)   # a strip down its middle
+                      th=np.linspace(FRONT - 0.14, FRONT + 0.14, 5), keel_h=0.0, bulge=swell)   # down its middle
     solid(chest, strip_, 0.006, A.S_PLATE, closed=False)
     A._rim(chest, strip_, 0.0035, A.S_TRIM)
     for j in (0, 4):   # studs down either side of it
@@ -2469,6 +2483,87 @@ def dwarven_cuirass(parts, fit, mat):
         hang(parts, mat, fit, [(f'armour_cuirass.couter_{side}', lower, f'farm_{side}')])
 
 
+def adamantium_helm(parts, fit, mat):
+    """A smooth closed helm, a comb raised from the brow over the crown to the nape; a faceplate opened in a dark T,
+    a slit across the eyes and a slot down from it to the chin, a ridge either side of the slot; the pale blue gem in a
+    ring on the brow; a bevor round the jaw and throat."""
+    s = fit.s
+    m = Mesh()
+    hc, sr, low, p = helm_frame(fit, tall=1.08)
+    thick = s['thick']
+    cap_band(m, hc, sr, (low - 0.03, 1.5707), (0, TAU), thick, A.S_PLATE, rows=10, cols=32)
+    fr = visor_front(hc, sr, p, 0.012)
+    ez = eye_z(p)
+    eye = math.asin(np.clip((ez - hc[2]) / fr[2], -0.9, 0.9))
+    face = cap_band(m, hc, fr, (-1.0, low + 0.04), (FRONT - 1.65, FRONT + 1.65), thick, A.S_PLATE, rows=8, cols=22)
+    A._rim(m, face, 0.0045, A.S_TRIM)   # wrapped round past the ears
+    nape = cap_band(m, hc + np.array([0.0, 0.004, 0.0]), sr * 1.04, (-1.0, low + 0.06), (BACK - 1.75, BACK + 1.75),
+                    thick, A.S_PLATE, rows=6, cols=20)   # and the nape shut behind
+    tube(m, nape[0], 0.0045, A.S_TRIM, n=5)
+    cap_band(m, hc, fr + 0.003, (eye - 0.045, eye + 0.04), (FRONT - 0.72, FRONT + 0.72), 0.002, A.S_DARK, rows=1,
+             cols=9)   # the T: its slit across the eyes
+    cap_band(m, hc, fr + 0.003, (-0.78, eye - 0.03), (FRONT - 0.075, FRONT + 0.075), 0.002, A.S_DARK, rows=3,
+             cols=2)   # and its slot down to the chin
+    for x in (1, -1):
+        b = FRONT + 0.2 * x
+        tube(m, [hc + (fr + 0.007) * np.array([math.cos(la) * math.cos(b), math.cos(la) * math.sin(b), math.sin(la)])
+                 for la in np.linspace(eye - 0.08, -0.78, 5)], 0.005, A.S_PLATE, n=5)
+    a = np.linspace(-1.05, 1.3, 15)   # the comb
+    line = hc + np.stack([0 * a, -np.sin(a) * (sr[1] + 0.002), np.cos(a) * (sr[2] + 0.002)], axis=1)
+    up = (line - hc) / np.linalg.norm(line - hc, axis=1, keepdims=True)
+    top = line + up * (0.022 * np.cos(a * 0.85) ** 0.6)[:, None]
+    solid(m, np.stack([line, top], axis=1), 0.008, A.S_PLATE, closed=False,
+          inward=lambda g: np.broadcast_to([1.0, 0.0, 0.0], g.shape))
+    tube(m, top, 0.0045, A.S_PLATE, n=5)
+    la = eye + 0.22   # the gem on the brow
+    q = hc + np.array([0.0, -(fr[1] + 0.004) * math.cos(la), fr[2] * math.sin(la)])
+    dome(m, q, 0.013, (0.0, -1.0, 0.25), A.S_GLOW, height=0.009)
+    tube(m, [q + 0.016 * np.array([math.cos(t), -0.15, math.sin(t)]) for t in np.linspace(0.0, TAU, 13)], 0.0035,
+         A.S_PLATE, n=4, closed=True)
+    bv = cap_band(m, hc, fr * np.array([1.05, 1.0, 1.0]) + 0.006, (-1.32, -0.95), (0, TAU), thick, A.S_PLATE, rows=2,
+                  cols=32)   # the bevor
+    tube(m, A._out(bv, len(bv) - 1, 0.002)[0], 0.0045, A.S_TRIM, n=5, closed=True)
+    hang(parts, mat, fit, [('armour_helm', m, 'head')])
+
+
+def adamantium_cuirass(parts, fit, mat):
+    """The plackarted breast (armour.py's, which only adamantium wears so), and its own arms: a rerebrace keeled down
+    its outer side under a raised band, rolled at each end; a domed cop over the elbow, a fan on its outer side ringed
+    within its rim."""
+    arms = fit.s['arms']
+    fit.s['arms'] = None
+    try:
+        A.cuirass(parts, fit, mat)
+    finally:
+        fit.s['arms'] = arms
+    s = fit.s
+    gap, thick = s['gap'], s['thick']
+    for side in 'LR':
+        rere, lower = Mesh(), Mesh()
+        x = 1.0 if side == 'L' else -1.0
+        out = 0.0 if side == 'L' else math.pi
+        region = [f'arm_{side}']
+        ez = rest(f'farm_{side}')[2]
+        g = fit.band(region, np.linspace(arm_z(1.42), ez + 0.035, 8), gap * 0.7, keel_h=0.006, facing=out)
+        solid(rere, g, thick * 0.9, A.S_PLATE)
+        tube(rere, A._out(g, 0, 0.003)[0], 0.0045, A.S_TRIM, n=5, closed=True)
+        tube(rere, A._out(g, len(g) - 1, 0.003)[0], 0.0045, A.S_TRIM, n=5, closed=True)
+        hoop(rere, fit, region, arm_z(1.34), gap * 0.7 + thick + 0.002, half=0.008, thick=0.005, slot=A.S_PLATE)
+        cop = A._cop(fit, lower, region, ez, BACK, gap * 0.7 + 0.006, 0.05, 0.024, span=2.4)
+        A._rim(lower, cop, 0.0045, A.S_TRIM)
+        q = fit.band(region, [ez], gap * 0.7 + 0.018, th=[out + 0.6 * x], keel_h=0.0)[0, 0]
+        n = outward(fit, region, ez, q) + np.array([0.0, 0.25, 0.0])
+        n /= np.linalg.norm(n)
+        disc(lower, q, n, 0.036, 0.005, rim=0.005)
+        u = np.cross(n, [0.0, 0.0, 1.0])
+        u /= np.linalg.norm(u)
+        w = np.cross(n, u)
+        ring_ = [q + n * 0.006 + 0.021 * (math.cos(t) * u + math.sin(t) * w) for t in np.linspace(0, TAU, 17)[:-1]]
+        tube(lower, ring_, 0.0035, A.S_PLATE, n=4, closed=True)
+        hang(parts, mat, fit, [(f'armour_cuirass.rere_{side}', rere, f'uarm_{side}'),
+                               (f'armour_cuirass.couter_{side}', lower, f'farm_{side}')])
+
+
 MAKES = {
     'Leather': {'pauldrons': leather_pauldrons, 'gauntlets': leather_gauntlets, 'greaves': leather_greaves,
                 'boots': leather_boots},
@@ -2484,7 +2579,8 @@ MAKES = {
     'Dwarven': {'helm': dwarven_helm, 'cuirass': dwarven_cuirass, 'pauldrons': dwarven_pauldrons,
                 'gauntlets': dwarven_gauntlets, 'greaves': dwarven_greaves, 'boots': dwarven_boots},
     'Mithril': {'gauntlets': mithril_gauntlets, 'greaves': mithril_greaves, 'boots': mithril_boots},
-    'Adamantium': {'pauldrons': adamantium_pauldrons, 'gauntlets': adamantium_gauntlets,
+    'Adamantium': {'helm': adamantium_helm, 'cuirass': adamantium_cuirass, 'pauldrons': adamantium_pauldrons,
+                   'gauntlets': adamantium_gauntlets,
                    'greaves': adamantium_greaves, 'boots': adamantium_boots},
     'Ebony': {'gauntlets': ebony_gauntlets, 'greaves': ebony_greaves, 'boots': ebony_boots},
     'Orcish': {'gauntlets': orcish_gauntlets, 'greaves': orcish_greaves,

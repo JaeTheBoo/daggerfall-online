@@ -783,16 +783,19 @@ takes no dye. The plate facing the viewer lies in the run's dark third, not its 
 and belly read. Its breastplate is a brighter shade plate (`FINISH`), and the lames under it are its darker trim
 (`dark_belly`), so the chest's plates read over a dark waist.
 
-Adamantium's helm is round and drawn up to a peak (`helm_point`), shut behind a slit (`mask`, `slit`), with a visor's
-brim at the brow (`brim`) under a pale blue gem lit in its `seam` colour (`gem`). Two fins stand off its sides
-(`side_fins`) over a guard down the neck. Its breastplate is muscled, with a ridge down its middle
+Adamantium's helm is smooth and closed, a comb raised from the brow over the crown to the nape, its faceplate opened
+in a dark T (a slit across the eyes and a slot down to the chin, a ridge either side of the slot) under a pale blue gem
+in a ring, lit in its `seam` colour, a bevor round the jaw. Its breastplate is muscled, with a ridge down its middle
 (`breast_ridge`). A plackart over its foot arches up into it to a point and comes down to a V over the belly
 (`plackart_point`). Lit as the breastplate and stood proud of it (`bright`), its arched top catches the light and its
-foot casts a shadow. Its pauldrons are faceted plates, cut in broad flat faces with hard ridges between,
-a faceted lame under each, a haute-piece by the neck and a short spike out past the arm. It has tassets, a round buckle and a dark slate under-cloth.
+foot casts a shadow. It has tassets, a round buckle and a dark slate under-cloth.
 
-Adamantium's limbs are swollen. A thick vambrace carries a great domed cop over the elbow and a broad bell of a cuff
-under a raised rib, a thick roll over the knuckles. A heavy cuisse sits over a great domed knee, and the shin is
+Adamantium's pauldrons are smooth rounded caps, a rib raised along the crown, the foot swept up before and down
+behind, two lames under each cut the same, a gem set in a ring on the outer face. The arms are a rerebrace keeled
+outside under a raised band, a domed cop over the elbow with a ringed fan outside, and a keeled vambrace drawn up
+behind the elbow, banded twice above a rolled cuff, a thick roll over the knuckles.
+
+Adamantium's legs are swollen. A heavy cuisse sits over a great domed knee, and the shin is
 flared under the knee and ribbed round. Broad sabatons of three lames end in toes spread like a paw, a thick roll
 round the ankle.
 
