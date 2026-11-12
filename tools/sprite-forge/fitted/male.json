@@ -26,7 +26,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -296,6 +295,7 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -309,6 +309,7 @@
  },
  "attack_staff": {
   "13b184045a97": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -692,6 +693,7 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -706,6 +708,7 @@
  "beg": {},
  "block": {
   "7947dca87ddc": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -970,6 +973,7 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "boots_fighters",
    "bow",
    "crossbow_elven",
    "formal_cloak_skirted",
@@ -983,6 +987,7 @@
  },
  "braceready": {
   "b1c27a2d9295": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -995,6 +1000,7 @@
  },
  "braceshot": {
   "fb59adf6d609": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1007,6 +1013,7 @@
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1221,6 +1228,7 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1235,6 +1243,7 @@
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
@@ -1249,6 +1258,7 @@
  "charm": {},
  "chop": {
   "58ff42c82443": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1468,6 +1478,7 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
@@ -1487,6 +1498,7 @@
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
@@ -1709,6 +1721,7 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1723,6 +1736,7 @@
  },
  "gunready": {
   "515a39e48d95": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1734,6 +1748,7 @@
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1745,6 +1760,7 @@
  },
  "gunshot": {
   "220a6c226574": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1756,6 +1772,7 @@
  },
  "gunwalk": {
   "52383aa33faf": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -1768,6 +1785,7 @@
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
+   "boots_fighters",
    "helm_dark",
    "helm_mithril",
    "open_tunic",
@@ -1797,6 +1815,7 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "boots_fighters",
    "helm_dark",
    "helm_mithril",
    "open_tunic",
@@ -1826,6 +1845,7 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "boots_fighters",
    "helm_dark",
    "helm_mithril",
    "open_tunic",
@@ -2139,6 +2159,7 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -2154,6 +2175,7 @@
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
@@ -2166,6 +2188,7 @@
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -2308,7 +2331,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2663,6 +2685,7 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -2678,6 +2701,7 @@
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
@@ -2690,6 +2714,7 @@
  },
  "idle_staff": {
   "06312ab90066": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -2811,6 +2836,7 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3028,6 +3054,7 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3042,6 +3069,7 @@
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
@@ -3054,6 +3082,7 @@
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3066,6 +3095,7 @@
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3078,6 +3108,7 @@
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3090,6 +3121,7 @@
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3102,6 +3134,7 @@
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3132,6 +3165,7 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3162,6 +3196,7 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3192,6 +3227,7 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3226,6 +3262,7 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3408,6 +3445,7 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3424,6 +3462,7 @@
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3438,6 +3477,7 @@
  },
  "thrust": {
   "06dbe8639c4b": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3452,6 +3492,7 @@
  },
  "twinguard": {
   "fb9f60730852": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3465,6 +3506,7 @@
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3478,6 +3520,7 @@
  },
  "twinslash": {
   "a3475be45f7d": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3491,6 +3534,7 @@
  },
  "walk": {
   "29ec813c08fc": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -3529,7 +3573,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3886,6 +3929,7 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
@@ -4004,6 +4048,7 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -4015,6 +4060,7 @@
  },
  "warcry": {
   "39c1917ff8dc": [
+   "boots_fighters",
    "formal_cloak_skirted",
    "helm_dark",
    "helm_mithril",
@@ -4232,6 +4278,7 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "boots_fighters",
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
