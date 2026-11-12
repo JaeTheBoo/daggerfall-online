@@ -118,6 +118,7 @@ import { isBodyFoe, foeActor, foeFx, foeWireLook, applyWireLook, kitWire } from 
 import { raidLeaderNameOf } from '../systems/raidKinds.js';   // RAID5: a raid's leader, by its party's word
 import { huntMarkSeen } from '../systems/hunt/namedMark.js';   // HUNTERS-MARK-II: a hunter's named mark, read off its record
 import { elitesAllowed, promoteEliteFoe, promoteRaidLeader, rollOverworldElite, grantEliteLoot, eliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, isStaffBoss, promoteStaffBoss, STAFF_BOSS_SPELL_TAKEN, staffBossHit, STAFF_BOSS_FIGHTERS_MAX } from '../systems/eliteFoes.js';   // ELITE FOES: 5% of the wilds' foes   // HITFLASH1
+import { ledDoorOf, ledNumberOf } from '../systems/ledDoor.js';
 import { grantKindOf, grantElite } from '../net/grantLaw.js';   // GRANT3-GRANT4: a stand's grant - its kind, its member's elite (bible/11-Multiplayer/Spawn-Grants.md)
 
 // The port's allocation-owner guards (classic self-limits through the
@@ -664,7 +665,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // activation moment, where Unity runs the deferred Start.
       if (questBehaviour) bindQuestFoeHost(f, questBehaviour, questPoolOps);
       if (revenant && band && !puppet && !allied && entity.revenant) Promise.resolve().then(() => standBand(f, bandMembers(revenant, effectiveLevel(playerEntity))));   // RVN6: its band about it - once its own slot is let go (the finally below)
-      if (!f.puppet) _led?.stand(f);   // a plain foe of my own is the server's to hold
+      if (!f.puppet) _led?.stand(f, _ledPool);   // a plain foe of my own is the server's to hold
       return f;
     } catch (err) {
       console.error(`[encounter] mobileType ${mobileType} failed to spawn:`, err?.message ?? err);
@@ -1600,6 +1601,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     _ecvT += dt; _lastPlayerHeight = senses.playerHeight ?? CAPSULE_HEIGHT;   // ROAD-H H2: the live capsule this tick, for the AoC blast the cast seam fires
     if (eye) _eye = eye;
     _ledFeet = playerFeet;
+    _led = ledDoorOf(_ledPool);   // this pool is stepping: the door of the foes the game server holds, or none
     portals.tick(_eye);   // COMPANION-PORTAL: each opening, holding, sealing
     hitEffects?.bleed?.(dt, foes, foeBleedView);   // BLOOD2c: the wounded drip, the dead bleed out - every body this pool walks, puppets included
     corpsePrefabs.frame(foes, dt);   // DEX5: a prefab's body on the foes' clock
@@ -2504,8 +2506,6 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
    *  off the one counter. STRIKE-SHARED: and `spellOnFoe(f, spell, level, sinks, from)` - a peer's strike spell on my
    *  foe, through the host's cast engine (its trap marked as `from`'s). */
   function setNet(net) { _net = net ?? null; }
-  /** The door of the foes the game server holds (scenes/gsLedHost.js), or none. */
-  function setLed(door) { _led = door ?? null; }
   /** The server's damage on my own held foe, through the one door, told to nobody. */
   function ledLand(f, d, how = {}) {
     _ledLanding = f;
@@ -2513,6 +2513,15 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   }
   /** A held foe's blow at me, rolled by the server. */
   function ledBlow(f, harm) { resolveFoeMeleeVsPlayer(f, _ledFeet ?? f.ai.feet, harm); }
+  /** This pool's handle for the host of the held foes (systems/ledDoor.js, scenes/gsLedHost.js). */
+  const _ledPool = {
+    list: () => foes,
+    numberOf: ledNumberOf,
+    land: (f, d) => ledLand(f, d),
+    blow: (f, harm) => ledBlow(f, harm),
+    sync: (f, r) => ledSync(f, r),
+    puppetOf: (owner, n) => foes.find((f) => f.puppet === owner && !f.dead && ledNumberOf(f) === n) ?? null,
+  };
   /** The health the server holds for my own held foe: taken whole as the foe is first held, never raised after,
    *  and a death the server called. A puppet's health is its owner's stream's. */
   function ledSync(f, r) {
@@ -3420,7 +3429,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     fateFor, chooseFate, companionFx, portals,   // REVENANT-FATE: a kneeling revenant's choice; COMPANION-PORTAL: this pool's portals
     // SAILING-CABINS: withdraw exterior actors on the same sequence while the boat heartbeat continues.
     emptyFoesFrame: () => ({ n: ++_foesSeq, k: _net?.room?.() ?? null, full: 1, f: [] }),
-    setNet, setLed, ledLand, ledBlow, ledSync, foesFrame, applyFoes, applyHit, spellToOwner, pruneOwners, clearPuppets, handOverFrame, handOver, dropOwnLive,
+    setNet, ledLand, ledBlow, ledSync, foesFrame, applyFoes, applyHit, spellToOwner, pruneOwners, clearPuppets, handOverFrame, handOver, dropOwnLive,
     deepPuppetsNear,   // DEEP-SHARE: the deep's foes others stand near a point
     setQuestShare,   // QUEST-PARTY
     setOnSites, removeSiteFoes, dropSiteFoes, reclaimSite,   // WOD7; AUDIT WB12d (C1): a site left behind, and one taken back

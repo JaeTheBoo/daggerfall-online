@@ -6,12 +6,12 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
-import { createGsLedHost, ledEligible, ledNumberOf, LED_REPORT_MS } from '../../src/scenes/gsLedHost.js';
+import { createGsLedHost, ledEligible, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { GS_LED_MAX } from '../../src/net/gsWire.js';
+import { GS_LED_MAX, GS_STAND_NUMBER_MAX } from '../../src/net/gsWire.js';
 
 function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
   const b = new Uint8Array(74);
@@ -84,10 +84,11 @@ function weaponOver(reach, rolled = 5) {
 /** The building's origin on the page: the room's frame is the page's less this. */
 const AT = [100, 0, 200];
 const ME = 'mac-0001';
+const ROOM = 'interior:m1.2';
 /** A building whose pool is `pool`, a socket that keeps its frames, and the led host over them. */
-function served(pool, t) {
+function served(pool, t, pe = playerEntity()) {
   const sent = [];
-  const modes = { mode: 'interior', interiorPool: () => pool };
+  const modes = { mode: 'interior' };
   const host = createGsLedHost(modes, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => 0, log: () => {} });
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   audio.play3d = () => {};
@@ -100,7 +101,12 @@ function served(pool, t) {
     host.stop();
   });
   _resetServedSwings();
-  return { sent, modes, host, numbers, last: (kind) => sent.filter((f) => f.t === kind).at(-1) };
+  /** The pool steps a frame, so the host knows it is the one standing foes here, and the host's frame follows. */
+  const step = (nowMs = 0, me = [0, 0, 0]) => {
+    pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses(pe));
+    return host.pump(nowMs);
+  };
+  return { sent, modes, host, numbers, step, last: (kind) => sent.filter((f) => f.t === kind).at(-1) };
 }
 
 test('gs led: only a plain foe of the page\'s own is the server\'s to hold yet', () => {
@@ -112,18 +118,21 @@ test('gs led: only a plain foe of the page\'s own is the server\'s to hold yet',
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
   assert.equal(ledEligible(null), false);
-  assert.deepEqual([ledNumberOf({ seq: 0 }), ledNumberOf({ seq: 7 }), ledNumberOf({ seq: 65535 })], [1, 8, 1]);
+  // an encounter's ask and a watchman's never share a number, and both fit the wire
+  assert.equal(LED_NUMBERS, (GS_STAND_NUMBER_MAX - 1) / 2);
+  assert.deepEqual([ledNumberOf({ seq: 0 }), ledNumberOf({ seq: 7 }), ledNumberOf({ seq: LED_NUMBERS })], [1, 8, 1]);
+  assert.deepEqual([ledWatchNumberOf({ id: 0 }), ledWatchNumberOf({ id: LED_NUMBERS - 1 })], [LED_NUMBERS + 1, GS_STAND_NUMBER_MAX - 1]);
 });
 
 test('gs led: a plain foe that stands in a served building is asked of the server in the room\'s frame, and held by the number it answers', async (t) => {
   const pe = playerEntity();
   const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
-  const S = served(pool, t);
+  const S = served(pool, t, pe);
   // before the welcome nothing is asked: the foe is the page's own, as it always was
   const early = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true });
   assert.equal(S.sent.length, 0);
-  S.host.welcome(true);
-  S.host.pump(0);
+  S.host.welcome(true, ROOM);
+  S.step(0, [111, 0, 210]);
   const stand = S.last('stand');
   assert.deepEqual([stand.n, stand.m, stand.p, stand.ld, stand.g], [ledNumberOf(early), 0, [10, 0, 10], 1, 0], 'the foe that stood before the welcome is asked at it');
   assert.equal(S.host.door.held(early), false, 'not held until the server answers');
@@ -158,9 +167,9 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   const hurt = [];
   const pe = playerEntity();
   const pool = createExteriorFoes(poolRig({ playerEntity: pe, onPlayerHurt: (d) => hurt.push(d) }));
-  const S = served(pool, t);
-  S.host.welcome(true);
-  S.host.pump(0);
+  const S = served(pool, t, pe);
+  S.host.welcome(true, ROOM);
+  S.step(0);
   const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
   S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
   S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0 }] });
@@ -231,9 +240,9 @@ test('gs led: another player\'s held foe is my puppet of it: my swing goes to th
     },
     toWire: (feet) => [feet[0], feet[1], feet[2]], toScene: (p) => [p[0], p[1], p[2]],
   });
-  const S = served(pool, t);
-  S.host.welcome(true);
-  S.host.pump(0);
+  const S = served(pool, t, pe);
+  S.host.welcome(true, ROOM);
+  S.step(0);
   pool.applyFoes('bob-0002', { n: 1, k: 'interior:m1.2', full: 1, f: [{ i: 6, t: 0, x: 0, f: [111, 0, 210], y: 0, h: 9, d: 0, a: 0, m: 0, g: '' }] });
   await new Promise((r) => setTimeout(r, 0));
   const puppet = pool.foes.find((f) => f.puppet === 'bob-0002');

@@ -1,81 +1,89 @@
-// The page's half of a led foe (game-server/src/ledFoes.js). A foe of this page's own pool that the game server
-// holds: the page still stands it, steps it and draws it, and the server holds its sheet and its health, rolls every
-// melee blow on it and every blow it lands, and says when it is dead. The page asks the server to hold each plain foe
-// as it stands (`stand` with `ld`), says where its held foes are (`led`), sends a swing that reached one up unrolled
-// (`hit`), asks for a held foe's blow at its player when the blow comes due (`swing`), and lands what comes back
-// (`blow`, `harm`, the stream's health). A foe the server does not hold is the page's own, as it always was.
-import { GS_STAND_NUMBER_MAX, GS_LED_MAX, GS_HIT_DMG_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
+// The page's half of a led foe (game-server/src/ledFoes.js). A foe of one of this page's own pools that the game
+// server holds: the page still stands it, steps it and draws it, and the server holds its sheet and its health, rolls
+// every melee blow on it and every blow it lands, and says when it is dead. The page asks the server to hold each
+// plain foe as it stands (`stand` with `ld`), says where its held foes are (`led`), sends a swing that reached one up
+// unrolled (`hit`), asks for a held foe's blow at its player when the blow comes due (`swing`), and lands what comes
+// back (`blow`, `harm`, the stream's health). A foe the server does not hold is the page's own, as it always was.
+import { GS_LED_MAX, GS_HIT_DMG_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
+import { setLedHost, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
+
+export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
 /** How often the page says where its held foes stand, in milliseconds: the foes stream's own pace. */
 export const LED_REPORT_MS = 200;
 
-/** A foe's ask number: its place in its owner's stream, so another page finds its puppet of it by the same number. */
-export const ledNumberOf = (f) => (f.seq % GS_STAND_NUMBER_MAX) + 1;
-
 /**
- * Whether a foe is plain enough for the server to hold yet: an encounter's own, with no quest, no master, no feud and
- * no mark that changes its sheet. The server builds a held foe from its kind alone, so one that an elite's, a
- * champion's, a revenant's or a boss's terms have changed stays the page's own until the server is told those terms.
+ * Whether a foe is plain enough for the server to hold yet: an encounter's own or a watchman, with no quest, no
+ * master, no feud and no mark that changes its sheet. The server builds a held foe from its kind alone, so one that
+ * an elite's, a champion's, a revenant's or a boss's terms have changed stays the page's own until the server is told
+ * those terms.
  */
 export function ledEligible(f) {
   const e = f?.entity;
-  if (!f || !e || f.puppet || f.dead || f.companion != null || f.isQuestFoe || f._questMarker) return false;
+  if (!f || !e || f.puppet || f.dead || f.companion != null || f.isQuestFoe || f._questMarker || f.defender) return false;
   // a team that is not its kind's own is an ally's, or a side a spawner set
   if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
   if (e.eliteFoe || e.champion != null || e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss) return false;
   return !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
 
+/** The mode a room's pools step in: a building's room is the interior's. Null for a room no pool's foes are held in. */
+const modeOfRoom = (room) => (typeof room === 'string' && room.startsWith('interior:') ? 'interior' : null);
+
 /**
- * `modes` is the world's mode machine, read for the building's pool. `send` puts a frame on the game server's socket
- * and answers whether it went. `selfId` is this player's relay id, by which the server's stream names an asker.
- * `frameOf` answers where the room's frame stands (gsShadowHost.js roomFrame).
+ * `modes` is the world's mode machine, read for the mode the player is in. `send` puts a frame on the game server's
+ * socket and answers whether it went. `selfId` is this player's relay id, by which the server's stream names an
+ * asker. `frameOf` answers where the room's frame stands (gsShadowHost.js roomFrame). A pool is its handle
+ * (systems/ledDoor.js): `list()`, `numberOf(f)`, `land(f, d)`, `blow(f, harm)`, `sync(f, record)`, `puppetOf(owner, n)`.
  * @param {any} modes
  * @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at: number[] }|null, now?: () => number, log?: (line: string) => void }} io
  */
 export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info }) {
   let live = false;
+  let roomMode = null;
   /** My asks by their number, and every held foe this page knows by the server's number: mine, and my puppets of others'. */
   const asked = new Map();
   const held = new Map();
+  /** The pools asked through since the welcome: one that steps for the first time has its standing foes asked for. */
+  let known = new WeakSet();
   let reportedAt = -Infinity;
-  let wired = null;
 
-  /** The building's pool while the server holds foes in this room; null anywhere else. */
-  const pool = () => (live && modes?.mode === 'interior' ? (modes.interiorPool?.() ?? null) : null);
+  /** Whether the server holds foes in the room the player's pools are stepping in. */
+  const here = () => live && roomMode != null && modes?.mode === roomMode;
   const origin = () => frameOf()?.at ?? null;
-  /** My puppet of another player's foe, by its owner and its ask's number. */
-  const puppetOf = (p, owner, n) => p.foes.find((f) => f.puppet === owner && !f.dead && ledNumberOf(f) === n) ?? null;
   const inRoom = (p, at) => [p[0] - at[0], p[1] - at[1], p[2] - at[2]];
-  const hold = (f, i) => {
+  const hold = (f, i, pool, own) => {
     if (f._gs != null && f._gs !== i) held.delete(f._gs);
     // `_encId` is how a verdict names a foe among a room's encounters (gsBlowHost.js): a held foe is one.
     f._gs = f._encId = i;
+    f._gsPool = pool;
+    f._gsOwn = own;
     held.set(i, f);
   };
   const letGo = (f) => {
     if (f._gs != null && held.get(f._gs) === f) held.delete(f._gs);
     if (f._gsAsk != null && asked.get(f._gsAsk) === f) asked.delete(f._gsAsk);
-    f._gs = f._gsAsk = f._encId = null;
+    f._gs = f._gsAsk = f._encId = f._gsPool = null;
     f._gsOwn = false;
   };
 
-  /** What the pool calls (scenes/exteriorFoes.js setLed). */
+  /** What a pool calls (scenes/exteriorFoes.js, scenes/cityGuards.js). */
   const door = {
     /** Whether the server holds this foe: its blows, and the blows on it, are the server's to roll. */
     held: (f) => live && f?._gs != null && held.get(f._gs) === f,
-    /** An own foe just stood: the server is asked to hold it. Answers whether it was asked. */
-    stand(f) {
+    /** An own foe of `pool` just stood: the server is asked to hold it. Answers whether it was asked. */
+    stand(f, pool) {
       const at = origin();
-      if (!at || !pool() || !ledEligible(f) || f._gsAsk != null) return false;
-      const n = ledNumberOf(f);
+      if (!at || !here() || !pool || !ledEligible(f) || f._gsAsk != null) return false;
+      const n = pool.numberOf(f);
       if (asked.has(n)) return false;
       const frame = { t: 'stand', n, m: f.mobileType, p: inRoom(f.ai.feet, at), y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1 };
       if (!send(frame)) return false;
       f._gsAsk = n;
+      f._gsPool = pool;
       asked.set(n, f);
       return true;
     },
@@ -95,7 +103,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door.held(f) && send({ t: 'swing', i: f._gs }),
     /**
-     * The rules of a blow the server rolled at my player, in the shape the pool's own blow reads them: it connects
+     * The rules of a blow the server rolled at my player, in the shape a pool's own blow reads them: it connects
      * unless the server found it out of reach, its roll is the server's with its riders, its weight is already on
      * it, and its dodge is the server's to count.
      */
@@ -108,36 +116,35 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     }),
   };
 
-  /** Every plain foe the pool stands is asked for again: a new welcome is a new room on the server. */
-  const askAll = () => {
-    const p = pool();
-    for (const f of p?.foes ?? []) if (!f.puppet && !f.dead) door.stand(f);
+  /** The pools stepping where the player is, while the server holds foes there. */
+  const pools = () => (here() ? ledPools(now()) : []);
+  /** Every plain foe a pool stands is asked for: the pool's first step since the welcome. */
+  const askAll = (pool) => {
+    for (const f of pool.list()) if (!f.puppet && !f.dead) door.stand(f, pool);
   };
   const forget = () => {
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
+    known = new WeakSet();
   };
 
   return {
     door,
-    /** The welcome's word: the server holds foes in this room, or it does not. */
-    welcome(on) {
+    /** The welcome's word for `room`: the server holds foes in it, or it does not. A new welcome is a new room on
+     *  the server, so every foe is the page's own until it is asked for again. */
+    welcome(on, room = null) {
       forget();
-      live = on === true;
-      if (pool()) {
-        askAll();
-        log('[gs] the server holds this room\'s plain foes');
-      }
+      roomMode = modeOfRoom(room);
+      live = on === true && roomMode != null;
+      setLedHost(live ? { doorOf: () => (here() ? door : null) } : null);
+      if (live) log('[gs] the server holds this room\'s plain foes');
     },
     /** The server's answer to an ask: the foe's number among the room's encounters, or none (the foe stays the page's). */
     stood(frame) {
       const f = asked.get(frame?.n);
       if (!f) return false;
-      if (Number.isInteger(frame.i) && frame.i > 0) {
-        f._gsOwn = true;
-        hold(f, frame.i);
-      }
+      if (Number.isInteger(frame.i) && frame.i > 0) hold(f, frame.i, f._gsPool, true);
       return true;
     },
     /**
@@ -146,20 +153,24 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
      * called.
      */
     foes(data) {
-      const p = pool();
-      if (!p || !Array.isArray(data?.x)) return false;
+      if (!here() || !Array.isArray(data?.x)) return false;
       const me = selfId();
       for (const r of data.x) {
         if (r?.ld === 1 && Number.isInteger(r.an) && typeof r.ao === 'string' && r.ao) {
           const mine = r.ao === me;
-          const f = mine ? asked.get(r.an) : puppetOf(p, r.ao, r.an);
-          if (f && f._gs !== r.i) {
-            f._gsOwn = mine;
-            hold(f, r.i);
+          let f = mine ? (asked.get(r.an) ?? null) : null;
+          let pool = f?._gsPool ?? null;
+          if (!mine) {
+            for (const p of pools()) {
+              f = p.puppetOf?.(r.ao, r.an) ?? null;
+              pool = f ? p : null;
+              if (f) break;
+            }
           }
+          if (f && pool && f._gs !== r.i) hold(f, r.i, pool, mine);
         }
         const f = held.get(r?.i);
-        if (f) p.ledSync?.(f, r);
+        if (f) f._gsPool?.sync(f, r);
       }
       return true;
     },
@@ -167,40 +178,38 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
      *  damage landed on my own foe. */
     blow(frame) {
       const blow = readGsBlow(frame);
-      const p = pool();
-      const f = blow?.xs ? held.get(blow.i) : null;
-      if (!p || !f) return false;
-      const played = landServedBlow(blow, p.foes);
-      if (blow.d > 0 && !f.puppet && !f.dead) p.ledLand?.(f, blow.d);
+      const f = blow?.xs && here() ? held.get(blow.i) : null;
+      if (!f?._gsPool) return false;
+      const played = landServedBlow(blow, f._gsPool.list());
+      if (blow.d > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, blow.d);
       return played || blow.d > 0;
     },
     /** One `harm` frame: a held foe's melee blow at my player, rolled by the server, landed once. */
     harm(frame) {
       const harm = readGsHarm(frame);
-      const p = pool();
-      const f = harm?.xs ? held.get(harm.i) : null;
-      if (!p || !f || f.dead || harm.sp != null || harm.bk != null || harm.arrow) return false;
-      p.ledBlow?.(f, harm);
+      const f = harm?.xs && here() ? held.get(harm.i) : null;
+      if (!f?._gsPool || f.dead || harm.sp != null || harm.bk != null || harm.arrow) return false;
+      f._gsPool.blow(f, harm);
       return true;
     },
     /**
-     * Each frame of the page: the pool is handed its door, and each LED_REPORT_MS the server is told where my held
-     * foes stand and which ones this page took down. Answers how many it reported.
+     * Each frame of the page: a pool that steps for the first time has its standing foes asked for, and each
+     * LED_REPORT_MS the server is told where my held foes stand and which ones this page took down. Answers how many
+     * it reported.
      */
     pump(nowMs = now()) {
-      const p = pool();
-      if (p !== wired) {
-        wired?.setLed?.(null);
-        p?.setLed?.(door);
-        wired = p;
-        if (p) askAll();
-      }
       const at = origin();
-      if (!p || !at || nowMs - reportedAt < LED_REPORT_MS) return 0;
+      if (!here() || !at) return 0;
+      for (const pool of ledPools(nowMs)) {
+        if (known.has(pool)) continue;
+        known.add(pool);
+        askAll(pool);
+      }
+      if (nowMs - reportedAt < LED_REPORT_MS) return 0;
       reportedAt = nowMs;
       const rows = [];
       for (const [i, f] of [...held]) {
-        const gone = f.dead || !p.foes.includes(f);
+        const gone = f.dead || !f._gsPool?.list().includes(f);
         if (gone) {
           // my own foe fell or was taken down here: the server forgets it; a puppet's is its owner's to say
           if (f._gsOwn) send({ t: 'gone', i });
@@ -213,9 +222,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /** The socket closed or left the room: every foe is the page's own again. */
     stop() {
       live = false;
+      roomMode = null;
       forget();
-      wired?.setLed?.(null);
-      wired = null;
+      setLedHost(null);
     },
     get live() {
       return live;

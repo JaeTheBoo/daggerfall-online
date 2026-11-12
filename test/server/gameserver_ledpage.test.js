@@ -127,7 +127,7 @@ test('led, both ends: a foe the page stands in a building is held by the server,
   const pe = playerEntity();
   const pool = createExteriorFoes(poolRig({ playerEntity: pe, onPlayerHurt: (d) => hurt.push(d) }));
   const sent = [];
-  const host = createGsLedHost({ mode: 'interior', interiorPool: () => pool }, {
+  const host = createGsLedHost({ mode: 'interior' }, {
     send: (f) => (sent.push(f), seatFrame(rooms, seat, JSON.stringify(f)), true),
     selfId: () => ME, frameOf: () => ({ at: AT }), now: () => now, log: () => {},
   });
@@ -139,7 +139,10 @@ test('led, both ends: a foe the page stands in a building is held by the server,
     else if (f.t === 'harm') host.harm(f);
   };
   const onPage = (p) => [p[0] + AT[0], p[1] + AT[1], p[2] + AT[2]];
-  host.welcome(true);
+  host.welcome(true, SHOP);
+  // the pool steps a frame in the building, so the host knows it is the one standing foes here
+  const senses = { candidates: () => [], playerEntity: pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true };
+  pool.update(0.001, onPage(spot), onPage([spot[0], spot[1] + 1.6, spot[2]]), senses);
   host.pump(now);
   // a rat stands on the page, a pace from the player: the server is asked, builds its own, and answers
   const me = onPage(spot);

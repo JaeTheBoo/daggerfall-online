@@ -1,0 +1,48 @@
+// Where the pools that stand foes (scenes/exteriorFoes.js, scenes/cityGuards.js) meet the host of the foes the game
+// server holds (scenes/gsLedHost.js). A pool says it is stepping and is answered the door to those foes, or none. So
+// no scene hands a pool its door, and the host finds the pools that are stepping where the player is: a building's
+// pools step only in the building, the open world's only outside.
+
+/** A pool's own asks are numbered in a half of the ask's range (net/gsWire.js GS_STAND_NUMBER_MAX), so two pools of
+ *  one room never share a number. */
+export const LED_NUMBERS = 32767;
+/** A foe's ask number in the encounters' pool: its place in its owner's stream, so another page finds its puppet of
+ *  it by the same number. */
+export const ledNumberOf = (f) => (f.seq % LED_NUMBERS) + 1;
+/** A watchman's ask number: his own number in the watch's pool, in the upper half. */
+export const ledWatchNumberOf = (g) => LED_NUMBERS + 1 + (g.id % LED_NUMBERS);
+
+/** The host of the held foes while one is live, or null. */
+let host = null;
+/** @type {Map<object, number>} each pool that stepped, and when it last did */
+const stepped = new Map();
+
+/**
+ * The host of the held foes, or none.
+ * @param {{ doorOf: (pool: object) => object|null }|null} live
+ */
+export function setLedHost(live) {
+  host = live ?? null;
+  if (!host) stepped.clear();
+}
+
+/**
+ * A pool's step. With a host live the pool is noted as stepping now and answered the door of the held foes, where one
+ * is open to it; with none it is answered null and nothing is kept.
+ * @param {object} pool the pool's own handle @param {number} [now]
+ */
+export function ledDoorOf(pool, now = performance.now()) {
+  if (!host) return null;
+  stepped.set(pool, now);
+  return host.doorOf(pool);
+}
+
+/** The pools that stepped within `staleMs` of `now`: the ones standing foes where the player is. */
+export function ledPools(now = performance.now(), staleMs = 1000) {
+  const out = [];
+  for (const [pool, at] of stepped) {
+    if (now - at < staleMs) out.push(pool);
+    else stepped.delete(pool);
+  }
+  return out;
+}

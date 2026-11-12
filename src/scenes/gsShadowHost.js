@@ -229,7 +229,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           foes.welcome(frame.foes === true);
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
-          led.welcome(frame.foes === true);
+          led.welcome(frame.foes === true, room);
         } else if (frame.t === 'foes') foes.apply(frame.data) || led.foes(frame.data);
         else if (frame.t === 'stood') led.stood(frame);
         else if (frame.t === 'loot') loot.apply(frame);
