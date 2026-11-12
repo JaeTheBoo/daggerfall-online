@@ -4,7 +4,8 @@
 // shop's, and a letter in the game's mailbox says so. The spend is one guarded batch: the Seals leave the ledger only
 // while the balance holds them and only once a ware, and the ware is written only beside its spend.
 import { frame, refusalScreen } from './pdaFrame.js';
-import { text, section, button, STYLE, divider, md } from './pdaUi.js';
+import { text, section, button, STYLE, divider, md, picture } from './pdaUi.js';
+import { artUrl } from './journalArt.js';
 import { SEAL_WARES, SEAL_KINDS, SEALS_WORD, sealWareOf, sealPrice, holdsWare, withWare, discordWareIds } from '../../src/net/discordShopLaw.js';
 import { POST_SENDER } from '../../src/net/postLaw.js';
 import { sealsOf } from './seaJournal.js';
@@ -18,6 +19,13 @@ export const KIND_WORDS = Object.freeze({
   armory: { label: 'The Tidebound line', what: 'Aura Armory pieces, worn on the body.' },
 });
 const grouped = (/** @type {number} */ n) => n.toLocaleString('en-US');
+/** The wax each kind's seal is pressed in on a ware's close-up. */
+const KIND_WAX = Object.freeze({ aura: 'teal', title: 'gold', glyph: 'red', icon: 'blue', armory: 'violet' });
+/** A ware's seal, drawn by the service: its first letter in its kind's wax; none where no picture can be signed. */
+const sealOf = (/** @type {any} */ who, /** @type {any} */ w) => {
+  const url = artUrl(who.env, who.origin, 'seal', { l: w.name.replace(/^The /, '').slice(0, 1), w: /** @type {Record<string, string>} */ (KIND_WAX)[w.kind] ?? 'red' });
+  return url ? [picture(url, `${w.name}: a wax seal`)] : [];
+};
 
 /** The account row the cabinet reads: what it holds. @param {any} db @param {string} id */
 const rowOf = (db, id) => db.prepare('SELECT id, discord_wares FROM players WHERE id = ?1').bind(id).first();
@@ -72,6 +80,7 @@ async function warePage(who, id) {
     who,
     'cabinet',
     [
+      ...sealOf(who, w),
       text(`### ${md(w.name, 60)}\n${w.look}\n\n**Price:** ${grouped(price)} ${SEALS_WORD} · **you hold:** ${grouped(seals)}`),
       text(short ? `-# ${grouped(price - seals)} more ${SEALS_WORD} to go. The sea pays best.` : '-# Bought, it is yours at once on every character.'),
     ],
@@ -159,7 +168,7 @@ export const cabinetPda = {
       return frame(
         who,
         'cabinet',
-        [text(`### ${md(r.ware.name, 60)} is yours\n${r.ware.look}\n\n-# ${r.price} ${SEALS_WORD} spent. A letter waits in the game’s mailbox; wear it from your account card.`)],
+        [...sealOf(who, r.ware), text(`### ${md(r.ware.name, 60)} is yours\n${r.ware.look}\n\n-# ${r.price} ${SEALS_WORD} spent. A letter waits in the game’s mailbox; wear it from your account card.`)],
         { title: 'Bought', actions: [button('The Cabinet', 'pda:cabinet', { style: STYLE.PRIMARY }), button(KIND_WORDS[r.ware.kind].label, `pda:cabinet:kind:${r.ware.kind}`)] },
       );
     },

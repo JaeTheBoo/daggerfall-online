@@ -346,6 +346,8 @@ export const WAX = Object.freeze({
   blue: [0x26406e, 0x4a68a0],
   black: [0x2a2622, 0x544a40],
   gold: [0x8a6a14, 0xc09a38],
+  teal: [0x1f5f62, 0x45a3a0],
+  violet: [0x4a3a78, 0x7e6ab8],
 });
 
 /** A wax seal pressed with a letter, on a scrap of paper: a letter's sender, a companion's rank, a guild's mark. */

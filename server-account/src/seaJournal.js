@@ -438,9 +438,12 @@ async function engage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
     const foeRow = { id: foe.id, kind: foe.kind, name: foe.name, x: foe.x, y: foe.y, seals: foe.seals, ship: { ...foe.ship, name: foe.name }, hull: foe.ship.max.hull, sail: foe.ship.max.sail, crew: foe.ship.max.crew, stores: foe.ship.stores, barrels: foe.ship.barrels };
     const r = await ctx.db.batch([
       stop(me.char_id, at),
-      ctx.db.prepare('INSERT INTO sea_battles (id, a, b, foe, round, state, due_at, began_at, seed) VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6, ?7, ?8)').bind(id, me.char_id, foe.id, JSON.stringify(foeRow), state, ctx.nowS + L.ROUND_DUE_S, ctx.nowS, seed),
+      // the fight is written only beside the captain's stop, so no fight is left with nobody in it
+      ctx.db
+        .prepare('INSERT INTO sea_battles (id, a, b, foe, round, state, due_at, began_at, seed) SELECT ?1, ?2, ?3, ?4, 1, ?5, ?6, ?7, ?8 WHERE (SELECT battle FROM sea_captains WHERE char_id = ?2) = ?1')
+        .bind(id, me.char_id, foe.id, JSON.stringify(foeRow), state, ctx.nowS + L.ROUND_DUE_S, ctx.nowS, seed),
     ]);
-    if (!Number(r?.[0]?.meta?.changes)) return { error: 'busy', status: 409 };
+    if (!Number(r?.[1]?.meta?.changes)) return { error: 'busy', status: 409 };
     await logLine(ctx.db, me.char_id, 'engage', `${me.ship.name} ran out her guns on ${foe.name}.`, 0, ctx.nowS).run();
     return stateFor(ctx, who, { full: true });
   }
@@ -457,7 +460,8 @@ async function engage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
     ctx.db.prepare("INSERT INTO sea_battles (id, a, b, foe, round, state, due_at, began_at, seed) SELECT ?1, ?2, ?3, NULL, 1, ?4, ?5, ?6, ?7 WHERE (SELECT COUNT(*) FROM sea_captains WHERE char_id IN (?2, ?3) AND battle = ?1) = 2").bind(id, me.char_id, rival.char_id, state, ctx.nowS + L.ROUND_DUE_S, ctx.nowS, seed),
   ]);
   if (!Number(r?.[2]?.meta?.changes)) {
-    await ctx.db.prepare("UPDATE sea_captains SET state = 'sea', battle = NULL WHERE battle = ?1").bind(id).run();
+    // the one stopped for a fight that never began goes back to sea, not left fighting nobody
+    await ctx.db.prepare("UPDATE sea_captains SET state = 'sea', battle = NULL WHERE battle = ?1 AND state = 'battle'").bind(id).run();
     return { error: 'busy', status: 409 };
   }
   await ctx.db.batch([
