@@ -28,6 +28,12 @@ carry the same secret; it then replaces the old socket. A welcome carries at mos
 and the `src/net/peer/` modules. A pose also carries the instrument held and the song played, and the relay answers a
 clock ping (`clk`) in any room, so the players of one song keep its bars together (`06-Systems/Performances.md`).
 
+**The body on the wire.** A pose carries the climb (`cl` 1 hanging, 2 on a face, 3 a move; `cw` the way the body
+faces; a move's kind `ck`, lip `cy` and time `cd`) and the crouch and the air (`ca`: 1 crouched, 2 rising, 3 at the
+top, 4 falling; `eotbMoves.js` `crouchAirPoseOf`). Each is omitted when it is 0, so a pose on its feet keeps its bytes,
+and each change is sent at once (`poseChanged`). A `ca` or a `ck` out of its range is dropped, never clamped into
+another. The others' dressed sprites crouch, jump and climb off them (`07-Rendering/Sprite-Forge.md`).
+
 **The room's memory.** A world room (a dungeon or an interior, `isWorldRoom`) keeps a snapshot of its place in the
 object's storage: the foes and how they stand, piles, dropped loot, actions and door locks. The room's host - the
 hello'd socket in it longest - publishes it, and a joiner gets it in the welcome. A dungeon one player cleared stays

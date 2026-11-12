@@ -509,7 +509,8 @@ a spell readied, wear the weapon while it is put away (a low ready stance plays 
 spell; Death is the death once dead, run at its own pace to the body lying (`FORGE_DEATH_FPS`), else a flinch for a
 quarter of a second, the hurt (a block behind a shield). My own sprite flinches as another player's does, in a class
 skin too: a blow is the health falling (`eotbDressState.js`). A gun's reload plays over its ready and its walk while it runs: mine at
-the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`).
+the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`). The body's moves
+lie over these where the look draws them (below).
 
 In the saddle a person has a look of its own (`mounted`): the three mounted moves, the weapon worn, the horse dyed in
 its coat (`composeFrame`, `horseCoats.js` `recolorHorse`, the rider spared). Both hands hold the reins, so the weapons
@@ -517,6 +518,42 @@ are worn with the right hand's at the right hip, mine and the others' alike. It 
 mounted sets' (`spriteSize`). A cart off its bench plays the mounted tables, so it wears this look too; a dragon's
 rider is the dragon's own art, and a saddle look left from a horse is never drawn on it (`lookShown`). A fallen player lies in the look they walked in, their hands as they last stood
 (`peerBodies.js` `peerDressHow`).
+
+### The body's moves
+
+A person's look plays eight moves of its own, five views each on a cell of its own (`forgeBodyMoves.js`): crouched
+still (`crouch_idle`, 1 frame) and walking (`crouch_walk`, 4); the jump (`jump`, 3: rising, at the top, falling); the
+hang (`hang`, 1), the shimmy along a lip (`shimmy`, 4), the climb up a face (`climb`, 4), the mantle and the vault (4
+each). The crouch and the jump are drawn with the weapon held and with it put away; the climb with it put away alone,
+as the hands are on the wall.
+
+A look plays a move, held or worn, only where every layer it stacks there is drawn in the index and both its strips
+are listed (`bodyMovePlays`): its body (a beast race's own), its hair, every piece worn (a sheath, a scabbard, a slung
+shield and a quiver too), the weapon in hand and the left fist's. A bow has no twin at rest in them, so a look holding
+one plays them worn alone. `personArchive` hands the studio's listing to `personDressLook`, which adds each move drawn
+whole after every other record (`bodyMoveEntries`). A move half drawn is left out: `dressedWhole` never asks for one,
+so the look keeps its whole archive and shows the picture it shows without the move. A class look's own list never
+carries one in (`dressedLook`), and the look's key follows the moves it plays.
+
+Which move shows is one law for my sprite and the others' (`eotbMoves.js` `spriteMoveOf`), read off the motion bag
+(`motor.js` `motionBagOf`) or a peer's pose. Swimming or levitating, none. A climb in flight shows its kind on the
+move's clock: a mantle and a vault their own, a lower the mantle played backward, a catch the hang, a corner one round
+of the shimmy, a leap the jump in thirds, a wall run the climb. Hanging, the hang, or the shimmy while the last step
+moved the body along the lip; on a face or the classic climb, the climb, its first frame while the body is still.
+The shimmy and the climb loop once a second (`MOVE_LOOP_S`). In the air off the wall, the jump: rising over 1.5 m/s
+up, falling past 1.5 m/s down, else at the top (`JUMP_TOP_SPEED`). Crouched, the crouch, walking while it moves.
+
+`personRecord` lays them over the tables in order: the death; the saddle; the climb over any table; then the crouch
+and the jump over the idle and the walk in each stance `chooseTable` answers, held while the weapon is out, worn
+while it is put away or a spell is readied. An attack, a cast, a reload and a flinch keep their own pictures, and a
+move the look does not draw leaves the table as it was. A crouch drawn crouched stands on the feet, never sunk by half
+the capsule (`eotbBody.js` `place`). A hang and a shimmy hang with the hands at the lip, 1.8 m over the feet, and a
+climb with them at the reach the climbing body's hands rest at (`bodyMoveLift`); every other move stands on the feet.
+
+Another player's walker reads the same law off their pose (`peerMoves.js` `peerSpriteMove`): the crouch and the air as
+their own sprite chose them (`ca`), the climb off `cl` and `ck`, a move's clock rebuilt as the bodies rebuild it
+(`PeerClimbTrack`), and a shimmy or a climb when the feet moved along the wall since the frame before. It stands where
+mine does (`peerRiders.js` `figureLayer`). The class-sprite peers draw none of them.
 
 ### Memory
 
@@ -1601,6 +1638,12 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - `src/systems/studioArt/forgeDressed.js`, `src/characters/enemy/foeWeapon.js`, `src/characters/foeBodies.js`
   `foeSpriteDress` - a character drawn in what they wear; `test/systems/studioArt/forge_dressed.test.js` - the held
   weapon, the look, its gate, its archives, a foe dressed and its fall
+- `src/systems/studioArt/forgeBodyMoves.js` - the body's moves and their gate; `src/player/eyeOfTheBeholder/eotbMoves.js`
+  - the move a body's state shows, the pose's crouch and air, and where its picture stands;
+  `src/net/peer/peerMoves.js` - a peer's; `test/systems/studioArt/forge_bodymoves.test.js` - the gate, held and worn,
+  the listing, a look kept whole and its key; `test/player/eyeOfTheBeholder/eotbbodymoves.test.js` - every state's
+  move and its thresholds, the bag, the overlay's order, the crouch never sunk, the hang at the lip, the wire's `ca`
+  and a peer's walker
 - `test/systems/studioArt/forge_held.test.js` - each metal's sword and axe drawn on both bodies, in the class
   weapon's animations and undyed; `tools/weaponReview.mjs` - a weapon's review sheet
 - `src/systems/studioArt/forgeDepth.js` - each built frame's body depth; `test/render/bodydepth.test.js`
