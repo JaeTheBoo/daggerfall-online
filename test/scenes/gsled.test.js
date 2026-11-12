@@ -1,0 +1,259 @@
+// A foe of the page's own pool that the game server holds (scenes/gsLedHost.js, game-server/src/ledFoes.js). The page
+// still stands it and steps it; the server holds its health, rolls every melee blow on it and every blow it lands. The
+// page had rolled all of these itself, so a changed page said what its sword did and what a foe's blow did to it.
+// These pins run the real pool on a crafted MONSTER.BSA, in a building's frame, with the socket's frames kept.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
+import { createGsLedHost, ledEligible, ledNumberOf, LED_REPORT_MS } from '../../src/scenes/gsLedHost.js';
+import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
+import { audio } from '../../src/systems/audio.js';
+import { setPlayerAttackHook } from '../../src/combat/formulas.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { GS_LED_MAX } from '../../src/net/gsWire.js';
+
+function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
+  const b = new Uint8Array(74);
+  const v = new DataView(b.buffer);
+  b[10] = atkFlags;
+  v.setUint16(52, hpPerLevel, true);
+  const attrs = [str, 50, 50, agi, 50, 50, speed, luck];
+  for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, attrs[i], true);
+  return b;
+}
+function craftMonsterBsa(records) {
+  const NAME_FIELD = 14;
+  const ENTRY = 18;
+  const dataLen = records.reduce((a, [, b]) => a + b.length, 0);
+  const out = new Uint8Array(4 + dataLen + ENTRY * records.length);
+  const v = new DataView(out.buffer);
+  v.setInt16(0, records.length, true);
+  v.setUint16(2, 0x0100, true);
+  let pos = 4;
+  for (const [, bytes] of records) {
+    out.set(bytes, pos);
+    pos += bytes.length;
+  }
+  for (const [name, bytes] of records) {
+    for (let i = 0; i < name.length; i++) out[pos + i] = name.charCodeAt(i);
+    v.setInt32(pos + NAME_FIELD, bytes.length, true);
+    pos += ENTRY;
+  }
+  return out;
+}
+const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()]]);
+const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 1 };
+const playerEntity = () => ({
+  level: 1, reflexes: 2, health: 50, maxHealth: 50, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [],
+  stats: { strength: 50, agility: 50, luck: 50, speed: 50, endurance: 50, willpower: 50, intelligence: 50, personality: 50 }, career: {}, isPlayer: true,
+});
+const poolRig = (extra = {}) => ({
+  renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {}, textures: new Map() },
+  collider: {
+    raycast: () => Infinity, heightAt: () => 0, raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false,
+    capsuleCast: () => ({ dist: Infinity, key: null }), sphereCast: () => ({ dist: Infinity, key: null }), move: (feet) => feet, groundNormal: () => [0, 1, 0],
+  },
+  fetchBytes: async (n) => {
+    if (n === 'MONSTER.BSA') return bsa;
+    throw new Error(`no ${n} in this pin`);
+  },
+  getTexture: async () => stubTex,
+  uploadRecordFrame: () => {},
+  currentMinute: () => 0,
+  currentPixelKey: () => '3,12',
+  playerEntity: playerEntity(),
+  audio: null,
+  onPlayerHurt: () => {},
+  rolls: () => 0.01,
+  rand: () => 0.01,
+  ...extra,
+});
+const senses = (pe) => ({ candidates: () => [], playerEntity: pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true });
+/** A weapon whose swing reaches `reach`, rolling `rolled` on each foe it is left to roll. */
+function weaponOver(reach, rolled = 5) {
+  return {
+    strikingWeapon: { name: 'Saber', templateIndex: 120, material: 0, group: 'Weapons' },
+    machine: { state: 2 },
+    onAttackResult: () => {},
+    resolveHit(live, _player, _canSee, _rolls, _back, _say, _poison, { served } = {}) {
+      return reach.filter((f) => live.includes(f)).map((foe) => (served?.(foe) ? { foe, damage: 0, served: true } : { foe, damage: rolled }));
+    },
+  };
+}
+/** The building's origin on the page: the room's frame is the page's less this. */
+const AT = [100, 0, 200];
+const ME = 'mac-0001';
+/** A building whose pool is `pool`, a socket that keeps its frames, and the led host over them. */
+function served(pool, t) {
+  const sent = [];
+  const modes = { mode: 'interior', interiorPool: () => pool };
+  const host = createGsLedHost(modes, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => 0, log: () => {} });
+  const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
+  audio.play3d = () => {};
+  audio.playOneShot = () => {};
+  const numbers = [];
+  setPlayerAttackHook((r) => numbers.push([r.hit, r.damage]));
+  t.after(() => {
+    Object.assign(audio, was);
+    setPlayerAttackHook(null);
+    host.stop();
+  });
+  _resetServedSwings();
+  return { sent, modes, host, numbers, last: (kind) => sent.filter((f) => f.t === kind).at(-1) };
+}
+
+test('gs led: only a plain foe of the page\'s own is the server\'s to hold yet', () => {
+  const plain = () => ({ seq: 4, entity: {}, ai: {}, puppet: null, dead: false, companion: null });
+  assert.equal(ledEligible(plain()), true);
+  for (const mark of [{ puppet: 'bob-0002' }, { dead: true }, { companion: 2 }, { isQuestFoe: true }, { _questMarker: true }])
+    assert.equal(ledEligible({ ...plain(), ...mark }), false, JSON.stringify(mark));
+  for (const mark of [{ team: 'PlayerAlly' }, { eliteFoe: true }, { champion: 'swift' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { bout: {} }, { staffBoss: true }, { bossTraits: ['ward'] }])
+    assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
+  assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
+  assert.equal(ledEligible(null), false);
+  assert.deepEqual([ledNumberOf({ seq: 0 }), ledNumberOf({ seq: 7 }), ledNumberOf({ seq: 65535 })], [1, 8, 1]);
+});
+
+test('gs led: a plain foe that stands in a served building is asked of the server in the room\'s frame, and held by the number it answers', async (t) => {
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t);
+  // before the welcome nothing is asked: the foe is the page's own, as it always was
+  const early = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true });
+  assert.equal(S.sent.length, 0);
+  S.host.welcome(true);
+  S.host.pump(0);
+  const stand = S.last('stand');
+  assert.deepEqual([stand.n, stand.m, stand.p, stand.ld, stand.g], [ledNumberOf(early), 0, [10, 0, 10], 1, 0], 'the foe that stood before the welcome is asked at it');
+  assert.equal(S.host.door.held(early), false, 'not held until the server answers');
+  assert.equal(S.host.stood({ t: 'stood', n: stand.n, i: 3 }), true);
+  assert.equal(S.host.door.held(early), true);
+  assert.equal(early._gs, 3);
+  // one that stands after the welcome is asked as it stands; an ally is never asked
+  const rat = await pool.spawnFoe(0, [112, 0, 210], { feetGiven: true, yaw: 1.5 });
+  const ask = S.last('stand');
+  assert.deepEqual([ask.n, ask.p, ask.y], [ledNumberOf(rat), [12, 0, 10], 1.5]);
+  const before = S.sent.length;
+  await pool.spawnFoe(0, [114, 0, 210], { feetGiven: true, allied: true });
+  assert.equal(S.sent.length, before, 'an ally is the page\'s own');
+  // a refusal leaves the foe the page's own
+  assert.equal(S.host.stood({ t: 'stood', n: ask.n, no: 1 }), true);
+  assert.equal(S.host.door.held(rat), false);
+  // the server's stream names my foe by my id and the ask's number, and the page holds it by that too
+  S.host.foes({ k: 'interior:m1.2', x: [{ i: 9, ld: 1, an: ask.n, ao: ME, h: 5, k: 9, d: 0 }] });
+  assert.deepEqual([S.host.door.held(rat), rat._gs, rat.entity.health, rat.entity.maxHealth], [true, 9, 5, 9], 'held, at the health the server holds');
+  // each report says where my held foes stand, in the room's frame
+  rat.ai.feet[0] = 113;
+  assert.equal(S.host.pump(LED_REPORT_MS), 2);
+  const rows = S.last('led').f;
+  assert.deepEqual(rows.find((r) => r[0] === 9).slice(0, 4), [9, 13, 0, 10]);
+  assert.ok(rows.length <= GS_LED_MAX);
+  // the socket closes: every foe is the page's own again
+  S.host.stop();
+  assert.deepEqual([S.host.door.held(rat), rat._gs, early._gs], [false, null, null]);
+});
+
+test('gs led: a held foe\'s blow at me is asked of the server and lands as the server rolled it; mine on it goes up unrolled and lands by the verdict', async (t) => {
+  const hurt = [];
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe, onPlayerHurt: (d) => hurt.push(d) }));
+  const S = served(pool, t);
+  S.host.welcome(true);
+  S.host.pump(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
+  S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0 }] });
+  assert.equal(rat.entity.health, 30);
+  const me = [111, 0, 210];
+  const eye = [111, 1.6, 210];
+  rat.ai.isHostile = true;
+  // its damage frame: the page rolls nothing, tallies nothing and asks the server
+  rat.ai._dist = 1;
+  rat.ai.inSight = true;
+  rat.mobile.doMeleeDamage = true;
+  pool.update(0.05, me, eye, senses(pe));
+  rat.mobile.doMeleeDamage = false;
+  pool.ledBlow(rat, null);
+  assert.deepEqual(S.last('swing'), { t: 'swing', i: 1 });
+  assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging], pe.health], [[], 0, 50], 'nothing landed, nothing tallied');
+  // the server's roll comes back and lands once, whatever the page's own reach says
+  rat.ai._dist = 999;
+  assert.equal(S.host.harm({ t: 'harm', i: 1, xs: 1, dmg: 7 }), true);
+  assert.deepEqual(hurt, [7]);
+  assert.equal(pe.skillUses[SKILLS.Dodging], 0, 'the dodge is the server\'s to count');
+  assert.equal(S.host.harm({ t: 'harm', i: 1, xs: 1, dmg: 0, far: 1 }), true);
+  assert.deepEqual(hurt, [7], 'a blow the server found out of reach lands nothing');
+  assert.equal(S.host.harm({ t: 'harm', i: 44, xs: 1, dmg: 9 }), false, 'a foe this page does not hold');
+  // my swing reaches it: nothing is rolled here, and the blow goes up with a number
+  const weapon = weaponOver([rat], 5);
+  assert.equal(pool.resolvePlayerHit(weapon, eye, [1, 0, 0], me, () => true, () => {}), true);
+  const hit = S.last('hit');
+  assert.deepEqual([hit.i, hit.xs, hit.kind, hit.q >= 1], [1, 1, 'melee', true]);
+  assert.equal(rat.entity.health, 30, 'its health is the server\'s to move');
+  // the verdict: the server's number comes off the foe, through the pool's one damage door, and tells nobody
+  const told = S.sent.length;
+  assert.equal(S.host.blow({ t: 'blow', i: 1, xs: 1, d: 6, q: hit.q }), true);
+  assert.equal(rat.entity.health, 24);
+  assert.deepEqual(S.numbers.at(-1), [true, 6], 'the hit the HUD shows is the server\'s');
+  assert.equal(S.sent.length, told, 'a blow the server rolled is told to nobody');
+  // a miss lands nothing
+  pool.resolvePlayerHit(weapon, eye, [1, 0, 0], me, () => true, () => {});
+  S.host.blow({ t: 'blow', i: 1, xs: 1, d: 0, q: S.last('hit').q });
+  assert.equal(rat.entity.health, 24);
+  // a shaft or a spell this page resolved lands here and is told to the server, so its count follows
+  pool.damageFoe(rat, 4, me, null, { kind: 'arrow' });
+  assert.equal(rat.entity.health, 20);
+  assert.deepEqual(S.last('hit'), { t: 'hit', i: 1, xs: 1, kind: 'arrow', dmg: 4 });
+  // the server's health is never raised by the stream, and a death it calls is a death here
+  S.host.foes({ x: [{ i: 1, h: 26, d: 0 }] });
+  assert.equal(rat.entity.health, 20, 'a record from before my shaft raises nothing');
+  S.host.foes({ x: [{ i: 1, h: 11, d: 0 }] });
+  assert.equal(rat.entity.health, 11, 'another player\'s blow, by the server\'s word');
+  S.host.foes({ x: [{ i: 1, h: 0, d: 1 }] });
+  assert.equal(rat.dead, true);
+  // its body is this page's to take down: the server forgets the foe
+  S.host.pump(LED_REPORT_MS * 2);
+  assert.deepEqual(S.last('gone'), { t: 'gone', i: 1 });
+  assert.equal(S.host.door.held(rat), false);
+});
+
+test('gs led: another player\'s held foe is my puppet of it: my swing goes to the server, not to its owner\'s page', async (t) => {
+  const hits = [];
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  pool.setNet({
+    room: () => 'interior:m1.2', selfId: () => ME, peers: () => [{ id: 'bob-0002', feet: [112, 0, 210], height: 1.8 }], now: () => 0, staleMs: 0,
+    onPeerHit: (h, fate) => {
+      hits.push(h);
+      fate?.sent?.();
+      return true;
+    },
+    toWire: (feet) => [feet[0], feet[1], feet[2]], toScene: (p) => [p[0], p[1], p[2]],
+  });
+  const S = served(pool, t);
+  S.host.welcome(true);
+  S.host.pump(0);
+  pool.applyFoes('bob-0002', { n: 1, k: 'interior:m1.2', full: 1, f: [{ i: 6, t: 0, x: 0, f: [111, 0, 210], y: 0, h: 9, d: 0, a: 0, m: 0, g: '' }] });
+  await new Promise((r) => setTimeout(r, 0));
+  const puppet = pool.foes.find((f) => f.puppet === 'bob-0002');
+  assert.ok(puppet, 'the owner\'s stream stood its puppet');
+  // the server's stream names the owner and the ask: my puppet of it is held by the server's number
+  S.host.foes({ x: [{ i: 2, ld: 1, an: ledNumberOf(puppet), ao: 'bob-0002', h: 9, k: 9, d: 0 }] });
+  assert.equal(S.host.door.held(puppet), true);
+  const me = [110, 0, 210];
+  pool.resolvePlayerHit(weaponOver([puppet], 5), [110, 1.6, 210], [1, 0, 0], me, () => true, () => {});
+  assert.deepEqual([S.last('hit').i, S.last('hit').kind], [2, 'melee']);
+  assert.deepEqual(hits, [], 'no blow went to the owner\'s page');
+  // a spell of mine on it is told to the server too
+  pool.damageFoe(puppet, 3, me, null, { kind: 'spell' });
+  assert.deepEqual(S.last('hit'), { t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 3 });
+  assert.deepEqual(hits, []);
+  // its health is its owner's stream's, never the server's frame's
+  S.host.foes({ x: [{ i: 2, h: 1, d: 1 }] });
+  assert.equal(puppet.dead, false);
+  // with no server, the blow goes to its owner as it always did
+  S.host.stop();
+  pool.damageFoe(puppet, 3, me, null, { kind: 'spell' });
+  assert.equal(hits.length, 1);
+});

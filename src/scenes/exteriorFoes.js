@@ -352,6 +352,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   // puppet goes to its owner as a hit. The world host installs the net (setNet) with the two frames' converters.
   let _nextSeq = 1, _nextUid = 1;
   let _net = null;              // { room, onPeerHit, toWire, toScene, now, staleMs }
+  // GS-LED (scenes/gsLedHost.js): the door of the foes the game server holds, and the feet its frames land by
+  let _led = null, _ledFeet = null;
   let _onSites = null;          // WOD7: (from, sites) - the World of Daggerfall markers a peer sprang, off their foes frame
   let _sprungOf = null;         // WOD7: () => the markers MY host sprang, [[site, ageMs]] newest first, for my full frames
   const _lostSites = new Set();  // AUDIT WOD7: the sites a race gave a peer - a foe of one still building ends as it lands
@@ -662,6 +664,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // activation moment, where Unity runs the deferred Start.
       if (questBehaviour) bindQuestFoeHost(f, questBehaviour, questPoolOps);
       if (revenant && band && !puppet && !allied && entity.revenant) Promise.resolve().then(() => standBand(f, bandMembers(revenant, effectiveLevel(playerEntity))));   // RVN6: its band about it - once its own slot is let go (the finally below)
+      if (!f.puppet) _led?.stand(f);   // GS-LED: a plain foe of my own is the server's to hold
       return f;
     } catch (err) {
       console.error(`[encounter] mobileType ${mobileType} failed to spawn:`, err?.message ?? err);
@@ -940,7 +943,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     f.entity.health = Math.min(f.entity.maxHealth ?? Infinity, f.entity.health + h);
   }
 
-  function damageFoe(f, damage, playerFeet, knockDir = null, { fromPlayer = true, bypassShield = false, kind = 'melee', peer = false, peerId = null, whole = false, spell = null, striker = null, weapon = null, round = false, wc = null, element = null } = {}) {   // TELL8: `wc` a peer's blow's class (net/wire.js hitClassOf); RVN3: `element` a spell landing's (its weakness's weight)   // AUDIT CC-E1: `striker` the foe whose blow it is (hurtFromFoe's); TELL1: `weapon` the player's striking item, `round` a spell's later round (the poise meter's weight)
+  function damageFoe(f, damage, playerFeet, knockDir = null, { fromPlayer = true, bypassShield = false, kind = 'melee', peer = false, peerId = null, whole = false, spell = null, striker = null, weapon = null, round = false, wc = null, element = null, served = false } = {}) {   // TELL8: `wc` a peer's blow's class (net/wire.js hitClassOf); RVN3: `element` a spell landing's (its weakness's weight)   // AUDIT CC-E1: `striker` the foe whose blow it is (hurtFromFoe's); TELL1: `weapon` the player's striking item, `round` a spell's later round (the poise meter's weight)
     if (f.dead || (fromPlayer && !peer && sparedBySwing(f))) return;   // AUDIT 68 S20-foe-dies-twice: a corpse takes no blow - a magic round after the killing one re-ran the whole death (notice, loot handlers, corpse)   // AUDIT NAV2 F55: and a shipmate none of the player's, whatever road it took here (cityGuards' damageGuard holds a raid's defender so) - the vampiric drain's reached him as the player's attack and turned him
     const bout = f.entity?.bout ?? null;   // ARENA2: a fighter on the arena's sand (scenes/arena/arenaBouts.js)
     if (fromPlayer && !peer && !bout) renownFoeStruck(f);   // RENOWN1: MY blow - a puppet's too, before the divert sends it to the owner; ARENA2: never a bout fighter's (no renown on the sand)
@@ -982,6 +985,9 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         else if (striker.companion != null) _net?.onPeerHit?.({ ...hit, al: 1, ...(striker.seq != null ? { ac: striker.seq } : {}) });
         return;
       }
+      // GS-LED: a puppet of a foe the game server holds - my blow goes to the server, which holds its health, not to
+      // its owner's page
+      if (fromPlayer && !peer && _led?.held(f)) { _led.told(f, kind, damage); return; }
       // AUDIT WORLD6b B1: THE DIVERT HAS THE DUNGEON DOOR'S PROVENANCE GATE - only this PLAYER's own blow goes to the
       // owner; a fall, another foe's maul, a poison round, a blow relayed here are not mine to report (the owner's
       // simulation has its own), and every one went to the owner as MY blow until now (AUDIT WORLD2 B7 re-opened).
@@ -1009,6 +1015,9 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       }
       return;
     }
+    // GS-LED: damage this page resolved on a foe the game server holds (a shaft, a spell, a fall, a maul) is told to
+    // the server, so the health it holds follows; a blow the server rolled comes back as `served` and tells nobody
+    if (!served && damage > 0) _led?.told(f, kind, damage);
     if (fromPlayer && f.ai) {
       handleAttackFromPlayer(f, playerFeet, peer, peerId);
     }
@@ -1260,7 +1269,16 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   /** The foe's melee frame AT THE PLAYER - the player arm of MeleeDamage (EnemyAttack.cs:150-175): the reach and the
    *  yaw cone, Dodging tallied, the roll, the riders, the hurt and the flash, the whiff and the voice. One home for
    *  my own foe's blow and, since WORLD6b-ii, a puppet's whose owner's foe is striking me. */
-  function resolveFoeMeleeVsPlayer(f, playerFeet) {
+  /** GS-LED: a foe the game server holds - its blow at me is the server's to roll (scenes/gsLedHost.js `swing`), and
+   *  the `harm` that comes back lands as `served`: the blow's rules below are then the server's word, not this page's. */
+  function resolveFoeMeleeVsPlayer(f, playerFeet, served = null) {
+    if (!served && _led?.swing(f)) return;
+    foeBlowAtMe(f, playerFeet, served && _led ? _led.rulesOf(served) : OWN_BLOW);
+  }
+  /** The rules of a blow this page judges itself: its own reach, roll, weight and tally. */
+  const OWN_BLOW = { blowConnects, calculateAttackDamage, partyHit, blowScaled, tallySkill };
+  // The blow's rules come in by the names the body reads them by, so the body is the one text for both.
+  function foeBlowAtMe(f, playerFeet, { blowConnects, calculateAttackDamage, partyHit, blowScaled, tallySkill }) {
     const hdx = playerFeet[0] - f.ai.feet[0], hdz = playerFeet[2] - f.ai.feet[2];
     const wpn = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.mobileType]);
     const mid = [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]];
@@ -1581,6 +1599,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     _net?.grants?.tick();   // GRANT4: my grants' clock every frame, alone or not - renewed, carried, the tally handed on
     _ecvT += dt; _lastPlayerHeight = senses.playerHeight ?? CAPSULE_HEIGHT;   // ROAD-H H2: the live capsule this tick, for the AoC blast the cast seam fires
     if (eye) _eye = eye;
+    _ledFeet = playerFeet;
     portals.tick(_eye);   // COMPANION-PORTAL: each opening, holding, sealing
     hitEffects?.bleed?.(dt, foes, foeBleedView);   // BLOOD2c: the wounded drip, the dead bleed out - every body this pool walks, puppets included
     corpsePrefabs.frame(foes, dt);   // DEX5: a prefab's body on the foes' clock
@@ -1947,10 +1966,14 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (grunt && grunt.clip >= 0) audio?.playOneShot?.(grunt.clip, 1, 1 + grunt.pitchLift);   // AUDIT 58: FPSWeapon.cs:316-319's lift
       { const v = lycanthropeAttackVoice(playerEntity, rolls); if (v != null) audio?.playOneShot?.(v, 1); }   // V4: OnWeaponHitEntity's transformed voice (10% attack / 20% bark)
     }
-    for (const { foe, damage } of playerWeapon.resolveHit(live, playerEntity, canSee, rolls,
+    // GS-LED: a foe the game server holds is reached and unrolled, and its verdict plays its hit or its miss
+    const _held = _led ? { served: (f) => _led.held(f) } : undefined;
+    const _thorns = (n) => { onPlayerHurt?.(n, null); flashPlayerDamage(n); };
+    for (const { foe, damage, served } of playerWeapon.resolveHit(live, playerEntity, canSee, rolls,
       (f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
-      (f, pt) => poisonFoe(f, pt))) {   // C2-slice (combat-11); WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
+      (f, pt) => poisonFoe(f, pt), _held)) {   // C2-slice (combat-11); WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       any = true;
+      if (served) { _led.struck(foe, playerWeapon, foes, lookDir, hitEffects, _thorns, _ecvT); if (!foe.puppet) handleAttackFromPlayer(foe, playerFeet); continue; }
       if (damage > 0) {
         onHitSound?.(foe);
         // WeaponManager.cs:569-573 - the splash sits right beside the
@@ -2481,6 +2504,21 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
    *  off the one counter. STRIKE-SHARED: and `spellOnFoe(f, spell, level, sinks, from)` - a peer's strike spell on my
    *  foe, through the host's cast engine (its trap marked as `from`'s). */
   function setNet(net) { _net = net ?? null; }
+  /** GS-LED: the door of the foes the game server holds (scenes/gsLedHost.js), or none. */
+  function setLed(door) { _led = door ?? null; }
+  /** The server's damage on my own held foe, through the one door, told to nobody. */
+  function ledLand(f, d) { damageFoe(f, d, _ledFeet, null, { served: true }); }
+  /** A held foe's blow at me, rolled by the server. */
+  function ledBlow(f, harm) { resolveFoeMeleeVsPlayer(f, _ledFeet ?? f.ai.feet, harm); }
+  /** The health the server holds for my own held foe: taken whole as the foe is first held, never raised after,
+   *  and a death the server called. A puppet's health is its owner's stream's. */
+  function ledSync(f, r) {
+    if (f.puppet || f.dead || !f.entity) return;
+    if (Number.isFinite(r.k) && r.k >= 1) f.entity.maxHealth = r.k;
+    if (Number.isFinite(r.h) && (!f._gsHealth || r.h < f.entity.health)) f.entity.health = Math.min(r.h, f.entity.maxHealth);
+    f._gsHealth = true;
+    if (r.d === 1) damageFoe(f, Math.max(1, f.entity.health), null, null, { fromPlayer: false, bypassShield: true, served: true });
+  }
   /** WATCH1: the watchmen that ride my stream - every live or killed-and-lying one of MINE (the pool's own prune
    *  splices the walk-aways on its next update, and foesFrame's `dead && !corpse` skip holds the frame between - a
    *  watchman world.js's cross-pool remover ended rides no more; a swept full frame takes them down at the readers).
@@ -3379,7 +3417,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     fateFor, chooseFate, companionFx, portals,   // REVENANT-FATE: a kneeling revenant's choice; COMPANION-PORTAL: this pool's portals
     // SAILING-CABINS: withdraw exterior actors on the same sequence while the boat heartbeat continues.
     emptyFoesFrame: () => ({ n: ++_foesSeq, k: _net?.room?.() ?? null, full: 1, f: [] }),
-    setNet, foesFrame, applyFoes, applyHit, spellToOwner, pruneOwners, clearPuppets, handOverFrame, handOver, dropOwnLive,
+    setNet, setLed, ledLand, ledBlow, ledSync, foesFrame, applyFoes, applyHit, spellToOwner, pruneOwners, clearPuppets, handOverFrame, handOver, dropOwnLive,
     deepPuppetsNear,   // DEEP-SHARE: the deep's foes others stand near a point
     setQuestShare,   // QUEST-PARTY
     setOnSites, removeSiteFoes, dropSiteFoes, reclaimSite,   // WOD7; AUDIT WB12d (C1): a site left behind, and one taken back

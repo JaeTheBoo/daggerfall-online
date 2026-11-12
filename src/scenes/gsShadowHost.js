@@ -19,6 +19,7 @@ import { createGsFileCheck } from './gsFileCheck.js';
 import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
+import { createGsLedHost } from './gsLedHost.js';
 import { createGsPassAsk } from './gsPassAsk.js';
 import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
@@ -136,6 +137,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
   const loot = createGsLootHost(modes, { send, log });
   const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now });
+  // the foes of the page's own pool that the server holds (gsLedHost.js): a building's, where the welcome says foes
+  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: () => roomFrame(modes), now, log });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
   // A lock opened names the picks that snapped on it, which the server counts with the lock (game-server/src/acts.js).
   onLockOpened(({ key, snaps }) => {
@@ -181,6 +184,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     foes.stop();
     loot.stop();
     vitals.stop();
+    led.stop();
     wsRoom = room;
     if (!room) return;
     if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
@@ -225,11 +229,13 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           foes.welcome(frame.foes === true);
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
-        } else if (frame.t === 'foes') foes.apply(frame.data);
+          led.welcome(frame.foes === true);
+        } else if (frame.t === 'foes') foes.apply(frame.data) || led.foes(frame.data);
+        else if (frame.t === 'stood') led.stood(frame);
         else if (frame.t === 'loot') loot.apply(frame);
-        else if (frame.t === 'blow') foes.blow(frame);
+        else if (frame.t === 'blow') foes.blow(frame) || led.blow(frame);
         else if (frame.t === 'files') void files.check(frame);
-        else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing));
+        else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));
         else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);
         else if (frame.t === 'calm') foes.calm(frame);
@@ -247,6 +253,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         foes.stop();
         loot.stop();
         vitals.stop();
+        led.stop();
         if (e?.code === CLOSE_NO_WALLS) {
           log(`[gs] the server has no walls for ${room}: run gs_place`);
           ws = null;
@@ -285,6 +292,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (open) renewId();
     if (open) passAsk.pump(passOf(wsRoom));
     if (open) vitals.pump(now());
+    if (open) led.pump(now());
     if (open) feel?.pump(send);
     const frame = open ? roomFrame(modes) : null;
     if (!frame) {

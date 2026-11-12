@@ -62,6 +62,16 @@ export function* servedSwings(weapon, args, foesFrom, isRoomFoe, foes, forward, 
   }
 }
 
+/**
+ * One swing that reached `foe`, a foe the server rolls, kept until its verdict comes: a pool's swing, which finds its
+ * held foes itself (scenes/gsLedHost.js), where a dungeon's keeps a whole pass's (servedSwings).
+ */
+export function keepServedSwing(foe, weapon, foes, forward, hitEffects, hurt, ecvT, now = performance.now()) {
+  forget(now);
+  stage = { hitEffects, ecvT, at: now };
+  swings.push({ key: keyOf(foe, foes), q: null, foe, weapon, blade: weapon.strikingWeapon ?? null, swing: weapon.machine?.state, forward, hitEffects, hurt, ecvT, at: now });
+}
+
 /** Whether this pass's swing reached `foe` as one the server rolls: its miss is not played at the swing. */
 export const servedSwingHeld = (foe) => reached.has(foe);
 

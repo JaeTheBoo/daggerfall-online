@@ -59,7 +59,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   const drunk = [];
   /** @type {number[][]} */
   const claims = [];
-  const served = () => on && live() && modes?.mode === 'dungeon';
+  // a dungeon the server runs, and a building where it holds foes: the welcome counts this player's health in both
+  const served = () => on && live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior');
   setPotionListener((kinds) => {
     if (!served()) return;
     for (const kind of kinds) if (DECLARED[kind] && drunk.length < DECLARES_PER_REPORT) drunk.push(DECLARED[kind]);
