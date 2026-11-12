@@ -50,9 +50,34 @@ export const HORSE_BARDING_URLS = Object.freeze({
 export const isBarding = (json) => json?.barding === 1 && Array.isArray(json.meshes) && json.meshes.length > 0;
 /** The bake wearing the looks' pieces after its own (and its tack's), each look's range hidden but on its look. */
 export const withBarding = (bake, barding) =>
-  isBarding(barding) ? { ...bake, meshes: [...bake.meshes, ...barding.meshes] } : bake;
-/** The mount look a range of the stream is the own piece of (`look_<name>`), or null. */
-export const lookOfPart = (/** @type {string} */ part) => (/^look_/.test(part ?? '') ? part.slice(5) : null);
+  isBarding(barding) ? { ...bake, meshes: [...bake.meshes, ...barding.meshes.map(bardingMesh)] } : bake;
+/** A look's mesh as the bake's: its whole numbers back to their steps (`quant`), its normals worked out from its
+ *  triangles (barding.py writes none, to stay small). */
+export function bardingMesh(/** @type {any} */ m) {
+  if (!m.quant) return m;
+  const q = m.quant,
+    scaled = (/** @type {number[]} */ a, /** @type {number} */ k) => a.map((v) => v * k);
+  const positions = scaled(m.positions, q.positions),
+    normals = new Array(positions.length).fill(0);
+  for (let t = 0; t < m.indices.length; t += 3) {
+    const [a, b, c] = [m.indices[t] * 3, m.indices[t + 1] * 3, m.indices[t + 2] * 3];
+    const u = [0, 1, 2].map((k) => positions[b + k] - positions[a + k]),
+      v = [0, 1, 2].map((k) => positions[c + k] - positions[a + k]);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    for (const o of [a, b, c]) for (let k = 0; k < 3; k++) normals[o + k] += n[k];
+  }
+  for (let o = 0; o < normals.length; o += 3) {
+    const l = Math.hypot(normals[o], normals[o + 1], normals[o + 2]) || 1;
+    for (let k = 0; k < 3; k++) normals[o + k] /= l;
+  }
+  return { ...m, positions, normals, uvs: scaled(m.uvs, q.uvs), weights: scaled(m.weights, q.weights) };
+}
+/** The mount look a range of the stream is the own piece of (`look_<name>`, or `look_<name>_near` for the pieces a
+ *  first-person view leaves out: they stream back at the rider's eye), or null. */
+export const lookOfPart = (/** @type {string} */ part) =>
+  /^look_/.test(part ?? '') ? part.slice(5).replace(/_near$/, '') : null;
+/** Whether a range is a look's pieces a first-person view leaves out. */
+export const nearRider = (/** @type {string} */ part) => /^look_.*_near$/.test(part ?? '');
 
 /** The gaits, slowest first. */
 export const HORSE_GAITS = Object.freeze(['idle', 'walk', 'trot', 'gallop']);
@@ -380,8 +405,8 @@ export const TEXEL_GUTTER = 2;
  * its bind position and normal between the triangle's corners. Answers `{ width, height, hide, planes, up }` for
  * systems/horse/horseCoats.js recolorHorseTexels: `hide` 1 where the body's hide draws (no triangle's texel is 0, nor one
  * under the hooves' crown - the horn keeps the art's), `planes` the texel's frames (texelPlanes), `up` its height over
-  * the crown as a share of the hide's, `pos` its bind place (m) and `placed` 1 where it lies on the horse. The texels just past an island's edge take their nearest inside's place, TEXEL_GUTTER
- * deep, so a filtered or mipped sample at an edge is dyed with it.
+ * the crown as a share of the hide's, `pos`, `nrm` its bind place (m) and normal, `placed` 1 where it lies on the horse.
+ * The texels just past an island's edge take their nearest inside's place, TEXEL_GUTTER deep, so a mip is dyed too.
  */
 export function horseTexelMap(bake, width, height) {
   const job = startTexelMap(bake, width, height);
@@ -413,6 +438,7 @@ export function startTexelMap(bake, width, height) {
     planes = new Float32Array(n * 9),
     up = new Float32Array(n),
     pos = new Float32Array(n * 3),
+    nrm = new Float32Array(n * 3),
     placed = new Uint8Array(n);
   const p = [0, 0, 0],
     nr = [0, 0, 0];
@@ -494,6 +520,7 @@ export function startTexelMap(bake, width, height) {
       pos[i * 3] = p[0];
       pos[i * 3 + 1] = p[1];
       pos[i * 3 + 2] = p[2];
+      nrm.set(nr, i * 3);
       texelPlanes(p, nr, hide, planes, i * 9);
       up[i] = hide.height > 0 ? (p[2] - hide.crown) / hide.height : 1;
     }
@@ -507,7 +534,7 @@ export function startTexelMap(bake, width, height) {
       place(Math.floor((rows * k) / 4), Math.floor((rows * (k + 1)) / 4));
     }
     stage++;
-    if (stage >= TEXEL_MAP_STEPS) job.map = { width, height, hide: hideMask, planes, up, pos, placed };
+    if (stage >= TEXEL_MAP_STEPS) job.map = { width, height, hide: hideMask, planes, up, pos, nrm, placed };
     return !!job.map;
   }
   return job;

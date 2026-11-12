@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { isBarding, withBarding, withTack, lookOfPart, horseSkinStream } from '../../../src/world/horseModel.js';
+import { isBarding, withBarding, withTack, lookOfPart, nearRider, horseSkinStream, bardingMesh } from '../../../src/world/horseModel.js';
 import { createHorseRig } from '../../../src/world/horseRig.js';
 import { horseLookCode, withMountLook } from '../../../src/systems/horse/horseCoats.js';
 import { MOUNT_MATERIALS } from '../../../src/systems/horse/horseTexelDye.js';
@@ -21,11 +21,13 @@ test('BARDING3D the bake: a mesh a look, in the bake\'s shape, on the hide, skin
   assert.ok(isBarding(BARDING));
   assert.equal(isBarding(TACK), false);
   assert.deepEqual(BARDING.looks, LOOKS);
-  assert.deepEqual(BARDING.meshes.map((m) => lookOfPart(m.part)), LOOKS);
+  assert.deepEqual([...new Set(BARDING.meshes.map((m) => lookOfPart(m.part)))], LOOKS);
+  assert.deepEqual(BARDING.meshes.filter((m) => nearRider(m.part)).map((m) => m.part), ['look_spectral_near', 'look_dawnfire_near'], 'the crest\'s wisps and flames that stream at the eye apart');
   const { min: lo, max: hi } = BAKE.frame.bounds;   // the horse, its tail with it
-  for (const m of BARDING.meshes) {
-    const n = m.positions.length / 3;
-    assert.ok(n > 300, `${m.part}: pieces of its own (${n} vertices)`);
+  for (const raw of BARDING.meshes) {
+    assert.ok(raw.quant && !raw.normals, `${raw.part}: whole numbers, its normals worked out where it is read`);
+    const m = bardingMesh(raw), n = m.positions.length / 3;
+    assert.ok(n > (nearRider(m.part) ? 100 : 300), `${m.part}: pieces of its own (${n} vertices)`);
     assert.deepEqual([m.normals.length / 3, m.uvs.length / 2, m.joints.length / 4, m.weights.length / 4], [n, n, n, n], m.part);
     assert.ok(m.indices.every((i) => i >= 0 && i < n));
     assert.ok(m.joints.every((j) => j >= 0 && j < BAKE.bones.length));
@@ -71,7 +73,7 @@ test('BARDING3D the rig: a look\'s pieces on that look alone, its body picture i
   assert.equal(h.mesh.ranges[0].emit, 0, 'and its hide glows nowhere');
   for (const key of LOOKS) {
     wear(withMountLook(horseLookCode({ coat: 1, pattern: 0, legs: 0, seed: 5 }), key));
-    for (const other of LOOKS) assert.equal(h.mesh.ranges[rangeOf(other)].hidden, other !== key, `${key}: ${other}'s pieces`);
+    for (const r of h.mesh.ranges) if (lookOfPart(r.part)) assert.equal(r.hidden, lookOfPart(r.part) !== key, `${key}: ${r.part}`);
     assert.equal(h.mesh.ranges[0].emit, 1, `${key}: its hide lights by its picture's alpha`);
     const body = made[h.mesh.ranges[0].tex.id - 1];
     assert.equal(body.width, 256, `${key}: its own body picture`);
@@ -81,6 +83,14 @@ test('BARDING3D the rig: a look\'s pieces on that look alone, its body picture i
     const hair = h.mesh.ranges.find((r) => r.part === 'hair');
     assert.equal(hair.emitFlat, MOUNT_MATERIALS[key].hairGlow, `${key}: its mane's glow`);
   }
+  // from the saddle: the crest's pieces that stream at the eye left out of the picture, and back after it
+  wear(withMountLook(0, 'dawnfire'));
+  let seen = null;
+  renderer.renderCharacterSprite = (mesh) => { seen = mesh.ranges.filter((r) => !r.hidden).map((r) => r.part); return {}; };
+  renderer.drawScreenOverlayQuad = () => {};
+  rig.drawFirstPerson(h, { clientWidth: 640, clientHeight: 400 }, { proj: new Float32Array(16), view: new Float32Array(16) });
+  assert.ok(seen.includes('look_dawnfire') && !seen.includes('look_dawnfire_near'), `first person: ${seen.filter((p) => p.startsWith('look_'))}`);
+  assert.equal(h.mesh.ranges.find((r) => r.part === 'look_dawnfire_near').hidden, false, 'seen from outside, all of it');
 });
 
 test('BARDING3D the pass: both character programs light a range\'s glow, by its picture\'s alpha or flat, and the draw hands each range its own then none', () => {

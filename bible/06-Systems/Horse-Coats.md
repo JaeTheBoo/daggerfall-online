@@ -81,13 +81,19 @@ each skinned to the hide under it:
 
 | Look | Hide | Pieces | Glow |
 | --- | --- | --- | --- |
-| Daedric Warhorse | black | Daedric plate: chanfron with horns, crinet, peytral, crupper | red seams, red eyes |
-| Spectral Steed | pale cold blue | wisps off the crest, the tail and the fetlocks | hide, legs, mane, eyes |
-| Dawnfire Charger | sunlit gold | flames on the crest and tail, fire round each coronet | mane, hooves, topline |
-| Brass Automaton | brass, seams and rivets | plates with rivets, joint rings, a chest core | blue seams, core, eyes |
+| Daedric Warhorse | black | plate lames, blades up the crest and croup, horns, a spiked peytral | seams, eyes, hooves |
+| Spectral Steed | deep blue, its bones showing | long wisps off the crest and tail, mist off the hooves | bones, eyes, mane |
+| Dawnfire Charger | gold, burning red at the legs | a sunburst on the brow, a flame plume, flame mane and tail | legs, hooves, mane |
+| Brass Automaton | bronze, verdigris seams | collars, a comb of fins, lenses, shoulder gears, pistons | cores, lenses, seams |
+
+The Spectral Steed's bones are laid by place (`BONES`, `boneAt`): the spine, the ribs below the saddle, the hips, the
+skull and the legs' outsides. On a sprite its legs fade out toward the hooves in an ordered dither (`dissolve`,
+`dissolves`), so it floats on its mist. The Dawnfire Charger's hide burns into its second ramp below `lowUp`. The
+automaton's plates are seamed and riveted by place (`PLATE`).
 
 The 3D horse shows a look's pieces on that look alone and lights its glow in the character pass (`uEmit`): the body
-picture's alpha holds it, 255 none. The forge rider stacks the look's own layer over the horse (`mountLayerOf`), and
+picture's alpha holds it, 255 none. The crest's flames and wisps behind the poll stream back at the rider's eye, so
+they are baked apart (`look_<look>_near`, `barding.py` `near_rider`) and left out of every first-person view. The forge rider stacks the look's own layer over the horse (`mountLayerOf`), and
 the forged ride lays the look's pieces over its frames (`rideLookFile`). The shop's preview is the forge's horse from
 the side in the look (`src/systems/horse/horsePortrait.js`). Daggerfall's own mounted sets, the cart and the riding
 picture keep the look painted on the picture (`mountPaint.js`).

@@ -200,7 +200,7 @@ export { DYE_KNEE };
  * A forged frame dyed by its coat map: each coat pixel is the texel it shows, dyed, lit as the frame lights that texel
  * in the bay (the pixel's light over the bay texel's). The grade's tint (the bay's hue moved toward Daggerfall's) is
  * carried as far as the dyed texel is coloured like a coat, so a bay pixel stays as drawn, a chestnut warms with it,
-  * and white, grey and black keep their own hue. `bay`, `dyed`: RGBA texels, `width` a row; `glow` a look's, unlit.
+ * and white, grey and black keep their own hue. `bay`, `dyed`: RGBA texels, `width` a row; `glow` a look's, unlit.
  * @param {{ width: number, height: number, data: Uint8Array }} pic @param {{ data: Uint8Array }} map
  * @param {Uint8Array} bay @param {Uint8Array} dyed @param {number} width @param {Uint8Array|null} [glow]
  */
@@ -352,7 +352,13 @@ export async function loadRideForgeArt(
   // a mount look's own pieces over the ride (never the cart's, the bench's or the touch's): each shot's, or none
   const piecesOf = dye?.mount && !cart && !bench && !touch && RIDE_LOOKS.includes(dye.mount) ? dye.mount : null;
   const pieces = piecesOf
-    ? await Promise.all(keys.map((key) => fetchArt(rideLookFile(key, piecesOf)).then(decode).catch(() => null)))
+    ? await Promise.all(
+        keys.map((key) =>
+          fetchArt(rideLookFile(key, piecesOf))
+            .then(decode)
+            .catch(() => null),
+        ),
+      )
     : [];
   const frames = pics.map(({ pic }, i) => {
     let own = dye ? dyeRideFrame(pic, maps[i].pic, dye.bay, dye.dyed, dye.width, dye.glow) : pic;

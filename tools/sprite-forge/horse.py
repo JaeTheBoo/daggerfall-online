@@ -563,7 +563,7 @@ class Courser:
     lays a gait's frame on them, turned as the view turns the body."""
 
     def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True, harness=False, groomed=False,
-                 coat=None, team=False, seed=None, locks=None, horn=False, looks=()):
+                 coat=None, team=False, seed=None, locks=None, horn=False, looks=(), keep=None):
         """`tack_height`: the horse wears its tack (tack.py), the stirrups and reins hung for a rider of that height
         (1 the measured biped); None, bare. `reins` off leaves the reins to the hands that hold them (fpreins.py).
         `harness` puts the Small Cart's driving harness on as well (tack.py `all_pieces`). `groomed`: the mane grown
@@ -572,7 +572,8 @@ class Courser:
         in place of the riding tack (tack.py `all_pieces`). `seed`: the groomed mane's own (a pair's manes differ).
         `locks`: the cards' strands as locks for the sprites ({'strands', 'radius', 'clump'}, `SPRITE_LOCKS`), where a
         lone strand is a speck. `horn`: each hoof below the crown in dark horn (`HORN`), as the sprites draw it.
-        `looks`: the shop's mount looks whose own pieces it carries (barding.py), each hidden until shown."""
+        `looks`: the shop's mount looks whose own pieces it carries (barding.py), each hidden until shown; `keep`
+        says which of their pieces it carries (all by default)."""
         import bpy
         b = bake()
         self.strand_radius = strand_radius
@@ -647,6 +648,8 @@ class Courser:
             import barding
             made = []
             for pc in barding.pieces(look):
+                if keep is not None and not keep(pc):
+                    continue
                 me = bpy.data.meshes.new(f'look_{look}_{pc['name']}')
                 me.from_pydata(pc['positions'].tolist(), [], pc['triangles'].tolist())
                 uv = barding.swatch_uv(pc['material'], pc['v'])
@@ -922,7 +925,7 @@ class Courser:
             self._swap(was)
             sc.cycles.samples, sc.view_settings.view_transform, sc.render.dither_intensity = settings
         on = shot[..., 3] > 0
-        found = got[..., 3] > 0
+        found = (got[..., 3] > 0) & (got[..., 2] >= KIND_STEP // 2)   # a card's clear edge glows under half a step
         out = np.zeros(shot.shape[:2] + (4,), np.uint8)
         if not found.any():
             return out

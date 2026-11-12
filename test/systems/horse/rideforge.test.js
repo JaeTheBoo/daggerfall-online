@@ -410,7 +410,7 @@ test('RIDE-FORGE the shading: the coat and the mane graded onto the riding pictu
   const forge = rd('tools/sprite-forge/fpride.py').toString();
   const near = /^COAT = \{'roughness': ([\d.]+), 'specular': ([\d.]+), 'filter': 'Linear', 'fur': \(/m.exec(forge);
   assert.ok(near && Number(near[1]) >= 0.8 && Number(near[2]) === 0, 'the hide this near matte with no shine, its painted shading sampled smoothly, the ears furred');
-  assert.match(forge, /groomed=True, coat=COAT, looks=looks\)/, 'the ride wears it');
+  assert.match(forge, /groomed=True, coat=COAT, looks=looks, keep=in_ride\)/, 'the ride wears it');
   const sun = /^LIGHT = \{'lamp': \[[^\]]+\], 'sun': \[([-\d.]+), ([-\d.]+), ([-\d.]+), /m.exec(forge).slice(1).map(Number);
   assert.ok(-sun[2] > Math.hypot(sun[0], sun[1]), 'lit from high over the rider, so the crest catches it and the far side falls into shade');
 });

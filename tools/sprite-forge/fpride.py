@@ -241,7 +241,7 @@ def frames(samples, only=None, looks=()):
     keys alone. With `looks`, each look's pieces alone over the held-out horse instead: {(key, look): frame}."""
     setup(samples)
     courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=bool(HARNESS),
-                            groomed=True, coat=COAT, looks=looks)   # the reins in the hands; the mane groomed on the neck
+                            groomed=True, coat=COAT, looks=looks, keep=in_ride)   # the reins in the hands; the mane groomed on the neck
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     out = {}
     for sh in shots():
@@ -268,6 +268,12 @@ def frames(samples, only=None, looks=()):
             TEXELS[sh['key']] = courser.coat_texels(parts == 1, lambda: stage.render_rgba(tmp))
         print(sh['key'], flush=True)
     return out
+
+
+def in_ride(pc):
+    """Whether a mount look's piece is drawn over the ride: never one that streams back at the eye (barding.py)."""
+    import barding
+    return not barding.near_rider(pc)
 
 
 TEXELS = {}   # a shot's key -> each pixel's coat texel (horse.py `coat_texels`), from the last `frames`

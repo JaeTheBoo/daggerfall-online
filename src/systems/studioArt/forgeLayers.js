@@ -19,7 +19,7 @@ import { keepDepth, forgeDepthByte } from './forgeDepth.js';   // and its body's
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
 import { recolorHorse, horseLookOfCode, HORSE_MOUNTS } from '../horse/horseCoats.js';   // a rider's horse in its coat
-import { lookTexelsOf, dyeHorsePixel } from '../horse/horseTexelDye.js';   // ...dyed on the 3D horse's texels
+import { lookTexelsOf, dyeHorsePixel, dissolves } from '../horse/horseTexelDye.js';   // ...dyed on the 3D horse's texels
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -301,6 +301,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (cellX < 0 || cellX >= cellW) continue;
         const src = (row + cellX) * 4;
         if (!colour.data[src + 3]) continue;
+        if (byTexel && dissolves(horseLook, byTexel[src + 2], byTexel[src], byTexel[src + 1], x, y)) continue;   // a ghost's legs fade
         const at = y * width + x, lies = depth.data[src] * 256 + depth.data[src + 1], part = depth.data[src + 2];
         if (part !== PART.drape && part !== PART.horse && !under && lies < worn[at]) worn[at] = lies;
         if (best[at] !== 0x7fffffff) {

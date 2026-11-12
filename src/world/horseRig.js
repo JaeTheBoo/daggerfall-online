@@ -30,6 +30,7 @@ import {
   withBarding,
   isBarding,
   lookOfPart,
+  nearRider,
   horseSkinStream,
   horsePaletteShape,
   horsePoseScratch,
@@ -211,7 +212,12 @@ export function createHorseRig({
       const key = /** @type {string} */ (hairAsked.values().next().value);
       hairAsked.delete(key);
       const m = key.startsWith('mount:') ? /** @type {any} */ (MOUNT_MATERIALS)[key.slice(6)] : null;
-      hairJob = { key, ramp: { hair: m ? m.hair : /** @type {any} */ (MANE_RAMPS)[key], hairGlow: 0 }, out: new Uint8Array(hairImg.data), row: 0 };
+      hairJob = {
+        key,
+        ramp: { hair: m ? m.hair : /** @type {any} */ (MANE_RAMPS)[key], hairGlow: 0 },
+        out: new Uint8Array(hairImg.data),
+        row: 0,
+      };
     }
     if (!hairJob) return;
     const r1 = Math.min(hairImg.height, hairJob.row + HAIR_ROWS);
@@ -295,7 +301,8 @@ export function createHorseRig({
       ranges: stream.ranges.map((r) => ({
         first: r.first,
         count: r.count,
-        tex: r.texture === 'hair' ? hairTex : r.texture === 'tack' ? tackTex : r.texture === 'barding' ? bardingTex : null,
+        tex:
+          r.texture === 'hair' ? hairTex : r.texture === 'tack' ? tackTex : r.texture === 'barding' ? bardingTex : null,
         alphaCut: r.alpha ? 0.5 : 0,
         hidden: r.part === 'reins' || !!lookOfPart(r.part),
         part: r.part,
@@ -461,7 +468,11 @@ export function createHorseRig({
     const s = Math.min(1, edge / wantW, edge / wantH);
     const pw = Math.max(2, Math.round(wantW * s)),
       ph = Math.max(2, Math.round(wantH * s));
+    // a look's flames or wisps that stream back at the eye are left out from the saddle, as the forged ride leaves them
+    const near = h.mesh.ranges.filter((r) => nearRider(r.part) && !r.hidden);
+    for (const r of near) r.hidden = true;
     const tex = renderer.renderCharacterSprite(h.mesh, h.model, proj, view, pw, ph);
+    for (const r of near) r.hidden = false;
     renderer.drawScreenOverlayQuad(tex, pw / edge, ph / edge);
     return true;
   }

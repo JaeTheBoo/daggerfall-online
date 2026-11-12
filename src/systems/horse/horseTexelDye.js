@@ -64,7 +64,7 @@ export const CHESTNUT_FLAXEN = 0.35;
 export function maneOf(look) {
   const l = typeof look === 'number' ? horseLookOfCode(look) : look;
   const coat = HORSE_COATS[l.coat] ?? 'bay';
-  if (coat === 'chestnut' && l.seed && ((Math.imul(l.seed | 0, 2654435761) >>> 0) / 4294967296) < CHESTNUT_FLAXEN)
+  if (coat === 'chestnut' && l.seed && (Math.imul(l.seed | 0, 2654435761) >>> 0) / 4294967296 < CHESTNUT_FLAXEN)
     return 'flaxen';
   return COAT_MANES[/** @type {keyof typeof COAT_MANES} */ (coat)] ?? 'black';
 }
@@ -76,10 +76,11 @@ export const EYES = Object.freeze({ x: 0.09, y: [1.17, 1.33], z: [1.63, 1.74], d
 /** Where the hooves' horn starts (the hide's own crown, horseModel.js horseHide) is the texel map's `hide`. */
 
 /**
-  * The shop's mount looks as materials on the Courser. Each: its hide's ramp by the bay picture's light and its glow (0..1, a share of its colour added unlit), the eyes'
- * colour and glow, the hooves', its mane's and tail's ramp and glow, and the blanket's colour. `seams` lays plates'
- * seams and rivets on the hide by place (the automaton's brass), `legs` lights the legs below a share of the hide's
- * height more (the ghost's fading into light).
+ * The shop's mount looks as materials on the Courser. Each: its hide's ramp by the bay picture's light and its glow
+ * (0..1, a share of its colour added unlit), the eyes', the hooves', its mane's and tail's ramp and glow, its blanket.
+ * `low` a second ramp the hide burns into below `lowUp` (the charger's legs), `marks` a pattern laid by the texel's
+ * place (the ghost's bones, the automaton's plates), `legs` more glow toward the hooves, `dissolve` the share of the
+ * hide's height a sprite's legs fade out below (their texels' `up`, from its foot to its top).
  */
 export const MOUNT_MATERIALS = Object.freeze({
   warhorse: Object.freeze({
@@ -87,8 +88,8 @@ export const MOUNT_MATERIALS = Object.freeze({
     glow: 0,
     eyes: [255, 60, 24],
     eyesGlow: 1,
-    hooves: [14, 10, 10],
-    hoovesGlow: 0,
+    hooves: [150, 34, 10],
+    hoovesGlow: 0.7,
     hair: [
       [4, 3, 3],
       [18, 8, 7],
@@ -99,44 +100,132 @@ export const MOUNT_MATERIALS = Object.freeze({
     blanket: [86, 12, 10],
   }),
   spectral: Object.freeze({
-    hide: MOUNT_RAMPS.spectral,
-    glow: 0.38,
-    legs: 0.35,
+    hide: [
+      [4, 14, 34],
+      [12, 40, 80],
+      [34, 86, 140],
+      [90, 160, 215],
+      [170, 225, 250],
+    ],
+    glow: 0.2,
+    legs: 0.3,
+    marks: 'bones',
+    bones: [205, 248, 255],
+    dissolve: [0.04, 0.26],
     eyes: [230, 250, 255],
     eyesGlow: 1,
     hooves: [150, 205, 245],
     hoovesGlow: 0.7,
     hair: MOUNT_RAMPS.spectralMane,
     hairGlow: 0.55,
-    blanket: [70, 96, 128],
+    blanket: [40, 70, 110],
   }),
   dawnfire: Object.freeze({
-    hide: MOUNT_RAMPS.dawnfire,
-    glow: 0.1,
-    top: 0.25,
+    hide: [
+      [120, 62, 10],
+      [200, 128, 30],
+      [246, 190, 70],
+      [255, 232, 150],
+      [255, 250, 225],
+    ],
+    low: [
+      [60, 8, 2],
+      [150, 30, 6],
+      [222, 76, 14],
+      [255, 132, 40],
+      [255, 196, 96],
+    ],
+    lowUp: [0.16, 0.62],
+    lowGlow: 0.4,
+    glow: 0.08,
+    top: 0.2,
     eyes: [255, 236, 160],
     eyesGlow: 1,
     hooves: [255, 226, 140],
-    hoovesGlow: 0.85,
+    hoovesGlow: 0.9,
     hair: MOUNT_RAMPS.fire,
     hairGlow: 0.8,
-    blanket: [232, 206, 140],
+    blanket: [150, 28, 12],
   }),
   automaton: Object.freeze({
-    hide: MOUNT_RAMPS.brass,
+    hide: [
+      [34, 20, 8],
+      [92, 58, 22],
+      [160, 110, 44],
+      [214, 168, 84],
+      [248, 220, 150],
+    ],
     glow: 0,
-    seams: true,
+    marks: 'plates',
+    seams: [36, 104, 86],
     eyes: [110, 210, 255],
     eyesGlow: 1,
-    hooves: [70, 46, 22],
+    hooves: [52, 34, 16],
     hoovesGlow: 0,
-    hair: MOUNT_RAMPS.steel,
-    hairGlow: 0.1,
-    blanket: [92, 62, 30],
+    hair: [
+      [30, 20, 8],
+      [112, 76, 30],
+      [192, 142, 64],
+      [242, 204, 124],
+    ],
+    hairGlow: 0,
+    blanket: [44, 70, 74],
   }),
 });
 /** The automaton's plates on its hide: a seam every so many metres along and up, and a rivet where two cross. */
-export const PLATE = Object.freeze({ along: 0.2, up: 0.17, seam: 0.012, rivet: 0.016 });
+export const PLATE = Object.freeze({ along: 0.26, up: 0.21, seam: 0.012, rivet: 0.018 });
+/** The ghost's bones, glowing through its hide (bind metres): the spine's half width, the ribs' span along, up and
+ *  their spacing and share lit, each hip's ring, the skull's nasal bone and eye sockets, the legs below a share of the
+ *  hide's height on their outsides. */
+export const BONES = Object.freeze({
+  spine: 0.028,
+  ribs: { along: [-0.28, 0.42], up: [0.98, 1.42], every: 0.09, lit: 0.32, lean: 0.18 },
+  hip: { at: [0.2, -0.52, 1.36], radius: 0.075, width: 0.018 },
+  skull: { from: 1.15, nose: 0.025, eye: [0.117, 1.27, 1.69], socket: [0.03, 0.046] },
+  legs: 0.42,
+});
+/** How much of a ghost's bone glows at texel `i` of `map` (0..1). */
+export function boneAt(/** @type {any} */ map, /** @type {number} */ i) {
+  const x = map.pos[i * 3],
+    y = map.pos[i * 3 + 1],
+    z = map.pos[i * 3 + 2];
+  const nx = map.nrm[i * 3],
+    ny = map.nrm[i * 3 + 1],
+    nz = map.nrm[i * 3 + 2];
+  const B = BONES;
+  if (y > B.skull.from) {
+    if (Math.abs(x) < B.skull.nose && (nz > 0.2 || ny > 0.4)) return 1;
+    const e = Math.hypot(Math.abs(x) - B.skull.eye[0], y - B.skull.eye[1], z - B.skull.eye[2]);
+    return e > B.skull.socket[0] && e < B.skull.socket[1] ? 1 : 0;
+  }
+  if (Math.abs(x) < B.spine && nz > 0.35) return 1;
+  const r = B.ribs;
+  if (y > r.along[0] && y < r.along[1] && z > r.up[0] && z < r.up[1] && Math.abs(nx) > 0.45) {
+    const f = ((y - r.along[0] + (r.up[1] - z) * r.lean) / r.every) % 1;
+    if (f < r.lit) return 1;
+  }
+  const d = Math.hypot(y - B.hip.at[1], z - B.hip.at[2]);
+  if (Math.abs(nx) > 0.4 && Math.abs(Math.abs(x) - B.hip.at[0]) < 0.12 && Math.abs(d - B.hip.radius) < B.hip.width)
+    return 1;
+  return map.up[i] < B.legs && Math.abs(nx) > 0.93 ? 0.8 : 0;
+}
+/** The 4x4 ordered dither's thresholds: a ghost's legs fade out as drawn, never as noise. */
+const BAYER4 = Object.freeze([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((k) => (k + 0.5) / 16));
+/** Whether a forged hide pixel at (`x`, `y`) on its frame fades out in look `t` (lookTexels): a ghost's legs, more of
+ *  them toward its hooves, by its texel's height. */
+export function dissolves(
+  /** @type {any} */ t,
+  /** @type {number} */ kind,
+  /** @type {number} */ tx,
+  /** @type {number} */ ty,
+  /** @type {number} */ x,
+  /** @type {number} */ y,
+) {
+  if (!t?.dissolve || kind !== HORSE_KIND.hide) return false;
+  const [d0, d1] = t.dissolve,
+    up = t.up[ty * t.width + tx];
+  return BAYER4[(y & 3) * 4 + (x & 3)] < clamp01((d1 - up) / (d1 - d0));
+}
 /** How bright a glow is laid over the lit colour: a glow of 1 adds this share of the material's own colour. */
 export const GLOW_GAIN = 0.9;
 
@@ -165,6 +254,7 @@ function rampInto(
   out[o + 2] = Math.round(a[2] + (b[2] - a[2]) * f);
 }
 
+const _low = new Uint8Array(3);
 /** Whether texel `i` of `map` is an eye (EYES), its bay colour `bay`. */
 export function isEyeTexel(/** @type {any} */ map, /** @type {Uint8Array} */ bay, /** @type {number} */ i) {
   const x = Math.abs(map.pos[i * 3]),
@@ -215,21 +305,34 @@ export function mountBodyTexels(bay, map, look) {
       glow[i] = Math.round(255 * m.hoovesGlow);
       continue;
     }
-    const t = (lightOf(bay, o) - lo) / span;
-    rampInto(dyed, o, m.hide, 0.15 + 0.85 * t);
-    let g = m.glow;
+    const t = 0.15 + 0.85 * ((lightOf(bay, o) - lo) / span);
     const up = map.up[i];
-    if (m.legs && up < m.legs) g += (1 - up / m.legs) * 0.5;
-    if (m.top && map.planes[i * 9 + 8] > 0.5 && map.pos[i * 3 + 2] > 1.4) g += m.top;
-    if (m.seams) {
+    rampInto(dyed, o, m.hide, t);
+    let g = m.glow;
+    if (m.low) {
+      // burning into its second ramp below lowUp, glowing as it does
+      const k = 1 - clamp01((up - m.lowUp[0]) / (m.lowUp[1] - m.lowUp[0]));
+      rampInto(_low, 0, m.low, t);
+      for (let c = 0; c < 3; c++) dyed[o + c] = Math.round(dyed[o + c] + (_low[c] - dyed[o + c]) * k);
+      g += k * m.lowGlow;
+    }
+    if (m.legs && up < m.legs) g += (1 - up / m.legs) * 0.35;
+    if (m.top && map.nrm[i * 3 + 2] > 0.6 && map.pos[i * 3 + 2] > 1.4) g += m.top;
+    if (m.marks === 'bones') {
+      const b = boneAt(map, i);
+      if (b) {
+        for (let c = 0; c < 3; c++) dyed[o + c] = Math.round(dyed[o + c] + (m.bones[c] - dyed[o + c]) * b);
+        g = Math.max(g, b);
+      }
+    } else if (m.marks === 'plates') {
       const y = map.pos[i * 3 + 1],
         z = map.pos[i * 3 + 2];
       const a = Math.abs(((y / PLATE.along) % 1) + 1) % 1,
         b = Math.abs(((z / PLATE.up) % 1) + 1) % 1;
       const da = Math.min(a, 1 - a) * PLATE.along,
         db = Math.min(b, 1 - b) * PLATE.up;
-      if (Math.hypot(da, db) < PLATE.rivet) rampInto(dyed, o, m.hide, 0.95);
-      else if (da < PLATE.seam || db < PLATE.seam) rampInto(dyed, o, m.hide, 0.12);
+      if (Math.hypot(da, db) < PLATE.rivet) rampInto(dyed, o, m.hide, 0.97);
+      else if (da < PLATE.seam || db < PLATE.seam) dyed.set(m.seams, o);
     }
     glow[i] = Math.round(255 * clamp01(g));
   }
@@ -257,6 +360,8 @@ export function lookTexels(look, coat) {
       blanket: material.blanket,
       mount: key,
       tint: 0, // its own colours, never the coat grade's tint
+      up: coat.map.up,
+      dissolve: material.dissolve ?? null,
     };
   }
   const dyed = new Uint8Array(coat.bay);
@@ -305,8 +410,25 @@ function softenRoan(/** @type {Uint8Array} */ dyed, /** @type {any} */ coat) {
 export const DYE_KNEE = 190;
 const RELIGHT_MAX = 4;
 /** The most the forge's grade may tint a channel of a dyed coat: the grade moves the bay toward Daggerfall's olive
- *  brown, and carried whole it turned a dun or a palomino green. */
+ *  brown, and carried whole it turned a dun or a palomino green. It is carried only onto a dye within TINT_HUE degrees
+ *  of the bay's own hue, fading to none there: a yellow coat takes the olive as green. */
 const TINT_MAX = 1.25;
+const TINT_HUE = 12;
+/** How far apart two texels' hues are, in degrees (0..180). */
+function hueApart(/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b, /** @type {number} */ at) {
+  const hue = (/** @type {ArrayLike<number>} */ c) => {
+    const r = c[at],
+      g = c[at + 1],
+      bl = c[at + 2],
+      hi = Math.max(r, g, bl),
+      d = hi - Math.min(r, g, bl);
+    if (!d) return 0;
+    const h = hi === r ? ((g - bl) / d) % 6 : hi === g ? (bl - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  const d = Math.abs(hue(a) - hue(b)) % 360;
+  return d > 180 ? 360 - d : d;
+}
 /** Below this saturation a dyed pixel is laid exactly grey, so the palette gives it a grey and never a tinted white. */
 const GREY_UNDER = 0.06;
 /** A channel past the knee, bent toward white: a pale coat keeps its light and shade instead of flattening to white. */
@@ -322,19 +444,17 @@ const knee = (/** @type {number} */ value) =>
  */
 export function dyeHidePixel(out, o, src, s, t, texel) {
   const { bay, dyed, glow } = t;
-  if (
-    !glow &&
-    dyed[texel] === bay[texel] &&
-    dyed[texel + 1] === bay[texel + 1] &&
-    dyed[texel + 2] === bay[texel + 2]
-  ) {
+  if (!glow && dyed[texel] === bay[texel] && dyed[texel + 1] === bay[texel + 1] && dyed[texel + 2] === bay[texel + 2]) {
     out[o] = src[s];
     out[o + 1] = src[s + 1];
     out[o + 2] = src[s + 2];
     return;
   }
   const lit = Math.min(RELIGHT_MAX, lightOf(src, s) / Math.max(8, lightOf(bay, texel)));
-  const tinted = Math.min(1, satOf(dyed, texel) / Math.max(0.05, satOf(bay, texel))) * (t.tint ?? 1);
+  const tinted =
+    Math.min(1, satOf(dyed, texel) / Math.max(0.05, satOf(bay, texel))) *
+    (t.tint ?? 1) *
+    Math.max(0, 1 - hueApart(dyed, bay, texel) / TINT_HUE);
   const g = glow ? (glow[texel >> 2] / 255) * GLOW_GAIN : 0;
   for (let k = 0; k < 3; k++) {
     const tint = Math.min(
@@ -418,7 +538,9 @@ let _source = async () => {
 /** @type {Promise<{ bay: Uint8Array, width: number, height: number, map: any }> | null} */
 let _coat = null;
 /** Set where the 3D horse's bake and body picture are read from: `source()` answers `{ bake, body }`. */
-export function setHorseCoatSource(/** @type {() => Promise<{ bake: any, body: { width: number, height: number, data: Uint8Array } }>} */ source) {
+export function setHorseCoatSource(
+  /** @type {() => Promise<{ bake: any, body: { width: number, height: number, data: Uint8Array } }>} */ source,
+) {
   _source = source;
   _coat = null;
   _looks.clear();
@@ -427,7 +549,12 @@ export function setHorseCoatSource(/** @type {() => Promise<{ bake: any, body: {
 export function horseCoatTexels() {
   _coat ??= (async () => {
     const { bake, body } = await _source();
-    return { bay: body.data, width: body.width, height: body.height, map: horseTexelMap(bake, body.width, body.height) };
+    return {
+      bay: body.data,
+      width: body.width,
+      height: body.height,
+      map: horseTexelMap(bake, body.width, body.height),
+    };
   })();
   _coat.catch(() => {
     _coat = null;
