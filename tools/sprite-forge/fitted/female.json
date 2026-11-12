@@ -2986,8 +2986,24 @@
  "parry_bow": {},
  "pistolready": {},
  "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolshot": {
+  "ac824d62dc13": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3006,6 +3022,13 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
   ]
  },
  "play_lute": {
@@ -3026,6 +3049,13 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
   ]
  },
  "play_recorder": {
@@ -3046,9 +3076,23 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3068,7 +3112,11 @@
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "casual_cloak_hooded_drape"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
@@ -3760,6 +3808,12 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3885,7 +3939,6 @@
    "loincloth_long_drape",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -3972,5 +4025,12 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ }
 }

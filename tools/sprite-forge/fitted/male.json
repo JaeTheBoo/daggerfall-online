@@ -70,7 +70,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -302,9 +301,15 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "cuirass_fighters"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "cuirass_fighters"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -688,10 +693,17 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "cuirass_fighters"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "cuirass_fighters"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -951,11 +963,26 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "cuirass_fighters"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "cuirass_fighters"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "cuirass_fighters"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "cuirass_fighters"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1164,12 +1191,23 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "cuirass_fighters"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "cuirass_fighters"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "cuirass_fighters"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1381,10 +1419,16 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "cuirass_fighters"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "cuirass_fighters"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1596,13 +1640,36 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "cuirass_fighters"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "cuirass_fighters"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "cuirass_fighters"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "cuirass_fighters"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "cuirass_fighters"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "cuirass_fighters"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1692,9 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "cuirass_fighters"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1717,9 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "cuirass_fighters"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1961,10 +2034,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "cuirass_fighters"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "cuirass_fighters"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "cuirass_fighters"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2145,7 +2228,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -2464,10 +2546,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "cuirass_fighters"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "cuirass_fighters"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "cuirass_fighters"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2581,7 +2673,11 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "cuirass_fighters"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2791,14 +2887,40 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "cuirass_fighters"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "cuirass_fighters"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "cuirass_fighters"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "cuirass_fighters"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "cuirass_fighters"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "cuirass_fighters"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "cuirass_fighters"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +2943,9 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "cuirass_fighters"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +2968,9 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "cuirass_fighters"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +2993,9 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "cuirass_fighters"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2890,7 +3021,11 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "cuirass_fighters"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -3063,15 +3198,66 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "cuirass_fighters"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "cuirass_fighters"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3114,7 +3300,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -3129,7 +3314,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -3142,7 +3326,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -3173,7 +3356,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_brotherhood",
@@ -3395,7 +3577,6 @@
    "sheath_sword",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -3463,7 +3644,16 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3548,7 +3738,6 @@
    "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -3572,9 +3761,25 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3725,7 +3930,6 @@
    "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -3785,5 +3989,14 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "cuirass_fighters",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ }
 }
