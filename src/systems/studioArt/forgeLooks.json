@@ -95772,12 +95772,12 @@
     "boots_leather": {
      "horsewalk": {
       "cell": [
-       70,
+       69,
        106
       ],
       "frames": 8,
       "root": [
-       35,
+       34,
        156
       ]
      },
