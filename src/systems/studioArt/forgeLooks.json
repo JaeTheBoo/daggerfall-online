@@ -10745,6 +10745,50 @@
      }
     },
     "casual_cloak_short_plated_skirted": {
+     "breathe": {
+      "cell": [
+       64,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       64,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       128
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       54
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       34
+      ]
+     },
      "play_recorder": {
       "cell": [
        55,
@@ -11204,46 +11248,57 @@
     "casual_dress_plated": {
      "attack_axe": {
       "cell": [
-       165,
-       146
+       91,
+       126
       ],
       "frames": 6,
       "root": [
-       82,
-       141
+       45,
+       121
       ]
      },
      "attack_staff": {
       "cell": [
-       159,
-       163
+       101,
+       117
       ],
       "frames": 6,
       "root": [
-       79,
-       157
+       50,
+       111
       ]
      },
      "attack_sword": {
       "cell": [
-       167,
-       142
+       85,
+       117
       ],
       "frames": 6,
       "root": [
-       83,
-       134
+       42,
+       110
       ]
      },
      "block": {
       "cell": [
-       85,
+       83,
        112
       ],
       "frames": 1,
       "root": [
        37,
        108
+      ]
+     },
+     "bow": {
+      "cell": [
+       117,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       110
       ]
      },
      "braceready": {
@@ -11259,24 +11314,57 @@
      },
      "bracewalk": {
       "cell": [
-       97,
+       94,
        115
       ],
       "frames": 4,
       "root": [
-       50,
+       49,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       67,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       67,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
        110
       ]
      },
      "chop": {
       "cell": [
-       93,
+       92,
        127
       ],
       "frames": 6,
       "root": [
        43,
        121
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
       ]
      },
      "guard": {
@@ -16895,24 +16983,35 @@
     "formal_eodoric_drape": {
      "attack_axe": {
       "cell": [
-       165,
-       146
+       91,
+       126
       ],
       "frames": 6,
       "root": [
-       82,
-       141
+       45,
+       121
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       101,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       111
       ]
      },
      "attack_sword": {
       "cell": [
-       167,
-       141
+       85,
+       117
       ],
       "frames": 6,
       "root": [
-       83,
-       134
+       42,
+       110
       ]
      },
      "beg": {
@@ -16937,6 +17036,17 @@
        108
       ]
      },
+     "bow": {
+      "cell": [
+       117,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       110
+      ]
+     },
      "braceready": {
       "cell": [
        63,
@@ -16950,12 +17060,34 @@
      },
      "bracewalk": {
       "cell": [
-       86,
+       91,
        115
       ],
       "frames": 4,
       "root": [
-       43,
+       47,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       62,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       62,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       31,
        110
       ]
      },
@@ -16972,23 +17104,34 @@
      },
      "chop": {
       "cell": [
-       87,
+       92,
        127
       ],
       "frames": 6,
       "root": [
-       40,
+       44,
        121
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
       ]
      },
      "guard": {
       "cell": [
-       74,
+       79,
        111
       ],
       "frames": 1,
       "root": [
-       34,
+       38,
        108
       ]
      },
@@ -34201,7 +34344,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "breeches": [
      "walk",
@@ -34690,7 +34834,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "casual_cloak_short_skirted": [
      "walk",
@@ -34934,7 +35079,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "casual_pants": [
      "walk",
@@ -37946,7 +38092,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "formal_eodoric_plated": [
      "walk",
@@ -57919,13 +58066,13 @@
      },
      "play_recorder": {
       "cell": [
-       62,
-       116
+       58,
+       114
       ],
       "frames": 4,
       "root": [
-       32,
-       114
+       29,
+       112
       ]
      }
     },
@@ -58643,12 +58790,12 @@
      "play_recorder": {
       "cell": [
        57,
-       116
+       114
       ],
       "frames": 4,
       "root": [
        27,
-       114
+       112
       ]
      },
      "slash": {
@@ -58664,18 +58811,18 @@
      },
      "spell": {
       "cell": [
-       167,
-       160
+       111,
+       128
       ],
       "frames": 4,
       "root": [
-       83,
-       153
+       55,
+       121
       ]
      },
      "swing2h": {
       "cell": [
-       91,
+       90,
        115
       ],
       "frames": 6,
@@ -58686,7 +58833,7 @@
      },
      "thrust": {
       "cell": [
-       94,
+       92,
        115
       ],
       "frames": 6,
@@ -58708,12 +58855,12 @@
      },
      "twinmarch": {
       "cell": [
-       98,
+       94,
        114
       ],
       "frames": 4,
       "root": [
-       50,
+       49,
        109
       ]
      },

@@ -3021,6 +3021,11 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -3043,6 +3048,11 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -3068,7 +3078,13 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -3241,14 +3257,49 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "reversible_tunic"
+  ]
+ },
  "walk": {
   "e0e9023c8350": [
    "anticlere_surcoat",
