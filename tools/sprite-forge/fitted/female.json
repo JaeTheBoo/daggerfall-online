@@ -1,8 +1,7 @@
 {
  "attack_axe": {
   "ecf3c869739f": [
-   "gauntlets_mages",
-   "greaves_dwarven"
+   "gauntlets_mages"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -163,6 +162,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -532,6 +532,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -686,15 +687,9 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "d64245418cdc": [
-   "greaves_dwarven"
   ]
  },
  "attack_sword": {
-  "ae2b48b69d75": [
-   "greaves_dwarven"
-  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -843,6 +838,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -1460,9 +1456,6 @@
   ]
  },
  "bow": {
-  "0588a6b6edd3": [
-   "greaves_dwarven"
-  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1628,6 +1621,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -2777,9 +2771,6 @@
   ]
  },
  "breathe": {
-  "98e63eed66c4": [
-   "greaves_dwarven"
-  ],
   "d101af7567c2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2949,6 +2940,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -3342,6 +3334,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -3731,6 +3724,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -3996,9 +3990,6 @@
   ]
  },
  "death": {
-  "1d90534d8ef3": [
-   "greaves_dwarven"
-  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4194,6 +4185,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -4626,9 +4618,6 @@
   ]
  },
  "fallen": {
-  "0933820f2636": [
-   "greaves_dwarven"
-  ],
   "8e46dc550768": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4824,6 +4813,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -6939,6 +6929,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -7359,6 +7350,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -7779,6 +7771,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -8230,6 +8223,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -8568,9 +8562,6 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "d8e89b242b66": [
-   "greaves_dwarven"
   ]
  },
  "hurt_bow": {
@@ -8738,6 +8729,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -8948,9 +8940,6 @@
   ]
  },
  "hurt_staff": {
-  "1e5c1e4d7d81": [
-   "greaves_dwarven"
-  ],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9089,6 +9078,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -9415,6 +9405,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -9751,8 +9742,7 @@
    "wrap_plated"
   ],
   "be8dcc603073": [
-   "gauntlets_mages",
-   "greaves_dwarven"
+   "gauntlets_mages"
   ]
  },
  "idle_bow": {
@@ -9920,6 +9910,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -10130,9 +10121,6 @@
   ]
  },
  "idle_staff": {
-  "215cb23fb714": [
-   "greaves_dwarven"
-  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10271,6 +10259,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -11075,6 +11064,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -11301,9 +11291,6 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "a70bdd0b2a1f": [
-   "greaves_dwarven"
   ]
  },
  "parry_bow": {
@@ -11471,6 +11458,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -13201,6 +13189,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -13485,6 +13474,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -13770,6 +13760,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -14055,6 +14046,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -14816,6 +14808,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -15165,9 +15158,6 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "e5230eaa19ea": [
-   "greaves_dwarven"
   ]
  },
  "sweep": {
@@ -15376,6 +15366,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -15774,6 +15765,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -17234,6 +17226,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -17570,8 +17563,7 @@
    "wrap_plated"
   ],
   "976ea0f33af4": [
-   "gauntlets_mages",
-   "greaves_dwarven"
+   "gauntlets_mages"
   ]
  },
  "walk_bow": {
@@ -17739,6 +17731,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -18087,6 +18080,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -18241,9 +18235,6 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "f0a26f07ea3c": [
-   "greaves_dwarven"
   ]
  },
  "warcry": {
@@ -18416,6 +18407,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -18642,9 +18634,6 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "223f3814277b": [
-   "greaves_dwarven"
   ]
  },
  "warcry_bow": {
@@ -18812,6 +18801,7 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
+   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
