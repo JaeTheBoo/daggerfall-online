@@ -976,9 +976,12 @@ stands aboard a boat or on a moving piece frees it of nothing.
 **A journey's pace.** The pace a pose says multiplies its ceiling, but it counts for no more than the room allows
 (`paceCapOf`, `src/net/realm/paceLaw.js`). That is the server's own knowledge: `STEP_PACE_MAX` in a world cell,
 `TOWN_PACE` in a town's room, `IMPERIAL_PACE` in the Imperial City's, and 1 in a building or a dungeon, where no
-journey runs. A held step keeps the pace its pose said, and is judged again under the cap. The lower paces the
-page keeps (off a road, in the open zone, near a foe or a stranger, under a load) are not the server's yet: it
-holds neither the roads, the zone's outline nor the foes.
+journey runs. A held step keeps the pace its pose said, and is judged again under the cap.
+
+**What the cap does not hold.** The world's host keeps every outdoor place in a world cell, a town's streets too,
+so outdoors the cap is the game's top. The lower paces the page keeps there (off a road, on a town's streets, in
+the open zone, near a foe or a stranger, under a load) are not the server's yet: it holds neither the roads, the
+towns' streets, the zone's outline nor the foes.
 
 **A body another carries.** A wagon's rider and a boat's passenger move at their carrier's pace, and their own
 pages run no journey. A step past its allowance is the carrier's to answer for when another character's body in
