@@ -48791,13 +48791,13 @@
     },
     "death": {
      "cell": [
-      211,
-      135
+      225,
+      113
      ],
      "frames": 6,
      "root": [
-      105,
-      101
+      112,
+      103
      ]
     },
     "drink": {
@@ -48813,13 +48813,13 @@
     },
     "fallen": {
      "cell": [
-      203,
-      70
+      225,
+      44
      ],
      "frames": 1,
      "root": [
-      101,
-      42
+      112,
+      34
      ]
     },
     "gesture": {
@@ -48923,24 +48923,24 @@
     },
     "horsewalk": {
      "cell": [
-      87,
-      83
+      69,
+      105
      ],
      "frames": 8,
      "root": [
-      43,
-      149
+      34,
+      156
      ]
     },
     "hurt": {
      "cell": [
-      75,
-      72
+      127,
+      104
      ],
      "frames": 1,
      "root": [
-      37,
-      84
+      63,
+      100
      ]
     },
     "hurt_bow": {
@@ -48967,13 +48967,13 @@
     },
     "idle": {
      "cell": [
-      93,
-      82
+      63,
+      111
      ],
      "frames": 1,
      "root": [
-      46,
-      104
+      31,
+      108
      ]
     },
     "idle_bow": {
@@ -49308,13 +49308,13 @@
     },
     "walk": {
      "cell": [
-      95,
-      95
+      77,
+      115
      ],
      "frames": 4,
      "root": [
-      47,
-      105
+      38,
+      111
      ]
     },
     "walk_bow": {
@@ -91600,11 +91600,7 @@
     ],
     "sheath_sword": [
      "walk",
-     "hurt",
-     "idle",
-     "death",
-     "fallen",
-     "horsewalk"
+     "idle"
     ],
     "sheath_sword_l": [
      "walk",
@@ -91727,8 +91723,6 @@
      "block"
     ],
     "shield_kite_iron": [
-     "death",
-     "fallen",
      "guard",
      "march",
      "slash",
@@ -92618,22 +92612,6 @@
      "twinguard",
      "twinmarch",
      "twinslash"
-    ],
-    "slung_shield_kite_iron": [
-     "walk",
-     "hurt",
-     "idle",
-     "death",
-     "fallen",
-     "horsewalk"
-    ],
-    "slung_shield_tower_steel": [
-     "walk",
-     "hurt",
-     "idle",
-     "death",
-     "fallen",
-     "horsewalk"
     ],
     "spark": [
      "spell"
@@ -94967,8 +94945,6 @@
   "short_tunic",
   "short_tunic_drape",
   "short_tunic_plated",
-  "slung_shield_kite_iron",
-  "slung_shield_tower_steel",
   "staff_adamantium",
   "staff_daedric",
   "staff_dwarven",
@@ -114410,8 +114386,6 @@
   "shield_tower_plain",
   "shield_tower_silver",
   "shield_tower_steel",
-  "slung_shield_kite_iron",
-  "slung_shield_tower_steel",
   "staff_adamantium",
   "staff_daedric",
   "staff_dwarven",
@@ -114750,8 +114724,6 @@
   "short_tunic": 0.006,
   "short_tunic_drape": 0.045,
   "short_tunic_plated": 0.045,
-  "slung_shield_kite_iron": 0.066,
-  "slung_shield_tower_steel": 0.066,
   "strapless_dress": 0.0045,
   "strapless_dress_drape": 0.045,
   "strapless_dress_plated": 0.045,
@@ -115757,8 +115729,6 @@
   "sheath_sword": 0.2,
   "sheath_sword_l": 0.2,
   "sheath_thunderlock": 0.2,
-  "sheath_thunderlock_gilded": 0.2,
-  "slung_shield_kite_iron": 0.2,
-  "slung_shield_tower_steel": 0.2
+  "sheath_thunderlock_gilded": 0.2
  }
 }
