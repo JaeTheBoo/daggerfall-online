@@ -3072,6 +3072,14 @@
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "29ec813c08fc": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "loincloth_long",
+   "priestess_robes_drape"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3115,7 +3123,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -3164,7 +3171,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -3204,13 +3210,11 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -3280,7 +3284,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -3330,7 +3333,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -3463,7 +3465,16 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "loincloth_long",
+   "priestess_robes_drape"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3572,9 +3583,25 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "loincloth_long",
+   "priestess_robes_drape"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "loincloth_long",
+   "priestess_robes_drape"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3785,5 +3812,14 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "loincloth_long",
+   "priestess_robes_drape"
+  ]
+ }
 }
