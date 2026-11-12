@@ -352,7 +352,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   // puppet goes to its owner as a hit. The world host installs the net (setNet) with the two frames' converters.
   let _nextSeq = 1, _nextUid = 1;
   let _net = null;              // { room, onPeerHit, toWire, toScene, now, staleMs }
-  // GS-LED (scenes/gsLedHost.js): the door of the foes the game server holds, and the feet its frames land by
+  // The door of the foes the game server holds, and the feet its frames land by
   let _led = null, _ledFeet = null;
   let _onSites = null;          // WOD7: (from, sites) - the World of Daggerfall markers a peer sprang, off their foes frame
   let _sprungOf = null;         // WOD7: () => the markers MY host sprang, [[site, ageMs]] newest first, for my full frames
@@ -664,7 +664,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // activation moment, where Unity runs the deferred Start.
       if (questBehaviour) bindQuestFoeHost(f, questBehaviour, questPoolOps);
       if (revenant && band && !puppet && !allied && entity.revenant) Promise.resolve().then(() => standBand(f, bandMembers(revenant, effectiveLevel(playerEntity))));   // RVN6: its band about it - once its own slot is let go (the finally below)
-      if (!f.puppet) _led?.stand(f);   // GS-LED: a plain foe of my own is the server's to hold
+      if (!f.puppet) _led?.stand(f);   // a plain foe of my own is the server's to hold
       return f;
     } catch (err) {
       console.error(`[encounter] mobileType ${mobileType} failed to spawn:`, err?.message ?? err);
@@ -985,7 +985,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         else if (striker.companion != null) _net?.onPeerHit?.({ ...hit, al: 1, ...(striker.seq != null ? { ac: striker.seq } : {}) });
         return;
       }
-      // GS-LED: a puppet of a foe the game server holds - my blow goes to the server, which holds its health, not to
+      // A puppet of a foe the game server holds - my blow goes to the server, which holds its health, not to
       // its owner's page
       if (fromPlayer && !peer && _led?.held(f)) { _led.told(f, kind, damage); return; }
       // AUDIT WORLD6b B1: THE DIVERT HAS THE DUNGEON DOOR'S PROVENANCE GATE - only this PLAYER's own blow goes to the
@@ -1015,7 +1015,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       }
       return;
     }
-    // GS-LED: damage this page resolved on a foe the game server holds (a shaft, a spell, a fall, a maul) is told to
+    // Damage this page resolved on a foe the game server holds (a shaft, a spell, a fall, a maul) is told to
     // the server, so the health it holds follows; a blow the server rolled comes back as `served` and tells nobody
     if (!served && damage > 0) _led?.told(f, kind, damage);
     if (fromPlayer && f.ai) {
@@ -1269,7 +1269,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   /** The foe's melee frame AT THE PLAYER - the player arm of MeleeDamage (EnemyAttack.cs:150-175): the reach and the
    *  yaw cone, Dodging tallied, the roll, the riders, the hurt and the flash, the whiff and the voice. One home for
    *  my own foe's blow and, since WORLD6b-ii, a puppet's whose owner's foe is striking me. */
-  /** GS-LED: a foe the game server holds - its blow at me is the server's to roll (scenes/gsLedHost.js `swing`), and
+  /** A foe the game server holds - its blow at me is the server's to roll (scenes/gsLedHost.js `swing`), and
    *  the `harm` that comes back lands as `served`: the blow's rules below are then the server's word, not this page's. */
   function resolveFoeMeleeVsPlayer(f, playerFeet, served = null) {
     if (!served && _led?.swing(f)) return;
@@ -1966,7 +1966,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (grunt && grunt.clip >= 0) audio?.playOneShot?.(grunt.clip, 1, 1 + grunt.pitchLift);   // AUDIT 58: FPSWeapon.cs:316-319's lift
       { const v = lycanthropeAttackVoice(playerEntity, rolls); if (v != null) audio?.playOneShot?.(v, 1); }   // V4: OnWeaponHitEntity's transformed voice (10% attack / 20% bark)
     }
-    // GS-LED: a foe the game server holds is reached and unrolled, and its verdict plays its hit or its miss
+    // A foe the game server holds is reached and unrolled, and its verdict plays its hit or its miss
     const _held = _led ? { served: (f) => _led.held(f) } : undefined;
     const _thorns = (n) => { onPlayerHurt?.(n, null); flashPlayerDamage(n); };
     for (const { foe, damage, served } of playerWeapon.resolveHit(live, playerEntity, canSee, rolls,
@@ -2504,7 +2504,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
    *  off the one counter. STRIKE-SHARED: and `spellOnFoe(f, spell, level, sinks, from)` - a peer's strike spell on my
    *  foe, through the host's cast engine (its trap marked as `from`'s). */
   function setNet(net) { _net = net ?? null; }
-  /** GS-LED: the door of the foes the game server holds (scenes/gsLedHost.js), or none. */
+  /** The door of the foes the game server holds (scenes/gsLedHost.js), or none. */
   function setLed(door) { _led = door ?? null; }
   /** The server's damage on my own held foe, through the one door, told to nobody. */
   function ledLand(f, d) { damageFoe(f, d, _ledFeet, null, { served: true }); }
