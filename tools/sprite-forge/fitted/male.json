@@ -4078,30 +4078,69 @@
  },
  "climb": {
   "062f152f4ddc": [
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "under_ebony",
+   "under_mithril"
   ]
  },
  "crouch": {},
  "crouch_idle": {
   "b7c211ab252a": [
+   "axe_daedric",
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "staff_ebony",
+   "under_ebony",
+   "under_mithril",
+   "warhammer_mithril"
   ]
  },
  "crouch_walk": {
   "5a55a2945f20": [
+   "axe_daedric",
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "staff_ebony",
+   "under_ebony",
+   "under_mithril",
+   "warhammer_mithril"
   ]
  },
  "dance": {
@@ -6990,11 +7029,22 @@
  },
  "hang": {
   "e9e9b4cd5faa": [
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "under_ebony",
+   "under_mithril"
   ]
  },
  "hold": {
@@ -10791,11 +10841,25 @@
  },
  "jump": {
   "eb958f774ad1": [
+   "axe_daedric",
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "staff_ebony",
+   "under_ebony",
+   "under_mithril",
+   "warhammer_mithril"
   ]
  },
  "kneel": {
@@ -10870,11 +10934,22 @@
  "lie": {},
  "mantle": {
   "087e42b7556c": [
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "under_ebony",
+   "under_mithril"
   ]
  },
  "march": {
@@ -14714,11 +14789,22 @@
  "serve": {},
  "shimmy": {
   "fe96252c9358": [
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "under_ebony",
+   "under_mithril"
   ]
  },
  "sit": {},
@@ -17633,11 +17719,22 @@
  },
  "vault": {
   "57237f5e90d4": [
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "under_ebony",
+   "under_mithril"
   ]
  },
  "walk": {
@@ -17649,7 +17746,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -17678,7 +17774,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -17705,7 +17800,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -17898,14 +17992,12 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -17918,7 +18010,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -17927,7 +18018,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -17960,7 +18050,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -17999,7 +18088,6 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
@@ -18073,7 +18161,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -18124,14 +18211,12 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18145,7 +18230,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -18153,11 +18237,24 @@
    "wrap_plated"
   ],
   "d773c7222f5d": [
+   "axe_daedric",
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "scabbard_dagger_daedric_l",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_steel_tower",
+   "slung_shield_kite_silver",
+   "under_ebony",
+   "under_mithril",
+   "warhammer_mithril"
   ]
  },
  "walk_bow": {
@@ -18193,7 +18290,6 @@
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
-   "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
@@ -18207,7 +18303,6 @@
    "bow_short_orcish",
    "bow_short_silver",
    "bow_short_steel",
-   "bracers",
    "brassiere",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -18240,7 +18335,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18403,14 +18497,12 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -18423,7 +18515,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -18482,7 +18573,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -18522,14 +18612,12 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18541,11 +18629,20 @@
    "wrap_plated"
   ],
   "ff0ce5f749a3": [
+   "bow_long_mithril",
+   "bracers",
    "breeches",
+   "cuirass_chain",
    "formal_brassiere",
    "formal_cloak_plated",
    "hair_tied_plated_cloaked",
-   "priest_robes_plated"
+   "pauldrons_knights",
+   "pauldrons_thieves",
+   "priest_robes_plated",
+   "quiver",
+   "slung_shield_kite_silver",
+   "under_ebony",
+   "under_mithril"
   ]
  },
  "walk_staff": {
