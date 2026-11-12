@@ -1,0 +1,78 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "gauntlets_adamantium"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_staff",
+    "idle",
+    "idle_staff",
+    "parry",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_staff",
+    "warcry"
+   ],
+   "cost": 240.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "greaves_orcish"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_staff",
+    "idle",
+    "idle_staff",
+    "parry",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_staff",
+    "warcry"
+   ],
+   "cost": 240.75
+  }
+ ]
+}

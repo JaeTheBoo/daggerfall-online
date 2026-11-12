@@ -1,0 +1,44 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "boots_leather",
+    "cuirass_leather",
+    "face_leather",
+    "under_leather"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_staff",
+    "idle",
+    "idle_staff",
+    "parry",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_staff",
+    "warcry"
+   ],
+   "cost": 963.0
+  }
+ ]
+}
