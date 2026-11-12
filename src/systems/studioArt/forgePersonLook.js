@@ -95,10 +95,9 @@ function playedAs(/** @type {any} */ look, /** @type {any} */ rec, /** @type {nu
  * A person's dressed look on class archive `base`: forgeDressed.js dressedLook of `slots` (the hand in use the right,
  * `leadSlots`), grown with the person's own moves. `paired`: two weapons held as a pair. `mounted`: the look in the
  * saddle alone, the weapon worn, the horse in coat `coat` (systems/horse/horseCoats.js, its code). On foot, the body's
- * moves it plays whole by the studio's `listed` strips (forgeBodyMoves.js). Null with no class look.
- * @param {number} base @param {any} slots
- * @param {{ race?: string | null, face?: number | null, paired?: boolean, mounted?: boolean, coat?: number, looks?: any,
- *   listed?: Set<string> | null }} [o]
+ * moves drawn whole in the studio's `listed` strips (forgeBodyMoves.js). Null with no class look. @param {number} base
+ * @param {any} slots @param {{ race?: string | null, face?: number | null, paired?: boolean, mounted?: boolean,
+ *   coat?: number, looks?: any, listed?: Set<string> | null }} [o]
  */
 export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, looks = LOOKS, listed = null } = {}) {
   const look = dressedLook(base, slots, { race, face, looks });
