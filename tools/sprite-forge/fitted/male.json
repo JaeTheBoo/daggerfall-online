@@ -94,7 +94,6 @@
    "face_adamantium",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -169,7 +168,6 @@
    "greaves_thieves",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -273,7 +271,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -298,11 +295,14 @@
   "c7d3834230ce": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -311,10 +311,13 @@
   "13b184045a97": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ],
   "80bfad7f447c": [
@@ -349,7 +352,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -507,7 +509,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -693,13 +694,16 @@
   "fbd776ce262a": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -712,14 +716,17 @@
   "7947dca87ddc": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "shield_round_iron",
    "shield_tower_ebony",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -822,7 +829,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -979,10 +985,13 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -990,11 +999,14 @@
   "b1c27a2d9295": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1002,11 +1014,14 @@
   "fb59adf6d609": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1014,11 +1029,14 @@
   "c7d0c0d445d3": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1083,7 +1101,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -1229,13 +1246,16 @@
   "b3e62325d2dc": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -1245,10 +1265,13 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1266,13 +1289,16 @@
   "58ff42c82443": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -1344,7 +1370,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -1492,8 +1517,10 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -1502,6 +1529,7 @@
    "shield_round_iron",
    "shield_tower_ebony",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -1516,8 +1544,10 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -1526,6 +1556,7 @@
    "shield_round_iron",
    "shield_tower_ebony",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ],
@@ -1589,7 +1620,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -1743,14 +1773,17 @@
   "0b254215e0f8": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "shield_round_iron",
    "shield_tower_ebony",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1758,10 +1791,13 @@
   "515a39e48d95": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1769,10 +1805,13 @@
   "6c15aa280ea9": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1780,10 +1819,13 @@
   "220a6c226574": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1791,10 +1833,13 @@
   "52383aa33faf": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -1807,9 +1852,12 @@
   "634ab4339d1b": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
-   "priest_robes"
+   "helm_brotherhood",
+   "priest_robes",
+   "under_knights"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1836,9 +1884,12 @@
   "069e2e2be066": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
-   "priest_robes"
+   "helm_brotherhood",
+   "priest_robes",
+   "under_knights"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1865,9 +1916,12 @@
   "09c2fffc0d1f": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
-   "priest_robes"
+   "helm_brotherhood",
+   "priest_robes",
+   "under_knights"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1984,7 +2038,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -2178,14 +2231,17 @@
   "4236235a86b7": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_iron",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -2195,10 +2251,13 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -2206,10 +2265,13 @@
   "0f46bda90810": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ],
   "882ee8ff2c1a": [
@@ -2244,7 +2306,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -2424,7 +2485,6 @@
    "face_adamantium",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -2499,7 +2559,6 @@
    "greaves_thieves",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -2677,7 +2736,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2702,14 +2760,17 @@
   "e81f46247c88": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_iron",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -2719,10 +2780,13 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -2730,10 +2794,13 @@
   "06312ab90066": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ],
   "87710088aea4": [
@@ -2768,7 +2835,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -2863,14 +2929,17 @@
   "304b3cc1907f": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "shield_round_iron",
    "shield_tower_ebony",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -2935,7 +3004,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -3082,13 +3150,16 @@
   "ced8e4b3d297": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -3098,10 +3169,13 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3109,11 +3183,14 @@
   "3ffe8a7e428d": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3121,11 +3198,14 @@
   "a15e4f0a9d69": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3133,11 +3213,14 @@
   "5ae8225e6a41": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3145,11 +3228,14 @@
   "4b26ea8f6309": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3157,10 +3243,13 @@
   "2ff3d22635b2": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ],
   "cb49c9e34ccb": [
@@ -3188,10 +3277,13 @@
   "94256228bb88": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ],
   "e431adfedf94": [
@@ -3219,10 +3311,13 @@
   "40ec395fa8d6": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ],
   "9990fd5dc68e": [
@@ -3250,10 +3345,13 @@
   "7f628b59edc2": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ],
   "bf78f0e2da8a": [
@@ -3289,14 +3387,17 @@
   "4486ad844a02": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "shield_round_iron",
    "shield_tower_ebony",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3360,7 +3461,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -3477,14 +3577,17 @@
   "b4ae8d3437d1": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_iron",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -3498,13 +3601,16 @@
   "bbb38ff4e5d2": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -3513,13 +3619,16 @@
   "06dbe8639c4b": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ]
@@ -3528,13 +3637,16 @@
   "fb9f60730852": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3542,13 +3654,16 @@
   "cc2846b302b9": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3556,13 +3671,16 @@
   "a3475be45f7d": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -3570,14 +3688,17 @@
   "29ec813c08fc": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_iron",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ],
@@ -3685,7 +3806,6 @@
    "face_adamantium",
    "face_brotherhood",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -3760,7 +3880,6 @@
    "greaves_thieves",
    "helm",
    "helm_adamantium",
-   "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
@@ -3938,7 +4057,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3966,10 +4084,13 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -4006,7 +4127,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -4083,10 +4203,13 @@
   "63302d6fd213": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  },
@@ -4094,13 +4217,16 @@
   "39c1917ff8dc": [
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_steel_l",
    "sword_dwarven",
+   "under_knights",
    "warhammer_ebony",
    "wrap_drape"
   ],
@@ -4164,7 +4290,6 @@
    "face",
    "face_adamantium",
    "face_chain",
-   "face_daedric",
    "face_dwarven",
    "face_ebony",
    "face_elven",
@@ -4314,10 +4439,13 @@
    "bow_long_adamantium",
    "cuirass_adamantium",
    "day_gown",
+   "face_daedric",
    "gauntlets_silver",
    "greaves_leather",
+   "helm_brotherhood",
    "loincloth_long_drape",
    "priest_robes",
+   "under_knights",
    "wrap_drape"
   ]
  }
