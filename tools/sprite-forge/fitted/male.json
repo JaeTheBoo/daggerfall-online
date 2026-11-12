@@ -3072,6 +3072,14 @@
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "29ec813c08fc": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "formal_cloak_plated_skirted",
+   "mage_robes_drape",
+   "reversible_tunic",
+   "shirt_short_v"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3120,13 +3128,11 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -3211,7 +3217,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -3333,7 +3338,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -3400,7 +3404,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -3463,7 +3466,16 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "formal_cloak_plated_skirted",
+   "mage_robes_drape",
+   "reversible_tunic",
+   "shirt_short_v"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3553,7 +3565,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_tunic",
    "short_tunic_drape",
@@ -3572,9 +3583,25 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "formal_cloak_plated_skirted",
+   "mage_robes_drape",
+   "reversible_tunic",
+   "shirt_short_v"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "formal_cloak_plated_skirted",
+   "mage_robes_drape",
+   "reversible_tunic",
+   "shirt_short_v"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3730,7 +3757,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_tunic",
    "short_tunic_drape",
@@ -3785,5 +3811,14 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "casual_cloak_short_plated",
+   "casual_dress_plated",
+   "formal_cloak_plated_skirted",
+   "mage_robes_drape",
+   "reversible_tunic",
+   "shirt_short_v"
+  ]
+ }
 }

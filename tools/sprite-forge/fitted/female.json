@@ -3253,9 +3253,32 @@
  "swing2h": {},
  "thrust": {},
  "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "twinmarch": {
+  "44a40a4d1720": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3314,7 +3337,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -3389,7 +3411,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -3505,7 +3526,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -3646,8 +3666,23 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3760,6 +3795,13 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3972,5 +4014,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "champion_straps",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "plain_robes_hooded_drape"
+  ]
+ }
 }
