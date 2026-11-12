@@ -51,6 +51,7 @@ import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELL
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, soldPiece } from './homeStock.js';
 import { askPace } from './homePace.js';
+import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { stockFrameOk } from '../../src/net/realm/stockBook.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
@@ -507,8 +508,10 @@ export class Character {
     this.pieces = { text: null, held: null };
     /** @type {Map<string, any>} the pieces accepted since the last save, as they arrived: a change of power is read against them */
     this.arrived = new Map();
-    /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
+    /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
     this.pace = { text: null, firm: null, mps: null, at: -Infinity, busy: false, wanted: -Infinity, firmAt: -Infinity };
+    /** @type {{ n: number, worn: [string, number][], fx: any[] } | null} the slice of its sheet the page told last (sheetSlice.js), with the count of the save it was told after: laid again over a save taken before it */
+    this.sliceSaid = null;
     /** @type {{ text: string | null, total: number }} the gold of the save held, coin and paper, read once a save */
     this.goldAt = { text: null, total: 0 };
     /** @type {{ n: number | null, m: string | null } | null} */
@@ -1258,6 +1261,7 @@ export class Character {
     if (m.t === 'do') return this._do(ws, m, raw);
     if (m.t === 'gain') return this._gain(ws, m);
     if (m.t === 'pack') return this._pack(ws, m);
+    if (m.t === 'sheet') return this._slice(ws, m);
     if (m.t === 'roll') return this._roll(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
@@ -1873,6 +1877,9 @@ export class Character {
     h.save = save === paged && !caught.moved ? text : JSON.stringify(save);
     this.fields = { text: h.save, fields: merged.fields };
     this._sheetSet(h.save, save);
+    // a slice the page told after it took this save is newer than the save's own worn pieces and effects
+    if (this.sliceSaid && m.n <= this.sliceSaid.n) this._sliceLaid(h, this.sliceSaid);
+    else this.sliceSaid = null;
     this._keptSaid(h, merged.kept);
     // the tile's level, class and race are the kept save's, so the vault's row never takes the page's word for them
     if (m.summary && typeof m.summary === 'object') h.summary = summaryOwned(m.summary, save);
@@ -2252,38 +2259,87 @@ export class Character {
   }
   /**
    * The judge asked for the pace of the save held and the sky held, where the pace kept was read off others: one ask
-   * at a time, and PACE_ASK_MS apart. An answer for a character let go meanwhile is dropped. @param {any} h
+   * at a time, and PACE_ASK_MS apart unless `now` says at once (the page just told its sheet moved). An ask wanted
+   * at once while another runs goes as that one ends. An answer for a character let go meanwhile is dropped.
+   * @param {any} h @param {boolean} [now]
    */
-  _paceAsk(h) {
+  _paceAsk(h, now = false) {
     const p = this.pace;
-    const now = Date.now();
+    const at = Date.now();
     const firm = h.firm ?? null;
-    if (p.busy || (p.text === h.save && p.firm === firm) || now - p.at < PACE_ASK_MS || typeof h.save !== 'string') return;
+    if (typeof h.save !== 'string' || (p.text === h.save && p.firm === firm)) return;
+    if (p.busy) return void (p.again ||= now);
+    if (!now && at - p.at < PACE_ASK_MS) return;
     const text = h.save;
-    Object.assign(p, { busy: true, at: now });
+    Object.assign(p, { busy: true, at, again: false });
     void askPace(this.env, h.id, text, firm).then(
       (mps) => {
         p.busy = false;
-        if (mps && this.held === h) Object.assign(p, { mps, text, firm });
+        if (this.held !== h) return;
+        if (mps) Object.assign(p, { mps, text, firm });
+        if (p.again) this._paceAsk(h, true);
       },
       () => (p.busy = false),
     );
   }
   /**
-   * The character's sky read again from the vault, without its save, where the copy held is older than FIRM_AGAIN_MS:
-   * a star taken or given back since reaches the pace within that. Never while the record is lent. @param {any} h
+   * The character's sky read again from the vault, without its save, where the copy held is older than FIRM_AGAIN_MS
+   * or `now` says at once: a star taken or given back since reaches the pace. Never while the record is lent.
+   * @param {any} h @param {boolean} [now]
    */
-  _firmAsk(h) {
+  _firmAsk(h, now = false) {
     const p = this.pace;
-    const now = Date.now();
-    if (h.lent || now - p.firmAt < FIRM_AGAIN_MS) return;
-    p.firmAt = now;
+    const at = Date.now();
+    if (h.lent || (!now && at - p.firmAt < FIRM_AGAIN_MS)) return;
+    p.firmAt = at;
     void vaultAsk(this.env, VAULT_PEEK_PATH, { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, firm: true }).then(
       (r) => {
-        if (this.held === h && r && !r.error) h.firm = firmOk(r.firm) ? r.firm : null;
+        if (this.held !== h || !r || r.error) return;
+        const firm = firmOk(r.firm) ? r.firm : null;
+        if (firm === (h.firm ?? null)) return;
+        h.firm = firm;
+        this._paceAsk(h, now);
       },
       () => null,
     );
+  }
+
+  /**
+   * The slice of its sheet a page tells as its pace moves (sheetSlice.js): the pieces worn and the effects on the
+   * character. Both are the page's own fields, which its next save brings anyway: laid on the save held at once, the
+   * pace is read off a sheet that is current, so a buff just cast is in it. The slice is kept, and laid again over a
+   * save taken before it (_checkpoint). The sky is read again and the judge asked at once. Answers `sheeted`.
+   * @param {any} ws @param {any} m
+   */
+  _slice(ws, m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      const q = Number.isSafeInteger(m.q) ? m.q : null;
+      const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'sheeted', q, ok: false, why });
+      if (!h?.owned || !saidHello(ws)) return no('hello');
+      if (movesModeNow(this.env) !== 'log') return no('off');
+      if (!sheetFrameOk(m)) return no('shape');
+      if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
+      if (!this.gains.take()) return no('busy');
+      this.sliceSaid = { n: m.n, worn: m.worn, fx: m.fx };
+      this._sliceLaid(h, this.sliceSaid);
+      this.pace.wanted = Date.now();
+      this._firmAsk(h, true);
+      this._paceAsk(h, true);
+      await this._keepLight();
+      this._tellOne(ws, { t: 'sheeted', q, ok: true });
+    });
+  }
+  /** A slice laid on the save held; answers whether the save moved. @param {any} h @param {{ worn: [string, number][], fx: any[] }} slice */
+  _sliceLaid(h, slice) {
+    const save = parsed(h.save);
+    if (!save || typeof save !== 'object' || Array.isArray(save) || !sheetApplied(save, slice)) return false;
+    h.save = JSON.stringify(save);
+    this._sheetSet(h.save, save);
+    h.dirty = true;
+    h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+    return true;
   }
 
   /**

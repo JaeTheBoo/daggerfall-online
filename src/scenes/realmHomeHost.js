@@ -22,6 +22,7 @@ import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
 import { setGainHome, goldPlaced, gainLeft } from '../systems/gainGate.js';
 import { setPackHome, packTold, packLeft } from '../systems/packWatch.js';
+import { setSheetHome, sheetLeft } from '../systems/sheetWatch.js';
 import { setStockHome, stockLeft } from '../systems/stockLists.js';
 import { placePieces } from '../net/realm/pieceBook.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
@@ -130,6 +131,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     setActHome(null);
     setGainHome(null);
     setPackHome(null);
+    setSheetHome(null);
     setStockHome(null);
     setPracticeHome(false);
     openCurseBookDoor(null);
@@ -161,11 +163,13 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setActHome(s, entity);
   setGainHome(s, entity);
   setPackHome(s, entity);
+  // the pieces worn and the effects on the character, told as the character's pace moves (sheetWatch.js)
+  setSheetHome(s, entity);
   // a home that holds no rules stocks nothing: the page rolls its shelves as it always did (stockLists.js)
   setStockHome(boot.claims === 'on' || boot.claims === 'log' ? s : null, entity);
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
-  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); stockLeft(s); });
+  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); sheetLeft(s); stockLeft(s); });
   setPracticeHome(true);
   // a quest's lesson the last session could not take is asked of this one
   askLessons(entity, true);

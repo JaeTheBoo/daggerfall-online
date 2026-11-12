@@ -946,7 +946,21 @@ star's Speed and Running count.
 **How a pace stays fresh.** A room asks the home each `STEP_PACE_MS` while the body moves. The home answers what it
 holds and never waits. It asks the judge again when its save or its sky is not the one the pace was read off, at
 most each `PACE_ASK_MS`, and at each checkpoint while a room is judging. It reads the sky again from the vault at
-most once a minute. So a change the page has not yet saved is not in the pace, and a step run on it is counted.
+most once a minute.
+
+**The sheet's slice.** A buff cast or a piece put on must reach the home before the page's next save. The page
+works out its own pace about once a second with the judge's formula (`src/systems/sheetPace.js`,
+`src/systems/sheetWatch.js`). When it moved, the page tells the home a `sheet` frame: the pieces worn by their ids
+and the effects on the character (`src/net/realm/sheetSlice.js`). Both are the page's own fields, which its save
+brings anyway. The home lays the slice on the save it holds, reads the sky again and asks the judge at once. A save
+the page took before the slice is older than it, so the home lays the slice over that save too.
+
+**The hold.** A step past its allowance is not counted at once. The room holds it for `STEP_GRACE_MS`, asks the
+home for the pace again (at most each `STEP_REASK_MS`) and judges the step again under the ceilings in force when
+the hold ends (`stepOver`). So a step run on a buff that reached the pace in that time is not counted.
+
+**The allowance.** It holds two seconds' run and `STEP_SLACK_M`, or the whole of a longer gap. The slack is the
+allowance's, once: it is no part of each step.
 
 **What the page says.** Each time the game itself puts the body somewhere (`PlayerMotor.spawn`: a teleport, a door,
 a load, a respawn), the motor tells the page's session, which counts it. Every pose the session sends carries that
@@ -959,8 +973,8 @@ says. A server's motor has no session and says nothing.
 whose `jp` moved is `told`: a jump the page declared. A pose aboard a boat or on a moving piece is `carried`, and not
 judged. A gap past `STEP_GAP_MS` starts afresh.
 
-**What is done with them.** Nothing is refused or pulled back. The room counts `fast`, `jump` and `told` and tells the
-character's home at most once each `STEP_TELL_MS`. The home keeps them as the flags `log-step-fast`, `log-step-jump`
+**What is done with them.** Nothing is refused or pulled back. The room counts `told`, and `fast` and `jump` once
+their hold has ended, and tells the character's home at most once each `STEP_TELL_MS`. The home keeps them as the flags `log-step-fast`, `log-step-jump`
 and `log-step-told`.
 
 **The setting.** The relay setting `moves` (`MOVES` beneath it) is `log` or unset. Unset, no pose is judged. On the

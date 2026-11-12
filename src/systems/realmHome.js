@@ -919,6 +919,19 @@ export function createHomeSession({
       return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     /**
+     * The sheet's slice told to the home (net/realm/sheetSlice.js): the pieces worn and the effects on the character,
+     * with the count of the last save taken, so the home lays it over a save older than it. Answers `{ ok }`, or
+     * `{ ok: false, why }`. @param {{ worn: [string, number][], fx: any[] }} slice
+     */
+    async sheet(slice) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'sheet', q, n: ckN, worn: slice.worn, fx: slice.fx });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'sheeted' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return f.ok === true ? { ok: true } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
      * Gains asked of the home (claimBook.js), each claim with its id. Answers `{ ok: true, rs }`, the home's answer a
      * claim, or `{ ok: false, why }`: `offline` when the frame never went, `timeout` when no answer came. The coin
      * comes as a numbered change, and a claim asked again by its id is paid once. `sp` is gold the page paid out.
