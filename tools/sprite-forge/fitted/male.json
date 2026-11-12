@@ -113,7 +113,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -302,6 +301,10 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "flail_daedric",
+   "sheath_dagger_silver_l"
   ]
  },
  "attack_staff": {
@@ -626,7 +629,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -659,7 +661,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -688,10 +689,22 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "scabbard_dagger_ebony",
+   "shield_buckler_steel",
+   "shield_kite_orcish",
+   "sword_ebony"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -716,7 +729,6 @@
    "boots_steel",
    "bow",
    "bow_long_adamantium",
-   "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
@@ -951,11 +963,26 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "bow_long_daedric"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "sheath_dagger_silver_l"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "sheath_dagger_silver_l"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "sheath_dagger_silver_l"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1030,7 +1057,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -1131,7 +1157,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -1164,12 +1189,31 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "bow_long_daedric"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1246,7 +1290,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -1348,7 +1391,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -1381,10 +1423,32 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "bow_long_daedric",
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_bow_long_elven",
+   "sheath_dagger_silver_l",
+   "shield_buckler_steel",
+   "shield_kite_orcish",
+   "sword_ebony",
+   "thunderlock_gilded"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "bow_long_daedric",
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_bow_long_elven",
+   "sheath_dagger_silver_l",
+   "shield_buckler_steel",
+   "shield_kite_orcish",
+   "sword_ebony",
+   "thunderlock_gilded"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1458,7 +1522,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -1560,7 +1623,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -1596,11 +1658,34 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "scabbard_dagger_ebony",
+   "shield_buckler_steel",
+   "shield_kite_orcish",
+   "sword_ebony"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "thunderlock_gilded"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "thunderlock_gilded"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "thunderlock_gilded"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "thunderlock_gilded"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "8d74a17d83a6": [
@@ -1776,7 +1861,6 @@
    "face_steel",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -1922,7 +2006,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -1961,9 +2044,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_bow_long_elven",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "bow_long_daedric"
+  ]
+ },
  "hurt_staff": {
   "882ee8ff2c1a": [
    "belt",
@@ -2198,7 +2293,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -2344,7 +2438,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -2358,7 +2451,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -2420,7 +2512,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -2464,9 +2555,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_bow_long_elven",
+   "sheath_dagger_silver_l",
+   "sword_ebony"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "bow_long_daedric"
+  ]
+ },
  "idle_staff": {
   "87710088aea4": [
    "belt",
@@ -2581,7 +2683,14 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "scabbard_dagger_ebony",
+   "shield_buckler_steel",
+   "shield_kite_orcish",
+   "sword_ebony"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2656,7 +2765,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -2758,7 +2866,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -2791,13 +2898,40 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "bow_long_daedric"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "sheath_dagger_silver_l"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "sheath_dagger_silver_l"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "sheath_dagger_silver_l"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "sheath_dagger_silver_l"
+  ]
+ },
  "play_flute": {
   "cb49c9e34ccb": [
    "arm_plate",
@@ -2890,7 +3024,14 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "scabbard_dagger_ebony",
+   "shield_buckler_steel",
+   "shield_kite_orcish",
+   "sword_ebony"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -2959,7 +3100,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -3043,7 +3183,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -3063,15 +3202,64 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_bow_long_elven",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_bow_long_elven",
+   "sheath_dagger_silver_l",
+   "sword_ebony"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3195,7 +3383,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -3341,7 +3528,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
@@ -3355,7 +3541,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -3417,7 +3602,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -3463,7 +3647,11 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "bow_long_daedric"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3575,6 +3763,13 @@
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "flail_daedric",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_silver_l",
+   "sword_ebony",
+   "thunderlock_gilded"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3648,7 +3843,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -3750,7 +3944,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_mithril",
@@ -3785,5 +3978,9 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "bow_long_daedric"
+  ]
+ }
 }

@@ -62,7 +62,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -115,7 +114,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -208,7 +206,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -301,9 +298,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "staff_daedric"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -400,7 +407,6 @@
    "shoes",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -592,7 +598,6 @@
    "mace_silver",
    "mace_steel",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -688,10 +693,20 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "cuirass_brotherhood",
+   "pauldrons"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "c65eb128e9c3": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "shield_kite_dwarven"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -722,7 +737,6 @@
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
-   "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
@@ -876,7 +890,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -950,11 +963,31 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "pauldrons"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -1031,7 +1064,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -1095,7 +1127,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1119,7 +1150,6 @@
    "shoes",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -1166,12 +1196,31 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "staff_daedric"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "9bffab3d669e": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "staff_daedric"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1285,7 +1334,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -1373,7 +1421,6 @@
    "mace_silver",
    "mace_steel",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1419,7 +1466,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -1478,6 +1524,16 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven",
+   "shield_kite_dwarven",
+   "staff_daedric"
   ]
  },
  "drink": {},
@@ -1592,7 +1648,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -1680,7 +1735,6 @@
    "mace_silver",
    "mace_steel",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1726,7 +1780,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -1785,14 +1838,50 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven",
+   "shield_kite_dwarven",
+   "staff_daedric"
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "3392db89e4ae": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "shield_kite_dwarven"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "68bb97202623": [
@@ -1809,12 +1898,23 @@
    "horse",
    "leggings",
    "loin_panels",
-   "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1829,12 +1929,17 @@
    "horse",
    "leggings",
    "loin_panels",
-   "pauldrons",
    "thigh_plates",
    "top"
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1849,12 +1954,18 @@
    "horse",
    "leggings",
    "loin_panels",
-   "pauldrons",
    "thigh_plates",
    "top"
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1964,7 +2075,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -2052,7 +2162,6 @@
    "mace_silver",
    "mace_steel",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2148,7 +2257,13 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2246,7 +2361,6 @@
    "shoes",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -2259,9 +2373,21 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "staff_daedric"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2324,7 +2450,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -2387,7 +2512,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -2490,7 +2614,6 @@
    "mace_silver",
    "mace_steel",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -2574,7 +2697,6 @@
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
-   "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
@@ -2652,7 +2774,13 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2750,7 +2878,6 @@
    "shoes",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -2763,14 +2890,31 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "staff_daedric"
   ]
  },
  "juggle": {},
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "shield_kite_dwarven"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "staff_daedric"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -2846,7 +2990,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -2910,7 +3053,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2934,7 +3076,6 @@
    "shoes",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -2983,11 +3124,47 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "champion_straps",
+   "cuirass_brotherhood",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "pauldrons",
+   "plain_robes_hooded_drape"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "champion_straps",
+   "cuirass_brotherhood",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "pauldrons",
+   "plain_robes_hooded_drape"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3003,9 +3180,17 @@
    "hood",
    "leggings",
    "loin_panels",
-   "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "champion_straps",
+   "cuirass_brotherhood",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "pauldrons",
+   "plain_robes_hooded_drape"
   ]
  },
  "play_lute": {
@@ -3022,10 +3207,18 @@
    "hood",
    "leggings",
    "loin_panels",
-   "lute",
-   "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "champion_straps",
+   "cuirass_brotherhood",
+   "formal_cloak_hooded_plated",
+   "lute",
+   "mage_belt",
+   "mage_robes_plated",
+   "pauldrons",
+   "plain_robes_hooded_drape"
   ]
  },
  "play_recorder": {
@@ -3042,13 +3235,30 @@
    "hood",
    "leggings",
    "loin_panels",
-   "pauldrons",
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "champion_straps",
+   "cuirass_brotherhood",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "pauldrons",
+   "plain_robes_hooded_drape"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "champion_straps",
+   "cuirass_brotherhood",
+   "formal_cloak_hooded_plated",
+   "mage_belt",
+   "mage_robes_plated",
+   "pauldrons",
+   "plain_robes_hooded_drape"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3062,19 +3272,36 @@
    "hood",
    "leggings",
    "loin_panels",
-   "pauldrons",
    "tambourine",
    "thigh_plates",
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "plain_robes_hooded_drape"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "shield_kite_dwarven"
+  ]
+ },
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven",
+   "staff_daedric"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3144,7 +3371,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -3213,7 +3439,6 @@
    "spark",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -3250,12 +3475,48 @@
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "0e42dcc351e5": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "staff_daedric"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "staff_daedric"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "sheath_pistolet",
+   "sheath_staff_elven"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3318,7 +3579,6 @@
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -3381,7 +3641,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -3484,7 +3743,6 @@
    "mace_silver",
    "mace_steel",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -3568,7 +3826,6 @@
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
-   "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
@@ -3646,8 +3903,19 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "cuirass_brotherhood",
+   "pauldrons",
+   "staff_daedric"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3744,7 +4012,6 @@
    "shoes",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -3760,6 +4027,12 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "cuirass_brotherhood",
+   "flail_iron",
+   "pauldrons",
+   "staff_daedric"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3835,7 +4108,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -3899,7 +4171,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3923,7 +4194,6 @@
    "shoes",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -3972,5 +4242,11 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "bow_long_mithril",
+   "cuirass_brotherhood",
+   "pauldrons"
+  ]
+ }
 }
