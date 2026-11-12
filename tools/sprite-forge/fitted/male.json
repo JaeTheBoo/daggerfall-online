@@ -144,7 +144,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -303,6 +302,7 @@
   "c7d3834230ce": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -310,6 +310,7 @@
   "13b184045a97": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "80bfad7f447c": [
@@ -697,6 +698,7 @@
   "fbd776ce262a": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -705,6 +707,7 @@
   "7947dca87ddc": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -970,6 +973,7 @@
   "5ed550f99b77": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -977,6 +981,7 @@
   "b1c27a2d9295": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -984,6 +989,7 @@
   "fb59adf6d609": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -991,6 +997,7 @@
   "c7d0c0d445d3": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1205,6 +1212,7 @@
   "b3e62325d2dc": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1212,6 +1220,7 @@
   "0bc7e0b99b6d": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1221,6 +1230,7 @@
   "58ff42c82443": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1438,6 +1448,7 @@
   "c62497600e33": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1446,6 +1457,7 @@
   "a805fe4435e4": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "af537f48b954": [
@@ -1662,6 +1674,7 @@
   "0b254215e0f8": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1669,6 +1682,7 @@
   "515a39e48d95": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1676,6 +1690,7 @@
   "6c15aa280ea9": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1683,6 +1698,7 @@
   "220a6c226574": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1690,6 +1706,7 @@
   "52383aa33faf": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -1698,6 +1715,7 @@
   "634ab4339d1b": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "8d74a17d83a6": [
@@ -1725,6 +1743,7 @@
   "069e2e2be066": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "a3475e98b41a": [
@@ -1752,6 +1771,7 @@
   "09c2fffc0d1f": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "3e67bd46bd24": [
@@ -2071,6 +2091,7 @@
   "4236235a86b7": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2078,6 +2099,7 @@
   "a29acd541ab9": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2085,6 +2107,7 @@
   "0f46bda90810": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "882ee8ff2c1a": [
@@ -2350,7 +2373,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -2586,6 +2608,7 @@
   "e81f46247c88": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2593,6 +2616,7 @@
   "4459a1a4b1b9": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2600,6 +2624,7 @@
   "06312ab90066": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "87710088aea4": [
@@ -2718,6 +2743,7 @@
   "304b3cc1907f": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2933,6 +2959,7 @@
   "ced8e4b3d297": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2940,6 +2967,7 @@
   "e4f9708fad49": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2947,6 +2975,7 @@
   "3ffe8a7e428d": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2954,6 +2983,7 @@
   "a15e4f0a9d69": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2961,6 +2991,7 @@
   "5ae8225e6a41": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2968,6 +2999,7 @@
   "4b26ea8f6309": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -2975,6 +3007,7 @@
   "2ff3d22635b2": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "cb49c9e34ccb": [
@@ -3002,6 +3035,7 @@
   "94256228bb88": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "e431adfedf94": [
@@ -3029,6 +3063,7 @@
   "40ec395fa8d6": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "9990fd5dc68e": [
@@ -3056,6 +3091,7 @@
   "7f628b59edc2": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ],
   "bf78f0e2da8a": [
@@ -3087,6 +3123,7 @@
   "4486ad844a02": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -3265,6 +3302,7 @@
   "b4ae8d3437d1": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -3273,6 +3311,7 @@
   "bbb38ff4e5d2": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -3280,6 +3319,7 @@
   "06dbe8639c4b": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -3287,6 +3327,7 @@
   "fb9f60730852": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -3294,6 +3335,7 @@
   "cc2846b302b9": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -3301,6 +3343,7 @@
   "a3475be45f7d": [
    "cuirass_mithril",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "under_brotherhood"
   ]
  },
@@ -3311,6 +3354,7 @@
    "cuirass_mithril",
    "formal_cloak_plated_skirted",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "mage_robes_drape",
    "reversible_tunic",
    "shirt_short_v",
@@ -3467,7 +3511,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -3706,6 +3749,7 @@
    "cuirass_mithril",
    "formal_cloak_plated_skirted",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "mage_robes_drape",
    "reversible_tunic",
    "shirt_short_v",
@@ -3825,6 +3869,7 @@
    "cuirass_mithril",
    "formal_cloak_plated_skirted",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "mage_robes_drape",
    "reversible_tunic",
    "shirt_short_v",
@@ -3838,6 +3883,7 @@
    "cuirass_mithril",
    "formal_cloak_plated_skirted",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "mage_robes_drape",
    "reversible_tunic",
    "shirt_short_v",
@@ -4058,6 +4104,7 @@
    "cuirass_mithril",
    "formal_cloak_plated_skirted",
    "gauntlets_fighters",
+   "gauntlets_knights",
    "mage_robes_drape",
    "reversible_tunic",
    "shirt_short_v",
