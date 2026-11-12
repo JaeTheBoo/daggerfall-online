@@ -4146,14 +4146,32 @@
   ]
  },
  "climb": {
-  "7f7faf5aac49": []
+  "7f7faf5aac49": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "75f11f77f9fe": []
+  "75f11f77f9fe": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "crouch_walk": {
-  "036eba199b0e": []
+  "036eba199b0e": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -7085,7 +7103,13 @@
   ]
  },
  "hang": {
-  "965fdb90a374": []
+  "965fdb90a374": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "hold": {
   "b2e42ffc1286": [
@@ -10936,7 +10960,13 @@
   ]
  },
  "jump": {
-  "2db7f94644b3": []
+  "2db7f94644b3": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -11011,7 +11041,13 @@
  },
  "lie": {},
  "mantle": {
-  "a803ad28321b": []
+  "a803ad28321b": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "march": {
   "e1e8732c8dda": [
@@ -14916,7 +14952,13 @@
  },
  "serve": {},
  "shimmy": {
-  "44f3323980f5": []
+  "44f3323980f5": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17873,7 +17915,13 @@
   ]
  },
  "vault": {
-  "b5d1f95a1dd8": []
+  "b5d1f95a1dd8": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "walk": {
   "358d728daea5": [
@@ -17926,7 +17974,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -18073,7 +18120,6 @@
    "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -18155,12 +18201,10 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -18295,7 +18339,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -18398,7 +18441,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "57391e4e9c5f": []
+  "57391e4e9c5f": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "walk_bow": {
   "49f91177cace": [
@@ -18460,7 +18509,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -18593,7 +18641,6 @@
    "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -18665,12 +18712,10 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -18709,7 +18754,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -18791,7 +18835,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d85ebad5fbbe": []
+  "d85ebad5fbbe": [
+   "casual_cloak_short_plated_skirted",
+   "hair_tails_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "short_tunic"
+  ]
  },
  "walk_staff": {
   "eb540caaaabf": [
