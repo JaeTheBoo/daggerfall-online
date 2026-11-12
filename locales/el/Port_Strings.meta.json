@@ -3141,57 +3141,57 @@
  },
  "armory.line.tidebound": {
   "en": "7cecde182772",
-  "tr": "695965e56b32",
+  "tr": "7cecde182772",
   "by": "claude-in-session"
  },
  "armory.look.tidebracers": {
-  "en": "ce8a4b7f5451",
-  "tr": "427bd18ee147",
+  "en": "f3e2b9124a62",
+  "tr": "f3d364b394e9",
   "by": "claude-in-session"
  },
  "armory.look.tidecirclet": {
-  "en": "66472c9f9c7a",
-  "tr": "ec5f07da98b0",
+  "en": "eee1b3a75e94",
+  "tr": "d257ba7e06c3",
   "by": "claude-in-session"
  },
  "armory.look.tideedge": {
-  "en": "e52149034be9",
-  "tr": "a652535ca08e",
+  "en": "d83a44832061",
+  "tr": "a954304f4caa",
   "by": "claude-in-session"
  },
  "armory.look.tidegreaves": {
-  "en": "31a4f271c959",
-  "tr": "326fac8f980b",
+  "en": "9fd07c40773c",
+  "tr": "d57dcba6d657",
   "by": "claude-in-session"
  },
  "armory.look.tidepearl": {
-  "en": "affba4e0a081",
-  "tr": "5254245e515d",
+  "en": "ae8eaad5ae68",
+  "tr": "c31a71dd0578",
   "by": "claude-in-session"
  },
  "armory.name.tidebracers": {
   "en": "afa5c7391c1e",
-  "tr": "c124451c7b85",
+  "tr": "28055994d3b2",
   "by": "claude-in-session"
  },
  "armory.name.tidecirclet": {
   "en": "5dd677ed50a7",
-  "tr": "57eb114e7909",
+  "tr": "f17a5825fbc7",
   "by": "claude-in-session"
  },
  "armory.name.tideedge": {
   "en": "7591648eaa8d",
-  "tr": "c0a422a6e759",
+  "tr": "ec45d09ba1ba",
   "by": "claude-in-session"
  },
  "armory.name.tidegreaves": {
   "en": "56f19b71b5f1",
-  "tr": "407b5c1cd4a1",
+  "tr": "0e243433d9d8",
   "by": "claude-in-session"
  },
  "armory.name.tidepearl": {
   "en": "4e817d320437",
-  "tr": "3abdc48299d3",
+  "tr": "730bdd021fb2",
   "by": "claude-in-session"
  },
  "bank.houseOffer": {
@@ -3380,8 +3380,8 @@
   "by": "claude-in-session"
  },
  "coll.availLine.cabinet": {
-  "en": "63955592ead7",
-  "tr": "42eaa71d8c00",
+  "en": "0ec00d000bef",
+  "tr": "4183226757f4",
   "by": "claude-in-session"
  },
  "coll.availLine.chance": {
@@ -3530,13 +3530,13 @@
   "by": "claude-in-session"
  },
  "coll.how.cabinet": {
-  "en": "73efdea19d1e",
-  "tr": "6bca0fb1b0bf",
+  "en": "84386577740f",
+  "tr": "be2a7f54da2d",
   "by": "claude-in-session"
  },
  "coll.how.cabinetPiece": {
-  "en": "cb068f4942a9",
-  "tr": "9c2b127a698e",
+  "en": "cf4b99a1941e",
+  "tr": "e7941a9e77ed",
   "by": "claude-in-session"
  },
  "coll.how.champion": {
@@ -3770,8 +3770,8 @@
   "by": "claude-in-session"
  },
  "coll.look.eltherictide": {
-  "en": "42eac163ddb5",
-  "tr": "9b5c59c3b54a",
+  "en": "2025b26043be",
+  "tr": "488ee238b7a0",
   "by": "claude-in-session"
  },
  "coll.look.firsthour": {
@@ -3830,8 +3830,8 @@
   "by": "claude-in-session"
  },
  "coll.look.veilwake": {
-  "en": "796fd3e13b69",
-  "tr": "078f89885020",
+  "en": "f90de43adf1b",
+  "tr": "a31ce3a3bcc9",
   "by": "claude-in-session"
  },
  "coll.look.witchfire": {

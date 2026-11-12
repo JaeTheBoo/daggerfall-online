@@ -165,32 +165,29 @@
   {
     "name": "COLDHARBOUR-near-eye-not-faded",
     "file": "src/render/auraRing.js",
-    "old": "rows.push([d, x, e.y, z, e.size, 2, e.age, nearOf(d), (e.rune + 0.5) / HAZE_RUNES]);",
-    "new": "rows.push([d, x, e.y, z, e.size, 2, e.age, 1, (e.rune + 0.5) / HAZE_RUNES]);",
+    "old": "rows.push([d, e.x, e.y, e.z, e.size, 2, e.age, nearOf(d), (e.rune + 0.5) / HAZE_RUNES]);",
+    "new": "rows.push([d, e.x, e.y, e.z, e.size, 2, e.age, 1, (e.rune + 0.5) / HAZE_RUNES]);",
     "tests": [
       "test/net/coldharbour.test.js"
-    ],
-    "note": "Re-aimed by content: the Courier's Cabinet's wares beside it."
+    ]
   },
   {
     "name": "COLDHARBOUR-not-farthest-first",
     "file": "src/render/auraRing.js",
-    "old": "  rows.sort((a, b) => b[0] - a[0]);\n  rows.forEach((r, i) => { for (let j = 0; j < 4; j++) { cards[i * 4 + j] = r[1 + j]; looks[i * 4 + j] = r[5 + j]; } });\n  return cards;\n}\n\n// VEILWAKE, the Courier's Cabinet's:",
-    "new": "  rows.forEach((r, i) => { for (let j = 0; j < 4; j++) { cards[i * 4 + j] = r[1 + j]; looks[i * 4 + j] = r[5 + j]; } });\n  return cards;\n}\n\n// VEILWAKE, the Courier's Cabinet's:",
+    "old": "  rows.sort((a, b) => b[0] - a[0]);\n  rows.forEach((r, i) => { for (let j = 0; j < 4; j++) { cards[i * 4 + j] = r[1 + j]; looks[i * 4 + j] = r[5 + j]; } });\n  return cards;\n}\n\n// THE WORLDSHELL",
+    "new": "  rows.forEach((r, i) => { for (let j = 0; j < 4; j++) { cards[i * 4 + j] = r[1 + j]; looks[i * 4 + j] = r[5 + j]; } });\n  return cards;\n}\n\n// THE WORLDSHELL",
     "tests": [
       "test/net/coldharbour.test.js"
-    ],
-    "note": "Re-aimed by content: the Courier's Cabinet's wares beside it."
+    ]
   },
   {
     "name": "COLDHARBOUR-drop-another-colour",
     "file": "src/render/auraRing.js",
-    "old": "  vec3 drop = (${P}_CRIMSON * bead + ${P}_ROSE * heart * 0.8) + ${P}_CRIMSON * glow * 0.6;",
-    "new": "  vec3 drop = (${P}_VIOLET * bead + ${P}_ROSE * heart * 0.8) + ${P}_VIOLET * glow * 0.6;",
+    "old": "  vec3 drop = (HZ_CRIMSON * bead + HZ_ROSE * heart * 0.8) + HZ_CRIMSON * glow * 0.6;",
+    "new": "  vec3 drop = (HZ_VIOLET * bead + HZ_ROSE * heart * 0.8) + HZ_VIOLET * glow * 0.6;",
     "tests": [
       "test/net/coldharbour.test.js"
-    ],
-    "note": "Re-aimed by content: the Courier's Cabinet's wares beside it."
+    ]
   },
   {
     "name": "COLDHARBOUR-rune-covering",
@@ -205,12 +202,11 @@
   {
     "name": "COLDHARBOUR-wisp-not-violet",
     "file": "src/render/auraRing.js",
-    "old": "    vec3 col = mix(${P}_VIOLET * 0.9, ${P}_LAVENDER * 0.85,",
-    "new": "    vec3 col = mix(${P}_CRIMSON * 0.9, ${P}_ROSE * 0.85,",
+    "old": "    vec3 col = mix(HZ_VIOLET * 0.9, HZ_LAVENDER * 0.85,",
+    "new": "    vec3 col = mix(HZ_CRIMSON * 0.9, HZ_ROSE * 0.85,",
     "tests": [
       "test/net/coldharbour.test.js"
-    ],
-    "note": "Re-aimed by content: the Courier's Cabinet's wares beside it."
+    ]
   },
   {
     "name": "COLDHARBOUR-drop-turned",
@@ -233,12 +229,11 @@
   {
     "name": "COLDHARBOUR-ground-runes-dark",
     "file": "src/render/auraRing.js",
-    "old": "    light += ${fn}Inked(d, 0.009) * lit * breath;",
-    "new": "    light += ${fn}Inked(d, 0.009) * 0.0;",
+    "old": "    light += hazeInked(d, 0.009) * lit * breath;",
+    "new": "    light += hazeInked(d, 0.009) * 0.0;",
     "tests": [
       "test/net/coldharbour.test.js"
-    ],
-    "note": "Re-aimed by content: the Courier's Cabinet's wares beside it."
+    ]
   },
   {
     "name": "AUDIT-LANE3-F3-the-card-edge-unfaded",

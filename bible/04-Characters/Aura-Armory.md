@@ -44,9 +44,9 @@ wears them from the account card and the profile's character slots, and sees the
   near arm's inner edge, because the chest's run there takes in that arm.
 - **The body's states.** Beast form hides every piece; a rider keeps head, torso and arms; sunk to the neck only the
   head draws; the player's own first person draws no body piece.
-- **The Tidebound line** is the Eternal pieces' shapes in its own light (`ARMORY_TWIN`): each piece is drawn as its
-  Eternal twin through a ramp from sea-glass teal to pearl (`TIDE_RGB`). The Circlet sits lower and narrower than the
-  Halo (`ARMORY_HEAD`). The Pearl's ring is whole, with no dragon's head, and a round pearl glows at its middle.
+- **The Tidebound line** uses the Eternal pieces' shapes (`ARMORY_TWIN`) in its own colours, from sea-green to pearl
+  (`TIDE_RGB`). The Circlet sits lower and is a little smaller than the Halo (`ARMORY_HEAD`). The Pearl's ring is a
+  plain ring with no dragon's head, and a round pearl glows in its middle.
 - **The weapon slot** is drawn by the weapon glow, not the pass (`Weapon-Glow.md`): every weapon in the player's hand
   wears it, and peers see it. A Gilded weapon's crimson shows first, then an element, then the armory piece, then the
   arcane look.
@@ -59,8 +59,8 @@ wears them from the account card and the profile's character slots, and sees the
 
 - Free mix: any piece fits beside any other, and there is no set bonus (the owner).
 - Earned and bought: the Dagonfire set is the Sigil Broker's alone and very expensive; the Eternal set is the shop's,
-  priced as the owner's $20 for the set (the owner). The Tidebound set is the Courier's Cabinet's, for Seals alone,
-  which are earned by play in Discord and never bought (the owner).
+  priced as the owner's $20 for the set (the owner). The Tidebound set is sold only in the Courier's Cabinet, for
+  Seals. Players earn Seals in Discord and cannot buy them (the owner).
 - Cosmetic always: a piece moves no number. The Wardrobe changes what gear is drawn as; the armory draws on top, and the
   two never read each other.
 - A piece code is never reused and a stored bit never renumbered.
