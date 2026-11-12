@@ -53,6 +53,7 @@ import attacks  # noqa: E402,F401  (its attacks join poses.OWN)
 import people  # noqa: E402
 import props3p  # noqa: E402
 import shields3p  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 import sheaths  # noqa: E402
 import rendercache  # noqa: E402
 import shape  # noqa: E402
@@ -365,7 +366,18 @@ class ShieldBearer(Bare):
 
     def key_gear(self, pose, gear):
         """The gear as `place` lays it: the strip's key (`Keys.pose`) holds the shield where it rides the fist."""
-        return gear if gear.get('off') is not None else {**gear, 'off': pose.world()['hand_L'] @ self.grip()}
+        if gear.get('off') is not None:
+            return gear
+        W = pose.world()
+        m = W['hand_L'] @ self.grip()
+        # its face looks along the forearm (a centre grip): turned about the fist until the face looks up, as a dead
+        # wrist lets it fall, so a fallen arm lays it flat and never on its edge
+        hand = W['hand_L'].translation
+        face, up = -(m.to_3x3() @ Vector((0.0, 1.0, 0.0))), Vector((0.0, 0.0, 1.0))
+        axis = face.cross(up)
+        if axis.length > 1e-6:
+            m = Matrix.Translation(hand) @ Matrix.Rotation(face.angle(up), 4, axis.normalized()) @ Matrix.Translation(-hand) @ m
+        return {**gear, 'off': m}
 
     def place(self, pose, gear):
         gear.update(self.key_gear(pose, gear))
