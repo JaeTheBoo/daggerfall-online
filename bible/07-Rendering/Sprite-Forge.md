@@ -1316,8 +1316,9 @@ The moves (`tools/sprite-forge/gunplay.py` `GUNPLAY`) are keyed in body space, t
   kicked back and up, steadied, lowered; the reload (`gunreload`, 4): across the right hip on the left fist while the
   right winds the coil's crank, as the lore says.
 - **The Pistolet**: up by the right shoulder, its muzzle to the sky (`pistolready`, 1); the walk so (`pistolwalk`, 4);
-  the duellist's shot (`pistolshot`, 6): the right shoulder turned to the foe, aimed down the straight arm, fired,
-  flipped up by the kick, raised again; the reload (`pistolreload`, 4): before the chest while the left fist rams it.
+  the duellist's shot (`pistolshot`, 6): the right shoulder turned to the foe, aimed straight ahead down the straight
+  arm and a little out past its shoulder (`pistol_aimed`), never across the body, fired, flipped up by the kick, raised
+  again; the reload (`pistolreload`, 4): before the chest while the left fist rams it.
 - **A brace**: both up by the shoulders, the left a little lower and further out (`braceready`, 1; `bracewalk`, 4);
   the shot (`braceshot`, 6), the right fired and then the left, the chest turning to each.
 

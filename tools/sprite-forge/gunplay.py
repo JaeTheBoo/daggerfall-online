@@ -69,7 +69,8 @@ HIGH = ((-0.31, -0.16, 1.30), (-0.12, -0.22, 0.97), (0.0, 1.0, 0.1))
 # fired, flipped up by the kick, steadied and raised again. Each: (the key, how far the muzzle is raised, degrees)
 PISTOL_SHOT = [(((-0.30, -0.36, 1.40), (-0.05, -0.62, 0.78), (0.0, 0.8, 0.6)), 0.0), (None, 2.0), (None, 4.0),
                (None, 34.0), (None, 6.0), (HIGH, 0.0)]
-REACH = (0.03, -0.62, -0.02)   # the aimed grip from the right shoulder, in the chest's frame: the arm all but straight
+REACH = (0.03, -0.62, -0.02)   # the aimed grip from the right shoulder, in body space: the arm all but straight
+PISTOL_SPLAY = 0.06   # the aimed muzzle's way out past its own shoulder, so the barrel is never quite end on
 # the reload: before the chest, the muzzle up; the left fist above the muzzle with the rod, down onto it, and away
 LOADING = ((-0.14, -0.22, 1.02), (0.10, -0.45, 0.89), (0.0, 1.0, 0.0))
 RAM = [0.16, 0.10, 0.02, None]   # the left fist this far over the muzzle, or let go
@@ -236,11 +237,14 @@ def pistolwalk(frame, view, yaw):
 
 
 def pistol_aimed(p, deg, side='R'):
-    """The Pistolet aimed down the `side` arm: the grip at the arm's reach from its shoulder, its muzzle raised `deg`
-    degrees by the kick, the arm rising with it."""
+    """The Pistolet aimed straight ahead down the `side` arm: the grip at the arm's reach from its shoulder along the
+    body's own forward, its muzzle splayed a little out past that shoulder and raised `deg` degrees by the kick, the
+    arm rising with it. Reached along the side-on chest's forward, the arm and the muzzle swung in across the body to
+    point at its middle in the front and the back views."""
     x, y, z = REACH
-    aim, top = _raised(((AIM_WAY[0] if side == 'R' else -AIM_WAY[0]), -1.0, 0.0), (0.0, 0.0, 1.0), deg)
-    at = _in_chest(p, f'uarm_{side}', (x if side == 'R' else -x, y, z + 0.004 * deg))
+    s = 1.0 if side == 'R' else -1.0
+    aim, top = _raised((-PISTOL_SPLAY * s, -1.0, 0.0), (0.0, 0.0, 1.0), deg)
+    at = to_body(p, p.world()[f'uarm_{side}'].translation) + Vector((x * s, y, z + 0.004 * deg))
     return tuple(at), tuple(aim), tuple(top)
 
 
