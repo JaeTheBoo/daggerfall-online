@@ -3,7 +3,11 @@
  "carry": {},
  "charm": {},
  "dance": {},
- "drink": {},
+ "drink": {
+  "74796929f91c": [
+   "prop_bottle"
+  ]
+ },
  "gesture": {},
  "hold": {},
  "horseidle": {},

@@ -22,7 +22,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -100,7 +99,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_iron",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -148,7 +146,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -215,7 +212,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -300,7 +296,11 @@
   ],
   "c7d3834230ce": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -309,7 +309,11 @@
  },
  "attack_staff": {
   "13b184045a97": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "staff_ebony",
    "strapless_dress_drape",
    "toga",
@@ -321,7 +325,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -353,7 +356,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -435,7 +437,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -510,7 +511,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -541,7 +541,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -693,8 +692,12 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
@@ -705,8 +708,12 @@
  "beg": {},
  "block": {
   "7947dca87ddc": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "shield_buckler_ebony",
    "shield_kite_plain",
@@ -727,7 +734,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -819,7 +825,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -850,7 +855,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -971,8 +975,12 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -980,7 +988,11 @@
  },
  "braceready": {
   "b1c27a2d9295": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -989,7 +1001,11 @@
  },
  "braceshot": {
   "fb59adf6d609": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -998,7 +1014,11 @@
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -1023,7 +1043,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -1070,7 +1089,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -1095,7 +1113,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -1212,8 +1229,12 @@
   ],
   "b3e62325d2dc": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "staff_ebony",
@@ -1224,8 +1245,12 @@
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -1236,8 +1261,12 @@
  "chop": {
   "58ff42c82443": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "staff_ebony",
@@ -1266,7 +1295,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -1313,7 +1341,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -1338,7 +1365,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -1456,9 +1482,13 @@
   ],
   "c62497600e33": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
@@ -1475,9 +1505,13 @@
  "fallen": {
   "a805fe4435e4": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
@@ -1506,7 +1540,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -1553,7 +1586,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -1578,7 +1610,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -1698,8 +1729,12 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "shield_buckler_ebony",
    "shield_kite_plain",
@@ -1710,7 +1745,11 @@
  },
  "gunready": {
   "515a39e48d95": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -1718,7 +1757,11 @@
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -1726,7 +1769,11 @@
  },
  "gunshot": {
   "220a6c226574": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -1734,7 +1781,11 @@
  },
  "gunwalk": {
   "52383aa33faf": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -1743,6 +1794,10 @@
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
+   "boots_dwarven",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
    "sheath_thunderlock_gilded",
@@ -1771,6 +1826,10 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "boots_dwarven",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
    "sheath_thunderlock_gilded",
@@ -1799,6 +1858,10 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "boots_dwarven",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
    "sheath_thunderlock_gilded",
@@ -1847,7 +1910,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -1922,7 +1984,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -1963,7 +2024,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -2115,8 +2175,12 @@
   ],
   "4236235a86b7": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
@@ -2128,8 +2192,12 @@
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -2137,7 +2205,11 @@
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "staff_ebony",
    "strapless_dress_drape",
    "toga",
@@ -2149,7 +2221,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -2181,7 +2252,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -2274,7 +2344,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -2361,7 +2430,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_iron",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -2409,7 +2477,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -2486,7 +2553,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -2636,8 +2702,12 @@
   ],
   "e81f46247c88": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
@@ -2649,8 +2719,12 @@
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -2658,7 +2732,11 @@
  },
  "idle_staff": {
   "06312ab90066": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "staff_ebony",
    "strapless_dress_drape",
    "toga",
@@ -2670,7 +2748,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -2702,7 +2779,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -2778,8 +2854,12 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "shield_buckler_ebony",
    "shield_kite_plain",
@@ -2806,7 +2886,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -2853,7 +2932,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -2878,7 +2956,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -2996,8 +3073,12 @@
   ],
   "ced8e4b3d297": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "staff_ebony",
@@ -3008,8 +3089,12 @@
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -3017,7 +3102,11 @@
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -3026,7 +3115,11 @@
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -3035,7 +3128,11 @@
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -3044,7 +3141,11 @@
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
    "toga",
@@ -3053,7 +3154,11 @@
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -3080,7 +3185,11 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -3107,7 +3216,11 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -3134,7 +3247,11 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -3165,8 +3282,12 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "shield_buckler_ebony",
    "shield_kite_plain",
@@ -3193,7 +3314,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -3234,7 +3354,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -3347,8 +3466,12 @@
   ],
   "b4ae8d3437d1": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
@@ -3363,8 +3486,12 @@
  "swing2h": {
   "bbb38ff4e5d2": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "staff_ebony",
@@ -3376,8 +3503,12 @@
  "thrust": {
   "06dbe8639c4b": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "staff_ebony",
@@ -3388,8 +3519,12 @@
  },
  "twinguard": {
   "fb9f60730852": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
@@ -3399,8 +3534,12 @@
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
@@ -3410,8 +3549,12 @@
  },
  "twinslash": {
   "a3475be45f7d": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "strapless_dress_drape",
@@ -3422,8 +3565,12 @@
  "walk": {
   "29ec813c08fc": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "sheath_staff_elven",
@@ -3454,7 +3601,6 @@
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
@@ -3541,7 +3687,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_iron",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -3589,7 +3734,6 @@
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
@@ -3666,7 +3810,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3817,8 +3960,12 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
@@ -3831,7 +3978,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -3863,7 +4009,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -3933,7 +4078,11 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "staff_ebony",
    "strapless_dress_drape",
    "toga",
@@ -3943,8 +4092,12 @@
  "warcry": {
   "39c1917ff8dc": [
    "axe_orcish",
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "dagger_daedric",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "scabbard_dagger_iron",
    "sheath_dagger_ebony_l",
    "staff_ebony",
@@ -3969,7 +4122,6 @@
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
-   "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_iron",
@@ -4016,7 +4168,6 @@
    "face_ebony",
    "face_elven",
    "face_hooded",
-   "face_iron",
    "face_leather",
    "face_mithril",
    "face_orcish",
@@ -4041,7 +4192,6 @@
    "gauntlets_iron",
    "gauntlets_leather",
    "gauntlets_mithril",
-   "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
@@ -4160,8 +4310,12 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "boots_dwarven",
    "casual_cloak_short_skirted",
    "crossbow_steel",
+   "face_iron",
+   "gauntlets_orcish",
+   "pauldrons_fighters",
    "strapless_dress_drape",
    "toga",
    "war_belt"
