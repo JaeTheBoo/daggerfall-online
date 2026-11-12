@@ -19,12 +19,15 @@ session on its own branch from that commit (`run`, then commit and push), and `m
 
 A run is drawn in groups of its animations, each by a process of its own (`GROUP`): layers.py lists a strip in the
 index only as its process ends, and a strip not listed is drawn again. So a run stopped part way keeps each group that
-ended. A machine that stops a command after a time runs `run --until M` in chunks: it exits 3 while groups are left."""
+ended, and `<shard>.done` names them, so a later chunk starts none of them again. A machine that stops a command after
+a time runs `run --until M` in chunks: it exits 3 while groups are left."""
 import argparse
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -117,13 +120,26 @@ def run(args):
     threads = max(1, (os.cpu_count() or 1) // jobs)
     env = {**os.environ, 'FORGE_THREADS': str(threads)}
     until = time.monotonic() + args.until * 60 if args.until else None
+    # each group that ended well, beside the shard: a later chunk starts none of them again, where each would spend
+    # its minute building the layers to find every strip kept
+    done_at = args.shard + '.done'
+    done = set(open(done_at).read().split()) if os.path.exists(done_at) else set()
+    lock = threading.Lock()
 
     def one(r):
+        gid = hashlib.sha1(json.dumps([r['body'], r['set'], r.get('material'), r['layers'], r['anims']]).encode())
+        gid = gid.hexdigest()[:16]
+        if gid in done:
+            return 0
         if until is not None and time.monotonic() > until:
             return None
         cmd = layers_py(r['body'], r['set'], r['anims'], args.out, r['layers'], r.get('material'))
         print(' '.join(cmd[2:]), flush=True)
-        return subprocess.run(cmd, env=env).returncode
+        code = subprocess.run(cmd, env=env).returncode
+        if code == 0:
+            with lock, open(done_at, 'a') as f:
+                f.write(gid + '\n')
+        return code
     runs = sorted((g for r in sh['runs'] for g in groups(r, args.group)), key=lambda r: -r['cost'])
     with ThreadPoolExecutor(jobs) as pool:
         codes = list(pool.map(one, runs))
