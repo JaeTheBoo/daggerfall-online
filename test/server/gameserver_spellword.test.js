@@ -121,6 +121,26 @@ test('spells: a report from before the page applied its last cast\'s word settle
   assert.equal(Math.floor(foes.vitals.ledger(old, 2000).m.v), 300, 'the count takes its word, as before');
 });
 
+test('spells: a seat that joins a room again names no cast, and its first report settles its magicka against the count the room remembered', { skip }, async () => {
+  const { foes, used: [f], book } = await room([[1.5, 0, 0]]);
+  const shock = book.get(8);
+  const seat = caster([0, 0, 0], [shock]);
+  const cost = calculateCastCost(shock, seat.sheet, { online: true }).sp;
+  const count = (at) => Math.floor(foes.vitals.ledger(seat, at).m.v);
+  foes.vitals.join(seat, { vt: true, signed: 1 }, 0);
+  foes.vitals.report(seat, vit(1, cost + 5, 300, 0), 0);
+  // it casts until the count is nearly spent, and its page's reports name that cast
+  foes.spells.cast(seat, castOf(seat, shock, f, 7), 1000);
+  foes.vitals.report(seat, vit(2, 5, 300, 7), 1500);
+  assert.equal(count(1500), 5);
+  // it leaves, drinks its magicka back elsewhere, and comes in again: a new page session has applied no word here
+  foes.vitals.join(seat, { vt: true, signed: 1 }, 2000);
+  foes.vitals.report(seat, vit(1, 300, 300, 0), 2100);
+  assert.ok(count(2100) >= cost, 'the report is read, not skipped for a cast of the last visit');
+  const out = foes.spells.cast(seat, castOf(seat, shock, f, 1), 4000);
+  assert.notEqual(out?.refused, 'no magicka', 'so its first cast is not refused for a count that was never settled');
+});
+
 test('client: the server\'s cost is the one the player pays, a refused cast is given back and said, and the reports name the last word applied', async () => {
   const rig = clientRig({ live: () => true });
   try {

@@ -532,7 +532,7 @@ is seated without the foes, and its client plays its own copy.
 is refused (`affords`); a swing never is. A rise is paid from regen, a rest, a declared potion and a `gain`. A
 rise past that is counted, and the count takes the client's word: nothing is cut. A report settles magicka only
 when it names the last cast the server read (`cv`, `castRead`), so one made before that cast's word reached the
-page does not undo its cost.
+page does not undo its cost. A seat that joins a room again has read none there (`join`).
 
 **The client.** `src/scenes/gsVitalsHost.js` is wired by `gsShadowHost.js`, so no host grows. The hello says `vt`.
 While the welcome says `vt`, the client applies each `harm` frame's word, rolls its door on the seed, and sends its

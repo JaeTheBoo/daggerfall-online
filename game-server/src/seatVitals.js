@@ -117,6 +117,8 @@ export class RoomVitals {
     L.vt = vt;
     L.joinW = L.word;
     L.n = 0;
+    // a new seat's page has applied no cast's word yet: its reports name none, and settle its magicka from the first
+    L.m.castN = null;
     L.max = L.cap = this._max(L, seat);
     if (!known) {
       L.hp = L.joinCap = L.max;
