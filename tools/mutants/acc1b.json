@@ -118,7 +118,7 @@
     "tests": [
       "test/server/accountworker.test.js"
     ],
-    "note": "Every typo'd route then reads as an auth failure to a caller with no secret."
+    "note": "Every typo'd route then reads as an auth failure to a caller with no secret. Re-aimed by content: the journal's path beside the PDA's."
   },
   {
     "name": "ACC1b-13-the-body-is-parsed-before-it-is-bounded",

@@ -107,7 +107,7 @@
     "tests": [
       "test/server/cloudsaves.test.js"
     ],
-    "note": "Every slot route is a 404 - the whole arc reachable only through a listing that answers an empty array."
+    "note": "Every slot route is a 404 - the whole arc reachable only through a listing that answers an empty array. Re-aimed by content: the journal's path beside the PDA's."
   },
   {
     "name": "ACC2-12-the-listing-shows-every-account-its-own-plus-everyone-elses",

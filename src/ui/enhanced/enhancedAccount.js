@@ -98,6 +98,7 @@ export const GLYPH_LABEL = localizedTable({   // L10N4: each word a getter, read
   gearcrown: () => t('account.glyph.gearcrown', 'Brass Crown'),
   tonalfork: () => t('account.glyph.tonalfork', 'Tonal Fork'),   // STOREFRONT: the Battle Pass's two
   cog: () => t('account.glyph.cog', 'Dwemer Cog'),
+  waxseal: () => t('account.glyph.waxseal', 'Courier’s Seal'),   // the Courier's Cabinet's, bought with Seals in Discord
 });
 
 /** ACC4: THE TWO FACTS MAC ASKED FOR, as words. Pure, so node pins

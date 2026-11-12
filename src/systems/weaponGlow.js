@@ -51,6 +51,9 @@ export function weaponGlowOn(search = globalThis.location?.search ?? '', pref = 
 /** The looks, by the code the shaders read (`uGlowLook`): 0 is none. */
 export const GLOW_LOOKS = Object.freeze(['none', 'fire', 'frost', 'shock', 'arcane', 'brand', 'edge', 'gilded']); // ARMORY: the Aura Armory's two weapon pieces; GILDED-GLOW: the rung's (law 8) last
 export const GLOW_CODE = Object.freeze(Object.fromEntries(GLOW_LOOKS.map((k, i) => [k, i])));
+/** A look drawn as another in its own colours: the Tidebound Edge is the Eternal Edge's line and light in sea-glass. Its
+ *  code is its base's - the shader's pattern and the field's key - so no code passes the field key's 8. */
+export const GLOW_SKINS = Object.freeze({ tide: 'edge' });
 
 /** Law 3: the strength a total reads at - the elemental bands' own edges (lootRarity.js AFFIX_RANGES.elemental). */
 export const GLOW_LEVEL_EDGES = Object.freeze([3, 6]);
@@ -107,7 +110,7 @@ export const ARMORY_LEVEL = 2;
  *  Breach a molten fire running down it, the Eternal Edge a blue-violet line with a light running along it. An element
  *  shows first - it is the blow's truth (law 1) - and the piece before the arcane look. Every hand is this player's (the
  *  classic sheet, the Morrowind hands, the look a peer is sent), so one read serves them all. */
-export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'edge' });
+export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'edge', tideedge: 'tide' });
 export function armoryWeaponLook(kit = ownArmory()) {
   const key = armoryKitPieces(kit).weapon;
   return key ? (ARMORY_GLOW[/** @type {keyof typeof ARMORY_GLOW} */ (key)] ?? null) : null;
@@ -197,6 +200,13 @@ export const GLOW_RAMPS = Object.freeze({
   // GILDED-GLOW: a dark garnet to the rung's own crimson (lootRarity.js RARITIES.gilded, #ff3b4a) to a hot pink-white
   // core - where the Brand runs coal to gold
   gilded: Object.freeze([[0.45, 0.04, 0.1], [0.72, 0.08, 0.15], hexStop(RARITIES.gilded.colour), [1.0, 0.82, 0.84]]),
+  // the Tidebound Edge: the Edge's line in the sea-glass teal (#2aa198) into the pearl (#f2fbff)
+  tide: Object.freeze([
+    [0.165, 0.631, 0.596],
+    [0.435, 0.827, 0.78],
+    [0.91, 1.0, 0.973],
+    [0.949, 0.984, 1.0],
+  ]),
 });
 
 /** A `#rrggbb` colour as a ramp's stop, 0..1. */
@@ -217,11 +227,12 @@ export function glowRampFlat(look) {
 const SPEC_TABLE = (() => {
   /** @type {Record<string, ReadonlyArray<any>>} */
   const table = {};
-  for (const look of GLOW_LOOKS.slice(1)) {
-    const row = [null, null, null, null];
-    for (const level of look === 'arcane'
+  for (const look of [...GLOW_LOOKS.slice(1), ...Object.keys(GLOW_SKINS)]) {
+    const row = [null, null, null, null],
+      base = GLOW_SKINS[/** @type {keyof typeof GLOW_SKINS} */ (look)] ?? look;
+    for (const level of base === 'arcane'
       ? [ARCANE_LEVEL]
-      : look === 'brand' || look === 'edge'
+      : base === 'brand' || base === 'edge'
         ? [ARMORY_LEVEL]
         : look === 'gilded'
           ? [GILDED_LEVEL]
@@ -229,7 +240,7 @@ const SPEC_TABLE = (() => {
       // law 5: the arcane look has one strength; law 7: the armory's pieces one each; law 8: the rung's one
       row[level] = Object.freeze({
         look,
-        code: GLOW_CODE[/** @type {keyof typeof GLOW_CODE} */ (look)],
+        code: GLOW_CODE[/** @type {keyof typeof GLOW_CODE} */ (base)],
         level,
         word: `${look}${level}`,
         ramp: Object.freeze(GLOW_RAMPS[/** @type {keyof typeof GLOW_RAMPS} */ (look)].flat()),
@@ -245,7 +256,7 @@ export function glowSpec(look, level) {
   const row = typeof look === 'string' && Object.hasOwn(SPEC_TABLE, look) ? SPEC_TABLE[look] : null;
   return (row && Number.isInteger(level) && row[level]) || null;
 }
-/** Every spec, by its word - the wire's thirteen (net/wire.js LOOK_GLOW_RE takes exactly these). */
+/** Every spec, by its word - the wire's fourteen (net/wire.js LOOK_GLOW_RE takes exactly these). */
 const SPEC_BY_WORD = new Map(
   Object.values(SPEC_TABLE)
     .flatMap((row) => row.filter(Boolean))

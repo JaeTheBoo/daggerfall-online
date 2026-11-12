@@ -20,6 +20,7 @@ export const ARMORY_LINE_TEXT = Object.freeze({
   eternal: () => t('armory.line.eternal', 'Eternal'),
   guild: () => t('armory.line.guild', 'Guild'), // GUILD-SHOP
   crystal: () => t('armory.line.crystal', 'Crystal'), // THANKS-POST
+  tidebound: () => t('armory.line.tidebound', 'Tidebound'), // the Courier's Cabinet's, bought with Seals in Discord
 });
 /** Each piece's name. */
 export const ARMORY_TEXT = Object.freeze({
@@ -35,6 +36,11 @@ export const ARMORY_TEXT = Object.freeze({
   eternaledge: () => t('armory.name.eternaledge', 'Eternal Edge'),
   insigniaarmlet: () => t('armory.name.insigniaarmlet', 'Insignia Armlet'), // GUILD-SHOP
   crystalspurs: () => t('armory.name.crystalspurs', 'Crystal Spurs'), // THANKS-POST
+  tidecirclet: () => t('armory.name.tidecirclet', 'Tidebound Circlet'),
+  tidepearl: () => t('armory.name.tidepearl', 'Tidebound Pearl'),
+  tidebracers: () => t('armory.name.tidebracers', 'Tidebound Bracers'),
+  tidegreaves: () => t('armory.name.tidegreaves', 'Tidebound Greaves'),
+  tideedge: () => t('armory.name.tideedge', 'Tidebound Edge'),
 });
 /** What each piece looks like, in a sentence or two. */
 export const ARMORY_LOOK = Object.freeze({
@@ -95,6 +101,28 @@ export const ARMORY_LOOK = Object.freeze({
       'armory.look.crystalspurs',
       'Small spurs of crystal along both arms, each a different size. Their colors shift slowly from amethyst to aqua to rose.',
     ), // THANKS-POST
+  tidecirclet: () =>
+    t(
+      'armory.look.tidecirclet',
+      'A band of sea-glass light turns over the head, a pearl of light at its front. Motes circle it.',
+    ),
+  tidepearl: () =>
+    t(
+      'armory.look.tidepearl',
+      'A pearl of aether light glows at the heart, a ring of sea-glass light round it. A slow light runs round the ring.',
+    ),
+  tidebracers: () =>
+    t(
+      'armory.look.tidebracers',
+      'Bands of tide-light circle the upper arms and the wrists. Foam-light rises off them.',
+    ),
+  tidegreaves: () =>
+    t(
+      'armory.look.tidegreaves',
+      'Sea-glass light curls up the legs from the foot to the knee, under a lattice of foam. Spray rises as you walk.',
+    ),
+  tideedge: () =>
+    t('armory.look.tideedge', 'A line of sea-glass light runs along the weapon, a brighter light running up it.'),
 });
 /** A SET's name and look (the shop's Eternal Set, its five pieces at once). */
 export const ARMORY_SET_TEXT = Object.freeze({ eternalset: () => t('armory.name.eternalset', 'The Eternal Set') });

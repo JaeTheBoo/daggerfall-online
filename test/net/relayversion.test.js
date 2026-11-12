@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world309: '3a934f1283fb558b51053a0f31110d2f8d5d3e655d3b5876e444648b79942d0f',   // the Courier's Cabinet's title, two auras, glyph, two icons and Tidebound pieces join TITLES, AURAS, GLYPHS, ICONS (net/identityToken.js) and ARMORY_PIECES (net/armoryLaw.js); a look's weapon may say `tide2` (wire.js LOOK_GLOW_RE)
   world308: '82011b32a2171177264280054a2bdb420c377c83c6b2263cb51841bfc2a16cde',   // the Discord PDA's two relay doors: the live events' public facts, and a signed ask of the hub for a player's friends (server/src/pdaRelay.js)
   world307: 'd3aa709500463e178ef3360f34999086c8e45bb20004d7b2da53e28204ec060c',   // the World Turtle title, its glyph and the Worldshell aura join TITLES, GLYPHS and AURAS (net/identityToken.js)
   world306: '13ac9d5ba1a0baf1ba1aa8fad1cf61aff7e14efddcf5aa5e8504c3ff97284b44',   // the hub's book tells a toybox event only to a game whose hub hello says `tb` (server/src/staffEvents.js bookFor); the hello carries `tb` (wire.js); a socket's attachment keeps it (server/src/index.js)

@@ -205,11 +205,12 @@
   {
     "name": "ARMORY-the-edge-read-as-the-brand",
     "file": "src/systems/weaponGlow.js",
-    "old": "export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'edge' });",
-    "new": "export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'brand' });",
+    "old": "export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'edge', tideedge: 'tide' });",
+    "new": "export const ARMORY_GLOW = Object.freeze({ breachbrand: 'brand', eternaledge: 'brand', tideedge: 'tide' });",
     "tests": [
       "test/systems/weaponglow1.test.js"
-    ]
+    ],
+    "note": "Re-aimed by content: the Courier's Cabinet's wares beside it."
   },
   {
     "name": "ARMORY-left-out-of-the-boot",

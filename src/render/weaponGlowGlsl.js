@@ -104,6 +104,7 @@ export const GLOW_REACH_MAX = Object.freeze({
   brand: 3.4,
   edge: 3.4,
   gilded: 3.2,
+  tide: 3.4,
 }); // ARMORY: the Brand's (1 + 0.7 x 2)(0.6 + 0.8), the Edge's 1 + 0.4 x 2 + 1.6; GILDED-GLOW: 1.2 + 0.4 x 2 + 0.6 + 0.6, under the Brand's
 /** How far past its band a fire ember may rise off the weapon (GLOW_SPRITE_FS - an ember stands only over a solid). */
 export const GLOW_EMBER_SLACK = 3;
@@ -116,7 +117,7 @@ export const glowFieldReach = (look) =>
  *  its band looks up - an ember rises off a solid below it. */
 export const GLOW_SPRITE_WINDOW = Object.freeze(
   Object.fromEntries(
-    ['fire', 'frost', 'shock', 'arcane', 'brand', 'edge', 'gilded'].map((look) => {
+    ['fire', 'frost', 'shock', 'arcane', 'brand', 'edge', 'gilded', 'tide'].map((look) => {
       const r = GLOW_REACH_MAX[/** @type {keyof typeof GLOW_REACH_MAX} */ (look)],
         e = glowFieldReach(look);
       return [

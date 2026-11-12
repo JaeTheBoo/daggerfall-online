@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { pdaRig, screenText, assertScreenOk, customIds } from '../pdaRig.mjs';
 import { SEAL_WARES, SEAL_WARE_ID_RE, sealPrice, discordHeld, discordWareIds, withWare, holdsWare, TIDEBOUND_PIECES } from '../../src/net/discordShopLaw.js';
 import { buyWare } from '../../server-account/src/pdaCabinet.js';
+import { aurasHeld, armoryHeld, iconsHeld } from '../../server-account/src/titles.js';
 
 const seals = (r, id, n, ref = `test:${Math.random()}`) =>
   r.raw.prepare("INSERT INTO exp_points (player_id, amount, why, ref, at) VALUES (?, ?, 'test', ?, 1)").run(id, n, ref);
@@ -69,4 +70,18 @@ test('Cabinet: two wares bought at once never spend Seals that are not there; th
   assert.ok(set.ok);
   assert.equal(before - balance(r, p.id), 2000 - 500, 'the set less the piece held');
   assert.deepEqual(discordHeld(r.raw.prepare('SELECT discord_wares FROM players WHERE id = ?').get(p.id), 'armory'), [...TIDEBOUND_PIECES]);
+});
+
+test('Cabinet to the game: a ware bought in Discord is the account\'s in the service\'s own reads, the ones the game wears from', async () => {
+  const r = await pdaRig();
+  const p = await r.linked('Ysolde', { seated: true });
+  const row = () => r.raw.prepare('SELECT * FROM players WHERE id = ?').get(p.id);
+  assert.ok(!aurasHeld(row(), r.env).includes('eltherictide'));
+  seals(r, p.id, 5000);
+  assert.ok((await buyWare(r.ctx(), p.id, 'dc-aura-eltherictide')).ok);
+  assert.ok((await buyWare(r.ctx(), p.id, 'dc-armory-tidebound')).ok);
+  assert.ok((await buyWare(r.ctx(), p.id, 'dc-icon-courier')).ok);
+  assert.ok(aurasHeld(row(), r.env).includes('eltherictide'), 'the aura is held');
+  for (const k of TIDEBOUND_PIECES) assert.ok(armoryHeld(row(), r.env).includes(k), `${k} is held`);
+  assert.ok(iconsHeld(row(), r.env).includes('courier'), 'the portrait is held');
 });

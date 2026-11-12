@@ -9,14 +9,16 @@ wears them from the account card and the profile's character slots, and sees the
 
 - **The law** (`src/net/armoryLaw.js`, pure, importing nothing). Five slots (`ARMORY_SLOTS`): head, torso, arms, legs,
   weapon. Lines (`ARMORY_LINES`): Dagonfire (Crown of the Burning Door, Ember Heart, Ashbound Bracers, Cinderstride,
-  Brand of the Breach), Eternal (Eternal Halo, Sigil, Armlets, Greaves, Edge), the guild's Insignia Armlet and the
-  gifted Crystal Spurs (both arms pieces). A kit is five characters, one a slot: the piece's code or `0`
-  (`ARMORY_EMPTY`).
+  Brand of the Breach), Eternal (Eternal Halo, Sigil, Armlets, Greaves, Edge), the guild's Insignia Armlet, the
+  gifted Crystal Spurs (both arms pieces) and Tidebound (Tidebound Circlet, Pearl, Bracers, Greaves, Edge). A kit is
+  five characters, one a slot: the piece's code or `0` (`ARMORY_EMPTY`).
 - **Had.** A piece is the account's: every character may wear it. The Sigil Broker sells the Dagonfire pieces as
   insignia at 75 Deadlands Embers each (`ARMORY_BROKER_PRICE`, `src/net/insignia.js`). The shop sells the Eternal
   pieces at 600 Aurum each, or the set at 2,000 (`src/net/shopLaw.js`). The Insignia Armlet is bought in the guild
-  window's shop; the Crystal Spurs were a gift to every account (`src/net/giftLaw.js`). A ware already held is not
-  sold again.
+  window's shop; the Crystal Spurs were a gift to every account (`src/net/giftLaw.js`). The Tidebound pieces are sold
+  only in the Courier's Cabinet in Discord, for Seals: 500 each, or the set at 2,000 (`src/net/discordShopLaw.js`). The
+  service reads them off `players.discord_wares` (`server-account/src/titles.js` `cabinetKeys`). A ware already held is
+  not sold again.
 - **Worn.** `POST /v1/account/armory` takes a slot and piece, `null` to bare it, or a whole kit. The service refuses a
   piece not held or not of its slot, and a kit with one such piece whole. The kit worn is checked against what is
   held at every ask, so a refunded piece is not signed.
@@ -42,6 +44,9 @@ wears them from the account card and the profile's character slots, and sees the
   near arm's inner edge, because the chest's run there takes in that arm.
 - **The body's states.** Beast form hides every piece; a rider keeps head, torso and arms; sunk to the neck only the
   head draws; the player's own first person draws no body piece.
+- **The Tidebound line** is the Eternal pieces' shapes in its own light (`ARMORY_TWIN`): each piece is drawn as its
+  Eternal twin through a ramp from sea-glass teal to pearl (`TIDE_RGB`). The Circlet sits lower and narrower than the
+  Halo (`ARMORY_HEAD`). The Pearl's ring is whole, with no dragon's head, and a round pearl glows at its middle.
 - **The weapon slot** is drawn by the weapon glow, not the pass (`Weapon-Glow.md`): every weapon in the player's hand
   wears it, and peers see it. A Gilded weapon's crimson shows first, then an element, then the armory piece, then the
   arcane look.
@@ -54,7 +59,8 @@ wears them from the account card and the profile's character slots, and sees the
 
 - Free mix: any piece fits beside any other, and there is no set bonus (the owner).
 - Earned and bought: the Dagonfire set is the Sigil Broker's alone and very expensive; the Eternal set is the shop's,
-  priced as the owner's $20 for the set (the owner).
+  priced as the owner's $20 for the set (the owner). The Tidebound set is the Courier's Cabinet's, for Seals alone,
+  which are earned by play in Discord and never bought (the owner).
 - Cosmetic always: a piece moves no number. The Wardrobe changes what gear is drawn as; the armory draws on top, and the
   two never read each other.
 - A piece code is never reused and a stored bit never renumbered.
@@ -69,7 +75,8 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 ## Code and tests
 
 - `src/net/armoryLaw.js` - slots, pieces, kits
-- `src/net/insignia.js`, `src/net/shopLaw.js` - the Broker's and the shop's offers
+- `src/net/insignia.js`, `src/net/shopLaw.js`, `src/net/discordShopLaw.js` - the Broker's, the shop's and the
+  Courier's Cabinet's offers
 - `src/render/armoryPass.js`, `src/render/armoryPose.js` - drawing and the body's points
 - `src/scenes/auraHost.js` - wearers each frame, auras and armory
 - `src/ui/characterSlots.js`, `src/render/characterStage.js` - the profile's slots and stage
@@ -80,3 +87,4 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
   all eight views (`SETS=1`, `ANIM=Move:2` for a walk's frame), the arms and the chest read against the picture
 - `test/server/armory_service.test.js`, `test/net/armorylive.test.js` - the service and the live room
 - `test/ui/profileslots.test.js` - the character slots
+- `test/net/courierscabinet.test.js` - the Tidebound line's pieces, their drawing and their holding

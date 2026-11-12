@@ -24,6 +24,11 @@
   "tr": "5fd74e87eaff",
   "by": "claude-in-session"
  },
+ "account.aura.eltherictide": {
+  "en": "349be4a4e32a",
+  "tr": "349be4a4e32a",
+  "by": "claude-in-session"
+ },
  "account.aura.gildedcoil": {
   "en": "a67c0a132050",
   "tr": "a67c0a132050",
@@ -32,6 +37,11 @@
  "account.aura.vampirichaze": {
   "en": "8220492de5d3",
   "tr": "8220492de5d3",
+  "by": "claude-in-session"
+ },
+ "account.aura.veilwake": {
+  "en": "6933a74ccffe",
+  "tr": "6933a74ccffe",
   "by": "claude-in-session"
  },
  "account.aura.worldshell": {
@@ -749,6 +759,11 @@
   "tr": "57f13f01599e",
   "by": "claude-in-session"
  },
+ "account.glyph.waxseal": {
+  "en": "b1bec029a0b5",
+  "tr": "801efe56a448",
+  "by": "claude-in-session"
+ },
  "account.glyph.wikimaid": {
   "en": "28aa6cf63e1f",
   "tr": "28aa6cf63e1f",
@@ -772,6 +787,11 @@
  "account.icon.azurastar": {
   "en": "e12d7377cea2",
   "tr": "58fed6798d27",
+  "by": "claude-in-session"
+ },
+ "account.icon.courier": {
+  "en": "b293ff6adec1",
+  "tr": "62d6cff3fa8e",
   "by": "claude-in-session"
  },
  "account.icon.elderscroll": {
@@ -807,6 +827,11 @@
  "account.icon.sanguinerose": {
   "en": "7bb072f13193",
   "tr": "1224535ca8ac",
+  "by": "claude-in-session"
+ },
+ "account.icon.tidecompass": {
+  "en": "bd94072be70f",
+  "tr": "813a93da95f8",
   "by": "claude-in-session"
  },
  "account.icon.whitegold": {
@@ -4489,6 +4514,11 @@
   "tr": "9d0a8a1b2f66",
   "by": "claude-in-session"
  },
+ "account.title.veilcourier": {
+  "en": "3680b9062287",
+  "tr": "3680b9062287",
+  "by": "claude-in-session"
+ },
  "account.title.voidwalker": {
   "en": "64fbf1490760",
   "tr": "64fbf1490760",
@@ -4552,6 +4582,11 @@
  "armory.line.guild": {
   "en": "54241a3d0070",
   "tr": "595ddb4c5d0f",
+  "by": "claude-in-session"
+ },
+ "armory.line.tidebound": {
+  "en": "7cecde182772",
+  "tr": "e4b4e3b4f8c7",
   "by": "claude-in-session"
  },
  "armory.look.ashbound": {
@@ -4619,6 +4654,31 @@
   "tr": "bbb0d2b145ee",
   "by": "claude-in-session"
  },
+ "armory.look.tidebracers": {
+  "en": "ce8a4b7f5451",
+  "tr": "4c819f5d8124",
+  "by": "claude-in-session"
+ },
+ "armory.look.tidecirclet": {
+  "en": "66472c9f9c7a",
+  "tr": "59c6f39751f9",
+  "by": "claude-in-session"
+ },
+ "armory.look.tideedge": {
+  "en": "e52149034be9",
+  "tr": "ffa2fa9fe33b",
+  "by": "claude-in-session"
+ },
+ "armory.look.tidegreaves": {
+  "en": "31a4f271c959",
+  "tr": "51137b0e2787",
+  "by": "claude-in-session"
+ },
+ "armory.look.tidepearl": {
+  "en": "affba4e0a081",
+  "tr": "ed0202c106c4",
+  "by": "claude-in-session"
+ },
  "armory.name.ashbound": {
   "en": "25d488947d3c",
   "tr": "ee7f687c28df",
@@ -4682,6 +4742,31 @@
  "armory.name.insigniaarmlet": {
   "en": "38c55c0ecbf3",
   "tr": "88671238818e",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidebracers": {
+  "en": "afa5c7391c1e",
+  "tr": "3d1c76b08bcf",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidecirclet": {
+  "en": "5dd677ed50a7",
+  "tr": "f68ebd7bb273",
+  "by": "claude-in-session"
+ },
+ "armory.name.tideedge": {
+  "en": "7591648eaa8d",
+  "tr": "8c123e949d64",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidegreaves": {
+  "en": "56f19b71b5f1",
+  "tr": "d15cfc8d0ad5",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidepearl": {
+  "en": "4e817d320437",
+  "tr": "21270cf24496",
   "by": "claude-in-session"
  },
  "armory.slot.arms": {
@@ -9194,6 +9279,11 @@
   "tr": "a0203e5a66e3",
   "by": "claude-in-session"
  },
+ "coll.avail.cabinet": {
+  "en": "580f3ff4bae6",
+  "tr": "51bdfa46b38e",
+  "by": "claude-in-session"
+ },
  "coll.avail.chance": {
   "en": "3b2f229a52da",
   "tr": "6dbd11ff8a4a",
@@ -9267,6 +9357,11 @@
  "coll.availLine.bestowed": {
   "en": "632223c73642",
   "tr": "6f8b92060181",
+  "by": "claude-in-session"
+ },
+ "coll.availLine.cabinet": {
+  "en": "63955592ead7",
+  "tr": "46b6e0b00a66",
   "by": "claude-in-session"
  },
  "coll.availLine.chance": {
@@ -9467,6 +9562,16 @@
  "coll.how.bundleAurum": {
   "en": "4361b4522a37",
   "tr": "d79c38c31936",
+  "by": "claude-in-session"
+ },
+ "coll.how.cabinet": {
+  "en": "73efdea19d1e",
+  "tr": "284d2a3a4e45",
+  "by": "claude-in-session"
+ },
+ "coll.how.cabinetPiece": {
+  "en": "cb068f4942a9",
+  "tr": "8a93bca37c26",
   "by": "claude-in-session"
  },
  "coll.how.champion": {
@@ -9784,6 +9889,11 @@
   "tr": "ad6a6b568a1e",
   "by": "claude-in-session"
  },
+ "coll.look.eltherictide": {
+  "en": "42eac163ddb5",
+  "tr": "8b1500d45d2b",
+  "by": "claude-in-session"
+ },
  "coll.look.eternal": {
   "en": "5626000db992",
   "tr": "784526efcf85",
@@ -9852,6 +9962,11 @@
  "coll.look.vampirichaze": {
   "en": "67093cb87712",
   "tr": "adb3b0a5af81",
+  "by": "claude-in-session"
+ },
+ "coll.look.veilwake": {
+  "en": "796fd3e13b69",
+  "tr": "1710c029aba0",
   "by": "claude-in-session"
  },
  "coll.look.witchfire": {
@@ -10012,6 +10127,11 @@
  "coll.src.chapters": {
   "en": "b1777cd77f1e",
   "tr": "11ee2d0cf66e",
+  "by": "claude-in-session"
+ },
+ "coll.src.discord": {
+  "en": "7eb618b64663",
+  "tr": "578c1d8ac262",
   "by": "claude-in-session"
  },
  "coll.src.dragon": {
