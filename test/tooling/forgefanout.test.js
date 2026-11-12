@@ -27,3 +27,14 @@ test('FF1: a merge lets go of a layer\'s cell its shard let go (its strip now fi
   const gone = cells({ sheath: { death: { cell: [9, 9] } } });
   assert.deepEqual(mergeIndex(structuredClone(gone), cells({}), gone).bodies.male.cells, {}, 'a layer with no cell left has none');
 });
+
+test('FF2: a plan takes the armour one set a run, every metal and every guild\'s, read from armour.py (mutant: the guilds never planned)', { skip: !python && 'no python3' }, () => {
+  const code = `import importlib.util, json
+spec = importlib.util.spec_from_file_location('fanout', 'fanout.py'); fo = importlib.util.module_from_spec(spec); spec.loader.exec_module(fo)
+print(json.dumps(fo.armour_sets()))`;
+  const run = spawnSync('python3', ['-I', '-c', code], { cwd: FORGE, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const sets = JSON.parse(run.stdout);
+  for (const set of ['Leather', 'Chain', 'Iron', 'Daedric', 'Thieves', 'Brotherhood', 'Mages', 'Fighters', 'Knights']) assert.ok(sets.includes(set), set);
+  assert.equal(new Set(sets).size, sets.length, 'each once');
+});

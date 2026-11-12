@@ -22,6 +22,7 @@ index only as its process ends, and a strip not listed is drawn again. So a run 
 ended, and `<shard>.done` names them, so a later chunk starts none of them again. A machine that stops a command after
 a time runs `run --until M` in chunks: it exits 3 while groups are left."""
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -55,22 +56,35 @@ def layers_py(body, kind, anims, out, layers=None, materials=None, extra=()):
     return cmd + list(extra)
 
 
+def armour_sets():
+    """armour.py's sets, metals and guilds, read without Blender."""
+    tree = ast.parse(open(os.path.join(HERE, 'armour.py')).read())
+    named = {t.id: n.value for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
+    return [*ast.literal_eval(named['MATERIALS']), *ast.literal_eval(named['GUILDS'])]
+
+
 def plan(args):
     strips = []
     for body in args.bodies.split(','):
         for kind in args.sets.split(','):
-            tmp = os.path.join(args.tmp, f'plan-{body}-{kind}.json')
-            subprocess.run(layers_py(body, kind, args.anims.split(',') if args.anims else None, args.studio,
-                                     args.layers.split(',') if args.layers else None,
-                                     args.materials if kind == 'armour' else None, extra=['--plan', tmp]), check=True)
-            got = json.load(open(tmp))
-            for s in got['strips']:
-                s.update(body=body, set=kind, cost=s['frames'] * COST['cloth' if s['cloth'] else 'solid'])
-                if kind == 'armour':   # an armour layer is drawn from its own set: `<piece>_<set>`
-                    s['material'] = s['layer'].rsplit('_', 1)[-1].capitalize()
-                strips.append(s)
+            # armour one set a run, as `run` draws it: a set's key is its own run's, whatever else that run builds
+            for m in (args.materials.split(',') if args.materials else armour_sets()) if kind == 'armour' else [None]:
+                strips += _plan_one(args, body, kind, m)
     json.dump({'strips': strips}, open(args.out, 'w'), indent=1)
     print(f'{len(strips)} strips stale, {sum(s["cost"] for s in strips) / 3600:.1f} h on one machine -> {args.out}')
+
+
+def _plan_one(args, body, kind, material):
+    """One layers.py run's stale strips, each with its body, set, cost and armour set."""
+    tmp = os.path.join(args.tmp, f'plan-{body}-{kind}{f"-{material}" if material else ""}.json')
+    subprocess.run(layers_py(body, kind, args.anims.split(',') if args.anims else None, args.studio,
+                             args.layers.split(',') if args.layers else None, material, extra=['--plan', tmp]), check=True)
+    strips = json.load(open(tmp))['strips']
+    for s in strips:
+        s.update(body=body, set=kind, cost=s['frames'] * COST['cloth' if s['cloth'] else 'solid'])
+        if kind == 'armour':   # an armour layer is drawn from its own set: `<piece>_<set>`
+            s['material'] = s['layer'].rsplit('_', 1)[-1].capitalize()
+    return strips
 
 
 def _commands(strips):
