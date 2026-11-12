@@ -90,3 +90,16 @@ test("gs marks: the rebuild is told to keep its new body only while the old one 
   assert.equal(keep3({ ...old3 }), false, 'another body stands in its place');
   assert.equal(keep3(old3), true);
 });
+
+test('gs marks: a record past the page’s own layout names no foe of it, so a quest’s foe standing there takes no mark', async () => {
+  const { ctx, rebuilt } = dungeon();
+  // the page laid out three foes; a quest's foe and two more stand past them, where the server laid foes of its own
+  Object.defineProperty(ctx, '_layoutFoes', { value: 3 });
+  const marksOfRest = () => ctx.foes.slice(3).map((f) => [f.src.eliteFoe ?? false, f.src.champion ?? null]);
+  const before = marksOfRest();
+  const changed = adoptGsMarks(ctx, FRAME, () => {});
+  assert.deepEqual(changed, [0, 1, 2], 'the layout’s own alone');
+  assert.deepEqual(marksOfRest(), before, 'the foes past the layout stand as they stood');
+  await turn();
+  assert.ok(rebuilt.every((i) => i < 3));
+});

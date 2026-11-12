@@ -297,3 +297,38 @@ test('pack watch: a piece standing in the world wears where it stands, and its h
     standingUnlisted(hand);
   }
 });
+
+test('pack watch: a piece a quest takes out of the pack is told as put down, so the quest that hands it back after a save hands back the character\u2019s own', async () => {
+  const { entity, home, checkpoint, taken } = await stood('on');
+  const blade = entity.items[0];
+  // the quest's hook takes it (scenes/world.js removeItemFromPlayer, releaseQuestItem): out of the pack, told
+  packPut(entity.items.splice(0, 1)[0]);
+  await new Promise((r) => setTimeout(r, 40));
+  assert.deepEqual((home._pieceBook(home.held).of ?? []).map(([uid]) => uid), [blade.uid], 'the home holds it as put down');
+  // a save in between, with the piece nowhere in it
+  const save = await checkpoint();
+  assert.deepEqual([save.items.some((it) => it.uid === blade.uid), home.held.flags ?? null], [false, null], 'nothing is counted gone');
+  // the reward's window gives it back: the same piece comes into the pack
+  entity.items.push(blade);
+  for (let n = 0; n < 6; n++) await packRead();
+  assert.deepEqual([entity.items.includes(blade), taken, home.held.flags ?? null], [true, [], null], 'it stands, with no rule\u2019s word');
+  const after = await checkpoint();
+  assert.equal(after.items.some((it) => it.uid === blade.uid), true);
+  // had it left with no word, the same return is refused
+  const quiet = await stood('on');
+  const lost = quiet.entity.items.splice(0, 1)[0];
+  await quiet.checkpoint();
+  quiet.entity.items.push(lost);
+  await quiet.checkpoint();
+  assert.deepEqual([quiet.entity.items.some((it) => it.uid === lost.uid), quiet.home.held.flags], [false, { 'item-gone': 1 }], 'gone is gone: the next save drops it');
+});
+
+test('pack watch: the world host\u2019s two quest hooks that take a piece from the pack tell it as put down (by source)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
+  const hook = (name) => src.slice(src.indexOf(`    ${name}: (`), src.indexOf('surfacePlayer();', src.indexOf(`    ${name}: (`)));
+  for (const name of ['removeItemFromPlayer', 'releaseQuestItem']) {
+    assert.match(hook(name), /packPut\(items\.splice\(i, 1\)\[0\]\)/, name);
+    assert.doesNotMatch(hook(name), /^\s*items\.splice\(i, 1\);/m, `${name} takes none out with no word`);
+  }
+});

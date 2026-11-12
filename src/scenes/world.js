@@ -12,6 +12,7 @@ import { wildGiantsAt, WILD_GIANT_STAND_M, WILD_GIANT_RESPAWN_MS, giantGroundBlo
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';   // WW-C2: the open zone is Cyrodiil's
 import { createZoneHalls } from './zoneHallsHost.js';   // WW-C2: the zone's halls and their ground, out of bootWorld   // ZONE-GIANTS
 import { startGsShadowHost } from './gsShadowHost.js';
+import { packPut } from '../systems/packWatch.js';
 import { pixelKeyText } from '../world/pixelKeys.js';   // PIXEL-KEYS: a built pixel's key text made once
 import { resetPlayerGpsState } from '../world/playerGps.js';   // AUDIT DEX C1: PlayerGPS.ResetState, the jump core's
 import { restAilmentLines } from '../systems/rest/restWarning.js';   // REST-WARN
@@ -17929,7 +17930,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const i = _heldItemIndex(dfItem);
       if (i < 0) return;
       if (isEquipped(items[i])) unequipSlot(playerEntity, items[i].equipSlot);
-      items.splice(i, 1);
+      packPut(items.splice(i, 1)[0]);   // told to its home as put down, so a quest that hands it back hands back the character's own
       surfacePlayer();
     },
     playerHasItem: (dfItem) => _heldItemIndex(dfItem, false) >= 0,   // HEART-KEPT: Contains(DaggerfallUnityItem) - a heart taken off a body stays the player's
@@ -17944,7 +17945,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         const it = items[i];
         if (!(it.questItem && it.questUID === uid && it.questSymbol?.name === res.symbol?.name)) continue;
         if (isEquipped(it)) unequipSlot(playerEntity, it.equipSlot);
-        items.splice(i, 1);
+        packPut(items.splice(i, 1)[0]);   // told to its home as put down: the reward's window offers this piece back
       }
       surfacePlayer();
     },

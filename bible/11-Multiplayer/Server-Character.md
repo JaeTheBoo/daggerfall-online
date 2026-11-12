@@ -931,9 +931,9 @@ So the shaft picked back up from a wall or a body is the character's own again, 
 round tells nothing: it is never given back.
 
 **What is no power.** A piece's print leaves out its wear, where it is worn, the player's marks, whether the
-player has identified it (`isIdentified`) and how it is worn (`variant`: a hood up or down). A page changes those
-with no word, and a home that holds the rules puts nothing back. Wear is the one exception: it has a rule of
-its own.
+player has identified it (`isIdentified`), how it is worn (`variant`: a hood up or down) and the mark of a quest
+foe's clone (`questClone`). A page changes those with no word, and a home that holds the rules puts nothing
+back. Wear is the one exception: it has a rule of its own.
 
 **Wear.** A piece's wear (`currentCondition`: a blade's edge, a torch's burn, a camp kit's nights) is the
 home's. The pack watch reads it every `PACK_POWER_EVERY` reads and tells what moved as `ws`, a piece's id and
@@ -1186,7 +1186,10 @@ key: `get item` (`questGold`) and the reward's pile (`coinTaken`, `src/systems/i
 
 **Pieces.** A piece that carries a quest's key arrives as kind `quest` (`src/systems/packWatch.js`). It is proved
 when the take holds a piece of that symbol with that print (`questPieceProved`, `questArrivals`), once. The marks
-a quest leaves on a piece (`questItem`, `questUID`, `questSymbol`, `questKey`) are no part of its print.
+a quest leaves on a piece (`questItem`, `questUID`, `questSymbol`, `questKey`, and `questClone` on one taken off
+a quest foe's body) are no part of its print. A piece a quest takes out of the pack is told as put down
+(`packPut`, from the world host's `removeItemFromPlayer` and `releaseQuestItem`), so one the quest hands back,
+or a reward's window offers again, is the character's own when it returns.
 
 **The end and the bounds.** The page says `end` as a quest is tombstoned, and the take is over: what it had not
 paid is gone. A script is taken once at a time, on the roll the book is at or `QUEST_SEED_BACK` behind it, and a

@@ -24,7 +24,8 @@ export function adoptGsMarks(ctx, data, land) {
   const place = String(data?.k ?? '').split(':')[1] ?? '';
   for (const record of Array.isArray(data?.f) ? data.f : []) {
     const marks = marksOf(record);
-    const foe = marks && Number.isInteger(record.i) ? ctx?.foes?.[record.i] : null;
+    // a record past the page's own layout names no foe of it: a quest's foe or a summon stands in that place
+    const foe = marks && Number.isInteger(record.i) && record.i < (ctx?._layoutFoes ?? Infinity) ? ctx?.foes?.[record.i] : null;
     if (!foe?.src || (!!foe.src.eliteFoe === marks.elite && (foe.src.champion ?? null) === marks.champion)) continue;
     foe.src.eliteFoe = marks.elite;
     if (marks.elite) foe.src.eliteSeed ??= eliteHash('elite-trait', place, record.i);   // the pick's own seed (eliteFoes.js), every client's alike

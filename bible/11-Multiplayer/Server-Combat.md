@@ -755,6 +755,10 @@ page sets what it spent right by the difference, and takes back the whole of a r
 (`gsMagicHost.js` `verdict`). Under `enforce` a cast the count and its unclaimed credit cannot pay is refused
 as `no magicka`, and lands nothing.
 
+**A cast in a building.** In a building the server counts the player's body and runs no foe of its own, so the
+page lands its own spells there. A cast on the caster alone still goes up (`gsMagicHost.js` `counted`): the
+server credits its heal and takes its cost. A cast at a target stays the page's.
+
 **What fills the pool.** A rested hour gives back an eighth of the pool, as DFU's
 `CalculateSpellPointRecoveryRate` does, and online every career rests its magicka back. A rested hour takes
 `REST_WAIT_PER_HOUR`, 0.75 s. Potions, Spell Absorption, the paths' passives and an item used for its spell give
@@ -1062,7 +1066,8 @@ foe's marks on its first record and on every full frame (`z`, `cp`). A client bu
 so its own picks can differ. Where they do, the client takes the server's into the foe's record
 (`src/scenes/gsFoeMarks.js` `adoptGsMarks`). A live foe stands again from it (`rebuildFoe`), so its scale is the
 room's, and its body is composed again. A frame that kills the foe while the new body builds wins: the new body is
-dropped, and the old one stays dead with its corpse and its loot (`keep`). A foe the stream retypes stands again
+dropped, and the old one stays dead with its corpse and its loot (`keep`). A record past the client's own layout
+names no foe of it, so a quest's foe standing in that place takes no mark. A foe the stream retypes stands again
 from the record anyway. The server's own foe wears the same marks (The marks), so the health a client shows is the
 health the server's blows take.
 

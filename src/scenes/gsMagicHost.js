@@ -82,13 +82,16 @@ export function createGsMagicHost(modes, { live, send, entity }) {
     if (costs.size > SERVED_COSTS_KEPT) costs.delete(/** @type {number} */ (costs.keys().next().value));
   };
   const served = () => live() && modes?.mode === 'dungeon';
+  // A room where the server counts this player's body and runs no foe of its own (a building): a cast that lands on
+  // the caster alone goes up, so its heal is the server's to credit and its cost the server's. Any other is the page's.
+  const counted = (/** @type {any} */ spell) => live() && modes?.mode === 'interior' && spell?.rangeType === 0;
 
   setServedCasts({
     // A layout foe or a rest's encounter the server streams: never a foe a party mate owns, nor a companion.
     holds: (foe, isPuppet) => served() && !!foe && foe._ownFrom == null && foe.companion == null && !!isPuppet?.(foe),
     // A free cast goes up only as an item's, naming its piece (`it`): no other free cast lands on a server foe.
     cast(spell, eye, dir, free, elsewhere = false, token = null, item = null) {
-      if (!served() || !spell || !eye || !dir) return false;
+      if (!spell || !eye || !dir || !(served() || counted(spell))) return false;
       const it = free ? usedPart(entity.items, item, spell) : null;
       const k = it ? 0 : bookPlace(entity.spells, spell);
       if ((free && !it) || k < 0 || k >= GS_BOOK_MAX) return false;

@@ -48,6 +48,8 @@ test('piece book: what a piece is, and what its print reads', () => {
   // so are what the player knows of it and how it is worn: an item identified, a hood put up
   assert.equal(printOf(sword(U(1), { isIdentified: true })), p);
   assert.equal(printOf(sword(U(1), { variant: 3 })), printOf(sword(U(1), { variant: 0 })));
+  // and the mark a quest's item carries off its foe's body: the piece is the one its take minted
+  assert.equal(printOf(sword(U(1), { questClone: true })), p);
   // what it is and what it can do are not
   for (const more of [{ material: 9 }, { maxCondition: 200 }, { enchantments: [{ type: 1 }] }, { rarity: 'rare' }, { trappedSoulType: 5 }])
     assert.notEqual(printOf(sword(U(1), more)), p, JSON.stringify(more));
