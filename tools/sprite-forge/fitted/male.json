@@ -69,7 +69,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -299,6 +298,7 @@
   "c7d3834230ce": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -310,6 +310,7 @@
  "attack_staff": {
   "13b184045a97": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -341,7 +342,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -478,7 +478,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -695,6 +694,7 @@
   ],
   "fbd776ce262a": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -713,6 +713,7 @@
  "block": {
   "7947dca87ddc": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -801,7 +802,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -978,6 +978,7 @@
   "5ed550f99b77": [
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -988,6 +989,7 @@
  "braceready": {
   "b1c27a2d9295": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -999,6 +1001,7 @@
  "braceshot": {
   "fb59adf6d609": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1010,6 +1013,7 @@
  "bracewalk": {
   "c7d0c0d445d3": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1059,7 +1063,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1226,6 +1229,7 @@
   "b3e62325d2dc": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -1240,6 +1244,7 @@
   "0bc7e0b99b6d": [
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1263,6 +1268,7 @@
   "58ff42c82443": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -1321,7 +1327,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1490,6 +1495,7 @@
    "axe_steel",
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -1514,6 +1520,7 @@
    "axe_steel",
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -1566,7 +1573,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1741,6 +1747,7 @@
  "guard": {
   "0b254215e0f8": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -1753,6 +1760,7 @@
  "gunready": {
   "515a39e48d95": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1763,6 +1771,7 @@
  "gunreload": {
   "6c15aa280ea9": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1773,6 +1782,7 @@
  "gunshot": {
   "220a6c226574": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1783,6 +1793,7 @@
  "gunwalk": {
   "52383aa33faf": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1799,6 +1810,7 @@
  "horsegallop": {
   "634ab4339d1b": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "sheath_bow_short_silver",
@@ -1827,6 +1839,7 @@
  "horseidle": {
   "069e2e2be066": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "sheath_bow_short_silver",
@@ -1855,6 +1868,7 @@
  "horsewalk": {
   "09c2fffc0d1f": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "sheath_bow_short_silver",
@@ -1943,7 +1957,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2169,6 +2182,7 @@
   "4236235a86b7": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -2184,6 +2198,7 @@
   "a29acd541ab9": [
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -2194,6 +2209,7 @@
  "hurt_staff": {
   "0f46bda90810": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -2225,7 +2241,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2379,7 +2394,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -2693,6 +2707,7 @@
   "e81f46247c88": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -2708,6 +2723,7 @@
   "4459a1a4b1b9": [
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -2718,6 +2734,7 @@
  "idle_staff": {
   "06312ab90066": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -2749,7 +2766,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2855,6 +2871,7 @@
  "march": {
   "304b3cc1907f": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -2905,7 +2922,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3073,6 +3089,7 @@
   "ced8e4b3d297": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3087,6 +3104,7 @@
   "e4f9708fad49": [
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3097,6 +3115,7 @@
  "pistolready": {
   "3ffe8a7e428d": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3108,6 +3127,7 @@
  "pistolreload": {
   "a15e4f0a9d69": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3119,6 +3139,7 @@
  "pistolshot": {
   "5ae8225e6a41": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3130,6 +3151,7 @@
  "pistolwalk": {
   "4b26ea8f6309": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3141,6 +3163,7 @@
  "play_flute": {
   "2ff3d22635b2": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3170,6 +3193,7 @@
  "play_lute": {
   "94256228bb88": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3199,6 +3223,7 @@
  "play_recorder": {
   "40ec395fa8d6": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3228,6 +3253,7 @@
  "play_tambourine": {
   "7f628b59edc2": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3266,6 +3292,7 @@
  "slash": {
   "4486ad844a02": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3316,7 +3343,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3453,6 +3479,7 @@
   "b4ae8d3437d1": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3475,6 +3502,7 @@
   "bbb38ff4e5d2": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3489,6 +3517,7 @@
   "06dbe8639c4b": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3502,6 +3531,7 @@
  "twinguard": {
   "fb9f60730852": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3514,6 +3544,7 @@
  "twinmarch": {
   "cc2846b302b9": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3526,6 +3557,7 @@
  "twinslash": {
   "a3475be45f7d": [
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3539,6 +3571,7 @@
   "29ec813c08fc": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -3618,7 +3651,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -3934,6 +3966,7 @@
   "13ae601db6e3": [
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3966,7 +3999,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4051,6 +4083,7 @@
   ],
   "63302d6fd213": [
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -4063,6 +4096,7 @@
   "39c1917ff8dc": [
    "axe_steel",
    "bracers",
+   "cuirass_iron",
    "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
@@ -4112,7 +4146,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4282,6 +4315,7 @@
   "44733f87586c": [
    "bow_short_elven",
    "bracers",
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
