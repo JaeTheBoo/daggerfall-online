@@ -88,8 +88,7 @@ BODIES = {
                    'helm': ['helm', 'cheek_L', 'cheek_R', 'nasal'], 'collar': ['collar'],
                    'pauldrons': ['pauldron_L', 'pauldron_R'], 'war_belt': ['belt'],
                    'loin_panels': ['loin_front', 'loin_back']},
-        'guard': {'arm_plate': ['arm_plate'],
-                  'boots_leather': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R']},
+        'guard': {'arm_plate': ['arm_plate']},
         'archer': {'helm_dark': ['helm', 'cheek_L', 'cheek_R', 'nasal']},
     }},
     'female': {'spec': 487, 'moves': 'male', 'gear': {
@@ -426,6 +425,7 @@ def envelope(body):
             bpy.data.objects.remove(sk.ob, do_unlink=True)
     for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
         ob.hide_render = True
+    E.built = len(E.skins)   # its own skins: each garment hung over it after adds one (`hang_over`), its own alone
     return E
 
 
@@ -753,10 +753,14 @@ class Keys:
                                       stage.ELEVATION, stage.WORK_W, stage.WORK_H, stage.ROOT_PX, sc.cycles.samples,
                                       sc.view_settings.view_transform, shape.SHAPE)
 
-    def _envelope(self, E, shaded=True):
-        key = (id(E), shaded)
+    def _envelope(self, E, shaded=True, named=()):
+        """A fighter a layer's drapes hang over apart from its own (an armour envelope): as it was built, and the
+        garments' envelopes those drapes name (`over`), never another garment's a run hung on it besides."""
+        key = (id(E), shaded, tuple(sorted(named)))
         if key not in self.envelopes:
-            obs = sorted({ob.name: ob for ob in [o for o, _ in E.parts] + [sk.ob for sk in E.skins]}.values(),
+            built = getattr(E, 'built', len(E.skins))
+            skins = E.skins[:built] + [sk for sk in E.skins[built:] if sk.ob.name in named]
+            obs = sorted({ob.name: ob for ob in [o for o, _ in E.parts] + [sk.ob for sk in skins]}.values(),
                          key=lambda o: (rendercache.plain(o.name), o.name))
             self.envelopes[key] = rendercache.digest([rendercache.object_digest(ob, E, BENT, shaded) for ob in obs])
         return self.envelopes[key]
@@ -772,7 +776,8 @@ class Keys:
                 [rendercache.drape_digest(d) for d in ly.drapes],
                 [rendercache.object_digest(ob, F, BENT, shaded) for ob in sorted(ly.casters, key=by_name)],
                 rendercache.object_digest(under, F, BENT, shaded) if under is not None and under not in own else None,
-                self._envelope(ly.over, shaded) if ly.over is not None else None]
+                self._envelope(ly.over, shaded, {n for d in ly.drapes for n in getattr(d, 'over', ())})
+                if ly.over is not None else None]
 
     def layer(self, ly):
         if ly.name not in self.made:
