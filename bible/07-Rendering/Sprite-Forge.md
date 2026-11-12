@@ -1170,6 +1170,10 @@ Khajiit faces show hair, so a Khajiit wears it over its own head, its ears stand
 - **Whose face.** A foe's face is its seed's (`foeBodies.js` `foeSpriteDress`), so a peer's copy, dressed off its
   owner's kit, wears the same hair. The player's race, gender and face are its entity's. A peer's ride the wire in
   its look (`race`, `gender`, `faceIndex`) and stand on its stub (`peerStubEntity`).
+- **The townsfolk.** A placed townsperson wears their race's hair for the face their seed picks (`forgeStanding.js`
+  `standingHairOf`), hung for their armour and cloak, and none under a hood or a helm. It is worn only where the
+  studio draws it in their pose. The people's worn list names each hair a pose can ask for (`peopleLooks.mjs`), so
+  the forge draws hair there. A child wears none.
 
 ## The forge's own animations
 
