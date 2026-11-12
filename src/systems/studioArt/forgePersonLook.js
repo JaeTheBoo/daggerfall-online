@@ -16,6 +16,7 @@ import { gunGrow } from './forgeGuns.js';
 import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
 import { forgeStaffLayerOf } from './forgeStaffs.js';
+import { bodyMoveEntries } from './forgeBodyMoves.js';
 
 /** The views a move is drawn from, front to back. */
 const VIEWS = 5;
@@ -93,11 +94,13 @@ function playedAs(/** @type {any} */ look, /** @type {any} */ rec, /** @type {nu
 /**
  * A person's dressed look on class archive `base`: forgeDressed.js dressedLook of `slots` (the hand in use the right,
  * `leadSlots`), grown with the person's own moves. `paired`: two weapons held as a pair. `mounted`: the look in the
- * saddle alone, the weapon worn, the horse in coat `coat` (systems/horse/horseCoats.js, its code). Null with no class
- * look. @param {number} base @param {any} slots
- * @param {{ race?: string | null, face?: number | null, paired?: boolean, mounted?: boolean, coat?: number, looks?: any }} [o]
+ * saddle alone, the weapon worn, the horse in coat `coat` (systems/horse/horseCoats.js, its code). On foot, the body's
+ * moves it plays whole by the studio's `listed` strips (forgeBodyMoves.js). Null with no class look.
+ * @param {number} base @param {any} slots
+ * @param {{ race?: string | null, face?: number | null, paired?: boolean, mounted?: boolean, coat?: number, looks?: any,
+ *   listed?: Set<string> | null }} [o]
  */
-export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, looks = LOOKS } = {}) {
+export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, looks = LOOKS, listed = null } = {}) {
   const look = dressedLook(base, slots, { race, face, looks });
   if (!look) return null;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
@@ -164,7 +167,7 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   });
   for (const anim of ['spell', 'death', 'fallen']) extra.push(...viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' }));
   if (out.shield) extra.push(...viewsOf('block', framesOf(look, 'block', looks)));
-  out.own = [...out.own, ...extra];
+  out.own = [...out.own, ...extra, ...bodyMoveEntries(out, listed, looks)];   // the body's moves last: the others keep their records
   return out;
 }
 

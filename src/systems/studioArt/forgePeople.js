@@ -50,7 +50,7 @@ export function personArchive(person, { on = forgeArtOn, strips = studioForgeStr
   if (base == null) return null;
   const raceId = typeof person.race === 'string' ? RACES[/** @type {keyof typeof RACES} */ (person.race)] : person.race;
   const look = personDressLook(base, slots, { race: forgeRaceOf(raceId), face: person.face ?? null, paired: !!person.paired,
-    mounted: !!person.mounted, coat: person.coat ?? 0, looks });
+    mounted: !!person.mounted, coat: person.coat ?? 0, looks, listed: strips?.listed ?? null });
   const archive = look ? dressedArchive(look, { strips, register, looks }) : null;
   return archive == null ? null : { archive, base, mobileType: personClassOf(right), gender: person.gender === 'female' ? 'female' : 'male' };
 }
