@@ -323,6 +323,8 @@ export default defineConfig({
         // STUDIO1: THE STUDIO - every picture the port paints itself, as worn, each with its template to download, and the
         // artists' own pictures beside them (src/tools/studioLab.js; public/art/studio/README.md). No game data.
         studio: 'studio.html',
+        // the forge viewer: every sprite the forge draws, off the studio the site serves (tools/forgeViewer/)
+        forgeViewer: 'forge-viewer.html',
         // SKYRIM-FLORA: artist preview — biome ground + one sprite (catalog or uploaded PNG) as crossed cards / hang.
         // Folder entry so Pages serves `/2d-playground/` (floraPlaygroundAlias softens the bare path in dev).
         floraPlayground: '2d-playground/index.html',

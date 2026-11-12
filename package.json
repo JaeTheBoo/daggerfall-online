@@ -46,7 +46,7 @@
     "mwinspect": "node tools/mwInspectProbe.mjs",
     "mwarm": "node tools/mwArmProbe.mjs",
     "mwviewer": "node tools/mwViewerProbe.mjs",
-    "viewer": "vite --open /tools/forgeViewer/",
+    "viewer": "vite --open /forge-viewer.html",
     "mwattach": "node tools/mwAttachProbe.mjs"
   },
   "devDependencies": {

@@ -1443,14 +1443,16 @@ every record, both bodies and every view.
 
 ### Seeing what the forge draws
 
-`npm run viewer` opens the forge viewer on the dev server. Set `ARENA2_PATH` first: the dyes need the palette. The
-viewer draws with the game's own compositor and the studio's own files, so its picture is the game's picture.
+The forge viewer (`forge-viewer.html`) is published with the site, at https://daggerfalljs.dev/forge-viewer.html once
+`main` deploys, and `npm run viewer` opens it on the dev server. It draws with the game's own compositor and the
+studio the site serves, so its picture is the game's picture. The dyes need Daggerfall's palette, and the site holds
+no game data: the viewer reads the palette the game stored for a visitor, or one they pick (`ART_PAL.COL`).
 
 - **Person**: either body in any kit a player can wear. Each weapon in each metal, a shield or a second weapon, a
   pair, each armour piece in each set, each garment in each cut and dye, a race, a face, and a horse.
 - **Class looks**: each foe's and townsperson's look, with each bow, crossbow or staff it can hold, and its
   instruments.
-- **Townsfolk**: a placed person by role, sex, age, race, seed and pose.
+- **Townsfolk**: a placed person by role, sex, age, race, seed and each pose the placed people take.
 - **Layers**: any strip, with its colour, depth, parts, cells and roots.
 - **Studio**: every other picture in the studio, by folder, record, frame and make.
 
@@ -1554,7 +1556,7 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   - the rider astride it and the mounted animations; `horsegrade.py` and `rideReference.mjs` - the horse's grade; `test/systems/studioArt/forge_riding.test.js` - the game's horse, seat and
   saddle, the mount tables' frames, the horse drawn and stacked in them alone, and (the real layers) the rider on its
   back with the far leg behind it
-- `tools/forgeViewer/` - the forge viewer (`npm run viewer`): `kit.js` asks the game what a person may wear and
+- `forge-viewer.html` and `tools/forgeViewer/` - the forge viewer (`npm run viewer`): `kit.js` asks the game what a person may wear and
   composes each frame by the game's own calls, and `viewer.js` lays it out; `test/tooling/forgeviewer.test.js` - every
   weapon, metal, garment and cut offered, every record listed, a frame the game's own, a hidden layer left out, and the
   studio read by folder

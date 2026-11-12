@@ -1,9 +1,12 @@
-// The forge viewer's page: every sprite the forge makes, drawn by the game's own compositor off the studio's files.
-// kit.js asks the game; this file lays out what it answers. Tabs: a person in any kit, the class looks, the townsfolk,
-// the raw layer strips, and every other picture in the studio. The choice lives in the address, so a look can be sent.
+// The forge viewer's page (forge-viewer.html, published with the site): every sprite the forge makes, drawn by the
+// game's own compositor off the studio the site serves. kit.js asks the game; this file lays out what it answers. The
+// palette is the visitor's own Daggerfall's, as the game stored it or as a file they pick: the site holds no game data.
+// The choice lives in the address, so a look can be sent.
 import { setDfLookPalette } from '../../src/world/dfLook.js';
 import { DFPalette } from '../../src/formats/dfPalette.js';
 import { decodePng } from '../../src/systems/textureReplacement.js';
+import { studioUrl, STUDIO_INDEX } from '../../src/systems/studioArt/studioArt.js';
+import { getBytes } from '../../src/scenes/dataSource.js';
 import * as K from './kit.js';
 
 const $ = (id) => document.getElementById(id);
@@ -98,34 +101,70 @@ function strip(path) {
     return held;
   }
   if (STRIPS.size >= 600) STRIPS.delete(STRIPS.keys().next().value);
-  const got = fetch(`/art/studio/${path}`).then((r) => (r.ok ? r.arrayBuffer() : null))
+  const got = fetch(studioUrl(path)).then((r) => (r.ok ? r.arrayBuffer() : null))
     .then((bytes) => (bytes ? decodePng(new Uint8Array(bytes)) : null)).catch(() => null);
   STRIPS.set(path, got);
   return got;
 }
 
-async function boot() {
-  const [pal, index] = await Promise.all([
-    fetch('/arena2/ART_PAL.COL').then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null),
-    fetch('/art/studio/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-  ]);
-  if (pal) {
-    const colours = new DFPalette();
-    colours.load(new Uint8Array(pal), 'ART_PAL.COL');
-    setDfLookPalette(colours);
-    palette = true;
+/** Lay Daggerfall's palette on (ART_PAL.COL's bytes), so the dyes and the palette's snap are the game's. */
+function usePalette(bytes) {
+  const colours = new DFPalette();
+  colours.load(bytes, 'ART_PAL.COL');
+  setDfLookPalette(colours);
+  palette = true;
+  PICS.clear();
+}
+
+const PALETTE_KEPT = 'forgeViewer.palette';
+/** The palette: the game's stored Daggerfall data on this site, else one picked here before, else none yet. */
+async function findPalette() {
+  try {
+    usePalette(await getBytes('ART_PAL.COL'));
+    return;
+  } catch { /* no Daggerfall data stored on this site */ }
+  try {
+    const kept = localStorage.getItem(PALETTE_KEPT);
+    if (kept) usePalette(Uint8Array.from(atob(kept), (c) => c.charCodeAt(0)));
+  } catch { /* storage refused: pick it again */ }
+}
+
+/** A palette picked from the visitor's own files, kept for their next visit. */
+async function pickPalette(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes.length !== 768 && bytes.length !== 776) {
+    showStatus('That is not ART_PAL.COL. It is in the ARENA2 folder of Daggerfall.');
+    return;
   }
+  usePalette(bytes);
+  try { localStorage.setItem(PALETTE_KEPT, btoa(String.fromCharCode(...bytes))); } catch { /* kept for this visit only */ }
+  showStatus();
+  refresh();
+}
+
+function showStatus(note = '') {
+  const words = [files.length || listed.size ? `${listed.size} layer strips, ${files.length} other pictures` : 'The studio listing did not load.'];
+  if (note) words.push(note);
+  else if (!palette) words.push('No palette: the dyes show grey.');
+  const pickOne = !palette && h('label', { class: 'pick' }, 'Pick ART_PAL.COL',
+    h('input', { type: 'file', accept: '.col,.COL', onchange: (e) => e.target.files[0] && pickPalette(e.target.files[0]) }));
+  fill($('status'), [words.join(' · '), pickOne]);
+  $('status').classList.toggle('bad', !palette || !listed.size);
+}
+
+async function boot() {
+  const [, index] = await Promise.all([
+    findPalette(),
+    fetch(studioUrl(STUDIO_INDEX)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]);
   if (index) {
     files = index.files ?? [];
     listed = new Set(K.forgeLayersListed(index.layers));
     folders = K.studioFolders(files);
   }
-  const words = [index ? `${listed.size} layer strips, ${files.length} other pictures` : 'no studio listing (run the dev server)',
-    palette ? 'palette on' : 'no palette: set ARENA2_PATH, dyes show grey'];
-  $('status').textContent = words.join(' · ');
-  $('status').classList.toggle('bad', !index || !palette);
-  for (const body of K.BODIES) {
-    fetch(`/tools/sprite-forge/keys/keys-${body}.json`).then((r) => (r.ok ? r.json() : null)).then((json) => {
+  showStatus();
+  for (const body of import.meta.env?.DEV ? K.BODIES : []) {   // the render's keys, beside the forge: the dev server's alone
+    fetch(new URL(`tools/sprite-forge/keys/keys-${body}.json`, document.baseURI)).then((r) => (r.ok ? r.json() : null)).then((json) => {
       if (!json) return;
       keys[body] = json;
       renderInfo();

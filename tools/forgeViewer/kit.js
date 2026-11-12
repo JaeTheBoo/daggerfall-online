@@ -22,7 +22,7 @@ import { FORGE_STAFF_LAYERS, forgeStaffDye } from '../../src/systems/studioArt/f
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowDye } from '../../src/systems/studioArt/forgeCrossbows.js';
 import { playingAnim, lookPlays, PLAYING_VIEWS } from '../../src/systems/studioArt/forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../../src/systems/instruments/instrumentIds.js';
-import { OUTFITS, POSE_FRAMES, POSE_ANIM, standingLook } from '../../src/systems/studioArt/forgeStanding.js';
+import { OUTFITS, POSE_FRAMES, POSE_ANIM, standingLook, standingWhole } from '../../src/systems/studioArt/forgeStanding.js';
 import { ENEMY_BASICS, ENEMY_NAMES } from '../../src/characters/enemy/enemyBasics.js';
 import { designForArchive } from '../../src/characters/villagerDesigns.js';
 import {
@@ -147,8 +147,9 @@ export function classLook(archive, holding = null, race = undefined) {
 }
 
 export const ROLES = Object.freeze(Object.keys(OUTFITS));
-/** The poses a placed person may take, each the forge's animation it plays. */
-export const POSES = Object.freeze([...Object.keys(POSE_FRAMES), ...Object.keys(POSE_ANIM)]);
+/** The poses the placed people take (forgeLooks.json `people`), standing first. */
+export const POSES = Object.freeze([...new Set(['idle', ...Object.values(LOOKS.people ?? {})
+  .flatMap((recs) => Object.values(recs).map(([, pose]) => pose ?? 'idle'))])]);
 
 /** A placed person's look in a pose, as the game builds it for a townsperson. */
 export function townsLook({ role, female, child, race, seed, pose }) {
@@ -220,12 +221,14 @@ function veiled(body, anim, hidden, strip) {
   return (path) => (out.has(path) ? Promise.resolve(null) : strip(path));
 }
 
-/** A worn weapon or a shield in hand, drawn by design in a few moves only (forgeDressed.js wornWeapon). */
-const BY_DESIGN = /^(sheath_|scabbard_|slung_shield_|shield_|quiver$)/;
+/** A worn weapon, a shield in hand or the staff's spark, drawn by design in a few moves only (forgeDressed.js
+ *  wornWeapon, forgePlaying.js). */
+const BY_DESIGN = /^(sheath_|scabbard_|slung_shield_|shield_|quiver$|spark$)/;
 
 /**
- * Each (layer, move) a look stacks that the studio lacks: not in the index, or its colour or depth strip not listed.
- * `listed` holds the studio's listed strips. Also answers whether the game would draw the look whole.
+ * Each (layer, move) a look stacks whose strip the studio does not list, and for a person or a townsperson each piece
+ * worn that is not drawn in a move it plays. `listed` holds the studio's listed strips. `whole` is the game's own rule
+ * for the kind: a person's (dressedWhole), a townsperson's (standingWhole), a class look's (every strip listed).
  */
 export function missingOf(look, kind, listed) {
   const missing = new Set();
@@ -234,10 +237,13 @@ export function missingOf(look, kind, listed) {
     for (const layer of layersInPlay(look, play)) {
       if (!listed.has(layerPath(look.body, layer, play.anim)) || !listed.has(layerPath(look.body, layer, play.anim, true))) missing.add(`${layer} in ${play.anim} (not listed)`);
     }
-    const stacked = stackedOf(look, play);
-    for (const layer of stacked.gear ?? []) if (!BY_DESIGN.test(layer) && !drawn[layer]?.includes(play.anim)) missing.add(`${layer} in ${play.anim} (not drawn)`);
+    if (kind === 'class') continue;   // a class look draws a piece where it is drawn, and goes without it elsewhere
+    for (const layer of stackedOf(look, play).gear ?? []) {
+      if (!BY_DESIGN.test(layer) && !drawn[layer]?.includes(play.anim)) missing.add(`${layer} in ${play.anim} (not drawn)`);
+    }
   }
-  return { missing: [...missing].sort(), whole: kind === 'person' ? dressedWhole(look, listed, LOOKS) : missing.size === 0 };
+  const whole = kind === 'person' ? dressedWhole(look, listed, LOOKS) : kind === 'standing' ? standingWhole(look, listed, LOOKS) : missing.size === 0;
+  return { missing: [...missing].sort(), whole };
 }
 
 /** A studio picture's name parts (`<name>_<record>-<frame>[_<make>].png`), or null for one that is not a frame. */

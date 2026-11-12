@@ -132,3 +132,14 @@ test('FV6: a look is reported whole only with every strip it stacks listed', () 
   assert.equal(whole, false);
   assert.ok(missing.includes('body in walk (not listed)'), missing.join(', '));
 });
+
+test('FV7: a look is whole by the game\'s own rule for its kind, and the townsfolk take only the poses the placed people take', () => {
+  const all = new Set(forgeLayerPaths(K.LOOKS));
+  const mage = K.CLASS_LOOKS.find((c) => c.weapon === 'staff');
+  const look = K.classLook(mage.archive, K.classHoldings(mage.archive)[0]);
+  assert.ok(look.gear.includes('spark'), 'the staff\'s spark rides in the look');
+  assert.deepEqual(K.missingOf(look, 'class', all), { missing: [], whole: true }, 'the spark drawn in the spell alone is by design');
+  const used = new Set(Object.values(K.LOOKS.people).flatMap((recs) => Object.values(recs).map(([, pose]) => pose ?? 'idle')));
+  assert.deepEqual(new Set(K.POSES), used);
+  assert.equal(K.POSES[0], 'idle');
+});

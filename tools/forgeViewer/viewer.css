@@ -62,3 +62,5 @@ ul.plain { margin: 0; padding-left: 16px; }
   .panel { border: 0; border-bottom: 1px solid var(--line); max-height: none; }
   .stage-wrap { min-height: 360px; }
 }
+.pick { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--accent); border-radius: 4px; color: var(--accent); cursor: pointer; }
+.pick input { display: none; }
