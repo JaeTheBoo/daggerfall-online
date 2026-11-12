@@ -4149,13 +4149,17 @@
   "7f7faf5aac49": [
    "casual_dress_plated",
    "challenger_straps",
+   "face_argonian",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_leather"
   ]
  },
  "crouch": {},
@@ -4165,15 +4169,19 @@
    "casual_dress_plated",
    "challenger_straps",
    "dagger_iron",
+   "face_argonian",
    "flail_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
    "slung_shield_tower_elven",
-   "sword_mithril"
+   "sword_mithril",
+   "under_leather"
   ]
  },
  "crouch_walk": {
@@ -4182,15 +4190,19 @@
    "casual_dress_plated",
    "challenger_straps",
    "dagger_iron",
+   "face_argonian",
    "flail_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
    "slung_shield_tower_elven",
-   "sword_mithril"
+   "sword_mithril",
+   "under_leather"
   ]
  },
  "dance": {
@@ -7126,13 +7138,17 @@
   "965fdb90a374": [
    "casual_dress_plated",
    "challenger_straps",
+   "face_argonian",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_leather"
   ]
  },
  "hold": {
@@ -10989,15 +11005,19 @@
    "casual_dress_plated",
    "challenger_straps",
    "dagger_iron",
+   "face_argonian",
    "flail_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
    "slung_shield_tower_elven",
-   "sword_mithril"
+   "sword_mithril",
+   "under_leather"
   ]
  },
  "kneel": {
@@ -11076,13 +11096,17 @@
   "a803ad28321b": [
    "casual_dress_plated",
    "challenger_straps",
+   "face_argonian",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_leather"
   ]
  },
  "march": {
@@ -14991,13 +15015,17 @@
   "44f3323980f5": [
    "casual_dress_plated",
    "challenger_straps",
+   "face_argonian",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_leather"
   ]
  },
  "sit": {},
@@ -17958,13 +17986,17 @@
   "b5d1f95a1dd8": [
    "casual_dress_plated",
    "challenger_straps",
+   "face_argonian",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_leather"
   ]
  },
  "walk": {
@@ -18066,7 +18098,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18225,14 +18256,12 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18455,7 +18484,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18482,15 +18510,19 @@
    "casual_dress_plated",
    "challenger_straps",
    "dagger_iron",
+   "face_argonian",
    "flail_adamantium",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "sheath_crossbow_silver_buckler",
    "sheath_staff_daedric",
    "slung_shield_buckler_orcish",
    "slung_shield_tower_elven",
-   "sword_mithril"
+   "sword_mithril",
+   "under_leather"
   ]
  },
  "walk_bow": {
@@ -18598,7 +18630,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18738,14 +18769,12 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18864,7 +18893,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18880,11 +18908,15 @@
    "bow_short_orcish",
    "casual_dress_plated",
    "challenger_straps",
+   "face_argonian",
    "formal_cloak_hooded_plated_skirted",
    "formal_eodoric_plated",
+   "pauldrons_fighters",
+   "pauldrons_silver",
    "plain_robes_hooded",
    "slung_shield_buckler_orcish",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_leather"
   ]
  },
  "walk_staff": {
