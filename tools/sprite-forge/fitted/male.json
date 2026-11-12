@@ -83,7 +83,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -131,11 +130,9 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -242,7 +239,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -254,7 +250,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -302,9 +297,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -487,7 +496,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -519,11 +527,9 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -620,7 +626,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -644,7 +649,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -688,10 +692,30 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -782,7 +806,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -814,11 +837,9 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -906,7 +927,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -918,7 +938,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -951,11 +970,42 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1164,14 +1214,52 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1381,10 +1469,29 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1595,14 +1702,68 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "dwynnen_surcoat",
+   "formal_eodoric"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1786,10 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "dwynnen_surcoat",
+   "formal_eodoric"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1812,10 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "dwynnen_surcoat",
+   "formal_eodoric"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1752,7 +1921,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -1794,11 +1962,9 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -1895,7 +2061,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -1907,7 +2072,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -1961,10 +2125,32 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2168,7 +2354,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -2216,11 +2401,9 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -2338,7 +2521,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -2405,7 +2587,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -2464,10 +2645,32 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2577,11 +2780,34 @@
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2791,14 +3017,68 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +3101,13 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3130,13 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3159,13 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2886,12 +3187,30 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3063,15 +3382,74 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "dwynnen_surcoat",
+   "formal_tunic_drape"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3165,7 +3543,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -3213,11 +3590,9 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -3335,7 +3710,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -3402,7 +3776,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -3463,7 +3836,15 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3572,9 +3953,23 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3785,5 +4180,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "dwynnen_surcoat",
+   "formal_eodoric",
+   "formal_tunic_drape",
+   "reversible_tunic_plated",
+   "short_skirt_drape"
+  ]
+ }
 }
