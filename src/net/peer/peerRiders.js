@@ -57,9 +57,9 @@ import { loadBackPicture } from '../../player/eyeOfTheBeholder/eotbHolsterFlail.
 import { withoutShield, loadShieldPicture } from '../../player/eyeOfTheBeholder/layeredShield.js';   // A walker's marks without its shield
 import { isDressedSpriteKey, dressedSpriteLook, decodeDressedSprite } from '../../player/eyeOfTheBeholder/eotbDressed.js';   // a walker in the forge's dress
 import { createPeerDressings } from './peerDress.js';
+import { composeDressed } from '../../systems/studioArt/forgePeople.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { PISTOLET_FEEL, thunderlockReloadSeconds } from '../../combat/gun/gunFeel.js';
-import { preloadTextureArchive } from '../../systems/textureReplacement.js';
 import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
 
@@ -296,7 +296,7 @@ function faceDrawn(r, view, yaw, feet, eye) {
  * doors (the pins drive fakes), or `art` a store another layer already holds. `enabled()` is whether riders
  * are drawn at all (the art is Eye Of The Beholder's).
  */
-export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, dressings = createPeerDressings({ compose: (got) => preloadTextureArchive(got.archive), lane: 'rider' }) } = {}) {
+export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, dressings = createPeerDressings({ compose: composeDressed, lane: 'rider' }) } = {}) {
   const store = art ?? createEotbArt({ renderer, urlFor, decode, clock });
   const layer = figureLayer(store);
   const riders = layer.figs;   // id -> { table, frame, clock, batch, batchKey, size, xml, mirror, an, claw }
@@ -537,7 +537,7 @@ export function viewerLayered() {
 /** The most walker frames waiting to be composed - a crowd's arrival asks no more. */
 export const WARM_QUEUE_MAX = 960;
 
-export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, layeredAll = viewerLayered, dressings = createPeerDressings({ compose: (got) => preloadTextureArchive(got.archive), lane: 'walker' }) } = {}) {
+export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, layeredAll = viewerLayered, dressings = createPeerDressings({ compose: composeDressed, lane: 'walker' }) } = {}) {
   const store = art ?? createEotbArt({ renderer, urlFor, decode, clock });
   const layer = figureLayer(store);
   const walkers = layer.figs;   // id -> { table, frame, clock, shot, last, batch, ..., lantern, pace, paceFeet }

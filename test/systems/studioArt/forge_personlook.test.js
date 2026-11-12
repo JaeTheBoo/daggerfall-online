@@ -10,7 +10,7 @@ import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/stud
 import { lookAs, layerPath, forgeLookAnims } from '../../../src/systems/studioArt/forgeLayers.js';
 import { offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
-import { createDressing } from '../../../src/systems/studioArt/forgePeople.js';
+import { createDressing, composeDressed } from '../../../src/systems/studioArt/forgePeople.js';
 
 const IRON_PLATE = 0x0200;
 const longsword = { templateIndex: 120, material: 0 }, dagger = { templateIndex: 113, material: 0 };
@@ -135,4 +135,11 @@ test('FPL9: a person\'s dressing keeps the look it showed before, so a pair turn
   assert.deepEqual(held.at(-1), [70002, 70000], 'the blade\'s look held beside the gun\'s');
   dressing.step({ kit: 'none' }, 'none');
   assert.deepEqual(held.at(-1), [], 'no look: every one let go');
+});
+
+test('FPL10: a person\'s look is composed whole before it shows - its records and its own moves beside them', async () => {
+  const asked = [];
+  const made = await composeDressed({ archive: 70004 }, async (archive) => { asked.push(archive); return archive === 70004 ? 3 : 4; });
+  assert.deepEqual(asked.sort(), [70004, 70005]);
+  assert.equal(made, 7, 'a rider\'s look, no records at all, still shows: its count is a number, never null');
 });

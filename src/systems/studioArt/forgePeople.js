@@ -15,7 +15,7 @@ import { dressedArchive } from './forgeDressed.js';
 import { personLook, leadSlots } from './forgePersonLook.js';
 import { forgeRaceOf } from './forgeRaces.js';
 import { forgeArtOn, studioForgeStrips, studioGeneration } from './studioArt.js';
-import { addVendorTextures } from '../textureReplacement.js';
+import { addVendorTextures, preloadTextureArchive } from '../textureReplacement.js';
 
 /** The class a person is drawn as, by the item in their right hand: its body holds that weapon in every record. */
 export function personClassOf(/** @type {any} */ right) {
@@ -53,6 +53,11 @@ export function personArchive(person, { on = forgeArtOn, strips = studioForgeStr
   const archive = look ? dressedArchive(look, { strips, register, looks }) : null;
   return archive == null ? null : { archive, base, mobileType: personClassOf(right), gender: person.gender === 'female' ? 'female' : 'male' };
 }
+
+/** A person's look composed whole before it is shown: its records and its own moves beside them (the weapon worn, the
+ *  saddle's), so none of them blinks in on first sight. Answers how many pictures it composed. @param {{ archive: number }} got */
+export const composeDressed = (got, preload = preloadTextureArchive) =>
+  Promise.all([preload(got.archive), preload(got.archive + 1)]).then(([a, b]) => a + b);
 
 /** What a person's look is drawn from: their body, race, face and each piece worn, as one string. @param {any} person */
 export function personKey(person) {
