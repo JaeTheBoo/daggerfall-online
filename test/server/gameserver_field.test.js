@@ -7,7 +7,8 @@ import { existsSync } from 'node:fs';
 import { readGsLed, readGsSwing, GS_LED_MAX } from '../../src/net/gsWire.js';
 import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
 import { loadGameFiles, createLevelSource, fieldLevel } from '../../game-server/src/levels.js';
-import { roomAccepted } from '../../game-server/src/rooms.js';
+import { roomAccepted, RoomTable } from '../../game-server/src/rooms.js';
+import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody, FIELD_SLACK_M } from '../../game-server/src/fieldBody.js';
 import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S } from '../../game-server/src/ledFoes.js';
@@ -146,4 +147,52 @@ test('led foes: only its asker moves a led foe, at a foe\'s pace, and its blow i
   const calm = await foes.askStand(seat, ask(2, [HERE[0] + 1, HERE[1], HERE[2]], { passive: true }), 9000).stood;
   assert.equal(foes.swing(seat, { i: calm.i }, 9500), null);
   assert.equal(foes.swing(seat, { i: 77 }, 9500), null);
+});
+
+test('field: a seat in a cell is welcomed as led, stands where its page says, and its frames reach the room\'s led foes', { skip }, async () => {
+  const lines = [];
+  const rooms = new RoomTable({ placeOf: (key) => fieldLevel(files, key), log: (l) => lines.push(l) });
+  const sent = [];
+  const closed = [];
+  let now = 1000;
+  const conn = { send: (f) => sent.push(f), close: (_code, why) => closed.push(why), open: () => true };
+  const seat = seatPlayer({ rooms, conn, roomKey: CELL, who: { s: 'acct', n: 'Tester' }, hello: { tok: 't' }, log: (l) => lines.push(l), clock: () => now, foes: true });
+  await seat.welcomed;
+  const welcome = sent.find((f) => f.t === 'welcome');
+  assert.deepEqual([welcome.room, welcome.led, welcome.foes, welcome.built], [CELL, 1, true, true]);
+  assert.ok(seat.shadow instanceof FieldBody);
+  const room = rooms.get(CELL);
+  await room.foes.ready;
+  const say = (frame) => seatFrame(rooms, seat, JSON.stringify(frame));
+  // its body is where its page says
+  say({ t: 'in', f: [[0.05, 0.5, 0, 1, 0, 0]], p: HERE });
+  room.step((now += 50));
+  assert.deepEqual([...seat.shadow.motor.pos], HERE);
+  // it asks for a foe two metres off, and is told its number
+  say({ t: 'stand', n: 9, m: RAT, p: [HERE[0] + 2, HERE[1], HERE[2]] });
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepEqual(sent.find((f) => f.t === 'stood'), { t: 'stood', n: 9, i: 1 });
+  const foe = room.foes.rest.get(1);
+  assert.equal(foe.led, true);
+  // the room's stream carries it to the seat, and a step leaves it where its page put it
+  room.step((now += 50));
+  room.step((now += 100));
+  const stream = sent.filter((f) => f.t === 'foes').at(-1);
+  assert.equal(stream.data.k, CELL);
+  assert.deepEqual(stream.data.x.map((r) => r.i), [1]);
+  // its page leads it a step nearer, strikes it, and says its blow came due
+  say({ t: 'led', f: [[1, HERE[0] + 1.5, HERE[1], HERE[2], 3.1]] });
+  assert.deepEqual([foe.ai.feet[0], foe.ai.yaw], [HERE[0] + 1.5, 3.1]);
+  const before = foe.entity.health;
+  say({ t: 'hit', i: 1, xs: 1, kind: 'melee', dmg: 5000 });
+  const blow = sent.filter((f) => f.t === 'blow').at(-1);
+  assert.ok(blow && blow.xs === 1 && blow.i === 1 && blow.d < 5000 && foe.entity.health === Math.max(0, before - blow.d), JSON.stringify(blow));
+  say({ t: 'swing', i: 1 });
+  const harm = sent.filter((f) => f.t === 'harm').at(-1);
+  assert.ok(harm && harm.i === 1 && harm.xs === 1 && harm.far === undefined && harm.dmg >= 0, JSON.stringify(harm));
+  // a malformed report closes the socket, as any malformed frame does
+  say({ t: 'led', f: [[1, 2]] });
+  assert.deepEqual(closed, ['bad led']);
+  seatLeave(rooms, seat, now, (l) => lines.push(l));
+  assert.ok(lines.some((l) => /batches taken as told/.test(l)), lines.join('\n'));
 });
