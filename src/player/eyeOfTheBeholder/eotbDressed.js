@@ -11,6 +11,7 @@ import { heldKept } from '../../systems/studioArt/forgeHeld.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { personMove, RIDE_MOVES } from '../../systems/studioArt/forgePersonLook.js';
 import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
+import { FORGE_DEATH_FPS } from '../../systems/studioArt/forgeMoves.js';
 
 /** A dressed picture's key starts so: `FD:<archive>:<record>:<frame>`. */
 const PREFIX = 'FD:';
@@ -45,9 +46,9 @@ const RELOAD_TABLES = new Set(['IdleMelee', 'MoveMelee', 'IdleRanged', 'MoveRang
 /**
  * A person's own move a table plays (forgePersonLook.js), seen from `view`: `{ record, frames, at }` in the look's own
  * archive, `at` a share of the move to show (null: the table's own frame, spread). `state`: `sheathed`, `dead` (the
- * Death table is the death; else it is a flinch) and `reload` (the reload's share, null when none runs). Null where
- * the class records play it. @param {any} look @param {string} table @param {number} view
- * @param {{ sheathed?: boolean, dead?: boolean, reload?: number | null }} state
+ * Death table is the death, `deadFor` seconds in; else it is a flinch) and `reload` (the reload's share, null when
+ * none runs). Null where the class records play it. @param {any} look @param {string} table @param {number} view
+ * @param {{ sheathed?: boolean, dead?: boolean, deadFor?: number | null, reload?: number | null }} state
  */
 export function personRecord(look, table, view, state = {}) {
   if (!look?.person) return null;
@@ -58,7 +59,10 @@ export function personRecord(look, table, view, state = {}) {
   const ride = RIDE_MOVES[/** @type {keyof typeof RIDE_MOVES} */ (table)];
   if (ride) return at(ride, true);
   if (table === 'Death') {
-    if (state.dead) return at('death', !!state.sheathed) ?? at('death');
+    if (state.dead) {   // the forge's death at its own pace, however short the table's clip, to the body lying still
+      const death = at('death', !!state.sheathed) ?? at('death');
+      return death && { ...death, at: Math.min(1, ((state.deadFor ?? Infinity) * FORGE_DEATH_FPS) / death.frames) };
+    }
     if (look.shield && !state.sheathed) return at('block');   // struck with a shield up: it blocks
     return state.sheathed ? at('hurt', true) : null;   // drawn, the class hurt
   }
@@ -76,7 +80,7 @@ export function personRecord(look, table, view, state = {}) {
  * own archive beside it. Null where the look has no record for the table.
  * @param {string} table @param {number} view the wheel's offset, 0..4 @param {number} frame @param {number} tableFrames
  * @param {number} archive @param {number} base @param {boolean} mirror
- * @param {{ sheathed?: boolean, dead?: boolean, reload?: number | null }} [state]
+ * @param {{ sheathed?: boolean, dead?: boolean, deadFor?: number | null, reload?: number | null }} [state]
  */
 export function dressedSprite(table, view, frame, tableFrames, archive, base, mirror, state = {}) {
   const own = personRecord(dressedLookOf(archive), table, view, state);

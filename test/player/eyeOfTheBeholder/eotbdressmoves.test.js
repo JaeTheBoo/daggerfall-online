@@ -31,6 +31,9 @@ test('EDM1: the idle and the walk sheathed, a spell readied too, wear the weapon
 test('EDM2: the Death table is the death when dead, its weapon worn or let fall; alive, a flinch: the hurt worn, the class hurt drawn, a block behind a shield', () => {
   assert.equal(personRecord(sworder, 'Death', 1, { dead: true, sheathed: true })?.record, personMove(sworder, 'death', 1, true));
   assert.equal(personRecord(sworder, 'Death', 1, { dead: true, sheathed: false })?.record, personMove(sworder, 'death', 1, false));
+  assert.equal(personRecord(sworder, 'Death', 1, { dead: true, deadFor: 0 })?.at, 0, 'struck: the death\'s first frame');
+  assert.equal(personRecord(sworder, 'Death', 1, { dead: true, deadFor: 10 })?.at, 1, 'long dead: lying still, its last');
+  assert.equal(personRecord(sworder, 'Death', 1, { dead: true })?.at, 1, 'dead with no clock: lying');
   assert.equal(personRecord(sworder, 'Death', 1, { sheathed: true })?.record, personMove(sworder, 'hurt', 1, true));
   assert.equal(personRecord(sworder, 'Death', 1, { sheathed: false }), null, 'the class hurt');
   assert.equal(personRecord(shielded, 'Death', 4, { sheathed: false })?.record, personMove(shielded, 'block', 4, false));
@@ -81,6 +84,8 @@ test('EDM6: a blow is the health falling while alive; the flinch shows the Death
   assert.equal(s.shown(shown, true), shown, 'its moment past');
   s.step({ health: 30, died: true });
   assert.equal(s.shown(shown, true), shown, 'a death is no flinch');
+  now += 0.5;
+  assert.equal(s.state({ died: true }).deadFor, 0.5, 'the death\'s own clock');
   s.step({ health: 30 });
   s.step({ health: 35 });
   assert.equal(s.shown(shown, true), shown, 'healed: no blow');

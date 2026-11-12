@@ -514,7 +514,13 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     const worn = dress?.shown(), ride = rideDress?.shown();
     if (!worn && !ride) return null;
     return { ...(worn ? { dressed: worn.archive, dressedBase: worn.base } : {}), ...(ride ? { dressedRide: ride.archive, dressedRideBase: ride.base } : {}),
-      dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressReload: dressState.state(last).reload };
+      ...dressFields() };
+  };
+  /** What the dress shows of the body (eotbSprite.js reads them flat): the weapon put away, the death and how long it
+   *  has run, a gun's reload. */
+  const dressFields = () => {
+    const st = dressState.state(last);
+    return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: st.deadFor, dressReload: st.reload };
   };
   /** The frame drawn: a moment's flinch when struck, where the sprite has a hurt (the dress, a class skin). */
   const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && (dress?.shown() != null || classSkinOf(cfg.onFoot) != null));

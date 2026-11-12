@@ -29,20 +29,23 @@ export function dressPerson(entity, slots, last, choice) {
 
 /**
  * The dress's state as the frames go: `step(last)` once a frame, a blow found as the health falling while alive;
- * `state(last)` what the dress shows of the body (`sheathed`, `dead`, `reload`); `shown(shown, can)` the frame drawn,
+ * `state(last)` what the dress shows of the body (`sheathed`, `dead` and how long, `reload`); `shown(shown, can)` the frame drawn,
  * the Death table's first frame for a flinch's while `can` (a dress, or a class skin, whose Death is the hurt).
  * @param {() => number} [clock] seconds
  */
 export function createDressState(clock = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000) {
-  let health = /** @type {number | null} */ (null), struckAt = -Infinity;
+  let health = /** @type {number | null} */ (null), struckAt = -Infinity, diedAt = /** @type {number | null} */ (null);
   return {
     step(/** @type {any} */ last) {
       const now = Number.isFinite(last?.health) ? last.health : null;
       if (now != null && health != null && now < health && !last.died) struckAt = clock();
       health = now;
+      if (!last?.died) diedAt = null;
+      else diedAt ??= clock();
     },
     state(/** @type {any} */ last) {
-      return { sheathed: !!last?.sheathed, dead: !!last?.died, reload: Number.isFinite(last?.gunReload) ? last.gunReload : null };
+      return { sheathed: !!last?.sheathed, dead: !!last?.died, reload: Number.isFinite(last?.gunReload) ? last.gunReload : null,
+        deadFor: diedAt == null ? null : clock() - diedAt };
     },
     flinching: () => clock() - struckAt < FLINCH_S,
     shown(/** @type {any} */ shown, /** @type {boolean} */ can) {
