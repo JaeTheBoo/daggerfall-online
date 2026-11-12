@@ -1814,14 +1814,22 @@
    "top"
   ],
   "afbe42c81fcf": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated"
+   "casual_cloak_hooded_plated",
+   "mage_robes_drape",
+   "mage_robes_plated"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated"
+   "casual_cloak_hooded_plated",
+   "mage_robes_drape",
+   "mage_robes_plated"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
@@ -1844,8 +1852,12 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated"
+   "casual_cloak_hooded_plated",
+   "mage_robes_drape",
+   "mage_robes_plated"
   ],
   "fa1046899321": [
    "back_plate",
