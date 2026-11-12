@@ -39,6 +39,7 @@ import {
   GLOW_LOOKS,
   GLOW_CODE,
   GLOW_SKINS,
+  GLOW_SKIN,
   ARMORY_LEVEL,
   ARMORY_GLOW,
   ARMORY_RAMPS,
@@ -46,7 +47,7 @@ import {
   armoryWeaponStage,
   lookSpec,
 } from './weaponGlowLooks.js';
-export { GLOW_LOOKS, GLOW_CODE, GLOW_SKINS, ARMORY_LEVEL, ARMORY_GLOW, armoryWeaponStage };
+export { GLOW_LOOKS, GLOW_CODE, GLOW_SKINS, GLOW_SKIN, ARMORY_LEVEL, ARMORY_GLOW, armoryWeaponStage };
 import { isGilded } from './gilded.js'; // GILDED-GLOW: law 8, the rung's own look
 
 /** The pref the Features row stores. */

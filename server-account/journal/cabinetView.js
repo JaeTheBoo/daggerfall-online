@@ -268,7 +268,7 @@ export function mountCabinet(host, o = {}) {
         // the stage reads its canvas's size, so it starts once the glass is laid out
         requestAnimationFrame(() => {
           if (!box.isConnected) return;
-          const s = kit.startPart(canvas, part);
+          const s = kit.startPart(canvas, part, { close: true });   // a piece seen at its slot, as its still frames it
           if (s) running.push(s);
           else still();
         });

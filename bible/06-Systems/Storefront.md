@@ -82,7 +82,9 @@ its source. The Cabinet in Discord shows each ware drawn by these same painters 
 (`src/render/auraRing.js`). Eltheric Tide: rings of sea-green light spread slowly out from the feet, and a few motes of
 foam rise (`tideRingAt`). Veilwake: a pale blue mist covers the ground at the feet and wraps the legs, and wisps drift
 round the body. The wisps trail behind a player who moves (`veilTrailOf`). The title sits on a plate of sea-green
-light. The glyph is a red wax seal with a quill pressed into it.
+light. The glyph is a red wax seal with a quill pressed into it. The Tidebound pieces have shapes of their own, not the
+Eternal set's (`Aura-Armory.md`): sea-glass beads with spray, a nautilus shell, coiling water, surf and a rippling
+Edge.
 
 **The profile** has Kill effect, Portals and Mount slots. A ware not held can be tried on; one held is worn.
 

@@ -21,10 +21,10 @@ export const STAGE_GROUND = Object.freeze([0.16, 0.13, 0.1]);
 
 /** Where a still of one armory piece looks, by its slot: the share down the frame its middle stands at, and how far in. */
 export const SLOT_FOCUS = Object.freeze({
-  head: Object.freeze({ y: 0.21, zoom: 2.6 }),
-  torso: Object.freeze({ y: 0.42, zoom: 2.2 }),
-  arms: Object.freeze({ y: 0.49, zoom: 1.8 }),
-  legs: Object.freeze({ y: 0.78, zoom: 2 }),
+  head: Object.freeze({ y: 0.21, zoom: 3.2 }),
+  torso: Object.freeze({ y: 0.42, zoom: 2.8 }),
+  arms: Object.freeze({ y: 0.5, zoom: 2.2 }),
+  legs: Object.freeze({ y: 0.79, zoom: 2.3 }),
 });
 
 /** @typedef {{ y: number, zoom: number }} Focus */
@@ -59,8 +59,9 @@ export function wareDrawing(id) {
 
 /**
  * One part of a ware's stage, drawn live on `canvas` until stopped: `{ stop, step }`, or null where the canvas has no
- * WebGL2. A canvas taken out of the page stops its own clock.
- * @param {HTMLCanvasElement} canvas @param {StagePart} part @param {{ now?: () => number }} [o]
+ * WebGL2. A canvas taken out of the page stops its own clock. `close` draws the camera in on a part's focus, so a piece
+ * is seen up close and moving, as its still frames it.
+ * @param {HTMLCanvasElement} canvas @param {StagePart} part @param {{ now?: () => number, close?: boolean }} [o]
  */
 export function startPart(canvas, part, o = {}) {
   const now = o.now ?? (() => performance.now() / 1000);
@@ -68,7 +69,8 @@ export function startPart(canvas, part, o = {}) {
     const spec = armoryGlowSpec(part.look);
     return spec ? startWeaponPiecePreview(canvas, spec, { clear: [...STAGE_CLEAR], now }) : null;
   }
-  return startAuraPreview(canvas, part.aura, { kit: part.kit, now, clear: [...STAGE_CLEAR], ground: [...STAGE_GROUND] });
+  const focus = o.close && part.focus ? part.focus : null;
+  return startAuraPreview(canvas, part.aura, { kit: part.kit, now, clear: [...STAGE_CLEAR], ground: [...STAGE_GROUND], focus });
 }
 
 /**
@@ -119,11 +121,12 @@ export function partStill(doc, part, { width = 240, height = 240 } = {}) {
 
 /**
  * A ware drawn as the page draws it, as a node: a title on its plate over `name`, a glyph beside `name`, a portrait in
- * its bezel (animated unless `still`). Null for a ware drawn on a stage, or one the game has no drawing for.
+ * its bezel (animated unless `still`). Null for a ware drawn on a stage, or one the game has no drawing for. The page
+ * names the character, in its own words when it has none.
  * @param {Document} doc @param {unknown} id @param {{ name?: string, size?: number, still?: boolean }} [o]
  * @returns {HTMLElement | null}
  */
-export function wareNode(doc, id, { name = 'Your name', size = 96, still = false } = {}) {
+export function wareNode(doc, id, { name = '', size = 96, still = false } = {}) {
   const d = wareDrawing(id);
   if (!d || d.how === 'stage') return null;
   const el = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {string} */ text = '') => {

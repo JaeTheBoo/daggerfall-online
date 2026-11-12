@@ -16,7 +16,7 @@ import { heraldryOf, heraldryColourOf, heraldryInk } from '../net/heraldryLaw.js
 import { armsKey, ownGuildArms } from '../net/guild/guildArmsBook.js';
 import { paintCrest, CREST_PX } from '../ui/guild/guildCrestArt.js';
 import { logoImage } from '../ui/guild/guildLogoImages.js';
-import { TIDE_TEAL, TIDE_GLASS, TIDE_FOAM, TIDE_PEARL } from '../ui/playerBadge.js';
+import { TIDE_RGB, TIDEBOUND_HZ, TIDE_CIRCLET, TIDE_SPRAY, TIDE_SHELL, TIDE_STREAM, TIDE_SURF, TIDE_IS, TIDE_ANY, TIDE_RIPPLE_KIND, TIDE_CARDS_GLSL, TIDE_RAMP_GLSL, TIDE_LOOKS_GLSL } from './armoryTide.js';   // the Tidebound line's own shapes
 
 /** A tube's steps round and along; the most cards one draw floats; the footfall embers a wearer keeps. */
 export const ARMORY_ROUND = 32;
@@ -45,10 +45,10 @@ export const ARMORY_HZ = Object.freeze({ beat: 1, halo: 1 / 6, sigil: 1 / 8, orb
 export const ARMORY_HEAD = Object.freeze({
   burningcrown: Object.freeze({ brow: 0.015, band: 0.05, r: 0.13, flame: 0.27, tip: 0.075 }),
   eternalhalo: Object.freeze({ lift: 0.05, r: 0.165, tilt: 0.3, orbit: 1.12, bob: 0.03, mote: 0.013 }),
-  tidecirclet: Object.freeze({ lift: 0.02, r: 0.155, tilt: 0.24, orbit: 1.12, bob: 0.03, mote: 0.013 }),
+  tidecirclet: TIDE_CIRCLET,
 });
-/** Every rate whole over AURA_CLOCK_PERIOD. Pure. */
-export const armoryRatesWhole = () => Object.values(ARMORY_HZ).every((r) => Number.isInteger(Math.round(r * AURA_CLOCK_PERIOD * 1e6) / 1e6));
+/** Every rate whole over AURA_CLOCK_PERIOD, the Tidebound line's with the rest. Pure. */
+export const armoryRatesWhole = () => [...Object.values(ARMORY_HZ), ...Object.values(TIDEBOUND_HZ)].every((r) => Number.isInteger(Math.round(r * AURA_CLOCK_PERIOD * 1e6) / 1e6));
 
 /** WOLF-KIT (2026-10-30): the slots still worn turned beast - the chest, the arms to the wrist and the legs, fitted to the wolf
  *  (armoryPose.js ARMORY_BEAST_FIT). The head's crown and halo stay off the wolf's muzzle, and its weapon piece is the
@@ -59,27 +59,12 @@ export const ARMORY_BEAST_SLOTS = Object.freeze(['torso', 'arms', 'legs']);
 const TUBE = 0, CARDS = 1, DECAL = 2;
 /** A piece's index in ARMORY_PIECES - its program's constant. */
 export const ARMORY_PIECE_INDEX = Object.freeze(Object.fromEntries(ARMORY_PIECES.map((p, i) => [p.key, i])));
-/** THE TIDEBOUND LINE is the Eternal's shapes in its own light: each piece drawn as its twin, through TIDE_RGB's ramp. */
-export const ARMORY_TWIN = Object.freeze({
-  tidecirclet: 'eternalhalo',
-  tidepearl: 'eternalsigil',
-  tidebracers: 'eternalarmlets',
-  tidegreaves: 'eternalgreaves',
-  tideedge: 'eternaledge',
-});
-/** The Tidebound pieces' ramp, dark to hot: the deep under the light, the sea-glass teal, the glass, the foam, the pearl. */
-export const TIDE_RGB = Object.freeze({
-  deep: Object.freeze([0.04, 0.17, 0.19]),
-  teal: Object.freeze(TIDE_TEAL.slice(0, 3)),
-  glass: Object.freeze(TIDE_GLASS.slice(0, 3)),
-  foam: Object.freeze(TIDE_FOAM.slice(0, 3)),
-  pearl: Object.freeze(TIDE_PEARL.slice(0, 3)),
-});
-/** GLSL: whether this program's piece is one of `keys` or a Tidebound twin of one. */
-const pieceIs = (/** @type {string[]} */ ...keys) =>
-  `(${ARMORY_PIECES.filter((p) => keys.includes(p.key) || keys.includes(ARMORY_TWIN[/** @type {keyof typeof ARMORY_TWIN} */ (p.key)])).map((p) => `uPiece == ${ARMORY_PIECE_INDEX[p.key]}`).join(' || ')})`;
+/** The Tidebound line's ramp (armoryTide.js), handed on to the faces that read the pass's colours. */
+export { TIDE_RGB };
+/** GLSL: whether this program's piece is the one named. */
+const pieceIs = (/** @type {string} */ key) => `(uPiece == ${ARMORY_PIECE_INDEX[key]})`;
 const HALO = pieceIs('eternalhalo'), SIGIL = pieceIs('eternalsigil'), RINGS = pieceIs('eternalarmlets'), GREAVES = pieceIs('eternalgreaves');
-const TIDE = `(${ARMORY_PIECES.filter((p) => p.line === 'tidebound').map((p) => `uPiece == ${ARMORY_PIECE_INDEX[p.key]}`).join(' || ')})`;
+const TIDE = TIDE_ANY;
 /** GUILD-SHOP: THE INSIGNIA ARMLET'S MEASURES (m, at the body's scale): its band `at` of the way from shoulder to elbow,
  *  `tall` along the arm and `r` round it; the crest `size` across (half), standing `off` proud of the band; the glow
  *  behind it `halo` across; the crest and glow drawn `lift` toward the eye, so an arm thicker than the pose's (the
@@ -128,7 +113,9 @@ float hk(float p) { p = fract(p * 0.1031 + uSeed); p *= p + 33.33; p *= p + p; r
 const CARDS_GLSL = `
 vec2 lifeOf(float k, float L) { float x = (uTime + hk(k + 1.0) * L) / L; return vec2(fract(x), mod(floor(x), ${AURA_CLOCK_PERIOD.toFixed(1)} / L)); }
 vec3 ringOut(vec3 up, float ang) { vec3 n1 = normalize(uN - up * dot(uN, up)); vec3 n2 = cross(up, n1); return n1 * cos(ang) + n2 * sin(ang); }
+${TIDE_CARDS_GLSL}
 vec4 cardAt(float k, out vec4 info) {
+  if (${TIDE}) return tideCardAt(k, info);   // the Tidebound line's own (armoryTide.js)
   info = vec4(0.0, 0.0, 1.0, 0.0);
   if (uPiece == 0 || ${HALO}) {
     if (uPart == 1) { info = vec4(0.0, 1.0, 1.0, 0.0); return vec4(uA, uSize * (0.85 + 0.15 * sin(TAU * uTime ${hz(ARMORY_HZ.spark)}))); }   // the Origin's spark
@@ -211,7 +198,8 @@ void main() {
       vS = vec4(0.0);
     } else {
       vec4 info; vec4 cs = cardAt(k, info);
-      p = cs.xyz + (uCamRight * c.x + uCamUp * c.y) * cs.w;
+      if (${TIDE_IS.greaves} && info.y > ${(TIDE_RIPPLE_KIND - 0.5).toFixed(1)}) p = cs.xyz + vec3(c.x, 0.0, c.y) * cs.w;   // a footfall's ripple lies on the ground
+      else p = cs.xyz + (uCamRight * c.x + uCamUp * c.y) * cs.w;
       vS = info;
     }
   }
@@ -230,13 +218,7 @@ vec3 eternalRamp(float v) {
   c = mix(c, ${v3(ETERNAL_RGB.heart)}, smoothstep(0.65, 0.85, v));
   return mix(c, ${v3(ETERNAL_RGB.core)}, smoothstep(0.85, 1.0, v));
 }
-vec3 tideRamp(float v) {
-  vec3 c = mix(${v3(TIDE_RGB.deep)}, ${v3(TIDE_RGB.teal)}, smoothstep(0.08, 0.4, v));
-  c = mix(c, ${v3(TIDE_RGB.glass)}, smoothstep(0.4, 0.65, v));
-  c = mix(c, ${v3(TIDE_RGB.foam)}, smoothstep(0.65, 0.85, v));
-  return mix(c, ${v3(TIDE_RGB.pearl)}, smoothstep(0.85, 1.0, v));
-}
-vec3 ramp(float v) { return uPiece < 5 ? fireRamp(v) : ${TIDE} ? tideRamp(v) : eternalRamp(v); }
+${TIDE_RAMP_GLSL}vec3 ramp(float v) { return uPiece < 5 ? fireRamp(v) : ${TIDE} ? tideRamp(v) : eternalRamp(v); }
 float beatAt(float ph, float c, float w) { float d = abs(fract(ph - c + 0.5) - 0.5); return exp(-d * d / (w * w)); }
 float heartBeat() { float ph = fract(uTime ${hz(ARMORY_HZ.beat)} + uSeed); return beatAt(ph, 0.08, 0.07) + 0.6 * beatAt(ph, 0.32, 0.08); }   // each wearer's heart its own beat
 // a soft round card: an ember, a mote, a spark; a star for the Origin's spark
@@ -400,12 +382,12 @@ vec3 sigilLight() {
   float r = length(vP), a = atan(vP.y, vP.x) / TAU + 0.5;
   float ga = fract(a - 0.25 + 0.5) - 0.5;   // round from the mouth: the head just past it, the tail just before
   float head = exp(-pow((ga - 0.06) / 0.03, 2.0)), taper = (1.0 - smoothstep(-0.22, -0.02, ga)) * step(ga, 0.0) + step(0.0, ga);
-  float w = ${TIDE} ? 0.05 : 0.055 * (0.35 + 0.65 * taper + 0.7 * head) * step(0.012, abs(ga) + step(0.0, ga) * 0.02);   // the Pearl's ring whole, no dragon's head
+  float w = 0.055 * (0.35 + 0.65 * taper + 0.7 * head) * step(0.012, abs(ga) + step(0.0, ga) * 0.02);
   float across = (r - 0.62) / max(w, 1e-3);
   float body = 1.0 - smoothstep(0.7, 1.0, abs(across));
   float t = a * 48.0, sx = fract(t) - 0.5, scale = lineAt(across - (-0.6 + 1.1 * (1.0 - 4.0 * sx * sx)), 0.2) * body;
   float edgeL = lineAt(abs(across) - 0.85, 0.2) * body;
-  float eye = ${TIDE} ? 0.0 : exp(-(pow((ga - 0.075) * 3.9 / 0.08, 2.0) + pow((across - 0.35) / 0.25, 2.0)));
+  float eye = exp(-(pow((ga - 0.075) * 3.9 / 0.08, 2.0) + pow((across - 0.35) / 0.25, 2.0)));
   float dd = abs(fract(a - uTime ${hz(ARMORY_HZ.sigil)} + 0.5) - 0.5), run = exp(-dd * dd * 120.0);
   float ring = body * (0.32 + 0.3 * run) + scale * 0.32 + edgeL * 0.35 + eye * 1.1;
   float ticks = exp(-pow((r - 0.82) / 0.03, 2.0)) * pow(max(cos(TAU * 12.0 * a), 0.0), 24.0);
@@ -413,7 +395,6 @@ vec3 sigilLight() {
   float runes = (h21(vec2(rg, 9.0)) < 0.5 ? lineAt(rx, 0.12) * (1.0 - smoothstep(0.6, 0.9, abs(ry))) : lineAt(abs(rx) * 1.4 + abs(ry) * 0.5 - 0.3, 0.1)) * (1.0 - smoothstep(0.9, 1.3, abs(ry)));
   float ra = fract(a * 8.0 + uTime ${hz(ARMORY_HZ.orbit)}) - 0.5, rays = exp(-pow(ra / 0.02, 2.0)) * smoothstep(0.08, 0.16, r) * (1.0 - smoothstep(0.2, 0.36, r));
   float star = max(exp(-abs(vP.x) * 16.0 - abs(vP.y) * 3.5), exp(-abs(vP.y) * 16.0 - abs(vP.x) * 3.5)) * (1.0 - smoothstep(0.0, 0.5, r));
-  if (${TIDE}) star = (1.0 - smoothstep(0.1, 0.14, r)) * (0.8 + 0.2 * smoothstep(0.1, 0.0, length(vP - vec2(-0.035, 0.04)))) + exp(-r * r / 0.03) * 0.3;   // THE PEARL, round, its sheen up and to the left
   float heat = ring + ticks * 0.6 + runes * 0.4 + rays * 0.35 + star * (0.75 + 0.25 * sin(TAU * uTime ${hz(ARMORY_HZ.spark)}));
   return ramp(0.3 + 0.7 * min(heat, 1.0)) * min(heat, 1.2) * uFace * 0.85;
 }
@@ -433,7 +414,7 @@ vec3 crystalLight() {
   float run = fract(uTime ${hz(ARMORY_HZ.glint)} + float(uPart) * 0.29), g = (vP.y - run * 1.4 + 0.2) / 0.08, glint = exp(-g * g) * edge;   // AUDIT lane 3: never pow() of a negative
   return (prism(h) * (lit * (0.45 + 0.55 * tip) + edge * 0.25) + vec3(1.0) * glint * 0.6) * ${ARMORY_SPUR_GAIN.toFixed(2)};
 }
-`;
+${TIDE_LOOKS_GLSL}`;
 
 export const ARMORY_FS = `${HEAD}in vec2 vArm;
 vec2 vP;   // the point every look answers (main sets it)
@@ -486,7 +467,8 @@ void armoryLook() {
     o = vec4(max(a.rgb, vec3(0.0)) * k, a.a * k);
     return;
   }
-  if (uMesh == ${CARDS}) c = cardLight();
+  if (${TIDE}) c = tideLight();   // the Tidebound line's own (armoryTide.js)
+  else if (uMesh == ${CARDS}) c = cardLight();
   else if (uPiece == 0) c = crownLight();
   else if (uPiece == 1) c = heartLight();
   else if (uPiece == 2) c = chainLight();
@@ -563,10 +545,15 @@ export function armoryHeadTip(w) {
   const pt = (/** @type {string} */ n) => /** @type {number[]} */ (poseWorld(pose, n, at, yaw, [0, 0, 0]));
   const head = pt('head'), up = unit(sub(head, pt('neck'))), across = Math.sqrt(Math.max(0, 1 - up[1] * up[1]));
   if (key === 'burningcrown') { const C = ARMORY_HEAD.burningcrown; return head[1] + up[1] * (C.brow + C.band + C.flame) * s + C.tip * across * s; }
-  if (key === 'eternalhalo' || key === 'tidecirclet') {
-    const H = ARMORY_HEAD[key], axis = unit(add(up, [Math.sin(yaw), 0, Math.cos(yaw)], -H.tilt));
+  if (key === 'eternalhalo') {
+    const H = ARMORY_HEAD.eternalhalo, axis = unit(add(up, [Math.sin(yaw), 0, Math.cos(yaw)], -H.tilt));
     const c = add(pt('crown'), up, H.lift * s);
     return c[1] + (H.orbit * H.r * Math.sqrt(Math.max(0, 1 - axis[1] * axis[1])) + H.bob + H.mote) * s;
+  }
+  if (key === 'tidecirclet') {   // the band's back, tipped up, or its spray's top over the brow
+    const C = ARMORY_HEAD.tidecirclet, fwd = [Math.sin(yaw), 0, Math.cos(yaw)], axis = unit(add(up, fwd, C.tilt));
+    const c = add(head, up, C.brow * s), tipped = C.r * Math.sqrt(Math.max(0, 1 - axis[1] * axis[1]));
+    return c[1] + (C.band / 2 + Math.max(tipped, C.spray - tipped + C.drop)) * s;
   }
   return null;
 }
@@ -642,6 +629,11 @@ export function armoryDraws(key, w, eye, near, right = null) {
   if (w.mounted && slot === 'legs') return out;
   const full = pose.limbs === 'full', speed = Math.min(1, Math.hypot(w.vel?.[0] ?? 0, w.vel?.[2] ?? 0) / 4);
   const head = pt('head'), up = unit(sub(head, pt('neck')));
+  // WOLF-KIT: a wolf stands on its toes - its greaves on the long shank from the hock down, not over the hock
+  const shinOf = (/** @type {string} */ side) => {
+    const hock = pt(`ft${side}`), ft = pose.hock ? [hock[0], at[1] + 0.1 * s, hock[2]] : add(hock, UP, -0.06 * s);
+    return [ft, pose.hock ? hock : pt(`kn${side}`)];
+  };
   /** ARMORY-MIRROR: a body arm's upper arm as its picture paints it - null where the picture hides it (armSide). On its
    *  band (where it stands clear of the body) the shoulder and elbow are moved across onto it, `mid` the band and `k` its
    *  painted width over a piece `r0` round; a side view's onto the arm at the body's back edge, along the eye's line.
@@ -672,11 +664,16 @@ export function armoryDraws(key, w, eye, near, right = null) {
     tube(0, brow, top, C.r, 0.133);
     tube(2, add(top, up, -0.005 * s), add(top, up, C.flame * s), 0.133, C.tip);
     cards(2, 10, top, top, up, [r, C.flame * s]);
-  } else if (key === 'eternalhalo' || key === 'tidecirclet') {
-    const H = ARMORY_HEAD[key], axis = unit(add(up, fwd, -H.tilt)), c = add(pt('crown'), up, H.lift * s), r = H.r * s;
+  } else if (key === 'eternalhalo') {
+    const H = ARMORY_HEAD.eternalhalo, axis = unit(add(up, fwd, -H.tilt)), c = add(pt('crown'), up, H.lift * s), r = H.r * s;
     tube(0, add(c, axis, -0.012 * s), add(c, axis, 0.012 * s), H.r, H.r);
     cards(1, 1, add(c, fwd, r), c, axis, [r, 0], 0.075 * s, 1, 1, true);
     cards(2, 8, c, c, axis, [r, 0]);
+  } else if (key === 'tidecirclet') {
+    // on the brow, not over it: the band round the head, tipped so its front sits lowest; its spray off the top at the brow
+    const C = TIDE_CIRCLET, axis = unit(add(up, fwd, C.tilt)), c = add(head, up, C.brow * s), top = add(c, axis, (C.band / 2) * s);
+    tube(0, add(c, axis, (-C.band / 2) * s), top, C.r, C.r);
+    cards(1, TIDE_SPRAY.count, top, c, axis, [C.r * s, 0]);
   } else if (key === 'emberheart' || key === 'eternalsigil' || key === 'tidepearl') {
     // on a card a depth along the facing is laid on the eye's line through the picture's chest, so it never slides across
     // the picture as the eye goes round (laid along the facing, it slid 13 to 23 px off at a three-quarter)
@@ -692,11 +689,37 @@ export function armoryDraws(key, w, eye, near, right = null) {
       const shift = ((way > 0 ? span[1] : span[0]) + inner) / 2 - chestDx;
       return add(point, right, shift);
     };
+    if (key === 'tidepearl') {   // the shell on the chest alone, its pearl's glow over it - a rig's a little before the chest, clear of it
+      const glowAt = pose.card ? chest : add(chest, fwd, TIDE_SHELL.before * s);
+      decal(0, chest, fwd, TIDE_SHELL.size * s, f);
+      cards(1, 1, glowAt, glowAt, UP, [0, 0], TIDE_SHELL.glow * s, f, 1, true);
+      return out;
+    }
     decal(0, chest, fwd, (key === 'emberheart' ? 0.14 : 0.12) * s, f);
     cards(1, 1, chest, chest, UP, [0, 0], (key === 'emberheart' ? 0.3 : 0.2) * s, f, 1, true);
     if (key === 'emberheart') cards(2, 8, chest, chest, UP, [0, 0], 0, f);
     else { const back = pose.card ? backOnCard(onCard(chestZ - 0.24 * s)) : add(chest, fwd, -(pose.back > 0 ? pose.back : 0.27 * s)), nb = [-fwd[0], 0, -fwd[2]]; decal(0, back, nb, 0.13 * s, facing(back, nb)); }   // AUDIT ARMORY: a rig's back clear of its torso - a Morrowind body's back stands about 0.22 m behind its chest's face (WOLF-KIT: the wolf's its pose's `back`)
-  } else if (key === 'ashbound' || key === 'eternalarmlets' || key === 'tidebracers') {
+  } else if (key === 'tidebracers') {
+    // a stream coiling round the forearm toward the hand, drops falling off its end; on a sprite, whose forearm is never
+    // drawn, round the upper arm about its band, toward the elbow
+    const S = TIDE_STREAM;
+    for (const arm of /** @type {const} */ (['left', 'right'])) {
+      const u = upperArm(arm, S.upper), from = out.length;
+      if (!u) continue;   // an arm the picture hides behind the body
+      const fit = pose.arm > 0 ? pose.arm : 1;   // the wolf's arms wider
+      if (full) {
+        const wa = pt(`wa${u.side}`), A = mix(u.el, wa, 0.08), B = mix(u.el, wa, 0.94);
+        tube(0, A, B, S.fore * fit, S.wrist * fit);
+        cards(1, S.drops, B, A, UP, [S.wrist * fit * s, 0]);
+      } else {
+        const d = unit(sub(u.el, u.sh)), mid = u.mid ?? u.along(0.55), k = u.k * fit;
+        const A = add(mid, d, -S.from * k * s), B = add(mid, d, S.to * k * s);
+        tube(0, A, B, S.upper * k, S.upper * k);
+        cards(1, S.drops, B, A, UP, [S.upper * k * s, 0]);
+      }
+      clipped(from, u.clip);
+    }
+  } else if (key === 'ashbound' || key === 'eternalarmlets') {
     for (const arm of /** @type {const} */ (['left', 'right'])) {
       const u = upperArm(arm, key === 'ashbound' ? 0.06 : 0.064), from = out.length;
       if (!u) continue;   // ARMORY-MIRROR: an arm the picture hides behind the body
@@ -715,10 +738,17 @@ export function armoryDraws(key, w, eye, near, right = null) {
       }
       clipped(from, u.clip);
     }
-  } else if (key === 'cinderstride' || key === 'eternalgreaves' || key === 'tidegreaves') {
+  } else if (key === 'tidegreaves') {
+    // surf up the shins, its drops running back down; a ripple on the ground where each foot fell
     for (const side of ['L', 'R']) {
-      // WOLF-KIT: a wolf stands on its toes - its greaves on the long shank from the hock down, not over the hock
-      const hock = pt(`ft${side}`), ft = pose.hock ? [hock[0], at[1] + 0.1 * s, hock[2]] : add(hock, UP, -0.06 * s), kn = pose.hock ? hock : pt(`kn${side}`);
+      const [ft, kn] = shinOf(side), [r0, r1] = pose.card ? TIDE_SURF.card : [TIDE_SURF.foot, TIDE_SURF.knee];
+      tube(0, ft, kn, r0, r1);
+      cards(1, TIDE_SURF.drops, ft, kn, UP, [r0 * s, 0]);
+    }
+    cards(2, ARMORY_TRAIL, at, at, UP);
+  } else if (key === 'cinderstride' || key === 'eternalgreaves') {
+    for (const side of ['L', 'R']) {
+      const [ft, kn] = shinOf(side);
       tube(0, ft, kn, 0.088, 0.07);
       cards(key === 'cinderstride' ? 2 : 1, 8, ft, kn, UP, [0.08 * s, 0], 0, 1, key === 'cinderstride' ? 0.4 + 0.6 * speed : speed);
     }
@@ -952,7 +982,7 @@ export class ArmoryRenderer {
           gl.uniform1f(U.uLift, w.pose.card ? ARMORY_LIFT_M * (w.pose.scale > 0 ? w.pose.scale : 1) : 0);
           gl.uniform1f(U.uScale, w.pose.scale > 0 ? w.pose.scale : 1);
           gl.uniform3f(U.uVel, w.vel?.[0] ?? 0, w.vel?.[1] ?? 0, w.vel?.[2] ?? 0);
-          if (key === 'cinderstride') gl.uniform4fv(U.uTrail, this._trailOf(w, seconds));
+          if (key === 'cinderstride' || key === 'tidegreaves') gl.uniform4fv(U.uTrail, this._trailOf(w, seconds));   // embers, or ripples, where the feet fell
           for (const d of draws) {
             if (key === 'insigniaarmlet' && d.mesh === DECAL && d.part === 1 && !crest) continue;   // no crest painted: the band and its glow
             gl.uniform1i(U.uMesh, d.mesh); gl.uniform1i(U.uPart, d.part);

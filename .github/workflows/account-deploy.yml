@@ -522,6 +522,7 @@ on:
       - "src/render/orderedDither.js"
       - "src/render/glProgram.js"
       - "src/render/armoryPass.js"
+      - "src/render/armoryTide.js"
       - "src/render/armoryPose.js"
       - "src/net/guild/guildArmsBook.js"
       - "src/ui/guild/guildCrestArt.js"

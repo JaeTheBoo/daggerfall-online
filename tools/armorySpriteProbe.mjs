@@ -51,7 +51,7 @@ const out = await page.evaluate(async ({ W, H, CLOSE, SETS, ONLY, ANIM, FRAME })
   const ARMS = { heraldry: { field: 'crimson', border: 'gold', device: 'dragon', division: 'quarterly', field2: 'sable' }, logo: null };
   // SETS=1: every body piece of both lines alone, and each line whole
   const KITS = SETS ? { crown: 'a0000', halo: 'b0000', heart: '0a000', sigil: '0b000', ashbound: '00a00', armlets: '00b00', cinder: '000a0', greaves: '000b0', dagonfire: 'aaaa0', eternal: 'bbbb0' }
-    : CLOSE ? { armlet: '00c00' } : { crown: 'a0000', halo: 'b0000', armlet: '00c00', heart: '0a000', greaves: '000b0' };
+    : CLOSE ? { armlet: '00c00' } : { crown: 'a0000', halo: 'b0000', armlet: '00c00', heart: '0a000', greaves: '000b0', circlet: 'c0000', pearl: '0c000', bracers: '00e00', surf: '000c0' };   // the Tidebound line's own shapes beside the others'
   const rows = [];
   for (const [bodyName, who] of Object.entries(BODIES).filter(([n]) => !ONLY || ONLY.split('|').includes(n))) {
     const look = { onFoot: 0, wornArmour: true, ...who };
@@ -111,7 +111,7 @@ const out = await page.evaluate(async ({ W, H, CLOSE, SETS, ONLY, ANIM, FRAME })
         // paints it clear of the body and no wider (a side view's at the body's back edge, where its near arm hangs); the
         // heart on the chest seen square on; the greaves between the painted knees and feet
         let want = null, tol = 1.8, span = null, y = 1.2;
-        if (name === 'crown' || name === 'halo') { y = yOf('head'); want = mk?.head != null ? colOf(along(mk.head, y)) : null; }
+        if (name === 'crown' || name === 'halo' || name === 'circlet') { y = yOf('head'); want = mk?.head != null ? colOf(along(mk.head, y)) : null; }
         const side = name === 'armlet' ? apass.armletSide(pose, fwd, [0, 1.2, 0], eye) : null;
         if (side && mk?.arms) {
           const arm = mk.arms[side], b = arm.band, k = apass.ARMORY_ARMLET.at;
@@ -125,13 +125,18 @@ const out = await page.evaluate(async ({ W, H, CLOSE, SETS, ONLY, ANIM, FRAME })
         // the heart from the front and the three-quarters, the sigil from those and straight behind - on the picture's
         // chest (from behind and to a side that mark takes in the near arm, so there the Sigil's back is read clear of the
         // arm instead, after the views)
-        if (((name === 'heart' && [0, 1, 7].includes(o)) || (name === 'sigil' && [0, 1, 4, 7].includes(o))) && mk?.chest != null) { y = yOf('chest'); want = colOf(along(mk.chest, y)); }
-        if (name === 'greaves' && mk?.legs) { y = (yOf('knL') + yOf('ftL')) / 2; want = colOf(along((mk.legs.knee[0] + mk.legs.knee[1] + mk.legs.ankle[0] + mk.legs.ankle[1]) / 4, y)); tol = o % 4 === 2 ? 3 : 1.8; }
+        if ((((name === 'heart' || name === 'pearl') && [0, 1, 7].includes(o)) || (name === 'sigil' && [0, 1, 4, 7].includes(o))) && mk?.chest != null) { y = yOf('chest'); want = colOf(along(mk.chest, y)); }
+        if ((name === 'greaves' || name === 'surf') && mk?.legs) {
+          // the surf's light sits low on the shin, where each line starts and the water swirls: read it there
+          const k = name === 'surf' ? 0.3 : 0.5;
+          y = yOf('ftL') + (yOf('knL') - yOf('ftL')) * k;
+          want = colOf(along(((mk.legs.knee[0] + mk.legs.knee[1]) * k + (mk.legs.ankle[0] + mk.legs.ankle[1]) * (1 - k)) / 2, y)); tol = o % 4 === 2 ? 3 : 1.8;
+        }
         const unit = pxAt(y);
         // the arms' pieces, each arm (armSide): none over an arm the picture hides (from behind, its line where it would
         // stand); on one it shows clear, at the band's row no wider than the painted arm
         const armChecks = [];
-        if ((name === 'ashbound' || name === 'armlets') && mk?.arms) {
+        if ((name === 'ashbound' || name === 'armlets' || name === 'bracers') && mk?.arms) {
           const strong = (i) => Math.abs(worn[i * 4] - plain[i * 4]) + Math.abs(worn[i * 4 + 1] - plain[i * 4 + 1]) + Math.abs(worn[i * 4 + 2] - plain[i * 4 + 2]) > 90;
           for (const arm of ['left', 'right']) {
             const sd = apass.armWornSide(pose, fwd, [0, 1.2, 0], eye, arm);
@@ -149,7 +154,8 @@ const out = await page.evaluate(async ({ W, H, CLOSE, SETS, ONLY, ANIM, FRAME })
             const r0 = Math.round(rowOf(along(b.c, yy)));
             let l2 = Infinity, h2 = -Infinity;
             for (let rr = r0 - Math.round(u); rr <= r0 + Math.round(u); rr++) for (let cc = Math.round(c0 - b.wd * u); cc <= Math.round(c0 + b.wd * u); cc++) if (rr >= 0 && rr < cv.height && cc >= 0 && cc < cv.width && strong(rr * cv.width + cc)) { l2 = Math.min(l2, cc); h2 = Math.max(h2, cc); }   // a chain's dark links leave a row bare
-            armChecks.push({ what: `the ${arm} arm's band: on it, no wider`, ok: l2 <= h2 && l2 >= sp[0] - u && h2 <= sp[1] + u, detail: `${l2}..${h2} px, the arm ${sp[0].toFixed(1)}..${sp[1].toFixed(1)}` });
+            // a coiling stream may cross the band's row between its turns: there it is none, never wider
+            armChecks.push({ what: `the ${arm} arm's band: on it, no wider`, ok: (l2 > h2 && name === 'bracers') || (l2 <= h2 && l2 >= sp[0] - u && h2 <= sp[1] + u), detail: `${l2}..${h2} px, the arm ${sp[0].toFixed(1)}..${sp[1].toFixed(1)}` });
           }
           // both arms shown - nothing of the pieces between their inner edges, over the body: every arm, its band read or
           // not, its edge along the arm as the pose stands it (moved across onto its band)
@@ -172,7 +178,7 @@ const out = await page.evaluate(async ({ W, H, CLOSE, SETS, ONLY, ANIM, FRAME })
             armChecks.push({ what: 'nothing over the body between the arms', ok: hits === 0, detail: `${hits} px over ${rows} rows` });
           }
         }
-        const col = name === 'halo' ? (hi >= lo ? (lo + hi) / 2 : null) : n ? sum / n : null;
+        const col = name === 'halo' || name === 'circlet' ? (hi >= lo ? (lo + hi) / 2 : null) : n ? sum / n : null;   // the circlet's pearl and spray at its front, as the halo's spark
         row.pieces[name] = { n, col, onBody: n ? onBody / n : 0, want, tol: tol * unit, unit, span, lo, hi, armChecks, worn: toB64(worn) };
       }
       rows.push(row);

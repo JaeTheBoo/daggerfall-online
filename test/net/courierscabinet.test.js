@@ -32,10 +32,11 @@ import {
   TIDE_RIPPLE_RGB, VEIL_R, VEIL_WALL_H, VEIL_WISPS, VEIL_WISP_R, VEIL_RGB, VEIL_TRAIL_M, glyphEdges, auraPrograms, tideRingAt,
   tideRatesWhole, veilRatesWhole, veilWisp, veilCardsInto, veilTrailOf, auraMotionStep,
 } from '../../src/render/auraRing.js';
-import { ARMORY_PIECE_INDEX, ARMORY_TWIN, ARMORY_HEAD, TIDE_RGB, armoryDraws, armoryHeadTip, armoryPrograms } from '../../src/render/armoryPass.js';
+import { ARMORY_PIECE_INDEX, ARMORY_HEAD, TIDE_RGB, armoryDraws, armoryHeadTip, armoryPrograms } from '../../src/render/armoryPass.js';
+import { TIDE_CIRCLET } from '../../src/render/armoryTide.js';
 import { newPose } from '../../src/render/armoryPose.js';
-import { ARMORY_GLOW, GLOW_CODE, GLOW_SKINS, GLOW_RAMPS, glowSpec, glowFromWord, armoryWeaponLook, ARMORY_LEVEL } from '../../src/systems/weaponGlow.js';
-import { GLOW_REACH_MAX, GLOW_SPRITE_WINDOW } from '../../src/render/weaponGlowGlsl.js';
+import { ARMORY_GLOW, GLOW_CODE, GLOW_SKINS, GLOW_SKIN, GLOW_RAMPS, glowSpec, glowFromWord, armoryWeaponLook, ARMORY_LEVEL } from '../../src/systems/weaponGlow.js';
+import { GLOW_REACH_MAX, GLOW_SPRITE_WINDOW, GLOW_TIDE } from '../../src/render/weaponGlowGlsl.js';
 import { LOOK_GLOW_RE, LOOK_GLOW_KIT, LOOK_GLOW_SLOTS, readBadge, readAura, validLook, lookGlowWorn } from '../../src/net/wire.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { titlesHeld, aurasHeld, glyphsOf, iconsHeld, armoryHeld, auraWorn, armoryWorn, iconWorn, titleWorn, cabinetKeys } from '../../server-account/src/titles.js';
@@ -241,17 +242,17 @@ test("COURIER'S CABINET Veilwake's wisps hug the body and trail the walk: behind
   assert.ok(zs(moved) < zs(still) - 0.1, `the wisps behind (${zs(moved).toFixed(3)} against ${zs(still).toFixed(3)})`);
 });
 
-test("COURIER'S CABINET the Tidebound pieces are drawn as the Eternal's, in their own ramp from sea-glass teal to pearl; the Edge the weapon glow's edge in the same light", () => {
-  for (const [tide, twin] of Object.entries(ARMORY_TWIN)) assert.equal(ARMORY_PIECES[ARMORY_PIECE_INDEX[tide]].slot, ARMORY_PIECES[ARMORY_PIECE_INDEX[twin]].slot, `${tide} in ${twin}'s slot`);
+test("COURIER'S CABINET the Tidebound pieces are drawn in shapes of their own, through their ramp from sea-glass teal to pearl; the Edge the edge's code in a skin of its own", () => {
   assert.ok(near(TIDE_RGB.teal, hex('#2aa198')) && near(TIDE_RGB.pearl, hex('#f2fbff')));
   const rig = { at: [0, 0, 0], yaw: 0, pose: newPose(), vel: [0, 0, 0] }, eye = [0, 1.6, 3];
-  for (const [tide, twin] of Object.entries(ARMORY_TWIN)) {
-    if (tide === 'tideedge') continue;
-    const a = armoryDraws(tide, rig, eye, true), b = armoryDraws(twin, rig, eye, true);
+  const twin = { tidecirclet: 'eternalhalo', tidepearl: 'eternalsigil', tidebracers: 'eternalarmlets', tidegreaves: 'eternalgreaves' };
+  for (const [tide, eternal] of Object.entries(twin)) {
+    assert.equal(ARMORY_PIECES[ARMORY_PIECE_INDEX[tide]].slot, ARMORY_PIECES[ARMORY_PIECE_INDEX[eternal]].slot, `${tide} in ${eternal}'s slot`);
+    const a = armoryDraws(tide, rig, eye, true), b = armoryDraws(eternal, rig, eye, true);
     assert.ok(a.length > 0, `${tide} draws`);
-    assert.deepEqual(a.map((d) => [d.mesh, d.part, d.count]), b.map((d) => [d.mesh, d.part, d.count]), `${tide}: its twin's draws`);
+    assert.notDeepEqual(a.map((d) => [d.mesh, d.part, d.count, d.r]), b.map((d) => [d.mesh, d.part, d.count, d.r]), `${tide}: not ${eternal}'s shape`);
   }
-  assert.ok(ARMORY_HEAD.tidecirclet.lift < ARMORY_HEAD.eternalhalo.lift, 'the circlet lower than the halo');
+  assert.equal(ARMORY_HEAD.tidecirclet, TIDE_CIRCLET, 'the circlet\'s own measures');
   assert.ok(armoryHeadTip({ kit: 'c0000', pose: rig.pose, at: [0, 0, 0], yaw: 0 }) > 0, 'a plate over the head clears it');
   // the ramp each piece's program reads: the Tidebound's teal to pearl, the Eternal's its own
   const rampOf = (key, v) => {
@@ -263,12 +264,13 @@ test("COURIER'S CABINET the Tidebound pieces are drawn as the Eternal's, in thei
 
   assert.equal(ARMORY_GLOW.tideedge, 'tide');
   assert.equal(armoryWeaponLook('0000c'), 'tide');
-  assert.equal(GLOW_SKINS.tide, 'edge');
-  const spec = glowSpec('tide', ARMORY_LEVEL);
-  assert.deepEqual([spec.code, spec.word, spec.win], [GLOW_CODE.edge, 'tide2', GLOW_SPRITE_WINDOW.edge], 'the edge\'s pattern and window');
+  assert.deepEqual([GLOW_SKINS.tide, GLOW_SKIN.tide], ['edge', GLOW_TIDE.skin]);
+  const spec = glowSpec('tide', ARMORY_LEVEL), edge = glowSpec('edge', ARMORY_LEVEL);
+  assert.deepEqual([spec.code, spec.skin, spec.word, spec.win], [GLOW_CODE.edge, GLOW_TIDE.skin, 'tide2', GLOW_SPRITE_WINDOW.tide], 'the edge\'s code, its own skin and window');
+  assert.notDeepEqual([edge.skin, edge.win], [spec.skin, spec.win], 'not the Eternal Edge\'s');
   assert.deepEqual(spec.ramp, GLOW_RAMPS.tide.flat());
   assert.ok(near(GLOW_RAMPS.tide[0], hex('#2aa198')) && near(GLOW_RAMPS.tide[3], hex('#f2fbff')));
-  assert.equal(GLOW_REACH_MAX.tide, GLOW_REACH_MAX.edge);
+  assert.ok(GLOW_REACH_MAX.tide > 0);
   assert.ok(LOOK_GLOW_RE.test('tide2') && !LOOK_GLOW_RE.test('tide1'), 'the wire takes its one word');
   assert.equal(glowFromWord('tide2'), spec);
 });

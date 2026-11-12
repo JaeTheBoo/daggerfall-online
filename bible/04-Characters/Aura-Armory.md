@@ -44,9 +44,17 @@ wears them from the account card and the profile's character slots, and sees the
   near arm's inner edge, because the chest's run there takes in that arm.
 - **The body's states.** Beast form hides every piece; a rider keeps head, torso and arms; sunk to the neck only the
   head draws; the player's own first person draws no body piece.
-- **The Tidebound line** uses the Eternal pieces' shapes (`ARMORY_TWIN`) in its own colours, from sea-green to pearl
-  (`TIDE_RGB`). The Circlet sits lower and is a little smaller than the Halo (`ARMORY_HEAD`). The Pearl's ring is a
-  plain ring with no dragon's head, and a round pearl glows in its middle.
+- **The Tidebound line** (`src/render/armoryTide.js`) is the sea that follows the Courier, in sea-green to pearl
+  (`TIDE_RGB`). Each piece has its own shape and motion, and no other line's code draws it. Every rate and life is
+  whole over the auras' clock (`tideboundWhole`). The Edge is the weapon glow's (`Weapon-Glow.md`).
+- **The Circlet** is a band of sea-glass beads on the brow, not above it, with a pearl at the front. A light runs round
+  it, and drops of spray leap up in short arcs off the front and fall back (`tideSprayAt`). **The Pearl** is a nautilus
+  shell on the chest. Its whorls, chamber walls and mouth turn slowly, and a light runs in along the spiral to the pearl
+  at its eye, which flares (`tideSpiralAt`, `tideShellPulse`).
+- **The Bracers** are a stream of water coiling round each forearm. Its ripples run toward the hand with foam on their
+  crests, and drops fall from the hand (`tideStreamAt`). On a sprite it coils the upper arm about its band. **The
+  Greaves** are surf: wavy lines of foam wash up the shins and fade, and drops run back down (`tideSurfLine`,
+  `tideSurfAt`). Each footfall leaves a ripple on the ground (`tideRippleAt`).
 - **The weapon slot** is drawn by the weapon glow, not the pass (`Weapon-Glow.md`): every weapon in the player's hand
   wears it, and peers see it. A Gilded weapon's crimson shows first, then an element, then the armory piece, then the
   arcane look.
@@ -78,6 +86,7 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 - `src/net/insignia.js`, `src/net/shopLaw.js`, `src/net/discordShopLaw.js` - the Broker's, the shop's and the
   Courier's Cabinet's offers
 - `src/render/armoryPass.js`, `src/render/armoryPose.js` - drawing and the body's points
+- `src/render/armoryTide.js` - the Tidebound line's shapes, their laws and their shaders
 - `src/scenes/auraHost.js` - wearers each frame, auras and armory
 - `src/ui/characterSlots.js`, `src/render/characterStage.js` - the profile's slots and stage
 - `src/render/weaponPiecePreview.js` - a weapon piece's shop stage
@@ -88,3 +97,4 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 - `test/server/armory_service.test.js`, `test/net/armorylive.test.js` - the service and the live room
 - `test/ui/profileslots.test.js` - the character slots
 - `test/net/courierscabinet.test.js` - the Tidebound line's pieces, their drawing and their holding
+- `test/render/armorytide.test.js` - the Tidebound line's laws, each held to its shader

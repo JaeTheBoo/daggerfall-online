@@ -45,7 +45,8 @@ its event is live; its card says when and where, and keeps its reminder.
 game's own painters (`src/ui/cabinetPreview.js`). An aura stands on the shop's figure (`render/auraPreview.js`). An
 armory piece is worn by the figure, framed on its slot. The weapon piece stands on the blade's stage. A title sits on
 its plate over the character's name, a glyph beside the name, and a portrait in its bezel. A card's picture opens the
-ware up close, moving, with its seal to buy it. With less motion asked for, it is a still.
+ware up close, moving, with its seal to buy it: a single armory piece with the camera drawn in on its slot
+(`stageLens`), as its card frames it. With less motion asked for, it is a still.
 
 **The kit** (`tools/journalKit.mjs`). The painters are bundled from the game's tree into `kit/cabinetPreview.js`,
 never committed. The account deploy builds it before the Worker goes up, so the pictures are the game of that commit.

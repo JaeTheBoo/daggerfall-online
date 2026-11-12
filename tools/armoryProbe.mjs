@@ -290,6 +290,57 @@ try {
     e.px.join(', '),
   );
   check('the Eternal line beside the body: nothing', e.px[3] < 60, `${e.px[3]}`);
+  // THE TIDEBOUND LINE: each piece on its own part, in its own shape (render/armoryTide.js)
+  const brow = [0, head[1] + 0.035, head[2] + 0.15],
+    forearm = (y) => [at('elL')[0], y, 0.1],
+    ankle = [at('ftL')[0], at('ftL')[1] + 0.02, 0.11];
+  const tidePts = [brow, chest, forearm(1.0), forearm(0.95), forearm(0.9), shin, ankle, [0.6, 1.0, 0]];
+  const tBare = await draw({ kit: '00000', eye: FRONT, pts: tidePts });
+  const td = await draw({ kit: 'ccec0', eye: FRONT, pts: tidePts });
+  await shot('rig_tidebound_front');
+  check(
+    'the rig in Tidebound: drawn without a GL error',
+    td.error === 0 && td.drawn === 4,
+    `error ${td.error}, drawn ${td.drawn}`,
+  );
+  const more = (i) => td.px[i] - tBare.px[i];
+  check("the circlet's beads on the brow", more(0) > 90, `${td.px[0]} against ${tBare.px[0]}`);
+  check('the shell on the chest', more(1) > 90, `${td.px[1]} against ${tBare.px[1]}`);
+  check(
+    'the stream on the forearm',
+    Math.max(more(2), more(3), more(4)) > 60,
+    `${td.px.slice(2, 5)} against ${tBare.px.slice(2, 5)}`,
+  );
+  check(
+    'the surf at the shin and the ankle',
+    Math.max(more(5), more(6)) > 60,
+    `${td.px.slice(5, 7)} against ${tBare.px.slice(5, 7)}`,
+  );
+  check('the Tidebound line beside the body: nothing', td.px[7] < 60, `${td.px[7]}`);
+  const shellBack = await draw({ kit: '0c000', eye: BEHIND, pts: [[chest[0], chest[1], -0.05]] });
+  check(
+    'the shell from behind: none of it through the body',
+    shellBack.px[0] <= backBare.px[0] + 12,
+    `${shellBack.px[0]} against ${backBare.px[0]}`,
+  );
+  const tHead = await draw({
+    kit: 'c0000',
+    eye: [0, 1.75, 1.3],
+    at: [0, 1.7, 0],
+    pts: [[0, at('crown')[1] + 0.06, 0.02]],
+  });
+  await shot('rig_circlet_close');
+  check(
+    'the circlet sits on the brow: nothing floats over the crown as the halo does',
+    tHead.px[0] < 120,
+    `${tHead.px[0]}`,
+  );
+  await draw({ kit: '0c000', eye: [0, 1.25, 1.2], at: [0, 1.2, 0], pts: [] });
+  await shot('rig_shell_close');
+  await draw({ kit: '00e00', eye: [-1.1, 1.1, 1.1], at: [-0.25, 0.97, 0], pts: [] });
+  await shot('rig_stream_close');
+  await draw({ kit: '000c0', eye: [0.4, 0.6, 1.3], at: [0, 0.25, 0], pts: [] });
+  await shot('rig_surf_close');
   const sideE = await draw({ kit: 'bbbb0', eye: SIDE, pts: [] });
   await shot('rig_eternal_side');
   const sideD = await draw({ kit: 'aaaa0', eye: SIDE, pts: [] });
@@ -345,6 +396,15 @@ try {
   );
   await draw({ body: 'sprite', kit: 'bbbb0', eye: FRONT, pts: [], plain: true });
   await shot('sprite_eternal_front');
+  const st = await draw({ body: 'sprite', kit: 'ccec0', eye: FRONT, pts: [], plain: true });
+  await shot('sprite_tidebound_front');
+  check(
+    'the sprite in Tidebound: drawn without a GL error',
+    st.error === 0 && st.drawn === 4,
+    `error ${st.error}, drawn ${st.drawn}`,
+  );
+  await draw({ body: 'sprite', kit: 'ccec0', eye: [1.9, 1.3, 1.9], pts: [], plain: true });
+  await shot('sprite_tidebound_threequarter');
   await draw({ body: 'sprite', kit: 'aa000', eye: [0, 1.75, 1.3], at: [0, 1.7, 0], pts: [], plain: true });
   await shot('sprite_head_close');
   await draw({ body: 'sprite', kit: 'ba000', eye: [0.9, 1.75, 1.0], at: [0, 1.7, 0], pts: [], plain: true });
@@ -427,6 +487,7 @@ try {
   for (const [kit, name] of [
     ['aaaa0', 'dagonfire'],
     ['bbbb0', 'eternal'],
+    ['ccec0', 'tidebound'],
   ]) {
     await draw({ body: 'mw', kit, eye: [0, 1.3, 3.1], at: [0, 1.1, 0], pts: [] });
     await shot(`mw_${name}_framed`);
@@ -451,6 +512,14 @@ try {
   const walk = await draw({ kit: '000a0', eye: [0, 1.6, 2.6], walk: 1, pts: [] });
   await shot('rig_cinderstride_walk');
   check('the Cinderstride walking: drawn', walk.error === 0 && walk.lit > 100, `${walk.lit}`);
+  const still = await draw({ kit: '000c0', eye: [1.4, 1.5, 2.6], at: [0, 0.2, 0.9], pts: [] });
+  const wade = await draw({ kit: '000c0', eye: [1.4, 1.5, 2.6], at: [0, 0.2, 0.9], walk: 2, pts: [] }); // two strides walked ahead of the body, the ground looked down at
+  await shot('rig_tidegreaves_walk');
+  check(
+    'the Tidebound Greaves walking: ripples where the feet fell',
+    wade.error === 0 && wade.lit > still.lit + 40,
+    `${wade.lit} lit, standing ${still.lit}`,
+  );
   // THE WEAPON PIECE'S STAGE (render/weaponPiecePreview.js): the blade and the classic hand's own outline round it
   const stage = await browser.newPage({ viewport: { width: 320, height: 420 } });
   stage.on('pageerror', (x) => errs.push(x.message));
@@ -458,6 +527,7 @@ try {
   for (const [key, look] of [
     ['eternaledge', 'edge'],
     ['breachbrand', 'brand'],
+    ['tideedge', 'tide'],
   ]) {
     const s = await stage.evaluate((spec) => window.stageOf(spec), glowSpec(look, ARMORY_LEVEL));
     if (shotsAt) await stage.locator('#s').screenshot({ path: join(shotsAt, `stage_${key}.png`) });
@@ -474,7 +544,7 @@ try {
     const [r, , b] = s.beside;
     check(
       `${key}: its light beside the blade, in its own colours`,
-      look === 'edge' ? b > 150 && b > r : r > 150 && r > b,
+      look === 'edge' ? b > 150 && b > r : look === 'tide' ? s.beside[1] > 100 && s.beside[1] > r : r > 150 && r > b,
       s.beside.join(', '),
     );
     check(
@@ -495,6 +565,7 @@ try {
     ['eternal', 'bbbb0'],
     ['spurs', '00d00'],
     ['armlet', '00c00'],
+    ['tidebound', 'ccec0'],
   ]) {
     const close = { kit, eye: [0, 1.3, 1.5], at: [0, 1.1, 0], arms: ARMS };
     const flat = await draw(close),

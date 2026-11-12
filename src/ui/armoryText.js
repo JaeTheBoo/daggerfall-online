@@ -102,11 +102,30 @@ export const ARMORY_LOOK = Object.freeze({
       'Small spurs of crystal along both arms, each a different size. Their colors shift slowly from amethyst to aqua to rose.',
     ), // THANKS-POST
   tidecirclet: () =>
-    t('armory.look.tidecirclet', 'A ring of sea-green light around your head, with a glowing pearl at the front.'),
-  tidepearl: () => t('armory.look.tidepearl', 'A glowing pearl on your chest, with a ring of light around it.'),
-  tidebracers: () => t('armory.look.tidebracers', 'Bands of sea-green light around your upper arms and wrists.'),
-  tidegreaves: () => t('armory.look.tidegreaves', 'Sea-green light around your legs, from your feet to your knees.'),
-  tideedge: () => t('armory.look.tideedge', 'Sea-green light along your weapon.'),
+    t(
+      'armory.look.tidecirclet',
+      'Sea-glass beads around your brow, with a pearl at the front. Small drops of spray jump up from it and fall back.',
+    ),
+  tidepearl: () =>
+    t(
+      'armory.look.tidepearl',
+      'A nautilus shell of pearl lines on your chest. Light runs along its spiral to the pearl at its center.',
+    ),
+  tidebracers: () =>
+    t(
+      'armory.look.tidebracers',
+      'A stream of water coils around each arm and flows toward your hand. Foam shows on its ripples, and drops fall.',
+    ),
+  tidegreaves: () =>
+    t(
+      'armory.look.tidegreaves',
+      'Lines of surf wash up your shins and fade. Drops run back down, and a ripple spreads where you step.',
+    ),
+  tideedge: () =>
+    t(
+      'armory.look.tideedge',
+      'Water ripples along your weapon toward the point, with foam on its waves. Drops fall from its lower edge.',
+    ),
 });
 /** A SET's name and look (the shop's Eternal Set, its five pieces at once). */
 export const ARMORY_SET_TEXT = Object.freeze({ eternalset: () => t('armory.name.eternalset', 'The Eternal Set') });

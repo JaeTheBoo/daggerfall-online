@@ -21,9 +21,11 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
   Bare fists wear the armory's weapon piece (`fistGlow`); Hand Wraps wear only that piece or a set glow.
 - **Looks** (`src/render/weaponGlowGlsl.js`, ramps in `GLOW_RAMPS`): fire, frost, shock, arcane, brand, edge, gilded,
   tide, each a band round the silhouette, hottest at the edge and cooling outward in four palette steps, its reach
-  moving in its own way. Tide is the edge's look in the Tidebound colours, sea-green to pearl. It uses the edge's code
-  (`GLOW_SKINS`). The weapon's own edge takes the element's light inside the silhouette. The clock
-  wraps at 240 s with every rate whole over it.
+  moving in its own way. Tide, the Tidebound Edge, is drawn in the edge's code as its skin (`GLOW_SKINS`,
+  `GLOW_SKIN`; the shaders' `uGlowSkin`): a swell of water whose crests run toward the tip, a bright skin at its
+  surface with foam on each crest, and drops falling off the weapon's lower edges (`GLOW_TIDE`, `tideEdgeReach`). Its
+  field is keyed by the skin too (`glowFieldKey`), since its drops reach farther. The weapon's own edge takes the
+  element's light inside the silhouette. The clock wraps at 240 s with every rate whole over it.
 - **The classic drawer** (`drawScreenQuadGlow`, `src/render/renderer.js`): drawn over the sprite on the same rect and
   mirror, emissive, from a distance field baked once per frame, look and cut (`_glowField`). The classic sprite, the
   Weapon Widget clone and the Thunderlock all take it. While an element shows, the hand swings the plain sheet under it
@@ -61,7 +63,7 @@ texture from the archives, coloured by the first effect).
 - `src/render/weaponGlowGlsl.js` - the looks
 - `src/render/renderer.js`, `src/render/characterSprite.js`, `src/combat/fpArm.js` - the drawers
 - `src/systems/staffGlow.js` - the staff `/glow` command
-- `tools/weaponGlowProbe.mjs` - the drawer's frame cost
+- `tools/weaponGlowProbe.mjs` - every look in both drawers, the armory's and the rung's on a sheet of their own
 - `test/systems/weaponglow1.test.js`, `test/systems/glowset.test.js`, `test/systems/gildedglow.test.js` - the laws,
   set glows, Gilded
 
