@@ -13,7 +13,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -59,7 +58,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -299,7 +297,9 @@
    "wrap_plated"
   ],
   "fb4cc0536e57": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -308,9 +308,11 @@
  "attack_staff": {
   "58721740dd15": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "staff_ebony"
   ],
   "d64245418cdc": [
    "belt",
@@ -410,7 +412,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -467,7 +468,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -695,6 +695,7 @@
   ],
   "eeef87aae44e": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -704,9 +705,11 @@
  "block": {
   "c65eb128e9c3": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "shield_buckler_dwarven"
   ]
  },
  "bow": {
@@ -732,12 +735,10 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bow",
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
-   "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
@@ -780,7 +781,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -965,7 +965,10 @@
    "wrap_plated"
   ],
   "f2103e76977f": [
+   "bow",
+   "bow_long_elven",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -974,6 +977,7 @@
  "braceready": {
   "1e834c92a284": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -982,6 +986,7 @@
  "braceshot": {
   "8739dd70b26c": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -990,6 +995,7 @@
  "bracewalk": {
   "b8582e595b97": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -1005,7 +1011,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -1029,7 +1034,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -1161,7 +1165,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -1208,15 +1211,21 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "staff_ebony",
+   "thunderlock_gilded"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "bow_long_elven",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -1226,10 +1235,14 @@
  "charm": {},
  "chop": {
   "9bffab3d669e": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "staff_ebony",
+   "thunderlock_gilded"
   ]
  },
  "crouch": {},
@@ -1248,7 +1261,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -1289,7 +1301,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -1477,7 +1488,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -1536,10 +1546,18 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "axe_orcish",
+   "bow_long_elven",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel",
+   "shield_buckler_dwarven",
+   "staff_ebony",
+   "thunderlock_gilded"
   ]
  },
  "drink": {},
@@ -1557,7 +1575,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -1598,7 +1615,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -1786,7 +1802,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -1845,51 +1860,69 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "axe_orcish",
+   "bow_long_elven",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel",
+   "shield_buckler_dwarven",
+   "staff_ebony",
+   "thunderlock_gilded"
   ]
  },
  "gesture": {},
  "guard": {
   "3392db89e4ae": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "shield_buckler_dwarven"
   ]
  },
  "gunready": {
   "0338ce357503": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "thunderlock_gilded"
   ]
  },
  "gunreload": {
   "d7d804a18aaa": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "thunderlock_gilded"
   ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "thunderlock_gilded"
   ]
  },
  "gunwalk": {
   "7730b84702aa": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "thunderlock_gilded"
   ]
  },
  "hold": {},
@@ -1899,7 +1932,6 @@
    "bodice",
    "bracers",
    "coif_neck",
-   "cuffed_boots",
    "face",
    "face_hooded",
    "helm",
@@ -1913,19 +1945,24 @@
    "top"
   ],
   "afbe42c81fcf": [
-   "khajiit_suit"
+   "cuffed_boots",
+   "khajiit_suit",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
-   "khajiit_suit"
+   "cuffed_boots",
+   "khajiit_suit",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
    "bracers",
    "coif_neck",
-   "cuffed_boots",
    "face",
    "face_hooded",
    "helm",
@@ -1941,14 +1978,16 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
-   "khajiit_suit"
+   "cuffed_boots",
+   "khajiit_suit",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel"
   ],
   "fa1046899321": [
    "back_plate",
    "bodice",
    "bracers",
    "coif_neck",
-   "cuffed_boots",
    "face",
    "face_hooded",
    "helm",
@@ -1964,10 +2003,15 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel",
+   "thunderlock_gilded"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -1982,7 +2026,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -2023,7 +2066,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -2260,7 +2302,9 @@
  },
  "hurt_bow": {
   "3a79c1999eec": [
+   "bow_long_elven",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -2365,7 +2409,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -2379,17 +2422,23 @@
   ],
   "c4515ae81747": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "staff_ebony"
   ]
  },
  "idle": {
   "81c782c62fea": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2404,7 +2453,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -2450,7 +2498,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -2681,7 +2728,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
@@ -2704,7 +2750,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -2779,7 +2824,9 @@
  },
  "idle_bow": {
   "1cfb45cffc0f": [
+   "bow_long_elven",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -2884,7 +2931,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -2898,9 +2944,11 @@
   ],
   "977d439dfd97": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "staff_ebony"
   ]
  },
  "juggle": {},
@@ -2910,17 +2958,23 @@
  "march": {
   "e1e8732c8dda": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "shield_buckler_dwarven"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "staff_ebony",
+   "thunderlock_gilded"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -2931,7 +2985,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -2955,7 +3008,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -3087,7 +3139,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -3136,7 +3187,9 @@
  },
  "parry_bow": {
   "3d48d4252cc3": [
+   "bow_long_elven",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3145,6 +3198,7 @@
  "pistolready": {
   "25f04bfdfc2a": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3153,6 +3207,7 @@
  "pistolreload": {
   "24ab416eab75": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3161,6 +3216,7 @@
  "pistolshot": {
   "ac824d62dc13": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3169,6 +3225,7 @@
  "pistolwalk": {
   "0414b8b61787": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3180,7 +3237,6 @@
    "bodice",
    "bracers",
    "coif_neck",
-   "cuffed_boots",
    "face",
    "face_hooded",
    "flute",
@@ -3195,6 +3251,7 @@
   ],
   "d00923ffaee3": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3206,7 +3263,6 @@
    "bodice",
    "bracers",
    "coif_neck",
-   "cuffed_boots",
    "face",
    "face_hooded",
    "helm",
@@ -3221,6 +3277,7 @@
   ],
   "4d8a17a2fee4": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3232,7 +3289,6 @@
    "bodice",
    "bracers",
    "coif_neck",
-   "cuffed_boots",
    "face",
    "face_hooded",
    "helm",
@@ -3247,6 +3303,7 @@
   ],
   "7885888bff6a": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3255,6 +3312,7 @@
  "play_tambourine": {
   "0a409ea0181d": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
@@ -3264,7 +3322,6 @@
    "bodice",
    "bracers",
    "coif_neck",
-   "cuffed_boots",
    "face",
    "face_hooded",
    "helm",
@@ -3285,18 +3342,26 @@
  "slash": {
   "ce6e7024c6a1": [
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "shield_buckler_dwarven"
   ]
  },
  "smith": {},
  "spell": {
   "59b9623459b2": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel",
+   "staff_ebony",
+   "thunderlock_gilded"
   ],
   "e5230eaa19ea": [
    "axe",
@@ -3307,7 +3372,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "belt",
@@ -3438,7 +3502,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -3475,24 +3538,66 @@
  "sweep": {},
  "swing2h": {
   "0e42dcc351e5": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
-   "loincloth_plated"
+   "loincloth_plated",
+   "staff_ebony",
+   "thunderlock_gilded"
   ]
  },
  "thrust": {
   "d5649d68bbcd": [
+   "axe_orcish",
    "casual_cloak_plated",
+   "cuffed_boots",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated",
+   "staff_ebony",
+   "thunderlock_gilded"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "casual_cloak_plated",
+   "cuffed_boots",
    "eodoric_drape",
    "khajiit_suit",
    "loincloth_plated"
   ]
  },
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "twinmarch": {
+  "44a40a4d1720": [
+   "casual_cloak_plated",
+   "cuffed_boots",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "casual_cloak_plated",
+   "cuffed_boots",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "axe_orcish",
+   "casual_cloak_plated",
+   "cuffed_boots",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated",
+   "sheath_bow_short_orcish",
+   "sheath_staff_steel"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3506,7 +3611,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -3539,7 +3643,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -3553,7 +3656,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -3588,7 +3690,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -3692,7 +3793,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -3703,7 +3803,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -3787,7 +3886,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
@@ -3810,7 +3908,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -3883,8 +3980,25 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "bow_long_elven",
+   "casual_cloak_plated",
+   "cuffed_boots",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "casual_cloak_plated",
+   "cuffed_boots",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated",
+   "staff_ebony"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3983,7 +4097,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -3997,6 +4110,12 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "axe_orcish",
+   "cuffed_boots",
+   "staff_ebony",
+   "thunderlock_gilded"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -4006,7 +4125,6 @@
    "axe_elven",
    "axe_iron",
    "axe_mithril",
-   "axe_orcish",
    "axe_silver",
    "axe_steel",
    "back_plate",
@@ -4030,7 +4148,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -4162,7 +4279,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -4209,5 +4325,10 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "bow_long_elven",
+   "cuffed_boots"
+  ]
+ }
 }
