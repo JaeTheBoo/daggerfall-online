@@ -3,9 +3,10 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
+import { FieldBody } from './fieldBody.js';
 import { SeatTrail } from './seatLag.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
@@ -87,7 +88,10 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // A lock picked from a body the server stands counts Lockpicking once a character in the room (seatPicks.js).
     const lot = picksOf(room, seat);
     const picked = seat.events ? pickCount(room, seat, lot) : null;
-    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
+    // A room with no walls replays no steps: the body is where its page says, at the open world's pace (fieldBody.js).
+    seat.shadow = room.level.field
+      ? new FieldBody({ level: room.level, clock, trail: seat.trail })
+      : new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
     standSheet(seat, { who, hello, read, log });
     seatJoined(seat);
     read?.late?.then(() => seatJoined(seat));
@@ -107,7 +111,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     }
     const served = !!room.foes && !seat.unserved;
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
-    seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
+    seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
     // The marks of the files this room was built from: a page whose copies differ says so (`gfx`, below).
     const marks = fileMarksOf(level?.arena2);
@@ -256,6 +260,18 @@ function readFrame(rooms, seat, text) {
     if (!ask) return seat.close(CLOSE_BAD_FRAME, 'bad stand');
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'stand')?.askStand(seat, ask);
+  }
+  if (m.t === 'led') {
+    const list = readGsLed(m);
+    if (!list) return seat.close(CLOSE_BAD_FRAME, 'bad led');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.ledMoved(seat, list);
+  }
+  if (m.t === 'swing') {
+    const swing = readGsSwing(m);
+    if (!swing) return seat.close(CLOSE_BAD_FRAME, 'bad swing');
+    if (!seat.shadow) return undefined;
+    return foesFor(rooms, seat, 'swing')?.swing(seat, swing);
   }
   if (m.t === 'sneak') {
     if (!seat.shadow) return undefined;

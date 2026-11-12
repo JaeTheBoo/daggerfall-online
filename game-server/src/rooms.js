@@ -1,7 +1,8 @@
 // The rooms one game server process holds. A room is made on its first join and dropped
 // EMPTY_KEEP_MS after its last player leaves, so a quick rejoin finds it as it was. A dungeon's
 // drop keeps its dead and its loot (roomKeep.js), and its next build takes them back.
-import { isWorldRoom } from '../../src/net/wire.js';
+import { isWorldRoom, isCellRoom } from '../../src/net/wire.js';
+import { gsReaches } from '../../src/net/gsReach.js';
 import { KeptRooms, keepRoom } from './roomKeep.js';
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { tickTactics } from '../../src/ai/tacticsClock.js';
@@ -17,8 +18,8 @@ export const CLOSE_REPLACED = 4100;
 /** The least time between two log lines for one room whose step throws: it throws each tick, and the log is shared. */
 export const ROOM_FAULT_LOG_MS = 10_000;
 
-/** Dungeons and interiors only, for now; the open world's cells come later. */
-export const roomAccepted = (key) => isWorldRoom(key);
+/** Dungeons and interiors, and the open world's cells where the server's reach holds all (src/net/gsReach.js). */
+export const roomAccepted = (key, reach = 'bay') => isWorldRoom(key) || (isCellRoom(key) && gsReaches(reach, 'all'));
 
 /**
  * One seat a realm character on the whole server, whatever room or worker holds it: the main thread keeps each

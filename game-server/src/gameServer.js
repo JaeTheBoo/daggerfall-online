@@ -114,7 +114,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (!r.ok) return close(CLOSE_BAD_HELLO, `token ${r.why}`);
       // A character the realm does not hold plays nowhere online: the relay refuses it in every room too.
       if (r.claims.rc === 0) return close(CLOSE_BAD_HELLO, 'not a realm character');
-      if (!roomAccepted(m.room)) return close(CLOSE_BAD_ROOM, 'room not served here');
+      if (!roomAccepted(m.room, setup.reach)) return close(CLOSE_BAD_ROOM, 'room not served here');
       if (pass && !pass.spend(m.tok, r.claims.e, nowS)) return close(CLOSE_BAD_HELLO, 'token spent');
       const id = pass ? await pass.open(m.pass, r.claims, m.room, nowS) : whoIdOf(m);
       if (pass && m.pass !== undefined && !id) log(`pass: ${r.claims.n} in ${m.room} showed a pass the relay did not seal for it`);

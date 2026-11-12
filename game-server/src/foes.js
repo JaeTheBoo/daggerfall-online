@@ -29,6 +29,7 @@ import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../s
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
+import { ledMoved, ledSwing, ledReaches } from './ledFoes.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
 // slack that tick waits for the next and the stream runs every third tick. Half a tick of slack keeps it on
@@ -109,8 +110,10 @@ export class RoomFoes {
     this.log = log;
     this.rolls = rolls;
     this.place = dungeonPlace(level.location);
-    /** The dungeon as the client keys its foes stream. */
-    this.key = `dungeon:${this.place.locationId}`;
+    /** The dungeon as the client keys its foes stream; a building or a cell is its own room's key. */
+    this.key = level.foesKey ?? `dungeon:${this.place.locationId}`;
+    /** A room with no walls: its foes are led by the pages that asked for them (ledFoes.js). */
+    this.led = level.field === true;
     /** @type {any[]} */
     this.foes = [];
     /** The level the roster was drawn at: the first seat's. */
@@ -208,7 +211,7 @@ export class RoomFoes {
    * One layout record as the client's dungeon build stands it, or null for one it stands no foe for. `worn` is the
    * record with the room's marks (loot.js wornBy), which the foe wears by the client's own rule; null for none.
    */
-  async _build(e, playerLevel, worn = null) {
+  async _build(e, playerLevel, worn = null, asTold = false) {
     const basics = ENEMY_BASICS[e.mobileType];
     const kind = basics ? enemyEntityType(e.mobileType) : null;
     if (!basics?.maleTexture || (kind !== 'monster' && kind !== 'class')) return null;
@@ -218,7 +221,8 @@ export class RoomFoes {
     const behaviour = basics.behaviour ?? 'General';
     const { collider, waterSurfaceYAt } = this.level;
     const flies = kind === 'monster' && behaviour === 'Flying';
-    const pos = flies ? flyerStandFeet(collider, [e.x, e.y, e.z], idleH) : floorLanding(collider, [e.x, e.y + 0.2, e.z]);
+    // `asTold`: a room with no walls lands nothing, so a led foe stands on the feet its page named.
+    const pos = asTold ? [e.x, e.y, e.z] : flies ? flyerStandFeet(collider, [e.x, e.y, e.z], idleH) : floorLanding(collider, [e.x, e.y + 0.2, e.z]);
     const career = await loadEnemyCareer(e.mobileType, this.level.bytes);
     const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
     // Its marks, before its kit, as the client's build puts them on: its health, its traits and its speed.
@@ -335,6 +339,8 @@ export class RoomFoes {
       f.trail[j] = f.ai.feet[0];
       f.trail[j + 1] = f.ai.feet[1];
       f.trail[j + 2] = f.ai.feet[2];
+      // A led foe has no brain here: its page moves it and says when its blow is due.
+      if (f.led) continue;
       const body = bodies.length ? this._targetOf(f, bodies, nowMs) : null;
       f.target = body?.seat ?? null;
       if (f.scope !== f.target) this._unscope(f);
@@ -419,7 +425,7 @@ export class RoomFoes {
     if (!m || f.dead) return null;
     const harm = { t: 'harm', i: f.i, dmg: 0 };
     if (f.enc) harm.xs = 1;
-    if (!foeMeleeReaches(f.ai, m.pos)) harm.far = 1;
+    if (!(f.led ? ledReaches(f, m.pos) : foeMeleeReaches(f.ai, m.pos))) harm.far = 1;
     else {
       tallyDodge(seat, nowMs);
       const hits = [];
@@ -588,6 +594,15 @@ export class RoomFoes {
       (err) => this.log(`rest: ${this.key} did not stand an encounter: ${err?.message ?? err}`),
     );
     return answer;
+  }
+
+  /** A seat's report of where its led foes stand, and its word that one's blow at it came due (ledFoes.js). */
+  ledMoved(seat, list, nowMs = this.nowMs) {
+    return this.led ? ledMoved(this, seat, list, nowMs) : 0;
+  }
+
+  swing(seat, swing, nowMs = this.nowMs) {
+    return this.led ? ledSwing(this, seat, swing, nowMs) : null;
   }
 
   /** An ask's answer, its refusal counted on its seat and logged under its lane's name. */

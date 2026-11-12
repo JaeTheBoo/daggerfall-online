@@ -1,0 +1,149 @@
+// A cell of open country or a town's streets on the game server, where its reach holds all: a room with no walls
+// (game-server/src/levels.js fieldLevel), bodies taken as told at the open world's pace (fieldBody.js), and led foes
+// (ledFoes.js): the server holds each one's sheet, health, blows and loot, and its page moves it.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readGsLed, readGsSwing, GS_LED_MAX } from '../../src/net/gsWire.js';
+import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
+import { loadGameFiles, createLevelSource, fieldLevel } from '../../game-server/src/levels.js';
+import { roomAccepted } from '../../game-server/src/rooms.js';
+import { RoomFoes } from '../../game-server/src/foes.js';
+import { FieldBody, FIELD_SLACK_M } from '../../game-server/src/fieldBody.js';
+import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S } from '../../game-server/src/ledFoes.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const files = skip ? null : loadGameFiles(ARENA2);
+const ROOT = new URL('../../', import.meta.url);
+const CELL = 'world:12,27';
+const RAT = 0;
+const HERE = [40000, 12, 90000];
+
+const batch = (pos, more = {}) => ({ frames: [[0.05, 1.5, 0, 1, 0, 0]], pos: [...pos], water: null, free: false, anchor: false, turn: null, fix: 0, jumps: null, phase: null, sheathed: false, ...more });
+const seatAt = (pos, account = 'acct-1', level = 7) => {
+  const sent = [];
+  const shadow = new FieldBody({});
+  shadow.push(batch(pos));
+  shadow.step(0);
+  return { rid: `rid-${account}`, account, name: account, level, sheet: null, shadow, send: (f) => sent.push(f), sent };
+};
+const ask = (n, p, more = {}) => ({ n, t: RAT, p: [...p], y: null, gender: 'unspecified', passive: false, ...more });
+async function room() {
+  const foes = new RoomFoes({ level: fieldLevel(files, CELL), log: () => {} });
+  await foes.stand(5);
+  return foes;
+}
+
+test('field: a cell is a room the server takes only where its reach holds all', { skip }, async () => {
+  assert.deepEqual(['bay', 'dungeons', 'indoors', 'all'].map((reach) => roomAccepted(CELL, reach)), [false, false, false, true]);
+  assert.equal(roomAccepted(CELL), false);
+  assert.equal(roomAccepted('dungeon:m131233'), true);
+  assert.equal(roomAccepted('town:5', 'all'), false);
+  const at = (reach) => createLevelSource(ARENA2, ROOT, { reach, loaded: files })(CELL);
+  assert.equal(at('indoors'), null);
+  const level = at('all');
+  assert.deepEqual([level.field, level.foesKey, level.dungeon.blocks.length, typeof level.bytes], [true, CELL, 0, 'function']);
+});
+
+test('gs wire: a led report lists its foes\' numbers, feet and facing, and a swing names one foe', () => {
+  assert.deepEqual(readGsLed({ t: 'led', f: [[1, 10, 2, 30, 0.5]] }), [{ i: 1, p: [10, 2, 30], y: 0.5 }]);
+  const row = [1, 0, 0, 0, 0];
+  for (const bad of [{ f: [] }, { f: [[0, 1, 2, 3, 0]] }, { f: [[1, 1, 2, 3]] }, { f: [[1, 1, 2, Infinity, 0]] }, { f: [[1.5, 1, 2, 3, 0]] }, { f: Array(GS_LED_MAX + 1).fill(row) }, { f: 'x' }, null])
+    assert.equal(readGsLed(bad), null, JSON.stringify(bad));
+  assert.deepEqual(readGsSwing({ t: 'swing', i: 3 }), { i: 3 });
+  for (const bad of [{ i: 0 }, { i: -1 }, { i: 1.5 }, {}, null]) assert.equal(readGsSwing(bad), null, JSON.stringify(bad));
+});
+
+test('field: a body is where its page says, no faster than the open world\'s pace', () => {
+  const body = new FieldBody({});
+  assert.equal(body.anchored, false);
+  assert.equal(body.unsettled, true);
+  body.push({ ...batch(HERE), at: 1000 });
+  body.step(1000);
+  assert.deepEqual([body.anchored, body.unsettled, ...body.motor.pos, body.yaw], [true, false, ...HERE, 1.5]);
+  // an honest second: a horse at a gallop
+  body.push({ ...batch([HERE[0] + 30, HERE[1], HERE[2]]), at: 2000 });
+  body.step(2000);
+  assert.equal(body.motor.pos[0], HERE[0] + 30);
+  assert.equal(body.far, 0);
+  // a kilometre in a second is believed only as far as the pace goes, and the body catches up at that pace
+  body.push({ ...batch([HERE[0] + 1030, HERE[1], HERE[2]]), at: 3000 });
+  body.step(3000);
+  assert.ok(Math.abs(body.motor.pos[0] - (HERE[0] + 30 + STEP_PACE_MAX + FIELD_SLACK_M)) < 1e-6, String(body.motor.pos[0]));
+  assert.equal(body.far, 1);
+  // a body its page placed (a journey's end, a portal) stands where it says: its home judges landings
+  body.push({ ...batch([5, 5, 5], { anchor: true, sheathed: true }), at: 3100 });
+  body.step(3100);
+  assert.deepEqual([...body.motor.pos, body.sheathed], [5, 5, 5, true]);
+  assert.match(body.summary(), /4 batches taken as told, 1 past the pace/);
+});
+
+test('led foes: the server builds the foe a page asks for in a cell, holds its health and judges every blow on it', { skip }, async () => {
+  const foes = await room();
+  assert.deepEqual([foes.led, foes.key, foes.foes.length, foes.laidOut], [true, CELL, 0, true]);
+  const seat = seatAt(HERE);
+  const spot = [HERE[0] + 1.5, HERE[1], HERE[2]];
+  const foe = await foes.askStand(seat, ask(1, spot), 1000).stood;
+  assert.ok(foe && foe.led && foe.enc && foe.asked && foe.i === 1);
+  assert.deepEqual([...foe.ai.feet], spot, 'on the feet its page named');
+  assert.equal(foe.entity.level >= 1 && foe.entity.health === foe.entity.maxHealth, true);
+  assert.deepEqual(seat.sent, [{ t: 'stood', n: 1, i: 1 }]);
+  // too far from the asker's body stands nothing
+  assert.equal(foes.askStand(seat, ask(2, [HERE[0] + LED_STAND_M + 1, HERE[1], HERE[2]]), 1000).refused, 'too far from the asker');
+  // the room steps: a led foe has no brain here, so it stays where its page put it and swings at nobody
+  const players = new Map([[seat.rid, seat]]);
+  for (let t = 1050; t <= 3000; t += 50) foes.step(t, players);
+  assert.deepEqual([...foe.ai.feet], spot);
+  assert.equal(seat.sent.filter((f) => f.t === 'harm').length, 0);
+  // it rides the room's frame as an encounter, with the health the server holds
+  const frame = foes.frame(3000, true);
+  assert.deepEqual(frame.x.map((r) => [r.i, r.t, r.d, r.h]), [[1, RAT, 0, foe.entity.health]]);
+  // a blow on it is the server's roll, whatever number the page sends
+  const before = foe.entity.health;
+  const landed = foes.hit(seat, { i: 1, kind: 'melee', dmg: 9999, xs: true }, 4000);
+  assert.ok(landed != null && landed < 9999);
+  assert.equal(foe.entity.health, Math.max(0, before - landed));
+  // from out of reach the blow is refused
+  const away = seatAt([HERE[0] + 60, HERE[1], HERE[2]], 'acct-2');
+  assert.equal(foes.hit(away, { i: 1, kind: 'melee', dmg: 50, xs: true }, 5000), null);
+  assert.equal(away.sent.at(-1).no, 1);
+  // its death and its body's loot are the server's
+  foe.entity.health = 0.001;
+  for (let t = 6000; !foe.dead && t < 60_000; t += 1000) foes.hit(seat, { i: 1, kind: 'melee', dmg: 0, xs: true }, t);
+  assert.equal(foe.dead, true);
+  assert.ok(foes.loot.boxes.has('enc:1'));
+});
+
+test('led foes: only its asker moves a led foe, at a foe\'s pace, and its blow is the server\'s roll on the bodies it believes', { skip }, async () => {
+  const foes = await room();
+  const seat = seatAt(HERE);
+  const other = seatAt([HERE[0] + 2, HERE[1], HERE[2]], 'acct-2');
+  const spot = [HERE[0] + 30, HERE[1], HERE[2]];
+  const foe = await foes.askStand(seat, ask(1, spot), 1000).stood;
+  // another account's report moves nothing
+  assert.equal(foes.ledMoved(other, [{ i: 1, p: [...HERE], y: 0 }], 1100), 0);
+  assert.deepEqual([...foe.ai.feet], spot);
+  // its asker's does, and a report past a foe's pace moves it only as far as the pace goes
+  assert.equal(foes.ledMoved(seat, [{ i: 1, p: [HERE[0] + 28, HERE[1], HERE[2]], y: 2 }], 1100), 1);
+  assert.deepEqual([foe.ai.feet[0], foe.ai.yaw], [HERE[0] + 28, 2]);
+  foes.ledMoved(seat, [{ i: 1, p: [HERE[0] + 28 - 500, HERE[1], HERE[2]], y: 2 }], 2100);
+  assert.ok(Math.abs(foe.ai.feet[0] - (HERE[0] + 28 - LED_PACE_MPS - LED_SLACK_M)) < 1e-6, String(foe.ai.feet[0]));
+  assert.equal(foe.ledFar, 1);
+  // a swing from out of reach lands nothing: the frame says it was far
+  const far = foes.swing(seat, { i: 1 }, 3000);
+  assert.deepEqual([far.t, far.i, far.dmg, far.far, far.xs], ['harm', 1, 0, 1, 1]);
+  // beside the seat, the blow is rolled by the server on its own sheets and the seat is told
+  foe.ledAt = -Infinity;
+  foes.ledMoved(seat, [{ i: 1, p: [HERE[0] + LED_REACH_M - 0.5, HERE[1], HERE[2]], y: 0 }], 4000);
+  const harm = foes.swing(seat, { i: 1 }, 4000);
+  assert.ok(harm && harm.t === 'harm' && harm.far === undefined && harm.dmg >= 0, JSON.stringify(harm));
+  assert.equal(seat.sent.at(-1), harm);
+  // no quicker than a foe swings
+  assert.equal(foes.swing(seat, { i: 1 }, 4000 + (LED_SWING_S * 1000) / 2), null);
+  assert.ok(foes.swing(seat, { i: 1 }, 4000 + LED_SWING_S * 1000 + 1));
+  // a passive one swings at nobody, and a walled room has no led foes
+  const calm = await foes.askStand(seat, ask(2, [HERE[0] + 1, HERE[1], HERE[2]], { passive: true }), 9000).stood;
+  assert.equal(foes.swing(seat, { i: calm.i }, 9500), null);
+  assert.equal(foes.swing(seat, { i: 77 }, 9500), null);
+});

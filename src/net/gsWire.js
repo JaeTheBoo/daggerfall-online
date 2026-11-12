@@ -206,6 +206,32 @@ export function readGsStand(/** @type {any} */ frame) {
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1 };
 }
 
+/** Whether `n` numbers one of a room's encounters. */
+const encounterNumber = (/** @type {unknown} */ n) => count(n) && /** @type {number} */ (n) >= 1 && /** @type {number} */ (n) <= FOE_SEQ_MAX;
+/** The most led foes one `led` report names. */
+export const GS_LED_MAX = 16;
+/**
+ * A page's report of where the led foes it asked for stand (`led`): `f` lists each as [its number among the room's
+ * encounters, x, y, z, facing]. A led foe stands in a room the server has no walls for, so its page moves it. Null
+ * for any other shape.
+ * @returns {{ i: number, p: number[], y: number }[]|null}
+ */
+export function readGsLed(/** @type {any} */ frame) {
+  if (!frame || !Array.isArray(frame.f) || frame.f.length < 1 || frame.f.length > GS_LED_MAX) return null;
+  const out = [];
+  for (const r of frame.f) {
+    if (!Array.isArray(r) || r.length !== 5 || !encounterNumber(r[0])) return null;
+    if (!r.slice(1).every((c) => finite(c) && Math.abs(c) < COORD_MAX)) return null;
+    out.push({ i: r[0], p: [r[1], r[2], r[3]], y: r[4] });
+  }
+  return out;
+}
+
+/** A page's word that led foe `i`'s blow at its player came due (`swing`), or null for any other shape. */
+export function readGsSwing(/** @type {any} */ frame) {
+  return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
+}
+
 /** A swing's number on a `hit` and on its verdict: none, or 1 to 65535. */
 const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** @type {number} */ (q) >= 1 && /** @type {number} */ (q) <= 0xffff);
 

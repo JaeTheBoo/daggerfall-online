@@ -17,6 +17,7 @@ import { ActionSystem, classifyPlacementAction } from '../../src/world/actionSys
 import { worldAabb } from '../../src/player/activate.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
+import { isCellRoom } from '../../src/net/wire.js';
 import { instanceOf } from '../../src/net/instanceRoom.js';
 import { gsReaches } from '../../src/net/gsReach.js';
 import { trs, multiply } from '../../src/world/mat4.js';
@@ -28,6 +29,17 @@ import { searchableKind, searchLockValue } from '../../src/systems/searchables.j
 /** A block's water level that means no water. */
 const DRY = 10000;
 const DUNGEON_KEY = /^dungeon:m(\d+)/;
+
+/**
+ * A cell of open country or a town's streets: a room the server has no walls for. Its level is open ground with no
+ * layout, so every foe in it is one a page asked for, and each is led by that page (ledFoes.js). Its frame is the
+ * world's own, in metres.
+ */
+export function fieldLevel(files, roomKey) {
+  const header = { locationId: 0, unknown2: 0 };
+  const location = { field: true, regionIndex: 0, mapTableData: {}, dungeon: { recordElement: { header } } };
+  return { field: true, foesKey: roomKey, roomKey, collider: new Collider(), actions: null, waterSurfaceYAt: null, dungeon: { blocks: [] }, location, bytes: files.bytes, arena2: files.arena2 ?? null };
+}
 
 const marksOf = new Map();
 /**
@@ -178,8 +190,10 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
   let getModel = null;
   return (roomKey) => {
     const dungeon = DUNGEON_KEY.test(roomKey);
-    if (!dungeon && !roomKey.startsWith('interior:')) return null;
+    const field = !dungeon && isCellRoom(roomKey) && gsReaches(reach, 'all');
+    if (!dungeon && !field && !roomKey.startsWith('interior:')) return null;
     files ??= loadGameFiles(arena2);
+    if (field) return fieldLevel(files, roomKey);
     // a building's room holds the foes its pages ask for where the reach holds indoors
     if (!dungeon) return interiorLevel(files, roomKey, root, undefined, { foes: gsReaches(reach, 'indoors') });
     getModel ??= modelReader(files.arch);
