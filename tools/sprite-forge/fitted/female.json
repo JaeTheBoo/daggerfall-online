@@ -135,7 +135,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -153,13 +152,11 @@
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -183,7 +180,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -278,11 +274,9 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -293,7 +287,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -301,16 +294,30 @@
   "fb4cc0536e57": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ]
  },
  "attack_staff": {
   "58721740dd15": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ],
   "d64245418cdc": [
    "belt",
@@ -356,7 +363,6 @@
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -376,7 +382,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "loincloth_long",
    "loincloth_long_drape",
@@ -477,7 +482,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -528,7 +532,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -541,7 +544,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -563,7 +565,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -631,7 +632,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -660,7 +660,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -681,7 +680,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -693,8 +691,18 @@
   "eeef87aae44e": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "beg": {
@@ -707,8 +715,18 @@
   "c65eb128e9c3": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "shield_tower_ebony",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "bow": {
@@ -752,7 +770,6 @@
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
-   "bow_short_steel",
    "bracers",
    "brassiere",
    "breeches",
@@ -836,7 +853,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -849,7 +865,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -871,7 +886,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -957,7 +971,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -969,32 +982,60 @@
   "f2103e76977f": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "braceready": {
   "1e834c92a284": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "braceshot": {
   "8739dd70b26c": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "bracewalk": {
   "b8582e595b97": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "breathe": {
@@ -1044,7 +1085,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -1078,7 +1118,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -1091,7 +1130,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -1113,7 +1151,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "leggings",
@@ -1172,7 +1209,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -1189,7 +1225,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1203,22 +1238,39 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel"
   ],
   "d101af7567c2": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "carry": {
@@ -1237,8 +1289,19 @@
   "9bffab3d669e": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ]
  },
  "crouch": {},
@@ -1316,7 +1379,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -1378,7 +1440,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -1391,7 +1452,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -1413,7 +1473,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -1509,7 +1568,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -1530,7 +1588,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1544,7 +1601,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -1552,8 +1608,22 @@
   "d23254f981fe": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
+   "sheath_bow_long_steel",
+   "shield_tower_ebony",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ]
  },
  "drink": {
@@ -1630,7 +1700,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -1692,7 +1761,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -1705,7 +1773,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -1727,7 +1794,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -1823,7 +1889,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -1844,7 +1909,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1858,7 +1922,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -1866,8 +1929,22 @@
   "8e46dc550768": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
+   "sheath_bow_long_steel",
+   "shield_tower_ebony",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ]
  },
  "gesture": {
@@ -1880,40 +1957,74 @@
   "3392db89e4ae": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "shield_tower_ebony",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "gunready": {
   "0338ce357503": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "gunreload": {
   "d7d804a18aaa": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "gunwalk": {
   "7730b84702aa": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "hold": {
@@ -1943,15 +2054,27 @@
   ],
   "afbe42c81fcf": [
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
@@ -1975,8 +2098,14 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ],
   "fa1046899321": [
    "back_plate",
@@ -2001,8 +2130,20 @@
   "d1e1cf894109": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
+   "sheath_bow_long_steel",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -2071,7 +2212,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -2132,7 +2272,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -2145,7 +2284,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -2167,7 +2305,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "khajiit_suit",
@@ -2252,7 +2389,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -2273,7 +2409,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -2287,7 +2422,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -2297,8 +2431,15 @@
   "3a79c1999eec": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "hurt_staff": {
@@ -2346,7 +2487,6 @@
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -2366,7 +2506,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "loincloth_long",
    "loincloth_long_drape",
@@ -2412,16 +2551,34 @@
   "c4515ae81747": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "idle": {
   "81c782c62fea": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
+   "sheath_bow_long_steel",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2500,7 +2657,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -2568,7 +2724,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -2586,13 +2741,11 @@
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -2616,7 +2769,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -2691,7 +2843,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -2707,7 +2858,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -2763,7 +2913,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -2788,11 +2937,9 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -2803,7 +2950,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -2813,8 +2959,15 @@
   "1cfb45cffc0f": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "idle_staff": {
@@ -2862,7 +3015,6 @@
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -2882,7 +3034,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "loincloth_long",
    "loincloth_long_drape",
@@ -2928,8 +3079,14 @@
   "977d439dfd97": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "juggle": {
@@ -2955,16 +3112,37 @@
   "e1e8732c8dda": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "shield_tower_ebony",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -3012,7 +3190,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -3046,7 +3223,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -3059,7 +3235,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -3081,7 +3256,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "leggings",
@@ -3140,7 +3314,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -3157,7 +3330,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3171,7 +3343,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel"
   ]
  },
@@ -3179,40 +3350,75 @@
   "3d48d4252cc3": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "pistolready": {
   "25f04bfdfc2a": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "pistolreload": {
   "24ab416eab75": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "pistolshot": {
   "ac824d62dc13": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "pistolwalk": {
   "0414b8b61787": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "play_flute": {
@@ -3237,8 +3443,14 @@
   "d00923ffaee3": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "play_lute": {
@@ -3263,8 +3475,14 @@
   "4d8a17a2fee4": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "play_recorder": {
@@ -3289,16 +3507,28 @@
   "7885888bff6a": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ],
   "4c7dce4f6365": [
    "back_plate",
@@ -3332,8 +3562,18 @@
   "ce6e7024c6a1": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "shield_tower_ebony",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "smith": {
@@ -3346,8 +3586,20 @@
   "59b9623459b2": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
+   "sheath_bow_long_steel",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ],
   "e5230eaa19ea": [
    "axe",
@@ -3390,7 +3642,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -3424,7 +3675,6 @@
    "flail_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -3444,7 +3694,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "loincloth_long",
    "loincloth_long_drape",
@@ -3498,7 +3747,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -3516,7 +3764,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel"
   ]
  },
@@ -3530,48 +3777,112 @@
   "0e42dcc351e5": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ]
  },
  "thrust": {
   "d5649d68bbcd": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ]
  },
  "twinguard": {
   "d52bdea9aef3": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "twinmarch": {
   "44a40a4d1720": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "twinslash": {
   "e2d5a5f28a4a": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "walk": {
   "358d728daea5": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
+   "sheath_bow_long_steel",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ],
   "976ea0f33af4": [
    "anticlere_surcoat",
@@ -3650,7 +3961,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -3718,7 +4028,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -3736,13 +4045,11 @@
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -3766,7 +4073,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -3841,7 +4147,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -3857,7 +4162,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -3913,7 +4217,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -3938,11 +4241,9 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -3953,7 +4254,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -3963,16 +4263,29 @@
   "49f91177cace": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  },
  "walk_staff": {
   "eb540caaaabf": [
    "anticlere_surcoat_drape",
    "boots",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ],
   "f0a26f07ea3c": [
    "belt",
@@ -4018,7 +4331,6 @@
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -4038,7 +4350,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "loincloth_long",
    "loincloth_long_drape",
@@ -4086,8 +4397,19 @@
   "065d2b482f7f": [
    "anticlere_surcoat_drape",
    "boots",
+   "dagger_daedric",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
+   "scabbard_dagger_mithril",
+   "scabbard_dagger_silver_l",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "sword_elven",
+   "under_mithril",
+   "under_thieves",
+   "warhammer_silver"
   ],
   "223f3814277b": [
    "axe",
@@ -4135,7 +4457,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -4169,7 +4490,6 @@
    "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
-   "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
@@ -4182,7 +4502,6 @@
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -4204,7 +4523,6 @@
    "helm_leather",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "hood",
    "leggings",
@@ -4263,7 +4581,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -4280,7 +4597,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -4294,7 +4610,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel"
   ]
  },
@@ -4302,8 +4617,15 @@
   "e03bfbaabf09": [
    "anticlere_surcoat_drape",
    "boots",
+   "bow_short_steel",
+   "gauntlets_chain",
+   "greaves_daedric",
+   "greaves_knights",
+   "helm_silver",
    "shirt_short_long_hem",
-   "shirt_short_round"
+   "shirt_short_round",
+   "under_mithril",
+   "under_thieves"
   ]
  }
 }
