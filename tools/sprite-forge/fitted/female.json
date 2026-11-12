@@ -3140,10 +3140,38 @@
    "priest_robes_drape"
   ]
  },
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3162,6 +3190,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
   ]
  },
  "play_lute": {
@@ -3182,6 +3216,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
   ]
  },
  "play_recorder": {
@@ -3202,9 +3242,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3228,9 +3280,22 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3406,14 +3471,54 @@
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
- "walk": {
-  "976ea0f33af4": [
+ "swing2h": {
+  "0e42dcc351e5": [
    "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
+ "walk": {
+  "358d728daea5": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ],
+  "976ea0f33af4": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -3456,7 +3561,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -3625,7 +3729,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -3665,7 +3768,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -3802,8 +3904,21 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "anticlere_surcoat",
+   "casual_cloak_hooded_plated_skirted",
+   "long_skirt_plated",
+   "priest_robes_drape"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",

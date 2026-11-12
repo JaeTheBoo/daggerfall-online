@@ -42,7 +42,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -57,7 +56,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -91,7 +89,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_brotherhood",
@@ -247,7 +244,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -302,9 +298,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -388,7 +398,6 @@
    "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -441,7 +450,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -456,7 +464,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -495,7 +502,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_chain",
@@ -637,7 +643,6 @@
    "scabbard_sword",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -688,10 +693,29 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "shirt_long_round"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -740,7 +764,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -755,7 +778,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -790,7 +812,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_chain",
@@ -911,7 +932,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -951,11 +971,42 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
