@@ -477,7 +477,8 @@ class Layer:
         self.extras = name == 'bow' or name in BOW_LAYERS   # the string and the arrow, made each frame
 
     def shows(self, ob):
-        return ob in self.obs or (self.extras and ob in self.fighter.extra)
+        held = getattr(self, 'holdout', None)
+        return ob in self.obs or (self.extras and ob in self.fighter.extra) or (held is not None and ob in held.objects)
 
 
 def class_names():
@@ -697,8 +698,13 @@ def build_layers(body, classify, want=None):
     holder.off = build_weapon(holder.M, 'sword')
     out.append(Layer('sword_l', holder, holder.off, classify))
     out += guns3p.held_layers(body, classify, Bare, Layer)   # the guns, each with its shot's flash
-    # the horse under the rider (riding.py), the Morrowind lane's Courser whole: posed by the frame, held by no hand
+    # the horse under the rider (riding.py), the Morrowind lane's Courser whole: posed by the frame, held by no hand;
+    # and each mount look's own pieces, a layer each, drawn where they stand in front of the horse held out
     out.append(Layer('horse', naked['axe'], riding.mount().objects, classify))
+    for name in riding.LOOK_LAYERS:
+        look = Layer(name, naked['axe'], riding.mount().look_objects(name[len('horse_'):]), classify)
+        look.holdout = riding.mount()
+        out.append(look)
     holder = Bare(body, 'axe')   # a body holding every prop of the placed people's poses, each a layer of its own
     made = props3p.build_all()
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
@@ -901,7 +907,16 @@ def render(layer, anim, frame, view, per, tmp, names):
             ob.hide_render = True
     for ob in layer.casters:
         ob.hide_render, ob.visible_camera = False, False
-    work = stage.render_rgba(tmp)
+    held = getattr(layer, 'holdout', None)
+    if held is not None:
+        held.held_out(True)
+    try:
+        work = stage.render_rgba(tmp)
+    finally:
+        if held is not None:
+            held.held_out(False)
+    if layer.name == 'horse':   # what each pixel shows: the hide's texel, or the mane, the tack (forgeLayers.js)
+        texels = riding.mount().texel_kinds(work, lambda: stage.render_rgba(tmp))
     for ob in layer.casters:
         ob.hide_render, ob.visible_camera = True, True
     v, t, c, pc = layer.cloud.mesh(p, gear, pieces=True)
@@ -959,7 +974,13 @@ def render(layer, anim, frame, view, per, tmp, names):
     cut = (slice(y0, y1), slice(x0, x1))
     if RAW['all']:   # each texel's material in the depth strip's blue, in place of its part: what a grade is measured on
         part = ids
+    if layer.name == 'horse':
+        TEXELS[(anim, frame, view)] = texels[cut]
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
+
+
+# the horse's texel frames (horse.py `texel_kinds`) by animation, frame and view, as `render` cuts them
+TEXELS = {}
 
 
 def on_lines(hole, lines, scale, reach=1.5):
@@ -1261,6 +1282,10 @@ def main():
                     del mine_cells[name]
             stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
             stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
+            if name == 'horse':   # its texel strip, laid as its colour is (forgeLayers.js `HORSE_TEXELS`)
+                tex_rows = [[None if got is None or (anim, f, v) not in TEXELS else (TEXELS[(anim, f, v)], *got[1:]) for f, got in enumerate(row)]
+                            for v, row in enumerate(rows)]
+                stage.write_png(os.path.join(out, f'{name}_{anim}_t.png'), strip(tex_rows, *own.get(name, (cell, root)))[0])
             drew.append((name, anim))
             laid = own.get(name, (cell, root))
             manifest.put(f'{name}_{anim}', keys.strip(next(ly for ly in mine if ly.name == name), anim),
