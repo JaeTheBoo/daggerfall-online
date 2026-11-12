@@ -1,6 +1,7 @@
 {
  "beg": {
   "018b4e813bcf": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -8,6 +9,7 @@
  },
  "carry": {
   "8ea4f30c913a": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -15,6 +17,7 @@
  },
  "charm": {
   "3432756a618d": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -22,6 +25,7 @@
  },
  "dance": {
   "e5c6097301a4": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -29,6 +33,7 @@
  },
  "drink": {
   "8824c5e32b0f": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -36,6 +41,7 @@
  },
  "gesture": {
   "a0eadf1dc1d2": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -43,6 +49,7 @@
  },
  "hold": {
   "d2310aebe29d": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -50,11 +57,13 @@
  },
  "horseidle": {
   "11d34347202f": [
+   "boots",
    "boots_laced"
   ]
  },
  "idle": {
   "2ebd5dcf473a": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -62,6 +71,7 @@
  },
  "juggle": {
   "860e9e814112": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -69,6 +79,7 @@
  },
  "kneel": {
   "bc949476b59d": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -76,6 +87,7 @@
  },
  "lean_cane": {
   "8c2b02d273dd": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -83,6 +95,7 @@
  },
  "play_flute": {
   "b1145a71f92d": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -90,6 +103,7 @@
  },
  "play_lute": {
   "b21cad542174": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -97,6 +111,7 @@
  },
  "play_recorder": {
   "50ffd5d0bdbc": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -104,6 +119,7 @@
  },
  "play_tambourine": {
   "77cbd218dd2b": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -111,6 +127,7 @@
  },
  "pray": {
   "eff51717e86f": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -118,6 +135,7 @@
  },
  "smith": {
   "70d295fd64fb": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape"
@@ -125,6 +143,7 @@
  },
  "sweep": {
   "1c0468624877": [
+   "boots",
    "boots_laced",
    "formal_cloak_drape",
    "formal_tunic_drape",
