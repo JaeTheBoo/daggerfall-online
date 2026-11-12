@@ -4146,14 +4146,55 @@
   ]
  },
  "climb": {
-  "7f7faf5aac49": []
+  "7f7faf5aac49": [
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "waist_sash"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "75f11f77f9fe": []
+  "75f11f77f9fe": [
+   "axe_daedric",
+   "axe_steel",
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "sword_elven",
+   "waist_sash",
+   "warhammer_mithril"
+  ]
  },
  "crouch_walk": {
-  "036eba199b0e": []
+  "036eba199b0e": [
+   "axe_daedric",
+   "axe_steel",
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "sword_elven",
+   "waist_sash",
+   "warhammer_mithril"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -7085,7 +7126,18 @@
   ]
  },
  "hang": {
-  "965fdb90a374": []
+  "965fdb90a374": [
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "waist_sash"
+  ]
  },
  "hold": {
   "b2e42ffc1286": [
@@ -10936,7 +10988,22 @@
   ]
  },
  "jump": {
-  "2db7f94644b3": []
+  "2db7f94644b3": [
+   "axe_daedric",
+   "axe_steel",
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "sword_elven",
+   "waist_sash",
+   "warhammer_mithril"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -11011,7 +11078,18 @@
  },
  "lie": {},
  "mantle": {
-  "a803ad28321b": []
+  "a803ad28321b": [
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "waist_sash"
+  ]
  },
  "march": {
   "e1e8732c8dda": [
@@ -14916,7 +14994,18 @@
  },
  "serve": {},
  "shimmy": {
-  "44f3323980f5": []
+  "44f3323980f5": [
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "waist_sash"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17873,7 +17962,18 @@
   ]
  },
  "vault": {
-  "b5d1f95a1dd8": []
+  "b5d1f95a1dd8": [
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "waist_sash"
+  ]
  },
  "walk": {
   "358d728daea5": [
@@ -17883,7 +17983,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -17891,7 +17990,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "back_plate",
    "belt",
    "bodice",
@@ -17966,13 +18064,11 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -18013,7 +18109,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -18103,7 +18198,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -18226,7 +18320,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -18273,7 +18366,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -18298,7 +18390,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -18341,19 +18432,16 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -18384,21 +18472,34 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
-  "57391e4e9c5f": []
+  "57391e4e9c5f": [
+   "axe_daedric",
+   "axe_steel",
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "sheath_crossbow_iron_buckler",
+   "sheath_staff_ebony",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "sword_elven",
+   "waist_sash",
+   "warhammer_mithril"
+  ]
  },
  "walk_bow": {
   "49f91177cace": [
@@ -18438,7 +18539,6 @@
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
-   "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
@@ -18496,13 +18596,11 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -18533,7 +18631,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -18623,7 +18720,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -18712,7 +18808,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -18755,13 +18850,11 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -18787,11 +18880,20 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "d85ebad5fbbe": []
+  "d85ebad5fbbe": [
+   "bow_short_adamantium",
+   "day_gown_plated",
+   "eodoric_plated",
+   "formal_cloak_hooded_plated",
+   "loincloth_long",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_tower_steel",
+   "straps_disc",
+   "waist_sash"
+  ]
  },
  "walk_staff": {
   "eb540caaaabf": [
