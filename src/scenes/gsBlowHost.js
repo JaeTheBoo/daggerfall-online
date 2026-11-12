@@ -102,10 +102,14 @@ export function servedShaftHit(m, foe, { playerEntity = null, hitEffects = null,
   return 0;
 }
 
-/** A shaft's verdict played on the foe it names among the dungeon's `foes`: a hit's sound, blood, cry and number. */
-function landServedShot(blow, foes, now) {
+/**
+ * A shaft's verdict played on the foe it names among the dungeon's `foes`: a hit's sound, blood, cry and number. A
+ * layout foe is one under the page's own layout `run`: past it the slot holds a quest's foe or a summon the page runs.
+ */
+function landServedShot(blow, foes, now, run) {
   const shot = shots.get(blow.sh);
-  const foe = blow.xs ? foes.find((f) => f?._encId === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? foes[blow.i]);
+  const laid = blow.i < run ? foes[blow.i] : null;
+  const foe = blow.xs ? foes.find((f) => f?._encId === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
   if (!shot || !foe?.ai || !foe.entity) return false;
   reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon: shot.weapon });
   if (!(blow.d > 0)) return true;
@@ -119,11 +123,12 @@ function landServedShot(blow, foes, now) {
 
 /**
  * The server's verdict on a swing or on a shaft (net/gsWire.js readGsBlow), played: a blow that took health as a
- * hit, any other as a miss. `foes` are the dungeon's, for a shaft's foe. Answers whether it was played.
+ * hit, any other as a miss. `foes` are the dungeon's, for a shaft's foe, and `run` its layout's count. Answers whether
+ * it was played.
  */
-export function landServedBlow(blow, foes = [], now = performance.now()) {
+export function landServedBlow(blow, foes = [], now = performance.now(), run = foes.length) {
   forget(now);
-  if (blow.sh != null) return landServedShot(blow, foes, now);
+  if (blow.sh != null) return landServedShot(blow, foes, now, run);
   const at = blow.q == null ? -1 : swings.findIndex((s) => s.q === blow.q);
   if (at < 0) return false;
   const [s] = swings.splice(at, 1);

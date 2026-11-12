@@ -190,6 +190,9 @@ test('gs blow: this player\'s own shaft lands nothing on a foe the server rolls,
   // a shot this page never loosed, or a foe it does not hold, plays nothing
   assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null, sh: 6 }, foes, 70), false);
   assert.equal(landServedBlow({ i: 99, d: 3, no: false, pz: false, q: null, sh: 5 }, foes, 70), false);
+  // past the page's own layout run the slot is a quest's foe or a summon the page runs: the server names none of them
+  assert.equal(landServedBlow({ i: 1, d: 3, no: false, pz: false, q: null, sh: 5 }, foes, 70, 1), false, 'slot 1 is past a run of one');
+  assert.equal(landServedBlow({ i: 0, d: 0, no: false, pz: false, q: null, sh: 5 }, foes, 70, 1), true, 'slot 0 is the layout\'s');
   // a frame the socket refused keeps no shot, and only the newest shots are kept
   assert.equal(sendServedShot({ weapon: bow }, { t: 'shot', n: 9 }, () => false, 80), false);
   assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null, sh: 9 }, foes, 90), false);

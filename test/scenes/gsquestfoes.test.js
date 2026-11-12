@@ -294,3 +294,20 @@ test('gs quest foes by source: the quest\'s doors and the frame\'s credit read n
   assert.match(save, /foes\.filter\(\(f\) => f\._ownFrom == null && f\.companion == null\)/, 'the save keeps my own quest foe as a client host\'s save does');
   assert.doesNotMatch(save.slice(0, save.indexOf('piles')), /_authority|_foesFrom/, 'whoever runs the room');
 });
+
+test('gs quest foes: a server record past the page\'s own layout run names no foe of the page: the quest foe in that slot keeps its fate and its mark', () => {
+  const laid = { entity: { unquiet: true }, yielded: 'spared' };
+  const quest = { entity: { unquiet: true }, yielded: 'spared', leaving: 1 };
+  // the server lays three foes where this page laid one: its second record's slot here is the quest's foe
+  const ctx = { foes: [laid, quest], _layoutFoes: 1 };
+  const modes = { mode: 'dungeon', dungeonCtx: ctx, setDungeonAuthority() {}, applyDungeonFoes: () => true };
+  const host = createGsFoesHost(() => null, modes, { send: () => true, log: () => {} });
+  try {
+    host.welcome(true);
+    host.apply({ k: 'dungeon:m1', lc: 3, f: [{ i: 0, t: 0 }, { i: 1, t: 0 }] });
+    assert.deepEqual([laid.entity.unquiet, laid.yielded], [false, null], 'the layout foe is the server\'s');
+    assert.deepEqual([quest.entity.unquiet, quest.yielded, quest.leaving], [true, 'spared', 1], 'the quest foe is the page\'s own');
+  } finally {
+    host.stop();
+  }
+});

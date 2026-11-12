@@ -165,7 +165,9 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
     apply(data) {
       if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
       if (Number.isInteger(data.lc)) layout = data.lc;
-      for (const r of Array.isArray(data.f) ? data.f : []) if (r?.i < layout) serverOwnsFoe(modes.dungeonCtx?.foes?.[r.i]);
+      // Under the server's count and this page's own run: past its run the page's slot is a quest's foe or a summon.
+      const run = Math.min(layout, modes.dungeonCtx?._layoutFoes ?? layout);
+      for (const r of Array.isArray(data.f) ? data.f : []) if (r?.i < run) serverOwnsFoe(modes.dungeonCtx?.foes?.[r.i]);
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
       return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
@@ -190,7 +192,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
     /** One `blow` frame: the server's verdict on a swing of this player's, played as its hit or its miss (gsBlowHost.js). */
     blow(frame) {
       const blow = readGsBlow(frame);
-      return !!blow && live && inDungeon() && landServedBlow(blow, modes.dungeonCtx?.foes ?? []);
+      return !!blow && live && inDungeon() && landServedBlow(blow, modes.dungeonCtx?.foes ?? [], undefined, modes.dungeonCtx?._layoutFoes);
     },
     /** The socket closed or left the room: the dungeon steps its own foes again from where they stand. */
     stop() {
