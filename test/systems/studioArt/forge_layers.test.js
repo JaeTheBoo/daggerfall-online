@@ -37,8 +37,10 @@ import { setDfLookPalette } from '../../../src/world/dfLook.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SPECS = join(root, 'tools/sprite-forge/specs');
 const STUDIO = join(root, 'public/art/studio');
-const OWN = [...readFileSync(join(root, 'tools/sprite-forge/poses.py'), 'utf8').match(/^OWN = \{([^}]*)\}/m)[1]
+/** The forge's own animations as poses.py lists them, then the attacks attacks.py adds to them (`poses.OWN.update`). */
+const ownOf = (file, name) => [...readFileSync(join(root, 'tools/sprite-forge', file), 'utf8').match(new RegExp(`^${name} = \\{([^}]*)\\}`, 'm'))[1]
   .matchAll(/'(\w+)': (\d+)/g)].map((m) => [m[1], Number(m[2])]);
+const OWN = [...ownOf('poses.py', 'OWN'), ...ownOf('attacks.py', 'ATTACKS')];
 
 /** An index of the test's own: one body with two layers in one animation of two keyed frames, cells 4 x 3. */
 const TINY = {
@@ -128,7 +130,7 @@ test('FL3: a strip\'s path reads back to its body, layer and animation; nothing 
   assert.deepEqual(forgeLayerFile('forge/layers/male/coif_neck_attack_axe_z.png'),
     { path: 'forge/layers/male/coif_neck_attack_axe_z.png', body: 'male', layer: 'coif_neck', anim: 'attack_axe', depth: true, key: 'forge-layer:male/coif_neck_attack_axe_z' });
   assert.equal(forgeLayerFile('forge/layers/male/body_walk.png')?.layer, 'body');
-  for (const bad of ['forge/layers/male/body_dance.png', 'forge/layers/troll/body_walk.png', 'forge/layers/male/wings_walk.png',
+  for (const bad of ['forge/layers/male/body_cartwheel.png', 'forge/layers/troll/body_walk.png', 'forge/layers/male/wings_walk.png',
     'forge/488/488_0-0.png', 'maya/layers/male/body_walk.png', 'forge/layers/male/body_walk.jpg']) {
     assert.equal(forgeLayerFile(bad), null, bad);
   }

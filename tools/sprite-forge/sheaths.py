@@ -32,6 +32,7 @@ import gear
 import gunplay
 import guns3p
 import onehand
+import poses
 from body import coords
 from rig import rest
 from shapes import tube_path
@@ -260,11 +261,14 @@ ARMS = ('uarm', 'farm', 'hand')   # what swings past a worn weapon, never what i
 # and the idle with the bow at rest in the left fist
 SHEATHED = ('idle', 'walk')
 DRAWN = SHEATHED + ('attack_sword',)
-NOCKED = SHEATHED + ('bow', 'walk_bow', 'idle_bow')
+# the quiver stays on the back in every move a bow's look plays: its class records (the archer's swing and hurt), the
+# bow's own, the bow at rest and the fall, so it never comes and goes between them
+NOCKED = DRAWN + ('hurt', 'bow', *poses.AT_REST, 'death', 'fallen')
 # the left hand's weapon is in the left fist only in a brace's moves and the twin blades'. So it lies at its hip,
-# sheathed or its sheath empty, through whatever the right hand does
-LEFT = DRAWN + ('attack_axe', *gunplay.PISTOL, *gunplay.BRACE, *onehand.TWIN)
-EMPTY_HOLSTER = SHEATHED + (*gunplay.PISTOL, *gunplay.BRACE)   # the right's holster while its Pistolet is drawn
+# sheathed or its sheath empty, through whatever the right hand does, the hurt included
+LEFT = DRAWN + ('hurt', 'attack_axe', *gunplay.PISTOL, *gunplay.BRACE, *onehand.TWIN)
+# the right's holster while its Pistolet is drawn, and through the hurt, which a gun's look keeps as it is
+EMPTY_HOLSTER = SHEATHED + ('hurt', *gunplay.PISTOL, *gunplay.BRACE)
 STEP = 0.005    # how finely the push out is found, metres
 
 

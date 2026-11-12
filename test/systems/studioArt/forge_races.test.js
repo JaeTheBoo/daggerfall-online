@@ -166,8 +166,9 @@ test('FR7: a beast\'s body has a cell of its own round the animation\'s, placed 
         assert.ok(mine.root[0] >= theirs.root[0] && mine.root[1] >= theirs.root[1], `${body} ${race} ${anim}: room over and left`);
         assert.ok(mine.cell[0] - mine.root[0] >= theirs.cell[0] - theirs.root[0], `${body} ${race} ${anim}: room right`);
         assert.ok(mine.cell[1] - mine.root[1] >= theirs.cell[1] - theirs.root[1], `${body} ${race} ${anim}: room under`);
-        // the canvas is the beast's, grown round the axe where the axe reaches past it (as it lies by a body fallen)
-        const box = lookCell({ body, gear: [], weapon: 'axe', race }, anim), axe = layerCellOf(LOOKS, body, 'axe', anim);
+        // the canvas is the beast's, grown round what it holds where that reaches past it (the axe as it lies by a body
+        // fallen; in the bow's own frames, the bow)
+        const box = lookCell({ body, gear: [], weapon: 'axe', race }, anim), axe = layerCellOf(LOOKS, body, anim === 'bow' ? 'bow' : 'axe', anim);
         const root = [0, 1].map((i) => Math.max(mine.root[i], axe.root[i]));
         const cell = [0, 1].map((i) => root[i] + Math.max(mine.cell[i] - mine.root[i], axe.cell[i] - axe.root[i]));
         assert.deepEqual(box, { cell, root }, `${body} ${race} ${anim}: the canvas holds the beast and its axe`);
