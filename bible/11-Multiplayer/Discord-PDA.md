@@ -2,7 +2,8 @@
 
 The game's own bot in Discord: one application for players and staff. A player links their account once and then
 keeps a private journal inside Discord: Journal, Letters, Friends, Guild, Market, World events, Map of Tamriel,
-Expeditions, Polls, Feedback and Settings. Staff get a Staff desk in the same journal. Nothing is typed as a command.
+Expeditions, the Courier's Cabinet, Polls, Feedback and Settings. The same journal opens as a book inside Discord,
+with the Eltheric Ocean beside it (`Journal-Activity.md`). Staff get a Staff desk in the same journal. Nothing is typed as a command.
 The moderators' case cards and `/mod` (`Chat-Safety-Arc.md`) are the same bot. The code keeps the `pda` names; every
 word a player reads says journal.
 
@@ -126,6 +127,17 @@ and one encounter half-way on each PDA errand, answered from a direct message. T
 and points, never the haul. Points come once at return and buy only PDA frame colours and profile titles (`THEMES`,
 `TITLES`). An errand the game never takes up is let go after `EXP_WAIT_S` and earns nothing.
 
+**Seals.** What the journal's games pay: errands, contracts, the road and the sea. They are the ledger
+`exp_points`, one line an earning or a spend, each with a reference written once. They are never sold, never traded,
+and never turned into Aurum, gold or items.
+
+**The Courier's Cabinet** (`server-account/src/pdaCabinet.js`, `src/net/discordShopLaw.js`). Cosmetics for the
+game, sold here alone for Seals: the Eltheric Tide and Veilwake auras, the Courier of the Veil title, the Courier's
+Seal badge, two portraits, and the Tidebound line of the Aura Armory. A ware is the account's at once
+(`players.discord_wares`), on every character, and a letter in the game's mailbox says so. A purchase is one guarded
+batch: the Seals leave the ledger once a ware and only while the balance holds them, and the ware is written only
+beside its spend. A set costs less what is already held of it, never below a fifth.
+
 **Polls** (`server-account/src/pdaPolls.js`). An Admin opens one from the Staff desk: a question, 2 to 10 choices,
 1 to 336 hours, and who may vote (any registered account, or one with an online character). The clock posts its public
 card, redraws it at most every `POLL_REDRAW_S` while votes come, and closes it. One vote an account, changeable until
@@ -176,7 +188,9 @@ it cannot be reached.
 
 - One bot for players and staff; no typed commands (the owner).
 - Discord acts as the linked account through the game's own code; no Discord act writes a realm record.
-- Discord earns no Aurum, silver, gold or items: Aurum is never earned outside the seated game (`06-Systems/Aurum.md`).
+- Discord's games pay Seals and nothing else (the owner: a Discord shop of cosmetics redeemable in the game). Seals
+  are never sold, traded or turned into Aurum, gold or items; Aurum is never earned outside the seated game
+  (`06-Systems/Aurum.md`).
 - The map draws the owner's relief and authored geometry only (Port-Doctrine). LOOT-GATE holds for every card and message.
 - No message pings anyone; player words are escaped or fenced.
 
@@ -188,6 +202,7 @@ Daggerfall Unity has no Discord and no online service; none of this is a DFU mem
 
 - `server-account/src/pdaRouter.js`, `server-account/src/pdaFrame.js`, `server-account/src/pdaUi.js` - the door, the frame, the look
 - `server-account/src/journalArt.js`, `server-account/src/journalMap.js`, `server-account/src/journalFont.js`, `tools/journalFontBake.mjs` - the worn paper, the chart, the lettering
+- `server-account/src/pdaCabinet.js`, `src/net/discordShopLaw.js` - the Courier's Cabinet and its catalogue; `test/server/pda_cabinet.test.js`
 - `server-account/src/pdaLink.js`, `server-account/src/pdaRoutes.js`, `server-account/src/pdaTerminal.js`, `server-account/src/pdaNotices.js`, `server-account/src/pdaClock.js` - the link, the game's routes, the Courier, the outbox, the clock
 - each screen's module, named above; `server/src/pdaRelay.js` and `server/src/pdaRelayLaw.js` - the relay
 - `server-account/migrations/0215_discord_pda.sql` and the PDA's migrations after it

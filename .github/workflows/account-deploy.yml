@@ -1028,6 +1028,25 @@ jobs:
             echo "- the Patreon webhook's URL: \`$base/v1/patreon/webhook\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # THE JOURNAL'S SIGN-IN SECRET, WHERE THE REPOSITORY HAS IT. The Activity knows its player from Discord's proxy, signed
+      # with the application's key. Where the proxy sends nothing, Discord's OAuth sign-in names the player, and that needs
+      # the application's client secret, which only the Developer Portal shows. Unset, the proxy's word is the only door.
+      - name: Put the journal's Discord sign-in secret, where the repository has it
+        working-directory: server-account
+        env:
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DISCORD_CLIENT_SECRET}" ]; then
+            jq -n 'env | {DISCORD_CLIENT_SECRET}' | $WRANGLER secret bulk
+          fi
+          {
+            echo "### The journal's Activity"
+            echo ""
+            echo "- Discord sign-in: $([ -n "${DISCORD_CLIENT_SECRET}" ] && echo 'the client secret is put - a player the proxy does not name signs in through Discord' || echo 'no DISCORD_CLIENT_SECRET - players are named by the proxy alone')"
+            echo "- the Activity's files: served by this Worker from server-account/journal/ (URL Mappings: \`/\` to \`${{ steps.deploy.outputs.base }}\`, without https://)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # ── 4d. THE SHOP'S TWO STRIPE SECRETS, WHERE THE REPOSITORY HAS THEM ──
       #
       # SHOP (bible/06-Systems/Shop.md): Stripe takes the money on its own page, and the service needs the two things only
