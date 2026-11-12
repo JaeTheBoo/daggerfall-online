@@ -160,7 +160,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -220,7 +219,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -299,7 +297,9 @@
   "fb4cc0536e57": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
    "tights",
@@ -309,7 +309,9 @@
  "attack_staff": {
   "58721740dd15": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ],
@@ -363,7 +365,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -396,7 +397,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -551,7 +551,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -610,7 +609,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -696,7 +694,9 @@
   ],
   "eeef87aae44e": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
    "tights"
@@ -711,7 +711,9 @@
  "block": {
   "c65eb128e9c3": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -858,7 +860,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -907,7 +908,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -973,7 +973,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -981,7 +983,9 @@
  "braceready": {
   "1e834c92a284": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -991,7 +995,9 @@
  "braceshot": {
   "8739dd70b26c": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -1001,7 +1007,9 @@
  "bracewalk": {
   "b8582e595b97": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -1107,7 +1115,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -1158,7 +1165,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -1221,7 +1227,9 @@
   "d101af7567c2": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -1234,7 +1242,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -1255,7 +1265,9 @@
   "9bffab3d669e": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -1418,7 +1430,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -1477,7 +1488,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1574,7 +1584,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_axe",
    "sheath_bow_short_mithril",
@@ -1738,7 +1750,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -1797,7 +1808,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1894,7 +1904,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_axe",
    "sheath_bow_short_mithril",
@@ -1913,7 +1925,9 @@
  "guard": {
   "3392db89e4ae": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -1921,7 +1935,9 @@
  "gunready": {
   "0338ce357503": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -1929,7 +1945,9 @@
  "gunreload": {
   "d7d804a18aaa": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -1937,7 +1955,9 @@
  "gunshot": {
   "b4bc1bf069fc": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -1945,7 +1965,9 @@
  "gunwalk": {
   "7730b84702aa": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -1977,14 +1999,18 @@
   ],
   "afbe42c81fcf": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "tights"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "tights"
   ],
   "ebe3a94bc8e6": [
@@ -2009,7 +2035,9 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "tights"
   ],
   "fa1046899321": [
@@ -2035,7 +2063,9 @@
   "d1e1cf894109": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_axe",
    "sheath_bow_short_mithril",
@@ -2190,7 +2220,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -2249,7 +2278,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -2336,7 +2364,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -2392,7 +2422,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -2425,7 +2454,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -2454,7 +2482,9 @@
   ],
   "c4515ae81747": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -2463,7 +2493,9 @@
   "81c782c62fea": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "sheath_axe",
    "sheath_bow_short_mithril",
    "sheath_dagger_daedric_l",
@@ -2641,7 +2673,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2711,7 +2742,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -2858,7 +2888,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -2914,7 +2946,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -2947,7 +2978,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -2976,7 +3006,9 @@
   ],
   "977d439dfd97": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -3003,7 +3035,9 @@
  "march": {
   "e1e8732c8dda": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -3012,7 +3046,9 @@
   "84ed23ecbf74": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -3117,7 +3153,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -3168,7 +3203,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -3234,7 +3268,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -3242,7 +3278,9 @@
  "pistolready": {
   "25f04bfdfc2a": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -3252,7 +3290,9 @@
  "pistolreload": {
   "24ab416eab75": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -3262,7 +3302,9 @@
  "pistolshot": {
   "ac824d62dc13": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -3272,7 +3314,9 @@
  "pistolwalk": {
   "0414b8b61787": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -3300,7 +3344,9 @@
   ],
   "d00923ffaee3": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -3326,7 +3372,9 @@
   ],
   "4d8a17a2fee4": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -3352,7 +3400,9 @@
   ],
   "7885888bff6a": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -3360,7 +3410,9 @@
  "play_tambourine": {
   "0a409ea0181d": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ],
@@ -3395,7 +3447,9 @@
  "slash": {
   "ce6e7024c6a1": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -3410,7 +3464,9 @@
   "59b9623459b2": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_axe",
    "sheath_bow_short_mithril",
@@ -3499,7 +3555,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -3542,7 +3597,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -3601,7 +3655,9 @@
   "0e42dcc351e5": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -3613,7 +3669,9 @@
   "d5649d68bbcd": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -3624,7 +3682,9 @@
  "twinguard": {
   "d52bdea9aef3": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
    "tights"
@@ -3633,7 +3693,9 @@
  "twinmarch": {
   "44a40a4d1720": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
    "tights"
@@ -3642,7 +3704,9 @@
  "twinslash": {
   "e2d5a5f28a4a": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
    "tights"
@@ -3652,7 +3716,9 @@
   "358d728daea5": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "sheath_axe",
    "sheath_bow_short_mithril",
    "sheath_dagger_daedric_l",
@@ -3830,7 +3896,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3900,7 +3965,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -4047,7 +4111,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
@@ -4055,7 +4121,9 @@
  "walk_staff": {
   "eb540caaaabf": [
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ],
@@ -4109,7 +4177,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -4142,7 +4209,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -4174,7 +4240,9 @@
   "065d2b482f7f": [
    "axe",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "pistolet_gilded",
    "sheath_dagger_daedric_l",
    "short_tunic_drape",
@@ -4279,7 +4347,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -4330,7 +4397,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -4396,7 +4462,9 @@
    "bow_short_mithril",
    "crossbow_iron",
    "evening_gown",
+   "greaves_leather",
    "loincloth",
+   "pauldrons_steel",
    "short_tunic_drape",
    "tights"
   ]
