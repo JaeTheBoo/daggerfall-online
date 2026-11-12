@@ -16526,31 +16526,64 @@
      }
     },
     "formal_cloak_plated_skirted": {
+     "block": {
+      "cell": [
+       77,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       108
+      ]
+     },
      "braceready": {
       "cell": [
-       66,
+       65,
        113
       ],
       "frames": 1,
       "root": [
-       35,
+       32,
        111
       ]
      },
      "bracewalk": {
       "cell": [
-       73,
+       75,
        115
       ],
       "frames": 4,
       "root": [
-       37,
+       39,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       74,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       79,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       38,
        110
       ]
      },
      "chop": {
       "cell": [
-       83,
+       81,
        125
       ],
       "frames": 6,
@@ -16682,10 +16715,21 @@
        79
       ]
      },
-     "bracewalk": {
+     "braceready": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       111
+      ]
+     },
+     "breathe": {
       "cell": [
        70,
-       115
+       114
       ],
       "frames": 4,
       "root": [
@@ -16693,14 +16737,25 @@
        110
       ]
      },
+     "breathe_bow": {
+      "cell": [
+       71,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       110
+      ]
+     },
      "carry": {
       "cell": [
-       64,
+       68,
        114
       ],
       "frames": 1,
       "root": [
-       31,
+       33,
        112
       ]
      },
@@ -16713,6 +16768,17 @@
       "root": [
        37,
        73
+      ]
+     },
+     "chop": {
+      "cell": [
+       80,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       39,
+       121
       ]
      },
      "guard": {
@@ -37775,7 +37841,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "formal_cloak_skirted": [
      "walk",
@@ -37831,7 +37898,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "formal_eodoric": [
      "walk",
@@ -41044,6 +41112,19 @@
      "twinmarch",
      "twinslash"
     ],
+    "mage_robes": [
+     "attack_axe",
+     "attack_sword",
+     "bow",
+     "attack_staff",
+     "breathe",
+     "chop",
+     "block",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "breathe_bow"
+    ],
     "open_tunic": [
      "walk",
      "attack_axe",
@@ -42378,7 +42459,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "prop_anvil": [
      "smith"
@@ -44650,7 +44732,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "straps_disc": [
      "walk",
@@ -94954,6 +95037,7 @@
   "long_skirt_slit",
   "long_skirt_slit_drape",
   "long_skirt_slit_plated",
+  "mage_robes",
   "open_tunic",
   "pauldrons_adamantium",
   "pauldrons_brotherhood",
@@ -114722,6 +114806,7 @@
   "long_skirt_slit": 0.0015,
   "long_skirt_slit_drape": 0.045,
   "long_skirt_slit_plated": 0.045,
+  "mage_robes": 0.006,
   "open_tunic": 0.006,
   "pauldrons_adamantium": 0.035,
   "pauldrons_brotherhood": 0.035,
