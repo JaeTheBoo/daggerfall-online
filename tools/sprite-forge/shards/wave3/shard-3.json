@@ -1,0 +1,65 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "sheath_crossbow_dwarven_buckler",
+    "sheath_crossbow_dwarven_kite",
+    "sheath_crossbow_dwarven_round",
+    "sheath_crossbow_dwarven_tower",
+    "sheath_crossbow_elven_buckler",
+    "sheath_crossbow_elven_kite",
+    "sheath_crossbow_elven_round",
+    "sheath_crossbow_elven_tower",
+    "sheath_crossbow_mithril_buckler",
+    "sheath_crossbow_mithril_round",
+    "sheath_crossbow_silver_tower"
+   ],
+   "anims": [
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "idle",
+    "spell",
+    "walk"
+   ],
+   "cost": 841.5
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "slung_shield_kite_adamantium",
+    "slung_shield_kite_daedric",
+    "slung_shield_kite_dwarven",
+    "slung_shield_kite_ebony",
+    "slung_shield_kite_elven",
+    "slung_shield_kite_mithril",
+    "slung_shield_kite_orcish",
+    "slung_shield_kite_silver",
+    "slung_shield_kite_steel",
+    "slung_shield_tower_iron",
+    "slung_shield_tower_plain",
+    "slung_shield_tower_steel"
+   ],
+   "anims": [
+    "attack_axe",
+    "bow",
+    "hurt_bow",
+    "idle_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "walk_bow"
+   ],
+   "cost": 837.0
+  }
+ ]
+}
