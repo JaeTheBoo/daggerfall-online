@@ -124,7 +124,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -249,7 +248,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -302,9 +300,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -390,7 +398,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -512,7 +519,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -639,7 +645,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -688,10 +693,21 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -807,7 +823,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -913,7 +928,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -951,11 +965,34 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1108,7 +1145,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -1164,12 +1200,29 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1325,7 +1378,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -1381,10 +1433,20 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1537,7 +1599,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -1596,13 +1657,46 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "shirt_short_deep"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1719,9 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "shirt_short_deep"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1744,9 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "shirt_short_deep"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1787,7 +1887,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -1902,7 +2001,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -1961,10 +2059,26 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2050,7 +2164,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2209,7 +2322,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -2400,7 +2512,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2464,10 +2575,26 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2553,7 +2680,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2581,7 +2707,13 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2735,7 +2867,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2791,14 +2922,54 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +2992,11 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3019,11 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3046,11 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2890,7 +3076,13 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -3019,7 +3211,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -3063,14 +3254,49 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "formal_cloak_hooded_drape",
+   "mage_robes_plated",
+   "shirt_short_deep"
+  ]
+ },
  "walk": {
   "e0e9023c8350": [
    "anticlere_surcoat",
