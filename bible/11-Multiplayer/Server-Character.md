@@ -1082,6 +1082,56 @@ the server keeps the act behind it.
 | `moves: <id> <mode> portal to <to> with no stone held` | A portal told with no stone in the save. |
 | `moves: <id> <mode> anchor at <pixel> laid while it stood at <pixel>` | An anchor the book did not take. |
 
+## Quests
+
+The home decides what a quest pays (`src/net/realm/questBook.js`, `server/src/homeQuests.js`). It keeps a quest
+book on the held clock (`qb`), so the book is read with the save at the hello and written with it. No act of a
+quest reads or writes a store.
+
+**The seed.** The book holds a seed and the number of the next roll. The home says both in its `ready` frame
+(`qs`). A quest's items are minted on dice named by the seed, the roll, the script and the item's symbol
+(`questDiceName`). The page mints on them as it parses the script (`setQuestItemDice`, `src/systems/quest/item.js`,
+set by `src/systems/questHome.js`), so an offer shows the gold the home will pay. Each minted item carries its key
+(`questKey`: script, roll, symbol).
+
+**A take.** As the machine starts a quest (`startQuestImmediate`, and a shared copy's arrival), the page sends a
+`quest` frame: the script, the roll, the questor's faction, the questor's guild where the character is a member,
+and the region's prices. The home asks the judge to mint the script's items (`QUEST_ROLL_KIND`,
+`game-server/src/questRolls.js`) on its own seed, with the level it holds. The guild counts only where the save
+the home holds has the character a member, at no higher a rank than that save says (`questAskOf`). The home keeps
+the take: each gold item's coin and each piece's print. Its answer carries the mint, and the page lays it over its
+own items where they differ (`questMintLaid`).
+
+**The judge's scripts.** The judge reads the pack's scripts off the disk as the page reads them: DFU's with the
+port's patches, the mods', the questlines' and the starts', with the questlines' branch on (`questLines`). It makes
+each `Item` line with the game's own `Item`, so the same code mints on both sides.
+
+**Gold.** Quest gold is the gain kind `quest` with the item's key. The home pays it out of the take
+(`questGoldLeft`, in `claimsWorked`): what was minted and `QUEST_GOLD_FACTOR` over it, the questlines' best
+outcome, across every claim of that item. A quest's settling claims its gold as a whole (`*`), paid only out of
+an item it began to pay. Gold with no key, or no take, is paid nothing. Both ways gold reaches the purse name the
+key: `get item` (`questGold`) and the reward's pile (`coinTaken`, `src/systems/item/itemTransfer.js`).
+
+**Pieces.** A piece that carries a quest's key arrives as kind `quest` (`src/systems/packWatch.js`). It is proved
+when the take holds a piece of that symbol with that print (`questPieceProved`, `questArrivals`), once. The marks
+a quest leaves on a piece (`questItem`, `questUID`, `questSymbol`, `questKey`) are no part of its print.
+
+**The end and the bounds.** The page says `end` as a quest is tombstoned, and the take is over: what it had not
+paid is gone. A script is taken once at a time, on the roll the book is at or `QUEST_SEED_BACK` behind it, and a
+roll of a script is taken once. A script taken again ends its old take. A book holds `QUEST_TAKES_MAX` takes.
+
+**Quests from before.** The first time a home makes the book ready it takes in the quests the save holds as they
+stand (`questsAdopted`, roll `QUEST_OLD`): each gold item not yet paid and each piece.
+
+**What is not the home's yet.** That a quest's steps were done is the page's word: a take pays whenever its page
+claims it. The questor's faction, the faction's power and the region's prices are the page's word, within the
+game's bounds. A questline's ending gear, standing and legal reputation are the page's.
+
+| Line | When |
+| --- | --- |
+| `quests: <id> <mode> took <script> on roll N: gold {...}, pieces N` | The home kept a take. |
+| `quests: <id> <mode> take of <script> on roll N refused: <why>` | `stale`, `held`, `again`, `full` or `seed`. |
+
 ## The modes
 
 The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets

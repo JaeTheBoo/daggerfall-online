@@ -65,8 +65,8 @@
   {
     "name": "QA3L2-A3-reward-after-the-purse",
     "file": "src/systems/quest/actions.js",
-    "old": "        if (theReward) hooks?.questReward?.(this.parentQuest, dfItem, item);\n        const amount = dfItem.stackCount ?? 0;\n        hooks?.addGold?.(amount, this.parentQuest);\n",
-    "new": "        const amount = dfItem.stackCount ?? 0;\n        hooks?.addGold?.(amount, this.parentQuest);\n        if (theReward) hooks?.questReward?.(this.parentQuest, dfItem, item);\n",
+    "old": "        if (theReward) hooks?.questReward?.(this.parentQuest, dfItem, item);\n        const amount = dfItem.stackCount ?? 0;\n        hooks?.addGold?.(amount, dfItem.questKey ?? this.parentQuest);   // the item's key, which its home pays it by\n",
+    "new": "        const amount = dfItem.stackCount ?? 0;\n        hooks?.addGold?.(amount, dfItem.questKey ?? this.parentQuest);   // the item's key, which its home pays it by\n        if (theReward) hooks?.questReward?.(this.parentQuest, dfItem, item);\n",
     "tests": [
       "test/systems/quest/auditqa3_life.test.js"
     ]

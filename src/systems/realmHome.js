@@ -206,7 +206,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if (f.t !== 'ready') return;
       const text = reader.take(f);
       if (text == null) return;
-      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text, w: f.w ?? null, tn: Number.isSafeInteger(f.tn) && f.tn > 0 ? f.tn : 0, claims: f.claims === 'on' || f.claims === 'log' ? f.claims : 'off' });
+      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text, w: f.w ?? null, tn: Number.isSafeInteger(f.tn) && f.tn > 0 ? f.tn : 0, claims: f.claims === 'on' || f.claims === 'log' ? f.claims : 'off', qs: f.qs ?? null });
     };
     ws.onclose = (/** @type {any} */ e) => {
       const code = Number(e?.code ?? 1006);
@@ -299,7 +299,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   const known = stampIn(h.text);
   let made = false;
   return {
-    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held, waits: h.w, claims: h.claims,
+    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held, waits: h.w, claims: h.claims, qs: h.qs ?? null,
     ...(played.restored ? { restored: true, missed: played.missed } : {}),
     ...(played.stranded ? { stranded: true } : {}),
     /** @param {any} [o] */
@@ -930,6 +930,18 @@ export function createHomeSession({
       const f = await waitFor((/** @type {any} */ g) => g.t === 'sheeted' && g.q === q, HOME_ANSWER_MS, true);
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
       return f.ok === true ? { ok: true } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
+     * A quest taken or ended, told to the home (net/realm/questBook.js). Answers the home's frame: `{ ok, n }` with
+     * `gold` and `items` for a take, or `{ ok: false, why }`. @param {Record<string, unknown>} word
+     */
+    async quest(word) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'quest', q, ...word });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'quested' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return f.ok === true ? f : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused', ...(Number.isSafeInteger(f.n) ? { n: f.n } : {}) };
     },
     /**
      * A portal the character opened, told to the home (net/realm/leapLaw.js): the far end's map pixel, with the

@@ -1,0 +1,288 @@
+// @ts-check
+// The quest book: what a character's home keeps to decide what a quest pays (server/src/characterHome.js `_quest`).
+// A quest taken is a take: its script, the number of the roll it was made on, and what the judge minted for it on
+// the home's own seed, each gold item and each piece by its symbol. Gold is paid out of a take's gold and a piece is
+// proved by a take's piece, once each, and a take ends with its quest. The book rides the held clock as `qb`, so it
+// is read with the save at the hello and written with it. Pure: the home, the page and the tests run it.
+
+/** The kind the judge mints a quest's items by, beside its acts (game-server/src/questRolls.js). */
+export const QUEST_ROLL_KIND = 'questroll';
+/** The most takes a book holds, the most ended takes it remembers, and the most items one take keeps. */
+export const QUEST_TAKES_MAX = 32;
+export const QUEST_DONE_MAX = 64;
+export const QUEST_ITEMS_MAX = 32;
+/** How far behind the book's number a take's roll may be: a quest is parsed before it is taken, and another may be
+ *  taken between. */
+export const QUEST_SEED_BACK = 2;
+/** The most a quest's gold is paid over what was minted: the questlines' best outcome
+ *  (systems/questlines/qlRewards.js OUTCOME_GOLD_MAX). */
+export const QUEST_GOLD_FACTOR = 1.5;
+/** The most gold one item of a quest is minted at. */
+export const QUEST_GOLD_MOST = 1_000_000;
+/** The roll's number of a take made before the home kept quests: taken as the save held it. */
+export const QUEST_OLD = -1;
+/** The bounds of what a page says of the questor's guild and the region's prices (the gold formula's own). */
+export const QUEST_RANK_MOST = 9;
+export const QUEST_POWER_MOST = 100;
+export const QUEST_PRICE_MOST = 4000;
+export const QUEST_SEED_RE = /^[0-9a-f]{16}$/;
+/** A script's name and an item's symbol, as a key carries them. */
+export const QUEST_NAME_RE = /^[\w$-]{1,48}$/;
+const NAME_RE = QUEST_NAME_RE;
+const KEY_RE = /^([\w$-]{1,48})\|(-?\d{1,9})\|([\w$*-]{1,48})$/;
+
+const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
+const within = (/** @type {unknown} */ v, /** @type {number} */ most) => count(v) && /** @type {number} */ (v) <= most;
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** A quest item's key: its script, its take's number and its symbol; `*` stands for the take's gold as a whole.
+ *  @param {string} s @param {number} n @param {string} sym */
+export const questKeyOf = (s, n, sym) => `${s}|${n}|${sym}`;
+/** The name of the dice an item is minted on: the home's seed, the roll's number, the script and the symbol. The
+ *  page and the judge both name them so. @param {string} sd @param {number} n @param {string} s @param {string} sym */
+export const questDiceName = (sd, n, s, sym) => `quest|${sd}|${n}|${s}|${sym}`;
+/**
+ * The key of a quest's gold as a whole (`*`), read off the key any of its items carries; null for a quest whose
+ * items carry none. @param {any} quest a quest as the machine holds it
+ */
+export function questWholeKey(quest) {
+  for (const r of quest?.resources?.values?.() ?? []) {
+    const k = questKeyParts(r?.daggerfallUnityItem?.questKey);
+    if (k) return questKeyOf(k.s, k.n, '*');
+  }
+  return null;
+}
+/** `key` as its parts, or null. @param {unknown} key @returns {{ s: string, n: number, sym: string } | null} */
+export function questKeyParts(key) {
+  const m = typeof key === 'string' ? KEY_RE.exec(key) : null;
+  return m ? { s: m[1], n: Number(m[2]), sym: m[3] } : null;
+}
+
+/**
+ * A take: script `s`, roll `n`, held second `at`, its gold (`g`: symbol, coin minted, coin paid) and its pieces not
+ * yet in the pack (`p`: symbol, print, how many). The book: the seed `sd`, the next roll's number `n`, the takes
+ * `t`, the keys of ended takes `dn`, and `ad` once the quests of the save it started from were taken in.
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][] }} Take
+ * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
+ */
+/** @param {unknown} v @returns {Take | null} */
+function takeOf(v) {
+  const o = /** @type {any} */ (v);
+  if (!record(o) || !NAME_RE.test(o.s) || !Number.isSafeInteger(o.n) || o.n < QUEST_OLD || !count(o.at)) return null;
+  const g = (Array.isArray(o.g) ? o.g : [])
+    .filter(
+      (e) => Array.isArray(e) && e.length === 3 && NAME_RE.test(e[0]) && within(e[1], QUEST_GOLD_MOST) && count(e[2]),
+    )
+    .slice(0, QUEST_ITEMS_MAX);
+  const p = (Array.isArray(o.p) ? o.p : [])
+    .filter(
+      (e) =>
+        Array.isArray(e) &&
+        e.length === 3 &&
+        NAME_RE.test(e[0]) &&
+        typeof e[1] === 'string' &&
+        e[1].length <= 24 &&
+        within(e[2], 65_535),
+    )
+    .slice(0, QUEST_ITEMS_MAX);
+  return {
+    s: o.s,
+    n: o.n,
+    at: o.at,
+    ...(g.length ? { g: g.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
+    ...(p.length ? { p: p.map((e) => /** @type {[string, string, number]} */ ([e[0], e[1], e[2]])) } : {}),
+  };
+}
+/** `v` as a quest book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {QuestBook | null} */
+export function questBookOf(v) {
+  if (!record(v)) return null;
+  const o = /** @type {Record<string, any>} */ (v);
+  /** @type {QuestBook} */
+  const out = {};
+  if (QUEST_SEED_RE.test(o.sd)) out.sd = o.sd;
+  if (count(o.n)) out.n = o.n;
+  if (o.ad === 1) out.ad = 1;
+  const t = (Array.isArray(o.t) ? o.t : []).map(takeOf).filter(Boolean).slice(-QUEST_TAKES_MAX);
+  if (t.length) out.t = /** @type {Take[]} */ (t);
+  const dn = (Array.isArray(o.dn) ? o.dn : [])
+    .filter((k) => typeof k === 'string' && k.length <= 64)
+    .slice(-QUEST_DONE_MAX);
+  if (dn.length) out.dn = [...dn];
+  return Object.keys(out).length ? out : null;
+}
+/** `book` with a seed and a number, minted where it has none. @param {QuestBook | null} book @param {() => string} mint @returns {QuestBook} */
+export const questBookSeeded = (book, mint) => {
+  const b = questBookOf(book) ?? {};
+  return { ...b, sd: b.sd ?? mint(), n: b.n ?? 0 };
+};
+
+/** What a page says of the questor's guild: its group, the character's rank in it and its power. @param {any} g */
+const guildOk = (g) =>
+  record(g) && within(g.gg, 1_000_000) && within(g.rk, QUEST_RANK_MOST) && within(g.pw, QUEST_POWER_MOST);
+/**
+ * Whether `m` is a quest frame: its number and `take` (script `s`, roll `n`, the questor's faction `f`, its guild `g`
+ * where the character is a member, the region's prices `rp`) or `end` (script `s`). @param {any} m
+ */
+export const questFrameOk = (m) =>
+  record(m) &&
+  count(m.q) &&
+  NAME_RE.test(m.s) &&
+  (m.k === 'end' ||
+    (m.k === 'take' &&
+      count(m.n) &&
+      within(m.f, 1_000_000) &&
+      (m.g === undefined || guildOk(m.g)) &&
+      within(m.rp, QUEST_PRICE_MOST)));
+
+const doneKey = (/** @type {string} */ s, /** @type {number} */ n) => `${s}|${n}`;
+/**
+ * Why script `s` cannot be taken on roll `n`, or null: `seed` (the book has none), `stale` (a roll the book is past,
+ * or not at yet), `held` (the script is taken and not ended), `again` (that roll of it was taken before), `full`.
+ * @param {QuestBook | null} book @param {string} s @param {number} n
+ */
+export function takeRefused(book, s, n) {
+  const b = questBookOf(book);
+  if (!b?.sd || b.n === undefined) return 'seed';
+  if (n > b.n || n < b.n - QUEST_SEED_BACK) return 'stale';
+  if ((b.t ?? []).some((t) => t.s === s)) return 'held';
+  if ((b.dn ?? []).includes(doneKey(s, n))) return 'again';
+  return (b.t ?? []).length >= QUEST_TAKES_MAX ? 'full' : null;
+}
+
+/**
+ * `book` with script `s` taken on roll `n` at held second `at`: `gold` what the judge minted for each gold item, and
+ * `prints` the print of each piece and how many. The book's number moves past the roll. @param {QuestBook | null} book
+ * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number]> }} take
+ * @returns {QuestBook}
+ */
+export function questTaken(book, { s, n, at, gold = {}, prints = {} }) {
+  const b = questBookOf(book) ?? {};
+  const t = takeOf({
+    s,
+    n,
+    at,
+    g: Object.entries(gold).map(([sym, c]) => [sym, Math.min(QUEST_GOLD_MOST, Math.max(0, Math.floor(c) || 0)), 0]),
+    p: Object.entries(prints).map(([sym, [print, many]]) => [sym, print, Math.max(1, Math.floor(many) || 1)]),
+  });
+  if (!t) return b;
+  return { ...b, n: Math.max(b.n ?? 0, n + 1), t: [...(b.t ?? []), t].slice(-QUEST_TAKES_MAX) };
+}
+
+/** The most a gold item minted at `base` pays, the questlines' best outcome over it. @param {number} base */
+const goldMost = (base) => Math.ceil(base * QUEST_GOLD_FACTOR);
+/**
+ * The gold the take `key` names may still pay: its item's, or under `*` what is left of the items it began to pay
+ * (a settling of how the quest ended adds to a reward, never to an item unpaid). @param {QuestBook | null} book @param {unknown} key
+ */
+export function questGoldLeft(book, key) {
+  const k = questKeyParts(key);
+  const take = k ? (questBookOf(book)?.t ?? []).find((t) => t.s === k.s && t.n === k.n) : null;
+  if (!k || !take) return 0;
+  return (take.g ?? [])
+    .filter(([sym, , paid]) => (k.sym === '*' ? paid > 0 : sym === k.sym))
+    .reduce((sum, [, base, paid]) => sum + Math.max(0, goldMost(base) - paid), 0);
+}
+/** `book` after the take `key` names paid `c` coin: off its item, or under `*` off the items it began to pay, in
+ *  their order. @param {QuestBook | null} book @param {unknown} key @param {number} c @returns {QuestBook | null} */
+export function questGoldPaid(book, key, c) {
+  const b = questBookOf(book);
+  const k = questKeyParts(key);
+  if (!b || !k || !(c > 0)) return b;
+  let left = c;
+  const t = (b.t ?? []).map((take) => {
+    if (take.s !== k.s || take.n !== k.n) return take;
+    const g = (take.g ?? []).map(([sym, base, paid]) => {
+      if (k.sym === '*' ? !(paid > 0) : sym !== k.sym)
+        return /** @type {[string, number, number]} */ ([sym, base, paid]);
+      const pay = Math.min(left, Math.max(0, goldMost(base) - paid));
+      left -= pay;
+      return /** @type {[string, number, number]} */ ([sym, base, paid + pay]);
+    });
+    return { ...take, g };
+  });
+  return questBookOf({ ...b, t });
+}
+
+/**
+ * A piece that arrived under the take `key` names: proved when the take holds a piece of that symbol with that
+ * print, and the take holds it no more. Answers the book after, whether it was proved, and how many were minted.
+ * @param {QuestBook | null} book @param {unknown} key @param {string} print
+ */
+export function questPieceProved(book, key, print) {
+  const b = questBookOf(book);
+  const k = questKeyParts(key);
+  const at =
+    b && k
+      ? (b.t ?? []).findIndex(
+          (t) => t.s === k.s && t.n === k.n && (t.p ?? []).some(([sym, p]) => sym === k.sym && p === print),
+        )
+      : -1;
+  if (!b || !k || at < 0) return { book: b, ok: false, many: 0 };
+  let many = 1;
+  const t = (b.t ?? []).map((take, i) => {
+    if (i !== at) return take;
+    const one = (take.p ?? []).findIndex(([sym, p]) => sym === k.sym && p === print);
+    many = take.p?.[one]?.[2] ?? 1;
+    return { ...take, p: (take.p ?? []).filter((_, j) => j !== one) };
+  });
+  return { book: questBookOf({ ...b, t }), ok: true, many };
+}
+
+/** `book` with the take of script `s` ended: what it had not paid is gone, and its roll is taken no more.
+ *  @param {QuestBook | null} book @param {string} s @returns {QuestBook | null} */
+export function questEnded(book, s) {
+  const b = questBookOf(book);
+  const take = (b?.t ?? []).find((t) => t.s === s);
+  if (!b || !take) return b;
+  return questBookOf({
+    ...b,
+    t: (b.t ?? []).filter((t) => t !== take),
+    dn: [...(b.dn ?? []), doneKey(take.s, take.n)].slice(-QUEST_DONE_MAX),
+  });
+}
+
+/**
+ * The rank the save `save` holds its character at in the guild of group `gg`, or null where it is no member: the
+ * home's own copy, which a page's word of its rank is held to. @param {any} save @param {number} gg
+ */
+export function guildRankHeld(save, gg) {
+  const store = save?.guildMemberships;
+  const books =
+    record(store) && (record(store.mortal) || record(store.vampire)) ? [store.mortal, store.vampire] : [store];
+  let best = null;
+  for (const book of books) {
+    const m = record(book) ? book[gg] : null;
+    if (record(m) && count(m.rank)) best = Math.max(best ?? 0, m.rank);
+  }
+  return best;
+}
+
+/**
+ * The quests of a save taken in once, as they stand in it (`QUEST_OLD`): each running quest's gold items not yet
+ * paid and its pieces, by `print`. So a quest taken before the home kept quests still pays what its script minted.
+ * @param {QuestBook | null} book @param {any} save @param {(it: any) => string} print @param {number} at @returns {QuestBook}
+ */
+export function questsAdopted(book, save, print, at) {
+  let b = questBookOf(book) ?? {};
+  if (b.ad === 1) return b;
+  const quests = Array.isArray(save?.quest?.machine?.quests) ? save.quest.machine.quests : [];
+  for (const q of quests.slice(0, QUEST_TAKES_MAX)) {
+    if (!record(q) || !NAME_RE.test(q.questName) || q.questTombstoned || (b.t ?? []).some((t) => t.s === q.questName))
+      continue;
+    /** @type {Record<string, number>} */
+    const gold = {};
+    /** @type {Record<string, [string, number]>} */
+    const prints = {};
+    for (const r of Array.isArray(q.resources) ? q.resources : []) {
+      const it = r?.resourceSpecific?.item;
+      const sym = r?.symbol?.original;
+      if (!record(it) || !NAME_RE.test(sym)) continue;
+      if (it.group === 'Currency') {
+        if (!r.resourceSpecific.goldPaid) gold[sym] = count(it.stackCount) ? it.stackCount : 0;
+      } else prints[sym] = [print(it), count(it.stackCount) && it.stackCount > 0 ? it.stackCount : 1];
+    }
+    const n = b.n ?? 0;
+    b = { ...questTaken(b, { s: q.questName, n: QUEST_OLD, at, gold, prints }), n };
+  }
+  return { ...b, ad: 1 };
+}

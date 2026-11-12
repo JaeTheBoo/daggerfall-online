@@ -147,7 +147,9 @@ test('claim book: a soft kind gives the purse room and pays no coin, and the pur
   }
   assert.equal(purseMoved({ rf: 10, fv: ['a'] }, 10).book.fv[0], 'a', 'the rest of the book stands');
   // the kinds the game names: each has a cap for a new character, and the soft ones are the ones own gold can come back through
-  for (const [k, rule] of Object.entries(CLAIM_KINDS)) assert.ok(rule.cap(1, {}) > 0, k);
+  for (const [k, rule] of Object.entries(CLAIM_KINDS)) if (k !== 'quest') assert.ok(rule.cap(1, {}) > 0, k);
+  // a quest's gold is its take's (questBook.js): what the home's own book says is left, and nothing with no take
+  assert.deepEqual([CLAIM_KINDS.quest.cap(1, {}), CLAIM_KINDS.quest.cap(1, { left: 700 })], [0, 700]);
   assert.deepEqual(Object.keys(CLAIM_KINDS).filter((k) => CLAIM_KINDS[k].soft).sort(), ['sale', 'start', 'take', 'trade', 'wager']);
   // starting gold is once a character, whatever key the page names
   const began = claimVerdict(null, { i: id(40), k: 'start', c: 100 }, { level: 1, seconds: 5 });

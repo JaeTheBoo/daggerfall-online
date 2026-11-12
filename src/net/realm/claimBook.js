@@ -3,6 +3,7 @@
 // `_gain`). A source names itself by a kind and a key, and a key pays once while it lives. Each kind caps one gain,
 // and every gain shares a ceiling for an hour of held play. The book rides the held clock (heldClock.js `cb`), so it
 // goes where the save goes. Pure: the home, the page and the tests run it.
+import { questBookOf, questGoldLeft, questGoldPaid } from './questBook.js';
 
 /** The most claims one frame carries. */
 export const CLAIMS_MAX = 16;
@@ -35,9 +36,8 @@ export const ROOM_MOST = 1_000_000_000_000;
 export const CLAIM_KINDS = Object.freeze({
   // a source nobody named: small, and bounded by the hour alone
   misc: { cap: () => 50, life: null },
-  // a quest's gold by the game's own formula; a script's own large purse is `questbig`, paid once a script
-  quest: { cap: () => 6_000, life: null },
-  questbig: { cap: () => 30_000, life: 0 },
+  // a quest's gold: what its take still holds (questBook.js), which claimsWorked reads off the home's own book
+  quest: { cap: (_lv, claim) => (Number.isSafeInteger(claim?.left) && claim.left > 0 ? claim.left : 0), life: null },
   bounty: { cap: (lv) => 2_000 + 1_000 * lv, life: 86_400 },
   contract: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
   spoil: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
@@ -300,13 +300,18 @@ export function flagsLess(flags, sent) {
  */
 export function claimsWorked(held, flags, claims, { level, log = false, waited = new Set() }, kinds = CLAIM_KINDS) {
   let book = claimBookOf(held?.cb);
+  let quests = questBookOf(held?.qb);
   let out = flagsOf(flags);
   let c = 0;
   let al = 0;
   const rs = [];
-  for (const claim of claims) {
+  for (const asked of claims) {
+    // a quest's gold is its take's: the page names the item, and the home's book says what is left of it
+    const left = asked.k === 'quest' ? questGoldLeft(quests, asked.key) : null;
+    const claim = left == null ? asked : { ...asked, left };
     const v = claimVerdict(book, claim, { level, seconds: held?.seconds ?? 0, log, waited }, kinds);
     book = v.book;
+    if (left != null) quests = questGoldPaid(quests, asked.key, Math.min(v.c, left));
     if (Object.hasOwn(kinds, claim.k) && kinds[claim.k].soft === true) al += v.c;
     else c += v.c;
     // a sale that waits for its pieces is no finding
@@ -319,6 +324,6 @@ export function claimsWorked(held, flags, claims, { level, log = false, waited =
     });
   }
   if (al > 0) book = claimBookOf({ ...(book ?? {}), rf: (book?.rf ?? 0) + al });
-  const { cb: _was, ...rest } = held ?? {};
-  return { held: book ? { ...rest, cb: book } : rest, flags: out, c, al, rs };
+  const { cb: _was, qb: _quests, ...rest } = held ?? {};
+  return { held: { ...rest, ...(book ? { cb: book } : {}), ...(quests ? { qb: quests } : {}) }, flags: out, c, al, rs };
 }

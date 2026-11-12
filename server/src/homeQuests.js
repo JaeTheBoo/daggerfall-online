@@ -1,0 +1,97 @@
+// @ts-check
+// A home's quests (src/net/realm/questBook.js): the quest book as the held clock carries it, the judge asked to mint
+// a taken quest's items on the home's seed, and the pieces of a pack frame that a take proves. The home's own
+// methods call these, hold its queue and write its flags and its log; nothing here writes a store.
+import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm/actKinds.js';
+import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
+import { QUEST_ROLL_KIND, questBookOf, questBookSeeded, questsAdopted, questPieceProved, guildRankHeld } from '../../src/net/realm/questBook.js';
+import { printOf, stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
+import { judgeOn } from './homeActs.js';
+
+/** @typedef {import('../../src/net/realm/questBook.js').QuestBook} QuestBook */
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** The quest book of held character `h`, or null. @param {any} h @returns {QuestBook | null} */
+export const questBookHeld = (h) => /** @type {any} */ (heldOf(h.heldClock) ?? newHeld()).qb ?? null;
+/** The held clock `held` with the quest book `book`. @param {unknown} held @param {unknown} book */
+export function clockQuested(held, book) {
+  const clock = /** @type {any} */ ({ ...(heldOf(held) ?? newHeld()) });
+  delete clock.qb;
+  const qb = questBookOf(book);
+  return qb ? { ...clock, qb } : clock;
+}
+
+/**
+ * The book of `h` made ready as its page says hello: a seed where it had none, and once, the quests the save holds
+ * taken in as they stand. Answers the book. @param {any} h @param {any} save @param {() => string} mint
+ */
+export function questsReady(h, save, mint) {
+  const clock = heldOf(h.heldClock) ?? newHeld();
+  const seeded = questBookSeeded(/** @type {any} */ (clock).qb ?? null, mint);
+  return questsAdopted(seeded, save, printOf, clock.seconds);
+}
+
+/**
+ * What the judge is asked to mint a take's items by: the script, the seed and the roll, the level the home holds,
+ * the questor's faction and the region's prices as the page said them, and the questor's guild only where the save
+ * the home holds has its character a member, at no higher a rank than that save says.
+ * @param {any} m the page's take @param {QuestBook} book @param {any} save @param {number} level
+ */
+export function questAskOf(m, book, save, level) {
+  const rank = record(m.g) ? guildRankHeld(save, m.g.gg) : null;
+  const g = rank == null ? {} : { g: { gg: m.g.gg, rk: Math.min(m.g.rk, rank), pw: m.g.pw } };
+  return { k: QUEST_ROLL_KIND, s: m.s, sd: book.sd, n: m.n, lv: level, f: m.f, rp: m.rp, ...g };
+}
+
+/**
+ * The judge's mint for `ask`: `{ gold, items }` by symbol, or null when it cannot be reached, holds no such script
+ * or did not answer well. @param {any} env @param {Record<string, unknown>} ask
+ * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any> } | null>}
+ */
+export async function askQuestRoll(env, ask) {
+  if (!judgeOn(env)) return null;
+  const init = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', [JUDGE_KEY_HEADER]: String(env.GS_JUDGE_KEY) },
+    body: JSON.stringify(ask),
+    signal: AbortSignal.timeout(JUDGE_WAIT_MS),
+  };
+  try {
+    const svc = env.JUDGE;
+    const res =
+      typeof svc?.fetch === 'function'
+        ? await svc.fetch(new Request(`https://judge${JUDGE_PATH}`, init))
+        : await fetch(`${env.GS_JUDGE_URL}${JUDGE_PATH}`, init);
+    const out = await res.json().catch(() => null);
+    if (out?.ok !== true || !record(out.gold) || !record(out.items)) return null;
+    return { gold: out.gold, items: out.items };
+  } catch {
+    return null;
+  }
+}
+
+/** The print of each piece of a mint and how many it is, by its symbol. @param {Record<string, any>} items
+ *  @returns {Record<string, [string, number]>} */
+export const questPrints = (items) => Object.fromEntries(Object.entries(items).map(([sym, it]) => [sym, [printOf(it), countOf(it)]]));
+
+/**
+ * The arrivals of a pack frame that a take proves: a piece that names a quest's item by its key and is the piece the
+ * judge minted for it. Answers the book after, the arrivals proved by their ids, and the room each stacking kind is
+ * given. @param {QuestBook | null} book @param {any[]} arrivals
+ */
+export function questArrivals(book, arrivals) {
+  let b = questBookOf(book);
+  /** @type {Set<string>} */
+  const proved = new Set();
+  /** @type {Record<string, number>} */
+  const room = {};
+  for (const a of arrivals) {
+    if (a?.k !== 'quest' || typeof a.it?.questKey !== 'string') continue;
+    const v = questPieceProved(b, a.it.questKey, printOf(a.it));
+    if (!v.ok) continue;
+    b = v.book;
+    proved.add(a.i);
+    if (stacks(a.it)) room[stackKeyOf(a.it)] = (room[stackKeyOf(a.it)] ?? 0) + v.many;
+  }
+  return { book: b, proved, room };
+}

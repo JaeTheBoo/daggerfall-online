@@ -1627,7 +1627,7 @@ export class GetItem extends ActionTemplate {
         const theReward = [...this.parentQuest.tasks.values()].some((t) => t.actions?.some((a) => a?.typeName === 'GivePc' && a.itemSymbol?.name === this.itemSymbol?.name));
         if (theReward) hooks?.questReward?.(this.parentQuest, dfItem, item);
         const amount = dfItem.stackCount ?? 0;
-        hooks?.addGold?.(amount, this.parentQuest);
+        hooks?.addGold?.(amount, dfItem.questKey ?? this.parentQuest);   // the item's key, which its home pays it by
         hooks?.addHUDText?.(localizedText('youReceiveGoldPieces', YOU_RECEIVE_GOLD_PIECES).replaceAll('%s', String(amount)));
       }
     } else {

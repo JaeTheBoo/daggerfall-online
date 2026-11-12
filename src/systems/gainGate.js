@@ -6,6 +6,7 @@
 // no home, or its door off, the gold stands as it was written.
 import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE, CLAIM_KINDS } from '../net/realm/claimBook.js';
 import { countGold } from '../net/realm/homeChange.js';
+import { questWholeKey } from '../net/realm/questBook.js';
 
 /** How long before claims that did not go are sent again, doubling to the most. */
 export const GAIN_RETRY_MS = 2_000;
@@ -17,13 +18,16 @@ export const PILE_WAIT_TRIES = 72;
 export const TOLD = Object.freeze({ kind: 'told' });
 
 /**
- * A quest's gold as its source: the formula's kind, or, for a purse past that kind's cap, the kind that pays once
- * for each script. @param {number} amount @param {any} quest
+ * A quest's gold as its source: the kind `quest` with the key of the item that pays it (net/realm/questBook.js),
+ * which its home pays out of the quest's take. `from` is that key, or the quest, whose gold as a whole is named.
+ * Gold with no key is claimed bare, and the home pays it nothing. @param {number} _amount @param {any} [from]
  */
-export const questGold = (amount, quest) =>
-  amount > CLAIM_KINDS.quest.cap(1, null) && quest?.questName
-    ? { kind: 'questbig', key: String(quest.questName) }
-    : 'quest';
+export const questGold = (_amount, from) => {
+  const key = typeof from === 'string' ? from : questWholeKey(from);
+  return key ? { kind: 'quest', key } : 'quest';
+};
+/** The source of coin taken off a pile: a quest's reward by its key, any other coin a take. @param {any} coin */
+export const coinTaken = (coin) => (typeof coin?.questKey === 'string' ? { kind: 'quest', key: coin.questKey } : 'take');
 
 /** The home's refusals of a whole frame that no later try clears: the gold stands as the page wrote it. */
 const FINAL = ['off', 'shape', 'hello'];

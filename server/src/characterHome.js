@@ -50,6 +50,8 @@ import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, soldPiece } from './homeStock.js';
+import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
+import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
@@ -1008,13 +1010,17 @@ export class Character {
       // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js).
       // The place is the building the character stands in, or the town whose yards stand in its streets
       const seat = seatFor(h.owned.rooms ?? [], 'town');
-      const wants = seat ? stockAsksOf(m.as ?? [], held, book, this.arrived) : [];
+      // a quest's piece is proved by its take (questBook.js): the piece the judge minted for it, once
+      const quested = questArrivals(questBookHeld(h), m.as ?? []);
+      if (quested.proved.size) h.heldClock = clockQuested(h.heldClock, quested.book);
+      for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
+      const wants = seat ? stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i)), held, book, this.arrived) : [];
       // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
       const funds = log ? {} : { gold: Math.max(0, this._goldHeld(h)) };
       const answer = wants.length ? await askStock(this.env, { id: h.id, seat, take: wants.map((w) => w.ask), ...funds }) : null;
       const got = answer?.got ?? null;
       /** @type {Set<string>} */
-      const stocked = new Set();
+      const stocked = new Set(quested.proved);
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
       const costs = new Map();
       /** @type {Set<string>} */
@@ -1276,6 +1282,7 @@ export class Character {
     if (m.t === 'pack') return this._pack(ws, m);
     if (m.t === 'sheet') return this._slice(ws, m);
     if (m.t === 'portal') return this._portal(ws, m);
+    if (m.t === 'quest') return this._quest(ws, m);
     if (m.t === 'roll') return this._roll(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
@@ -1408,6 +1415,13 @@ export class Character {
     const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, tn: o?.tn ?? 0, ...this._told(h) };
     // a page and a bot read how the gain door stands (claimBook.js)
     if (claimModeNow(this.env) !== 'off') Object.assign(ready, { claims: claimModeNow(this.env) });
+    // and the seed its quests' items are minted on, with the next roll's number (questBook.js): the book is made
+    // ready here, the one time a quest's record is read with the save
+    if (claimModeNow(this.env) !== 'off' && typeof h.save === 'string' && !h.dead) {
+      const quests = questsReady(h, parsed(h.save), mintItemId);
+      h.heldClock = clockQuested(h.heldClock, quests);
+      Object.assign(ready, { qs: { sd: quests.sd, n: quests.n ?? 0 } });
+    }
     for (const f of framesOf(ready, h.save ?? '')) ws.send(JSON.stringify(f));
     // a page that plays the character already hears again each change told after the last it applied
     if (o && Number.isSafeInteger(m.ca)) this._tellAgain(ws, o, m.ca);
@@ -2454,6 +2468,63 @@ export class Character {
       console.log(`moves: ${h.id} ${mode} portal opened from ${from ?? '?'} to ${m.to}`);
       this._tellOne(ws, { t: 'portaled', q, ok: true });
       await this._arm();
+    });
+  }
+
+  /**
+   * A page's word of a quest (questBook.js questFrameOk). `take`: the quest it took, which the judge mints on the
+   * home's seed with the level the home holds; the take is kept in the quest book, and the answer carries what was
+   * minted, which the page shows as its own. `end`: the quest is over, and what its take had not paid is gone. The
+   * book is the held clock's: nothing is read from or written to a store here but the home's own record. Answers
+   * `quested`. @param {any} ws @param {any} m
+   */
+  _quest(ws, m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      const q = Number.isSafeInteger(m.q) ? m.q : null;
+      const no = (/** @type {string} */ why, more = {}) => this._tellOne(ws, { t: 'quested', q, ok: false, why, ...more });
+      if (!h?.owned || !saidHello(ws)) return no('hello');
+      const mode = claimModeNow(this.env);
+      if (mode === 'off') return no('off');
+      if (!questFrameOk(m)) return no('shape');
+      if (h.dead || h.going || typeof h.save !== 'string') return no('held');
+      if (!this.gains.take()) return no('busy');
+      this._heldFold(h);
+      let book = questBookSeeded(questBookHeld(h), mintItemId);
+      const kept = async (/** @type {any} */ next) => {
+        h.heldClock = clockQuested(h.heldClock, next);
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+        await this._keepLight();
+        await this._arm();
+      };
+      if (m.k === 'end') {
+        await kept(questEnded(book, m.s));
+        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
+      }
+      let why = takeRefused(book, m.s, m.n);
+      // a script taken again (a restart, a quest removed with no word) is a new quest: its old take is over
+      if (why === 'held') {
+        book = /** @type {any} */ (questEnded(book, m.s));
+        why = takeRefused(book, m.s, m.n);
+      }
+      if (why) {
+        h.flags = flagsWith(h.flags, mode === 'log' ? `log-quest-${why}` : `quest-${why}`);
+        console.log(`quests: ${h.id} ${mode} take of ${m.s} on roll ${m.n} refused: ${why}`);
+        await kept(book);
+        return no(why, { n: book.n });
+      }
+      const lv = this._fieldsOf(h).level;
+      const level = Number.isSafeInteger(lv) && /** @type {number} */ (lv) >= 1 ? /** @type {number} */ (lv) : 1;
+      const minted = await askQuestRoll(this.env, questAskOf(m, book, parsed(h.save), level));
+      if (this.held !== h) return;
+      if (!minted) return no('judge', { n: book.n });
+      const seconds = (heldOf(h.heldClock) ?? newHeld()).seconds;
+      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items) });
+      await kept(next);
+      console.log(`quests: ${h.id} ${mode} took ${m.s} on roll ${m.n}: gold ${JSON.stringify(minted.gold)}, pieces ${Object.keys(minted.items).length}`);
+      this._tellOne(ws, { t: 'quested', q, ok: true, n: next.n, gold: minted.gold, items: minted.items });
     });
   }
 

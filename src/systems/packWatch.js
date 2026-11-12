@@ -253,7 +253,7 @@ export async function packRead() {
         const at = stockOriginOf(it);
         as.push({
           i,
-          k: from ? 'pile' : 'find',
+          k: from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find',
           it,
           ...(from ? { from } : {}),
           ...(at ? { at } : {}),
@@ -280,7 +280,7 @@ export async function packRead() {
       asks.set(i, { key: k, n, pay });
       as.push({
         i,
-        k: from ? 'pile' : 'find',
+        k: from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find',
         it: { ...it, stackCount: 1 },
         n,
         ...(from ? { from } : {}),

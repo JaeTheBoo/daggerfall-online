@@ -66,6 +66,10 @@ const FREE_FIELDS = new Set([
   'untaken',
   'horseFed',
   'soulBoundReleased',
+  'questItem',
+  'questUID',
+  'questSymbol',
+  'questKey',
 ]);
 /** The fields that fall to nothing in use, and are free to fall: a trapped soul spent, a poison used up. */
 const SPENT_FIELDS = Object.freeze(['trappedSoulType', 'poisonType']);

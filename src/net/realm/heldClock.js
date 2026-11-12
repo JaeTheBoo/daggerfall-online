@@ -5,10 +5,11 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece and leap books. Pure.
+// run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap and quest books.
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
 import { leapBookOf } from './leapLaw.js';
+import { questBookOf } from './questBook.js';
 import { pieceBookOf } from './pieceBookShape.js';
 import { practiceOf } from './practicePace.js';
 
@@ -144,6 +145,8 @@ function sequencesOf(o) {
   if (pb) /** @type {any} */ (out).pb = pb;
   const lp = leapBookOf(o.lp);
   if (lp) /** @type {any} */ (out).lp = lp;
+  const qb = questBookOf(o.qb);
+  if (qb) /** @type {any} */ (out).qb = qb;
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
   const sv = Array.isArray(o.sv) ? o.sv.filter(stationKept).slice(-STATION_KEPT_MAX) : [];

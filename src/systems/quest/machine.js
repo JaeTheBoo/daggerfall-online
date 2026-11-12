@@ -310,6 +310,7 @@ import { Clock } from './clock.js';
 import { questDataOnThisClock, shiftQuestStamps } from './questStamps.js'; // TIME3: a party member's copy, on this character's clock; QUEST-SHELF: a reclaimed quest's, by the time it was set aside
 import { BUILDING_TYPES } from '../../world/buildingNames.js'; // DISC28-I: IsActiveQuestBuilding's House1-House6
 import { adoptLinkedDungeonSize } from '../../world/smallerDungeons.js'; // AUDIT DELVE E5: the size a quest's markers were chosen on
+import { questTook, questOver } from '../questHome.js'; // a quest taken or ended, told to its character's home
 import { START_QUESTS } from '../starts/starts.js'; // START1: the starts' quests, the main quest's prologue
 
 const HOUSE1 = BUILDING_TYPES.House1,
@@ -624,7 +625,7 @@ export class QuestMachine {
       // PlayerEntity.GetGoldAmount - the quantity deductGold spends.
       getTotalGold: () => this.deps.getTotalGold?.() ?? 0,
       deductGold: (amount) => this.deps.deductGold?.(amount),
-      addGold: (amount) => this.deps.addGold?.(amount),
+      addGold: (amount, from) => this.deps.addGold?.(amount, from),
       addHUDText: (text) => this.deps.addHUDText?.(text),
       playVideo: (name) => this.deps.playVideo?.(name),
       playSound: (soundId) => this.deps.playSound?.(soundId),
@@ -870,6 +871,7 @@ export class QuestMachine {
     if (questNameIn([SPINE], quest.questName)) this.spine.ran = true;
     else if (questNameIn([SPINE_OPENER], quest.questName)) this.spine.opened = true; // MAIN-SPINE: the record the law reads
     this.deps.onQuestStarted?.(quest);
+    void questTook(quest); // the home takes it: what the judge minted on its seed is what the quest pays
     revealNearSites(quest); // FIELD BUGS 2026-10-12g QUEST-TOWN: its town on the map, once the quest is the machine's
     if (this.lastNPCClicked != null) {
       this.assignQuestResourceBehaviour(this.lastNPCClickedHost ?? null, this.lastNPCClicked);
@@ -1591,6 +1593,7 @@ export class QuestMachine {
     this.sharedQuestNames.add(quest.questName); // AUDIT QA2: a shared copy from its arrival on - the arrival's re-seat draws the share's die (Place.reseatMovedSite)
     this.quests.set(quest.uid, quest);
     this._reseatArrived(quest); // QUESTOR-MOVED: a copy from before the town mods, mended on arrival (its links made after)
+    void questTook(quest); // a shared copy's items are its holder's own mint: its home takes it too
     for (const resource of quest.resources.values()) {
       if (resource.isPlace && resource.siteDetails) this.createSiteLink(quest, resource.symbol);
     }
@@ -2420,6 +2423,7 @@ export class QuestMachine {
     // dispose, the tombstone and the SiteLink scrub, C#'s own order.
     // The HUD escorting faces' "unlike Daggerfall" sweep rides it.
     this.deps.onQuestEnded?.(quest);
+    questOver(quest);
   }
 
   /** RemoveQuest (QuestMachine.cs): tombstones first if the quest is

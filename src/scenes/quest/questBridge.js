@@ -418,7 +418,7 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
     getReputation: (fid) => ctx.getReputation?.(fid) ?? 0,
     getTotalGold: () => ctx.getTotalGold?.() ?? 0,   // PayMoney's `money` arm - GetGoldAmount
     deductGold: (n) => ctx.deductGold?.(n),
-    addGold: (n) => ctx.addGold?.(n),
+    addGold: (n, from) => ctx.addGold?.(n, from),
     addHUDText: (t) => ctx.addHUDText?.(t),
     showPopup: (q, tokens) => ctx.showPopup?.(q, tokens),
     questFoeKilled: (q, foe, n) => ctx.questFoeKilled?.(q, foe, n),   // QUEST-NOTE: a quest's foe fell

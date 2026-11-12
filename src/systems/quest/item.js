@@ -64,6 +64,18 @@ const DECL = [
 ];
 const OPTIONS = /range (?<rangeLow>\d+) to (?<rangeHigh>\d+)/g;
 
+/** The dice a quest's item is minted on, where its character's home decides what a quest pays (net/realm/questBook.js):
+ *  asked by the quest and the item's symbol, it answers the dice and the item's key, or null for the quest's own dice.
+ *  The page and the judge are handed the same seed, so each mints the same item.
+ *  @type {((quest: any, symbol: string) => { rolls: () => number, key: string } | null) | null} */
+let itemDice = null;
+/** Sets the dice's source and answers the one that stood, for a caller that puts it back. @param {typeof itemDice} fn */
+export function setQuestItemDice(fn) {
+  const was = itemDice;
+  itemDice = typeof fn === 'function' ? fn : null;
+  return was;
+}
+
 export class Item extends QuestResource {
   constructor(parentQuest, line = null) {
     super(parentQuest);
@@ -176,6 +188,8 @@ export class Item extends QuestResource {
     } else {
       throw new Error(`Could not create Item from line ${line}`);
     }
+    // the key its home pays it by, on every item the seed minted
+    if (this._dice && this.daggerfallUnityItem) this.daggerfallUnityItem.questKey = this._dice.key;
   }
 
   /** MakePermanent (Item.cs:278-297): flags the virtual item, the
@@ -199,7 +213,9 @@ export class Item extends QuestResource {
   // ---- the mint (Item.cs:325-470) ----
 
   _rolls() {
-    return this.parentQuest?.rolls ?? Math.random;
+    // one stream an item, so its mint is the same whatever else the parse drew
+    if (this._dice === undefined) this._dice = itemDice?.(this.parentQuest, this.symbol?.original ?? '') ?? null;
+    return this._dice?.rolls ?? this.parentQuest?.rolls ?? Math.random;
   }
 
   _link(dfItem) {
