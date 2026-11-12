@@ -90,8 +90,8 @@ export function landServedBlow(blow, now = performance.now()) {
     return true;
   }
   audio.play3d(hitSoundFor(blade), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
-  const blood = bloodHit(blow.d, foe.entity, { fromPlayer: true, weapon: blade, swing: s.swing, forward: s.forward });
-  s.hitEffects?.showBloodSplash(ENEMY_BASICS[foe.mobileType]?.bloodIndex ?? 0, bloodCentre(foe.ai.feet, foe.ai.height), null, blood);
+  s.hitEffects?.showBloodSplash(ENEMY_BASICS[foe.mobileType]?.bloodIndex ?? 0, bloodCentre(foe.ai.feet, foe.ai.height), null,
+    bloodHit(blow.d, foe.entity, { fromPlayer: true, weapon: blade, swing: s.swing, forward: s.forward }));
   playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
   bossStrikeAt(foe.entity, blow.d, 'melee', blade, null, false, s.hurt);
   markConcealedHit(foe, s.ecvT + (now - s.at) / 1000);

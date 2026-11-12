@@ -132,7 +132,8 @@ test('c2combat combat-9/10/11: the host wiring sweep', () => {
     const t = src(f);
     // WORLD6b-iii(e): the two foe pools dose through their ONE poison door (`poisonFoe` - a puppet's dose rides the hit to
     // its owner); the watch, the player's own, doses at the chain
-    assert.ok(/resolveHit\([^)]*[\s\S]{0,400}?(?:inflictPoison\(g\.entity, pt, false|poisonFoe\(f, pt\))/.test(t),
+    // the dungeon's swing reads the weapon's resolveHit through the served swings' door (scenes/gsBlowHost.js), over the same arguments
+    assert.ok(/(?:resolveHit\(|servedSwings\(playerWeapon, \[)[^)]*[\s\S]{0,400}?(?:inflictPoison\(g\.entity, pt, false|poisonFoe\(f, pt\))/.test(t),
       `${f}: the player's poisoned blade doses its victim`);
     if (f !== 'src/scenes/cityGuards.js') assert.ok(/function poisonFoe\(f, pt\) \{[\s\S]{0,400}?inflictPoison\(f\.entity, pt, false/.test(t), `${f}: the door doses a foe of mine`);
   }
