@@ -17,7 +17,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -118,7 +117,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -240,14 +238,12 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -263,7 +259,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -301,11 +296,24 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "belt",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
  "attack_staff": {
-  "d64245418cdc": [
+  "58721740dd15": [
    "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ],
+  "d64245418cdc": [
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -393,7 +401,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -409,7 +416,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "top",
    "vest",
    "waist_sash"
@@ -422,7 +428,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -480,7 +485,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -619,12 +623,10 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -638,7 +640,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -663,9 +664,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -688,10 +687,36 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "c600a45f11ad": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "block": {
+  "c65eb128e9c3": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "shield_kite_ebony",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -699,7 +724,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -731,7 +755,6 @@
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
-   "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
@@ -904,14 +927,12 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -927,7 +948,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -950,11 +970,42 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "belt",
+   "bow_short_iron",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "belt",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "belt",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "belt",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -969,7 +1020,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -1009,7 +1059,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -1034,7 +1083,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -1112,7 +1160,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -1137,9 +1184,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "top",
    "under_adamantium",
@@ -1166,14 +1211,60 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "belt",
+   "bow_short_iron",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "carry": {
+  "2e2d3136d68f": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "charm": {
+  "36530c59e27e": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "chop": {
+  "9bffab3d669e": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "f05790f01427": [
+   "belt",
+   "tall_boots"
+  ]
+ },
  "death": {
   "1d90534d8ef3": [
    "anticlere_surcoat",
@@ -1192,7 +1283,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -1250,7 +1340,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -1288,7 +1377,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1400,14 +1488,12 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -1443,9 +1529,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -1478,9 +1562,28 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "belt",
+   "bow_short_iron",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_bow_long_iron",
+   "sheath_dagger_silver_l",
+   "shield_kite_ebony",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
   ]
  },
- "drink": {},
+ "drink": {
+  "cfb1951fe70d": [
+   "belt",
+   "tall_boots"
+  ]
+ },
  "fallen": {
   "0933820f2636": [
    "anticlere_surcoat",
@@ -1499,7 +1602,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -1557,7 +1659,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -1595,7 +1696,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1707,14 +1807,12 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -1750,9 +1848,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -1785,15 +1881,78 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "belt",
+   "bow_short_iron",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_bow_long_iron",
+   "sheath_dagger_silver_l",
+   "shield_kite_ebony",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "8f9bd71b60ae": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "guard": {
+  "3392db89e4ae": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "shield_kite_ebony",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "belt",
+   "tall_boots"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1812,9 +1971,19 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "belt",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "belt",
+   "shirt_short_deep",
+   "tall_boots"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +2004,11 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "belt",
+   "shirt_short_deep",
+   "tall_boots"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +2029,18 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_bow_long_iron",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1872,7 +2058,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -1930,7 +2115,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -1967,7 +2151,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2079,14 +2262,12 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2111,9 +2292,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -2148,10 +2327,17 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "belt",
+   "bow_short_iron",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -2239,7 +2425,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2255,13 +2440,30 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_bow_long_iron",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2279,7 +2481,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -2347,7 +2548,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -2390,7 +2590,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2523,12 +2722,10 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -2544,7 +2741,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -2585,7 +2781,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2610,9 +2805,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -2652,10 +2845,17 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "belt",
+   "bow_short_iron",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -2743,7 +2943,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2759,18 +2958,60 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "cc757378217a": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "kneel": {
+  "e72cb15ce9af": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "lean_cane": {
+  "be63c05ff1ac": [
+   "belt",
+   "tall_boots"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "shield_kite_ebony",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -2784,7 +3025,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -2824,7 +3064,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -2849,7 +3088,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -2927,7 +3165,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -2952,9 +3189,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "top",
    "under_adamantium",
@@ -2983,11 +3218,51 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "belt",
+   "bow_short_iron",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "belt",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "belt",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "belt",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "belt",
+   "reversible_tunic_plated",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3006,6 +3281,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
  "play_lute": {
@@ -3026,6 +3307,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
  "play_recorder": {
@@ -3046,9 +3333,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3068,13 +3367,46 @@
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "belt",
+   "tall_boots"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "shield_kite_ebony",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
+ "smith": {
+  "49d6770d2b70": [
+   "belt",
+   "tall_boots"
+  ]
+ },
  "spell": {
+  "59b9623459b2": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_bow_long_iron",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3087,7 +3419,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -3123,7 +3454,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face_adamantium",
@@ -3147,7 +3477,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -3205,7 +3534,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -3231,9 +3559,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "top",
    "vest",
    "waist_sash",
@@ -3249,13 +3575,87 @@
    "warhammer_steel"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "0d1be6835250": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "swing2h": {
+  "0e42dcc351e5": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "belt",
+   "dagger_orcish",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_bow_long_iron",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3273,7 +3673,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -3341,7 +3740,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -3384,7 +3782,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3517,12 +3914,10 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -3538,7 +3933,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -3579,7 +3973,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -3604,9 +3997,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -3646,10 +4037,23 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
- "walk_staff": {
-  "f0a26f07ea3c": [
+ "walk_bow": {
+  "49f91177cace": [
    "belt",
+   "bow_short_iron",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ },
+ "walk_staff": {
+  "eb540caaaabf": [
+   "belt",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ],
+  "f0a26f07ea3c": [
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -3737,7 +4141,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -3753,13 +4156,23 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "top",
    "vest",
    "waist_sash"
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "belt",
+   "dagger_orcish",
+   "flail_silver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_silver_l",
+   "shirt_short_deep",
+   "sword_silver",
+   "tall_boots"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3773,7 +4186,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -3813,7 +4225,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -3838,7 +4249,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -3916,7 +4326,6 @@
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
-   "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
@@ -3941,9 +4350,7 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_silver",
    "sword_steel",
-   "tall_boots",
    "thigh_plates",
    "top",
    "under_adamantium",
@@ -3972,5 +4379,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "belt",
+   "bow_short_iron",
+   "reversible_tunic_plated",
+   "shirt_short_deep",
+   "tall_boots"
+  ]
+ }
 }
