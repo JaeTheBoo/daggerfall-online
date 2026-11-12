@@ -279,7 +279,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -303,7 +302,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "attack_staff": {
@@ -314,7 +314,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "80bfad7f447c": [
    "belt",
@@ -698,7 +699,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "beg": {},
@@ -710,7 +712,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "bow": {
@@ -975,7 +978,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "braceready": {
@@ -986,7 +990,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "braceshot": {
@@ -997,7 +1002,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "bracewalk": {
@@ -1008,7 +1014,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "breathe": {
@@ -1222,7 +1229,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "breathe_bow": {
@@ -1233,7 +1241,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "carry": {},
@@ -1246,7 +1255,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "crouch": {},
@@ -1463,7 +1473,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "drink": {},
@@ -1475,7 +1486,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1691,7 +1703,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "gunready": {
@@ -1702,7 +1715,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "gunreload": {
@@ -1713,7 +1727,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "gunshot": {
@@ -1724,7 +1739,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "gunwalk": {
@@ -1735,7 +1751,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "hold": {},
@@ -1747,7 +1764,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1778,7 +1796,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1809,7 +1828,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -2128,7 +2148,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "hurt_bow": {
@@ -2139,7 +2160,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "hurt_staff": {
@@ -2150,7 +2172,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2624,7 +2647,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -2648,7 +2670,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "idle_bow": {
@@ -2659,7 +2682,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "idle_staff": {
@@ -2670,7 +2694,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "87710088aea4": [
    "belt",
@@ -2789,7 +2814,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "parry": {
@@ -3004,7 +3030,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "parry_bow": {
@@ -3015,7 +3042,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "pistolready": {
@@ -3026,7 +3054,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "pistolreload": {
@@ -3037,7 +3066,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "pistolshot": {
@@ -3048,7 +3078,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "pistolwalk": {
@@ -3059,7 +3090,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "play_flute": {
@@ -3070,7 +3102,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "cb49c9e34ccb": [
    "arm_plate",
@@ -3101,7 +3134,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "e431adfedf94": [
    "arm_plate",
@@ -3132,7 +3166,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "9990fd5dc68e": [
    "arm_plate",
@@ -3163,7 +3198,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "bf78f0e2da8a": [
    "arm_plate",
@@ -3198,7 +3234,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "smith": {},
@@ -3377,7 +3414,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "sweep": {},
@@ -3389,7 +3427,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "thrust": {
@@ -3400,7 +3439,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "twinguard": {
@@ -3411,7 +3451,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "twinmarch": {
@@ -3422,7 +3463,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "twinslash": {
@@ -3433,7 +3475,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "walk": {
@@ -3444,7 +3487,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "e0e9023c8350": [
    "anticlere_surcoat",
@@ -3812,7 +3856,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "war_belt",
@@ -3838,7 +3881,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "walk_staff": {
@@ -3953,7 +3997,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  },
  "warcry": {
@@ -3964,7 +4009,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -4179,7 +4225,8 @@
    "greaves_thieves",
    "helm_dwarven",
    "helm_elven",
-   "helm_thieves"
+   "helm_thieves",
+   "under_thieves"
   ]
  }
 }
