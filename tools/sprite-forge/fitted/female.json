@@ -3489,10 +3489,37 @@
    "short_skirt_plated"
   ]
  },
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "twinguard": {
+  "d52bdea9aef3": [
+   "casual_cloak_hooded_skirted",
+   "plain_robes_hooded_plated",
+   "reversible_tunic",
+   "short_skirt_plated"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "casual_cloak_hooded_skirted",
+   "plain_robes_hooded_plated",
+   "reversible_tunic",
+   "short_skirt_plated"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "casual_cloak_hooded_skirted",
+   "plain_robes_hooded_plated",
+   "reversible_tunic",
+   "short_skirt_plated"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "casual_cloak_hooded_skirted",
+   "plain_robes_hooded_plated",
+   "reversible_tunic",
+   "short_skirt_plated"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3538,7 +3565,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -3743,7 +3769,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -3752,7 +3777,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -3822,7 +3846,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -3883,8 +3906,21 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "casual_cloak_hooded_skirted",
+   "plain_robes_hooded_plated",
+   "reversible_tunic",
+   "short_skirt_plated"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "casual_cloak_hooded_skirted",
+   "plain_robes_hooded_plated",
+   "reversible_tunic",
+   "short_skirt_plated"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",

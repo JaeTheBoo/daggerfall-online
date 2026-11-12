@@ -46,7 +46,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -56,7 +55,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -90,7 +88,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -245,7 +242,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -302,9 +298,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -386,7 +396,6 @@
    "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -445,7 +454,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -455,7 +463,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -494,7 +501,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -635,7 +641,6 @@
    "scabbard_dagger_steel",
    "scabbard_greatsword",
    "scabbard_sword",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -688,10 +693,29 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "shirt_long_deep"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -744,7 +768,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -754,7 +777,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -789,7 +811,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -909,7 +930,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -951,11 +971,42 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1104,7 +1155,6 @@
    "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -1164,14 +1214,49 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "shirt_long_deep"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "shirt_long_deep"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "shirt_long_deep"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1321,7 +1406,6 @@
    "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -1381,10 +1465,28 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "shirt_long_deep"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1533,7 +1635,6 @@
    "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -1595,14 +1696,67 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "shirt_long_deep"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "casual_cloak_plated_skirted",
+   "challenger_straps",
+   "evening_gown_drape",
+   "mage_gloves",
+   "shirt_long_deep"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "shirt_long_deep"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "challenger_straps",
+   "mage_gloves",
+   "shirt_long_deep"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1779,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "challenger_straps",
+   "mage_gloves",
+   "shirt_long_deep"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
