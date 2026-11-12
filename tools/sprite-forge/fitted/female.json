@@ -4143,7 +4143,11 @@
   "065d2b482f7f": [
    "axe_dwarven",
    "back_plate",
+   "casual_cloak_hooded_plated",
+   "formal_tunic",
+   "plain_robes_plated",
    "sheath_sword_l",
+   "short_skirt_drape",
    "staff_elven"
   ],
   "223f3814277b": [
@@ -4358,7 +4362,11 @@
  "warcry_bow": {
   "e03bfbaabf09": [
    "back_plate",
-   "crossbow_mithril"
+   "casual_cloak_hooded_plated",
+   "crossbow_mithril",
+   "formal_tunic",
+   "plain_robes_plated",
+   "short_skirt_drape"
   ]
  }
 }
