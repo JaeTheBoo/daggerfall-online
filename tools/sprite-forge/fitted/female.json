@@ -120,8 +120,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -202,7 +200,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -258,9 +255,7 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -301,9 +296,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "formal_brassiere",
+   "formal_cloak_drape",
+   "long_skirt_drape",
+   "strapless_dress_drape",
+   "straps"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "formal_brassiere",
+   "formal_cloak_drape",
+   "long_skirt_drape",
+   "strapless_dress_drape",
+   "straps"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -374,7 +383,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "pauldrons_adamantium",
@@ -509,8 +517,6 @@
    "face_silver",
    "face_steel",
    "fancy_armbands",
-   "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -576,7 +582,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -649,9 +654,7 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -688,10 +691,29 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "formal_brassiere",
+   "formal_cloak_drape",
+   "long_skirt_drape",
+   "strapless_dress_drape",
+   "straps"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "c600a45f11ad": [
+   "long_skirt_drape"
+  ]
+ },
+ "block": {
+  "c65eb128e9c3": [
+   "formal_brassiere",
+   "formal_cloak_drape",
+   "long_skirt_drape",
+   "strapless_dress_drape",
+   "straps"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -803,8 +825,6 @@
    "face_silver",
    "face_steel",
    "fancy_armbands",
-   "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -870,7 +890,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -922,9 +941,7 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -950,9 +967,24 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "formal_brassiere",
+   "formal_cloak_drape",
+   "long_skirt_drape",
+   "strapless_dress_drape",
+   "straps"
   ]
  },
- "braceready": {},
+ "braceready": {
+  "1e834c92a284": [
+   "formal_brassiere",
+   "formal_cloak_drape",
+   "long_skirt_drape",
+   "strapless_dress_drape",
+   "straps"
+  ]
+ },
  "braceshot": {},
  "bracewalk": {},
  "breathe": {
