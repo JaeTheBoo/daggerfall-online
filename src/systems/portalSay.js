@@ -1,5 +1,5 @@
 // @ts-check
-// The page's word to its home that its character opened a portal (net/realm/leapLaw.js). The home spends the stone
+// The page's word to its home that its character spent a stone on a portal (net/realm/leapLaw.js). The home spends it
 // on its own copy of the save and keeps where the portal leads, so the landing at its far end is one the server
 // knows, the opener's and every traveller's who steps through. A home that was busy is asked again a few times. With
 // no home, nothing is told.

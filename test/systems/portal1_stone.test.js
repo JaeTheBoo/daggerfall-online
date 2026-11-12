@@ -545,7 +545,7 @@ test('PORTAL1 the door, the pick and the arrival, as world.js runs them (PIN MOV
   const w = read('src/scenes/world.js');
   const sh = read('src/scenes/portalStoneHost.js');   // PIN MOVED (PORTAL-BAY): the door, the pick and the step moved out of bootWorld verbatim (HOST-SPLIT) - its live reads are `host.<name>`, this scope
   const fade = new FadeBehaviour();
-  const said = [], overlays = [], built = [], arrivals = [];
+  const said = [], overlays = [], built = [], arrivals = [], homeTold = [];
   const f = hostFrame();
   const pack = [portalStones(2)];
   const playerEntity = { health: 10, items: pack, wagonItems: [] };
@@ -558,6 +558,7 @@ test('PORTAL1 the door, the pick and the arrival, as world.js runs them (PIN MOV
     travelView: { state: 'off' }, cityGuards: { guards: [] }, exteriorFoes: { foes: [] },
     collider: { surfaceHit: () => ({ dist: 1 }), raycastHit: () => null },
     hudFade: fade, surfacePlayer: () => {}, _foesFullAt: 0, console: { warn: () => {} },
+    portalSaid: (pixel) => homeTold.push(pixel),   // the home hears each stone spent (systems/portalSay.js)
     travelMapDoorReady: () => true,
     buildTravelMapWindow: (deps) => { const win = { deps, teleport: false, activateTeleportationTravel() { this.teleport = true; } }; built.push(win); return win; },
     isOnShip: () => false, playerTravelPixel: () => ({ x: 0, y: 0 }), hcc: [],
@@ -640,12 +641,14 @@ test('PORTAL1 the door, the pick and the arrival, as world.js runs them (PIN MOV
   scope.collider = { surfaceHit: () => null, raycastHit: () => null };
   win.deps.onTeleport({ pixel: { x: 12, y: 345 }, name: 'Daggerfall' });
   assert.deepEqual([said.at(-1), pack[0].stackCount], [PS.PORTAL_TEXT.ground, 2], 'no ground: refused, nothing spent');
+  assert.deepEqual(homeTold, [], 'and the home is told of no portal');
   scope.collider = { surfaceHit: () => ({ dist: 1 }), raycastHit: () => null };
   // the held map smashes nothing - nothing is faded; the classic box smashed it black - it lifts
   win.deps.onTeleport({ pixel: { x: 12, y: 345 }, name: 'Daggerfall' });
   assert.equal(fade.fadeInProgress, false, 'AUDIT PORTAL1 U4: no flash on the held map');
   assert.equal(said.at(-1), PS.PORTAL_TEXT.opened('Daggerfall'));
   assert.equal(pack[0].stackCount, 1, 'one stone spent');
+  assert.deepEqual(homeTold, [{ x: 12, y: 345 }], 'the home is told where the portal leads, once');
   const g = scope.portalGates.mine();
   assert.deepEqual(f.toScene(g.native), [0, 0, 2], 'two metres ahead, on the ground');
   assert.equal(scope._foesFullAt, -Infinity, 'the next foes frame owed full');

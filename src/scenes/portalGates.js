@@ -32,7 +32,6 @@ import {
   validPortalRecord,
   portalStepIn,
 } from '../systems/portalStone.js';
-import { portalSaid } from '../systems/portalSay.js';
 import { eventGroundAt } from '../systems/eventGround.js'; // RPT1026-EVENTS GATE-WAY: no portal on an event's gate's ground
 
 const across = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -98,8 +97,6 @@ export function createPortalGates({
     };
     gates.push(g);
     stand(g);
-    // the home hears where it leads, so the landing there is one the server knows
-    void portalSaid(dest?.pixel);
     return g;
   }
   /** My portal still standing, or null. */

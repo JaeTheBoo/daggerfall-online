@@ -9,6 +9,7 @@ import { madeRuleHere } from '../systems/madeLevel.js';
 import { playerEntity, surfacePlayer } from '../characters/playerEntity.js';
 import { PORTAL_HOLD_TEXT, PORTAL_TEXT, portalHold, portalStonePlace, spendPortalStone } from '../systems/portalStone.js';
 import { isPortalStone } from '../systems/gate/gateSpoils.js';
+import { portalSaid } from '../systems/portalSay.js';
 import { PORTAL_BOOK_TEXT } from '../systems/portalBook.js';   // PORTAL-BOOK: a stone opened on a kept house's door
 import { travelMapDoorReady } from '../ui/travel/travelMapDoor.js';
 import { teleportJourney } from '../systems/travel/pastBayTravel.js';   // PORTAL-BAY: the teleport's law past the Bay
@@ -104,6 +105,7 @@ export function createPortalStoneHost(host) {
     });
     if (place.refused) { townTalk.say(PORTAL_TEXT[place.refused]); return; }
     if (!spendPortalStone(item, live())) { townTalk.say(PORTAL_TEXT.gone); return; }
+    void portalSaid(pick.pixel);   // the home spends its own copy of the stone and keeps where the portal leads
     portalGates.open(place.at, { pixel: { x: pick.pixel.x, y: pick.pixel.y }, name: pick.name, ...(pick.at ? { at: pick.at, yaw: pick.yaw, mapId: pick.mapId } : {}) });   // PORTAL-BOOK: and a kept house's door
     host._foesFullAt = -Infinity;
     surfacePlayer();

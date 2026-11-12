@@ -78,10 +78,14 @@ test('portal say: with no home, or no pixel, nothing is told', async () => {
   assert.equal(await portalSaid({ x: 1, y: 2 }), false);
 });
 
-test('portal say: the wiring - the opener\'s own portal says it, the session sends the frame the home reads, and the host hands the session over', () => {
-  const gates = read('src/scenes/portalGates.js');
-  const open = gates.slice(gates.indexOf('function open(pos, dest) {'), gates.indexOf('return g;', gates.indexOf('function open(pos, dest) {')));
-  assert.match(open, /void portalSaid\(dest\?\.pixel\);/);
+test('portal say: the wiring - the stone\'s door says it, the session sends the frame the home reads, and the host hands the session over', () => {
+  // told where the stone is spent, and before the portal stands: the pool is the Elite Gates' call's too, which spends none
+  const stone = read('src/scenes/portalStoneHost.js');
+  const spent = stone.indexOf('if (!spendPortalStone(item, live()))');
+  const said = stone.indexOf('void portalSaid(pick.pixel);');
+  assert.ok(spent > 0 && said > spent && said < stone.indexOf('portalGates.open(place.at'), 'after the spend, before the portal');
+  assert.equal(read('src/scenes/portalGates.js').includes('portalSaid'), false);
+  assert.equal(read('src/scenes/eliteGates/egCall.js').includes('portalSaid'), false);
   const home = read('src/systems/realmHome.js');
   assert.match(home, /async portal\(to, n = ckN\) \{/);
   assert.match(home, /link\.send\(\{ t: 'portal', q, n, to \}\);/);
