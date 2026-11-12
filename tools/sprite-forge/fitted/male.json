@@ -8,7 +8,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -170,7 +169,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -299,9 +297,12 @@
   ],
   "c7d3834230ce": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -309,10 +310,12 @@
  "attack_staff": {
   "13b184045a97": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ],
   "80bfad7f447c": [
@@ -411,7 +414,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -481,7 +483,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -556,7 +557,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -693,9 +693,12 @@
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -710,9 +713,12 @@
  "block": {
   "7947dca87ddc": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "shield_kite_dwarven",
    "shoes",
    "toga_plated"
   ]
@@ -749,7 +755,6 @@
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
-   "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
@@ -868,7 +873,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -973,6 +977,8 @@
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
+   "bow_short_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -983,9 +989,11 @@
  "braceready": {
   "b1c27a2d9295": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -993,9 +1001,11 @@
  "braceshot": {
   "fb59adf6d609": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -1003,9 +1013,11 @@
  "bracewalk": {
   "c7d0c0d445d3": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -1016,7 +1028,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -1059,7 +1070,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -1117,7 +1127,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -1173,7 +1182,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -1219,16 +1227,23 @@
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
    "anticlere_surcoat",
+   "bow_short_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -1253,10 +1268,15 @@
  "chop": {
   "58ff42c82443": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
@@ -1274,7 +1294,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -1317,7 +1336,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -1375,7 +1393,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -1432,7 +1449,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -1478,10 +1494,19 @@
   ],
   "c62497600e33": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "bow_short_adamantium",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
+   "shield_kite_dwarven",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
@@ -1495,10 +1520,19 @@
  "fallen": {
   "a805fe4435e4": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "bow_short_adamantium",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
+   "shield_kite_dwarven",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ],
   "af537f48b954": [
@@ -1506,7 +1540,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -1549,7 +1582,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -1607,7 +1639,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -1664,7 +1695,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -1719,9 +1749,12 @@
  "guard": {
   "0b254215e0f8": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "shield_kite_dwarven",
    "shoes",
    "toga_plated"
   ]
@@ -1729,6 +1762,7 @@
  "gunready": {
   "515a39e48d95": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -1739,6 +1773,7 @@
  "gunreload": {
   "6c15aa280ea9": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -1749,6 +1784,7 @@
  "gunshot": {
   "220a6c226574": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -1759,6 +1795,7 @@
  "gunwalk": {
   "52383aa33faf": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -1776,7 +1813,11 @@
  "horsegallop": {
   "634ab4339d1b": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_slit",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
    "shoes"
   ],
   "8d74a17d83a6": [
@@ -1790,7 +1831,6 @@
    "cuirass",
    "face",
    "face_hooded",
-   "helm",
    "helm_dark",
    "hood",
    "horse",
@@ -1803,7 +1843,11 @@
  "horseidle": {
   "069e2e2be066": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_slit",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
    "shoes"
   ],
   "a3475e98b41a": [
@@ -1817,7 +1861,6 @@
    "cuirass",
    "face",
    "face_hooded",
-   "helm",
    "helm_dark",
    "hood",
    "horse",
@@ -1830,7 +1873,11 @@
  "horsewalk": {
   "09c2fffc0d1f": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_slit",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
    "shoes"
   ],
   "3e67bd46bd24": [
@@ -1844,7 +1891,6 @@
    "cuirass",
    "face",
    "face_hooded",
-   "helm",
    "helm_dark",
    "hood",
    "horse",
@@ -1863,7 +1909,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -1924,7 +1969,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -2009,7 +2053,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -2144,9 +2187,15 @@
   ],
   "4236235a86b7": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
    "shoes",
    "toga_plated"
   ]
@@ -2154,6 +2203,8 @@
  "hurt_bow": {
   "a29acd541ab9": [
    "anticlere_surcoat",
+   "bow_short_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -2164,10 +2215,12 @@
  "hurt_staff": {
   "0f46bda90810": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ],
   "882ee8ff2c1a": [
@@ -2266,7 +2319,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -2286,7 +2338,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -2357,7 +2408,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -2458,7 +2508,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -2560,7 +2609,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -2583,7 +2631,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
-   "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -2664,9 +2711,15 @@
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
    "shoes",
    "toga_plated"
   ]
@@ -2674,6 +2727,8 @@
  "idle_bow": {
   "4459a1a4b1b9": [
    "anticlere_surcoat",
+   "bow_short_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -2684,10 +2739,12 @@
  "idle_staff": {
   "06312ab90066": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ],
   "87710088aea4": [
@@ -2786,7 +2843,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -2822,9 +2878,12 @@
  "march": {
   "304b3cc1907f": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "shield_kite_dwarven",
    "shoes",
    "toga_plated"
   ]
@@ -2835,7 +2894,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -2878,7 +2936,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -2936,7 +2993,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -2993,7 +3049,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -3039,16 +3094,23 @@
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
    "anticlere_surcoat",
+   "bow_short_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -3059,9 +3121,11 @@
  "pistolready": {
   "3ffe8a7e428d": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -3069,9 +3133,11 @@
  "pistolreload": {
   "a15e4f0a9d69": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -3079,9 +3145,11 @@
  "pistolshot": {
   "5ae8225e6a41": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -3089,9 +3157,11 @@
  "pistolwalk": {
   "4b26ea8f6309": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -3099,6 +3169,7 @@
  "play_flute": {
   "2ff3d22635b2": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -3117,7 +3188,6 @@
    "face",
    "face_hooded",
    "flute",
-   "helm",
    "helm_dark",
    "hood",
    "loin_panels",
@@ -3129,6 +3199,7 @@
  "play_lute": {
   "94256228bb88": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -3146,7 +3217,6 @@
    "cuirass",
    "face",
    "face_hooded",
-   "helm",
    "helm_dark",
    "hood",
    "loin_panels",
@@ -3159,6 +3229,7 @@
  "play_recorder": {
   "40ec395fa8d6": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -3176,7 +3247,6 @@
    "cuirass",
    "face",
    "face_hooded",
-   "helm",
    "helm_dark",
    "hood",
    "loin_panels",
@@ -3189,6 +3259,7 @@
  "play_tambourine": {
   "7f628b59edc2": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -3206,7 +3277,6 @@
    "cuirass",
    "face",
    "face_hooded",
-   "helm",
    "helm_dark",
    "hood",
    "loin_panels",
@@ -3229,9 +3299,12 @@
  "slash": {
   "4486ad844a02": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "shield_kite_dwarven",
    "shoes",
    "toga_plated"
   ]
@@ -3248,7 +3321,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -3285,7 +3357,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -3382,7 +3453,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -3415,10 +3485,17 @@
   ],
   "b4ae8d3437d1": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
@@ -3432,29 +3509,42 @@
  "swing2h": {
   "bbb38ff4e5d2": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -3462,9 +3552,12 @@
  "twinmarch": {
   "cc2846b302b9": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -3472,9 +3565,12 @@
  "twinslash": {
   "a3475be45f7d": [
    "anticlere_surcoat",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
    "toga_plated"
   ]
@@ -3482,9 +3578,15 @@
  "walk": {
   "29ec813c08fc": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_mithril_l",
+   "sheath_greatsword",
    "shoes",
    "toga_plated"
   ],
@@ -3496,7 +3598,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -3567,7 +3668,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -3668,7 +3768,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -3770,7 +3869,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -3793,7 +3891,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
-   "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -3876,6 +3973,8 @@
  "walk_bow": {
   "13ae601db6e3": [
    "anticlere_surcoat",
+   "bow_short_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
@@ -3980,7 +4079,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -3992,20 +4090,27 @@
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
    "anticlere_surcoat",
+   "axe_dwarven",
+   "dagger_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
+   "sheath_dagger_mithril_l",
    "shoes",
+   "staff_elven",
    "toga_plated"
   ],
   "7393582e72d7": [
@@ -4013,7 +4118,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -4056,7 +4160,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -4114,7 +4217,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm",
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
@@ -4171,7 +4273,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -4219,6 +4320,8 @@
  "warcry_bow": {
   "44733f87586c": [
    "anticlere_surcoat",
+   "bow_short_adamantium",
+   "helm",
    "long_skirt_plated",
    "long_skirt_slit",
    "plain_robes_hooded_drape",
