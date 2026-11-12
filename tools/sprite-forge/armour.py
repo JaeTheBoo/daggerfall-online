@@ -191,7 +191,7 @@ STYLE = {
     # closed helm drawn up to a point under a spike, its visor barred in upright slits; angular pauldrons in two lames,
     # each with a peak standing up from its top; a faceted breast ridged down its middle over plates in a V; blades off
     # the forearms; plate at the hips drawn to points; knees drawn up to a point; layered sabatons, square-toed
-    'Knights': {'under': ('cloth', (58, 62, 86)), 'section': ('facet', 10), 'keel': 0.014, 'gap': 0.012,
+    'Knights': {'under': ('cloth', (58, 62, 86)), 'section': ('facet', 12), 'keel': 0.014, 'gap': 0.016,
                 'thick': 0.007, 'lames': 2, 'edge': 0.004, 'gorget': True, 'muscle': 0.5, 'breast_ridge': True,
                 'vplates': 3, 'vplates_at': (1.2, 0.045), 'fins': 'arms', 'knee_point': True, 'tasset_point': 0.05,
                 'helm': 'knight', 'helm_point': 0.32, 'cheeks': False, 'mask': True, 'mask_wrap': 1.75,
@@ -311,7 +311,7 @@ CLOSE_UP = {
     # the knights' up close: bright plate in its own steels (KNIGHT_STEEL), never grey; a ridge over the knuckles,
     # blades off the vambrace, the kick's leggings its dark blue under-cloth
     'Knights': {'edge': 0.004, 'keel': 0.006, 'knuckles': 'ridge', 'polish': True, 'trimlines': True,
-                'cloth_legs': True,
+                'cloth_legs': True, 'section': ('facet', 10),   # a gauntlet up close keeps its ten faces
                 'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0],
                                               [0.0, 30.0, 48.0, 68.0, 90.0, 150.0]]},
                           'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
@@ -405,7 +405,7 @@ COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_a
          'Mages': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False},
          'Fighters': {}, 'Knights': {}}
 for _m in STYLE:
-    STYLE[_m] = {**FULL, **COVERAGE.get(_m, {}), **STYLE[_m]}
+    STYLE[_m] = {**FULL, **COVERAGE.get(_m, {}), **STYLE[_m], 'set': _m}   # its name picks its makes (armourmakes.py)
 
 # The metal is drawn grey and the game lays the set's own Daggerfall ramp on it (forgeLayers.js; the armour dye
 # tables, src/characters/dyes.js), as Daggerfall dyes a sprite's metal band: a set's colour is its ramp's. Each
@@ -593,6 +593,7 @@ class Fit:
         self.O = Outline(body.rest, self.piece)
         self.s = style
         self.kind = style.get('kind', 'plate')
+        self.material = None   # the set's name, which picks its own makes (armourmakes.py), set by `dress`
         self._seen = {}
 
     def outline(self, region, z, axis=2, dz=0.014):
@@ -1723,6 +1724,7 @@ def gauntlet_hands(hands, mat, style):
     (or mail), and over it its plates (`_hand_plates`), shaped as the hand is. Gives (the hand's object's name, a
     cover), each to be shown and moved with that hand."""
     import bpy
+    from armourmakes import hand_of
     kind = style.get('kind', 'plate')
     glove = style.get('glove') or ('strap' if style.get('cloth') else   # cloth's gloves are its trim's leather; the
                                    {'leather': 'leather', 'chain': 'mail'}.get(kind, 'strap'))   # fighters' its steel
@@ -1749,6 +1751,9 @@ def gauntlet_hands(hands, mat, style):
                 continue
             m = Mesh()
             _hand_plates(m, x, kname == 'fist', style, kind)
+            own = hand_of(style)   # what the set lays over its hand of its own: studs, spikes, claws, a bar
+            if own:
+                own(m, x, kname == 'fist', model.hand_frame(x))
             m.v = [shape.transform(f'hand_{side}', v - J) for v in m.v]
             out.append((ob.name, m.object(f'armour_gauntlets.{ob.name}.plates', _mats(mat))))
     return out
@@ -1998,6 +2003,35 @@ HORNS = {   # (points from the temple, metres off the skull's centre; the root's
 }
 
 
+def head(fit):
+    """The head a helm is fitted to: its centre, where the head's own is (a head sized or set higher on its neck,
+    shape.py, carries it along), and its radii across, front to back and up."""
+    j = rest('head')[2]
+    hz = j + (1.655 - j) * shape.SHAPE.get('head', 1.0) + shape.SHAPE.get('head_dz', 0.0)
+    c, r = fit.O.at(['skull'], hz + 0.005)
+    full = angles(len(r))
+    rx = float(np.interp(0.0, full, r, period=TAU)) + 0.01
+    ry = float(np.interp(-math.pi / 2, full, r, period=TAU) + np.interp(math.pi / 2, full, r, period=TAU)) / 2 + 0.012
+    rz = float(fit.body.rest[fit.piece == 'skull'][:, 2].max()) - hz + 0.012
+    return np.array([c[0], c[1], hz]), (rx, ry, rz)
+
+
+def skull(fit, hc, radii, tall=1.0, wide=(1.0, 1.0), above=0.0):
+    """A helm's skull about the head: its radii, `tall` times the head's height, grown until the cranium's back and
+    crown lie a few millimetres inside it (the head is no ellipsoid), `wide` across and front to back; the latitude of
+    its brow across the forehead, read off this head's own face (seven tenths of the way up it, so the eyes show under
+    it on either body), `above` higher; and the skull's points."""
+    rx, ry, rz = radii
+    skull_r = np.array([rx, ry, rz * tall])
+    p = fit.body.rest[fit.piece == 'skull']
+    cranium = p[(p[:, 2] > hc[2] - 0.05) & ((p[:, 1] > hc[1] - 0.02) | (p[:, 2] > hc[2] + 0.06))]
+    reach = np.sqrt((((cranium - hc) / (skull_r - 0.006)) ** 2).sum(axis=1)).max()
+    skull_r = skull_r * max(1.0, reach) * np.array([wide[0], wide[1], 1.0])
+    face = p[p[:, 1] < p[:, 1].min() + 0.03]
+    brow = face[:, 2].min() + 0.71 * (face[:, 2].max() - face[:, 2].min()) + above
+    return skull_r, float(np.arcsin(np.clip((brow - hc[2]) / skull_r[2], -0.9, 0.3))), p
+
+
 HELM_POINT = {'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12, 'elven': 0.22}   # how far a crown is drawn up
 
 
@@ -2010,15 +2044,7 @@ def helm(parts, fit, mat):
     face."""
     s, kind, make = fit.s, fit.kind, fit.s['helm']
     m = Mesh()
-    # its centre where the head's own is: a head sized or set higher on its neck (shape.py) carries it along
-    j = rest('head')[2]
-    hz = j + (1.655 - j) * shape.SHAPE.get('head', 1.0) + shape.SHAPE.get('head_dz', 0.0)
-    c, r = fit.O.at(['skull'], hz + 0.005)
-    full = angles(len(r))
-    hc = np.array([c[0], c[1], hz])
-    rx = float(np.interp(0.0, full, r, period=TAU)) + 0.01
-    ry = float(np.interp(-math.pi / 2, full, r, period=TAU) + np.interp(math.pi / 2, full, r, period=TAU)) / 2 + 0.012
-    rz = float(fit.body.rest[fit.piece == 'skull'][:, 2].max()) - hc[2] + 0.012
+    hc, (rx, ry, rz) = head(fit)
     thick = s.get('thick', 0.007)
     if make == 'coif':   # open at the face alone, closed over the brow and crown, a dark band round the brow
         radii = np.array([rx + 0.004, ry + 0.004, rz + 0.01])
@@ -2034,20 +2060,9 @@ def helm(parts, fit, mat):
     tall = s.get('helm_tall', tall)
     bowl = make.startswith('bowl')   # the medium fighter's: broad and round, cheek plates down to the jaw
     cols = {'dwarven': 8, 'orcish': 14, 'daedric': 16}.get(make, 32)
-    skull_r = np.array([rx, ry, rz * tall])
-    # grown until the cranium's back and crown lie a few millimetres inside it: the head is no ellipsoid
-    p = fit.body.rest[fit.piece == 'skull']
-    cranium = p[(p[:, 2] > hc[2] - 0.05) & ((p[:, 1] > c[1] - 0.02) | (p[:, 2] > hc[2] + 0.06))]
-    reach = np.sqrt((((cranium - hc) / (skull_r - 0.006)) ** 2).sum(axis=1)).max()
     wide = s.get('helm_wide', (1.25, 1.1)) if bowl else (1.0, 1.0)   # the bowl broad over the head, unless the style
-    skull_r = skull_r * max(1.0, reach) * np.array([wide[0], wide[1], 1.0])   # draws it in
+    skull_r, low, p = skull(fit, hc, (rx, ry, rz), tall, wide, 0.012 if make == 'cap' else 0.0)   # draws it in
     rx, ry, rz = skull_r[0], skull_r[1], skull_r[2] / tall
-    # its brow across the forehead, read off this head's own face (seven tenths of the way up it), so the eyes show
-    # under it on either body; a leather cap sits higher
-    face = p[p[:, 1] < p[:, 1].min() + 0.03]
-    brow = face[:, 2].min() + 0.71 * (face[:, 2].max() - face[:, 2].min())
-    brim = brow + (0.012 if make == 'cap' else 0.0)
-    low = float(np.arcsin(np.clip((brim - hc[2]) / skull_r[2], -0.9, 0.3)))
     if make == 'hood':   # the thieves': a leather hood, loose over the head and drawn up to a soft peak leaning
         front = -math.pi / 2   # forward, low over the brow at the front so the eyes lie in its shadow; its sides and
         close = s.get('hood_fit') == 'close'   # the brotherhood's: close round the head, hardly peaked
@@ -2288,13 +2303,15 @@ def dress(M, body, parts, material, pieces=PIECES, woman=False):
     style = {**STYLE[material], **STYLE[material].get('woman', {})} if woman else STYLE[material]
     mat = palette(material, M)
     fit = Fit(body, style, CLOSE_UP.get(material), woman)
+    fit.material = material
     skins = [undersuit(fit, mat)]
     if 'cuirass' in pieces:
         skins.append(yoke(fit, mat))
     if style.get('mailskirt') and 'cuirass' in pieces:
         skins.append(mailskirt(fit, mat))
+    from armourmakes import make_of   # each set's own make of a piece, where it has one
     for piece, build in (('cuirass', cuirass), ('pauldrons', pauldrons), ('gauntlets', gauntlets),
                          ('greaves', greaves), ('boots', boots), ('helm', helm)):
         if piece in pieces:
-            build(parts, fit, mat)
+            (make_of(fit, piece) or build)(parts, fit, mat)
     return mat, skins

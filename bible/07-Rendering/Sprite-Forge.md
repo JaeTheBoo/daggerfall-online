@@ -423,7 +423,8 @@ a bowl or a book, drinking, dancing, juggling, at the anvil, sweeping and charmi
 rests on its lowest point. Each prop (`props3p.py`) is a layer of its own, drawn only in the poses that set it out
 (`PROPS_OF`). A child (`boy`, `girl`) is the man's or the woman's body at two thirds the height, the head larger and
 the limbs slimmer (`layers.py` `CHILD`). It wears the grown body's garments, in the children's poses alone.
-`poseview.py` shows a pose's frames on the bare body before any layer is drawn.
+`poseview.py` shows a pose's frames on the bare body before any layer is drawn. `armourview.py --sets Iron,Steel
+--body female` shows armour sets worn whole at rest, large and at the sprite's size.
 
 A person's pose is their picture's: Daggerfall's words for it name a smith, a beggar, a dancer or a musician
 (`peopleLooks.mjs` reads them once and keeps only each record's frames and pose, `specs/people/npc-records.json`).
@@ -641,50 +642,65 @@ cloth changes.
 
 ### The armour's look
 
-Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad
-lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape,
-centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
-her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's).
+Each set has its own make of each piece, and no two sets share a piece's design (the owner's). A make lives in
+`armourmakes.py` (`MAKES`, by set and piece). `armour.py` fits a set to the body (`Fit`), gives it its materials
+(`palette`) and draws its under-suit and yoke. Where a set has no make of a piece, `armour.py`'s shared builder draws
+it from the set's `STYLE`, and only that set wears the builder that way. Makes share only the kit's solids
+(`armourkit.py`) and a few shapes: a hoop, splints, flutes, scallops, a disc, a blade, a wrap and a cuff.
 
-A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, the thieves' loose hood,
-the brotherhood's close one, the mages' edged in brown, the fighters' open helm and the knights' spike over a barred visor.
+A make is told by its outline and its broad masses. A pixel is 1.6 cm, so a splint, a band, a flute, a fur roll or a
+blade is two pixels or more across. A set's own dressing over its gauntlets' hands is in `HANDS`: studs, a bar, a
+leaf, a gear, spikes, claws or gadlings. On the woman the hip lame follows her body and is cut up behind over her seat.
+No set hangs a loin cloth from its belt (the owner's).
 
-Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
-leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
-and the boots are one smooth shell from the shin to the toe. Its cap sits just above the brow, so
-the eyes show, with ear flaps up to its brim. Its fur is one soft roll (`fleece`), since tufts finer than a pixel
-would only speckle.
+`armourview.py` draws sets at rest from the views asked, large and at the sprite's own size side by side, for judging
+a design before any layer is drawn. Its metal is tinted near the set's colour, never graded or dyed.
 
-Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its helm is the guard's made round, with a nasal in place of
-cheek plates and mail hung from inside its rim over the ears and nape (`aventail`), so its profile reads as a face.
-Each shoulder is one broad, flat plate drawn in to the collar and sloping out past the arm (`mantle`), so across the
-back the two read as a yoke.
+Leather is a hunter's boiled leather. Its cap with ear flaps and its strapped jerkin under a fur collar are the shared
+builders'. Each shoulder carries three stitched lappets hung over the arm, held by a buckled strap. A stiff flared
+cuff sits over a bracer buckled twice. Leather is wound round the shin in a puttee under a padded knee, and soft
+boots stand under a roll of fur (`fleece`).
 
-Steel's breastplate runs to the neck, carved into pecs and three rows of wide abs, each block's top a lit bevel over
-a dark groove; the woman's has the abs alone. The breastplate's own sheen is soft (`FINISH`'s fifth), so only the
-carving's tops catch the light. A belly plate and a broad fauld run under its belt. Its thighs are mail, over a
-round knee cop and a smooth shin plate, its arms are smooth plate with round elbows, and its boots are cuffed, all
-without rims or wings.
+Chain is a hauberk and its coif. The hauberk's hem and sleeves are cut in round dags bound in leather (`scallops`). A
+mail tippet over the shoulders is dagged the same, its middle on the chest and its sides on each shoulder, so a raised
+arm carries its side up. A belt's end hangs down. The forearms are mail under two leather bands and a stiff leather
+cuff. The chausses are cross-gartered under a boiled leather knee, over low leather boots buckled at the ankle.
 
-Iron is Daggerfall's horned fighter (TEXTURE.478): the guard's smooth plate and carved breast over mail, full plate
-arms, and its hips and thighs in mail under the belt, with no fauld or tassets. Its shoulders are smooth caps a
-little flattened, three lames stepped down the arm under each, no fur or rivets to speckle. Its rims are lighter
-than its plate, so its edges catch the light. Its cap carries bone horns (`S_HORN`, never metal) that sweep out wide
-from the temples and curl up to the crown's height. The woman's is cut as Daggerfall's
-woman fighter wears hers (TEXTURE.477): a V to her breast and shoulder caps drawn to a point.
+Iron is the north's crude iron, hooped and splinted over mail. Its helm is a spangenhelm: a cone framed by four
+riveted ribs from a broad brow band to a knob, a nasal, and bone horns (`S_HORN`) collared in iron at the root. The
+cuirass is hoops round the body, each lapping the one below, a leather strap down the front and the back, and a
+riveted iron collar. The arms are hooped to the elbow, a disc over each elbow.
 
-Silver is Daggerfall's medium fighter (TEXTURE.488). His breastplate is a darker plate (`FINISH`'s fourth, `S_SHADE`),
-and each carved block's top is a broad bevel picked out in the trim (`armour.py` `_lit_tops`), so the light lays a line
-along it. His back is left to the mail (`open_back`), and mail runs from the belt down. A broad, flat plate lies on each
-shoulder from the collar out (`mantle`), its edge picked out in a bright line and riveted (`trimlines`, `rivets`), over
-a bare arm with a dark bracer rimmed bright at each end (`dark_bracers`, `bracer_trim`). His helm is a dark bowl
-(`bowl`, `helm_shade`), the light caught on its crown, its cheek plates and a dark guard down the neck run up under its
-rim, so no skin shows between them seen from the side.
+Iron's shoulders are angular lames, never round: each flat across the shoulder's top and folded hard down the front
+and back. The top lame is broadest from the neck out, and each under it lies lower and further out. Their feet are
+rolled, a leather strap is buckled down their middle, and fur shows at the neck. Splints run down the forearm and the
+shin, strapped on. A round riveted disc covers each knee. Heavy boots are shod in iron, a strap buckled over the
+instep. Studs stand on the knuckles.
 
-The woman's Silver is cut as Daggerfall's woman fighter wears it (TEXTURE.487, `STYLE`'s `woman`): a V to her breast
-through the mail too, broad flat shoulder plates drawn to a point, plates on her thighs and over her seat. Her bowl is
-drawn in to her own head (`helm_wide`), and its bone horns rise from it in a crescent.
+Steel is plain polished plate, well made. Its helm is round, a nasal in place of cheek plates and mail hung from its
+rim (`aventail`), so its profile reads as a face. Its breastplate swells over the chest and is keeled down its
+middle, its edges rolled bold, and the back is ridged down the spine. A plackart arches over its foot, a gorget of two
+lames stands at the neck, and a fauld of three rolled lames hangs under a narrow belt.
+
+Steel's pauldrons are articulated: a cap wrapped far over the front and back of the shoulder, a comb along its crown,
+and three rolled lames stepping down the arm. The arms are smooth plate to a round cop at the elbow, fanned on its
+outer side. The vambrace has a raised rib and a bell of a cuff, and a bar crosses the knuckles. A round knee cop,
+fanned outside, stands over a smooth shin arched under the knee. Its boots are cuffed.
+
+Silver is Daggerfall's medium fighter (TEXTURE.488) made silversmith's work, fluted and scalloped. His helm is a
+burgonet in the dark plate (`S_SHADE`): a tall comb from the brow over the crown to the nape, its edge rolled bright, a
+peak over the eyes, broad cheek plates rimmed bright and a neck guard of two lames. His breastplate is the dark plate,
+round to his flanks and swelling to a low peascod, his back left to the mail. It is fluted in a fan from the waist up
+to the collar, its foot cut in lobes and rimmed bright, over two dark lames to the belt.
+
+Silver's shoulders are broad plates fluted out from the neck, their edges cut in round lobes (`scallops`), each with a
+haute-piece standing by the neck. His arms are bare to a dark bracer fluted down its length, rimmed bright, its
+cuff's lip lobed. A knee cop is fluted like a shell over a fluted shin, its top lobed. His boots' cuffs are lobed and
+his toes long, pointed and fluted down the instep.
+
+The woman's Silver is cut as Daggerfall's woman fighter wears it (TEXTURE.487, `STYLE`'s `woman`): a V to her breast,
+her shoulder plates drawn to a point, dark fluted plates on her thighs and a plate over her seat. Her burgonet carries
+bone horns rising in a crescent.
 
 Silver's ramp starts at a light blue-grey, so metal left under the band would jump from light silver straight to
 black. Its own grades (`armour.py` `SET_GRADE`, laid over the run's for its layers alone, `layers.py` `set_graded`)
@@ -702,6 +718,11 @@ run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks 
 (`spirals`). Its arms are full plate. Its dark red tunic shows on the thighs between the cuirass and the knee, with no
 tassets or cuisses. The tunic and the belt are graded onto the palette's copper (`SET_GRADE`), never salmon.
 
+Elven's limbs are leaves. Three leaves lap down the outer forearm, each pointing to the wrist, a spiral behind the
+elbow, and the cuff is drawn to a leaf's point over the back of the hand, where a leaf lies too. A knee plate is drawn
+to a point above and below round a spiral, the shin ridged in a long S. The boots' fronts rise to a point, their toes
+curl up, and a leaf is swept back off each ankle.
+
 Dwarven is bronze, our own departure from Daggerfall's lemon dwarven ramp. Its metal is graded straight onto the
 palette's bronzes (`DWARVEN_BRONZE`): a deep brown in its shade, bronze across most of it, pale brass on its tops.
 Its plate renders in a narrow band of light, so the ramp's steps lie close together. Never grey, it takes no dye.
@@ -715,6 +736,11 @@ round and curled out, its face turned to the front, a big stud at its foot. Rais
 greaves (`greave_bands`). A dark violet sash is its belt
 (`sash`), over a violet under-cloth that shows behind the thighs. It wears no skirt.
 
+Dwarven's limbs are cut square (`section`). A square vambrace stands between two bold bands, a gear on its outer side
+and another on the back of the hand, over a square cuff. A square cuisse covers the thigh and a square knee plate holds
+a gear. The shin is square and banded twice. Blocky boots stand on a thick sole, banded at the top and the ankle, a
+plate over the instep and square toes.
+
 Daedric is blackened metal, our own departure from Daggerfall's bright red ramp. Its metal is graded onto the
 palette's near-blacks (`DAEDRIC_BLACK`), black through most of its light and a dull warm grey only on its brightest
 glints. Its trim is a bright metal (`FINISH`), so its rims, the feet of its plates and its mask's beak catch that
@@ -726,8 +752,12 @@ Daedric's helm is shut: a mask wrapped past the ears and over the jaw (`mask_wra
 down its middle (`beak`), a guard behind down the neck (`neck_guard`), two spikes swept back off each side
 (`helm_spikes`) and a crescent of thick horns rising over the crown. Its pauldrons are four bands layered over each
 shoulder like a wing's feathers (`blades`), each draped down front and back. The lowest reaches past the arm; each
-above is shorter, its solid claw curling higher up and out. Blades sweep back off the forearms and up off the shins
-(`fins`), spikes stand off the elbows and knees, and its toes are clawed.
+above is shorter, its solid claw curling higher up and out. Spikes stand off the elbows.
+
+Daedric's limbs are faceted. A seam glows round the wrist under the vambrace's two swept blades, over a toothed cuff;
+spikes stand on the knuckles and a claw off each finger. A horn curves forward off each knee, two blades sweep back off
+each shin, and a seam glows under the knee. The boots' tops are toothed, three claws reach off the toes and a spike off
+the heel.
 
 Mithril keeps Daggerfall's mithril dye, its plate grey for the game to lay that ramp on. Its own grade (`SET_GRADE`)
 lays most of its light on the ramp's slate blues, so its polished breastplate, a brighter shade plate (`FINISH`),
@@ -738,6 +768,10 @@ Mithril's helm is tall and round, shut by a broad dark visor from the brow to th
 smooth, ridged and drawn down to a point over the belly (`breast_point`, `breast_ridge`), a small pointed emblem at
 its top (`emblem`), lames in a V under it (`vplates_at`). Its pauldrons are two bands (`blades`, no `claws`): the
 lower a broad wing drawn to a point past the arm, the upper a cap with a lip standing by the neck (`flange`).
+
+Mithril's limbs are slight and feathered (`feathers`). A slender vambrace carries a fan of three feathers swept back
+from the wrist. A narrow cuisse sits over a small knee with a feathered wing off its outer side, and the shin is drawn
+up to a long point over the knee. Its toes are long and pointed, two feathers swept back off each heel.
 
 Adamantium is polished steel in its own colours, our own departure from Daggerfall's dark adamantium ramp. Its metal
 is graded onto the palette's whole blue-grey run (`ADAMANTIUM_STEEL`), the run that ramp draws its dark third from,
@@ -753,8 +787,12 @@ brim at the brow (`brim`) under a pale blue gem lit in its `seam` colour (`gem`)
 (`breast_ridge`). A plackart over its foot arches up into it to a point and comes down to a V over the belly
 (`plackart_point`). Lit as the breastplate and stood proud of it (`bright`), its arched top catches the light and its
 foot casts a shadow. Its pauldrons are broad round caps drawn down over the arm, a lip standing by the neck (`lip`)
-and a point jutting out past the arm (`tip`). It has tassets and cuisses, a round buckle, a dark slate under-cloth
-and pointed toes.
+and a point jutting out past the arm (`tip`). It has tassets, a round buckle and a dark slate under-cloth.
+
+Adamantium's limbs are swollen. A thick vambrace carries a great domed cop over the elbow and a broad bell of a cuff
+under a raised rib, a thick roll over the knuckles. A heavy cuisse sits over a great domed knee, and the shin is
+flared under the knee and ribbed round. Broad sabatons of three lames end in toes spread like a paw, a thick roll
+round the ankle.
 
 A breastplate drawn to a point (`breast_point`, mithril's) has the first lame under it cut to sit beneath that point
 (`_lames` `crown`), so no lame shows through it.
@@ -775,8 +813,12 @@ arm, each drawn to a point of its own, so the shoulder reads as a fan of blades.
 Ebony's breastplate is dark (`FINISH`'s fourth). A shield of the bright trim runs down it from the collar (`emblem`: its breadth, its length, its drop),
 broadest a third of the way down and drawn to a point, ridged down its middle, over three chevrons on the belly
 (`vplates`). A ring stands on its dark belt for a buckle (`buckle`). Its tassets are drawn to points over the thighs
-(`tasset_point`), blades sweep back off the forearms (`fins`, `arms`), its knees are drawn up to a point
-(`knee_point`), and its toes are long and pointed.
+(`tasset_point`).
+
+Ebony's limbs are cut to points. The cuff is drawn up the outer forearm to a long point, one blade swept back off the
+elbow, a fin down the back of the hand. A knee plate is drawn up over the thigh to a point, the shin ridged bright
+down its middle into it. The boots are cut to a point up the shin, the toes long and pointed, a spur of a blade at the
+heel.
 
 Orcish keeps Daggerfall's orcish dye, its plate grey for the game to lay that ramp on. Its own grade (`SET_GRADE`)
 holds most of its light on the ramp's dark olives over its greys, so it reads as old dark bronze, and only its rims
@@ -798,9 +840,12 @@ size.
 
 Broad dark leather braces run down beside the orcish chevrons to the belt, a ring at each one's foot (`braces`),
 and a ring hangs on the belt at each hip (`belt_rings`). Tassets drawn to points cover the fronts of its thighs
-(`tasset_point`), over its dark leather. Tall boot-greaves rise to under the knee with no knee plates over
-them (`boot_greave`), a pointed plate down each shin, a roll of dark fur round the ankle (`ankle_fur`,
-`fur_colour`), and round toes.
+(`tasset_point`), over its dark leather. Tall boot-greaves rise to under the knee, flared, with no knee plates over them. A bone tusk stands up from
+each knee (`S_HORN`), a pointed plate runs down each shin, and dark fur rolls round the ankle (`fur_colour`). The
+boots have big round toes, two straps buckled over the instep.
+
+Orcish forearms are thick bracers, three bone tusks curving back off the outer side, leather wound round the wrist.
+Short spikes stand on the knuckles.
 
 The guilds have sets of their own beside the materials' (`armour.py` `GUILDS`; `SETS` is both). A guild set is an
 outfit, not a metal, so nothing in it is grey for the dye: it is drawn in its own colours.
@@ -813,10 +858,13 @@ high collar buckled at the throat (`cowl`, `stand_collar`).
 
 The thieves' jacket has a bandolier from the right shoulder to the left hip, four pouches along it, each with a
 lighter flap and a brass clasp, and a brass badge beside it (`bandolier`). Two belts cross the waist (`belts`), and
-the jacket stops just under them, fitted, its hem rolled: no skirt (`jacket_hem`). Its shoulders are two small
-leather lames, and snug bracers are strapped twice round (`bracer`). Its breeches and sleeves are its dark
-under-leather. Padded knees (`knee_pads`) sit over tall boots turned down in a cuff under the knee (`boot_cuff`),
-with no strap at the ankle (`boot_strap`).
+the jacket stops just under them, fitted, its hem rolled: no skirt (`jacket_hem`). Its breeches and sleeves are its
+dark under-leather.
+
+The thieves' shoulders are not alike. The right is a pad of two lames studded in brass under the bandolier, the left
+one small lame buckled on. Snug bracers are buckled three times down their outer side. Padded knees sit over a shin
+guard strapped twice, and a pouch is strapped to the right thigh. Tall soft boots are turned down in a cuff under the
+knee and buckled at the ankle.
 
 The Dark Brotherhood's is black leather plated in deep crimson leather (`crimson`), in its own colours. Its crimson
 is graded on its own onto the palette's dark reds (`SET_GRADE`), a red-brown through most of its light and crimson
@@ -827,38 +875,49 @@ The brotherhood's hood fits close round the head, hardly peaked, its face open (
 and its cowl round the neck.
 Four crimson plates are layered in a V across the breast, their feet rolled black (`vplates`, `vplates_slot`), and a
 crimson panel rimmed black runs down the belly to a point (`belly_panel`). One wide belt is studded along its front
-(`belt_studs`), and the jacket is fitted under it: no skirt, no sash. Its shoulders are small crimson caps, rimmed
-black. Its crimson bracers are banded black three times round over black sleeves (`bracer`). A crimson plate rimmed
-black lies down each thigh's front, pointed at each end (`thigh_plates`), over crimson knees and boots.
+(`belt_studs`), and the jacket is fitted under it: no skirt, no sash.
+
+Every brotherhood plate is drawn to a point. Two crimson blades are layered over each shoulder, rimmed black and
+pointing out over the arm. The crimson bracers are drawn to a point toward the elbow and banded black three times. A
+crimson plate lies down each thigh's front, pointed at each end, and a crimson knee is drawn up to a point. Tall
+crimson boots are cut to a point over the knee.
 
 The Mages Guild's is a coat of teal cloth (`cloth`) trimmed in brown leather, its clasps silver (`seam`). Its loose
 hood is edged in brown, the face open. Its cowl is a capelet, down over the breast's top and the shoulders, rimmed in
-brown (`cowl_low`, `cowl_open`, `cowl_flare`), over broad round shoulder caps. Two brown panels run down the coat's
+brown (`cowl_low`, `cowl_open`, `cowl_flare`). Two brown panels run down the coat's
 front near its middle (`braces_at`), five silver clasps between them (`clasps`). One belt has a round emblem for its
 buckle, and the coat is fitted under it: the reference's long tabard is left off, as no set wears a skirt.
 
-The mages' bracers are brown leather laced up the back of the forearm (`bracer` 'laced'), over teal sleeves, with
-brown gloves, since a cloth set's gloves are its trim's leather. Its breeches are teal. Tall brown boots rise to just
-under the knee (`boot_top`), their tops rolled and laced up the front (`boot_lace`), with no knee guard.
+The mages' shoulders are puffed teal cloth, slashed with brown panes and studded silver. Their bracers are brown
+leather laced in cream under a turned-back teal cuff, with brown gloves, since a cloth set's gloves are its trim's
+leather. Its breeches are teal, a brown panel laced down each thigh's outer side. Tall brown boots rise to just under
+the knee, their tops rolled and laced up the front in cream, with no knee guard.
 
 The Fighters Guild's is polished silver plate in its own colours: the palette's steels, as adamantium's, but
 lit high up them, its glints near white (`FIGHTERS_STEEL`), so nothing in it is grey for the dye. Its straps and belt
-are a dark red-brown leather, held low so they never run to orange. Its helm is open, its nape guarded, with no crest
-down the brow and nothing over the face (`cheeks`). Its gauntlets' gloves are its steel (`glove`), as brown gloves
-read as bare hands at a sprite's size.
+are a dark red-brown leather, held low so they never run to orange. Its helm is a sallet, its tail swept long over the
+nape and a narrow brim over the eyes, a bevor rising from under the chin to the nose. Its gauntlets' gloves are its
+steel (`glove`), as brown gloves read as bare hands at a sprite's size.
 
 The fighters' high gorget stands under a yoke over the breast, dipped in a V (`yoke`, plain: `yoke_studs`). A leather
 strap runs down the breastbone from the collar, buckled (`chest_strap`), and a plackart arches up over the breast's
-foot. Its round pauldrons are three lames, each with a lip standing by the neck. One broad belt sits over plate at
-the hips and thighs, with dark blue cloth under it and no skirt. A band of the red-brown leather goes round each
-greave under the knee (`greave_strap`), and the toes are long and pointed.
+foot. One broad belt sits over plate at the hips, with dark blue cloth under it and no skirt.
 
-The knightly orders' set is bright faceted plate (`section` facet) in the same steels, lit whiter than the
+The fighters' shoulders are not alike. The left is broad under a standing haute-piece, three lames down the arm. The
+right is cut back in front for a lance, two lames, a round besagew hung before the armpit. Hourglass gauntlets are
+strapped at the elbow. A heart of two lobes fans off each knee's outer side over a strap of the red-brown leather.
+Round-toed sabatons of three lames are strapped at the ankle.
+
+The knightly orders' set is bright faceted plate (`section`, twelve faces, its gap wide enough that no padding shows
+between them) in the same steels, lit whiter than the
 fighters' (`KNIGHT_STEEL`). Its tall closed helm is drawn up to a point under a spike (`crown_spike`). Its visor is
 barred by three upright slits, far enough apart that the plate between them reads (`grille`), and is wrapped round
 past the cheeks. Its angular pauldrons are two lames, a peak standing up from each one's top (`lip_peak`,
-`lip_beta`). A faceted breast is ridged down its middle over plates in a V. Blades run off the forearms, the hips and
-knees are drawn to points, and the sabatons are square-toed.
+`lip_beta`). A faceted breast is ridged down its middle over plates in a V, the hips drawn to points.
+
+The knights' vambrace is faceted and ridged down its outer side, its great flared cuff drawn to a point, a ridge set
+with gadlings over the knuckles. A great round fan stands off each faceted knee over a shin keeled hard. Square-toed
+sabatons of four lames carry a spur at each heel.
 
 A leather set's suit is drawn a little nearer than skin (`under_order`), so at the armpit, where the suit lies on the
 skin, the skin never shows through it. Every set's boot is shut right round the back of the heel, and its shaft runs
@@ -912,8 +971,8 @@ their plates, and so do ten of the sets:
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
 | Leather | bare | no tassets; a knee guard and shin | brown, arms bare |
-| Chain | mail to above the elbow | mail from just above the knee | grey, arms bare |
-| Iron | full plate | mail thighs, no tassets or cuisses | mail |
+| Chain | dagged mail to above the elbow | mail from just above the knee | grey, arms bare |
+| Iron | hooped to the elbow | mail thighs, no tassets or cuisses | mail |
 | Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
@@ -1549,7 +1608,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   `stage.py`, `shapes.py`, `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`,
   `specs/487.json`, `specs/482.json`, `specs/481.json`, `specs/399.json`, `specs/486.json`, `specs/485.json`)
 - `tools/sprite-forge/clothes.py` (the wardrobe), `clothkit.py` (a shell that clings), `drape.py` (what hangs),
-  `armour.py` and `armourkit.py` (the armour sets)
+  `armour.py` and `armourkit.py` (the armour sets), `armourmakes.py` (each set's own make of each piece),
+  `armourview.py` (the sets at rest on one sheet, for judging a design)
 - `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
   - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks
 - `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries;
@@ -1628,6 +1688,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 
 ## Open
 
+- The studio's armour strips, and the drapes, sheaths and hair laid clear of armour, are not yet drawn from the sets'
+  own makes (`armourmakes.py`). A plan lists them (`fanout.py plan --sets armour`).
 - One carry serves the sword's archives and the axe's on each body, as the body's arm is drawn once. Where
   Daggerfall's archives hold the fist apart, it lies between them: the woman archer's and the woman fighter's side
   views hold it up to 9 px apart. Seen from ahead, Daggerfall's man hangs his fist up to 4 px lower than the arm
