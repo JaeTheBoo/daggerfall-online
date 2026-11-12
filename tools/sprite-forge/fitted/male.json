@@ -1,7 +1,6 @@
 {
  "attack_axe": {
   "7f9057fabb17": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -39,6 +38,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -418,6 +418,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -689,14 +690,12 @@
    "wrap_plated"
   ],
   "80bfad7f447c": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ]
  },
  "attack_sword": {
   "6b8fc37e762f": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -723,6 +722,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -1466,7 +1466,6 @@
  },
  "bow": {
   "00d2e0715147": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -1493,6 +1492,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow",
@@ -2788,7 +2788,6 @@
  },
  "breathe": {
   "172b41d935ae": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -2826,6 +2825,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -3213,6 +3213,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -3606,6 +3607,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -4006,7 +4008,6 @@
  },
  "death": {
   "06296d9103dd": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -4044,6 +4045,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -4670,6 +4672,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -5226,7 +5229,6 @@
    "wrap_plated"
   ],
   "af537f48b954": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ]
@@ -6839,6 +6841,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -7259,6 +7262,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -7679,6 +7683,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8077,7 +8082,6 @@
  },
  "hurt": {
   "308398403c18": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -8115,6 +8119,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8614,6 +8619,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -8988,6 +8994,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9259,14 +9266,12 @@
    "wrap_plated"
   ],
   "882ee8ff2c1a": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ]
  },
  "idle": {
   "df114a8bc025": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -9304,6 +9309,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9799,6 +9805,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -10173,6 +10180,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -10444,7 +10452,6 @@
    "wrap_plated"
   ],
   "87710088aea4": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ]
@@ -10927,7 +10934,6 @@
  },
  "parry": {
   "78c4ee81a739": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -10965,6 +10971,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -11352,6 +11359,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -13111,6 +13119,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -13396,6 +13405,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -13681,6 +13691,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -13966,6 +13977,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -14673,7 +14685,6 @@
  },
  "spell": {
   "95e34dbf9b99": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -14711,6 +14722,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15267,6 +15279,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15665,6 +15678,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -17128,6 +17142,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -17599,7 +17614,6 @@
    "wrap_plated"
   ],
   "e0e9023c8350": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ]
@@ -17628,6 +17642,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -17980,7 +17995,6 @@
  },
  "walk_staff": {
   "5f2428a1ad48": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ],
@@ -18007,6 +18021,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18313,6 +18328,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18676,7 +18692,6 @@
    "wrap_plated"
   ],
   "7393582e72d7": [
-   "boots_silver",
    "greaves_ebony",
    "greaves_iron"
   ]
@@ -18705,6 +18720,7 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
+   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
