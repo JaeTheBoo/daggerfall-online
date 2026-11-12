@@ -4077,14 +4077,56 @@
   ]
  },
  "climb": {
-  "062f152f4ddc": []
+  "062f152f4ddc": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "b7c211ab252a": []
+  "b7c211ab252a": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "flail_steel",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "scabbard_dagger_steel",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium",
+   "sword_adamantium"
+  ]
  },
  "crouch_walk": {
-  "5a55a2945f20": []
+  "5a55a2945f20": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "flail_steel",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "scabbard_dagger_steel",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium",
+   "sword_adamantium"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -6971,7 +7013,19 @@
   ]
  },
  "hang": {
-  "e9e9b4cd5faa": []
+  "e9e9b4cd5faa": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "hold": {
   "402dd01eb724": [
@@ -10766,7 +10820,22 @@
   ]
  },
  "jump": {
-  "eb958f774ad1": []
+  "eb958f774ad1": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "flail_steel",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "scabbard_dagger_steel",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium",
+   "sword_adamantium"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -10839,7 +10908,19 @@
  },
  "lie": {},
  "mantle": {
-  "087e42b7556c": []
+  "087e42b7556c": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -14677,7 +14758,19 @@
  },
  "serve": {},
  "shimmy": {
-  "fe96252c9358": []
+  "fe96252c9358": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17590,12 +17683,23 @@
   ]
  },
  "vault": {
-  "57237f5e90d4": []
+  "57237f5e90d4": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "walk": {
   "29ec813c08fc": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -17633,7 +17737,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -17650,7 +17753,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -17728,7 +17830,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -17761,7 +17862,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -17806,7 +17906,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -17869,7 +17968,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -17899,7 +17997,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet",
@@ -17911,7 +18008,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -17940,7 +18036,6 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
-   "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
@@ -17963,7 +18058,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
@@ -18037,13 +18131,11 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -18061,7 +18153,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -18109,12 +18200,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d773c7222f5d": []
+  "d773c7222f5d": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "flail_steel",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "scabbard_dagger_steel",
+   "sheath_bow_long_elven",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_ebony",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium",
+   "sword_adamantium"
+  ]
  },
  "walk_bow": {
   "13ae601db6e3": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -18161,7 +18266,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -18178,7 +18282,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -18275,7 +18378,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -18320,7 +18422,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -18373,7 +18474,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -18445,13 +18545,11 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
@@ -18496,7 +18594,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ff0ce5f749a3": []
+  "ff0ce5f749a3": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_drape",
+   "champion_straps",
+   "greaves_adamantium",
+   "hood",
+   "priest_robes",
+   "slung_shield_round_iron",
+   "slung_shield_tower_adamantium"
+  ]
  },
  "walk_staff": {
   "63302d6fd213": [
