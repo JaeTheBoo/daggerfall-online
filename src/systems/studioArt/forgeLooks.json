@@ -56829,45 +56829,45 @@
      },
      "breathe": {
       "cell": [
-       97,
+       73,
        117
       ],
       "frames": 4,
       "root": [
-       48,
+       37,
        113
       ]
      },
-     "chop": {
+     "breathe_bow": {
       "cell": [
-       84,
-       127
+       71,
+       117
       ],
-      "frames": 6,
+      "frames": 4,
       "root": [
-       40,
-       123
+       35,
+       113
       ]
      },
      "death": {
       "cell": [
-       319,
-       120
+       225,
+       159
       ],
       "frames": 6,
       "root": [
-       159,
+       112,
        108
       ]
      },
      "fallen": {
       "cell": [
-       311,
-       49
+       225,
+       90
       ],
       "frames": 1,
       "root": [
-       155,
+       112,
        37
       ]
      },
@@ -56884,23 +56884,23 @@
      },
      "gunready": {
       "cell": [
-       64,
+       62,
        116
       ],
       "frames": 1,
       "root": [
-       31,
+       30,
        114
       ]
      },
      "gunreload": {
       "cell": [
-       71,
+       68,
        117
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        115
       ]
      },
@@ -56917,24 +56917,68 @@
      },
      "gunwalk": {
       "cell": [
-       69,
+       71,
        118
       ],
       "frames": 4,
       "root": [
-       34,
+       36,
        113
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       107
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       103
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       121,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       60,
+       111
       ]
      },
      "idle": {
       "cell": [
-       139,
+       67,
        116
       ],
       "frames": 1,
       "root": [
-       69,
+       33,
        113
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       67,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       113
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       89,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       112
       ]
      },
      "march": {
@@ -61315,6 +61359,28 @@
        109
       ]
      },
+     "breathe": {
+      "cell": [
+       65,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       65,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       108
+      ]
+     },
      "chop": {
       "cell": [
        90,
@@ -61350,35 +61416,35 @@
      },
      "gunwalk": {
       "cell": [
-       93,
+       94,
        114
       ],
       "frames": 4,
       "root": [
-       46,
+       48,
        109
       ]
      },
      "idle": {
       "cell": [
-       139,
-       115
+       77,
+       112
       ],
       "frames": 1,
       "root": [
-       69,
-       111
+       36,
+       108
       ]
      },
-     "idle_staff": {
+     "idle_bow": {
       "cell": [
-       88,
-       134
+       77,
+       112
       ],
       "frames": 1,
       "root": [
-       43,
-       130
+       36,
+       108
       ]
      },
      "march": {
@@ -82894,7 +82960,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "casual_cloak_hooded_plated_skirted": [
      "walk",
@@ -83564,7 +83633,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "coif": [
      "walk",
@@ -85163,7 +85235,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "face": [
      "walk",
@@ -89579,12 +89654,31 @@
     "mage_belt": [
      "attack_axe",
      "attack_sword",
+     "hurt",
+     "idle",
      "bow",
      "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
+     "breathe",
+     "chop",
+     "guard",
      "block",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "mail": [
      "walk",
@@ -92313,7 +92407,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "shirt_long_v": [
      "walk",
