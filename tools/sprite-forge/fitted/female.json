@@ -186,7 +186,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono_drape",
    "kimono_plated",
@@ -292,7 +291,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -301,14 +299,18 @@
   "fb4cc0536e57": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
   ]
  },
  "attack_staff": {
   "58721740dd15": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ],
@@ -481,7 +483,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -567,7 +568,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono_drape",
    "kimono_plated",
@@ -635,7 +635,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
-   "scabbard_dagger_steel",
    "scabbard_greatsword",
    "scabbard_sword",
    "shirt_long_deep",
@@ -694,8 +693,12 @@
   ],
   "eeef87aae44e": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -707,8 +710,13 @@
  "block": {
   "c65eb128e9c3": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "scabbard_dagger_steel",
+   "shield_kite_adamantium",
+   "shield_round_steel",
    "waist_sash"
   ]
  },
@@ -874,7 +882,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono_drape",
    "kimono_plated",
@@ -970,6 +977,7 @@
   "f2103e76977f": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -978,7 +986,9 @@
   "1e834c92a284": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -986,7 +996,9 @@
   "8739dd70b26c": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -994,7 +1006,9 @@
   "b8582e595b97": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -1047,7 +1061,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -1117,7 +1130,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "leggings",
    "loin_panels",
    "loincloth_long",
@@ -1205,21 +1217,26 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ],
   "d101af7567c2": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -1237,9 +1254,14 @@
  "chop": {
   "9bffab3d669e": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
   ]
  },
  "crouch": {},
@@ -1318,7 +1340,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -1415,7 +1436,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono_drape",
    "kimono_plated",
@@ -1543,7 +1563,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -1551,9 +1570,16 @@
   ],
   "d23254f981fe": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "shield_kite_adamantium",
+   "shield_round_steel",
+   "waist_sash",
+   "warhammer_orcish"
   ]
  },
  "drink": {
@@ -1631,7 +1657,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -1728,7 +1753,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono_drape",
    "kimono_plated",
@@ -1856,7 +1880,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -1864,9 +1887,16 @@
   ],
   "8e46dc550768": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "shield_kite_adamantium",
+   "shield_round_steel",
+   "waist_sash",
+   "warhammer_orcish"
   ]
  },
  "gesture": {
@@ -1877,8 +1907,13 @@
  "guard": {
   "3392db89e4ae": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "scabbard_dagger_steel",
+   "shield_kite_adamantium",
+   "shield_round_steel",
    "waist_sash"
   ]
  },
@@ -1886,6 +1921,7 @@
   "0338ce357503": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -1894,6 +1930,7 @@
   "d7d804a18aaa": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -1902,6 +1939,7 @@
   "b4bc1bf069fc": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -1910,6 +1948,7 @@
   "7730b84702aa": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -1930,7 +1969,6 @@
    "face_hooded",
    "helm",
    "helm_horned",
-   "hood",
    "horse",
    "leggings",
    "loin_panels",
@@ -1939,13 +1977,17 @@
    "top"
   ],
   "afbe42c81fcf": [
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ],
   "ebe3a94bc8e6": [
@@ -1958,7 +2000,6 @@
    "face_hooded",
    "helm",
    "helm_horned",
-   "hood",
    "horse",
    "leggings",
    "loin_panels",
@@ -1969,7 +2010,9 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ],
   "fa1046899321": [
@@ -1982,7 +2025,6 @@
    "face_hooded",
    "helm",
    "helm_horned",
-   "hood",
    "horse",
    "leggings",
    "loin_panels",
@@ -1994,9 +2036,14 @@
  "hurt": {
   "d1e1cf894109": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -2067,7 +2114,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -2163,7 +2209,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "khajiit_suit",
    "kimono_drape",
    "kimono_plated",
@@ -2280,7 +2325,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -2291,6 +2335,7 @@
   "3a79c1999eec": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -2408,6 +2453,7 @@
   "c4515ae81747": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -2415,9 +2461,14 @@
  "idle": {
   "81c782c62fea": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2498,7 +2549,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -2615,7 +2665,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono_drape",
    "kimono_plated",
@@ -2689,7 +2738,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
-   "scabbard_dagger_steel",
    "scabbard_greatsword",
    "scabbard_sword",
    "sheath_axe",
@@ -2798,7 +2846,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -2809,6 +2856,7 @@
   "1cfb45cffc0f": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -2926,6 +2974,7 @@
   "977d439dfd97": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -2949,17 +2998,27 @@
  "march": {
   "e1e8732c8dda": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "scabbard_dagger_steel",
+   "shield_kite_adamantium",
+   "shield_round_steel",
    "waist_sash"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -3009,7 +3068,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -3079,7 +3137,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "leggings",
    "loin_panels",
    "loincloth_long",
@@ -3167,7 +3224,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ]
@@ -3176,6 +3232,7 @@
   "3d48d4252cc3": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -3184,7 +3241,9 @@
   "25f04bfdfc2a": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -3192,7 +3251,9 @@
   "24ab416eab75": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -3200,7 +3261,9 @@
   "ac824d62dc13": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -3208,7 +3271,9 @@
   "0414b8b61787": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
@@ -3224,7 +3289,6 @@
    "flute",
    "helm",
    "helm_horned",
-   "hood",
    "leggings",
    "loin_panels",
    "pauldrons",
@@ -3234,6 +3298,7 @@
   "d00923ffaee3": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -3249,7 +3314,6 @@
    "face_hooded",
    "helm",
    "helm_horned",
-   "hood",
    "leggings",
    "loin_panels",
    "lute",
@@ -3260,6 +3324,7 @@
   "4d8a17a2fee4": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -3275,7 +3340,6 @@
    "face_hooded",
    "helm",
    "helm_horned",
-   "hood",
    "leggings",
    "loin_panels",
    "pauldrons",
@@ -3286,6 +3350,7 @@
   "7885888bff6a": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ]
@@ -3294,6 +3359,7 @@
   "0a409ea0181d": [
    "casual_dress_drape",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
    "waist_sash"
   ],
@@ -3307,7 +3373,6 @@
    "face_hooded",
    "helm",
    "helm_horned",
-   "hood",
    "leggings",
    "loin_panels",
    "pauldrons",
@@ -3327,22 +3392,33 @@
  "slash": {
   "ce6e7024c6a1": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "scabbard_dagger_steel",
+   "shield_kite_adamantium",
+   "shield_round_steel",
    "waist_sash"
   ]
  },
  "smith": {
   "49d6770d2b70": [
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "prop_hammer"
   ]
  },
  "spell": {
   "59b9623459b2": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
-   "waist_sash"
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
   ],
   "e5230eaa19ea": [
    "axe",
@@ -3387,7 +3463,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -3512,7 +3587,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ]
@@ -3525,16 +3599,77 @@
  "swing2h": {
   "0e42dcc351e5": [
    "casual_dress_drape",
+   "dagger_dwarven",
    "dwynnen_surcoat_drape",
+   "hood",
    "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "casual_dress_drape",
+   "dagger_dwarven",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "casual_dress_drape",
+   "dagger_dwarven",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
    "waist_sash"
   ]
  },
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "twinmarch": {
+  "44a40a4d1720": [
+   "casual_dress_drape",
+   "dagger_dwarven",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "casual_dress_drape",
+   "dagger_dwarven",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "casual_dress_drape",
+   "dagger_dwarven",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3589,7 +3724,6 @@
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
-   "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
@@ -3615,7 +3749,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -3627,7 +3760,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -3733,9 +3865,7 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -3808,7 +3938,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
-   "scabbard_dagger_steel",
    "scabbard_greatsword",
    "scabbard_sword",
    "sheath_axe",
@@ -3910,7 +4039,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -3918,15 +4046,29 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "casual_dress_drape",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "waist_sash"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "casual_dress_drape",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "waist_sash"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -4034,11 +4176,21 @@
    "staff_steel",
    "tall_boots",
    "top",
-   "vest",
-   "waist_sash"
+   "vest"
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "casual_dress_drape",
+   "dagger_dwarven",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "scabbard_dagger_steel",
+   "sheath_dagger_orcish_l",
+   "waist_sash",
+   "warhammer_orcish"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -4087,7 +4239,6 @@
    "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -4157,7 +4308,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "hood",
    "leggings",
    "loin_panels",
    "loincloth_long",
@@ -4238,7 +4388,6 @@
    "under_silver",
    "under_steel",
    "vest",
-   "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
@@ -4246,10 +4395,17 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "casual_dress_drape",
+   "dwynnen_surcoat_drape",
+   "hood",
+   "kimono",
+   "waist_sash"
+  ]
+ }
 }
