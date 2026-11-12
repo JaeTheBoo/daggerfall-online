@@ -714,26 +714,28 @@ class Keys:
     def __init__(self, per, names):
         sc = bpy.context.scene
         self.per, self.made, self.poses, self.envelopes, self.hangs = per, {}, {}, {}, {}
-        self.run = rendercache.digest(rendercache.sources(rendercache.CORE), names, RAW, stage.LIGHT, stage.PX_PER_M,
+        self.run = rendercache.digest(('forge', rendercache.VERSION['draw']), names, RAW, stage.LIGHT, stage.PX_PER_M,
                                       stage.ELEVATION, stage.WORK_W, stage.WORK_H, stage.ROOT_PX, sc.cycles.samples,
                                       sc.view_settings.view_transform, shape.SHAPE)
 
     def _envelope(self, E, shaded=True):
         key = (id(E), shaded)
         if key not in self.envelopes:
-            obs = sorted({ob.name: ob for ob in [o for o, _ in E.parts] + [sk.ob for sk in E.skins]}.items())
-            self.envelopes[key] = rendercache.digest([rendercache.object_digest(ob, E, BENT, shaded) for _, ob in obs])
+            obs = sorted({ob.name: ob for ob in [o for o, _ in E.parts] + [sk.ob for sk in E.skins]}.values(),
+                         key=lambda o: (rendercache.plain(o.name), o.name))
+            self.envelopes[key] = rendercache.digest([rendercache.object_digest(ob, E, BENT, shaded) for ob in obs])
         return self.envelopes[key]
 
     def _worn(self, ly, shaded):
         """What a layer is made of: its objects, its drapes' make, what casts on it, the body under it and what its
         drapes hang over."""
         F = ly.fighter
-        own = sorted((ob for ob in ly.obs if not any(ob is d.ob for d in ly.drapes)), key=lambda o: o.name)
+        by_name = lambda o: (rendercache.plain(o.name), o.name)   # noqa: E731
+        own = sorted((ob for ob in ly.obs if not any(ob is d.ob for d in ly.drapes)), key=by_name)
         under = F.skins[0].ob if getattr(F, 'skins', None) else None
         return [[rendercache.object_digest(ob, F, BENT, shaded) for ob in own],
                 [rendercache.drape_digest(d) for d in ly.drapes],
-                [rendercache.object_digest(ob, F, BENT, shaded) for ob in sorted(ly.casters, key=lambda o: o.name)],
+                [rendercache.object_digest(ob, F, BENT, shaded) for ob in sorted(ly.casters, key=by_name)],
                 rendercache.object_digest(under, F, BENT, shaded) if under is not None and under not in own else None,
                 self._envelope(ly.over, shaded) if ly.over is not None else None]
 
@@ -743,13 +745,13 @@ class Keys:
                 ly.name.rsplit('_', 1)[-1]), {})}
             self.made[ly.name] = rendercache.digest(
                 self.run, ly.name, self._worn(ly, True), grades, ly.dye, ly.weapon, bool(getattr(ly, 'extras', None)),
-                rendercache.sources(rendercache.CLOTH) if ly.drapes else None)
+                ('cloth', rendercache.VERSION['cloth']) if ly.drapes else None)
         return self.made[ly.name]
 
     def cloth(self, ly):
         """A layer's drapes as they hang, whatever their colour: their make and what they hang on and over."""
         if ly.name not in self.hangs:
-            code = [rendercache.sources(rendercache.CLOTH), rendercache.sources(rendercache.CORE)]
+            code = [rendercache.VERSION['cloth'], rendercache.VERSION['draw']]
             self.hangs[ly.name] = rendercache.digest('cloth', code, self._worn(ly, False))
         return self.hangs[ly.name]
 
@@ -1063,6 +1065,8 @@ def main():
     ap.add_argument('--plan', default='',
                     help='the strips stale against their keys written to this JSON (each with its frames), none drawn')
     ap.add_argument('--force', action='store_true', help='every strip drawn again, its key or not')
+    ap.add_argument('--rekey', action='store_true',
+                    help="each strip the index lists and the folder holds keyed as this code would draw it, none drawn")
     ap.add_argument('--index', action='store_true',
                     help="the body's class looks written to the index (class-looks.json changed), nothing rendered")
     args = ap.parse_args()
@@ -1164,6 +1168,13 @@ def main():
             fresh = (not args.force and anim in drawn.get(ly.name, ()) and at is not None
                      and manifest.fresh(f'{ly.name}_{anim}', keys.strip(ly, anim), [at['cell'], at['root']], files))
             (kept if fresh else stale).append(ly)
+        if args.rekey:   # the strips as they stand, keyed by this code: a strip drawn by it keeps its key
+            for ly in mine:
+                at = own_cells.get(ly.name, {}).get(anim) or cells.get(anim)
+                files = [os.path.join(out, f'{ly.name}_{anim}{z}.png') for z in ('', '_z')]
+                if anim in drawn.get(ly.name, ()) and at is not None and all(os.path.exists(f) for f in files):
+                    manifest.put(f'{ly.name}_{anim}', keys.strip(ly, anim), [at['cell'], at['root']])
+            continue
         if args.plan:
             plan += [{'layer': ly.name, 'anim': anim, 'frames': 5 * ANIMS[anim], 'cloth': bool(ly.drapes)}
                      for ly in stale]
@@ -1226,6 +1237,10 @@ def main():
         fitted[anim] = (fitted_mark(out, anim), [n for n in works if not n.startswith('body')], list(works))
         print(f'{body_name} {anim}: {len(works)} layers drawn, {len(kept)} kept, cell {cell}, root {root}', flush=True)
         manifest.write()
+    if args.rekey:
+        manifest.write()
+        print(f'{body_name}: {len(getattr(manifest, "mine", ()))} strips keyed again -> {manifest.path}')
+        return
     if args.plan:
         json.dump({'body': body_name, 'set': args.set, 'materials': args.materials, 'strips': plan},
                   open(args.plan, 'w'), indent=1)

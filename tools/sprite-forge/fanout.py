@@ -162,7 +162,8 @@ def _merge_index(base, theirs):
 def merge(args):
     rel = os.path.relpath(LOOKS, ROOT)
     index = json.load(open(LOOKS))
-    keys = {f: json.load(open(os.path.join(KEYS, f))) for f in os.listdir(KEYS) if f.endswith('.json')} \
+    strip_keys = lambda f: f.startswith('keys-') and f.endswith('.json')   # noqa: E731  (not version.json)
+    keys = {f: json.load(open(os.path.join(KEYS, f))) for f in os.listdir(KEYS) if strip_keys(f)} \
         if os.path.isdir(KEYS) else {}
     for branch in args.branches.split(','):
         base = _git('merge-base', 'HEAD', branch).strip()
@@ -171,7 +172,7 @@ def merge(args):
         for i in range(0, len(changed), 200):
             _git('checkout', branch, '--', *changed[i:i + 200])
         _merge_index(index, json.loads(_git('show', f'{branch}:{rel}')))
-        for f in _git('ls-tree', '--name-only', f'{branch}:{os.path.relpath(KEYS, ROOT)}').split():
+        for f in filter(strip_keys, _git('ls-tree', '--name-only', f'{branch}:{os.path.relpath(KEYS, ROOT)}').split()):
             theirs = json.loads(_git('show', f'{branch}:{os.path.relpath(KEYS, ROOT)}/{f}'))
             ours = json.loads(_git('show', f'{base}:{os.path.relpath(KEYS, ROOT)}/{f}')) if f in _git(
                 'ls-tree', '--name-only', f'{base}:{os.path.relpath(KEYS, ROOT)}').split() else {}

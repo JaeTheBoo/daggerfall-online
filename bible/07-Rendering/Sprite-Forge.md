@@ -1380,11 +1380,18 @@ every record, both bodies and every view.
 
 Each strip has a key (`rendercache.py`): a fingerprint of everything that goes into its frames. That is each object
 of its layer as built, with its materials, its skin's weights and a bent piece's weights; the body's joints posed for
-each frame and where the gear is held; the grades and the stage; and the code that draws it (`CORE`, and for a drape
-`CLOTH`). The studio's keys are kept beside the forge (`tools/sprite-forge/keys/<body>.json`, a strip a line). A run
-keeps a strip whose key is unchanged, as it stands, and draws only the rest. Renders are deterministic, so a strip
-drawn again gives the same bytes. Where it keeps strips, an animation keeps its cell. `--force` draws every strip,
-and `--plan <file>` lists the stale ones and draws none.
+each frame and where the gear is held; the grades and the stage; and the forge's drawing version. The studio's keys
+are kept beside the forge (`tools/sprite-forge/keys/keys-<body>.json`, a strip a line). A run keeps a strip whose key
+is unchanged, as it stands, and draws only the rest. Renders are deterministic, so a strip drawn again gives the same
+bytes. Where it keeps strips, an animation keeps its cell. `--force` draws every strip, `--plan <file>` lists the
+stale ones and draws none, and `--rekey` keys the strips that stand as this code would draw them, drawing none.
+
+A key holds the forge's version (`keys/version.json`: `draw`, and `cloth` for how a drape hangs), never its code. So a
+change that draws nothing new keeps every strip. Where the code draws differently from what its inputs already say,
+its author raises the version, which draws every strip again. `version.json` records the code's digest beside it, and
+`test/tooling/forgeversion.test.js` fails where the code moved and neither was raised nor recorded:
+`python3 tools/sprite-forge/rendercache.py --record`. A name is hashed without the `.001` Blender adds where the name
+is taken, so a strip's key does not depend on what else its process built.
 
 A drape's cloth is kept on its own, in the run's cache (`FORGE_CACHE`, else `~/.cache/dfo-forge`): its vertices each
 frame, keyed without its materials. So a cloth whose colour or grade changed is drawn again without being hung again.

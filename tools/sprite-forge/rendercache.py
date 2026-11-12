@@ -13,6 +13,8 @@ being hung again. FORGE_CACHE=off turns both off."""
 import hashlib
 import json
 import os
+import re
+import sys
 
 import numpy as np
 
@@ -21,7 +23,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CORE = ('layers.py', 'forge.py', 'fit.py', 'stage.py', 'body.py', 'gear.py', 'shape.py', 'rendercache.py')
 # and the code a drape is hung by
 CLOTH = ('drape.py', 'clothkit.py', 'clothes.py', 'fabric.py')
+# the forge's drawing version, raised by hand when the code draws a strip differently from what its inputs (meshes,
+# materials, poses, grades, the stage) already say; `cloth` for how a drape hangs. A key holds these numbers, never the
+# code itself, so a change that draws nothing new keeps every strip. keys/version.json records the code's digest
+# beside them, and test/tooling/forgeversion.test.js fails where the code moved and neither was raised nor recorded
+VERSION_FILE = os.path.join(HERE, 'keys', 'version.json')
+VERSION = json.load(open(VERSION_FILE)) if os.path.exists(VERSION_FILE) else {'draw': 0, 'cloth': 0}
 OFF = os.environ.get('FORGE_CACHE') == 'off'
+_SUFFIX = re.compile(r'(\.\d{3,})+$')
+
+
+def plain(name):
+    """A Blender name without the `.001` Blender adds where the name is taken, so a thing keeps its key whatever
+    else its process built beside it."""
+    return _SUFFIX.sub('', name)
 FOLDER = os.environ.get('FORGE_CACHE') or os.path.join(os.path.expanduser('~'), '.cache', 'dfo-forge')
 
 
@@ -102,17 +117,18 @@ def material_digest(m):
         return 'none'
     if m.name not in _MATS:
         h = hashlib.sha1()
-        feed(h, m.name)
+        feed(h, plain(m.name))
         nt = m.node_tree
-        for n in sorted(nt.nodes, key=lambda n: n.name) if nt else ():
-            feed(h, [n.bl_idname, n.name, _props(n)])
+        for n in sorted(nt.nodes, key=lambda n: (plain(n.name), n.name)) if nt else ():
+            feed(h, [n.bl_idname, plain(n.name), _props(n)])
             if n.bl_idname == 'ShaderNodeValToRGB':
                 feed(h, [n.color_ramp.interpolation, [(e.position, tuple(e.color)) for e in n.color_ramp.elements]])
             for i in n.inputs:
                 if not i.is_linked and hasattr(i, 'default_value'):
                     feed(h, [i.identifier, i.default_value])
         for link in nt.links if nt else ():
-            feed(h, [link.from_node.name, link.from_socket.identifier, link.to_node.name, link.to_socket.identifier])
+            feed(h, [plain(link.from_node.name), link.from_socket.identifier, plain(link.to_node.name),
+                     link.to_socket.identifier])
         _MATS[m.name] = h.hexdigest()
     return _MATS[m.name]
 
@@ -157,8 +173,8 @@ def object_digest(ob, fighter=None, bent=None, shaded=True):
         co = at
         extra += [list(joints), w, heads]
     if ob.type != 'MESH':
-        return digest(ob.type, ob.name, _props(ob))
-    return digest(ob.name, parts.get(ob.name), mesh_digest(ob.data, co, shaded), extra,
+        return digest(ob.type, plain(ob.name), _props(ob))
+    return digest(plain(ob.name), parts.get(ob.name), mesh_digest(ob.data, co, shaded), extra,
                   [(m.type, _props(m)) for m in ob.modifiers], ob.visible_shadow)
 
 
@@ -231,3 +247,19 @@ class Cloth:
         tmp = path + '.tmp.npz'
         np.savez_compressed(tmp, **{f'v{i}': v for i, v in enumerate(verts)})
         os.replace(tmp, path)
+
+
+def record():
+    """keys/version.json with the code's digests as they stand now, its versions kept."""
+    now = {**VERSION, 'core': sources(CORE), 'cloth_code': sources(CLOTH)}
+    with open(VERSION_FILE, 'w') as out:
+        json.dump(now, out, indent=1, sort_keys=True)
+        out.write('\n')
+    print(f'recorded: draw {now["draw"]}, cloth {now["cloth"]}')
+
+
+if __name__ == '__main__':   # python3 rendercache.py --record: the code moved and draws nothing new
+    if sys.argv[1:] == ['--record']:
+        record()
+    else:
+        sys.exit('python3 rendercache.py --record')
