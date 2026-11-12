@@ -142,16 +142,39 @@ async function quietly(fn) {
  * client's. Null when the key names no Bay building this server can build. A house stands with its
  * furniture as every client builds it, each piece its own bucket. `standHidden(list)` takes out what
  * the home's owner took out, as the account service lists it, and nothing else ever does. A home's
- * placed pieces are not here, so its floor is `looseFloor`: a client may stand on one of them.
+ * placed pieces are not here, so its floor is `looseFloor`: a client may stand on one of them. With
+ * `foes` it carries what a room's foes read (foesPlace), so the foes a page asks for stand in it.
  */
-export function interiorLevel(files, roomKey, root, deps = (files.models ??= modelSource(files.arch))) {
+export function interiorLevel(files, roomKey, root, deps = (files.models ??= modelSource(files.arch)), { foes = false } = {}) {
   const parts = interiorKeyParts(roomKey);
   if (!parts) return Promise.resolve(null);
   openDoor(files, root);
   // One build at a time: the door and its pin are the whole process's.
-  const built = (files.queue ?? Promise.resolve()).then(() => quietly(() => pinned(files, parts, () => buildRoom(roomKey, parts, files, deps))));
+  const built = (files.queue ?? Promise.resolve())
+    .then(() => quietly(() => pinned(files, parts, () => buildRoom(roomKey, parts, files, deps))))
+    .then((level) => (level && foes ? { ...level, ...foesPlace(files, parts) } : level));
   files.queue = built.catch(noop);
   return built;
+}
+
+/** The town a building stands in, by its map id, or null. */
+function townOf(maps, mapId) {
+  // BAY-OWN: a building's room is keyed by its town's MAPS.BSA map id, so its row is the Bay's own data.
+  for (let region = 0; region < maps.regionCount; region++) {
+    const index = maps.getRegion(region)?.mapIdLookup?.get(mapId | 0);
+    if (index !== undefined) return maps.getLocation(region, index);
+  }
+  return null;
+}
+
+/**
+ * What a room's foes read of a building (foes.js RoomFoes): the game's files, no laid-out blocks, and a place that
+ * is the building's town with the room's own number where a dungeon has its location's.
+ */
+function foesPlace(files, parts) {
+  const town = townOf(files.maps, parts.mapId) ?? {};
+  const header = { locationId: parts.mapId >>> 0, unknown2: 0 };
+  return { bytes: files.bytes, arena2: files.arena2 ?? null, dungeon: { blocks: [] }, location: { ...town, building: true, dungeon: { recordElement: { header } } } };
 }
 
 async function buildRoom(roomKey, parts, files, deps) {

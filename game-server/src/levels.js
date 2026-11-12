@@ -173,14 +173,15 @@ export function levelSourceFor({ arena2 = null, places = null, log = console.log
  * at once, a building as a promise. `root` is the repository, whose vendor folder holds the town packs. `reach` is
  * how far the server's rooms go (src/net/gsReach.js).
  */
-export function createLevelSource(arena2, root = new URL('../../', import.meta.url), { reach = 'bay' } = {}) {
-  let files = null;
+export function createLevelSource(arena2, root = new URL('../../', import.meta.url), { reach = 'bay', loaded = null } = {}) {
+  let files = loaded;
   let getModel = null;
   return (roomKey) => {
     const dungeon = DUNGEON_KEY.test(roomKey);
     if (!dungeon && !roomKey.startsWith('interior:')) return null;
     files ??= loadGameFiles(arena2);
-    if (!dungeon) return interiorLevel(files, roomKey, root);
+    // a building's room holds the foes its pages ask for where the reach holds indoors
+    if (!dungeon) return interiorLevel(files, roomKey, root, undefined, { foes: gsReaches(reach, 'indoors') });
     getModel ??= modelReader(files.arch);
     return dungeonLevel(files, roomKey, getModel, { reach });
   };
