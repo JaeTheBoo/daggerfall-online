@@ -1041,7 +1041,7 @@ def silver_cuirass(parts, fit, mat):
 
 # ===================================================================================================================
 # ELVEN: gold worked like leaves. Its helm and its breast's chevrons are armour.py's shared builders, which only
-# elven wears so. Its own: leaves lapped down each upper arm from a small cap; leaves down the forearm, a
+# elven wears so. Its own: three curved leaf lames layered down each shoulder; leaves down the forearm, a
 # cuff drawn to a leaf's point over the back of the hand; a knee plate drawn to a point above and below round a
 # spiral, a shin ridged in a long S; boots whose toes curl up, a leaf swept back from each ankle
 # ===================================================================================================================
@@ -2370,28 +2370,30 @@ def brotherhood_pauldrons(parts, fit, mat):
 
 
 def elven_pauldrons(parts, fit, mat):
-    """A small cap over each shoulder with a spiral on it, and three leaves lapped down the upper arm from its foot,
-    each pointing down and back, the one above over the one below, rimmed in the darker trim."""
+    """Three curved lames layered down each shoulder like leaves, the upper lapping the lower, each wrapped round the
+    shoulder and drawn at its foot to a leaf's point swept back over the arm, a vein raised down its middle to the
+    point and its edge rimmed in the darker trim; a spiral on the topmost. At a shoulder's own size."""
     s = fit.s
     for side in 'LR':
         m = Mesh()
         c, r, mid, x, lo, hi = shoulder_frame(fit, side)
-        R = rot((0, 1, 0), -24 * x)
-        radii = (r + s['gap'] + 0.006) * np.array([0.98, 1.06, 0.88])
-        cap = cap_band(m, c, radii, (0.05, 1.35), (mid - 2.1, mid + 2.1), s['thick'], A.S_PLATE, tilt=R, rows=7,
-                       cols=22)
-        tube(m, cap[0], 0.004, A.S_TRIM, n=5)
-        q = A._on_shell(c, radii, R, [0.7], mid, 0.0)[0]
-        A._spiral(m, q, q - c, 0.03)
-        foot = A._on_shell(c, radii, R, [0.05], mid, 0.0)[0]   # where the cap's foot lies over the arm
-        o = foot - c
-        o[2] = 0.0
-        o /= np.linalg.norm(o)
-        for k in range(3):   # the lowest first, so each above laps it
-            j = 2 - k
-            root = foot + o * (0.008 + 0.006 * k) + np.array([0.0, 0.0, 0.02 - 0.05 * j])
-            tip = root + o * 0.02 + np.array([0.0, 0.03, -0.12])
-            blade(m, root, tip, 0.095 - 0.01 * j, o, 0.005, A.S_PLATE, curve=o * 0.02, rim=0.0035, belly=0.35)
+        base = (r + s['gap'] + 0.006) * np.array([0.98, 1.06, 0.9])
+        for k in (2, 1, 0):   # the lowest first, so each above laps it
+            ck = c + np.array([0.016 * x * k, 0.004 * k, -0.034 * k])
+            R = rot((0, 1, 0), -(20 + 9 * k) * x)
+            radii = base * (1.0 + 0.04 * (2 - k))
+            lat = ((0.62, 1.38), (0.2, 0.86), (-0.2, 0.46))[k]
+            reach = (1.75, 1.95, 2.1)[k]
+            tip = mid + (0.35 + 0.1 * k) * x   # the leaf's point, swept back
+            depth, w = (0.26, 0.32, 0.38)[k], 1.25
+            lv = cap_band(m, ck, radii, lat, (mid - reach, mid + reach), s['thick'], A.S_PLATE, tilt=R, rows=5,
+                          cols=26, edge=lambda b, t=tip, d=depth: d * max(0.0, 1.0 - abs(b - t) / w) ** 1.6)
+            A._rim(m, lv, 0.0035, A.S_TRIM)
+            vein = A._on_shell(ck, radii, R, np.linspace(lat[1] - 0.06, lat[0] - depth + 0.03, 9), tip, 0.003)
+            tube(m, vein, 0.0035, A.S_TRIM, n=5)
+            if k == 0:
+                q = A._on_shell(ck, radii, R, [1.0], mid - 0.15 * x, 0.002)[0]
+                A._spiral(m, q, q - ck, 0.026)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 

@@ -715,8 +715,9 @@ dwarven's yellow; never grey, so the game lays no dye on it. Its trim is darker 
 draws a line between the plates.
 
 Elven's helm is drawn up to a peak under a crest, with two plates swept back along each
-side and broad cheek guards drawn forward to a point. Each shoulder is a small cap with a spiral, three broad leaves lapped down the upper arm
-from its foot, each pointing down and back. Three ridges run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each forearm and knee
+side and broad cheek guards drawn forward to a point. Each shoulder is three curved lames layered like leaves, the upper lapping the lower,
+each wrapped round the shoulder and drawn at its foot to a leaf's point swept back, a vein raised down its middle, a
+spiral on the topmost. Three ridges run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each forearm and knee
 (`spirals`). Its arms are full plate. Its dark red tunic shows on the thighs between the cuirass and the knee, with no
 tassets or cuisses. The tunic and the belt are graded onto the palette's copper (`SET_GRADE`), never salmon.
 
