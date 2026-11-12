@@ -63713,18 +63713,40 @@
      },
      "march": {
       "cell": [
-       80,
+       85,
        114
       ],
       "frames": 4,
       "root": [
-       40,
+       46,
        109
+      ]
+     },
+     "parry": {
+      "cell": [
+       94,
+       108
+      ],
+      "frames": 3,
+      "root": [
+       46,
+       104
+      ]
+     },
+     "parry_bow": {
+      "cell": [
+       94,
+       108
+      ],
+      "frames": 3,
+      "root": [
+       46,
+       104
       ]
      },
      "pistolready": {
       "cell": [
-       71,
+       73,
        112
       ],
       "frames": 1,
@@ -63735,78 +63757,78 @@
      },
      "pistolreload": {
       "cell": [
-       73,
+       72,
        112
       ],
       "frames": 4,
       "root": [
-       38,
-       110
-      ]
-     },
-     "pistolwalk": {
-      "cell": [
-       73,
-       114
-      ],
-      "frames": 4,
-      "root": [
        35,
-       109
+       110
       ]
      },
      "play_recorder": {
       "cell": [
-       68,
-       116
+       69,
+       114
       ],
       "frames": 4,
       "root": [
        33,
+       112
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       72,
        114
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       112
       ]
      },
      "slash": {
       "cell": [
-       82,
+       78,
        116
       ],
       "frames": 6,
       "root": [
-       41,
+       38,
        112
       ]
      },
      "swing2h": {
       "cell": [
-       78,
+       81,
        113
       ],
       "frames": 6,
       "root": [
-       39,
+       38,
        109
       ]
      },
      "twinmarch": {
       "cell": [
-       71,
+       73,
        114
       ],
       "frames": 4,
       "root": [
-       34,
+       38,
        109
       ]
      },
      "twinslash": {
       "cell": [
-       85,
+       79,
        114
       ],
       "frames": 6,
       "root": [
-       43,
+       37,
        110
       ]
      }
@@ -72482,17 +72504,6 @@
       "root": [
        32,
        110
-      ]
-     },
-     "pistolwalk": {
-      "cell": [
-       72,
-       114
-      ],
-      "frames": 4,
-      "root": [
-       35,
-       109
       ]
      },
      "slash": {
@@ -86211,6 +86222,7 @@
      "braceshot",
      "idle_bow",
      "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "formal_cloak_plated_skirted": [
@@ -88823,6 +88835,7 @@
      "braceshot",
      "idle_bow",
      "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "loincloth_long_drape": [
@@ -90768,6 +90781,7 @@
      "braceshot",
      "idle_bow",
      "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "priestess_robes_plated": [
