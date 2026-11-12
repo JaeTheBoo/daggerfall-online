@@ -72283,6 +72283,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -72294,9 +72297,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -76027,50 +76027,50 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
      "warcry",
      "breathe",
-     "attack_staff",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "hurt_staff",
-     "idle_staff",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "spell",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_staff",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
-     "breathe_bow",
-     "warcry_bow"
+     "warcry_bow",
+     "breathe_bow"
     ],
     "lute": [
      "play_lute"
@@ -100804,30 +100804,41 @@
      },
      "breathe": {
       "cell": [
-       70,
+       77,
        112
       ],
       "frames": 4,
       "root": [
-       35,
+       38,
        108
       ]
      },
      "breathe_bow": {
       "cell": [
-       70,
+       75,
        112
       ],
       "frames": 4,
       "root": [
-       35,
+       37,
        108
+      ]
+     },
+     "chop": {
+      "cell": [
+       84,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       42,
+       123
       ]
      },
      "death": {
       "cell": [
        225,
-       152
+       157
       ],
       "frames": 6,
       "root": [
@@ -100838,7 +100849,7 @@
      "fallen": {
       "cell": [
        225,
-       89
+       93
       ],
       "frames": 1,
       "root": [
@@ -100879,36 +100890,36 @@
        109
       ]
      },
+     "horsegallop": {
+      "cell": [
+       75,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
      "horseidle": {
       "cell": [
-       71,
+       76,
        104
       ],
       "frames": 1,
       "root": [
-       36,
+       40,
        155
       ]
      },
      "idle": {
       "cell": [
-       67,
+       64,
        111
       ],
       "frames": 1,
       "root": [
-       34,
-       108
-      ]
-     },
-     "idle_bow": {
-      "cell": [
-       68,
-       111
-      ],
-      "frames": 1,
-      "root": [
-       34,
+       32,
        108
       ]
      },
@@ -100947,12 +100958,12 @@
      },
      "play_flute": {
       "cell": [
-       72,
+       78,
        113
       ],
       "frames": 4,
       "root": [
-       36,
+       42,
        111
       ]
      },
@@ -106043,12 +106054,12 @@
      },
      "horsewalk": {
       "cell": [
-       72,
+       71,
        105
       ],
       "frames": 8,
       "root": [
-       37,
+       36,
        156
       ]
      },
@@ -113441,12 +113452,12 @@
      },
      "horsewalk": {
       "cell": [
-       76,
+       70,
        105
       ],
       "frames": 8,
       "root": [
-       41,
+       35,
        156
       ]
      },
@@ -148468,10 +148479,10 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "parry_bow",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
+     "parry_bow",
      "warcry_bow",
      "breathe_bow"
     ],
@@ -150765,6 +150776,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -150776,9 +150790,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -153378,6 +153389,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -153389,9 +153403,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -155430,6 +155441,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -155441,9 +155455,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
@@ -168158,34 +168169,34 @@
      "parry",
      "warcry",
      "breathe",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
