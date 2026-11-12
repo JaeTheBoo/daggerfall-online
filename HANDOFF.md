@@ -10,6 +10,16 @@ Release PR #1614 (branch `ccr-6ba9dd61-62ihj7`) ships when:
 2. one bulk re-render of every forge strip has run on 16 cloud sessions;
 3. the checks are clean.
 
+## The strips in the tree
+
+- The tree holds the full render from `ccr-aff93cb4-gw1nto`: guns, children, the one-handed moves and every armour set.
+  It was drawn on the forge before this overhaul's colours, hair and carry. Where the overhaul drew a strip again, the
+  overhaul's strip stands.
+- Every key is stale against the merged code, so the bulk render draws every strip again.
+- A key changes with what its process builds: Blender names a second set's object `armour_helm.001`, and the key hashes
+  the name. So `fanout.py plan` over a whole set reports strips drawn one armour set at a time as stale. Plan and draw a
+  set the same way, or hash names without the suffix first.
+
 ## The owner's decisions
 
 1. **Perfect, no exceptions.** Every open item gets fixed, none is left as a known issue.
@@ -21,9 +31,8 @@ Release PR #1614 (branch `ccr-6ba9dd61-62ihj7`) ships when:
    - A second carry for the axe classes plus 6% shoulder reach is approved, and so is a third carry for the guard (399), drawn only for 399's own layers.
 6. **Melee attacks, third person only:** three per melee kind (Daggerfall's plus two new), never the same twice in a row, with every machine agreeing. Ranged weapons and spells are excluded.
 7. **Animations right on both bodies.**
-8. **Guns:** the handheld guns (Thunderlock, Pistolet, pellets) are replaced by crossbows everywhere.
-   - Saves migrate: a gun becomes a crossbow of the same tier, and pellets become bolts.
-   - Ship cannons stay.
+8. **Guns:** kept. The handheld guns (Thunderlock, Pistolet, pellets) stay, drawn by the forge in third and first
+   person, holstered and held. `wip/remove-guns` is not merged. Ship cannons stay.
 9. **Bulk render:** 16 cloud sessions.
 10. **Earlier decisions, already in:**
     - The forge's art is on by default, with a "DFO Online art" switch in the profile card and in Settings, Textures & looks.
@@ -41,7 +50,7 @@ Release PR #1614 (branch `ccr-6ba9dd61-62ihj7`) ships when:
 | `wip/forge-looks` | 3c3fc23653 | r2 in progress (pauldron classes for cloaks, hurt/death robes, 399 arms, pouches, bracelet, cowl, cloak billow). WIP commit. |
 | `wip/forge-fit` | 3916a950b6 | Armour over clothes, beast bodies, body through garments, clipcheck as a gate. Committed, but its report was not written: re-measure. |
 | `wip/forge-anim` | b27d9604ce | New attacks (forgeAttacks.js, attacks.py) and the animation audit (animcheck.py). WIP commit. |
-| `wip/remove-guns` | c09f2e99f3 | Guns removed and migrations about two thirds done (321 files). WIP commit. |
+| `wip/remove-guns` | c09f2e99f3 | Dropped: the owner keeps the guns (decision 8). Do not merge. |
 | `dress-player`, `forge-colour` | merged | Already in the branches above. |
 
 ## What each stream still owes
@@ -86,7 +95,7 @@ Each stream must measure its fixes with `tools/sprite-forge/clipcheck.py` (and w
 
 ## Merge order and known conflicts
 
-1. Merge each stream into `forge-integrate`, in this order: weapons, hair, looks, fit, anim, guns.
+1. Merge each stream into `forge-integrate`, in this order: weapons, hair, looks, fit, anim.
 2. Expect conflicts in:
    - tools/sprite-forge/layers.py, poses.py, drape.py and clothes.py;
    - src/systems/studioArt/forgeLayers.js, forgeDressed.js and forgeWardrobe.js;

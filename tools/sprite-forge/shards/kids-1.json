@@ -1,0 +1,131 @@
+{
+ "runs": [
+  {
+   "body": "boy",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "dwynnen_surcoat_drape",
+    "shirt_long_round",
+    "vest"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "horseidle",
+    "idle",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 1205.0
+  },
+  {
+   "body": "girl",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "day_gown_drape",
+    "formal_eodoric_drape",
+    "peasant_blouse",
+    "shoes",
+    "vest"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "horseidle",
+    "idle",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 2297.5
+  },
+  {
+   "body": "girl",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_khajiit"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "horseidle",
+    "idle",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 112.5
+  },
+  {
+   "body": "boy",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "prop_anvil"
+   ],
+   "anims": [
+    "smith"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "girl",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "lute",
+    "prop_bottle",
+    "prop_bowl",
+    "prop_hammer"
+   ],
+   "anims": [
+    "beg",
+    "drink",
+    "hold",
+    "play_lute",
+    "smith"
+   ],
+   "cost": 24.75
+  }
+ ]
+}

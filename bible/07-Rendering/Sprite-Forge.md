@@ -1402,6 +1402,7 @@ branch's strips, keys and index back.
 A process lists its strips in the index only as it ends, and a strip the index does not list is drawn again. So when
 a run stops part way, it keeps every group that ended. A machine that stops long commands draws a shard in chunks:
 `run --until M` starts no group after M minutes, lets the groups in hand end, and exits 3 while groups are left.
+`--group S` sets a group's size in seconds of one machine's work, smaller when more processes share the cores.
 
 ## Rules
 

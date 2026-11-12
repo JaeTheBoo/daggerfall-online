@@ -54,11 +54,11 @@ HOLDS = {
     # the left hand's blade at the right hip, the hip's mirror
     'hip_r': ('pelvis', (-0.151, -0.084, 1.04), (-0.11, 0.63, -0.77), (0.0, -0.77, -0.63), (-1.0, 0.25, 0.0)),
     # a Pistolet holstered at the front of the hip across from its hand, its muzzle down and back, its butt forward;
-    # the Thunderlock slung across the back, its butt at the left hip, its muzzle up past the right shoulder and its
-    # grip out from the back (guns3p.py's frame: the muzzle +Z, the belly +X)
+    # the Thunderlock slung flat across the back, its butt at the left hip, its muzzle up past the right shoulder, its
+    # belly toward the right hip and its lock out (guns3p.py's frame: the muzzle +Z, the belly +X)
     'holster': ('pelvis', (0.17, -0.10, 1.06), (0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (1.0, 0.2, 0.0)),
     'holster_r': ('pelvis', (-0.17, -0.10, 1.06), (-0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (-1.0, 0.2, 0.0)),
-    'sling': ('chest', (0.0, 0.16, 1.22), (-0.5, 0.0, 0.866), (0.0, 1.0, 0.0), (0.0, 1.0, 0.0)),
+    'sling': ('chest', (0.0, 0.16, 1.00), (-0.5, 0.0, 0.866), (-0.866, 0.0, -0.5), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn
