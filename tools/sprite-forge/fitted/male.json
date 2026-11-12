@@ -4077,14 +4077,32 @@
   ]
  },
  "climb": {
-  "062f152f4ddc": []
+  "062f152f4ddc": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "b7c211ab252a": []
+  "b7c211ab252a": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "crouch_walk": {
-  "5a55a2945f20": []
+  "5a55a2945f20": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -6971,7 +6989,13 @@
   ]
  },
  "hang": {
-  "e9e9b4cd5faa": []
+  "e9e9b4cd5faa": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "hold": {
   "402dd01eb724": [
@@ -10766,7 +10790,13 @@
   ]
  },
  "jump": {
-  "eb958f774ad1": []
+  "eb958f774ad1": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -10839,7 +10869,13 @@
  },
  "lie": {},
  "mantle": {
-  "087e42b7556c": []
+  "087e42b7556c": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -14677,7 +14713,13 @@
  },
  "serve": {},
  "shimmy": {
-  "fe96252c9358": []
+  "fe96252c9358": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17590,7 +17632,13 @@
   ]
  },
  "vault": {
-  "57237f5e90d4": []
+  "57237f5e90d4": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "walk": {
   "29ec813c08fc": [
@@ -17636,7 +17684,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -17781,7 +17828,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -17816,7 +17862,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -18001,10 +18046,8 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -18109,7 +18152,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d773c7222f5d": []
+  "d773c7222f5d": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "walk_bow": {
   "13ae601db6e3": [
@@ -18164,7 +18213,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -18295,7 +18343,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -18330,7 +18377,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -18409,10 +18455,8 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -18496,7 +18540,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ff0ce5f749a3": []
+  "ff0ce5f749a3": [
+   "casual_cloak_hooded_plated_skirted",
+   "hair_shoulder_plated",
+   "loincloth_long_plated",
+   "shirt_short_long_hem",
+   "shoes"
+  ]
  },
  "walk_staff": {
   "63302d6fd213": [
