@@ -121,7 +121,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -278,7 +277,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -302,9 +300,17 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "flail_steel",
+   "sheath_dagger_daedric_l",
+   "under_iron"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "under_iron"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -585,7 +591,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -677,7 +682,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -688,10 +692,22 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "mace_elven",
+   "shield_round_silver",
+   "shield_tower_daedric",
+   "under_iron"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -759,7 +775,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -940,7 +955,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -951,11 +965,30 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "crossbow_dwarven",
+   "under_iron"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1038,7 +1071,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1083,7 +1115,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -1145,7 +1176,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -1164,12 +1194,30 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "crossbow_dwarven",
+   "under_iron"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1254,7 +1302,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1300,7 +1347,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -1362,7 +1408,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -1381,10 +1426,30 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "crossbow_dwarven",
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "sheath_staff_ebony",
+   "shield_round_silver",
+   "shield_tower_daedric",
+   "under_iron"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "crossbow_dwarven",
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "sheath_staff_ebony",
+   "shield_round_silver",
+   "shield_tower_daedric",
+   "under_iron"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1466,7 +1531,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1512,7 +1576,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -1574,7 +1637,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -1596,13 +1658,39 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "mace_elven",
+   "shield_round_silver",
+   "shield_tower_daedric",
+   "under_iron"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "under_iron"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "under_iron"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "under_iron"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "under_iron"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "under_iron"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1713,9 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "under_iron"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1738,9 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "under_iron"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1784,7 +1878,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -1860,7 +1953,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -1940,7 +2032,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -1961,10 +2052,25 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "sheath_staff_ebony",
+   "under_iron"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "crossbow_dwarven",
+   "under_iron"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "under_iron"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2206,7 +2312,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -2297,7 +2402,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -2388,7 +2492,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -2440,7 +2543,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2464,10 +2566,25 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "sheath_staff_ebony",
+   "under_iron"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "crossbow_dwarven",
+   "under_iron"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "under_iron"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2579,9 +2696,25 @@
  },
  "juggle": {},
  "kneel": {},
- "lean_cane": {},
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "shirt_long_round"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mace_elven",
+   "mage_belt",
+   "shield_round_silver",
+   "shield_tower_daedric",
+   "shirt_long_round",
+   "under_iron"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2664,7 +2797,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -2710,7 +2842,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -2733,7 +2864,6 @@
    "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -2772,7 +2902,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -2791,14 +2920,83 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "flail_steel",
+   "mace_elven",
+   "mage_belt",
+   "sheath_dagger_daedric_l",
+   "shirt_long_round",
+   "under_iron"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "crossbow_dwarven",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round",
+   "under_iron"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "sheath_dagger_daedric_l",
+   "shirt_long_round",
+   "under_iron"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "sheath_dagger_daedric_l",
+   "shirt_long_round",
+   "under_iron"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "sheath_dagger_daedric_l",
+   "shirt_long_round",
+   "under_iron"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "sheath_dagger_daedric_l",
+   "shirt_long_round",
+   "under_iron"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "mage_belt",
+   "shirt_long_round",
+   "under_iron"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +3019,14 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc",
+   "under_iron"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3049,14 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc",
+   "under_iron"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3079,14 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc",
+   "under_iron"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2886,12 +3108,32 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "shirt_short_round"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "casual_cloak_plated",
+   "mace_elven",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shield_round_silver",
+   "shield_tower_daedric",
+   "shirt_short_round",
+   "straps_disc",
+   "under_iron"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "shirt_short_round"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -2967,7 +3209,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2996,7 +3237,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -3021,13 +3261,11 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "spark",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -3063,15 +3301,76 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "casual_cloak_plated",
+   "flail_steel",
+   "mace_elven",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "sheath_dagger_daedric_l",
+   "sheath_staff_ebony",
+   "shirt_short_round",
+   "spark",
+   "straps_disc",
+   "under_iron"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "shirt_short_round"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "casual_cloak_plated",
+   "flail_steel",
+   "mace_elven",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "sheath_dagger_daedric_l",
+   "shirt_short_round",
+   "straps_disc",
+   "under_iron"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "sheath_staff_ebony",
+   "under_iron"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3203,7 +3502,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -3294,7 +3592,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -3385,7 +3682,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -3437,7 +3733,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3463,7 +3758,12 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "crossbow_dwarven",
+   "under_iron"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3572,9 +3872,18 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "under_iron"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "flail_steel",
+   "mace_elven",
+   "sheath_dagger_daedric_l",
+   "under_iron"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3656,7 +3965,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -3702,7 +4010,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -3764,7 +4071,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -3785,5 +4091,10 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "crossbow_dwarven",
+   "under_iron"
+  ]
+ }
 }
