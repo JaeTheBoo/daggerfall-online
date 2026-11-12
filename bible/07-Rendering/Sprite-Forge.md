@@ -650,7 +650,9 @@ it from the set's `STYLE`, and only that set wears the builder that way. Makes s
 
 A make is told by its outline and its broad masses. A pixel is 1.6 cm, so a splint, a band, a flute, a fur roll or a
 blade is two pixels or more across. A set's own dressing over its gauntlets' hands is in `HANDS`: studs, a bar, a
-leaf, a gear, spikes, claws or gadlings. On the woman the hip lame follows her body and is cut up behind over her seat.
+leaf, a gear, spikes, claws or gadlings. Every pauldron is fitted to the shoulder (`Fit.shoulder`): across, the torso's
+flank out to the arm's top; front to back, the arm's own depth a little over, never the chest's, so none swells seen
+from the side. On the woman the hip lame follows her body and is cut up behind over her seat.
 No set hangs a loin cloth from its belt (the owner's).
 
 `armourview.py` draws sets at rest from the views asked, large and at the sprite's own size side by side, for judging

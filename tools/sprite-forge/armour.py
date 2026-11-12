@@ -604,12 +604,16 @@ class Fit:
         return self._seen[key]
 
     def shoulder(self, side):
-        """The shoulder's bounds at rest: the arm's top and the torso's flank over it, (low corner, high corner)."""
+        """The shoulder's bounds at rest, (low corner, high corner): across, the torso's flank out to the arm's top;
+        front to back, the arm's own depth a little over. The chest's flank runs deeper than the shoulder, so a
+        pauldron measured on it stood twice the shoulder's depth, swollen seen from the side."""
         x = 1.0 if side == 'L' else -1.0
         p = self.body.rest
-        sel = (((self.piece == f'arm_{side}') & (p[:, 2] > 1.30)) |
-               ((self.piece == 'torso') & (p[:, 0] * x > 0.15) & (p[:, 2] > 1.34)))
-        return p[sel].min(axis=0), p[sel].max(axis=0)
+        arm = (self.piece == f'arm_{side}') & (p[:, 2] > 1.30)
+        sel = arm | ((self.piece == 'torso') & (p[:, 0] * x > 0.15) & (p[:, 2] > 1.34))
+        lo, hi = p[sel].min(axis=0), p[sel].max(axis=0)
+        lo[1], hi[1] = p[arm][:, 1].min() - 0.015, p[arm][:, 1].max() + 0.015
+        return lo, hi
 
     def shape(self, th, r, keel_h=None, facing=-math.pi / 2):
         sec = self.s.get('section', ('round',))
