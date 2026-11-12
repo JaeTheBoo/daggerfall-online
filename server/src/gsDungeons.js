@@ -9,6 +9,8 @@ import { gsAddressOf } from '../../src/net/gsAddress.js';
 import { foesFrameFull, isWorldRoom } from '../../src/net/wire.js';
 import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S, GS_PASS_ASK_MS } from '../../src/net/gsPass.js';
 import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
+import { instanceOf } from '../../src/net/instanceRoom.js';
+import { gsReaches } from '../../src/net/gsReach.js';
 
 /** A public dungeon's room, at any size or block, never an instance: the map id is its first group, the size's tag
  *  its second. */
@@ -36,20 +38,34 @@ const BAY_PIXEL_IDS = 500000;
  */
 export function gsDungeonRoom(key) {
   const match = DUNGEON_ROOM.exec(String(key ?? ''));
-  if (!match) return false;
-  const id = Number(match[1]);
+  if (!match || !bayDungeonId(Number(match[1]))) return false;
+  return onlineSizeOfId(Number(match[1])) === SIZE_OF_TAG[match[2] ?? ''];
+}
+/** Whether `id` can be a MAPS.BSA dungeon's: none of the port's own, and its lane and pixel the Bay's. */
+function bayDungeonId(id) {
   if (id > 0xffffffff || PORT_DUNGEON_IDS.includes(id)) return false;
   const lane = Math.floor(id / 0x100000);
   // BAY-OWN: the server lays out MAPS.BSA's dungeons alone, and their ids' low 20 bits are a Bay pixel's id.
-  if (id % 0x100000 >= BAY_PIXEL_IDS || lane > MAPS_LANE_MAX || PORT_LANES.includes(lane)) return false;
-  return onlineSizeOfId(id) === SIZE_OF_TAG[match[2] ?? ''];
+  return !(id % 0x100000 >= BAY_PIXEL_IDS || lane > MAPS_LANE_MAX || PORT_LANES.includes(lane));
+}
+/** A whole dungeon's public room, which an instance stands beside: its map id is the group. */
+const WHOLE_ROOM = /^dungeon:m([1-9]\d{0,9})$/;
+/**
+ * Whether a room is an instance of a dungeon the server lays out (levels.js dungeonLevel): its place's public room,
+ * the dungeon whole, which the server builds for any MAPS.BSA dungeon whatever size the world draws for it.
+ */
+export function gsInstanceRoom(key) {
+  const match = WHOLE_ROOM.exec(instanceOf(String(key ?? ''))?.base ?? '');
+  return !!match && bayDungeonId(Number(match[1]));
 }
 
 /** The game server's address when it runs dungeon foes, or null when the room's host runs them. */
 export const gsFoesAddress = (env) => gsAddressOf(env?.GAME_SERVER_FOES);
 
-/** Whether the game server runs the layout foes of room `key`. */
-export const gsRunsLayout = (env, key) => gsDungeonRoom(key) && gsFoesAddress(env) !== null;
+/** Whether the game server runs the layout foes of room `key`: a public dungeon it lays out, and an instance of one
+ *  where the relay's `GS_REACH` holds `dungeons` (src/net/gsReach.js), as the game server's own does. */
+export const gsRunsLayout = (env, key) =>
+  gsFoesAddress(env) !== null && (gsDungeonRoom(key) || (gsReaches(env?.GS_REACH, 'dungeons') && gsInstanceRoom(key)));
 
 /** Whether a blow that names no owner is on a layout foe: anything but a shared encounter's (`xs`). */
 export const layoutBlow = (data) => data?.xs !== 1 && data?.own !== 1;

@@ -18,7 +18,7 @@ import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, events = false, emptyKeepMs, reportMs, passKey = null } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 const clock = () => performance.now();
 // The relay's pass is read here as well as on the main thread: a seat's `id` frame comes to the seat's own thread.
 // Frames posted meanwhile wait in the port until its listener stands.
@@ -81,7 +81,7 @@ const log = (line) => {
   else dropped++;
 };
 
-const builds = deferBuilds(levelSourceFor({ arena2, places, log }));
+const builds = deferBuilds(levelSourceFor({ arena2, places, log, reach }));
 const onKeep = (key, kept) => {
   keeps.push([key, kept]);
   soon();

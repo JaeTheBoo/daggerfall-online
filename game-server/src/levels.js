@@ -17,6 +17,8 @@ import { ActionSystem, classifyPlacementAction } from '../../src/world/actionSys
 import { worldAabb } from '../../src/player/activate.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
+import { instanceOf } from '../../src/net/instanceRoom.js';
+import { gsReaches } from '../../src/net/gsReach.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
 import { interiorLevel } from './interiors.js';
@@ -93,14 +95,17 @@ export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searc
  * (added as the client's dungeon build adds them, so their keys are the client's), its laid-out
  * blocks, the water surface at a point, its location as the client builds it, its locked chests and crates (`boxes`) and the game's files
  * (`bytes` and their folder `arena2`, for its foes, foes.js). Null when the key names no dungeon this server can build as the client does.
+ * An instance's room is its place's public room, the dungeon whole (net/instanceRoom.js): built where `reach` holds `dungeons`.
  */
-export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch)) {
+export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch), { reach = 'bay' } = {}) {
   const match = DUNGEON_KEY.exec(roomKey);
   if (!match) return null;
+  const instance = instanceOf(roomKey);
+  if (instance && !gsReaches(reach, 'dungeons')) return null;
   const location = bayLocationOf(files.maps, Number(match[1]));
   if (!location?.hasDungeon) return null;
-  const built = dungeonLocationFor(location, { online: true });
-  if (roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(built) }) !== roomKey) return null;
+  const built = dungeonLocationFor(location, { online: true, whole: !!instance });
+  if (roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(built) }) !== (instance?.base ?? roomKey)) return null;
   const dungeon = layoutDungeon(built, files.blocks, getModel);
   const collider = new Collider(() => -Infinity);
   const actions = new ActionSystem(collider);
@@ -150,8 +155,8 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
  * and the room is one it can build, and otherwise read from the place files in `places`. A build
  * that throws is logged and falls back to the place file, so one bad room never stops a thread.
  */
-export function levelSourceFor({ arena2 = null, places = null, log = console.log } = {}) {
-  const levelOf = arena2 ? createLevelSource(arena2) : () => null;
+export function levelSourceFor({ arena2 = null, places = null, log = console.log, reach = 'bay' } = {}) {
+  const levelOf = arena2 ? createLevelSource(arena2, undefined, { reach }) : () => null;
   const dir = places || PLACES_DIR;
   return (key) =>
     Promise.resolve()
@@ -165,9 +170,10 @@ export function levelSourceFor({ arena2 = null, places = null, log = console.log
 
 /**
  * Builds levels for the rooms a server is asked for, the game's files read on the first: a dungeon
- * at once, a building as a promise. `root` is the repository, whose vendor folder holds the town packs.
+ * at once, a building as a promise. `root` is the repository, whose vendor folder holds the town packs. `reach` is
+ * how far the server's rooms go (src/net/gsReach.js).
  */
-export function createLevelSource(arena2, root = new URL('../../', import.meta.url)) {
+export function createLevelSource(arena2, root = new URL('../../', import.meta.url), { reach = 'bay' } = {}) {
   let files = null;
   let getModel = null;
   return (roomKey) => {
@@ -176,6 +182,6 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
     files ??= loadGameFiles(arena2);
     if (!dungeon) return interiorLevel(files, roomKey, root);
     getModel ??= modelReader(files.arch);
-    return dungeonLevel(files, roomKey, getModel);
+    return dungeonLevel(files, roomKey, getModel, { reach });
   };
 }
