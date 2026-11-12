@@ -52,7 +52,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -200,7 +199,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -287,7 +285,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -300,11 +297,22 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "c7d3834230ce": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
    "wrap_plated"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -410,7 +418,6 @@
    "staff_silver",
    "staff_steel",
    "tall_boots",
-   "vest",
    "waist_sash"
   ]
  },
@@ -451,7 +458,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -573,7 +579,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -683,15 +688,30 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "fbd776ce262a": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
    "wrap_plated"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "vest"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -750,7 +770,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -868,7 +887,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -946,16 +964,41 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "5ed550f99b77": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
    "wrap_plated"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1151,7 +1194,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -1164,14 +1206,46 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "vest"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "vest"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "vest"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1368,7 +1442,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -1381,10 +1454,26 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "vest"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1580,7 +1669,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -1595,14 +1683,61 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "vest"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "vest"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "casual_dress",
+   "vest"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1760,10 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "casual_dress",
+   "vest"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1786,10 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "casual_dress",
+   "vest"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1716,7 +1859,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -1848,7 +1990,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -1946,7 +2087,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -1959,12 +2099,30 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "4236235a86b7": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2070,7 +2228,6 @@
    "staff_silver",
    "staff_steel",
    "tall_boots",
-   "vest",
    "waist_sash"
   ]
  },
@@ -2127,7 +2284,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -2285,7 +2441,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -2449,7 +2604,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -2462,12 +2616,30 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "e81f46247c88": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2573,15 +2745,33 @@
    "staff_silver",
    "staff_steel",
    "tall_boots",
-   "vest",
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "vest"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "vest"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "vest"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2778,7 +2968,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -2791,14 +2980,61 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +3057,12 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3085,12 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3113,12 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2886,12 +3140,27 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "vest"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "vest"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3051,7 +3320,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -3063,11 +3331,35 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "vest"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "casual_dress",
+   "loincloth_long_plated",
+   "vest",
+   "wrap_plated"
+  ]
+ },
  "twinguard": {},
  "twinmarch": {},
  "twinslash": {},
