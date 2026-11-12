@@ -28,7 +28,7 @@ import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climb
 import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
 import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
 import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
-import { rideFrameFiles, rideCoatFiles, rideHandsFiles, cartFrameFiles, BENCH_KINDS, benchFrameFiles, benchCoatFiles, benchLineFiles, TOUCH_SHOTS, touchFrameFile, touchCoatFile, touchFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
+import { rideFrameFiles, rideCoatFiles, rideLookFiles, rideHandsFiles, cartFrameFiles, BENCH_KINDS, benchFrameFiles, benchCoatFiles, benchLineFiles, TOUCH_SHOTS, touchFrameFile, touchCoatFile, touchFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
 import { INSTRUMENT_KINDS } from '../../src/systems/instruments/instrumentIds.js';   // the instruments' frames ride the tools' rows
 import { INSTRUMENT_ICON_FILES } from '../../src/systems/instruments/instrumentItems.js';   // and their pictures in the pack
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
@@ -105,6 +105,7 @@ const PUBLIC_ALLOWLIST = new Map([
   ...runForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/RUN.json) from the fists\' own arm, posed from numbers in every armour set; no ARENA2 pixel in it']),
   // The ride's forged frames (src/systems/horse/rideForge.js): the Courser, the Morrowind lane's horse, from its rider's eye
   ...[...rideFrameFiles(), ...rideCoatFiles()].map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py) from the Courser (src/assets/horse), seen from its rider\'s eye; no ARENA2 pixel in it']),
+  ...rideLookFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py --looks): a shop mount look\'s own pieces (tools/sprite-forge/barding.py), built from numbers over the Courser, the horse held out; no ARENA2 pixel in it']),
   ...rideHandsFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py) from the fists\' own arm in every armour set, holding a rein to the Courser\'s bit; no ARENA2 pixel in it']),
   ...cartFrameFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py --cart) from the Courser in its driving harness (tack.py), seen from its rider\'s eye; no ARENA2 pixel in it']),
   // The bench wagons' pair from the driver's bench (src/systems/horse/benchView.js): Daggerfall has no bench wagon
@@ -790,6 +791,8 @@ const PUBLIC_ALLOWLIST = new Map([
   ['src/assets/horse/hair.png', "SUPPLIED - the owner's mane and tail picture for the Courser's nine alpha cards (COATS3D, 2026-10-11), 512x512 RGBA, as sent - no ARENA2 pixel in it"],
   ['src/assets/horse/tack.json', 'OURS - the Courser\'s saddle, blanket, girth, saddlebags, stirrups, bridle and reins, built from numbers over its body by tools/sprite-forge/tack.py --bake and skinned to its bones; no ARENA2 data'],
   ['src/assets/horse/tack.png', 'OURS - the tack\'s five flat swatches (tools/sprite-forge/tack.py SWATCHES); no ARENA2 pixel in it'],
+  ['src/assets/horse/barding.json', 'OURS - the shop mount looks\' own pieces, built from numbers over the Courser\'s body by tools/sprite-forge/barding.py --bake and skinned to its hide; no ARENA2 data'],
+  ['src/assets/horse/barding.png', 'OURS - the mount looks\' flat swatches and their glow (tools/sprite-forge/barding.py SWATCHES); no ARENA2 pixel in it'],
   // DWARVEN-DRAGON (2026-10-28): the staff's clockwork dragon's ninety sprites, archive 1800 - our own three.js renders of
   // our own model, posed by the werewolf's joint directions (no Morrowind or ARENA2 pixel; src/characters/dwarvenDragon.js).
   // PIN MOVED (DRAGON7): the files that ship alone - the Aetherbright's archive 1801 is these under its palette, no file of its own

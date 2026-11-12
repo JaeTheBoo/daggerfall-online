@@ -1337,7 +1337,10 @@ leather and metal as drawn. A strip without its texel strip is dyed on the pictu
 **The mount looks' layers.** Each shop mount look has a layer of its own, `horse_<look>` (`riding.py` `LOOK_LAYERS`):
 its pieces (`barding.py`) rendered with the horse held out, so only what stands in front of it draws. Its depth names
 the horse's part, so depth decides against the rider. A look stacks it over the horse (`forgeLayers.js`
-`mountLayerOf`), and dyes the horse's hide in the look's own material.
+`mountLayerOf`), and dyes the horse's hide in the look's own material. A look's colour strip is written on a palette
+of 256 of its own colours (`layers.py` `write_palette`), as the game snaps every composed frame to its palette anyway;
+its depth is kept in 6.4 mm steps (`LOOK_DEPTH_STEP`), finer than any piece stands off the hide. The texel strip is
+written with PNG's row filters (`write_small`).
 
 The horse wears its tack (`tools/sprite-forge/tack.py`), built from numbers over its own body: a saddle with a pommel
 and a cantle on a red cloth blanket, a girth, a pair of saddlebags behind the seat, stirrup leathers and irons, and a

@@ -981,9 +981,9 @@ def render(layer, anim, frame, view, per, tmp, names):
 
 # the horse's texel frames (horse.py `texel_kinds`) by animation, frame and view, as `render` cuts them
 TEXELS = {}
-# a mount look's depth is kept in steps of this many of the depth's units (3.2 mm): its pieces stand a centimetre and
-# more off the hide, so the rider in front of or behind them is never mistaken, and the strip is a third smaller
-LOOK_DEPTH_STEP = 32
+# a mount look's depth is kept in steps of this many of the depth's units (6.4 mm): its pieces stand a centimetre and
+# more off the hide, so the rider in front of or behind them is never mistaken, and the strip is near half the size
+LOOK_DEPTH_STEP = 64
 
 
 def coarse_depth(zimg):
@@ -992,6 +992,14 @@ def coarse_depth(zimg):
     d = (zimg[..., 0].astype(np.int64) * 256 + zimg[..., 1]) // LOOK_DEPTH_STEP * LOOK_DEPTH_STEP
     out[..., 0], out[..., 1] = d >> 8, d & 255
     return out
+
+
+def write_palette(path, rgba):
+    """A look's colour strip on a palette of 256 of its own colours, its alpha exact: the game snaps every composed
+    frame to its palette anyway, and the strip is a quarter of the size."""
+    from PIL import Image
+    Image.fromarray(np.ascontiguousarray(rgba, dtype=np.uint8)).quantize(256, method=Image.FASTOCTREE).save(
+        path, 'PNG', optimize=True)
 
 
 def write_small(path, arr):
@@ -1298,10 +1306,11 @@ def main():
                 del mine_cells[name][anim]
                 if not mine_cells[name]:
                     del mine_cells[name]
-            stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
-            if name in riding.LOOK_LAYERS:   # a look's depth in steps of LOOK_DEPTH_STEP, written small
+            if name in riding.LOOK_LAYERS:   # a look's colours on a palette of its own, its depth in coarse steps
+                write_palette(os.path.join(out, f'{name}_{anim}.png'), rgba)
                 write_small(os.path.join(out, f'{name}_{anim}_z.png'), coarse_depth(zimg))
             else:
+                stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
                 stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
             if name == 'horse':   # its texel strip, laid as its colour is (forgeLayers.js `HORSE_TEXELS`)
                 tex_rows = [[None if got is None or (anim, f, v) not in TEXELS else (TEXELS[(anim, f, v)], *got[1:]) for f, got in enumerate(row)]

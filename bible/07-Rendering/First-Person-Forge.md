@@ -818,12 +818,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The ride's look.** Each frame is dyed by its coat map on the 3D horse's texels (`rideForge.js` `dyeRideFrame`,
   `systems/horse/horseTexelDye.js`): a coat's colour and markings, or a shop mount look's own material and glow. The
   mane takes the coat's mane colour or the look's (`dyeRideMane`). `fpride.py --looks` forges each mount look's own
-  pieces over the ride, the horse held out (`RIDE_<shot>_<look>.png`, `rideLookFile`). From the saddle the
-  Daedric Warhorse shows its crest's blades, its plated neck and its horns; the Spectral Steed its glowing spine and
-  wisps streaming back; the Dawnfire Charger its flame mane and the plume between its ears; the Brass Automaton its
-  collars, its comb of fins and its faceplate. The crest's flames and wisps behind the poll would stream at the eye
-  and hide the horse, so the ride leaves them out (`barding.py` `near_rider`). The loader lays them over the dyed frames; the cart, the bench and the
-  touch wear the look's material alone.
+  pieces over the ride, the horse held out (`RIDE_<shot>_<look>.png`, `rideLookFile`): the Warhorse's plated neck and
+  horns, the Spectral Steed's glowing spine and wisps, the Dawnfire Charger's flame mane and plume, the Brass
+  Automaton's collars, fins and faceplate. Flames and wisps off the crest behind the poll would stream at the eye, so
+  the ride leaves them out (`barding.py` `near_rider`). The cart, the bench and the touch wear the look's material
+  alone.
 - **The ride's motion.** `src/systems/horse/rideMotion.js` picks the shot each frame. A stride's frame is the riding
   animator's. A turn is read off the look's yaw, faster than 0.7 radians a second, and held a quarter of a second past
   it. Standing still and not turning, an ear flicks every 3 to 9 seconds, 0.11 seconds a frame. The mount, its neck
