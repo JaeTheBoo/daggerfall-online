@@ -1182,6 +1182,7 @@ in vec2 vUV;
 uniform sampler2D uTex;
 uniform float uUseTex;
 uniform float uAlphaCut;
+uniform vec2 uEmit;   // a range's glow: x by its picture's alpha (255 none), y flat
 uniform vec3 uLightDir;
 uniform vec3 uAmbient;
 uniform float uSunScale;
@@ -1228,6 +1229,7 @@ void main() {
   float mdiff = max(dot(n, uMoonDir), 0.0);
   vec3 lit = albedo * (uAmbient + uSunColor * (uSunScale * diff) + uMoonColor * (uMoonScale * mdiff)
     + elPointLit(vWorldPos, n) + elIndirectLit(vWorldPos, n));   // EL3
+  lit += elDecode(texel.rgb) * (uEmit.x * (1.0 - texel.a) + uEmit.y);   // a range's own glow
   outColor = vec4(elFinish(lit, vWorldPos), 1.0);
 }`;
 

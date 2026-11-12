@@ -51,22 +51,25 @@ steps and draws it. Each look has its own sound.
 arrivals and leavings, a spared revenant's rise, the Portal Stone's gate and an Elite Breach call. A peer's portals
 wear the peer's skin, from its token.
 
-**Mount looks.** Laid over the horse the player rides - the riding view, Eye of the Beholder's riders, the 3D horse and
-the standing horse - as a fifth part of the horse's look, dyed like a coat (`src/systems/horse/horseCoats.js`). Each
-look is painted by the horse's own shading (`src/systems/horse/mountPaint.js`). Eye of the Beholder's riders are masked
-so only the horse is dyed. The coat stays the player's choice and returns when the look is removed. A look rides no
-wire of its own: each screen lays a rider's look from its token (`src/systems/horse/mountLook.js`); its ambient bursts
-use the kill effects' engine (`src/systems/horse/mountFx.js`).
+**Mount looks.** Worn by the horse the player rides as a fifth part of its look (`src/systems/horse/horseCoats.js`): the
+Spectral Steed, the Dawnfire Charger, the Daedric Warhorse and the Brass Automaton. On the Courser - the 3D horse, the
+forged ride and the forge's horse under a rider - each is a material of its own with its own pieces and glow
+(`06-Systems/Horse-Coats.md`, "The shop's mount looks"). Daggerfall's own pictures (the riding picture, the class
+riders, the standing horse) are painted by the horse's own shading (`src/systems/horse/mountPaint.js`), the riders
+masked so only the horse is painted. The coat stays the player's choice and returns when the look is removed. A look
+rides no wire of its own: each screen lays a rider's look from its token (`src/systems/horse/mountLook.js`); its ambient
+bursts use the kill effects' engine (`src/systems/horse/mountFx.js`).
 
 **Name visuals.** Three titles on animated plates (`src/ui/titleFlame.js`), and the bundle glyphs.
 
 **The window** (`src/ui/enhanced/enhancedShop.js`). The proceeds' disclaimer, then the carousel: a featured ware large
 and live, turning every `CAROUSEL_TURN_MS` (8 s), never while pointed at, focused, paused, out of sight or under reduced
 motion. Then each section's panels with live stages: the player's own figure wearing the ware
-(`src/render/effectStage.js`, `src/ui/mountPreview.js`), or a bundle's pieces as emblems (`src/ui/wareArt.js`). A panel
-shows tier, featured window and the price this account pays, with the list price struck where it is less. Every surface
-carries its Enhanced Plus kit role, so themes and the Grimoire dress it. The account is read again at every open
-(`shopReread`), and only the card's wares are listed (`shopListed`); with no card the Folios stand alone.
+(`src/render/effectStage.js`; a mount look on the forge's horse from the side, `src/ui/mountPreview.js`), or a bundle's
+pieces as emblems (`src/ui/wareArt.js`). A panel shows tier, featured window and the price this account pays, with the
+list price struck where it is less. Every surface carries its Enhanced Plus kit role, so themes and the Grimoire dress
+it. The account is read again at every open (`shopReread`), and only the card's wares are listed (`shopListed`); with no
+card the Folios stand alone.
 
 **The profile** has Kill effect, Portals and Mount slots. A ware not held can be tried on; one held is worn.
 
@@ -96,6 +99,7 @@ carries its Enhanced Plus kit role, so themes and the Grimoire dress it. The acc
 - `src/ui/enhanced/enhancedShop.js` - the window and carousel
 - `src/render/killFx.js`, `src/scenes/portalFx.js`, `src/scenes/portalSkins.js` - effects and skins
 - `src/systems/horse/mountPaint.js`, `src/systems/horse/mountLook.js`, `src/systems/horse/mountFx.js` - mount looks
+- `src/systems/horse/horseTexelDye.js`, `src/systems/horse/horsePortrait.js` - the looks on the Courser, the preview
 - `src/net/effectLaw.js`, `src/net/peer/peerEffects.js`, `src/net/peer/peerFx.js` - the effects on the wire
 - `test/server/shop_service.test.js` - every ware under the cap; checkout and holding
 - `test/server/storefront_service.test.js` - featured windows, open all, the demand

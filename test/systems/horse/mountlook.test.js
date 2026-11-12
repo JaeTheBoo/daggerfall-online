@@ -170,7 +170,7 @@ test('AUDIT-STOREFRONT the points: a look moves the horse\'s near-black too - th
   }
 });
 
-test('AUDIT-STOREFRONT the 3D horse\'s mane and tail: a mount look shades the hair picture as the sprites\' points, HAIR_ROWS a frame and made once a look; a coat wears the art\'s, the Warhorse\'s burns (mutants: the 3D hair the art\'s on every look; a look\'s hair never asked; the Warhorse\'s hair the art\'s)', async () => {
+test('AUDIT-STOREFRONT the 3D horse\'s mane and tail: a mount look shades the hair picture as the sprites\' points, HAIR_ROWS a frame and made once a look; a black-maned coat wears the art\'s, a flaxen one its own, the Warhorse\'s black with an ember (mutants: the 3D hair the art\'s on every look; a look\'s hair never asked; the Warhorse\'s hair the art\'s)', async () => {
   const made = [];
   const renderer = {
     createSkinnedCharacterMesh: (stream, o) => ({ vao: {}, vbo: {}, count: stream.length / o.floats, floats: o.floats, skin: { tex: {} } }),
@@ -203,9 +203,9 @@ test('AUDIT-STOREFRONT the 3D horse\'s mane and tail: a mount look shades the ha
     if (!art.rgba[o + 3]) continue;
     n++;
     const [hh, ss] = hsv(shaded[o], shaded[o + 1], shaded[o + 2]);
-    if (hh > 195 && hh < 215 && ss > 0.4) blue++;
+    if (hh > 190 && hh < 235 && ss > 0.15) blue++;
   }
-  assert.ok(blue > n * 0.95, `the ghost's hair a deep blue (${blue} of ${n})`);
+  assert.ok(blue > n * 0.9, `the ghost's hair its own cold blue (${blue} of ${n})`);
   const count = made.length;
   wear(withMountLook(horseLookCode({ coat: 4, pattern: 1, legs: 2, seed: 9 }), 'spectral'));
   for (let f = 0; f < 16; f++) rig.tick();
@@ -216,8 +216,12 @@ test('AUDIT-STOREFRONT the 3D horse\'s mane and tail: a mount look shades the ha
   for (let f = 0; f < art.height / HAIR_ROWS + 1; f++) rig.tick();
   const burnt = made[wear(fire).id - 1].rgba;
   let lit = 0, all = 0;
-  for (let o = 0; o < burnt.length; o += 4) { if (!art.rgba[o + 3]) continue; all++; const [hh, ss] = hsv(burnt[o], burnt[o + 1], burnt[o + 2]); if (hh < 40 && ss > 0.6) lit++; }
-  assert.ok(lit > all * 0.95, `the Warhorse's mane burns (${lit} of ${all})`);
+  for (let o = 0; o < burnt.length; o += 4) { if (!art.rgba[o + 3]) continue; all++; const [hh, ss] = hsv(burnt[o], burnt[o + 1], burnt[o + 2]); if ((hh < 40 || hh > 340) && ss > 0.3) lit++; }
+  assert.ok(lit > all * 0.9, `the Warhorse's mane black, an ember in it (${lit} of ${all})`);
+  const flaxen = horseLookCode({ coat: 6, pattern: 0, legs: 0, seed: 3 });
+  wear(flaxen);
+  for (let f = 0; f < art.height / HAIR_ROWS + 1; f++) rig.tick();
+  assert.notEqual(wear(flaxen).id, 2, 'a palomino wears its own flaxen mane, not the art\'s black');
 });
 
 test('STOREFRONT whose look: mine off my token\'s kit, a peer\'s off its own, on every horse the port draws - the riding view, the body\'s horse, the 3D horse, Eye of the Beholder\'s riders and the pool\'s standing horse; the wagon\'s team never (mutants: a peer\'s horse in my look; a host left out)', () => {

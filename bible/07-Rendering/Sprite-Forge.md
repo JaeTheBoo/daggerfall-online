@@ -511,8 +511,8 @@ quarter of a second, the hurt (a block behind a shield). My own sprite flinches 
 skin too: a blow is the health falling (`eotbDressState.js`). A gun's reload plays over its ready and its walk while it runs: mine at
 the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`).
 
-In the saddle a person has a look of its own (`mounted`): the three mounted moves, the weapon worn, the horse dyed in
-its coat (`composeFrame`, `horseCoats.js` `recolorHorse`, the rider spared). Both hands hold the reins, so the weapons
+In the saddle a person has a look of its own (`mounted`): the three mounted moves, the weapon worn, the horse in its
+look, dyed on the 3D horse's texels (`composeFrame`, "The horse and the rider" below). Both hands hold the reins, so the weapons
 are worn with the right hand's at the right hip, mine and the others' alike. It is drawn at a body's own size, not the
 mounted sets' (`spriteSize`). A cart off its bench plays the mounted tables, so it wears this look too; a dragon's
 rider is the dragon's own art, and a saddle look left from a horse is never drawn on it (`lookShown`). A fallen player lies in the look they walked in, their hands as they last stood
@@ -1313,20 +1313,31 @@ from the game's own pictures. A gait's pose is worked out as the game works it (
 tail's cards are cut to their picture's alpha, so a pixel takes the hair's depth only where hair is drawn.
 
 Daggerfall paints a mane as strands, black or grey, glinting where they curl (the owner: match its shading and its
-strands). So each card carries strands (`horse.py` `clump_paths`, `card_strands`): 160 a card, traced through the
-cards' strand picture from its root edge down, fanned as it fans, each ending where its hair ends. Each holds to its
-card's skin and curls across it and off its face, so its glint breaks into dashes. They are hair curves in Cycles' hair
-shader, half a pixel round in these views (`riding.py` `STRAND_RADIUS`). The cards stay under them as the mane's mass and
-depth; the strands are kept out of the raster.
+strands). So each card carries strands (`horse.py` `clump_paths`, `card_strands`), traced through the cards' strand
+picture from its root edge down, fanned as it fans, each ending where its hair ends. Each holds to its card's skin and
+curls across it and off its face. They are hair curves in Cycles' hair shader; the cards stay under them as the mane's
+mass and depth, and the strands are kept out of the raster.
 
-The cards are darkened to 0.55 under the strands (`CARD_SHADE`), so the mass is one dark body the strands glint over.
-Eight strands make a lock: each is drawn toward its lock's middle down its length, 0.7 of the way at its tip (`LOCK`,
-`CLUMP`), so the mane's foot reads as locks and not as noise.
+At a sprite's size a lone strand is a grey speck, so the horse under a rider wears locks (`SPRITE_LOCKS`): 36 strands a
+card, each 1.1 cm round, drawn 0.9 of the way to their lock's middle at the tip, in a soft hair shader. A lock reads as
+hair a pixel or two across. The cards are darkened to 0.55 under them (`CARD_SHADE`), so the mass is one dark body.
+Below the crown each hoof is dark horn (`HORN`), not the picture's grey-white.
 
 The coat and the mane are graded onto Daggerfall's brown town horse (TEXTURE.201 record 0), colour for colour at the
-grade's shares (`horsegrade.py`, `specs/HORSE-grade.json`, laid on the horse's layer by `layers.py`). Its hide is what
-the coat dye takes for hide (`horseCoats.js` `isCoatPixel`); its mane is every other texel. The forge's mane is what
-still shows with the coat held out (`horse.py` `mane_where`).
+grade's shares (`horsegrade.py`, `specs/HORSE-grade.json`, laid on the horse's layer by `layers.py`).
+
+**The texel strip.** Beside its colour and depth the horse layer has a third strip, `horse_<anim>_t.png` (`horse.py`
+`texel_kinds`). Each pixel holds the texel of the 3D horse's body picture it shows (red its column, green its row) and
+what it is (blue): 1 hide, 2 mane and tail, 3 leather, 4 cloth, 5 metal. It is read off a pass where each part glows
+its numbers raw, one ray a pixel and no dither; a pixel the pass missed takes its nearest neighbour's. The composer
+dyes the horse's pixels by it (`forgeLayers.js` `composeFrame`, `horseTexelDye.js` `dyeHorsePixel`): the hide in the
+look's texel colour, lit as the forge lit the bay; the mane in the look's mane; the blanket in a mount look's cloth;
+leather and metal as drawn. A strip without its texel strip is dyed on the picture as before (`recolorHorse`).
+
+**The mount looks' layers.** Each shop mount look has a layer of its own, `horse_<look>` (`riding.py` `LOOK_LAYERS`):
+its pieces (`barding.py`) rendered with the horse held out, so only what stands in front of it draws. Its depth names
+the horse's part, so depth decides against the rider. A look stacks it over the horse (`forgeLayers.js`
+`mountLayerOf`), and dyes the horse's hide in the look's own material.
 
 The horse wears its tack (`tools/sprite-forge/tack.py`), built from numbers over its own body: a saddle with a pommel
 and a cantle on a red cloth blanket, a girth, a pair of saddlebags behind the seat, stirrup leathers and irons, and a
@@ -1425,7 +1436,9 @@ animation unless `--anims` names some. Draw it after the bodies, and again after
 `ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/horse-ref.json TEXTURE.201:0`, then
 `python -I tools/sprite-forge/horsegrade.py --reference /tmp/horse-ref.json`, fits the horse's grade again.
 `--anims horseidle,horsewalk,horsegallop --layers body,face,hood,face_hooded,<the body's class gear>,horse` renders
-the mounted animations. The horse is the widest layer: drawn after the bare body has set their cells, it takes a cell
+the mounted animations. `--layers horse,horse_warhorse,horse_spectral,horse_dawnfire,horse_automaton` renders the
+horse and the mount looks' layers alone, about forty minutes a body; run `barding.py --bake src/assets/horse` first,
+as the looks' pieces wear its swatches. The horse is the widest layer: drawn after the bare body has set their cells, it takes a cell
 of its own round it, as any layer drawn past its animation's does. Both bodies run
 at once, at 64 samples, in about half an hour.
 
@@ -1531,7 +1544,7 @@ one machine's work, smaller when more processes share the cores.
 - The forge's horse is the Morrowind lane's, reused whole: its bake and pictures are read where the game ships them
   (the owner).
 - It takes Daggerfall's horses' shading and strands (the owner): the ride is graded onto the riding picture and the
-  horse under a rider onto the town horse, each mane drawn as strands.
+  horse under a rider onto the town horse, each mane drawn as strands, gathered into locks at a sprite's size.
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
@@ -1564,8 +1577,9 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   colour composed, the look's key and gate, a foe's face, and the strips drawn in every animation
 - `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
   drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn, each layer drawn on both bodies
-- `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake, and its strands; `tools/sprite-forge/tack.py` -
-  its tack, and the tack's bake for the 3D horse; `tools/sprite-forge/riding.py`
+- `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake, its strands and its texel strip;
+  `tools/sprite-forge/tack.py` - its tack, and the tack's bake for the 3D horse; `tools/sprite-forge/barding.py` - the
+  mount looks' own pieces; `test/systems/horse/horseforgedye.test.js` - the horse dyed by texel; `tools/sprite-forge/riding.py`
   - the rider astride it and the mounted animations; `horsegrade.py` and `rideReference.mjs` - the horse's grade; `test/systems/studioArt/forge_riding.test.js` - the game's horse, seat and
   saddle, the mount tables' frames, the horse drawn and stacked in them alone, and (the real layers) the rider on its
   back with the far leg behind it

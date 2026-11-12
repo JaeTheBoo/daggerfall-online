@@ -40,6 +40,19 @@ export const HORSE_TACK_URLS = Object.freeze({
 export const isTack = (json) => json?.tack === 1 && Array.isArray(json.meshes) && json.meshes.length > 0;
 /** The bake wearing the tack: its meshes after the bake's own, so the body is still the stream's first range. */
 export const withTack = (bake, tack) => (isTack(tack) ? { ...bake, meshes: [...bake.meshes, ...tack.meshes] } : bake);
+/** The shop's mount looks' own pieces (tools/sprite-forge/barding.py --bake): a mesh a look (`look_<name>`), skinned to
+ *  the bake's bones as the tack is, and the swatches they wear, whose alpha says how much a texel glows. */
+export const HORSE_BARDING_URLS = Object.freeze({
+  model: new URL('../assets/horse/barding.json', import.meta.url).href,
+  picture: new URL('../assets/horse/barding.png', import.meta.url).href,
+});
+/** Whether `json` is the looks' bake (barding.py writes `barding: 1`). */
+export const isBarding = (json) => json?.barding === 1 && Array.isArray(json.meshes) && json.meshes.length > 0;
+/** The bake wearing the looks' pieces after its own (and its tack's), each look's range hidden but on its look. */
+export const withBarding = (bake, barding) =>
+  isBarding(barding) ? { ...bake, meshes: [...bake.meshes, ...barding.meshes] } : bake;
+/** The mount look a range of the stream is the own piece of (`look_<name>`), or null. */
+export const lookOfPart = (/** @type {string} */ part) => (/^look_/.test(part ?? '') ? part.slice(5) : null);
 
 /** The gaits, slowest first. */
 export const HORSE_GAITS = Object.freeze(['idle', 'walk', 'trot', 'gallop']);
@@ -367,7 +380,7 @@ export const TEXEL_GUTTER = 2;
  * its bind position and normal between the triangle's corners. Answers `{ width, height, hide, planes, up }` for
  * systems/horse/horseCoats.js recolorHorseTexels: `hide` 1 where the body's hide draws (no triangle's texel is 0, nor one
  * under the hooves' crown - the horn keeps the art's), `planes` the texel's frames (texelPlanes), `up` its height over
- * the crown as a share of the hide's. The texels just past an island's edge take their nearest inside's place, TEXEL_GUTTER
+  * the crown as a share of the hide's, `pos` its bind place (m) and `placed` 1 where it lies on the horse. The texels just past an island's edge take their nearest inside's place, TEXEL_GUTTER
  * deep, so a filtered or mipped sample at an edge is dyed with it.
  */
 export function horseTexelMap(bake, width, height) {
@@ -398,7 +411,9 @@ export function startTexelMap(bake, width, height) {
     rows = height;
   const hideMask = new Uint8Array(n),
     planes = new Float32Array(n * 9),
-    up = new Float32Array(n);
+    up = new Float32Array(n),
+    pos = new Float32Array(n * 3),
+    placed = new Uint8Array(n);
   const p = [0, 0, 0],
     nr = [0, 0, 0];
   let stage = 0;
@@ -475,6 +490,10 @@ export function startTexelMap(bake, width, height) {
       nr[1] /= l;
       nr[2] /= l;
       hideMask[i] = p[2] >= hide.crown ? 1 : 0;
+      placed[i] = 1;
+      pos[i * 3] = p[0];
+      pos[i * 3 + 1] = p[1];
+      pos[i * 3 + 2] = p[2];
       texelPlanes(p, nr, hide, planes, i * 9);
       up[i] = hide.height > 0 ? (p[2] - hide.crown) / hide.height : 1;
     }
@@ -488,7 +507,7 @@ export function startTexelMap(bake, width, height) {
       place(Math.floor((rows * k) / 4), Math.floor((rows * (k + 1)) / 4));
     }
     stage++;
-    if (stage >= TEXEL_MAP_STEPS) job.map = { width, height, hide: hideMask, planes, up };
+    if (stage >= TEXEL_MAP_STEPS) job.map = { width, height, hide: hideMask, planes, up, pos, placed };
     return !!job.map;
   }
   return job;

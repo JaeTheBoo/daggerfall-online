@@ -92,7 +92,7 @@
   {
     "name": "AUDIT-STOREFRONT-the-3d-hair-the-arts-on-every-look",
     "file": "src/world/horseRig.js",
-    "old": "    const hair = hairTexOf(horseLookOfCode(h.look).mount);",
+    "old": "    const hair = hairTexOf(l);",
     "new": "    const hair = hairTex;",
     "tests": [
       "test/systems/horse/mountlook.test.js"
@@ -101,7 +101,7 @@
   {
     "name": "AUDIT-STOREFRONT-a-looks-hair-never-asked",
     "file": "src/world/horseRig.js",
-    "old": "    if (hairJob?.mount !== mount) hairAsked.add(mount);\n    return hairTex;",
+    "old": "    if (hairJob?.key !== key) hairAsked.add(key);\n    return hairTex;",
     "new": "    return hairTex;",
     "tests": [
       "test/systems/horse/mountlook.test.js"
