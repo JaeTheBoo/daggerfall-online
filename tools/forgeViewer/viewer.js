@@ -52,7 +52,7 @@ const num = (value, change, min = 0, max = 1e9) => h('input', { type: 'number', 
 
 // ---- the choice -------------------------------------------------------------------------------------------------
 
-const TABS = [['person', 'Person'], ['class', 'Class looks'], ['towns', 'Townsfolk'], ['layers', 'Layers'], ['studio', 'Studio']];
+const TABS = [['person', 'Person'], ['class', 'Class looks'], ['towns', 'Townsfolk'], ['layers', 'Layers'], ['studio', 'Pictures']];
 const DEFAULT = {
   tab: 'person',
   person: { gender: 'male', race: '', face: '', right: '120:0', left: '', paired: false, mounted: false,
@@ -87,12 +87,28 @@ function set(change, fresh = false) {
 // ---- the studio ------------------------------------------------------------------------------------------------
 
 let files = [];
+let artFiles = [];
 let listed = new Set();
 let folders = {};
 const keys = {};
 let palette = false;
 const STRIPS = new Map();
 /** A studio picture decoded as the game decodes it, the last few hundred kept. */
+/** How a path names one of the site's pictures outside the studio (art/index.json's), apart from the studio's. */
+const ART = '@art/';
+/** Whether a folder is one of the site's own (the art folder itself among them), and its name as the site serves it. */
+const isArt = (folder) => folder === ART.slice(0, -1) || folder.startsWith(ART);
+const folderName = (folder) => (isArt(folder) ? `art${folder.slice(ART.length - 1)}` : `art/studio/${folder}`);
+/** A WebP or a JPEG of the site's, read as the game reads a PNG (textureReplacement.js decodePng). */
+async function decodeOther(bytes, path) {
+  const bmp = await createImageBitmap(new Blob([bytes], { type: /\.webp$/i.test(path) ? 'image/webp' : 'image/jpeg' }));
+  const ctx = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0);
+  const img = ctx.getImageData(0, 0, bmp.width, bmp.height);
+  bmp.close?.();
+  return { width: img.width, height: img.height, data: new Uint8Array(img.data.buffer) };
+}
+
 function strip(path) {
   if (STRIPS.has(path)) {
     const held = STRIPS.get(path);
@@ -101,8 +117,9 @@ function strip(path) {
     return held;
   }
   if (STRIPS.size >= 600) STRIPS.delete(STRIPS.keys().next().value);
-  const got = fetch(studioUrl(path)).then((r) => (r.ok ? r.arrayBuffer() : null))
-    .then((bytes) => (bytes ? decodePng(new Uint8Array(bytes)) : null)).catch(() => null);
+  const own = path.startsWith(ART);   // one of the site's own pictures, outside the studio
+  const got = fetch(own ? new URL(`art/${path.slice(ART.length)}`, document.baseURI) : studioUrl(path)).then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((bytes) => (!bytes ? null : own && !/\.png$/i.test(path) ? decodeOther(bytes, path) : decodePng(new Uint8Array(bytes)))).catch(() => null);
   STRIPS.set(path, got);
   return got;
 }
@@ -143,7 +160,7 @@ async function pickPalette(file) {
 }
 
 function showStatus(note = '') {
-  const words = [files.length || listed.size ? `${listed.size} layer strips, ${files.length} other pictures` : 'The studio listing did not load.'];
+  const words = [files.length || listed.size ? `${listed.size} layer strips, ${files.length + artFiles.length} other pictures` : 'The studio listing did not load.'];
   if (note) words.push(note);
   else if (!palette) words.push('No palette: the dyes show grey.');
   const pickOne = !palette && h('label', { class: 'pick' }, 'Pick ART_PAL.COL',
@@ -153,15 +170,17 @@ function showStatus(note = '') {
 }
 
 async function boot() {
-  const [, index] = await Promise.all([
+  const [, index, art] = await Promise.all([
     findPalette(),
     fetch(studioUrl(STUDIO_INDEX)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch(new URL('art/index.json', document.baseURI)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   if (index) {
     files = index.files ?? [];
     listed = new Set(K.forgeLayersListed(index.layers));
-    folders = K.studioFolders(files);
   }
+  artFiles = (art?.files ?? []).map((path) => `${ART}${path}`);
+  folders = K.studioFolders([...files, ...artFiles]);
   showStatus();
   for (const body of import.meta.env?.DEV ? K.BODIES : []) {   // the render's keys, beside the forge: the dev server's alone
     fetch(new URL(`tools/sprite-forge/keys/keys-${body}.json`, document.baseURI)).then((r) => (r.ok ? r.json() : null)).then((json) => {
@@ -341,7 +360,7 @@ async function studioPanels() {
   if (!folder) return [];
   if (state.studio.record === '#pictures') {
     const out = [];
-    for (const path of folder.pictures.slice(0, 120)) {
+    for (const path of folder.pictures.filter((p) => !state.studio.filter || p.includes(state.studio.filter)).slice(0, 120)) {
       const pic = await strip(path);
       if (pic) out.push({ pic, image: new ImageData(new Uint8ClampedArray(pic.data), pic.width, pic.height), label: path.split('/').pop() });
     }
@@ -367,12 +386,14 @@ async function draw() {
   const gap = 14, labelH = 16, room = Math.max(240, $('stageWrap').clientWidth - 32);
   let x = 0, y = 0, rowH = 0, wide = 1;
   placed = [];
+  ctx.font = '11px system-ui, sans-serif';
   for (const item of list) {
     const scale = Math.max(1, Math.min(state.zoom, Math.floor(16000 / Math.max(item.image.width, item.image.height))));
     const w = item.image.width * scale, hgt = item.image.height * scale;
-    if (x > 0 && x + w > room) { x = 0; y += rowH + gap; rowH = 0; }
+    const room1 = Math.max(w, Math.ceil(ctx.measureText(item.label).width) + 4);   // its label as wide as it needs
+    if (x > 0 && x + room1 > room) { x = 0; y += rowH + gap; rowH = 0; }
     placed.push({ ...item, x, y: y + labelH, w, h: hgt, scale });
-    x += w + gap;
+    x += room1 + gap;
     rowH = Math.max(rowH, hgt + labelH);
     wide = Math.max(wide, x - gap);
   }
@@ -679,8 +700,9 @@ function studioSide() {
   const recs = folder ? Object.keys(folder.records).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).filter((r) => !st.filter || r.includes(st.filter)) : [];
   const rec = folder?.records?.[st.record];
   return [
-    h('h2', {}, 'Studio pictures'),
-    row('Folder', pick([{ value: '', label: '(choose)' }, ...names.map((n) => ({ value: n, label: `${n} (${Object.keys(folders[n].records).length + folders[n].pictures.length})` }))], st.folder,
+    h('h2', {}, 'Pictures'),
+    row('Folder', pick([{ value: '', label: '(choose)' }, ...names.map((n) => ({ value: n, group: isArt(n) ? 'The site\u2019s pictures' : 'The studio',
+      label: `${folderName(n)} (${Object.keys(folders[n].records).length + folders[n].pictures.length})` }))], st.folder,
       (v) => set((s) => { s.studio = { folder: v, ...firstRecord(v), filter: '' }; }, true))),
     folder ? row('Find', h('input', { type: 'text', value: st.filter, onchange: (e) => set((s) => { s.studio.filter = e.target.value.trim(); }) })) : null,
     folder ? h('div', { class: 'list' },
@@ -688,7 +710,7 @@ function studioSide() {
       recs.map((r) => h('button', { class: r === st.record ? 'on' : '',
         onclick: () => set((s) => { s.studio.record = r; s.studio.make = [...folder.records[r].makes].sort()[0]; }, true) }, `${r} (${folder.records[r].frames.size})`))) : null,
     rec ? row('Make', pick([...rec.makes].sort().map((m) => ({ value: m, label: m || '(plain)' })), st.make, (v) => set((s) => { s.studio.make = v; }, true))) : null,
-    h('p', { class: 'note' }, 'Every picture in the studio that is not a layer strip: first-person frames, held weapons, the doll, bows, the lantern and the rest.'),
+    h('p', { class: 'note' }, 'Every picture that is not a layer strip. The studio holds the first-person frames, held weapons, the doll, bows and the lantern. The site holds the crossbow, the guns, the hands that cast, climb, ride and run, and the rest.'),
   ];
 }
 
@@ -758,7 +780,7 @@ function studioInfo() {
   const st = state.studio, folder = folders[st.folder];
   if (!folder) return [h('p', { class: 'dim' }, `${Object.keys(folders).length} folders. Choose one.`)];
   const rec = folder.records[st.record];
-  const out = [h('h2', {}, 'Folder'), h('dl', {}, [['Folder', st.folder], ['Records', Object.keys(folder.records).length], ['Pictures', folder.pictures.length],
+  const out = [h('h2', {}, 'Folder'), h('dl', {}, [['Folder', folderName(st.folder)], ['Records', Object.keys(folder.records).length], ['Pictures', folder.pictures.length],
     ['Makes', [...folder.makes].map((m) => m || '(plain)').join(', ')]].flatMap(([k, v]) => [h('dt', {}, k), h('dd', { class: 'mono' }, String(v))]))];
   if (rec) {
     out.push(h('h2', {}, 'Record'), h('dl', {}, [['Name', rec.name], ['Record', rec.record], ['Makes', [...rec.makes].map((m) => m || '(plain)').join(', ')],

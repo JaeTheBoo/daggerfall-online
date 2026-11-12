@@ -1455,7 +1455,9 @@ no game data: the viewer reads the palette the game stored for a visitor, or one
   instruments.
 - **Townsfolk**: a placed person by role, sex, age, race, seed and each pose the placed people take.
 - **Layers**: any strip, with its colour, depth, parts, cells and roots.
-- **Studio**: every other picture in the studio, by folder, record, frame and make.
+- **Pictures**: every other picture, by folder, record, frame and make: the studio's, and the site's own outside it
+  (the crossbow's and the guns' frames, dolls and icons, the hands that cast, climb, ride and run). The dev server
+  lists the site's own, and the build writes the list (`scripts/artIndex.mjs`, `art/index.json`).
 
 Each move plays in each view, frame by frame. The viewer shows the depth and the weapon in hand, can hide a layer or
 show it alone, and says whether the game draws the look whole. The address keeps the choice, so a look can be sent.
@@ -1474,11 +1476,12 @@ A key holds the forge's version (`keys/version.json`: `draw`, and `cloth` for ho
 change that draws nothing new keeps every strip. Where the code draws differently from what its inputs already say,
 its author raises the version, which draws every strip again. `version.json` records the code's digest beside it, and
 `test/tooling/forgeversion.test.js` fails where the code moved and neither was raised nor recorded:
-`python3 tools/sprite-forge/rendercache.py --record`. A name is hashed without the `.001` Blender adds where the name
-is taken, and a frame's pose is kept by whose hold lays its gear (a shield's, a gun's), so a strip's key does not depend
-on what else its process built. A mesh's faces are hashed in a fixed order, whatever order they were built in: some
-pieces (the helm) are built with their faces in an order that changes from run to run. An object in a frame's gear
-(a mounted frame's stride) is hashed by its fields, never by where it lies in memory.
+`python3 tools/sprite-forge/rendercache.py --record`.
+
+A strip's key never depends on the run that drew it. A name is hashed without the `.001` Blender adds where the name is
+taken, and a frame's pose is kept by whose hold lays its gear (a shield's, a gun's). A mesh's faces are hashed in a
+fixed order: some pieces (the helm) are built with their faces in an order that changes from run to run. An object in
+a frame's gear (a mounted frame's stride) is hashed by its fields, never by where it lies in memory.
 
 A drape's cloth is kept on its own, in the run's cache (`FORGE_CACHE`, else `~/.cache/dfo-forge`): its vertices each
 frame, keyed without its materials. So a cloth whose colour or grade changed is drawn again without being hung again.

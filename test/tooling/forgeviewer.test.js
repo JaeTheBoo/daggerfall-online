@@ -7,6 +7,7 @@ import * as K from '../../tools/forgeViewer/kit.js';
 import { SHEATH_OF_TEMPLATE, GARMENTS_OF_TEMPLATE } from '../../src/systems/studioArt/forgeWardrobe.js';
 import { SLOT_RULES } from '../../src/characters/equipRules.js';
 import { composeRecord, forgeLayerPaths, PART } from '../../src/systems/studioArt/forgeLayers.js';
+import { artListing } from '../../scripts/artIndex.mjs';
 
 /** A stand-in studio: every strip the index names, a block of one grey a layer around the root of each cell, the body's
  *  lowest rows its feet, so a hidden layer and the ground line can be read off a frame. */
@@ -142,4 +143,17 @@ test('FV7: a look is whole by the game\'s own rule for its kind, and the townsfo
   const used = new Set(Object.values(K.LOOKS.people).flatMap((recs) => Object.values(recs).map(([, pose]) => pose ?? 'idle')));
   assert.deepEqual(new Set(K.POSES), used);
   assert.equal(K.POSES[0], 'idle');
+});
+
+test('FV8: the site\'s own pictures are listed for the viewer, the crossbow\'s every metal among them, the studio left to its own listing', () => {
+  const art = artListing();
+  for (const metal of ['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril']) {
+    for (const file of [`crossbow-${metal}.png`, `crossbow-${metal}-pair.png`, `crossbow-doll-${metal}.png`, `crossbow-icon-${metal}.png`]) {
+      assert.ok(art.includes(`crossbow/${file}`), file);
+    }
+  }
+  assert.ok(art.includes('pistolet-doll.png') && art.includes('thunderlock-frames.png'), 'the guns\' pictures');
+  assert.ok(!art.some((path) => path.startsWith('studio/')), 'the studio keeps its own listing');
+  const folders = K.studioFolders(art.map((path) => `@art/${path}`));
+  assert.ok(folders['@art/crossbow'].pictures.length >= 30);
 });
