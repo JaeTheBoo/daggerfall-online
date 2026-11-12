@@ -137,7 +137,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -271,11 +270,9 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -302,14 +299,20 @@
   "fb4cc0536e57": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "attack_staff": {
   "58721740dd15": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "d64245418cdc": [
    "belt",
@@ -531,7 +534,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -678,10 +680,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -695,7 +695,10 @@
   "eeef87aae44e": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "beg": {},
@@ -703,7 +706,10 @@
   "c65eb128e9c3": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "bow": {
@@ -834,7 +840,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -949,10 +954,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -966,28 +969,40 @@
   "f2103e76977f": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "braceready": {
   "1e834c92a284": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "braceshot": {
   "8739dd70b26c": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "bracewalk": {
   "b8582e595b97": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "breathe": {
@@ -1073,7 +1088,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -1178,10 +1192,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -1203,14 +1215,20 @@
   "d101af7567c2": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "carry": {},
@@ -1219,7 +1237,10 @@
   "9bffab3d669e": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "crouch": {},
@@ -1357,7 +1378,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -1503,10 +1523,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -1530,7 +1548,10 @@
   "d23254f981fe": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "drink": {},
@@ -1667,7 +1688,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -1813,10 +1833,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -1840,7 +1858,10 @@
   "8e46dc550768": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "gesture": {},
@@ -1848,35 +1869,50 @@
   "3392db89e4ae": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "gunready": {
   "0338ce357503": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "gunreload": {
   "d7d804a18aaa": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "gunwalk": {
   "7730b84702aa": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "hold": {},
@@ -1902,14 +1938,20 @@
   "afbe42c81fcf": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
@@ -1934,7 +1976,10 @@
   "a1f4af4ebaba": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "fa1046899321": [
    "back_plate",
@@ -1959,7 +2004,10 @@
   "d1e1cf894109": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -2092,7 +2140,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -2227,10 +2274,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -2256,7 +2301,10 @@
   "3a79c1999eec": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "hurt_staff": {
@@ -2371,14 +2419,20 @@
   "c4515ae81747": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "idle": {
   "81c782c62fea": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2527,7 +2581,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -2738,11 +2791,9 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2771,7 +2822,10 @@
   "1cfb45cffc0f": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "idle_staff": {
@@ -2886,7 +2940,10 @@
   "977d439dfd97": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "juggle": {},
@@ -2897,14 +2954,20 @@
   "e1e8732c8dda": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -2988,7 +3051,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -3093,10 +3155,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -3120,35 +3180,50 @@
   "3d48d4252cc3": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "pistolready": {
   "25f04bfdfc2a": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "pistolreload": {
   "24ab416eab75": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "pistolshot": {
   "ac824d62dc13": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "pistolwalk": {
   "0414b8b61787": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "play_flute": {
@@ -3173,7 +3248,10 @@
   "d00923ffaee3": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "play_lute": {
@@ -3198,7 +3276,10 @@
   "4d8a17a2fee4": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "play_recorder": {
@@ -3223,14 +3304,20 @@
   "7885888bff6a": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "4c7dce4f6365": [
    "back_plate",
@@ -3259,7 +3346,10 @@
   "ce6e7024c6a1": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "smith": {},
@@ -3267,7 +3357,10 @@
   "59b9623459b2": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ],
   "e5230eaa19ea": [
    "axe",
@@ -3446,21 +3539,30 @@
   "0e42dcc351e5": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "thrust": {
   "d5649d68bbcd": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "twinguard": {
   "d52bdea9aef3": [
    "boots_knights",
    "boots_silver",
-   "face_orcish"
+   "face_orcish",
+   "gauntlets_ebony",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "twinmarch": {
@@ -3470,9 +3572,12 @@
    "casual_cloak_hooded_drape",
    "face_orcish",
    "formal_cloak_plated",
+   "gauntlets_ebony",
    "strapless_dress",
    "strapless_dress_plated",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "twinslash": {
@@ -3482,9 +3587,12 @@
    "casual_cloak_hooded_drape",
    "face_orcish",
    "formal_cloak_plated",
+   "gauntlets_ebony",
    "strapless_dress",
    "strapless_dress_plated",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "walk": {
@@ -3494,9 +3602,12 @@
    "casual_cloak_hooded_drape",
    "face_orcish",
    "formal_cloak_plated",
+   "gauntlets_ebony",
    "strapless_dress",
    "strapless_dress_plated",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven",
+   "under_iron"
   ],
   "976ea0f33af4": [
    "anticlere_surcoat",
@@ -3643,7 +3754,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
@@ -3851,11 +3961,9 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3887,9 +3995,12 @@
    "casual_cloak_hooded_drape",
    "face_orcish",
    "formal_cloak_plated",
+   "gauntlets_ebony",
    "strapless_dress",
    "strapless_dress_plated",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven",
+   "under_iron"
   ]
  },
  "walk_staff": {
@@ -3899,9 +4010,12 @@
    "casual_cloak_hooded_drape",
    "face_orcish",
    "formal_cloak_plated",
+   "gauntlets_ebony",
    "strapless_dress",
    "strapless_dress_plated",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven",
+   "under_iron"
   ],
   "f0a26f07ea3c": [
    "belt",
@@ -4018,9 +4132,12 @@
    "casual_cloak_hooded_drape",
    "face_orcish",
    "formal_cloak_plated",
+   "gauntlets_ebony",
    "strapless_dress",
    "strapless_dress_plated",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven",
+   "under_iron"
   ],
   "223f3814277b": [
    "axe",
@@ -4103,7 +4220,6 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
@@ -4208,10 +4324,8 @@
    "under_adamantium",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_iron",
    "under_leather",
    "under_mithril",
    "under_orcish",
@@ -4238,9 +4352,12 @@
    "casual_cloak_hooded_drape",
    "face_orcish",
    "formal_cloak_plated",
+   "gauntlets_ebony",
    "strapless_dress",
    "strapless_dress_plated",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven",
+   "under_iron"
   ]
  }
 }

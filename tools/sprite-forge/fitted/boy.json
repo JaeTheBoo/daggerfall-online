@@ -1,21 +1,118 @@
 {
- "beg": {},
- "carry": {},
- "charm": {},
- "dance": {},
- "drink": {},
- "gesture": {},
- "hold": {},
- "horseidle": {},
- "idle": {},
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
- "play_flute": {},
- "play_lute": {},
- "play_recorder": {},
- "play_tambourine": {},
- "pray": {},
- "smith": {},
- "sweep": {}
+ "beg": {
+  "018b4e813bcf": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "carry": {
+  "8ea4f30c913a": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "charm": {
+  "3432756a618d": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "dance": {
+  "e5c6097301a4": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "drink": {
+  "8824c5e32b0f": [
+   "belt",
+   "prop_bottle",
+   "tall_boots"
+  ]
+ },
+ "gesture": {
+  "a0eadf1dc1d2": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "hold": {
+  "d2310aebe29d": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "horseidle": {
+  "11d34347202f": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "idle": {
+  "2ebd5dcf473a": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "juggle": {
+  "860e9e814112": [
+   "belt",
+   "prop_balls",
+   "tall_boots"
+  ]
+ },
+ "kneel": {
+  "bc949476b59d": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "lean_cane": {
+  "8c2b02d273dd": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "play_flute": {
+  "b1145a71f92d": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "play_lute": {
+  "b21cad542174": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "play_recorder": {
+  "50ffd5d0bdbc": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "play_tambourine": {
+  "77cbd218dd2b": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "pray": {
+  "eff51717e86f": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "smith": {
+  "70d295fd64fb": [
+   "belt",
+   "tall_boots"
+  ]
+ },
+ "sweep": {
+  "1c0468624877": [
+   "belt",
+   "tall_boots"
+  ]
+ }
 }

@@ -1,11 +1,23 @@
 {
- "beg": {},
+ "beg": {
+  "ac8443142020": [
+   "prop_bowl"
+  ]
+ },
  "carry": {},
- "charm": {},
+ "charm": {
+  "4226729efb9b": [
+   "prop_snake_basket"
+  ]
+ },
  "dance": {},
  "drink": {},
  "gesture": {},
- "hold": {},
+ "hold": {
+  "121631119ba8": [
+   "prop_bowl"
+  ]
+ },
  "horseidle": {},
  "idle": {},
  "juggle": {},
