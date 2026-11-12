@@ -4,13 +4,17 @@
 // server that starts again stocks every place anew, as a new day does.
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
-import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, STOCK_ASKS_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
+import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, searchSource, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS, SEARCH_PERIOD_MINUTES } from '../../src/net/realm/stockBook.js';
 
 /** The buildings whose lists are kept, the ones asked longest ago let go first. */
 export const STOCK_SEATS_MAX = 4000;
 const DAY_MINUTES = 1440;
-/** A building's seat, or a town's, as the relay keys it (server/src/homeSeats.js). */
+/** A building's seat, or a town's, as the relay keys it (server/src/homeSeats.js). A search is asked at any place
+ *  the character sits: a dungeon and a cell of the road too. */
 const SEAT_RE = /^(interior|town):[\w.:~-]{1,160}$/;
+const WIDE_SEAT_RE = /^(interior|town|dungeon|world):[\w.:,~-]{1,160}$/;
+/** The most lists one seat keeps: past it the oldest go, as a seat's own do past STOCK_SEATS_MAX. */
+export const STOCK_LISTS_MAX = 4096;
 /** A town's two yards, rolled when a piece of theirs is first asked for: the page never asks to see them. */
 const YARDS = Object.freeze([Object.freeze({ k: 'yard', i: 0, bt: 0 }), Object.freeze({ k: 'yard', i: 1, bt: 0 })]);
 const SHAPE = Object.freeze({ status: 400, body: Object.freeze({ ok: false, why: 'shape' }) });
@@ -26,12 +30,14 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
   /** seat -> its lists by name, each `{ day, entry }` once rolled and `{ day, rolling }` until then. @type {Map<string, Map<string, any>>} */
   const seats = new Map();
   const dayNow = () => Math.floor(skyClassicMinutes(clock()) / DAY_MINUTES);
+  const periodNow = () => Math.floor(skyClassicMinutes(clock()) / SEARCH_PERIOD_MINUTES);
 
   /** The seat's lists, yesterday's and today's, the seat marked as the newest asked. */
   const listsOf = (/** @type {string} */ seat, /** @type {number} */ day) => {
     const lists = seats.get(seat) ?? new Map();
     seats.delete(seat);
     for (const [key, list] of lists) if (list.day < day - 1) lists.delete(key);
+    while (lists.size > STOCK_LISTS_MAX) lists.delete(/** @type {string} */ (lists.keys().next().value));
     seats.set(seat, lists);
     while (seats.size > seatsMax) seats.delete(/** @type {string} */ (seats.keys().next().value));
     return lists;
@@ -40,15 +46,18 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
   /** The list `s` names at `seat` today, rolled if nobody asked for it yet; null when the roll failed. */
   const listOf = async (/** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists) => {
     const id = typeof m.id === 'string' ? m.id : '';
-    const key = stockKey(m.seat, day, s, id);
+    // a search's find is named by the period it stands for, as a shelf's is by its day
+    const key = stockKey(m.seat, searchSource(s) ? periodNow() : day, s, id);
     // a list that is one character's own is nobody else's to take from
-    const owner = key.endsWith(`|${day}`) ? null : id;
+    const owner = /** @type {any} */ (STOCK_KINDS)[s.k]?.own ? id : null;
     const had = lists.get(key);
     if (had) return had.entry ?? had.rolling;
     const rolling = run(encoder.encode(JSON.stringify({ k: STOCK_ROLL_KIND, key, seat: m.seat, day, s, lv: m.lv, g: m.g }))).then(
       (a) => {
         const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true, (_, i) => a.body.floors?.[i] ?? 0) : null;
-        if (entry) lists.set(key, { day, entry, owner, paid: s.k !== 'house' });
+        // what the search came to rides the list, for the page to act it out
+        if (entry && typeof a.body.o === 'string') /** @type {any} */ (entry).o = a.body.o;
+        if (entry) lists.set(key, { day, entry, owner, paid: s.k !== 'house' && !(/** @type {any} */ (STOCK_KINDS)[s.k]?.free) });
         else lists.delete(key);
         return entry;
       },
@@ -64,7 +73,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
   return {
     /** @param {any} m */
     async ask(m) {
-      if (typeof m?.seat !== 'string' || !SEAT_RE.test(m.seat)) return SHAPE;
+      const wide = Array.isArray(m?.asks) ? m.asks.some(searchSource) : Array.isArray(m?.take) && m.take.some((/** @type {any} */ t) => typeof t?.at === 'string' && t.at.startsWith('search:'));
+      if (typeof m?.seat !== 'string' || !(wide ? WIDE_SEAT_RE : SEAT_RE).test(m.seat)) return SHAPE;
       const day = dayNow();
       const lists = listsOf(m.seat, day);
       if (Array.isArray(m.take)) {
@@ -81,7 +91,9 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
         const cost = [];
         const got = m.take.map((/** @type {any} */ t) => {
           const first = named(t);
-          const order = first ? [...rolled.filter(([k]) => k.startsWith(first)), ...rolled.filter(([k]) => !k.startsWith(first))] : rolled;
+          // a search's find is the searched thing's alone: no other list gives its piece up
+          const rest = first && t.at.startsWith('search:') ? [] : rolled.filter(([k]) => !first || !k.startsWith(first));
+          const order = first ? [...rolled.filter(([k]) => k.startsWith(first)), ...rest] : rolled;
           for (const [, l] of order) {
             const floor = stockFloorOf(l.entry, t);
             if (floor < 0) continue;
@@ -100,7 +112,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
       }
       if (!Array.isArray(m.asks) || !m.asks.length || m.asks.length > STOCK_ASKS_MAX || !m.asks.every(stockSourceOk)) return SHAPE;
       const found = await Promise.all(m.asks.map((/** @type {any} */ s) => listOf(m, s, day, lists)));
-      return { status: 200, body: { ok: true, day, lists: found.map((e) => (e ? stockShown(e) : null)) } };
+      const outs = m.asks.some(searchSource) ? { outs: found.map((e) => /** @type {any} */ (e)?.o ?? null) } : {};
+      return { status: 200, body: { ok: true, day, lists: found.map((e) => (e ? stockShown(e) : null)), ...outs } };
     },
     /** How many buildings and lists are kept, for the log. */
     size: () => ({ seats: seats.size, lists: [...seats.values()].reduce((n, l) => n + l.size, 0) }),

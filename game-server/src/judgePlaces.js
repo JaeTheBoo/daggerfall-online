@@ -93,7 +93,7 @@ export function createJudgePlaces({ maps, blocks = null, factions = null }) {
       const row = maps.getRegion(bay.region).mapTable[bay.index];
       const p = longitudeLatitudeToMapPixel(row.longitude, row.latitude);
       const name = maps.getRegion(bay.region).mapNames?.[bay.index] ?? null;
-      return { region: bay.region, pixel: p, locationType: row.locationType ?? null, name, bay };
+      return { region: bay.region, pixel: p, locationType: row.locationType ?? null, dungeonType: row.dungeonType ?? null, name, bay };
     }
     const p = countryPixelOfId(id) ?? lairPixelOfId(id) ?? worldLanePixel(id) ?? etherPlacePixelOfId(id);
     if (!p || !worldPixelOk(p.x) || !worldPixelOk(p.y)) return null;
@@ -144,7 +144,9 @@ export function createJudgePlaces({ maps, blocks = null, factions = null }) {
     const at = placeById(id);
     if (!at) return null;
     const building = kind === 'interior' ? buildingOf(room, at.bay) : null;
-    return { room, kind, regionIndex: at.region, mapPixel: at.pixel, mapId: id, locationType: at.locationType, name: at.name, building };
+    // a dungeon's type, for what a search there turns up (stockRolls.js)
+    const dungeon = kind === 'dungeon' && at.dungeonType != null ? { dungeonType: at.dungeonType } : {};
+    return { room, kind, regionIndex: at.region, mapPixel: at.pixel, mapId: id, locationType: at.locationType, name: at.name, building, ...dungeon };
   }
 
   /** @type {import('../../src/systems/travel/journeyAct.js').JourneyGround} */

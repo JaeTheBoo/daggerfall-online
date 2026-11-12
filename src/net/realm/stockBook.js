@@ -29,7 +29,14 @@ export const STOCK_KINDS = Object.freeze({
   guild: Object.freeze({ most: 4, own: true }),
   // a town's yards: the stable and the wagon yard. They stand in the street, and never sell out
   yard: Object.freeze({ most: 2, town: true }),
+  // what a search of a crate, a chest or a grave turns up: each character's own, new each SEARCH_PERIOD_MINUTES,
+  // taken for nothing, and asked wherever the character stands (`wide`): a dungeon, a building, a town, the road
+  search: Object.freeze({ most: 1000, own: true, free: true, wide: true }),
 });
+/** How long one search's find stands: the minutes a searched object rests (searchables.js SEARCH_COOLDOWN_MINUTES). */
+export const SEARCH_PERIOD_MINUTES = 300;
+/** A searched object's kind as the page names it (searchables.js SEARCH_KINDS): a plain word. */
+const SEARCH_KIND_RE = /^[A-Za-z]{2,24}$/;
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const whole = (/** @type {unknown} */ v, /** @type {number} */ lo, /** @type {number} */ hi) =>
@@ -43,9 +50,14 @@ const whole = (/** @type {unknown} */ v, /** @type {number} */ lo, /** @type {nu
 export function stockSourceOk(s) {
   if (!record(s) || typeof s.k !== 'string' || !Object.hasOwn(STOCK_KINDS, s.k)) return false;
   const kind = STOCK_KINDS[/** @type {keyof typeof STOCK_KINDS} */ (s.k)];
-  if (!whole(s.i, 0, kind.most - 1) || !whole(s.bt, 0, TYPE_MOST)) return false;
+  if (!whole(s.i, 0, kind.most - 1)) return false;
+  // a search names the kind of thing searched, and whether it lies in a graveyard; it stands in no building
+  if (s.k === 'search') return typeof s.sk === 'string' && SEARCH_KIND_RE.test(s.sk) && (s.gy === undefined || s.gy === 1) && s.bt === undefined;
+  if (!whole(s.bt, 0, TYPE_MOST)) return false;
   return s.ql === undefined && s.r === undefined;
 }
+/** Whether source `s` is a search's. @param {any} s */
+export const searchSource = (s) => s?.k === 'search';
 
 /** A page's frame that asks for stock: `{ t: 'roll', q, s: [source, ...], g? }`, `g` the character's gender. @param {any} m */
 export const stockFrameOk = (m) =>
@@ -55,7 +67,9 @@ export const stockFrameOk = (m) =>
   m.s.length > 0 &&
   m.s.length <= STOCK_ASKS_MAX &&
   (m.g === undefined || m.g === 'male' || m.g === 'female') &&
-  m.s.every(stockSourceOk);
+  m.s.every(stockSourceOk) &&
+  // a frame asks a building's lists or searches, never both: the two read different seats
+  (m.s.every(searchSource) || !m.s.some(searchSource));
 
 /** The name of one list: its kind and place at `seat`, on the stock's day `day`; a kind each character has its own
  *  of names the character too. @param {string} seat @param {number} day @param {any} s @param {string} [id] */
@@ -97,8 +111,8 @@ export function stockShown(e) {
  */
 export const stockAskOf = (it, n) => (stacks(it) ? { s: stackKeyOf(it), n: n ?? countOf(it) } : { p: printOf(it) });
 
-/** The list a page says a piece came off, as it names its sources: `shelf:1`, `house:4`. */
-export const STOCK_AT_RE = /^(shelf|house|guild|yard):(0|[1-9][0-9]?)$/;
+/** The list a page says a piece came off, as it names its sources: `shelf:1`, `house:4`, `search:212`. */
+export const STOCK_AT_RE = /^(?:(?:shelf|house|guild|yard):(?:0|[1-9][0-9]?)|search:(?:0|[1-9][0-9]{0,2}))$/;
 /** Whether `a` is an ask a list can be searched for; `at` is the list to look in first. @param {any} a */
 export const stockAskOk = (a) =>
   record(a) &&

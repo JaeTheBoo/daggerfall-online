@@ -12,6 +12,8 @@ import { LOOT_CONTAINER_TYPES } from '../../src/systems/sceneCache.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
+import { rollSearchOutcome, mintSearchFind, SEARCH_KINDS, SEARCH_LOOT_MAX } from '../../src/systems/searchables.js';
+import { dungeonRarityTier, dungeonFamily } from '../../src/systems/loot/lootRarity.js';
 import { stockSourceOk, STOCK_LIST_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
 import { asOnlinePage } from './lootRolls.js';
 
@@ -74,6 +76,18 @@ function townYard(m) {
 }
 
 /**
+ * What a search of the thing `m.s` names turns up, rolled as a page's own search rolls it: the outcome, and on a
+ * find its pieces, at the dungeon's own tier where the files name the place. Luck is the room's 50.
+ * @param {any} m @param {() => number} rolls @param {{ level: number, gender: string }} sheet @param {any} place
+ */
+function searchFind(m, rolls, sheet, place) {
+  const dt = place && place.kind === 'dungeon' ? (place.dungeonType ?? undefined) : undefined;
+  const o = rollSearchOutcome({ graveyard: m.s.gy === 1, rolls });
+  const found = o !== 'loot' ? [] : mintSearchFind(m.s.sk, { ...sheet, tier: dungeonRarityTier(dt), family: dungeonFamily(dt), luck: STOCK_LUCK, rolls });
+  return { items: found.slice(0, SEARCH_LOOT_MAX), o };
+}
+
+/**
  * The list `m` names: `{ key, seat, day, s, lv, g }`, the source `s` as the page named it, the character's level and
  * gender as its home holds them. Answers the pieces, which of them never sell out, and the least each costs.
  * @param {any} m
@@ -86,6 +100,12 @@ export function rollStock(m) {
   const type = (place ? place.building?.type : null) ?? m.s.bt;
   const quality = shopQuality(m.seat, m.day);
   const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
+  if (m.s.k === 'search') {
+    // a kind the game does not search is no list; a find is taken, never bought, and its outcome rides beside it
+    if (!Object.hasOwn(SEARCH_KINDS, m.s.sk)) throw new RangeError('search kind');
+    const found = asOnlinePage(() => withDice(rolls, () => searchFind(m, dice, sheet, place)));
+    return { items: found.items, endless: found.items.map(() => false), floors: found.items.map(() => 0), o: found.o };
+  }
   const items = asOnlinePage(() =>
     withDice(rolls, () => {
       if (m.s.k === 'guild') return guildShelf(m, quality, sheet);
