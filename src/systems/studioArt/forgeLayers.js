@@ -38,7 +38,7 @@ export function forgeLayerFile(path, looks = LOOKS) {
   const layer = anim && name.slice(0, -anim.length - 1);
   if (!layer || !body.layers?.[layer]?.includes(anim)) return null;
   if (depth === '_t' && layer !== HORSE_LAYER) return null;   // only the horse has a texel strip
-  return { path, body: who, layer, anim, depth: depth === '_z', texel: depth === '_t', key: `forge-layer:${who}/${layer}_${anim}${depth ?? ''}` };
+  return { path, body: who, layer, anim, depth: depth === '_z', ...(depth === '_t' ? { texel: true } : {}), key: `forge-layer:${who}/${layer}_${anim}${depth ?? ''}` };
 }
 
 /** A layer strip's path. */

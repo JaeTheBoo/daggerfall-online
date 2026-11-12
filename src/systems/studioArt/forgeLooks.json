@@ -41594,7 +41594,7 @@
     "horse": {
      "horsegallop": {
       "cell": [
-       186,
+       185,
        162
       ],
       "frames": 8,
@@ -64634,6 +64634,146 @@
        156
       ]
      }
+    },
+    "horse_automaton": {
+     "horsegallop": {
+      "cell": [
+       173,
+       156
+      ],
+      "frames": 8,
+      "root": [
+       99,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       150,
+       154
+      ],
+      "frames": 1,
+      "root": [
+       96,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       163,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
+    },
+    "horse_dawnfire": {
+     "horsegallop": {
+      "cell": [
+       176,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       94,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       166,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       90,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       174,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       90,
+       156
+      ]
+     }
+    },
+    "horse_spectral": {
+     "horsegallop": {
+      "cell": [
+       161,
+       165
+      ],
+      "frames": 8,
+      "root": [
+       71,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       136,
+       160
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       148,
+       161
+      ],
+      "frames": 8,
+      "root": [
+       63,
+       156
+      ]
+     }
+    },
+    "horse_warhorse": {
+     "horsegallop": {
+      "cell": [
+       177,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       99,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       144,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       96,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       153,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
     }
    },
    "layers": {
@@ -84925,6 +85065,26 @@
      "parry_bow",
      "warcry_bow",
      "breathe_bow"
+    ],
+    "horse_automaton": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_dawnfire": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_spectral": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_warhorse": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ]
    }
   },
@@ -147589,6 +147749,146 @@
        156
       ]
      }
+    },
+    "horse_automaton": {
+     "horsegallop": {
+      "cell": [
+       177,
+       156
+      ],
+      "frames": 8,
+      "root": [
+       99,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       152,
+       154
+      ],
+      "frames": 1,
+      "root": [
+       97,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       164,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
+    },
+    "horse_dawnfire": {
+     "horsegallop": {
+      "cell": [
+       175,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       94,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       166,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       90,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       175,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       91,
+       156
+      ]
+     }
+    },
+    "horse_spectral": {
+     "horsegallop": {
+      "cell": [
+       160,
+       165
+      ],
+      "frames": 8,
+      "root": [
+       72,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       138,
+       160
+      ],
+      "frames": 1,
+      "root": [
+       62,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       151,
+       161
+      ],
+      "frames": 8,
+      "root": [
+       64,
+       156
+      ]
+     }
+    },
+    "horse_warhorse": {
+     "horsegallop": {
+      "cell": [
+       179,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       100,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       145,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       97,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       154,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
     }
    },
    "layers": {
@@ -167919,6 +168219,26 @@
      "parry_bow",
      "warcry_bow",
      "breathe_bow"
+    ],
+    "horse_automaton": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_dawnfire": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_spectral": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_warhorse": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ]
    }
   }
