@@ -22,12 +22,10 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -107,7 +105,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -139,7 +136,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -154,7 +150,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -217,7 +212,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -303,21 +297,33 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -349,7 +355,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
@@ -381,7 +386,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -428,11 +432,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -509,7 +511,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "fancy_armbands",
@@ -530,7 +531,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -602,7 +602,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -691,6 +690,12 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony"
@@ -699,6 +704,12 @@
  "beg": {},
  "block": {
   "7947dca87ddc": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "shield_buckler_steel",
    "shield_kite_orcish",
@@ -716,11 +727,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -813,7 +822,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "fancy_armbands",
@@ -834,7 +842,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -896,7 +903,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -965,21 +971,45 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
-   "bow_long_daedric"
+   "boots_daedric",
+   "boots_iron",
+   "bow_long_daedric",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
@@ -1001,11 +1031,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -1053,7 +1081,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "flail_adamantium",
@@ -1067,7 +1094,6 @@
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -1122,7 +1148,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1191,7 +1216,13 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony",
@@ -1200,14 +1231,26 @@
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
-   "bow_long_daedric"
+   "boots_daedric",
+   "boots_iron",
+   "bow_long_daedric",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "carry": {},
  "charm": {},
  "chop": {
   "58ff42c82443": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony",
@@ -1234,11 +1277,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -1286,7 +1327,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "flail_adamantium",
@@ -1300,7 +1340,6 @@
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -1356,7 +1395,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1425,8 +1463,14 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "boots_daedric",
+   "boots_iron",
    "bow_long_daedric",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_bow_long_elven",
    "sheath_dagger_silver_l",
@@ -1439,8 +1483,14 @@
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
+   "boots_daedric",
+   "boots_iron",
    "bow_long_daedric",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_bow_long_elven",
    "sheath_dagger_silver_l",
@@ -1466,11 +1516,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -1518,7 +1566,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "flail_adamantium",
@@ -1532,7 +1579,6 @@
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -1588,7 +1634,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1660,6 +1705,12 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "shield_buckler_steel",
    "shield_kite_orcish",
@@ -1668,26 +1719,58 @@
  },
  "gunready": {
   "515a39e48d95": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "thunderlock_gilded"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "thunderlock_gilded"
   ]
  },
  "gunshot": {
   "220a6c226574": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "thunderlock_gilded"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "thunderlock_gilded"
   ]
  },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1710,6 +1793,14 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1732,6 +1823,14 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1775,11 +1874,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -1856,7 +1953,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "fancy_armbands",
@@ -1886,7 +1982,6 @@
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -1958,7 +2053,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2046,7 +2140,13 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_bow_long_elven",
    "sheath_dagger_silver_l",
@@ -2056,20 +2156,32 @@
  },
  "hurt_bow": {
   "a29acd541ab9": [
-   "bow_long_daedric"
+   "boots_daedric",
+   "boots_iron",
+   "bow_long_daedric",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "hurt_staff": {
+  "0f46bda90810": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -2101,7 +2213,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
@@ -2133,7 +2244,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2192,12 +2302,10 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -2287,7 +2395,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -2319,7 +2426,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -2334,7 +2440,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -2407,7 +2512,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -2557,7 +2661,13 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_bow_long_elven",
    "sheath_dagger_silver_l",
@@ -2566,20 +2676,32 @@
  },
  "idle_bow": {
   "4459a1a4b1b9": [
-   "bow_long_daedric"
+   "boots_daedric",
+   "boots_iron",
+   "bow_long_daedric",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "idle_staff": {
+  "06312ab90066": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -2611,7 +2733,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
@@ -2643,7 +2764,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2685,6 +2805,12 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "shield_buckler_steel",
    "shield_kite_orcish",
@@ -2709,11 +2835,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -2761,7 +2885,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "flail_adamantium",
@@ -2775,7 +2898,6 @@
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -2831,7 +2953,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2900,7 +3021,13 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony",
@@ -2909,30 +3036,68 @@
  },
  "parry_bow": {
   "e4f9708fad49": [
-   "bow_long_daedric"
+   "boots_daedric",
+   "boots_iron",
+   "bow_long_daedric",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "sheath_dagger_silver_l"
   ]
  },
  "play_flute": {
+  "2ff3d22635b2": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2955,6 +3120,14 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2977,6 +3150,14 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2999,6 +3180,14 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -3026,6 +3215,12 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "shield_buckler_steel",
    "shield_kite_orcish",
@@ -3050,11 +3245,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -3096,7 +3289,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "flail_adamantium",
@@ -3147,7 +3339,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3204,7 +3395,13 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_bow_long_elven",
    "sheath_dagger_silver_l",
@@ -3215,7 +3412,13 @@
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony",
@@ -3224,7 +3427,13 @@
  },
  "thrust": {
   "06dbe8639c4b": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony",
@@ -3233,6 +3442,12 @@
  },
  "twinguard": {
   "fb9f60730852": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony"
@@ -3240,6 +3455,12 @@
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony"
@@ -3247,6 +3468,12 @@
  },
  "twinslash": {
   "a3475be45f7d": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony"
@@ -3254,7 +3481,13 @@
  },
  "walk": {
   "29ec813c08fc": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_bow_long_elven",
    "sheath_dagger_silver_l",
@@ -3282,12 +3515,10 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -3377,7 +3608,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -3409,7 +3639,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -3424,7 +3653,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -3497,7 +3725,6 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
@@ -3649,7 +3876,13 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
-   "bow_long_daedric"
+   "boots_daedric",
+   "boots_iron",
+   "bow_long_daedric",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "walk_staff": {
@@ -3658,11 +3891,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -3694,7 +3925,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "greaves_adamantium",
@@ -3726,7 +3956,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3760,11 +3989,25 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
+   "boots_daedric",
+   "boots_iron",
+   "face_orcish",
    "flail_daedric",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron",
    "scabbard_dagger_ebony",
    "sheath_dagger_silver_l",
    "sword_ebony",
@@ -3787,11 +4030,9 @@
    "boots",
    "boots_adamantium",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_iron",
    "boots_laced",
    "boots_leather",
    "boots_mithril",
@@ -3839,7 +4080,6 @@
    "face_iron",
    "face_leather",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "flail_adamantium",
@@ -3853,7 +4093,6 @@
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -3909,7 +4148,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3980,7 +4218,13 @@
  },
  "warcry_bow": {
   "44733f87586c": [
-   "bow_long_daedric"
+   "boots_daedric",
+   "boots_iron",
+   "bow_long_daedric",
+   "face_orcish",
+   "gauntlets_daedric",
+   "greaves_brotherhood",
+   "pauldrons_iron"
   ]
  }
 }
