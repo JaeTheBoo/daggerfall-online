@@ -166,9 +166,12 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: forward and level at the
   hip, its head or point ahead, its edge down, an axe's crescent under the haft (`poses.py` `CARRY`, `WALK_CARRY`,
   `IDLE_CARRY`). It is alike in every view, where a fitted view turned its weapon its own way and the blade ran
-  through the hips. The fist sits out and ahead of the fitted one, so a long hilt behind it clears the hip. The body
+  through the hips. The fist sits out and ahead of the fitted one, so a long hilt behind it clears the hip. The idle
   keeps its fitted stance and the arm is solved again to the fist; the fit's weapon and elbow are left
-  (`WEAPON_FIT`). The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry (`IDLE_AXE`).
+  (`WEAPON_FIT`). The walk leaves each view's fit off altogether: one keyed walk turned to every view (`pose_for`).
+  A view's fit twisted the body its own way frame to frame, so the walk wobbled from behind and the side and changed
+  as a walker was circled. The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry
+  (`IDLE_AXE`).
 - **Fitting the carry.** Each walk and idle frame of the sword's archives (482, 481) and the axe's (488, 487, 399) is
   marked where it shows the fist and the weapon's far end, and the line is fitted to the weapon's texels between
   them. Each keyed frame's fist and line are fitted in body space so the forge's fist and line match those marks on
@@ -1181,6 +1184,29 @@ an archive of its own, 60416 plus the class archive's number (`src/systems/studi
 an instrument, one a view, four frames each. A look plays an instrument only where every piece it wears is drawn in
 that animation, so the robed mages (485, 486) play nothing until their robes are. Another player is drawn from it
 while they play (`06-Systems/Performances.md`).
+
+### The body's own moves
+
+The player crouches, jumps and climbs, and the forge draws each on both bodies (`tools/sprite-forge/agility.py`
+`MOVES`), five views each. Daggerfall draws none of them.
+
+- **Crouch** (1 frame, `Crouch_Idle_Loop`) and **crouch walk** (4, `Crouch_Fwd_Loop`): low on bent knees, the arms
+  forward; the weapon carried low and ahead.
+- **Jump** (3, `Jump_Start`): rising with the knees drawn up, at the top, coming down with a leg reaching for the
+  ground. The arms are out for balance and the weapon rides up along the forearm.
+- **Hang** (1) and **shimmy** (4): plumb under both fists on the lip, the head back to it. The shimmy goes toward
+  the body's left: the left hand reaches, the body shifts, the right is brought in. Played backward it goes right.
+- **Climb** (4): up a face, hand over hand, a hand high and the other knee up, then the other side.
+- **Mantle** (4): pulled up to the lip, then pushed up on straight arms, a knee onto the top, risen.
+- **Vault** (4): the hands planted, the legs tucked over them, landed, stepped off.
+
+The mantle and the vault play Quaternius's climb onto a box (`ClimbUp_1m`, Universal Animation Library 2). The hang,
+the shimmy, the climb and the mantle's pull are keyed in `agility.py`, each fist laid on the lip or a hold by the
+arm's IK. A hanging or climbing body keeps its first frame's height, so it does not bob as the lowest foot changes.
+The crouch and the jump are drawn with the weapon in the fist and put away. The climbing's hands are on the wall, so
+it is drawn only with the weapon put away (`BARE`): a held weapon or staff is never drawn in it, and the sheath, the
+quiver and a slung shield ride the body through all eight (`sheaths.py` `STRUCK`). These moves are the player's, so
+no class look's own moves name them.
 
 ### One-handed fighting
 

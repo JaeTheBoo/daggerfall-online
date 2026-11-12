@@ -50,6 +50,7 @@ import playing  # noqa: E402
 import riding  # noqa: E402
 import onehand  # noqa: E402
 import attacks  # noqa: E402,F401  (its attacks join poses.OWN)
+import agility  # noqa: E402
 import people  # noqa: E402
 import props3p  # noqa: E402
 import shields3p  # noqa: E402
@@ -145,7 +146,8 @@ def class_records(archive):
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
-         **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **people.PEOPLE, **gunplay.GUNPLAY}
+         **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **people.PEOPLE, **gunplay.GUNPLAY,
+         **agility.MOVES}
 # the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
 BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
 ANIMS.update(BOW_REST)
@@ -223,13 +225,14 @@ def weapon_anims(weapon):
     if weapon == 'spark':
         return ['spell']
     if weapon == 'staff' or weapon in STAFF_LAYERS:
-        return [*STAFF_ANIMS, *poses.OWN]
+        return [*STAFF_ANIMS, *poses.OWN, *agility.HELD]
     held = held_as(weapon)
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
             and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
             and a not in gunplay.GUNPLAY   # a gun's moves hold the gun alone
-            and a not in riding.RIDE and a not in BOW_REST]   # a rider's fists are on the reins; at rest, the bow's
+            and a not in riding.RIDE and a not in BOW_REST   # a rider's fists are on the reins; at rest, the bow's
+            and a not in agility.BARE]   # a climber's hands are on the wall
 
 
 def anim_of(rec_anim, weapon):

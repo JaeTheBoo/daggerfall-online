@@ -3977,7 +3977,16 @@
    "wrap_plated"
   ]
  },
+ "climb": {
+  "062f152f4ddc": []
+ },
  "crouch": {},
+ "crouch_idle": {
+  "b7c211ab252a": []
+ },
+ "crouch_walk": {
+  "5a55a2945f20": []
+ },
  "dance": {
   "b873871fa881": [
    "anticlere_surcoat",
@@ -6798,6 +6807,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "hang": {
+  "e9e9b4cd5faa": []
  },
  "hold": {
   "402dd01eb724": [
@@ -10510,6 +10522,9 @@
    "vest"
   ]
  },
+ "jump": {
+  "eb958f774ad1": []
+ },
  "kneel": {
   "1ca64fe531f0": [
    "anticlere_surcoat",
@@ -10580,6 +10595,9 @@
   ]
  },
  "lie": {},
+ "mantle": {
+  "087e42b7556c": []
+ },
  "march": {
   "304b3cc1907f": [
    "anticlere_surcoat",
@@ -14316,6 +14334,9 @@
   ]
  },
  "serve": {},
+ "shimmy": {
+  "fe96252c9358": []
+ },
  "sit": {},
  "sit_ground": {},
  "slash": {
@@ -17163,6 +17184,9 @@
    "wrap_plated"
   ]
  },
+ "vault": {
+  "57237f5e90d4": []
+ },
  "walk": {
   "29ec813c08fc": [
    "anticlere_surcoat",
@@ -17670,7 +17694,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "d773c7222f5d": []
  },
  "walk_bow": {
   "13ae601db6e3": [
@@ -18047,7 +18072,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "ff0ce5f749a3": []
  },
  "walk_staff": {
   "63302d6fd213": [
