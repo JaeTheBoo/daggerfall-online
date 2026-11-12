@@ -63,7 +63,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -150,7 +149,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -163,7 +161,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -299,7 +296,10 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -309,7 +309,10 @@
  },
  "attack_staff": {
   "13b184045a97": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -332,7 +335,6 @@
    "boots_steel",
    "breeches",
    "casual_pants",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -365,7 +367,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -471,7 +472,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -543,7 +543,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -552,7 +551,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -693,7 +691,10 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -709,7 +710,10 @@
  },
  "block": {
   "7947dca87ddc": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -793,7 +797,6 @@
    "crossbow_steel",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -855,7 +858,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -864,7 +866,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -976,7 +977,10 @@
   ],
   "5ed550f99b77": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -984,7 +988,10 @@
  },
  "braceready": {
   "b1c27a2d9295": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -993,7 +1000,10 @@
  },
  "braceshot": {
   "fb59adf6d609": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -1002,7 +1012,10 @@
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -1046,7 +1059,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -1102,7 +1114,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -1111,7 +1122,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -1217,7 +1227,10 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -1230,7 +1243,10 @@
  "breathe_bow": {
   "0bc7e0b99b6d": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -1248,7 +1264,10 @@
  },
  "chop": {
   "58ff42c82443": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -1301,7 +1320,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -1357,7 +1375,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -1366,7 +1383,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -1474,7 +1490,10 @@
   ],
   "c62497600e33": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -1495,7 +1514,10 @@
  "fallen": {
   "a805fe4435e4": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -1543,7 +1565,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -1599,7 +1620,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -1608,7 +1628,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -1722,7 +1741,10 @@
  },
  "guard": {
   "0b254215e0f8": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -1734,7 +1756,10 @@
  },
  "gunready": {
   "515a39e48d95": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -1742,7 +1767,10 @@
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -1750,7 +1778,10 @@
  },
  "gunshot": {
   "220a6c226574": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -1758,7 +1789,10 @@
  },
  "gunwalk": {
   "52383aa33faf": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -1771,7 +1805,10 @@
  },
  "horsegallop": {
   "634ab4339d1b": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "priest_robes"
   ],
   "8d74a17d83a6": [
@@ -1797,7 +1834,10 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "priest_robes"
   ],
   "a3475e98b41a": [
@@ -1823,7 +1863,10 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "priest_robes"
   ],
   "3e67bd46bd24": [
@@ -1906,7 +1949,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -1988,7 +2030,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -1997,7 +2038,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -2136,7 +2176,10 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -2150,7 +2193,10 @@
  "hurt_bow": {
   "a29acd541ab9": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -2158,7 +2204,10 @@
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -2181,7 +2230,6 @@
    "boots_steel",
    "breeches",
    "casual_pants",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -2214,7 +2262,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -2336,7 +2383,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -2433,7 +2479,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -2446,7 +2491,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2656,7 +2700,10 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -2670,7 +2717,10 @@
  "idle_bow": {
   "4459a1a4b1b9": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -2678,7 +2728,10 @@
  },
  "idle_staff": {
   "06312ab90066": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -2701,7 +2754,6 @@
    "boots_steel",
    "breeches",
    "casual_pants",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -2734,7 +2786,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -2810,7 +2861,10 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -2857,7 +2911,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -2913,7 +2966,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -2922,7 +2974,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -3029,7 +3080,10 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3042,7 +3096,10 @@
  "parry_bow": {
   "e4f9708fad49": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -3050,7 +3107,10 @@
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -3059,7 +3119,10 @@
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -3068,7 +3131,10 @@
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -3077,7 +3143,10 @@
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_steel_l",
@@ -3086,7 +3155,10 @@
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -3114,7 +3186,10 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -3142,7 +3217,10 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -3170,7 +3248,10 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -3206,7 +3287,10 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3252,7 +3336,6 @@
    "boots_steel",
    "breeches",
    "casual_pants",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -3305,7 +3388,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -3393,7 +3475,10 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3411,7 +3496,10 @@
  },
  "swing2h": {
   "bbb38ff4e5d2": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3423,7 +3511,10 @@
  },
  "thrust": {
   "06dbe8639c4b": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3435,7 +3526,10 @@
  },
  "twinguard": {
   "fb9f60730852": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3446,7 +3540,10 @@
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3457,7 +3554,10 @@
  },
  "twinslash": {
   "a3475be45f7d": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3468,7 +3568,10 @@
  },
  "walk": {
   "29ec813c08fc": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -3541,7 +3644,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
@@ -3638,7 +3740,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -3651,7 +3752,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -3864,7 +3964,10 @@
  "walk_bow": {
   "13ae601db6e3": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -3889,7 +3992,6 @@
    "boots_steel",
    "breeches",
    "casual_pants",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -3922,7 +4024,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -3980,7 +4081,10 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
@@ -3988,7 +4092,10 @@
  },
  "warcry": {
   "39c1917ff8dc": [
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "scabbard_dagger_dwarven",
@@ -4033,7 +4140,6 @@
    "collar",
    "cuffed_boots",
    "cuirass",
-   "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -4089,7 +4195,6 @@
    "gauntlets_leather",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -4098,7 +4203,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_iron",
-   "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -4208,7 +4312,10 @@
  "warcry_bow": {
   "44733f87586c": [
    "bow_long_adamantium",
+   "cuirass_adamantium",
    "day_gown",
+   "gauntlets_silver",
+   "greaves_leather",
    "loincloth_long_drape",
    "priest_robes",
    "wrap_drape"
