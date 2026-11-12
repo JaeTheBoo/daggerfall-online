@@ -144,11 +144,10 @@ def _merge_index(base, theirs):
     """`theirs` (a shard's index) laid over `base`: each strip it drew newly, its animations' cells, its looks."""
     for body, mine in theirs.get('bodies', {}).items():
         cur = base.setdefault('bodies', {}).setdefault(body, {})
-        # the animations in this index's order, then the shard's: either side may know moves the other has not drawn
-        order = {a: i for i, a in enumerate(dict.fromkeys([*cur.get('anims', {}), *mine.get('anims', {})]))}
+        # a layer's animations in the order they were drawn (layers.py ANIMS): this index's, then the shard's new ones
         for name, anims in mine.get('layers', {}).items():
-            got = set(cur.setdefault('layers', {}).get(name, [])) | set(anims)
-            cur['layers'][name] = sorted(got, key=lambda a: (order.get(a, len(order)), a))
+            had = cur.setdefault('layers', {}).get(name, [])
+            cur['layers'][name] = had + [a for a in anims if a not in had]
         cur.setdefault('anims', {}).update(mine.get('anims', {}))
         for name, own in mine.get('cells', {}).items():
             cur.setdefault('cells', {}).setdefault(name, {}).update(own)
