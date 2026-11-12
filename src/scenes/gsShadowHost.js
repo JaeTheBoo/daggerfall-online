@@ -15,6 +15,7 @@ import { timeScale } from '../systems/timeScale.js';
 import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 import { createGsFoesHost } from './gsFoesHost.js';
+import { createGsFileCheck } from './gsFileCheck.js';
 import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
@@ -129,6 +130,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     return true;
   };
   const foes = createGsFoesHost(session, modes, { send, log });
+  const files = createGsFileCheck({ send, log });
   // a batch sent free is never stepped, so the server counts none of its motion and the page counts it
   setPracticeFree(() => free || unmodelled(motor, held));
   const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
@@ -226,6 +228,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         } else if (frame.t === 'foes') foes.apply(frame.data);
         else if (frame.t === 'loot') loot.apply(frame);
         else if (frame.t === 'blow') foes.blow(frame);
+        else if (frame.t === 'files') void files.check(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing));
         else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);

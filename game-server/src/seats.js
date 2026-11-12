@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { SeatTrail } from './seatLag.js';
@@ -12,6 +12,7 @@ import { boundStats } from './character.js';
 import { RoomFoes } from './foes.js';
 import { sheetOpened } from './spells.js';
 import { standLootSeat } from './loot.js';
+import { fileMarksOf } from './levels.js';
 import { standSheet, sheetLevel } from './sheet.js';
 import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft, carryLetGo } from './seatEvents.js';
 import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
@@ -108,6 +109,9 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
+    // The marks of the files this room was built from: a page whose copies differ says so (`gfx`, below).
+    const marks = fileMarksOf(level?.arena2);
+    if (marks?.length) seat.send({ t: 'files', gf: marks });
   });
   return seat;
 }
@@ -262,6 +266,13 @@ function readFrame(rooms, seat, text) {
     if (!vit) return seat.close(CLOSE_BAD_FRAME, 'bad vit');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.vitals?.report(seat, vit);
+  }
+  if (m.t === 'gfx') {
+    const differ = readGsFilesDiffer(m);
+    if (!differ) return seat.close(CLOSE_BAD_FRAME, 'bad gfx');
+    if (!seat.filesTold) (seat.log ?? console.log)(`files: ${seat.name} in ${seat.roomKey} plays on game files that are not the server's: ${differ.join(', ')}`);
+    seat.filesTold = true;
+    return undefined;
   }
   if (m.t !== 'in') return undefined;
   const batch = readInputBatch(m);

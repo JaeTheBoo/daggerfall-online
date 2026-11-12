@@ -5,8 +5,8 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { servedSwings, servedSwingHeld, sendServedSwing, landServedBlow, _resetServedSwings, SERVED_SWING_KEPT_MS } from '../../src/scenes/gsBlowHost.js';
-import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
+import { servedSwings, servedSwingHeld, sendServedSwing, sendServedShot, servedShaftHit, landServedBlow, _resetServedSwings, SERVED_SWING_KEPT_MS, SERVED_SHOTS_KEPT } from '../../src/scenes/gsBlowHost.js';
+import { createGsFoesHost, serverOwnsFoe } from '../../src/scenes/gsFoesHost.js';
 import { PlayerWeapon } from '../../src/combat/playerWeapon.js';
 import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
@@ -67,7 +67,7 @@ test('gs blow: a swing at a foe the server rolls rolls nothing and waits; its hi
   assert.equal(sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send), true);
   assert.deepEqual(sent.at(-1), { t: 'hit', i: 0, kind: 'melee' }, 'a blow no swing waits for goes with no number');
   // the verdicts: a hit on the second foe, a miss on the first
-  assert.equal(landServedBlow({ i: 1, d: 6, no: false, pz: false, q: 1 }, 1050), true);
+  assert.equal(landServedBlow({ i: 1, d: 6, no: false, pz: false, q: 1 }, [], 1050), true);
   assert.deepEqual(s.played.map((p) => [p[0], isHitSound(p[1]), p[2], p[3]]), [['3d', true, foes[1].ai.feet, ENEMY_HIT_VOLUME]], 'one of the weapon\'s hit sounds, at the foe');
   assert.equal(s.blood.length, 1, 'and its blood');
   assert.ok(Math.abs(foes[1]._ecvHit - 10.05) < 1e-9, 'a concealed foe flashes at the foe pass\'s clock, moved on by the wait');
@@ -75,12 +75,12 @@ test('gs blow: a swing at a foe the server rolls rolls nothing and waits; its hi
   assert.equal(weapon.strikingWeapon.poisonType, 130, 'a dose the server did not spend stays on the blade');
   assert.deepEqual(s.numbers, [[true, 6]], 'the HUD\'s number is the server\'s');
   s.played.length = 0;
-  assert.equal(landServedBlow({ i: 0, d: 0, no: false, pz: false, q: 2 }, 1060), true);
+  assert.equal(landServedBlow({ i: 0, d: 0, no: false, pz: false, q: 2 }, [], 1060), true);
   assert.deepEqual(s.played.map((p) => [p[0], isHitSound(p[1])]), [['one', false]], 'a miss sounds once, as the swing\'s own sound and no hit');
   assert.equal(s.blood.length, 1, 'with no blood');
   assert.deepEqual(s.numbers.at(-1), [false, 0], 'and the HUD says a miss');
-  assert.equal(landServedBlow({ i: 0, d: 0, no: false, pz: false, q: 2 }, 1070), false, 'a verdict is played once');
-  assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null }, 1070), false, 'and one that names no swing plays nothing');
+  assert.equal(landServedBlow({ i: 0, d: 0, no: false, pz: false, q: 2 }, [], 1070), false, 'a verdict is played once');
+  assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null }, [], 1070), false, 'and one that names no swing plays nothing');
 });
 
 test('gs blow: a refused blow plays as a miss, a dose the server spent comes off the blade, a frame the socket refused keeps its swing for the next try, and a swing unanswered is forgotten', (t) => {
@@ -95,11 +95,11 @@ test('gs blow: a refused blow plays as a miss, a dose the server spent comes off
   up = true;
   assert.equal(sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send), true);
   assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', q: 1 }], 'the next try carries the swing\'s number');
-  assert.equal(landServedBlow({ i: 0, d: 0, no: true, pz: false, q: 1 }, 40), true);
+  assert.equal(landServedBlow({ i: 0, d: 0, no: true, pz: false, q: 1 }, [], 40), true);
   assert.deepEqual([s.played.length, s.blood.length], [1, 0], 'refused: the miss\'s sound');
   swing(weapon, foes, GS_FOE_OWNER, s, 100);
   sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
-  landServedBlow({ i: 0, d: 4, no: false, pz: true, q: 2 }, 140);
+  landServedBlow({ i: 0, d: 4, no: false, pz: true, q: 2 }, [], 140);
   assert.equal(weapon.strikingWeapon.poisonType, -1, 'the dose is spent on the page\'s blade when the server says so');
   // a rest encounter's foe is named by the room's number for it
   const enc = Object.assign(foeAt(1), { _encId: 4 });
@@ -109,7 +109,7 @@ test('gs blow: a refused blow plays as a miss, a dose the server spent comes off
   // an unanswered swing is let go
   swing(weapon, foes, GS_FOE_OWNER, s, 1000);
   sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
-  assert.equal(landServedBlow({ i: 0, d: 5, no: false, pz: false, q: 4 }, 1000 + SERVED_SWING_KEPT_MS), false, 'too late: forgotten');
+  assert.equal(landServedBlow({ i: 0, d: 5, no: false, pz: false, q: 4 }, [], 1000 + SERVED_SWING_KEPT_MS), false, 'too late: forgotten');
 });
 
 test('gs blow: a foe this page rolls is left to the weapon - no server stream, another player\'s foe, or one the room does not share', (t) => {
@@ -157,4 +157,62 @@ test('gs blow, the foes host: a melee blow goes up through the swings\' door and
   assert.equal(s.blood.length, 1);
   host.stop();
   assert.equal(host.blow({ t: 'blow', i: 0, d: 2, q: 1 }), false, 'stopped');
+});
+
+test('gs blow: this player\'s own shaft lands nothing on a foe the server rolls, and the server\'s shaft plays its hit on the foe it names, with the bow that loosed it', (t) => {
+  const s = stage(t);
+  const foes = [foeAt(1), foeAt(2), Object.assign(foeAt(3), { _surI: 40 }), Object.assign(foeAt(4), { _encId: 2 })];
+  const bow = { name: 'Long Bow', templateIndex: 130, material: 0, group: 'Weapons' };
+  const sent = [];
+  const send = (frame) => sent.push(frame) > 0;
+  assert.equal(sendServedShot({ weapon: bow }, { t: 'shot', n: 5 }, send, 0), true);
+  assert.deepEqual(sent, [{ t: 'shot', n: 5 }], 'the frame goes as it is');
+  // the page's arrow meets the foe: no roll, no number, no blood - the foe is told it was struck at
+  const told = [];
+  const never = () => {
+    throw new Error('rolled');
+  };
+  assert.equal(servedShaftHit({ weapon: bow }, foes[1], { playerEntity: null, hitEffects: s.hitEffects, dealDamage: never, onInflictPoison: never, onAttackFromPlayer: (f, landed) => told.push([foes.indexOf(f), landed]) }), 0);
+  assert.deepEqual([told, s.played, s.blood, s.numbers], [[[1, 0]], [], [], []]);
+  assert.equal(servedShaftHit({ weapon: bow }, { ...foes[0], dead: true }, { onAttackFromPlayer: never }), 0, 'a body takes no shaft');
+  // the verdict: on the layout foe, a surplus puppet by the server's number, and a rest encounter's by the room's
+  assert.equal(landServedBlow({ i: 1, d: 7, no: false, pz: false, q: null, sh: 5 }, foes, 30), true);
+  assert.deepEqual(s.played.map((p) => [p[0], isHitSound(p[1]), p[2]]), [['3d', true, foes[1].ai.feet]]);
+  assert.deepEqual([s.blood.length, s.numbers], [1, [[true, 7]]], 'its blood through the dungeon\'s own, and the server\'s number');
+  assert.equal(landServedBlow({ i: 40, d: 2, no: false, pz: false, q: null, sh: 5 }, foes, 40), true, 'a volley\'s second shaft, on a surplus puppet');
+  assert.deepEqual(s.played.at(-1)[2], foes[2].ai.feet);
+  assert.equal(landServedBlow({ i: 2, xs: true, d: 2, no: false, pz: false, q: null, sh: 5 }, foes, 50), true);
+  assert.deepEqual(s.played.at(-1)[2], foes[3].ai.feet);
+  // a miss says so and plays nothing
+  const played = s.played.length;
+  assert.equal(landServedBlow({ i: 0, d: 0, no: false, pz: false, q: null, sh: 5 }, foes, 60), true);
+  assert.deepEqual([s.played.length, s.numbers.at(-1)], [played, [false, 0]]);
+  // a shot this page never loosed, or a foe it does not hold, plays nothing
+  assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null, sh: 6 }, foes, 70), false);
+  assert.equal(landServedBlow({ i: 99, d: 3, no: false, pz: false, q: null, sh: 5 }, foes, 70), false);
+  // a frame the socket refused keeps no shot, and only the newest shots are kept
+  assert.equal(sendServedShot({ weapon: bow }, { t: 'shot', n: 9 }, () => false, 80), false);
+  assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null, sh: 9 }, foes, 90), false);
+  for (let n = 100; n < 100 + SERVED_SHOTS_KEPT; n++) sendServedShot({ weapon: bow }, { t: 'shot', n }, send, 100);
+  assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null, sh: 5 }, foes, 110), false, 'the oldest is let go');
+});
+
+test('gs foes host: a layout foe the server\'s stream names wears no mark of this page\'s draw and is in no fate this page gave it; a foe this page runs keeps both', () => {
+  const fated = () => Object.assign(foeAt(1), { yielded: { at: 1 }, roaring: { at: 2 }, leaving: { at: 3, done() {} }, entity: { unquiet: true, health: 9 } });
+  const foes = [fated(), fated(), Object.assign(fated(), { _ownFrom: 'peer0001' }), Object.assign(fated(), { companion: 1 }), fated()];
+  const modes = { mode: 'dungeon', dungeonCtx: { foes }, setDungeonAuthority() {}, applyDungeonFoes: () => true };
+  const host = createGsFoesHost(() => null, modes, { send: () => true, log: () => {} });
+  host.welcome(true);
+  const state = (f) => [f.entity.unquiet, !!f.yielded, !!f.roaring, !!f.leaving];
+  // before the layout's count is said, a record names nobody here
+  host.apply({ n: 1, k: 'dungeon:1', f: [{ i: 0 }], tm: 0 });
+  assert.deepEqual(state(foes[0]), [true, true, true, true]);
+  host.apply({ n: 2, k: 'dungeon:1', f: [{ i: 0 }, { i: 2 }, { i: 3 }, { i: 4 }], lc: 4, tm: 0 });
+  assert.deepEqual(state(foes[0]), [false, false, false, false], 'the server\'s');
+  assert.deepEqual(state(foes[1]), [true, true, true, true], 'one the frame did not name is as it was');
+  assert.deepEqual(state(foes[2]), [true, true, true, true], 'a party member\'s own foe');
+  assert.deepEqual(state(foes[3]), [true, true, true, true], 'a companion');
+  assert.deepEqual(state(foes[4]), [true, true, true, true], 'a foe past the layout\'s count: this page\'s own');
+  serverOwnsFoe(null);
+  host.stop();
 });

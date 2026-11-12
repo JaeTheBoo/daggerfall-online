@@ -7,7 +7,7 @@
 // lands both, so the blow a shaft or a spell lands here is dropped. A companion's swing goes up as an `ally` frame,
 // which the server rolls from the companion's species.
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm, readGsBlow } from '../net/gsWire.js';
-import { sendServedSwing, landServedBlow } from './gsBlowHost.js';
+import { sendServedSwing, sendServedShot, landServedBlow } from './gsBlowHost.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
@@ -18,6 +18,19 @@ import { calmLine } from './gsCalm.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
 import { setPracticeServed } from '../systems/practiceDoor.js';
+
+/** The fates a page gives a foe it runs (systems/revenant/revenantFate.js): a foe in one takes no blow of this player's. */
+const FATE_STATES = Object.freeze(['yielded', 'executing', 'sparing', 'leaving', 'roaring']);
+
+/**
+ * A layout foe the server's stream names is the server's: it wears no Unquiet mark of this page's own draw, so it
+ * makes no revenant here, and it is in no fate this page gave it while the page ran it, so its blows go up.
+ */
+export function serverOwnsFoe(foe) {
+  if (!foe || foe._ownFrom != null || foe.companion != null) return;
+  if (foe.entity?.unquiet) foe.entity.unquiet = false;
+  for (const state of FATE_STATES) if (foe[state]) foe[state] = null;
+}
 
 /** A blow by this player's own hand on a foe the room shares: not an owned foe's, a ship's or a companion's. */
 const ownBlow = (blow) =>
@@ -89,9 +102,11 @@ export const servedRoll = (harm) => ({
 export function createGsFoesHost(session, modes, { send, log = console.info }) {
   let live = false;
   let shots = 0;
+  /** The layout's count as the server's last full frame said it: a record under it names a layout foe. */
+  let layout = 0;
   const routed = new WeakSet();
   const inDungeon = () => modes?.mode === 'dungeon';
-  setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || send(gsShotOf(shaft, drawMs, ++shots, offHand))));
+  setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || sendServedShot(shaft, gsShotOf(shaft, drawMs, ++shots, offHand), send)));
   // the server counts the motion and Stealth of a room it runs, so the page counts none of them there; a Stealth
   // check by a foe the page runs, as a quest's, goes up for the server to count
   setPracticeServed(() => live && inDungeon(), () => send({ t: 'sneak' }));
@@ -149,6 +164,8 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
      *  whose marks changed have their loot rolled again. */
     apply(data) {
       if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
+      if (Number.isInteger(data.lc)) layout = data.lc;
+      for (const r of Array.isArray(data.f) ? data.f : []) if (r?.i < layout) serverOwnsFoe(modes.dungeonCtx?.foes?.[r.i]);
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
       return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
@@ -173,7 +190,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
     /** One `blow` frame: the server's verdict on a swing of this player's, played as its hit or its miss (gsBlowHost.js). */
     blow(frame) {
       const blow = readGsBlow(frame);
-      return !!blow && live && inDungeon() && landServedBlow(blow);
+      return !!blow && live && inDungeon() && landServedBlow(blow, modes.dungeonCtx?.foes ?? []);
     },
     /** The socket closed or left the room: the dungeon steps its own foes again from where they stand. */
     stop() {

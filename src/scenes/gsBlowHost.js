@@ -3,6 +3,7 @@
 // `blow` frame says what the blow did, and the hit or the miss is played from that: the hit's sound, the blood, the
 // foe's cry, its thorns and a concealed foe's flash, or the miss's sound, and the number the server landed in the
 // HUD's hit numbers. A dose the server spent comes off the blade. So no hit shows that the server did not land.
+// A shaft is the same: the page's own arrow lands nothing on such a foe, and the server's shaft says what it did.
 import { audio } from '../systems/audio.js';
 import { hitSoundFor, ENEMY_HIT_VOLUME } from '../systems/soundClips.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -13,6 +14,7 @@ import { bloodHit } from '../combat/blood/bloodDecals.js';
 import { reportPlayerAttack } from '../combat/formulas.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { bloodCentre } from './hitEffects.js';
+import { playerWeaponHitEntity } from '../systems/worldTick.js';
 import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.js';
 
 /** How long a swing waits for its verdict before it is forgotten: a frame the wire lost answers nothing. */
@@ -20,10 +22,17 @@ export const SERVED_SWING_KEPT_MS = 5000;
 /** The most a swing's number runs to before it starts over (the wire's bound on `q`). */
 export const SERVED_SWING_NUMBERS = 0xffff;
 
+/** The shots whose verdicts may still come: the newest this many, each with the bow it left. */
+export const SERVED_SHOTS_KEPT = 64;
+
 /** The swings whose verdict has not come, oldest first, and the foes this pass's swing reached. */
 const swings = [];
 const reached = new Set();
 let numbered = 0;
+/** The shots loosed, by their number, and the dungeon's blood and its foe pass's clock as the last swing or shaft
+ *  handed them: a shaft's verdict comes with neither, and plays through them. */
+const shots = new Map();
+let stage = { hitEffects: null, ecvT: null, at: 0 };
 
 /** A foe's name on the wire, as the dungeon's blow names it: a rest's encounter by the room's number, else its place. */
 const wireKey = (i, xs) => `${xs ? 'x' : 'l'}${i}`;
@@ -42,6 +51,7 @@ function forget(now) {
 export function* servedSwings(weapon, args, foesFrom, isRoomFoe, foes, forward, hitEffects, hurt, ecvT, now = performance.now()) {
   reached.clear();
   forget(now);
+  stage = { hitEffects, ecvT, at: now };
   const served = (foe) => foesFrom === GS_FOE_OWNER && foe?._ownFrom == null && !!isRoomFoe(foe);
   for (const hit of weapon.resolveHit(...args, { served })) {
     if (hit.served) {
@@ -70,12 +80,50 @@ export function sendServedSwing(hit, send) {
   return true;
 }
 
+/** A `shot` frame goes up by `send`, and the bow it left is kept by the shot's number for its shaft's verdict. */
+export function sendServedShot(shaft, frame, send, now = performance.now()) {
+  if (!send(frame)) return false;
+  shots.delete(frame.n);
+  shots.set(frame.n, { weapon: shaft.weapon ?? null, at: now });
+  if (shots.size > SERVED_SHOTS_KEPT) shots.delete(shots.keys().next().value);
+  return true;
+}
+
 /**
- * The server's verdict on a swing (net/gsWire.js readGsBlow), played: a blow that took health as a hit, any other
- * as a miss. Answers whether a swing waited for it.
+ * This player's own shaft met `foe`, one the server rolls: it lands nothing here, no roll, no dose, no arrow left in
+ * the body. The foe is told it was struck at, as every shaft that connects tells it, and the dungeon's blood is
+ * kept for the verdict. The dungeon's host calls it in the arrow law's place (combat/arrowFlight.js), with its options.
  */
-export function landServedBlow(blow, now = performance.now()) {
+export function servedShaftHit(m, foe, { playerEntity = null, hitEffects = null, onAttackFromPlayer = null } = {}) {
+  if (!foe || foe.dead) return 0;
+  stage = { ...stage, hitEffects };
+  onAttackFromPlayer?.(foe, 0);
+  playerWeaponHitEntity(playerEntity, foe.entity, { mobileType: foe.mobileType ?? null });
+  return 0;
+}
+
+/** A shaft's verdict played on the foe it names among the dungeon's `foes`: a hit's sound, blood, cry and number. */
+function landServedShot(blow, foes, now) {
+  const shot = shots.get(blow.sh);
+  const foe = blow.xs ? foes.find((f) => f?._encId === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? foes[blow.i]);
+  if (!shot || !foe?.ai || !foe.entity) return false;
+  reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon: shot.weapon });
+  if (!(blow.d > 0)) return true;
+  audio.play3d(hitSoundFor(shot.weapon), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
+  stage.hitEffects?.showBloodSplash(ENEMY_BASICS[foe.mobileType]?.bloodIndex ?? 0, bloodCentre(foe.ai.feet, foe.ai.height), null,
+    bloodHit(blow.d, foe.entity, { fromPlayer: true, weapon: shot.weapon }));
+  playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
+  if (stage.ecvT != null) markConcealedHit(foe, stage.ecvT + (now - stage.at) / 1000);
+  return true;
+}
+
+/**
+ * The server's verdict on a swing or on a shaft (net/gsWire.js readGsBlow), played: a blow that took health as a
+ * hit, any other as a miss. `foes` are the dungeon's, for a shaft's foe. Answers whether it was played.
+ */
+export function landServedBlow(blow, foes = [], now = performance.now()) {
   forget(now);
+  if (blow.sh != null) return landServedShot(blow, foes, now);
   const at = blow.q == null ? -1 : swings.findIndex((s) => s.q === blow.q);
   if (at < 0) return false;
   const [s] = swings.splice(at, 1);
@@ -103,4 +151,6 @@ export function _resetServedSwings() {
   swings.length = 0;
   reached.clear();
   numbered = 0;
+  shots.clear();
+  stage = { hitEffects: null, ecvT: null, at: 0 };
 }

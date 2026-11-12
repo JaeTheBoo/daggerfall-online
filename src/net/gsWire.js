@@ -191,12 +191,45 @@ const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** 
 /**
  * The server's verdict on this player's blow, as the client takes it: the foe `i` (`xs`: a rest's encounter), `d`
  * the damage that reached its health (0 a miss), `no` a blow refused, `pz` the blade's dose spent on it, and `q`
- * the number the client's `hit` carried. Null for anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, xs?: true }|null}
+ * the number the client's `hit` carried, or `sh` the number of the `shot` whose shaft it was. Null for anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, xs?: true }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
-  if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !(finite(frame.d) && frame.d >= 0)) return null;
-  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+  if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !(finite(frame.d) && frame.d >= 0)) return null;
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+}
+
+/** The game files a dungeon's shape and its loot are read from. The server marks its copy of each for a page to check. */
+export const GS_MARKED_FILES = Object.freeze(['MAPS.BSA', 'BLOCKS.BSA', 'ARCH3D.BSA', 'MAGIC.DEF', 'SPELLS.STD']);
+/** A file's mark: the first sixteen hex digits of its bytes' SHA-256. */
+const GS_FILE_MARK = /^[0-9a-f]{16}$/;
+
+/**
+ * The server's `files` frame as the client takes it: `gf`, each marked file's name and the mark of the server's copy.
+ * Null for anything malformed.
+ * @returns {[string, string][]|null}
+ */
+export function readGsFiles(/** @type {any} */ frame) {
+  const list = frame?.gf;
+  if (!Array.isArray(list) || list.length > GS_MARKED_FILES.length) return null;
+  /** @type {[string, string][]} */
+  const out = [];
+  for (const pair of list) {
+    if (!Array.isArray(pair) || pair.length !== 2 || !GS_MARKED_FILES.includes(pair[0]) || typeof pair[1] !== 'string' || !GS_FILE_MARK.test(pair[1])) return null;
+    out.push([pair[0], pair[1]]);
+  }
+  return out;
+}
+
+/**
+ * A client's `gfx` frame as the server takes it: `f`, the marked files whose copy on the page is not the server's.
+ * Null for anything malformed.
+ * @returns {string[]|null}
+ */
+export function readGsFilesDiffer(/** @type {any} */ frame) {
+  const list = frame?.f;
+  if (!Array.isArray(list) || !list.length || list.length > GS_MARKED_FILES.length) return null;
+  return list.every((name) => GS_MARKED_FILES.includes(name)) && new Set(list).size === list.length ? list.slice() : null;
 }
 
 /** The skills' ids run below this (skills.js SKILL_COUNT). */

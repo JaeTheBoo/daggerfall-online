@@ -1386,6 +1386,9 @@ export const fetchArena2Bytes = (name) => getBytes(name);
 export function keepOnlyInMemory(name, u8) { mem.set(name, u8); readAgain.delete(name); }
 export function forgetBytes(name) { const key = normalizeName(name); if (readAgain.delete(key)) mem.delete(key); }
 
+/** A file's bytes if this session holds them in memory now, else null: asked, never read. */
+export const heldBytes = (name) => mem.get(normalizeName(name)) ?? null;
+
 /** The single data seam every reader goes through (via fetchBytes). */
 export async function getBytes(name) {
   const key = normalizeName(name);

@@ -152,7 +152,7 @@ import { calmPuppet, handBackCalm } from './gsCalm.js';
 import { servedRoll } from './gsFoesHost.js';
 import { castOneShot } from './gsMagicHost.js';
 import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from './foeShaft.js';
-import { servedSwings, servedSwingHeld } from './gsBlowHost.js';
+import { servedSwings, servedSwingHeld, servedShaftHit } from './gsBlowHost.js';
 import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
@@ -4857,7 +4857,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
               // equipment-break line, the hit sound before the pain
               // voice, the recoverable Arrow - is that function's own
               // body now, verbatim.
-              playerArrowHitFoe(m, f, {
+              (gsRollsFoe(f, _foesFrom, isRoomFoe) ? servedShaftHit : playerArrowHitFoe)(m, f, {   // a foe the game server rolls: its shaft's hit plays at the verdict (gsBlowHost.js)
                 playerEntity, playerWeapon, playerFeet,
                 dealDamage: (t, d) => damageFoe(t, d, lastPlayerFeet, m.dir, { kind: 'arrow', weapon: m.weapon ?? null }),   // AUDIT FEUD 2: the bow (a metal weakness rides to the host)   // WORLD2: the kind rides the hit; C15: arrows knock along their flight; MT-iv: the player arm keys on the feet, so an arrow kill reverts a struck ally too
                 audio,

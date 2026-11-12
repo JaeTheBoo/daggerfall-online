@@ -4,6 +4,8 @@
 // key differs from the room's is not the room's level, and none is used.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { GS_MARKED_FILES } from '../../src/net/gsWire.js';
 import { MapsFile } from '../../src/formats/mapsFile.js';
 import { BlocksFile } from '../../src/formats/blocksFile.js';
 import { Arch3dFile } from '../../src/formats/arch3dFile.js';
@@ -24,6 +26,27 @@ import { searchableKind, searchLockValue } from '../../src/systems/searchables.j
 /** A block's water level that means no water. */
 const DRY = 10000;
 const DUNGEON_KEY = /^dungeon:m(\d+)/;
+
+const marksOf = new Map();
+/**
+ * The mark of each marked game file in `arena2` (gsWire.js GS_MARKED_FILES): the first sixteen hex digits of its
+ * SHA-256, read once a thread. A file that is not there has none. Null with no folder.
+ */
+export function fileMarksOf(arena2) {
+  if (!arena2) return null;
+  if (!marksOf.has(arena2)) {
+    const marks = [];
+    for (const name of GS_MARKED_FILES) {
+      try {
+        marks.push([name, createHash('sha256').update(readFileSync(join(arena2, name))).digest('hex').slice(0, 16)]);
+      } catch {
+        // a folder without the file marks none of it
+      }
+    }
+    marksOf.set(arena2, marks);
+  }
+  return marksOf.get(arena2);
+}
 
 /** The game's files, read once, `bytes` for any other the server reads later, and `arena2`, the folder they are read from. */
 export function loadGameFiles(arena2) {

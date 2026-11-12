@@ -284,7 +284,7 @@ export class RoomShots {
       pull = kind.pull;
     }
     const off = !!shot.offHand && seat.sheetFrom === 'record' && holdsPair(seat.sheet);
-    const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs, strikes: s.strikes };
+    const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs, strikes: s.strikes, n: shot.n };
     const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
     if (fall) return this._rain(seat, s, bow, technique, fall, m.pos, { ...data, speed }, nowMs);
     const round = this._spend(seat, s, bow, shot.summoned);
@@ -452,7 +452,7 @@ export class RoomShots {
    */
   _shotHit(flight, kind, foe) {
     if (kind !== 'foe') return true;
-    const { seat, weapon, fast, pull, off, summoned, drawMs, technique, strikes } = flight.data;
+    const { seat, weapon, fast, pull, off, summoned, drawMs, technique, strikes, n } = flight.data;
     if (seat.left) return true;
     const room = this.room;
     seat.sheet ??= stockSheet();
@@ -470,10 +470,13 @@ export class RoomShots {
       }),
     );
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
+    const health = foe.entity.health;
     this._seat(seat, room.nowMs).landed++;
     tallyBackstab(seat, behind, foe, room.nowMs);
     noteChallenge(seat, foe, room.nowMs, room);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);
+    // The shaft's verdict, to its seat alone: its page plays the hit or the miss from it (scenes/gsBlowHost.js).
+    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d: Math.max(0, health - foe.entity.health), ...(n != null ? { sh: n } : {}) });
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);
   }
