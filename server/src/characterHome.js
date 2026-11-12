@@ -49,7 +49,7 @@ import {
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
-import { askStock, stockAsksOf, soldPiece } from './homeStock.js';
+import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -58,7 +58,7 @@ import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
 import { leapBookHeld, clockLeapt, clockJourneyed, landingPixel, landed, anchorLooked, stonesOut } from './homeLeap.js';
 import { portalOpened } from './portalRing.js';
-import { stockFrameOk } from '../../src/net/realm/stockBook.js';
+import { stockFrameOk, searchSource } from '../../src/net/realm/stockBook.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -1039,29 +1039,34 @@ export class Character {
       const quested = questArrivals(questBookHeld(h), m.as ?? []);
       if (quested.proved.size) h.heldClock = clockQuested(h.heldClock, quested.book);
       for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
-      const wants = seat ? stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i)), held, book, this.arrived) : [];
+      const asks = stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i)), held, book, this.arrived);
       // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
       const funds = log ? {} : { gold: Math.max(0, this._goldHeld(h)) };
-      const answer = wants.length ? await askStock(this.env, { id: h.id, seat, take: wants.map((w) => w.ask), ...funds }) : null;
-      const got = answer?.got ?? null;
+      // what a search turned up is asked where the character searched: any place it sits, a dungeon and the road too
+      /** @type {{ i: string, ask: any, got: boolean | null, cost: number }[]} each ask with the stock's word: null where it did not answer */
+      const wants = [];
+      for (const [group, at] of stockSeatsOf(asks, seat, seatFor(h.owned.rooms ?? [], 'any'))) {
+        const answer = await askStock(this.env, { id: h.id, seat: at, take: group.map((w) => w.ask), ...funds });
+        const got = Array.isArray(answer?.got) ? answer.got : null;
+        for (const [n, w] of group.entries()) wants.push({ ...w, got: got ? got[n] === true : null, cost: got && Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0 });
+      }
       /** @type {Set<string>} */
       const stocked = new Set(quested.proved);
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
       const costs = new Map();
       /** @type {Set<string>} */
       const short = new Set();
-      for (const [n, w] of wants.entries()) {
-        if (!Array.isArray(got)) continue;
-        const cost = Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0;
-        if (got[n] !== true && cost > 0) short.add(w.i);
-        if (got[n] !== true) continue;
-        if (cost > 0) costs.set(w.i, { cost, ...(w.ask.s ? { key: w.ask.s, n: w.ask.n } : {}) });
+      for (const w of wants) {
+        if (w.got === null) continue;
+        if (!w.got && w.cost > 0) short.add(w.i);
+        if (!w.got) continue;
+        if (w.cost > 0) costs.set(w.i, { cost: w.cost, ...(w.ask.s ? { key: w.ask.s, n: w.ask.n } : {}) });
         const k = w.ask.s;
         if (k) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + (w.ask.n ?? 0) } });
         else stocked.add(w.i);
       }
       // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
-      const waits = new Set(wants.length && !Array.isArray(got) && !log ? wants.map((w) => w.i) : []);
+      const waits = new Set(log ? [] : wants.filter((w) => w.got === null).map((w) => w.i));
       let bought = 0;
       for (const a of m.as ?? []) {
         if (waits.has(a.i)) {
@@ -1151,13 +1156,15 @@ export class Character {
     if (!stockFrameOk(m)) return no('shape');
     if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
     if (!this.gains.take()) return no('busy');
-    // the building is the relay's word, never the page's: until the relay told one, the page asks again
-    const seat = seatFor(h.owned.rooms ?? [], 'building');
+    // the building is the relay's word, never the page's: until the relay told one, the page asks again. A search
+    // is asked wherever the character sits: a dungeon, a building, a town or the road's cell
+    const seat = seatFor(h.owned.rooms ?? [], m.s.some(searchSource) ? 'any' : 'building');
     if (!seat) return no('seat');
     const lv = this._fieldsOf(h).level;
     const out = await askStock(this.env, { id: h.id, seat, lv: Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, g: m.g === 'female' ? 'female' : 'male', asks: m.s });
     if (!Array.isArray(out?.lists)) return no('stock');
-    return this._tellOne(ws, { t: 'rolled', q, ok: true, seat, ls: out.lists });
+    // `os`: what each search came to (a foe, a find, nothing), for the page to act out
+    return this._tellOne(ws, { t: 'rolled', q, ok: true, seat, ls: out.lists, ...(Array.isArray(out.outs) ? { os: out.outs } : {}) });
   }
 
   /**

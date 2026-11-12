@@ -43,6 +43,8 @@ export function stockAsksOf(arrivals, held, book, arrived) {
   const out = [];
   // what the page says it paid a counter for the arrival
   const paid = (/** @type {any} */ a) => (Number.isSafeInteger(a.pay) && a.pay > 0 ? { pay: a.pay } : {});
+  // the list the page says the arrival came off, for the stock to look in first
+  const named = (/** @type {any} */ a) => (typeof a.at === 'string' && STOCK_AT_RE.test(a.at) ? { at: a.at } : {});
   /** @type {Map<string, number>} what earlier arrivals of this frame already ask of each stack kind */
   const asked = new Map();
   for (const a of arrivals) {
@@ -53,7 +55,7 @@ export function stockAsksOf(arrivals, held, book, arrived) {
       const need = (a.n ?? countOf(a.it)) - most - (asked.get(k) ?? 0);
       if (need <= 0) continue;
       asked.set(k, (asked.get(k) ?? 0) + need);
-      out.push({ i: a.i, ask: { ...stockAskOf(a.it, need), ...paid(a) } });
+      out.push({ i: a.i, ask: { ...stockAskOf(a.it, need), ...named(a), ...paid(a) } });
       continue;
     }
     const uid = typeof a.it?.uid === 'string' && PIECE_UID_RE.test(a.it.uid) ? a.it.uid : null;
@@ -61,11 +63,26 @@ export function stockAsksOf(arrivals, held, book, arrived) {
     // a piece given away since the last save is no longer the home's, though the save still holds it
     const given = !!uid && (book?.gv ?? []).includes(uid);
     if (uid && !given && (held.by.has(uid) || arrived.has(uid) || known(book?.ar) || known(book?.aw) || known(book?.of))) continue;
-    // the shelf the page says it came off, for the stock to look in first
-    const at = typeof a.at === 'string' && STOCK_AT_RE.test(a.at) ? { at: a.at } : {};
-    out.push({ i: a.i, ask: { ...stockAskOf(a.it), ...at, ...paid(a) } });
+    out.push({ i: a.i, ask: { ...stockAskOf(a.it), ...named(a), ...paid(a) } });
   }
   return out;
+}
+
+/**
+ * The asks of a frame by the seat each is asked at: what a search turned up (its `at` names a search) at `wide`,
+ * the newest place the character sits, and the rest at `seat`, its building or town. A group with no seat is
+ * left out: nothing there can give its pieces up.
+ * @template {{ ask: { at?: string } }} W @param {W[]} asks @param {string | null} seat @param {string | null} wide
+ * @returns {[W[], string][]}
+ */
+export function stockSeatsOf(asks, seat, wide) {
+  const searched = (/** @type {W} */ w) => typeof w.ask.at === 'string' && w.ask.at.startsWith('search:');
+  /** @type {[W[], string | null][]} */
+  const groups = [
+    [asks.filter((w) => !searched(w)), seat],
+    [asks.filter(searched), wide],
+  ];
+  return /** @type {[W[], string][]} */ (groups.filter(([group, at]) => group.length > 0 && !!at));
 }
 
 /**
