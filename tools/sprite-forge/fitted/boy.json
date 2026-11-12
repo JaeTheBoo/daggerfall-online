@@ -1,0 +1,59 @@
+{
+ "beg": {
+  "018b4e813bcf": []
+ },
+ "carry": {
+  "8ea4f30c913a": []
+ },
+ "charm": {
+  "3432756a618d": []
+ },
+ "dance": {
+  "e5c6097301a4": []
+ },
+ "drink": {
+  "8824c5e32b0f": []
+ },
+ "gesture": {
+  "a0eadf1dc1d2": []
+ },
+ "hold": {
+  "d2310aebe29d": []
+ },
+ "horseidle": {
+  "11d34347202f": []
+ },
+ "idle": {
+  "2ebd5dcf473a": []
+ },
+ "juggle": {
+  "860e9e814112": []
+ },
+ "kneel": {
+  "bc949476b59d": []
+ },
+ "lean_cane": {
+  "8c2b02d273dd": []
+ },
+ "play_flute": {
+  "b1145a71f92d": []
+ },
+ "play_lute": {
+  "b21cad542174": []
+ },
+ "play_recorder": {
+  "50ffd5d0bdbc": []
+ },
+ "play_tambourine": {
+  "77cbd218dd2b": []
+ },
+ "pray": {
+  "eff51717e86f": []
+ },
+ "smith": {
+  "70d295fd64fb": []
+ },
+ "sweep": {
+  "1c0468624877": []
+ }
+}
