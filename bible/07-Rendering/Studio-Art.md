@@ -31,6 +31,8 @@ mod.
   (`forgeLooks.json`) names and the folder lacks, or those it holds, whichever is shorter
   (`src/systems/studioArt/forgeLayers.js` `forgeLayerListing`). The install reads every shipped strip back
   (`forgeLayersListed`), so a strip not shipped is never listed, and no look is drawn without it.
+- The deployed site ships the strips as lossless WebP under the same listing: `studioUrl` asks for a strip's `.webp`
+  where the build set `FORGE_WEBP` (`src/systems/studioArt/forgeWebp.js`; `Home.md`, Deploy).
 - The dev server's watcher passes the forge's renders by (`vite.config.js` `server.watch`): no module imports them.
 - `installStudioArt` runs once from `src/scenes/shared.js` `ensureAudio`. It registers every picture on the texture
   door's vendor tier. An archive's first load waits for that registration at most `STUDIO_HOLD_MS` (3 s), so a slow

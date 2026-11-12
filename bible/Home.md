@@ -155,6 +155,18 @@ one set: each localStorage and sessionStorage key, IndexedDB database, Cache Sto
 the prefix `preview.next.` (`appStorage`, `storeName`). The live game's saves and settings stay out of its sight, so
 the preview asks for the ARENA2 folder once on its own. Without the variable the build is the live one.
 
+The forge's layer strips are most of the site's bytes. The tree keeps them as PNG, and the deploy ships each as
+lossless WebP with every texel exact, about 62% of the bytes. `tools/studioWebp.py` encodes the strips into a cache
+folder. Its `manifest.json` names each strip's PNG by its SHA-256, so a run encodes only the strips that changed and
+drops the WebP of a strip that is gone. The deploy keeps the folder in the Actions cache under the strips' git tree, and
+each run starts from the newest one. The next release's preview does the same where its tree has the encoder.
+
+A build with `FORGE_WEBP_CACHE` naming the folder (`scripts/forgeWebp.mjs`) puts each strip's WebP in `dist` in place
+of its PNG and sets `import.meta.env.FORGE_WEBP`. The listing keeps the PNG names; the game fetches a strip's `.webp`
+(`src/systems/studioArt/forgeWebp.js` `servedStudioPath`, through `studioUrl`) and decodes it by its signature
+(`textureReplacement.js` `pictureType`). A strip the cache cannot answer stops the build before any strip is swapped.
+Dev, the tests and a build without the variable read the PNGs.
+
 ## Repo layout
 
 `01-Overview/Code-Map.md` maps every directory, where a new file goes, and how a file moves (`tools/moveModule.mjs`).
