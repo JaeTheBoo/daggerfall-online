@@ -4,6 +4,7 @@
 // is worth, how hard it was hit or how hard it hits, but it can still keep its own foe away from itself.
 import { take } from './bucket.js';
 import { bumpAtkCount } from '../../src/characters/enemy/enemyTargets.js';
+import { HIT_HZ_MAX } from '../../src/net/wire.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export const LED_STAND_M = 250;
@@ -49,6 +50,19 @@ export function ledMoved(room, seat, list, nowMs) {
     moved++;
   }
   return moved;
+}
+
+/**
+ * A blow on a led foe that is no melee blow: a shaft or a spell its page resolved. The server flies none of these
+ * at a led foe from a page's own pool yet, so the page's number is taken as told, to the wire's bound and the
+ * seat's blow rate, and counted on the seat for its leave line. Answers the damage that landed, or null.
+ * @param {any} room the room's foes @param {any} f @param {any} seat @param {any} s the seat's tally @param {{ kind: string, dmg: number }} hit @param {number} nowMs
+ */
+export function ledDeclared(room, f, seat, s, hit, nowMs) {
+  if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return room._refuse(s);
+  s.declared = (s.declared ?? 0) + hit.dmg;
+  s.landed++;
+  return room._land(f, seat, Math.max(0, hit.dmg), nowMs, { kind: hit.kind, weapon: null });
 }
 
 /** Whether a led foe's blow reaches a body at `feet`: the bodies the server believes, a foe's reach apart. */

@@ -192,8 +192,8 @@ export const GS_STAND_SPECIES_MAX = 0xffff;
  * A page's ask that the server stand a foe of its own in a room the server runs (`stand`): the ask's number `n`,
  * which the answer carries, the species `m`, the feet `p` in the room's frame, a facing `y`, a gender `g` (1 female,
  * 0 male) and `pc` 1 for one that stands passive. The page says what stands and where, as a quest or a script of
- * its own decides it; what the foe is worth, and every blow on it and by it, is the server's. Null for any other
- * shape.
+ * its own decides it; what the foe is worth, and every blow on it and by it, is the server's. With `ld` 1 the page
+ * leads it: the page moves it and says when its blow is due (`led`, `swing`). Null for any other shape.
  */
 export function readGsStand(/** @type {any} */ frame) {
   if (!frame || !count(frame.n) || frame.n < 1 || frame.n > GS_STAND_NUMBER_MAX) return null;
@@ -202,8 +202,9 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.y != null && !finite(frame.y)) return null;
   if (frame.g != null && frame.g !== 0 && frame.g !== 1) return null;
   if (frame.pc != null && frame.pc !== 1) return null;
+  if (frame.ld != null && frame.ld !== 1) return null;
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
-  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1 };
+  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1 };
 }
 
 /** Whether `n` numbers one of a room's encounters. */
@@ -225,6 +226,11 @@ export function readGsLed(/** @type {any} */ frame) {
     out.push({ i: r[0], p: [r[1], r[2], r[3]], y: r[4] });
   }
   return out;
+}
+
+/** A page's word that it took down led foe `i`, which it had asked for (`gone`), or null for any other shape. */
+export function readGsGone(/** @type {any} */ frame) {
+  return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
 }
 
 /** A page's word that led foe `i`'s blow at its player came due (`swing`), or null for any other shape. */

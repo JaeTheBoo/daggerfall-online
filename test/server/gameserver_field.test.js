@@ -199,8 +199,14 @@ test('field: a seat in a cell is welcomed as led, stands where its page says, an
   // a malformed report closes the socket, as any malformed frame does
   say({ t: 'led', f: [[1, 2]] });
   assert.deepEqual(closed, ['bad led']);
+  // a second led foe, which its page takes down by a `gone`; the first goes when the seat leaves
+  await room.foes.askStand(seat, ask(10, [HERE[0] + 3, HERE[1], HERE[2]]), now).stood;
+  assert.equal(room.foes.rest.size, 2);
+  room.foes.ledGone(seat, { i: 2 });
+  assert.deepEqual([...room.foes.rest.values()].map((f) => f.i), [1]);
   seatLeave(rooms, seat, now, (l) => lines.push(l));
   assert.ok(lines.some((l) => /batches taken as told/.test(l)), lines.join('\n'));
+  assert.equal(room.foes.rest.size, 0, 'a led foe is its page to move: with its seat gone it is nobody to move');
 });
 
 test('led foes: a shaft the server flies meets a led foe where its page put it, and is rolled on the seat\'s own bow', { skip }, async (t) => {

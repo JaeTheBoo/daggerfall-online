@@ -189,12 +189,12 @@ export class RestEncounters {
   }
 
   /** Why the room's walls take no foe on the feet asked, or null: inside them, and on a floor unless it flies. */
-  _wallsRefusal(ask, basics) {
+  _wallsRefusal(ask, basics, led = false) {
     const box = this.room.level.collider.bounds?.();
     const out = (k) => ask.p[k] < box.min[k] - ASKED_BOUNDS_SLACK_M || ask.p[k] > box.max[k] + ASKED_BOUNDS_SLACK_M;
     if (!box || out(0) || out(1) || out(2)) return 'outside the walls';
-    if ((basics.behaviour ?? 'General') !== 'Flying' && !floorLanding(this.room.level.collider, [ask.p[0], ask.p[1] + 0.2, ask.p[2]])) return 'no floor there';
-    return null;
+    const lands = led || (basics.behaviour ?? 'General') === 'Flying' || floorLanding(this.room.level.collider, [ask.p[0], ask.p[1] + 0.2, ask.p[2]]);
+    return lands ? null : 'no floor there';
   }
 
   /** Why an ask to stand a named foe is refused, or null: the checks a room's host makes of a guest's own stand. */
@@ -204,7 +204,9 @@ export class RestEncounters {
     const basics = ENEMY_BASICS[ask.t];
     const kind = basics?.maleTexture ? enemyEntityType(ask.t) : null;
     if (kind !== 'monster' && kind !== 'class') return 'no such foe';
-    const placed = this.room.led ? ledStandRefusal(body, ask) : this._wallsRefusal(ask, basics);
+    // A led foe stands near the body that asks for it; in a walled room inside the walls, on the page's own floor.
+    const led = this.room.led || ask.led === true;
+    const placed = (this.room.led ? null : this._wallsRefusal(ask, basics, led)) ?? (led ? ledStandRefusal(body, ask) : null);
     if (placed) return placed;
     const most = this.held() >= SHARED_FOES_MAX ? 'the room is full' : this.held(who) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
     if (most) return most;
@@ -225,24 +227,36 @@ export class RestEncounters {
     return this._taken(
       seat,
       (body, who) => this._standRefusal(body, ask, who, nowMs),
-      (who) => this._standNamed(who, ask, seat.level),
+      (who) => this._standNamed(who, ask, seat),
     );
   }
 
   /** The named foe built where it was asked and numbered among the room's encounters, or null where none stands. */
-  async _standNamed(who, ask, askerLevel) {
+  async _standNamed(who, ask, seat) {
     const record = { mobileType: ask.t, gender: ask.gender, x: ask.p[0], y: ask.p[1], z: ask.p[2], spawnDistanceType: 0, ...(ask.passive ? { reaction: 'passive' } : {}) };
     // A led foe is built at its asker's level, as that page's own spawner draws it; a walled room's at the room's.
-    const led = this.room.led === true;
-    const level = led ? Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(askerLevel) || this.room.playerLevel)) : this.room.playerLevel;
+    const led = this.room.led === true || ask.led === true;
+    const level = led ? Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level) || this.room.playerLevel)) : this.room.playerLevel;
     const built = await this.room._build(record, level, null, led);
     const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
-    Object.assign(foe, { enc: true, asked: true, asker: who, led, i: ++this.seq });
+    Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led, i: ++this.seq });
     this.byId.set(foe.i, foe);
     this.stood++;
     return foe;
+  }
+
+  /** The led foes an account asked for are taken down: its page took one down (`only`), or its seat left the room.
+   *  A led foe is its page's to move, so with no page it is nobody's. Answers how many went. */
+  ledGone(who, only = null) {
+    let gone = 0;
+    for (const [i, f] of this.byId) {
+      if (!f.led || f.asker !== who || (only != null && i !== only)) continue;
+      this.byId.delete(i);
+      gone++;
+    }
+    return gone;
   }
 
   /** The species rolled at the asker's level, as its own rest rolls it; null where the table gives none. */

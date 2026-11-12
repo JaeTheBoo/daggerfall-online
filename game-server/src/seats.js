@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { FieldBody } from './fieldBody.js';
@@ -267,6 +267,12 @@ function readFrame(rooms, seat, text) {
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.ledMoved(seat, list);
   }
+  if (m.t === 'gone') {
+    const gone = readGsGone(m);
+    if (!gone) return seat.close(CLOSE_BAD_FRAME, 'bad gone');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.ledGone(seat, gone);
+  }
   if (m.t === 'swing') {
     const swing = readGsSwing(m);
     if (!swing) return seat.close(CLOSE_BAD_FRAME, 'bad swing');
@@ -308,6 +314,8 @@ export function seatLeave(rooms, seat, nowMs, log) {
   if (seat.left) return carryLetGo(seat);
   seat.left = true;
   const foes = rooms.get(seat.roomKey)?.foes;
+  // a led foe is its page's to move: with its seat gone it is nobody's
+  foes?.ledGone(seat);
   rooms.leave(seat.roomKey, seat, nowMs);
   sendUses(seat, nowMs, true);
   seatLeft(seat);

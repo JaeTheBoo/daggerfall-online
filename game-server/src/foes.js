@@ -29,7 +29,7 @@ import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../s
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
-import { ledMoved, ledSwing, ledReaches } from './ledFoes.js';
+import { ledMoved, ledSwing, ledReaches, ledDeclared } from './ledFoes.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
 // slack that tick waits for the next and the stream runs every third tick. Half a tick of slack keeps it on
@@ -510,6 +510,7 @@ export class RoomFoes {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
     if (!f || f.dead) return null;
+    if (f.led && hit.kind !== 'melee') return ledDeclared(this, f, seat, s, hit, nowMs);
     if (hit.kind !== 'melee') return this._refuse(s);
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
     let dmg = hit.dmg;
@@ -598,11 +599,16 @@ export class RoomFoes {
 
   /** A seat's report of where its led foes stand, and its word that one's blow at it came due (ledFoes.js). */
   ledMoved(seat, list, nowMs = this.nowMs) {
-    return this.led ? ledMoved(this, seat, list, nowMs) : 0;
+    return ledMoved(this, seat, list, nowMs);
   }
 
   swing(seat, swing, nowMs = this.nowMs) {
-    return this.led ? ledSwing(this, seat, swing, nowMs) : null;
+    return ledSwing(this, seat, swing, nowMs);
+  }
+
+  /** A seat's page took down a led foe it asked for, or the seat left the room: its led foes go with it. */
+  ledGone(seat, gone = null) {
+    return this.rest.ledGone(seat.account ?? seat, gone?.i ?? null);
   }
 
   /** An ask's answer, its refusal counted on its seat and logged under its lane's name. */
@@ -644,7 +650,8 @@ export class RoomFoes {
     const shots = this.shots.summary(seat);
     const loot = this.loot.summary(seat);
     const vitals = this.vitals.summary(seat);
-    const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
+    const told = s?.declared ? `, ${Math.round(s.declared)} damage on led foes as its page said` : '';
+    const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
     return `${blows}${this.allies.summary(seat)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
   }
 
@@ -667,6 +674,11 @@ export class RoomFoes {
     // client's puppet stands down with it.
     if (!f.dead && f.ai.isHostile === false) r.pc = 1;
     if (f.gender === 'female') r.x = 1;
+    // An asked foe names its asker and the ask's number, so each page finds its own foe, or its puppet of it.
+    if (f.asked && (full || !f.askSent)) {
+      Object.assign(r, { an: f.askN, ao: f.askSeat?.rid ?? '', ...(f.led ? { ld: 1 } : {}) });
+      f.askSent = true;
+    }
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));
     if (f.dead && f.killedBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS) r.v = f.killedBy.rid;
     // Whose Soul Trap it held as it fell, and its chance, for as long: that seat's client rolls it against its pack.

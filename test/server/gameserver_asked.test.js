@@ -27,8 +27,10 @@ async function room() {
 const ask = (n, p, more = {}) => ({ n, t: RAT, p: [...p], y: null, gender: 'unspecified', passive: false, ...more });
 
 test('gs wire: an ask to stand a foe names a number, a species and feet, and anything else is refused', () => {
-  assert.deepEqual(readGsStand({ t: 'stand', n: 1, m: 0, p: [1, 2, 3] }), { n: 1, t: 0, p: [1, 2, 3], y: null, gender: 'unspecified', passive: false });
-  assert.deepEqual(readGsStand({ t: 'stand', n: 7, m: 128, p: [1, 2, 3], y: 1.5, g: 1, pc: 1 }), { n: 7, t: 128, p: [1, 2, 3], y: 1.5, gender: 'female', passive: true });
+  assert.deepEqual(readGsStand({ t: 'stand', n: 1, m: 0, p: [1, 2, 3] }), { n: 1, t: 0, p: [1, 2, 3], y: null, gender: 'unspecified', passive: false, led: false });
+  assert.deepEqual(readGsStand({ t: 'stand', n: 7, m: 128, p: [1, 2, 3], y: 1.5, g: 1, pc: 1 }), { n: 7, t: 128, p: [1, 2, 3], y: 1.5, gender: 'female', passive: true, led: false });
+  assert.equal(readGsStand({ t: 'stand', n: 1, m: 0, p: [1, 2, 3], ld: 1 }).led, true, 'a foe its page leads');
+  assert.equal(readGsStand({ t: 'stand', n: 1, m: 0, p: [1, 2, 3], ld: 0 }), null);
   assert.equal(readGsStand({ n: 1, m: 0, p: [1, 2, 3], g: 0 }).gender, 'male');
   for (const bad of [{ n: 0, m: 0, p: [1, 2, 3] }, { n: GS_STAND_NUMBER_MAX + 1, m: 0, p: [1, 2, 3] }, { n: 1, m: -1, p: [1, 2, 3] }, { n: 1, m: 0.5, p: [1, 2, 3] }, { n: 1, m: 0, p: [1, 2] },
     { n: 1, m: 0, p: [1, 2, Infinity] }, { n: 1, m: 0, p: [1, 2, 3], y: 'x' }, { n: 1, m: 0, p: [1, 2, 3], g: 2 }, { n: 1, m: 0, p: [1, 2, 3], pc: 0 }, null])
