@@ -4077,14 +4077,32 @@
   ]
  },
  "climb": {
-  "062f152f4ddc": []
+  "062f152f4ddc": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "b7c211ab252a": []
+  "b7c211ab252a": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "crouch_walk": {
-  "5a55a2945f20": []
+  "5a55a2945f20": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -6971,7 +6989,13 @@
   ]
  },
  "hang": {
-  "e9e9b4cd5faa": []
+  "e9e9b4cd5faa": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "hold": {
   "402dd01eb724": [
@@ -10766,7 +10790,13 @@
   ]
  },
  "jump": {
-  "eb958f774ad1": []
+  "eb958f774ad1": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -10839,7 +10869,13 @@
  },
  "lie": {},
  "mantle": {
-  "087e42b7556c": []
+  "087e42b7556c": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -14677,7 +14713,13 @@
  },
  "serve": {},
  "shimmy": {
-  "fe96252c9358": []
+  "fe96252c9358": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17590,7 +17632,13 @@
   ]
  },
  "vault": {
-  "57237f5e90d4": []
+  "57237f5e90d4": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "walk": {
   "29ec813c08fc": [
@@ -17632,7 +17680,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -17729,13 +17776,11 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -17786,7 +17831,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17871,7 +17915,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -18109,7 +18152,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d773c7222f5d": []
+  "d773c7222f5d": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "walk_bow": {
   "13ae601db6e3": [
@@ -18160,7 +18209,6 @@
    "bow_short_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -18243,13 +18291,11 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -18300,7 +18346,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18375,7 +18420,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -18496,7 +18540,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ff0ce5f749a3": []
+  "ff0ce5f749a3": [
+   "breeches",
+   "formal_brassiere",
+   "formal_cloak_plated",
+   "hair_tied_plated_cloaked",
+   "priest_robes_plated"
+  ]
  },
  "walk_staff": {
   "63302d6fd213": [

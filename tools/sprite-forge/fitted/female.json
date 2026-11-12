@@ -4146,14 +4146,32 @@
   ]
  },
  "climb": {
-  "7f7faf5aac49": []
+  "7f7faf5aac49": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "75f11f77f9fe": []
+  "75f11f77f9fe": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "crouch_walk": {
-  "036eba199b0e": []
+  "036eba199b0e": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -7085,7 +7103,13 @@
   ]
  },
  "hang": {
-  "965fdb90a374": []
+  "965fdb90a374": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "hold": {
   "b2e42ffc1286": [
@@ -10936,7 +10960,13 @@
   ]
  },
  "jump": {
-  "2db7f94644b3": []
+  "2db7f94644b3": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -11011,7 +11041,13 @@
  },
  "lie": {},
  "mantle": {
-  "a803ad28321b": []
+  "a803ad28321b": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "march": {
   "e1e8732c8dda": [
@@ -14916,7 +14952,13 @@
  },
  "serve": {},
  "shimmy": {
-  "44f3323980f5": []
+  "44f3323980f5": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17873,7 +17915,13 @@
   ]
  },
  "vault": {
-  "b5d1f95a1dd8": []
+  "b5d1f95a1dd8": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "walk": {
   "358d728daea5": [
@@ -17920,7 +17968,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -17973,7 +18020,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -18061,7 +18107,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -18105,9 +18150,7 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -18398,7 +18441,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "57391e4e9c5f": []
+  "57391e4e9c5f": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "walk_bow": {
   "49f91177cace": [
@@ -18454,7 +18503,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -18503,7 +18551,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -18581,7 +18628,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -18625,9 +18671,7 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -18791,7 +18835,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d85ebad5fbbe": []
+  "d85ebad5fbbe": [
+   "casual_cloak_hooded_plated_skirted",
+   "evening_gown",
+   "hair_braid_plated",
+   "loincloth_long_plated",
+   "long_skirt"
+  ]
  },
  "walk_staff": {
   "eb540caaaabf": [
