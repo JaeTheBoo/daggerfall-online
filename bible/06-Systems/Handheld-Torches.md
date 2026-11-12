@@ -34,13 +34,15 @@ torch's light with it. Bob follows Weapon Widget's law; Inertia and Step are off
 
 **Dropped lights, the thrown torch, burning foes** (`src/scenes/droppedTorches.js` `createDroppedTorches`). Each host
 owns one pool: billboards of TEXTURE.112358 with a point light whose range falls with the time left, a burning loop for
-a torch, doused under a dungeon's water. Grab or Steal picks one up; Info or Talk names it. A light set down from
-the pack carries its item (`piece`): the item burns as the light does, rides the save, and is the one handed back.
-The burn reads the world
+a torch, doused under a dungeon's water. Grab or Steal picks one up; Info or Talk names it. The burn reads the world
 clock (seconds over twelve), so rests and waits age it and loads re-latch it. A thrown torch flies on Unity's 0.02 s
 step, bounces off walls and lands as a dropped light when slow. A foe struck is made hostile and, with `Combustion`, on
 a hit DFU's Continuous Damage-Health plus a light and a flame billboard for its duration. The pool is destroyed on every
 transition and saved with the host.
+
+**The item rides its light.** A light set down or thrown from the pack carries its item (`piece`). The item
+burns as the light does, rides the save, and is the one handed back. A light stood again from a save burns no
+longer than its item has left.
 
 **The lantern at the waist** (`Handling.LanternsAtWaist`, on by default). A lit lantern hangs at the right hip instead
 of in a hand (`src/systems/playerTorch.js` `lanternAtWaist`, `LANTERN_HIP`): the hand law passes it by, the ignite key
