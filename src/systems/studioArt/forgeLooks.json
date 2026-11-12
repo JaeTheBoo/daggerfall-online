@@ -1919,7 +1919,261 @@
    }
   },
   "female": {
-   "anims": {},
+   "anims": {
+    "gunshot": {
+     "cell": [
+      93,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      46,
+      110
+     ]
+    },
+    "gunwalk": {
+     "cell": [
+      69,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      110
+     ]
+    },
+    "hold": {
+     "cell": [
+      57,
+      114
+     ],
+     "frames": 1,
+     "root": [
+      28,
+      112
+     ]
+    },
+    "horsegallop": {
+     "cell": [
+      69,
+      113
+     ],
+     "frames": 8,
+     "root": [
+      34,
+      156
+     ]
+    },
+    "horseidle": {
+     "cell": [
+      69,
+      104
+     ],
+     "frames": 1,
+     "root": [
+      34,
+      155
+     ]
+    },
+    "horsewalk": {
+     "cell": [
+      69,
+      106
+     ],
+     "frames": 8,
+     "root": [
+      34,
+      156
+     ]
+    },
+    "hurt": {
+     "cell": [
+      123,
+      103
+     ],
+     "frames": 1,
+     "root": [
+      61,
+      99
+     ]
+    },
+    "hurt_bow": {
+     "cell": [
+      119,
+      123
+     ],
+     "frames": 1,
+     "root": [
+      59,
+      119
+     ]
+    },
+    "hurt_staff": {
+     "cell": [
+      117,
+      106
+     ],
+     "frames": 1,
+     "root": [
+      58,
+      104
+     ]
+    },
+    "idle": {
+     "cell": [
+      63,
+      112
+     ],
+     "frames": 1,
+     "root": [
+      31,
+      109
+     ]
+    },
+    "idle_bow": {
+     "cell": [
+      65,
+      112
+     ],
+     "frames": 1,
+     "root": [
+      32,
+      109
+     ]
+    },
+    "idle_staff": {
+     "cell": [
+      87,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      43,
+      109
+     ]
+    },
+    "juggle": {
+     "cell": [
+      61,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      30,
+      111
+     ]
+    },
+    "kneel": {
+     "cell": [
+      79,
+      84
+     ],
+     "frames": 1,
+     "root": [
+      39,
+      81
+     ]
+    },
+    "lean_cane": {
+     "cell": [
+      53,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      26,
+      111
+     ]
+    },
+    "lie": {
+     "cell": [
+      219,
+      38
+     ],
+     "frames": 1,
+     "root": [
+      109,
+      29
+     ]
+    },
+    "march": {
+     "cell": [
+      69,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      110
+     ]
+    },
+    "parry": {
+     "cell": [
+      91,
+      109
+     ],
+     "frames": 3,
+     "root": [
+      45,
+      105
+     ]
+    },
+    "parry_bow": {
+     "cell": [
+      91,
+      109
+     ],
+     "frames": 3,
+     "root": [
+      45,
+      105
+     ]
+    },
+    "pistolready": {
+     "cell": [
+      63,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      31,
+      111
+     ]
+    },
+    "pistolreload": {
+     "cell": [
+      63,
+      113
+     ],
+     "frames": 4,
+     "root": [
+      31,
+      111
+     ]
+    },
+    "pistolshot": {
+     "cell": [
+      89,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      44,
+      110
+     ]
+    },
+    "pistolwalk": {
+     "cell": [
+      73,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      36,
+      110
+     ]
+    }
+   },
    "cells": {
     "axe": {
      "attack_axe": {
@@ -3029,30 +3283,6 @@
       "root": [
        69,
        115
-      ]
-     }
-    },
-    "body": {
-     "hurt": {
-      "cell": [
-       119,
-       150
-      ],
-      "frames": 1,
-      "root": [
-       60,
-       145
-      ]
-     },
-     "idle_staff": {
-      "cell": [
-       82,
-       136
-      ],
-      "frames": 1,
-      "root": [
-       42,
-       131
       ]
      }
     },
@@ -32176,7 +32406,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow"
     ],
     "body_argonian": [
      "walk",
@@ -100620,12 +100853,12 @@
     "shoes": 5
    },
    "gear": [
-    "shoes",
     "face_hooded",
+    "casual_cloak_hooded_skirted",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
-    "casual_cloak_hooded_skirted"
+    "shoes"
    ],
    "own": [
     {
@@ -101451,11 +101684,11 @@
    },
    "gear": [
     "face_hooded",
+    "casual_cloak_hooded_skirted",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
-    "boots",
-    "casual_cloak_hooded_skirted"
+    "boots"
    ],
    "own": [
     {
@@ -102968,12 +103201,12 @@
     "shoes": 3
    },
    "gear": [
-    "shoes",
     "face_hooded",
+    "casual_cloak_hooded_skirted",
     "shirt_long_deep",
     "long_skirt",
     "long_skirt_drape",
-    "casual_cloak_hooded_skirted"
+    "shoes"
    ],
    "own": [
     {
@@ -103275,10 +103508,10 @@
    },
    "gear": [
     "cuirass_chain",
-    "casual_pants",
-    "tall_boots",
     "casual_cloak_short_plated",
-    "open_tunic"
+    "open_tunic",
+    "casual_pants",
+    "tall_boots"
    ],
    "own": [
     {
@@ -106627,6 +106860,7 @@
    },
    "gear": [
     "cuirass_leather",
+    "face_hooded",
     "casual_cloak_hooded_plated",
     "open_tunic",
     "casual_pants",
@@ -107722,6 +107956,7 @@
     "shirt_long_round": 3
    },
    "gear": [
+    "face_hooded",
     "casual_cloak_hooded_drape",
     "shirt_long_round",
     "belt",
@@ -108814,11 +109049,11 @@
     "shoes": 3
    },
    "gear": [
-    "shoes",
-    "spark",
     "face_hooded",
     "plain_robes_hooded",
-    "plain_robes_hooded_drape"
+    "plain_robes_hooded_drape",
+    "shoes",
+    "spark"
    ],
    "own": [
     {
@@ -111042,10 +111277,10 @@
    },
    "gear": [
     "cuirass_steel",
-    "casual_pants",
-    "boots",
     "dwynnen_surcoat",
-    "dwynnen_surcoat_plated"
+    "dwynnen_surcoat_plated",
+    "casual_pants",
+    "boots"
    ],
    "own": [
     {

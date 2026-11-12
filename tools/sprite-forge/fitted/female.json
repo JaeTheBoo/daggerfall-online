@@ -1775,6 +1775,15 @@
    "wrap_plated"
   ]
  },
+ "gunshot": {
+  "b4bc1bf069fc": []
+ },
+ "gunwalk": {
+  "7730b84702aa": []
+ },
+ "hold": {
+  "b2e42ffc1286": []
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1793,9 +1802,11 @@
    "pauldrons",
    "thigh_plates",
    "top"
-  ]
+  ],
+  "afbe42c81fcf": []
  },
  "horseidle": {
+  "1666cee2b5a8": [],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1816,6 +1827,7 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1836,6 +1848,7 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2129,6 +2142,9 @@
    "wrap_plated"
   ]
  },
+ "hurt_bow": {
+  "3a79c1999eec": []
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2239,9 +2255,11 @@
    "top",
    "vest",
    "waist_sash"
-  ]
+  ],
+  "c4515ae81747": []
  },
  "idle": {
+  "81c782c62fea": [],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2632,6 +2650,9 @@
    "wrap_plated"
   ]
  },
+ "idle_bow": {
+  "1cfb45cffc0f": []
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2742,9 +2763,26 @@
    "top",
    "vest",
    "waist_sash"
-  ]
+  ],
+  "977d439dfd97": []
+ },
+ "juggle": {
+  "cc757378217a": []
+ },
+ "kneel": {
+  "e72cb15ce9af": []
+ },
+ "lean_cane": {
+  "be63c05ff1ac": []
+ },
+ "lie": {
+  "10b1aea3b1f8": []
+ },
+ "march": {
+  "e1e8732c8dda": []
  },
  "parry": {
+  "84ed23ecbf74": [],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -2956,6 +2994,21 @@
    "warhammer_silver",
    "warhammer_steel"
   ]
+ },
+ "parry_bow": {
+  "3d48d4252cc3": []
+ },
+ "pistolready": {
+  "25f04bfdfc2a": []
+ },
+ "pistolreload": {
+  "24ab416eab75": []
+ },
+ "pistolshot": {
+  "ac824d62dc13": []
+ },
+ "pistolwalk": {
+  "0414b8b61787": []
  },
  "play_flute": {
   "002d6c06dd94": [
