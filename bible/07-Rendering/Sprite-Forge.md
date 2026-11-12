@@ -1403,7 +1403,8 @@ one. `run` draws a shard with several processes at once (`--jobs`; `FORGE_THREAD
 cores). Several runs side by side lay their strips into the index and the keys one by one, under a lock. The bare
 body is drawn first, alone (`shard-first.json`), since it sets each animation's cell. Across machines, each shard is
 drawn in a session of its own, on a branch from the commit that holds the body. `merge --branches` lays each
-branch's strips, keys and index back.
+branch's strips, keys and index back: only what the branch changed since it began, so a cell it carried unchanged never
+puts back one another branch has drawn anew.
 
 `run` draws each run in groups of a few animations, about twenty minutes' work each, with a process for each group.
 A process lists its strips in the index only as it ends, and a strip the index does not list is drawn again. So when

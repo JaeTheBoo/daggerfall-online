@@ -156,20 +156,29 @@ def _git(*a):
     return subprocess.run(['git', *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
-def _merge_index(base, theirs):
-    """`theirs` (a shard's index) laid over `base`: each strip it drew newly, its animations' cells, its looks."""
+def _changed(theirs, was):
+    """The entries of dict `theirs` that differ from the same dict where the branch began (`was`)."""
+    return {k: v for k, v in theirs.items() if was.get(k) != v}
+
+
+def _merge_index(base, theirs, began=None):
+    """`theirs` (a shard's index) laid over `base`: each strip it drew newly, its animations' cells, its looks. Only
+    what the shard changed from `began` (the index where its branch began) is laid over: a cell it carried unchanged
+    from the base would put back a cell another shard has since drawn anew."""
+    began = began or {}
     for body, mine in theirs.get('bodies', {}).items():
         cur = base.setdefault('bodies', {}).setdefault(body, {})
+        was = began.get('bodies', {}).get(body, {})
         # a layer's animations in the order they were drawn (layers.py ANIMS): this index's, then the shard's new ones
         for name, anims in mine.get('layers', {}).items():
             had = cur.setdefault('layers', {}).get(name, [])
             cur['layers'][name] = had + [a for a in anims if a not in had]
-        cur.setdefault('anims', {}).update(mine.get('anims', {}))
+        cur.setdefault('anims', {}).update(_changed(mine.get('anims', {}), was.get('anims', {})))
         for name, own in mine.get('cells', {}).items():
-            cur.setdefault('cells', {}).setdefault(name, {}).update(own)
+            cur.setdefault('cells', {}).setdefault(name, {}).update(_changed(own, was.get('cells', {}).get(name, {})))
     for key in ('looks', 'order', 'cover', 'under', 'grow'):
         if key in theirs:
-            base.setdefault(key, {}).update(theirs[key])
+            base.setdefault(key, {}).update(_changed(theirs[key], began.get(key, {})))
     for key in ('dye', 'metal'):
         base[key] = sorted(set(base.get(key, [])) | set(theirs.get(key, [])))
     return base
@@ -187,7 +196,7 @@ def merge(args):
                                    os.path.relpath(STUDIO, ROOT)).split() if f.endswith('.png')]
         for i in range(0, len(changed), 200):
             _git('checkout', branch, '--', *changed[i:i + 200])
-        _merge_index(index, json.loads(_git('show', f'{branch}:{rel}')))
+        _merge_index(index, json.loads(_git('show', f'{branch}:{rel}')), json.loads(_git('show', f'{base}:{rel}')))
         for f in filter(strip_keys, _git('ls-tree', '--name-only', f'{branch}:{os.path.relpath(KEYS, ROOT)}').split()):
             theirs = json.loads(_git('show', f'{branch}:{os.path.relpath(KEYS, ROOT)}/{f}'))
             ours = json.loads(_git('show', f'{base}:{os.path.relpath(KEYS, ROOT)}/{f}')) if f in _git(
