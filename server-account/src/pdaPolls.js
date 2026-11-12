@@ -244,7 +244,7 @@ export function pollCard(row, counts, nowS) {
   const opts = optionsOf(row);
   const total = counts.reduce((a, b) => a + b, 0);
   const open = pollOpen(row, nowS);
-  const head = text(`### ◆ Poll\n**${md(row.question, 200)}**`);
+  const head = text(`### ❦ Poll\n**${md(row.question, 200)}**`);
   const foot = text(
     open
       ? `-# ${plural(total, 'vote')} · closes ${when(row.closes_at, 'R')} · ${POLL_ELIGIBLE[/** @type {keyof typeof POLL_ELIGIBLE} */ (row.eligible)] ?? ''} · one vote each, change it any time`
@@ -265,7 +265,7 @@ export function pollCard(row, counts, nowS) {
           divider(),
           foot,
         ],
-        ACCENT.PDA,
+        ACCENT.JOURNAL,
       ),
     ];
   }

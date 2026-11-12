@@ -322,7 +322,7 @@ export const friendsPda = {
     }
     return reply([
       container([
-        text('### ◆ DFO PDA › Profile'),
+        text('### ❦ The Journal › Profile'),
         divider(),
         text(lines.join('\n')),
         ...(foot ? [text(foot)] : []),

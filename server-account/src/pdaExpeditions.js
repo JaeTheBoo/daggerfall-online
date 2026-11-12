@@ -149,7 +149,7 @@ export function rosterOf(save, rows, nowS) {
 /** A companion's place, in words. */
 function statusWords(/** @type {any} */ c) {
   const r = c.row;
-  if (r?.state === 'sent') return `Sent to ${placeName(r.place)} from your PDA. It sets out when you next play.`;
+  if (r?.state === 'sent') return `Sent to ${placeName(r.place)} from your journal. It sets out when you next play.`;
   if (r?.state === 'recall') return 'Called home. It comes back when you next play.';
   if (r?.state === 'out') return `Abroad in ${placeName(r.place)}, back ${when(r.due_at, 'R')}.`;
   if (c.saveAbroad) {
@@ -487,7 +487,7 @@ async function shopScreen(who, said = '') {
     [
       ...(said ? [text(said), divider()] : []),
       text(
-        `**Points:** ${points}\n-# Earned on errands, contracts and the road. They buy looks for your PDA and titles for your profile card.`,
+        `**Points:** ${points}\n-# Earned on errands, contracts and the road. They buy looks for your journal and titles for your profile card.`,
       ),
       ...(forSale.length
         ? [
@@ -576,7 +576,7 @@ async function useWare(who, key) {
   if ('accent' in w) {
     await db.prepare('UPDATE discord_links SET pda_theme = ?1 WHERE discord_id = ?2').bind(w.accent, who.discordId).run();
     who.link = { ...who.link, pda_theme: w.accent };
-    return { ok: true, words: `Your PDA wears the ${w.label.toLowerCase()} now.` };
+    return { ok: true, words: `Your journal wears the ${w.label.toLowerCase()} now.` };
   }
   await db.prepare('UPDATE discord_links SET pda_title = ?1 WHERE discord_id = ?2').bind(w.label, who.discordId).run();
   who.link = { ...who.link, pda_title: w.label };
@@ -748,7 +748,7 @@ export async function expMinute(ctx) {
           db.prepare('INSERT OR IGNORE INTO exp_points (player_id, amount, why, ref, at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(r.player_id, x.amount, x.why, x.ref, nowS),
         ),
         ...(l
-          ? [noticeStatement(db, l.discord_id, 'exp', `back:${r.id}`, { title: `${line(r.name, 40)} is back`, lines: [report, ...(points ? [`-# +${points} points`] : [])], open: 'exp', label: 'Open PDA' }, nowS)]
+          ? [noticeStatement(db, l.discord_id, 'exp', `back:${r.id}`, { title: `${line(r.name, 40)} is back`, lines: [report, ...(points ? [`-# +${points} points`] : [])], open: 'exp', label: 'Open your journal' }, nowS)]
           : []),
       ]);
       n++;
@@ -826,7 +826,7 @@ async function ackRoute(ctx, _env, player, body) {
     if (l)
       await db
         .batch([
-          noticeStatement(db, l.discord_id, 'exp', `refused:${id}`, { title: `${line(r.name, 40)} stayed home`, lines: [`The game could not send it: ${why ?? 'it was not free to go'}.`], open: 'exp', label: 'Open PDA' }, nowS),
+          noticeStatement(db, l.discord_id, 'exp', `refused:${id}`, { title: `${line(r.name, 40)} stayed home`, lines: [`The game could not send it: ${why ?? 'it was not free to go'}.`], open: 'exp', label: 'Open your journal' }, nowS),
         ]);
     return { status: 200, json: { ok: true, state: 'refused' } };
   }

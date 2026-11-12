@@ -1,14 +1,17 @@
 // @ts-check
-// The Terminal: the one pinned card every player opens the PDA from, in a read-only channel. The service keeps it
+// The Courier: the one pinned card every player opens the journal from, in a read-only channel. The service keeps it
 // itself, so no one posts it by hand: it finds the server from the moderators' channel, finds or makes the channel,
-// posts the card and pins it, and redraws it whenever TERMINAL_VERSION moves. What it found is kept in discord_state.
+// posts the card and pins it, and redraws it whenever TERMINAL_VERSION moves or its heading picture can first be
+// signed. What it found is kept in discord_state; the code keeps the Terminal's old names.
 import { body } from './pdaUi.js';
 import { terminalCard, TERMINAL_VERSION } from './pdaFrame.js';
 import { discordApi, botOn } from './pdaDiscordApi.js';
 
 /** The channel's name when the service makes it. The bot's own overwrite there grants only what posting needs:
  *  Discord refuses an overwrite that grants a permission the bot does not hold, and pinning is its role's. */
-export const TERMINAL_CHANNEL_NAME = 'dfo-terminal';
+export const TERMINAL_CHANNEL_NAME = 'dfo-courier';
+/** The channel's topic, set when it is made or renamed. */
+export const TERMINAL_TOPIC = 'Open your DFO Online journal here. Only you see your journal.';
 /** How long an isolate waits before trying again after Discord refused. */
 export const TERMINAL_RETRY_S = 600;
 const SNOWFLAKE_RE = /^\d{5,25}$/;
@@ -85,7 +88,7 @@ export async function terminalChannelOf(ctx, env, fetchFn) {
     const made = await discordApi(env, fetchFn, 'POST', `/guilds/${guild}/channels`, {
       name: TERMINAL_CHANNEL_NAME,
       type: 0,
-      topic: 'Open your DFO Online PDA here. Only you see your PDA.',
+      topic: TERMINAL_TOPIC,
       permission_overwrites: [
         {
           id: guild,
@@ -135,22 +138,30 @@ export const _resetTerminalForTests = () => {
 export async function ensureTerminal(ctx, env, fetchFn) {
   if (!botOn(env) || drawnVersion === TERMINAL_VERSION) return 0;
   if (failedAt && ctx.nowS - failedAt < TERMINAL_RETRY_S) return 0;
-  const [msg, ver] = [await stateOf(ctx.db, 'terminal_msg'), await stateOf(ctx.db, 'terminal_ver')];
+  const [msg, ver, self] = [await stateOf(ctx.db, 'terminal_msg'), await stateOf(ctx.db, 'terminal_ver'), await stateOf(ctx.db, 'self')];
+  const origin = self && /^https:\/\//.test(self) ? self : '';
+  // the card drawn without its picture is drawn again once an interaction has told the service its own address
+  const want = `${TERMINAL_VERSION}${origin ? '' : '-plain'}`;
   const channel = await terminalChannelOf(ctx, env, fetchFn);
   if (!channel) {
     failedAt = ctx.nowS;
     return 0;
   }
+  const card = body(terminalCard(env, origin));
   const [msgChannel, msgId] = String(msg ?? '').split('/');
-  if (msgId && msgChannel === channel && Number(ver) === TERMINAL_VERSION) {
-    drawnVersion = TERMINAL_VERSION;
+  if (msgId && msgChannel === channel && String(ver) === want) {
+    if (origin) drawnVersion = TERMINAL_VERSION;
+    else failedAt = ctx.nowS; // current but plain: asked again a while later, not every minute
     return 0;
   }
   if (msgId && msgChannel === channel) {
-    const r = await discordApi(env, fetchFn, 'PATCH', `/channels/${channel}/messages/${msgId}`, body(terminalCard()));
+    const r = await discordApi(env, fetchFn, 'PATCH', `/channels/${channel}/messages/${msgId}`, card);
     if (r.ok) {
-      await keepState(ctx.db, 'terminal_ver', String(TERMINAL_VERSION), ctx.nowS);
-      drawnVersion = TERMINAL_VERSION;
+      await keepState(ctx.db, 'terminal_ver', want, ctx.nowS);
+      if (origin) drawnVersion = TERMINAL_VERSION;
+      // a channel the service made under the Terminal's old name takes the Courier's; refused, it keeps its own
+      if (Number(ver) < 2 && !String(env?.DISCORD_TERMINAL_CHANNEL ?? '').trim())
+        await discordApi(env, fetchFn, 'PATCH', `/channels/${channel}`, { name: TERMINAL_CHANNEL_NAME, topic: TERMINAL_TOPIC });
       return 1;
     }
     if (r.status !== 404) {
@@ -158,7 +169,7 @@ export async function ensureTerminal(ctx, env, fetchFn) {
       return 0;
     }
   }
-  const posted = await discordApi(env, fetchFn, 'POST', `/channels/${channel}/messages`, body(terminalCard()));
+  const posted = await discordApi(env, fetchFn, 'POST', `/channels/${channel}/messages`, card);
   const id = posted.ok ? String(posted.json?.id ?? '') : '';
   if (!SNOWFLAKE_RE.test(id)) {
     failedAt = ctx.nowS;
@@ -166,7 +177,7 @@ export async function ensureTerminal(ctx, env, fetchFn) {
   }
   await discordApi(env, fetchFn, 'PUT', `/channels/${channel}/pins/${id}`);
   await keepState(ctx.db, 'terminal_msg', `${channel}/${id}`, ctx.nowS);
-  await keepState(ctx.db, 'terminal_ver', String(TERMINAL_VERSION), ctx.nowS);
-  drawnVersion = TERMINAL_VERSION;
+  await keepState(ctx.db, 'terminal_ver', want, ctx.nowS);
+  if (origin) drawnVersion = TERMINAL_VERSION;
   return 1;
 }

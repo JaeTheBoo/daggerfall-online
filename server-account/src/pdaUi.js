@@ -42,15 +42,22 @@ export const LIMITS = Object.freeze({
   PLACEHOLDER: 150,
 });
 
-/** The device's colours: its frame, and the colours a screen may take for its mood. */
+/** The journal's colours: its frame's sepia edge, and the colours a page may take for its mood. */
 export const ACCENT = Object.freeze({
-  PDA: 0xc9a227,
-  STAFF: 0x3070d0,
-  GOOD: 0x3fa65a,
-  WARN: 0xe08020,
-  BAD: 0xd03030,
-  QUIET: 0x808080,
+  JOURNAL: 0x8b5e34,
+  PDA: 0x8b5e34,
+  STAFF: 0x6e2a1c,
+  GOOD: 0x4e7a3a,
+  WARN: 0xa0601a,
+  BAD: 0x8a2a1c,
+  QUIET: 0x7a6a58,
 });
+
+/** Places as the journal names them: the lore's spelling where the game's own tables keep Daggerfall's. */
+export const LORE_NAMES = Object.freeze({ Sumurset: 'Summerset' });
+/** A place's name in the lore's spelling. Never applied to a player's own words. @param {unknown} s */
+export const loreName = (s) =>
+  String(s ?? '').replace(/Sumurset/g, LORE_NAMES.Sumurset).replace(/SUMURSET/g, LORE_NAMES.Sumurset.toUpperCase());
 
 /** One line of text safe to draw: no line breaks, no runaway length. @param {unknown} s @param {number} [max] */
 export const line = (s, max = 200) => {

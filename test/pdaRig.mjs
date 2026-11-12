@@ -85,6 +85,8 @@ export function screenText(answer) {
   const walk = (list) => {
     for (const c of list ?? []) {
       if (c.type === C.TEXT) out.push(c.content);
+      // a picture is read by its description, as a screen reader reads it: a page's heading names the page
+      if (c.type === C.GALLERY) for (const it of c.items ?? []) if (it.description) out.push(`{${it.description}}`);
       if (c.components) walk(c.components);
       if (c.accessory?.label) out.push(`[${c.accessory.label}]`);
       if (c.type === C.BUTTON) out.push(`[${c.label}]`);

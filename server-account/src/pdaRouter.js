@@ -6,6 +6,7 @@
 // opens a private PDA; `pdam:<screen>:<form>[:<args>]` is a submitted form; a module's public cards use its own head.
 import { reply, update, modal, formValues, ANSWER, EPHEMERAL, V2, container, text, ACCENT } from './pdaUi.js';
 import { editOriginal } from './pdaDiscordApi.js';
+import { keepState } from './pdaTerminal.js';
 import { frame, linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
 import { linkOf, redeemLinkCode } from './pdaLink.js';
 import { overAccountRate, displayName } from './accounts.js';
@@ -139,7 +140,7 @@ async function screenFor(who, key, args) {
   const s = screenOf(key);
   const m = tablesOf().byKey.get(key);
   if (!s || !m) return refusalScreen(who, refusalText('gone'));
-  if (!s.open && !who.player) return linkScreen();
+  if (!s.open && !who.player) return linkScreen('', who);
   if (s.staff && !who.staff) return refusalScreen(who, refusalText('not-staff'));
   if (who.barred && !s.open && key !== 'settings') return refusalScreen(who, barredWords(who), 'settings');
   return m.screen(who, args);
@@ -186,16 +187,25 @@ function lateData(answer) {
   return { ...data, flags: (Number(data.flags) || 0) & ~EPHEMERAL };
 }
 
+/** The service's own address as an interaction last reached it, kept once an isolate for the clock's cards. */
+let selfKept = '';
+/** Tests stand fresh isolates. */
+export const _resetSelfForTests = () => (selfKept = '');
+
 /** The interaction answered, whatever time it takes. */
 async function answerInteraction(ctx, env, body, io, { type, cid, head, command }) {
   const who = await whoOf(ctx, env, body, io);
+  if (who.origin && who.origin !== selfKept && /^https:\/\//.test(who.origin)) {
+    selfKept = who.origin;
+    await keepState(ctx.db, 'self', who.origin, ctx.nowS).catch(() => {});
+  }
   try {
     if (command) return await friendsPda.profileCommand(who, String(body?.data?.target_id ?? ''));
     const parts = cid.split(':');
     if (type === 5) return await onForm(who, parts, formValues(body?.data));
     const values = Array.isArray(body?.data?.values) ? body.data.values.map(String) : [];
     if (head === 'open') {
-      if (parts[1] === 'link') return reply(who.player ? await screenFor(who, 'settings', []) : linkScreen());
+      if (parts[1] === 'link') return reply(who.player ? await screenFor(who, 'settings', []) : linkScreen('', who));
       return answerOf(await screenFor(who, parts[1], parts.slice(2)), true);
     }
     if (head === 'pda') return await onPress(who, parts, values);
@@ -217,7 +227,7 @@ async function onPress(who, parts, values) {
   const s = screenOf(key);
   const fn = m?.acts?.[act];
   if (!m || !s || !fn) return update(await screenFor(who, 'home', []));
-  if (!s.open && !who.player) return update(linkScreen());
+  if (!s.open && !who.player) return update(linkScreen('', who));
   if (s.staff && !who.staff) return update(refusalScreen(who, refusalText('not-staff')));
   if (who.barred && !(key === 'settings' && act.startsWith('unlink'))) return update(refusalScreen(who, barredWords(who), 'settings'));
   return answerOf(await fn(who, args, values), false);
@@ -229,7 +239,7 @@ async function onForm(who, parts, values) {
   const launched = !who.body?.message || !(Number(who.body.message.flags) & 64);
   if (key === 'link' && form === 'code') {
     const r = await redeemLinkCode(who.ctx, who.user, values.code);
-    if ('error' in r) return answerOf(linkScreen(refusalText(r.error)), launched);
+    if ('error' in r) return answerOf(linkScreen(refusalText(r.error), who), launched);
     const now = await whoOf(who.ctx, who.env, who.body, who.io);
     return answerOf(
       frame(now, 'home', [...(await homePda.screenParts(now)), ...[]], {
@@ -243,7 +253,7 @@ async function onForm(who, parts, values) {
   const s = screenOf(key);
   const fn = m?.forms?.[form];
   if (!m || !s || !fn) return refusalNote(refusalText('gone'));
-  if (!s.open && !who.player) return answerOf(linkScreen(), launched);
+  if (!s.open && !who.player) return answerOf(linkScreen('', who), launched);
   if (s.staff && !who.staff) return refusalNote(refusalText('not-staff'));
   if (who.barred) return refusalNote(barredWords(who));
   return answerOf(await fn(who, values, args), launched);

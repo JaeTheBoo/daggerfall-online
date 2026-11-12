@@ -34,13 +34,13 @@ export function discordRow({ flow, el, act, nowMs = Date.now() }) {
       el(
         'p',
         'meta',
-        t('account.discord.how', 'In Discord, open the DFO Terminal, press Link account, and type this code. It lasts {n, plural, one {# more minute} other {# more minutes}}.', { n: left }),
+        t('account.discord.how', 'In Discord, open the DFO Courier, press Link account, and type this code. It lasts {n, plural, one {# more minute} other {# more minutes}}.', { n: left }),
       ),
     );
     return box;
   }
   row.append(act(t('account.discord.link', 'Link Discord'), () => flow.askDiscordCode(), { disabled: !!flow.busy, key: 'discord:code' }));
   box.append(row);
-  box.append(el('p', 'meta', t('account.discord.why', 'Use your PDA in Discord: mail, guild, market, expeditions and polls.')));
+  box.append(el('p', 'meta', t('account.discord.why', 'Keep your journal in Discord: letters, guild, market, expeditions and polls.')));
   return box;
 }

@@ -22,11 +22,11 @@ export const NOTICE_SEND_MS = 40_000;
  * A notice's card: a title, a few lines, and a button that opens the PDA where the news is.
  * @param {{ title: string, lines: string[], open?: string, label?: string, accent?: number }} n
  */
-export function noticeCard({ title, lines, open = 'home', label = 'Open PDA', accent = ACCENT.PDA }) {
+export function noticeCard({ title, lines, open = 'home', label = 'Open your journal', accent = ACCENT.JOURNAL }) {
   return [
     container(
       [
-        text(`### ◆ DFO PDA · ${md(title, 80)}\n${lines.join('\n')}`.slice(0, 1800)),
+        text(`### ❦ The Courier · ${md(title, 80)}\n${lines.join('\n')}`.slice(0, 1800)),
         ...rows([button(label, `open:${open}`, { style: STYLE.PRIMARY })]),
       ],
       accent,

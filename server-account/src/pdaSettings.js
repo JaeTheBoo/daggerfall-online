@@ -137,7 +137,7 @@ export const settingsPda = {
     async test(who) {
       const r = await sendDirect(who.ctx, who.env, who.io.fetchFn, who.link, {
         title: 'Test message',
-        lines: ['Direct messages from your PDA reach you.'],
+        lines: ['Letters from your journal reach you.'],
         open: 'settings',
       });
       if (r.sent) {
@@ -176,7 +176,7 @@ export const settingsPda = {
         {
           type: 17,
           accent_color: ACCENT.QUIET,
-          components: [text('### ◆ DFO PDA\nUnlinked. Your account no longer answers to this Discord user.')],
+          components: [text('### ❦ The Journal\nUnlinked. Your account no longer answers to this Discord user.')],
         },
       ];
     },

@@ -4,6 +4,7 @@
 // routes on its object; this file gathers them so the service's door asks one table.
 import { mintLinkCode, discordLinkView, unlinkDiscord } from './pdaLink.js';
 import { pdaModules } from './pdaRouter.js';
+import { ART_PATH, ART_KINDS, artWords, artBytes } from './journalArt.js';
 
 /**
  * A route: its method, whether it needs no session (`open`), and its answer. `who` is the session's player row, or null
@@ -31,11 +32,39 @@ const LINK_ROUTES = {
   },
 };
 
+/** A worn-paper picture, open as the map is: Discord fetches it by the signed address the page was drawn with. */
+const artRoute = (/** @type {string} */ kind) => ({
+  method: /** @type {'GET'} */ ('GET'),
+  open: true,
+  handle: async (/** @type {any} */ _ctx, /** @type {any} */ env, /** @type {any} */ _who, /** @type {any} */ _body, /** @type {Request} */ request) => {
+    const q = new URL(request.url).searchParams;
+    const words = artWords(env, kind, q.get('p') ?? '', q.get('s') ?? '');
+    if (!words) return { status: 404, json: { error: 'not-found' } };
+    try {
+      return new Response(await artBytes(kind, words), {
+        status: 200,
+        headers: {
+          'content-type': 'image/png',
+          // the words are in the address, so the picture never changes under it
+          'cache-control': 'public, max-age=604800, immutable',
+          'access-control-allow-origin': '*',
+          'x-content-type-options': 'nosniff',
+        },
+      });
+    } catch (e) {
+      console.warn('[journal] a picture', /** @type {any} */ (e)?.message ?? e);
+      return { status: 503, json: { error: 'art-unavailable' } };
+    }
+  },
+});
+/** @type {Record<string, PdaRoute>} */
+const ART_ROUTES = Object.fromEntries(ART_KINDS.map((k) => [`${ART_PATH}${k}.png`, artRoute(k)]));
+
 /** Every route, the link's and each module's. Built once, on first ask. @type {Map<string, PdaRoute> | null} */
 let table = null;
 export function pdaRoutes() {
   if (table) return table;
-  table = new Map(Object.entries(LINK_ROUTES));
+  table = new Map([...Object.entries(LINK_ROUTES), ...Object.entries(ART_ROUTES)]);
   for (const m of pdaModules()) {
     const own = /** @type {any} */ (m).routes;
     if (!own) continue;

@@ -1,9 +1,10 @@
-# Discord PDA
+# Discord Journal
 
 The game's own bot in Discord: one application for players and staff. A player links their account once and then
-uses a private PDA inside Discord: Home, Mail, Friends, Guild, Market, World events, Map, Expeditions, Polls, Feedback
-and Settings. Staff get a Staff desk in the same PDA. Nothing is typed as a command: every act is a button, a menu
-or a form. The moderators' case cards and `/mod` (`Chat-Safety-Arc.md`) are the same bot.
+keeps a private journal inside Discord: Journal, Letters, Friends, Guild, Market, World events, Map of Tamriel,
+Expeditions, Polls, Feedback and Settings. Staff get a Staff desk in the same journal. Nothing is typed as a command.
+The moderators' case cards and `/mod` (`Chat-Safety-Arc.md`) are the same bot. The code keeps the `pda` names; every
+word a player reads says journal.
 
 ## How it works
 
@@ -15,20 +16,29 @@ or a form. The moderators' case cards and `/mod` (`Chat-Safety-Arc.md`) are the 
 waits three seconds for an answer: one not ready in `PDA_ANSWER_MS` is deferred, the pressed screen kept (or a private
 one promised), and drawn after through the interaction's own token (`editOriginal`).
 
-**No typed commands** (the owner). A player opens the PDA from the Terminal's buttons, from a direct message's
+**No typed commands** (the owner). A player opens the journal from the Courier's buttons, from a direct message's
 button, or from a member's Apps menu (**DFO Profile**, `server-account/src/discordCommands.js` `PROFILE_COMMAND`, a
 user command that takes no words). Forms are Discord's pop-up forms.
 
-**The Terminal** (`server-account/src/pdaTerminal.js`). One pinned card in a read-only channel, kept by the service:
-it finds the server from the moderators' channel, finds or makes `#dfo-terminal`, posts the card, pins it, and redraws
-it when `TERMINAL_VERSION` moves. What it found is kept in `discord_state`. `DISCORD_TERMINAL_CHANNEL`,
+**The Courier** (`server-account/src/pdaTerminal.js`). One pinned card in a read-only channel, kept by the service:
+it finds the server from the moderators' channel, finds or makes `#dfo-courier`, posts the card, pins it, and redraws
+it when `TERMINAL_VERSION` moves. What it found is kept in `discord_state`. A channel it made under the old name
+`#dfo-terminal` is renamed once. The card's heading picture needs the service's own address, which the clock does not
+know: the first interaction keeps it (`discord_state` `self`), and the card is drawn again with its picture. `DISCORD_TERMINAL_CHANNEL`,
 `DISCORD_POLL_CHANNEL` and `DISCORD_FEEDBACK_CHANNEL` in `server-account/wrangler.toml` override its choices; empty,
-polls go beside the Terminal and feedback cards to the moderators' channel. The deploy's Discord step says whether
+polls go beside the Courier and feedback cards to the moderators' channel. The deploy's Discord step says whether
 the bot holds Manage Channels, Pin Messages and Send Messages, never red (`tools/discordModCommands.mjs` `PDA_SERVER_NEEDS`).
 
-**The look** (`server-account/src/pdaUi.js`, `server-account/src/pdaFrame.js`). Every screen is one container of
-Discord's layout components: a header, the character line, the body, the screen's buttons, and a menu at the foot that
-moves between screens. A screen opened from a public card is a new private message; a press inside it redraws it in
+**The look** (`server-account/src/pdaUi.js`, `server-account/src/pdaFrame.js`, `server-account/src/journalArt.js`).
+Every page is one container of Discord's layout components, edged in sepia: a worn-paper heading picture, the body,
+the page's buttons, and a menu at the foot that turns between pages. The heading carries the page's name in
+blackletter and the character the journal is kept for.
+
+**The worn paper** (`server-account/src/journalArt.js`). The service draws each heading itself at a signed address,
+`GET /v1/journal/art/header.png?p=<words>&s=<signature>`. The letters are Jacquard 12 (SIL OFL), baked into
+`server-account/src/journalFont.js` by `tools/journalFontBake.mjs`. The signature is an HMAC under a key derived from
+`IDENTITY_PRIVATE_KEY`, so no one else can have the service draw their words. With no address or key, a page names
+itself in words. A screen opened from a public card is a new private message; a press inside it redraws it in
 place. The builders hold Discord's bounds: 40 components, 4,000 characters of text, 100-character custom ids.
 Player-written words are escaped outside a code block and fenced inside one, and no message pings anyone.
 
@@ -92,10 +102,13 @@ Dungeons, Battlespire breaches and seat battles: live now and next, when, and wh
 game's own clocks; places from the relay's live read. An Abyss Dungeon has no place until it is found (Mac).
 **Remind me** sends a direct message `REMIND_LEAD_S` (ten minutes) before a start, once a user and event.
 
-**Map** (`server-account/src/pdaMap.js`, `server-account/src/pdaPng.js`). A PNG the service draws at
-`GET /v1/pda/map.png`, 640 by 400, from the hand-authored provinces, borders, coasts, islands and cities of
-`src/world/tamriel/tamrielGeography.js`, with its own pixel font and each live event pinned in its family's colour. It
-reads no game file: a render of the game's map is game data (Port-Doctrine). The Bay is the authored rough inlet.
+**Map of Tamriel** (`server-account/src/pdaMap.js`, `server-account/src/journalMap.js`). A worn-paper chart the
+service draws at `GET /v1/pda/map.png`, 1280 by 800. Land and coast are the owner's relief of Tamriel
+(`src/world/tamriel/tamrielReliefData.js`, shipped by the owner's permission), the same coast the game's traced map
+shows. Morrowind's Inner Sea is filled as land, as on Daggerfall's own map. Borders, capitals and names are the
+authored geography of `src/world/tamriel/tamrielGeography.js`, in the lore's spelling (`pdaUi.js` `loreName`:
+Summerset). Each live event is an inked pin in its family's colour; one known only by its province is a dashed ring.
+No game file is read: a render of the game's map is game data (Port-Doctrine).
 
 **Expeditions** (`server-account/src/pdaExpeditions.js`, `server-account/src/pdaExpLaw.js`). The revenant errands
 (`06-Systems/Revenants.md`), sent from Discord. The service reads the sworn companions from the latest realm save
@@ -164,7 +177,7 @@ it cannot be reached.
 - One bot for players and staff; no typed commands (the owner).
 - Discord acts as the linked account through the game's own code; no Discord act writes a realm record.
 - Discord earns no Aurum, silver, gold or items: Aurum is never earned outside the seated game (`06-Systems/Aurum.md`).
-- The map draws authored geometry only (Port-Doctrine). LOOT-GATE holds for every card and message.
+- The map draws the owner's relief and authored geometry only (Port-Doctrine). LOOT-GATE holds for every card and message.
 - No message pings anyone; player words are escaped or fenced.
 
 ## Daggerfall Unity
@@ -174,17 +187,17 @@ Daggerfall Unity has no Discord and no online service; none of this is a DFU mem
 ## Code and tests
 
 - `server-account/src/pdaRouter.js`, `server-account/src/pdaFrame.js`, `server-account/src/pdaUi.js` - the door, the frame, the look
-- `server-account/src/pdaLink.js`, `server-account/src/pdaRoutes.js`, `server-account/src/pdaTerminal.js`, `server-account/src/pdaNotices.js`, `server-account/src/pdaClock.js` - the link, the game's routes, the Terminal, the outbox, the clock
+- `server-account/src/journalArt.js`, `server-account/src/journalMap.js`, `server-account/src/journalFont.js`, `tools/journalFontBake.mjs` - the worn paper, the chart, the lettering
+- `server-account/src/pdaLink.js`, `server-account/src/pdaRoutes.js`, `server-account/src/pdaTerminal.js`, `server-account/src/pdaNotices.js`, `server-account/src/pdaClock.js` - the link, the game's routes, the Courier, the outbox, the clock
 - each screen's module, named above; `server/src/pdaRelay.js` and `server/src/pdaRelayLaw.js` - the relay
 - `server-account/migrations/0215_discord_pda.sql` and the PDA's migrations after it
 - `test/pdaRig.mjs` - the rig: linked players and the interactions Discord sends
 - `src/systems/revenant/revenantRemote.js`, `src/systems/revenant/revenantRemoteLaw.js` - the game's side of expeditions
 - `test/server/pda_crawl.test.js` - every screen reachable from Home pressed, held to Discord's layout law
-- `test/server/pda_core.test.js` (the core and Mail), `pda_staff.test.js`, `pda_feedback.test.js`, `pda_polls.test.js`, `pda_guild.test.js`, `pda_market.test.js`, `pda_events.test.js`, `pda_map.test.js`, `pda_friends.test.js`, `pda_relay.test.js`, `pda_exp.test.js`, `rvn_remote.test.js`, `test/ui/enhanced/discord_row.test.js`
+- `test/server/pda_core.test.js` (the core and Mail), `pda_staff.test.js`, `pda_feedback.test.js`, `pda_polls.test.js`, `pda_guild.test.js`, `pda_market.test.js`, `pda_events.test.js`, `pda_map.test.js`, `pda_friends.test.js`, `pda_relay.test.js`, `pda_exp.test.js`, `pda_journal.test.js`, `rvn_remote.test.js`, `test/ui/enhanced/discord_row.test.js`
 
 ## Open
 
 - The Privacy Policy does not yet name a linked Discord id; adding it re-dates the policy, which is the owner's call.
-- The map's Bay is the authored rough inlet, drawn where the game itself draws WOODS.WLD's coast: Mac to confirm.
 - The herald's world-event cards still post through a webhook and carry no PDA buttons.
 - A save rolled back past a taken-up errand loses that errand rather than sending it twice.

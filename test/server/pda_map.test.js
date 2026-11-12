@@ -1,42 +1,22 @@
-// The PDA's map: a PNG drawn in the service from our authored geography alone, decoded back here pixel by pixel - the
-// provinces' tints, the sea, an exact pin past the Bay on its own ground, a ring for an event known only by its
-// province, the picture's address that changes with the pins, and the open route Discord fetches.
+// The journal's map: a worn-paper chart of Tamriel drawn in the service from the owner's relief, decoded back here
+// pixel by pixel - land and sea, an exact pin past the Bay on its own ground in its family's ink, a dashed ring for an
+// event known only by its province, the picture's address that changes with the pins, and the open route Discord
+// fetches. The indexed PNG writer the service still keeps is tested on its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inflateSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { pdaRig, snowflake, screenText, assertScreenOk } from '../pdaRig.mjs';
-import { mapPins, drawMap, mapKey, pinPlace, pinSlot, MAP_PALETTE, IMAGE_W, IMAGE_H, MAP_SCALE, MAP_PATH, _resetPdaMapForTests } from '../../server-account/src/pdaMap.js';
+import { decode } from '../pngDecode.mjs';
+import { mapPins, drawMap, mapKey, pinPlace, pinInk, IMAGE_W, IMAGE_H, MAP_SCALE, MAP_PATH, _resetPdaMapForTests } from '../../server-account/src/pdaMap.js';
 import { encodePng, raster, crc32, fillRings, drawText, textWidth } from '../../server-account/src/pdaPng.js';
 import { _resetPdaEventsForTests } from '../../server-account/src/pdaEvents.js';
-import { PROVINCES, provinceAt } from '../../src/world/tamriel/tamrielGeography.js';
+import { provinceAt } from '../../src/world/tamriel/tamrielGeography.js';
 import { bayToPicture, pictureToBay } from '../../src/world/tamriel/tamrielFrame.js';
 
-/** A PNG read back: its size, colour type, palette and each pixel's index. */
-function decode(bytes) {
-  const b = Buffer.from(bytes);
-  assert.deepEqual([...b.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  let at = 8;
-  let w = 0, h = 0, type = -1, palette = [];
-  const idat = [];
-  while (at < b.length) {
-    const len = b.readUInt32BE(at);
-    const kind = b.toString('latin1', at + 4, at + 8);
-    const data = b.subarray(at + 8, at + 8 + len);
-    assert.equal(b.readUInt32BE(at + 8 + len), crc32(b.subarray(at + 4, at + 8 + len)), `${kind}'s CRC`);
-    if (kind === 'IHDR') [w, h, type] = [data.readUInt32BE(0), data.readUInt32BE(4), data[9]];
-    if (kind === 'PLTE') for (let i = 0; i < data.length; i += 3) palette.push([data[i], data[i + 1], data[i + 2]]);
-    if (kind === 'IDAT') idat.push(data);
-    at += 12 + len;
-  }
-  const rows = inflateSync(Buffer.concat(idat));
-  const px = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) {
-    assert.equal(rows[y * (w + 1)], 0, 'no filter');
-    px.set(rows.subarray(y * (w + 1) + 1, (y + 1) * (w + 1)), y * w);
-  }
-  return { w, h, type, palette, at: (x, y) => px[Math.round(y) * w + Math.round(x)] };
-}
+const rgbOf = (n) => [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+const near = (a, b, tol) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
+/** How blue a pixel leans: the sea's wash is bluer than any land's paper. */
+const blueLean = ([r, , b]) => b - r;
 
 /** A world event as the events module makes one. */
 const ev = (o) => ({ key: o.key ?? `${o.family}:x`, title: o.title ?? 'An event', where: 'somewhere', live: true, startAt: null, endAt: null, lane: 0, ...o });
@@ -54,7 +34,7 @@ test('PDA png: an indexed PNG round-trips through zlib, every chunk\'s CRC good;
   assert.deepEqual([...t.px], [1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1]);
 });
 
-test('PDA map: the provinces in their tints, the sea dark, an exact pin past the Bay on its own ground, a ring for an event known only by its province', async () => {
+test('Journal map: land on worn paper and the sea washed blue, an exact pin past the Bay in its family\'s ink, a dashed ring for an event known only by its province', async () => {
   _resetPdaMapForTests();
   // a gate in Skyrim's lane, at a world pixel inside Skyrim, past the Bay
   const [bx, by] = pictureToBay(160, 52).map(Math.floor);
@@ -66,15 +46,15 @@ test('PDA map: the provinces in their tints, the sea dark, an exact pin past the
   assert.equal(pins[0].exact, true);
   assert.equal(pins[1].exact, false);
   const d = decode(await drawMap(pins));
-  assert.deepEqual([d.w, d.h, d.type], [IMAGE_W, IMAGE_H, 3]);
-  assert.equal(d.palette.length, MAP_PALETTE.length);
-  const skyrim = PROVINCES.findIndex((p) => p.key === 'Skyrim');
-  assert.deepEqual(d.palette[d.at(150 * MAP_SCALE, 58 * MAP_SCALE)], MAP_PALETTE[24 + skyrim], 'Skyrim\'s own tint');
-  assert.ok([0, 1, 2].includes(d.at(10 * MAP_SCALE, 150 * MAP_SCALE)), 'the western sea');
-  assert.equal(d.at(pins[0].x * MAP_SCALE, pins[0].y * MAP_SCALE), pinSlot('gate'), 'the pin at its own place');
+  assert.deepEqual([d.w, d.h, d.type], [IMAGE_W, IMAGE_H, 6]);
+  const sea = d.at(150 * MAP_SCALE, 190 * MAP_SCALE);
+  const land = d.at(205 * MAP_SCALE, 80 * MAP_SCALE);
+  assert.ok(blueLean(sea) > blueLean(land) + 20, `the southern sea (${sea}) is bluer than Cyrodiil (${land})`);
+  assert.ok(near(d.at(pins[0].x * MAP_SCALE, pins[0].y * MAP_SCALE), rgbOf(pinInk('gate')), 40), 'the pin at its own place, in the gate\'s ink');
   const ring = pins[1];
-  assert.equal(d.at(ring.x * MAP_SCALE + 7, ring.y * MAP_SCALE), pinSlot('abyss'), 'a ring round the province\'s name');
-  assert.notEqual(d.at(ring.x * MAP_SCALE, ring.y * MAP_SCALE), pinSlot('abyss'), 'hollow: no place is claimed');
+  const onRing = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => d.at(ring.x * MAP_SCALE + Math.cos(k * 0.785 + 0.2) * 11, ring.y * MAP_SCALE + Math.sin(k * 0.785 + 0.2) * 11));
+  assert.ok(onRing.some((c) => near(c, rgbOf(pinInk('abyss')), 50)), 'a ring round the province\'s name, in the abyss\'s ink');
+  assert.ok(!near(d.at(ring.x * MAP_SCALE, ring.y * MAP_SCALE), rgbOf(pinInk('abyss')), 20), 'hollow: no place is claimed');
 });
 
 test('PDA map: a place past the Bay that lands outside its own province is never pinned as exact; places without one are left off', () => {
@@ -115,17 +95,17 @@ test('PDA map: the screen shows the picture by its state\'s address, its legend 
   _resetPdaEventsForTests();
   const r = await pdaRig();
   const s = assertScreenOk(await r.press({ id: snowflake(), username: 'x' }, 'open:map', { message: { flags: 1 << 15 } }), 'map');
-  const gallery = JSON.stringify(s.data.components).match(/"url":"([^"]+)"/)[1];
-  assert.match(gallery, /^https:\/\/accounts\.invalid\/v1\/pda\/map\.png\?v=[0-9a-f]{8}$/);
+  const urls = [...JSON.stringify(s.data.components).matchAll(/"url":"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(urls.some((u) => /^https:\/\/accounts\.invalid\/v1\/pda\/map\.png\?v=[0-9a-f]{8}$/.test(u)), urls.join(' '));
   assert.match(screenText(s), /\*\*1\*\* [●○]/);
 });
 
-test('PDA map: drawn from our authored geography alone - no reader of the game\'s files, no picture of them', () => {
-  for (const f of ['server-account/src/pdaMap.js', 'server-account/src/pdaPng.js']) {
+test('Journal map: drawn from the owner\'s relief and our authored geography alone - no reader of the game\'s files, no picture of them', () => {
+  for (const f of ['server-account/src/pdaMap.js', 'server-account/src/pdaPng.js', 'server-account/src/journalMap.js', 'server-account/src/journalArt.js']) {
     const src = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
     const imports = [...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]);
     assert.ok(imports.every((p) => !p.includes('/formats/') && !/\.(png|img|bsa|cif)$/i.test(p)), `${f} reads no game file`);
     const world = imports.filter((p) => p.includes('/world/'));
-    assert.ok(world.every((p) => /tamriel\/(tamrielGeography|tamrielFrame|tamrielLand)\.js$/.test(p)), `${f}: the authored geography alone`);
+    assert.ok(world.every((p) => /tamriel\/(tamrielGeography|tamrielFrame|tamrielLand|tamrielReliefData|tamrielRelief)\.js$/.test(p)), `${f}: the relief and the authored geography alone`);
   }
 });

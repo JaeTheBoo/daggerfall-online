@@ -482,6 +482,8 @@ on:
       - "src/world/tamriel/tamrielFrame.js"
       - "src/world/tamriel/tamrielLand.js"
       - "src/world/tamriel/tamrielGeography.js"
+      - "src/world/tamriel/tamrielRelief.js"
+      - "src/world/tamriel/tamrielReliefData.js"
       - "src/world/segment.js"
       - "server/src/pdaRelayLaw.js"
       - "src/systems/revenant/revenantRemoteLaw.js"

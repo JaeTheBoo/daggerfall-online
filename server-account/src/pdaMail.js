@@ -295,7 +295,7 @@ export async function mailNotices(ctx) {
           title: 'Post from the developers',
           lines: [`**${md(p.subject, 60)}**`, ...(p.item ? ['-# It holds an item. Claim it in the game.'] : [])],
           open: 'mail',
-          label: 'Open PDA',
+          label: 'Open your journal',
         }, nowS),
       );
     marks.set(`p${p.discord_id}`, Math.max(marks.get(`p${p.discord_id}`) ?? 0, Number(p.sent_at)));

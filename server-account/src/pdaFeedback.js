@@ -43,7 +43,7 @@ export const FEEDBACK_KINDS = Object.freeze({
 });
 /** The staff's answers, in the order the card's buttons show them. */
 export const FEEDBACK_STATUSES = Object.freeze({
-  new: Object.freeze({ label: 'New', accent: ACCENT.PDA }),
+  new: Object.freeze({ label: 'New', accent: ACCENT.JOURNAL }),
   seen: Object.freeze({ label: 'Seen', accent: ACCENT.STAFF }),
   planned: Object.freeze({ label: 'Planned', accent: ACCENT.GOOD }),
   done: Object.freeze({ label: 'Done', accent: ACCENT.GOOD }),
@@ -182,7 +182,7 @@ export function feedbackCard(row, from = '') {
   return [
     container(
       [
-        text(`### ◆ Feedback · ${k}\n**${md(row.title, 80)}**`),
+        text(`### ❦ Feedback · ${k}\n**${md(row.title, 80)}**`),
         text(fenced(row.body, 1500)),
         text(`-# from ${md(from || '?', 40)} (\`${row.player_id}\`) · ${when(row.made_at, 'f')}`),
         divider(),

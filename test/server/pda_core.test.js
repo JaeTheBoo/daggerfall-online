@@ -85,7 +85,7 @@ test('PDA router: an unlinked user meets the link screen; the code form links th
   const home = assertScreenOk(await r.press(stranger, 'open:home', { message: { flags: 1 << 15 } }), 'link screen');
   assert.equal(home.type, 4, 'a public card opens a new private screen');
   assert.ok(home.data.flags & 64, 'seen by the presser alone');
-  assert.match(screenText(home), /Link your account/);
+  assert.match(screenText(home), /Link your DFO Online account/);
   const form = assertScreenOk(await r.press(stranger, 'pda:link:code'), 'code form');
   assert.equal(form.type, 9);
   const a = await r.registered('Corvin');

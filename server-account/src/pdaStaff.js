@@ -562,7 +562,7 @@ export const staffPda = {
       .first();
     const cases = Number(c?.cases) || 0;
     const fb = Number(c?.fb) || 0;
-    return cases || fb ? `◆ **Staff desk:** ${plural(cases, 'open case')}, ${plural(fb, 'new piece')} of feedback` : null;
+    return cases || fb ? `❦ **Staff desk:** ${plural(cases, 'open case')}, ${plural(fb, 'new piece')} of feedback` : null;
   },
 };
 
