@@ -353,7 +353,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   let _nextSeq = 1, _nextUid = 1;
   let _net = null;              // { room, onPeerHit, toWire, toScene, now, staleMs }
   // The door of the foes the game server holds, and the feet its frames land by
-  let _led = null, _ledFeet = null;
+  let _led = null, _ledFeet = null, _ledLanding = null;
   let _onSites = null;          // WOD7: (from, sites) - the World of Daggerfall markers a peer sprang, off their foes frame
   let _sprungOf = null;         // WOD7: () => the markers MY host sprang, [[site, ageMs]] newest first, for my full frames
   const _lostSites = new Set();  // AUDIT WOD7: the sites a race gave a peer - a foe of one still building ends as it lands
@@ -943,7 +943,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     f.entity.health = Math.min(f.entity.maxHealth ?? Infinity, f.entity.health + h);
   }
 
-  function damageFoe(f, damage, playerFeet, knockDir = null, { fromPlayer = true, bypassShield = false, kind = 'melee', peer = false, peerId = null, whole = false, spell = null, striker = null, weapon = null, round = false, wc = null, element = null, served = false } = {}) {   // TELL8: `wc` a peer's blow's class (net/wire.js hitClassOf); RVN3: `element` a spell landing's (its weakness's weight)   // AUDIT CC-E1: `striker` the foe whose blow it is (hurtFromFoe's); TELL1: `weapon` the player's striking item, `round` a spell's later round (the poise meter's weight)
+  function damageFoe(f, damage, playerFeet, knockDir = null, { fromPlayer = true, bypassShield = false, kind = 'melee', peer = false, peerId = null, whole = false, spell = null, striker = null, weapon = null, round = false, wc = null, element = null } = {}) {   // TELL8: `wc` a peer's blow's class (net/wire.js hitClassOf); RVN3: `element` a spell landing's (its weakness's weight)   // AUDIT CC-E1: `striker` the foe whose blow it is (hurtFromFoe's); TELL1: `weapon` the player's striking item, `round` a spell's later round (the poise meter's weight)
     if (f.dead || (fromPlayer && !peer && sparedBySwing(f))) return;   // AUDIT 68 S20-foe-dies-twice: a corpse takes no blow - a magic round after the killing one re-ran the whole death (notice, loot handlers, corpse)   // AUDIT NAV2 F55: and a shipmate none of the player's, whatever road it took here (cityGuards' damageGuard holds a raid's defender so) - the vampiric drain's reached him as the player's attack and turned him
     const bout = f.entity?.bout ?? null;   // ARENA2: a fighter on the arena's sand (scenes/arena/arenaBouts.js)
     if (fromPlayer && !peer && !bout) renownFoeStruck(f);   // RENOWN1: MY blow - a puppet's too, before the divert sends it to the owner; ARENA2: never a bout fighter's (no renown on the sand)
@@ -1016,8 +1016,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       return;
     }
     // Damage this page resolved on a foe the game server holds (a shaft, a spell, a fall, a maul) is told to
-    // the server, so the health it holds follows; a blow the server rolled comes back as `served` and tells nobody
-    if (!served && damage > 0) _led?.told(f, kind, damage);
+    // the server, so the health it holds follows; a blow the server rolled is landed by ledLand and tells nobody
+    if (_ledLanding !== f && damage > 0) _led?.told(f, kind, damage);
     if (fromPlayer && f.ai) {
       handleAttackFromPlayer(f, playerFeet, peer, peerId);
     }
@@ -2507,7 +2507,10 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   /** The door of the foes the game server holds (scenes/gsLedHost.js), or none. */
   function setLed(door) { _led = door ?? null; }
   /** The server's damage on my own held foe, through the one door, told to nobody. */
-  function ledLand(f, d) { damageFoe(f, d, _ledFeet, null, { served: true }); }
+  function ledLand(f, d, how = {}) {
+    _ledLanding = f;
+    try { damageFoe(f, d, _ledFeet, null, how); } finally { _ledLanding = null; }
+  }
   /** A held foe's blow at me, rolled by the server. */
   function ledBlow(f, harm) { resolveFoeMeleeVsPlayer(f, _ledFeet ?? f.ai.feet, harm); }
   /** The health the server holds for my own held foe: taken whole as the foe is first held, never raised after,
@@ -2517,7 +2520,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     if (Number.isFinite(r.k) && r.k >= 1) f.entity.maxHealth = r.k;
     if (Number.isFinite(r.h) && (!f._gsHealth || r.h < f.entity.health)) f.entity.health = Math.min(r.h, f.entity.maxHealth);
     f._gsHealth = true;
-    if (r.d === 1) damageFoe(f, Math.max(1, f.entity.health), null, null, { fromPlayer: false, bypassShield: true, served: true });
+    if (r.d === 1) ledLand(f, Math.max(1, f.entity.health), { fromPlayer: false, bypassShield: true });
   }
   /** WATCH1: the watchmen that ride my stream - every live or killed-and-lying one of MINE (the pool's own prune
    *  splices the walk-aways on its next update, and foesFrame's `dead && !corpse` skip holds the frame between - a
