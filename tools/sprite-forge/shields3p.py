@@ -11,6 +11,8 @@ import numpy as np
 
 import fpshield
 
+KINDS = ('buckler', 'round', 'kite', 'tower')
+METALS = (None, 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')
 SCALE = {'buckler': 1.1, 'round': 1.3, 'kite': 1.1, 'tower': 0.95}   # the first-person outline to a body's shield
 BULGE = 0.035     # how far the face bows out at its middle, metres
 RIM = (0.012, 0.006)   # the rim: its breadth across the face and how far it stands off it

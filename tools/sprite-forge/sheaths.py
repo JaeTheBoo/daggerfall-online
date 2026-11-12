@@ -8,14 +8,16 @@ the forge's at 0.97 and 1.57 m), its +Y ahead the forge's -Y and its -X left the
 
 Each piece is rigid on the joint it rides (the pelvis, the spine or the chest, gear.py `hang`), so it moves with the
 body. It is laid clear (`clear`): leant out at its foot and pushed out until no surface of it crosses the body's or any
-piece of any armour set (`Envelope`), in any frame it is drawn in; not the arms', which swing past it. Each metal's
+piece of any armour set (`Envelope`), in the standing frames it is laid in; not the arms', which swing past it. It is
+drawn where it was laid in more (`anims_of`): struck, casting, fallen and riding. Each metal's
 bow, staff and dagger is worn as the one held is made. It rides the trunk's part, not a weapon's, and its order is over
 a skirt's and a cloak's: it is drawn over either wherever it lies over the body (forgeLayers.js). The quiver's is under
 a cloak's: a cape hangs over it at the waist. A sword or a dagger is
 two layers: sheathed (`sheath_<kind>`) and its sheath empty while drawn (`scabbard_<kind>`), the sheath lying in both
 where it lies in either. A bow is worn with the quiver, a layer of its own, which stays while the bow is drawn.
 
-Each hand's weapon is worn at the other hip, so the two never share one: the right hand's at the left hip, the left
+A shield is slung flat on the back while the weapon is sheathed (`slung_shield_<kind>_<metal>`), laid over whatever
+else is worn there. Each hand's weapon is worn at the other hip, so the two never share one: the right hand's at the left hip, the left
 hand's (`<layer>_l`) at the right, where the left-hip hold is mirrored. So a pair of a blade and a Pistolet wears
 its holster and its sheath apart. A Pistolet's holster hangs at the front of its hip, the grip up and the butt forward
 to the drawing hand.
@@ -33,6 +35,8 @@ import gunplay
 import guns3p
 import onehand
 import poses
+import riding
+import shields3p
 from body import coords
 from rig import rest
 from shapes import tube_path
@@ -60,7 +64,10 @@ HOLDS = {
     'holster': ('pelvis', (0.17, -0.10, 1.06), (0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (1.0, 0.2, 0.0)),
     'holster_r': ('pelvis', (-0.17, -0.10, 1.06), (-0.12, 0.30, -0.95), (0.0, -1.0, 0.25), (-1.0, 0.2, 0.0)),
     'sling': ('chest', (0.0, 0.16, 1.00), (-0.5, 0.0, 0.866), (-0.866, 0.0, -0.5), (0.0, 1.0, 0.0)),
+    # a shield slung flat on the back between the shoulder blades, its face out and its top leant back with the spine
+    'shield': ('chest', (0.0, 0.14, 1.24), (0.0, 0.12, 0.99), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
 }
+BACK = ('back', 'back_up', 'staff', 'bow', 'sling')   # the holds a slung shield lies over
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn
                 # over it (forgeLayers.js `under`): a skirt's flare, a cloak's edge over the quiver's arrows
@@ -235,6 +242,13 @@ def build(M, A, want=()):
     quiver = lay('quiver', _quiver(M, A))
     kinds.append(pieces + [('quiver', [(quiver, NOCKED)], {'quiver': quiver}, True)])
     kinds += _guns(lay, A)
+    for kind in shields3p.KINDS:   # each shield slung on the back, over whatever else is worn there
+        for metal in shields3p.METALS:
+            name = f'slung_shield_{kind}_{(metal or "plain").lower()}'
+            if want and name not in want:
+                continue
+            obs = lay('shield', shields3p.build(kind, metal, M, armour.palette(metal or 'Iron', M)))
+            kinds.append([('shield', [(obs, SHEATHED)], {name: obs}, 'back')])
     if want:
         kinds = [[pc for pc in pieces if set(pc[2]) & set(want)] for pieces in kinds]
     return [pieces for pieces in kinds if pieces]
@@ -251,8 +265,9 @@ LAYERS = (*(f'{s}_{k}' for k in SWORDS for s in ('sheath', 'scabbard')),
           *(f'{s}_dagger_{m.lower()}' for m in daggers3p.METALS for s in ('sheath', 'scabbard')),
           'sheath_axe', *(f'sheath_staff_{m.lower()}' for m in bows.METALS),
           *(f'sheath_bow_{k}_{m.lower()}' for k in gear.BOW_KINDS for m in bows.METALS), 'quiver', *LEFT_LAYERS,
-          *GUN_LAYERS)
-DYED = ('sheath_bow_', 'sheath_staff_')   # a metal's own bow or staff, its metal grey for the game to dye
+          *GUN_LAYERS, *(f'slung_shield_{k}_{(m or "plain").lower()}' for k in shields3p.KINDS for m in shields3p.METALS))
+# a metal's own bow or staff, and a slung shield, its metal grey for the game to dye
+DYED = ('sheath_bow_', 'sheath_staff_', 'slung_shield_')
 
 
 ARMS = ('uarm', 'farm', 'hand')   # what swings past a worn weapon, never what it lies on
@@ -272,13 +287,24 @@ EMPTY_HOLSTER = SHEATHED + ('hurt', *gunplay.PISTOL, *gunplay.BRACE)
 STEP = 0.005    # how finely the push out is found, metres
 
 
+# The frames above are those a worn weapon is laid clear in. It is drawn, rigid where it was laid, in more: the
+# weapon sheathed while the body is struck, casts, falls, lies and rides; its sheath empty in every move the blade is
+# in the hand, a foe's own moves too, and the shield's and the twin blades'
+STRUCK = ('hurt', 'spell', 'death', 'fallen', *riding.RIDE)
+OWN_MOVES = ('parry', 'warcry', 'breathe', 'thrust', 'chop', 'swing2h')
+EMPTY = DRAWN + ('hurt', 'spell', 'death', 'fallen', *OWN_MOVES, *onehand.SHIELDED, *onehand.TWIN)
+
+
 def anims_of(layer):
     """The animations a worn weapon's layer is drawn in."""
     if layer.endswith('_l'):
-        return list(LEFT)
+        return list(dict.fromkeys(LEFT + ('spell', 'death', 'fallen', *OWN_MOVES)
+                                  + (riding.RIDE if layer.startswith('sheath_') else ())))
     if layer == 'scabbard_pistolet':
-        return list(EMPTY_HOLSTER)
-    return list(SHEATHED if layer.startswith('sheath_') else NOCKED if layer == 'quiver' else DRAWN)
+        return list(EMPTY_HOLSTER + ('death', 'fallen'))
+    if layer == 'quiver':
+        return list(dict.fromkeys(NOCKED + ('spell', *riding.RIDE)))
+    return list(dict.fromkeys(SHEATHED + STRUCK if layer.startswith(('sheath_', 'slung_')) else EMPTY))
 
 
 def _tris(me):
@@ -422,16 +448,20 @@ def clear(pieces, env, worn=()):
 
 
 def hang_all(holder, kinds, env):
-    """Each worn weapon's pieces laid clear of `env` (an `Envelope`) in every frame they are drawn in, a piece laid over
-    those of its kind (the quiver over the bows) clear of them too, and hung on their joints in `holder`'s parts:
-    {layer: [object]}."""
+    """Each worn weapon's pieces laid clear of `env` (an `Envelope`) in every frame they are laid in, a piece laid over
+    those of its kind (the quiver over the bows) clear of them too, a slung shield over every piece on the back, and
+    hung on their joints in `holder`'s parts: {layer: [object]}."""
     laid = {}
     alone = [pc for pieces in kinds for pc in pieces if not pc[3]]
     laid.update(zip(map(id, alone), clear([(pc[0], pc[1]) for pc in alone], env)))
     for pieces in kinds:   # those laid over the rest of their kind, once the rest lie where they will
-        over = [pc for pc in pieces if pc[3]]
+        over = [pc for pc in pieces if pc[3] is True]
         worn = [laid[id(pc)][1] for pc in pieces if not pc[3]]
         laid.update(zip(map(id, over), clear([(pc[0], pc[1]) for pc in over], env, worn)))
+    slung = [pc for pieces in kinds for pc in pieces if pc[3] == 'back']
+    if slung:
+        worn = [laid[id(pc)][1] for pc in alone if pc[0] in BACK]
+        laid.update(zip(map(id, slung), clear([(pc[0], pc[1]) for pc in slung], env, worn)))
     layers = {}
     for pieces in kinds:
         for pc in pieces:

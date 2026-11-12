@@ -176,10 +176,8 @@ HELD = {**dict.fromkeys(SWORD_LAYERS, 'sword'), **dict.fromkeys(AXE_LAYERS, 'axe
 INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
 # each kind of shield in each metal on the left arm (shields3p.py), drawn in the shield's animations alone (onehand.py),
 # and a second sword in the left fist, drawn in the twin animations alone
-SHIELD_METALS = (None, 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish',
-                 'Daedric')
-SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in ('buckler', 'round', 'kite', 'tower')
-                      for m in SHIELD_METALS)
+SHIELD_METALS = shields3p.METALS
+SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in shields3p.KINDS for m in SHIELD_METALS)
 OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l', *guns3p.OFF)
 # the guns (guns3p.py) in the right fist, each drawn in its own moves (gunplay.py) and the hurt, the spell and the own
 GUN_LAYERS = guns3p.HELD
@@ -212,8 +210,8 @@ def weapon_anims(weapon):
         return [f'play_{weapon}', *(a for a, k in people.PLAYS.items() if k == weapon)]
     if weapon in PROP_LAYERS:
         return [a for a, ps in people.PROPS_OF.items() if weapon[len('prop_'):] in ps]
-    if weapon in SHIELD_LAYERS:
-        return list(onehand.SHIELDED)
+    if weapon in SHIELD_LAYERS:   # and let fall with the body, riding the left fist (`ShieldBearer`)
+        return [*onehand.SHIELDED, 'death', 'fallen']
     if weapon in GUN_LAYERS or weapon in guns3p.OFF:
         return gunplay.anims_of(weapon)
     if weapon == 'sword_l':
@@ -350,6 +348,28 @@ class Bare(forge.Fighter):
         for ob in self.axe:
             ob.data.vertices.foreach_set('co', shape.transform(ob.name, coords(ob.data)).ravel())
             ob.data.update()
+
+
+class ShieldBearer(Bare):
+    """A body holding a shield. In a frame whose gear lays nothing in the left fist (the fall), the shield rides the
+    fist as the guard holds it, so a fighter dies with it on the arm."""
+    _grip = None
+
+    @classmethod
+    def grip(cls):
+        """The shield's frame in the left fist's, as the guard holds it."""
+        if cls._grip is None:
+            p, gear = onehand.guard(0, 0, 0.0)
+            cls._grip = p.world()['hand_L'].inverted() @ gear['off']
+        return cls._grip
+
+    def key_gear(self, pose, gear):
+        """The gear as `place` lays it: the strip's key (`Keys.pose`) holds the shield where it rides the fist."""
+        return gear if gear.get('off') is not None else {**gear, 'off': pose.world()['hand_L'] @ self.grip()}
+
+    def place(self, pose, gear):
+        gear.update(self.key_gear(pose, gear))
+        super().place(pose, gear)
 
 
 class Dressed(Bare):
@@ -651,10 +671,10 @@ def build_layers(body, classify, want=None):
         worn = sheaths.hang_all(holder, made, sheaths.Envelope(every_set(body), poser))
         out += [Layer(name, holder, obs, classify, order=sheaths.order_of(name), under=sheaths.UNDER,
                       dye='metal' if name.startswith(sheaths.DYED) else False) for name, obs in worn.items()]
-    holder = Bare(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's
+    holder = ShieldBearer(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's
     for m in SHIELD_METALS if not want or set(want) & set(OFFHAND_LAYERS) else ():
         A = armour.palette(m or 'Iron', holder.M)
-        for kind in ('buckler', 'round', 'kite', 'tower'):
+        for kind in shields3p.KINDS:
             obs = shields3p.build(kind, m, holder.M, A)
             holder.off += obs
             out.append(Layer(f'shield_{kind}_{(m or "plain").lower()}', holder, obs, classify, dye='metal'))
