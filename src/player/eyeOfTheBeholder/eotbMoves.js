@@ -1,0 +1,85 @@
+// @ts-check
+// WHICH OF THE BODY'S MOVES A DRESSED SPRITE SHOWS (systems/studioArt/forgeBodyMoves.js), from the body's state: my
+// own from the motor's motion bag (motor.js motionBagOf), another player's from their pose. One law for both, so the
+// others see the move I see. It also says where such a picture stands: a hang's hands at the lip, a climb's at the
+// reach, every other on the feet. A leaf that eotbDressState.js, the peers and the pose's sender read.
+import { jumpAnimState } from '../../formats/morrowind/mwFirstPerson.js';
+import { PARKOUR_HANG_DROP } from '../parkour.js';
+import { POSE } from '../climb/climbPose.js';
+
+/** What the body's moves read: the motion bag's fields (motor.js motionBagOf), or a peer's as their pose says them.
+ *  @typedef {{ swimming?: boolean, levitating?: boolean, grounded?: boolean, crouching?: boolean, moving?: boolean,
+ *    velY?: number, air?: number | null, climbing?: boolean, hanging?: boolean, climbKind?: string | null,
+ *    climbAt?: number | null, wallMoving?: boolean, clock?: number }} BodyState */
+
+/** Metres a second either side of nought that a body in the air shows the jump's top: a third of the jump's takeoff
+ *  speed (motor.js JUMP_SPEED), so the rise, the top and the fall each hold a third of a standing jump. */
+export const JUMP_TOP_SPEED = 1.5;
+/** The jump's frames: rising, at the top, falling. */
+const JUMP_FRAMES = 3;
+/** Seconds one round of the shimmy or the climb takes while the body moves on the wall: four frames at the walk's
+ *  frame time (eotbBillboard.js FRAME_TIME_ON_FOOT). */
+export const MOVE_LOOP_S = 1;
+/** How far the hands wrapped over a lip stand above it, and over a climb's hold (m). */
+const HANDS_OVER = 0.05;
+
+/** The jump's frame for a body moving up at `velY` m/s: 0 rising, 1 at the top, 2 falling. @param {number} velY */
+export const jumpFrameOf = (velY) => (velY > JUMP_TOP_SPEED ? 0 : velY < -JUMP_TOP_SPEED ? 2 : 1);
+
+/** A share through a loop of MOVE_LOOP_S at `clock` seconds. @param {number | undefined} clock */
+const loopAt = (clock) => (Number.isFinite(clock) ? ((/** @type {number} */ (clock) / MOVE_LOOP_S) % 1 + 1) % 1 : 0);
+const clamp01 = (/** @type {any} */ t) => (Number.isFinite(t) ? Math.min(1, Math.max(0, t)) : 0);
+
+/**
+ * The move a climb in flight shows, by its kind (parkour.js): a mantle and a vault on their clock `t`; a lower is the
+ * mantle played backward, down over the edge to the hang; a catch is the hang it lands in; a corner is one round of
+ * the shimmy; a leap is the jump in thirds; a wall run is the climb's loop, a reach one round of it. Null for a kind
+ * that has no picture.
+ * @param {string} kind @param {number} t @param {number | undefined} clock
+ */
+function climbMoveOf(kind, t, clock) {
+  switch (kind) {
+    case 'mantle': case 'vault': return { anim: kind, at: t };
+    case 'lower': return { anim: 'mantle', at: 1 - t };
+    case 'catch': return { anim: 'hang', at: 0 };
+    case 'corner': return { anim: 'shimmy', at: t };
+    case 'leap': return { anim: 'jump', at: t };
+    case 'wallrun': return { anim: 'climb', at: loopAt(clock) };
+    case 'reach': return { anim: 'climb', at: t };
+    default: return null;
+  }
+}
+
+/**
+ * The body move a sprite shows, `{ anim, at }` (`at` a share of the move; none plays it as the table plays its own
+ * frames), or null for none. Swimming or levitating, none. A climb in flight shows its kind (climbMoveOf); a hang the
+ * hang, or the shimmy's loop while the body moves along the lip; a face, or the classic climb, the climb's loop while
+ * it moves, else its first frame. In the air off the wall the jump by `velY`, or by `air` (the frame a peer's pose
+ * names). Crouched, the crouch: walking while it moves, else still. @param {BodyState} s
+ * @returns {{ anim: string, at?: number } | null}
+ */
+export function spriteMoveOf(s = {}) {
+  if (s.swimming || s.levitating) return null;
+  if (s.climbKind) return climbMoveOf(s.climbKind, clamp01(s.climbAt), s.clock);
+  if (s.hanging) return { anim: s.wallMoving ? 'shimmy' : 'hang', at: s.wallMoving ? loopAt(s.clock) : 0 };
+  if (s.climbing) return { anim: 'climb', at: s.wallMoving ? loopAt(s.clock) : 0 };
+  if (jumpAnimState({ grounded: s.grounded !== false }).jump === 'inair') {
+    const frame = Number.isInteger(s.air) && /** @type {number} */ (s.air) >= 0 && /** @type {number} */ (s.air) < JUMP_FRAMES ? /** @type {number} */ (s.air) : jumpFrameOf(s.velY ?? 0);
+    return { anim: 'jump', at: (frame + 0.5) / JUMP_FRAMES };
+  }
+  if (s.crouching) return { anim: s.moving ? 'crouch_walk' : 'crouch_idle' };
+  return null;
+}
+
+/**
+ * How far a body move's picture stands over the body's feet (m), `height` its picture's height: a hang and a shimmy
+ * with the hands at the lip (the motor hangs every hold PARKOUR_HANG_DROP over the feet), a climb with them at the
+ * reach the climbing body's hands rest at (climbPose.js POSE.CLIMB_HAND_UP); any other on the feet.
+ * @param {string | null | undefined} move @param {number} height
+ */
+export function bodyMoveLift(move, height) {
+  if (!(height > 0)) return 0;
+  if (move === 'hang' || move === 'shimmy') return PARKOUR_HANG_DROP + HANDS_OVER - height;
+  if (move === 'climb') return POSE.CLIMB_HAND_UP + HANDS_OVER - height;
+  return 0;
+}

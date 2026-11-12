@@ -84,6 +84,7 @@ import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
 import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
 import { dressedSpriteArchive } from './eotbDressed.js';
+import { bodyMoveLift } from './eotbMoves.js';   // where a body move's picture stands
 
 /** PlayerHeightChanger's controllerStandingHeight, the capsule the
  *  billboard's parent sits at the centre of - the fallback when a
@@ -208,6 +209,10 @@ export function bodyState(s = {}) {
     grounded: m.grounded !== false,
     running: !!m.running,
     crouching: !!m.crouching,
+    // the climb and the air, for the dress's body moves (eotbMoves.js): a hold or a move, its kind and clock, the rise
+    climbing: !!m.climbing, hanging: !!m.hanging, wallMoving: !!m.wallMoving,
+    climbKind: typeof m.climbKind === 'string' ? m.climbKind : null, climbAt: Number.isFinite(m.climbAt) ? m.climbAt : null,
+    velY: Number.isFinite(m.velY) ? m.velY : 0,
     sneaking: !!m.sneaking,
     levitating: !!m.levitating,
     swimming: !!m.swimming,
@@ -521,10 +526,11 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       ...dressFields() };
   };
   /** What the dress shows of the body (eotbSprite.js reads them flat): the weapon put away, the death and how long it
-   *  has run, a gun's reload. */
+   *  has run, a gun's reload, the body's move and its share. */
   const dressFields = () => {
     const dressNow = dressState.state(last);
-    return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload };
+    return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload,
+      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null };
   };
   /** The frame drawn: a moment's flinch when struck, where the sprite has a hurt (the dress, a class skin). */
   const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && (dress?.shown() != null || classSkinOf(cfg.onFoot) != null));
@@ -1026,8 +1032,10 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     const shift = cfg.offsetScale * cfg.scale;
     const x = xml.x / xml.scale * shift * (shown.mirror ? -1 : 1);
     const yOff = xml.y / xml.scale * shift;
+    const move = (drawnSprite ?? sp).move;   // the body move of the picture up, whose size this is
     let y;
     if (last.onExteriorWater) y = yOff - size.h * 0.5;
+    else if (move) y = yOff + size.h * 0.5 - h * 0.5 + bodyMoveLift(move, size.h);   // its own lift: a crouch drawn crouched is never sunk
     else if (last.crouching) y = yOff + size.h * 0.5 - h;
     else y = yOff + size.h * 0.5 - h * 0.5;
     const z = FP && cfg.visibility > 0 ? FP_DEPTH : 0;
