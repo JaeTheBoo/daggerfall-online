@@ -753,8 +753,8 @@ def pose_for(anim, frame, view, yaw, adj=None):
     if CARRY[0] and base in ('walk', 'idle') or base != anim:
         _adj = {k: v for k, v in _adj.items() if k not in WEAPON_FIT}
     if CARRY[0] and base == 'walk' and adj is None:
-        # one walk turned to every view: a view's fit twisted the body its own way frame to frame, so it wobbled
-        # from behind and the side and changed as a walker was circled
+        # one walk turned to every view: a view's own fit would twist the body its own way frame to frame, so the
+        # walk would wobble from behind and the side and change as a walker is circled
         _adj = {}
     _gap[0] = 0.0
     pose, gear = ANIMS[anim](KEYS.get((base, view), range(frame + 1))[frame], view, yaw)

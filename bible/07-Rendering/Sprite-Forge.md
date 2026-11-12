@@ -163,15 +163,17 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`SWORD_ATTACK`), measured the same way from the archer's outlines: the fist, and the point at the far end of the
   longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
   bow arm is straight (`BOW_KEYS`).
+
 - **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: forward and level at the
   hip, its head or point ahead, its edge down, an axe's crescent under the haft (`poses.py` `CARRY`, `WALK_CARRY`,
   `IDLE_CARRY`). It is alike in every view, where a fitted view turned its weapon its own way and the blade ran
   through the hips. The fist sits out and ahead of the fitted one, so a long hilt behind it clears the hip. The idle
   keeps its fitted stance and the arm is solved again to the fist; the fit's weapon and elbow are left
-  (`WEAPON_FIT`). The walk leaves each view's fit off altogether: one keyed walk turned to every view (`pose_for`).
-  A view's fit twisted the body its own way frame to frame, so the walk wobbled from behind and the side and changed
-  as a walker was circled. The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry
+  (`WEAPON_FIT`). The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry
   (`IDLE_AXE`).
+- **The walk.** The walk takes no view's fit: one keyed walk is turned to every view (`pose_for`). A view's own fit
+  would twist the body its own way frame to frame, so the walk would wobble from behind and the side and change as a
+  walker is circled.
 - **Fitting the carry.** Each walk and idle frame of the sword's archives (482, 481) and the axe's (488, 487, 399) is
   marked where it shows the fist and the weapon's far end, and the line is fitted to the weapon's texels between
   them. Each keyed frame's fist and line are fitted in body space so the forge's fist and line match those marks on
