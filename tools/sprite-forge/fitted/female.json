@@ -40,7 +40,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -191,7 +190,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -268,7 +266,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -299,11 +296,22 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "fb4cc0536e57": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
    "wrap_plated"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -440,7 +448,6 @@
    "boots_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -565,7 +572,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -670,7 +676,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_chain",
@@ -686,12 +691,24 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "eeef87aae44e": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
    "wrap_plated"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "c65eb128e9c3": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -738,7 +755,6 @@
    "bow_short_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -859,7 +875,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -932,7 +947,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_chain",
@@ -948,13 +962,39 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "f2103e76977f": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
    "wrap_plated"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -1166,12 +1206,32 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "9bffab3d669e": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1210,7 +1270,6 @@
    "boots_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -1346,7 +1405,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -1450,7 +1508,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_chain",
@@ -1476,7 +1533,12 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "d23254f981fe": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
    "wrap_plated"
   ]
  },
@@ -1517,7 +1579,6 @@
    "boots_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -1653,7 +1714,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -1757,7 +1817,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_chain",
@@ -1783,16 +1842,56 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
+   "wrap_drape"
+  ],
+  "8e46dc550768": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
    "wrap_plated"
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "3392db89e4ae": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "breeches",
+   "kimono_drape",
+   "toga_plated",
+   "wrap_plated"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "68bb97202623": [

@@ -21571,6 +21571,28 @@
      }
     },
     "kimono_drape": {
+     "attack_sword": {
+      "cell": [
+       85,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       42,
+       112
+      ]
+     },
+     "bow": {
+      "cell": [
+       117,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       111
+      ]
+     },
      "braceready": {
       "cell": [
        66,
@@ -21580,6 +21602,28 @@
       "root": [
        33,
        111
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       39
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
       ]
      },
      "gunready": {
@@ -31666,6 +31710,30 @@
       ]
      }
     },
+    "toga_plated": {
+     "breathe": {
+      "cell": [
+       56,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       56,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       110
+      ]
+     }
+    },
     "warhammer_adamantium": {
      "attack_axe": {
       "cell": [
@@ -34247,7 +34315,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "casual_cloak_drape": [
      "walk",
@@ -40130,7 +40199,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "kimono_plated": [
      "walk",
@@ -45274,7 +45344,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "top": [
      "walk",
@@ -46238,7 +46309,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ]
    }
   },
@@ -69329,13 +69401,24 @@
     "long_skirt_slit_plated": {
      "block": {
       "cell": [
-       79,
+       78,
        111
       ],
       "frames": 1,
       "root": [
        38,
        107
+      ]
+     },
+     "bracewalk": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
       ]
      },
      "guard": {
@@ -69349,9 +69432,42 @@
        108
       ]
      },
+     "gunwalk": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       122,
+       107
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       105
+      ]
+     },
+     "march": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
+      ]
+     },
      "swing2h": {
       "cell": [
-       78,
+       79,
        113
       ],
       "frames": 6,
@@ -84826,7 +84942,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "evening_gown_drape": [
      "walk",
@@ -88836,7 +88956,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "long_skirt": [
      "walk",
@@ -89100,7 +89224,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "lute": [
      "play_lute"
@@ -90260,7 +90388,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "plain_robes_hooded_drape": [
      "walk",
