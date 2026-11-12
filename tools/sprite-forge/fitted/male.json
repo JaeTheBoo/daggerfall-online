@@ -32,7 +32,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -106,7 +105,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -180,7 +178,6 @@
    "helm_fighters",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -300,17 +297,23 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "warhammer_dwarven"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ],
   "80bfad7f447c": [
    "belt",
@@ -324,7 +327,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -355,7 +357,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -375,7 +376,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -439,7 +439,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -512,7 +511,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -562,7 +560,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -691,9 +688,12 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron"
@@ -702,9 +702,12 @@
  "beg": {},
  "block": {
   "7947dca87ddc": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "shield_round_adamantium",
@@ -729,7 +732,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -819,7 +821,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -869,7 +870,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -969,30 +969,42 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "breathe": {
@@ -1020,7 +1032,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1067,7 +1078,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -1111,7 +1121,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1202,9 +1211,12 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron",
@@ -1213,18 +1225,24 @@
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "carry": {},
  "charm": {},
  "chop": {
   "58ff42c82443": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron",
@@ -1258,7 +1276,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1305,7 +1322,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -1349,7 +1365,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1441,9 +1456,12 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sheath_pistolet",
@@ -1456,9 +1474,12 @@
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sheath_pistolet",
@@ -1491,7 +1512,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1538,7 +1558,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -1582,7 +1601,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1677,9 +1695,12 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "shield_round_adamantium",
@@ -1688,36 +1709,51 @@
  },
  "gunready": {
   "515a39e48d95": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "gunshot": {
   "220a6c226574": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
-   "brassiere"
+   "boots_mithril",
+   "brassiere",
+   "face_steel",
+   "helm_leather"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1742,7 +1778,10 @@
  },
  "horseidle": {
   "069e2e2be066": [
-   "brassiere"
+   "boots_mithril",
+   "brassiere",
+   "face_steel",
+   "helm_leather"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1767,7 +1806,10 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
-   "brassiere"
+   "boots_mithril",
+   "brassiere",
+   "face_steel",
+   "helm_leather"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1819,7 +1861,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1892,7 +1933,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -1952,7 +1992,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2079,9 +2118,12 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sheath_pistolet",
@@ -2092,16 +2134,22 @@
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2115,7 +2163,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2146,7 +2193,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2166,7 +2212,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2245,7 +2290,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2329,7 +2373,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -2403,7 +2446,6 @@
    "helm_fighters",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -2596,9 +2638,12 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sheath_pistolet",
@@ -2609,16 +2654,22 @@
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ],
   "87710088aea4": [
    "belt",
@@ -2632,7 +2683,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2663,7 +2713,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2683,7 +2732,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2735,9 +2783,12 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "shield_round_adamantium",
@@ -2769,7 +2820,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2816,7 +2866,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -2860,7 +2909,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2952,9 +3000,12 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron",
@@ -2963,44 +3014,62 @@
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ],
   "cb49c9e34ccb": [
    "arm_plate",
@@ -3025,9 +3094,12 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ],
   "e431adfedf94": [
    "arm_plate",
@@ -3052,9 +3124,12 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ],
   "9990fd5dc68e": [
    "arm_plate",
@@ -3079,9 +3154,12 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ],
   "bf78f0e2da8a": [
    "arm_plate",
@@ -3110,9 +3188,12 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "shield_round_adamantium",
@@ -3144,7 +3225,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3185,7 +3265,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -3215,7 +3294,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3290,9 +3368,12 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sheath_pistolet",
@@ -3304,9 +3385,12 @@
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron",
@@ -3315,9 +3399,12 @@
  },
  "thrust": {
   "06dbe8639c4b": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron",
@@ -3326,9 +3413,12 @@
  },
  "twinguard": {
   "fb9f60730852": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron"
@@ -3336,9 +3426,12 @@
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron"
@@ -3346,9 +3439,12 @@
  },
  "twinslash": {
   "a3475be45f7d": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron"
@@ -3356,9 +3452,12 @@
  },
  "walk": {
   "29ec813c08fc": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sheath_pistolet",
@@ -3398,7 +3497,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3482,7 +3580,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -3556,7 +3653,6 @@
    "helm_fighters",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -3751,9 +3847,12 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "walk_staff": {
@@ -3769,7 +3868,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3800,7 +3898,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -3820,7 +3917,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3866,16 +3962,22 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
    "day_gown_drape",
+   "face_steel",
+   "helm_leather",
    "mace_ebony",
    "scabbard_sword",
    "sword_iron",
@@ -3905,7 +4007,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3952,7 +4053,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -3996,7 +4096,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_iron",
-   "helm_leather",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -4090,9 +4189,12 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "boots_mithril",
    "brassiere",
    "casual_cloak_hooded_skirted",
-   "day_gown_drape"
+   "day_gown_drape",
+   "face_steel",
+   "helm_leather"
   ]
  }
 }
