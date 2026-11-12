@@ -13791,6 +13791,28 @@
        112
       ]
      },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       76,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       41,
+       156
+      ]
+     },
      "idle_staff": {
       "cell": [
        85,
@@ -14110,6 +14132,28 @@
       "root": [
        46,
        110
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       73,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       71,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
       ]
      },
      "idle_staff": {
@@ -16095,6 +16139,39 @@
        114
       ]
      },
+     "horsegallop": {
+      "cell": [
+       72,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
      "march": {
       "cell": [
        69,
@@ -16370,6 +16447,39 @@
       "root": [
        37,
        114
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       69,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
       ]
      },
      "march": {
@@ -22014,6 +22124,17 @@
        73
       ]
      },
+     "horsewalk": {
+      "cell": [
+       71,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
      "kneel": {
       "cell": [
        79,
@@ -22036,6 +22157,39 @@
       "root": [
        37,
        108
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       70,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       71,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
       ]
      },
      "swing2h": {
@@ -36984,7 +37138,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "evening_gown_plated": [
      "walk",
@@ -37027,7 +37184,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "face": [
      "walk",
@@ -38114,7 +38274,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_cloak_hooded_skirted": [
      "walk",
@@ -38157,7 +38320,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_cloak_plated": [
      "walk",
@@ -41136,7 +41302,10 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "long_skirt_plated": [
      "walk",
@@ -41179,7 +41348,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_staff"
+     "walk_staff",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "long_skirt_slit": [
      "walk",
@@ -63178,6 +63350,39 @@
        113
       ]
      },
+     "horsegallop": {
+      "cell": [
+       71,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -63519,6 +63724,39 @@
       "root": [
        34,
        113
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       78,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       40,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
       ]
      },
      "idle": {
@@ -73092,6 +73330,28 @@
        109
       ]
      },
+     "horseidle": {
+      "cell": [
+       72,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       76,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       41,
+       156
+      ]
+     },
      "kneel": {
       "cell": [
        79,
@@ -73202,6 +73462,39 @@
       "root": [
        36,
        108
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       74,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       38,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       74,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       156
       ]
      },
      "pistolready": {
@@ -76575,6 +76868,54 @@
       "root": [
        82,
        151
+      ]
+     }
+    },
+    "short_skirt_drape": {
+     "horsewalk": {
+      "cell": [
+       71,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     }
+    },
+    "short_skirt_plated": {
+     "horsegallop": {
+      "cell": [
+       73,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       73,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       74,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       39,
+       156
       ]
      }
     },
@@ -87044,7 +87385,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_cloak_hooded_plated": [
      "walk",
@@ -87087,7 +87431,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_cloak_hooded_plated_skirted": [
      "walk",
@@ -91669,7 +92016,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "priest_robes_plated": [
      "walk",
@@ -91712,7 +92062,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "priestess_robes": [
      "walk",
@@ -93562,7 +93915,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "short_skirt_plated": [
      "walk",
@@ -93605,7 +93961,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "short_tunic": [
      "walk",
