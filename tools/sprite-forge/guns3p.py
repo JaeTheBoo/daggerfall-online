@@ -924,11 +924,14 @@ def gunner(Bare):
     class Gunner(Bare):
         flashes = ()
 
-        def place(self, pose, gear):
+        def key_gear(self, pose, gear):
+            """The gear as `place` lays it: the strip's key (layers.py `Keys.pose`) holds the gun's hold."""
             m = gear.get('axe')
-            if m is not None and as_class_weapon(pose, m):
-                # turned in the frame's own gear: the depth cloud (fit.py) lays the gun from it after this
-                gear['axe'] = class_hold(pose, m)
+            return {**gear, 'axe': class_hold(pose, m)} if m is not None and as_class_weapon(pose, m) else gear
+
+        def place(self, pose, gear):
+            # turned in the frame's own gear: the depth cloud (fit.py) lays the gun from it after this
+            gear.update(self.key_gear(pose, gear))
             super().place(pose, gear)
             flash = gear.get('flash')
             for size, ob in enumerate(self.flashes, 1):

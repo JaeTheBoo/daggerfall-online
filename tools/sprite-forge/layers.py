@@ -763,16 +763,19 @@ class Keys:
             if ly.drapes:
                 self.cloth(ly)
 
-    def pose(self, anim, frame, view, weapon):
-        key = (anim, frame, view, weapon)
+    def pose(self, anim, frame, view, weapon, held=None):
+        """A frame's pose and gear, the gear as the layer's fighter lays it where it lays its own (`held`: a gun's
+        hold, guns3p.py `key_gear`)."""
+        key = (anim, frame, view, weapon, held is not None)
         if key not in self.poses:
             p, gear = pose(anim, frame, view, self.per, weapon)
-            self.poses[key] = rendercache.digest(p.world(), gear)
+            self.poses[key] = rendercache.digest(p.world(), held(p, gear) if held else gear)
         return self.poses[key]
 
     def strip(self, ly, anim):
-        return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon) for f in range(ANIMS[anim])]
-                                                         for v in range(5)])
+        held = getattr(ly.fighter, 'key_gear', None)
+        return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon, held)
+                                                          for f in range(ANIMS[anim])] for v in range(5)])
 
 
 class ClothRows:
