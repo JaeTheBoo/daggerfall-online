@@ -43,7 +43,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -82,7 +81,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -122,7 +120,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -302,9 +299,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -442,7 +449,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -486,7 +492,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -510,7 +515,6 @@
    "face_silver",
    "face_steel",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -688,10 +692,21 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -741,7 +756,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -781,7 +795,6 @@
    "cuirass_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -805,7 +818,6 @@
    "face_silver",
    "face_steel",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -951,11 +963,34 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1164,12 +1199,29 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1381,10 +1433,20 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1596,13 +1658,46 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "formal_brassiere"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1720,9 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "formal_brassiere"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1745,9 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "formal_brassiere"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1707,7 +1808,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -1751,7 +1851,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -1785,7 +1884,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1961,10 +2059,26 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2118,7 +2232,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -2167,7 +2280,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -2207,7 +2319,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2464,10 +2575,26 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
