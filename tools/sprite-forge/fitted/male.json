@@ -175,7 +175,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -303,6 +302,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -312,6 +312,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ],
@@ -374,7 +375,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -561,7 +561,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -698,6 +697,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -712,6 +712,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -871,7 +872,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -976,6 +976,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -985,6 +986,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -994,6 +996,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -1003,6 +1006,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -1120,7 +1124,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -1215,12 +1218,23 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "helm_ebony"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "helm_ebony"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "helm_ebony"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1336,7 +1350,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -1432,10 +1445,16 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "helm_ebony"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "helm_ebony"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1548,7 +1567,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -1656,6 +1674,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -1665,6 +1684,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -1674,6 +1694,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -1683,6 +1704,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -1692,6 +1714,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -1705,6 +1728,7 @@
   "634ab4339d1b": [
    "armbands",
    "boots",
+   "helm_ebony",
    "mage_top"
   ],
   "8d74a17d83a6": [
@@ -1732,6 +1756,7 @@
   "069e2e2be066": [
    "armbands",
    "boots",
+   "helm_ebony",
    "mage_top"
   ],
   "a3475e98b41a": [
@@ -1756,6 +1781,9 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "helm_ebony"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1939,7 +1967,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -2070,10 +2097,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "helm_ebony"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "helm_ebony"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "helm_ebony"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2134,7 +2171,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -2372,7 +2408,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -2573,10 +2608,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "helm_ebony"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "helm_ebony"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "helm_ebony"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2637,7 +2682,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -2690,7 +2734,11 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "helm_ebony"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2804,7 +2852,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -2900,14 +2947,40 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "helm_ebony"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "helm_ebony"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "helm_ebony"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "helm_ebony"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "helm_ebony"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "helm_ebony"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "helm_ebony"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2934,6 +3007,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ],
@@ -2963,6 +3037,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ],
@@ -2992,6 +3067,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ],
@@ -3029,6 +3105,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -3129,7 +3206,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -3213,6 +3289,7 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
@@ -3227,15 +3304,35 @@
    "armbands",
    "boots",
    "formal_cloak_hooded_plated_skirted",
+   "helm_ebony",
    "kimono_plated",
    "mage_top"
   ]
  },
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "thrust": {
+  "06dbe8639c4b": [
+   "helm_ebony"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "helm_ebony"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "helm_ebony"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "helm_ebony"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "helm_ebony"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3424,7 +3521,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_iron",
@@ -3627,7 +3723,11 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "helm_ebony"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3689,7 +3789,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -3736,9 +3835,15 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "helm_ebony"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "helm_ebony"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3851,7 +3956,6 @@
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
-   "helm_ebony",
    "helm_elven",
    "helm_iron",
    "helm_leather",
@@ -3949,5 +4053,9 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "helm_ebony"
+  ]
+ }
 }

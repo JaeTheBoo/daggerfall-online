@@ -27,7 +27,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -76,7 +75,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -111,7 +109,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -194,7 +191,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -301,9 +297,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -333,7 +341,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face_adamantium",
    "face_chain",
    "face_daedric",
@@ -472,7 +479,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -568,7 +574,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -688,10 +693,23 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "c65eb128e9c3": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "shield_buckler_mithril"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -729,7 +747,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -776,7 +793,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -862,7 +878,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -950,11 +965,41 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
+   "loin_panels"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -1001,7 +1046,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1027,7 +1071,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -1076,7 +1119,6 @@
    "helm_steel",
    "hood",
    "leggings",
-   "loin_panels",
    "loincloth_long",
    "loincloth_long_drape",
    "long_skirt",
@@ -1167,15 +1209,25 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "flail_daedric",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
    "toga"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
    "priestess_robes_drape",
    "toga"
@@ -1195,9 +1247,15 @@
  },
  "chop": {
   "9bffab3d669e": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "flail_daedric",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
    "toga"
   ]
  },
@@ -1276,7 +1334,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1314,7 +1371,6 @@
    "face_steel",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -1382,7 +1438,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -1510,9 +1565,18 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "flail_daedric",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "sheath_bow_long_silver",
+   "shield_buckler_mithril",
    "toga"
   ]
  },
@@ -1590,7 +1654,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1628,7 +1691,6 @@
    "face_steel",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -1696,7 +1758,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -1824,18 +1885,58 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "flail_daedric",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
+   "sheath_bow_long_silver",
+   "shield_buckler_mithril",
    "toga"
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "3392db89e4ae": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "shield_buckler_mithril"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "68bb97202623": [
@@ -1851,13 +1952,24 @@
    "hood",
    "horse",
    "leggings",
-   "loin_panels",
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "sheath_bow_long_silver"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "sheath_bow_long_silver"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1871,13 +1983,18 @@
    "hood",
    "horse",
    "leggings",
-   "loin_panels",
    "pauldrons",
    "thigh_plates",
    "top"
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "sheath_bow_long_silver"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1891,13 +2008,21 @@
    "hood",
    "horse",
    "leggings",
-   "loin_panels",
    "pauldrons",
    "thigh_plates",
    "top"
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l",
+   "sheath_bow_long_silver"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1965,7 +2090,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -2003,7 +2127,6 @@
    "face_steel",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -2071,7 +2194,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -2191,7 +2313,14 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2222,7 +2351,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face_adamantium",
    "face_chain",
    "face_daedric",
@@ -2302,9 +2430,22 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "scabbard_dagger_orcish_l",
+   "sheath_bow_long_silver"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2332,7 +2473,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2381,7 +2521,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
@@ -2426,7 +2565,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -2509,7 +2647,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -2590,7 +2727,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -2695,7 +2831,14 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2726,7 +2869,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face_adamantium",
    "face_chain",
    "face_daedric",
@@ -2806,6 +2948,11 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
   ]
  },
  "juggle": {},
@@ -2819,17 +2966,27 @@
  "lie": {},
  "march": {
   "e1e8732c8dda": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
    "priestess_robes_drape",
+   "shield_buckler_mithril",
    "toga"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "flail_daedric",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
    "toga"
   ],
   "a70bdd0b2a1f": [
@@ -2877,7 +3034,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -2903,7 +3059,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -2952,7 +3107,6 @@
    "helm_steel",
    "hood",
    "leggings",
-   "loin_panels",
    "loincloth_long",
    "loincloth_long_drape",
    "long_skirt",
@@ -3045,7 +3199,11 @@
  },
  "parry_bow": {
   "3d48d4252cc3": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
    "priestess_robes_drape",
    "toga"
@@ -3053,33 +3211,53 @@
  },
  "pistolready": {
   "25f04bfdfc2a": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
    "toga"
   ]
  },
  "pistolreload": {
   "24ab416eab75": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
    "toga"
   ]
  },
  "pistolshot": {
   "ac824d62dc13": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
    "toga"
   ]
  },
  "pistolwalk": {
   "0414b8b61787": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
+   "pistolet",
    "priestess_robes_drape",
+   "scabbard_dagger_orcish_l",
    "toga"
   ]
  },
@@ -3097,13 +3275,15 @@
    "helm_horned",
    "hood",
    "leggings",
-   "loin_panels",
    "pauldrons",
    "thigh_plates",
    "top"
   ],
   "d00923ffaee3": [
+   "boots_fighters",
+   "cuirass_steel",
    "dwynnen_surcoat_plated",
+   "loin_panels",
    "peasant_blouse",
    "priestess_robes_drape",
    "toga"
@@ -3122,11 +3302,15 @@
    "helm_horned",
    "hood",
    "leggings",
-   "loin_panels",
    "lute",
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
   ]
  },
  "play_recorder": {
@@ -3142,14 +3326,23 @@
    "helm_horned",
    "hood",
    "leggings",
-   "loin_panels",
    "pauldrons",
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3162,7 +3355,6 @@
    "helm_horned",
    "hood",
    "leggings",
-   "loin_panels",
    "pauldrons",
    "tambourine",
    "thigh_plates",
@@ -3173,9 +3365,25 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "shield_buckler_mithril"
+  ]
+ },
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l",
+   "sheath_bow_long_silver"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3216,7 +3424,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -3241,7 +3448,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -3351,12 +3557,59 @@
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "0e42dcc351e5": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels",
+   "scabbard_dagger_orcish_l"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "scabbard_dagger_orcish_l",
+   "sheath_bow_long_silver"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3384,7 +3637,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3433,7 +3685,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
@@ -3478,7 +3729,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -3561,7 +3811,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -3642,7 +3891,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -3747,8 +3995,20 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "boots_fighters",
+   "cuirass_steel",
+   "loin_panels"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3778,7 +4038,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face_adamantium",
    "face_chain",
    "face_daedric",
@@ -3861,6 +4120,14 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "boots_fighters",
+   "cuirass_steel",
+   "flail_daedric",
+   "loin_panels",
+   "pistolet",
+   "scabbard_dagger_orcish_l"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3906,7 +4173,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -3932,7 +4198,6 @@
    "face_silver",
    "face_steel",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -3981,7 +4246,6 @@
    "helm_steel",
    "hood",
    "leggings",
-   "loin_panels",
    "loincloth_long",
    "loincloth_long_drape",
    "long_skirt",
@@ -4073,5 +4337,12 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "boots_fighters",
+   "bow_short_ebony",
+   "cuirass_steel",
+   "loin_panels"
+  ]
+ }
 }
