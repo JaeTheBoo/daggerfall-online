@@ -388,8 +388,9 @@ class _Job:
     def moved(self, v, deg, d):
         return (v - self.top) @ self.turn(deg).T + self.top + self.out * d
 
-    def crosses(self, env, frame, deg, d, worn):
-        """Whether, leant `deg` and pushed out `d`, a surface of it crosses another in `frame`."""
+    def crosses(self, env, frame, deg, d, others):
+        """Whether, leant `deg` and pushed out `d`, a surface of it crosses another in `frame`: the body's, an armour's
+        or one of `others` (the pieces laid before it, as that frame poses them)."""
         W, trees = env.frame(*frame)
         M = W[self.joint]
         for v, tris, frames in self.parts:
@@ -397,21 +398,20 @@ class _Job:
                 continue
             u = self.moved(v, deg, d)
             mine = env.tree((u @ M[:3, :3].T + M[:3, 3]).tolist(), tris)
-            others = [env.tree((p @ W[j][:3, :3].T + W[j][:3, 3]).tolist(), t) for j, p, t, fs in worn if frame in fs]
             if any(mine.overlap(t) for t in trees + others):
                 return True
         return False
 
-    def push(self, env, frame, deg, worn):
+    def push(self, env, frame, deg, others):
         """How far out it must go, leant `deg`, so nothing crosses in `frame`: found to `STEP`, and `CLEAR` past."""
-        if not self.crosses(env, frame, deg, 0.0, worn):
+        if not self.crosses(env, frame, deg, 0.0, others):
             return 0.0
         lo, hi = 0.0, 0.02
-        while self.crosses(env, frame, deg, hi, worn) and hi < 0.5:
+        while self.crosses(env, frame, deg, hi, others) and hi < 0.5:
             lo, hi = hi, hi * 2
         while hi - lo > STEP:
             mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if self.crosses(env, frame, deg, mid, worn) else (lo, mid)
+            lo, hi = (mid, hi) if self.crosses(env, frame, deg, mid, others) else (lo, mid)
         return hi + CLEAR
 
 
@@ -426,10 +426,13 @@ def clear(pieces, env, worn=()):
     jobs = [_Job(hold, groups, env) for hold, groups in pieces]
     need = [dict.fromkeys(LEANS, 0.0) for _ in jobs]
     for frame in sorted(set().union(*(job.frames for job in jobs))):
+        # the pieces laid before, posed once a frame for every push tried against them
+        W = env.frame(*frame)[0] if worn else None
+        others = [env.tree((p @ W[j][:3, :3].T + W[j][:3, 3]).tolist(), t) for j, p, t, fs in worn if frame in fs]
         for job, most in zip(jobs, need):
             if frame in job.frames:
                 for deg in LEANS:
-                    most[deg] = max(most[deg], job.push(env, frame, deg, worn))
+                    most[deg] = max(most[deg], job.push(env, frame, deg, others))
         env.forget(frame)
     out = []
     for job, most in zip(jobs, need):
