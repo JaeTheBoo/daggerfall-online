@@ -7,7 +7,7 @@ export const PIECE_UID_RE = /^[0-9a-f]{16}$/;
 /** The most arrivals one frame asks for, and the most a home holds accepted between two saves. */
 export const ARRIVALS_MAX = 16;
 export const ACCEPTED_MAX = 512;
-/** The most pieces a home remembers as away: put down, on a shelf, sold. The oldest are let go. */
+/** The most pieces a home remembers as gone with no word. The oldest are let go. */
 export const AWAY_MAX = 512;
 /** The most stacking kinds a home keeps room for, and the most pieces it holds offered or given. */
 export const STACK_ROOMS_MAX = 256;
@@ -20,11 +20,11 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
 
 /**
  * The home's piece book, beside the claim book on the held clock (`pb`): `ar` the arrivals accepted since the last
- * save (id and print), `up` the changes of power accepted, `aw` the pieces away, `sk` the room each stacking kind
- * has to rise. For what a character puts down for others: `of` the pieces offered (id and print), `gv` the ids given
- * since the last save, `os` the count of each stacking kind offered, `on` the count offered since the last save.
+ * save (id and print), `up` the changes of power accepted, `sk` the room each stacking kind was given to rise, `aw`
+ * and `uk` the pieces and the counts that left a save with no word and are gone. For what a character puts down for
+ * others: `of` the pieces offered, `gv` the ids given since the last save, `os` and `on` each kind's count offered.
  * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number>,
- *   of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> } & Bought} PieceBook
+ *   uk?: Record<string, number>, of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> } & Bought} PieceBook
  */
 const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
@@ -69,7 +69,7 @@ export function pieceBookOf(v) {
     ? o.gv.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)).slice(-OFFERED_MAX)
     : [];
   if (gv.length) out.gv = [...gv];
-  for (const k of ['sk', 'os', 'on']) {
+  for (const k of ['sk', 'uk', 'os', 'on']) {
     const t = tally(o[k]);
     if (t.length) out[k] = Object.fromEntries(t);
   }

@@ -780,8 +780,8 @@
   {
     "name": "MOTION-fold-parses-idle",
     "file": "server/src/characterHome.js",
-    "old": "    if (!pend && !pc && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;\n    const save = parsed(h.save);",
-    "new": "    const save = parsed(h.save);\n    if (!pend && !pc && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;",
+    "old": "    if (!pend && !pc && !handed && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;\n    const save = parsed(h.save);",
+    "new": "    const save = parsed(h.save);\n    if (!pend && !pc && !handed && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;",
     "tests": [
       "test/server/charhome_changes.test.js"
     ],

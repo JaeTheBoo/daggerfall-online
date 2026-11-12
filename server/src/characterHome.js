@@ -29,7 +29,7 @@ import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
-import { arrivalVerdict, powerVerdict, packSettled, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { arrivalVerdict, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
@@ -584,7 +584,8 @@ export class Character {
     const kept = this._sheetOf(h).held;
     const was = heldOf(kept);
     const seqs = sequencesOf({ at: was?.at ?? {}, tn: was?.tn ?? 0, tl: was?.tl ?? [] });
-    if (!pend && !pc && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
+    const handed = this._handed(h);
+    if (!pend && !pc && !handed && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
     const save = parsed(h.save);
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
     const pupil = this._pupil(o);
@@ -592,7 +593,24 @@ export class Character {
     if (pr) held.pr = pr;
     const ch = { ...(pend ? { u: pend } : {}), ...(pc ? { c: pc } : {}) };
     const next = pend || pc ? applyChange(save, ch, SERVER_SKILL_SLOTS).save : save;
+    if (handed) {
+      // what the character put down for others leaves the save here, so the record an act reads never holds it
+      const pb = handedOut(next, /** @type {any} */ (held).pb ?? null).book;
+      delete (/** @type {any} */ (held).pb);
+      if (pb) /** @type {any} */ (held).pb = pb;
+    }
     return { held, save: { ...next, held } };
+  }
+  /**
+   * Whether the save held still holds what its character put down for others (pieceBook.js handedOut): a piece
+   * given or offered, or a count of a stacking kind offered since the last save. @param {any} h
+   */
+  _handed(h) {
+    const pb = this._pieceBook(h);
+    if (!pb || typeof h.save !== 'string') return false;
+    if (Object.keys(pb.on ?? {}).length) return true;
+    const out = [...(pb.gv ?? []), ...(pb.of ?? []).map((/** @type {[string, string]} */ [u]) => u)];
+    return out.length > 0 && out.some((u) => this._piecesOf(h).by.has(u));
   }
   /**
    * A fold: what `_folded` writes, made the save held, and the uses it took no longer pending. The caller keeps the save
@@ -847,6 +865,8 @@ export class Character {
         const v = giveVerdict(this._pieceBook(h), m);
         if (!v.ok) return { ok: false };
         this._pieceBookSet(h, v.book);
+        // a save lent to an act is not the home's to write: the piece left it when it was put down
+        if (!h.lent && this._handed(h)) this._fold(h);
       }
       h.dirty = true;
       h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
@@ -1033,6 +1053,8 @@ export class Character {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
+      // what was put down or sold leaves the save held at once: no act, trade or vault reads it there again
+      if (this._handed(h)) this._fold(h);
       await this._keepLight();
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us });
       if (moved) await this._arm();
@@ -1071,7 +1093,7 @@ export class Character {
    * @param {any} h @param {any} paged @param {any} heldSave @param {string} mode
    */
   _packed(h, paged, heldSave, mode) {
-    const s = packSettled(paged, heldSave, this._pieceBook(h), { on: mode === 'on', mint: mintItemId });
+    const s = packSettled(paged, heldSave, this._pieceBook(h), { on: mode === 'on', mint: mintItemId, arrived: this.arrived });
     this._pieceBookSet(h, s.book);
     this.arrived.clear();
     const names = Object.keys(s.said);

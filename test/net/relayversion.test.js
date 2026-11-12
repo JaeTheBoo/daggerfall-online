@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world318: 'b0cbdb64db7afd57263b7fd88eef9256407f746a4ea3ad31235daccba2f2bc86',   // world317's relay whose homes hold a piece with no copy to the print they recorded, count what leaves a save with no word as gone, take what is put down or sold out of the save at once, and pay starting gold once (net/realm/pieceBook.js, claimBook.js)
   world317: '94dde3d2988e7043c9c887d3f5a3fa11959516e94b451e8c6e7242bbc18f7166',   // world316's relay, a location's doors, unknown bytes and block lists read off MAPS.BSA when first asked for (formats/mapsFile.js, in the bundle): a home's law is the same
   world316: 'f9648caca7e0c7b8a03c5b9c4eab82d7106e35dd2e659c5ff4f11e5da016a9ae',   // world315's relay, a location's blocks read apart from its outline (world/terrain/terrainTiles.js, in the bundle): a home's law is the same
   world315: '95a6eba2821b790591d794cee4a08cbc11799bfb68bb015c74fafdb1208bfbb7',   // world314's relay with the gain door: a home answers its page's claims in memory

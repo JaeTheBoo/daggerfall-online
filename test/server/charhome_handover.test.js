@@ -63,6 +63,30 @@ test('home handover: only what was put down for others is given: not a piece he 
   assert.equal(B.home._pieceBook(B.home.held), null, 'and no piece or stack he does not hold is on offer');
 });
 
+test('home handover: what is put down or sold leaves the save held at once, so no act, trade or vault reads it there', async () => {
+  const { A, B, his } = await two();
+  const had = () => A.kept().items.map((/** @type {any} */ it) => it.uid ?? it.stackCount);
+  // put down: out of the save before anyone takes it, and before any save of the page's
+  await A.send({ t: 'pack', q: 1, of: [{ uid: his.uid, it: his }, { key: K, n: 30 }] });
+  assert.deepEqual([had(), A.home._pieceBook(A.home.held).on ?? null], [[10], null]);
+  await B.send({ t: 'pack', q: 1, as: [{ i: U(1), k: 'pile', from: A.a.character, it: his }] });
+  assert.deepEqual([B.ws.last('packed').rs, had()], [[{ i: U(1), uid: his.uid }], [10]]);
+  // a page that puts the given piece and the arrows back in its save is held to what is left
+  const kept = await A.checkpoint({ ...A.kept(), items: [his, arrows(40)] });
+  assert.deepEqual(kept.items.map((/** @type {any} */ it) => it.uid ?? it.stackCount), [10]);
+  // sold at a counter: gone from the save at once too
+  const C = await standHome('on', { items: [sword()], goldPieces: 0 });
+  const hers = single(C.kept());
+  await C.send({ t: 'pack', q: 1, of: [{ uid: hers.uid, sold: 1 }] });
+  assert.deepEqual([C.kept().items.length, C.home._pieceBook(C.home.held).gv], [0, [hers.uid]]);
+  // what left with no word is gone: back in a later save it is dropped, and the fall of a stack gives no room
+  const D = await standHome('on', { items: [sword(), arrows(40)] });
+  const lost = single(D.kept());
+  await D.checkpoint({ ...D.kept(), items: [arrows(10)] });
+  const back = await D.checkpoint({ ...D.kept(), items: [lost, arrows(40)] });
+  assert.deepEqual([back.items.map((/** @type {any} */ it) => it.uid ?? it.stackCount), D.home.held.flags], [[10], { 'item-gone': 1, 'item-stack': 1 }]);
+});
+
 test('home handover: what nobody took is the giver\'s own again, and then it is on offer no more', async () => {
   const { A, B, his } = await two();
   await A.send({ t: 'pack', q: 1, of: [{ uid: his.uid }, { key: K, n: 30 }, { g: 300 }] });

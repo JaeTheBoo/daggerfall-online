@@ -875,7 +875,8 @@ claim book in memory, with no judge and no save sent. It answers `gained`, one a
 **The rules.** A kind caps one claim, by the character's level (`CLAIM_KINDS`). A key pays once while it lives: for
 a set time on the held clock, or for good. Every gain together stays under a ceiling for an hour of held play
 (`hourCeiling`), which drains as the clock runs. A claim over a cap or the ceiling is paid short. A claim asked again
-by its id pays nothing more.
+by its id pays nothing more. A `lone` kind is its own key, whatever the page names: starting gold (`start`) pays once
+a character.
 
 **What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,
 until a fold writes it into the save. The home stores its record and the copy in one write and leaves the save's
@@ -891,6 +892,31 @@ name.
 | Line | When |
 | --- | --- |
 | `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
+
+## Pieces
+
+A page tells its home what its character's lists gained with a `pack` frame (`src/net/realm/pieceBook.js`,
+`src/systems/packWatch.js`): arrivals, changes of a held piece's power, and what it put down for others or sold. The
+home answers each on its piece book in memory. The book rides the held clock as `pb`, under the same setting as the
+gains.
+
+**A save is held to the book** (`packSettled`). At a checkpoint, a single piece the home does not know is dropped, an
+id is kept once, and a stack is cut to the home's count. A piece whose power changed with no word is put back as the
+home holds it. A piece the home holds no copy of must carry the print the home recorded for it, or it is dropped. A
+piece set out in a room is held to the same rules.
+
+**What leaves with no word is gone.** A piece or a count that a save no longer holds, and that the page did not say
+it put down or sold, may not come back. The piece is dropped (`gone`), and the fall gives its stack no room to rise.
+Only room the home gave stands: a grant, a shelf's piece, what another home gave up, and the character's own offer
+taken back. An offer whose word comes after such a save is taken out of what is gone, so the one who picks it up
+still gets it.
+
+**What is put down leaves the save at once.** After an offer, a sale or a give, the home takes those pieces and
+counts out of the save it holds (`handedOut`). So an act, a trade, the market and a vault never read them there. A
+piece is offered as the page put it down where that only fell from the home's copy: a poison spent since the last
+save.
+
+Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
 ## The modes
 

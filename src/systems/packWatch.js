@@ -61,7 +61,8 @@ export function packPut(item, n) {
   } else if (isPurse(item)) return;
   else if (stacks(item)) offers.push({ key: stackKeyOf(item), n: count });
   else if (typeof item.uid === 'string' && PIECE_UID_RE.test(item.uid)) {
-    offers.push({ uid: item.uid });
+    // the piece goes with its word, so the home offers it as it was put down: a poison spent since the last save
+    offers.push({ uid: item.uid, it: item });
     watch.released.add(item.uid);
   }
   void packRead();

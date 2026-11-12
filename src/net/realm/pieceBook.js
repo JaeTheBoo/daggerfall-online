@@ -3,7 +3,8 @@
 // id and by a print of its power; a stacking kind by a key and a count. A piece arrives only when the home accepts it
 // (arrivalVerdict), and every save the page sends is kept to what the home holds (packSettled): a piece it does not
 // know is dropped, an id is kept once, a piece's power is the home's, a stack is at most the home's count. Losing,
-// using and moving are free. Pure: the home, the page and the tests run it.
+// using and moving are free. What leaves with no word is gone for good: only what the page said it put down for
+// others may come back. Pure: the home, the page and the tests run it.
 import { possessedItemLists } from '../../systems/item/possessedItems.js';
 import { isStackable, isGoldPieces } from '../../systems/inventory.js';
 import { REALM_LETTER_TEMPLATE } from './realmGoldLaw.js';
@@ -203,37 +204,44 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
       most += mine;
     }
     if (n <= most) return { book: done(), most };
-    // a pile's giver has not let go yet: the page asks again
-    if (!open(false)) return { book: done(), most, no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
+    // what left with no word is gone, and says so; a pile's giver has not let go yet, and the page asks again
+    const back = Math.min(n - most, b.uk?.[k] ?? 0);
+    const no = !kind ? 'kind' : a.k === 'pile' ? 'wait' : back > 0 ? 'gone' : 'source';
+    if (!open(false)) return { book: done(), most, no };
+    if (back > 0) b.uk = { ...(b.uk ?? {}), [k]: (b.uk?.[k] ?? 0) - back };
     b.sk = { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + (n - most) };
-    return { book: done(), most: n, why: kind ? a.k : 'kind' };
+    return { book: done(), most: n, why: back > 0 ? 'gone' : kind ? a.k : 'kind' };
   }
   const uid = uidOf(a.it);
   const print = printOf(a.it);
   const given = !!uid && (b.gv ?? []).includes(uid);
-  // a piece the character put down and nobody took is its own again
-  if (uid && !given && (b.of ?? []).some(([u]) => u === uid)) {
+  // a piece the character put down and nobody took is its own again, as it was put down
+  const put = uid && !given ? (b.of ?? []).find(([u]) => u === uid) : null;
+  if (put) {
+    const mine = held.by.get(uid);
+    const same = put[1] === print || (!!mine && onlyFell(mine, a.it));
+    if (!same && !log) return { book: done(), no: 'changed' };
     b.of = (b.of ?? []).filter(([u]) => u !== uid);
-    if (!held.by.has(uid))
-      b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([uid, print])].slice(-ACCEPTED_MAX);
-    return { book: done(), has: true };
+    if (!mine) b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([uid, print])].slice(-ACCEPTED_MAX);
+    return { book: done(), has: true, ...(same ? {} : { why: 'changed' }) };
   }
   if (uid && !given && (held.by.has(uid) || (b.ar ?? []).some(([u]) => u === uid))) return { book: done(), has: true };
-  const away = uid ? (b.aw ?? []).find(([u]) => u === uid) : null;
+  // its giver's home gave it up, or a place's stock did (stockBook.js): the arrival is named by its ask
+  const proved = (!!uid && granted.has(uid)) || stocked.has(a.i);
+  const away = uid && !proved ? (b.aw ?? []).find(([u]) => u === uid) : null;
   if (away) {
-    // the character's own piece, back as it left: a piece that came back stronger is a change of power, asked apart
-    if (away[1] !== print && !log) return { book: done(), no: 'changed' };
+    // it left with no word, so it is gone: where the home only watches, it is taken back in and counted
+    if (!log) return { book: done(), no: 'gone' };
     b.aw = (b.aw ?? []).filter(([u]) => u !== uid);
     b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([/** @type {string} */ (uid), print])].slice(
       -ACCEPTED_MAX,
     );
-    return { book: done(), uid: /** @type {string} */ (uid), ...(away[1] !== print ? { why: 'changed' } : {}) };
+    return { book: done(), uid: /** @type {string} */ (uid), why: away[1] !== print ? 'changed' : 'gone' };
   }
-  // its giver's home gave it up, or a place's stock did (stockBook.js): the arrival is named by its ask
-  const proved = (!!uid && granted.has(uid)) || stocked.has(a.i);
   if (!open(proved)) return { book: done(), no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
   // a piece the character gave away and now has back is its own again
   if (proved && given) b.gv = (b.gv ?? []).filter((u) => u !== uid);
+  if (proved && uid) b.aw = (b.aw ?? []).filter(([u]) => u !== uid);
   const id = uid ?? mint();
   b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([id, print])].slice(-ACCEPTED_MAX);
   return { book: done(), uid: id, ...(proved ? {} : { why: kind ? a.k : 'kind' }) };
@@ -282,24 +290,33 @@ export function soldRoomOf(book, what, worth) {
 
 /**
  * What a character puts down for others, told as it does it: a piece it holds (`uid`), or so many of a stacking
- * kind (`key`, `n`). Only what the home holds can be offered, and a piece once. Answers the book after and whether
- * the offer stands. @param {PieceBook | null} book @param {{ by: Map<string, any>, counts: Map<string, number> }} held
- * @param {{ uid?: unknown, key?: unknown, n?: unknown }} o
+ * kind (`key`, `n`). Only what the home holds can be offered, and a piece once. A piece is offered as the page put
+ * it down (`it`) where that only fell from the home's. A save may have left the thing out before its word came:
+ * then it is offered out of what is gone. Answers the book after and whether the offer stands.
+ * @param {PieceBook | null} book @param {{ by: Map<string, any>, counts: Map<string, number> }} held
+ * @param {{ uid?: unknown, it?: unknown, key?: unknown, n?: unknown }} o
  */
 export function offerVerdict(book, held, o) {
   const b = pieceBookOf(book) ?? {};
   const no = () => ({ book: pieceBookOf(b), ok: false });
   if (typeof o?.uid === 'string') {
+    if ((b.of ?? []).some(([u]) => u === o.uid) || (b.gv ?? []).includes(o.uid)) return no();
     const it = held.by.get(o.uid);
-    if (!it || (b.of ?? []).some(([u]) => u === o.uid) || (b.gv ?? []).includes(o.uid)) return no();
-    b.of = [...(b.of ?? []), /** @type {[string, string]} */ ([o.uid, printOf(it)])].slice(-OFFERED_MAX);
+    const left = it ? null : (b.aw ?? []).find(([u]) => u === o.uid);
+    if (!it && !left) return no();
+    if (left) b.aw = (b.aw ?? []).filter(([u]) => u !== o.uid);
+    const print = left ? left[1] : printOf(record(o.it) && onlyFell(it, o.it) ? o.it : it);
+    b.of = [...(b.of ?? []), /** @type {[string, string]} */ ([o.uid, print])].slice(-OFFERED_MAX);
     return { book: pieceBookOf(b), ok: true };
   }
   const n = /** @type {number} */ (o?.n);
   if (typeof o?.key !== 'string' || !Number.isSafeInteger(n) || n <= 0) return no();
-  if ((held.counts.get(o.key) ?? 0) - (b.on?.[o.key] ?? 0) < n) return no();
+  const have = Math.max(0, (held.counts.get(o.key) ?? 0) - (b.on?.[o.key] ?? 0));
+  const late = n - Math.min(n, have);
+  if (late > (b.uk?.[o.key] ?? 0)) return no();
   b.os = { ...(b.os ?? {}), [o.key]: (b.os?.[o.key] ?? 0) + n };
-  b.on = { ...(b.on ?? {}), [o.key]: (b.on?.[o.key] ?? 0) + n };
+  b.on = { ...(b.on ?? {}), [o.key]: (b.on?.[o.key] ?? 0) + n - late };
+  if (late > 0) b.uk = { ...(b.uk ?? {}), [o.key]: (b.uk?.[o.key] ?? 0) - late };
   return { book: pieceBookOf(b), ok: true };
 }
 
@@ -346,14 +363,14 @@ export function powerVerdict(book, was, it, { lawful, log = false }) {
 }
 
 /**
- * A page's save kept to what the home holds, in place. `held` is the home's save and `book` its piece book. Where the
- * home holds the rules (`on`): a single piece it does not know is dropped, an id is kept once, a piece whose power
- * changed with no word is put back as the home holds it, and a stack past the home's count is cut to it. Where it
- * only watches, nothing is taken and each is counted. Pieces the save no longer holds are kept as away. Answers the
- * book after, the counts by rule (`said`), and the ids dropped and the pieces put back, for the page to be told.
- * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string }} at
+ * A page's save kept to what the home holds, in place (`held` its save, `book` its piece book, `arrived` the pieces
+ * accepted since). Where the home holds the rules (`on`): a piece it does not know, or one that left with no word,
+ * is dropped; an id is kept once; a changed piece is put back as the home holds it, or dropped where it holds no
+ * copy; a stack is cut to the home's count, and a fall gives no room to rise. Where it only watches, each is counted.
+ * Answers the book after, the counts by rule (`said`), and the ids dropped and the pieces put back.
+ * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any> }} at
  */
-export function packSettled(paged, held, book, { on, mint }) {
+export function packSettled(paged, held, book, { on, mint, arrived = new Map() }) {
   const b = pieceBookOf(book) ?? {};
   const was = piecesOf(held);
   const accepted = new Map([...(b.ar ?? []), ...(b.up ?? [])]);
@@ -373,6 +390,11 @@ export function packSettled(paged, held, book, { on, mint }) {
   /** @type {Map<string, number>} */
   const counts = new Map();
   const room = { ...(b.sk ?? {}) };
+  // the records taken out and the ones put back, for a piece set out in a room (decorKept)
+  /** @type {Set<any>} */
+  const out = new Set();
+  /** @type {Map<any, any>} */
+  const swap = new Map();
   for (const list of possessedItemLists(paged, { crossed: true })) {
     for (let i = 0; i < list.length; i++) {
       const it = list[i];
@@ -386,7 +408,7 @@ export function packSettled(paged, held, book, { on, mint }) {
           say('stack');
           if (on) {
             const keep = Math.max(0, most - have);
-            if (keep <= 0) list.splice(i--, 1);
+            if (keep <= 0) out.add(list.splice(i--, 1)[0]);
             else it.stackCount = keep;
             counts.set(k, have + keep);
             continue;
@@ -402,7 +424,7 @@ export function packSettled(paged, held, book, { on, mint }) {
         say(known ? 'copy' : 'piece');
         if (on) {
           if (uid && !seen.has(uid)) dropped.push(uid);
-          list.splice(i--, 1);
+          out.add(list.splice(i--, 1)[0]);
           continue;
         }
         // where the home only watches, the piece is taken in under an id, so it is counted once
@@ -410,43 +432,111 @@ export function packSettled(paged, held, book, { on, mint }) {
         seen.add(it.uid);
         continue;
       }
-      seen.add(uid);
-      // a piece offered that stands in the save again was taken back
-      offered.delete(/** @type {string} */ (uid));
-      const mine = was.by.get(/** @type {string} */ (uid));
+      const id = /** @type {string} */ (uid);
+      const mine = arrived.get(id) ?? was.by.get(id);
       const print = printOf(it);
-      const ok =
-        accepted.get(/** @type {string} */ (uid)) === print ||
-        away.get(/** @type {string} */ (uid)) === print ||
-        (mine ? onlyFell(mine, it) : true);
-      if (!ok) {
-        say('power');
+      // it left with no word and is gone; or the home holds no copy, and it must be as the home recorded it
+      const left = away.has(id) && !mine && !accepted.has(id) && !offered.has(id);
+      const ok = [accepted.get(id), offered.get(id)].includes(print) || (!!mine && onlyFell(mine, it));
+      if (left || !ok) {
+        say(left ? 'gone' : 'power');
         if (on && mine) {
           const put = { ...mine, ...(it.equipSlot !== undefined ? { equipSlot: it.equipSlot } : {}) };
           list[i] = put;
           back.push(put);
+          swap.set(it, put);
+        } else if (on) {
+          dropped.push(id);
+          out.add(it);
+          list.splice(i--, 1);
+          continue;
         }
       }
+      seen.add(id);
+      // a piece offered that stands in the save again was taken back
+      offered.delete(id);
     }
   }
-  // what left the character's hands may come back: a single piece by its id, a stack by its count
+  decorKept(paged, out, swap);
+  // what left with no word is gone: a single piece by its id, a stack by its count
   const gone = [...was.by]
     .filter(([uid]) => !seen.has(uid) && !given.has(uid) && !offered.has(uid))
     .map(([uid, it]) => /** @type {[string, string]} */ ([uid, printOf(it)]));
   b.aw = [...[...away].filter(([uid]) => !seen.has(uid)), ...gone].slice(-AWAY_MAX);
   /** @type {Record<string, number>} */
   const sk = {};
-  for (const k of new Set([...was.counts.keys(), ...Object.keys(room)])) {
-    const left = (was.counts.get(k) ?? 0) - (put[k] ?? 0) + (room[k] ?? 0) - (counts.get(k) ?? 0);
+  /** @type {Record<string, number>} */
+  const uk = {};
+  for (const k of new Set([...was.counts.keys(), ...Object.keys(room), ...Object.keys(b.uk ?? {})])) {
+    const base = (was.counts.get(k) ?? 0) - (put[k] ?? 0);
+    const n = counts.get(k) ?? 0;
+    // room the home gave that this save has not used stands; a fall gives none, and is counted as gone
+    const left = Math.min(room[k] ?? 0, base + (room[k] ?? 0) - n);
     if (left > 0) sk[k] = left;
+    const lost = (b.uk?.[k] ?? 0) + Math.max(0, base - n) - Math.max(0, n - base - (room[k] ?? 0));
+    if (lost > 0) uk[k] = lost;
   }
   b.sk = Object.fromEntries(Object.entries(sk).slice(-STACK_ROOMS_MAX));
+  b.uk = Object.fromEntries(Object.entries(uk).slice(-STACK_ROOMS_MAX));
   b.of = [...offered];
   delete b.ar;
   delete b.up;
   delete b.gv;
   delete b.on;
   return { book: pieceBookOf(b), said, dropped, back };
+}
+
+/**
+ * A piece set out in a room is no list's entry (possessedItems.js hands it wrapped), so taking it out of its list
+ * leaves it in the save: here the records in `out` leave the rooms, and those in `swap` are replaced.
+ * @param {any} save @param {ReadonlySet<any>} out @param {ReadonlyMap<any, any>} [swap]
+ */
+function decorKept(save, out, swap = new Map()) {
+  if (!out.size && !swap.size) return;
+  for (const sc of Array.isArray(save?.sceneCache?.scenes) ? save.sceneCache.scenes : []) {
+    if (!record(sc?.decorOwn)) continue;
+    for (const [k, piece] of Object.entries(sc.decorOwn)) {
+      if (out.has(piece)) delete sc.decorOwn[k];
+      else if (swap.has(piece)) sc.decorOwn[k] = swap.get(piece);
+    }
+  }
+}
+
+/**
+ * What a character put down for others taken out of `save`, in place: the pieces offered or given, and the count
+ * of each stacking kind offered since the last save, from the last record back. So the record a trade, a market or
+ * a vault reads never holds a thing another character may take. The book then counts no offered stack as in the
+ * save; a piece given stays given until the page's next save. Answers the book after and how many records changed.
+ * @param {any} save @param {PieceBook | null} book
+ */
+export function handedOut(save, book) {
+  const b = pieceBookOf(book) ?? {};
+  const gone = new Set([...(b.gv ?? []), ...(b.of ?? []).map(([u]) => u)]);
+  const over = { ...(b.on ?? {}) };
+  /** @type {Set<any>} */
+  const out = new Set();
+  let n = 0;
+  const lists = possessedItemLists(save, { crossed: true });
+  for (let l = lists.length - 1; l >= 0; l--)
+    for (let i = lists[l].length - 1; i >= 0; i--) {
+      const it = lists[l][i];
+      if (!record(it) || isPurse(it)) continue;
+      if (stacks(it)) {
+        const k = stackKeyOf(it);
+        const take = Math.min(countOf(it), over[k] ?? 0);
+        if (take <= 0) continue;
+        over[k] -= take;
+        if (take >= countOf(it)) out.add(lists[l].splice(i, 1)[0]);
+        else it.stackCount = countOf(it) - take;
+        n++;
+      } else if (gone.has(uidOf(it))) {
+        out.add(lists[l].splice(i, 1)[0]);
+        n++;
+      }
+    }
+  decorKept(save, out);
+  delete b.on;
+  return { book: pieceBookOf(b), n };
 }
 
 /**

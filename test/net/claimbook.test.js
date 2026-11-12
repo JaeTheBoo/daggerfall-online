@@ -149,6 +149,10 @@ test('claim book: a soft kind gives the purse room and pays no coin, and the pur
   // the kinds the game names: each has a cap for a new character, and the soft ones are the ones own gold can come back through
   for (const [k, rule] of Object.entries(CLAIM_KINDS)) assert.ok(rule.cap(1, {}) > 0, k);
   assert.deepEqual(Object.keys(CLAIM_KINDS).filter((k) => CLAIM_KINDS[k].soft).sort(), ['sale', 'start', 'take', 'trade', 'wager']);
+  // starting gold is once a character, whatever key the page names
+  const began = claimVerdict(null, { i: id(40), k: 'start', c: 100 }, { level: 1, seconds: 5 });
+  const twice = claimVerdict(began.book, { i: id(41), k: 'start', key: 'another', c: 100 }, { level: 1, seconds: 9_000_000 });
+  assert.deepEqual([began.c, began.why, twice.c, twice.why, twice.book.fv.length], [100, undefined, 0, 'paid', 1]);
   // a sale is paid out of the room its sold pieces gave, for a short while: with none it waits, and the book stands
   const sold = saleRoomed(null, 400, 1000);
   const at = { level: 3, seconds: 1010 };

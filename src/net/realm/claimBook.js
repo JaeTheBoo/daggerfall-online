@@ -28,8 +28,9 @@ export const ROOM_MOST = 1_000_000_000_000;
  * The kinds of gain. `cap(level, claim)` is the most coin one claim is paid. `life` says how its key is spent: null
  * takes no key, 0 keeps the key for good, and a number keeps it that many held seconds. A `soft` kind's gold may be
  * the player's own coming back (a pile picked up, a stake returned, a sale paid in paper): the home tells no change
- * for it and gives the purse room to rise instead, which the next checkpoint settles. The caps are first measures.
- * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null, soft?: boolean, room?: boolean }>>}
+ * for it and gives the purse room to rise instead, which the next checkpoint settles. A `lone` kind is its own key,
+ * whatever the page names: it pays once a character. The caps are first measures.
+ * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null, soft?: boolean, room?: boolean, lone?: boolean }>>}
  */
 export const CLAIM_KINDS = Object.freeze({
   // a source nobody named: small, and bounded by the hour alone
@@ -47,7 +48,7 @@ export const CLAIM_KINDS = Object.freeze({
   // a ship's or a cargo's sale, whose goods no home holds yet
   trade: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
   wager: { cap: (lv) => 20_000 + 10_000 * lv, life: null, soft: true },
-  start: { cap: () => 20_000, life: null, soft: true },
+  start: { cap: () => 20_000, life: 0, lone: true, soft: true },
 });
 
 /** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */
@@ -213,9 +214,10 @@ export function claimVerdict(book, claim, { level, seconds, log = false, waited 
   if (!rule) most('kind', 0);
   else {
     if (rule.life != null) {
-      if (typeof claim.key !== 'string') most('key', 0);
+      const key = rule.lone ? '' : claim.key;
+      if (typeof key !== 'string') most('key', 0);
       else {
-        h = keyOf(claim.k, claim.key);
+        h = keyOf(claim.k, key);
         held = b.fv.includes(h) || b.pk.some(([k]) => k === h);
         if (held) most('paid', 0);
         else if (rule.life === 0 ? b.fv.length >= FOREVER_MAX : b.pk.length >= PAID_MAX) most('full', 0);
