@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
 import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
-import { createGsLedHost, ledEligible, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS } from '../../src/scenes/gsLedHost.js';
+import { createGsLedHost, ledEligible, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
@@ -91,7 +91,8 @@ const ROOM = 'interior:m1.2';
 function served(pool, t, pe = playerEntity()) {
   const sent = [];
   const modes = { mode: 'interior' };
-  const host = createGsLedHost(modes, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => 0, log: () => {} });
+  const clock = { now: 0 };
+  const host = createGsLedHost(modes, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => clock.now, log: () => {} });
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   audio.play3d = () => {};
   audio.playOneShot = () => {};
@@ -108,7 +109,7 @@ function served(pool, t, pe = playerEntity()) {
     pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses(pe));
     return host.pump(nowMs);
   };
-  return { sent, modes, host, numbers, step, last: (kind) => sent.filter((f) => f.t === kind).at(-1) };
+  return { sent, modes, host, numbers, step, clock, last: (kind) => sent.filter((f) => f.t === kind).at(-1) };
 }
 
 test('gs led: only a plain foe of the page\'s own is the server\'s to hold yet', () => {
@@ -148,15 +149,22 @@ test('gs led: a plain foe that stands in a served building is asked of the serve
   const before = S.sent.length;
   await pool.spawnFoe(0, [114, 0, 210], { feetGiven: true, allied: true });
   assert.equal(S.sent.length, before, 'an ally is the page\'s own');
-  // a refusal leaves the foe the page's own
+  // a refusal leaves the foe the page's own; it is asked for again after its wait, and not before
   assert.equal(S.host.stood({ t: 'stood', n: ask.n, no: 1 }), true);
   assert.equal(S.host.door.held(rat), false);
+  const asksOf = () => S.sent.filter((f) => f.t === 'stand' && f.n === ask.n).length;
+  S.clock.now = LED_ASK_AGAIN_MS - 1;
+  S.step(S.clock.now, [111, 0, 210]);
+  assert.equal(asksOf(), 1, 'not before its wait');
+  S.clock.now = LED_ASK_AGAIN_MS + LED_REPORT_MS;
+  S.step(S.clock.now, [111, 0, 210]);
+  assert.equal(asksOf(), 2, 'asked again after it, with the next report');
   // the server's stream names my foe by my id and the ask's number, and the page holds it by that too
   S.host.foes({ k: 'interior:m1.2', x: [{ i: 9, ld: 1, an: ask.n, ao: ME, h: 5, k: 9, d: 0 }] });
   assert.deepEqual([S.host.door.held(rat), rat._gs, rat.entity.health, rat.entity.maxHealth], [true, 9, 5, 9], 'held, at the health the server holds');
   // each report says where my held foes stand, in the room's frame
   rat.ai.feet[0] = 113;
-  assert.equal(S.host.pump(LED_REPORT_MS), 2);
+  assert.equal(S.host.pump(S.clock.now + LED_REPORT_MS), 2);
   const rows = S.last('led').f;
   assert.deepEqual(rows.find((r) => r[0] === 9).slice(0, 4), [9, 13, 0, 10]);
   assert.ok(rows.length <= GS_LED_MAX);

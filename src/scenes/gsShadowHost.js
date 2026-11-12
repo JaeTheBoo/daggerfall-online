@@ -81,6 +81,9 @@ export function roomFrame(modes, toWorld = null) {
 
 /** A point the host told in the map's units, in metres: x and z by the map's scale, the height as it is. */
 export const worldMetres = (w) => [w[0] / STEP_UNITS_PER_M, w[1], w[2] / STEP_UNITS_PER_M];
+/** How long after a room's first body report its foes are asked for, in milliseconds: the room steps the report
+ *  on its next tick, and an ask that came before that has no body to be placed by. */
+export const LED_BODY_MS = 250;
 /** The close a server gives a room its reach does not hold (game-server/src/gameServer.js CLOSE_BAD_ROOM). */
 export const CLOSE_ROOM_SHUT = 4003;
 
@@ -150,7 +153,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   const loot = createGsLootHost(modes, { send, log });
   const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now, castSeen: () => magic.seen });
   // the foes of the page's own pool that the server holds (gsLedHost.js): a building's, where the welcome says foes
-  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log });
+  /** When this room's seat was first told where the body stands: a foe is asked for a few server ticks after it. */
+  let bodyAt = null;
+  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
   // A lock opened names the picks that snapped on it, which the server counts with the lock (game-server/src/acts.js).
   onLockOpened(({ key, snaps }) => {
@@ -243,6 +248,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
           magic.welcome();
+          bodyAt = null;
           led.welcome(frame.foes === true, room);
         } else if (frame.t === 'foes') foes.apply(frame.data) || led.foes(frame.data);
         else if (frame.t === 'stood') led.stood(frame);
@@ -337,6 +343,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     free = false;
     anchor = false;
     lastSend = now();
+    bodyAt ??= lastSend;
   };
 
   /**

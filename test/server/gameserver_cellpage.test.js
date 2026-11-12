@@ -97,6 +97,15 @@ function weaponOver(reach) {
   };
 }
 const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+/** The page's frames until the server holds `foe`, or a few seconds of them: the pool steps, the page reports its
+ *  body, and a few ticks later asks for its foes; the server builds one and answers. */
+async function held(J, pool, foe, me, senses) {
+  for (let k = 0; k < 40 && foe._gs == null; k++) {
+    pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
+    J.frame(100);
+    await settle(20);
+  }
+}
 
 /**
  * A page and a server joined by one socket. `reach` is the server's (src/net/gsReach.js): a room it does not hold is
@@ -116,19 +125,25 @@ function joined(t, { reach = 'all' } = {}) {
     constructor(url) {
       this.url = url;
       this.sent = [];
+      this.seat = null;
       server.sockets += 1;
       server.sock = this;
     }
     send(s) {
       const f = JSON.parse(s);
       this.sent.push(f);
-      if (f.t !== 'hello') return void (server.seat && seatFrame(rooms, server.seat, s));
+      if (f.t !== 'hello') return void (this.seat && seatFrame(rooms, this.seat, s));
       // the hello, as gameServer.js takes it: a room past the server's reach is closed, any other is seated
       if (!roomAccepted(f.room, reach)) return void queueMicrotask(() => this.onclose?.({ code: CLOSE_ROOM_SHUT, reason: 'room not served here' }));
       const conn = { send: (out) => (server.heard.push(out), this.onmessage?.({ data: JSON.stringify(out) })), close: (code, why) => this.onclose?.({ code, reason: why }), open: () => true };
-      server.seat = seatPlayer({ rooms, conn, roomKey: f.room, who: { s: 'acct', n: 'Tester' }, hello: f, log: (l) => lines.push(l), clock: () => clock.now, foes: true, vitals: 'enforce' });
+      server.seat = this.seat = seatPlayer({ rooms, conn, roomKey: f.room, who: { s: 'acct', n: 'Tester' }, hello: f, log: (l) => lines.push(l), clock: () => clock.now, foes: true, vitals: 'enforce' });
     }
-    close() {}
+    /** The page lets the socket go: its seat leaves the room, as a closed socket's does. */
+    close() {
+      if (this.seat) seatLeave(rooms, this.seat, clock.now, (l) => lines.push(l));
+      if (server.seat === this.seat) server.seat = null;
+      this.seat = null;
+    }
   }
   const motor = new PlayerMotor(floor(), STATS);
   motor.spawn(0, 0, 0);
@@ -198,7 +213,7 @@ test('cell, both ends: a foe the page stands in the open world is held by the se
   J.frame();
   const rat = await pool.spawnFoe(0, [me[0] + 1, me[1], me[2]], { feetGiven: true });
   rat.ai.isHostile = true;
-  await settle(300);
+  await held(J, pool, rat, me, senses);
   assert.ok(rat._gs != null, `the server holds it\n${J.lines.join('\n')}\n${J.said.join('\n')}`);
   const theirs = room.foes.rest.get(rat._gs);
   assert.ok(theirs?.led && theirs.asked);
@@ -238,6 +253,63 @@ test('cell, both ends: a foe the page stands in the open world is held by the se
   assert.equal(room.foes.rest.size, 0, 'and the server forgot it');
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
   assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
+});
+
+test('cell, both ends: a wounded foe followed across a cell’s edge is asked for again in the next cell, keeps the health the page holds, and still takes the server’s blows', { skip }, async (t) => {
+  const J = joined(t);
+  await J.knock();
+  J.frame();
+  await J.rooms.get(CELL).foes.ready;
+  const pool = createExteriorFoes(poolRig({ playerEntity: J.pe, onPlayerHurt: () => {} }));
+  const senses = { candidates: () => [], playerEntity: J.pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true };
+  const me = [...J.motor.pos];
+  const step = () => pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
+  const swing = () => pool.resolvePlayerHit(weaponOver([rat]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+  step();
+  J.frame();
+  const rat = await pool.spawnFoe(0, [me[0] + 1, me[1], me[2]], { feetGiven: true });
+  rat.ai.isHostile = true;
+  await held(J, pool, rat, me, senses);
+  J.frame(50);
+  J.frame(100);
+  const first = rat._gs;
+  assert.ok(first != null);
+  // wounded in the first cell: the server's copy is brought low, and the page's follows it
+  const theirs = J.rooms.get(CELL).foes.rest.get(first);
+  theirs.entity.health = Math.max(2, Math.floor(theirs.entity.maxHealth / 3));
+  J.frame(150);
+  J.frame(150);
+  const wounded = rat.entity.health;
+  assert.ok(wounded < rat.entity.maxHealth && wounded === theirs.entity.health);
+  // the player crosses into the next cell, the foe at its heels: a new room on the server, a new seat
+  J.session.room = NEXT;
+  await J.knock();
+  assert.deepEqual([J.host.room, J.host.open, J.rooms.get(CELL)?.foes.rest.size ?? 0], [NEXT, true, 0], 'the old room let its held foes go');
+  await J.rooms.get(NEXT).foes.ready;
+  assert.equal(rat._gs, null, 'the page’s foe is its own again until it is asked for');
+  await held(J, pool, rat, me, senses);
+  assert.ok(rat._gs != null, `asked for again in the next cell\n${J.lines.join('\n')}`);
+  const again = J.rooms.get(NEXT).foes.rest.get(rat._gs);
+  J.frame(50);
+  J.frame(150);
+  assert.equal(again.entity.health, again.entity.maxHealth, 'the server built it whole');
+  assert.equal(rat.entity.health, wounded, 'and the page’s foe is not healed by it');
+  // my swing: the server rolls it, and it comes off the health the page holds
+  J.frame(1500);
+  swing();
+  const verdict = J.server.heard.filter((f) => f.t === 'blow').at(-1);
+  assert.ok(verdict && verdict.xs === 1 && verdict.i === rat._gs && verdict.d < 9999, JSON.stringify(verdict));
+  assert.equal(rat.entity.health, Math.max(0, wounded - verdict.d));
+  // it falls on the page when the health the page holds is gone, and the server is told
+  for (let k = 0; k < 60 && !rat.dead; k++) {
+    J.frame(1500);
+    swing();
+  }
+  assert.equal(rat.dead, true);
+  J.frame(250);
+  J.frame(250);
+  assert.equal(J.rooms.get(NEXT).foes.rest.size, 0, 'the page’s word took the server’s copy down');
+  assert.equal(J.lines.some((l) => /threw/.test(l)), false, J.lines.join('\n'));
 });
 
 test('cell: a server whose reach stops at the doors closes the knock, and the page keeps the open world\'s fights and knocks no more', { skip }, async (t) => {

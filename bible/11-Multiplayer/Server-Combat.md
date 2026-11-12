@@ -1190,6 +1190,12 @@ held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up 
 **Which foes.** `ledEligible`: an encounter's own foe or a watchman, with no quest, no master and no mark that
 changes its sheet. Any other foe is the page's own, as it always was.
 
+**When a foe is asked for.** The server places a foe by its asker's body. So the page asks for none until
+`LED_BODY_MS` after it first told this room where the body stands (`gsShadowHost.js`). With each report it asks
+for every plain foe it stands that the server does not hold yet. A refusal is no last word: the server refuses
+what it cannot place yet, and more asks than its rate. The foe is asked for again after `LED_ASK_AGAIN_MS`,
+twice as long each time, to `LED_ASK_AGAIN_MOST_MS`.
+
 **The pools.** A pool says it is stepping and is answered the door to the held foes (`src/systems/ledDoor.js`
 `ledDoorOf`). `exteriorFoes.js` and `cityGuards.js` use it, in a building and outdoors alike, so no scene hands a
 pool its door.

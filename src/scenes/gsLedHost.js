@@ -15,6 +15,10 @@ export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
 /** How often the page says where its held foes stand, in milliseconds: the foes stream's own pace. */
 export const LED_REPORT_MS = 200;
+/** A foe the server would not hold is asked for again after this long, twice as long each time, to the most. The
+ *  server refuses an ask it cannot place yet (no body told, too many asks at once), so one refusal is no last word. */
+export const LED_ASK_AGAIN_MS = 2_000;
+export const LED_ASK_AGAIN_MOST_MS = 30_000;
 
 /**
  * Whether a foe is plain enough for the server to hold yet: an encounter's own or a watchman, with no quest, no
@@ -41,16 +45,16 @@ const modeOfRoom = (room) => (typeof room !== 'string' ? null : room.startsWith(
  * asker. `frameOf` answers the room's frame (gsShadowHost.js roomFrame): `at`, its place on the page, or `to`, a
  * point of the page told in it. A pool is its handle (systems/ledDoor.js): `list()`, `numberOf(f)`, `land(f, d)`,
  * `blow(f, harm)`, `sync(f, record)`, `puppetOf(owner, n)`.
- * @param {any} modes @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at?: number[], to?: (p: number[]) => number[] }|null, now?: () => number, log?: (line: string) => void }} io
+ * @param {any} modes @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at?: number[], to?: (p: number[]) => number[] }|null, now?: () => number, log?: (line: string) => void, bodyTold?: () => boolean }} io
  */
-export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info }) {
+export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info, bodyTold = () => true }) {
   let live = false;
+  /** Each foe the server refused to hold: how often, and when it is asked for again. @type {WeakMap<object, { tries: number, at: number }>} */
+  let waits = new WeakMap();
   let roomMode = null;
   /** My asks by their number, and every held foe this page knows by the server's number: mine, and my puppets of others'. */
   const asked = new Map();
   const held = new Map();
-  /** The pools asked through since the welcome: one that steps for the first time has its standing foes asked for. */
-  let known = new WeakSet();
   let reportedAt = -Infinity;
 
   /** Whether the server holds foes in the room the player's pools are stepping in. */
@@ -82,7 +86,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     held: (f) => live && f?._gs != null && held.get(f._gs) === f,
     /** An own foe of `pool` just stood: the server is asked to hold it. Answers whether it was asked. */
     stand(f, pool) {
-      const p = here() && pool && ledEligible(f) && f._gsAsk == null ? inRoom(f.ai.feet) : null;
+      // the server places a foe by its asker's body, so no foe is asked for before the body was told
+      const p = here() && pool && ledEligible(f) && f._gsAsk == null && bodyTold() && now() >= (waits.get(f)?.at ?? 0) ? inRoom(f.ai.feet) : null;
       if (!p) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
@@ -125,15 +130,16 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
 
   /** The pools stepping where the player is, while the server holds foes there. */
   const pools = () => (here() ? ledPools(now()) : []);
-  /** Every plain foe a pool stands is asked for: the pool's first step since the welcome. */
+  /** Every plain foe a pool stands that the server does not hold yet is asked for: as the pool first steps here,
+   *  once the body was told, and again after a refusal's wait. */
   const askAll = (pool) => {
-    for (const f of pool.list()) if (!f.puppet && !f.dead) door.stand(f, pool);
+    for (const f of pool.list()) if (!f.puppet && !f.dead && f._gs == null) door.stand(f, pool);
   };
   const forget = () => {
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
-    known = new WeakSet();
+    waits = new WeakMap();
   };
 
   return {
@@ -151,7 +157,16 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     stood(frame) {
       const f = asked.get(frame?.n);
       if (!f) return false;
-      if (Number.isInteger(frame.i) && frame.i > 0) hold(f, frame.i, f._gsPool, true);
+      if (Number.isInteger(frame.i) && frame.i > 0) {
+        hold(f, frame.i, f._gsPool, true);
+        waits.delete(f);
+        return true;
+      }
+      // refused: the foe stays the page's own, and is asked for again after a wait that doubles
+      asked.delete(frame.n);
+      f._gsAsk = null;
+      const tries = (waits.get(f)?.tries ?? 0) + 1;
+      waits.set(f, { tries, at: now() + Math.min(LED_ASK_AGAIN_MOST_MS, LED_ASK_AGAIN_MS * 2 ** (tries - 1)) });
       return true;
     },
     /**
@@ -200,19 +215,15 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       return true;
     },
     /**
-     * Each frame of the page: a pool that steps for the first time has its standing foes asked for, and each
-     * LED_REPORT_MS the server is told where my held foes stand and which ones this page took down. Answers how many
-     * it reported.
+     * Each frame of the page: each LED_REPORT_MS every stepping pool's foes the server does not hold yet are asked
+     * for, and the server is told where my held foes stand and which ones this page took down. Answers how many it
+     * reported.
      */
     pump(nowMs = now()) {
       if (!here() || !frameOf()) return 0;
-      for (const pool of ledPools(nowMs)) {
-        if (known.has(pool)) continue;
-        known.add(pool);
-        askAll(pool);
-      }
       if (nowMs - reportedAt < LED_REPORT_MS) return 0;
       reportedAt = nowMs;
+      for (const pool of ledPools(nowMs)) askAll(pool);
       const rows = [];
       for (const [i, f] of [...held]) {
         const gone = f.dead || !f._gsPool?.list().includes(f);
