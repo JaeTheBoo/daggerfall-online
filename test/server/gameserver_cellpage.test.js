@@ -8,6 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
+import { interiorLevel } from '../../game-server/src/interiors.js';
+import { floorLanding } from '../../src/player/enterExit.js';
 import { RoomTable, roomAccepted } from '../../game-server/src/rooms.js';
 import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
 import { FieldBody } from '../../game-server/src/fieldBody.js';
@@ -99,11 +101,11 @@ function weaponOver(reach) {
 const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 /** The page's frames until the server holds `foe`, or a few seconds of them: the pool steps, the page reports its
  *  body, and a few ticks later asks for its foes; the server builds one and answers. */
-async function held(J, pool, foe, me, senses) {
+async function held(J, pool, foe, me, senses, ms = 100) {
   // a loaded machine builds a foe slowly: up to ten seconds of real time, a frame of the page each 25 ms
   for (let k = 0; k < 400 && foe._gs == null; k++) {
     pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
-    J.frame(100);
+    J.frame(ms);
     await settle(25);
   }
 }
@@ -112,14 +114,14 @@ async function held(J, pool, foe, me, senses) {
  * A page and a server joined by one socket. `reach` is the server's (src/net/gsReach.js): a room it does not hold is
  * closed as the real server closes it. Answers the two ends and the clock they share.
  */
-function joined(t, { reach = 'all' } = {}) {
+function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(files, key), modes = { mode: 'exterior' }, collider = floor(), start = [0, 0, 0], world = toWorld } = {}) {
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   audio.play3d = () => {};
   audio.playOneShot = () => {};
   t.after(() => Object.assign(audio, was));
   _resetServedSwings();
   const lines = [];
-  const rooms = new RoomTable({ placeOf: (key) => fieldLevel(files, key), log: (l) => lines.push(l) });
+  const rooms = new RoomTable({ placeOf, log: (l) => lines.push(l) });
   const clock = { now: 1000 };
   const server = { seat: null, heard: [], sockets: 0 };
   class Bridge {
@@ -146,18 +148,21 @@ function joined(t, { reach = 'all' } = {}) {
       this.seat = null;
     }
   }
-  const motor = new PlayerMotor(floor(), STATS);
-  motor.spawn(0, 0, 0);
+  const motor = new PlayerMotor(collider, STATS);
+  motor.spawn(...start);
   const pe = playerEntity();
-  const session = { room: CELL, id: ME, mintToken: async () => 'tok' };
-  const modes = { mode: 'exterior' };
+  const session = { room, id: ME, mintToken: async () => 'tok' };
   const said = [];
-  const host = createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: Bridge, now: () => clock.now, log: (l) => said.push(l), entity: pe }, toWorld);
-  /** One frame of the page, `ms` later, and the room's step after it. */
+  const host = createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: Bridge, now: () => clock.now, log: (l) => said.push(l), entity: pe }, world);
+  /** One frame of the page, `ms` later. The room steps after it when its own tick is due: twenty a second, so a
+   *  page running short frames sends several before the server reads any. */
+  let steppedAt = -Infinity;
   const frame = (ms = 100) => {
     clock.now += ms;
     motor.update(1 / 60, IDLE, 0);
-    if (server.seat) rooms.get(session.room)?.step(clock.now);
+    if (!server.seat || clock.now - steppedAt < 50) return;
+    steppedAt = clock.now;
+    rooms.get(session.room)?.step(clock.now);
   };
   /** The page knocks: its first frame mints, the socket opens, and the hello goes. */
   const knock = async () => {
@@ -342,4 +347,53 @@ test('cell: a page with no word of the world\'s frame joins no cell', { skip }, 
   motor.update(1 / 60, IDLE, 0);
   await settle(5);
   assert.equal(sockets, 0);
+});
+
+/** Tigonus: a jeweller's in Daggerfall's own layout. */
+const SHOP = 'interior:m56939654.65792';
+const ROOT = new URL('../../', import.meta.url);
+/** A spot on the building's floor: the middle of its walls, landed. */
+function floorOf(level) {
+  const box = level.collider.bounds();
+  for (let dx = 0; dx <= 4; dx += 0.5) {
+    for (const s of [1, -1]) {
+      const at = floorLanding(level.collider, [(box.min[0] + box.max[0]) / 2 + s * dx, box.max[1], (box.min[2] + box.max[2]) / 2]);
+      if (at) return at;
+    }
+  }
+  return null;
+}
+
+test('building, both ends: the foes standing in a building as the player walks in are held once the server has heard where the body stands, with no ask refused', { skip }, async (t) => {
+  const level = await interiorLevel(files, SHOP, ROOT, undefined, { foes: true });
+  const spot = floorOf(level);
+  // the building's frame on the page: turned as the server's own, at no place
+  const [m0, m2, m8, m10] = level.interior.turn;
+  const origin = [m0, 0, m2, 0, 0, 1, 0, 0, m8, 0, m10, 0, 0, 0, 0, 1];
+  const modes = { mode: 'interior', interiorCtx: { origin, actions: null } };
+  const J = joined(t, { reach: 'indoors', room: SHOP, placeOf: () => level, modes, collider: level.collider, start: spot, world: null });
+  // a rat stands in the shop before the page has joined its room on the server
+  const pool = createExteriorFoes(poolRig({ playerEntity: J.pe, onPlayerHurt: () => {} }));
+  const senses = { candidates: () => [], playerEntity: J.pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true };
+  const me = [...J.motor.pos];
+  const rat = await pool.spawnFoe(0, [me[0] + 1, me[1], me[2]], { feetGiven: true });
+  rat.ai.isHostile = true;
+  assert.equal(rat._gs ?? null, null, 'the page’s own until the server answers');
+  await J.knock();
+  const welcome = J.server.heard.find((f) => f.t === 'welcome');
+  assert.deepEqual([welcome.room, welcome.foes, welcome.vt], [SHOP, true, 1], J.lines.join(' | '));
+  await J.rooms.get(SHOP).foes.ready;
+  // the page runs at sixty frames a second, the room at twenty ticks: an ask sent the frame after the body's first
+  // report would reach a room that has not stepped it
+  await held(J, pool, rat, me, senses, 16);
+  assert.ok(rat._gs != null, `held${String.fromCharCode(10)}${J.lines.join(String.fromCharCode(10))}`);
+  assert.equal(J.lines.some((l) => /refused/.test(l)), false, `no ask was refused: ${J.lines.join(' | ')}`);
+  const theirs = J.rooms.get(SHOP).foes.rest.get(rat._gs);
+  assert.ok(theirs?.led && near([...theirs.ai.feet], rat.ai.feet, 0.01), 'where the page stands it, in the room’s frame');
+  // and the fight is the server’s: my swing rolls nothing here
+  J.frame(1500);
+  pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
+  pool.resolvePlayerHit(weaponOver([rat]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+  const verdict = J.server.heard.filter((f) => f.t === 'blow').at(-1);
+  assert.ok(verdict && verdict.xs === 1 && verdict.i === rat._gs && verdict.d < 9999, JSON.stringify(verdict));
 });
