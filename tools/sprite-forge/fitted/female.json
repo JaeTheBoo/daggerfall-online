@@ -289,7 +289,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -304,7 +303,9 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l",
+   "warhammer_ebony"
   ]
  },
  "attack_staff": {
@@ -491,7 +492,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -596,7 +596,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "open_tunic",
@@ -641,7 +640,6 @@
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
-   "scabbard_sword",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -699,10 +697,14 @@
   ],
   "eeef87aae44e": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l"
   ]
  },
  "beg": {
@@ -713,10 +715,15 @@
  "block": {
   "c65eb128e9c3": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "shield_buckler_adamantium",
+   "shield_tower_iron"
   ]
  },
  "bow": {
@@ -989,7 +996,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l"
   ]
  },
  "braceshot": {
@@ -998,7 +1006,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l"
   ]
  },
  "bracewalk": {
@@ -1007,7 +1016,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l"
   ]
  },
  "breathe": {
@@ -1065,7 +1075,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -1147,7 +1156,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "pauldrons",
@@ -1214,7 +1222,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -1224,10 +1231,15 @@
   ],
   "d101af7567c2": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "warhammer_ebony"
   ]
  },
  "breathe_bow": {
@@ -1252,10 +1264,15 @@
  "chop": {
   "9bffab3d669e": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "warhammer_ebony"
   ]
  },
  "crouch": {},
@@ -1340,7 +1357,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -1456,7 +1472,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "open_tunic",
@@ -1556,7 +1571,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -1568,10 +1582,18 @@
   ],
   "d23254f981fe": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "sheath_thunderlock",
+   "shield_buckler_adamantium",
+   "shield_tower_iron",
+   "warhammer_ebony"
   ]
  },
  "drink": {
@@ -1655,7 +1677,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -1771,7 +1792,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "open_tunic",
@@ -1871,7 +1891,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -1883,10 +1902,18 @@
   ],
   "8e46dc550768": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "sheath_thunderlock",
+   "shield_buckler_adamantium",
+   "shield_tower_iron",
+   "warhammer_ebony"
   ]
  },
  "gesture": {
@@ -1897,10 +1924,15 @@
  "guard": {
   "3392db89e4ae": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "shield_buckler_adamantium",
+   "shield_tower_iron"
   ]
  },
  "gunready": {
@@ -2019,10 +2051,16 @@
  "hurt": {
   "d1e1cf894109": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "sheath_thunderlock",
+   "warhammer_ebony"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -2099,7 +2137,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -2214,7 +2251,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "open_tunic",
@@ -2303,7 +2339,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -2445,10 +2480,16 @@
  "idle": {
   "81c782c62fea": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "sheath_thunderlock",
+   "warhammer_ebony"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2535,7 +2576,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -2671,7 +2711,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "open_tunic",
@@ -2722,7 +2761,6 @@
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
-   "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -2826,7 +2864,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -2984,19 +3021,29 @@
  "march": {
   "e1e8732c8dda": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "shield_buckler_adamantium",
+   "shield_tower_iron"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
    "armbands",
+   "dagger_silver",
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
+   "mace_orcish",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "warhammer_ebony"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -3052,7 +3099,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -3134,7 +3180,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "pauldrons",
@@ -3201,7 +3246,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -3225,7 +3269,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l"
   ]
  },
  "pistolreload": {
@@ -3234,7 +3279,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l"
   ]
  },
  "pistolshot": {
@@ -3243,7 +3289,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l"
   ]
  },
  "pistolwalk": {
@@ -3252,7 +3299,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "sheath_dagger_ebony_l"
   ]
  },
  "play_flute": {
@@ -3342,7 +3390,8 @@
    "evening_gown_drape",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
-   "mage_top"
+   "mage_top",
+   "tambourine"
   ],
   "4c7dce4f6365": [
    "back_plate",
@@ -3358,7 +3407,6 @@
    "leggings",
    "loin_panels",
    "pauldrons",
-   "tambourine",
    "thigh_plates",
    "top"
   ]
@@ -3371,9 +3419,39 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "shield_buckler_adamantium",
+   "shield_tower_iron"
+  ]
+ },
+ "smith": {
+  "49d6770d2b70": [
+   "evening_gown_drape"
+  ]
+ },
  "spell": {
+  "59b9623459b2": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "sheath_thunderlock",
+   "warhammer_ebony"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3423,7 +3501,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face_adamantium",
    "face_chain",
@@ -3485,7 +3562,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "pauldrons_adamantium",
@@ -3539,7 +3615,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -3548,18 +3623,96 @@
    "warhammer_steel"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "0d1be6835250": [
+   "evening_gown_drape"
+  ]
+ },
+ "swing2h": {
+  "0e42dcc351e5": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "warhammer_ebony"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "warhammer_ebony"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "sheath_thunderlock",
+   "warhammer_ebony"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -3641,7 +3794,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -3653,7 +3805,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -3690,7 +3841,6 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
@@ -3779,7 +3929,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "open_tunic",
@@ -3830,7 +3979,6 @@
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
-   "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -3934,7 +4082,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -3945,8 +4092,23 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "armbands",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mage_loincloth_drape",
+   "mage_top"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "armbands",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mage_loincloth_drape",
+   "mage_top"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -4059,6 +4221,18 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "armbands",
+   "dagger_silver",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mace_orcish",
+   "mage_loincloth_drape",
+   "mage_top",
+   "scabbard_sword",
+   "sheath_dagger_ebony_l",
+   "warhammer_ebony"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -4113,7 +4287,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -4195,7 +4368,6 @@
    "mace_elven",
    "mace_iron",
    "mace_mithril",
-   "mace_orcish",
    "mace_silver",
    "mace_steel",
    "pauldrons",
@@ -4262,7 +4434,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -4271,5 +4442,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "armbands",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "mage_loincloth_drape",
+   "mage_top"
+  ]
+ }
 }
