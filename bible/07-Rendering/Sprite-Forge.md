@@ -679,12 +679,14 @@ instep. Studs stand on the knuckles.
 
 Steel is plain polished plate, well made. Its helm is round, a nasal in place of cheek plates and mail hung from its
 rim (`aventail`), so its profile reads as a face, a keeled comb along its crown and a band round its brow. Its breastplate swells over the chest and is keeled down its
-middle, its edges rolled bold, and the back is ridged down the spine. A plackart arches over its foot, a gorget of two
-lames stands at the neck, and a fauld of three rolled lames hangs under a narrow belt.
+middle, its edges rolled bold, a raised rib across its top in a V, and the back is ridged down the spine. A plackart
+arches over its foot, buckled straps join breast and back at each flank, a gorget of two lames stands at the neck, and
+a fauld of three rolled lames hangs under a narrow belt, a culet over the seat and a small tasset over each thigh.
 
-Steel's pauldrons are articulated: a cap wrapped far over the front and back of the shoulder, a comb along its crown,
-and three rolled lames stepping down the arm. The arms are smooth plate to a round cop at the elbow, fanned on its
-outer side. The vambrace has a raised rib and a bell of a cuff, and a bar crosses the knuckles. A round knee cop,
+Steel's pauldrons are spaulders of lames: a small cap with a rib across it, four lames stepping down the arm, each a
+little broader and lapping the next. The arms are jointed at the elbow: a ridged rerebrace flared under the pauldron,
+a lame above and below a pointed cop with a leaf of a wing outside. The vambrace is keeled, strapped above the wrist,
+over a short rolled cuff, and a bar crosses the knuckles. A round knee cop,
 fanned outside, stands over a smooth shin arched under the knee. Its boots are cuffed.
 
 Silver is Daggerfall's medium fighter (TEXTURE.488) made silversmith's work, fluted and scalloped. His helm is a

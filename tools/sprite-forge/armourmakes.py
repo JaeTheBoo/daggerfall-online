@@ -532,15 +532,16 @@ def iron_helm(parts, fit, mat):
 # ===================================================================================================================
 # STEEL: plain polished plate, well made. Its round helm with a nasal and mail hung from it is armour.py's shared
 # builder, which only steel wears so, and its own comb keels the crown. Its own: a ridged breastplate under an arched
-# plackart and a gorget, a fauld of rolled lames; articulated pauldrons combed along the crown; smooth arms to a
-# fanned elbow; a vambrace with a raised rib and a bell of a cuff; a round knee cop fanned outside; a cuffed boot
+# plackart, a rib in a V, flank straps, a fauld, culet and tassets; spaulders of lames; arms jointed at a pointed,
+# winged elbow; a keeled vambrace strapped above a short cuff; a round knee cop fanned outside; a cuffed boot
 # ===================================================================================================================
-
 def steel_cuirass(parts, fit, mat):
-    """A polished cuirass, smooth and ridged: the breastplate swelling over the chest and keeled down its middle,
-    its edges at the neck and the arms rolled bold; a plackart over its foot, its top arched and rolled; a gorget in
-    two lames; the back ridged down the spine; a fauld of three lames under a narrow belt, each rolled; the arms in
-    smooth plate to a round cop at the elbow, fanned on its outer side."""
+    """A polished cuirass, ridged and well fitted. The breastplate swells over the chest, keeled down its middle,
+    its edges at the neck and the arms rolled bold, a raised rib across its top in a V; a plackart over its foot,
+    arched and rolled; buckled straps joining breast and back at each flank; a gorget of two lames; the back ridged
+    down the spine; a fauld of three rolled lames under a narrow belt, a culet over the seat and a small tasset of two
+    lames over each thigh. The arms are jointed at the elbow: a ridged rerebrace flared under the pauldron, a lame
+    above and below a pointed cop winged on its outer side."""
     s = fit.s
     gap, thick = s['gap'], s['thick']
     chest, spine, pelvis = Mesh(), Mesh(), Mesh()
@@ -553,11 +554,22 @@ def steel_cuirass(parts, fit, mat):
     g = fit.band(torso, np.linspace(1.5, 1.17, 16), gap, keel_h=0.013, top=hole, bulge=swell)
     solid(chest, g, thick, A.S_PLATE)
     tube(chest, A._out(g, 0, 0.004)[0], 0.0065, A.S_TRIM, n=6, closed=True)
+    t = np.linspace(FRONT - 0.95, FRONT + 0.95, 19)   # the rib across its top, dipped in a V to the keel
+    rib = [fit.band(torso, [1.455 - 0.06 * (1.0 - abs(tt - FRONT) / 0.95)], gap + thick + 0.003, th=[tt],
+                    keel_h=0.013, bulge=swell)[0, 0] for tt in t]
+    tube(chest, rib, 0.005, A.S_TRIM, n=5)
     pk = fit.band(torso, np.linspace(1.29, 1.165, 6), gap + thick + 0.004,
                   th=np.linspace(FRONT - 1.55, FRONT + 1.55, 31), keel_h=0.01, bulge=swell,
                   top=lambda t: 0.06 * A._toward(t, FRONT, 1.5) ** 1.2)
     solid(chest, pk, thick, A.S_PLATE, closed=False)
     tube(chest, A._out(pk, 0, 0.004)[0], 0.0062, A.S_TRIM, n=6)
+    for side in (0.0, math.pi):   # the flank straps, buckled
+        for z in (1.38, 1.25):
+            st = fit.band(torso, [z + 0.011, z - 0.011], gap + thick + 0.002,
+                          th=np.linspace(side - 0.32, side + 0.32, 9), keel_h=0.0)
+            solid(chest, st, 0.004, A.S_STRAP, closed=False)
+            q = st[:, 4].mean(axis=0)
+            box(chest, q, (0.02, 0.024, 0.006), outward(fit, torso, z, q), (0, 0, 1), A.S_TRIM)
     for k, (a, b) in enumerate(((1.55, 1.505), (1.51, 1.47))):   # the gorget
         gg = fit.band(torso, np.linspace(a, b, 3), gap * 0.7 + 0.004 * k)
         solid(chest, gg, thick * 0.8, A.S_PLATE)
@@ -569,37 +581,73 @@ def steel_cuirass(parts, fit, mat):
                       hem=(lambda t: -0.03 * A._toward(t, BACK, 1.3)) if fit.woman and k == 2 else None)
         solid(on, lg, thick, A.S_PLATE)
         tube(on, A._out(lg, len(lg) - 1, 0.003)[0], 0.0055, A.S_TRIM, n=5, closed=True)
+    cu = fit.band(torso, np.linspace(1.0, 0.93, 3), gap + 0.016, th=np.linspace(BACK - 1.2, BACK + 1.2, 21),
+                  keel_h=0.0, hem=lambda t: 0.02 * A._toward(t, BACK, 1.2))   # the culet over the seat
+    solid(pelvis, cu, thick, A.S_PLATE, closed=False)
+    A._rim(pelvis, cu, 0.0048, A.S_TRIM)
     A._belt(spine, fit, 1.12, out=0.012)
     hang(parts, mat, fit, [('armour_cuirass.chest', chest, 'chest'), ('armour_cuirass.spine', spine, 'spine'),
                            ('armour_cuirass.pelvis', pelvis, 'pelvis')])
+    for side in 'LR':   # a small tasset of two lames over each thigh
+        tm = Mesh()
+        x = 1.0 if side == 'L' else -1.0
+        leg = [f'leg_{side}']
+        at = FRONT + 0.3 * x
+        for k, (a, b) in enumerate(((0.96, 0.9), (0.91, 0.85))):
+            tg = fit.band(leg, np.linspace(a, b, 3), gap + 0.018 + 0.003 * k, th=np.linspace(at - 0.9, at + 0.9, 13),
+                          keel_h=0.0, hem=(lambda t: 0.015 * A._toward(t, at, 0.9)) if k == 1 else None)
+            solid(tm, tg, thick, A.S_PLATE, closed=False)
+            A._rim(tm, tg, 0.0045, A.S_TRIM)
+        hang(parts, mat, fit, [(f'armour_cuirass.tasset_{side}', tm, f'thigh_{side}')])
     for side in 'LR':
         rere, lower = Mesh(), Mesh()
         x = 1.0 if side == 'L' else -1.0
+        out = 0.0 if side == 'L' else math.pi
         region = [f'arm_{side}']
         ez = rest(f'farm_{side}')[2]
-        g = fit.band(region, np.linspace(arm_z(1.42), ez + 0.03, 8), gap * 0.7, keel_h=0.0)
-        solid(rere, g, thick * 0.8, A.S_PLATE)
+        top = arm_z(1.42)
+        g = fit.band(region, np.linspace(top, ez + 0.07, 8),
+                     lambda z: gap * 0.7 + 0.012 * max(0.0, (z - (top - 0.04)) / 0.04), keel_h=0.006, facing=out)
+        solid(rere, g, thick * 0.8, A.S_PLATE)   # the rerebrace, ridged, its top flared under the pauldron
+        tube(rere, A._out(g, 0, 0.003)[0], 0.0045, A.S_TRIM, n=5, closed=True)
         tube(rere, A._out(g, len(g) - 1, 0.003)[0], 0.0045, A.S_TRIM, n=5, closed=True)
-        A._cop(fit, lower, region, ez, BACK, gap * 0.7 + 0.005, 0.05, 0.016, span=2.6)
-        q = fit.band(region, [ez], gap * 0.7 + 0.02, th=[(0.0 if side == 'L' else math.pi) + 0.6 * x],
-                     keel_h=0.0)[0, 0]
-        disc(lower, q, outward(fit, region, ez, q) + np.array([0.0, 0.25, 0.0]), 0.036, 0.005, rim=0.0045)
+        la = fit.band(region, np.linspace(ez + 0.072, ez + 0.042, 3), gap * 0.7 + 0.004, keel_h=0.0)
+        solid(rere, la, thick * 0.8, A.S_PLATE)   # a lame above the cop
+        tube(rere, A._out(la, len(la) - 1, 0.003)[0], 0.004, A.S_TRIM, n=5, closed=True)
+        cop = A._cop(fit, lower, region, ez, BACK, gap * 0.7 + 0.006, 0.045, 0.02, span=2.4)
+        A._rim(lower, cop, 0.0045, A.S_TRIM)
+        q = fit.band(region, [ez - 0.012], gap * 0.7 + 0.03, th=[BACK], keel_h=0.0)[0, 0]
+        spike(lower, q - np.array([0.0, 0.01, -0.005]), q + np.array([0.0, 0.022, -0.012]), 0.012, A.S_PLATE, n=6)
+        wq = fit.band(region, [ez], gap * 0.7 + 0.016, th=[out + 0.7 * x], keel_h=0.0)[0, 0]
+        blade(lower, wq + np.array([0.0, 0.0, 0.028]), wq + np.array([0.0, 0.0, -0.03]), 0.05,
+              outward(fit, region, ez, wq), 0.004, A.S_PLATE, curve=outward(fit, region, ez, wq) * 0.01,
+              rim=0.0035, belly=0.5)   # the cop's wing, a leaf on its outer side
+        lb = fit.band(region, np.linspace(ez - 0.042, ez - 0.072, 3), gap * 0.7 + 0.004, keel_h=0.0)
+        solid(lower, lb, thick * 0.8, A.S_PLATE)   # and a lame below it
+        tube(lower, A._out(lb, len(lb) - 1, 0.003)[0], 0.004, A.S_TRIM, n=5, closed=True)
         hang(parts, mat, fit, [(f'armour_cuirass.rere_{side}', rere, f'uarm_{side}'),
                                (f'armour_cuirass.couter_{side}', lower, f'farm_{side}')])
 
 
 def steel_gauntlets(parts, fit, mat):
+    """A vambrace keeled down its outer side, rolled at both ends, a leather strap buckled round it above the wrist;
+    a short cuff over the wrist, its lip rolled."""
     s = fit.s
     for side in 'LR':
         m = Mesh()
         wrist, elbow, out, x = arm_frame(side)
         region = [f'arm_{side}']
-        g = fit.band(region, np.linspace(elbow, wrist + 0.05, 7), 0.006, keel_h=0.0, facing=out)
+        g = fit.band(region, np.linspace(elbow - 0.035, wrist + 0.045, 7), 0.008, keel_h=0.007, facing=out)
         solid(m, g, s['thick'] * 0.8, A.S_PLATE)
-        hoop(m, fit, region, (elbow + wrist) / 2 + 0.03, 0.0115, half=0.0055, thick=0.004, slot=A.S_PLATE)
-        cf = cuff(m, fit, region, wrist, 0.065, 0.032, 0.008, s['thick'] * 0.9, A.S_PLATE, out)
-        tube(m, A._out(cf, len(cf) - 1, 0.004)[0], 0.0055, A.S_PLATE, n=6, closed=True)
+        tube(m, A._out(g, 0, 0.003)[0], 0.0045, A.S_TRIM, n=5, closed=True)
+        sg = hoop(m, fit, region, wrist + 0.075, 0.008 + s['thick'] + 0.004, half=0.008, slot=A.S_STRAP)
+        j = int(np.argmax(sg[0, :, 0] * x))
+        box(m, sg[:, j].mean(axis=0) + np.array([x * 0.003, 0.0, 0.0]), (0.018, 0.02, 0.006), np.array([x, 0.0, 0.0]),
+            (0, 0, 1), A.S_TRIM)
+        cf = cuff(m, fit, region, wrist, 0.045, 0.016, 0.011, s['thick'] * 0.8, A.S_PLATE, out)
+        tube(m, A._out(cf, len(cf) - 1, 0.004)[0], 0.005, A.S_TRIM, n=5, closed=True)
         hang(parts, mat, fit, [(f'armour_gauntlets.{side}', m, f'farm_{side}')])
+
 
 
 def steel_greaves(parts, fit, mat):
@@ -2283,30 +2331,26 @@ def knights_helm(parts, fit, mat):
 
 
 def steel_pauldrons(parts, fit, mat):
-    """Articulated pauldrons: a cap wrapped far over the front and the back of the shoulder, a comb standing along
-    its crown from front to back, its foot rolled bold; three lames under it stepping down the arm, each rolled."""
+    """A spaulder of lames: a small cap over the shoulder's top and four lames under it stepping down the arm, each a
+    little broader than the one above and lapping it, every foot rolled, a rib across the cap; at a shoulder's size."""
     s = fit.s
     for side in 'LR':
         m = Mesh()
         c, r, mid, x, lo, hi = shoulder_frame(fit, side)
-        radii = (r + s['gap'] + 0.008) * np.array([1.06, 1.3, 1.0])
-        R = rot((0, 1, 0), -20 * x)
-        lon = (mid - 2.55, mid + 2.55)
-        cap = cap_band(m, c, radii, (-0.28, 1.38), lon, s['thick'] * 1.1, A.S_PLATE, tilt=R, rows=9, cols=30)
-        tube(m, cap[0], 0.0058, A.S_TRIM, n=6)
-        line = A._crest(c, radii, R, 0.0, 0.4)
-        o = (line - c) / np.linalg.norm(line - c, axis=1, keepdims=True)
-        comb = line + o * (0.022 * np.sin(np.linspace(0.2, math.pi - 0.2, len(line))) ** 0.6)[:, None]
-        side_n = R @ np.array([1.0, 0.0, 0.0])
-        solid(m, np.stack([line, comb], axis=1), 0.007, A.S_PLATE, closed=False,
-              inward=lambda g: -np.broadcast_to(side_n, g.shape))
-        tube(m, comb, 0.0045, A.S_TRIM, n=5)
-        for k in range(3):
-            ck = c + np.array([0.025 * x * (k + 1), 0.0, -0.048 * (k + 1)])
-            Rk = rot((0, 1, 0), -(32 + 9 * k) * x)
-            g = cap_band(m, ck, radii * (0.94 - 0.06 * k), (-0.35, 0.22), (mid - 2.0, mid + 2.0), s['thick'],
-                         A.S_PLATE, tilt=Rk, rows=3, cols=24)
-            tube(m, g[0], 0.0048, A.S_TRIM, n=5)
+        R = rot((0, 1, 0), -22 * x)
+        radii = (r + s['gap'] + 0.008) * np.array([0.95, 1.05, 0.9])
+        lon = (mid - 2.0, mid + 2.0)
+        cap = cap_band(m, c, radii, (0.35, 1.4), lon, s['thick'], A.S_PLATE, tilt=R, rows=6, cols=22)
+        tube(m, cap[0], 0.0048, A.S_TRIM, n=5)
+        rib = np.array([A._on_shell(c, radii, R, [0.95], lo_, 0.003)[0] for lo_ in np.linspace(lon[0] + 0.3,
+                                                                                               lon[1] - 0.3, 13)])
+        tube(m, rib, 0.0045, A.S_TRIM, n=5)
+        for k in range(4):
+            ck = c + np.array([0.012 * x * (k + 1), 0.0, -0.028 * (k + 1)])
+            rk = radii * (1.0 + 0.025 * k)
+            lg = cap_band(m, ck, rk, (0.05, 0.42), (mid - 2.05 + 0.08 * k, mid + 2.05 - 0.08 * k), s['thick'] * 0.9,
+                          A.S_PLATE, tilt=R @ rot((0, 1, 0), -6 * (k + 1) * x), rows=2, cols=20)
+            tube(m, lg[0], 0.0045, A.S_TRIM, n=5)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
