@@ -283,7 +283,7 @@ function computeSubject() {
   if (s.tab === 'person') {
     const p = s.person, slots = K.slotsOf(personKit(p));
     const look = K.personLook(p.gender, slots, { race: p.race || null, face: p.face === '' ? null : Number(p.face),
-      paired: p.paired && K.canPair(slots), mounted: p.mounted, coat: p.mounted ? K.horseCode(p.horse) : 0 });
+      paired: p.paired && K.canPair(slots), mounted: p.mounted, coat: p.mounted ? K.horseCode(p.horse) : 0, listed });
     return wrap('person', look, JSON.stringify(p));
   }
   if (s.tab === 'class') {

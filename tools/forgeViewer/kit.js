@@ -101,9 +101,10 @@ export const canPair = (slots) => !!pairedBlades(slots);
 
 /**
  * A person's look as the game dresses a player or another player: the class look their right hand picks, the kit over
- * it, and the race, face, pair and saddle.
+ * it, and the race, face, pair and saddle; with the studio's listing (`listed`), the body's own moves it plays.
  * @param {'male'|'female'} gender @param {any[]} slots
- * @param {{ race?: string|null, face?: number|null, paired?: boolean, mounted?: boolean, coat?: number }} [how]
+ * @param {{ race?: string|null, face?: number|null, paired?: boolean, mounted?: boolean, coat?: number,
+ *   listed?: Set<string> | null }} [how]
  */
 export function personLook(gender, slots, how = {}) {
   const base = personBase(gender, slots[EQUIP_SLOTS.RightHand] ?? null);
