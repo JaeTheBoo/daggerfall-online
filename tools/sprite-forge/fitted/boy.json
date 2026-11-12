@@ -1,21 +1,97 @@
 {
- "beg": {},
- "carry": {},
- "charm": {},
- "dance": {},
- "drink": {},
- "gesture": {},
- "hold": {},
- "horseidle": {},
- "idle": {},
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
- "play_flute": {},
- "play_lute": {},
- "play_recorder": {},
- "play_tambourine": {},
- "pray": {},
- "smith": {},
- "sweep": {}
+ "beg": {
+  "018b4e813bcf": [
+   "shoes"
+  ]
+ },
+ "carry": {
+  "8ea4f30c913a": [
+   "shoes"
+  ]
+ },
+ "charm": {
+  "3432756a618d": [
+   "shoes"
+  ]
+ },
+ "dance": {
+  "e5c6097301a4": [
+   "shoes"
+  ]
+ },
+ "drink": {
+  "8824c5e32b0f": [
+   "shoes"
+  ]
+ },
+ "gesture": {
+  "a0eadf1dc1d2": [
+   "shoes"
+  ]
+ },
+ "hold": {
+  "d2310aebe29d": [
+   "shoes"
+  ]
+ },
+ "horseidle": {
+  "11d34347202f": [
+   "shoes"
+  ]
+ },
+ "idle": {
+  "2ebd5dcf473a": [
+   "shoes"
+  ]
+ },
+ "juggle": {
+  "860e9e814112": [
+   "shoes"
+  ]
+ },
+ "kneel": {
+  "bc949476b59d": [
+   "shoes"
+  ]
+ },
+ "lean_cane": {
+  "8c2b02d273dd": [
+   "shoes"
+  ]
+ },
+ "play_flute": {
+  "b1145a71f92d": [
+   "shoes"
+  ]
+ },
+ "play_lute": {
+  "b21cad542174": [
+   "shoes"
+  ]
+ },
+ "play_recorder": {
+  "50ffd5d0bdbc": [
+   "shoes"
+  ]
+ },
+ "play_tambourine": {
+  "77cbd218dd2b": [
+   "shoes"
+  ]
+ },
+ "pray": {
+  "eff51717e86f": [
+   "shoes"
+  ]
+ },
+ "smith": {
+  "70d295fd64fb": [
+   "shoes"
+  ]
+ },
+ "sweep": {
+  "1c0468624877": [
+   "shoes"
+  ]
+ }
 }

@@ -66,7 +66,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -89,8 +88,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -300,7 +297,11 @@
   ],
   "fb4cc0536e57": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -311,7 +312,11 @@
  "attack_staff": {
   "58721740dd15": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -339,14 +344,12 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -477,7 +480,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -505,7 +507,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -697,8 +698,12 @@
   ],
   "eeef87aae44e": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -715,8 +720,12 @@
  "block": {
   "c65eb128e9c3": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -803,7 +812,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -822,7 +830,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -984,7 +991,11 @@
   ],
   "f2103e76977f": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -993,7 +1004,11 @@
  "braceready": {
   "1e834c92a284": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -1003,7 +1018,11 @@
  "braceshot": {
   "8739dd70b26c": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -1013,7 +1032,11 @@
  "bracewalk": {
   "b8582e595b97": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -1060,7 +1083,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -1077,7 +1099,6 @@
    "dagger_orcish",
    "dagger_steel",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -1231,8 +1252,12 @@
   ],
   "d101af7567c2": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -1245,7 +1270,11 @@
  "breathe_bow": {
   "e2e189d5420a": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -1264,8 +1293,12 @@
  "chop": {
   "9bffab3d669e": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -1342,7 +1375,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -1370,7 +1402,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -1582,8 +1613,12 @@
   ],
   "d23254f981fe": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -1662,7 +1697,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -1690,7 +1724,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -1902,8 +1935,12 @@
   ],
   "8e46dc550768": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -1924,8 +1961,12 @@
  "guard": {
   "3392db89e4ae": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -1938,7 +1979,11 @@
  "gunready": {
   "0338ce357503": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -1947,7 +1992,11 @@
  "gunreload": {
   "d7d804a18aaa": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -1956,7 +2005,11 @@
  "gunshot": {
   "b4bc1bf069fc": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -1965,7 +2018,11 @@
  "gunwalk": {
   "7730b84702aa": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -1997,12 +2054,20 @@
   ],
   "afbe42c81fcf": [
    "armbands",
+   "cuirass_elven",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "mage_top"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
    "armbands",
+   "cuirass_elven",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "mage_top"
   ],
   "ebe3a94bc8e6": [
@@ -2027,6 +2092,10 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "armbands",
+   "cuirass_elven",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "mage_top"
   ],
   "fa1046899321": [
@@ -2051,8 +2120,12 @@
  "hurt": {
   "d1e1cf894109": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -2122,7 +2195,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -2150,7 +2222,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -2352,7 +2423,11 @@
  "hurt_bow": {
   "3a79c1999eec": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -2382,14 +2457,12 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -2471,7 +2544,11 @@
   ],
   "c4515ae81747": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -2480,8 +2557,12 @@
  "idle": {
   "81c782c62fea": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -2557,7 +2638,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -2589,8 +2669,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -2877,7 +2955,11 @@
  "idle_bow": {
   "1cfb45cffc0f": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -2907,14 +2989,12 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -2996,7 +3076,11 @@
   ],
   "977d439dfd97": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -3021,8 +3105,12 @@
  "march": {
   "e1e8732c8dda": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3035,8 +3123,12 @@
  "parry": {
   "84ed23ecbf74": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3084,7 +3176,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -3101,7 +3192,6 @@
    "dagger_orcish",
    "dagger_steel",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -3257,7 +3347,11 @@
  "parry_bow": {
   "3d48d4252cc3": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -3266,7 +3360,11 @@
  "pistolready": {
   "25f04bfdfc2a": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -3276,7 +3374,11 @@
  "pistolreload": {
   "24ab416eab75": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -3286,7 +3388,11 @@
  "pistolshot": {
   "ac824d62dc13": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -3296,7 +3402,11 @@
  "pistolwalk": {
   "0414b8b61787": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -3324,7 +3434,11 @@
   ],
   "d00923ffaee3": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -3351,7 +3465,11 @@
   ],
   "4d8a17a2fee4": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -3378,7 +3496,11 @@
   ],
   "7885888bff6a": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -3387,7 +3509,11 @@
  "play_tambourine": {
   "0a409ea0181d": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top",
@@ -3422,8 +3548,12 @@
  "slash": {
   "ce6e7024c6a1": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3441,8 +3571,12 @@
  "spell": {
   "59b9623459b2": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3486,7 +3620,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -3502,7 +3635,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_steel",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -3631,8 +3763,12 @@
  "swing2h": {
   "0e42dcc351e5": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3645,8 +3781,12 @@
  "thrust": {
   "d5649d68bbcd": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3659,8 +3799,12 @@
  "twinguard": {
   "d52bdea9aef3": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3672,8 +3816,12 @@
  "twinmarch": {
   "44a40a4d1720": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3685,8 +3833,12 @@
  "twinslash": {
   "e2d5a5f28a4a": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3698,8 +3850,12 @@
  "walk": {
   "358d728daea5": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -3775,7 +3931,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3807,8 +3962,6 @@
    "evening_gown",
    "evening_gown_plated",
    "face",
-   "face_adamantium",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -4095,7 +4248,11 @@
  "walk_bow": {
   "49f91177cace": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -4104,7 +4261,11 @@
  "walk_staff": {
   "eb540caaaabf": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
@@ -4132,14 +4293,12 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -4223,8 +4382,12 @@
  "warcry": {
   "065d2b482f7f": [
    "armbands",
+   "cuirass_elven",
    "dagger_silver",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mace_orcish",
    "mage_loincloth_drape",
@@ -4272,7 +4435,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -4289,7 +4451,6 @@
    "dagger_orcish",
    "dagger_steel",
    "face",
-   "face_adamantium",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -4445,7 +4606,11 @@
  "warcry_bow": {
   "e03bfbaabf09": [
    "armbands",
+   "cuirass_elven",
    "evening_gown_drape",
+   "face_adamantium",
+   "face_brotherhood",
+   "face_hooded_argonian",
    "formal_cloak_hooded_skirted",
    "mage_loincloth_drape",
    "mage_top"
