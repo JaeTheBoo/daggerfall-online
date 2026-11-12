@@ -34950,7 +34950,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_short_plated": [
      "walk",
@@ -34993,7 +34996,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_short_plated_skirted": [
      "walk",
@@ -40724,7 +40730,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "loincloth_long": [
      "walk",
@@ -40899,7 +40908,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "long_skirt": [
      "walk",
@@ -57412,6 +57424,39 @@
        113
       ]
      },
+     "horsegallop": {
+      "cell": [
+       71,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -57742,6 +57787,39 @@
       "root": [
        34,
        113
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
       ]
      },
      "idle": {
@@ -71341,6 +71419,54 @@
       ]
      }
     },
+    "mage_loincloth_drape": {
+     "horsewalk": {
+      "cell": [
+       73,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       38,
+       156
+      ]
+     }
+    },
+    "mage_loincloth_plated": {
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       74,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       77,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       42,
+       156
+      ]
+     }
+    },
     "pauldrons_daedric": {
      "block": {
       "cell": [
@@ -80800,6 +80926,54 @@
       ]
      }
     },
+    "toga_drape": {
+     "horsewalk": {
+      "cell": [
+       76,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       41,
+       156
+      ]
+     }
+    },
+    "toga_plated": {
+     "horsegallop": {
+      "cell": [
+       74,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       38,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       75,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       40,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       76,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       41,
+       156
+      ]
+     }
+    },
     "warhammer_adamantium": {
      "attack_axe": {
       "cell": [
@@ -83484,7 +83658,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_hooded_skirted": [
      "walk",
@@ -83527,7 +83704,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_plated": [
      "walk",
@@ -90165,6 +90345,16 @@
      "twinmarch",
      "twinslash"
     ],
+    "mage_loincloth_drape": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "mage_loincloth_plated": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
     "mail": [
      "walk",
      "attack_axe",
@@ -94371,7 +94561,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "toga_plated": [
      "walk",
@@ -94414,7 +94607,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "under_adamantium": [
      "walk",
@@ -95673,6 +95869,8 @@
   "long_skirt_slit",
   "long_skirt_slit_drape",
   "long_skirt_slit_plated",
+  "mage_loincloth_drape",
+  "mage_loincloth_plated",
   "open_tunic",
   "pauldrons_adamantium",
   "pauldrons_brotherhood",
@@ -115441,6 +115639,8 @@
   "long_skirt_slit": 0.0015,
   "long_skirt_slit_drape": 0.045,
   "long_skirt_slit_plated": 0.045,
+  "mage_loincloth_drape": 0.045,
+  "mage_loincloth_plated": 0.045,
   "open_tunic": 0.006,
   "pauldrons_adamantium": 0.035,
   "pauldrons_brotherhood": 0.035,

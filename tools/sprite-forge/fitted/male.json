@@ -1604,6 +1604,8 @@
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
+   "casual_cloak_hooded_plated_skirted",
+   "casual_cloak_hooded_skirted",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -1618,8 +1620,12 @@
    "long_skirt_plated",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
+   "mage_loincloth_drape",
+   "mage_loincloth_plated",
    "short_tunic_drape",
    "short_tunic_plated",
+   "toga_drape",
+   "toga_plated",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -1646,6 +1652,8 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "casual_cloak_hooded_plated_skirted",
+   "casual_cloak_hooded_skirted",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -1660,8 +1668,12 @@
    "long_skirt_plated",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
+   "mage_loincloth_drape",
+   "mage_loincloth_plated",
    "short_tunic_drape",
    "short_tunic_plated",
+   "toga_drape",
+   "toga_plated",
    "wrap_drape",
    "wrap_plated"
   ],
@@ -1688,6 +1700,8 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "casual_cloak_hooded_plated_skirted",
+   "casual_cloak_hooded_skirted",
    "casual_dress_drape",
    "casual_dress_plated",
    "day_gown_drape",
@@ -1702,8 +1716,12 @@
    "long_skirt_plated",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
+   "mage_loincloth_drape",
+   "mage_loincloth_plated",
    "short_tunic_drape",
    "short_tunic_plated",
+   "toga_drape",
+   "toga_plated",
    "wrap_drape",
    "wrap_plated"
   ],
