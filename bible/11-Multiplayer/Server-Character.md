@@ -1035,13 +1035,15 @@ the pixel the last one ended in.
 **A journey.** When the home keeps a `journey` act it keeps where the journey ends (`clockJourneyed`), so every way
 that goes by that act is known: a ship's passage, the carriage, travel to a party's leader and a wagon's rider.
 
-**A portal.** A page that opens a portal tells its home at once (`src/systems/portalSay.js`, from the opener's
-`open` in `src/scenes/portalGates.js`): a `portal` frame with the far end's pixel and the count of the last save
-it took. The home takes one portal stone out of the save it holds, keeps the far end in the book, and tells the hub
-the portal stands open from the pixel the character stands in (`server/src/portalRing.js`). A save the page took
-before it spent the stone still holds it, so the stone leaves that save as the home takes it. A save with no stone
-opens no portal: the home answers `stone` and counts it. Any traveller may step through another's portal, so a
-home with nothing else to explain a landing asks the hub.
+**A portal.** A page that spends a stone on a portal tells its home at once (`src/systems/portalSay.js`, from
+`standPortal` in `src/scenes/portalStoneHost.js`): a `portal` frame with the far end's pixel and the count of the
+last save it took. The portal pool itself says nothing, since the Elite Gates' call opens a portal with no stone.
+Any traveller may step through another's portal, so a home with nothing else to explain a landing asks the hub.
+
+**The stone.** The home takes one portal stone out of the save it holds, keeps the far end in the book, and tells
+the hub the portal stands open from the pixel the character stands in (`server/src/portalRing.js`). A save the
+page took before it spent the stone still holds it, so the stone leaves that save as the home takes it. A save
+with no stone opens no portal: the home answers `stone` and counts it.
 
 **An anchor.** The anchor is the page's field. At each save it takes, the home looks at the save's anchor
 (`leapAnchored`). The first look takes it as it stands. After that a new anchor is taken only within `LEAP_NEAR_PX`
