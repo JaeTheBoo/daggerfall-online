@@ -35,6 +35,25 @@ const allDeedRooms = (save) => {
 };
 
 /**
+ * The records of a save that hold a piece its character left standing in the world, each with the field the piece
+ * is in: a pitched camp's gear (survival/camp.js) and a light set down (scenes/droppedTorches.js), in the save's
+ * world and in each scene it keeps. The piece is the character's still, and comes back to the pack as itself.
+ * @param {any} save @returns {[any, string][]}
+ */
+export function standingHolders(save) {
+  const piece = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  /** @type {[any, string][]} */
+  const out = [];
+  // where the player stands, and each place the scene cache keeps for its return
+  for (const place of [save?.world, ...arrayOf(save?.sceneCache?.scenes)]) {
+    const pl = /** @type {any} */ (place);
+    for (const rec of [...arrayOf(pl?.camps), ...arrayOf(pl?.outerCamps)]) if (piece(rec?.gear)) out.push([rec, 'gear']);
+    for (const rec of arrayOf(pl?.droppedTorches)) if (piece(rec?.piece)) out.push([rec, 'piece']);
+  }
+  return out;
+}
+
+/**
  * THE LISTS THE CHARACTER HOLDS - what the item law judges and the id ledger reads: its five own lists (the pack, the
  * wagon, the Materials Bag, the furnisher's deliveries, the repairer's shelf); what it set out in a room (DECOR2a
  * `decorOwn`) or stored there (DECOR1c `decorItems`); the chests of the rooms its deeds stand for and of the rooms it
@@ -83,6 +102,8 @@ export function possessedItemLists(save, { crossed = false } = {}) {
           Object.values(objectOf(/** @type {any} */ (r).companion?.gear)).filter((it) => it && typeof it === 'object'),
         ),
       ); // RVN-GEAR: and the kit it wears (revenantGear.js)
+  // what it left standing in the world, each handed wrapped as a room's own piece is
+  for (const [rec, k] of standingHolders(save)) out.push([rec[k]]);
   out.push(...lists(save?.dragonKeep?.bags)); // DRAGON5b: the tamed dragon's saddlebags
   return out;
 }

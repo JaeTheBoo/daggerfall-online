@@ -932,7 +932,29 @@ round tells nothing: it is never given back.
 
 **What is no power.** A piece's print leaves out its wear, where it is worn, the player's marks, whether the
 player has identified it (`isIdentified`) and how it is worn (`variant`: a hood up or down). A page changes those
-with no word, and a home that holds the rules puts nothing back.
+with no word, and a home that holds the rules puts nothing back. Wear is the one exception: it has a rule of
+its own.
+
+**Wear.** A piece's wear (`currentCondition`: a blade's edge, a torch's burn, a camp kit's nights) is the
+home's. The pack watch reads it every `PACK_POWER_EVERY` reads and tells what moved as `ws`, a piece's id and
+its wear now, with the count of the page's last save (`n`). The home keeps the last word of each piece in the
+book (`wr`, `wearVerdict`) and writes no save for it. A fold lays the told wear on the save's pieces
+(`wearFolded`): every batch save and the logout's commit fold first, so the vault holds what each piece has
+left. A checkpoint lays the words told after its save was taken over that save (`wearLaid`, `since`).
+
+**A rise of wear.** Wear falls freely. A rise the home was not told the cause of is the page's word: a told
+rise is refused and answered with the wear the home holds, which the watch sets on the piece; a save's rise is
+put back (`packSettled`, `wear`). Under `log` both are taken and counted as `log-item-wear`, logged once a
+home. No mend is a judged act yet (a smith's repair, firewood, lamp oil, a recharge), so every honest rise
+counts today.
+
+**What stands in the world.** A camp kit pitched and a light set down leave the pack and stay the
+character's. The piece itself rides the camp's record (`gear`, `survival/camp.js`) and the dropped light
+(`piece`, `scenes/droppedTorches.js`), in the save's world and in each scene it keeps (`possessedItems.js`
+`standingHolders`). So the home holds it there, under its id, and no rule speaks when it leaves the pack or
+comes back. The pools list their standing pieces (`systems/standingPieces.js`) and the watch tells their wear
+with the pack's: a night slept spends the kit, the burn spends the torch. A camp or a light stood again from a
+save takes its wear from the piece.
 
 **An arrival waits for its proof.** The game server tells the home of a grant up to a second after its page holds
 the piece, and the page's watch reads the pack each second, so the page's ask often comes first. An arrival that

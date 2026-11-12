@@ -14,6 +14,12 @@ export const STACK_ROOMS_MAX = 256;
 export const OFFERED_MAX = 256;
 /** The most pieces a home remembers the price of, bought at a counter. */
 export const BOUGHT_MAX = 512;
+/** The most pieces a home holds told wear for between two folds, and the most wear a piece is told to have. */
+export const WORN_MAX = 128;
+export const WEAR_MOST = 1e7;
+/** A piece's wear as a frame or a book may say it: a number from nothing to WEAR_MOST. @param {unknown} c */
+export const wearOk = (c) => typeof c === 'number' && Number.isFinite(c) && c >= 0 && c <= WEAR_MOST;
+/** @typedef {{ wr?: [string, number, number][] }} Worn the wear told of a piece and not yet in the save: id, wear, the page's count of saves then */
 
 /** @typedef {{ bt?: [string, number][], bk?: Record<string, [number, number]> }} Bought what was bought at a counter */
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -24,7 +30,7 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
  * and `uk` the pieces and the counts that left a save with no word and are gone. For what a character puts down for
  * others: `of` the pieces offered, `gv` the ids given since the last save, `os` and `on` each kind's count offered.
  * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number>,
- *   uk?: Record<string, number>, of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> } & Bought} PieceBook
+ *   uk?: Record<string, number>, of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> } & Bought & Worn} PieceBook
  */
 const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
@@ -94,5 +100,14 @@ export function pieceBookOf(v) {
     : [];
   if (bk.length)
     out.bk = Object.fromEntries(bk.map(([k, e]) => [k, [/** @type {any} */ (e)[0], /** @type {any} */ (e)[1]]]));
+  // the wear told since the last fold: one entry a piece, the last told
+  /** @type {Map<string, [string, number, number]>} */
+  const wr = new Map();
+  for (const e of Array.isArray(o.wr) ? o.wr : []) {
+    if (!Array.isArray(e) || e.length !== 3 || typeof e[0] !== 'string' || !PIECE_UID_RE.test(e[0]) || !wearOk(e[1]) || !whole(e[2])) continue;
+    wr.delete(e[0]);
+    wr.set(e[0], [e[0], e[1], e[2]]);
+  }
+  if (wr.size) out.wr = [...wr.values()].slice(-WORN_MAX);
   return Object.keys(out).length ? out : null;
 }

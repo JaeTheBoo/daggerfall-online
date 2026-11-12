@@ -37,7 +37,9 @@ prices whole, otherwise half of what is missing.
 **The Campfire** (template 541; `src/systems/survival/camp.js`, `src/scenes/camps.js`). Placed, rested at, cooked at
 and picked back up. It holds 8 nights of fuel (`CAMPFIRE_USES`); a night its owner sleeps at it spends one, and
 Firewood refuels it. Every new online character starts with one, and General Stores sell them. A Campfire left in a
-dungeon comes back into the pack on leaving. It cannot be repaired.
+dungeon comes back into the pack on leaving. It cannot be repaired. A placed Campfire or tent keeps the item it
+was placed from on its record (`gear`): the item's uses follow the camp's (`campWorn`), and packing hands that
+same item back (`packCamp`).
 
 **Dungeon fires** (`src/world/dungeon/dungeonFires.js`). Every dungeon stands permanent campfires by a deterministic
 law: one by the entrance, one before the deepest reach, the rest spaced between, each on flat open floor clear of doors,

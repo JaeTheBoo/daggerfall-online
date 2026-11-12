@@ -5,7 +5,7 @@
 // know is dropped, an id is kept once, a piece's power is the home's, a stack is at most the home's count. Losing,
 // using and moving are free. What leaves with no word is gone for good: only what the page said it put down for
 // others may come back. Pure: the home, the page and the tests run it.
-import { possessedItemLists } from '../../systems/item/possessedItems.js';
+import { possessedItemLists, standingHolders } from '../../systems/item/possessedItems.js';
 import { isStackable, isGoldPieces } from '../../systems/inventory.js';
 import { REALM_LETTER_TEMPLATE } from './realmGoldLaw.js';
 import { keyOf } from './claimBook.js';
@@ -16,10 +16,14 @@ import {
   AWAY_MAX,
   STACK_ROOMS_MAX,
   OFFERED_MAX,
+  WORN_MAX,
+  wearOk,
   pieceBookOf,
 } from './pieceBookShape.js';
 
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
+/** The most pieces one frame tells the wear of. */
+export const WEARS_MAX = 32;
 /** @typedef {import('./pieceBookShape.js').PieceBook} PieceBook */
 
 /**
@@ -178,17 +182,24 @@ export const offerValid = (o) =>
       o.n > 0 &&
       o.n <= 65_535) ||
     (Number.isSafeInteger(o.g) && o.g > 0 && o.g <= 1_000_000_000));
-/** Whether `m` is a pack frame: its number, and arrivals (`as`) or changes of power (`us`), ARRIVALS_MAX of each at
- *  most, no id twice. @param {any} m */
+/** Whether `w` is a piece's wear as a page tells it: the piece's id and its wear now. @param {any} w */
+export const wearValid = (w) =>
+  Array.isArray(w) && w.length === 2 && typeof w[0] === 'string' && PIECE_UID_RE.test(w[0]) && wearOk(w[1]);
+/** Whether `m` is a pack frame: its number, and arrivals (`as`), changes of power (`us`), offers (`of`) or wear
+ *  (`ws`), each within its most, no id twice. @param {any} m */
 export const packFrameOk = (m) => {
   if (!record(m) || !Number.isSafeInteger(m.q) || m.q < 0) return false;
   const as = m.as === undefined ? [] : m.as;
   const us = m.us === undefined ? [] : m.us;
   const of = m.of === undefined ? [] : m.of;
-  if (!Array.isArray(as) || !Array.isArray(us) || !Array.isArray(of) || as.length + us.length + of.length === 0)
-    return false;
+  const ws = m.ws === undefined ? [] : m.ws;
+  if (!Array.isArray(as) || !Array.isArray(us) || !Array.isArray(of) || !Array.isArray(ws)) return false;
+  if (as.length + us.length + of.length + ws.length === 0) return false;
   if (as.length > ARRIVALS_MAX || us.length > ARRIVALS_MAX || of.length > ARRIVALS_MAX || !of.every(offerValid))
     return false;
+  // `ws`: the wear of held pieces as it stands now, one word a piece; `n` the page's count of saves taken
+  if (ws.length > WEARS_MAX || !ws.every(wearValid) || new Set(ws.map((w) => w[0])).size !== ws.length) return false;
+  if (m.n !== undefined && !(Number.isSafeInteger(m.n) && m.n >= 0)) return false;
   if (!as.every(arrivalValid) || !us.every((u) => arrivalValid({ k: 'power', ...u }) && !!uidOf(u.it))) return false;
   return new Set([...as, ...us].map((/** @type {any} */ a) => a.i)).size === as.length + us.length;
 };
@@ -383,15 +394,64 @@ export function powerVerdict(book, was, it, { lawful, log = false }) {
 }
 
 /**
+ * A piece's wear told by its page: `was` the piece as the home holds it, `c` its wear now, `n` the page's count of
+ * saves taken. Wear falls freely. A rise the home was not told the cause of is the page's word: taken and counted
+ * where the home only watches, refused where it holds the rules, with the wear the home holds (`have`).
+ * @param {PieceBook | null} book @param {any} was @param {[string, number]} told @param {number} n @param {{ log?: boolean }} at
+ * @returns {{ book: PieceBook | null, ok: boolean, have?: number, why?: string }}
+ */
+export function wearVerdict(book, was, [uid, c], n, { log = false } = {}) {
+  const b = pieceBookOf(book) ?? {};
+  if (!record(was)) return { book: pieceBookOf(b), ok: false };
+  const told = (b.wr ?? []).find(([u]) => u === uid);
+  const have = told ? told[1] : wearOk(was.currentCondition) ? was.currentCondition : null;
+  const rose = have != null && c > have;
+  if (rose && !log) return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have) };
+  b.wr = [...(b.wr ?? []).filter(([u]) => u !== uid), /** @type {[string, number, number]} */ ([uid, c, n])].slice(-WORN_MAX);
+  return { book: pieceBookOf(b), ok: true, ...(rose ? { why: 'wear' } : {}) };
+}
+
+/**
+ * The wear a book holds told laid on the pieces of `save`, in place: every word, or with `since` only those told
+ * after the page took its save numbered `since`. Answers how many pieces moved.
+ * @param {any} save @param {PieceBook | null} book @param {number} [since]
+ */
+export function wearLaid(save, book, since = -1) {
+  const told = new Map((pieceBookOf(book)?.wr ?? []).filter((e) => e[2] >= since).map((e) => [e[0], e[1]]));
+  if (!told.size) return 0;
+  let n = 0;
+  for (const list of possessedItemLists(save, { crossed: true }))
+    for (const it of list) {
+      const c = record(it) ? told.get(/** @type {string} */ (uidOf(it))) : undefined;
+      if (c === undefined || it.currentCondition === c) continue;
+      it.currentCondition = c;
+      n++;
+    }
+  return n;
+}
+/** The told wear laid on `save` and let go of the book, as a fold does. Answers the book after. @param {any} save @param {PieceBook | null} book */
+export function wearFolded(save, book) {
+  const b = pieceBookOf(book);
+  if (!b?.wr) return b;
+  wearLaid(save, b);
+  delete b.wr;
+  return pieceBookOf(b);
+}
+/** Whether `now` has more wear left than `was`: a rise, which only the home's own word explains. @param {any} was @param {any} now */
+const wearRose = (was, now) => wearOk(was?.currentCondition) && wearOk(now?.currentCondition) && now.currentCondition > was.currentCondition;
+
+/**
  * A page's save kept to what the home holds, in place (`held` its save, `book` its piece book, `arrived` the pieces
  * accepted since). Where the home holds the rules (`on`): a piece it does not know, or one that left with no word,
  * is dropped; an id is kept once; a changed piece is put back as the home holds it, or dropped where it holds no
- * copy; a stack is cut to the home's count, and a fall gives no room to rise. Where it only watches, each is counted.
- * Answers the book after, the counts by rule (`said`), and the ids dropped and the pieces put back.
- * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any> }} at
+ * copy; a stack is cut to the home's count, and a fall gives no room to rise; wear risen past the wear told is set
+ * back (wearLaid). Where it only watches, each is counted. Answers the book after, `said` by rule, `dropped`, `back`.
+ * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any>, since?: number }} at
  */
-export function packSettled(paged, held, book, { on, mint, arrived = new Map() }) {
+export function packSettled(paged, held, book, { on, mint, arrived = new Map(), since = Infinity }) {
   const b = pieceBookOf(book) ?? {};
+  wearLaid(held, b);
+  const laid = wearLaid(paged, b, since);
   const was = piecesOf(held);
   const accepted = new Map([...(b.ar ?? []), ...(b.up ?? [])]);
   const away = new Map(b.aw ?? []);
@@ -471,6 +531,13 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map() }
           list.splice(i--, 1);
           continue;
         }
+      } else if (mine && wearRose(mine, it)) {
+        // wear the home was not told the cause of: the page's word
+        say('wear');
+        if (on) {
+          it.currentCondition = mine.currentCondition;
+          back.push({ ...it });
+        }
       }
       seen.add(id);
       // a piece offered that stands in the save again was taken back
@@ -499,11 +566,12 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map() }
   b.sk = Object.fromEntries(Object.entries(sk).slice(-STACK_ROOMS_MAX));
   b.uk = Object.fromEntries(Object.entries(uk).slice(-STACK_ROOMS_MAX));
   b.of = [...offered];
+  delete b.wr;
   delete b.ar;
   delete b.up;
   delete b.gv;
   delete b.on;
-  return { book: pieceBookOf(b), said, dropped, back };
+  return { book: pieceBookOf(b), said, dropped, back, laid };
 }
 
 /**
@@ -513,6 +581,11 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map() }
  */
 function decorKept(save, out, swap = new Map()) {
   if (!out.size && !swap.size) return;
+  // and a piece left standing in the world: a camp's gear, a light set down
+  for (const [rec, k] of standingHolders(save)) {
+    if (out.has(rec[k])) delete rec[k];
+    else if (swap.has(rec[k])) rec[k] = swap.get(rec[k]);
+  }
   for (const sc of Array.isArray(save?.sceneCache?.scenes) ? save.sceneCache.scenes : []) {
     if (!record(sc?.decorOwn)) continue;
     for (const [k, piece] of Object.entries(sc.decorOwn)) {

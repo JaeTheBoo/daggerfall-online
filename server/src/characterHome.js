@@ -29,6 +29,7 @@ import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { wearVerdict, wearFolded } from '../../src/net/realm/pieceBook.js';
 import { arrivalVerdict, arrivalKeyOf, arrivalNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
@@ -522,6 +523,8 @@ export class Character {
     this.arrived = new Map();
     /** @type {Map<string, number>} when each arrival nothing proved was first asked (arrivalKeyOf): it waits a while for its proof */
     this.late = new Map();
+    /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
+    this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
     this.pace = { text: null, firm: null, mps: null, at: -Infinity, busy: false, wanted: -Infinity, firmAt: -Infinity };
     /** @type {{ n: number, worn: [string, number][], fx: any[] } | null} the slice of its sheet the page told last (sheetSlice.js), with the count of the save it was told after: laid again over a save taken before it */
@@ -630,7 +633,8 @@ export class Character {
     const kept = this._sheetOf(h).held;
     const was = heldOf(kept);
     const seqs = sequencesOf({ at: was?.at ?? {}, tn: was?.tn ?? 0, tl: was?.tl ?? [] });
-    const handed = this._handed(h);
+    // what waits to leave the save, or to be laid on it: a thing put down for others, or wear its page told
+    const handed = this._handed(h) || !!this._pieceBook(h)?.wr?.length;
     if (!pend && !pc && !handed && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
     const save = parsed(h.save);
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
@@ -640,8 +644,9 @@ export class Character {
     const ch = { ...(pend ? { u: pend } : {}), ...(pc ? { c: pc } : {}) };
     const next = pend || pc ? applyChange(save, ch, SERVER_SKILL_SLOTS).save : save;
     if (handed) {
-      // what the character put down for others leaves the save here, so the record an act reads never holds it
-      const pb = handedOut(next, /** @type {any} */ (held).pb ?? null).book;
+      // what the character put down for others leaves the save here, so the record an act reads never holds it;
+      // and the wear told is laid on its pieces
+      const pb = wearFolded(next, handedOut(next, /** @type {any} */ (held).pb ?? null).book);
       delete (/** @type {any} */ (held).pb);
       if (pb) /** @type {any} */ (held).pb = pb;
     }
@@ -1112,6 +1117,21 @@ export class Character {
         // a change refused comes back with the piece as the home holds it, for the page to put back
         us.push({ i: u.i, ok: v.ok, ...(v.ok || !mine ? {} : { it: mine }) });
       }
+      // the wear of held pieces as the page has it now: kept in the book until a fold lays it on the save
+      const wears = [];
+      let rose = 0;
+      for (const w of m.ws ?? []) {
+        const v = wearVerdict(book, held.by.get(w[0]) ?? this.arrived.get(w[0]) ?? null, w, m.n ?? 0, { log });
+        book = v.book;
+        if (!v.why && v.have === undefined) continue;
+        rose++;
+        flags = flagsWith(flags, v.ok ? 'log-item-wear' : 'item-wear');
+        // a rise refused comes back with the wear the home holds, for the page to set
+        if (!v.ok) wears.push([w[0], v.have]);
+      }
+      // said once a home: wear rises with every mend, so each is counted and only the first is logged
+      if (rose && !this.wearSaid) console.log(`gains: ${h.id} ${mode} wear: ${rose} rose with no word of why`);
+      this.wearSaid ||= rose > 0;
       if (spoke.length) console.log(`gains: ${h.id} ${mode} pieces: ${spoke.join(', ')}`);
       // what each was and where the character sat, for whoever reads which source a rule spoke of
       if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
@@ -1135,7 +1155,7 @@ export class Character {
       // what was put down or sold leaves the save held at once: no act, trade or vault reads it there again
       if (this._handed(h)) this._fold(h);
       await this._keepLight();
-      this._tellOne(ws, { t: 'packed', q, ok: true, rs, us });
+      this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
       if (moved) await this._arm();
     });
   }
@@ -1171,14 +1191,15 @@ export class Character {
    * A checkpoint's save kept to the pieces the home holds (pieceBook.js packSettled), in place. Each rule that spoke
    * is counted. Where the rules are held, the ids dropped and the pieces put back go to the page as a numbered
    * change, which is answered. Answers null when the save stood as it came.
-   * @param {any} h @param {any} paged @param {any} heldSave @param {string} mode
+   * @param {any} h @param {any} paged @param {any} heldSave @param {string} mode @param {number} since the save's number: wear told after it is newer
    */
-  _packed(h, paged, heldSave, mode) {
-    const s = packSettled(paged, heldSave, this._pieceBook(h), { on: mode === 'on', mint: mintItemId, arrived: this.arrived });
+  _packed(h, paged, heldSave, mode, since) {
+    const s = packSettled(paged, heldSave, this._pieceBook(h), { on: mode === 'on', mint: mintItemId, arrived: this.arrived, since });
     this._pieceBookSet(h, s.book);
     this.arrived.clear();
     const names = Object.keys(s.said);
-    if (!names.length) return null;
+    // wear laid over the page's save moved it, so the save kept is not the page's text
+    if (!names.length) return s.laid ? { cut: null } : null;
     for (const k of names) h.flags = flagsWith(h.flags, mode === 'log' ? `log-item-${k}` : `item-${k}`);
     console.log(`gains: ${h.id} ${mode} save: ${names.map((k) => `${k} ${s.said[k]}`).join(', ')}`);
     if (mode !== 'on' || !h.owned || (!s.dropped.length && !s.back.length)) return { cut: null };
@@ -1941,7 +1962,7 @@ export class Character {
     // a stone a portal took after the page took this save is still in it: it leaves here, as it left the page's pack
     if (this.stoneSaid && m.n <= this.stoneSaid.n) caught.moved = stonesOut(paged, this.stoneSaid.c) > 0 || caught.moved;
     else this.stoneSaid = null;
-    const packed = heldSave ? this._packed(h, paged, heldSave, mode) : null;
+    const packed = heldSave ? this._packed(h, paged, heldSave, mode, m.n) : null;
     if (packed) caught.moved = true;
     this._anchorSeen(h, paged);
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);

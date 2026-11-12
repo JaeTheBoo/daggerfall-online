@@ -3,9 +3,11 @@
 // wagon, the bag and the other lists the character holds in hand. A single piece the home has not accepted, a stack
 // that grew and a held piece whose power changed are asked of the home at once. The home's answer gives a piece its
 // id, or takes it back out of the pack; a stack is held to the home's count; a change it refuses is put back. Losing,
-// using and moving a piece need no word. With no home, or its door off, nothing is asked.
+// using and moving a piece need no word. A held piece's wear is told as it changes, so the home's copy wears as the
+// piece does: a torch burning, a camp slept in, a blade used. With no home, or its door off, nothing is asked.
 import {
   ARRIVALS_MAX,
+  WEARS_MAX,
   PIECE_UID_RE,
   printOf,
   stacks,
@@ -19,6 +21,7 @@ import { goldRead, goldPlaced } from './gainGate.js';
 import { isGoldPieces } from './inventory.js';
 import { stockOriginOf } from './stockLists.js';
 import { setShotLoosed } from './shotTally.js';
+import { standingPieces } from './standingPieces.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -29,7 +32,7 @@ export const PACK_WAIT_READS = 5;
 export const PACK_WAIT_TRIES = 72;
 
 /**
- * @type {{ session: any, entity: any, known: Set<string>, prints: Map<string, string>, counts: Map<string, number>,
+ * @type {{ session: any, entity: any, known: Set<string>, prints: Map<string, string>, counts: Map<string, number>, wears: Map<string, number>,
  *   asked: WeakSet<object>, waits: WeakMap<object, { tries: number, next: number }>, released: Set<string>,
  *   paying: WeakSet<object>, stackPaying: Map<string, number>,
  *   stackWaits: Map<string, { tries: number, next: number }>, busy: boolean, off: boolean, reads: number,
@@ -42,6 +45,10 @@ const waitFor = (fn, ms) => {
   t?.unref?.();
   return t;
 };
+
+/** A piece's wear as the home is told it, or null for a piece that carries none. */
+const wearOf = (/** @type {any} */ it) =>
+  typeof it?.currentCondition === 'number' && Number.isFinite(it.currentCondition) && it.currentCondition >= 0 ? it.currentCondition : null;
 
 /** What the player put down for others since the last read (packPut): told to the home with the next frame.
  *  A piece sold to a counter says so (`sold`), with its kind for a stack (`it`).
@@ -128,6 +135,7 @@ function rebase(w) {
   w.known = new Set();
   w.prints = new Map();
   w.counts = new Map();
+  w.wears = new Map();
   for (const list of listsOf(w.entity))
     for (const it of list) {
       if (!it || typeof it !== 'object' || isPurse(it)) continue;
@@ -140,7 +148,15 @@ function rebase(w) {
       if (!uid) continue;
       w.known.add(uid);
       w.prints.set(uid, printOf(it));
+      const c = wearOf(it);
+      if (c != null) w.wears.set(uid, c);
     }
+  // a standing piece is the home's as it stands too, and is told only as it wears from here
+  for (const it of standingPieces()) {
+    const uid = uidOf(it);
+    const c = wearOf(it);
+    if (uid && c != null) w.wears.set(uid, c);
+  }
 }
 
 /**
@@ -159,6 +175,7 @@ export function setPackHome(session, entity = null, { later = waitFor, rand = Ma
           known: new Set(),
           prints: new Map(),
           counts: new Map(),
+          wears: new Map(),
           asked: new WeakSet(),
           released: new Set(),
           paying: new WeakSet(),
@@ -305,6 +322,27 @@ export async function packRead() {
     }
   }
   for (const k of w.counts.keys()) if (!now.has(k)) w.counts.delete(k);
+  // the wear of each piece the home holds, where it moved since it was last told: in the lists or standing
+  /** @type {[string, number][]} */
+  const ws = [];
+  /** @type {Map<string, any>} */
+  const worn = new Map();
+  // a piece standing in the world (a camp's gear, a light set down) is the character's still: its wear is told too
+  const out = power ? new Set(standingPieces()) : new Set();
+  if (power)
+    for (const it of [...listsOf(w.entity).flat(), ...out]) {
+      const uid = uidOf(it);
+      const c = wearOf(it);
+      if (!uid || c == null || worn.has(uid) || isPurse(it) || stacks(it)) continue;
+      // a piece the home has not accepted yet is asked first; one seen first here stands as the home has it
+      if (!w.wears.has(uid)) {
+        if (w.known.has(uid) || out.has(it)) w.wears.set(uid, c);
+        continue;
+      }
+      if (w.wears.get(uid) === c || ws.length >= WEARS_MAX) continue;
+      worn.set(uid, it);
+      ws.push([uid, c]);
+    }
   // a piece put down or sold that has left the lists is held no more: if it comes back, it is asked for
   for (const uid of w.released) {
     if (here.has(uid)) continue;
@@ -315,7 +353,7 @@ export async function packRead() {
   // the purse is read after the lists, so what the home takes for a bought piece is left out of what was paid
   goldRead();
   const of = offers.splice(0, ARRIVALS_MAX);
-  if (!as.length && !us.length && !of.length) return 0;
+  if (!as.length && !us.length && !of.length && !ws.length) return 0;
   w.busy = true;
   /** @type {any} */
   let r;
@@ -324,6 +362,7 @@ export async function packRead() {
       ...(as.length ? { as } : {}),
       ...(us.length ? { us } : {}),
       ...(of.length ? { of } : {}),
+      ...(ws.length ? { ws } : {}),
     });
   } catch {
     r = { ok: false, why: 'offline' };
@@ -384,6 +423,15 @@ export async function packRead() {
       taken += gone;
       if (gone > 0) settled(w, ask.pay ?? 0, a);
     }
+  }
+  // the wear told is the home's now; a rise it refused comes back as the wear it holds, and the piece is set to it
+  for (const [uid, c] of ws) w.wears.set(uid, c);
+  for (const back of Array.isArray(r.ws) ? r.ws : []) {
+    const it = Array.isArray(back) ? worn.get(back[0]) : null;
+    if (!it || typeof back[1] !== 'number' || !Number.isFinite(back[1]) || back[1] < 0) continue;
+    it.currentCondition = back[1];
+    w.wears.set(back[0], back[1]);
+    taken++;
   }
   for (const u of Array.isArray(r.us) ? r.us : []) {
     const ask = asks.get(u?.i);

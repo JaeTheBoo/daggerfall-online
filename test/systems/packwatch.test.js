@@ -8,6 +8,7 @@ import { ARROW_TEMPLATE, addGoldPieces, spendAmmoFor } from '../../src/systems/i
 import { stacks, placePieces } from '../../src/net/realm/pieceBook.js';
 import { setPackHome, packRead, packTold, packPut, packLoosed } from '../../src/systems/packWatch.js';
 import { setShotLoosed } from '../../src/systems/shotTally.js';
+import { standingListed, standingUnlisted } from '../../src/systems/standingPieces.js';
 import { standHome } from '../homeHarness.mjs';
 import { setGainHome } from '../../src/systems/gainGate.js';
 import { landSoldAt } from '../../src/systems/shopStock.js';
@@ -33,7 +34,7 @@ async function stood(claims, items = [sword(), arrows(20)], o = {}) {
       page.sent += 1;
       await H.send({ t: 'pack', q, ...asks });
       const f = H.ws.frames.find((g) => g.t === 'packed' && g.q === q);
-      return f?.ok ? { ok: true, rs: f.rs ?? [], us: f.us ?? [] } : { ok: false, why: f?.why ?? 'timeout' };
+      return f?.ok ? { ok: true, rs: f.rs ?? [], us: f.us ?? [], ws: f.ws ?? [] } : { ok: false, why: f?.why ?? 'timeout' };
     },
   };
   const taken = [];
@@ -48,15 +49,16 @@ async function stood(claims, items = [sword(), arrows(20)], o = {}) {
   return { ...H, entity, page, taken, checkpoint };
 }
 
-test('pack watch: nothing is asked while nothing arrives, and losing, using and moving a piece need no word', async () => {
+test('pack watch: nothing is asked while nothing arrives, and losing, using and moving a piece ask nothing: its wear alone is told, once', async () => {
   const { entity, page, home, checkpoint } = await stood('on');
   assert.equal(await packRead(), 0);
   entity.items[0].currentCondition = 7;
   entity.items[0].equipSlot = 3;
   entity.items[1].stackCount = 4;
   entity.wagonItems.push(entity.items.shift());
-  for (let n = 0; n < 6; n++) assert.equal(await packRead(), 0);
-  assert.equal(page.sent, 0);
+  for (let n = 0; n < 12; n++) assert.equal(await packRead(), 0);
+  assert.equal(page.sent, 1, 'the wear, told once');
+  assert.deepEqual(home._pieceBook(home.held).wr.map((e) => e[1]), [7]);
   const save = await checkpoint();
   assert.deepEqual([save.items.map((it) => it.stackCount), save.wagonItems.length, home.held.flags ?? null], [[4], 1, null]);
 });
@@ -238,4 +240,60 @@ test('pack watch: a round that leaves with no word is gone, a conjured one tells
   assert.equal(spendAmmoFor([arrows(5)], null), true);
   await packRead();
   assert.equal(page.sent, sent);
+});
+
+test('pack watch: the wear of a piece is told as it falls, a few reads apart, and the home holds what was told last', async () => {
+  const { entity, page, home } = await stood('on');
+  const uid = entity.items[0].uid;
+  entity.items[0].currentCondition = 90;
+  for (let n = 0; n < 4; n++) await packRead();
+  assert.equal(page.sent, 0, 'not on every read');
+  await packRead();
+  assert.deepEqual([page.sent, home._pieceBook(home.held).wr], [1, [[uid, 90, 0]]]);
+  entity.items[0].currentCondition = 82;
+  entity.items[0].currentCondition = 71;
+  for (let n = 0; n < 5; n++) await packRead();
+  assert.deepEqual([page.sent, home._pieceBook(home.held).wr], [2, [[uid, 71, 0]]], 'what it has now, in one word');
+  for (let n = 0; n < 10; n++) await packRead();
+  assert.equal(page.sent, 2, 'nothing more while it stands');
+  assert.equal(home.held.flags ?? null, null);
+});
+
+test('pack watch: where the rules are held, wear the page raised is set back by the answer of the home; where the home only watches it stands and is counted', async () => {
+  const on = await stood('on', [sword({ currentCondition: 40 })]);
+  on.entity.items[0].currentCondition = 100;
+  for (let n = 0; n < 5; n++) await packRead();
+  assert.deepEqual([on.entity.items[0].currentCondition, on.taken, on.home.held.flags], [40, [1], { 'item-wear': 1 }]);
+  for (let n = 0; n < 5; n++) await packRead();
+  assert.equal(on.page.sent, 1, 'set back, it is told no more');
+  const log = await stood('log', [sword({ currentCondition: 40 })]);
+  log.entity.items[0].currentCondition = 100;
+  for (let n = 0; n < 5; n++) await packRead();
+  assert.deepEqual([log.entity.items[0].currentCondition, log.taken, log.home.held.flags], [100, [], { 'log-item-wear': 1 }]);
+});
+
+test('pack watch: a piece standing in the world wears where it stands, and its home is told', async () => {
+  const { entity, page, home, checkpoint } = await stood('on', [sword(), { group: 'UselessItems2', templateIndex: 530, currentCondition: 20, maxCondition: 20 }]);
+  const gear = entity.items.pop();
+  const hand = () => [gear];
+  standingListed(hand);
+  try {
+    // pitched: the kit is out of the pack and on its camp's record, which the save carries
+    const world = () => ({ camps: [{ id: 'me:1:5', kind: 'tent', pos: [0, 0, 0], yaw: 0, wear: gear.currentCondition, gear }] });
+    await checkpoint({ world: world() });
+    assert.equal(home.held.flags ?? null, null, 'it left the pack with no rule speaking');
+    for (let n = 0; n < 5; n++) await packRead();
+    assert.equal(page.sent, 0, 'nothing to tell while it stands unworn');
+    gear.currentCondition = 19;
+    for (let n = 0; n < 5; n++) await packRead();
+    assert.deepEqual([page.sent, home._pieceBook(home.held).wr.map((e) => [e[0], e[1]])], [1, [[gear.uid, 19]]]);
+    // packed again: the same piece, known, so nothing is asked
+    entity.items.push(gear);
+    standingUnlisted(hand);
+    for (let n = 0; n < 5; n++) assert.equal(await packRead(), 0);
+    const save = await checkpoint({ world: { camps: [] } });
+    assert.deepEqual([save.items.map((it) => it.currentCondition), home.held.flags ?? null], [[100, 19], null]);
+  } finally {
+    standingUnlisted(hand);
+  }
 });
