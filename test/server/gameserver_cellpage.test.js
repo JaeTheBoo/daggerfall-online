@@ -1,0 +1,272 @@
+// The page and the game server together, over a cell of the open world: the page's real shadow host
+// (scenes/gsShadowHost.js) with its led host, its vitals host and its own pool of foes (scenes/exteriorFoes.js) on one
+// side; a real seat in a real room with no walls (game-server/src/seats.js, levels.js fieldLevel, fieldBody.js,
+// ledFoes.js) on the other. Each one's frames are handed straight to the other. Nothing here is a stand-in but the
+// socket, the ground under the player and the picture.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
+import { RoomTable, roomAccepted } from '../../game-server/src/rooms.js';
+import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
+import { FieldBody } from '../../game-server/src/fieldBody.js';
+import { colliderOfPlace } from '../../game-server/src/places.js';
+import { PlayerMotor } from '../../src/player/motor.js';
+import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
+import { createGsShadowHost, worldMetres, CLOSE_ROOM_SHUT } from '../../src/scenes/gsShadowHost.js';
+import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
+import { audio } from '../../src/systems/audio.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const files = skip ? null : loadGameFiles(ARENA2);
+const CELL = 'world:12,27';
+const NEXT = 'world:12,28';
+const ME = 'mac-0001';
+const STATS = { speed: 50, running: 30, swimming: 30 };
+const IDLE = { forward: 0, strafe: 0 };
+/** Where the scene's origin stands in the map's units, and how far the scene's heights sit above the world's. */
+const BASE = [401_000, 0, 873_500];
+const LIFT = 3;
+const toWorld = (p) => [BASE[0] + p[0] * 40, p[1] - LIFT, BASE[2] + p[2] * 40];
+const near = (a, b, eps = 1e-6) => a.every((v, i) => Math.abs(v - b[i]) <= eps);
+
+const floor = () => colliderOfPlace({ v: 1, room: 'dungeon:m123', buckets: [{ key: 'floor', tris: [-60, 0, -60, 60, 0, -60, 60, 0, 60, -60, 0, -60, 60, 0, 60, -60, 0, 60] }] });
+
+function craftCfg() {
+  const b = new Uint8Array(74);
+  const v = new DataView(b.buffer);
+  b[10] = 0x08;
+  v.setUint16(52, 4, true);
+  const attrs = [40, 50, 50, 85, 50, 50, 90, 55];
+  for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, attrs[i], true);
+  return b;
+}
+function craftMonsterBsa(records) {
+  const dataLen = records.reduce((a, [, b]) => a + b.length, 0);
+  const out = new Uint8Array(4 + dataLen + 18 * records.length);
+  const v = new DataView(out.buffer);
+  v.setInt16(0, records.length, true);
+  v.setUint16(2, 0x0100, true);
+  let pos = 4;
+  for (const [, bytes] of records) {
+    out.set(bytes, pos);
+    pos += bytes.length;
+  }
+  for (const [name, bytes] of records) {
+    for (let i = 0; i < name.length; i++) out[pos + i] = name.charCodeAt(i);
+    v.setInt32(pos + 14, bytes.length, true);
+    pos += 18;
+  }
+  return out;
+}
+const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()]]);
+const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 1 };
+const playerEntity = () => ({
+  level: 1, reflexes: 2, health: 500, maxHealth: 500, magicka: 50, maxMagicka: 50, fatigue: 100, maxFatigue: 100, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [],
+  stats: { strength: 50, agility: 50, luck: 50, speed: 50, endurance: 50, willpower: 50, intelligence: 50, personality: 50 }, career: {}, isPlayer: true,
+});
+const poolRig = (extra = {}) => ({
+  renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {}, textures: new Map() },
+  collider: {
+    raycast: () => Infinity, heightAt: () => 0, raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false,
+    capsuleCast: () => ({ dist: Infinity, key: null }), sphereCast: () => ({ dist: Infinity, key: null }), move: (feet) => feet, groundNormal: () => [0, 1, 0],
+  },
+  fetchBytes: async (n) => {
+    if (n === 'MONSTER.BSA') return bsa;
+    throw new Error(`no ${n} in this pin`);
+  },
+  getTexture: async () => stubTex,
+  uploadRecordFrame: () => {},
+  currentMinute: () => 0,
+  currentPixelKey: () => '3,12',
+  audio: null,
+  rolls: () => 0.01,
+  rand: () => 0.01,
+  ...extra,
+});
+function weaponOver(reach) {
+  return {
+    strikingWeapon: { name: 'Saber', templateIndex: 120, material: 0, group: 'Weapons' },
+    machine: { state: 2 },
+    onAttackResult: () => {},
+    resolveHit(live, _player, _canSee, _rolls, _back, _say, _poison, { served } = {}) {
+      return reach.filter((f) => live.includes(f)).map((foe) => (served?.(foe) ? { foe, damage: 0, served: true } : { foe, damage: 9999 }));
+    },
+  };
+}
+const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * A page and a server joined by one socket. `reach` is the server's (src/net/gsReach.js): a room it does not hold is
+ * closed as the real server closes it. Answers the two ends and the clock they share.
+ */
+function joined(t, { reach = 'all' } = {}) {
+  const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
+  audio.play3d = () => {};
+  audio.playOneShot = () => {};
+  t.after(() => Object.assign(audio, was));
+  _resetServedSwings();
+  const lines = [];
+  const rooms = new RoomTable({ placeOf: (key) => fieldLevel(files, key), log: (l) => lines.push(l) });
+  const clock = { now: 1000 };
+  const server = { seat: null, heard: [], sockets: 0 };
+  class Bridge {
+    constructor(url) {
+      this.url = url;
+      this.sent = [];
+      server.sockets += 1;
+      server.sock = this;
+    }
+    send(s) {
+      const f = JSON.parse(s);
+      this.sent.push(f);
+      if (f.t !== 'hello') return void (server.seat && seatFrame(rooms, server.seat, s));
+      // the hello, as gameServer.js takes it: a room past the server's reach is closed, any other is seated
+      if (!roomAccepted(f.room, reach)) return void queueMicrotask(() => this.onclose?.({ code: CLOSE_ROOM_SHUT, reason: 'room not served here' }));
+      const conn = { send: (out) => (server.heard.push(out), this.onmessage?.({ data: JSON.stringify(out) })), close: (code, why) => this.onclose?.({ code, reason: why }), open: () => true };
+      server.seat = seatPlayer({ rooms, conn, roomKey: f.room, who: { s: 'acct', n: 'Tester' }, hello: f, log: (l) => lines.push(l), clock: () => clock.now, foes: true, vitals: 'enforce' });
+    }
+    close() {}
+  }
+  const motor = new PlayerMotor(floor(), STATS);
+  motor.spawn(0, 0, 0);
+  const pe = playerEntity();
+  const session = { room: CELL, id: ME, mintToken: async () => 'tok' };
+  const modes = { mode: 'exterior' };
+  const said = [];
+  const host = createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: Bridge, now: () => clock.now, log: (l) => said.push(l), entity: pe }, toWorld);
+  /** One frame of the page, `ms` later, and the room's step after it. */
+  const frame = (ms = 100) => {
+    clock.now += ms;
+    motor.update(1 / 60, IDLE, 0);
+    if (server.seat) rooms.get(session.room)?.step(clock.now);
+  };
+  /** The page knocks: its first frame mints, the socket opens, and the hello goes. */
+  const knock = async () => {
+    const before = server.sockets;
+    frame();
+    await settle(5);
+    if (server.sockets > before) server.sock.onopen();
+    await settle(5);
+    if (server.seat) await server.seat.welcomed;
+  };
+  return { rooms, server, motor, pe, session, modes, host, said, lines, clock, frame, knock };
+}
+
+test('cell, both ends: the page joins a cell, the server believes the body where the page says in the world\'s own metres, and counts its health there', { skip }, async (t) => {
+  const J = joined(t);
+  await J.knock();
+  const welcome = J.server.heard.find((f) => f.t === 'welcome');
+  assert.deepEqual([welcome.room, welcome.led, welcome.foes, welcome.vt, welcome.id], [CELL, 1, true, 1, ME], J.lines.join('\n'));
+  assert.ok(J.server.seat.shadow instanceof FieldBody);
+  assert.deepEqual([J.host.open, J.host.room, J.host.foes], [true, CELL, true]);
+  // the body: the scene's point told in the world's metres
+  J.frame();
+  assert.ok(near([...J.server.seat.shadow.motor.pos], worldMetres(toWorld(J.motor.pos))), `${J.server.seat.shadow.motor.pos}`);
+  assert.ok(near([...J.server.seat.shadow.motor.pos], [BASE[0] / 40, -LIFT, BASE[2] / 40], 0.05));
+  // the player walks: the server's body follows the page's reports
+  J.motor.spawn(4, 0, -2);
+  J.frame();
+  J.frame();
+  assert.ok(near([...J.server.seat.shadow.motor.pos], worldMetres(toWorld(J.motor.pos))));
+  // its health is counted: a fall the page reports is taken, and the report went up from the open world
+  for (let i = 0; i < 4; i++) J.frame(300);
+  const settled = J.pe.health;
+  J.pe.health = settled - 20;
+  for (let i = 0; i < 4; i++) J.frame(300);
+  const reports = J.server.sock.sent.filter((f) => f.t === 'vit');
+  assert.ok(reports.length >= 1 && reports.at(-1).h === settled - 20, JSON.stringify(reports.at(-1)));
+  assert.equal(J.pe.health, settled - 20, 'and the fall stands: nothing is given back');
+  assert.equal(J.server.heard.some((f) => f.t === 'fix'), false, 'a room with no walls puts no body back');
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: a foe the page stands in the open world is held by the server, which rolls the blow on it and the blow it lands, and calls its death', { skip }, async (t) => {
+  const J = joined(t);
+  await J.knock();
+  J.frame();
+  const room = J.rooms.get(CELL);
+  await room.foes.ready;
+  const hurt = [];
+  const pool = createExteriorFoes(poolRig({ playerEntity: J.pe, onPlayerHurt: (d) => hurt.push(d) }));
+  const senses = { candidates: () => [], playerEntity: J.pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true };
+  const me = [...J.motor.pos];
+  // the pool steps a frame in the open world, so the led host knows it stands foes here
+  pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
+  J.frame();
+  const rat = await pool.spawnFoe(0, [me[0] + 1, me[1], me[2]], { feetGiven: true });
+  rat.ai.isHostile = true;
+  await settle(300);
+  assert.ok(rat._gs != null, `the server holds it\n${J.lines.join('\n')}\n${J.said.join('\n')}`);
+  const theirs = room.foes.rest.get(rat._gs);
+  assert.ok(theirs?.led && theirs.asked);
+  assert.ok(near([...theirs.ai.feet], worldMetres(toWorld(rat.ai.feet))), 'in the world\'s metres, where the page stood it');
+  // the room's stream reaches the page: the foe takes the health the server holds
+  J.frame(50);
+  J.frame(100);
+  assert.deepEqual([rat.entity.health, rat.entity.maxHealth], [theirs.entity.health, theirs.entity.maxHealth]);
+  // the page walks it nearer and says so with its next report
+  rat.ai.feet[0] = me[0] + 0.6;
+  J.frame(250);
+  assert.ok(near([...theirs.ai.feet], worldMetres(toWorld(rat.ai.feet))), 'the server believes where its page leads it');
+  // its blow at me comes due: the server's roll is what lands
+  J.frame(600);
+  pool.ledBlow(rat, null);
+  const harm = J.server.heard.filter((f) => f.t === 'harm').at(-1);
+  assert.ok(harm && harm.xs === 1 && harm.i === rat._gs && harm.far === undefined, JSON.stringify(harm));
+  assert.deepEqual(hurt, harm.dmg > 0 ? [harm.dmg] : [], 'what reached me is the server\'s number');
+  // my swing reaches it: the page's own 9,999 counts for nothing
+  const before = rat.entity.health;
+  J.frame(1500);
+  pool.resolvePlayerHit(weaponOver([rat]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+  const verdict = J.server.heard.filter((f) => f.t === 'blow').at(-1);
+  assert.ok(verdict && verdict.xs === 1 && verdict.d < 9999 && !verdict.no, JSON.stringify(verdict));
+  assert.equal(rat.entity.health, Math.max(0, before - verdict.d));
+  assert.equal(rat.entity.health, theirs.entity.health, 'one health, the server\'s');
+  // the server calls its death, and the page's word takes its record down
+  theirs.entity.health = 0.001;
+  for (let k = 0; k < 40 && !theirs.dead; k++) {
+    J.frame(1500);
+    pool.resolvePlayerHit(weaponOver([rat]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+  }
+  assert.equal(theirs.dead, true);
+  J.frame(150);
+  assert.equal(rat.dead, true, 'the page\'s foe died by the server\'s word');
+  J.frame(250);
+  assert.equal(room.foes.rest.size, 0, 'and the server forgot it');
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+  assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
+});
+
+test('cell: a server whose reach stops at the doors closes the knock, and the page keeps the open world\'s fights and knocks no more', { skip }, async (t) => {
+  const J = joined(t, { reach: 'indoors' });
+  await J.knock();
+  assert.deepEqual([J.server.sockets, J.server.seat, J.host.open], [1, null, false]);
+  assert.ok(J.said.some((l) => /does not run the open world/.test(l)), J.said.join('\n'));
+  // minutes later, and in the next cell: no second knock
+  for (let i = 0; i < 20; i++) J.frame(30_000);
+  J.session.room = NEXT;
+  for (let i = 0; i < 5; i++) J.frame(30_000);
+  await settle(5);
+  assert.equal(J.server.sockets, 1);
+  assert.equal(J.said.filter((l) => /does not run the open world/.test(l)).length, 1, 'said once');
+});
+
+test('cell: a page with no word of the world\'s frame joins no cell', { skip }, async () => {
+  const motor = new PlayerMotor(floor(), STATS);
+  motor.spawn(0, 0, 0);
+  let sockets = 0;
+  class Never {
+    constructor() {
+      sockets += 1;
+    }
+    send() {}
+    close() {}
+  }
+  createGsShadowHost(motor, () => ({ room: CELL, id: ME, mintToken: async () => 'tok' }), { mode: 'exterior' }, { url: 'ws://gs:8790', WebSocketImpl: Never, now: () => 0, log: () => {}, entity: playerEntity() });
+  motor.update(1 / 60, IDLE, 0);
+  await settle(5);
+  assert.equal(sockets, 0);
+});

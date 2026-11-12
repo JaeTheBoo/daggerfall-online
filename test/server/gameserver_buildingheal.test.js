@@ -47,7 +47,9 @@ test('page: in a served building a cast on the caster alone goes up, and a cast 
     assert.deepEqual(went('interior', HEAL, false), [false, []], 'a building the server does not count sends none');
     assert.deepEqual(went('dungeon', HEAL), [true, ['cast']]);
     assert.deepEqual(went('dungeon', BOLT), [true, ['cast']]);
-    assert.deepEqual(went('exterior', HEAL), [false, []], 'the open world is not counted yet');
+    assert.deepEqual(went('exterior', HEAL), [true, ['cast']], 'a cell of the open world the server counts is as a building');
+    assert.deepEqual(went('exterior', BOLT), [false, []]);
+    assert.deepEqual(went('exterior', HEAL, false), [false, []], 'and one it does not count sends none');
   } finally {
     setServedCasts(null);
   }

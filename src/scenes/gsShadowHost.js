@@ -8,7 +8,8 @@
 // health too (gsVitalsHost.js). A changed relay id or pass goes up as `id` (gsPassAsk.js), so foes name this player.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, pickFrameOf, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { onLockOpened } from '../systems/lockpick/lockpickHeard.js';
-import { isWorldRoom, whoIdOf } from '../net/wire.js';
+import { isWorldRoom, isCellRoom, whoIdOf } from '../net/wire.js';
+import { STEP_UNITS_PER_M } from '../net/realm/stepLaw.js';
 import { gsAddressOf } from '../net/gsAddress.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
@@ -67,13 +68,21 @@ export const sheathedHand = (/** @type {any} */ modes) => modes?.dungeonCtx?.wea
  * Where the room's frame stands: a building is judged in its own frame, turned as it stands but at
  * no place, so the server needs no town layout. Zero for a dungeon; null while a building is still
  * being built. `turn` is the frame's [m0, m2, m8, m10], for the server to check against its own.
+ * The open world's frame is the world's own metres: `to` tells a point of the page in it, by
+ * `toWorld`, the host's word for a point in the map's units (x and z) and its height.
  */
-export function roomFrame(modes) {
+export function roomFrame(modes, toWorld = null) {
+  if (modes?.mode === 'exterior') return toWorld ? { to: (p) => worldMetres(toWorld(p)), turn: null } : null;
   if (modes?.mode !== 'interior') return { at: [0, 0, 0], turn: null };
   const ctx = modes.interiorCtx;
   const m = ctx?.origin;
   return m ? { at: [m[12], m[13], m[14]], turn: [m[0], m[2], m[8], m[10]] } : null;
 }
+
+/** A point the host told in the map's units, in metres: x and z by the map's scale, the height as it is. */
+export const worldMetres = (w) => [w[0] / STEP_UNITS_PER_M, w[1], w[2] / STEP_UNITS_PER_M];
+/** The close a server gives a room its reach does not hold (game-server/src/gameServer.js CLOSE_BAD_ROOM). */
+export const CLOSE_ROOM_SHUT = 4003;
 
 /** The live level's ActionSystem (its doors and platforms), or null outside a dungeon or a building. */
 export const liveActions = (modes) =>
@@ -89,12 +98,15 @@ export const GS_TOKEN_ROOM = 'gs';
  * Tokens come from the online session's own minter, so the game server believes what the relay does.
  * `modes` is the world's mode machine, read for the level's doors. `entity` is the player whose sheet the hello claims.
  * @param {any} motor @param {() => any} session @param {any} [modes]
- * `feel` hears every frame the socket sends and takes, for the combat feel (combatFeelHost.js).
- * `rand` is Math.random's shape, for the wait before a failed mint is tried again.
- * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any, feel?: any, rand?: () => number }} [opts]
+ * `feel` hears every frame the socket sends and takes (combatFeelHost.js). `rand` is Math.random's shape, for the
+ * wait before a failed mint is tried again. `toWorld` tells a scene point in the map's units: with it a cell is joined.
+ * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any, feel?: any, rand?: () => number }} [opts] @param {((p: number[]) => number[]) | null} [toWorld]
  */
-export function createGsShadowHost(motor, session, modes = null, { mint = () => session()?.mintToken?.(GS_TOKEN_ROOM) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity, feel = null, rand = Math.random } = {}) {
+export function createGsShadowHost(motor, session, modes = null, { mint = () => session()?.mintToken?.(GS_TOKEN_ROOM) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity, feel = null, rand = Math.random } = {}, toWorld = null) {
   if (!url) return null;
+  /** Whether this server takes the open world's cells: one refusal says no, for the page's life. */
+  let cells = typeof toWorld === 'function';
+  const frameNow = () => roomFrame(modes, toWorld);
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
   let wsRoom = null;
@@ -138,7 +150,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   const loot = createGsLootHost(modes, { send, log });
   const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now, castSeen: () => magic.seen });
   // the foes of the page's own pool that the server holds (gsLedHost.js): a building's, where the welcome says foes
-  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: () => roomFrame(modes), now, log });
+  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
   // A lock opened names the picks that snapped on it, which the server counts with the lock (game-server/src/acts.js).
   onLockOpened(({ key, snaps }) => {
@@ -187,7 +199,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     led.stop();
     wsRoom = room;
     if (!room) return;
-    if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
+    if (isCellRoom(room) && !cells) return;
+    if (!isWorldRoom(room) && !isCellRoom(room)) return log(`[gs] ${room} is not a dungeon, a building or a cell: nothing to shadow`);
     // A spell cast at the door is in no record until a checkpoint, and the server reads the record for this dungeon.
     if (room.startsWith('dungeon:')) askCheckpoint();
     Promise.resolve(mint(room)).then((tok) => {
@@ -256,6 +269,14 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         loot.stop();
         vitals.stop();
         led.stop();
+        if (e?.code === CLOSE_ROOM_SHUT && isCellRoom(room)) {
+          // the server's reach stops at the doors: the open world's fights stay the page's, and it knocks no more
+          log('[gs] the server does not run the open world here');
+          cells = false;
+          ws = null;
+          open = false;
+          return;
+        }
         if (e?.code === CLOSE_NO_WALLS) {
           log(`[gs] the server has no walls for ${room}: run gs_place`);
           ws = null;
@@ -296,7 +317,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (open) vitals.pump(now());
     if (open) led.pump(now());
     if (open) feel?.pump(send);
-    const frame = open ? roomFrame(modes) : null;
+    const frame = open ? frameNow() : null;
     if (!frame) {
       frames = [];
       jumps = [];
@@ -305,8 +326,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     }
     if (now() - lastSend < SEND_MS && frames.length < IN_FRAMES_MAX) return;
     const at = frame.at;
-    const p = [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
-    const w = motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
+    // a cell's frame is the world's own metres, and it has no water level of the room's
+    const p = frame.to ? frame.to(motor.pos) : [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
+    const w = frame.to || motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
     // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
     const a = free || anchor ? { a: motor._acc ?? 0 } : {};
     ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(sheathedHand(modes) ? { h: 1 } : {}), ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
@@ -323,8 +345,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
    * server reads as starting from it; the spawn is the fix's own, not a placement to tell of.
    */
   const obey = () => {
-    const frame = open ? roomFrame(modes) : null;
-    if (!frame) return;
+    const frame = open ? frameNow() : null;
+    if (!frame?.at) return;
     const { n, p, why } = fix;
     fix = null;
     motor.spawn(p[0] + frame.at[0], p[1] + frame.at[1], p[2] + frame.at[2]);
@@ -375,8 +397,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
  * parameter out still joins. The page's own address wins, and the first one stays until the page reloads. Each goes
  * through gsAddressOf: one it refuses starts nothing and is logged once. Answers `{ host }`, null until it starts.
  * @param {any} motor @param {() => any} session @param {any} [modes] @param {Record<string, any>} [opts] createGsShadowHost's
+ * @param {((p: number[]) => number[]) | null} [toWorld] createGsShadowHost's
  */
-export function startGsShadowHost(motor, session, modes = null, opts = {}) {
+export function startGsShadowHost(motor, session, modes = null, opts = {}, toWorld = null) {
   const log = opts.log ?? console.warn;
   let refused = false;
   const usable = (value, from) => {
@@ -391,13 +414,13 @@ export function startGsShadowHost(motor, session, modes = null, opts = {}) {
   const felt = { feel: startCombatFeel({ motor, session, modes }), ...opts };
   // and the page names its room to its home, which asks it about a mentor where no game server runs the room
   setPracticeRoom(session);
-  let host = page ? createGsShadowHost(motor, session, modes, { ...felt, url: page }) : null;
+  let host = page ? createGsShadowHost(motor, session, modes, { ...felt, url: page }, toWorld) : null;
   if (!asked && typeof motor?.update === 'function') {
     const update = motor.update.bind(motor);
     motor.update = (...args) => {
       const out = update(...args);
       const named = host || refused ? null : usable(session()?.gsAt, 'the relay');
-      if (named) host = createGsShadowHost(motor, session, modes, { ...felt, url: named });
+      if (named) host = createGsShadowHost(motor, session, modes, { ...felt, url: named }, toWorld);
       return out;
     };
   }

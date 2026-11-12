@@ -1066,10 +1066,12 @@ foe's marks on its first record and on every full frame (`z`, `cp`). A client bu
 so its own picks can differ. Where they do, the client takes the server's into the foe's record
 (`src/scenes/gsFoeMarks.js` `adoptGsMarks`). A live foe stands again from it (`rebuildFoe`), so its scale is the
 room's, and its body is composed again. A frame that kills the foe while the new body builds wins: the new body is
-dropped, and the old one stays dead with its corpse and its loot (`keep`). A record past the client's own layout
-names no foe of it, so a quest's foe standing in that place takes no mark. A foe the stream retypes stands again
+dropped, and the old one stays dead with its corpse and its loot (`keep`). A foe the stream retypes stands again
 from the record anyway. The server's own foe wears the same marks (The marks), so the health a client shows is the
 health the server's blows take.
+
+**Marks past the layout.** A record past the client's own layout names no foe of it: a quest's foe or a summon
+stands in that place on the client. Such a record marks nothing there.
 
 **The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It
 keeps the level its roster stood at, and each dead layout foe with its death on the wall clock and where it lies.
@@ -1170,6 +1172,39 @@ casts a hearing ray once a game minute at most. It rolls Stealth once a game min
 character. A blow costs a facing test and a note of its foe, kept in place. Mentor mode costs a few comparisons a seat
 each second, and is laid again only when something changed (`Server-Character.md`). A step allocates nothing past a
 foe's first meeting with a seat, and a mentor's checks allocate its overlay.
+
+## Held foes
+
+**The reach.** `GS_REACH` says how far the server's foes reach (`src/net/gsReach.js`): `bay`, `dungeons`,
+`indoors` or `all`, each holding the ones before it. The game server and the relay read the same word. Under
+`indoors` a building's room holds foes. Under `all` a cell of the open world is a room too (`rooms.js`
+`roomAccepted`), with no walls (`levels.js` `fieldLevel`).
+
+**A held foe.** In a building and in a cell the page stands and steps its own foes, and the server holds each
+plain one (`game-server/src/ledFoes.js`, `src/scenes/gsLedHost.js`). The page asks (`stand` with `ld`). The server
+builds the foe from its kind at the asker's level, and holds its sheet and its health. The page says where its
+held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up unrolled (`hit`), and the server's
+`blow` is what lands. When a held foe's blow at the player comes due the page asks (`swing`), and the server's
+`harm` is what lands. The server calls the death.
+
+**Which foes.** `ledEligible`: an encounter's own foe or a watchman, with no quest, no master and no mark that
+changes its sheet. Any other foe is the page's own, as it always was.
+
+**The pools.** A pool says it is stepping and is answered the door to the held foes (`src/systems/ledDoor.js`
+`ledDoorOf`). `exteriorFoes.js` and `cityGuards.js` use it, in a building and outdoors alike, so no scene hands a
+pool its door.
+
+**A cell.** The page's shadow host joins a cell where the world host gave it the world's frame
+(`gsShadowHost.js`, `toWorld`). The room's frame is the world's own metres: the map's units over
+`STEP_UNITS_PER_M`, the height as it is (`roomFrame`, `worldMetres`). The body is where the page says
+(`fieldBody.js`), no faster than `STEP_PACE_MAX`, and the server puts no body back there. The seat's health is
+counted as in a building, and a cast on the caster alone goes up. A server whose reach stops short closes the
+knock (`CLOSE_ROOM_SHUT`), and the page knocks at no cell again until it reloads.
+
+**What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
+from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The
+body's loot is the page's roll. The server builds the foe from the kind the page names, with no proof of the
+spawn behind it.
 
 ## The wire
 

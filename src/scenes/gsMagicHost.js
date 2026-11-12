@@ -82,9 +82,9 @@ export function createGsMagicHost(modes, { live, send, entity }) {
     if (costs.size > SERVED_COSTS_KEPT) costs.delete(/** @type {number} */ (costs.keys().next().value));
   };
   const served = () => live() && modes?.mode === 'dungeon';
-  // A room where the server counts this player's body and runs no foe of its own (a building): a cast that lands on
+  // A room where the server counts this player's body and runs no foe of its own (a building, a cell): a cast that lands on
   // the caster alone goes up, so its heal is the server's to credit and its cost the server's. Any other is the page's.
-  const counted = (/** @type {any} */ spell) => live() && modes?.mode === 'interior' && spell?.rangeType === 0;
+  const counted = (/** @type {any} */ spell) => live() && (modes?.mode === 'interior' || modes?.mode === 'exterior') && spell?.rangeType === 0;
 
   setServedCasts({
     // A layout foe or a rest's encounter the server streams: never a foe a party mate owns, nor a companion.
