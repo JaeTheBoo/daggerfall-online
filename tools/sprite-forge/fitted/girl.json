@@ -1,21 +1,115 @@
 {
- "beg": {},
- "carry": {},
- "charm": {},
- "dance": {},
- "drink": {},
- "gesture": {},
- "hold": {},
- "horseidle": {},
- "idle": {},
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
- "play_flute": {},
- "play_lute": {},
- "play_recorder": {},
- "play_tambourine": {},
- "pray": {},
- "smith": {},
- "sweep": {}
+ "beg": {
+  "ac8443142020": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "carry": {
+  "375d8f25cfdf": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "charm": {
+  "4226729efb9b": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "dance": {
+  "23d19b81e568": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "drink": {
+  "74796929f91c": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "gesture": {
+  "9f56877b1e00": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "hold": {
+  "121631119ba8": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "horseidle": {
+  "21a5f84194f7": [
+   "boots"
+  ]
+ },
+ "idle": {
+  "f2945f03f29a": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "juggle": {
+  "e883e6dab0ce": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "kneel": {
+  "347e085fe3ae": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "lean_cane": {
+  "ad16db56202e": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "play_flute": {
+  "9ac4a3374880": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "play_lute": {
+  "84a2467bb699": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "play_recorder": {
+  "8e24343f01c0": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "play_tambourine": {
+  "e2f90de0b3db": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "pray": {
+  "7e2b2b949d64": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "smith": {
+  "35447f30898a": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ },
+ "sweep": {
+  "17d83a0e5163": [
+   "boots",
+   "formal_cloak_skirted"
+  ]
+ }
 }
