@@ -130,3 +130,24 @@ test('a `start quest` whose child will not parse where the player stands is owed
     assert.deepEqual(again.startsOwed, []);
   } finally { console.warn = orig; }
 });
+
+test('a curse starter\'s quest that will not parse here is owed too: a start made once is not spent on a place it cannot be made in', () => {
+  const orig = console.warn; console.warn = () => {};
+  try {
+    let here = false;
+    const sources = (n) => (n === 'P0A01L00' ? (here ? GOOD_CHILD : BROKEN_CHILD) : null);
+    const m = new QuestMachine({ nowSeconds: () => 0, getQuestSourceLines: sources });
+    assert.equal(m.startByNameOwed('P0A01L00'), null, 'nothing starts here');
+    assert.deepEqual(m.startsOwed, [{ name: 'P0A01L00', factionId: 0 }]);
+    assert.equal(m.startByNameOwed('NO_SUCH'), null);
+    assert.equal(m.startsOwed.length, 1, 'a name with no script is owed nothing');
+    here = true;
+    for (let k = 0; k < SPINE_CHECK_TICKS + 1; k++) m.tick();
+    assert.ok([...m.quests.values()].some((q) => q.questName === '__CHILD'), 'it starts where it can be made');
+    assert.deepEqual(m.startsOwed, []);
+    // one that parses starts at once and is owed nothing
+    const now = new QuestMachine({ nowSeconds: () => 0, getQuestSourceLines: sources });
+    assert.equal(now.startByNameOwed('P0A01L00', 41)?.questName, '__CHILD');
+    assert.deepEqual(now.startsOwed, []);
+  } finally { console.warn = orig; }
+});

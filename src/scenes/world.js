@@ -18119,7 +18119,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // instances too (QuestMachine.cs:867-881's default, which both DFU
   // call sites take); GetAllActiveQuests excludes them (:849-859).
   setRacialQuestHost({
-    startQuest: (name) => questBridge.machine.startQuestByName(name),
+    startQuest: (name) => questBridge.machine.startByNameOwed(name),
     startQuestObject: (q) => questBridge.machine.startQuestImmediate(q),
     findQuests: (name) => [...questBridge.machine.quests.values()].filter((q) => q.questName === name),
     activeQuestNames: () => [...questBridge.machine.quests.values()].filter((q) => !q.questComplete && !q.questTombstoned).map((q) => q.questName), // REST8: the curse arms' idle check (racialArmIdle)

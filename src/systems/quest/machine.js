@@ -853,6 +853,14 @@ export class QuestMachine {
     return quest;
   }
 
+  /** The curse starters' door: started by name at once, and owed where it will not parse here (oweStart), so a
+   *  start made once (the vampire's initiation) is not spent on a place it cannot be made in. */
+  startByNameOwed(questName, factionId = 0) {
+    const quest = this.startQuestByName(questName, factionId);
+    if (!quest && this.deps.getQuestSourceLines?.(questName)) this.oweStart(questName, factionId);
+    return quest;
+  }
+
   /** One start owed by name, once, to the bound. Answers whether it was added. */
   oweStart(questName, factionId = 0) {
     const name = String(questName ?? '');
