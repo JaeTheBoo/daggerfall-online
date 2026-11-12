@@ -191,13 +191,11 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -206,7 +204,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mail",
    "open_tunic",
@@ -228,14 +225,12 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -265,7 +260,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -302,9 +296,25 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -409,7 +419,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "vest",
    "waist_sash"
   ]
@@ -564,13 +573,11 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -579,7 +586,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -606,14 +612,12 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -666,7 +670,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -688,10 +691,33 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -859,13 +885,11 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -874,7 +898,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mail",
    "open_tunic",
@@ -891,14 +914,12 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -929,7 +950,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -951,11 +971,46 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1138,7 +1193,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -1164,14 +1218,58 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1355,7 +1453,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -1381,10 +1478,32 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1567,7 +1686,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -1595,14 +1713,76 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "khajiit_suit",
+   "plain_robes",
+   "tall_boots"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1805,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "khajiit_suit",
+   "plain_robes",
+   "tall_boots"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1832,11 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "khajiit_suit",
+   "plain_robes",
+   "tall_boots"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1839,13 +2029,11 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -1854,7 +2042,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -1881,14 +2068,12 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -1929,7 +2114,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -1961,10 +2145,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2069,7 +2278,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "vest",
    "waist_sash"
   ]
@@ -2276,13 +2484,11 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -2291,7 +2497,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -2323,14 +2528,12 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -2427,7 +2630,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -2464,10 +2666,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2572,16 +2799,42 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "vest",
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2765,7 +3018,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -2791,14 +3043,75 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +3134,14 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3164,14 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3194,14 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2886,12 +3223,33 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3050,7 +3408,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -3063,15 +3420,82 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3273,13 +3697,11 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -3288,7 +3710,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -3320,14 +3741,12 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -3424,7 +3843,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -3463,7 +3881,16 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3569,12 +3996,27 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3757,7 +4199,6 @@
    "sword_orcish",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -3785,5 +4226,14 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "khajiit_suit",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "tall_boots"
+  ]
+ }
 }
