@@ -1292,8 +1292,8 @@ def mithril_boots(parts, fit, mat):
 # ===================================================================================================================
 # ADAMANTIUM: polished, massive, rounded. Its plackarted breast is armour.py's shared builder, which only adamantium
 # wears so. Its own: a smooth closed helm opened in a dark T under a comb and the pale blue gem; rounded pauldrons
-# ribbed and gemmed, swept up before; keeled arms to a domed cop fanned outside; a vambrace drawn up behind the elbow;
-# a heavy cuisse over a great domed knee, a shin ribbed round under a flared top; broad sabatons spread like a paw
+# flared at the foot like a bell, combed and gemmed; keeled arms to a domed cop fanned outside; a vambrace drawn up
+# behind the elbow; a heavy cuisse over a great domed knee, a shin ribbed round under a flared top; broad sabatons
 # ===================================================================================================================
 
 def adamantium_gauntlets(parts, fit, mat):
@@ -2192,33 +2192,46 @@ def steel_helm(parts, fit, mat):
 
 
 def adamantium_pauldrons(parts, fit, mat):
-    """A smooth rounded cap over each shoulder, a rib raised along its crown, its foot swept up toward the front and
-    down behind, two lames under it cut the same; a pale blue gem set in a ring on its outer face. At a shoulder's
-    own size."""
+    """A rounded cap over each shoulder, its foot turned out in a broad flared brim like a bell's lip, rolled bold at
+    its edge; a low comb along its crown with the pale blue gem set in a ring at its front; two lames under it, each
+    flared the same, smaller. At a shoulder's own size."""
     s = fit.s
+
+    def brim(m, c, foot, reach, drop, rim):
+        o = foot - c
+        o[:, 2] = 0.0
+        o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
+        edge = foot + o * reach - np.array([0.0, 0.0, drop])
+        g = np.stack([foot + np.array([0.0, 0.0, 0.004]), (foot + edge) / 2, edge])
+        solid(m, g, s['thick'], A.S_PLATE, closed=False, inward=lambda gg: np.broadcast_to([0.0, 0.0, -1.0], gg.shape))
+        tube(m, edge, rim, A.S_PLATE, n=6)
     for side in 'LR':
         m = Mesh()
         c, r, mid, x, lo, hi = shoulder_frame(fit, side)
         R = rot((0, 1, 0), -22 * x)
-        radii = (r + s['gap'] + 0.01) * np.array([1.06, 1.14, 0.95])
-        lon = (mid - 2.3, mid + 2.3)
-        back = mid + x * math.pi / 2
-        sweep = lambda b: 0.28 * float(A._toward(b, back, 1.7))   # noqa: E731  (lower behind, lifted before)
-        cap = cap_band(m, c, radii, (-0.1, 1.38), lon, s['thick'] * 1.1, A.S_PLATE, tilt=R, rows=9, cols=28,
-                       edge=sweep)
-        tube(m, cap[0], 0.0065, A.S_TRIM, n=6)
-        tube(m, A._crest(c, radii, R, 0.005, 0.3), 0.0065, A.S_PLATE, n=6)   # the rib along its crown
+        radii = (r + s['gap'] + 0.01) * np.array([1.02, 1.1, 0.95])
+        lon = (mid - 2.15, mid + 2.15)
+        cap = cap_band(m, c, radii, (0.05, 1.38), lon, s['thick'] * 1.1, A.S_PLATE, tilt=R, rows=9, cols=26)
+        brim(m, c, cap[0], 0.026, 0.012, 0.0065)
         for k in range(2):
-            ck = c + np.array([0.024 * x * (k + 1), 0.0, -0.05 * (k + 1)])
-            lg = cap_band(m, ck, radii * (0.93 - 0.06 * k), (-0.35, 0.2), lon, s['thick'], A.S_PLATE,
-                          tilt=rot((0, 1, 0), -(32 + 9 * k) * x), rows=3, cols=24, edge=sweep)
-            tube(m, lg[0], 0.0055, A.S_TRIM, n=5)
-        q = A._on_shell(c, radii, R, [0.5], mid, 0.002)[0]   # the gem in its ring
-        n = (q - c) / np.linalg.norm(q - c)
+            ck = c + np.array([0.022 * x * (k + 1), 0.0, -0.05 * (k + 1)])
+            lg = cap_band(m, ck, radii * (0.95 - 0.06 * k), (-0.3, 0.2), (mid - 1.95, mid + 1.95), s['thick'],
+                          A.S_PLATE, tilt=rot((0, 1, 0), -(32 + 9 * k) * x), rows=3, cols=22)
+            brim(m, ck, lg[0], 0.016, 0.008, 0.0055)
+        line = A._crest(c, radii, R, 0.0, 0.1)
+        o = (line - c) / np.linalg.norm(line - c, axis=1, keepdims=True)
+        top = line + o * (0.016 * np.sin(np.linspace(0.2, math.pi - 0.2, len(line))) ** 0.5)[:, None]
+        side_n = R @ np.array([1.0, 0.0, 0.0])
+        solid(m, np.stack([line, top], axis=1), 0.007, A.S_PLATE, closed=False,
+              inward=lambda g: -np.broadcast_to(side_n, g.shape))
+        tube(m, top, 0.004, A.S_PLATE, n=5)
+        q = line[3] + o[3] * 0.012   # the gem at the comb's front
+        n = o[3] + np.array([0.0, -0.6, 0.0])
+        n /= np.linalg.norm(n)
         u = np.cross(n, [0.0, 0.0, 1.0])
         u /= np.linalg.norm(u)
         w = np.cross(n, u)
-        tube(m, [q + 0.017 * (math.cos(t) * u + math.sin(t) * w) for t in np.linspace(0, TAU, 17)[:-1]], 0.0045,
+        tube(m, [q + 0.016 * (math.cos(t) * u + math.sin(t) * w) for t in np.linspace(0, TAU, 17)[:-1]], 0.0045,
              A.S_PLATE, n=5, closed=True)
         dome(m, q, 0.012, n, A.S_GLOW, height=0.008)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])

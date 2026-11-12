@@ -790,8 +790,8 @@ in a ring, lit in its `seam` colour, a bevor round the jaw. Its breastplate is m
 (`plackart_point`). Lit as the breastplate and stood proud of it (`bright`), its arched top catches the light and its
 foot casts a shadow. It has tassets, a round buckle and a dark slate under-cloth.
 
-Adamantium's pauldrons are smooth rounded caps, a rib raised along the crown, the foot swept up before and down
-behind, two lames under each cut the same, a gem set in a ring on the outer face. The arms are a rerebrace keeled
+Adamantium's pauldrons are rounded caps, each foot turned out in a broad flared brim like a bell's lip and rolled bold,
+a low comb along the crown with a gem in a ring at its front, two lames under each flared the same, smaller. The arms are a rerebrace keeled
 outside under a raised band, a domed cop over the elbow with a ringed fan outside, and a keeled vambrace drawn up
 behind the elbow, banded twice above a rolled cuff, a thick roll over the knuckles.
 
