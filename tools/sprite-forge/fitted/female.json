@@ -20,8 +20,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -105,7 +103,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -286,7 +283,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -300,16 +296,24 @@
    "wrap_plated"
   ],
   "fb4cc0536e57": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ]
  },
  "attack_staff": {
   "58721740dd15": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -318,7 +322,6 @@
   "d64245418cdc": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -356,7 +359,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -436,7 +438,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -492,7 +493,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -516,7 +516,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "fancy_armbands",
    "formal_brassiere",
@@ -590,7 +589,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -698,11 +696,17 @@
    "wrap_plated"
   ],
   "eeef87aae44e": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "beg": {
@@ -712,11 +716,18 @@
  },
  "block": {
   "c65eb128e9c3": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "shield_kite_mithril",
+   "shield_round_iron"
   ]
  },
  "bow": {
@@ -729,7 +740,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -826,7 +836,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "fancy_armbands",
    "formal_brassiere",
@@ -976,7 +985,10 @@
    "wrap_plated"
   ],
   "f2103e76977f": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -985,29 +997,41 @@
  },
  "braceready": {
   "1e834c92a284": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "braceshot": {
   "8739dd70b26c": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "bracewalk": {
   "b8582e595b97": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "breathe": {
@@ -1027,7 +1051,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1066,7 +1089,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "face",
    "face_adamantium",
    "face_chain",
@@ -1079,7 +1101,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
@@ -1140,7 +1161,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -1211,7 +1231,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -1223,16 +1242,26 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -1246,16 +1275,24 @@
  },
  "charm": {
   "36530c59e27e": [
+   "flute",
    "plain_robes_drape"
   ]
  },
  "chop": {
   "9bffab3d669e": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ]
  },
  "crouch": {},
@@ -1285,7 +1322,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1341,7 +1377,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -1366,7 +1401,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "fancy_armbands",
    "flail_adamantium",
@@ -1450,7 +1484,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -1553,7 +1586,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -1567,11 +1599,21 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_bow_short_elven",
+   "sheath_dagger_adamantium_l",
+   "shield_kite_mithril",
+   "shield_round_iron",
+   "warhammer_adamantium"
   ]
  },
  "drink": {
@@ -1600,7 +1642,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1656,7 +1697,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -1681,7 +1721,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "fancy_armbands",
    "flail_adamantium",
@@ -1765,7 +1804,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -1868,7 +1906,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -1882,11 +1919,21 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_bow_short_elven",
+   "sheath_dagger_adamantium_l",
+   "shield_kite_mithril",
+   "shield_round_iron",
+   "warhammer_adamantium"
   ]
  },
  "gesture": {
@@ -1896,16 +1943,26 @@
  },
  "guard": {
   "3392db89e4ae": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "shield_kite_mithril",
+   "shield_round_iron"
   ]
  },
  "gunready": {
   "0338ce357503": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -1914,7 +1971,10 @@
  },
  "gunreload": {
   "d7d804a18aaa": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -1923,7 +1983,10 @@
  },
  "gunshot": {
   "b4bc1bf069fc": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -1932,7 +1995,10 @@
  },
  "gunwalk": {
   "7730b84702aa": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -1964,13 +2030,19 @@
    "top"
   ],
   "afbe42c81fcf": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "mage_gloves"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "mage_gloves"
   ],
   "ebe3a94bc8e6": [
@@ -1994,7 +2066,10 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "mage_gloves"
   ],
   "fa1046899321": [
@@ -2018,11 +2093,19 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_bow_short_elven",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ],
   "d8e89b242b66": [
    "anticlere_surcoat",
@@ -2044,7 +2127,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2100,7 +2182,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -2124,7 +2205,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "fancy_armbands",
    "flail_adamantium",
@@ -2208,7 +2288,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -2300,7 +2379,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -2316,7 +2394,10 @@
  },
  "hurt_bow": {
   "3a79c1999eec": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -2327,7 +2408,6 @@
   "1e5c1e4d7d81": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2365,7 +2445,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -2435,7 +2514,10 @@
    "waist_sash"
   ],
   "c4515ae81747": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -2444,11 +2526,19 @@
  },
  "idle": {
   "81c782c62fea": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_bow_short_elven",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ],
   "be8dcc603073": [
    "anticlere_surcoat",
@@ -2470,8 +2560,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2536,7 +2624,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -2565,7 +2652,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -2665,7 +2751,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -2738,7 +2823,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -2823,7 +2907,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -2839,7 +2922,10 @@
  },
  "idle_bow": {
   "1cfb45cffc0f": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -2850,7 +2936,6 @@
   "215cb23fb714": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2888,7 +2973,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -2958,7 +3042,10 @@
    "waist_sash"
   ],
   "977d439dfd97": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -2983,20 +3070,34 @@
  "lie": {},
  "march": {
   "e1e8732c8dda": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "shield_kite_mithril",
+   "shield_round_iron"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ],
   "a70bdd0b2a1f": [
    "axe",
@@ -3014,7 +3115,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3053,7 +3153,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "face",
    "face_adamantium",
    "face_chain",
@@ -3066,7 +3165,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
@@ -3127,7 +3225,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -3198,7 +3295,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -3212,7 +3308,10 @@
  },
  "parry_bow": {
   "3d48d4252cc3": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -3221,38 +3320,54 @@
  },
  "pistolready": {
   "25f04bfdfc2a": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "pistolreload": {
   "24ab416eab75": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "pistolshot": {
   "ac824d62dc13": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "pistolwalk": {
   "0414b8b61787": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "play_flute": {
@@ -3264,7 +3379,6 @@
    "cuffed_boots",
    "face",
    "face_hooded",
-   "flute",
    "helm",
    "helm_horned",
    "hood",
@@ -3275,7 +3389,11 @@
    "top"
   ],
   "d00923ffaee3": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
+   "flute",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -3302,7 +3420,10 @@
    "top"
   ],
   "4d8a17a2fee4": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -3329,7 +3450,10 @@
    "top"
   ],
   "7885888bff6a": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -3338,7 +3462,10 @@
  },
  "play_tambourine": {
   "0a409ea0181d": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -3373,11 +3500,18 @@
  "sit_ground": {},
  "slash": {
   "ce6e7024c6a1": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "shield_kite_mithril",
+   "shield_round_iron"
   ]
  },
  "smith": {
@@ -3387,11 +3521,19 @@
  },
  "spell": {
   "59b9623459b2": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_bow_short_elven",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ],
   "e5230eaa19ea": [
    "axe",
@@ -3407,7 +3549,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3443,7 +3584,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "face_adamantium",
    "face_chain",
    "face_daedric",
@@ -3455,7 +3595,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
@@ -3497,7 +3636,6 @@
    "long_skirt_drape",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -3555,7 +3693,6 @@
    "top",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -3574,56 +3711,96 @@
  },
  "swing2h": {
   "0e42dcc351e5": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ]
  },
  "thrust": {
   "d5649d68bbcd": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ]
  },
  "twinguard": {
   "d52bdea9aef3": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "twinmarch": {
   "44a40a4d1720": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "twinslash": {
   "e2d5a5f28a4a": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l"
   ]
  },
  "walk": {
   "358d728daea5": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_bow_short_elven",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ],
   "976ea0f33af4": [
    "anticlere_surcoat",
@@ -3645,8 +3822,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3711,7 +3886,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -3740,7 +3914,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -3840,7 +4013,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -3913,7 +4085,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -3998,7 +4169,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -4014,7 +4184,10 @@
  },
  "walk_bow": {
   "49f91177cace": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -4023,7 +4196,10 @@
  },
  "walk_staff": {
   "eb540caaaabf": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",
@@ -4032,7 +4208,6 @@
   "f0a26f07ea3c": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -4070,7 +4245,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -4142,11 +4316,18 @@
  },
  "warcry": {
   "065d2b482f7f": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "dagger_steel",
+   "face_silver",
    "formal_cloak_hooded_drape",
+   "mace_adamantium",
    "mage_gloves",
    "mage_robes_drape",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_adamantium_l",
+   "warhammer_adamantium"
   ],
   "223f3814277b": [
    "axe",
@@ -4164,7 +4345,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -4203,7 +4383,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "face",
    "face_adamantium",
    "face_chain",
@@ -4216,7 +4395,6 @@
    "face_leather",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
@@ -4277,7 +4455,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -4348,7 +4525,6 @@
    "under_steel",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -4362,7 +4538,10 @@
  },
  "warcry_bow": {
   "e03bfbaabf09": [
+   "boots_adamantium",
+   "boots_brotherhood",
    "challenger_straps",
+   "face_silver",
    "formal_cloak_hooded_drape",
    "mage_gloves",
    "mage_robes_drape",

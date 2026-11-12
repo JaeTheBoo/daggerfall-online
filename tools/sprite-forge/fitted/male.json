@@ -183,7 +183,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -222,7 +221,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -279,7 +277,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -301,9 +298,12 @@
   "c7d3834230ce": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -311,8 +311,11 @@
   "13b184045a97": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ],
   "80bfad7f447c": [
    "belt",
@@ -378,7 +381,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -392,7 +394,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -566,7 +567,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -609,7 +609,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -684,7 +683,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -696,10 +694,13 @@
   "fbd776ce262a": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "beg": {},
@@ -707,11 +708,14 @@
   "7947dca87ddc": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "shield_buckler_silver",
-   "shield_kite_daedric"
+   "shield_kite_daedric",
+   "under_orcish"
   ]
  },
  "bow": {
@@ -872,7 +876,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -906,7 +909,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -959,7 +961,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -973,35 +974,47 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "breathe": {
@@ -1120,7 +1133,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -1147,7 +1159,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -1194,7 +1205,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -1213,10 +1223,13 @@
   "b3e62325d2dc": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -1225,8 +1238,11 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "carry": {},
@@ -1235,10 +1251,13 @@
   "58ff42c82443": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -1360,7 +1379,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -1388,7 +1406,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -1435,7 +1452,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -1455,13 +1471,16 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
    "sheath_staff_adamantium",
    "shield_buckler_silver",
    "shield_kite_daedric",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -1471,13 +1490,16 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
    "sheath_staff_adamantium",
    "shield_buckler_silver",
    "shield_kite_daedric",
+   "under_orcish",
    "warhammer_iron"
   ],
   "af537f48b954": [
@@ -1595,7 +1617,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -1623,7 +1644,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -1670,7 +1690,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -1692,51 +1711,69 @@
   "0b254215e0f8": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "shield_buckler_silver",
-   "shield_kite_daedric"
+   "shield_kite_daedric",
+   "under_orcish"
   ]
  },
  "gunready": {
   "515a39e48d95": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "gunshot": {
   "220a6c226574": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "sheath_staff_adamantium"
+   "pauldrons_steel",
+   "sheath_staff_adamantium",
+   "under_orcish"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1761,8 +1798,11 @@
  "horseidle": {
   "069e2e2be066": [
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "sheath_staff_adamantium"
+   "pauldrons_steel",
+   "sheath_staff_adamantium",
+   "under_orcish"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1787,8 +1827,11 @@
  "horsewalk": {
   "09c2fffc0d1f": [
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "sheath_staff_adamantium"
+   "pauldrons_steel",
+   "sheath_staff_adamantium",
+   "under_orcish"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1974,7 +2017,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2017,7 +2059,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -2080,7 +2121,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -2101,11 +2141,14 @@
   "4236235a86b7": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
    "sheath_staff_adamantium",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -2114,16 +2157,22 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "hurt_staff": {
   "0f46bda90810": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2189,7 +2238,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2203,7 +2251,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -2428,7 +2475,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2476,7 +2522,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -2599,7 +2644,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -2621,11 +2665,14 @@
   "e81f46247c88": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
    "sheath_staff_adamantium",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -2634,16 +2681,22 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ],
   "87710088aea4": [
    "belt",
@@ -2709,7 +2762,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2723,7 +2775,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -2762,11 +2813,14 @@
   "304b3cc1907f": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "shield_buckler_silver",
-   "shield_kite_daedric"
+   "shield_kite_daedric",
+   "under_orcish"
   ]
  },
  "parry": {
@@ -2885,7 +2939,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2913,7 +2966,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -2960,7 +3012,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -2979,10 +3030,13 @@
   "ced8e4b3d297": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -2991,52 +3045,70 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ],
   "cb49c9e34ccb": [
    "arm_plate",
@@ -3062,8 +3134,11 @@
   "94256228bb88": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ],
   "e431adfedf94": [
    "arm_plate",
@@ -3089,8 +3164,11 @@
   "40ec395fa8d6": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ],
   "9990fd5dc68e": [
    "arm_plate",
@@ -3116,8 +3194,11 @@
   "7f628b59edc2": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ],
   "bf78f0e2da8a": [
    "arm_plate",
@@ -3147,11 +3228,14 @@
   "4486ad844a02": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "shield_buckler_silver",
-   "shield_kite_daedric"
+   "shield_kite_daedric",
+   "under_orcish"
   ]
  },
  "smith": {},
@@ -3251,7 +3335,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -3274,7 +3357,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -3328,11 +3410,14 @@
   "b4ae8d3437d1": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
    "sheath_staff_adamantium",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -3341,10 +3426,13 @@
   "bbb38ff4e5d2": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -3352,10 +3440,13 @@
   "06dbe8639c4b": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
+   "under_orcish",
    "warhammer_iron"
   ]
  },
@@ -3363,41 +3454,53 @@
   "fb9f60730852": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
-   "scabbard_dagger_orcish_l"
+   "scabbard_dagger_orcish_l",
+   "under_orcish"
   ]
  },
  "walk": {
   "29ec813c08fc": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
    "sheath_staff_adamantium",
+   "under_orcish",
    "warhammer_iron"
   ],
   "e0e9023c8350": [
@@ -3593,7 +3696,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -3641,7 +3743,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -3764,7 +3865,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -3789,8 +3889,11 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "walk_staff": {
@@ -3858,7 +3961,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -3872,7 +3974,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -3905,18 +4006,24 @@
   "63302d6fd213": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "mace_silver",
    "open_tunic",
+   "pauldrons_steel",
    "priestess_robes_plated",
    "scabbard_dagger_orcish_l",
+   "under_orcish",
    "warhammer_iron"
   ],
   "7393582e72d7": [
@@ -4034,7 +4141,6 @@
    "helm_elven",
    "helm_iron",
    "helm_leather",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -4062,7 +4168,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shirt_long_deep",
@@ -4109,7 +4214,6 @@
    "under_iron",
    "under_leather",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "vest",
@@ -4131,8 +4235,11 @@
    "crossbow_elven",
    "formal_cloak_skirted",
    "helm_dark",
+   "helm_mithril",
    "open_tunic",
-   "priestess_robes_plated"
+   "pauldrons_steel",
+   "priestess_robes_plated",
+   "under_orcish"
   ]
  }
 }
