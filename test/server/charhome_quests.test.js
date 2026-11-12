@@ -141,3 +141,16 @@ test('quests at the home: a quest the save held before the home kept quests stil
   await H.send(gain(10, [{ i: id(1), k: 'quest', key, c: 480 }]));
   assert.equal(H.home._goldHeld(H.home.held), had + 480);
 });
+
+test('quests at the home: the judge is asked for the pieces of the gender the home\'s own save holds', async () => {
+  const woman = await standHome('on', { gender: 'female' });
+  const asks = [];
+  withJudge(woman.env, asks);
+  await woman.send(take(0));
+  assert.equal(woman.ws.last('quested').ok, true);
+  assert.equal(asks.at(-1).gd, 1);
+  const man = await standHome('on', { gender: 'male' });
+  withJudge(man.env, asks);
+  await man.send(take(0));
+  assert.equal('gd' in asks.at(-1), false, 'a man\'s ask is the shape it was');
+});
