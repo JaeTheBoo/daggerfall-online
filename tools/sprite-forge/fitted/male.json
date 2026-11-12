@@ -292,7 +292,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -302,8 +301,10 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "warhammer_orcish"
   ]
  },
  "attack_staff": {
@@ -628,7 +629,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
@@ -659,7 +659,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -696,8 +695,11 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "beg": {
@@ -710,8 +712,12 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "shield_round_orcish",
+   "shield_tower_iron",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "bow": {
@@ -743,7 +749,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -971,6 +976,7 @@
   ],
   "5ed550f99b77": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
@@ -982,6 +988,7 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
    "straps"
   ]
@@ -991,6 +998,7 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
    "straps"
   ]
@@ -1000,6 +1008,7 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
    "straps"
   ]
@@ -1175,7 +1184,6 @@
    "staff_silver",
    "staff_steel",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -1208,7 +1216,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ],
@@ -1216,13 +1223,19 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
@@ -1236,7 +1249,8 @@
  },
  "charm": {
   "0cc864e4da90": [
-   "belt"
+   "belt",
+   "prop_snake_basket"
   ]
  },
  "chop": {
@@ -1244,8 +1258,13 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "crouch": {},
@@ -1426,7 +1445,6 @@
    "staff_silver",
    "staff_steel",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -1459,16 +1477,24 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ],
   "c62497600e33": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
+   "sheath_bow_long_silver",
+   "shield_round_orcish",
+   "shield_tower_iron",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "drink": {
@@ -1479,10 +1505,19 @@
  "fallen": {
   "a805fe4435e4": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
+   "sheath_bow_long_silver",
+   "shield_round_orcish",
+   "shield_tower_iron",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1655,7 +1690,6 @@
    "staff_silver",
    "staff_steel",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -1688,7 +1722,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ]
@@ -1703,8 +1736,12 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "shield_round_orcish",
+   "shield_tower_iron",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "gunready": {
@@ -1713,7 +1750,8 @@
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
-   "straps"
+   "straps",
+   "thunderlock"
   ]
  },
  "gunreload": {
@@ -1722,7 +1760,8 @@
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
-   "straps"
+   "straps",
+   "thunderlock"
   ]
  },
  "gunshot": {
@@ -1731,7 +1770,8 @@
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
-   "straps"
+   "straps",
+   "thunderlock"
   ]
  },
  "gunwalk": {
@@ -1740,7 +1780,8 @@
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
-   "straps"
+   "straps",
+   "thunderlock"
   ]
  },
  "hold": {
@@ -2075,7 +2116,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -2112,7 +2152,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -2122,13 +2161,20 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
+   "sheath_bow_long_silver",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
@@ -2515,7 +2561,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
@@ -2536,7 +2581,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -2589,7 +2633,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -2631,7 +2674,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -2641,13 +2683,19 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
+   "sheath_bow_long_silver",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "warhammer_orcish"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
@@ -2791,8 +2839,12 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "shield_round_orcish",
+   "shield_tower_iron",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "parry": {
@@ -2967,7 +3019,6 @@
    "staff_silver",
    "staff_steel",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -3000,7 +3051,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ],
@@ -3008,13 +3058,19 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
@@ -3026,6 +3082,7 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
    "straps"
   ]
@@ -3035,6 +3092,7 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
    "straps"
   ]
@@ -3044,6 +3102,7 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
    "straps"
   ]
@@ -3053,6 +3112,7 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
    "straps"
   ]
@@ -3186,8 +3246,12 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "shield_round_orcish",
+   "shield_tower_iron",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "smith": {
@@ -3342,7 +3406,6 @@
    "staff_silver",
    "staff_steel",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -3362,7 +3425,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ],
@@ -3370,8 +3432,14 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
+   "sheath_bow_long_silver",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "sweep": {
@@ -3384,8 +3452,13 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "thrust": {
@@ -3393,8 +3466,13 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ]
  },
  "twinguard": {
@@ -3402,8 +3480,11 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "twinmarch": {
@@ -3411,8 +3492,11 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "twinslash": {
@@ -3420,8 +3504,11 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium"
   ]
  },
  "walk": {
@@ -3429,8 +3516,13 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
+   "sheath_bow_long_silver",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "warhammer_orcish"
   ],
   "e0e9023c8350": [
    "anticlere_surcoat",
@@ -3695,7 +3787,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
@@ -3716,7 +3807,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -3769,7 +3859,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -3811,7 +3900,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
@@ -3821,6 +3909,7 @@
  "walk_bow": {
   "13ae601db6e3": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
@@ -3948,8 +4037,13 @@
    "belt",
    "casual_cloak_drape",
    "plain_robes_plated",
+   "scabbard_dagger_adamantium",
+   "scabbard_dagger_iron_l",
    "strapless_dress",
-   "straps"
+   "straps",
+   "sword_adamantium",
+   "thunderlock",
+   "warhammer_orcish"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -4122,7 +4216,6 @@
    "staff_silver",
    "staff_steel",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -4155,7 +4248,6 @@
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
-   "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
   ]
@@ -4163,6 +4255,7 @@
  "warcry_bow": {
   "44733f87586c": [
    "belt",
+   "bow_long_orcish",
    "casual_cloak_drape",
    "plain_robes_plated",
    "strapless_dress",
