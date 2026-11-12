@@ -25,14 +25,12 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -68,7 +66,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -96,7 +93,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_iron",
@@ -297,7 +293,11 @@
    "wrap_drape"
   ],
   "fb4cc0536e57": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "thigh_plates",
@@ -307,7 +307,11 @@
  },
  "attack_staff": {
   "58721740dd15": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -320,7 +324,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -337,7 +340,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -348,7 +350,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -438,7 +439,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -475,7 +475,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -509,7 +508,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_iron",
    "face_leather",
    "face_mithril",
@@ -693,7 +691,11 @@
    "wrap_drape"
   ],
   "eeef87aae44e": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "thigh_plates",
@@ -704,7 +706,11 @@
  "beg": {},
  "block": {
   "c65eb128e9c3": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "shield_tower_orcish",
@@ -727,7 +733,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -790,7 +795,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -814,7 +818,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_iron",
    "face_leather",
    "face_mithril",
@@ -967,8 +970,12 @@
    "wrap_drape"
   ],
   "f2103e76977f": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -977,7 +984,11 @@
  },
  "braceready": {
   "1e834c92a284": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -986,7 +997,11 @@
  },
  "braceshot": {
   "8739dd70b26c": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -995,7 +1010,11 @@
  },
  "bracewalk": {
   "b8582e595b97": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -1023,7 +1042,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -1043,7 +1061,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1065,7 +1082,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -1213,7 +1229,11 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -1224,8 +1244,12 @@
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -1236,7 +1260,11 @@
  "charm": {},
  "chop": {
   "9bffab3d669e": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -1272,7 +1300,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -1309,7 +1336,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1343,7 +1369,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -1547,8 +1572,12 @@
    "wrap_drape"
   ],
   "d23254f981fe": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -1586,7 +1615,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -1623,7 +1651,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -1657,7 +1684,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -1861,8 +1887,12 @@
    "wrap_drape"
   ],
   "8e46dc550768": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -1877,7 +1907,11 @@
  "gesture": {},
  "guard": {
   "3392db89e4ae": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "shield_tower_orcish",
@@ -1888,7 +1922,11 @@
  },
  "gunready": {
   "0338ce357503": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -1897,7 +1935,11 @@
  },
  "gunreload": {
   "d7d804a18aaa": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -1906,7 +1948,11 @@
  },
  "gunshot": {
   "b4bc1bf069fc": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -1915,7 +1961,11 @@
  },
  "gunwalk": {
   "7730b84702aa": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -1942,7 +1992,11 @@
    "top"
   ],
   "afbe42c81fcf": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "sheath_bow_long_elven",
    "sheath_dagger_iron",
    "thigh_plates"
@@ -1950,7 +2004,11 @@
  },
  "horseidle": {
   "1666cee2b5a8": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "sheath_bow_long_elven",
    "sheath_dagger_iron",
    "thigh_plates"
@@ -1975,7 +2033,11 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "sheath_bow_long_elven",
    "sheath_dagger_iron",
    "thigh_plates"
@@ -2000,7 +2062,11 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -2034,7 +2100,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -2071,7 +2136,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2105,7 +2169,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_iron",
    "face_leather",
    "face_mithril",
@@ -2299,8 +2362,12 @@
  },
  "hurt_bow": {
   "3a79c1999eec": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -2315,7 +2382,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -2332,7 +2398,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2343,7 +2408,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -2419,7 +2483,11 @@
    "waist_sash"
   ],
   "c4515ae81747": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -2428,7 +2496,11 @@
  },
  "idle": {
   "81c782c62fea": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -2463,14 +2535,12 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -2506,7 +2576,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -2544,7 +2613,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_iron",
@@ -2821,8 +2889,12 @@
  },
  "idle_bow": {
   "1cfb45cffc0f": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -2837,7 +2909,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -2854,7 +2925,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2865,7 +2935,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -2941,7 +3010,11 @@
    "waist_sash"
   ],
   "977d439dfd97": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -2954,7 +3027,11 @@
  "lie": {},
  "march": {
   "e1e8732c8dda": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "shield_tower_orcish",
@@ -2965,7 +3042,11 @@
  },
  "parry": {
   "84ed23ecbf74": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -2993,7 +3074,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -3013,7 +3093,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3035,7 +3114,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -3185,8 +3263,12 @@
  },
  "parry_bow": {
   "3d48d4252cc3": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3195,7 +3277,11 @@
  },
  "pistolready": {
   "25f04bfdfc2a": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3204,7 +3290,11 @@
  },
  "pistolreload": {
   "24ab416eab75": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3213,7 +3303,11 @@
  },
  "pistolshot": {
   "ac824d62dc13": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3222,7 +3316,11 @@
  },
  "pistolwalk": {
   "0414b8b61787": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3248,7 +3346,11 @@
    "top"
   ],
   "d00923ffaee3": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3274,7 +3376,11 @@
    "top"
   ],
   "4d8a17a2fee4": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3300,7 +3406,11 @@
    "top"
   ],
   "7885888bff6a": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3309,7 +3419,11 @@
  },
  "play_tambourine": {
   "0a409ea0181d": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3339,7 +3453,11 @@
  "sit_ground": {},
  "slash": {
   "ce6e7024c6a1": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "shield_tower_orcish",
@@ -3351,7 +3469,11 @@
  "smith": {},
  "spell": {
   "59b9623459b2": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -3379,7 +3501,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -3396,7 +3517,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3417,7 +3537,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -3537,7 +3656,11 @@
  "sweep": {},
  "swing2h": {
   "0e42dcc351e5": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -3548,7 +3671,11 @@
  },
  "thrust": {
   "d5649d68bbcd": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -3559,7 +3686,11 @@
  },
  "twinguard": {
   "d52bdea9aef3": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "thigh_plates",
@@ -3569,7 +3700,11 @@
  },
  "twinmarch": {
   "44a40a4d1720": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "thigh_plates",
@@ -3579,7 +3714,11 @@
  },
  "twinslash": {
   "e2d5a5f28a4a": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "scabbard_dagger_daedric",
    "thigh_plates",
@@ -3589,7 +3728,11 @@
  },
  "walk": {
   "358d728daea5": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
    "kimono_drape",
    "scabbard_dagger_daedric",
@@ -3624,14 +3767,12 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -3667,7 +3808,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -3705,7 +3845,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_iron",
@@ -3982,8 +4121,12 @@
  },
  "walk_bow": {
   "49f91177cace": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -3992,7 +4135,11 @@
  },
  "walk_staff": {
   "eb540caaaabf": [
+   "boots_ebony",
+   "boots_mages",
    "breeches",
+   "cuirass_iron",
+   "face_elven",
    "kimono_drape",
    "thigh_plates",
    "toga_plated",
@@ -4005,7 +4152,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -4022,7 +4168,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4033,7 +4178,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -4111,9 +4255,17 @@
  },
  "warcry": {
   "065d2b482f7f": [
+   "boots_ebony",
+   "boots_mages",
+   "breeches",
+   "cuirass_iron",
+   "face_elven",
    "flail_dwarven",
+   "kimono_drape",
    "scabbard_dagger_daedric",
-   "thigh_plates"
+   "thigh_plates",
+   "toga_plated",
+   "wrap_plated"
   ],
   "223f3814277b": [
    "axe",
@@ -4135,7 +4287,6 @@
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
-   "boots_ebony",
    "boots_elven",
    "boots_iron",
    "boots_laced",
@@ -4155,7 +4306,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -4177,7 +4327,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_hooded",
    "face_iron",
    "face_leather",
@@ -4327,8 +4476,16 @@
  },
  "warcry_bow": {
   "e03bfbaabf09": [
+   "boots_ebony",
+   "boots_mages",
    "bow_short_dwarven",
-   "thigh_plates"
+   "breeches",
+   "cuirass_iron",
+   "face_elven",
+   "kimono_drape",
+   "thigh_plates",
+   "toga_plated",
+   "wrap_plated"
   ]
  }
 }
