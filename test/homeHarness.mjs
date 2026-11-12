@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import worker from '../server-account/src/index.js';
 import { _resetVaultKey } from '../server-account/src/vault.js';
-import { Character, _resetHomeKey } from '../server/src/characterHome.js';
+import { Character, _resetHomeKey, ARRIVAL_LATE_MS } from '../server/src/characterHome.js';
+import { arrivalKeyOf } from '../src/net/realm/pieceBook.js';
 import { HOME_LAW_V } from '../src/net/realm/charHome.js';
 import { standService } from './accountDb.mjs';
 import { freshSave } from './realmSeat.mjs';
@@ -99,7 +100,23 @@ export async function standHome(claims, save = {}, { beside = null, name = 'Aldr
   await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await mint() }));
   assert.ok(home.held, 'the home holds him');
   const tn = ws.all('ready')[0]?.tn ?? 0;
-  const send = (frame, on = ws, h = home) => h.webSocketMessage(on, JSON.stringify(frame));
+  const sendOnce = (frame, on = ws, h = home) => h.webSocketMessage(on, JSON.stringify(frame));
+  /**
+   * A frame as a page sends it. An arrival nothing proves yet waits for its proof (the home's `_late`), and a page
+   * asks again: so the arrivals that wait are asked once more with the wait over, and the answer read is the first
+   * with their last word laid in. `sendOnce` asks once, for a test of the wait itself.
+   */
+  const send = async (frame, on = ws, h = home) => {
+    await sendOnce(frame, on, h);
+    const first = on.frames.at(-1);
+    if (frame?.t !== 'pack' || first?.t !== 'packed' || !Array.isArray(first.rs)) return;
+    const waiting = (frame.as ?? []).filter((a) => a.k !== 'pile' && h.late?.has(arrivalKeyOf(a)) && first.rs.some((r) => r.i === a.i && r.no === 'wait'));
+    if (!waiting.length) return;
+    for (const [k, at] of h.late) h.late.set(k, at - ARRIVAL_LATE_MS);
+    await sendOnce({ t: 'pack', q: frame.q, as: waiting }, on, h);
+    const again = on.frames.pop();
+    if (again?.t === 'packed' && Array.isArray(again.rs)) first.rs = first.rs.map((r) => again.rs.find((x) => x.i === r.i) ?? r);
+  };
   /** A checkpoint of `page` (a save object), told the changes up to `ca`; answers the home's save after. */
   let n = 0;
   const checkpoint = async (page, ca = home.held.owned.tn, on = ws, h = home) => {
@@ -119,5 +136,5 @@ export async function standHome(claims, save = {}, { beside = null, name = 'Aldr
     assert.ok(back.held, JSON.stringify(ws2.frames));
     return { home: back, ws: ws2 };
   };
-  return { S, a, env, homes, home, ws, state, tn, send, checkpoint, kept, restart, mint };
+  return { S, a, env, homes, home, ws, state, tn, send, sendOnce, checkpoint, kept, restart, mint };
 }

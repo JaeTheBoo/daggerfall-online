@@ -96,6 +96,10 @@ export const stackKeyOf = (it) =>
     ),
   );
 
+/** What names an arrival from one ask of it to the next: a stacking kind's key, else a piece's id or its print.
+ *  @param {{ it: any }} a */
+export const arrivalKeyOf = (a) => (stacks(a.it) ? `s:${stackKeyOf(a.it)}` : `p:${uidOf(a.it) ?? printOf(a.it)}`);
+
 /** A print of a piece's power: everything but the free fields, a spent field read as nothing. @param {any} it */
 export function printOf(it) {
   if (!record(it)) return '';
@@ -186,10 +190,10 @@ export const packFrameOk = (m) => {
  * answers `uid`, accepted under that id, or `has`. A stacking kind says how many the page holds (`n`) and answers
  * `most`, how many the home allows. `no` is a refusal's reason; `why` an unchecked kind let in under `log`.
  * @param {PieceBook | null} book @param {{ i: string, k: string, it: any, n?: number }} a
- * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, stocked?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean }} at
+ * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, stocked?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean, late?: boolean }} at `late`: a grant's word may yet come, so an arrival nothing proves answers `wait`
  * @returns {{ book: PieceBook | null, uid?: string, most?: number, has?: true, no?: string, why?: string }}
  */
-export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = new Set(), lawful, mint, log = false }) {
+export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = new Set(), lawful, mint, log = false, late = false }) {
   const b = pieceBookOf(book) ?? {};
   const done = () => pieceBookOf(b);
   const kind = Object.hasOwn(PIECE_KINDS, a.k) ? PIECE_KINDS[a.k] : null;
@@ -211,6 +215,8 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
     // what left with no word is gone, and says so; a pile's giver has not let go yet, and the page asks again
     const back = Math.min(n - most, b.uk?.[k] ?? 0);
     const no = !kind ? 'kind' : a.k === 'pile' ? 'wait' : back > 0 ? 'gone' : 'source';
+    // nothing proves the rise yet and its proof may still come: the stack stands as it is and is asked again
+    if (late && no === 'source') return { book: done(), most, no: 'wait' };
     if (!open(false)) return { book: done(), most, no };
     if (back > 0) b.uk = { ...(b.uk ?? {}), [k]: (b.uk?.[k] ?? 0) - back };
     b.sk = { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + (n - most) };
@@ -242,6 +248,8 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
     );
     return { book: done(), uid: /** @type {string} */ (uid), why: away[1] !== print ? 'changed' : 'gone' };
   }
+  // nothing proves it yet and its proof may still come: it stands in the pack and is asked again
+  if (!proved && late && kind && a.k !== 'pile') return { book: done(), no: 'wait' };
   if (!open(proved)) return { book: done(), no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
   // a piece the character gave away and now has back is its own again
   if (proved && given) b.gv = (b.gv ?? []).filter((u) => u !== uid);

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { stacks } from '../../src/net/realm/pieceBook.js';
+import { ARRIVAL_LATE_MS } from '../../server/src/characterHome.js';
 import { standHome } from '../homeHarness.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -35,17 +36,50 @@ test('home pieces: the save a page is handed has an id on every single piece, an
   assert.equal(save.items.length, 2, 'the page\'s word, as before');
 });
 
-test('home pieces: where the rules are held, an arrival the home cannot prove is refused at once, in one small write', async () => {
-  const { home, ws, send, state } = await standHome('on', { items: [sword()] });
+test('home pieces: where the rules are held, an arrival the home cannot prove waits for its proof, then is refused in one small write', async () => {
+  const { home, ws, sendOnce, state } = await standHome('on', { items: [sword()] });
   const mine = singles(JSON.parse(home.held.save))[0];
   const text = home.held.save;
+  const frame = (q) => ({ t: 'pack', q, as: [{ i: U(1), k: 'find', it: sword() }, { i: U(2), k: 'gs', it: sword(U(77)) }, { i: U(3), k: 'find', it: mine }, { i: U(4), k: 'find', it: arrows(1), n: 500 }] });
+  // the first ask: nothing proves three of them yet, and a grant's word may still be on its way
+  await sendOnce(frame(1));
+  assert.deepEqual(ws.last('packed').rs, [{ i: U(1), no: 'wait' }, { i: U(2), no: 'wait' }, { i: U(3), has: true }, { i: U(4), most: 0, no: 'wait' }]);
+  assert.equal(home.held.flags ?? null, null, 'a wait is no rule\'s word');
+  // asked again inside the wait: still waiting
+  await sendOnce(frame(2));
+  assert.deepEqual(ws.last('packed').rs.map((r) => r.no ?? 'has'), ['wait', 'wait', 'has', 'wait']);
+  // and once the wait is over: refused
+  for (const [k, at] of home.late) home.late.set(k, at - ARRIVAL_LATE_MS);
   const before = state.writes.put;
-  await send({ t: 'pack', q: 1, as: [{ i: U(1), k: 'find', it: sword() }, { i: U(2), k: 'gs', it: sword(U(77)) }, { i: U(3), k: 'find', it: mine }, { i: U(4), k: 'find', it: arrows(1), n: 500 }] });
-  const r = ws.last('packed');
-  assert.deepEqual(r.rs, [{ i: U(1), no: 'source' }, { i: U(2), no: 'source' }, { i: U(3), has: true }, { i: U(4), most: 0, no: 'source' }]);
+  await sendOnce(frame(3));
+  assert.deepEqual(ws.last('packed').rs, [{ i: U(1), no: 'source' }, { i: U(2), no: 'source' }, { i: U(3), has: true }, { i: U(4), most: 0, no: 'source' }]);
   assert.deepEqual(home.held.flags, { 'item-source': 3 });
   assert.equal(state.writes.put - before, 1);
   assert.equal(home.held.save, text, 'the save is not rewritten');
+  // one not asked for four times the wait starts afresh
+  for (const [k, at] of home.late) home.late.set(k, at - ARRIVAL_LATE_MS * 4);
+  await sendOnce(frame(4));
+  assert.deepEqual(ws.last('packed').rs.map((r) => r.no ?? 'has'), ['wait', 'wait', 'has', 'wait']);
+});
+
+test('home pieces: a grant the game server tells a moment after the page holds the piece is waited for, where the rules are held and where the home only watches', async () => {
+  for (const mode of ['on', 'log']) {
+    const { home, ws, sendOnce, checkpoint } = await standHome(mode);
+    const frame = (q) => ({ t: 'pack', q, as: [{ i: U(1), k: 'find', it: sword(U(5)) }, { i: U(2), k: 'find', it: arrows(1), n: 30 }] });
+    // the page's ask comes first: the piece carries the grant's id, and the home has not heard of it
+    await sendOnce(frame(1));
+    assert.deepEqual(ws.last('packed').rs, [{ i: U(1), no: 'wait' }, { i: U(2), most: 0, no: 'wait' }], mode);
+    // the game server's word, as its feed brings it
+    assert.equal(home._granted(home.held, sword(U(5))), true);
+    assert.equal(home._granted(home.held, arrows(30)), true);
+    // the page asks again a few seconds on: both are the server's, and no rule speaks
+    await sendOnce(frame(2));
+    assert.deepEqual(ws.last('packed').rs, [{ i: U(1), has: true }, { i: U(2), most: 30 }], mode);
+    assert.equal(home.held.flags ?? null, null, `${mode}: nothing counted, nothing refused`);
+    assert.equal(home.late.size, 0, 'and nothing waits');
+    const save = await checkpoint({ ...JSON.parse(home.held.save), items: [sword(U(5)), arrows(30)] });
+    assert.deepEqual(save.items.map((it) => it.uid ?? it.stackCount), [U(5), 30], `${mode}: both stand in the save`);
+  }
 });
 
 test('home pieces: a piece the game server granted is known before the page asks, and stands in the save', async () => {

@@ -29,7 +29,7 @@ import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
-import { arrivalVerdict, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { arrivalVerdict, arrivalKeyOf, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
@@ -188,6 +188,11 @@ export const printOf = (save, summary) => {
   const j = judgeSave(save, summary);
   return `${urgentPrintOf(save)}|${j.count}:${j.findings.map((f) => `${f.code}@${f.list ?? ''}.${f.at ?? ''}`).join(',')}`;
 };
+
+/** How long an arrival nothing proves waits for its proof: the game server's word of a grant comes within a second
+ *  or two, and the page asks again each few seconds. And the most arrivals the home remembers the first ask of. */
+export const ARRIVAL_LATE_MS = 8_000;
+const ARRIVAL_LATE_KEPT = 256;
 
 /** Whether the homes are on: the switch, and the vault's key to reach it with. @param {any} env */
 export const charHomesOn = (env) =>
@@ -515,6 +520,8 @@ export class Character {
     this.pieces = { text: null, held: null };
     /** @type {Map<string, any>} the pieces accepted since the last save, as they arrived: a change of power is read against them */
     this.arrived = new Map();
+    /** @type {Map<string, number>} when each arrival nothing proved was first asked (arrivalKeyOf): it waits a while for its proof */
+    this.late = new Map();
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
     this.pace = { text: null, firm: null, mps: null, at: -Infinity, busy: false, wanted: -Infinity, firmAt: -Infinity };
     /** @type {{ n: number, worn: [string, number][], fx: any[] } | null} the slice of its sheet the page told last (sheetSlice.js), with the count of the save it was told after: laid again over a save taken before it */
@@ -930,6 +937,22 @@ export class Character {
     const pb = pieceBookOf(book);
     h.heldClock = pb ? { ...clock, pb } : clock;
   }
+  /**
+   * Whether an arrival nothing proves may yet be proved. The game server tells the home of a grant a moment after
+   * its page holds the piece, so an arrival waits from its first ask until ARRIVAL_LATE_MS have passed, and the
+   * page asks again. One not asked for four times as long starts afresh. @param {{ it: any }} a
+   */
+  _late(a) {
+    const key = arrivalKeyOf(a);
+    const now = Date.now();
+    const first = this.late.get(key);
+    const from = first !== undefined && now - first < ARRIVAL_LATE_MS * 4 ? first : now;
+    this.late.delete(key);
+    this.late.set(key, from);
+    if (this.late.size > ARRIVAL_LATE_KEPT) this.late.delete(this.late.keys().next().value);
+    return now - from < ARRIVAL_LATE_MS;
+  }
+
   /** A piece the game server granted, taken into the piece book: a single piece by its id, a stack as room to rise.
    *  @param {any} h @param {any} it */
   _granted(h, it) {
@@ -1049,9 +1072,12 @@ export class Character {
           flags = flagsWith(flags, 'item-gold');
           continue;
         }
-        const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log });
+        const late = this._late(a);
+        const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log, late });
         book = v.book;
-        const said = v.no ?? v.why;
+        if (!v.no) this.late.delete(arrivalKeyOf(a));
+        // an arrival that waits for its proof is no rule's word yet
+        const said = late && v.no === 'wait' ? null : (v.no ?? v.why);
         if (said) {
           flags = flagsWith(flags, v.no ? `item-${v.no}` : `log-item-${said}`);
           spoke.push(`${a.k} ${said}`);

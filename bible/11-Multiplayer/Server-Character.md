@@ -924,6 +924,13 @@ save.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
+**An arrival waits for its proof.** The game server tells the home of a grant up to a second after its page holds
+the piece, and the page's watch reads the pack each second, so the page's ask often comes first. An arrival that
+nothing proves answers `wait` from its first ask until `ARRIVAL_LATE_MS` have passed (`_late`), under either
+setting. The page keeps the piece and asks again each `PACK_WAIT_READS` reads. A grant heard in between makes it
+the home's own. After the wait it is refused as `source`, or counted under `log`. A wait is no rule's word: it is
+neither flagged nor logged, and it gives nothing.
+
 ## Steps
 
 A room judges how fast a realm character moves (`src/net/realm/stepLaw.js`, `server/src/stepWatch.js`). Each pose a
