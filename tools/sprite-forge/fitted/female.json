@@ -22,7 +22,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -170,7 +169,6 @@
    "greaves_steel",
    "greaves_thieves",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -222,7 +220,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -298,6 +295,9 @@
    "wrap_plated"
   ],
   "fb4cc0536e57": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -308,6 +308,9 @@
  },
  "attack_staff": {
   "58721740dd15": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -317,7 +320,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -368,7 +370,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -395,7 +396,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -433,7 +433,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -556,7 +555,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -608,7 +606,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
@@ -690,7 +687,10 @@
    "wrap_plated"
   ],
   "eeef87aae44e": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -708,7 +708,10 @@
  },
  "block": {
   "c65eb128e9c3": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "shield_round_orcish",
@@ -729,7 +732,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -868,7 +870,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -911,7 +912,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
@@ -973,7 +973,10 @@
    "wrap_plated"
   ],
   "f2103e76977f": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -982,6 +985,9 @@
  },
  "braceready": {
   "1e834c92a284": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -991,6 +997,9 @@
  },
  "braceshot": {
   "8739dd70b26c": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -1000,6 +1009,9 @@
  },
  "bracewalk": {
   "b8582e595b97": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -1025,7 +1037,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -1113,7 +1124,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -1156,7 +1166,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -1215,7 +1224,10 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -1228,7 +1240,10 @@
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1250,7 +1265,10 @@
  },
  "chop": {
   "9bffab3d669e": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -1290,7 +1308,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -1424,7 +1441,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -1476,7 +1492,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
@@ -1567,8 +1582,11 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -1610,7 +1628,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -1744,7 +1761,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -1796,7 +1812,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
@@ -1887,8 +1902,11 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -1910,7 +1928,10 @@
  },
  "guard": {
   "3392db89e4ae": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "shield_round_orcish",
@@ -1922,6 +1943,9 @@
  },
  "gunready": {
   "0338ce357503": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1930,6 +1954,9 @@
  },
  "gunreload": {
   "d7d804a18aaa": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1938,6 +1965,9 @@
  },
  "gunshot": {
   "b4bc1bf069fc": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1946,6 +1976,9 @@
  },
  "gunwalk": {
   "7730b84702aa": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1978,6 +2011,9 @@
    "top"
   ],
   "afbe42c81fcf": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round"
@@ -1985,6 +2021,9 @@
  },
  "horseidle": {
   "1666cee2b5a8": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round"
@@ -2010,6 +2049,9 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round"
@@ -2035,7 +2077,10 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -2068,7 +2113,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2201,7 +2245,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -2253,7 +2296,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "plain_robes",
@@ -2335,7 +2377,10 @@
  },
  "hurt_bow": {
   "3a79c1999eec": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2347,7 +2392,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2398,7 +2442,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -2425,7 +2468,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -2452,6 +2494,9 @@
    "waist_sash"
   ],
   "c4515ae81747": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2460,7 +2505,10 @@
  },
  "idle": {
   "81c782c62fea": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -2494,7 +2542,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2652,7 +2699,6 @@
    "greaves_steel",
    "greaves_thieves",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2713,7 +2759,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -2854,7 +2899,10 @@
  },
  "idle_bow": {
   "1cfb45cffc0f": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2866,7 +2914,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2917,7 +2964,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -2944,7 +2990,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -2971,6 +3016,9 @@
    "waist_sash"
   ],
   "977d439dfd97": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2998,7 +3046,10 @@
  "lie": {},
  "march": {
   "e1e8732c8dda": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "shield_round_orcish",
@@ -3010,7 +3061,10 @@
  },
  "parry": {
   "84ed23ecbf74": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3037,7 +3091,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -3125,7 +3178,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -3168,7 +3220,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -3229,7 +3280,10 @@
  },
  "parry_bow": {
   "3d48d4252cc3": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3238,6 +3292,9 @@
  },
  "pistolready": {
   "25f04bfdfc2a": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -3247,6 +3304,9 @@
  },
  "pistolreload": {
   "24ab416eab75": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -3256,6 +3316,9 @@
  },
  "pistolshot": {
   "ac824d62dc13": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -3265,6 +3328,9 @@
  },
  "pistolwalk": {
   "0414b8b61787": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_elven_l",
    "shirt_long_long_hem",
@@ -3292,6 +3358,9 @@
    "top"
   ],
   "d00923ffaee3": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3318,6 +3387,9 @@
    "top"
   ],
   "4d8a17a2fee4": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3344,6 +3416,9 @@
    "top"
   ],
   "7885888bff6a": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3352,6 +3427,9 @@
  },
  "play_tambourine": {
   "0a409ea0181d": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3387,7 +3465,10 @@
  "sit_ground": {},
  "slash": {
   "ce6e7024c6a1": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "shield_round_orcish",
@@ -3405,7 +3486,10 @@
  },
  "spell": {
   "59b9623459b2": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3432,7 +3516,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -3503,7 +3586,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -3539,7 +3621,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -3594,7 +3675,10 @@
  },
  "swing2h": {
   "0e42dcc351e5": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3607,7 +3691,10 @@
  },
  "thrust": {
   "d5649d68bbcd": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3620,7 +3707,10 @@
  },
  "twinguard": {
   "d52bdea9aef3": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3632,7 +3722,10 @@
  },
  "twinmarch": {
   "44a40a4d1720": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3644,7 +3737,10 @@
  },
  "twinslash": {
   "e2d5a5f28a4a": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3656,7 +3752,10 @@
  },
  "walk": {
   "358d728daea5": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -3690,7 +3789,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -3848,7 +3946,6 @@
    "greaves_steel",
    "greaves_thieves",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3909,7 +4006,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -4050,7 +4146,10 @@
  },
  "walk_bow": {
   "49f91177cace": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -4059,6 +4158,9 @@
  },
  "walk_staff": {
   "eb540caaaabf": [
+   "boots_chain",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -4068,7 +4170,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -4119,7 +4220,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -4146,7 +4246,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -4175,7 +4274,10 @@
  },
  "warcry": {
   "065d2b482f7f": [
+   "boots_chain",
+   "helm_adamantium",
    "mace_steel",
+   "pauldrons_silver",
    "sandals",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven_l",
@@ -4202,7 +4304,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -4290,7 +4391,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm",
-   "helm_adamantium",
    "helm_chain",
    "helm_daedric",
    "helm_dwarven",
@@ -4333,7 +4433,6 @@
    "pauldrons_leather",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
    "shirt_long_deep",
@@ -4394,7 +4493,10 @@
  },
  "warcry_bow": {
   "e03bfbaabf09": [
+   "boots_chain",
    "bow_short_elven",
+   "helm_adamantium",
+   "pauldrons_silver",
    "sandals",
    "shirt_long_long_hem",
    "shirt_long_round",
