@@ -565,6 +565,15 @@ garment's design is the forge's own.
   `swing`), in the chest's own frame, since a sprite's fitted poses turn the torso far more than a walk does. Half its
   gravity is the chest's own down, so it stays along a body leant far over. It comes to rest at each key, so a frame
   shows it hanging.
+- **Astride.** On horseback a drape lies over the horse (`drape.py` `hang`, `horse_points`). Each column of a skirt
+  is laid from its band in its own upright slab, taut over the top of the rider's legs and the horse's back, saddle
+  and bags below it, then straight down past the last of them. So a skirt parts over the saddle and falls down each
+  flank past the knee, never under the belly. Near where it is sewn it climbs over a pommel or a cantle (`LAP`,
+  `RISE`), so a panel lies over either. Past that, where the top ahead rises (the horse's neck), the cloth gathers
+  (`CLIMB`), and holds its neighbours' hems up (`SPREAD`): a long skirt's front rides up over the knees.
+- **A cloak astride.** Its first guess is laid the same way down the back and over the rump, and its carry keeps it
+  off the horse's hide above the legs and the saddle (`horse_points`), blowing back at a walk or a gallop (`PACE`).
+  Belt tails are laid the same way. Whatever else hangs is lifted clear of the horse (`ride_clear`).
 - **Hoods** are roomy, rise behind to a soft peak, and stand forward round the face, so the face lies in their
   shade. A cloak's hood spreads over its yoke as a short mantle (`MANTLE`).
 - **Gloves.** A glove is each hand's open and closed mesh 2.5 mm out, shown and moved with its hand, as a
@@ -1316,8 +1325,8 @@ The horse is a layer of its own (`horse`), drawn in these animations alone. Its 
 own (`fit.py` `HORSE_PIECE`, `forgeLayers.js` `PART.horse`), which no layer's order reaches over. So depth alone
 decides between the horse and the rider: the far leg is behind the horse, the near leg before it. A look stacks the
 horse in a mounted animation (`layersOf`; `mountedAnims` lists a body's). The fists hold the reins, so nothing is in
-hand. The body, its head's shells and each class's gear are drawn mounted. Held and worn weapons, shields,
-instruments and drapes are not (`weapon_anims`).
+hand. The body, its head's shells, each class's gear, the wardrobe, the armour sets and what hangs (hung over the
+horse, above) are drawn mounted. A weapon or a shield in hand and an instrument are not (`weapon_anims`).
 
 ## Running it
 
@@ -1615,6 +1624,5 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   hand's at the left: the idle and the stride are not mirrors, so the right hip is the tighter.
 - The Pistolet's hand-made doll layers (`tools/pistoletArt.mjs`) and the Thunderlock's (`tools/gunPaperdoll.mjs`) are
   still written, though the doll now wears the forge's pictures.
-- The armour sets and the wardrobe are not drawn mounted yet. A drape is not hung clear of the horse, so no drape is
-  drawn mounted. Nor is a weapon, held or worn: the mount sets' riders carry a sword raised.
+- No weapon is drawn in hand mounted: the mount sets' riders carry a sword raised, the forge's hold the reins.
 - The horse is drawn in its bay coat. The coats' dye (`06-Systems/Horse-Coats.md`) is not laid on its layer yet.

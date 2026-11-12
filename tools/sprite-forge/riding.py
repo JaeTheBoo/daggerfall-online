@@ -71,8 +71,7 @@ class Stride:
         self.gait, self.time, self.yaw = gait, time, yaw
 
     def place(self):
-        if COURSER:
-            COURSER[0].pose(self.gait, self.time, self.yaw)
+        mount().pose(self.gait, self.time, self.yaw)   # made here if no layer drew it yet: a rider's cloth lies on it
 
 
 def time_of(anim, frame):

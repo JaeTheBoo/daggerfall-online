@@ -31,9 +31,11 @@ const HORSE = readFileSync(join(root, 'tools/sprite-forge/horse.py'), 'utf8');
 const number = (src, name) => Number(new RegExp(`^${name} = ([\\d.]+)`, 'm').exec(src)?.[1]);
 /** riding.py's RIDE, in order: [animation, frames]. */
 const RIDE = [...RIDING.match(/^RIDE = \{([^}]*)\}/m)[1].matchAll(/'(\w+)': (\d+)/g)].map((m) => [m[1], Number(m[2])]);
-/** A layer a rider cannot hold or wear yet: a weapon in hand, a bow, a staff, an instrument, a shield, a worn weapon,
- *  and what hangs (a drape over the body or the armour). */
-const NOT_RIDDEN = /^(axe|sword|bow|staff|spark|quiver|lute|flute|recorder|tambourine)$|^(sword|axe|bow|staff|crossbow|dagger|mace|flail|warhammer|shield|sheath)_|_(drape|plated|skirted|plated_skirted)$/;
+/** A layer a rider does not hold: a weapon in hand, a bow, a staff, an instrument, a shield on the arm. The fists
+ *  hold the reins. What is worn (a sheathed weapon, a slung shield, the quiver) and what hangs ride. */
+const NOT_RIDDEN = /^(axe|sword|bow|staff|spark|lute|flute|recorder|tambourine)$|^(sword|axe|bow|staff|crossbow|dagger|mace|flail|warhammer|shield)_/;
+/** What hangs: a garment's drapes over the body, over armour, and a cloak's clear of a full skirt. */
+const HANGS = /_(drape|plated|skirted|plated_skirted)$/;
 
 test('RD1: the horse is the Morrowind lane\'s bake and pictures, its seat the game\'s, and the saddle the game\'s', () => {
   const file = (url) => fileURLToPath(url);
@@ -59,7 +61,7 @@ test('RD2: the mounted animations are the mount tables\' standing, walking and g
   }
 });
 
-test('RD3: the horse is drawn in the mounted animations alone, under the body, with nothing in hand or hanging', () => {
+test('RD3: the horse is drawn in the mounted animations alone, under the body, with nothing in hand', () => {
   const ridden = new Set(RIDE.map(([a]) => a));
   for (const body of BODIES) {
     const drawn = LOOKS.bodies[body].layers;
@@ -69,6 +71,16 @@ test('RD3: the horse is drawn in the mounted animations alone, under the body, w
       if (NOT_RIDDEN.test(layer)) assert.ok(!anims.some((a) => ridden.has(a)), `${body} ${layer}: not on horseback`);
     }
     assert.ok(!LOOKS.dye?.includes(HORSE_LAYER) && !LOOKS.metal?.includes(HORSE_LAYER), `${body}: the horse undyed`);
+  }
+});
+
+test('RD9: what hangs rides - every drape drawn in the walk is drawn in each mounted animation, hung over the horse (drape.py hang)', () => {
+  const ridden = RIDE.map(([a]) => a);
+  for (const body of BODIES) {
+    const missing = Object.entries(LOOKS.bodies[body].layers)
+      .filter(([layer, anims]) => HANGS.test(layer) && anims.includes('walk') && !ridden.every((a) => anims.includes(a)))
+      .map(([layer]) => layer);
+    assert.deepEqual(missing, [], `${body}: drapes not drawn mounted`);
   }
 });
 

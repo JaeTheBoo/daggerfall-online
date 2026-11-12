@@ -284,6 +284,8 @@ class Skirt(Drape):
         super().__init__(name, mats, rows, cols, panels is None, thick, size=size, gaps=gaps)
 
     def update(self, W, fighter):
+        if mounted(fighter):
+            return self._ride(W, fighter)
         F = Frame(W)
         pelvis = np.array(W['pelvis'])[:3, 3]
         top = pelvis + F.up * (self.top - 0.97)   # the pelvis joint stands at 0.97 at rest
@@ -357,6 +359,28 @@ class Skirt(Drape):
         self.set(grid, outv)
 
 
+    def _ride(self, W, fighter):
+        """Astride, the skirt lies as cloth lies over a saddle: each column from its band taut over the thighs and
+        the horse below it (`hang`), then straight down. So it parts over the saddle, lies over the pommel and the
+        cantle, and falls down each flank past the knee, never under the belly."""
+        F = Frame(W)
+        pelvis = np.array(W['pelvis'])[:3, 3]
+        top = pelvis + F.up * (self.top - 0.97)
+        w2, wh = F.to2(posed_points(fighter, self.over, self.rigid, feet=False, below=self.top + 0.04, legs=False), top)
+        band = w2[np.abs(wh) < 0.02]
+        c = band.mean(axis=0) if len(band) else np.zeros(2)
+        th = self.th + (-math.pi / 2 if self.panels else 0.0)
+        reach = (sector_reach if self.panels else hull_reach)(band, c, th) if len(band) >= 3 else np.zeros(self.cols)
+        reach = blur(reach + (self.cinch if self.cinch is not None else self.ease), 2, 0, 'edge' if self.panels else 'wrap')
+        out = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
+        ring = top + c[0] * F.x + c[1] * F.y + out * reach[:, None]
+        sup = support(fighter, self.over, self.rigid)
+        ease = self.ease + 0.004
+        steps = np.full(self.rows - 1, (self.top - self.hem) / (self.rows - 1))
+        under = posed_points(fighter, self.over, self.rigid, below=self.top + 0.04)
+        G = settle(hang(ring, out, F.up, steps, under, horse_points()[0], ease), not self.panels, sup, ease)
+        self.set(G, _grid_out(G.reshape(-1, 3), self.rows, self.cols, pelvis, F.up).reshape(G.shape))
+
     def _arms(self, fighter, F, top, T, D, C, th, clear, gap=0.007):
         """How far out the skirt may lie in each direction at each station: just inside an arm hanging beside it, so a
         hand lies against the skirt and never in it, wherever the arm lies outside the legs it covers (a hand on the
@@ -379,7 +403,7 @@ class Skirt(Drape):
 
 # how an animation's keys pass: seconds a key, whether it goes round, and how fast the body travels (the air it meets)
 PACE = {'walk': (0.24, True, 1.0), 'walk_staff': (0.24, True, 1.0), 'bow': (0.25, False, 0.0),
-        'spell': (0.15, False, 0.0)}
+        'spell': (0.15, False, 0.0), 'horsewalk': (0.13, True, 1.2), 'horsegallop': (0.08, True, 3.0)}
 PACE_ELSE = (0.11, False, 0.0)
 YOKE = 0.2   # how far down a cloak its yoke lies over the shoulders
 YOKE_SPAN = 1.1   # the yoke's foot, either way round from the back: on the shoulder blades, so it hangs between the arms
@@ -456,6 +480,207 @@ def surfaces(fighter, names=None, rigid=(), top=1.52):
     return np.concatenate(P), np.concatenate(N), np.concatenate(U)
 
 
+
+def mounted(fighter):
+    """Whether `fighter` was last placed astride the horse (forge.py `Fighter.place`): a ride's frame."""
+    return bool(getattr(fighter, 'mounted', False))
+
+
+# what of the horse's tack a cloth lies on: the saddle, its blanket and girth and the bags behind it, never a strap or
+# a rein, which a skirt passes over without lying on it
+SEAT = ('tack_blanket', 'tack_saddle', 'tack_girth', 'tack_bag')
+# the horse a cloth may reach: its hide above this height at rest, never its legs below the barrel, whose stride would
+# only make a cloak's carry take its smallest steps
+BARREL_Z = 0.8
+_REST_UP = {}
+
+
+def horse_points():
+    """The horse as it stands this frame (riding.py's Courser), its hide above its legs and its saddle: points over
+    each triangle as `surfaces` gives them, and the way out at each, the same points every frame."""
+    import riding
+    from body import coords
+    horse = riding.mount()
+    obs = [horse.parts['body'][0]] + [ob for ob, _ in horse.tack if ob.name.startswith(SEAT)]
+    P, N = [], []
+    for ob in obs:
+        me = ob.data
+        co = coords(me)
+        t, ft, fb = _filled(me, co)
+        if me.as_pointer() not in _REST_UP:   # which triangles lie above the legs, by where the hide lies at rest
+            rest = me.attributes.get('rest')
+            if rest is None:
+                up = np.ones(len(t), bool)
+            else:
+                r = np.zeros(len(co) * 3, np.float32)
+                rest.data.foreach_get('vector', r)
+                up = r.reshape(-1, 3)[t, 2].mean(axis=1) > BARREL_Z
+            _REST_UP[me.as_pointer()] = up
+        up = _REST_UP[me.as_pointer()]
+        fn = _unit_rows(np.cross(co[t[:, 1]] - co[t[:, 0]], co[t[:, 2]] - co[t[:, 0]]))
+        vn = np.zeros_like(co)
+        for j in range(3):
+            np.add.at(vn, t[:, j], fn)
+        on = np.zeros(len(co), bool)
+        on[t[up].ravel()] = True
+        keep = up[ft]
+        P += [co[on], (co[t[ft[keep]]] * fb[keep][:, :, None]).sum(axis=1)]
+        N += [_unit_rows(vn)[on], fn[ft[keep]]]
+    return np.concatenate(P), np.concatenate(N)
+
+
+class Support:
+    """What a cloth may not pass into astride: the rider and the horse as solids (each cell of a grid round them that
+    the air outside cannot reach) and their surfaces, which it keeps `ease` off."""
+
+    def __init__(self, P, h=0.01):
+        from scipy import ndimage
+        from scipy.spatial import cKDTree
+        self.tree, self.h = cKDTree(P), h
+        self.lo = P.min(axis=0) - 4 * h
+        at = np.floor((P - self.lo) / h).astype(np.int64)
+        solid = np.zeros(at.max(axis=0) + 5, bool)
+        solid[tuple(at.T)] = True
+        solid = ndimage.binary_dilation(solid)
+        cells, _ = ndimage.label(~solid)
+        edge = np.unique(np.concatenate([cells[0].ravel(), cells[-1].ravel(), cells[:, 0].ravel(),
+                                         cells[:, -1].ravel(), cells[:, :, 0].ravel(), cells[:, :, -1].ravel()]))
+        self.air = np.isin(cells, edge[edge > 0])
+
+    def clear(self, X, ease):
+        """Whether each point of `X` lies in the air, `ease` off every surface."""
+        at = np.floor((X - self.lo) / self.h).astype(np.int64)
+        inside = np.all((at >= 0) & (at < np.array(self.air.shape)), axis=1)
+        air = np.ones(len(X), bool)
+        air[inside] = self.air[tuple(at[inside].T)]
+        d, _ = self.tree.query(X, distance_upper_bound=ease)
+        return air & ~np.isfinite(d)
+
+
+_SUPPORT = {}
+
+
+def support(fighter, names=None, rigid=()):
+    """The rider (`surfaces` of `fighter`, those named) and the horse as this frame poses them: a `Support`, made once
+    a frame."""
+    key = (id(getattr(fighter, 'W', None)), tuple(names or ()), tuple(rigid))
+    if key not in _SUPPORT:
+        _SUPPORT.clear()
+        P, _, _ = surfaces(fighter, names, rigid)
+        _SUPPORT[key] = Support(np.concatenate([P, horse_points()[0]]))
+    return _SUPPORT[key]
+
+
+LAP = 0.3      # how far along a cloth it may climb over what it lies on (a pommel, a cantle), metres
+RISE = 0.15    # and how far over where it is sewn
+CLIMB = 0.05   # past its lap the steepest it climbs, rise over run: steeper, it gathers there
+SPREAD = 0.45  # radians round either way a gathered column holds its neighbours' hems up (a skirt rides up the knee)
+SLAB = 0.035   # half the width of the upright slab a column of cloth is laid over
+
+
+BIN = 0.01   # the run over which a slab's top is read, metres
+
+
+def _laid(r, z):
+    """The line a cloth laid out from (0, 0) takes over 2D points (`r` out, `z` up): taut over their top, read a `BIN`
+    at a time outward, until the top rises ahead steeper than it climbs (`CLIMB`, `LAP`). Gives its corners, and
+    whether it was stopped there, so it gathers rather than falls on."""
+    if not len(r):
+        return np.zeros((1, 2)), False
+    rb = np.floor(r / BIN).astype(np.int64)
+    order = np.lexsort((-z, rb))
+    first = np.ones(len(order), bool)
+    first[1:] = rb[order][1:] != rb[order][:-1]
+    hull, run = [(0.0, 0.0)], 0.0
+    for p in zip(r[order][first], z[order][first]):
+        a = hull[-1]
+        over = run < LAP and p[1] < RISE   # over a pommel or a cantle near where it is sewn
+        if not over and p[1] - a[1] > CLIMB * (p[0] - a[0]) + BIN:   # a rise ahead: it gathers here
+            return np.array(hull), True
+        while len(hull) >= 2:
+            (r1, z1), (r2, z2) = hull[-2], hull[-1]
+            if (r2 - r1) * (p[1] - z1) - (z2 - z1) * (p[0] - r1) >= 0:   # no right turn: the middle lies under
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+        run = float(np.sum(np.hypot(*np.diff(np.array(hull), axis=0).T))) if len(hull) > 1 else 0.0
+    return np.array(hull), False
+
+
+def hang(start, out, up, steps, under, beside, ease):
+    """Cloth laid down from `start` (cols, 3), each column in the upright plane along its way `out` (cols, 3): taut
+    over the top of what lies beyond and below its start (`under`, the rider below it, and `beside`, the horse, all of
+    it), then straight down past the last of it. Where it would climb (a horse's neck rising ahead) it gathers instead.
+    `steps` each row's length; it lies `ease` off what it covers."""
+    cols, rows = len(start), len(steps) + 1
+    G = np.zeros((rows, cols, 3))
+    at = np.concatenate([[0.0], np.cumsum(steps)])
+    paths, ends = [], np.full(cols, at[-1])
+    for k in range(cols):
+        o = out[k]
+        side = np.cross(up, o)
+        r, z = [], []
+        for pts, top in ((under, 0.02), (beside, np.inf)):
+            rel = pts - start[k]
+            rk, zk, wk = rel @ o, rel @ up, rel @ side
+            sel = (np.abs(wk) < SLAB) & (rk > 0.005) & (zk < top)
+            r.append(rk[sel])
+            z.append(zk[sel])
+        path, stopped = _laid(np.concatenate(r), np.concatenate(z))
+        # each corner `ease` out along its two sides' way up and out, the start where it is sewn
+        seg = np.diff(path, axis=0)
+        n = np.stack([-seg[:, 1], seg[:, 0]], axis=1) / np.maximum(np.hypot(seg[:, 0], seg[:, 1]), 1e-9)[:, None]
+        if len(seg):
+            corner = np.vstack([n[:1], n[1:] + n[:-1], n[-1:]])
+            corner = corner / np.maximum(np.linalg.norm(corner, axis=1, keepdims=True), 1e-9)
+            path = path + np.vstack([[0.0, 0.0], ease * corner[1:]])
+        if not stopped:   # past the last of what it lies on, straight down
+            path = np.vstack([path, path[-1] + [0.0, -10.0]])
+        seg = np.diff(path, axis=0)
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(seg[:, 0], seg[:, 1]))])
+        paths.append((path, s))
+        if stopped:
+            ends[k] = min(ends[k], s[-1])
+    # a gathered column holds up its neighbours' hems, so the cloth between them never runs from one gathered far
+    # out to one hanging far down
+    turn = np.arccos(np.clip(out @ out.T, -1.0, 1.0))
+    held = np.array([ends[turn[k] < SPREAD].min() for k in range(cols)])
+    held = np.minimum(blur(held, 2, 0, 'edge'), at[-1])
+    for k, (path, s) in enumerate(paths):
+        u = np.minimum(at, held[k])
+        G[:, k] = start[k] + np.outer(np.interp(u, s, path[:, 0]), out[k]) + np.outer(np.interp(u, s, path[:, 1]), up)
+    return G
+
+
+def settle(G, closed, sup, ease, passes=3):
+    """A hung grid smoothed across its columns and down its rows, as cloth spans between them, each point kept
+    where it was wherever the smoothing would take it into what it lies on."""
+    for _ in range(passes):
+        S = blur(blur(G, 1, 1, 'wrap' if closed else 'edge'), 1, 0, 'edge')
+        S[0] = G[0]
+        flat = S.reshape(-1, 3)
+        ok = sup.clear(flat, ease).reshape(G.shape[:2])
+        G = np.where(ok[..., None], S, G)
+    return G
+
+
+def ride_clear(drapes, fighter, margin=0.008):
+    """Astride, every drape's cloth lifted `margin` off the horse wherever it lies within reach of its hide or saddle,
+    its lining with it: a sleeve's bell or a belt's tails hanging over the saddle lies on it."""
+    if not mounted(fighter):
+        return
+    import cloth
+    P, N = horse_points()
+    on = cloth.Surface(P, N)
+    for d in drapes:
+        n = len(d.verts) // 2
+        o = d.verts[:n].copy()
+        on.lift(o, o.copy(), margin, 0.0)
+        d.verts = np.concatenate([o, d.verts[n:] + (o - d.verts[:n])])
+        d.me.vertices.foreach_set('co', d.verts.ravel())
+        d.me.update()
+
 class Cloak(Drape):
     """A cloak: a cut of cloth sewn round the foot of the neck and hung from it (cloth.py), as a cloak is worn. Cut as
     a gore of a circle, `fullness` times wider at its hem than across its shoulders, so its hem flares and its folds
@@ -484,6 +709,9 @@ class Cloak(Drape):
         plates, a full skirt it hangs clear of), its collar, and the way the body faces."""
         import cloth
         P, N, under = surfaces(fighter, self.over, self.rigid)
+        if mounted(fighter):   # astride, it falls over the horse's back and rump
+            hp, hn = horse_points()
+            P, N, under = np.concatenate([P, hp]), np.concatenate([N, hn]), np.concatenate([under, np.ones(len(hp), bool)])
         if self.clear is not None:   # a full skirt's outside, which it hangs clear of
             self.clear.update(W, fighter)
             g = self.clear.verts[:self.clear.rows * self.clear.cols]
@@ -495,7 +723,10 @@ class Cloak(Drape):
         open_ = under & air
         N = np.where(((N * out).sum(axis=1) < -0.2)[:, None], -N, N)   # a triangle turned inside out by a bend
         ring = self._collar(W, P[open_], N[open_])
-        return {'P': P, 'N': N, 'open': open_, 'pin': self._yoke(ring, P[open_], N[open_], W), 'F': F, 'neck': neck}
+        shot = {'P': P, 'N': N, 'open': open_, 'pin': self._yoke(ring, P[open_], N[open_], W), 'F': F, 'neck': neck}
+        if mounted(fighter):   # what its first guess lies over astride: the rider's trunk and legs, and the horse
+            shot['under'], shot['beside'] = posed_points(fighter, self.over, self.rigid), horse_points()[0]
+        return shot
 
     def _axes(self, W):
         C = np.array(W['chest'])[:3, :3]
@@ -604,6 +835,12 @@ class Cloak(Drape):
         o = foot - neck
         o = o - np.outer(o @ z, z)
         o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
+        if 'under' in shot:   # astride, laid over the horse's back and rump as cloth falls on them
+            sup = Support(shot['P'])
+            steps = np.diff(self.drop[k - 1:, 0])
+            G[k - 1:] = settle(hang(foot, o, np.array([0.0, 0.0, 1.0]), steps, shot['under'], shot['beside'],
+                                    2 * self.ease), False, sup, 2 * self.ease)
+            return G
         t = self.th / (math.pi - self.gap) * YOKE_SPAN
         on = cloth.Surface(shot['P'], shot['N'])
         out = np.zeros(self.cols)   # how far out each column above had to stand: below it stands at least as far
@@ -894,12 +1131,20 @@ class Tails(Drape):
         knot = (self.at - self.pelvis) @ P[:3, :3].T + P[:3, 3]
         fwd = _unit(-F.y)
         th = np.linspace(0, TAU, self.cols, endpoint=False)
+        laid = None
+        if mounted(fighter):   # astride, each end laid over the saddle's front as cloth falls on it
+            ends = np.array([knot + F.x * s * self.side for s in (-1, 1)])
+            under = posed_points(fighter, getattr(self, 'over', None), getattr(self, 'rigid', ()),
+                                 below=self.at[2] + 0.04)
+            laid = [hang(ends[k:k + 1], fwd[None, :], F.up,
+                         np.full(self.rows1 - 1, self.length * (0.8 + 0.2 * k) / (self.rows1 - 1)), under,
+                         horse_points()[0], 0.012)[:, 0] for k in (0, 1)]
         rows = []
         for k, s in enumerate((-1, 1)):
             for i in range(self.rows1):
                 t = i / (self.rows1 - 1)
                 c = (knot + F.x * s * self.side * (0.3 + 0.7 * t) + fwd * 0.01 * math.sin(t * 2.5)
-                     - np.array([0.0, 0.0, 1.0]) * self.length * (0.8 + 0.2 * k) * t)
+                     - np.array([0.0, 0.0, 1.0]) * self.length * (0.8 + 0.2 * k) * t) if laid is None else laid[k][i]
                 c[2] = max(c[2], 0.004)
                 rad = self.radius * (1.6 if i == 0 else 1.0) * (1.8 if t > 0.92 else 1.0)   # the knot; the tassel
                 a, b = F.x, fwd

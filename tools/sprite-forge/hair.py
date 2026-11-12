@@ -388,6 +388,5 @@ def hair_layers(body, classify, want=None):
                 hangs.append(Tail(f'{name}_tail', B.M[MATERIAL], skull, c, s['tails'], plated, cloaked))
             ly = layers.Layer(name, B, [B.caps[style].ob], classify, hangs, over=E if plated else None, dye='hair',
                               order=ORDER, under=UNDER)
-            ly.rides = True   # it hangs from the head, never near the horse
             out.append(ly)
     return out

@@ -881,6 +881,7 @@ def render(layer, anim, frame, view, per, tmp, names):
         for d in layer.drapes:
             d.frame = frame
             d.update(layer.fighter.W, over)
+        drape.ride_clear(layer.drapes, over)   # astride, never in the horse
         CLOTH.record(layer, anim, view, frame)
     for ob in bpy.data.objects:
         if ob.type in ('MESH', 'CURVES') and not layer.shows(ob):   # the horse's strands are hair curves
@@ -1190,8 +1191,6 @@ def main():
                                                         *SHEATH_LAYERS, *riding.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)
-                # what hangs is not yet hung clear of the horse; hair hangs from the head, clear of it
-                and not (anim in riding.RIDE and ly.drapes and not getattr(ly, 'rides', False))
                 # a placed person's pose: the body and what the people wear, hold and set out in it alone
                 and ((anim not in people.PEOPLE and body_name not in CHILDREN) or ly.name == 'body'
                      or anim in PEOPLE_WORN.get(body_name, {}).get('layers', {}).get(ly.name, ()))]
