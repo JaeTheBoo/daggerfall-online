@@ -40,7 +40,9 @@ export function questsReady(h, save, mint) {
 export function questAskOf(m, book, save, level) {
   const rank = record(m.g) ? guildRankHeld(save, m.g.gg) : null;
   const g = rank == null ? {} : { g: { gg: m.g.gg, rk: Math.min(m.g.rk, rank), pw: m.g.pw } };
-  return { k: QUEST_ROLL_KIND, s: m.s, sd: book.sd, n: m.n, lv: level, f: m.f, rp: m.rp, ...g };
+  // the character's own gender, as its save holds it: a magic piece and an artifact are made for the one who earns them
+  const gd = save?.gender === 'female' ? { gd: 1 } : {};
+  return { k: QUEST_ROLL_KIND, s: m.s, sd: book.sd, n: m.n, lv: level, f: m.f, rp: m.rp, ...g, ...gd };
 }
 
 /**

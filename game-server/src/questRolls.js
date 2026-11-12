@@ -96,6 +96,7 @@ const askOk = (m) =>
   within(m.lv, 1000) &&
   within(m.f, 1_000_000) &&
   within(m.rp, QUEST_PRICE_MOST) &&
+  (m.gd === undefined || m.gd === 1) &&
   (m.g === undefined || (!!m.g && within(m.g.gg, 1_000_000) && within(m.g.rk, QUEST_RANK_MOST) && within(m.g.pw, QUEST_POWER_MOST)));
 
 /**
@@ -107,7 +108,8 @@ export function questMinted(m, root = ROOT) {
   const lines = questLines(m.s, root);
   if (!lines) return null;
   const guild = m.g ? { guildGroup: m.g.gg, rank: m.g.rk, power: m.g.pw, isNonMember: false } : null;
-  const quest = new Quest({ hooks: { playerLevel: () => m.lv, getGuild: () => guild, regionPriceAdjustment: () => m.rp } });
+  const playerGender = () => (m.gd === 1 ? 'female' : 'male');
+  const quest = new Quest({ hooks: { playerLevel: () => m.lv, getGuild: () => guild, regionPriceAdjustment: () => m.rp, playerGender } });
   quest.questName = m.s;
   quest.factionId = m.f;
   /** @type {Record<string, number>} */

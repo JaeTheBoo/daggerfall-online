@@ -8,6 +8,7 @@ import { QUEST_ROLL_KIND } from '../../src/net/realm/questBook.js';
 import { printOf } from '../../src/net/realm/pieceBook.js';
 import { Parser } from '../../src/systems/quest/parser.js';
 import { setQuestHome, questMintLaid } from '../../src/systems/questHome.js';
+import { questAskOf } from '../../server/src/homeQuests.js';
 import { QUEST_FILES, questSource, loadTables } from '../qlSources.mjs';
 
 const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
@@ -94,4 +95,29 @@ test('quest roll: the page mints the same items on the same seed, and takes the 
   const free = new Parser().parse(questSource('M0B00Y16', true), 0, { hooks, rolls: () => 0.5 });
   assert.equal([...free.resources.values()].some((r) => r.daggerfallUnityItem?.questKey), false);
   assert.equal(free.questRoll, undefined);
+});
+
+test('quest roll: a woman\'s quest mints the pieces her own page mints, and the home says her gender as her save holds it', () => {
+  loadTables();
+  const hooks = { playerLevel: () => 7, getGuild: () => null, regionPriceAdjustment: () => 1000, playerGender: () => 'female' };
+  setQuestHome({ quest: async () => ({ ok: false }) }, { sd: SEED, n: 3 });
+  try {
+    for (const name of ['M0B00Y16', '10C00Y00', 'N0B00Y08']) {
+      const minted = questMinted(ask(name, { gd: 1 }));
+      const quest = new Parser().parse(questSource(name, true), 0, { hooks });
+      for (const r of quest.resources.values()) {
+        if (!r.isItem || !r.daggerfallUnityItem || r.symbol.original in minted.gold) continue;
+        assert.equal(printOf(r.daggerfallUnityItem), printOf(minted.items[r.symbol.original]), `${name} ${r.symbol.original}`);
+      }
+      assert.equal(questMintLaid(quest, minted.gold, minted.items), 0, `${name}: nothing to lay over her page's own`);
+    }
+  } finally {
+    setQuestHome(null);
+  }
+  assert.deepEqual(judged(ask('M0B00Y16', { gd: 2 })), { ok: false, why: 'shape' });
+  const book = { sd: SEED };
+  const m = { s: 'M0B00Y16', n: 3, f: 0, rp: 1000 };
+  assert.equal(questAskOf(m, book, { gender: 'female' }, 7).gd, 1);
+  assert.equal('gd' in questAskOf(m, book, { gender: 'male' }, 7), false);
+  assert.equal('gd' in questAskOf(m, book, null, 7), false);
 });
