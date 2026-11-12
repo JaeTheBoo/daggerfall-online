@@ -12,7 +12,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -205,7 +204,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -299,10 +297,13 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "axe_iron",
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
    "short_tunic_drape"
   ]
  },
@@ -311,8 +312,10 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "staff"
   ],
   "80bfad7f447c": [
    "belt",
@@ -405,7 +408,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -488,7 +490,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -595,7 +596,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -693,9 +693,12 @@
   ],
   "fbd776ce262a": [
    "breeches",
+   "dagger_silver",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
    "short_tunic_drape"
   ]
  },
@@ -708,9 +711,12 @@
  "block": {
   "7947dca87ddc": [
    "breeches",
+   "dagger_silver",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
+   "shield_kite_elven",
    "short_tunic_drape"
   ]
  },
@@ -755,7 +761,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -895,7 +900,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -970,9 +974,11 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "bow_short_silver",
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
    "short_tunic_drape"
   ]
@@ -982,7 +988,9 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
    "short_tunic_drape"
   ]
  },
@@ -991,7 +999,9 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
    "short_tunic_drape"
   ]
  },
@@ -1000,7 +1010,9 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
    "short_tunic_drape"
   ]
  },
@@ -1013,7 +1025,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1060,7 +1071,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -1136,7 +1146,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -1162,7 +1171,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -1212,18 +1220,25 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "axe_iron",
    "breeches",
+   "dagger_silver",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
-   "short_tunic_drape"
+   "sheath_dagger_elven_l",
+   "short_tunic_drape",
+   "staff"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "bow_short_silver",
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
    "short_tunic_drape"
   ]
@@ -1242,11 +1257,16 @@
  },
  "chop": {
   "58ff42c82443": [
+   "axe_iron",
    "breeches",
+   "dagger_silver",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
-   "short_tunic_drape"
+   "sheath_dagger_elven_l",
+   "short_tunic_drape",
+   "staff"
   ]
  },
  "crouch": {},
@@ -1265,7 +1285,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1312,7 +1331,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -1389,7 +1407,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -1415,7 +1432,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -1465,11 +1481,20 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "axe_iron",
+   "bow_short_silver",
    "breeches",
+   "dagger_silver",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
-   "short_tunic_drape"
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver",
+   "shield_kite_elven",
+   "short_tunic_drape",
+   "staff"
   ]
  },
  "drink": {
@@ -1480,11 +1505,20 @@
  },
  "fallen": {
   "a805fe4435e4": [
+   "axe_iron",
+   "bow_short_silver",
    "breeches",
+   "dagger_silver",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
-   "short_tunic_drape"
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver",
+   "shield_kite_elven",
+   "short_tunic_drape",
+   "staff"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1494,7 +1528,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1541,7 +1574,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -1618,7 +1650,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -1644,7 +1675,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -1703,9 +1733,12 @@
  "guard": {
   "0b254215e0f8": [
    "breeches",
+   "dagger_silver",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
+   "shield_kite_elven",
    "short_tunic_drape"
   ]
  },
@@ -1714,6 +1747,7 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
    "short_tunic_drape"
   ]
@@ -1723,6 +1757,7 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
    "short_tunic_drape"
   ]
@@ -1732,6 +1767,7 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
    "short_tunic_drape"
   ]
@@ -1741,6 +1777,7 @@
    "breeches",
    "eodoric",
    "formal_eodoric_plated",
+   "mail",
    "reversible_tunic_drape",
    "short_tunic_drape"
   ]
@@ -1754,7 +1791,11 @@
  "horsegallop": {
   "634ab4339d1b": [
    "breeches",
-   "eodoric"
+   "eodoric",
+   "mail",
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1772,7 +1813,6 @@
    "hood",
    "horse",
    "loin_panels",
-   "mail",
    "pauldrons",
    "war_belt"
   ]
@@ -1780,7 +1820,11 @@
  "horseidle": {
   "069e2e2be066": [
    "breeches",
-   "eodoric"
+   "eodoric",
+   "mail",
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1798,7 +1842,6 @@
    "hood",
    "horse",
    "loin_panels",
-   "mail",
    "pauldrons",
    "war_belt"
   ]
@@ -1806,7 +1849,11 @@
  "horsewalk": {
   "09c2fffc0d1f": [
    "breeches",
-   "eodoric"
+   "eodoric",
+   "mail",
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1824,7 +1871,6 @@
    "hood",
    "horse",
    "loin_panels",
-   "mail",
    "pauldrons",
    "war_belt"
   ]
@@ -1842,7 +1888,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1864,7 +1909,6 @@
    "boots_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -1908,7 +1952,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -1916,7 +1959,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -1957,7 +1999,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -2027,7 +2068,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -2055,7 +2095,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -2071,7 +2110,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
@@ -2122,10 +2160,42 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver",
+   "short_tunic_drape"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "bow_short_silver",
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape",
+   "staff"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2142,7 +2212,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "breeches",
    "casual_pants",
    "cuirass_adamantium",
    "cuirass_chain",
@@ -2217,9 +2286,7 @@
    "shirt_short_v",
    "shoes",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -2248,7 +2315,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -2275,7 +2341,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -2324,7 +2389,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -2332,7 +2396,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -2379,7 +2442,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -2464,7 +2526,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -2498,7 +2559,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -2534,7 +2594,6 @@
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
-   "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
@@ -2543,7 +2602,6 @@
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
-   "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_staff_adamantium",
@@ -2569,7 +2627,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
@@ -2625,10 +2682,42 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver",
+   "short_tunic_drape"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "bow_short_silver",
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape",
+   "staff"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2645,7 +2734,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "breeches",
    "casual_pants",
    "cuirass_adamantium",
    "cuirass_chain",
@@ -2720,9 +2808,7 @@
    "shirt_short_v",
    "shoes",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -2738,11 +2824,37 @@
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "breeches",
+   "short_tunic_drape"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "breeches",
+   "short_tunic_drape"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "breeches",
+   "short_tunic_drape"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "shield_kite_elven",
+   "short_tunic_drape"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2752,7 +2864,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -2773,7 +2884,6 @@
    "boots_silver",
    "boots_steel",
    "bracers",
-   "breeches",
    "casual_pants",
    "coif",
    "coif_neck",
@@ -2800,7 +2910,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -2877,7 +2986,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -2902,9 +3010,7 @@
    "shirt_short_v",
    "shoes",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -2952,14 +3058,84 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape",
+   "staff"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "bow_short_silver",
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2976,12 +3152,19 @@
    "helm_dark",
    "hood",
    "loin_panels",
-   "mail",
    "pauldrons",
    "war_belt"
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2998,12 +3181,19 @@
    "hood",
    "loin_panels",
    "lute",
-   "mail",
    "pauldrons",
    "war_belt"
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -3019,13 +3209,20 @@
    "helm_dark",
    "hood",
    "loin_panels",
-   "mail",
    "pauldrons",
    "recorder",
    "war_belt"
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -3041,18 +3238,38 @@
    "helm_dark",
    "hood",
    "loin_panels",
-   "mail",
    "pauldrons",
    "tambourine",
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "breeches",
+   "short_tunic_drape"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "shield_kite_elven",
+   "short_tunic_drape"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "breeches",
+   "short_tunic_drape"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3061,7 +3278,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -3081,7 +3297,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "breeches",
    "casual_pants",
    "cuirass_adamantium",
    "cuirass_chain",
@@ -3103,7 +3318,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -3186,10 +3400,8 @@
    "shirt_short_v",
    "shoes",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "spark",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -3224,15 +3436,106 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver",
+   "short_tunic_drape",
+   "staff"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "breeches",
+   "short_tunic_drape"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape",
+   "staff"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape",
+   "staff"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_bow_short_steel",
+   "sheath_dagger_elven_l",
+   "sheath_dagger_silver",
+   "short_tunic_drape"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3245,7 +3548,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -3272,7 +3574,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -3321,7 +3622,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -3329,7 +3629,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -3376,7 +3675,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -3461,7 +3759,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -3495,7 +3792,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -3531,7 +3827,6 @@
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
-   "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
@@ -3540,7 +3835,6 @@
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
-   "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_staff_adamantium",
@@ -3566,7 +3860,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
@@ -3624,7 +3917,17 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "bow_short_silver",
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3642,7 +3945,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "breeches",
    "casual_pants",
    "cuirass_adamantium",
    "cuirass_chain",
@@ -3717,9 +4019,7 @@
    "shirt_short_v",
    "shoes",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -3733,9 +4033,30 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape",
+   "staff"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "axe_iron",
+   "breeches",
+   "dagger_silver",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "sheath_dagger_elven_l",
+   "short_tunic_drape",
+   "staff"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3744,7 +4065,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -3765,7 +4085,6 @@
    "boots_silver",
    "boots_steel",
    "bracers",
-   "breeches",
    "casual_pants",
    "coif",
    "coif_neck",
@@ -3792,7 +4111,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "face",
    "face_adamantium",
@@ -3869,7 +4187,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mail",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
@@ -3894,9 +4211,7 @@
    "shirt_short_v",
    "shoes",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -3946,5 +4261,15 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "bow_short_silver",
+   "breeches",
+   "eodoric",
+   "formal_eodoric_plated",
+   "mail",
+   "reversible_tunic_drape",
+   "short_tunic_drape"
+  ]
+ }
 }
