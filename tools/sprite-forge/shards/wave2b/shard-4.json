@@ -1,0 +1,122 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "scabbard_dagger_elven",
+    "scabbard_dagger_iron",
+    "scabbard_dagger_silver",
+    "scabbard_dagger_steel",
+    "scabbard_greatsword",
+    "scabbard_sword"
+   ],
+   "anims": [
+    "block",
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "guard",
+    "hurt",
+    "march",
+    "parry",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "warcry"
+   ],
+   "cost": 864.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "sheath_axe",
+    "sheath_dagger_adamantium",
+    "sheath_dagger_daedric",
+    "sheath_dagger_dwarven",
+    "sheath_dagger_ebony",
+    "sheath_dagger_elven",
+    "sheath_dagger_iron",
+    "sheath_dagger_mithril",
+    "sheath_dagger_orcish",
+    "sheath_dagger_silver",
+    "sheath_dagger_steel",
+    "sheath_greatsword",
+    "sheath_sword"
+   ],
+   "anims": [
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "spell"
+   ],
+   "cost": 848.25
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "slung_shield_kite_adamantium",
+    "slung_shield_kite_daedric",
+    "slung_shield_kite_dwarven",
+    "slung_shield_kite_ebony",
+    "slung_shield_kite_elven",
+    "slung_shield_kite_iron",
+    "slung_shield_kite_mithril",
+    "slung_shield_kite_orcish",
+    "slung_shield_kite_plain",
+    "slung_shield_kite_silver",
+    "slung_shield_kite_steel"
+   ],
+   "anims": [
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "idle",
+    "spell",
+    "walk"
+   ],
+   "cost": 841.5
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "sheath_bow_short_adamantium",
+    "sheath_bow_short_daedric",
+    "sheath_bow_short_ebony",
+    "sheath_bow_short_orcish",
+    "sheath_pistolet",
+    "sheath_pistolet_gilded",
+    "sheath_thunderlock",
+    "sheath_thunderlock_gilded"
+   ],
+   "anims": [
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "spell"
+   ],
+   "cost": 522.0
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "sheath_dagger_dwarven_l",
+    "sheath_dagger_elven_l",
+    "sheath_dagger_iron_l",
+    "sheath_dagger_mithril_l",
+    "sheath_dagger_silver_l",
+    "sheath_dagger_steel_l",
+    "sheath_sword_l"
+   ],
+   "anims": [
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "parry",
+    "spell",
+    "swing2h",
+    "thrust",
+    "warcry"
+   ],
+   "cost": 897.75
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "sheath_bow_long_iron",
+    "sheath_bow_long_silver",
+    "sheath_bow_long_steel",
+    "sheath_staff_adamantium",
+    "sheath_staff_daedric",
+    "sheath_staff_dwarven",
+    "sheath_staff_ebony",
+    "sheath_staff_elven",
+    "sheath_staff_iron",
+    "sheath_staff_mithril",
+    "sheath_staff_orcish",
+    "sheath_staff_silver",
+    "sheath_staff_steel"
+   ],
+   "anims": [
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "spell"
+   ],
+   "cost": 848.25
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "sheath_dagger_adamantium_l",
+    "sheath_dagger_daedric_l",
+    "sheath_dagger_ebony_l",
+    "sheath_dagger_orcish_l",
+    "sheath_pistolet_gilded_l",
+    "sheath_pistolet_l"
+   ],
+   "anims": [
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "parry",
+    "spell",
+    "swing2h",
+    "thrust",
+    "warcry"
+   ],
+   "cost": 769.5
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "scabbard_pistolet",
+    "shield_buckler_adamantium",
+    "shield_buckler_daedric",
+    "shield_buckler_dwarven",
+    "shield_buckler_ebony",
+    "shield_buckler_elven",
+    "shield_buckler_iron",
+    "shield_buckler_mithril",
+    "shield_buckler_orcish",
+    "shield_buckler_plain",
+    "shield_buckler_silver",
+    "shield_buckler_steel",
+    "shield_kite_adamantium",
+    "shield_kite_daedric",
+    "shield_kite_dwarven",
+    "shield_kite_ebony",
+    "shield_kite_elven",
+    "shield_kite_iron",
+    "shield_kite_mithril",
+    "shield_kite_orcish",
+    "shield_kite_plain",
+    "shield_kite_silver",
+    "shield_kite_steel",
+    "shield_round_adamantium",
+    "shield_round_daedric",
+    "shield_round_dwarven",
+    "shield_round_ebony",
+    "shield_round_elven",
+    "shield_round_iron",
+    "shield_round_mithril",
+    "shield_round_orcish",
+    "shield_round_plain",
+    "shield_round_silver",
+    "shield_round_steel",
+    "shield_tower_adamantium",
+    "shield_tower_daedric",
+    "shield_tower_dwarven",
+    "shield_tower_ebony",
+    "shield_tower_elven",
+    "shield_tower_iron",
+    "shield_tower_mithril",
+    "shield_tower_orcish",
+    "shield_tower_plain",
+    "shield_tower_silver",
+    "shield_tower_steel"
+   ],
+   "anims": [
+    "death",
+    "fallen"
+   ],
+   "cost": 708.75
+  }
+ ]
+}

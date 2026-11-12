@@ -1,0 +1,108 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "scabbard_dagger_adamantium_l",
+    "scabbard_dagger_dwarven_l",
+    "scabbard_dagger_ebony_l",
+    "scabbard_dagger_elven_l",
+    "scabbard_dagger_iron_l",
+    "scabbard_dagger_mithril_l",
+    "scabbard_dagger_orcish_l",
+    "scabbard_dagger_silver_l",
+    "scabbard_dagger_steel_l",
+    "scabbard_sword_l"
+   ],
+   "anims": [
+    "breathe",
+    "chop",
+    "death",
+    "fallen",
+    "parry",
+    "spell",
+    "swing2h",
+    "thrust",
+    "warcry"
+   ],
+   "cost": 900.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "slung_shield_round_adamantium",
+    "slung_shield_round_daedric",
+    "slung_shield_round_dwarven",
+    "slung_shield_round_ebony",
+    "slung_shield_round_elven",
+    "slung_shield_round_iron",
+    "slung_shield_round_mithril",
+    "slung_shield_round_orcish",
+    "slung_shield_round_plain",
+    "slung_shield_round_silver",
+    "slung_shield_round_steel"
+   ],
+   "anims": [
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "idle",
+    "spell",
+    "walk"
+   ],
+   "cost": 841.5
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "slung_shield_tower_adamantium",
+    "slung_shield_tower_daedric",
+    "slung_shield_tower_dwarven",
+    "slung_shield_tower_ebony",
+    "slung_shield_tower_elven",
+    "slung_shield_tower_iron",
+    "slung_shield_tower_mithril",
+    "slung_shield_tower_orcish",
+    "slung_shield_tower_plain",
+    "slung_shield_tower_silver",
+    "slung_shield_tower_steel"
+   ],
+   "anims": [
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "idle",
+    "spell",
+    "walk"
+   ],
+   "cost": 841.5
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "quiver"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "spell"
+   ],
+   "cost": 47.25
+  }
+ ]
+}
