@@ -4077,14 +4077,29 @@
   ]
  },
  "climb": {
-  "062f152f4ddc": []
+  "062f152f4ddc": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "b7c211ab252a": []
+  "b7c211ab252a": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "crouch_walk": {
-  "5a55a2945f20": []
+  "5a55a2945f20": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -6971,7 +6986,12 @@
   ]
  },
  "hang": {
-  "e9e9b4cd5faa": []
+  "e9e9b4cd5faa": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "hold": {
   "402dd01eb724": [
@@ -10766,7 +10786,12 @@
   ]
  },
  "jump": {
-  "eb958f774ad1": []
+  "eb958f774ad1": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -10839,7 +10864,12 @@
  },
  "lie": {},
  "mantle": {
-  "087e42b7556c": []
+  "087e42b7556c": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -14677,7 +14707,12 @@
  },
  "serve": {},
  "shimmy": {
-  "fe96252c9358": []
+  "fe96252c9358": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17590,15 +17625,18 @@
   ]
  },
  "vault": {
-  "57237f5e90d4": []
+  "57237f5e90d4": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "walk": {
   "29ec813c08fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -17638,7 +17676,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -17844,7 +17881,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -18109,15 +18145,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d773c7222f5d": []
+  "d773c7222f5d": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "walk_bow": {
   "13ae601db6e3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -18166,7 +18205,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -18348,7 +18386,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -18496,7 +18533,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ff0ce5f749a3": []
+  "ff0ce5f749a3": [
+   "anticlere_surcoat_plated",
+   "armbands",
+   "casual_cloak_plated",
+   "open_tunic"
+  ]
  },
  "walk_staff": {
   "63302d6fd213": [
