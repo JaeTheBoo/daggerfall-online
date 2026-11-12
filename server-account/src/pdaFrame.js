@@ -34,6 +34,7 @@ export const SCREENS = Object.freeze([
   { key: 'events', label: 'World events', hint: 'Omens, voyages and battles to come', open: true },
   { key: 'map', label: 'Map of Tamriel', hint: 'The provinces, and the events on them', open: true },
   { key: 'exp', label: 'Expeditions', hint: 'Send your sworn revenants abroad' },
+  { key: 'sea', label: 'Eltheric Ocean', hint: 'Your ship, the open sea, and other captains' },
   { key: 'cabinet', label: 'Courier’s Cabinet', hint: 'Cosmetics for the game, bought with Seals' },
   { key: 'polls', label: 'Polls', hint: 'Have your say on what comes next', open: true },
   { key: 'feedback', label: 'Feedback', hint: 'Ideas, bugs and your reports' },

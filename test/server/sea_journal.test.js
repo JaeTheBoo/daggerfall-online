@@ -221,3 +221,18 @@ test('Sea: landfall on an isle in reach, the ground walked to a spot and visited
   const sealsToday = r.raw.prepare("SELECT COALESCE(SUM(amount),0) AS n FROM exp_points WHERE player_id = ? AND why = 'sea'").get(p.id).n;
   assert.ok(sealsToday > 0 && sealsToday <= L.SEA_SEALS_A_DAY);
 });
+
+test('Sea in Discord\'s messages: the ledger page shows the fleet, then the ship at sea with her bounties and log; the Activity\'s press only where it is on', async () => {
+  const { screenText, assertScreenOk, customIds } = await import('../pdaRig.mjs');
+  const r = await journalRig();
+  const p = await r.linked('Mae', { seated: true, save: fleetSave() });
+  const before = assertScreenOk(await r.press(p, 'pda:sea'), 'sea ledger');
+  assert.match(screenText(before), /Kestrel/);
+  assert.ok(!customIds(before).includes('open:activity'), 'Activities off: no press Discord would refuse');
+  await r.ask(p.discordId, 'sea/sail', { uid: 's1' });
+  r.raw.prepare("INSERT INTO discord_state (key, value, at) VALUES ('activity', '1', 1) ON CONFLICT(key) DO UPDATE SET value = '1'").run();
+  const at = assertScreenOk(await r.press(p, 'pda:sea'), 'sea ledger at sea');
+  assert.match(screenText(at), /Today’s bounties/);
+  assert.match(screenText(at), /set sail from Veilhaven/);
+  assert.ok(customIds(at).includes('open:activity'));
+});

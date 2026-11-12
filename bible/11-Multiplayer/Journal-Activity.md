@@ -73,6 +73,10 @@ same for every captain, from the isle's seed. A port's harbourmaster mends the s
 save; its tavern tells where a legend was seen. A ruin is searched, a wild strand gathered, a lookout watched from,
 and a cairn marked, each once a day.
 
+**In Discord's messages** (`server-account/src/pdaSea.js`). The journal's Eltheric Ocean page there is the
+captain's ledger: the fleet to sail from, or the ship at sea with her bounties and log. Where the Activity is on, it
+carries the press that opens it.
+
 **Seals at sea.** A raider or legend sunk pays its worth; a rival beaten pays by her ship's size, once a day for that
 rival. A first landfall on an isle pays a little, ruins and strands pay by their depth, and the day's three bounties
 (`seaBounties`) pay on top. The sea pays `SEA_SEALS_A_DAY` an account at most.
@@ -99,7 +103,7 @@ Daggerfall Unity has no Discord, no online service and no journal Activity; none
 
 - `server-account/journal/` - the Activity
 - `server-account/src/journalDoor.js` - the door; `server-account/src/pdaRouter.js` `journalPress` - its presses
-- `server-account/src/seaJournal.js`, `server-account/src/seaJournalLaw.js` - the Ocean in the journal
+- `server-account/src/seaJournal.js`, `server-account/src/seaJournalLaw.js`, `server-account/src/pdaSea.js` - the Ocean in the journal
 - `server-account/migrations/0219_journal_sea_cabinet.sql` - the captains, fights and log, and the Cabinet's wares
 - `test/journalRig.mjs` - the proxy's signed word, driven through the Worker's own door
 - `test/server/journal_activity.test.js`, `test/server/sea_journal.test.js`, `test/server/pda_journal.test.js`

@@ -152,12 +152,9 @@ export async function oauthSignIn(env, body, nowS, fetchFn) {
 
 // ── The answers ──────────────────────────────────────────────────────
 
-/** The chapters a player's book holds: every page the bot has, staff's only for staff, and the sea. @param {any} who */
+/** The chapters a player's book holds: every page the bot has, staff's only for staff. @param {any} who */
 export function chaptersOf(who) {
-  const pages = SCREENS.filter((s) => !s.staff || who?.staff).map((s) => ({ key: s.key, label: s.label, hint: s.hint }));
-  const at = pages.findIndex((p) => p.key === 'exp');
-  pages.splice(at + 1, 0, { key: 'sea', label: 'Eltheric Ocean', hint: 'Your ship, the open sea, and other captains' });
-  return pages;
+  return SCREENS.filter((s) => !s.staff || who?.staff).map((s) => ({ key: s.key, label: s.label, hint: s.hint }));
 }
 
 /** The character the book is kept for, as the Activity shows it. @param {any} who */

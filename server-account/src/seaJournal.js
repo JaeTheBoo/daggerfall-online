@@ -653,6 +653,9 @@ async function ack(/** @type {any} */ ctx, /** @type {any} */ who) {
   return stateFor(ctx, who, { full: true });
 }
 
+/** The sea as the journal's Discord page reads it: the whole state, the log and bounties with it. @param {any} ctx @param {any} who */
+export const seaLedger = (ctx, who) => stateFor(ctx, who, { full: true });
+
 /** The sea's routes, by their path under /v1/journal/. */
 const ROUTES = Object.freeze({
   'sea/state': { method: 'GET', handle: stateFor },
