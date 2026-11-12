@@ -6,6 +6,8 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
+import { createCityGuards } from '../../src/scenes/cityGuards.js';
+import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsLedHost, ledEligible, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
 import { audio } from '../../src/systems/audio.js';
@@ -265,4 +267,80 @@ test('gs led: another player\'s held foe is my puppet of it: my swing goes to th
   S.host.stop();
   pool.damageFoe(puppet, 3, me, null, { kind: 'spell' });
   assert.equal(hits.length, 1);
+});
+
+// ---- the watch's pool (scenes/cityGuards.js): the same door, in the upper half of the ask numbers ----
+function stubClassCfg() {
+  const b = new Uint8Array(80);
+  const v = new DataView(b.buffer);
+  v.setUint16(52, 10, true);
+  for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, 50, true);
+  return b;
+}
+const watchRig = (pe, extra = {}) => ({
+  ...poolRig({ playerEntity: pe }),
+  fetchBytes: async (n) => {
+    if (n === 'CLASS18.CFG') return stubClassCfg();
+    if (n === 'MONSTER.BSA') return bsa;
+    throw new Error(`no ${n} in this pin`);
+  },
+  currentMinute: () => 523530,
+  rolls: () => 0.5,
+  rand: () => 0.9,
+  say: () => {},
+  ...extra,
+});
+/** A watchman, converted from a guard who stood at `at`, the player at `feet`. */
+const summon = (guards, at, feet) => guards.spawnCityGuards(true, { playerFeet: feet, playerFwd: [0, 0, 1], pool: [{ pos: at, fwdYaw: 0, guard: true, disable: () => {} }] });
+/** The watchman holds still this frame, and his swing reaches its damage frame at the player. */
+function armBlow(g) {
+  g.ai.update = () => {};
+  g.attack.update = () => {};
+  g.ai.justEncountered = false;
+  g.ai.target = PLAYER_TARGET;
+  g.ai.inSight = true;
+  g.ai.detected = true;
+  g.ai._dist = 0.2;
+  g.mobile.doMeleeDamage = true;
+}
+
+test('gs led: a watchman is held as an encounter\'s foe is: asked in the watch\'s own numbers, his blow rolled by the server, my swing sent up unrolled', async (t) => {
+  const hurt = [];
+  const pe = { ...playerEntity(), crimeCommitted: 4 };
+  const guards = createCityGuards(watchRig(pe, { onPlayerHurt: (d) => hurt.push(d) }));
+  const S = served(guards, t, pe);
+  const me = [110, 0, 210];
+  const eye = [110, 1.7, 210];
+  S.host.welcome(true, ROOM);
+  S.step(0, me);
+  await summon(guards, [110, 0, 211], me);
+  assert.equal(guards.guards.length, 1);
+  const g = guards.guards[0];
+  const stand = S.last('stand');
+  assert.deepEqual([stand.n, stand.m, stand.ld, stand.p[0], stand.p[2]], [ledWatchNumberOf(g), g.mobileType, 1, 10, 11], 'in the frame of the room');
+  assert.ok(stand.n > LED_NUMBERS, 'no encounter\'s ask shares a watchman\'s number');
+  S.host.stood({ t: 'stood', n: stand.n, i: 4 });
+  S.host.foes({ x: [{ i: 4, ld: 1, an: stand.n, ao: ME, h: 40, k: 40, d: 0 }] });
+  assert.deepEqual([S.host.door.held(g), g.entity.health], [true, 40]);
+  // his blow at me: the page rolls nothing and asks; the server's number is what lands
+  armBlow(g);
+  guards.update(0.016, me, eye);
+  assert.deepEqual(S.last('swing'), { t: 'swing', i: 4 });
+  assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[], 0]);
+  assert.equal(S.host.harm({ t: 'harm', i: 4, xs: 1, dmg: 8 }), true);
+  assert.deepEqual(hurt, [8]);
+  assert.equal(S.host.harm({ t: 'harm', i: 4, xs: 1, dmg: 0, far: 1 }), true);
+  assert.deepEqual(hurt, [8], 'out of the server\'s reach: nothing lands');
+  // my swing: unrolled, sent with a number, landed by the verdict through his one damage door
+  guards.resolvePlayerHit(weaponOver([g], 5), eye, [0, 0, 1], me, () => true, () => {});
+  const hit = S.last('hit');
+  assert.deepEqual([hit.i, hit.kind, hit.q >= 1], [4, 'melee', true]);
+  assert.equal(g.entity.health, 40);
+  S.host.blow({ t: 'blow', i: 4, xs: 1, d: 5, q: hit.q });
+  assert.equal(g.entity.health, 35);
+  // a spell of mine on him is told; a death the server calls is his death here
+  guards.hurtGuard(g, 4, me, null, { kind: 'spell' });
+  assert.deepEqual([g.entity.health, S.last('hit')], [31, { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 4 }]);
+  S.host.foes({ x: [{ i: 4, h: 0, d: 1 }] });
+  assert.equal(g.dead, true);
 });

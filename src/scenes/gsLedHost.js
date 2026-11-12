@@ -26,7 +26,7 @@ export function ledEligible(f) {
   if (!f || !e || f.puppet || f.dead || f.companion != null || f.isQuestFoe || f._questMarker || f.defender) return false;
   // a team that is not its kind's own is an ally's, or a side a spawner set
   if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
-  if (e.eliteFoe || e.champion != null || e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss) return false;
+  if (e.eliteFoe || e.champion != null || e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss || e.villainHunter) return false;
   return !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
 
