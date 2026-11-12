@@ -299,7 +299,7 @@ def anims_of(layer):
     """The animations a worn weapon's layer is drawn in."""
     if layer.endswith('_l'):
         return list(dict.fromkeys(LEFT + ('spell', 'death', 'fallen', *OWN_MOVES)
-                                  + (riding.RIDE if layer.startswith('sheath_') else ())))
+                                  + (tuple(riding.RIDE) if layer.startswith('sheath_') else ())))
     if layer == 'scabbard_pistolet':
         return list(EMPTY_HOLSTER + ('death', 'fallen'))
     if layer == 'quiver':
