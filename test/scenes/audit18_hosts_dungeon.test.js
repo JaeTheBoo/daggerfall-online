@@ -255,7 +255,7 @@ test('audit18 sweep: the player arrow recovers the swing mods and the backstab i
   const src = hostSrc('dungeonContext.js');
   assert.ok(!src.includes('SWING_MODS[playerWeapon.machine.state]'),
     'the dungeon host no longer prices its own shot');
-  assert.match(src, /playerArrowHitFoe\(m, f, \{/, 'it calls the one that does');
+  assert.match(src, /playerArrowHitFoe\)\(m, f, \{/, 'it calls the one that does (or, for a foe the game server rolls, the served shaft\'s door in its place)');
 });
 
 // ---------------------------------------------------------------

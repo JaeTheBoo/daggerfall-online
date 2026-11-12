@@ -264,7 +264,7 @@ test('F052: a landed player arrow thuds and splashes, at the real impact point',
   assert.equal(log[log.length - 1][0], 'deal', 'the pool\'s damage door is last');
   // and the fourth host is a CALLER of this, not a fourth copy of it
   const d = src('scenes/dungeonContext.js');
-  assert.match(d, /playerArrowHitFoe\(m, f, \{/);
+  assert.match(d, /playerArrowHitFoe\)\(m, f, \{/);   // called, or the served shaft's door in its place for a foe the game server rolls
   assert.ok(!/showBloodSplash\([^)]*m\.pos/.test(d),
     'the arrow-tip splash is gone from the host (the impact FLASH still rides m.pos, and should - DoCollision flashes at the collider point)');
 });
