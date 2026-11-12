@@ -1128,35 +1128,35 @@ def elven_hand(m, x, closed, P):
 
 
 # ===================================================================================================================
-# DWARVEN: bronze cut square, banded and geared. Its own: a closed helm with a heavy brow, a mask grilled at the
-# mouth, a stepped plate beard and swept fins; a square breast with a panel, a gear and two pipes; a bordered plate a
-# shoulder round a ringed gear; a square vambrace between two bold bands, a gear
-# on its outer side, a square cuff; a bordered cuisse, a finned knee round a ringed gear, a paneled shin banded and
-# piped; blocky boots on a thick sole, banded at the top and the ankle, a plate over the instep, square toes
+# DWARVEN: bronze over near-black cloth, the plates standing apart from the dark. A closed helm under a tall crest,
+# a grim faceplate barred at the mouth; a collar of stacked rolls; a broad breast banded, a studded strip down it, a
+# dark belt under a bronze plate; rounded pauldrons studded at the rim and horned behind; bulky vambraces drawn to a
+# point behind the elbow; a square knee over a tall ridged greave; blocky boots on thick soles, square toes
 # ===================================================================================================================
 
 def dwarven_gauntlets(parts, fit, mat):
+    """A bulky vambrace up the forearm, banded twice, its top flared over the elbow and drawn up behind it to a point;
+    a cuff flared over the wrist."""
     s = fit.s
     for side in 'LR':
         m = Mesh()
         wrist, elbow, out, x = arm_frame(side)
         region = [f'arm_{side}']
-        with section(fit, ('square', 3)):
-            g = fit.band(region, np.linspace(elbow, wrist + 0.04, 6), 0.008, keel_h=0.0, facing=out)
-            solid(m, g, s['thick'], A.S_PLATE)
-            for z in (elbow - 0.02, wrist + 0.06):
-                hoop(m, fit, region, z, 0.008 + s['thick'] + 0.002, half=0.011, thick=0.006, slot=A.S_TRIM)
-            cf = cuff(m, fit, region, wrist, 0.035, 0.018, 0.012, s['thick'], A.S_PLATE, out)
+        g = fit.band(region, np.linspace(elbow + 0.015, wrist + 0.04, 8),
+                     lambda z: 0.014 + 0.022 * max(0.0, (z - (elbow - 0.035)) / 0.05), keel_h=0.004, facing=out,
+                     top=lambda t: 0.07 * A._toward(t, BACK, 0.8) ** 1.6)
+        solid(m, g, s['thick'], A.S_PLATE)
+        tube(m, A._out(g, 0, 0.003)[0], 0.006, A.S_TRIM, n=5, closed=True)
+        for z in (elbow - 0.06, wrist + 0.07):
+            hoop(m, fit, region, z, 0.014 + s['thick'] + 0.002, half=0.009, thick=0.006, slot=A.S_TRIM)
+        cf = cuff(m, fit, region, wrist, 0.035, 0.016, 0.015, s['thick'], A.S_PLATE, out)
         tube(m, A._out(cf, len(cf) - 1, 0.003)[0], 0.0055, A.S_TRIM, n=5, closed=True)
-        p = fit.band(region, [(elbow + wrist) / 2 + 0.02], 0.008 + s['thick'], th=[out], keel_h=0.0)[0, 0]
-        disc(m, p, outward(fit, region, float(p[2]), p), 0.03, 0.006, A.S_TRIM, boss=0.01, notch=8)
         hang(parts, mat, fit, [(f'armour_gauntlets.{side}', m, f'farm_{side}')])
 
 
 def dwarven_greaves(parts, fit, mat):
-    """A square cuisse with a raised border and a band across it; a square knee plate with a ringed gear boss and a
-    short angled fin off each side; a square shin with a raised panel down its front, banded under the knee and over
-    the ankle, a pipe down the outer calf."""
+    """The thighs left to the dark cloth; a square knee plate, bordered and bossed; a tall greave cut square from the
+    knee to the ankle, flared under the knee, ridged down its front and banded over the ankle."""
     s = fit.s
     gap = max(0.012, s['gap'])
     for side in 'LR':
@@ -1164,37 +1164,21 @@ def dwarven_greaves(parts, fit, mat):
         kz, out, x = leg_frame(side)
         region = [f'leg_{side}']
         with section(fit, ('square', 3)):
-            span_ = np.linspace(FRONT - 1.6, FRONT + 1.6, 23)
-            cu = fit.band(region, np.linspace(0.92, kz + 0.09, 7), gap, th=span_, keel_h=0.0)
-            solid(thigh, cu, s['thick'], A.S_PLATE, closed=False)
-            A._rim(thigh, cu, 0.0055, A.S_TRIM)
-            inner = fit.band(region, np.linspace(0.89, kz + 0.12, 6), gap + s['thick'] + 0.002,
-                             th=np.linspace(FRONT - 1.3, FRONT + 1.3, 19), keel_h=0.0)
-            A._rim(thigh, inner, 0.0035, A.S_TRIM)
-            kp = fit.band(region, np.linspace(kz + 0.07, kz - 0.06, 5), gap + 0.012,
-                          th=np.linspace(FRONT - 1.4, FRONT + 1.4, 17), keel_h=0.0)
-            solid(shin, kp, s['thick'], A.S_PLATE, closed=False)
-            A._rim(shin, kp, 0.0055, A.S_TRIM)
-            g2 = fit.band(region, np.linspace(kz - 0.075, 0.16, 8), gap + 0.002, keel_h=0.0)
-            solid(shin, g2, s['thick'], A.S_PLATE)
-            pn = fit.band(region, np.linspace(kz - 0.09, 0.2, 7), gap + 0.002 + s['thick'] + 0.003,
-                          th=np.linspace(FRONT - 0.38, FRONT + 0.38, 7), keel_h=0.0)
-            solid(shin, pn, 0.005, A.S_PLATE, closed=False)
-            A._rim(shin, pn, 0.0035, A.S_TRIM)
-            for z in (kz - 0.085, 0.18):
-                hoop(shin, fit, region, z, gap + 0.002 + s['thick'] + 0.001, half=0.011, thick=0.006, slot=A.S_TRIM)
+            kp = fit.band(region, np.linspace(kz + 0.08, kz - 0.05, 5), gap + 0.016,
+                          th=np.linspace(FRONT - 1.3, FRONT + 1.3, 15), keel_h=0.0)
+            g2 = fit.band(region, np.linspace(kz - 0.05, 0.14, 10),
+                          lambda z: gap + 0.006 + 0.018 * np.clip((z - (kz - 0.12)) / 0.07, 0.0, 1.0), keel_h=0.0)
+        solid(shin, kp, s['thick'] * 1.2, A.S_PLATE, closed=False)
+        A._rim(shin, kp, 0.006, A.S_TRIM)
         q = kp[2, kp.shape[1] // 2]
-        o = outward(fit, region, kz, q)
-        disc(shin, q, o, 0.026, 0.006, A.S_TRIM, boss=0.01, notch=10)
-        tube(shin, [q + o * 0.007 + 0.034 * (math.cos(t) * np.array([1.0, 0.0, 0.0]) + math.sin(t) * np.array(
-            [0.0, 0.0, 1.0])) for t in np.linspace(0, TAU, 25)[:-1]], 0.0035, A.S_TRIM, n=4, closed=True)
-        for k in (-1, 1):   # the knee's short fins
-            r0 = kp[2, 0 if k < 0 else -1]
-            blade(shin, r0, r0 + np.array([(r0[0] - q[0]) * 0.5, 0.012, 0.03]), 0.03,
-                  outward(fit, region, kz, r0), 0.005, A.S_PLATE, rim=0.003, belly=0.3)
-        line = fit.band(region, np.linspace(kz - 0.1, 0.17, 7), gap + 0.002 + s['thick'] + 0.004, th=[out],
-                        keel_h=0.0)[:, 0]
-        tube(shin, line, 0.006, A.S_TRIM, n=6)   # the pipe down the outer calf
+        dome(shin, q + outward(fit, region, kz, q) * 0.004, 0.017, outward(fit, region, kz, q), A.S_PLATE, height=0.011)
+        solid(shin, g2, s['thick'], A.S_PLATE)
+        tube(shin, A._out(g2, 0, 0.004)[0], 0.006, A.S_TRIM, n=5, closed=True)
+        for t in (FRONT - 0.45, FRONT, FRONT + 0.45):
+            line = fit.band(region, np.linspace(kz - 0.1, 0.2, 7), gap + 0.006 + s['thick'] + 0.003, th=[t],
+                            keel_h=0.0)[:, 0]
+            tube(shin, line, 0.0055, A.S_TRIM, n=5)
+        hoop(shin, fit, region, 0.17, gap + 0.006 + s['thick'] + 0.001, half=0.013, thick=0.006, slot=A.S_TRIM)
         hang(parts, mat, fit, [(f'armour_greaves.thigh_{side}', thigh, f'thigh_{side}'),
                                (f'armour_greaves.shin_{side}', shin, f'shin_{side}')])
 
@@ -2005,72 +1989,72 @@ def fighters_hand(m, x, closed, P):
 
 
 def dwarven_pauldrons(parts, fit, mat):
-    """A thick plate over each shoulder, draped down front and back, its edge rolled and a raised border inside it, a
-    gear boss in a ring at its heart; one lame under it over the arm. At a shoulder's own size."""
+    """Rounded pauldrons over the dark sleeve: a cap and two lames under it stepping down the arm, every edge rolled,
+    studs along the cap's rim, and its outer edge swept up behind into a horn of plate. At a shoulder's own size."""
     s = fit.s
-    v = np.linspace(-1.0, 1.0, 9)
-    drape = lambda U, V: 0.06 * np.abs(V) ** 2.2   # noqa: E731
     for side in 'LR':
         m = Mesh()
-        g = over_shoulder(fit, side, np.linspace(0.0, 1.0, 9), v, lambda U, V: 0.022 - 0.06 * U ** 1.3 - drape(U, V),
-                          s['gap'] + 0.018, reach=0.02, spread=0.03)
-        flat(m, g, 0.01, A.S_PLATE, rim=0.006)
-        inner = g[1:-1, 1:-1] + np.array([0.0, 0.0, 0.005])   # the raised border inside its rim
-        tube(m, np.concatenate([inner[0], inner[1:, -1], inner[-1, ::-1][1:], inner[::-1, 0][1:]]), 0.004, A.S_TRIM,
-             n=5, closed=True)
-        q = g[5, 4]
-        n = np.cross(g[6, 4] - g[4, 4], g[5, 5] - g[5, 3])
-        n = n * np.sign(n[2]) / np.linalg.norm(n)
-        disc(m, q + n * 0.004, n, 0.032, 0.006, A.S_TRIM, boss=0.012, notch=10)
-        tube(m, [q + n * 0.006 + 0.042 * (math.cos(t) * np.cross(n, [0, 1, 0]) / np.linalg.norm(np.cross(n, [0, 1, 0]))
-                                          + math.sin(t) * np.array([0.0, 1.0, 0.0]))
-                 for t in np.linspace(0, TAU, 25)[:-1]], 0.004, A.S_TRIM, n=5, closed=True)   # the ring round it
-        lg = over_shoulder(fit, side, np.linspace(0.55, 1.0, 5), v * 0.85,
-                           lambda U, V: -0.035 - 0.06 * U ** 1.3 - drape(U, V), s['gap'] + 0.006, reach=0.035,
-                           spread=0.015)
-        flat(m, lg, 0.008, A.S_PLATE, rim=0.005)
+        c, r, mid, x, lo, hi = shoulder_frame(fit, side)
+        R = rot((0, 1, 0), -22 * x)
+        radii = (r + s['gap'] + 0.01) * np.array([1.08, 1.14, 0.95])
+        lon = (mid - 2.2, mid + 2.2)
+        cap = cap_band(m, c, radii, (-0.15, 1.38), lon, s['thick'] * 1.1, A.S_PLATE, tilt=R, rows=9, cols=26)
+        tube(m, cap[0], 0.006, A.S_TRIM, n=6)
+        for lo_ in np.linspace(lon[0] + 0.3, lon[1] - 0.3, 11):   # the studs along its rim, close as a row
+            q = A._on_shell(c, radii, R, [0.1], lo_, 0.003)[0]
+            dome(m, q, 0.009, q - c, A.S_PLATE, height=0.007)
+        for k in range(2):
+            ck = c + np.array([0.024 * x * (k + 1), 0.0, -0.05 * (k + 1)])
+            lg = cap_band(m, ck, radii * (0.93 - 0.06 * k), (-0.35, 0.2), lon, s['thick'], A.S_PLATE,
+                          tilt=rot((0, 1, 0), -(32 + 9 * k) * x), rows=3, cols=24)
+            tube(m, lg[0], 0.0055, A.S_TRIM, n=5)
+        back = mid + 0.7 * x   # the horn, swept up off the cap's outer edge toward the back
+        root = A._on_shell(c, radii, R, [0.55], back, 0.0)[0]
+        blade(m, root, root + np.array([x * 0.03, 0.025, 0.075]), 0.05, (root - c) / np.linalg.norm(root - c),
+              0.007, A.S_PLATE, curve=(x * 0.02, 0.0, -0.01), rim=0.004, belly=0.25)
         hang(parts, mat, fit, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
 def dwarven_helm(parts, fit, mat):
-    """A closed helm: a heavy brow ridged across the eyes, a mask under it with two dark slits, a ridge down the nose
-    and a grille of dark slots for the mouth; a short beard of stepped plates under the chin, grooved; two angled fins
-    swept back off the back of the skull; a lame over the nape."""
+    """A closed helm under a tall crest: the crest a blade from the brow over the crown and down behind, tallest over
+    the crown; a grim faceplate, its brow heavy over a dark slit for the eyes, a ridge down the nose, a grille of bars
+    over a dark mouth; its cheeks flared out at their feet; a lame over the nape."""
     s = fit.s
     m = Mesh()
-    hc, sr, low, p = helm_frame(fit, tall=1.02, wide=(1.04, 1.03))
+    hc, sr, low, p = helm_frame(fit, tall=1.06)
     thick = s['thick']
     cap_band(m, hc, sr, (low - 0.04, 1.5707), (0, TAU), thick, A.S_PLATE, rows=10, cols=32)
     fr = visor_front(hc, sr, p, 0.012)
-    mk = cap_band(m, hc, fr, (-1.0, low + 0.02), (FRONT - 1.2, FRONT + 1.2), thick, A.S_PLATE, rows=7, cols=16)
-    A._rim(m, mk, 0.004, A.S_TRIM)
-    br = cap_band(m, hc, fr * 1.03 + 0.006, (low - 0.04, low + 0.06), (FRONT - 1.35, FRONT + 1.35), thick * 1.4,
-                  A.S_TRIM, rows=2, cols=18)   # the brow, heavy
-    tube(m, A._out(br, 0, 0.003)[0], 0.0055, A.S_TRIM, n=5)
     ez = eye_z(p)
     eye = math.asin(np.clip((ez - hc[2]) / fr[2], -0.9, 0.9))
-    for x in (1, -1):   # the eye slits, either side of the nose
-        cap_band(m, hc, fr + 0.003, (eye - 0.05, eye + 0.03), tuple(sorted((FRONT + 0.1 * x, FRONT + 0.62 * x))),
-                 0.002, A.S_DARK, rows=1, cols=5)
-    tube(m, [hc + np.array([0.0, -(fr[1] + 0.008) * math.cos(t), fr[2] * math.sin(t)])
-             for t in np.linspace(low - 0.02, eye - 0.35, 5)], 0.0065, A.S_TRIM, n=6)   # the nose
-    for d in (0.0, 0.1):   # the grille over the mouth
-        la = eye - 0.52 - d
-        cap_band(m, hc, fr + 0.003, (la - 0.025, la + 0.025), (FRONT - 0.42, FRONT + 0.42), 0.002, A.S_DARK, rows=1,
-                 cols=6)
-    front = hc[1] - fr[1]
-    chin = hc[2] + fr[2] * math.sin(-0.98)
-    for k in range(3):   # the beard, stepped plates each narrower
-        half = 0.05 - 0.01 * k
-        z0 = chin + 0.012 - 0.032 * k
-        g = np.array([[(-half, front - 0.004 - 0.004 * k, z0 - dz), (0.0, front - 0.01 - 0.004 * k, z0 - dz),
-                       (half, front - 0.004 - 0.004 * k, z0 - dz)] for dz in (0.0, 0.02, 0.034)])
-        solid(m, g, 0.008, A.S_PLATE, closed=False, inward=lambda gg: gg * 0 + np.array([0.0, 1.0, 0.0]))
-        tube(m, g[-1], 0.004, A.S_TRIM, n=5)
-    for x in (1, -1):   # the fins swept back off the skull
-        root = hc + np.array([x * (sr[0] - 0.01), 0.04, 0.035])
-        blade(m, root, root + np.array([x * 0.03, 0.09, 0.06]), 0.04, np.array([x, 0.0, 0.0]), 0.006, A.S_PLATE,
-              rim=0.0035, belly=0.3)
+    face = cap_band(m, hc, fr, (-0.92, eye + 0.16), (FRONT - 1.05, FRONT + 1.05), thick, A.S_PLATE, rows=7, cols=14)
+    A._rim(m, face, 0.004, A.S_TRIM)
+    br = cap_band(m, hc, fr * 1.03 + 0.007, (eye + 0.05, eye + 0.17), (FRONT - 1.1, FRONT + 1.1), thick * 1.4,
+                  A.S_PLATE, rows=1, cols=14)   # the heavy brow
+    tube(m, A._out(br, 0, 0.003)[0], 0.006, A.S_TRIM, n=5)
+    cap_band(m, hc, fr + 0.004, (eye - 0.05, eye + 0.04), (FRONT - 0.65, FRONT + 0.65), 0.002, A.S_DARK, rows=1,
+             cols=8)   # the eyes' slit
+    tube(m, [hc + np.array([0.0, -(fr[1] + 0.01) * math.cos(t), fr[2] * math.sin(t)])
+             for t in np.linspace(eye + 0.04, eye - 0.34, 5)], 0.007, A.S_PLATE, n=6)   # the nose
+    cap_band(m, hc, fr + 0.004, (eye - 0.72, eye - 0.44), (FRONT - 0.42, FRONT + 0.42), 0.002, A.S_DARK, rows=1,
+             cols=6)   # the mouth, dark
+    for b in np.linspace(FRONT - 0.28, FRONT + 0.28, 4):   # the grille's bars across it
+        tube(m, [hc + (fr + 0.007) * np.array([math.cos(la) * math.cos(b), math.cos(la) * math.sin(b), math.sin(la)])
+                 for la in (eye - 0.42, eye - 0.74)], 0.004, A.S_PLATE, n=4)
+    for x in (1, -1):   # the cheeks, flared out at their feet
+        a0 = FRONT + 0.9 * x
+        cg = cap_band(m, hc, fr * np.array([1.08, 1.0, 1.0]) + 0.007, (-0.85, eye - 0.05),
+                      tuple(sorted((a0, a0 + 0.75 * x))), thick, A.S_PLATE, rows=4, cols=6, tilt=rot((0, 1, 0), 8 * x))
+        A._rim(m, cg, 0.004, A.S_TRIM)
+    th = np.linspace(-0.3, 1.5, 22)   # the crest, from the brow over the crown and down behind
+    line = hc + np.stack([0 * th, -np.sin(th) * (sr[1] + 0.002), np.cos(th) * (sr[2] + 0.002)], axis=1)
+    up = (line - hc) / np.linalg.norm(line - hc, axis=1, keepdims=True)
+    tall = 0.016 + 0.1 * np.clip(np.cos(th * 1.05), 0, 1) ** 1.4
+    top = line + up * tall[:, None] + np.outer(tall, [0.0, -0.3, 0.0])
+    wide = np.array([0.012, 0.0, 0.0])   # a wedge, broad at its foot, so it reads from the front
+    solid(m, np.stack([line - wide, top, line + wide], axis=1), 0.004, A.S_PLATE, closed=False,
+          inward=lambda g: np.broadcast_to(hc, g.shape) - g)
+    tube(m, top, 0.0055, A.S_PLATE, n=5)
     ng = cap_band(m, hc + np.array([0.0, 0.006, 0.0]), sr * 1.06, (low - 0.32, low - 0.04), (BACK - 1.3, BACK + 1.3),
                   thick, A.S_PLATE, tilt=rot((1, 0, 0), 8), rows=2, cols=14)
     tube(m, ng[0], 0.0045, A.S_TRIM, n=5)
@@ -2434,62 +2418,55 @@ def elven_pauldrons(parts, fit, mat):
 
 
 def dwarven_cuirass(parts, fit, mat):
-    """A broad breastplate cut square, rolled at its edges: a raised panel down the breastbone with a gear at its
-    top, two pipes run down from the collar beside it, a thick collar; the belly in three banded lames; a violet sash;
-    a panel down the back as well. The arms square to a round boss over the elbow, banded."""
+    """A broad breastplate ribbed across the chest, a raised strip down its middle; the belly in two banded lames;
+    a thick collar of three stacked rolls round the neck; a broad dark belt under a bronze buckle plate; the back
+    ribbed too. The upper arms are the dark sleeve under the pauldrons; a cop over each elbow."""
     s = fit.s
     gap, thick = s['gap'] + 0.002, s['thick']
     chest, spine, pelvis = Mesh(), Mesh(), Mesh()
     torso = ['torso']
-    with section(fit, ('square', 3)):
-        g = fit.band(torso, np.linspace(1.51, 1.17, 14), gap, keel_h=0.0, top=lambda t: -0.07 * np.abs(np.cos(t)) ** 4)
-        solid(chest, g, thick, A.S_PLATE)
-        tube(chest, A._out(g, 0, 0.004)[0], 0.0065, A.S_TRIM, n=6, closed=True)
-        tube(chest, A._out(g, len(g) - 1, 0.004)[0], 0.0065, A.S_TRIM, n=6, closed=True)
-        for at, top in ((FRONT, 1.47), (BACK, 1.48)):   # the panels down the breastbone and the spine
-            pn = fit.band(torso, np.linspace(top, 1.19, 8), gap + thick + 0.004,
-                          th=np.linspace(at - 0.28, at + 0.28, 7), keel_h=0.0)
-            solid(chest, pn, thick, A.S_PLATE, closed=False)
-            A._rim(chest, pn, 0.0045, A.S_TRIM)
-        for x in (1, -1):   # the pipes
-            line = fit.band(torso, np.linspace(1.5, 1.2, 8), gap + thick + 0.008, th=[FRONT + 0.62 * x],
-                            keel_h=0.0)[:, 0]
-            tube(chest, line, 0.0075, A.S_TRIM, n=6)
-            for f in (2, 5):
-                tube(chest, [line[f] + 0.011 * np.array([math.cos(t), math.sin(t) * 0.3, math.sin(t)]) * [1, 1, 0.3]
-                             for t in np.linspace(0, TAU, 9)[:-1]], 0.003, A.S_TRIM, n=4, closed=True)
-        for k, (a, b) in enumerate(((1.17, 1.115), (1.12, 1.065), (1.07, 1.015))):   # the belly's lames
-            lg = fit.band(torso, np.linspace(a, b, 3), gap + 0.004 + 0.003 * k, keel_h=0.0)
-            solid(spine if a > 1.1 else pelvis, lg, thick, A.S_PLATE)
-            tube(spine if a > 1.1 else pelvis, A._out(lg, len(lg) - 1, 0.003)[0], 0.005, A.S_TRIM, n=5, closed=True)
-        cg = fit.band(torso, np.linspace(1.56, 1.5, 3), gap * 0.7 + 0.004)   # the collar
-        solid(chest, cg, thick, A.S_PLATE)
-        tube(chest, A._out(cg, 0, 0.005)[0], 0.009, A.S_TRIM, n=6, closed=True)
-    q = fit.band(torso, [1.42], gap + 2 * thick + 0.004, th=[FRONT], keel_h=0.0)[0, 0]
-    disc(chest, q, np.array([0.0, -1.0, 0.15]), 0.04, 0.008, A.S_TRIM, boss=0.014, notch=12)
-    A._belt(pelvis, fit, 1.04, out=0.016)
+    from armourkit import keel
+    breast = 0.4 if fit.woman else 1.0   # hers shaped by her own form
+    swell = lambda z, t: (0.014 * breast * A._bump(z, 1.35, 0.12) * A._toward(t, FRONT, 1.5)   # noqa: E731
+                          + keel(t, 0.006, 0.3, BACK))
+    g = fit.band(torso, np.linspace(1.5, 1.19, 14), gap, keel_h=0.0, bulge=swell,
+                 top=lambda t: -0.07 * np.abs(np.cos(t)) ** 4)
+    solid(chest, g, thick, A.S_PLATE)
+    tube(chest, A._out(g, 0, 0.004)[0], 0.006, A.S_PLATE, n=6, closed=True)
+    for z in (1.415, 1.275):   # two broad bands across it, front and back, raised in its own bronze
+        for at in (FRONT, BACK):
+            rib = fit.band(torso, np.linspace(z + 0.014, z - 0.014, 4), gap + thick + 0.002,
+                           th=np.linspace(at - 1.15, at + 1.15, 21), keel_h=0.0, bulge=swell)
+            solid(chest, rib, 0.008, A.S_PLATE, closed=False)
+    strip_ = fit.band(torso, np.linspace(1.47, 1.2, 8), gap + thick + 0.006,
+                      th=np.linspace(FRONT - 0.14, FRONT + 0.14, 5), keel_h=0.0, bulge=swell)   # a strip down its middle
+    solid(chest, strip_, 0.006, A.S_PLATE, closed=False)
+    A._rim(chest, strip_, 0.0035, A.S_TRIM)
+    for j in (0, 4):   # studs down either side of it
+        for i in (1, 4, 6):
+            q = strip_[i, j]
+            o = outward(fit, torso, float(q[2]), q)
+            dome(chest, q + o * 0.003, 0.011, o, A.S_PLATE, height=0.008)
+    for k, (a, b) in enumerate(((1.19, 1.14), (1.145, 1.095))):   # the belly's lames
+        lg = fit.band(torso, np.linspace(a, b, 3), gap + 0.004 + 0.003 * k, keel_h=0.0)
+        solid(spine, lg, thick, A.S_PLATE)
+        tube(spine, A._out(lg, len(lg) - 1, 0.003)[0], 0.005, A.S_TRIM, n=5, closed=True)
+    for k, z in enumerate((1.48, 1.505, 1.53)):   # the collar, three stacked rolls, broadest at its foot
+        pts = A._out(fit.band(torso, [z], gap * 0.7 + 0.03 - 0.009 * k, keel_h=0.0), 0)[0]
+        tube(chest, pts, 0.017 - 0.003 * k, A.S_PLATE, n=8, closed=True)
+    bg = fit.band(torso, [1.1, 1.04], gap + 0.016, keel_h=0.0)   # the belt, dark, and its buckle plate
+    solid(pelvis, bg, 0.007, A.S_SASH)
+    q = fit.band(torso, [1.07], gap + 0.024, th=[FRONT], keel_h=0.0)[0, 0]
+    box(pelvis, q, (0.07, 0.06, 0.01), outward(fit, torso, 1.07, q), (0, 0, 1), A.S_PLATE)
     hang(parts, mat, fit, [('armour_cuirass.chest', chest, 'chest'), ('armour_cuirass.spine', spine, 'spine'),
                            ('armour_cuirass.pelvis', pelvis, 'pelvis')])
-    for side in 'LR':
-        rere, lower = Mesh(), Mesh()
-        x = 1.0 if side == 'L' else -1.0
-        out = 0.0 if side == 'L' else math.pi
+    for side in 'LR':   # a cop over each elbow, the upper arm left to the dark sleeve
+        lower = Mesh()
         region = [f'arm_{side}']
         ez = rest(f'farm_{side}')[2]
-        with section(fit, ('square', 3)):
-            g = fit.band(region, np.linspace(arm_z(1.42), ez + 0.015, 8), gap * 0.7, keel_h=0.0)
-            solid(rere, g, thick, A.S_PLATE)
-            for z in (arm_z(1.36), ez + 0.05):
-                hoop(rere, fit, region, z, gap * 0.7 + thick + 0.002, half=0.009, thick=0.005, slot=A.S_TRIM)
-            lb = fit.band(region, np.linspace(ez + 0.005, ez - 0.05, 4), gap * 0.7 + 0.002, keel_h=0.0)
-            solid(lower, lb, thick, A.S_PLATE)   # a lame round the elbow's crook, so no cloth shows inside it
-            A._cop(fit, lower, region, ez, BACK, gap * 0.7 + 0.008, 0.05, 0.018, span=2.6)
-        q = fit.band(region, [ez], gap * 0.7 + 0.03, th=[BACK + 0.3 * x], keel_h=0.0)[0, 0]
-        disc(lower, q, outward(fit, region, ez, q), 0.022, 0.006, A.S_TRIM, boss=0.008, notch=8)
-        q = fit.band(region, [ez], gap * 0.7 + 0.016, th=[out], keel_h=0.0)[0, 0]
-        disc(lower, q, outward(fit, region, ez, q), 0.03, 0.005, rim=0.0045)
-        hang(parts, mat, fit, [(f'armour_cuirass.rere_{side}', rere, f'uarm_{side}'),
-                               (f'armour_cuirass.couter_{side}', lower, f'farm_{side}')])
+        cop = A._cop(fit, lower, region, ez, BACK, gap * 0.7 + 0.008, 0.05, 0.02, span=2.4)
+        A._rim(lower, cop, 0.0045, A.S_TRIM)
+        hang(parts, mat, fit, [(f'armour_cuirass.couter_{side}', lower, f'farm_{side}')])
 
 
 MAKES = {

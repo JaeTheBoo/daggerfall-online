@@ -86,7 +86,7 @@ STYLE = {
     # bands, the belly in lames, a helm with a tall crest and a face mask over a thick collar, angular pauldrons
     # sloped from the neck with a fin standing by it, banded greaves, square toes, a dark violet sash over a violet
     # under-cloth
-    'Dwarven': {'under': ('cloth', (44, 30, 58)), 'sash': (64, 38, 84), 'gap': 0.014, 'thick': 0.007, 'lames': 3,
+    'Dwarven': {'under': ('cloth', (26, 20, 30)), 'sash': (34, 26, 38), 'gap': 0.014, 'thick': 0.007, 'lames': 3,
                 'edge': 0.007, 'muscle': 0.7, 'gorget': True, 'collar': True, 'helm': 'dwarven', 'mask': True,
                 'toe': 'square', 'stud_rows': 3, 'bands': (1.435, 1.255), 'greave_bands': True,
                 'paul': {'make': 'wedge', 'drop': 0.1, 'drape': 0.08, 'reach': 0.03, 'fin': 0.11}},
@@ -282,7 +282,8 @@ CLOSE_UP = {
     # onto the bronze, its rims and lines (`dark_trim`) and the mail under its plates down in its browns; bold raised
     # bands round the vambrace and the greave (`bold_bands`), studded knuckles and riveted rows, as on its sprite; the
     # kick's leggings its violet under-cloth, its hue kept
-    'Dwarven': {'edge': 0.005, 'rivets': 14, 'knuckles': 'studs', 'stud': 0.005, 'polish': True, 'dark_trim': True,
+    'Dwarven': {'under': ('cloth', (44, 30, 58)),   # the kick's leggings keep their violet up close
+                'edge': 0.005, 'rivets': 14, 'knuckles': 'studs', 'stud': 0.005, 'polish': True, 'dark_trim': True,
                 'bold_bands': True, 'cloth_legs': True,
                 'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0], [0.0, 40.0, 66.0, 95.0, 125.0, 200.0]]},
                           'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],

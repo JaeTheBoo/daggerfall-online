@@ -730,22 +730,18 @@ Dwarven is bronze, our own departure from Daggerfall's lemon dwarven ramp. Its m
 palette's bronzes (`DWARVEN_BRONZE`): a deep brown in its shade, bronze across most of it, pale brass on its tops.
 Its plate renders in a narrow band of light, so the ramp's steps lie close together. Never grey, it takes no dye.
 
-Dwarven's helm is closed: a heavy brow ridged across the eyes, a mask under it with two dark slits, a ridge down the
-nose and a grille of dark slots for the mouth, a short beard of stepped plates under the chin, two angled fins swept
-back off the skull and a lame over the nape. Its breastplate is cut square and rolled at its edges, a raised panel
-down the breastbone under a gear, two pipes run down from a thick collar beside it, and a panel down the back too.
-The belly is three banded lames. A dark violet sash is its belt (`sash`), over a violet under-cloth that shows behind
-the thighs. It wears no skirt.
+Dwarven is bronze over near-black cloth, the plates standing apart from the dark (the owner's reference). Its helm is
+closed under a tall crest, a wedge from the brow over the crown and down behind, a grim faceplate under it: a heavy
+brow over a dark slit for the eyes, a ridge down the nose, a grille of bars over a dark mouth, the cheeks flared out.
+A collar of three stacked rolls stands round the neck. The breastplate is broad, two bands raised across it, a strip
+down its middle studded either side, two banded lames under it, a broad dark belt under a bronze buckle plate. It wears
+no skirt: its dark under-cloth (`under`, `sash`) shows on the thighs and the upper arms.
 
-Dwarven's pauldrons are a thick plate over each shoulder, draped front and back, its edge rolled and a raised border
-inside it, a gear boss in a ring at its heart, one lame under it. The arms are square to a round boss over the elbow,
-banded, a lame round the elbow's crook.
-
-Dwarven's limbs are cut square (`section`). A square vambrace stands between two bold bands, a gear on its outer side
-and another on the back of the hand, over a square cuff. A square cuisse covers the thigh and a square knee plate holds
-a ringed gear boss, a short angled fin off each side. The cuisse has a raised border inside its rim. The shin is
-square, a raised panel down its front, banded under the knee and over the ankle, a pipe down the outer calf. Blocky boots stand on a thick sole, banded at the top and the ankle, a
-plate over the instep and square toes.
+Dwarven's pauldrons are rounded, a cap over two lames, studs along the cap's rim and its outer edge swept up behind
+into a horn of plate. A cop covers each elbow. The vambraces are bulky, banded twice, flared over the elbow and drawn
+up behind it to a point, over a flared cuff, a gear on the back of the hand. A square knee plate is bordered and
+bossed over a tall square greave, flared under the knee, ridged down its front and banded over the ankle. Blocky
+boots stand on a thick sole, banded at the top and the ankle, a plate over the instep and square toes.
 
 Daedric is blackened metal, our own departure from Daggerfall's bright red ramp. Its metal is graded onto the
 palette's near-blacks (`DAEDRIC_BLACK`), black through most of its light and a dull warm grey only on its brightest
