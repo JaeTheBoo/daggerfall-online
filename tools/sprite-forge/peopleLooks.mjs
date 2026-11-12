@@ -14,6 +14,7 @@ import { DAEDRA_PRINCES_ARCHIVE } from '../../src/characters/peopleBodies.js';
 import { musicianKindOf } from '../../src/systems/instruments/musicianIds.js';
 import { wornLook } from '../../src/systems/studioArt/forgeWardrobe.js';
 import { OUTFITS, POSE_ANIM, POSE_PLAYS, POSE_PROPS, outfitSlots } from '../../src/systems/studioArt/forgeStanding.js';
+import { FACE_HAIR, FACES, forgeHairOf, hairCloaked, hairCovered, hairHung } from '../../src/systems/studioArt/forgeHair.js';
 import { isMain } from '../lib/isMain.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -57,6 +58,20 @@ function outfitsOf(role, female) {
   return out.map((o2) => o2.slots);
 }
 
+/** Every hair a body's people can wear over `worn`: each race's, each face's, hung as forgeStanding.js standingHairOf
+ *  hangs it. @param {string} body @param {{ gear: string[], plated?: boolean, pauldrons?: boolean }} worn */
+function hairsOf(body, worn) {
+  if (hairCovered(worn.gear)) return [];
+  const out = new Set();
+  for (const race of Object.keys(FACE_HAIR[body] ?? {})) {
+    for (let face = 0; face < FACES; face++) {
+      const own = forgeHairOf(body, race, face);
+      if (own) out.add(hairHung(own.layer, { plated: !!(worn.plated || worn.pauldrons), cloaked: hairCloaked(worn.gear) }));
+    }
+  }
+  return [...out];
+}
+
 /** The records' table (forgeLooks.json `people`) and, by body, each layer's animations the rules can ask for. */
 export function peopleLooks(looks = JSON.parse(readFileSync(LOOKS_PATH, 'utf8')),
   records = JSON.parse(readFileSync(RECORDS_PATH, 'utf8'))) {
@@ -81,8 +96,10 @@ export function peopleLooks(looks = JSON.parse(readFileSync(LOOKS_PATH, 'utf8'))
         const anim = POSE_ANIM[pose] ?? pose;
         for (const layer of ['body', 'body_khajiit', 'body_argonian']) add(layer, anim);
         for (const slots of outfitsOf(role, female)) {
-          const { gear } = wornLook(slots, drawn);
+          const worn = wornLook(slots, drawn);
+          const { gear } = worn;
           for (const g of gear) add(g, anim);
+          for (const h of hairsOf(body, worn)) add(h, anim);
           // a beast race's body under a helm (forgeLayers.js beastBodyOf)
           if (gear.some((g) => g.startsWith('helm_'))) for (const b of ['body_khajiit_helmed', 'body_argonian_helmed']) add(b, anim);
         }

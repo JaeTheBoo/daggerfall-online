@@ -20,6 +20,7 @@ import { REGION_RACES } from '../../formats/mapsTables.js';
 import { folkRace, folkWhere, regionWhere } from '../../characters/provinceFolk.js';
 import { isNpcFlat } from '../../world/npcFlatArchives.js';
 import { forgeRaceOf } from './forgeRaces.js';
+import { FACES, forgeHairOf, hairCloaked, hairCovered, hairHung } from './forgeHair.js';
 import { RACES } from '../races.js';
 
 const { Blue, Grey, Red, DarkBrown, Purple, LightBrown, White, Aquamarine, Yellow, Green } = DYE_COLORS;
@@ -151,6 +152,19 @@ export function standingKind(who) {
     seed };
 }
 
+/**
+ * A placed person's hair: their race's for the face their seed picks (forgeHair.js), hung for the armour and the cloak
+ * they wear. None under a hood or a helm, nor where the table names no hair (a child, a bald face).
+ * @param {string} body @param {string} race @param {number} seed
+ * @param {{ gear: string[], plated?: boolean, pauldrons?: boolean }} worn wornLook's
+ * @returns {{ layer: string, colour: string } | null}
+ */
+export function standingHairOf(body, race, seed, worn) {
+  if (hairCovered(worn.gear)) return null;
+  const own = forgeHairOf(body, race, mix(seed ^ 0xa17) % FACES);
+  return own && { ...own, layer: hairHung(own.layer, { plated: !!(worn.plated || worn.pauldrons), cloaked: hairCloaked(worn.gear) }) };
+}
+
 /** A role's outfit for a sex, by seed, as equip-table slots. @param {string} role @param {boolean} female @param {number} seed */
 export function outfitSlots(role, female, seed) {
   const outfit = OUTFITS[role] ?? OUTFITS.commoner;
@@ -180,12 +194,16 @@ export function standingLook(kind, rec, looks = LOOKS) {
   const own = rec?.[1] ?? null;
   const pose = own && !ARMED.has(kind.role) ? own : outfit.held?.[0]?.startsWith('staff_') ? 'idle_staff' : 'idle';
   const anim = POSE_ANIM[/** @type {keyof typeof POSE_ANIM} */ (pose)] ?? pose;
-  const { gear, dyes } = wornLook(outfitSlots(kind.role, female, kind.seed), drawn);
+  const worn = wornLook(outfitSlots(kind.role, female, kind.seed), drawn);
+  const { gear, dyes } = worn;
   const props = (POSE_PROPS[/** @type {keyof typeof POSE_PROPS} */ (pose)] ?? []).map((prop) => `prop_${prop}`);
   const held = POSE_PLAYS[/** @type {keyof typeof POSE_PLAYS} */ (pose)]
     ?? (pose === 'idle' || pose === 'idle_staff' ? (outfit.held ? pick(outfit.held, mix(kind.seed ^ 0x4e1d)) : null) : null);
   const frames = rec?.[0] ?? 1;
+  // worn only where the studio draws it in the pose, so a look stays whole until it is
+  const hair = standingHairOf(body, kind.race, kind.seed, worn);
   return { body, race: kind.race, gear: [...gear, ...props], dyes, weapon: held, records: [], own: [], anim, frames,
+    ...(hair && drawn[hair.layer]?.includes(anim) ? { hair } : {}),
     keys: standingKeysOf(frames, POSE_FRAMES[/** @type {keyof typeof POSE_FRAMES} */ (anim)] ?? 1) };
 }
 
@@ -203,7 +221,7 @@ export function standingWhole(look, listed, looks = LOOKS) {
 /** @type {Map<string, number>} each look's archive, by its key */
 const _taken = new Map();
 const lookKey = (/** @type {any} */ look) => JSON.stringify([look.body, look.race, look.gear, Object.entries(look.dyes).sort(),
-  look.weapon, look.anim, look.frames, look.keys]);
+  look.weapon, look.anim, look.frames, look.keys, look.hair ?? null]);
 
 /**
  * A look's archive: registered with the texture door the first time it is asked (its record 0, every frame its record

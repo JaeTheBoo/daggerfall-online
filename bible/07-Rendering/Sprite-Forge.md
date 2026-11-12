@@ -1124,6 +1124,10 @@ Khajiit faces show hair, so a Khajiit wears it over its own head, its ears stand
 - **Whose face.** A foe's face is its seed's (`foeBodies.js` `foeSpriteDress`), so a peer's copy, dressed off its
   owner's kit, wears the same hair. The player's race, gender and face are its entity's. A peer's ride the wire in
   its look (`race`, `gender`, `faceIndex`) and stand on its stub (`peerStubEntity`).
+- **The townsfolk.** A placed townsperson wears their race's hair for the face their seed picks (`forgeStanding.js`
+  `standingHairOf`), hung for their armour and cloak, and none under a hood or a helm. It is worn only where the
+  studio draws it in their pose. The people's worn list names each hair a pose can ask for (`peopleLooks.mjs`), so
+  the forge draws hair there. A child wears none.
 
 ## The forge's own animations
 
@@ -1659,8 +1663,6 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 - In the hurt's front and three-quarter views the legs stand wider apart than Daggerfall's mages' (their fit scores
   above the hips alone), so a robe spans them wider than Daggerfall's does.
 
-- The hair's strips are not drawn yet (`--set hair`, 1,250 strips on the two bodies, which no plan's sets name), so
-  every person stands bare-headed until they are. A look wears its hair only where its strips are listed.
 - Every class archive is forged. The fighters (487, 488), the archers (481, 482), the mages (485, 486) and the
   guard (399) have specs of their own; the other ten play theirs (`STAND_IN`). Each class's kit has strips only in
   some moves, so a look whose layers are not all drawn is drawn without them until they are rendered.

@@ -280,10 +280,16 @@ test('HAIR8: a foe\'s face is its seed\'s, the same every time, so its hair is; 
 });
 
 test('HAIR9: each hair layer the index lists is drawn in every animation its body draws, on both bodies, and never dyed', () => {
+  // a placed person's pose is drawn for what some rule can ask for in it (people-worn.json): its hair where a
+  // townsperson wears it there
+  const people = new Set([...readFileSync(join(root, 'tools/sprite-forge/people.py'), 'utf8')
+    .match(/^PEOPLE = \{([^}]*)\}/m)[1].matchAll(/'(\w+)':/g)].map((m) => m[1]));
+  const worn = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/people-worn.json'), 'utf8'));
   for (const [body, own] of Object.entries(LOOKS.bodies)) {
-    const anims = Object.keys(own.anims).filter((anim) => own.layers.body?.includes(anim));
     for (const layer of HAIR_LAYERS.filter((name) => own.layers[name])) {
-      assert.deepEqual(own.layers[layer], anims, `${body} ${layer}`);
+      const asked = new Set(worn[body]?.layers?.[layer] ?? []);
+      const anims = Object.keys(own.anims).filter((anim) => own.layers.body?.includes(anim) && (!people.has(anim) || asked.has(anim)));
+      assert.deepEqual([...own.layers[layer]].sort(), anims.sort(), `${body} ${layer}`);
       assert.ok(HAIR_STYLES[body].some((style) => layer.startsWith(hairLayerOf(style))), `${body} ${layer}: one of its styles`);
     }
   }

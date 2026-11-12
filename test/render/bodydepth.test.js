@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import LOOKS from '../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { composeRecord } from '../../src/systems/studioArt/forgeLayers.js';
+import { composeRecord, layerPath, PART } from '../../src/systems/studioArt/forgeLayers.js';
 import { forgeFramePoints } from '../../src/systems/studioArt/forgePoints.js';
 import { forgeDepthByte, forgeDepthOf, FORGE_DEPTH_STEP_M, keepDepth, depthKept, clearDepth } from '../../src/systems/studioArt/forgeDepth.js';
 import { bodyDepthOf, bodyHidesAt, bodyLevelAt, bodySeenAt, BODY_DEPTH_SLACK_M } from '../../src/render/bodyDepth.js';
@@ -32,9 +32,11 @@ const strip = async (/** @type {string} */ path) => {
   strips.set(path, got);
   return got;
 };
-/** A look's record of `anim` in `view`, frame 0, composed as the game composes it, with its forge points. */
-async function frameOf(/** @type {number} */ base, /** @type {string} */ anim, /** @type {number} */ view, /** @type {boolean} */ flip) {
-  const look = LOOKS.looks[base];
+/** A look's record of `anim` in `view`, frame 0, composed as the game composes it, with its forge points; `without`
+ *  leaves those layers off. */
+async function frameOf(/** @type {number} */ base, /** @type {string} */ anim, /** @type {number} */ view, /** @type {boolean} */ flip, /** @type {string[]} */ without = []) {
+  const whole = LOOKS.looks[base];
+  const look = { ...whole, gear: whole.gear.filter((/** @type {string} */ g) => !without.includes(g)) };
   const r = look.records.findIndex((x) => x.anim === anim && x.view === view);
   if (r < 0) return null;
   const rec = look.records[r];
@@ -62,21 +64,37 @@ test('BD1: a kept depth is a byte a pixel - the feet at its middle, a third of a
   clearDepth();
 });
 
+/** The layers a look wears that hang free of the body in `anim`: their depth strips paint drape texels. */
+async function drapesOf(/** @type {number} */ base, /** @type {string} */ anim) {
+  const look = LOOKS.looks[base], out = [];
+  for (const layer of look.gear) {
+    const z = await strip(layerPath(look.body, layer, anim, true));
+    if (z && z.data.some((/** @type {number} */ v, /** @type {number} */ i) => i % 4 === 2 && v === PART.drape)) out.push(layer);
+  }
+  return out;
+}
+
 test('BD2: a composed frame keeps its body\'s depth where it draws, and none where it draws nothing; each visible point stands just behind its painted surface', async () => {
+  // A drape hangs free of the body, so a knee set back stands as far behind it as the cloth hangs: the body's own
+  // surface is pinned with the drapes left off, and with them on every visible point still stands behind the cloth.
+  const drapes = await drapesOf(399, 'idle');
+  assert.ok(drapes.length > 0, 'the look wears a drape, so both cases are met');
   for (const view of [0, 2, 4]) {
-    const got = await frameOf(399, 'idle', view, false);
-    assert.ok(got, `view ${view}`);
-    const { pic, src } = got;
-    assert.equal(pic.depth.length, pic.width * pic.height);
-    for (let i = 0; i < pic.depth.length; i++) assert.equal(pic.depth[i] > 0, pic.data[i * 4 + 3] > 0, `pixel ${i}: a depth exactly where a texel is drawn`);
-    POSE_POINTS.forEach((n, k) => {
-      if (src.pts[k * 4 + 3]) return;
-      const x = Math.floor(src.pts[k * 4]), y = Math.floor(src.pts[k * 4 + 1]);
-      const lie = forgeDepthOf(pic.depth[y * pic.width + x]);
-      assert.ok(lie !== null, `${n} in view ${view}: on the body`);
-      const before = src.pts[k * 4 + 2] / 100 - /** @type {number} */ (lie);
-      assert.ok(before > -0.02 && before < 0.2, `${n} in view ${view}: its surface ${before.toFixed(3)} m before it`);
-    });
+    for (const without of [drapes, []]) {
+      const got = await frameOf(399, 'idle', view, false, without);
+      assert.ok(got, `view ${view}`);
+      const { pic, src } = got;
+      assert.equal(pic.depth.length, pic.width * pic.height);
+      for (let i = 0; i < pic.depth.length; i++) assert.equal(pic.depth[i] > 0, pic.data[i * 4 + 3] > 0, `pixel ${i}: a depth exactly where a texel is drawn`);
+      POSE_POINTS.forEach((n, k) => {
+        if (src.pts[k * 4 + 3]) return;
+        const x = Math.floor(src.pts[k * 4]), y = Math.floor(src.pts[k * 4 + 1]);
+        const lie = forgeDepthOf(pic.depth[y * pic.width + x]);
+        assert.ok(lie !== null, `${n} in view ${view}: on the body`);
+        const before = src.pts[k * 4 + 2] / 100 - /** @type {number} */ (lie);
+        assert.ok(before > -0.02 && (without.length === 0 || before < 0.2), `${n} in view ${view}: its surface ${before.toFixed(3)} m before it`);
+      });
+    }
   }
 });
 

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { setStandingFactions, standingKind, standingLook, standingArchive, standingDoor, _resetStanding }
+import { setStandingFactions, standingKind, standingLook, standingArchive, standingDoor, standingHairOf, _resetStanding }
   from '../../../src/systems/studioArt/forgeStanding.js';
 import { FORGE_PEOPLE_ARCHIVE, isForgePeopleArchive, setForgePeopleDoor } from '../../../src/systems/studioArt/forgePeopleIds.js';
 import { layerPath, layersOf } from '../../../src/systems/studioArt/forgeLayers.js';
@@ -114,4 +114,34 @@ test('FPE4: forgeLooks.json `people` and the worn list are what the rules make (
   assert.equal(wornJson(worn), readFileSync(wornAt, 'utf8'), 'run node tools/sprite-forge/peopleLooks.mjs');
   for (const [body, w] of Object.entries(worn)) assert.deepEqual(w.layers.body, w.anims, `${body}: the body in every pose`);
   assert.ok(worn.male.layers.cuirass_knights?.includes('idle'), 'the knights\' plate is drawn standing');
+});
+
+test('FPE5: a placed person wears their race\'s hair for the face their seed picks, hung for what they wear', () => {
+  const plain = { gear: ['tunic'], plated: false, pauldrons: false };
+  const seen = new Set();
+  for (let seed = 0; seed < 64; seed++) {
+    const hair = standingHairOf('female', 'breton', seed, plain);
+    assert.ok(hair && /^hair_(long|short|braid|tails)$/.test(hair.layer), `seed ${seed}: one of her styles, hung free`);
+    assert.deepEqual(standingHairOf('female', 'breton', seed, plain), hair, 'the same seed, the same hair');
+    seen.add(`${hair.layer} ${hair.colour}`);
+  }
+  assert.ok(seen.size > 1, 'seeds pick among the faces');
+  assert.match(standingHairOf('male', 'nord', 3, { gear: ['cuirass_iron'], plated: true })?.layer ?? 'hair_crop', /^hair_(crop|\w+_plated)$/,
+    'hung clear of the armour');
+  assert.match(standingHairOf('female', 'breton', 1, { gear: ['casual_cloak_drape'] }).layer, /_cloaked$/, 'over a cloak\'s back');
+  assert.equal(standingHairOf('female', 'breton', 1, { gear: ['casual_cloak_hooded_drape'] }), null, 'none under a hood');
+  assert.equal(standingHairOf('male', 'breton', 1, { gear: ['helm_iron'] }), null, 'none under a helm');
+  assert.equal(standingHairOf('boy', 'breton', 1, plain), null, 'a child: the table names none');
+  assert.equal(standingHairOf('male', 'argonian', 1, plain), null, 'an Argonian: none');
+});
+
+test('FPE6: a placed person\'s look wears the hair only where the studio draws it in their pose', () => {
+  for (const [kind, rec] of [[{ role: 'commoner', race: 'breton', female: true, child: false, seed: 5 }, [1, 'beg']],
+    [{ role: 'commoner', race: 'nord', female: false, child: false, seed: 9 }, undefined]]) {
+    const look = standingLook(kind, rec);
+    const drawn = LOOKS.bodies[look.body].layers;
+    if (look.hair) assert.ok(drawn[look.hair.layer]?.includes(look.anim), `${look.hair.layer} drawn in ${look.anim}`);
+    const empty = { ...LOOKS, bodies: { ...LOOKS.bodies, [look.body]: { ...LOOKS.bodies[look.body], layers: Object.fromEntries(Object.entries(drawn).filter(([l]) => !l.startsWith('hair_'))) } } };
+    assert.equal(standingLook(kind, rec, empty).hair, undefined, 'no hair before its strips are drawn');
+  }
 });
