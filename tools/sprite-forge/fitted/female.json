@@ -4146,14 +4146,56 @@
   ]
  },
  "climb": {
-  "7f7faf5aac49": []
+  "7f7faf5aac49": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "75f11f77f9fe": []
+  "75f11f77f9fe": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "flail_steel",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_steel",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain",
+   "staff"
+  ]
  },
  "crouch_walk": {
-  "036eba199b0e": []
+  "036eba199b0e": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "flail_steel",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_steel",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain",
+   "staff"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -7085,7 +7127,19 @@
   ]
  },
  "hang": {
-  "965fdb90a374": []
+  "965fdb90a374": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain"
+  ]
  },
  "hold": {
   "b2e42ffc1286": [
@@ -10936,7 +10990,22 @@
   ]
  },
  "jump": {
-  "2db7f94644b3": []
+  "2db7f94644b3": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "flail_steel",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_steel",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain",
+   "staff"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -11011,7 +11080,19 @@
  },
  "lie": {},
  "mantle": {
-  "a803ad28321b": []
+  "a803ad28321b": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain"
+  ]
  },
  "march": {
   "e1e8732c8dda": [
@@ -14916,7 +14997,19 @@
  },
  "serve": {},
  "shimmy": {
-  "44f3323980f5": []
+  "44f3323980f5": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17873,7 +17966,19 @@
   ]
  },
  "vault": {
-  "b5d1f95a1dd8": []
+  "b5d1f95a1dd8": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain"
+  ]
  },
  "walk": {
   "358d728daea5": [
@@ -17894,7 +17999,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -17915,10 +18019,8 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -17932,7 +18034,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif_neck",
@@ -18009,7 +18110,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -18068,7 +18168,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -18102,7 +18201,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18182,12 +18280,10 @@
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
-   "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet",
@@ -18213,7 +18309,6 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
@@ -18222,7 +18317,6 @@
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
-   "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
@@ -18252,7 +18346,6 @@
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
-   "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
@@ -18317,7 +18410,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -18398,7 +18490,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "57391e4e9c5f": []
+  "57391e4e9c5f": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "flail_steel",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "scabbard_dagger_mithril_l",
+   "scabbard_dagger_steel",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven_kite",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain"
+  ]
  },
  "walk_bow": {
   "49f91177cace": [
@@ -18408,7 +18514,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -18449,10 +18554,8 @@
    "bow_short_silver",
    "bow_short_steel",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -18466,7 +18569,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif_neck",
@@ -18588,7 +18690,6 @@
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
-   "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
@@ -18622,7 +18723,6 @@
    "leggings",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
@@ -18688,7 +18788,6 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
@@ -18731,7 +18830,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -18791,7 +18889,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d85ebad5fbbe": []
+  "d85ebad5fbbe": [
+   "bodice",
+   "brassiere",
+   "casual_cloak_hooded_drape",
+   "casual_pants",
+   "hair_short_cloaked",
+   "loincloth_drape",
+   "sheath_dagger_ebony_l",
+   "slung_shield_kite_plain"
+  ]
  },
  "walk_staff": {
   "eb540caaaabf": [
