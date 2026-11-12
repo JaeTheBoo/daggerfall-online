@@ -149,9 +149,11 @@ test('led foes: only its asker moves a led foe, at a foe\'s pace, and its blow i
   // no quicker than a foe swings
   assert.equal(foes.swing(seat, { i: 1 }, 4000 + (LED_SWING_S * 1000) / 2), null);
   assert.ok(foes.swing(seat, { i: 1 }, 4000 + LED_SWING_S * 1000 + 1));
-  // a passive one swings at nobody, and a walled room has no led foes
+  // one that stood calm and swings has turned, as its page leads it
   const calm = await foes.askStand(seat, ask(2, [HERE[0] + 1, HERE[1], HERE[2]], { passive: true }), 9000).stood;
-  assert.equal(foes.swing(seat, { i: calm.i }, 9500), null);
+  assert.equal(calm.ai.isHostile, false);
+  assert.equal(foes.swing(seat, { i: calm.i }, 9500)?.t, 'harm');
+  assert.equal(calm.ai.isHostile, true);
   assert.equal(foes.swing(seat, { i: 77 }, 9500), null);
 });
 

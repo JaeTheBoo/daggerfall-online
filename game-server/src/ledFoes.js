@@ -74,15 +74,17 @@ export function ledReaches(f, feet) {
 /**
  * A seat's word that a led foe's blow at it came due (gsWire.js readGsSwing): the page that draws the foe sees its
  * swing, and the server rolls it on its own sheets (foes.js blow). No quicker than LED_SWING_S a foe and seat.
+ * A foe that stood calm and swings has turned, as its page leads it: it is hostile from then on.
  * Answers the `harm` frame the seat was sent, or null for a swing refused.
  * @param {any} room the room's foes @param {any} seat @param {{ i: number }} swing @param {number} nowMs
  */
 export function ledSwing(room, seat, swing, nowMs) {
   const f = room.rest.get(swing.i);
-  if (!f?.led || f.dead || f.ai.isHostile === false) return null;
+  if (!f?.led || f.dead) return null;
   let bank = (f.ledBanks ??= new WeakMap()).get(seat);
   if (!bank) f.ledBanks.set(seat, (bank = { n: 1, at: nowMs }));
   if (!take(bank, nowMs, 1 / LED_SWING_S, 1)) return null;
+  f.ai.isHostile = true;
   f.target = seat;
   f.a = bumpAtkCount(f.a, false);
   return room.blow(f, seat, nowMs);
