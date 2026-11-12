@@ -236,6 +236,7 @@
  "formal_eodoric_drape_drink": {"key":"e4aff5d15cc84ad05355b5f2","cell":[[39,77],[19,76]]},
  "formal_eodoric_drape_gesture": {"key":"ee35a8a7ca74735c17102423","cell":[[57,77],[28,76]]},
  "formal_eodoric_drape_hold": {"key":"3dad9632a43ca697bb186353","cell":[[37,78],[18,77]]},
+ "formal_eodoric_drape_horseidle": {"key":"21d0e1444c6e66fd904ebe0a","cell":[[47,71],[23,105]]},
  "formal_eodoric_drape_idle": {"key":"1a3ce6fe95a868ac1e55f291","cell":[[51,77],[25,75]]},
  "formal_eodoric_drape_juggle": {"key":"4202f8c9bbfaf43ddc92d611","cell":[[39,77],[19,76]]},
  "formal_eodoric_drape_kneel": {"key":"548cec509b53feba324e75c1","cell":[[53,68],[26,56]]},
