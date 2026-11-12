@@ -66,6 +66,10 @@ def feed(h, x):
         feed(h, sorted(x, key=repr))
     elif hasattr(x, '__len__') and hasattr(x, '__getitem__'):   # a mathutils Matrix, Vector or Color
         feed(h, np.array(x, dtype=np.float64))
+    elif hasattr(x, '__dict__') and not isinstance(x, type):
+        # a plain object (a mounted frame's riding.py Stride): its fields, never its repr, which names where it lies in
+        # memory and so differs from run to run
+        feed(h, [type(x).__name__, vars(x)])
     else:
         feed(h, repr(x))
 
