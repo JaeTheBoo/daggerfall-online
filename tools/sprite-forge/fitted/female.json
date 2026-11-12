@@ -992,8 +992,24 @@
    "mage_loincloth_plated"
   ]
  },
- "braceshot": {},
- "bracewalk": {},
+ "braceshot": {
+  "8739dd70b26c": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -1205,14 +1221,49 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "carry": {
+  "2e2d3136d68f": [
+   "day_gown_drape"
+  ]
+ },
+ "charm": {
+  "36530c59e27e": [
+   "day_gown_drape"
+  ]
+ },
+ "chop": {
+  "9bffab3d669e": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "f05790f01427": [
+   "day_gown_drape"
+  ]
+ },
  "death": {
   "1d90534d8ef3": [
    "anticlere_surcoat",
@@ -1293,7 +1344,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -1318,7 +1368,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -1333,7 +1382,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -1517,9 +1565,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
- "drink": {},
+ "drink": {
+  "cfb1951fe70d": [
+   "day_gown_drape"
+  ]
+ },
  "fallen": {
   "0933820f2636": [
    "anticlere_surcoat",
@@ -1600,7 +1659,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -1625,7 +1683,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -1640,7 +1697,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -1824,15 +1880,70 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "8f9bd71b60ae": [
+   "day_gown_drape"
+  ]
+ },
+ "guard": {
+  "3392db89e4ae": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "day_gown_drape"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1851,9 +1962,17 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1874,6 +1993,10 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1894,6 +2017,13 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1973,7 +2103,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -1997,7 +2126,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -2012,7 +2140,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -2187,7 +2314,15 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2298,9 +2433,23 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2390,7 +2539,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -2420,7 +2568,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -2435,7 +2582,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -2691,7 +2837,15 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2802,14 +2956,48 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "cc757378217a": [
+   "day_gown_drape"
+  ]
+ },
+ "kneel": {
+  "e72cb15ce9af": [
+   "day_gown_drape"
+  ]
+ },
+ "lean_cane": {
+  "be63c05ff1ac": [
+   "day_gown_drape"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -3022,9 +3210,33 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
  "pistolshot": {},
  "pistolwalk": {},
  "play_flute": {
