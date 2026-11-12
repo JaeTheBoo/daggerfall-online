@@ -35,6 +35,7 @@
 // heartbeat - and LONE-SLEEP, in a world cell and on more conditions (`loneNow`: the open zone, a fight's hold, the
 // relay's version, its own socket welcomed), says a MOVING one each LONE_POSE_MS and none down a halo.
 import { isCellRoom, isWorldRoom, WORLD_WIDE_RELAY_MIN } from './wire.js';
+import { stepWords } from './stepSay.js';
 
 /** The first relay whose pose readers were read for a lone session's quiet - this release's own number (net/wire.js
  *  WORLD_WIDE_RELAY_MIN: world260 on the branch, world269 at its second merge with main), every reader unchanged by
@@ -171,7 +172,7 @@ function poseAhead(s, ws, send) {
   const pl = s.poseRide?.() ?? null,
     ab = s.poseAboard?.() ?? null,
     now = s._now();
-  const out = { ...pose, ...(pl ? { pl } : {}), ...(ab ? { ab } : {}), ts: s._stampTs() };
+  const out = { ...pose, ...(pl ? { pl } : {}), ...(ab ? { ab } : {}), ...stepWords(), ts: s._stampTs() };
   try {
     send(JSON.stringify({ t: 'pose', p: out }));
   } catch {

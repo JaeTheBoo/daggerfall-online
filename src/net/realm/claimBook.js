@@ -277,6 +277,13 @@ export function flagsWith(flags, name) {
   if (!FLAG_RE.test(name) || (!(name in f) && Object.keys(f).length >= FLAG_KINDS_MAX)) return flagsOf(f);
   return { ...f, [name]: (f[name] ?? 0) + 1 };
 }
+/** `flags` with `n` more of `name`, as flagsWith counts one. @param {unknown} flags @param {string} name @param {unknown} n */
+export function flagsAdded(flags, name, n) {
+  const f = flagsOf(flags) ?? {};
+  const full = !(name in f) && Object.keys(f).length >= FLAG_KINDS_MAX;
+  if (!Number.isSafeInteger(n) || /** @type {number} */ (n) <= 0 || !FLAG_RE.test(name) || full) return flagsOf(f);
+  return { ...f, [name]: (f[name] ?? 0) + /** @type {number} */ (n) };
+}
 /** `flags` less the counts `sent` told, or null when none is left. @param {unknown} flags @param {unknown} sent */
 export function flagsLess(flags, sent) {
   const f = flagsOf(flags) ?? {};

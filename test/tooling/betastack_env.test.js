@@ -28,7 +28,9 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
     [],
     'names the step reads but neither sets nor is handed',
   );
-  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS']) assert.ok(handed.has(v), `the step hears ${v}`);
+  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES']) assert.ok(handed.has(v), `the step hears ${v}`);
+  assert.ok(script.split('\n').includes("case \"$MOVES\" in '' | log | off) ;; *) echo \"MOVES is log or off, not $MOVES\"; exit 1 ;; esac"));
+  assert.match(body, /if \[ -n "\$MOVES" \]; then\n\s*sed -i '\/\^MOVES=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'MOVES=%s\\n' "\$MOVES" >> "\$BETA\/secrets\/relay\.env"\nfi/);
   // the claims setting is written only when the caller names one of its three values, so a later run keeps it
   assert.ok(script.split('\n').includes("case \"$CLAIMS\" in '' | log | on | off) ;; *) echo \"CLAIMS is log, on or off, not $CLAIMS\"; exit 1 ;; esac"));
   assert.match(body, /if \[ -n "\$CLAIMS" \]; then\n\s*sed -i '\/\^CLAIMS=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'CLAIMS=%s\\n' "\$CLAIMS" >> "\$BETA\/secrets\/relay\.env"\nfi/);

@@ -919,6 +919,35 @@ save.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
+## Steps
+
+A room judges how fast a realm character moves (`src/net/realm/stepLaw.js`, `server/src/stepWatch.js`). Each pose a
+town, a building, a dungeon or a world cell takes is read against the last from that socket. An allowance fills at the
+ceiling of what carries the body (`STEP_MPS`: on foot, riding, flying) and each step spends its length. A climb counts
+with the run; a fall is never judged. A halo's socket is not watched: the cell whose cover holds the pose is.
+
+**What the page says.** Each time the game itself puts the body somewhere (`PlayerMotor.spawn`: a teleport, a door,
+a load, a respawn), the motor tells the page's session, which counts it. Every pose the session sends carries that
+count as `jp` for `STEP_SAY_MS` after, and the top pace of an accelerated journey as `tv` for as long
+(`src/net/stepSay.js`, laid on in `_poseOut`). A page with nobody near says one pose a minute, so each word is said
+for longer than that. Across a gap past `STEP_SPARSE_MS` the riding ceiling stands, whatever the pose at its end
+says. A server's motor has no session and says nothing.
+
+**The verdicts.** A step within its allowance is `ok`. One past it is `fast`, or `jump` past `STEP_JUMP_M`. A pose
+whose `jp` moved is `told`: a jump the page declared. A pose aboard a boat or on a moving piece is `carried`, and not
+judged. A gap past `STEP_GAP_MS` starts afresh.
+
+**What is done with them.** Nothing is refused or pulled back. The room counts `fast`, `jump` and `told` and tells the
+character's home at most once each `STEP_TELL_MS`. The home keeps them as the flags `log-step-fast`, `log-step-jump`
+and `log-step-told`.
+
+**The setting.** The relay setting `moves` (`MOVES` beneath it) is `log` or unset. Unset, no pose is judged. On the
+beta the stack writes it as it writes `CLAIMS`.
+
+| Line | When |
+| --- | --- |
+| `moves: <id> log in <room>: fast N, jumps N, told N, M m over, top V m/s` | A room's tell that the home kept. |
+
 ## The modes
 
 The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets

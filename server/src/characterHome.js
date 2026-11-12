@@ -28,7 +28,7 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
-import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import { arrivalVerdict, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
@@ -267,6 +267,17 @@ export function claimModeNow(env) {
   const v = relayCfgValue(cfgHeld.cfg, env, 'claims');
   return v === 'on' || v === 'log' ? v : 'off';
 }
+
+/** Whether the rooms' step counts are kept (stepLaw.js): `log`, or `off`, read as the modes are. @param {any} env */
+export function movesModeNow(env) {
+  ownModesNow(env);
+  return relayCfgValue(cfgHeld.cfg, env, 'moves') === 'log' ? 'log' : 'off';
+}
+/** Whether `m` is a room's tell of steps: its room, three counts, the metres over and the top speed. @param {any} m */
+const stepsFrameOk = (m) =>
+  seatRoomOk(m.room) &&
+  [m.f, m.j, m.d, m.o, m.v].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1_000_000_000) &&
+  m.f + m.j + m.d > 0;
 
 /** The game server's public half (GS_GRANT_PUBLIC_KEY, base64url raw), imported once a value. */
 let evKeyHeld = { raw: '', key: /** @type {CryptoKey|null} */ (null) };
@@ -1576,6 +1587,10 @@ export class Character {
       return json(await this._seat(m.room, m.on, m.was ?? null));
     }
     if (m?.t === 'give') return json(await this._give(m));
+    if (m?.t === 'steps') {
+      if (!stepsFrameOk(m)) return json({ error: 'body' }, 400);
+      return json(await this._steps(m));
+    }
     if (m?.t === 'fall') {
       if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
       return json(await this._fall(m.i));
@@ -2202,6 +2217,26 @@ export class Character {
       const cells = rooms.filter(cellSeatOk).slice(-SEAT_CELLS_MAX);
       o.rooms = rooms.filter((/** @type {string} */ r) => !cellSeatOk(r) || cells.includes(r)).slice(-SEAT_ROOMS_MAX);
       await this._keepOwn();
+      return { ok: true };
+    });
+  }
+
+  /**
+   * What a room counted of this character's steps (stepWatch.js): the steps too fast (`f`), the jumps nobody declared
+   * (`j`) and the jumps its page declared (`d`), kept as flags and said in the log with the metres over and the top
+   * speed. Nothing is taken or pulled back. @param {{ room: string, f: number, j: number, d: number, o: number, v: number }} m
+   */
+  _steps(m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h?.owned || h.dead || movesModeNow(this.env) !== 'log') return { ok: false };
+      for (const [name, n] of /** @type {[string, number][]} */ ([['log-step-fast', m.f], ['log-step-jump', m.j], ['log-step-told', m.d]])) h.flags = flagsAdded(h.flags, name, n);
+      console.log(`moves: ${h.id} log in ${m.room}: fast ${m.f}, jumps ${m.j}, told ${m.d}, ${m.o} m over, top ${m.v} m/s`);
+      h.dirty = true;
+      h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      await this._keepLight();
+      await this._arm();
       return { ok: true };
     });
   }

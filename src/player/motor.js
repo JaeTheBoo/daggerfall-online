@@ -452,6 +452,14 @@ import { getBool } from '../systems/settings/settings.js';   // AUDIT 28 W5: Con
 import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { TRANSPORT_MODES, isRiding, rideBaseFor, canRunUnlessRiding, rideWalks } from '../systems/transport.js';   // TR1: the mount's speed, run and climb laws; HORSE-WALK: horse care's walk
 import { timeScale } from '../systems/timeScale.js';   // TO1: Unity's Time.fixedDeltaTime rides Time.timeScale (see update())
+
+/** What hears each time the game itself puts a body somewhere (spawn): a teleport, a door, a load, a respawn. A page's
+ *  session sets it (net/stepSay.js); a server sets none. @type {(() => void) | null} */
+let _placed = null;
+/** @param {(() => void) | null} fn */
+export function onBodyPlaced(fn) {
+  _placed = typeof fn === 'function' ? fn : null;
+}
 import { CLIMB_MOVE_KINDS, CLIMB_MOVE_RISE_MAX, CLIMB_MOVE_TIME_MAX } from '../net/wire.js';   // CLIMB6: a move on the wire, its kinds and bounds the wire's
 import { clampToRing } from '../net/duel/duelSession.js';   // AUDIT DUEL1 D4: the ring's one clamp
 import { keepOffBodies } from './bodyClamp.js';   // PROP-BODIES: the flats' bodies, kept out of after the collider's move
@@ -1201,6 +1209,7 @@ export class PlayerMotor {
     this._airVelX = 0;
     this._airVelZ = 0;
     this._acc = 0;   // the fixed-step accumulator restarts clean
+    _placed?.();   // a page says the jump beside its pose (onBodyPlaced)
     this.arena = null;   // DUEL1: a placement is never a walk out of the ring - the host's duel law decides what it meant
     this._pkMove = null;   // CLIMB1: a placement is never the end of a mantle
     this._pkCrouchRestore = false;
