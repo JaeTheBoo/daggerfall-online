@@ -55,8 +55,9 @@ export function paperTile(size = 384, seed = 7) {
   return tile(size, (x, y) => {
     const u = (x / size) * P, v = (y / size) * P;
     const cloud = fbm(u, v, seed, P);
-    const fibre = noise(u * 9, v * 1.3, seed + 5, P * 9) * 0.5 + noise(u * 1.2, v * 11, seed + 9, P * 11) * 0.5;
-    const fox = Math.max(0, fbm(u * 0.6 + 3, v * 0.6, seed + 31, P) - 0.66) * 3.2;
+    // every layer wraps at the tile's edge (whole-number scales of the period), so no seam shows
+    const fibre = noise(u * 8, v * 8, seed + 5, P * 8) * 0.5 + noise(u * 16, v * 16, seed + 9, P * 16) * 0.5;
+    const fox = Math.max(0, fbm(u + 3, v, seed + 31, P) - 0.64) * 3;
     const grain = hash(x, y, seed) - 0.5;
     const t = 0.92 - cloud * 0.12 - fox * 0.18 + (fibre - 0.5) * 0.05 + grain * 0.03;
     return [Math.round(232 * t + fox * 10), Math.round(212 * t - fox * 4), Math.round(168 * t - fox * 14), 255];

@@ -64,6 +64,7 @@ export default [
         KeyboardEvent: 'readonly', PointerEvent: 'readonly', HTMLElement: 'readonly', HTMLButtonElement: 'readonly',
         HTMLInputElement: 'readonly', HTMLTextAreaElement: 'readonly', HTMLImageElement: 'readonly', HTMLCanvasElement: 'readonly',
         CanvasRenderingContext2D: 'readonly', Blob: 'readonly', Intl: 'readonly', AudioContext: 'readonly', Headers: 'readonly',
+        HTMLSelectElement: 'readonly', BiquadFilterType: 'readonly', SVGElement: 'readonly',
       },
     },
     rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error' },

@@ -2,6 +2,7 @@
 // The PDA's share of the service's clocks. Each minute: the Terminal kept, each module's own minute (news into the
 // outbox, polls closed, revenants back), the mail's news, and then the outbox sent. Each hour: each module's sweep and
 // the outbox's. A module's failure is logged and the next runs, so one broken part never stops the rest.
+import { seaMinute } from './seaJournal.js';
 import { pdaModules } from './pdaRouter.js';
 import { ensureTerminal } from './pdaTerminal.js';
 import { sendNotices, sweepNotices, NOTICES_A_MINUTE } from './pdaNotices.js';
@@ -32,6 +33,7 @@ export async function pdaMinute(ctx, env) {
     ['terminal', () => ensureTerminal(c, env, fetchFn)],
     ['send', () => sendNotices(c, env, fetchFn, NOTICES_A_MINUTE)],
     ['mail', () => mailNotices(c)],
+    ['sea', () => seaMinute(c)],
     ...pdaModules()
       .filter((m) => typeof (/** @type {any} */ (m).minute) === 'function')
       .map((m) => [m.key, () => /** @type {any} */ (m).minute(c, env, fetchFn)]),

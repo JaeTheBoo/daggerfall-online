@@ -16,6 +16,7 @@ import { mapPins } from './pdaMap.js';
 import { worldEvents, liveFacts } from './pdaEvents.js';
 import { importPublicKey } from '../../src/net/identityToken.js';
 import { DISCORD_API, DISCORD_USER_AGENT } from './pdaDiscordApi.js';
+import { seaRoutes } from './seaJournal.js';
 
 /** Every path the Activity asks, under this one prefix (the worn-paper pictures beside it are the bot's). */
 export const JOURNAL_PREFIX = '/v1/journal/';
@@ -312,5 +313,15 @@ export async function journalDoor(ctx, env, request, path, io = {}) {
     return jsonOf(journalAnswerOf(answer));
   }
   if (route === 'map') return jsonOf(await mapOf(ctx, env, await whoOf(ctx, env, { user: { id: who0.id } }, pio)));
+  const sea = seaRoutes()[route];
+  if (sea) {
+    if (request.method !== sea.method) return jsonOf({ error: 'method' }, 405);
+    const who = await whoOf(ctx, env, { user: { id: who0.id } }, pio);
+    if (!who.player) return jsonOf({ error: 'not-linked' }, 403);
+    if (who.barred) return jsonOf({ error: who.barred }, 403);
+    const asked = request.method === 'GET' ? Object.fromEntries(new URL(request.url).searchParams) : body;
+    const r = await sea.handle(ctx, env, who, asked);
+    return jsonOf(r, r && 'error' in r ? (r.status ?? 409) : 200);
+  }
   return jsonOf({ error: 'not-found' }, 404);
 }
