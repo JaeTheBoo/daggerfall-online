@@ -16,7 +16,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -37,7 +36,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -299,20 +297,25 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "axe_steel",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "staff_iron"
   ],
   "80bfad7f447c": [
    "belt",
@@ -413,7 +416,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -445,7 +447,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -487,7 +488,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -694,10 +694,13 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
@@ -709,10 +712,13 @@
  },
  "block": {
   "7947dca87ddc": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "shield_tower_elven",
    "short_skirt_drape"
   ]
  },
@@ -753,13 +759,11 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
    "bow_short_steel",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -972,6 +976,8 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "bow_short_elven",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -981,28 +987,34 @@
  },
  "braceready": {
   "b1c27a2d9295": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
@@ -1019,7 +1031,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -1035,7 +1046,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bracers",
    "breeches",
    "casual_pants",
    "coif",
@@ -1059,7 +1069,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -1172,7 +1181,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -1216,15 +1224,22 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "bow_short_elven",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1246,11 +1261,16 @@
  },
  "chop": {
   "58ff42c82443": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "crouch": {},
@@ -1273,7 +1293,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -1289,7 +1308,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bracers",
    "breeches",
    "casual_pants",
    "coif",
@@ -1313,7 +1331,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -1427,7 +1444,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -1471,11 +1487,20 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "axe_steel",
+   "bow_short_elven",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven",
+   "shield_tower_elven",
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "drink": {
@@ -1486,11 +1511,20 @@
  },
  "fallen": {
   "a805fe4435e4": [
+   "axe_steel",
+   "bow_short_elven",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven",
+   "shield_tower_elven",
+   "short_skirt_drape",
+   "staff_iron"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1504,7 +1538,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -1520,7 +1553,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bracers",
    "breeches",
    "casual_pants",
    "coif",
@@ -1544,7 +1576,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -1658,7 +1689,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -1710,15 +1740,19 @@
  },
  "guard": {
   "0b254215e0f8": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "shield_tower_elven",
    "short_skirt_drape"
   ]
  },
  "gunready": {
   "515a39e48d95": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1728,6 +1762,7 @@
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1737,6 +1772,7 @@
  },
  "gunshot": {
   "220a6c226574": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1746,6 +1782,7 @@
  },
  "gunwalk": {
   "52383aa33faf": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -1761,13 +1798,15 @@
  },
  "horsegallop": {
   "634ab4339d1b": [
+   "bracers",
    "dwynnen_surcoat",
-   "formal_eodoric"
+   "formal_eodoric",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven"
   ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
-   "bracers",
    "coif",
    "coif_neck",
    "collar",
@@ -1787,13 +1826,15 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "bracers",
    "dwynnen_surcoat",
-   "formal_eodoric"
+   "formal_eodoric",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven"
   ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
-   "bracers",
    "coif",
    "coif_neck",
    "collar",
@@ -1813,13 +1854,15 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "bracers",
    "dwynnen_surcoat",
-   "formal_eodoric"
+   "formal_eodoric",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven"
   ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
-   "bracers",
    "coif",
    "coif_neck",
    "collar",
@@ -1854,7 +1897,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -1870,7 +1912,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -1912,7 +1953,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -2127,15 +2167,23 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven",
    "short_skirt_drape"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "bow_short_elven",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -2145,11 +2193,13 @@
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "staff_iron"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2250,7 +2300,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -2277,7 +2326,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -2298,7 +2346,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -2345,7 +2392,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -2554,13 +2600,11 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
-   "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
@@ -2647,15 +2691,23 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven",
    "short_skirt_drape"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "bow_short_elven",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -2665,11 +2717,13 @@
  },
  "idle_staff": {
   "06312ab90066": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "staff_iron"
   ],
   "87710088aea4": [
    "belt",
@@ -2770,7 +2824,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -2801,10 +2854,13 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "shield_tower_elven",
    "short_skirt_drape"
   ]
  },
@@ -2821,7 +2877,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -2837,7 +2892,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bracers",
    "breeches",
    "casual_pants",
    "coif",
@@ -2861,7 +2915,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -2975,7 +3028,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -3019,15 +3071,22 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "bow_short_elven",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3037,42 +3096,51 @@
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3082,7 +3150,6 @@
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
-   "bracers",
    "coif",
    "coif_neck",
    "collar",
@@ -3102,6 +3169,7 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3111,7 +3179,6 @@
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
-   "bracers",
    "coif",
    "coif_neck",
    "collar",
@@ -3131,6 +3198,7 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3140,7 +3208,6 @@
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
-   "bracers",
    "coif",
    "coif_neck",
    "collar",
@@ -3160,6 +3227,7 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3169,7 +3237,6 @@
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
-   "bracers",
    "coif",
    "coif_neck",
    "collar",
@@ -3198,10 +3265,13 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "shield_tower_elven",
    "short_skirt_drape"
   ]
  },
@@ -3223,7 +3293,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -3257,7 +3326,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -3353,7 +3421,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -3384,11 +3451,18 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven",
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "sweep": {
@@ -3399,55 +3473,80 @@
  },
  "swing2h": {
   "bbb38ff4e5d2": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
    "short_skirt_drape"
   ]
  },
  "walk": {
   "29ec813c08fc": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_silver",
+   "sheath_dagger_elven",
    "short_skirt_drape"
   ],
   "e0e9023c8350": [
@@ -3466,7 +3565,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -3487,7 +3585,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -3534,7 +3631,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -3743,13 +3839,11 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
-   "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
@@ -3838,6 +3932,8 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "bow_short_elven",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
@@ -3945,7 +4041,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -3955,20 +4050,27 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "staff_iron"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
+   "axe_steel",
+   "bracers",
+   "dagger_elven",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",
    "reversible_tunic_plated",
-   "short_skirt_drape"
+   "scabbard_dagger_elven_l",
+   "short_skirt_drape",
+   "staff_iron"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -3982,7 +4084,6 @@
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
-   "axe_steel",
    "belt",
    "boots",
    "boots_adamantium",
@@ -3998,7 +4099,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "bracers",
    "breeches",
    "casual_pants",
    "coif",
@@ -4022,7 +4122,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -4136,7 +4235,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -4182,6 +4280,8 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "bow_short_elven",
+   "bracers",
    "dwynnen_surcoat",
    "formal_eodoric",
    "formal_tunic_drape",

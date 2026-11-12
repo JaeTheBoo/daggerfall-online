@@ -294,15 +294,16 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "fb4cc0536e57": [
    "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
    "shirt_short_v",
    "shoes",
-   "vest"
+   "vest",
+   "warhammer_steel"
   ]
  },
  "attack_staff": {
@@ -481,7 +482,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -630,7 +630,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
@@ -666,7 +665,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -691,9 +689,13 @@
    "wrap_plated"
   ],
   "eeef87aae44e": [
+   "dagger_ebony",
    "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
    "shirt_short_v",
    "shoes",
+   "sword_steel",
    "vest"
   ]
  },
@@ -705,9 +707,13 @@
  },
  "block": {
   "c65eb128e9c3": [
+   "dagger_ebony",
    "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shield_round_ebony",
    "shirt_short_v",
    "shoes",
+   "sword_steel",
    "vest"
   ]
  },
@@ -736,7 +742,6 @@
    "boots_steel",
    "bow",
    "bow_long_adamantium",
-   "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
@@ -967,6 +972,7 @@
    "wrap_plated"
   ],
   "f2103e76977f": [
+   "bow_long_daedric",
    "reversible_tunic_drape",
    "shirt_short_v",
    "shoes",
@@ -976,6 +982,7 @@
  "braceready": {
   "1e834c92a284": [
    "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
    "shirt_short_v",
    "shoes",
    "vest"
@@ -984,6 +991,7 @@
  "braceshot": {
   "8739dd70b26c": [
    "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
    "shirt_short_v",
    "shoes",
    "vest"
@@ -992,6 +1000,7 @@
  "bracewalk": {
   "b8582e595b97": [
    "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
    "shirt_short_v",
    "shoes",
    "vest"
@@ -1047,7 +1056,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1178,7 +1186,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "top",
@@ -1203,18 +1210,23 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
-   "warhammer_steel"
+   "warhammer_silver"
   ],
   "d101af7567c2": [
+   "dagger_ebony",
    "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
    "shirt_short_v",
    "shoes",
-   "vest"
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "bow_long_daedric",
    "reversible_tunic_drape",
    "shirt_short_v",
    "shoes",
@@ -1235,10 +1247,15 @@
  },
  "chop": {
   "9bffab3d669e": [
+   "dagger_ebony",
    "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
    "shirt_short_v",
    "shoes",
-   "vest"
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
   ]
  },
  "crouch": {},
@@ -1320,7 +1337,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1515,7 +1531,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -1545,18 +1560,30 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "bow_long_daedric",
+   "dagger_ebony",
    "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_daedric",
+   "shield_round_ebony",
    "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ]
+ },
+ "drink": {
+  "cfb1951fe70d": [
    "shoes",
    "vest"
   ]
  },
- "drink": {},
  "fallen": {
   "0933820f2636": [
    "anticlere_surcoat",
@@ -1629,7 +1656,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1782,7 +1808,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -1793,8 +1818,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -1827,7 +1850,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -1847,7 +1869,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -1858,18 +1879,80 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "bow_long_daedric",
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_daedric",
+   "shield_round_ebony",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "8f9bd71b60ae": [
+   "shoes",
+   "vest"
+  ]
+ },
+ "guard": {
+  "3392db89e4ae": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shield_round_ebony",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "shoes",
+   "vest"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1888,9 +1971,19 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "shirt_short_v",
+   "shoes",
+   "vest"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1911,6 +2004,11 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1931,6 +2029,18 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_daedric",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2002,7 +2112,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -2154,7 +2263,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -2165,8 +2273,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -2188,7 +2294,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -2208,7 +2313,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -2219,12 +2323,19 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "bow_long_daedric",
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2318,8 +2429,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -2333,11 +2442,28 @@
    "staff_steel",
    "tall_boots",
    "top",
-   "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_daedric",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2419,7 +2545,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -2598,7 +2723,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -2606,7 +2730,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
@@ -2647,7 +2770,6 @@
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -2664,8 +2786,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -2687,7 +2807,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -2712,7 +2831,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -2723,12 +2841,19 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "bow_long_daedric",
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2822,8 +2947,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -2837,16 +2960,59 @@
    "staff_steel",
    "tall_boots",
    "top",
-   "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "cc757378217a": [
+   "prop_balls",
+   "shoes",
+   "vest"
+  ]
+ },
+ "kneel": {
+  "e72cb15ce9af": [
+   "shoes",
+   "vest"
+  ]
+ },
+ "lean_cane": {
+  "be63c05ff1ac": [
+   "shoes",
+   "vest"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shield_round_ebony",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -2896,7 +3062,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -3006,8 +3171,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -3029,7 +3192,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "top",
@@ -3045,7 +3207,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -3055,15 +3216,54 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
-   "warhammer_steel"
+   "warhammer_silver"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "bow_long_daedric",
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "reversible_tunic_drape",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3082,6 +3282,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
   ]
  },
  "play_lute": {
@@ -3102,6 +3308,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
   ]
  },
  "play_recorder": {
@@ -3122,9 +3334,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3144,13 +3368,46 @@
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "shoes",
+   "vest"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "shield_round_ebony",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest"
+  ]
+ },
+ "smith": {
+  "49d6770d2b70": [
+   "shoes",
+   "vest"
+  ]
+ },
  "spell": {
+  "59b9623459b2": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_daedric",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3195,7 +3452,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -3284,8 +3540,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "spark",
    "staff",
    "staff_adamantium",
@@ -3308,10 +3562,8 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "top",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -3321,17 +3573,90 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
+   "warhammer_silver"
+  ]
+ },
+ "sweep": {
+  "0d1be6835250": [
+   "shoes",
+   "vest"
+  ]
+ },
+ "swing2h": {
+  "0e42dcc351e5": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
    "warhammer_steel"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "thrust": {
+  "d5649d68bbcd": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_daedric",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3413,7 +3738,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -3592,7 +3916,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -3600,7 +3923,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
@@ -3641,7 +3963,6 @@
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -3658,8 +3979,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -3681,7 +4000,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -3706,7 +4024,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -3717,13 +4034,26 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "bow_long_daedric",
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3816,8 +4146,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -3831,11 +4159,21 @@
    "staff_steel",
    "tall_boots",
    "top",
-   "vest",
    "waist_sash"
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "dagger_ebony",
+   "reversible_tunic_drape",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_iron_l",
+   "shirt_short_v",
+   "shoes",
+   "sword_steel",
+   "vest",
+   "warhammer_steel"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3885,7 +4223,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -3995,8 +4332,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
-   "shoes",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -4018,7 +4353,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "top",
@@ -4034,7 +4368,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -4044,9 +4377,16 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
-   "warhammer_steel"
+   "warhammer_silver"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "bow_long_daedric",
+   "reversible_tunic_drape",
+   "shirt_short_v",
+   "shoes",
+   "vest"
+  ]
+ }
 }
