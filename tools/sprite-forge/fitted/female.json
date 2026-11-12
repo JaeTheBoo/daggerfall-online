@@ -71,7 +71,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -151,9 +150,7 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -214,7 +211,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
@@ -301,9 +297,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -329,7 +337,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -381,7 +388,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -468,7 +474,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -597,7 +602,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -688,10 +692,23 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "c65eb128e9c3": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -772,7 +789,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -881,7 +897,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -950,11 +965,38 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -997,7 +1039,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -1100,7 +1141,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -1166,12 +1206,32 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "9bffab3d669e": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1238,7 +1298,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -1378,7 +1437,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -1478,6 +1536,12 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "drink": {},
@@ -1545,7 +1609,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -1685,7 +1748,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -1785,14 +1847,55 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "3392db89e4ae": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "68bb97202623": [
@@ -1812,9 +1915,21 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1950,12 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +1976,12 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1918,7 +2045,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -2057,7 +2183,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -2148,7 +2273,14 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2175,7 +2307,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -2227,7 +2358,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -2259,9 +2389,21 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2333,7 +2475,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2423,9 +2564,7 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -2496,7 +2635,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
@@ -2652,7 +2790,14 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2679,7 +2824,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -2731,7 +2875,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -2763,14 +2906,33 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "juggle": {},
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -2812,7 +2974,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -2915,7 +3076,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -2983,11 +3143,46 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3006,6 +3201,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "play_lute": {
@@ -3026,6 +3227,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "play_recorder": {
@@ -3046,9 +3253,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3072,9 +3291,22 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3111,7 +3343,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -3193,7 +3424,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -3250,12 +3480,53 @@
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "0e42dcc351e5": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3327,7 +3598,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -3417,9 +3687,7 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -3490,7 +3758,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
@@ -3646,8 +3913,21 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3673,7 +3953,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -3725,7 +4004,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -3760,6 +4038,12 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3801,7 +4085,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_iron",
-   "cuirass_leather",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -3904,7 +4187,6 @@
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
-   "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
@@ -3972,5 +4254,12 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "cuirass_leather",
+   "gauntlets_thieves",
+   "greaves_brotherhood",
+   "pauldrons_elven"
+  ]
+ }
 }
