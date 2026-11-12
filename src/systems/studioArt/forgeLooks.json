@@ -47437,7 +47437,261 @@
    }
   },
   "male": {
-   "anims": {},
+   "anims": {
+    "attack_axe": {
+     "cell": [
+      93,
+      126
+     ],
+     "frames": 6,
+     "root": [
+      46,
+      123
+     ]
+    },
+    "attack_staff": {
+     "cell": [
+      103,
+      116
+     ],
+     "frames": 6,
+     "root": [
+      51,
+      112
+     ]
+    },
+    "attack_sword": {
+     "cell": [
+      89,
+      116
+     ],
+     "frames": 6,
+     "root": [
+      44,
+      112
+     ]
+    },
+    "beg": {
+     "cell": [
+      95,
+      80
+     ],
+     "frames": 1,
+     "root": [
+      47,
+      77
+     ]
+    },
+    "block": {
+     "cell": [
+      77,
+      111
+     ],
+     "frames": 1,
+     "root": [
+      38,
+      107
+     ]
+    },
+    "bow": {
+     "cell": [
+      119,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      59,
+      110
+     ]
+    },
+    "braceready": {
+     "cell": [
+      63,
+      112
+     ],
+     "frames": 1,
+     "root": [
+      31,
+      110
+     ]
+    },
+    "braceshot": {
+     "cell": [
+      97,
+      112
+     ],
+     "frames": 6,
+     "root": [
+      48,
+      110
+     ]
+    },
+    "bracewalk": {
+     "cell": [
+      69,
+      114
+     ],
+     "frames": 4,
+     "root": [
+      34,
+      109
+     ]
+    },
+    "breathe": {
+     "cell": [
+      55,
+      112
+     ],
+     "frames": 4,
+     "root": [
+      27,
+      108
+     ]
+    },
+    "breathe_bow": {
+     "cell": [
+      57,
+      112
+     ],
+     "frames": 4,
+     "root": [
+      28,
+      108
+     ]
+    },
+    "carry": {
+     "cell": [
+      65,
+      113
+     ],
+     "frames": 1,
+     "root": [
+      32,
+      111
+     ]
+    },
+    "charm": {
+     "cell": [
+      77,
+      77
+     ],
+     "frames": 4,
+     "root": [
+      38,
+      72
+     ]
+    },
+    "chop": {
+     "cell": [
+      81,
+      127
+     ],
+     "frames": 6,
+     "root": [
+      40,
+      123
+     ]
+    },
+    "crouch": {
+     "cell": [
+      73,
+      72
+     ],
+     "frames": 1,
+     "root": [
+      36,
+      68
+     ]
+    },
+    "dance": {
+     "cell": [
+      99,
+      134
+     ],
+     "frames": 6,
+     "root": [
+      49,
+      130
+     ]
+    },
+    "death": {
+     "cell": [
+      225,
+      113
+     ],
+     "frames": 6,
+     "root": [
+      112,
+      103
+     ]
+    },
+    "drink": {
+     "cell": [
+      59,
+      116
+     ],
+     "frames": 1,
+     "root": [
+      29,
+      114
+     ]
+    },
+    "fallen": {
+     "cell": [
+      225,
+      44
+     ],
+     "frames": 1,
+     "root": [
+      112,
+      34
+     ]
+    },
+    "gesture": {
+     "cell": [
+      89,
+      116
+     ],
+     "frames": 1,
+     "root": [
+      44,
+      114
+     ]
+    },
+    "guard": {
+     "cell": [
+      67,
+      111
+     ],
+     "frames": 1,
+     "root": [
+      33,
+      108
+     ]
+    },
+    "gunready": {
+     "cell": [
+      61,
+      112
+     ],
+     "frames": 1,
+     "root": [
+      30,
+      110
+     ]
+    },
+    "gunreload": {
+     "cell": [
+      67,
+      110
+     ],
+     "frames": 4,
+     "root": [
+      33,
+      108
+     ]
+    }
+   },
    "cells": {
     "axe": {
      "chop": {
@@ -48470,19 +48724,6 @@
       "root": [
        94,
        115
-      ]
-     }
-    },
-    "body": {
-     "fallen": {
-      "cell": [
-       311,
-       46
-      ],
-      "frames": 1,
-      "root": [
-       155,
-       34
       ]
      }
     },
@@ -79452,7 +79693,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "body_argonian": [
      "walk",
@@ -103888,11 +104130,11 @@
    },
    "gear": [
     "cuirass_chain",
-    "breeches",
-    "tall_boots",
-    "reversible_tunic",
     "casual_cloak_short_plated",
-    "reversible_tunic_plated"
+    "reversible_tunic",
+    "reversible_tunic_plated",
+    "breeches",
+    "tall_boots"
    ],
    "own": [
     {
@@ -107175,6 +107417,7 @@
    },
    "gear": [
     "cuirass_leather",
+    "face_hooded",
     "casual_cloak_hooded_plated",
     "short_tunic",
     "short_tunic_plated",
@@ -108269,6 +108512,7 @@
     "shirt_long_round": 3
    },
    "gear": [
+    "face_hooded",
     "casual_cloak_hooded_drape",
     "shirt_long_round",
     "belt",
@@ -109394,11 +109638,11 @@
     "shoes": 3
    },
    "gear": [
-    "spark",
     "face_hooded",
     "plain_robes_hooded",
     "plain_robes_hooded_drape",
-    "shoes"
+    "shoes",
+    "spark"
    ],
    "own": [
     {
@@ -111654,10 +111898,10 @@
    },
    "gear": [
     "cuirass_steel",
-    "breeches",
-    "boots",
     "dwynnen_surcoat",
-    "dwynnen_surcoat_plated"
+    "dwynnen_surcoat_plated",
+    "breeches",
+    "boots"
    ],
    "own": [
     {

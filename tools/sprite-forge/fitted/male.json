@@ -302,9 +302,11 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "c7d3834230ce": []
  },
  "attack_staff": {
+  "13b184045a97": [],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -688,7 +690,14 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "fbd776ce262a": []
+ },
+ "beg": {
+  "72e2ad80c165": []
+ },
+ "block": {
+  "7947dca87ddc": []
  },
  "bow": {
   "00d2e0715147": [
@@ -949,7 +958,17 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "5ed550f99b77": []
+ },
+ "braceready": {
+  "b1c27a2d9295": []
+ },
+ "braceshot": {
+  "fb59adf6d609": []
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": []
  },
  "breathe": {
   "172b41d935ae": [
@@ -1159,7 +1178,26 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
-  ]
+  ],
+  "b3e62325d2dc": []
+ },
+ "breathe_bow": {
+  "0bc7e0b99b6d": []
+ },
+ "carry": {
+  "147ad2406b1c": []
+ },
+ "charm": {
+  "0cc864e4da90": []
+ },
+ "chop": {
+  "58ff42c82443": []
+ },
+ "crouch": {
+  "9f3e63fdb480": []
+ },
+ "dance": {
+  "b873871fa881": []
  },
  "death": {
   "06296d9103dd": [
@@ -1370,9 +1408,14 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
-  ]
+  ],
+  "c62497600e33": []
+ },
+ "drink": {
+  "27a81c1d1043": []
  },
  "fallen": {
+  "a805fe4435e4": [],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1582,6 +1625,18 @@
    "warhammer_silver",
    "warhammer_steel"
   ]
+ },
+ "gesture": {
+  "2c9e0580f507": []
+ },
+ "guard": {
+  "0b254215e0f8": []
+ },
+ "gunready": {
+  "515a39e48d95": []
+ },
+ "gunreload": {
+  "6c15aa280ea9": []
  },
  "horsegallop": {
   "8d74a17d83a6": [
