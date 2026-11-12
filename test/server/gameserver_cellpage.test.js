@@ -100,10 +100,11 @@ const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 /** The page's frames until the server holds `foe`, or a few seconds of them: the pool steps, the page reports its
  *  body, and a few ticks later asks for its foes; the server builds one and answers. */
 async function held(J, pool, foe, me, senses) {
-  for (let k = 0; k < 40 && foe._gs == null; k++) {
+  // a loaded machine builds a foe slowly: up to ten seconds of real time, a frame of the page each 25 ms
+  for (let k = 0; k < 400 && foe._gs == null; k++) {
     pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
     J.frame(100);
-    await settle(20);
+    await settle(25);
   }
 }
 

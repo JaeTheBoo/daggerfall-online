@@ -128,8 +128,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     }),
   };
 
-  /** The pools stepping where the player is, while the server holds foes there. */
-  const pools = () => (here() ? ledPools(now()) : []);
+  /** The pools stepping where the player is, while the server holds foes there. A pool notes its step on the
+   *  page's own clock (systems/ledDoor.js), so that clock is the one asked: never this host's, which a test sets. */
+  const pools = () => (here() ? ledPools() : []);
   /** Every plain foe a pool stands that the server does not hold yet is asked for: as the pool first steps here,
    *  once the body was told, and again after a refusal's wait. */
   const askAll = (pool) => {
@@ -223,7 +224,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!here() || !frameOf()) return 0;
       if (nowMs - reportedAt < LED_REPORT_MS) return 0;
       reportedAt = nowMs;
-      for (const pool of ledPools(nowMs)) askAll(pool);
+      for (const pool of pools()) askAll(pool);
       const rows = [];
       for (const [i, f] of [...held]) {
         const gone = f.dead || !f._gsPool?.list().includes(f);
