@@ -8,6 +8,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -20,6 +21,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -32,6 +34,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -44,6 +47,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -56,6 +60,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -68,6 +73,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -80,6 +86,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -88,7 +95,8 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants"
+   "casual_pants",
+   "shoes"
   ]
  },
  "idle": {
@@ -100,6 +108,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -112,6 +121,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -124,6 +134,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -136,6 +147,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -148,6 +160,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -160,6 +173,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -172,6 +186,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -184,6 +199,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -196,6 +212,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -208,6 +225,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shoes",
    "short_tunic_drape"
   ]
  },
@@ -221,6 +239,7 @@
    "formal_cloak_drape",
    "formal_tunic_drape",
    "prop_broom",
+   "shoes",
    "short_tunic_drape"
   ]
  }
