@@ -202,7 +202,7 @@
   {
     "name": "HOVER-the-plate-on-the-arm",
     "file": "src/render/armoryPass.js",
-    "old": "on = add(mid, outward, (ARMORY_BODY.upper * fit + gap + A.size * edge) * s);",
+    "old": "on = add(mid, outward, (ARMORY_BODY.upper * fit + gap + A.size * Math.sin(A.turn)) * s);",
     "new": "on = add(mid, outward, ARMORY_BODY.upper * fit * s);",
     "tests": [
       "test/render/insigniaarmlet.test.js",
@@ -325,6 +325,42 @@
     "new": "tube(0, A, B, S.upper * kk, S.upper * kk, fwd, false, inU(A));",
     "tests": [
       "test/render/armoryhover.test.js"
+    ]
+  },
+  {
+    "name": "ARMLET-the-turn-unclamped",
+    "file": "src/render/armoryPass.js",
+    "old": "const turn = Math.max(-A.turn, Math.min(A.turn, Math.atan2(dot(e, across), dot(e, outward))));",
+    "new": "const turn = Math.atan2(dot(e, across), dot(e, outward));",
+    "tests": [
+      "test/render/insigniaarmlet.test.js"
+    ]
+  },
+  {
+    "name": "ARMLET-the-plate-never-turned",
+    "file": "src/render/armoryPass.js",
+    "old": "const turn = Math.max(-A.turn, Math.min(A.turn, Math.atan2(dot(e, across), dot(e, outward))));",
+    "new": "const turn = 0;",
+    "tests": [
+      "test/render/insigniaarmlet.test.js"
+    ]
+  },
+  {
+    "name": "ARMLET-turned-away-from-the-eye",
+    "file": "src/render/armoryPass.js",
+    "old": "const turn = Math.max(-A.turn, Math.min(A.turn, Math.atan2(dot(e, across), dot(e, outward))));",
+    "new": "const turn = Math.max(-A.turn, Math.min(A.turn, -Math.atan2(dot(e, across), dot(e, outward))));",
+    "tests": [
+      "test/render/insigniaarmlet.test.js"
+    ]
+  },
+  {
+    "name": "ARMLET-its-place-from-its-turn",
+    "file": "src/render/armoryPass.js",
+    "old": "on = add(mid, outward, (ARMORY_BODY.upper * fit + gap + A.size * Math.sin(A.turn)) * s);",
+    "new": "on = add(mid, outward, (ARMORY_BODY.upper * fit + gap) * s);",
+    "tests": [
+      "test/render/insigniaarmlet.test.js"
     ]
   }
 ]

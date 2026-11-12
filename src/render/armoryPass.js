@@ -80,10 +80,10 @@ const pieceIs = (/** @type {string} */ key) => `(uPiece == ${ARMORY_PIECE_INDEX[
 const HALO = pieceIs('eternalhalo'), SIGIL = pieceIs('eternalsigil'), RINGS = pieceIs('eternalarmlets'), GREAVES = pieceIs('eternalgreaves');
 const TIDE = TIDE_ANY;
 /** GUILD-SHOP: THE INSIGNIA ARMLET'S MEASURES (m, at the body's scale): its crest plate `at` of the way from shoulder to
- *  elbow, floating the arms' gap out from the arm like a small shield, `size` across (half) and turned `front` toward the
- *  body's front on a rig; the glow behind it `halo` across, the crest `off` before it. The one piece drawn with its
- *  colours over what is behind it, not added to it. */
-export const ARMORY_ARMLET = Object.freeze({ at: ARM_BAND.at, size: 0.062, off: 0.004, halo: 0.1, front: 0.35 });
+ *  elbow, floating the arms' gap out from the arm like a small shield, `size` across (half); on a rig it turns round the
+ *  arm toward the eye, at most `turn` (rad) from straight out, so it reads from the front and from behind. The glow
+ *  behind it `halo` across, the crest `off` before it. The one piece drawn with its colours over what is behind it. */
+export const ARMORY_ARMLET = Object.freeze({ at: ARM_BAND.at, size: 0.062, off: 0.004, halo: 0.1, turn: 1 });
 const ARMLET = ARMORY_PIECE_INDEX.insigniaarmlet;
 /** THANKS-POST (2026-10-30, the owner: "Small and varied crystallized arm spikes that rotate color gradient but not
  *  overbearing"): THE CRYSTAL SPURS - each spur a six-sided cone of crystal out of an arm: on the upper arm or the forearm
@@ -545,6 +545,7 @@ const unit = (/** @type {ArrayLike<number>} */ a) => { const l = Math.hypot(a[0]
 const mix = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b, /** @type {number} */ t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const mul = (/** @type {ArrayLike<number>} */ a, /** @type {number} */ k) => [a[0] * k, a[1] * k, a[2] * k];
 const cross = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const UP = Object.freeze([0, 1, 0]);
 /** A draw with no way toward the body: none of it fades (armoryOpen). */
 const NO_IN = Object.freeze([0, 0, 0]);
@@ -760,10 +761,12 @@ export function armoryDraws(key, w, eye, near, right = null, t = 0) {
       on = add(mid, across, sgn * (k * ARMORY_BODY.upper + gap + A.size * 0.6) * s);   // its edge a little nearer: a painted arm's outline is softer than its band
       N = unit(sub(/** @type {any} */ (eye), on));
     } else {
-      // turned toward the front, its near edge kept the gap off the arm
-      N = unit(add(outward, fwd, A.front));
-      const flat = unit(cross(upv, N)), edge = Math.abs(flat[0] * outward[0] + flat[1] * outward[1] + flat[2] * outward[2]);
-      on = add(mid, outward, (ARMORY_BODY.upper * fit + gap + A.size * edge) * s);
+      // out far enough that its near edge keeps the gap at its widest turn; turned round the arm toward the eye, no more
+      // than that, so its face never turns in to the body and is never seen edge on from the front or behind
+      on = add(mid, outward, (ARMORY_BODY.upper * fit + gap + A.size * Math.sin(A.turn)) * s);
+      const across = cross(d, outward), e = sub(/** @type {any} */ (eye), on);
+      const turn = Math.max(-A.turn, Math.min(A.turn, Math.atan2(dot(e, across), dot(e, outward))));
+      N = unit(add(mul(outward, Math.cos(turn)), across, Math.sin(turn)));
     }
     on = add(on, hover(0));
     const f = facing(on, N);

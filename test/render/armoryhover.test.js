@@ -235,7 +235,7 @@ test('HOVER the Ember Heart\'s embers fly out on the beat and fall clear below i
   }
   assert.ok(close(ARMORY_HEAD.eternalhalo.lift, ARMORY_HOVER.head.gap + ARMORY_HEAD.eternalhalo.r * Math.sin(Math.atan(ARMORY_HEAD.eternalhalo.tilt)) + 0.012, 1e-12), 'the halo lifted so its lowest point clears the head by the gap');
   assert.ok(close(TIDE_CIRCLET.r, ARMORY_BODY.head + ARMORY_HOVER.head.gap, 1e-12));
-  assert.ok(ARMORY_ARMLET.size > 0 && ARMORY_ARMLET.front > 0);
+  assert.ok(ARMORY_ARMLET.size > 0 && ARMORY_ARMLET.turn > 0 && ARMORY_ARMLET.turn < Math.PI / 2);
 });
 
 test('HOVER a sprite\'s pieces: its head\'s the gap over the painted head, its arms\' rings the painted arm\'s half and the gap round, its plate beside the arm; the wolf\'s fitted at its scale (mutants: the card\'s rings as wide as the arm; the wolf\'s gap a person\'s)', () => {

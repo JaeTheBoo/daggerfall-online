@@ -62,7 +62,8 @@ wears them from the account card and the profile's character slots, and sees the
   wrist, their engraving turning round them. The Greaves are two rings round each shin with a lattice of light, the top
   one the Origin's spark at its front.
 - **The guild's and the gift.** The Insignia Armlet is the guild's crest on a gilt shield floating beside the left upper
-  arm, a glow of the guild's colours behind it. The Crystal Spurs float off both arms, each spinning slowly on its own
+  arm, a glow of the guild's colours behind it. The shield turns round the arm toward the viewer, never past
+  `ARMORY_ARMLET.turn`, so its face shows from the front and from behind. The Crystal Spurs float off both arms, each spinning slowly on its own
   line and swaying a little round the arm.
 - **The Tidebound line** (`src/render/armoryTide.js`) is the sea that follows the Courier, in sea-green to pearl
   (`TIDE_RGB`). Each piece has its own shape and motion, and no other line's code draws it. Every rate and life is
