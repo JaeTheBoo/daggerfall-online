@@ -56174,69 +56174,80 @@
        108
       ]
      },
-     "march": {
+     "idle": {
       "cell": [
-       72,
-       114
-      ],
-      "frames": 4,
-      "root": [
-       37,
-       109
-      ]
-     },
-     "pistolready": {
-      "cell": [
-       64,
-       112
+       65,
+       111
       ],
       "frames": 1,
       "root": [
-       32,
-       110
+       31,
+       108
       ]
      },
-     "pistolwalk": {
+     "pistolreload": {
       "cell": [
-       72,
-       114
+       65,
+       112
       ],
       "frames": 4,
       "root": [
-       36,
-       109
+       33,
+       110
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       111
       ]
      },
      "play_recorder": {
       "cell": [
        59,
-       116
+       114
       ],
       "frames": 4,
       "root": [
        27,
+       112
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       68,
        114
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       112
       ]
      },
      "slash": {
       "cell": [
-       80,
+       78,
        116
       ],
       "frames": 6,
       "root": [
-       38,
+       39,
        112
       ]
      },
      "twinslash": {
       "cell": [
-       76,
+       77,
        114
       ],
       "frames": 6,
       "root": [
-       37,
+       38,
        110
       ]
      }
@@ -72190,6 +72201,17 @@
        108
       ]
      },
+     "idle": {
+      "cell": [
+       64,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       108
+      ]
+     },
      "pistolready": {
       "cell": [
        64,
@@ -81509,6 +81531,11 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
      "breathe_bow"
     ],
     "body": [
@@ -82742,6 +82769,11 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
      "breathe_bow"
     ],
     "casual_cloak_hooded_drape": [
@@ -90601,6 +90633,11 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
      "breathe_bow"
     ],
     "priest_robes": [
@@ -93025,6 +93062,11 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
      "breathe_bow"
     ],
     "strapless_dress_drape": [
@@ -93158,6 +93200,11 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
      "breathe_bow"
     ],
     "straps_cross": [

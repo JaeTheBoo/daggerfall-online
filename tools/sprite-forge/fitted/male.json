@@ -1693,14 +1693,67 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "belt"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "belt"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "belt",
+   "strapless_dress",
+   "straps"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1723,6 +1776,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "belt",
+   "strapless_dress",
+   "straps"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1745,6 +1803,11 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "belt",
+   "strapless_dress",
+   "straps"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1784,7 +1847,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -1802,7 +1864,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -1984,7 +2045,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -2010,10 +2070,8 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -2059,12 +2117,33 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
   ]
  },
- "hurt_bow": {},
- "hurt_staff": {
-  "882ee8ff2c1a": [
+ "hurt_bow": {
+  "a29acd541ab9": [
    "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "hurt_staff": {
+  "0f46bda90810": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
+  "882ee8ff2c1a": [
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -2190,7 +2269,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -2213,7 +2291,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -2426,7 +2503,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -2508,10 +2584,8 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -2562,12 +2636,33 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
   ]
  },
- "idle_bow": {},
- "idle_staff": {
-  "87710088aea4": [
+ "idle_bow": {
+  "4459a1a4b1b9": [
    "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "idle_staff": {
+  "06312ab90066": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
+  "87710088aea4": [
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -2675,11 +2770,31 @@
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "belt"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "belt"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "belt"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2694,7 +2809,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -2889,14 +3003,68 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2919,6 +3087,13 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2941,6 +3116,13 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2963,6 +3145,13 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2984,12 +3173,28 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "belt"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "belt"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3003,7 +3208,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -3161,15 +3365,73 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "belt"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3187,7 +3449,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -3210,7 +3471,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -3423,7 +3683,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -3505,10 +3764,8 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -3561,10 +3818,17 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -3670,9 +3934,23 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3686,7 +3964,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_chain",
@@ -3883,5 +4160,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "belt",
+   "casual_cloak_drape",
+   "plain_robes_plated",
+   "strapless_dress",
+   "straps"
+  ]
+ }
 }
