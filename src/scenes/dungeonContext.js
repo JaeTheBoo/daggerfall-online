@@ -8413,7 +8413,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function activateSearchable(i, mode = 'grab') {
     const sb = searchables[i];
     if (!sb) return 0;
-    if (activeOverlay && !activeOverlay.done) return 1;
+    if ((activeOverlay && !activeOverlay.done) || searchRoom.waits(i, sb, mode, activateSearchable, searchLocationKey(), worldMinutes())) return 1;   // a fresh search waits for the server's word of it, where a server stocks
     const key = searchKey(searchLocationKey(), sb.key);
     searchRoom.adopt(i, (rec, from) => applyLoot([rec], from));   // GRAVE-PARTY: a word kept as a stranger's, now my party's (the party made since) - landed before anything is asked
     const open = sb.items.length > 0;   // a find still lying in it (mine, or a partymate's)
@@ -8446,12 +8446,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       }
     }
     markSearched(key, now);
-    const outcome = rollSearchOutcome();
+    const outcome = rollSearchOutcome(searchRoom.outcomeOf(sb, searchLocationKey()));
     const level = effectiveLevel(playerEntity);
     let find = [];
     if (outcome === 'loot') {
       const dt = dfLocation?.mapTableData?.dungeonType;
-      find = mintSearchFind(sb.kind, { level, gender: playerEntity.gender, tier: dungeonRarityTier(dt), family: dungeonFamily(dt), luck: liveStat(playerEntity, 'luck') });
+      find = mintSearchFind(sb.kind, { level, gender: playerEntity.gender, tier: dungeonRarityTier(dt), family: dungeonFamily(dt), luck: liveStat(playerEntity, 'luck') }, searchRoom.findOf());
     }
     sb.items.length = 0;
     sb.items.push(...find); Object.assign(sb, searchRoom.mine());   // in place: the room's holder; GRAVE-PARTY: and the search mine - AUDIT G5: my account and my character's name

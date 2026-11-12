@@ -296,8 +296,8 @@
   {
     "name": "GRAVE-PARTY-the-stone-never-owed",
     "file": "src/scenes/searchPartyHost.js",
-    "old": "    owe(row); // GRAVE-PARTY: the cell hears it - my party's games lock the stone\n    const outcome = rollSearchOutcome({ graveyard: true });",
-    "new": "    const outcome = rollSearchOutcome({ graveyard: true });",
+    "old": "    if (!told) owe(row); // GRAVE-PARTY: the cell hears it - my party's games lock the stone\n    const outcome = rollSearchOutcome({ graveyard: true, served: told });",
+    "new": "    const outcome = rollSearchOutcome({ graveyard: true, served: told });",
     "tests": [
       "test/systems/fb1016b_graveparty.test.js"
     ],

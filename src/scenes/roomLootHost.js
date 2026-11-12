@@ -796,6 +796,8 @@ export function createRoomLoot(host) {
    *  it is handled (false: offline, or no such object - the caller says WORLD4's whole list, as it always did). */
   function searchFound(i, find, minute) {
     const canon = `srch:${i}`;
+    // a search the server answered is the searcher's own: nothing of it is minted or said, and each of a party searches for itself
+    if (host.searchRoom.own?.()) return true;
     const h = roomBaseHolder(canon);
     if (!h || !roomLootOn()) return false;
     const records = peerHanded(Array.isArray(find) ? find : []).slice(0, SEARCH_LOOT_MAX).map((it) => ({ ...it }));

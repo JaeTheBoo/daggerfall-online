@@ -72,7 +72,7 @@ test('search stock: a find gives a piece up once, to its searcher alone, for not
   const mine = await asked(stock, 'ra', DUNGEON, all);
   const at = mine.outs.indexOf('loot');
   const piece = mine.lists[at][0];
-  const take = (id, n = at) => stock.ask({ id, seat: DUNGEON, gold: 0, take: [{ ...stockAskOf(piece), at: `search:${n}` }] });
+  const take = (id, n = at) => stock.ask({ id, seat: DUNGEON, gold: 0, wide: true, take: [{ ...stockAskOf(piece), at: `search:${n}` }] });
   assert.deepEqual((await take('rb')).body.got, [false], 'another character holds no such find');
   const got = (await take('ra')).body;
   assert.deepEqual([got.got, got.cost], [[true], [0]], 'the searcher takes it, with no gold');

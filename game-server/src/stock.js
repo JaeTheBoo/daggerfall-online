@@ -73,7 +73,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
   return {
     /** @param {any} m */
     async ask(m) {
-      const wide = Array.isArray(m?.asks) ? m.asks.some(searchSource) : Array.isArray(m?.take) && m.take.some((/** @type {any} */ t) => typeof t?.at === 'string' && t.at.startsWith('search:'));
+      // a search is asked at any seat, and so is a take the home says may be a search's find (`wide`)
+      const wide = Array.isArray(m?.asks) ? m.asks.some(searchSource) : m?.wide === true;
       if (typeof m?.seat !== 'string' || !(wide ? WIDE_SEAT_RE : SEAT_RE).test(m.seat)) return SHAPE;
       const day = dayNow();
       const lists = listsOf(m.seat, day);

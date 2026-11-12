@@ -5,7 +5,7 @@
 // handed empty and filled as it comes. Each open asks again, and what others took since is taken out of the list at
 // the next open. With no home, or its door off, the page rolls as it always did.
 import { printOf, stacks, stackKeyOf, countOf } from '../net/realm/pieceBook.js';
-import { STOCK_ASKS_MAX } from '../net/realm/stockBook.js';
+import { STOCK_ASKS_MAX, stockSourceOk } from '../net/realm/stockBook.js';
 
 /** How long until a list is asked again when the home has not been told the building yet, or could not answer, and
  *  how often at most. */
@@ -50,6 +50,8 @@ export const stockOriginOf = (it) => (it && typeof it === 'object' ? (origins.ge
 export function setStockHome(session, entity = null, { later = waitFor } = {}) {
   home = session && entity ? { session, entity, off: false, later } : null;
   at = null;
+  finds.clear();
+  searching.clear();
 }
 /** `session` has left: nothing more is asked through it. @param {any} session */
 export function stockLeft(session) {
@@ -173,6 +175,60 @@ export function stockFor(s) {
   a.newer.delete(name);
   ask([name]);
   return out;
+}
+
+/** How many times a search's ask is made again when the home did not answer it, and how long between two. */
+export const SEARCH_ASK_TRIES = 6;
+/** What the server said each search came to, by the search's key, until its press acts it out; and the searches
+ *  asked and not yet answered. @type {Map<string, { o: string, items: any[] }>} */
+const finds = new Map();
+const searching = new Set();
+
+/**
+ * Whether the search named `key` waits for the server's word of it. Where the server stocks the places a page
+ * enters, what a search turns up is the server's: the first press asks for it and answers true, and `again` is
+ * called once the word came, for the press to run with it (searchToldOf). `failed` is called when the home did
+ * not answer after SEARCH_ASK_TRIES. False where no server stocks, or the word is here: the press goes on.
+ * @param {string} key @param {{ k: 'search', i: number, sk: string, gy?: 1 }} source @param {() => void} again @param {() => void} [failed]
+ */
+export function searchAsks(key, source, again, failed = () => {}) {
+  const h = home;
+  if (!h || h.off || !stockSourceOk(source)) return false;
+  if (finds.has(key)) return false;
+  if (searching.has(key)) return true;
+  searching.add(key);
+  const ask = (/** @type {number} */ tries) => {
+    const gone = () => {
+      if (home !== h) return void searching.delete(key);
+      if (tries + 1 < SEARCH_ASK_TRIES) return void h.later(() => ask(tries + 1), STOCK_AGAIN_MS);
+      searching.delete(key);
+      failed();
+    };
+    Promise.resolve(h.session.roll([source], h.entity?.gender === 'female' ? 'female' : 'male')).then((r) => {
+      if (home !== h) return void searching.delete(key);
+      // the home keeps no rules after all: the page's own search, as before
+      if (r?.why === 'off') {
+        h.off = true;
+        searching.delete(key);
+        return again();
+      }
+      const list = r?.ok && Array.isArray(r.ls) ? r.ls[0] : null;
+      if (!Array.isArray(list)) return gone();
+      searching.delete(key);
+      const o = typeof r.os?.[0] === 'string' ? r.os[0] : list.length ? 'loot' : 'nothing';
+      finds.set(key, { o, items: list.map((it) => copyOf(it, nameOf(source))) });
+      again();
+    }, gone);
+  };
+  ask(0);
+  return true;
+}
+
+/** The server's word of the search named `key`, taken: what it came to and its pieces, or null. @param {string} key */
+export function searchToldOf(key) {
+  const told = finds.get(key) ?? null;
+  finds.delete(key);
+  return told;
 }
 
 /** What `it` is among a list's pieces: its print, or its stack kind. */

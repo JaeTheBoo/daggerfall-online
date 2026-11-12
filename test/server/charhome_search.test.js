@@ -75,6 +75,11 @@ test('home search: where the rules are held, the searcher\'s take is proved by t
   // the crate shows the find without it
   const after = await rolled(A, [CRATES[n]], 3);
   assert.equal(after.ls[0].some((/** @type {any} */ it) => JSON.stringify(it) === JSON.stringify(piece)), false, 'taken once');
+  // a piece of another find whose list the page lost (a stack split in the window): still asked where he searched, and proved
+  const other = findOf({ ls: (await rolled(A, CRATES, 5)).ls.map((l, j) => (j === n ? [] : l)), os: (await rolled(A, CRATES, 6)).os });
+  await A.send({ t: 'pack', q: 7, as: [{ i: U(7), k: 'find', it: { ...other.piece }, ...(stacks(other.piece) ? { n: other.piece.stackCount ?? 1 } : {}) }] });
+  const lost = A.ws.last('packed').rs[0];
+  assert.ok(!lost.no && (lost.uid || lost.most), `with no list named: ${JSON.stringify(lost)}`);
   // a copy his page still holds is no second piece
   if (!stacks(piece)) {
     await A.send({ t: 'pack', q: 4, as: [arrival(4)] });

@@ -931,6 +931,34 @@ setting. The page keeps the piece and asks again each `PACK_WAIT_READS` reads. A
 the home's own. After the wait it is refused as `source`, or counted under `log`. A wait is no rule's word: it is
 neither flagged nor logged, and it gives nothing.
 
+## A place's stock
+
+What a place holds is rolled by the game server with the game's own code (`src/net/realm/stockBook.js`,
+`game-server/src/stock.js`, `stockRolls.js`), on dice seeded by the list's name. A page asks its home with a `roll`
+frame. The home adds the seat the relay told, the character and its level, and asks the stock on the judge's door.
+A piece that arrives in a pack is the character's once the stock gives it up (`server/src/homeStock.js`). Nothing
+is written: a restart stocks every place anew.
+
+| Kind | What it is | Whose | Named by |
+|---|---|---|---|
+| `shelf` | a shop's shelf, paid for | everyone's | the day |
+| `house` | a stranger's cupboard, taken | everyone's | the day |
+| `guild` | a guild's shelf, paid for | each character's own | the day |
+| `yard` | a town's stable and wagon yard, never sold out | everyone's | the day |
+| `search` | what a search of a crate, a chest or a grave turns up, taken | each character's own | the search's period |
+
+**A search.** The page's press asks first (`stockLists.js` `searchAsks`, `searchRoom.js` `waits`), and runs again
+when the word came. The stock rolls the outcome (a foe, a find, nothing) and the find's pieces as the page's own
+search does (`rollSearchOutcome`, `mintSearchFind`), at the dungeon's own tier or a Cemetery's for a graveyard.
+The page acts that outcome out and shows those pieces. It rolls none. A find stands `SEARCH_PERIOD_MINUTES`, the
+time the searched thing rests. It is asked at any seat: a dungeon, a building, a town or the road's cell.
+
+**A find is its searcher's own.** The room hears nothing of a search the server answered (`searchFound`), so each
+of a party searches for itself, and no partymate's crate is locked by it. A take names its list (`search:<i>`) and
+only that list gives it up. A piece whose list the page lost is asked at the same seat with no name. Where no
+server stocks, the search is the page's own and the room's, as before. The kind of thing searched and its place
+among the room's are the page's word.
+
 ## Steps
 
 A room judges how fast a realm character moves (`src/net/realm/stepLaw.js`, `server/src/stepWatch.js`). Each pose a

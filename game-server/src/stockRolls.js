@@ -18,6 +18,7 @@ import { stockSourceOk, STOCK_LIST_MAX, STOCK_ROLL_KIND } from '../../src/net/re
 import { asOnlinePage } from './lootRolls.js';
 
 const STOCK_LUCK = 50;
+const GRAVEYARD_TYPE = 18;
 /** The least a shelf's piece costs: this share of what the best haggler pays for it at the shop's quality, with no
  *  other price read. The page's own price is never under it, whatever the region, the day or the piece. */
 export const STOCK_FLOOR_SHARE = 0.15;
@@ -81,7 +82,8 @@ function townYard(m) {
  * @param {any} m @param {() => number} rolls @param {{ level: number, gender: string }} sheet @param {any} place
  */
 function searchFind(m, rolls, sheet, place) {
-  const dt = place && place.kind === 'dungeon' ? (place.dungeonType ?? undefined) : undefined;
+  // a graveyard's stone is a Cemetery's (DFRegion.DungeonTypes 18), as the page rolls it
+  const dt = m.s.gy === 1 ? GRAVEYARD_TYPE : place && place.kind === 'dungeon' ? (place.dungeonType ?? undefined) : undefined;
   const o = rollSearchOutcome({ graveyard: m.s.gy === 1, rolls });
   const found = o !== 'loot' ? [] : mintSearchFind(m.s.sk, { ...sheet, tier: dungeonRarityTier(dt), family: dungeonFamily(dt), luck: STOCK_LUCK, rolls });
   return { items: found.slice(0, SEARCH_LOOT_MAX), o };

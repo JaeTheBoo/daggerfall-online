@@ -1045,8 +1045,8 @@ export class Character {
       // what a search turned up is asked where the character searched: any place it sits, a dungeon and the road too
       /** @type {{ i: string, ask: any, got: boolean | null, cost: number }[]} each ask with the stock's word: null where it did not answer */
       const wants = [];
-      for (const [group, at] of stockSeatsOf(asks, seat, seatFor(h.owned.rooms ?? [], 'any'))) {
-        const answer = await askStock(this.env, { id: h.id, seat: at, take: group.map((w) => w.ask), ...funds });
+      for (const [group, at, wide] of stockSeatsOf(asks, seat, seatFor(h.owned.rooms ?? [], 'any'))) {
+        const answer = await askStock(this.env, { id: h.id, seat: at, take: group.map((w) => w.ask), ...funds, ...(wide ? { wide: true } : {}) });
         const got = Array.isArray(answer?.got) ? answer.got : null;
         for (const [n, w] of group.entries()) wants.push({ ...w, got: got ? got[n] === true : null, cost: got && Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0 });
       }

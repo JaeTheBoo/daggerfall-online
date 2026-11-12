@@ -70,19 +70,20 @@ export function stockAsksOf(arrivals, held, book, arrived) {
 
 /**
  * The asks of a frame by the seat each is asked at: what a search turned up (its `at` names a search) at `wide`,
- * the newest place the character sits, and the rest at `seat`, its building or town. A group with no seat is
- * left out: nothing there can give its pieces up.
+ * the newest place the character sits, and the rest at `seat`, its building or town. Where it sits in neither,
+ * the rest are asked at `wide` too: a find's piece whose list the page lost. Each group says whether it is asked
+ * widely. A group with no seat is left out: nothing there can give its pieces up.
  * @template {{ ask: { at?: string } }} W @param {W[]} asks @param {string | null} seat @param {string | null} wide
- * @returns {[W[], string][]}
+ * @returns {[W[], string, boolean][]}
  */
 export function stockSeatsOf(asks, seat, wide) {
   const searched = (/** @type {W} */ w) => typeof w.ask.at === 'string' && w.ask.at.startsWith('search:');
-  /** @type {[W[], string | null][]} */
+  /** @type {[W[], string | null, boolean][]} */
   const groups = [
-    [asks.filter((w) => !searched(w)), seat],
-    [asks.filter(searched), wide],
+    [asks.filter((w) => !searched(w)), seat ?? wide, !seat],
+    [asks.filter(searched), wide, true],
   ];
-  return /** @type {[W[], string][]} */ (groups.filter(([group, at]) => group.length > 0 && !!at));
+  return /** @type {[W[], string, boolean][]} */ (groups.filter(([group, at]) => group.length > 0 && !!at));
 }
 
 /**

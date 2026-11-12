@@ -157,6 +157,25 @@ test('gs loot refusal: a take the server refused for where the player stands is 
   }
 });
 
+test('search finds: a search the server answered is the searcher\'s own - nothing of it is minted or said to the room; any other is the room\'s as before', () => {
+  try {
+    const p = page();
+    const said = [];
+    p.host.opts.onActions = (...a) => said.push(a);
+    let own = true;
+    p.host.searchRoom.own = () => own;
+    assert.equal(p.m.searchFound(0, [{ ...DAGGER }], 600), true, 'handled: the caller says no list either');
+    assert.deepEqual([said.length, p.sent.length], [0, 0], 'the room hears nothing');
+    assert.equal(p.m.searchFound(0, [], 600), true, 'nor of a search that came to nothing: no partymate\'s crate is locked by it');
+    // the page's own search: as before, a search of no object here is not the room's
+    own = false;
+    assert.equal(p.m.searchFound(5, [{ ...DAGGER }], 600), false);
+    assert.deepEqual([said.length, p.sent.length], [0, 0]);
+  } finally {
+    stopGsLoot();
+  }
+});
+
 test('gs loot wire: a loot frame carries the containers\' lists, a bad one is left out and the rest stand, and the page\'s host keeps each before the words land', () => {
   const sig = baseSignature(SERVERS);
   const frame = { t: 'loot', l: [serversWord()], s: [['loot:0', G, SERVERS, sig], ['corpse:1', G, [DAGGER], 'x1']] };

@@ -141,8 +141,10 @@ export const searchName = (kind, locked = false) => `${locked ? 'Locked ' : ''}$
 // ── the roll ────────────────────────────────────────────────────────
 /** @typedef {'foe'|'loot'|'nothing'} SearchOutcome */
 /** A dungeon's object: a third each. A graveyard's headstone: two in three nothing, the last third split evenly. */
-export function rollSearchOutcome({ graveyard = false, rolls = Math.random } = {}) {
+export function rollSearchOutcome({ graveyard = false, rolls = Math.random, served = null } = {}) {
   noteFirstUse('searchables'); // TUT1
+  // the server's word of this search (stockLists.js searchAsks): its outcome is the one acted out, and none is rolled
+  if (served) return served.o;
   const r = rolls();
   if (graveyard) return r < 2 / 3 ? 'nothing' : r < 5 / 6 ? 'loot' : 'foe';
   return r < 1 / 3 ? 'foe' : r < 2 / 3 ? 'loot' : 'nothing';
@@ -603,7 +605,10 @@ export function searchMinters(gender = 'male') {
 export function mintSearchFind(
   kind,
   { level = 1, gender = 'male', tier = 0, family = null, luck = 50, rolls = Math.random, mint = null } = {},
+  served = null,
 ) {
+  // the server's find of this search: its pieces, and no roll of the page's
+  if (served) return served;
   const items = rollSearchLoot(kind, level, mint ?? searchMinters(gender), rolls);
   rollLootRarity(items, { ...pileSource(tier), family }, { rolls, luck });
   return items;
