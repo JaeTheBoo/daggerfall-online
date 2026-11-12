@@ -19,7 +19,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -77,7 +76,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -182,7 +180,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -220,7 +217,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -302,15 +298,25 @@
   ],
   "c7d3834230ce": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "staff_orcish"
   ],
   "80bfad7f447c": [
@@ -342,7 +348,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face",
    "face_adamantium",
    "face_chain",
@@ -389,7 +394,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -480,7 +484,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -606,7 +609,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -693,9 +695,14 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "quiver",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
@@ -705,9 +712,14 @@
  "beg": {},
  "block": {
   "7947dca87ddc": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_silver",
    "shield_round_ebony",
    "shield_tower_plain",
@@ -798,7 +810,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -906,7 +917,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -971,15 +981,25 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "pistolet_l",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
@@ -987,7 +1007,12 @@
  },
  "braceshot": {
   "fb59adf6d609": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "pistolet_l",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
@@ -995,7 +1020,12 @@
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "pistolet_l",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
@@ -1048,7 +1078,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1139,7 +1168,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -1206,10 +1234,15 @@
   ],
   "b3e62325d2dc": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l",
@@ -1218,9 +1251,14 @@
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver"
   ]
  },
@@ -1233,10 +1271,15 @@
  "chop": {
   "58ff42c82443": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l",
@@ -1292,7 +1335,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1384,7 +1426,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -1451,12 +1492,17 @@
   ],
   "c62497600e33": [
    "axe_daedric",
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "quiver",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
@@ -1473,12 +1519,17 @@
  "fallen": {
   "a805fe4435e4": [
    "axe_daedric",
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "quiver",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
@@ -1536,7 +1587,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1628,7 +1678,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -1697,9 +1746,14 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_silver",
    "shield_round_ebony",
    "shield_tower_plain",
@@ -1708,28 +1762,53 @@
  },
  "gunready": {
   "515a39e48d95": [
-   "loin_panels"
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
+   "loin_panels",
+   "pauldrons_orcish"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
-   "loin_panels"
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
+   "loin_panels",
+   "pauldrons_orcish"
   ]
  },
  "gunshot": {
   "220a6c226574": [
-   "loin_panels"
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
+   "loin_panels",
+   "pauldrons_orcish"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
-   "loin_panels"
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
+   "loin_panels",
+   "pauldrons_orcish"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver",
    "sheath_staff_dwarven"
   ],
@@ -1755,7 +1834,12 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver",
    "sheath_staff_dwarven"
   ],
@@ -1781,7 +1865,12 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver",
    "sheath_staff_dwarven"
   ],
@@ -1874,7 +1963,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -2009,7 +2097,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -2096,10 +2183,15 @@
   ],
   "4236235a86b7": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "quiver",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
@@ -2110,15 +2202,25 @@
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver"
   ]
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "staff_orcish"
   ],
   "882ee8ff2c1a": [
@@ -2150,7 +2252,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face",
    "face_adamantium",
    "face_chain",
@@ -2197,7 +2298,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -2249,7 +2349,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2307,7 +2406,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
@@ -2422,7 +2520,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2468,7 +2565,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -2613,10 +2709,15 @@
   ],
   "e81f46247c88": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "quiver",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
@@ -2627,15 +2728,25 @@
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "staff_orcish"
   ],
   "87710088aea4": [
@@ -2667,7 +2778,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face",
    "face_adamantium",
    "face_chain",
@@ -2714,7 +2824,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -2752,9 +2861,14 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_silver",
    "shield_round_ebony",
    "shield_tower_plain",
@@ -2808,7 +2922,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -2900,7 +3013,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -2967,10 +3079,15 @@
   ],
   "ced8e4b3d297": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l",
@@ -2979,43 +3096,73 @@
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_pistolet_l"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
-   "loin_panels"
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
+   "loin_panels",
+   "pauldrons_orcish"
   ],
   "cb49c9e34ccb": [
    "arm_plate",
@@ -3039,11 +3186,16 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "boots_brotherhood",
    "casual_cloak_hooded_plated",
    "champion_straps",
+   "cuirass_steel",
    "evening_gown_plated",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mage_belt",
+   "pauldrons_orcish",
    "shirt_long_round"
   ],
   "e431adfedf94": [
@@ -3068,11 +3220,16 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "boots_brotherhood",
    "casual_cloak_hooded_plated",
    "champion_straps",
+   "cuirass_steel",
    "evening_gown_plated",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mage_belt",
+   "pauldrons_orcish",
    "shirt_long_round"
   ],
   "9990fd5dc68e": [
@@ -3097,11 +3254,16 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "boots_brotherhood",
    "casual_cloak_hooded_plated",
    "champion_straps",
+   "cuirass_steel",
    "evening_gown_plated",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mage_belt",
+   "pauldrons_orcish",
    "shirt_long_round"
   ],
   "bf78f0e2da8a": [
@@ -3134,13 +3296,18 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "boots_brotherhood",
    "casual_cloak_hooded_plated",
    "champion_straps",
+   "cuirass_steel",
    "evening_gown_plated",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
    "mage_belt",
+   "pauldrons_orcish",
    "scabbard_dagger_silver",
    "shield_round_ebony",
    "shield_tower_plain",
@@ -3193,7 +3360,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -3267,7 +3433,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -3321,14 +3486,19 @@
   ],
   "b4ae8d3437d1": [
    "axe_daedric",
+   "boots_brotherhood",
    "casual_cloak_hooded_plated",
    "champion_straps",
+   "cuirass_steel",
    "evening_gown_plated",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
    "mage_belt",
+   "pauldrons_orcish",
    "quiver",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
@@ -3347,14 +3517,19 @@
  "swing2h": {
   "bbb38ff4e5d2": [
    "axe_daedric",
+   "boots_brotherhood",
    "casual_cloak_hooded_plated",
    "champion_straps",
+   "cuirass_steel",
    "evening_gown_plated",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
    "mage_belt",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l",
@@ -3365,10 +3540,15 @@
  "thrust": {
   "06dbe8639c4b": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l",
@@ -3377,9 +3557,14 @@
  },
  "twinguard": {
   "fb9f60730852": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l"
@@ -3387,9 +3572,14 @@
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l"
@@ -3397,9 +3587,14 @@
  },
  "twinslash": {
   "a3475be45f7d": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l"
@@ -3408,10 +3603,15 @@
  "walk": {
   "29ec813c08fc": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "quiver",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
@@ -3438,7 +3638,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3496,7 +3695,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
@@ -3611,7 +3809,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3657,7 +3854,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3803,9 +3999,14 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver"
   ]
  },
@@ -3839,7 +4040,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "face",
    "face_adamantium",
    "face_chain",
@@ -3886,7 +4086,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -3918,17 +4117,27 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "staff_orcish"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
    "axe_daedric",
+   "boots_brotherhood",
+   "cuirass_steel",
+   "face_hooded_khajiit",
    "flail_silver",
+   "helm_mages",
    "loin_panels",
    "mace_iron",
    "mace_mithril",
+   "pauldrons_orcish",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_pistolet_l",
@@ -3980,7 +4189,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
@@ -4072,7 +4280,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
@@ -4140,9 +4347,14 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "boots_brotherhood",
    "bow_long_iron",
    "crossbow_silver",
+   "cuirass_steel",
+   "face_hooded_khajiit",
+   "helm_mages",
    "loin_panels",
+   "pauldrons_orcish",
    "quiver"
   ]
  }
