@@ -1,10 +1,11 @@
 // @ts-check
 // THE PLAYER IN THE FORGE'S DRESS, FRAME BY FRAME (eotbDressed.js). Who the forge dresses: the body chosen for the
 // Layered Gearing Skin, the hand in use, a pair, the saddle and the horse's coat. What the sprite shows of them: the
-// weapon worn or drawn, the death, a gun's reload, and a moment's flinch when struck, as another player's dress
-// flinches (net/peer/peerRiders.js). A leaf the body wires.
+// weapon worn or drawn, the death, a gun's reload, the body's move (eotbMoves.js), and a moment's flinch when struck,
+// as another player's dress flinches (net/peer/peerRiders.js). A leaf the body wires.
 import { layeredGenderOf } from './layeredArmor.js';
 import { dressLead } from '../../systems/studioArt/forgePersonLook.js';
+import { spriteMoveOf } from './eotbMoves.js';
 
 /** How long a blow shows the flinch, seconds: as long as another player's (scenes/world.js PEER_FLINCH_S). */
 export const FLINCH_S = 0.25;
@@ -34,7 +35,8 @@ export const lookShown = (look, { transformed = false, dragon = false }, saddle 
 
 /**
  * The dress's state as the frames go: `step(last)` once a frame, a blow found as the health falling while alive;
- * `state(last)` what the dress shows of the body (`sheathed`, `dead` and how long, `reload`); `shown(shown, can)` the frame drawn,
+ * `state(last)` what the dress shows of the body (`sheathed`, `dead` and how long, `reload`, the body's `move`, its
+ * loops on this clock); `shown(shown, can)` the frame drawn,
  * the Death table's first frame for a flinch's while `can` (a dress, or a class skin, whose Death is the hurt).
  * @param {() => number} [clock] seconds
  */
@@ -50,7 +52,7 @@ export function createDressState(clock = () => (globalThis.performance?.now?.() 
     },
     state(/** @type {any} */ last) {
       return { sheathed: !!last?.sheathed, dead: !!last?.died, reload: Number.isFinite(last?.gunReload) ? last.gunReload : null,
-        deadFor: diedAt == null ? null : clock() - diedAt };
+        deadFor: diedAt == null ? null : clock() - diedAt, move: spriteMoveOf({ ...last, moving: !last?.stopped, clock: clock() }) };
     },
     flinching: () => clock() - struckAt < FLINCH_S,
     shown(/** @type {any} */ shown, /** @type {boolean} */ can) {

@@ -170,7 +170,8 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   const dressedAs = ride ? look.dressedRide : look.dressed;
   if (dressedAs != null && !table.endsWith('Lycan')) {
     const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), dressedAs, ride ? look.dressedRideBase : look.dressedBase, mirror,
-      { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null });
+      { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null,
+        move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null });
     if (dressed) return dressed;
   }
   // An on-foot table of a CLASS skin reads the class sheet's own record and frame (player/classSkins.js); the

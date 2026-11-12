@@ -18,6 +18,7 @@ import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } fr
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
+import { isBodyMove } from './forgeBodyMoves.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
 const BLADES = new Set(['dagger', 'sword', 'greatsword']);
@@ -60,8 +61,10 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
   const right = slots?.[EQUIP_SLOTS.RightHand] ?? null, left = slots?.[EQUIP_SLOTS.LeftHand] ?? null;
   const hold = forgeGunHoldOf(right, left);
   const worn = wornLook(slots, drawn, true, hold === 'brace');
+  // a person gains the body's moves only where drawn whole (forgeBodyMoves.js), so none rides in from the class look
+  const moves = look.own.some((/** @type {any} */ rec) => isBodyMove(rec.anim)) ? look.own.filter((/** @type {any} */ rec) => !isBodyMove(rec.anim)) : look.own;
   /** @type {any} */
-  const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: look.own };
+  const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: moves };
   if (race) out.race = race;
   const own = hairCovered(worn.gear) ? null : forgeHairOf(look.body, race, face);
   const hair = own && { ...own, layer: hairHung(own.layer, { plated: worn.plated || worn.pauldrons, cloaked: hairCloaked(worn.gear) }) };
@@ -77,7 +80,7 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
       return twin && drawn[bow].includes(twin) ? { ...rec, anim: twin } : rec;
     };
     out.records = look.records.map(rest);
-    out.own = look.own.map(rest);
+    out.own = moves.map(rest);
     return out;
   }
   if (look.weapon === 'staff') {

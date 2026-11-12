@@ -62,6 +62,8 @@ import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { PISTOLET_FEEL, thunderlockReloadSeconds } from '../../combat/gun/gunFeel.js';
 import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
+import { peerSpriteMove } from './peerMoves.js';   // a dressed walker's crouch, jump and climb
+import { bodyMoveLift } from '../../player/eyeOfTheBeholder/eotbMoves.js';   // and where such a picture stands
 
 /** The table a riding pose shows: standing, walking, galloping (EOTB's three mounted tables). */
 export const rideTable = (mv) => (mv === 2 ? 'GallopHorse' : mv === 1 ? 'MoveHorse' : 'IdleHorse');
@@ -226,14 +228,15 @@ function figureLayer(art) {
         r.batchKey = key;
       }
       r.sprite = s;   // the frame its batch shows (a forge picture's points are that frame's: forgePoseOf)
+      r.lift = s.move ? bodyMoveLift(s.move, own.h) : 0;   // a body move's picture over the feet (a hang's hands at the lip)
       r.size = size; r.xml = xml; r.mirror = s.mirror; r.g = g; r.px = up.h; r.form = mode?.riding ? 'rider' : mode?.transformed ? 'beast' : 'walker'; r.marks = up.marks ?? null; r.pxW = up.w; r.held = up.held ?? null; r.heldOff = up.heldOff ?? null; r.pair = s.pair ?? null; r.artScale = spriteArtScale(s.archive, s.record);   // Its pixels tall and its form - an aura's figure (figureOf); ARMORY: and where the body stands in its picture
       if (r.batch) r.batch.noShadow = g > 1;
     }
     if (r.batch && r.xml) {
       // EOTB's placement (eotbBody place()): the offset in metres, x along the view's right (negated when mirrored),
-      // y over the feet; the renderer's billboard is bottom-anchored, so the base is the feet plus y
+      // y over the feet, a body move's lift with it; the renderer's billboard is bottom-anchored, so the base is the feet plus y
       const x = (r.xml.x / r.xml.scale) * (r.mirror ? -1 : 1) * (r.g ?? 1);
-      const y = (r.xml.y / r.xml.scale) * (r.g ?? 1);
+      const y = (r.xml.y / r.xml.scale + (r.lift ?? 0)) * (r.g ?? 1);
       r.batch.origin[0] = feet[0] + right[0] * x; r.batch.origin[1] = feet[1] + y; r.batch.origin[2] = feet[2] + right[2] * x;
       r.feetAt = [feet[0], feet[1], feet[2]];   // the feet its facing is read about (faceDrawn)
     }
@@ -249,12 +252,12 @@ function figureLayer(art) {
     sweep(seen) { for (const id of [...figs.keys()]) if (!seen.has(id)) drop(id); },
     isDrawn: (id) => !!figs.get(id)?.batch,
     batchOf: (id) => figs.get(id)?.batch ?? null,   // The one sprite a hurt flash tints
-    heightOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml ? r.size.h + (r.xml.y / r.xml.scale) * (r.g ?? 1) : 0; },
+    heightOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml ? r.size.h + (r.xml.y / r.xml.scale + (r.lift ?? 0)) * (r.g ?? 1) : 0; },
     /** The figure as drawn - { base, mpp, beast }, its quad's foot over the feet (m), its metres
      *  a pixel and whether it is a beast's (AUDIT 3: the shoulders by the pixel) - or null, and null in the saddle (the
      *  frame is the horse's too): what an aura on its back reads for the bones a sprite has not got (render/auraRing.js
      *  auraSpriteBones). */
-    figureOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml && r.px > 0 && r.form !== 'rider' ? { base: (r.xml.y / r.xml.scale) * (r.g ?? 1), mpp: r.size.h / r.px, beast: r.form === 'beast', marks: r.marks ?? null, shift: (r.xml.x / r.xml.scale) * (r.mirror ? -1 : 1) * (r.g ?? 1) } : null; },   // ARMORY: and where the body stands in its picture - its marks, the quad's offset along its right
+    figureOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml && r.px > 0 && r.form !== 'rider' ? { base: (r.xml.y / r.xml.scale + (r.lift ?? 0)) * (r.g ?? 1), mpp: r.size.h / r.px, beast: r.form === 'beast', marks: r.marks ?? null, shift: (r.xml.x / r.xml.scale) * (r.mirror ? -1 : 1) * (r.g ?? 1) } : null; },   // ARMORY: and where the body stands in its picture - its marks, the quad's offset along its right
     /** The way the figure drawn faces - { yaw, turn }: `yaw` its picture's (the eight-way view it was drawn
      *  in, about the eye it was drawn for - eotbBillboard.js portrayedYaw), `turn` the pose's own facing - this frame's,
      *  in the saddle too; null when not drawn or seen from its own feet. An aura on the sprite is hung on `yaw`, which the
@@ -637,7 +640,8 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       // where it wears none
       const worn = lgBody ? { wornArmour: true, outfit: outfitOfLookItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
       const asked = worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set };   // A flinch keeps the weapon
-      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()) } : asked);
+      const move = dress ? peerSpriteMove(r, pose, feet, clock()) : null;   // crouched, in the air or on the wall
+      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null } : asked);
       if (worn && !dress) warmWalker(r, { onFoot: set ?? 0, ...worn });
       if (!s) continue;
       faceDrawn(r, view, yaw, feet, eye);   // The way it is drawn facing, for an aura on it
