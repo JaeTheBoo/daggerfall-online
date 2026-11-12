@@ -63957,17 +63957,6 @@
      }
     },
     "formal_cloak_skirted": {
-     "block": {
-      "cell": [
-       78,
-       111
-      ],
-      "frames": 1,
-      "root": [
-       38,
-       107
-      ]
-     },
      "bracewalk": {
       "cell": [
        72,
@@ -63979,20 +63968,53 @@
        109
       ]
      },
+     "breathe": {
+      "cell": [
+       72,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       108
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       69,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       108
+      ]
+     },
+     "death": {
+      "cell": [
+       225,
+       159
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
      "fallen": {
       "cell": [
-       311,
-       46
+       225,
+       86
       ],
       "frames": 1,
       "root": [
-       155,
+       112,
        34
       ]
      },
      "gunready": {
       "cell": [
-       67,
+       66,
        112
       ],
       "frames": 1,
@@ -64003,7 +64025,7 @@
      },
      "gunreload": {
       "cell": [
-       70,
+       68,
        110
       ],
       "frames": 4,
@@ -64012,25 +64034,25 @@
        108
       ]
      },
-     "gunwalk": {
+     "idle": {
       "cell": [
-       72,
+       65,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       108
+      ]
+     },
+     "march": {
+      "cell": [
+       70,
        114
       ],
       "frames": 4,
       "root": [
        34,
-       109
-      ]
-     },
-     "march": {
-      "cell": [
-       75,
-       114
-      ],
-      "frames": 4,
-      "root": [
-       36,
        109
       ]
      },
@@ -64041,62 +64063,84 @@
       ],
       "frames": 1,
       "root": [
-       35,
+       37,
        110
       ]
      },
      "pistolreload": {
       "cell": [
-       72,
+       71,
        112
       ],
       "frames": 4,
       "root": [
-       34,
+       32,
        110
       ]
      },
-     "pistolwalk": {
+     "play_flute": {
       "cell": [
-       74,
-       114
+       72,
+       113
       ],
       "frames": 4,
       "root": [
        35,
-       109
+       111
       ]
      },
      "play_recorder": {
       "cell": [
-       59,
-       116
+       64,
+       114
       ],
       "frames": 4,
       "root": [
-       28,
+       31,
+       112
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       71,
        114
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       112
+      ]
+     },
+     "slash": {
+      "cell": [
+       78,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       39,
+       112
       ]
      },
      "twinmarch": {
       "cell": [
-       75,
+       70,
        114
       ],
       "frames": 4,
       "root": [
-       39,
+       34,
        109
       ]
      },
      "twinslash": {
       "cell": [
-       77,
+       79,
        114
       ],
       "frames": 6,
       "root": [
-       37,
+       38,
        110
       ]
      }
@@ -72420,6 +72464,28 @@
        110
       ]
      },
+     "death": {
+      "cell": [
+       225,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
      "gunreload": {
       "cell": [
        70,
@@ -72428,6 +72494,17 @@
       "frames": 4,
       "root": [
        36,
+       108
+      ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       31,
        108
       ]
      },
@@ -86184,7 +86261,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "formal_eodoric": [
      "walk",
@@ -89415,7 +89496,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "pauldrons": [
      "walk",
@@ -90692,7 +90777,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "prop_anvil": [
      "smith"
