@@ -4079,8 +4079,11 @@
  "climb": {
   "062f152f4ddc": [
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_silver",
@@ -4088,7 +4091,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "crouch": {},
@@ -4096,9 +4101,12 @@
   "b7c211ab252a": [
    "axe_mithril",
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "flail_dwarven",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_daedric",
    "scabbard_dagger_mithril_l",
@@ -4107,16 +4115,21 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "crouch_walk": {
   "5a55a2945f20": [
    "axe_mithril",
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "flail_dwarven",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_daedric",
    "scabbard_dagger_mithril_l",
@@ -4125,7 +4138,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "dance": {
@@ -7015,8 +7030,11 @@
  "hang": {
   "e9e9b4cd5faa": [
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_silver",
@@ -7024,7 +7042,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "hold": {
@@ -10823,9 +10843,12 @@
   "eb958f774ad1": [
    "axe_mithril",
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "flail_dwarven",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_daedric",
    "scabbard_dagger_mithril_l",
@@ -10834,7 +10857,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "kneel": {
@@ -10910,8 +10935,11 @@
  "mantle": {
   "087e42b7556c": [
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_silver",
@@ -10919,7 +10947,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "march": {
@@ -14760,8 +14790,11 @@
  "shimmy": {
   "fe96252c9358": [
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_silver",
@@ -14769,7 +14802,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "sit": {},
@@ -17685,8 +17720,11 @@
  "vault": {
   "57237f5e90d4": [
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_mithril_l",
    "sheath_bow_short_silver",
@@ -17694,7 +17732,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "walk": {
@@ -17716,7 +17756,6 @@
    "axe_steel",
    "belt",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -17950,14 +17989,12 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -18175,14 +18212,12 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -18203,9 +18238,12 @@
   "d773c7222f5d": [
    "axe_mithril",
    "boots",
+   "boots_brotherhood",
    "casual_cloak_short_plated",
    "flail_dwarven",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "scabbard_dagger_daedric",
    "scabbard_dagger_mithril_l",
@@ -18214,7 +18252,9 @@
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "walk_bow": {
@@ -18226,7 +18266,6 @@
    "armbands",
    "belt",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18456,14 +18495,12 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -18578,14 +18615,12 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
@@ -18595,14 +18630,19 @@
   ],
   "ff0ce5f749a3": [
    "boots",
+   "boots_brotherhood",
    "bow_long_steel",
    "casual_cloak_short_plated",
    "hair_shoulder_plated_cloaked",
+   "pauldrons_ebony",
+   "pauldrons_mithril",
    "plain_robes_plated",
    "sheath_crossbow_mithril",
    "sheath_dagger_adamantium_l",
    "shirt_long_deep",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_iron",
+   "under_steel"
   ]
  },
  "walk_staff": {
