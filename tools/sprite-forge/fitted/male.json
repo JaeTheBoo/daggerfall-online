@@ -29,7 +29,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -41,7 +40,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -85,9 +83,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -111,7 +107,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -302,9 +297,25 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -315,7 +326,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -430,7 +440,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -440,7 +449,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -489,9 +497,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -509,7 +515,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -688,10 +693,32 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -708,7 +735,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -739,7 +765,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -784,9 +809,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -804,7 +827,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -951,11 +973,46 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -979,7 +1036,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -1164,14 +1220,55 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1195,7 +1292,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -1381,10 +1477,31 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1407,7 +1524,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -1595,14 +1711,74 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "boots_laced",
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1801,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "boots_laced",
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1828,11 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "boots_laced",
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1695,7 +1881,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -1705,7 +1890,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -1754,9 +1938,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -1774,7 +1956,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -1961,10 +2142,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -1975,7 +2181,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -2104,7 +2309,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -2116,7 +2320,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -2170,9 +2373,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -2196,7 +2397,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -2464,10 +2664,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "boots_laced",
+   "casual_cloak_hooded_drape",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "fancy_armbands",
+   "mage_loincloth"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2478,7 +2703,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_iron",
-   "boots_laced",
    "boots_leather",
    "boots_mithril",
    "boots_orcish",
@@ -2577,7 +2801,12 @@
    "waist_sash"
   ]
  },
- "juggle": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "boots_laced",
+   "casual_cloak_hooded_drape"
+  ]
+ },
  "kneel": {},
  "lean_cane": {},
  "lie": {},
