@@ -1441,6 +1441,22 @@ the layers do, and their colours (the spec's `colours`).
 it: its first-person frames dyed and its third-person layer in the man's hands. `--metals Iron` draws one metal's
 every record, both bodies and every view.
 
+### Seeing what the forge draws
+
+`npm run viewer` opens the forge viewer on the dev server. Set `ARENA2_PATH` first: the dyes need the palette. The
+viewer draws with the game's own compositor and the studio's own files, so its picture is the game's picture.
+
+- **Person**: either body in any kit a player can wear. Each weapon in each metal, a shield or a second weapon, a
+  pair, each armour piece in each set, each garment in each cut and dye, a race, a face, and a horse.
+- **Class looks**: each foe's and townsperson's look, with each bow, crossbow or staff it can hold, and its
+  instruments.
+- **Townsfolk**: a placed person by role, sex, age, race, seed and pose.
+- **Layers**: any strip, with its colour, depth, parts, cells and roots.
+- **Studio**: every other picture in the studio, by folder, record, frame and make.
+
+Each move plays in each view, frame by frame. The viewer shows the depth and the weapon in hand, can hide a layer or
+show it alone, and says whether the game draws the look whole. The address keeps the choice, so a look can be sent.
+
 ### Drawing only what changed
 
 Each strip has a key (`rendercache.py`): a fingerprint of everything that goes into its frames. That is each object
@@ -1537,9 +1553,10 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   - the rider astride it and the mounted animations; `horsegrade.py` and `rideReference.mjs` - the horse's grade; `test/systems/studioArt/forge_riding.test.js` - the game's horse, seat and
   saddle, the mount tables' frames, the horse drawn and stacked in them alone, and (the real layers) the rider on its
   back with the far leg behind it
-- `tools/forgeViewer/` - the fitting room: the game's compositor bundled (`entry.js`, `build.mjs`), the studio's strips
-  and first-person frames packed into sheets (`pack.mjs`), and the page that dresses either body in anything the forge
-  draws (`viewer.html`), published as an artifact; nothing of it is committed but the tools
+- `tools/forgeViewer/` - the forge viewer (`npm run viewer`): `kit.js` asks the game what a person may wear and
+  composes each frame by the game's own calls, and `viewer.js` lays it out; `test/tooling/forgeviewer.test.js` - every
+  weapon, metal, garment and cut offered, every record listed, a frame the game's own, a hidden layer left out, and the
+  studio read by folder
 - `tools/sprite-forge/people.py` - the placed people's poses; `props3p.py` - their props; `poseview.py` - a pose on the
   bare body; `peopleLooks.mjs` - the records' poses and the worn list; `src/systems/studioArt/forgeStanding.js` - a
   person's look by rule; `forgePeopleIds.js` - their pictures' door; `test/systems/studioArt/forge_people.test.js` -
