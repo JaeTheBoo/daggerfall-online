@@ -2,7 +2,6 @@
  "attack_axe": {
   "7f9057fabb17": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "c7d3834230ce": [
@@ -167,6 +166,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -536,6 +536,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -690,14 +691,12 @@
   ],
   "80bfad7f447c": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ]
  },
  "attack_sword": {
   "6b8fc37e762f": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "fbd776ce262a": [
@@ -851,6 +850,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -1467,7 +1467,6 @@
  "bow": {
   "00d2e0715147": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "5ed550f99b77": [
@@ -1638,6 +1637,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -2789,7 +2789,6 @@
  "breathe": {
   "172b41d935ae": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "b3e62325d2dc": [
@@ -2964,6 +2963,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -3357,6 +3357,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -3744,6 +3745,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -4007,7 +4009,6 @@
  "death": {
   "06296d9103dd": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "c62497600e33": [
@@ -4208,6 +4209,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -4834,6 +4836,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -5227,7 +5230,6 @@
   ],
   "af537f48b954": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ]
  },
@@ -6957,6 +6959,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -7377,6 +7380,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -7797,6 +7801,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -8078,7 +8083,6 @@
  "hurt": {
   "308398403c18": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "4236235a86b7": [
@@ -8253,6 +8257,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -8758,6 +8763,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -9106,6 +9112,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -9260,14 +9267,12 @@
   ],
   "882ee8ff2c1a": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ]
  },
  "idle": {
   "df114a8bc025": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "e81f46247c88": [
@@ -9442,6 +9447,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -9943,6 +9949,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -10291,6 +10298,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -10445,7 +10453,6 @@
   ],
   "87710088aea4": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ]
  },
@@ -10928,7 +10935,6 @@
  "parry": {
   "78c4ee81a739": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "ced8e4b3d297": [
@@ -11103,6 +11109,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -11496,6 +11503,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -13230,6 +13238,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -13514,6 +13523,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -13799,6 +13809,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -14084,6 +14095,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -14674,7 +14686,6 @@
  "spell": {
   "95e34dbf9b99": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "b4ae8d3437d1": [
@@ -14849,6 +14860,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -15405,6 +15417,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -15803,6 +15816,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -17266,6 +17280,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -17600,7 +17615,6 @@
   ],
   "e0e9023c8350": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ]
  },
@@ -17772,6 +17786,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -17981,7 +17996,6 @@
  "walk_staff": {
   "5f2428a1ad48": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ],
   "63302d6fd213": [
@@ -18125,6 +18139,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -18451,6 +18466,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
@@ -18677,7 +18693,6 @@
   ],
   "7393582e72d7": [
    "boots_silver",
-   "greaves_ebony",
    "greaves_iron"
   ]
  },
@@ -18849,6 +18864,7 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
+   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_knights",
