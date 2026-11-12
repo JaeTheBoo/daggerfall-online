@@ -28,6 +28,7 @@ import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
+import { inflictPoison } from '../../src/systems/poisons.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
 // slack that tick waits for the next and the stream runs every third tick. Half a tick of slack keeps it on
@@ -476,13 +477,29 @@ export class RoomFoes {
 
   /**
    * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, a pair's
-   * flurry quicker than one weapon (seatHands.js), and its
-   * damage is rolled here from the seat's own sheet, with the record's right-hand weapon: a hit casts that weapon's
-   * Cast When Strikes spells on the foe (itemSpells.js). Any other is refused: the server flies the seat's `shot` itself,
-   * and a spell lands from the seat's `cast` frame alone (spells.js). Answers the damage that landed, or null.
-   * @param {any} seat @param {{ i: number, kind: string, dmg: number }} hit
+   * flurry quicker than one weapon (seatHands.js). Its damage is rolled here from the seat's own sheet and the
+   * record's right-hand weapon, whose Cast When Strikes spells a hit casts on the foe (itemSpells.js). Any other
+   * kind is refused: the server flies the seat's `shot` itself, and a spell lands from its `cast` frame alone.
+   * Answers the damage that landed, or null, and tells the seat at once in a `blow` frame (`no`, `pz`, `q`).
+   * @param {any} seat @param {{ i: number, kind: string, dmg: number, q?: number }} hit
    */
   hit(seat, hit, nowMs = this.nowMs) {
+    const told = { pz: null };
+    const landed = this._hit(seat, hit, nowMs, told);
+    if (told.pz != null) this._dose(hit.xs ? this.rest.get(hit.i) : this.foes[hit.i], seat, told.pz);
+    const refused = landed == null ? { no: 1 } : {};
+    seat.send?.({ t: 'blow', i: hit.i, ...(hit.xs ? { xs: 1 } : {}), d: landed ?? 0, ...refused, ...(told.pz != null ? { pz: 1 } : {}), ...(hit.q != null ? { q: hit.q } : {}) });
+    return landed;
+  }
+
+  /** A blade's dose the seat's blow spent, on the foe it struck: the foe's own saving throw, and its rounds from now. */
+  _dose(f, seat, poison) {
+    if (!f || f.dead) return;
+    if (inflictPoison(f.entity, poison, false, { rolls: this.rolls, currentMinute: this.spells.minute })) this.spells._hold(f, seat);
+  }
+
+  /** The blow itself (hit, above): the damage that landed, or null for one refused. `told.pz` takes the dose it spent. */
+  _hit(seat, hit, nowMs, told) {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
     if (!f || f.dead) return null;
@@ -498,7 +515,8 @@ export class RoomFoes {
       seat.sheet ??= stockSheet();
       weapon = weaponOf(seat.sheet);
       const enchantCtx = strikeCtx(this.spells, seat, f);
-      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls, enchantCtx }));
+      const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
+      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
@@ -548,7 +566,7 @@ export class RoomFoes {
 
   /**
    * A blow on a foe with boss traits, both halves of the client's doors on the server's entity. A seat's blow is
-   * resisted as its striker's machine resists it; its thorns are that client's own, at its swing. Then the foe's curb
+   * resisted as its striker's machine resists it; its thorns are that client's own, at the verdict. Then the foe's curb
    * and ward take their part, and a seat's blow starts the wrath's clock.
    */
   _traits(f, seat, dmg, { kind = 'melee', weapon = null, element = null, whole = false }) {

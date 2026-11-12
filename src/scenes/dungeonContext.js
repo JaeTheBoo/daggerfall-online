@@ -152,6 +152,7 @@ import { calmPuppet, handBackCalm } from './gsCalm.js';
 import { servedRoll } from './gsFoesHost.js';
 import { castOneShot } from './gsMagicHost.js';
 import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from './foeShaft.js';
+import { servedSwings, servedSwingHeld } from './gsBlowHost.js';
 import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
@@ -4556,8 +4557,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const grunt = playerAttackGrunt(playerEntity, false, Math.random);   // explicit: this path's resolveHit rides Math.random too (no injected seam here)
     if (grunt && grunt.clip >= 0) audio.playOneShot(grunt.clip, 1, 1 + grunt.pitchLift);   // AUDIT 58: FPSWeapon.cs:316-319's lift
     { const v = lycanthropeAttackVoice(playerEntity, Math.random); if (v != null) audio.playOneShot(v, 1); }   // V4: OnWeaponHitEntity's transformed voice (10% attack / 20% bark)
-    for (const { foe, damage } of playerWeapon.resolveHit(live, playerEntity, canSee, Math.random, (f) => backstabChanceOf(playerEntity, !!f._backFacing, f), (l) => hudText.add(l),
-      (f, pt) => poisonFoe(f, pt))) {   // C2-slice (combat-11): the player's poisoned blade infects its victim; WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
+    for (const { foe, damage } of servedSwings(playerWeapon, [live, playerEntity, canSee, Math.random, (f) => backstabChanceOf(playerEntity, !!f._backFacing, f), (l) => hudText.add(l),
+      (f, pt) => poisonFoe(f, pt)], _foesFrom, isRoomFoe, foes, lookDir, hitEffects, hurtPlayer, _ecvT)) {   // a foe the game server rolls is reached and kept for its verdict (gsBlowHost.js)   // C2-slice (combat-11): the player's poisoned blade infects its victim; WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       if (foe === boss) { hitEnemy = true; swingOnBoss(boss, damage, lookDir); continue; }   // WB4b: his own arm - nothing of a foe's door is his
       if (foe.crystal != null) { hitEnemy = true; swingOnCrystal(foe, damage); continue; }   // WB9c: a crystal's own - no blood, no foe's door
       if (foe.host != null) { hitEnemy = true; swingOnHost(foe, damage, lookDir); continue; }   // WB11c: one of his host's own - its blood, no foe's door
@@ -4572,7 +4573,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // WeaponManager.cs:609-615, the zero-damage arm. The old code
         // played :483's WALL pair (Hit2/Parry6), a branch DFU's own
         // comment marks "not in classic".
-        const snd = zeroDamageHitSound({
+        const snd = servedSwingHeld(foe) ? null : zeroDamageHitSound({   // a foe the game server rolls: its hit or miss sounds at the verdict
           weapon: playerWeapon.strikingWeapon, arrowHit: false,   // DISC10-E: :611's strikingWeapon - the hand's item, null for the beast's claws
           parrySounds: !!ENEMY_BASICS[foe.mobileType]?.parrySounds, roll: Math.random(),
         });

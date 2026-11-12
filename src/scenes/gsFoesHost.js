@@ -6,7 +6,8 @@
 // stands goes to the server too. So do a shot (`shot`, gsShots.js) and a cast (`cast`, gsMagicHost.js): the server
 // lands both, so the blow a shaft or a spell lands here is dropped. A companion's swing goes up as an `ally` frame,
 // which the server rolls from the companion's species.
-import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
+import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm, readGsBlow } from '../net/gsWire.js';
+import { sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
@@ -127,7 +128,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       if (!(layoutBlow(data) || encounterBlow(data))) return own(data);
       if (data.kind === 'arrow' || data.kind === 'spell') return true;
       const hit = gsHitOf(data);
-      return hit ? send(hit) : false;
+      return hit ? sendServedSwing(hit, send) : false;
     };
     if (typeof relay.sendAct !== 'function') return;
     const ownAct = relay.sendAct.bind(relay);
@@ -168,6 +169,11 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       if (harm.sp == null && harm.bk == null) return modes.dungeonCtx?.servedFoeBlow?.(harm) === true;
       const land = landing?.(harm);
       return !!land && modes.dungeonCtx?.servedFoeBlow?.(harm, land) === true;
+    },
+    /** One `blow` frame: the server's verdict on a swing of this player's, played as its hit or its miss (gsBlowHost.js). */
+    blow(frame) {
+      const blow = readGsBlow(frame);
+      return !!blow && live && inDungeon() && landServedBlow(blow);
     },
     /** The socket closed or left the room: the dungeon steps its own foes again from where they stand. */
     stop() {

@@ -225,6 +225,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           vitals.welcome(frame.foes === true && frame.vt === 1);
         } else if (frame.t === 'foes') foes.apply(frame.data);
         else if (frame.t === 'loot') loot.apply(frame);
+        else if (frame.t === 'blow') foes.blow(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing));
         else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);

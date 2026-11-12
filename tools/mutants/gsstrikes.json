@@ -96,14 +96,6 @@
     "note": "The record carries a chance of 0, so no soul is ever trapped."
   },
   {
-    "name": "GSSTRIKES-melee-no-ctx",
-    "file": "game-server/src/foes.js",
-    "old": "{ weapon, rolls: this.rolls, enchantCtx }",
-    "new": "{ weapon, rolls: this.rolls }",
-    "tests": ["test/server/gameserver_strikes.test.js"],
-    "note": "A melee hit runs the payload with no ctx: the weapon wears and casts nothing."
-  },
-  {
     "name": "GSSTRIKES-death-unread",
     "file": "game-server/src/foes.js",
     "old": "    this.spells.fell(f);",

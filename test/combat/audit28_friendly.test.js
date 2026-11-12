@@ -71,9 +71,12 @@ test('AUDIT 28 W2b: with protection off the box pass strikes everyone in reach, 
 
 test('AUDIT 28 W2b: the key is LIVE, and the three foe pools all resolve through the one resolveHit', () => {
   assert.equal(LIVE['MeleeAttacks/MeleeAttackFriendlyProtection'], 'src/combat/playerWeapon.js');
-  for (const host of ['src/scenes/dungeonContext.js', 'src/scenes/exteriorFoes.js', 'src/scenes/cityGuards.js']) {
+  for (const host of ['src/scenes/exteriorFoes.js', 'src/scenes/cityGuards.js']) {
     assert.match(read(host), /playerWeapon\.resolveHit\(live, playerEntity, canSee,/, `${host} does not resolve through resolveHit`);
   }
+  // The dungeon's swing goes through the served swings' door, which calls the weapon's resolveHit over the same arguments.
+  assert.match(read('src/scenes/dungeonContext.js'), /servedSwings\(playerWeapon, \[live, playerEntity, canSee,/);
+  assert.match(read('src/scenes/gsBlowHost.js'), /weapon\.resolveHit\(\.\.\.args, \{ served \}\)/);
   // The civilian arm stays behind the pools - :1057's fallback order.
   const world = read('src/scenes/world.js');
   const guards = world.indexOf('cityGuards.resolvePlayerHit(weaponRig.playerWeapon');

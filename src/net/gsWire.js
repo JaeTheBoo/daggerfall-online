@@ -174,14 +174,29 @@ const servedFoe = (/** @type {any} */ frame) =>
  * A blow on one of the server's foes, as a client's `hit` frame carries it: the foe `i` (with `xs` a rest's
  * encounter), the blow's `kind` and the client's own number `dmg`. The server rolls a melee blow itself and reads
  * `dmg` only for the kinds it does not judge yet. Null for anything malformed.
- * @returns {{ i: number, kind: 'melee'|'arrow'|'spell', dmg: number, xs?: true }|null}
+ * @returns {{ i: number, kind: 'melee'|'arrow'|'spell', dmg: number, xs?: true, q?: number }|null}
  */
 export function readGsHit(/** @type {any} */ frame) {
-  if (!frame || !servedFoe(frame)) return null;
+  if (!frame || !servedFoe(frame) || !swingNumber(frame.q)) return null;
   if (frame.kind != null && !GS_HIT_KINDS.includes(frame.kind)) return null;
   if (frame.dmg != null && !(finite(frame.dmg) && frame.dmg >= 0)) return null;
   const kind = /** @type {'melee'|'arrow'|'spell'} */ (frame.kind ?? 'melee');
-  return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+  const number = frame.q != null ? { q: /** @type {number} */ (frame.q) } : {};
+  return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
+}
+
+/** A swing's number on a `hit` and on its verdict: none, or 1 to 65535. */
+const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** @type {number} */ (q) >= 1 && /** @type {number} */ (q) <= 0xffff);
+
+/**
+ * The server's verdict on this player's blow, as the client takes it: the foe `i` (`xs`: a rest's encounter), `d`
+ * the damage that reached its health (0 a miss), `no` a blow refused, `pz` the blade's dose spent on it, and `q`
+ * the number the client's `hit` carried. Null for anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, xs?: true }|null}
+ */
+export function readGsBlow(/** @type {any} */ frame) {
+  if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !(finite(frame.d) && frame.d >= 0)) return null;
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
 /** The skills' ids run below this (skills.js SKILL_COUNT). */

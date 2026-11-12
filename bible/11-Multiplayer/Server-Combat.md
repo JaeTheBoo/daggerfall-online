@@ -208,6 +208,17 @@ frame is read (`Room.answer`, `RoomFoes.struck`), in a `foes` frame of its own. 
 say it again. So the striker sees the health its blow left after one trip to the server, not after the wait for
 the stream's turn as well. A rest encounter's foe waits for the stream.
 
+**The verdict.** Every `hit` is answered to its seat alone with a `blow` frame, ahead of that record
+(`RoomFoes.hit`): `d` the damage that reached the foe's health, 0 for a miss; `no` for a blow refused, for its
+rate, its reach, its line, its swing or a foe that is dead; `pz` when the blade's dose was spent; and `q`, the
+number the `hit` carried. The seat's page plays the blow from it (How the client shows it).
+
+**A blade's dose.** The dose is on the server's own record of the seat's right-hand weapon. The roll spends it on
+the first blow that takes health (`onInflictPoison`), and the foe makes its saving throw on the server's dice
+(`_dose`, `inflictPoison`). A foe the dose takes on is held for its rounds as a foe under a spell is
+(`RoomSpells._hold`), and the rounds' harm is the seat's. The page's blade loses its dose when the verdict says
+`pz`, and not before.
+
 A `hit` of kind `arrow` is refused, since the server flies each shot itself (Shots, below). One of kind `spell` is
 refused, since a spell lands from its `cast` alone (Spells, below). Any other kind is refused.
 
@@ -1133,7 +1144,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
-| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
+| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. The server refuses a `hit` of kind arrow or spell. |
+| `blow` | down | the verdict on a `hit`, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. An item's cast carries `it` in place of `k`, `s` and `m`: `u` the piece's id or `p` its place in the pack, and `s` its spell's index. `a` a party mate's relay id, for a gift the client landed on that mate. |
@@ -1188,6 +1200,13 @@ seat's socket with 4002, and the thread goes on for every other seat. The log sa
 - A blow on a layout foe or a rest encounter goes to the server as a `hit`, not to the relay's host. A companion's
   blow on one goes as an `ally` frame, and a corpse spell at its body is dropped. A blow on an owned foe still goes
   to the relay. A blow the socket refuses stays in the client's blow queue (`src/net/hitPend.js`).
+- A swing at a foe the server rolls rolls nothing here (`src/scenes/gsBlowHost.js` `servedSwings`, the weapon's
+  `served`): no damage, no dose, no wear, and no hit or miss played. The swing is kept, and its `hit` goes up with
+  its number. The `blow` frame plays it (`landServedBlow`): a blow that took health as the hit's sound, the blood,
+  the foe's cry, its thorns and a concealed foe's flash; any other as the miss's sound. The HUD's hit number is the
+  server's too (`reportPlayerAttack`). A swing unanswered for
+  `SERVED_SWING_KEPT_MS` is forgotten. The dungeon host gains no statement for it: its swing loop reads the
+  served swings' door in place of the weapon's.
 - A rest's ask goes to the server as a `rest` frame, not to the relay's host.
 - A spell's release goes to the server as a `cast` frame, and the spell lands on no layout foe here (Spells, above).
 - A puppet's blow at this player rolls nothing on this client. The server's `harm` frame lands through the
@@ -1647,6 +1666,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   verdicts that wait; a roll that throws; a blow's answer to every seat at once.
 - `test/server/gameserver_rise.test.js` - a dead count that rises on its client's word, past the wait and at
   half; the report's `rz`; the page that says it.
+- `test/server/gameserver_blowverdict.test.js` - a hit, a miss and a refusal each answered to the seat alone with
+  the swing's number; the verdict ahead of the foe's record; a blade's dose spent once from the server's record;
+  the `hit`'s `q` and the `blow` frame on the wire.
+- `test/scenes/gsblow.test.js` - a swing at a served foe rolls and plays nothing; the hit and the miss played at
+  the verdict; a refused blow, a dose spent, a frame the socket refused, a swing forgotten; the foes this page
+  rolls left to the weapon.
 - `test/scenes/gslootlist.test.js` - a page whose own roll differs shows the server's list and takes by its
   signature; no bonus of its own roll; the `s` rows of a `loot` frame.
 - `test/server/gameserver_lootclaims.test.js` - another seat's ids under any relay id; the ledger's bounds and an
