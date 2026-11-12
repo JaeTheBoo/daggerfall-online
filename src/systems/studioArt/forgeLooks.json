@@ -10882,12 +10882,34 @@
      "play_recorder": {
       "cell": [
        67,
-       120
+       114
       ],
       "frames": 4,
       "root": [
-       34,
-       118
+       33,
+       112
+      ]
+     },
+     "slash": {
+      "cell": [
+       76,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       111
+      ]
+     },
+     "twinmarch": {
+      "cell": [
+       72,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       110
       ]
      }
     },
@@ -34854,6 +34876,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
@@ -36265,6 +36288,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
@@ -36487,6 +36511,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
@@ -40533,6 +40558,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
@@ -56082,6 +56108,61 @@
      }
     },
     "casual_cloak_drape": {
+     "bracewalk": {
+      "cell": [
+       71,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       109
+      ]
+     },
+     "breathe": {
+      "cell": [
+       63,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       108
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       63,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       108
+      ]
+     },
+     "death": {
+      "cell": [
+       225,
+       144
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       56
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
      "guard": {
       "cell": [
        68,
@@ -72076,6 +72157,28 @@
        110
       ]
      },
+     "death": {
+      "cell": [
+       225,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
      "gunreload": {
       "cell": [
        70,
@@ -81365,47 +81468,48 @@
      "parry",
      "warcry",
      "breathe",
-     "beg",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "carry",
-     "charm",
+     "thrust",
      "chop",
-     "dance",
-     "drink",
-     "gesture",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "hold",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "juggle",
-     "kneel",
-     "lean_cane",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
-     "pray",
+     "guard",
+     "march",
      "slash",
-     "smith",
-     "sweep",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "breathe_bow"
     ],
     "body": [
      "walk",
@@ -82637,7 +82741,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "casual_cloak_hooded_drape": [
      "walk",
@@ -90495,7 +90600,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "priest_robes": [
      "walk",
@@ -92918,7 +93024,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "strapless_dress_drape": [
      "walk",
@@ -93050,7 +93157,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "straps_cross": [
      "walk",
