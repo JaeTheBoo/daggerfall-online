@@ -1,7 +1,11 @@
 {
  "beg": {},
  "carry": {},
- "charm": {},
+ "charm": {
+  "3432756a618d": [
+   "flute"
+  ]
+ },
  "dance": {},
  "drink": {},
  "gesture": {},
@@ -11,11 +15,27 @@
  "juggle": {},
  "kneel": {},
  "lean_cane": {},
- "play_flute": {},
- "play_lute": {},
- "play_recorder": {},
+ "play_flute": {
+  "b1145a71f92d": [
+   "flute"
+  ]
+ },
+ "play_lute": {
+  "b21cad542174": [
+   "lute"
+  ]
+ },
+ "play_recorder": {
+  "50ffd5d0bdbc": [
+   "recorder"
+  ]
+ },
  "play_tambourine": {},
  "pray": {},
- "smith": {},
+ "smith": {
+  "70d295fd64fb": [
+   "prop_hammer"
+  ]
+ },
  "sweep": {}
 }
