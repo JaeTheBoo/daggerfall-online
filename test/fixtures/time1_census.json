@@ -1084,6 +1084,12 @@
    "why": "a searchable's five hours, at the search (SEARCH1)"
   },
   {
+   "file": "src/scenes/dungeonContext.js",
+   "has": "searchRoom.waits(i, sb, mode, activateSearchable, searchLocationKey(), worldMinutes())",
+   "clock": "event",
+   "why": "a searchable's five hours, read before its search is asked of the server: a resting thing asks nothing"
+  },
+  {
    "file": "src/scenes/world.js",
    "has": "setSearchClock(() => worldMinutes());",
    "clock": "event",
