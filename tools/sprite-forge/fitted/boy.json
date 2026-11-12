@@ -1,6 +1,7 @@
 {
  "beg": {
   "018b4e813bcf": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -8,6 +9,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "prop_bowl",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
@@ -16,6 +18,7 @@
  },
  "carry": {
   "8ea4f30c913a": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -31,6 +34,7 @@
  },
  "charm": {
   "3432756a618d": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -47,6 +51,7 @@
  },
  "dance": {
   "e5c6097301a4": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -62,6 +67,7 @@
  },
  "drink": {
   "8824c5e32b0f": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -77,6 +83,7 @@
  },
  "gesture": {
   "a0eadf1dc1d2": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -92,6 +99,7 @@
  },
  "hold": {
   "d2310aebe29d": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -99,6 +107,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "prop_bowl",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
@@ -107,6 +116,7 @@
  },
  "horseidle": {
   "11d34347202f": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -118,6 +128,7 @@
  },
  "idle": {
   "2ebd5dcf473a": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -133,6 +144,7 @@
  },
  "juggle": {
   "860e9e814112": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -148,6 +160,7 @@
  },
  "kneel": {
   "bc949476b59d": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -163,6 +176,7 @@
  },
  "lean_cane": {
   "8c2b02d273dd": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -178,6 +192,7 @@
  },
  "play_flute": {
   "b1145a71f92d": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -193,6 +208,7 @@
  },
  "play_lute": {
   "b21cad542174": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -208,6 +224,7 @@
  },
  "play_recorder": {
   "50ffd5d0bdbc": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -223,6 +240,7 @@
  },
  "play_tambourine": {
   "77cbd218dd2b": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -239,6 +257,7 @@
  },
  "pray": {
   "eff51717e86f": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -254,6 +273,7 @@
  },
  "smith": {
   "70d295fd64fb": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
@@ -269,6 +289,7 @@
  },
  "sweep": {
   "1c0468624877": [
+   "anticlere_surcoat",
    "boots",
    "boots_laced",
    "breeches",
