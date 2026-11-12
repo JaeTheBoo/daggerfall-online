@@ -207,8 +207,8 @@ test('loot: a refused take tells its seat why and the log where the server holds
   foes.loot._clear = (from, to) => (tried.push([round(from[1] - at[1]), round(to[1] - lies[1]), round(to[2] - lies[2])]), open(from, to));
   const walled = take(seat, p, n);
   assert.deepEqual(foes.loot.claim(seat, claimOf(foes, canon, { q: [walled] })), [[walled.id, 0]], 'a wall on every line');
-  assert.deepEqual(tried, [[1, 0.5, 0], [1.7, 0.5, 0], [1.7, 0.15, 0], [1.7, 0.5, 0.3], [1.7, 0.5, -0.3], [1, 0.15, 0], [1, 0.5, 0.3], [1, 0.5, -0.3]],
-    'the chest to the sight point, then the eyes and the chest to each mark');
+  const marks = [0.5, 0.15].flatMap((up) => [0, 0.3, -0.3, 0.5, -0.5].map((side) => [up, side]));
+  assert.deepEqual(tried, [1, 1.7].flatMap((from) => marks.map(([up, side]) => [from, up, side])), 'the chest to each mark, the sight point first, then the eyes to each');
   open = (from, to) => from[1] - at[1] > 1.5 && to[1] - lies[1] > 0.3 && to[2] === lies[2];
   assert.equal(foes.loot.refusal(seat, box), null, 'seen from the eyes alone');
   open = (from, to) => to[1] - lies[1] < 0.3;

@@ -407,6 +407,11 @@ runs neither the amnesty nor the fold (`src/scenes/world.js`), so it says no lin
 the Bay too. The home keeps the 8 newest. A socket tells a new cell at most once each `SEAT_CELL_MS`, 2 seconds,
 and a leave unseats only the cell that socket told.
 
+**A place room's seat is its hello's.** A room takes a socket in before its hello says who it is, so the room
+tells the home when the hello names the socket's player (`seatSaid`), never as the socket is taken in. A leave
+tells nothing while another socket of the character sits in the room: a page back on a new socket before its
+old one closed stays seated. `test/server/homeseats_hello.test.js` drives both through the real Room.
+
 **The road's cells.** A page keeps a socket open to each node near it, and promotes one in place as it crosses. Each
 socket is seated in the cell it told last. A tell names the cell the socket told before (`was`), and the home lets
 that one go. The home keeps the newest `SEAT_CELLS_MAX`, 4, so a cell whose leave it never heard falls off. A

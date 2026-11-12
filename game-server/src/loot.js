@@ -34,7 +34,6 @@ import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { floorLanding } from '../../src/player/enterExit.js';
-import { EYE_HEIGHT } from '../../src/player/motor.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { GS_LOOT_BASES_A_FRAME, GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
 import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
@@ -44,6 +43,7 @@ import { asOnlinePage, lootReady } from './lootRolls.js';
 import { stockSheet } from './character.js';
 import { isRealRound } from './shots.js';
 import { castsOnUse } from './itemSpells.js';
+import { CHEST_M, bodySees, marksAcross } from './sight.js';
 
 /** How far past the activation distance a claim may stand: the shadow trails the client by an input batch or two. */
 export const LOOT_REACH_SLACK_M = 1.5;
@@ -52,13 +52,12 @@ export const LOOT_UP_M = 3;
 /** The height over a container's feet that its line of sight is drawn to. */
 const LOOT_SIGHT_M = 0.5;
 /** The height over a claimer's feet that its line of sight starts from: its chest, as a foe's blow reads it. */
-const LOOT_EYE_M = 1;
-/** How far over its chest a claimer's eyes are, and the other marks of a container: one this far under its sight
- *  point and one this far to each side. A page takes what its eyes see any part of, so a container over a kerb
- *  or past a post is seen by one of these lines. */
-const LOOT_EYES_OVER_M = EYE_HEIGHT - LOOT_EYE_M;
+const LOOT_EYE_M = CHEST_M;
+/** The other marks of a container: a point this far under its sight point, and points this far to each side of
+ *  both, a pile's width and a body's. A page takes what its eyes see any part of, so a container over a kerb or
+ *  past a post is seen by one of the lines to them (sight.js). */
 const LOOT_LOW_UNDER_M = 0.35;
-const LOOT_SIDE_M = 0.3;
+const LOOT_SIDES_M = Object.freeze([0.3, 0.5]);
 /** How far over a random pile's marker the ray that finds its floor starts, as the page's does. */
 const LOOT_MARKER_UP_M = 0.2;
 /** A wall this close to the end of the line stands behind the container, not between. */
@@ -322,17 +321,14 @@ export class RoomLoot {
     return this._sight(eye, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';
   }
 
-  /** Whether the claimer sees the container: no wall on a line from its chest or its eyes to one of the
-   *  container's marks, which are its sight point, a point under it and one to each side across the line. A wall
-   *  between the two stands on every line. */
+  /** Whether the claimer, its chest at `from`, sees the container: no wall on a line from its chest or its eyes
+   *  to one of the container's marks (sight.js bodySees). The marks are its sight point and a point under it,
+   *  each with points to each side across the line. A wall between the two stands on every line. */
   _sight(from, to) {
-    if (this._clear(from, to)) return true;
-    const eyes = [from[0], from[1] + LOOT_EYES_OVER_M, from[2]];
-    const flat = Math.hypot(to[0] - from[0], to[2] - from[2]) || 1;
-    const sx = (-(to[2] - from[2]) / flat) * LOOT_SIDE_M;
-    const sz = ((to[0] - from[0]) / flat) * LOOT_SIDE_M;
-    const marks = [to, [to[0], to[1] - LOOT_LOW_UNDER_M, to[2]], [to[0] + sx, to[1], to[2] + sz], [to[0] - sx, to[1], to[2] - sz]];
-    return marks.some((mark) => this._clear(eyes, mark)) || marks.slice(1).some((mark) => this._clear(from, mark));
+    const feet = [from[0], from[1] - LOOT_EYE_M, from[2]];
+    const low = [to[0], to[1] - LOOT_LOW_UNDER_M, to[2]];
+    const marks = [to, low].flatMap((at) => [at, ...LOOT_SIDES_M.flatMap((side) => marksAcross(feet, at, side).slice(1))]);
+    return bodySees((p, q) => this._clear(p, q), feet, marks);
   }
 
   /** Whether no wall stands on the line from `from` to `to`, the line aimed from its own start. */

@@ -436,7 +436,7 @@ import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journ
 import { PORTAL_OPENED_PATH, PORTAL_THROUGH_PATH, portalHubInternal } from './portalRing.js';
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
-import { tellSeat, tellCell, tellFall } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
+import { tellSeat, tellCell, tellFall, seatSaid } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
 import { watchStep } from './stepWatch.js';   // and how fast it moves, counted
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
@@ -1378,7 +1378,7 @@ export class Room {
     if (a.ig && a.gi !== a.ig) this._instanceGuildOut(ws);   // DOMAIN2: a castle's guest that no longer wears its guild
     if (ws.virtual && was) this._vlaw(ws, was, a);   // AUDIT SCALE II R2-5: a ShardSocket's law moved - said to its shard
     if (!was) this._enter(ws);   // SCALE5a: new to the index - last in its order
-    if (!was) tellSeat(this, a, true);   // its home hears the seat, for the acts with a place
+    if (seatSaid(was, a)) tellSeat(this, a, true);   // its home hears the seat, for the acts with a place: at the hello, which names the character
     this._reindex(ws, was, a);   // SOC1: the account index follows the ids alone - a pose's write leaves it standing; SCALE5a: moved, not dropped
     idx.set(ws, a);
     return true;

@@ -111,9 +111,12 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
 - **The seat's rate.** A seat lands at most `HIT_HZ_MAX` blows a second on the room's foes, as the relay holds
   a peer's blows.
 - **The reach.** The foe must stand within `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground of the body the
-  server believes, and within `MELEE_UP_M` in height. The test is made against the foe's place now and at each of
-  its last `TRAIL_TICKS` ticks, since a client strikes the puppet it sees, which trails the server's foe.
-- **The line.** A ray at chest height from the body to that place must meet no wall.
+  server believes, and within `MELEE_UP_M` in height, or that near from the body's eyes to the foe's middle, as
+  the page measures (`sight.js` `swingNear`). The test is made against the foe's place now and at each of its
+  last `TRAIL_TICKS` ticks, since a client strikes the puppet it sees, which trails the server's foe.
+- **The line.** The body must see the foe: a ray from its chest or its eyes to the foe's chest or its middle
+  meets no wall (`sight.js` `bodySees`). The page swings at a foe whose middle its eye sees, so a table
+  between the two refuses nothing.
 - **The swing.** A seat banks at most `SWING_BANK` swings against one foe, one for each hand, refilled one every
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
   `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
@@ -963,9 +966,10 @@ order it came, by the room's own rule (`judgeRoomClaim`), and makes four checks 
   checked batch has moved it since (`unsettled`). Else the claim is refused as `placed`.
 - The seat is within the container's activation distance plus `LOOT_REACH_SLACK_M`, and within `LOOT_UP_M`
   above or below it.
-- The seat sees the container (`_sight`): a ray from its chest, `LOOT_EYE_M` over its feet, to `LOOT_SIGHT_M`
-  over the container's feet meets no wall. Else a ray from its chest or its eyes to one of the container's
-  marks meets none: the sight point, a point `LOOT_LOW_UNDER_M` under it, and one `LOOT_SIDE_M` to each side.
+- The seat sees the container (`_sight`, `sight.js` `bodySees`): a ray from its chest, `LOOT_EYE_M` over its
+  feet, or from its eyes, to one of the container's marks meets no wall. The marks are the sight point,
+  `LOOT_SIGHT_M` over the container's feet, and a point `LOOT_LOW_UNDER_M` under it, each with points
+  `LOOT_SIDES_M` to each side across the line.
 
 A page takes what its eyes see any part of, so a kerb or a post on one line refuses nothing. A wall between
 the two stands on every line. A random pile stands on the floor under its marker, as each page stands it

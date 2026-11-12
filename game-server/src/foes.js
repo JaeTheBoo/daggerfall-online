@@ -30,6 +30,7 @@ import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import { ledMoved, ledSwing, ledReaches, ledDeclared } from './ledFoes.js';
+import { bodySees, swingNear } from './sight.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
 // slack that tick waits for the next and the stream runs every third tick. Half a tick of slack keeps it on
@@ -68,7 +69,8 @@ export const STRUCK_BY_MS = 5000;
 export const TARGET_SWITCH_M = 3;
 /** How far past a weapon's reach a melee blow may land: each body moves between the client's swing and the server's judgement. */
 export const MELEE_SLACK_M = 1;
-/** The most height between a striker's feet and a foe's that a swing reaches across, as the duel referee holds it. */
+/** The most height between a striker's feet and a foe's that a swing reaches across, as the duel referee holds it.
+ *  A foe the striker's eyes are within reach of is near too, as its page measures (sight.js swingNear). */
 export const MELEE_UP_M = 3;
 /** The ticks of each foe's feet a blow is judged against: the half second a client's puppet trails the server's foe. */
 export const TRAIL_TICKS = 10;
@@ -80,6 +82,8 @@ export const SWING_BANK = 2;
 export const KILLED_BY_MS = 4000;
 /** A sight line's start and end above the feet. */
 const CHEST_M = 1;
+/** A foe's height where its brain names none: a player's capsule. */
+const FOE_HEIGHT_M = 1.8;
 
 /** A blow that names nothing of itself, for a foe's boss traits: a melee blow with no weapon. */
 const PLAIN_BLOW = Object.freeze({});
@@ -455,16 +459,21 @@ export class RoomFoes {
     return s;
   }
 
-  /** Whether a swing from where the server believes the striker stands reaches the foe anywhere along its trail, with no wall between. */
+  /**
+   * Whether a swing from where the server believes the striker stands reaches the foe anywhere along its trail,
+   * with no wall between. The striker sees the foe by its chest or its middle, from its own chest or its eyes
+   * (sight.js): the page swings at a foe whose middle its eye sees, so a table between the two refuses nothing.
+   */
   reaches(seat, f) {
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return false;
+    const half = (f.ai.height ?? FOE_HEIGHT_M) / 2;
     const n = Math.min(f.trailN, TRAIL_TICKS);
     for (let k = -1; k < n; k++) {
       const p = k < 0 ? f.ai.feet : f.trail.subarray(k * 3, k * 3 + 3);
-      const ground = Math.hypot(p[0] - m.pos[0], p[2] - m.pos[2]);
-      if (ground > WEAPON_REACH + MELEE_SLACK_M || Math.abs(p[1] - m.pos[1]) > MELEE_UP_M) continue;
-      if (this._clear(m.pos, p)) return true;
+      if (!swingNear(m.pos, p, half, WEAPON_REACH + MELEE_SLACK_M, MELEE_UP_M)) continue;
+      const marks = [[p[0], p[1] + CHEST_M, p[2]], [p[0], p[1] + half, p[2]]];
+      if (bodySees((a, b) => this.sees(a, b), m.pos, marks)) return true;
     }
     return false;
   }
