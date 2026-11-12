@@ -16,7 +16,8 @@ import { mapPins } from './pdaMap.js';
 import { worldEvents, liveFacts } from './pdaEvents.js';
 import { importPublicKey } from '../../src/net/identityToken.js';
 import { DISCORD_API, DISCORD_USER_AGENT } from './pdaDiscordApi.js';
-import { seaRoutes } from './seaJournal.js';
+import { seaRoutes, sealsOf } from './seaJournal.js';
+import { cabinetOf } from './pdaCabinet.js';
 
 /** Every path the Activity asks, under this one prefix (the worn-paper pictures beside it are the bot's). */
 export const JOURNAL_PREFIX = '/v1/journal/';
@@ -301,7 +302,13 @@ export async function journalDoor(ctx, env, request, path, io = {}) {
   const pio = { fetchFn, later };
   if (route === 'hello') {
     const who = await whoOf(ctx, env, { user: { id: who0.id } }, pio);
-    return jsonOf({ ...helloOf(who, env), via: who0.via });
+    const seals = who.player ? await sealsOf(ctx.db, who.player.id) : null;
+    return jsonOf({ ...helloOf(who, env), seals, via: who0.via });
+  }
+  if (route === 'cabinet') {
+    const who = await whoOf(ctx, env, { user: { id: who0.id } }, pio);
+    if (!who.player) return jsonOf({ error: 'not-linked' }, 403);
+    return jsonOf(await cabinetOf(who));
   }
   if (route === 'press') {
     if (request.method !== 'POST') return jsonOf({ error: 'method' }, 405);

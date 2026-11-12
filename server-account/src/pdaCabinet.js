@@ -142,6 +142,25 @@ export async function buyWare(ctx, playerId, id) {
   return { ok: true, ware: w, price };
 }
 
+/**
+ * The Cabinet as the journal's Activity draws it: the Seals held, each kind, and every ware with its seal's picture,
+ * its price for this account (null when held whole) and whether it is held. Buying is the router's press, as in Discord.
+ * @param {any} who
+ */
+export async function cabinetOf(who) {
+  const [seals, row] = await Promise.all([sealsOf(who.ctx.db, who.player.id), rowOf(who.ctx.db, who.player.id)]);
+  return {
+    seals,
+    word: SEALS_WORD,
+    kinds: SEAL_KINDS.map((k) => ({ key: k, ...(/** @type {Record<string, { label: string, what: string }>} */ (KIND_WORDS)[k]) })),
+    wares: SEAL_WARES.map((w) => {
+      const price = sealPrice(row, w.id);
+      const art = sealOf(who, w)[0]?.items?.[0]?.media?.url ?? null;
+      return { id: w.id, kind: w.kind, name: w.name, look: w.look, seals: w.seals, price, held: price === null, art, set: w.codes.length > 1 };
+    }),
+  };
+}
+
 /** The refusals, in the cabinet's words. */
 const REFUSE = Object.freeze({
   seals: `You do not hold enough ${SEALS_WORD} for that.`,

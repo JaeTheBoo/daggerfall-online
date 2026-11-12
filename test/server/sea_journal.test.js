@@ -172,6 +172,9 @@ test('Sea: two captains in a duel - out of the peace, in hail, both awake; a rou
   assert.equal(e.status, 200, JSON.stringify(e.json));
   const bs = await r.ask(b.discordId, 'sea/state');
   assert.equal(bs.json.battle.mine, 'b', 'the defender is in the fight');
+  const told = r.raw.prepare("SELECT card FROM discord_notices WHERE discord_id = ? AND kind = 'sea'").all(b.discordId);
+  assert.equal(told.length, 1, 'the courier tells the one engaged');
+  assert.match(told[0].card, /runs out her guns/);
   assert.equal((await r.ask(b.discordId, 'sea/course', { x: x - 50, y })).json.error, 'in-battle', 'no sailing away from a fight but by fleeing it');
   let sa = e.json;
   for (let i = 0; i < 30 && !sa.battle?.over; i++) {
@@ -235,4 +238,30 @@ test('Sea in Discord\'s messages: the ledger page shows the fleet, then the ship
   assert.match(screenText(at), /Today’s bounties/);
   assert.match(screenText(at), /set sail from Veilhaven/);
   assert.ok(customIds(at).includes('open:activity'));
+});
+
+test('Sea: a captain laid up keeps their record - a legend sunk still rests when they sail again; a ship under the mercy share is never engaged by a rival', async () => {
+  const r = await journalRig();
+  const a = await r.linked('Hale', { seated: true, save: fleetSave({ guns: 12, hull: 12 }) });
+  const b = await r.linked('Mirro', { seated: true, save: fleetSave() });
+  await r.ask(a.discordId, 'sea/sail', { uid: 's1' });
+  const aId = (await r.ask(a.discordId, 'sea/state')).json.captain.id;
+  r.raw.prepare('UPDATE sea_captains SET loads = ? WHERE char_id = ?').run(JSON.stringify({ posts: {}, shot: 'round', legends: { 'l:sorrow': Math.floor(Date.now() / 1000) }, sunk: ['r:1:1:1'] }), aId);
+  const home = await r.ask(a.discordId, 'sea/home', {});
+  assert.ok(home.json.fleet, 'laid up: the fleet to sail from');
+  assert.equal(r.raw.prepare('SELECT state FROM sea_captains WHERE char_id = ?').get(aId).state, 'home', 'the row stays, laid up');
+  const again = await r.ask(a.discordId, 'sea/sail', { uid: 's1' });
+  assert.equal(again.status, 200);
+  const cfg = JSON.parse(r.raw.prepare('SELECT loads FROM sea_captains WHERE char_id = ?').get(aId).loads);
+  assert.ok(cfg.legends['l:sorrow'] > 0 && cfg.sunk.includes('r:1:1:1'), 'the record kept across voyages');
+  const [lx, ly] = L.LEGENDS[0].at;
+  r.raw.prepare('UPDATE sea_captains SET x = ?, y = ? WHERE char_id = ?').run(lx + 1, ly, aId);
+  assert.ok((await r.ask(a.discordId, 'sea/engage', { target: 'l:sorrow' })).status >= 400, 'a legend sunk rests, whatever voyage this is');
+  // mercy
+  await r.ask(b.discordId, 'sea/sail', { uid: 's1' });
+  const bId = (await r.ask(b.discordId, 'sea/state')).json.captain.id;
+  r.raw.prepare('UPDATE sea_captains SET x = ?, y = ?, to_x = NULL, to_y = NULL').run(4000, -5000);
+  r.raw.prepare('UPDATE sea_captains SET hull = 50 WHERE char_id = ?').run(bId);
+  assert.equal((await r.ask(a.discordId, 'sea/engage', { target: bId })).json.error, 'mercy');
+  assert.equal((await r.ask(b.discordId, 'sea/state')).json.captain.state, 'sea');
 });

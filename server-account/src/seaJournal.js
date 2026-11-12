@@ -7,6 +7,8 @@
 import * as L from './seaJournalLaw.js';
 import { getRealmBlob, realmSaveTextOf } from './realm.js';
 import { etherHash, etherRng, VEIL_X, BANDS } from '../../src/world/ethericSea.js';
+import { queueNotice } from './pdaNotices.js';
+import { wantsDm } from './pdaLink.js';
 
 /** The longest course one order sets, chart pixels: a captain sails on by giving another. */
 export const COURSE_MAX_PX = 120;
@@ -16,6 +18,13 @@ const NEAR_BOX = L.SIGHT_PX + L.LOOKOUT_PX + COURSE_MAX_PX;
 const FIGHT_LOG_MAX = 40;
 /** The share of her complement a ship's hands mend to once a fight is over (navalDamage.js: half, with no hits). */
 export const CREW_MEND_SHARE = 0.5;
+/** A captain unheard from this long is laid up at Veilhaven; one laid up and unheard from this long is forgotten. */
+export const LAY_UP_S = 7 * 86400;
+export const FORGET_S = 180 * 86400;
+/** A ship under this share of her hull may not be engaged by a rival: a beaten captain limps home unharried. */
+export const MERCY_SHARE = 0.4;
+/** Whether a captain is out on the sea (at sea, ashore on an isle, or fighting), not laid up. @param {any} me */
+const outAtSea = (me) => !!me && me.state !== 'home';
 /** An ended fight is shown to its captains this long, or until they have seen it. */
 export const SEEN_FIGHT_S = 600;
 /** The harbour's yard mends a ship whole, at most once in this long. */
@@ -79,7 +88,7 @@ const logLine = (/** @type {any} */ db, /** @type {string} */ charId, /** @type 
 async function seaNear(ctx, me, at) {
   const sight = L.SIGHT_PX + (L.hasPost(me, 'lookout') ? L.LOOKOUT_PX : 0) + (me.cfg?.watchUntil > ctx.nowS ? 22 : 0);
   const rows = await ctx.db
-    .prepare('SELECT * FROM sea_captains WHERE x BETWEEN ?1 AND ?2 AND y BETWEEN ?3 AND ?4 AND char_id != ?5 AND seen_at > ?6 LIMIT 60')
+    .prepare("SELECT * FROM sea_captains WHERE x BETWEEN ?1 AND ?2 AND y BETWEEN ?3 AND ?4 AND char_id != ?5 AND seen_at > ?6 AND state != 'home' LIMIT 60")
     .bind(at.x - NEAR_BOX, at.x + NEAR_BOX, at.y - NEAR_BOX, at.y + NEAR_BOX, me.char_id, ctx.nowS - 86400)
     .all();
   const captains = [];
@@ -216,7 +225,9 @@ async function endFight(/** @type {any} */ ctx, /** @type {any} */ b, /** @type 
     const cfg = { ...me.cfg };
     cfg.sunk = [...(cfg.sunk ?? []), foe.id].slice(-60);
     if (foe.kind === 'legend') cfg.legends = { ...(cfg.legends ?? {}), [foe.id]: ctx.nowS };
-    const paid = await paySeals(ctx.db, me.player_id, L.sealsForWin(foe), `sea:foe:${b.a}:${foe.id}`, ctx.nowS);
+    // a raider's id names its window; a legend pays again once her rest is over
+    const ref = foe.kind === 'legend' ? `sea:foe:${b.a}:${foe.id}:${Math.floor(ctx.nowS / L.LEGEND_REST_S)}` : `sea:foe:${b.a}:${foe.id}`;
+    const paid = await paySeals(ctx.db, me.player_id, L.sealsForWin(foe), ref, ctx.nowS);
     await ctx.db.batch([
       ctx.db.prepare('UPDATE sea_captains SET wins = wins + 1, loads = ?2 WHERE char_id = ?1').bind(b.a, JSON.stringify({ ...cfg, posts: me.posts, shot: me.shot })),
       logLine(ctx.db, b.a, foe.kind === 'legend' ? 'legend' : 'sank', `${words(A.ship.name, foe.name)} (${L.watersOf(foe.x, foe.y).bandName})`, paid, ctx.nowS),
@@ -268,8 +279,11 @@ export async function seaMinute(/** @type {any} */ ctx) {
   const rows = await ctx.db.prepare('SELECT * FROM sea_battles WHERE ended_at IS NULL AND due_at <= ?1 LIMIT 12').bind(ctx.nowS).all();
   let n = 0;
   for (const b of rows?.results ?? []) if (await resolveFight(ctx, b)) n++;
-  // a captain unheard from for a week leaves the sea; their row goes, their log stays
-  await ctx.db.prepare("DELETE FROM sea_captains WHERE seen_at < ?1 AND state != 'battle'").bind(ctx.nowS - 7 * 86400).run();
+  // a captain unheard from for a week is laid up at Veilhaven, keeping their record; one laid up for half a year goes
+  await ctx.db.batch([
+    ctx.db.prepare("UPDATE sea_captains SET state = 'home', to_x = NULL, to_y = NULL, isle = NULL WHERE seen_at < ?1 AND state IN ('sea', 'ashore')").bind(ctx.nowS - LAY_UP_S),
+    ctx.db.prepare("DELETE FROM sea_captains WHERE seen_at < ?1 AND state = 'home'").bind(ctx.nowS - FORGET_S),
+  ]);
   return n;
 }
 
@@ -312,7 +326,7 @@ async function stateFor(/** @type {any} */ ctx, /** @type {any} */ who, /** @typ
   const full = body?.full === '1' || body?.full === true;
   /** @type {any} */
   const out = { now: ctx.nowS, wind: L.windAt(ctx.nowS), character: who.character?.name ?? '', facts: chartFacts() };
-  if (!me) {
+  if (!outAtSea(me)) {
     const save = await saveOf(ctx, who.player.id, got.charId);
     out.fleet = L.fleetOf(save).map((s) => ({ ...s, ship: L.shipFromSave(save, s.uid) }));
     out.seals = await sealsOf(ctx.db, who.player.id);
@@ -376,19 +390,26 @@ async function stateFor(/** @type {any} */ ctx, /** @type {any} */ who, /** @typ
 async function setSail(/** @type {any} */ ctx, /** @type {any} */ who, /** @type {any} */ body) {
   const got = await meOf(ctx, who);
   if ('error' in got) return got;
-  if (got.me) return { error: 'at-sea', status: 409 };
+  if (outAtSea(got.me)) return { error: 'at-sea', status: 409 };
   const save = await saveOf(ctx, who.player.id, got.charId);
   const ship = L.shipFromSave(save, String(body?.uid ?? ''));
   if (!ship) return { error: 'no-ship', status: 404 };
   const at = L.setSailAt();
   const posts = {};
   for (const h of ship.hands) if (h.role && Object.hasOwn(L.POSTS, h.role.toLowerCase())) /** @type {any} */ (posts)[h.name] = h.role.toLowerCase();
+  // a captain laid up before sails again with their record: the raiders they sank, the legends' rest, the isles walked
+  const kept = got.me?.cfg ?? {};
+  const cfg = JSON.stringify({ ...kept, posts, shot: kept.shot ?? 'round', watchUntil: 0 });
   await ctx.db
     .prepare(
       `INSERT INTO sea_captains (char_id, player_id, name, ship, x, y, hull, sail, crew, stores, barrels, loads, state, seen_at, set_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, 'sea', ?13, ?13)`,
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, 'sea', ?13, ?13)
+       ON CONFLICT (char_id) DO UPDATE SET name = excluded.name, ship = excluded.ship, x = excluded.x, y = excluded.y, to_x = NULL, to_y = NULL,
+         hull = excluded.hull, sail = excluded.sail, crew = excluded.crew, stores = excluded.stores, barrels = excluded.barrels,
+         loads = excluded.loads, state = 'sea', isle = NULL, battle = NULL, seen_at = excluded.seen_at, set_at = excluded.set_at
+       WHERE sea_captains.state = 'home'`,
     )
-    .bind(got.charId, who.player.id, String(who.character?.name ?? 'A captain').slice(0, 40), JSON.stringify(ship), at.x, at.y, ship.now.hull, ship.now.sail, ship.now.crew, ship.stores, ship.barrels, JSON.stringify({ posts, shot: 'round' }), ctx.nowS)
+    .bind(got.charId, who.player.id, String(who.character?.name ?? 'A captain').slice(0, 40), JSON.stringify(ship), at.x, at.y, ship.now.hull, ship.now.sail, ship.now.crew, ship.stores, ship.barrels, cfg, ctx.nowS)
     .run();
   await logLine(ctx.db, got.charId, 'sail', `${ship.name} set sail from Veilhaven.`, 0, ctx.nowS).run();
   return stateFor(ctx, who, { full: true });
@@ -399,7 +420,7 @@ async function steer(/** @type {any} */ ctx, /** @type {any} */ who, /** @type {
   const got = await meOf(ctx, who);
   if ('error' in got) return got;
   const me = got.me;
-  if (!me) return { error: 'not-at-sea', status: 409 };
+  if (!outAtSea(me)) return { error: 'not-at-sea', status: 409 };
   if (me.state !== 'sea') return { error: me.state === 'battle' ? 'in-battle' : 'ashore', status: 409 };
   const at = L.positionOf(me, ctx.nowS);
   if (body?.x == null || body?.y == null) {
@@ -421,7 +442,8 @@ async function engage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
   const got = await meOf(ctx, who);
   if ('error' in got) return got;
   const me = got.me;
-  if (!me || me.state !== 'sea') return { error: me ? me.state : 'not-at-sea', status: 409 };
+  if (!outAtSea(me)) return { error: 'not-at-sea', status: 409 };
+  if (me.state !== 'sea') return { error: me.state === 'battle' ? 'in-battle' : 'ashore', status: 409 };
   if (me.hull < me.ship.max.hull * 0.4) return { error: 'too-hurt', status: 409 };
   const at = L.positionOf(me, ctx.nowS);
   if (L.inPeace(at.x, at.y)) return { error: 'peace', status: 409 };
@@ -451,6 +473,7 @@ async function engage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
   if (!rival || rival.char_id === me.char_id) return { error: 'gone', status: 404 };
   const rp = L.positionOf(rival, ctx.nowS);
   if (rival.state !== 'sea' || rival.seen_at < ctx.nowS - L.AWAKE_S) return { error: 'asleep', status: 409 };
+  if (rival.hull < rival.ship.max.hull * MERCY_SHARE) return { error: 'mercy', status: 409 };
   if (L.inPeace(rp.x, rp.y)) return { error: 'peace', status: 409 };
   if (Math.hypot(rp.x - at.x, rp.y - at.y) > L.HAIL_PX) return { error: 'too-far', status: 409 };
   // both ships stopped and both in the fight, or neither: a captain caught by another fight first is not taken twice
@@ -468,6 +491,15 @@ async function engage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
     logLine(ctx.db, me.char_id, 'engage', `${me.ship.name} ran out her guns on ${rival.ship.name} (${rival.name}).`, 0, ctx.nowS),
     logLine(ctx.db, rival.char_id, 'engage', `${me.ship.name} (${me.name}) ran out her guns on ${rival.ship.name}.`, 0, ctx.nowS),
   ]);
+  // the one engaged may not have the chart open: the courier tells them, so their orders are theirs and not the last ones
+  const link = await ctx.db.prepare('SELECT discord_id, dm, dm_dead FROM discord_links WHERE player_id = ?1').bind(rival.player_id).first();
+  if (link && wantsDm(link, 'sea'))
+    await queueNotice(ctx.db, String(link.discord_id), 'sea', `engaged:${id}`, {
+      title: `${me.ship.name} runs out her guns on ${rival.ship.name}`,
+      lines: [`${me.name} has engaged you on the Eltheric Ocean. Each round waits ${L.ROUND_DUE_S} seconds, then your last orders stand.`],
+      open: 'sea',
+      label: 'To the ship',
+    }, ctx.nowS);
   return stateFor(ctx, who, { full: true });
 }
 
@@ -493,7 +525,7 @@ async function ashore(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
   const got = await meOf(ctx, who);
   if ('error' in got) return got;
   const me = got.me;
-  if (!me) return { error: 'not-at-sea', status: 409 };
+  if (!outAtSea(me)) return { error: 'not-at-sea', status: 409 };
   const cfg = { ...me.cfg, posts: me.posts, shot: me.shot };
   if (act === 'land') {
     if (me.state !== 'sea') return { error: me.state, status: 409 };
@@ -601,7 +633,7 @@ async function manage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
   const got = await meOf(ctx, who);
   if ('error' in got) return got;
   const me = got.me;
-  if (!me) return { error: 'not-at-sea', status: 409 };
+  if (!outAtSea(me)) return { error: 'not-at-sea', status: 409 };
   const cfg = { ...me.cfg, posts: { ...me.posts }, shot: me.shot };
   if (body?.posts && typeof body.posts === 'object') {
     const names = new Set(me.ship.hands.map((/** @type {any} */ h) => h.name));
@@ -636,10 +668,10 @@ async function manage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
 async function leave(/** @type {any} */ ctx, /** @type {any} */ who) {
   const got = await meOf(ctx, who);
   if ('error' in got) return got;
-  if (!got.me) return stateFor(ctx, who, {});
+  if (!outAtSea(got.me)) return stateFor(ctx, who, {});
   if (got.me.state === 'battle') return { error: 'in-battle', status: 409 };
   await ctx.db.batch([
-    ctx.db.prepare("DELETE FROM sea_captains WHERE char_id = ?1 AND state != 'battle'").bind(got.charId),
+    ctx.db.prepare("UPDATE sea_captains SET state = 'home', to_x = NULL, to_y = NULL, isle = NULL, battle = NULL WHERE char_id = ?1 AND state != 'battle'").bind(got.charId),
     logLine(ctx.db, got.charId, 'home', `${got.me.ship.name} came home to Veilhaven and was laid up.`, 0, ctx.nowS),
   ]);
   return stateFor(ctx, who, {});

@@ -138,7 +138,7 @@ function openChart(desk, st0, io) {
   root.className = 'sea sea-open';
   root.innerHTML = `
     <canvas class="sea-canvas"></canvas>
-    <header class="sea-head"><div class="sea-title"></div><div class="wind" title="The wind"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" class="rose"/><path class="needle" d="M0 -14 L5 4 L0 1 L-5 4 Z"/><text y="-21" text-anchor="middle">N</text></svg></div><div class="sea-seals"></div><button type="button" class="sea-close" aria-label="Roll up the chart">Roll up the chart</button></header>
+    <header class="sea-head"><div class="sea-title"></div><div class="wind" title="The wind"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" class="rose"/><path class="needle" d="M0 -14 L5 4 L0 1 L-5 4 Z"/><text y="-21" text-anchor="middle">N</text></svg></div><div class="sea-seals"></div><button type="button" class="sea-find" aria-label="Find my ship" title="Find my ship (Space)">⌖</button><button type="button" class="sea-close" aria-label="Roll up the chart">Roll up the chart</button></header>
     <aside class="sea-card"></aside>
     <aside class="sea-side"><h3>Bounties</h3><ul class="bounties"></ul><h3>The log</h3><ul class="sealog"></ul></aside>
     <div class="sea-tip" hidden></div>
@@ -429,6 +429,25 @@ function openChart(desk, st0, io) {
       g.arc(sx, sy, 22 * dpr, 0, TAU);
       g.stroke();
     }
+    // the scale: a league, as the chart is drawn now
+    {
+      const len = f.leaguePx * zoom;
+      const x0 = 18 * dpr, y0 = 78 * dpr;
+      g.strokeStyle = 'rgba(242,230,200,0.85)';
+      g.fillStyle = 'rgba(242,230,200,0.85)';
+      g.lineWidth = 2 * dpr;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x0 + len, y0);
+      g.moveTo(x0, y0 - 5 * dpr);
+      g.lineTo(x0, y0 + 5 * dpr);
+      g.moveTo(x0 + len, y0 - 5 * dpr);
+      g.lineTo(x0 + len, y0 + 5 * dpr);
+      g.stroke();
+      g.font = `italic ${Math.round(12 * dpr)}px Fell, serif`;
+      g.textAlign = 'left';
+      g.fillText('one league', x0, y0 - 9 * dpr);
+    }
     // the wind rose
     /** @type {SVGElement} */ (root.querySelector('.wind .needle')).setAttribute('transform', `rotate(${(((wind + Math.PI / 2) * 180) / Math.PI).toFixed(1)})`);
     requestAnimationFrame(frame);
@@ -522,6 +541,10 @@ function openChart(desk, st0, io) {
   };
   document.addEventListener('keydown', onKey);
   /** @type {HTMLElement} */ (root.querySelector('.sea-close')).addEventListener('click', () => close());
+  /** @type {HTMLElement} */ (root.querySelector('.sea-find')).addEventListener('click', () => {
+    follow = true;
+    zoom = Math.max(zoom, 12);
+  });
 
   // ── The service's word, kept fresh ──
   let n = 0;
@@ -592,6 +615,7 @@ function openFight(root, st0, io, done) {
     const bars = (/** @type {any} */ s, /** @type {string} */ who) =>
       `<div class="fight-side"><div class="ship-name">${escapeHtml(s.ship)}</div><div class="ship-kind">${escapeHtml(who)} · ${escapeHtml(s.kind)}${s.fire ? ' · <b class="afire">afire</b>' : ''}</div>${bar('Hull', s.now.hull, s.max.hull, 'hull')}${bar('Canvas', s.now.sail, s.max.sail, 'sail')}${bar('Hands', s.now.crew, s.max.crew, 'crew')}</div>`;
     const left = Math.max(0, b.due - Math.floor(Date.now() / 1000));
+    el.querySelector('.give')?.setAttribute('style', `--left:${Math.min(1, left / (st.facts.roundDue || 45)).toFixed(3)}`);
     /** @type {HTMLElement} */ (el.querySelector('.fight-head')).innerHTML = `${bars(b.me, 'You')}<div class="fight-mid"><div class="round">Round ${b.round}</div><div class="range">${escapeHtml({ long: 'Long range', medium: 'Middle range', short: 'Close range', grapple: 'Alongside' }[/** @type {'long'} */ (b.range)] ?? b.range)}</div>${b.over ? '' : `<div class="due">${b.given ? 'Orders given · waiting' : `${left}s to give orders`}</div>`}</div>${bars(b.foe, b.foe.kind_of === 'legend' ? 'Legend' : b.foe.kind_of === 'raider' ? 'Raider' : 'Captain')}`;
   }
   function drawOrders() {

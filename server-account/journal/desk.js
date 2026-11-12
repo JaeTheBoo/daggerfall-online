@@ -12,6 +12,7 @@ import { renderPage } from './render.js';
 import { escapeHtml } from './md.js';
 import { wake, sounds, isMuted, setMuted } from './sound.js';
 import { mountMap } from './mapView.js';
+import { mountCabinet } from './cabinetView.js';
 import { wordsFor } from './words.js';
 
 const desk = /** @type {HTMLElement} */ (document.getElementById('desk'));
@@ -195,7 +196,7 @@ async function boot() {
 
   /** A chapter's leaf: its own view for the map and the sea, else the router's page. @param {string} key */
   async function load(key) {
-    if (key === 'map' || key === 'sea') {
+    if (key === 'map' || key === 'sea' || key === 'cabinet') {
       const host = document.createElement('div');
       host.className = 'view-host';
       return {
@@ -206,6 +207,7 @@ async function boot() {
         mount: (/** @type {HTMLElement} */ content) => {
           const at = /** @type {HTMLElement} */ (content.querySelector('.view-host'));
           if (key === 'map') return mountMap(at, quiet);
+          if (key === 'cabinet') return mountCabinet(at, { onSeals: (n) => book.setSeals(n) });
           let off = () => {};
           import('./seaView.js').then((m) => (off = m.mountSea(at, { desk, hands, frame }))).catch(() => (at.textContent = 'The sea chart could not be unrolled.'));
           return () => off();

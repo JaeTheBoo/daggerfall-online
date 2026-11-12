@@ -26,6 +26,7 @@ export const SEA_WORDS = Object.freeze({
   'no-battle': 'The guns are quiet: there is no fight.',
   'not-ashore': 'You are not ashore.',
   'not-there': 'Walk to it first.',
+  mercy: 'She is too broken to fight. Let her limp home.',
 });
 
 /** The door's refusals, as the book says them. */

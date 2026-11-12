@@ -24,7 +24,7 @@ function el(/** @type {string} */ tag, cls = '', html = '') {
 
 /**
  * @typedef {{ key: string, label: string, hint: string }} Chapter
- * @typedef {{ chapters: Chapter[], character: any, name: string, linked: boolean, title?: string | null }} Hello
+ * @typedef {{ chapters: Chapter[], character: any, name: string, linked: boolean, title?: string | null, seals?: number | null }} Hello
  * @typedef {{ kind: 'page' | 'view', chapter: string, body: HTMLElement, facts?: any, mount?: (pageEl: HTMLElement) => (() => void) | void }} Leaf
  */
 
@@ -88,7 +88,7 @@ export function createBook({ root, hello, load }) {
       <p class="front-hint">${escapeHtml(c.hint)}</p>
       <div class="keeper">
         <div class="wax-seal" aria-hidden="true"><span>${escapeHtml((ch?.name ?? hello.name ?? '?').slice(0, 1).toUpperCase())}</span></div>
-        <div class="keeper-words">${ch ? `<strong>${escapeHtml(ch.name)}</strong><br><em>${escapeHtml([ch.level ? `Level ${ch.level}` : '', [ch.race, ch.className].filter(Boolean).join(' '), ch.region].filter(Boolean).join(' · '))}</em>` : `<em>${hello.linked ? 'No online character yet' : 'Not yet linked to an account'}</em>`}${hello.title ? `<br><span class="keeper-title">${escapeHtml(hello.title)}</span>` : ''}</div>
+        <div class="keeper-words">${hello.seals != null ? `<span class="keeper-seals" title="Seals: earned in the journal's games, spent in the Courier's Cabinet">${Number(hello.seals).toLocaleString('en-US')} Seals</span><br>` : ''}${ch ? `<strong>${escapeHtml(ch.name)}</strong><br><em>${escapeHtml([ch.level ? `Level ${ch.level}` : '', [ch.race, ch.className].filter(Boolean).join(' '), ch.region].filter(Boolean).join(' · '))}</em>` : `<em>${hello.linked ? 'No online character yet' : 'Not yet linked to an account'}</em>`}${hello.title ? `<br><span class="keeper-title">${escapeHtml(hello.title)}</span>` : ''}</div>
       </div>
       <ol class="contents">${hello.chapters
         .map((x, i) => `<li><button type="button" data-key="${escapeHtml(x.key)}" class="${x.key === key ? 'here' : ''}"><span class="num">${ROMAN[i + 1] ?? i + 1}</span><span class="lbl">${escapeHtml(x.label)}</span><span class="dots"></span></button></li>`)
@@ -287,6 +287,11 @@ export function createBook({ root, hello, load }) {
     },
     go,
     ink,
+    /** The Seals held, told again after a purchase. @param {number} n */
+    setSeals(n) {
+      hello.seals = n;
+      for (const e of document.querySelectorAll('.keeper-seals')) e.textContent = `${Number(n).toLocaleString('en-US')} Seals`;
+    },
     get current() {
       return current;
     },

@@ -29,6 +29,7 @@ export const NOTICE_KINDS = Object.freeze({
   guild: Object.freeze({ bit: 16, label: 'Guild', hint: 'An invitation or a request' }),
   polls: Object.freeze({ bit: 32, label: 'Polls', hint: 'A new poll opens' }),
   feedback: Object.freeze({ bit: 64, label: 'Feedback', hint: 'The staff answer your feedback' }),
+  sea: Object.freeze({ bit: 128, label: 'The sea', hint: 'A rival runs out her guns on your ship' }),
 });
 /** Direct messages a new link wants: every kind. Reminders of world events are asked for one by one. */
 export const LINK_DM_DEFAULT = Object.values(NOTICE_KINDS).reduce((n, k) => n | k.bit, 0);
