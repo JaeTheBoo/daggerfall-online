@@ -801,7 +801,9 @@ class Keys:
     def pose(self, anim, frame, view, weapon, held=None):
         """A frame's pose and gear, the gear as the layer's fighter lays it where it lays its own (`held`: a gun's
         hold, guns3p.py `key_gear`)."""
-        key = (anim, frame, view, weapon, held is not None)
+        # by whose hold, not whether there is one: a shield's and a gun's both hold nothing named, so a run drawing both
+        # would key the second by the first's
+        key = (anim, frame, view, weapon, getattr(held, '__qualname__', None) if held else None)
         if key not in self.poses:
             p, gear = pose(anim, frame, view, self.per, weapon)
             self.poses[key] = rendercache.digest(p.world(), held(p, gear) if held else gear)
