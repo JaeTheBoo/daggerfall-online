@@ -2,11 +2,11 @@
 // The step law: how far a character may have moved between two poses a relay hears (server/src/stepWatch.js). A pose
 // names what carries the body, and its page says two things beside it: a placement count (`jp`), which moves when the
 // game itself put the body somewhere (a teleport, a door, a respawn), and the top pace of an accelerated journey
-// (`tv`). The law keeps an allowance that fills at the ceiling of what carries the body, and each step spends its
-// length. It only judges: what is done with a verdict is its caller's. Pure: the relay and the tests run it.
+// (`tv`), which counts for no more than its room allows (paceLaw.js). The law keeps an allowance that fills at the
+// ceiling of what carries the body, and each step spends its length. It only judges. Pure.
 
 /** Metres a second, the most each carrier moves a body where the character's own pace is not known yet: a little
- *  past the game's top speeds. Flight has no pace of its own yet, so `wing` stands for every character. */
+ *  past the game's top speeds. Flight and a boat have no pace of their own yet, so `wing` stands for every character. */
 export const STEP_MPS = Object.freeze({ foot: 16, ride: 30, wing: 60 });
 /** How far past its own top speed a character's ceiling stands: the grain of a pose's place and time. */
 export const STEP_HEADROOM = 1.1;
@@ -58,7 +58,7 @@ export const STEP_SAY_MS = 65_000;
 const WING = 3;
 
 /** @typedef {{ x: number, y: number, z: number, at: number, have: number, jp: number }} StepState where the last pose stood and when, the allowance left in metres, the last placement count heard */
-/** @typedef {{ h: number, rise: number, dt: number, had: number, c: 'foot' | 'ride' | 'wing', pace: number }} Step a step as it is judged: its run and its rise in metres, its milliseconds, the allowance the body had, what carried it, the journey's pace */
+/** @typedef {{ h: number, rise: number, dt: number, had: number, c: 'foot' | 'ride' | 'wing', pace: number }} Step a step as it is judged: its run and its rise in metres, its milliseconds, the allowance the body had, what carried it, the journey's pace as the pose said it */
 /**
  * The pose's two words as the wire keeps them: `jp` from 1 to STEP_PLACED_MAX, `tv` from 2 to STEP_PACE_MAX. Each is
  * left out otherwise, so a pose that says neither keeps its bytes. @param {unknown} jp @param {unknown} tv
@@ -94,12 +94,14 @@ export const stepApart = (p, at, native) => Math.hypot(p.x - at.x, p.z - at.z) /
  * A step measured against the ceilings `top`: its cost in metres (`len`), the allowance it may spend (`have`) and
  * how far past that it ran (`over`, above nought). The allowance fills at the ceiling and holds two seconds' run
  * and the slack, or the whole of a longer gap. A step costs its run across the ground or its rise, the greater: a
- * slope climbs as fast as the body runs, and a jump as fast as the character's own leaves the ground.
- * @param {Step} step @param {{ foot: number, ride: number, wing: number, up?: number }} top
+ * slope climbs as fast as the body runs, and a jump as fast as the character's own leaves the ground. The pace
+ * the pose said counts up to `cap`, the most its room allows.
+ * @param {Step} step @param {{ foot: number, ride: number, wing: number, up?: number }} top @param {number} [cap]
  */
-export function stepOver(step, top) {
-  const mps = top[step.c] * step.pace;
-  const lift = Math.max(mps, (top.up ?? 0) * step.pace);
+export function stepOver(step, top, cap = STEP_PACE_MAX) {
+  const pace = Math.min(step.pace, cap);
+  const mps = top[step.c] * pace;
+  const lift = Math.max(mps, (top.up ?? 0) * pace);
   const len = Math.max(step.h, (step.rise * mps) / lift);
   const most = (mps * Math.max(step.dt, STEP_SPARSE_MS)) / 1000 + STEP_SLACK_M;
   const have = Math.min(step.had + (mps * step.dt) / 1000, most);
@@ -108,18 +110,19 @@ export function stepOver(step, top) {
 
 /**
  * One pose judged against the state the last one left, under the ceilings `top` (stepCeilings); `native`: the room's
- * x and z are the map's units. Answers the state after and a verdict `v`: `first` (no state, or a gap past
- * STEP_GAP_MS), `told` (a jump the page declared, unless `heed` is false), `carried` (aboard a boat or on a moving
- * piece), `ok`, or `fast` and `jump` with the metres over, the step's speed and the step, to judge again later.
- * @param {StepState | null} last @param {any} p the pose @param {number} at @param {boolean} native @param {{ foot: number, ride: number, wing: number, up?: number }} [top] @param {boolean} [heed]
- * @returns {{ state: StepState, v: string, over?: number, mps?: number, step?: Step }}
+ * x and z are the map's units; `cap`: the most a journey's pace counts for there. Answers the state after and a
+ * verdict `v`: `first` (no state, or a gap past STEP_GAP_MS), `told` (a jump the page declared, unless `heed` is
+ * false), `ok`, or `fast` and `jump` with the metres over, the step's speed and the step, to judge again later. A
+ * body aboard a boat is judged as one that flies; a word that it rides a moving piece frees it of nothing.
+ * @param {StepState | null} last @param {any} p the pose @param {number} at @param {boolean} native @param {{ foot: number, ride: number, wing: number, up?: number }} [top] @param {boolean} [heed] @param {number} [cap] @returns {{ state: StepState, v: string, over?: number, mps?: number, step?: Step }}
  */
-export function stepJudged(last, p, at, native, top = STEP_MPS, heed = true) {
+export function stepJudged(last, p, at, native, top = STEP_MPS, heed = true, cap = STEP_PACE_MAX) {
   const said = Number.isInteger(p.jp);
-  const pace = Number.isInteger(p.tv) ? Math.min(STEP_PACE_MAX, Math.max(1, p.tv)) : 1;
+  const told = Number.isInteger(p.tv) ? Math.min(STEP_PACE_MAX, Math.max(1, p.tv)) : 1;
+  const pace = Math.min(told, cap);
   const dt = last ? at - last.at : 0;
   // across a sparse gap the body may have ridden, whatever the pose at its end says
-  const c = p.rd === WING ? 'wing' : p.rd || dt > STEP_SPARSE_MS ? 'ride' : 'foot';
+  const c = p.rd === WING || p.ab ? 'wing' : p.rd || dt > STEP_SPARSE_MS ? 'ride' : 'foot';
   const state = {
     x: p.x,
     y: p.y,
@@ -130,7 +133,6 @@ export function stepJudged(last, p, at, native, top = STEP_MPS, heed = true) {
   };
   if (!last || dt < 0 || dt > STEP_GAP_MS) return { state, v: 'first' };
   if (heed && said && p.jp !== last.jp) return { state, v: 'told' };
-  if (p.ab || p.pl) return { state, v: 'carried' };
   const k = native ? STEP_UNITS_PER_M : 1;
   /** @type {Step} */
   const step = {
@@ -139,9 +141,9 @@ export function stepJudged(last, p, at, native, top = STEP_MPS, heed = true) {
     dt,
     had: last.have,
     c,
-    pace,
+    pace: told,
   };
-  const { len, have, over } = stepOver(step, top);
+  const { len, have, over } = stepOver(step, top, cap);
   if (over <= 0) return { state: { ...state, have: Math.max(0, have - len) }, v: 'ok' };
   return {
     state: { ...state, have: 0 },

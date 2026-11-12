@@ -27,8 +27,9 @@ test('step law: a pose judged against the last, as a table', () => {
     ['a journey at its pace', stood(), pose(1500, { tv: 100 }), 1000, false, 'ok'],
     ['a jump the page declared', stood(), pose(90_000, { jp: 5 }), 1000, false, 'told'],
     ['a count that did not move declares nothing', stood(), pose(90_000, { jp: 4 }), 1000, false, 'jump', 90_000 - 16],
-    ['aboard a boat', stood(), pose(500, { ab: ['x', 0, [0, 0, 0]] }), 1000, false, 'carried'],
-    ['on a moving piece', stood(), pose(500, { pl: [1, 0, 0, 0] }), 1000, false, 'carried'],
+    ['aboard a boat, as fast as one that flies', stood(), pose(55, { ab: ['x', 0, [0, 0, 0]] }), 1000, false, 'ok'],
+    ['aboard a boat, faster than any', stood(), pose(500, { ab: ['x', 0, [0, 0, 0]] }), 1000, false, 'jump', 500 - 60],
+    ['on a moving piece: the word frees it of nothing', stood(), pose(500, { pl: [1, 0, 0, 0] }), 1000, false, 'jump', 500 - 16],
     ['a native room counts in the map\'s units', stood(), pose(400), 1000, true, 'ok'],
     ['and a run is a run there too', stood(), pose(4000), 1000, true, 'fast', 100 - 16],
     ['a climb counts with the run', stood(), { x: 0, y: 40, z: 0 }, 1000, false, 'fast', 40 - 16],
@@ -42,6 +43,16 @@ test('step law: a pose judged against the last, as a table', () => {
     if (over !== undefined) assert.ok(Math.abs((r.over ?? 0) - over) < 1e-6, `${name}: ${r.over} over`);
     assert.deepEqual([r.state.x, r.state.at], [p.x, at], `${name}: the state moves to the pose`);
   }
+  // a journey's pace counts for no more than its room allows: the same step under a town's cap, and under none
+  const fast = stepJudged(stood(), pose(1500, { tv: 100 }), 1000, false, STEP_MPS, true, 5);
+  assert.deepEqual([fast.v, fast.over], ['jump', 1500 - 16 * 5]);
+  assert.equal(stepJudged(stood(), pose(75, { tv: 100 }), 1000, false, STEP_MPS, true, 5).v, 'ok');
+  assert.equal(stepJudged(stood(), pose(75, { tv: 100 }), 1000, false, STEP_MPS, true, 1).v, 'fast');
+  // the step keeps the pace the pose said, so a cap that rises before it is judged again lets it by
+  assert.equal(fast.step.pace, 100);
+  assert.ok(stepOver(fast.step, STEP_MPS, 100).over <= 0 && stepOver(fast.step, STEP_MPS, 60).over > 0);
+  // and the allowance it leaves fills at the capped pace
+  assert.equal(stepJudged(null, pose(0, { tv: 100 }), 0, false, STEP_MPS, true, 5).state.have, 16 * 5 * 2 + STEP_SLACK_M);
   // the allowance is spent by a step and filled by time, never past two seconds' run and the slack
   const a = stepJudged(stood(), pose(10), 1000, false).state;
   assert.equal(a.have, 6);

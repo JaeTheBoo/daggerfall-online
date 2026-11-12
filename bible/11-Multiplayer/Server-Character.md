@@ -931,8 +931,8 @@ run; a fall is never judged. A halo's socket is not watched: the cell whose cove
 `recordPace`): it restores the save the home holds, as a seat's record is restored, and runs the game's formulas on
 it. So the Speed attribute, the Running skill, what the character wears, the effects on it and its powers all count,
 and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed`; the gallop is the ride
-base on the best horse there is. Flight has no pace of its own yet. Until a pace is known, the game's top speeds
-stand (`STEP_MPS`).
+base on the best horse there is. Flight and a boat have no pace of their own yet: a body that flies or stands
+aboard is held to `wing`. Until a pace is known, the game's top speeds stand (`STEP_MPS`).
 
 **The jump.** The pace carries the speed the character's jump leaves the ground at (`jump`): its Jumping,
 Athleticism and a Jump spell on it. A step costs its run across the ground or its rise, the greater. A rise is
@@ -970,8 +970,22 @@ for longer than that. Across a gap past `STEP_SPARSE_MS` the riding ceiling stan
 says. A server's motor has no session and says nothing.
 
 **The verdicts.** A step within its allowance is `ok`. One past it is `fast`, or `jump` past `STEP_JUMP_M`. A pose
-whose `jp` moved is `told`: a jump the page declared. A pose aboard a boat or on a moving piece is `carried`, and not
-judged. A gap past `STEP_GAP_MS` starts afresh.
+whose `jp` moved is `told`: a jump the page declared. A gap past `STEP_GAP_MS` starts afresh. A pose's word that it
+stands aboard a boat or on a moving piece frees it of nothing.
+
+**A journey's pace.** The pace a pose says multiplies its ceiling, but it counts for no more than the room allows
+(`paceCapOf`, `src/net/realm/paceLaw.js`). That is the server's own knowledge: `STEP_PACE_MAX` in a world cell,
+`TOWN_PACE` in a town's room, `IMPERIAL_PACE` in the Imperial City's, and 1 in a building or a dungeon, where no
+journey runs. A held step keeps the pace its pose said, and is judged again under the cap. The lower paces the
+page keeps (off a road, in the open zone, near a foe or a stranger, under a load) are not the server's yet: it
+holds neither the roads, the zone's outline nor the foes.
+
+**A body another carries.** A wagon's rider and a boat's passenger move at their carrier's pace, and their own
+pages run no journey. A step past its allowance is the carrier's to answer for when another character's body in
+the room stands near (`CARRY_NEAR_M` and `CARRY_LAG_S` of the step's speed), moves at least `CARRY_SPEED_SHARE` of
+that speed, has no step held against it, is not put back, and was carried by nobody in the last `CARRY_ALONE_MS`
+(`carriedBy`). So two bodies never explain each other, and a body that stands carries no one. The carried body's
+home hears the carrier's pace beside its place for `STEP_SAY_MS` after.
 
 **What is counted.** The room counts `told`, and `fast` and `jump` once their hold has ended, and tells the
 character's home at most once each `STEP_TELL_MS`. The home keeps them as flags: `log-step-fast`, `log-step-jump`
@@ -1029,7 +1043,7 @@ the pixel the last one ended in.
 | `portal` | Within `LEAP_NEAR_PX` of the far end of a portal the character opened in the last `LEAP_PORTAL_MS`, or the hub holds a portal open from where it stood to here. |
 | `anchor` | Within `LEAP_NEAR_PX` of the anchor in the book. |
 | `fall` | Within `LEAP_HAVEN_PX` of where it said it died in the last `LEAP_FALL_MS`. |
-| `paced` | Ground covered only at the travel pace the pose said (`tv`). |
+| `paced` | Ground covered only at the travel pace the room counted: the pose's own under the room's cap, or its carrier's. |
 | `warp` | Nothing above. |
 
 **A journey.** When the home keeps a `journey` act it keeps where the journey ends (`clockJourneyed`), so every way
@@ -1055,12 +1069,12 @@ it where the rooms only watch. No body is put back for a warp under either setti
 
 **What the server does not know yet.** These moves are the game's own and land as warps: the Mages Guild's
 teleport, a quest's teleport, the move to the character's own ship and back, the voyage to Veilhaven, a vampire's
-crypt, the unstuck command outdoors and a staff member's pull. A death and a travel pace are the page's word. Each
-becomes known when the server keeps the act behind it.
+crypt, the unstuck command outdoors and a staff member's pull. A death is the page's word. Each becomes known when
+the server keeps the act behind it.
 
 | Line | When |
 | --- | --- |
-| `moves: <id> <mode> landed in <room> by <verdict>: <from> to <at>, N px, <kind>` | A landing that is not `start` or `near`. |
+| `moves: <id> <mode> landed in <room> by <verdict>: <from> to <at>, N px, <kind>` | A landing that is not `start`, `near` or `paced`. |
 | `moves: <id> <mode> portal opened from <from> to <to>` | The home spent a stone for a portal. |
 | `moves: <id> <mode> portal to <to> with no stone held` | A portal told with no stone in the save. |
 | `moves: <id> <mode> anchor at <pixel> laid while it stood at <pixel>` | An anchor the book did not take. |

@@ -2373,7 +2373,7 @@ export class Character {
   /**
    * A landing judged on the leap book (leapLaw.js): the home keeps the pixel as where the character stands, and what
    * nothing it holds explains is a warp, counted as a flag and said in the log with both pixels. A landing a journey,
-   * a portal, an anchor, a death or a said travel pace explains is said in the log too. The rooms are not answered:
+   * a portal, an anchor or a death explains is said in the log too. The rooms are not answered:
    * no body is put back for a warp yet. @param {any} m the room's word: `room`, `k`, and `at`, `far`, `tv`, `dd`
    */
   async _leapJudged(m) {
@@ -2393,7 +2393,7 @@ export class Character {
       h.heldClock = clockLeapt(h.heldClock, r.book);
       this.leapHeard = { h, at: now };
       const moved = !r.from || r.from[0] !== at[0] || r.from[1] !== at[1];
-      if (r.v !== 'start' && r.v !== 'near') console.log(`moves: ${h.id} ${mode} landed in ${m.room} by ${r.v}: ${r.from} to ${at}, ${Math.round(r.px)} px, ${m.k}${m.far !== undefined ? `, ${m.far} m` : ''}${m.tv !== undefined ? `, pace ${m.tv}` : ''}`);
+      if (!['start', 'near', 'paced'].includes(r.v)) console.log(`moves: ${h.id} ${mode} landed in ${m.room} by ${r.v}: ${r.from} to ${at}, ${Math.round(r.px)} px, ${m.k}${m.far !== undefined ? `, ${m.far} m` : ''}${m.tv !== undefined ? `, pace ${m.tv}` : ''}`);
       if (r.v === 'warp') h.flags = flagsAdded(h.flags, mode === 'log' ? 'log-step-warp' : 'step-warp', 1);
       if (r.v !== 'warp' && !moved) return;
       h.dirty = true;
