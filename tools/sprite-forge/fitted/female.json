@@ -301,6 +301,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
   ]
  },
  "attack_staff": {
@@ -950,6 +964,20 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
   ]
  },
  "braceready": {},
@@ -2148,7 +2176,22 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2652,7 +2695,22 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2984,10 +3042,70 @@
   ]
  },
  "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3646,7 +3764,22 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "slung_shield_kite_iron",
+   "slung_shield_kite_plain",
+   "slung_shield_round_adamantium",
+   "slung_shield_round_daedric",
+   "slung_shield_round_dwarven",
+   "slung_shield_round_ebony",
+   "slung_shield_round_elven",
+   "slung_shield_round_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_round_orcish",
+   "slung_shield_round_silver",
+   "slung_shield_round_steel"
+  ]
+ },
  "walk_staff": {
   "f0a26f07ea3c": [
    "belt",
