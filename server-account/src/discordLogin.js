@@ -48,7 +48,8 @@ const hashOf = async (/** @type {string} */ word, /** @type {SubtleCrypto} */ su
 export function discordLoginOf(env) {
   const only = env?.DISCORD_LOGIN === 'only';
   if (!only && env?.DISCORD_LOGIN !== 'on') return null;
-  const roles = String(env.DISCORD_LOGIN_ROLES ?? '').split(',').map((r) => r.trim()).filter((r) => SNOWFLAKE_RE.test(r));
+  const rolesOf = (/** @type {unknown} */ list) => String(list ?? '').split(',').map((r) => r.trim()).filter((r) => SNOWFLAKE_RE.test(r));
+  const roles = rolesOf(env.DISCORD_LOGIN_ROLES);
   const fresh = Number(env.DISCORD_LOGIN_FRESH_S);
   const c = {
     clientId: String(env.DISCORD_CLIENT_ID ?? ''),
@@ -56,6 +57,8 @@ export function discordLoginOf(env) {
     guild: String(env.DISCORD_LOGIN_GUILD ?? ''),
     redirect: String(env.DISCORD_LOGIN_REDIRECT ?? ''),
     roles,
+    // the roles whose holder is an admin of the game here (DISCORD_ADMIN_ROLES, titles.js discordAdmin): none, no one
+    admins: rolesOf(env.DISCORD_ADMIN_ROLES),
     freshS: Number.isSafeInteger(fresh) && fresh > 0 ? fresh : DISCORD_FRESH_S,
   };
   const asked = SNOWFLAKE_RE.test(c.clientId) && c.redirect.startsWith('https://');
@@ -75,7 +78,8 @@ export const DISCORD_PAGES = Object.freeze({
 });
 
 /**
- * What Discord says of the player who came back with `code`: `{ id, name }`, else `{ error }`: `discord-down` (it
+ * What Discord says of the player who came back with `code`: `{ id, name }` (and `admin`, where a role decides and
+ * the player holds one of the admins' roles), else `{ error }`: `discord-down` (it
  * refused or did not answer) and, where a role decides, `discord-member` (not on the server) and `discord-role` (no
  * such role). `proof` is the word whose hash went out with the link: Discord spends the code only for who holds it.
  * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
@@ -109,7 +113,8 @@ export async function discordWord(outbound, cfg, code, proof) {
     if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
     const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
     if (!held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
-    return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64) };
+    const admin = held.some((r) => cfg.admins.includes(r));
+    return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64), admin };
   } catch {
     return { error: 'discord-down' };
   }
@@ -167,8 +172,11 @@ async function callback(/** @type {any} */ ctx, /** @type {NonNullable<ReturnTyp
     ? await ctx.db.prepare('SELECT proof FROM discord_logins WHERE state = ? AND outcome IS NULL AND created_at >= ?').bind(state, ctx.nowS - DISCORD_LOGIN_LIFE_S).first()
     : null;
   if (!open) return { status: 400, page: DISCORD_PAGES.ran };
-  const settle = (/** @type {string} */ outcome, /** @type {{ id: string, name: string } | null} */ who = null) =>
-    ctx.db.prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ? WHERE state = ? AND outcome IS NULL').bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, state).run();
+  const settle = (/** @type {string} */ outcome, /** @type {{ id: string, name: string, admin?: boolean } | null} */ who = null) =>
+    ctx.db
+      .prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ?, admin = ? WHERE state = ? AND outcome IS NULL')
+      .bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, who?.admin ? 1 : 0, state)
+      .run();
   const code = url.searchParams.get('code');
   if (!code || url.searchParams.has('error')) {
     await settle('discord-declined');
@@ -202,6 +210,8 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
   if (row.outcome !== 'ok') return { status: 403, body: { error: String(row.outcome) } };
   const label = typeof body.label === 'string' ? body.label : null;
   const linked = () => db.prepare('SELECT player FROM discord_links WHERE discord_id = ?').bind(row.discord_id).first();
+  // Discord's word on the admins' roles, as of this sign-in: a role taken away is gone at the next one
+  const adminSaid = (/** @type {string} */ id) => db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(row.admin ? 1 : 0, id).run();
   let link = await linked();
   if (!link) {
     if (!row.terms || !row.privacy) return { status: 403, body: { error: 'discord-terms' } };
@@ -216,6 +226,7 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
     }
     if (!link) {
       await nameAccount(ctx, made.id, String(row.name ?? ''));
+      await adminSaid(made.id);
       const player = await db.prepare('SELECT * FROM players WHERE id = ?').bind(made.id).first();
       return { status: 200, body: { id: made.id, name: displayName(player), kind: accountKind(player), sessionId: made.sessionId, secret: made.secret } };
     }
@@ -224,6 +235,7 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
   if (!player) return gone;
   if (isBanned(player, nowS)) return { status: 403, body: bannedAnswer(player) };
   await db.prepare('UPDATE discord_links SET name = ?, checked_at = ? WHERE player = ?').bind(row.name, row.checked_at, player.id).run();
+  await adminSaid(player.id);
   const session = await openSession(ctx, player.id, label);
   return { status: 200, body: { id: player.id, name: displayName(player), kind: accountKind(player), ...session } };
 }

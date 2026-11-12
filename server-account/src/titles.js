@@ -358,14 +358,29 @@ export const holdsTier = (title, player, env) =>
   (handleList(env?.[TIER_LISTS[title]]).has(player.handle.toLowerCase()) ||
     patreonTitlesOf(player, env).includes(title));
 
+/**
+ * Whether Discord's word makes this account a developer. The config names Discord's admin roles
+ * (DISCORD_ADMIN_ROLES), and the account held one at its last sign-in through Discord (discordLogin.js, which
+ * writes `discord_admin` at each). Where Discord is the only way in, that word is read again each day. A config
+ * that names no such role reads the column as nothing, and an Admin cut off is none by this road either.
+ */
+export const discordAdmin = (player, env) =>
+  player?.discord_admin === 1 &&
+  !!player.handle &&
+  !staffSuspended(player) &&
+  /\d{15,22}/.test(String(env?.DISCORD_ADMIN_ROLES ?? ''));
+
 /** Is this player one of them? A handle a guest does not have cannot
  *  be in any list, so a guest is never a developer - which is right:
  *  the list names people, and a guest row is a device. */
-export const isDeveloper = (player, env) =>
+const developerListed = (player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
   !staffSuspended(player) &&
   developerHandles(env).has(player.handle.toLowerCase());
+
+/** A developer: one the config lists by handle, or one Discord's word makes (discordAdmin). */
+export const isDeveloper = (player, env) => developerListed(player, env) || discordAdmin(player, env);
 
 /** MOD1: is this player a moderator? A guest cannot be, for the same
  *  reason a guest cannot be a developer. STAFF-PANEL1: listed, or added by an Admin from the staff panel

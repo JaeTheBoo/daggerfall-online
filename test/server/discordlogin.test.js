@@ -9,6 +9,7 @@ import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, discord
 import { AccountFlow } from '../../src/ui/accountFlow.js';
 import { betaAccountToml, betaDiscordVars, BETA_DISCORD, BETA_DISCORD_REDIRECT } from '../../infra/beta/betaConfigs.mjs';
 import { varsOf } from '../../infra/accounts/node/settings.mjs';
+import { isDeveloper, discordAdmin } from '../../server-account/src/titles.js';
 import { storedSession } from '../../src/net/accountClient.js';
 
 const GUILD = '900000000000000001';
@@ -341,4 +342,45 @@ test('a Discord name becomes a username the game takes, or Tester', () => {
   assert.equal(handlesFrom('42', rand)[0], 'Tester');
   assert.equal(handlesFrom('日本語', rand)[0], 'Tester');
   assert.ok(handlesFrom('a'.repeat(60), rand)[0].length <= 24);
+});
+
+test("where the config names Discord's admin roles, an account that holds one is a developer, by Discord's word at its last sign-in", async () => {
+  const ADMIN = '900000000000000013';
+  const S = await standService({ ...ON, DISCORD_LOGIN_ROLES: `${QA}, ${STAFF}, ${ADMIN}`, DISCORD_ADMIN_ROLES: ADMIN });
+  const row = (/** @type {string} */ id) => S.env.DB._raw.prepare('SELECT * FROM players WHERE id = ?').get(id);
+  assert.deepEqual(discordLoginOf(S.env)?.admins, [ADMIN]);
+  // an admin of the Discord server signs in: the account is a developer, with the developer's title and glyph
+  discord.people.ada = { id: '800000000000000021', username: 'ada', name: 'Ada', roles: [OTHER, ADMIN] };
+  const made = await signIn(S, 'ada', { ticked: true });
+  assert.equal(made.finished.status, 200);
+  const ada = made.finished.body.id;
+  assert.deepEqual([row(ada).discord_admin, discordAdmin(row(ada), S.env), isDeveloper(row(ada), S.env)], [1, true, true]);
+  const me = await (await account(S, made.finished.body.secret)).json();
+  assert.ok(JSON.stringify(me).includes('developer'), 'the account is told it holds the developer title');
+  // a tester with no admin role is no developer
+  discord.people.tom = { id: '800000000000000022', username: 'tom', name: 'Tom', roles: [QA] };
+  const tom = (await signIn(S, 'tom', { ticked: true })).finished.body.id;
+  assert.deepEqual([row(tom).discord_admin, isDeveloper(row(tom), S.env)], [0, false]);
+  // the role taken away on Discord: the next sign-in takes the developer away
+  discord.people.ada.roles = [QA];
+  assert.equal((await signIn(S, 'ada')).finished.status, 200);
+  assert.deepEqual([row(ada).discord_admin, isDeveloper(row(ada), S.env)], [0, false]);
+  // and given back, it is back
+  discord.people.ada.roles = [ADMIN];
+  await signIn(S, 'ada');
+  assert.equal(isDeveloper(row(ada), S.env), true);
+  // a config that names no admin role reads the account's column as nothing: live names its developers by handle alone
+  assert.equal(isDeveloper(row(ada), { ...S.env, DISCORD_ADMIN_ROLES: '' }), false);
+  assert.equal(isDeveloper(row(ada), { ...S.env, DISCORD_ADMIN_ROLES: undefined }), false);
+  assert.deepEqual(discordLoginOf({ ...ON, DISCORD_ADMIN_ROLES: 'not-a-role, 12' })?.admins, []);
+});
+
+test("the beta's config names Aedra as the role whose holders are admins, among the roles that get in", () => {
+  assert.equal(BETA_DISCORD.admins.length, 1);
+  assert.ok(BETA_DISCORD.roles.includes(BETA_DISCORD.admins[0]), 'an admin is one who gets in');
+  const vars = varsOf(['[vars]', ...betaDiscordVars()].join('\n'));
+  assert.equal(vars.DISCORD_ADMIN_ROLES, BETA_DISCORD.admins.join(','));
+  assert.deepEqual(discordLoginOf(vars)?.admins, [...BETA_DISCORD.admins]);
+  // a Discord application with no admins named writes no such line
+  assert.equal(betaDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA] }).some((l) => l.startsWith('DISCORD_ADMIN_ROLES')), false);
 });

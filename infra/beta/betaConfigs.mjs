@@ -42,6 +42,8 @@ export function tideEnv(toml) {
 export const BETA_DISCORD = Object.freeze({
   clientId: '1569796736044638520',
   guild: '1345035007164678226',
+  // The role whose holders are the game's admins on the beta (titles.js discordAdmin): Aedra, the server's admins.
+  admins: Object.freeze(['1347304895283200081']),
   // Aedra, Moderator and QA tester, then the Patreon tiers: Immortal, Hierophant, Herald, Disciple, Supporter
   roles: Object.freeze([
     '1347304895283200081',
@@ -97,11 +99,12 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [] } = {})
 
 /**
  * The config lines that make Discord the beta's only way in, or none while no application is named.
- * @param {{ clientId: string, guild: string, roles: readonly string[] }} [discord]
+ * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[] }} [discord]
  */
 export function betaDiscordVars(discord = BETA_DISCORD) {
   if (!discord.clientId) return [];
-  return ['DISCORD_LOGIN = "only"', `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`];
+  return ['DISCORD_LOGIN = "only"', `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`,
+    ...(discord.admins?.length ? [`DISCORD_ADMIN_ROLES = "${discord.admins.join(',')}"`] : [])];
 }
 
 /**
