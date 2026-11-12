@@ -10,7 +10,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -208,7 +207,6 @@
    "long_skirt_slit_plated",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -301,16 +299,21 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "staff_adamantium"
   ],
   "80bfad7f447c": [
    "belt",
@@ -406,7 +409,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -486,7 +488,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -598,7 +599,6 @@
    "mace_steel",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -696,7 +696,10 @@
   "fbd776ce262a": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "beg": {},
@@ -704,7 +707,10 @@
   "7947dca87ddc": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "shield_buckler_mithril"
   ]
  },
  "bow": {
@@ -738,7 +744,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -891,7 +896,6 @@
    "long_skirt_slit_plated",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -965,8 +969,10 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "bow_long_silver",
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -974,21 +980,27 @@
   "b1c27a2d9295": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "breathe": {
@@ -998,7 +1010,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -1047,7 +1058,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -1125,7 +1135,6 @@
    "mace_silver",
    "mace_steel",
    "mail",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1152,7 +1161,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -1201,15 +1209,22 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "staff_adamantium"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "bow_long_silver",
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -1217,9 +1232,14 @@
  "charm": {},
  "chop": {
   "58ff42c82443": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "staff_adamantium"
   ]
  },
  "crouch": {},
@@ -1231,7 +1251,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -1280,7 +1299,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -1359,7 +1377,6 @@
    "mace_silver",
    "mace_steel",
    "mail",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1386,7 +1403,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -1435,17 +1451,35 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "axe_ebony",
+   "bow_long_silver",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron",
+   "shield_buckler_mithril",
+   "staff_adamantium"
   ]
  },
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
+   "axe_ebony",
+   "bow_long_silver",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron",
+   "shield_buckler_mithril",
+   "staff_adamantium"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1453,7 +1487,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -1502,7 +1535,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -1581,7 +1613,6 @@
    "mace_silver",
    "mace_steel",
    "mail",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1608,7 +1639,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -1662,13 +1692,17 @@
   "0b254215e0f8": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "shield_buckler_mithril"
   ]
  },
  "gunready": {
   "515a39e48d95": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -1676,6 +1710,7 @@
   "6c15aa280ea9": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -1683,6 +1718,7 @@
   "220a6c226574": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -1690,13 +1726,17 @@
   "52383aa33faf": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1715,13 +1755,15 @@
    "horse",
    "loin_panels",
    "mail",
-   "pauldrons",
    "war_belt"
   ]
  },
  "horseidle": {
   "069e2e2be066": [
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1740,13 +1782,15 @@
    "horse",
    "loin_panels",
    "mail",
-   "pauldrons",
    "war_belt"
   ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1765,7 +1809,6 @@
    "horse",
    "loin_panels",
    "mail",
-   "pauldrons",
    "war_belt"
   ]
  },
@@ -1780,7 +1823,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -1845,7 +1887,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -1967,7 +2008,6 @@
    "mace_steel",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2061,15 +2101,23 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "bow_long_silver",
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -2077,7 +2125,9 @@
   "0f46bda90810": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "staff_adamantium"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2173,7 +2223,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -2199,7 +2248,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -2274,7 +2322,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -2417,7 +2464,6 @@
    "mace_steel",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -2480,7 +2526,6 @@
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
-   "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
@@ -2490,7 +2535,6 @@
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
-   "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
@@ -2577,15 +2621,23 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "bow_long_silver",
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -2593,7 +2645,9 @@
   "06312ab90066": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "staff_adamantium"
   ],
   "87710088aea4": [
    "belt",
@@ -2689,7 +2743,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -2712,7 +2765,10 @@
   "304b3cc1907f": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "shield_buckler_mithril"
   ]
  },
  "parry": {
@@ -2722,7 +2778,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -2771,7 +2826,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -2850,7 +2904,6 @@
    "mace_silver",
    "mace_steel",
    "mail",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2877,7 +2930,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -2926,15 +2978,22 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "staff_adamantium"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "bow_long_silver",
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ]
  },
@@ -2942,34 +3001,43 @@
   "3ffe8a7e428d": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ],
   "cb49c9e34ccb": [
@@ -2989,7 +3057,6 @@
    "hood",
    "loin_panels",
    "mail",
-   "pauldrons",
    "war_belt"
   ]
  },
@@ -2997,6 +3064,7 @@
   "94256228bb88": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ],
   "e431adfedf94": [
@@ -3016,7 +3084,6 @@
    "loin_panels",
    "lute",
    "mail",
-   "pauldrons",
    "war_belt"
   ]
  },
@@ -3024,6 +3091,7 @@
   "40ec395fa8d6": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ],
   "9990fd5dc68e": [
@@ -3042,7 +3110,6 @@
    "hood",
    "loin_panels",
    "mail",
-   "pauldrons",
    "recorder",
    "war_belt"
   ]
@@ -3051,6 +3118,7 @@
   "7f628b59edc2": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
+   "pauldrons",
    "reversible_tunic"
   ],
   "bf78f0e2da8a": [
@@ -3069,7 +3137,6 @@
    "hood",
    "loin_panels",
    "mail",
-   "pauldrons",
    "tambourine",
    "war_belt"
   ]
@@ -3082,7 +3149,10 @@
   "4486ad844a02": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "shield_buckler_mithril"
   ]
  },
  "smith": {},
@@ -3092,7 +3162,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -3135,7 +3204,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -3223,7 +3291,6 @@
    "short_tunic_plated",
    "spark",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -3259,48 +3326,82 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron",
+   "staff_adamantium"
   ]
  },
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "staff_adamantium"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
+   "axe_ebony",
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l",
+   "staff_adamantium"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
    "casual_cloak_short_plated",
    "casual_dress_plated",
-   "reversible_tunic"
+   "dagger_orcish",
+   "pauldrons",
+   "reversible_tunic",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "walk": {
+  "29ec813c08fc": [
+   "axe_ebony",
+   "dagger_orcish",
+   "pauldrons",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_short_iron",
+   "sheath_dagger_iron"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3311,7 +3412,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -3388,7 +3488,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "day_gown",
@@ -3531,7 +3630,6 @@
    "mace_steel",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -3595,7 +3693,6 @@
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
-   "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
@@ -3605,7 +3702,6 @@
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
-   "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
@@ -3692,7 +3788,12 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "bow_long_silver",
+   "pauldrons"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3788,7 +3889,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -3801,16 +3901,26 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "pauldrons",
+   "staff_adamantium"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "axe_ebony",
+   "dagger_orcish",
+   "pauldrons",
+   "scabbard_dagger_adamantium_l",
+   "staff_adamantium"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -3859,7 +3969,6 @@
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
-   "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
    "face",
@@ -3938,7 +4047,6 @@
    "mace_silver",
    "mace_steel",
    "mail",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3965,7 +4073,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -4014,5 +4121,10 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "bow_long_silver",
+   "pauldrons"
+  ]
+ }
 }
