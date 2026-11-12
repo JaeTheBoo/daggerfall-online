@@ -1,0 +1,322 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_braid_cloaked"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 660.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_short_drape",
+    "day_gown",
+    "long_skirt_slit",
+    "plain_robes_drape"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 1468.5
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "evening_gown_drape",
+    "formal_cloak_skirted",
+    "kimono_drape",
+    "peasant_blouse",
+    "tights"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 2128.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "face_ebony"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "gauntlets_knights"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "face_mithril"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "gauntlets_thieves"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "bracers",
+    "scabbard_dagger_daedric_l",
+    "scabbard_dagger_dwarven",
+    "sheath_bow_short_adamantium",
+    "sheath_crossbow_steel_tower",
+    "sheath_pistolet_l",
+    "slung_shield_kite_elven",
+    "staff_elven",
+    "warhammer_silver"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 490.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "gauntlets_chain"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "face_ebony"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "gauntlets_knights"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "face_mithril"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "gauntlets_thieves"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 74.25
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "bow_long_adamantium",
+    "cuffed_boots",
+    "dagger_steel",
+    "mace_adamantium",
+    "sheath_axe",
+    "sheath_bow_short_ebony",
+    "sheath_crossbow_silver_tower",
+    "sheath_pistolet_l",
+    "slung_shield_kite_elven",
+    "staff_orcish"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "hang",
+    "jump",
+    "mantle",
+    "shimmy",
+    "vault",
+    "walk",
+    "walk_bow"
+   ],
+   "cost": 499.5
+  }
+ ]
+}
