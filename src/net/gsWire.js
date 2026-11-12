@@ -566,9 +566,8 @@ export function readGsClaim(/** @type {any} */ frame) {
  * The server's `loot` frame as the client takes it: `l` the room's words about the containers it judges, each landed
  * as the room host's word is; `b` this player's own bonus lists (`[canon, g, pieces, h]`, `pieces` at the counts left
  * and `h` the signature the bonus was rolled with); `u` the ids of the pieces granted this player (`[claim, uid]`);
- * `s` the containers' own lists as the server rolled them (`[canon, g, pieces, h]`), which this client shows;
- * `n` why the server refused this player's claims (`[claim, why]`), which this client says.
- * A malformed word, list or id is left out and the rest stand. Null for a frame whose parts are not lists, or are too long.
+ * `s` the containers' own lists as the server rolled them (`[canon, g, pieces, h]`), which this client shows; `n` why
+ * it refused this player's claims (`[claim, why]`). A malformed entry is left out. Null for parts that are not lists, or too long.
  * @returns {{ l: any[], b: GsLootRow[], u: [string, string][], s: (GsLootRow & { h: string })[], n: [string, string][] } | null}
  */
 export function readGsLoot(/** @type {any} */ frame) {

@@ -23,13 +23,11 @@ export const GS_BONUS_ASKS_MAX = 8;
 
 /**
  * @typedef {{ key: string, send: (frame: object) => boolean, served: boolean, uids: Map<string, string>, fresh: Set<string>,
- *   whys: Map<string, string>, refusedText: (id: string) => string | null,
- *   bonus: Map<string, { g: number, pieces: any[], h: string | null }>, asked: Map<string, { g: number, at: number, n: number }>,
- *   askDue: (canon: string, g: number, nowMs?: number) => boolean, askWent: (canon: string, g: number, nowMs?: number) => void }} GsLootLaneBare
+ *   bonus: Map<string, { g: number, pieces: any[], h: string | null }>, asked: Map<string, { g: number, at: number, n: number }>, whys: Map<string, string>,
+ *   askDue: (canon: string, g: number, nowMs?: number) => boolean, askWent: (canon: string, g: number, nowMs?: number) => void, refusedText: (id: string) => string | null }} GsLootLaneBare
  * `served` the server rolls this player a bonus (a seat with no realm character gets none); `asked` the generation
  * each container's bonus was last asked at, when, and how often then; `uids` the id of each granted claim's piece;
- * `whys` why the server refused a claim, and `refusedText` that reason as the player reads it, or null;
- * `fresh` the containers to compose again, since what they show changed off the room's words.
+ * `whys` why each refused one was, and `refusedText` that as the player reads it; `fresh` the containers to compose again.
  */
 let lane = /** @type {GsLootLane | null} */ (null);
 /** A container's list as the server rolled it at generation `g`: its pieces by place, and their counts as rolled.
