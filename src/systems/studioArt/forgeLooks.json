@@ -10732,6 +10732,50 @@
      }
     },
     "casual_cloak_short_plated": {
+     "breathe": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       62,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       110
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       129
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       34
+      ]
+     },
      "play_recorder": {
       "cell": [
        59,
@@ -13478,6 +13522,19 @@
       ]
      }
     },
+    "eodoric": {
+     "fallen": {
+      "cell": [
+       219,
+       39
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       30
+      ]
+     }
+    },
     "evening_gown_drape": {
      "attack_axe": {
       "cell": [
@@ -13917,19 +13974,52 @@
       ],
       "frames": 4,
       "root": [
-       46,
+       48,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       64,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       64,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
        110
       ]
      },
      "chop": {
       "cell": [
-       89,
+       88,
        126
       ],
       "frames": 6,
       "root": [
        39,
        121
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
       ]
      },
      "guard": {
@@ -13961,19 +14051,30 @@
       ],
       "frames": 4,
       "root": [
-       46,
+       48,
        110
       ]
      },
-     "idle_staff": {
+     "idle": {
       "cell": [
-       83,
-       136
+       76,
+       113
       ],
       "frames": 1,
       "root": [
-       39,
-       131
+       36,
+       109
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       76,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       109
       ]
      },
      "march": {
@@ -13983,19 +14084,30 @@
       ],
       "frames": 4,
       "root": [
-       46,
+       48,
        110
       ]
      },
      "parry": {
       "cell": [
-       97,
-       118
+       91,
+       117
       ],
       "frames": 3,
       "root": [
-       48,
-       106
+       45,
+       105
+      ]
+     },
+     "parry_bow": {
+      "cell": [
+       91,
+       117
+      ],
+      "frames": 3,
+      "root": [
+       45,
+       105
       ]
      },
      "pistolready": {
@@ -14027,7 +14139,7 @@
       ],
       "frames": 4,
       "root": [
-       46,
+       48,
        110
       ]
      },
@@ -21810,6 +21922,61 @@
       "root": [
        37,
        108
+      ]
+     },
+     "bracewalk": {
+      "cell": [
+       70,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "chop": {
+      "cell": [
+       80,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       39,
+       121
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       70,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       120,
+       106
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       104
+      ]
+     },
+     "march": {
+      "cell": [
+       70,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
       ]
      },
      "swing2h": {
@@ -34669,7 +34836,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_short_plated_skirted": [
      "walk",
@@ -36337,7 +36508,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "eodoric_drape": [
      "walk",
@@ -36581,7 +36756,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "face": [
      "walk",
@@ -40841,7 +41020,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "lute": [
      "play_lute"
