@@ -218,7 +218,7 @@ import { privateInteriorOf } from './privateInterior.js';   // SLIM-FRAME: an ow
 import { validSdMarks, SD_ELEMENTS } from './superDungeon/sdMarks.js';   // SD18a: a Hollow's marks and its blows' elements - sdMarks.js imports nothing, so the worker's graph stays
 import { validArenaIn, validArenaOut } from './arena/arenaLaw.js';   // ARENA4: the arena's words both ways - arenaLaw.js imports nothing, so the worker's graph stays flat
 import { effectKitOk } from './effectLaw.js';   // STOREFRONT: the effects kit worn rides a row - effectLaw.js imports nothing
-import { armoryKitOk } from './armoryLaw.js';   // ARMORY: the kit worn rides a row - armoryLaw.js imports nothing, so the worker's graph stays flat
+import { armoryKitOk, armoryKitPieces } from './armoryLaw.js';   // ARMORY: the kit worn rides a row - armoryLaw.js imports nothing, so the worker's graph stays flat
 import { readHouse } from './houseLaw.js';   // LEGACY7 part two: a house rides a row - houseLaw.js imports nothing, so the worker's graph stays flat
 import { validHoldemIn, validHoldemOut } from './holdemTable.js';   // CARDS5: the relay's card table's words both ways - holdemTable.js imports only cardLaw.js, which imports only dice.js (already the bundle's)
 import { validIliacIn, validIliacOut } from './iliac/iliacTable.js';   // CARDS10: the relay's Iliac table's words both ways - iliacTable.js imports the rules (iliacHand.js, iliacCards.js) and Hold'em's bounds
@@ -288,6 +288,26 @@ export const LOOK_GLOW_RE = /^(?:(?:fire|frost|shock)[123]|arcane2|brand2|edge2|
 export const LOOK_GLOW_SLOTS = SIEGE_HAND_SLOTS;
 /** Whether an item as the look carries it may say a glow - a weapon, in a hand, its word one LOOK_GLOW_RE takes. */
 export const lookGlowOk = (it) => it?.group === 'Weapons' && LOOK_GLOW_SLOTS.includes(it.equipSlot) && typeof it.glow === 'string' && LOOK_GLOW_RE.test(it.glow);
+/** A glow word that is a sold piece's own, and the piece: the Tidebound Edge is bought, so a look says `tide2` only while
+ *  the kit its owner's token signed (`ak`) wears the Edge. The other words read the weapon itself and stay as they are. */
+export const LOOK_GLOW_KIT = Object.freeze({ tide2: 'tideedge' });
+/** A look less every glow word its owner's kit does not wear (LOOK_GLOW_KIT); the same look when nothing is dropped. The
+ *  relay asks it at the hello and at a look, so a changed client cannot show a piece it never bought. Pure. */
+export function lookGlowWorn(look, kit) {
+  if (!Array.isArray(look?.items)) return look;
+  const weapon = armoryKitPieces(kit).weapon;
+  const unworn = (it) => !!it && Object.hasOwn(LOOK_GLOW_KIT, it.glow) && LOOK_GLOW_KIT[it.glow] !== weapon;
+  if (!look.items.some(unworn)) return look;
+  return {
+    ...look,
+    items: look.items.map((it) => {
+      if (!unworn(it)) return it;
+      const kept = { ...it };
+      delete kept.glow;
+      return kept;
+    }),
+  };
+}
 /** AUDIT MW-NPC II K2: a foe record's worn kit (`lw`) - a piece a slot of the equip table's 27 at most. */
 export const WORN_PIECES_MAX = 27;
 /** A display name's bounds. */
@@ -1711,7 +1731,7 @@ export const KEEPALIVE_FAN_MS = HEARTBEAT_MS / 2;
  *  is deployed by CI and the relay by hand, so a skew between them is the ordinary state of a release day, and until
  *  now nothing on either end could see it. */
 // Integrated Arena spectator visibility with staff teleport, stable boat identity and private ownership; deploy relay before clients.
-export const RELAY_VERSION = 'world309';   // world309: the Courier's Cabinet's wares join the vocabularies - the Courier of the Veil title, the Eltheric Tide and Veilwake auras, the Courier's Seal glyph, The Courier and Tide Compass icons (net/identityToken.js) and the Tidebound line's five pieces (net/armoryLaw.js) - and a look's weapon may say `tide2` (LOOK_GLOW_RE). An older relay refuses a token carrying them and strips the word, so deploy the relay before the service mints them. Carried: the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
+export const RELAY_VERSION = 'world309';   // world309: the Courier's Cabinet's wares join the vocabularies - the Courier of the Veil title, the Eltheric Tide and Veilwake auras, the Courier's Seal glyph, The Courier and Tide Compass icons (net/identityToken.js) and the Tidebound line's five pieces (net/armoryLaw.js) - and a look's weapon may say `tide2` (LOOK_GLOW_RE) while its token's kit wears the Tidebound Edge (lookGlowWorn). An older relay refuses a token carrying them and strips the word, so deploy the relay before the service mints them. ROLLBACK FLOOR: never roll the relay back below world309 while acct249 or later mints tokens - an older relay refuses the Courier's Seal (glyph bit 35) and the new words, and turns away every player who wears one; roll the service back first and wait MAX_TTL_S (five minutes) before the relay. Carried: the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
 // world308: the Discord PDA's two doors on the relay - GET /v1/pda/live, the live events' public facts, and POST /v1/pda/friends, a signed ask of the hub for a player's friends (server/src/pdaRelay.js). Deploy the relay first, then the account service; the service shows times alone until it does.
 // world307: the World Turtle title, its turtle glyph and the Worldshell aura join the vocabulary (net/identityToken.js), so a token carrying them verifies; an older relay refuses one, so deploy the relay before the service mints them. world306: the hub's book tells a toybox event only to a game whose hub hello says `tb` (server/src/staffEvents.js bookFor), so an older game never stands its monsters; deploy the relay and the site in either order. world305: the Moderator title joins TITLES (net/identityToken.js), so a token wearing it verifies; an older relay refuses it, so deploy the relay before the service mints it. world304: the toybox - a developer's ghost frame (`ghost`, GHOST_RELAY_MIN), a toybox event's fields and moments (`tb`, TOYBOX_EVENT_RELAY_MIN) and an invasion's fight (`inv`, INVASION_RELAY_MIN); an older relay refuses them, so deploy the relay before the site.
 // world302: LEGIBLE (2026-10-31, world295, world298 then world299 on its branch, renumbered past main's world295-world301 at the merges; bible/01-Overview/Readability-Arc.md LEGIBLE 3 and LEGIBLE 4; NOT YET DEPLOYED): the relay's files formatted by the one formatter (tools/format.mjs) and net/eliteGates/egFragLaw.js's comma sequence written as two statements - the same behaviour, new bytes (tools/sameProgram.mjs proves every formatted file the same program); world297 STOREFRONT's law is unchanged. Carried from world299 (DRAGON-CELL): its ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`. Carried from world297 (STOREFRONT): a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay (bible/06-Systems/Storefront.md section 10).

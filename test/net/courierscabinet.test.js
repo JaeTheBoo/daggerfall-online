@@ -28,14 +28,16 @@ import { ICON_TEXT, ICON_ART, profileIconNode } from '../../src/ui/profileIcons.
 import { ARMORY_TEXT, ARMORY_LOOK, ARMORY_LINE_TEXT } from '../../src/ui/armoryText.js';
 import { wardrobeEntry, wardrobeEntries, sourceName, availLine } from '../../src/ui/collections/wardrobeCatalogue.js';
 import {
-  AURA_LOOK, AURA_FS, AURA_GROUND_R, AURA_CLOCK_PERIOD, SHELL_R, SHELL_H, SHELL_STEP_M, HAZE_RUNE_R, HAZE_CARDS, SAGE_CARDS,
-  TIDE_RING_RGB, TIDE_PLATES, VEIL_RGB, VEIL_TRAIL_M, glyphEdges, auraPrograms, hazeCardsInto, veilTrailOf, auraMotionStep,
+  AURA_LOOK, AURA_FS, AURA_GROUND_R, AURA_CLOCK_PERIOD, SAGE_CARDS, TIDE_R, TIDE_SPACING_M, TIDE_MOTE_R, TIDE_H, TIDE_HZ,
+  TIDE_RIPPLE_RGB, VEIL_R, VEIL_WALL_H, VEIL_WISPS, VEIL_WISP_R, VEIL_RGB, VEIL_TRAIL_M, glyphEdges, auraPrograms, tideRingAt,
+  tideRatesWhole, veilRatesWhole, veilWisp, veilCardsInto, veilTrailOf, auraMotionStep,
 } from '../../src/render/auraRing.js';
 import { ARMORY_PIECE_INDEX, ARMORY_TWIN, ARMORY_HEAD, TIDE_RGB, armoryDraws, armoryHeadTip, armoryPrograms } from '../../src/render/armoryPass.js';
 import { newPose } from '../../src/render/armoryPose.js';
 import { ARMORY_GLOW, GLOW_CODE, GLOW_SKINS, GLOW_RAMPS, glowSpec, glowFromWord, armoryWeaponLook, ARMORY_LEVEL } from '../../src/systems/weaponGlow.js';
 import { GLOW_REACH_MAX, GLOW_SPRITE_WINDOW } from '../../src/render/weaponGlowGlsl.js';
-import { LOOK_GLOW_RE, readBadge, readAura } from '../../src/net/wire.js';
+import { LOOK_GLOW_RE, LOOK_GLOW_KIT, LOOK_GLOW_SLOTS, readBadge, readAura, validLook, lookGlowWorn } from '../../src/net/wire.js';
+import { fakeRoom } from '../fakeRoom.mjs';
 import { titlesHeld, aurasHeld, glyphsOf, iconsHeld, armoryHeld, auraWorn, armoryWorn, iconWorn, titleWorn, cabinetKeys } from '../../server-account/src/titles.js';
 import { standService } from '../accountDb.mjs';
 import { glslFunctions, GlslDiscard } from '../glsl.mjs';
@@ -133,30 +135,47 @@ test("COURIER'S CABINET the wardrobe: each ware listed under the Cabinet, sold f
       const e = wardrobeEntry(kind, k), w = SEAL_WARES.find((x) => x.kind === kind && x.codes.length === 1 && x.codes[0] === k);
       assert.equal(e.avail, 'cabinet');
       assert.ok(e.how().includes(`${w.seals.toLocaleString('en')} Seals`), `${kind}:${k}: ${e.how()}`);
-      assert.match(availLine(e), /Seals are never sold for money/);
+      assert.match(availLine(e), /Seals cannot be bought with money/);
     }
   }
   assert.ok(wardrobeEntry('armory', 'tideedge').how().includes('2,000 Seals'), 'the set\'s price beside the piece\'s');
-  for (const k of ['eltherictide', 'veilwake']) assert.equal(wardrobeEntry('aura', k).look(), SEAL_WARES.find((w) => w.id === `dc-aura-${k}`).look);
+  assert.equal(wardrobeEntry('aura', 'eltherictide').look(), 'Rings of sea-green light spread slowly around your feet.');
+  assert.equal(wardrobeEntry('aura', 'veilwake').look(), 'A pale blue mist surrounds you and trails behind you as you move.');
+  for (const k of ['eltherictide', 'veilwake']) assert.equal(wardrobeEntry('aura', k).look(), SEAL_WARES.find((w) => w.id === `dc-aura-${k}`).look, `${k}: the cabinet's own words`);
 });
 
-test("COURIER'S CABINET the auras: each a kind of its own, re-skins of the Worldshell and the Vampiric Haze in the asked colours; their words and their paint", () => {
-  assert.deepEqual({ ...AURA_LOOK.eltherictide }, { kind: 22, ringR: SHELL_R, flameH: SHELL_H, glyphs: 0 });
-  assert.deepEqual({ ...AURA_LOOK.veilwake }, { kind: 23, ringR: HAZE_RUNE_R, flameH: 0.55, glyphs: HAZE_CARDS, shade: true, trail: true });
+test("COURIER'S CABINET the auras: each a kind and a look of its own - no aura made for one player lends its shape; their words, their paint and the asked colours", () => {
+  assert.deepEqual({ ...AURA_LOOK.eltherictide }, { kind: 22, ringR: TIDE_MOTE_R, flameH: TIDE_H, glyphs: 0 });
+  assert.deepEqual({ ...AURA_LOOK.veilwake }, { kind: 23, ringR: VEIL_R, flameH: VEIL_WALL_H, glyphs: VEIL_WISPS, shade: true, trail: true });
   assert.equal(new Set(Object.values(AURA_LOOK).map((l) => l.kind)).size, Object.keys(AURA_LOOK).length, 'a kind each');
   for (const a of AURAS) assert.ok(AURA_LOOK[a], `a look for every aura: ${a}`);
-  assert.ok(HAZE_CARDS <= SAGE_CARDS, 'its cards in the Sage\'s uniforms');
+  assert.ok(VEIL_WISPS <= SAGE_CARDS, 'its wisps fit the card uniforms');
   assert.deepEqual([AURA_TEXT.eltherictide, AURA_TEXT.veilwake], ['Eltheric Tide', 'Veilwake']);
   assert.deepEqual([AURA_PAINT.eltherictide, AURA_PAINT.veilwake], ['veilcourier', 'veilcourier']);
   assert.ok(near(TIDE_DEEP.slice(0, 3), hex('#1f6f78')) && near(TIDE_GLASS.slice(0, 3), hex('#6fd3c7')) && near(TIDE_FOAM.slice(0, 3), hex('#e8fff8')));
-  assert.deepEqual([TIDE_RING_RGB.violet, TIDE_RING_RGB.lilac, TIDE_RING_RGB.jade], [TIDE_DEEP.slice(0, 3), TIDE_GLASS.slice(0, 3), TIDE_FOAM.slice(0, 3)], 'the plates deep teal, the rings sea-glass, the foam its motes');
-  assert.ok(TIDE_PLATES < 1, 'its plates fainter than the shell\'s');
+  assert.deepEqual([TIDE_RIPPLE_RGB.deep, TIDE_RIPPLE_RGB.glass, TIDE_RIPPLE_RGB.foam], [TIDE_DEEP.slice(0, 3), TIDE_GLASS.slice(0, 3), TIDE_FOAM.slice(0, 3)]);
   assert.ok(near(VEIL_PALE.slice(0, 3), hex('#b9c8ff')) && near(VEIL_WHITE.slice(0, 3), hex('#e9eeff')));
-  for (const [k, c] of Object.entries(VEIL_RGB)) assert.ok(c[2] >= c[1] && c[1] >= c[0], `${k}: pale blue-violet (${c})`);
+  assert.deepEqual([VEIL_RGB.pale, VEIL_RGB.white], [VEIL_PALE.slice(0, 3), VEIL_WHITE.slice(0, 3)]);
+  assert.ok(tideRatesWhole() && veilRatesWhole(), 'every rate whole over the clock');
+  // their own GLSL: none of the bespoke looks' functions, nor Coldharbour's rune script, is called by theirs
+  const fnBody = (src, name) => { const i = src.indexOf(`${name}(vec2`); const j = src.indexOf('\n}\n', i); return src.slice(i, j); };
+  const own = ['tideGround', 'tideWall', 'veilGround', 'veilWall', 'veilCard'].map((n) => fnBody(AURA_FS, n)).join('\n');
+  assert.ok(own.length > 500, 'their functions found');
+  for (const bespoke of ['shell', 'haze', 'HAZE_SCRIPT', 'runeD', 'sage', 'warren', 'ward', 'radiance', 'resonance', 'cloak', 'SH_', 'HZ_']) assert.ok(!own.includes(bespoke), `nothing of ${bespoke}`);
   for (const kind of [22, 23]) {
     const [[vs, fs]] = auraPrograms(kind);
     assert.ok(vs.includes(`const int uAura = ${kind};`) && fs.includes(`const int uAura = ${kind};`), 'its own program');
   }
+});
+
+test("COURIER'S CABINET the Eltheric Tide's law: rings born at the feet spread slowly outward and fade by TIDE_R; whole at the wrap", () => {
+  const crest = (t) => [...Array(400).keys()].map((i) => (i / 400) * TIDE_R).filter((r) => r > 0.2 && r < 0.2 + TIDE_SPACING_M).reduce((b, r) => (tideRingAt(r, t) > tideRingAt(b, t) ? r : b), 0.2);
+  const r0 = crest(0), r1 = crest(1);
+  assert.ok(r1 > r0 && r1 - r0 < 0.06, `a ring moves out slowly (${r0.toFixed(3)} -> ${r1.toFixed(3)} m in a second)`);
+  assert.ok(Math.abs(r1 - r0 - TIDE_SPACING_M * TIDE_HZ.spread) < 0.01, 'at the spread rate');
+  assert.equal(tideRingAt(TIDE_R + 0.01, 0.3), 0, 'gone past TIDE_R');
+  assert.ok(tideRingAt(0.01, 0) < 0.01, 'nothing at the feet\'s middle');
+  for (const r of [0.3, 0.5, 0.7]) assert.ok(Math.abs(tideRingAt(r, 2.2) - tideRingAt(r, 2.2 + AURA_CLOCK_PERIOD)) < 1e-9, 'whole at the wrap');
 });
 
 const at = (kind, aura, vP, { t = 0, kindle = 1, vS = [0, 0, 0], world = [0.6, 0.05, 0], eye = [0, 1.2, 5] } = {}) => {
@@ -171,46 +190,55 @@ const at = (kind, aura, vP, { t = 0, kindle = 1, vS = [0, 0, 0], world = [0.6, 0
 };
 const sum = (c) => c[0] + c[1] + c[2];
 
-test("COURIER'S CABINET the shaders RUN: the Eltheric Tide's rings sea-glass over faint plates, nothing past the ground or unkindled, whole at the wrap; Veilwake's mist pale, covering, its motes pale", () => {
-  const ring = at(0, 22, [SHELL_STEP_M * 2 * Math.cos(Math.PI / 6), SHELL_STEP_M * 2 * Math.sin(Math.PI / 6)]);
-  assert.ok(sum(ring) > 0.6 && ring[1] > ring[0] * 1.6 && ring[2] > ring[0] * 1.4, `the ring sea-glass (${ring.map((x) => x.toFixed(3))})`);
-  const tide = at(0, 22, [SHELL_STEP_M, 0.03]), shell = at(0, 21, [SHELL_STEP_M, 0.03]);
-  assert.ok(tide[1] >= tide[0] && tide[2] >= tide[0], 'teal, never red');
-  assert.notDeepEqual(tide.slice(0, 3), shell.slice(0, 3), 'its own colours, not the shell\'s');
+test("COURIER'S CABINET the shaders RUN: the tide's rings sea-green where tideRingAt says, dark between, foam rising on the strip, nothing past the ground or unkindled, whole at the wrap; Veilwake's mist pale blue, covering, its wisps pale", () => {
+  const t = 3.1;
+  const rs = [...Array(200).keys()].map((i) => 0.2 + (i / 200) * 0.5);
+  const top = rs.reduce((b, r) => (tideRingAt(r, t) > tideRingAt(b, t) ? r : b), rs[0]);
+  const between = top + TIDE_SPACING_M / 2 > 0.7 ? top - TIDE_SPACING_M / 2 : top + TIDE_SPACING_M / 2;
+  const mean = (r) => { const cs = [...Array(12).keys()].map((i) => at(0, 22, [r * Math.cos((i * Math.PI) / 6), r * Math.sin((i * Math.PI) / 6)], { t })); return [0, 1, 2].map((k) => cs.reduce((s, c) => s + c[k], 0) / cs.length); };
+  const crest = mean(top), trough = mean(between);
+  assert.ok(crest[1] > crest[0] * 1.5 && crest[2] > crest[0] * 1.4, `a ring sea-green (${crest.map((x) => x.toFixed(3))})`);
+  assert.ok(sum(crest) > sum(trough) * 2, `dark between the rings (${sum(crest).toFixed(3)} against ${sum(trough).toFixed(3)})`);
   assert.equal(at(0, 22, [AURA_GROUND_R + 0.05, 0]), null, 'nothing past the ground');
-  assert.deepEqual(at(0, 22, [0.3, 0.1], { kindle: 0 }).slice(0, 3), [0, 0, 0], 'nothing before it kindles');
-  for (const p of [[0.31, -0.2], [SHELL_R, 0]]) {
+  assert.deepEqual(at(0, 22, [top, 0], { t, kindle: 0 }).slice(0, 3), [0, 0, 0], 'nothing before it kindles');
+  for (const p of [[top, 0], [0.31, -0.2]]) {
     const a = at(0, 22, p, { t: 9.1 }), b = at(0, 22, p, { t: 9.1 + AURA_CLOCK_PERIOD });
     for (let i = 0; i < 3; i++) assert.ok(Math.abs(a[i] - b[i]) < 1e-6, 'the same at the wrap');
   }
-  const wall = at(1, 22, [0.3, 0.03]);
-  assert.ok(sum(wall) > 0 && wall[1] >= wall[0], 'the veil off its ring in the sea\'s light');
+  const strip = [...Array(60).keys()].map((i) => at(1, 22, [i / 60, 0.3], { t: 1.7, world: [0.5, 0.3, 0] })).reduce((m, c) => (sum(c) > sum(m) ? c : m));
+  assert.ok(sum(strip) > 0.2 && strip[1] > strip[0], `foam on the strip (${strip.map((x) => x.toFixed(3))})`);
+  const a0 = at(1, 22, [0, 0.3], { t: 1.7 }), a1 = at(1, 22, [1, 0.3], { t: 1.7 });
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(a0[i] - a1[i]) < 1e-6, 'no seam behind the wearer');
 
   const mist = at(0, 23, [0.1, 0.05], { t: 3 });
   assert.ok(mist[3] > 0.05, `the mist covers (${mist[3].toFixed(3)})`);
-  assert.ok(mist[2] >= mist[1] && mist[1] >= mist[0] && mist[2] > 0, `pale blue-violet (${mist.map((x) => x.toFixed(3))})`);
-  const haze = at(0, 20, [0.1, 0.05], { t: 3 });
-  assert.ok(haze[0] > haze[1], 'where the Vampiric Haze is crimson');
-  const wisp = at(2, 23, [0.5, 0.55], { vS: [0.2, 0.4, 1] });
-  assert.ok(wisp[3] > 0 && wisp[2] >= wisp[0], `a wisp of the Veil (${wisp.map((x) => x.toFixed(3))})`);
-  const mote = at(2, 23, [0.5, 0.5], { vS: [2.05, 0.2, 1] });
-  assert.ok(sum(mote) > 0 && mote[2] >= mote[0], `a mote of the Veil, never blood (${mote.map((x) => x.toFixed(3))})`);
+  assert.ok(mist[2] >= mist[1] && mist[1] >= mist[0] && mist[2] > 0, `pale blue (${mist.map((x) => x.toFixed(3))})`);
+  const low = at(1, 23, [0.3, 0.2], { t: 3 }), high = at(1, 23, [0.3, 0.97], { t: 3 });
+  assert.ok(low[3] > high[3] && low[2] >= low[0], 'round the legs, gone by the waist');
+  const wisp = at(2, 23, [0.5, 0.55], { vS: [0.3, 0.4, 1] });
+  assert.ok(wisp[3] > 0 && wisp[2] >= wisp[0], `a wisp of the mist (${wisp.map((x) => x.toFixed(3))})`);
+  assert.deepEqual(at(2, 23, [0.5, 0.5], { vS: [0.3, 0.4, 0] }), [0, 0, 0, 0], 'a wisp at no cover is none');
 });
 
-test("COURIER'S CABINET Veilwake trails the walk: its wisps stand behind a wearer who moves, the older the further, at most VEIL_TRAIL_M; still, none; the haze's own never trail", () => {
+test("COURIER'S CABINET Veilwake's wisps hug the body and trail the walk: behind a wearer who moves, the older the further, at most VEIL_TRAIL_M; still, none", () => {
+  for (let m = 0; m < VEIL_WISPS; m++) for (const t of [0.3, 7.7, 101.2]) {
+    const w = veilWisp(m, t), r = Math.hypot(w.x, w.z);
+    assert.ok(r >= VEIL_WISP_R[0] - 1e-9 && r <= VEIL_WISP_R[1] + 1e-9, `wisp ${m} near the body (${r.toFixed(3)})`);
+    const v = veilWisp(m, t + AURA_CLOCK_PERIOD);
+    assert.ok(Math.abs(v.x - w.x) < 1e-6 && Math.abs(v.y - w.y) < 1e-6, 'whole at the wrap');
+  }
   const w = { at: [0, 0, 0], yaw: 0 };
   assert.deepEqual(veilTrailOf(w, [0, 0]), [-0, -0], 'never stepped: no trail');
   for (let i = 0; i <= 30; i++) { w.at = [0, 0, i * 0.1]; auraMotionStep(w, i / 30); }   // three metres a second, toward +z
   const trail = veilTrailOf(w, [0, 0]);
   assert.ok(trail[1] < -0.3 && Math.abs(trail[0]) < 1e-6, `behind the walk (${trail})`);
   assert.ok(Math.hypot(...trail) <= VEIL_TRAIL_M + 1e-9);
-  const fast = { motion: { v: [0, 0, 40] } };
-  assert.ok(Math.abs(Math.hypot(...veilTrailOf(fast, [0, 0])) - VEIL_TRAIL_M) < 1e-9, 'never past its most');
+  assert.ok(Math.abs(Math.hypot(...veilTrailOf({ motion: { v: [0, 0, 40] } }, [0, 0])) - VEIL_TRAIL_M) < 1e-9, 'never past its most');
   const still = new Float32Array(SAGE_CARDS * 4), moved = new Float32Array(SAGE_CARDS * 4);
-  hazeCardsInto(still, new Float32Array(SAGE_CARDS * 4), 7.3, 1, [0, 0, 0], [0, 50, 0]);
-  hazeCardsInto(moved, new Float32Array(SAGE_CARDS * 4), 7.3, 1, [0, 0, 0], [0, 50, 0], trail);
-  const zs = (a) => Array.from({ length: HAZE_CARDS }, (_, i) => a[i * 4 + 2]).reduce((s, z) => s + z, 0) / HAZE_CARDS;
-  assert.ok(zs(moved) < zs(still) - 0.1, `the cards behind (${zs(moved).toFixed(3)} against ${zs(still).toFixed(3)})`);
+  veilCardsInto(still, new Float32Array(SAGE_CARDS * 4), 7.3, 1, [0, 0, 0], [0, 50, 0]);
+  veilCardsInto(moved, new Float32Array(SAGE_CARDS * 4), 7.3, 1, [0, 0, 0], [0, 50, 0], trail);
+  const zs = (a) => Array.from({ length: VEIL_WISPS }, (_, i) => a[i * 4 + 2]).reduce((s, z) => s + z, 0) / VEIL_WISPS;
+  assert.ok(zs(moved) < zs(still) - 0.1, `the wisps behind (${zs(moved).toFixed(3)} against ${zs(still).toFixed(3)})`);
 });
 
 test("COURIER'S CABINET the Tidebound pieces are drawn as the Eternal's, in their own ramp from sea-glass teal to pearl; the Edge the weapon glow's edge in the same light", () => {
@@ -299,4 +327,34 @@ test("COURIER'S CABINET a token carrying every new word at once validates, and o
   assert.ok(r.ok, r.why);
   assert.deepEqual([r.claims.t, r.claims.g, r.claims.au, r.claims.pi, r.claims.ak], ['veilcourier', ['waxseal'], 'veilwake', 'tidecompass', 'ccecc']);
   await assert.rejects(mintToken({ s: 'acct-courier', n: 'Courier', k: 'linked', au: 'seawake' }, kp.privateKey, { subtle, nowS }), /refused/, 'an aura not in the vocabulary is never minted');
+});
+
+test("COURIER'S CABINET the relay: a look says `tide2` only beside a token's kit that wears the Tidebound Edge - at the hello and at a look; the other glow words as they were", async () => {
+  assert.deepEqual({ ...LOOK_GLOW_KIT }, { tide2: 'tideedge' });
+  const LOOK = validLook({
+    race: 'Breton', gender: 'male', faceIndex: 0,
+    items: [{ templateIndex: 113, group: 'Weapons', equipSlot: LOOK_GLOW_SLOTS[0], glow: 'tide2' }, { templateIndex: 114, group: 'Weapons', equipSlot: LOOK_GLOW_SLOTS[1], glow: 'edge2' }],
+  });
+  assert.deepEqual(LOOK.items.map((it) => it.glow), ['tide2', 'edge2'], 'the wire takes both words');
+  const glows = (look) => (look?.items ?? []).map((it) => it.glow ?? null);
+  assert.equal(lookGlowWorn(LOOK, 'ccecc'), LOOK, 'worn: the same look');
+  assert.equal(lookGlowWorn(LOOK, '0000c'), LOOK);
+  for (const kit of ['0000b', 'ccec0', null, undefined, 'zzzzz']) assert.deepEqual(glows(lookGlowWorn(LOOK, kit)), [null, 'edge2'], `not worn (${kit}): tide2 dropped, edge2 kept`);
+  assert.equal(lookGlowWorn(undefined, null), undefined, 'no look, none');
+
+  const r = fakeRoom('world:3,12');
+  const watcher = r.connect(), liar = r.connect(), owner = r.connect();
+  await r.hello(watcher, 'peer-0002');
+  const joined = (id) => watcher.sent.filter((m) => m.t === 'join' && m.id === id).at(-1);
+  await r.hello(liar, 'peer-0001', null, { look: LOOK, ak: '0b000' });
+  assert.deepEqual(glows(joined('peer-0001').look), [null, 'edge2'], 'a hello without the Edge shows no tide');
+  await r.hello(owner, 'peer-0003', null, { look: LOOK, ak: 'ccecc' });
+  assert.deepEqual(glows(joined('peer-0003').look), ['tide2', 'edge2'], 'a hello with it shows it');
+  await r.raw(liar, JSON.stringify({ t: 'look', look: LOOK }));
+  assert.deepEqual(glows(joined('peer-0001').look), [null, 'edge2'], 'nor a look frame');
+  const later = r.connect();
+  await r.hello(later, 'peer-0004');
+  const roster = later.sent.find((m) => m.t === 'welcome').peers;
+  assert.deepEqual(glows(roster.find((p) => p.id === 'peer-0001').look), [null, 'edge2'], 'the stored look holds none either');
+  assert.deepEqual(glows(roster.find((p) => p.id === 'peer-0003').look), ['tide2', 'edge2']);
 });

@@ -170,7 +170,15 @@ export async function discordSetup({
   });
   const pdaMissing = PDA_SERVER_NEEDS.filter(([, bit]) => (base & bit) !== bit).map(([name]) => name);
   const activity = await activityEntry(call, app.id);
-  return { app: app.id, guild: chan.guild_id, pointed, commands: commands.map((c) => c.name), missing, pdaMissing, activity };
+  return {
+    app: app.id,
+    guild: chan.guild_id,
+    pointed,
+    commands: commands.map((c) => c.name),
+    missing,
+    pdaMissing,
+    activity,
+  };
 }
 
 /** The journal's Activity's entry in the App Launcher: its name and words. */
@@ -187,8 +195,12 @@ export async function activityEntry(call, appId) {
   if (list.error) return { on: false, unread: true };
   const entry = (Array.isArray(list.json) ? list.json : []).find((c) => c?.type === 4);
   if (!entry) return { on: false };
-  if (entry.name === ENTRY_NAME && entry.description === ENTRY_DESCRIPTION) return { on: true, renamed: false, id: entry.id };
-  const r = await call('naming the Activity\'s launcher entry', `/applications/${appId}/commands/${entry.id}`, 'PATCH', { name: ENTRY_NAME, description: ENTRY_DESCRIPTION });
+  if (entry.name === ENTRY_NAME && entry.description === ENTRY_DESCRIPTION)
+    return { on: true, renamed: false, id: entry.id };
+  const r = await call("naming the Activity's launcher entry", `/applications/${appId}/commands/${entry.id}`, 'PATCH', {
+    name: ENTRY_NAME,
+    description: ENTRY_DESCRIPTION,
+  });
   return { on: true, renamed: !r.error, id: entry.id, ...(r.error ? { why: r.error } : {}) };
 }
 
@@ -203,7 +215,11 @@ export function setupReport(done, url) {
       : '- the PDA: the bot can make, post and pin its Terminal',
     done.activity?.on
       ? `- the journal's Activity: on, launched as \`/${ENTRY_NAME}\` and from the App Launcher${done.activity.renamed ? ' (named now)' : ''}${done.activity.why ? ` - ${done.activity.why}` : ''}`
-      : `- the journal's Activity: off. A person turns it on once in the Developer Portal (no API can): Activities, Settings, Enable Activities, with Web, iOS and Android ticked; then Activities, URL Mappings, \`/\` to \`${String(url).replace(/^https:\/\//, '').replace(/\/v1\/discord\/interactions$/, '')}\`. The next deploy names its launcher entry.`,
+      : `- the journal's Activity: off. A person turns it on once in the Developer Portal (no API can): Activities, Settings, Enable Activities, with Web, iOS and Android ticked; then Activities, URL Mappings, \`/\` to \`${String(
+          url,
+        )
+          .replace(/^https:\/\//, '')
+          .replace(/\/v1\/discord\/interactions$/, '')}\`. The next deploy names its launcher entry.`,
   ];
   if (!done.missing.length)
     return {

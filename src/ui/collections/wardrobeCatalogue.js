@@ -175,7 +175,7 @@ export const AVAIL_LINE = Object.freeze({
   cabinet: () =>
     t(
       'coll.availLine.cabinet',
-      'Sold for Seals in the Courier’s Cabinet in Discord. Seals are never sold for money. Those who buy it keep it.',
+      'Sold for Seals in the Courier’s Cabinet in Discord. Seals cannot be bought with money. Once you buy it, you keep it.',
     ),
 });
 
@@ -263,14 +263,14 @@ const shopPiece = (/** @type {string} */ id) => () =>
 const cabinet = (/** @type {string} */ id) => () =>
   t(
     'coll.how.cabinet',
-    'Buy it for {seals, number} Seals in the Courier’s Cabinet in Discord. Seals are earned by playing the games there.',
+    'Buy it for {seals, number} Seals in the Courier’s Cabinet in Discord. Earn Seals by playing the games there.',
     { seals: sealWareOf(id)?.seals ?? 0 },
   );
 /** A Tidebound piece's words of how - alone at its price, or with the four others in the Tidebound Set. */
 const cabinetPiece = (/** @type {string} */ key) => () =>
   t(
     'coll.how.cabinetPiece',
-    'Buy it for {seals, number} Seals in the Courier’s Cabinet in Discord. The Tidebound Set gives it with the other four for {set, number} Seals.',
+    'Buy it for {seals, number} Seals in the Courier’s Cabinet in Discord, or get all five pieces in the Tidebound Set for {set, number} Seals.',
     { seals: sealWareOf(`dc-armory-${key}`)?.seals ?? 0, set: sealWareOf('dc-armory-tidebound')?.seals ?? 0 },
   );
 const patron = (/** @type {string} */ tier) => () =>
@@ -701,10 +701,10 @@ export const WARDROBE = Object.freeze({
     }),
     // the Courier's Cabinet's two
     eltherictide: E('discord', 'cabinet', cabinet('dc-aura-eltherictide'), {
-      look: () => t('coll.look.eltherictide', 'Rings of sea-glass light turn at your feet, and foam rises from them.'),
+      look: () => t('coll.look.eltherictide', 'Rings of sea-green light spread slowly around your feet.'),
     }),
     veilwake: E('discord', 'cabinet', cabinet('dc-aura-veilwake'), {
-      look: () => t('coll.look.veilwake', 'A pale mist of the Veil drifts about you and trails where you walk.'),
+      look: () => t('coll.look.veilwake', 'A pale blue mist surrounds you and trails behind you as you move.'),
     }),
   }),
   icon: Object.freeze({
