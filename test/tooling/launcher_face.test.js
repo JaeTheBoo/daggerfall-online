@@ -37,7 +37,9 @@ test('LAUNCHER-FACE: the window takes its full size where the screen has room, t
   assert.deepEqual(LAUNCHER_SIZE, { width: 1120, height: 680 });
   assert.deepEqual(launcherSize({ width: 1920, height: 1040 }), LAUNCHER_SIZE, 'a 1080p screen');
   assert.deepEqual(launcherSize({ width: 1280, height: 672 }), { width: 1120, height: 672 - FRAME.height }, 'a 1080p laptop at 150%: Play stays above the taskbar');
-  assert.deepEqual(launcherSize({ width: 1024, height: 600 }), { width: 1024 - FRAME.width, height: LAUNCHER_MIN.height }, 'a small screen: the floor');
+  assert.deepEqual(LAUNCHER_MIN, { width: 900, height: 520 });
+  assert.deepEqual(launcherSize({ width: 1093, height: 576 }), { width: 1093 - FRAME.width, height: 576 - FRAME.height }, 'a 1366x768 laptop at 125%: Play above the taskbar');
+  assert.deepEqual(launcherSize({ width: 1024, height: 540 }), { width: 1024 - FRAME.width, height: LAUNCHER_MIN.height }, 'a smaller screen: the floor');
   assert.deepEqual(launcherSize({ width: 800, height: 500 }), LAUNCHER_MIN);
   for (const bad of [null, undefined, {}, { width: 'x', height: -4 }]) assert.deepEqual(launcherSize(bad), LAUNCHER_SIZE, `${JSON.stringify(bad)}: no answer is the full size`);
   const main = rd('app/main.cjs');

@@ -369,6 +369,23 @@ body[data-over="settings"] .drawer { transform: none; visibility: visible; trans
   .found { margin-top: 14px; }
   .actions { margin-top: 14px; }
 }
+/* a short window (a 1366x768 laptop at 125%): a smaller mark, a tighter headline, shorter windows over the page */
+@media (max-height: 590px) {
+  .top { padding-top: 14px; }
+  .wordmark img { height: 72px; }
+  .middle { padding-top: 6px; }
+  .hero-title { font-size: 36px; -webkit-line-clamp: 2; }
+  .hero-text { -webkit-line-clamp: 1; }
+  .read { margin-top: 8px; }
+  #setup-title { font-size: 24px; }
+  .card { padding: 16px 24px; }
+  .mode { min-height: 136px; padding: 16px; }
+  .dialog { padding: 20px 24px 16px; }
+  .choices { margin: 14px 0 8px; }
+  .drawer-head { padding: 16px 20px 12px; }
+  .drawer-body { padding: 12px 20px 16px; gap: 10px; }
+  .opt { padding: 12px 14px 14px; }
+}
 
 /* ENDLESS ANIMATIONS: with VSync off the app lifts Chromium's frame limit for its windows, the launcher's too
    (app/lib/frameRate.cjs), so an endless animation runs as fast as the machine allows. Each one here moves in steps,

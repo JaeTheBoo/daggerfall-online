@@ -673,5 +673,14 @@
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]
+  },
+  {
+    "name": "LAUNCHER-FACE-76-the-floor-taller-than-a-laptop",
+    "file": "app/lib/launcherWindow.cjs",
+    "old": "const LAUNCHER_MIN = Object.freeze({ width: 900, height: 520 });",
+    "new": "const LAUNCHER_MIN = Object.freeze({ width: 900, height: 600 });",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
   }
 ]

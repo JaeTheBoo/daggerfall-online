@@ -138,8 +138,9 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
 behind a small bridge (`app/launcherPreload.cjs`), with a CSP that allows nothing remote or inline. Every word,
 GitHub's notes included, reaches the page as text.
 
-- **The window** is 1120 by 680 where the screen has room. On a smaller work area it takes the room there is, down to
-  900 by 600 (`app/lib/launcherWindow.cjs` `launcherSize`), so Play never sits under the taskbar.
+- **The window** is 1120 by 680 where the screen has room, centred on the display under the pointer. On a smaller
+  work area it takes the room there is, down to 900 by 520 (`app/lib/launcherWindow.cjs` `launcherBounds`), so Play
+  stays above the taskbar on a 1366 by 768 laptop at 125%. A short window wears a compact layout.
 - **The night** behind the page is drawn in pixels by `app/launcher/scene.js`: a castle on a crag against Masser, with
   Secunda, a lake, mist, pines and fireflies, from one seed and in the Enhanced skin's colours. No picture of the
   game's art ships. It holds still while the window is hidden, once Play starts the game, and for a player who asks for
