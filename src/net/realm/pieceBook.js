@@ -96,6 +96,11 @@ export const stackKeyOf = (it) =>
     ),
   );
 
+/** An arrival as a log line names it: what the page calls the piece, its template and its count, in plain letters.
+ *  @param {{ it: any, n?: number }} a */
+export const arrivalNamed = (a) =>
+  `${String(a.it?.name ?? a.it?.group ?? '?').replace(/[^\w '-]/g, '').slice(0, 40)} #${Number.isSafeInteger(a.it?.templateIndex) ? a.it.templateIndex : '?'}${a.n ? ` x${a.n}` : ''}`;
+
 /** What names an arrival from one ask of it to the next: a stacking kind's key, else a piece's id or its print.
  *  @param {{ it: any }} a */
 export const arrivalKeyOf = (a) => (stacks(a.it) ? `s:${stackKeyOf(a.it)}` : `p:${uidOf(a.it) ?? printOf(a.it)}`);

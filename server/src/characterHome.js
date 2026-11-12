@@ -29,7 +29,7 @@ import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
-import { arrivalVerdict, arrivalKeyOf, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { arrivalVerdict, arrivalKeyOf, arrivalNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
@@ -993,6 +993,8 @@ export class Character {
       let flags = flagsOf(h.flags);
       /** @type {string[]} */
       const spoke = [];
+      /** @type {string[]} */
+      const named = [];
       const rs = [];
       // what the character put down for others, told as it did it: only what the home holds can be offered
       const hands = { by: new Map([...held.by, ...this.arrived]), counts: held.counts };
@@ -1081,6 +1083,7 @@ export class Character {
         if (said) {
           flags = flagsWith(flags, v.no ? `item-${v.no}` : `log-item-${said}`);
           spoke.push(`${a.k} ${said}`);
+          named.push(arrivalNamed(a));
         }
         if (v.uid) this.arrived.set(v.uid, { ...a.it, uid: v.uid });
         // what the home takes for a shelf's piece, and keeps beside the piece for its resale
@@ -1105,6 +1108,8 @@ export class Character {
         us.push({ i: u.i, ok: v.ok, ...(v.ok || !mine ? {} : { it: mine }) });
       }
       if (spoke.length) console.log(`gains: ${h.id} ${mode} pieces: ${spoke.join(', ')}`);
+      // what each was and where the character sat, for whoever reads which source a rule spoke of
+      if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
       const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0 || bought > 0;
