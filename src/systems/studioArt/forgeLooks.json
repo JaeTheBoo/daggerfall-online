@@ -32329,35 +32329,41 @@
      "warcry"
     ],
     "boots_leather": [
+     "walk",
      "attack_axe",
      "attack_sword",
-     "block",
-     "bow",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "breathe",
-     "death",
-     "fallen",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
      "hurt",
      "idle",
-     "march",
+     "bow",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
      "parry",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "guard",
+     "march",
      "slash",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk",
-     "warcry"
+     "horseidle",
+     "horsewalk",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "boots_mages": [
      "attack_axe",
@@ -34012,35 +34018,41 @@
      "walk"
     ],
     "cuirass_leather": [
+     "walk",
      "attack_axe",
      "attack_sword",
-     "block",
-     "bow",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "breathe",
-     "death",
-     "fallen",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
      "hurt",
      "idle",
-     "march",
+     "bow",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
      "parry",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "guard",
+     "march",
      "slash",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk",
-     "warcry"
+     "horseidle",
+     "horsewalk",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "cuirass_mages": [
      "attack_axe",
@@ -35451,35 +35463,41 @@
      "walk"
     ],
     "face_leather": [
+     "walk",
      "attack_axe",
      "attack_sword",
-     "block",
-     "bow",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "breathe",
-     "death",
-     "fallen",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
      "hurt",
      "idle",
-     "march",
+     "bow",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
      "parry",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "guard",
+     "march",
      "slash",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk",
-     "warcry"
+     "horseidle",
+     "horsewalk",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "face_mages": [
      "attack_axe",
@@ -44015,35 +44033,41 @@
      "walk"
     ],
     "under_leather": [
+     "walk",
      "attack_axe",
      "attack_sword",
-     "block",
-     "bow",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "breathe",
-     "death",
-     "fallen",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
      "hurt",
      "idle",
-     "march",
+     "bow",
+     "hurt_staff",
+     "idle_staff",
+     "death",
+     "fallen",
      "parry",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "guard",
+     "march",
      "slash",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk",
-     "warcry"
+     "horseidle",
+     "horsewalk",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "under_mages": [
      "attack_axe",
@@ -96673,7 +96697,20 @@
   },
   "392": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "belt": 1,
+    "boots": 3,
+    "long_skirt": 3,
+    "long_skirt_drape": 3,
+    "shirt_long_round": 1
+   },
+   "gear": [
+    "shirt_long_round",
+    "belt",
+    "long_skirt",
+    "long_skirt_drape",
+    "boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -96965,7 +97002,18 @@
   },
   "393": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "long_skirt": 9,
+    "long_skirt_drape": 9,
+    "peasant_blouse": 6,
+    "tall_boots": 3
+   },
+   "gear": [
+    "peasant_blouse",
+    "long_skirt",
+    "long_skirt_drape",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -97554,7 +97602,18 @@
   },
   "395": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "long_skirt": 2,
+    "long_skirt_drape": 2,
+    "peasant_blouse": 6,
+    "shoes": 3
+   },
+   "gear": [
+    "peasant_blouse",
+    "long_skirt",
+    "long_skirt_drape",
+    "shoes"
+   ],
    "own": [
     {
      "anim": "death",
@@ -97846,7 +97905,18 @@
   },
   "396": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "long_skirt_slit": 0,
+    "long_skirt_slit_drape": 0,
+    "shirt_long_round": 8,
+    "shoes": 5
+   },
+   "gear": [
+    "shirt_long_round",
+    "long_skirt_slit",
+    "long_skirt_slit_drape",
+    "shoes"
+   ],
    "own": [
     {
      "anim": "death",
@@ -98138,7 +98208,16 @@
   },
   "397": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "boots": 3,
+    "casual_pants": 2,
+    "shirt_short_deep": 6
+   },
+   "gear": [
+    "shirt_short_deep",
+    "casual_pants",
+    "boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -98430,7 +98509,20 @@
   },
   "398": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "casual_cloak_hooded_skirted": 5,
+    "long_skirt": 8,
+    "long_skirt_drape": 8,
+    "shirt_long_deep": 6,
+    "shoes": 5
+   },
+   "gear": [
+    "casual_cloak_hooded_skirted",
+    "shirt_long_deep",
+    "long_skirt",
+    "long_skirt_drape",
+    "shoes"
+   ],
    "own": [
     {
      "anim": "death",
@@ -99235,7 +99327,20 @@
   },
   "451": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "boots": 3,
+    "casual_cloak_hooded_skirted": 1,
+    "long_skirt": 3,
+    "long_skirt_drape": 3,
+    "shirt_long_deep": 0
+   },
+   "gear": [
+    "casual_cloak_hooded_skirted",
+    "shirt_long_deep",
+    "long_skirt",
+    "long_skirt_drape",
+    "boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -99527,7 +99632,18 @@
   },
   "452": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "casual_pants": 3,
+    "shirt_long_deep": 2,
+    "tall_boots": 3,
+    "vest": 2
+   },
+   "gear": [
+    "shirt_long_deep",
+    "vest",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -99819,7 +99935,18 @@
   },
   "453": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "long_skirt": 0,
+    "long_skirt_drape": 0,
+    "peasant_blouse": 6,
+    "shoes": 3
+   },
+   "gear": [
+    "peasant_blouse",
+    "long_skirt",
+    "long_skirt_drape",
+    "shoes"
+   ],
    "own": [
     {
      "anim": "death",
@@ -100111,7 +100238,20 @@
   },
   "454": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "belt": 4,
+    "long_skirt_slit": 1,
+    "long_skirt_slit_drape": 1,
+    "shirt_long_v": 4,
+    "shoes": 3
+   },
+   "gear": [
+    "shirt_long_v",
+    "belt",
+    "long_skirt_slit",
+    "long_skirt_slit_drape",
+    "shoes"
+   ],
    "own": [
     {
      "anim": "death",
@@ -100403,7 +100543,16 @@
   },
   "455": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "boots": 3,
+    "casual_pants": 9,
+    "shirt_short_round": 8
+   },
+   "gear": [
+    "shirt_short_round",
+    "casual_pants",
+    "boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -100695,7 +100844,20 @@
   },
   "456": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "casual_cloak_hooded_skirted": 2,
+    "long_skirt": 2,
+    "long_skirt_drape": 2,
+    "shirt_long_deep": 6,
+    "shoes": 3
+   },
+   "gear": [
+    "casual_cloak_hooded_skirted",
+    "shirt_long_deep",
+    "long_skirt",
+    "long_skirt_drape",
+    "shoes"
+   ],
    "own": [
     {
      "anim": "death",
@@ -100989,11 +101151,17 @@
    "body": "female",
    "dyes": {
     "casual_cloak_short_plated": 2,
-    "open_tunic": 2
+    "casual_pants": 3,
+    "cuirass_chain": 16,
+    "open_tunic": 2,
+    "tall_boots": 3
    },
    "gear": [
+    "cuirass_chain",
     "casual_cloak_short_plated",
-    "open_tunic"
+    "open_tunic",
+    "casual_pants",
+    "tall_boots"
    ],
    "own": [
     {
@@ -102134,7 +102302,16 @@
   },
   "477": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "priestess_robes": 4,
+    "priestess_robes_drape": 4,
+    "shoes": 1
+   },
+   "gear": [
+    "priestess_robes",
+    "priestess_robes_drape",
+    "shoes"
+   ],
    "own": [
     {
      "anim": "death",
@@ -103219,10 +103396,16 @@
   "479": {
    "body": "female",
    "dyes": {
-    "open_tunic": 9
+    "casual_cloak_plated": 3,
+    "casual_pants": 5,
+    "open_tunic": 9,
+    "tall_boots": 3
    },
    "gear": [
-    "open_tunic"
+    "casual_cloak_plated",
+    "open_tunic",
+    "casual_pants",
+    "tall_boots"
    ],
    "own": [
     {
@@ -104292,10 +104475,16 @@
   "481": {
    "body": "female",
    "dyes": {
-    "open_tunic": 5
+    "casual_cloak_hooded_plated": 9,
+    "casual_pants": 3,
+    "open_tunic": 5,
+    "tall_boots": 3
    },
    "gear": [
-    "open_tunic"
+    "casual_cloak_hooded_plated",
+    "open_tunic",
+    "casual_pants",
+    "tall_boots"
    ],
    "own": [
     {
@@ -105364,7 +105553,20 @@
   },
   "483": {
    "body": "female",
-   "gear": [],
+   "dyes": {
+    "belt": 3,
+    "boots": 3,
+    "casual_cloak_hooded_drape": 3,
+    "casual_pants": 3,
+    "shirt_long_round": 3
+   },
+   "gear": [
+    "casual_cloak_hooded_drape",
+    "shirt_long_round",
+    "belt",
+    "casual_pants",
+    "boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -106438,10 +106640,14 @@
   "485": {
    "body": "female",
    "dyes": {
-    "plain_robes_hooded": 0
+    "plain_robes_hooded": 0,
+    "plain_robes_hooded_drape": 0,
+    "shoes": 3
    },
    "gear": [
     "plain_robes_hooded",
+    "plain_robes_hooded_drape",
+    "shoes",
     "spark"
    ],
    "own": [
@@ -107555,10 +107761,20 @@
   "487": {
    "body": "female",
    "dyes": {
-    "helm_chain": 16
+    "belt": 2,
+    "boots": 3,
+    "casual_pants": 3,
+    "cuirass_chain": 16,
+    "helm_chain": 16,
+    "shirt_short_v": 2
    },
    "gear": [
-    "helm_chain"
+    "helm_chain",
+    "cuirass_chain",
+    "shirt_short_v",
+    "belt",
+    "casual_pants",
+    "boots"
    ],
    "own": [
     {
@@ -108635,10 +108851,18 @@
   "489": {
    "body": "female",
    "dyes": {
-    "dwynnen_surcoat": 7
+    "boots": 3,
+    "casual_pants": 1,
+    "cuirass_steel": 16,
+    "dwynnen_surcoat": 7,
+    "dwynnen_surcoat_plated": 7
    },
    "gear": [
-    "dwynnen_surcoat"
+    "cuirass_steel",
+    "dwynnen_surcoat",
+    "dwynnen_surcoat_plated",
+    "casual_pants",
+    "boots"
    ],
    "own": [
     {
