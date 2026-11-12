@@ -1184,9 +1184,12 @@ handle behind its middle, the forearm coming in behind it, and the shield is lai
 floats off the hand. What the left hand holds is a second held slot beside the weapon (`forge.py`, `fit.py` `off`).
 
 The shield is its own layer, one for each kind and metal (`layers.py` `SHIELD_LAYERS`: `shield_round_silver`), drawn
-in the shield's animations and in the death and the fall. There it rides the left fist, turned about it until its face
-looks up, so a fallen arm lays it flat (`ShieldBearer`); the left sword is `sword_l`, drawn in the twin animations. A shield's outline is the
-first-person shield's at a body's scale, face out (`shields3p.py`): boards or its metal's plate, a slim rim, a boss,
+in the shield's animations and in the death and the fall. There it rides the left fist as the guard holds it while the
+body goes down. Once the hand is down by the ground (nearer it than a forearm's length), it is turned about the fist
+until its face looks up, so a fallen arm lays it flat (`ShieldBearer`). The left sword is `sword_l`, drawn in the twin
+animations.
+
+A shield's outline is the first-person shield's at a body's scale, face out (`shields3p.py`): boards or its metal's plate, a slim rim, a boss,
 and its metal's own front. Silver's is a cross broadening to the rim and a ring, steel's two loops, dwarven's dome and
 spine, ebony's vee. Its metal is its armour set's, so the layer is graded as that set's plate is.
 

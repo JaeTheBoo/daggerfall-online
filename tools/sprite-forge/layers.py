@@ -353,7 +353,8 @@ class Bare(forge.Fighter):
 
 class ShieldBearer(Bare):
     """A body holding a shield. In a frame whose gear lays nothing in the left fist (the fall), the shield rides the
-    fist as the guard holds it, so a fighter dies with it on the arm."""
+    fist as the guard holds it, so a fighter goes down with it on the arm, and it lies face up by the hand once the
+    hand is down by the ground (nearer it than a forearm's length)."""
     _grip = None
 
     @classmethod
@@ -370,9 +371,11 @@ class ShieldBearer(Bare):
             return gear
         W = pose.world()
         m = W['hand_L'] @ self.grip()
+        hand = W['hand_L'].translation
+        if hand.z > (hand - W['farm_L'].translation).length:   # the arm off the ground (going down, flung up): on it
+            return {**gear, 'off': m}
         # its face looks along the forearm (a centre grip): turned about the fist until the face looks up, as a dead
         # wrist lets it fall, so a fallen arm lays it flat and never on its edge
-        hand = W['hand_L'].translation
         face, up = -(m.to_3x3() @ Vector((0.0, 1.0, 0.0))), Vector((0.0, 0.0, 1.0))
         axis = face.cross(up)
         if axis.length > 1e-6:
