@@ -8,6 +8,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -22,6 +23,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -37,6 +39,7 @@
    "formal_cloak_drape",
    "formal_tunic_drape",
    "prop_snake_basket",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -51,6 +54,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -65,6 +69,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -79,6 +84,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -93,6 +99,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -104,6 +111,7 @@
    "boots_laced",
    "breeches",
    "casual_pants",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes"
   ]
@@ -117,6 +125,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -131,6 +140,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -145,6 +155,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -159,6 +170,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -173,6 +185,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -187,6 +200,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -201,6 +215,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -215,9 +230,11 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "tambourine"
   ]
  },
  "pray": {
@@ -229,6 +246,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -243,6 +261,7 @@
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
    "formal_tunic_drape",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
@@ -258,6 +277,7 @@
    "formal_cloak_drape",
    "formal_tunic_drape",
    "prop_broom",
+   "shirt_long_v",
    "shirt_short_round",
    "shoes",
    "short_tunic_drape"
