@@ -1,7 +1,6 @@
 {
  "attack_axe": {
   "7f9057fabb17": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -204,8 +203,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mail",
@@ -231,7 +228,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -253,7 +249,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -269,7 +264,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -302,9 +296,25 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -385,7 +395,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -394,7 +403,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -416,7 +424,6 @@
  },
  "attack_sword": {
   "6b8fc37e762f": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -577,8 +584,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -609,7 +614,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -643,7 +647,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -670,7 +673,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -688,13 +690,35 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -872,8 +896,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mail",
@@ -894,7 +916,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -917,7 +938,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -933,7 +953,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -951,11 +970,46 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1103,7 +1157,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1112,7 +1165,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -1164,14 +1216,58 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1320,7 +1416,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1329,7 +1424,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -1381,10 +1475,32 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1532,7 +1648,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1541,7 +1656,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -1595,14 +1709,76 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "anticlere_surcoat",
+   "long_skirt_slit",
+   "shoes"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1801,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "anticlere_surcoat",
+   "long_skirt_slit",
+   "shoes"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1828,11 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "anticlere_surcoat",
+   "long_skirt_slit",
+   "shoes"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1670,7 +1856,6 @@
  },
  "hurt": {
   "308398403c18": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -1852,8 +2037,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -1884,7 +2067,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -1906,7 +2088,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -1933,7 +2114,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_chain",
    "under_daedric",
@@ -1961,10 +2141,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2045,7 +2250,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2054,7 +2258,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -2076,7 +2279,6 @@
  },
  "idle": {
   "df114a8bc025": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -2289,8 +2491,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -2326,7 +2526,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -2404,7 +2603,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -2431,7 +2629,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -2464,10 +2661,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2548,7 +2770,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2557,7 +2778,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -2577,11 +2797,38 @@
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2730,7 +2977,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2739,7 +2985,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -2791,14 +3036,75 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +3127,14 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3157,14 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3187,14 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2886,12 +3216,33 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3014,7 +3365,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3023,7 +3373,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -3063,17 +3412,83 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
- "walk": {
-  "e0e9023c8350": [
+ "sweep": {
+  "475507c2b3ca": [
    "anticlere_surcoat",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
+ "walk": {
+  "29ec813c08fc": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
+  "e0e9023c8350": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -3286,8 +3701,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -3323,7 +3736,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -3401,7 +3813,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -3428,7 +3839,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -3463,7 +3873,16 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3545,7 +3964,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3554,7 +3972,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -3572,9 +3989,25 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3722,7 +4155,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3731,7 +4163,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -3785,5 +4216,14 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "anticlere_surcoat",
+   "long_skirt_plated",
+   "long_skirt_slit",
+   "plain_robes_hooded_drape",
+   "shoes",
+   "toga_plated"
+  ]
+ }
 }
