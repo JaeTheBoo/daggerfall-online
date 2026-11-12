@@ -10075,6 +10075,39 @@
        114
       ]
      },
+     "horsegallop": {
+      "cell": [
+       69,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
      "march": {
       "cell": [
        69,
@@ -10350,6 +10383,39 @@
       "root": [
        34,
        114
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
       ]
      },
      "march": {
@@ -31666,6 +31732,65 @@
       ]
      }
     },
+    "toga_drape": {
+     "horseidle": {
+      "cell": [
+       73,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       75,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       40,
+       156
+      ]
+     }
+    },
+    "toga_plated": {
+     "horsegallop": {
+      "cell": [
+       74,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       39,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       74,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       39,
+       156
+      ]
+     }
+    },
     "warhammer_adamantium": {
      "attack_axe": {
       "cell": [
@@ -34422,6 +34547,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -34465,6 +34593,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -45221,6 +45352,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -45264,6 +45398,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -49363,6 +49500,76 @@
     }
    },
    "cells": {
+    "anticlere_surcoat_drape": {
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       73,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       38,
+       156
+      ]
+     }
+    },
+    "anticlere_surcoat_plated": {
+     "horsegallop": {
+      "cell": [
+       75,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       39,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       75,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       40,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       75,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       40,
+       156
+      ]
+     }
+    },
     "axe": {
      "chop": {
       "cell": [
@@ -56266,6 +56473,39 @@
        116
       ]
      },
+     "horsegallop": {
+      "cell": [
+       71,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -56673,6 +56913,39 @@
       "root": [
        34,
        113
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       72,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
       ]
      },
      "idle": {
@@ -70613,6 +70886,76 @@
       ]
      }
     },
+    "mage_robes_drape": {
+     "horsegallop": {
+      "cell": [
+       71,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     }
+    },
+    "mage_robes_plated": {
+     "horsegallop": {
+      "cell": [
+       73,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       74,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       160
+      ]
+     }
+    },
     "pauldrons_daedric": {
      "block": {
       "cell": [
@@ -80930,6 +81273,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "kneel",
      "beg",
      "lean_cane",
@@ -80986,6 +81332,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -82577,6 +82926,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "kneel",
      "beg",
      "lean_cane",
@@ -82633,6 +82985,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -89325,6 +89680,16 @@
      "twinmarch",
      "twinslash"
     ],
+    "mage_robes_drape": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "mage_robes_plated": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
     "mail": [
      "walk",
      "attack_axe",
@@ -94821,6 +95186,8 @@
   "long_skirt_slit",
   "long_skirt_slit_drape",
   "long_skirt_slit_plated",
+  "mage_robes_drape",
+  "mage_robes_plated",
   "open_tunic",
   "pauldrons_adamantium",
   "pauldrons_brotherhood",
@@ -114589,6 +114956,8 @@
   "long_skirt_slit": 0.0015,
   "long_skirt_slit_drape": 0.045,
   "long_skirt_slit_plated": 0.045,
+  "mage_robes_drape": 0.045,
+  "mage_robes_plated": 0.045,
   "open_tunic": 0.006,
   "pauldrons_adamantium": 0.035,
   "pauldrons_brotherhood": 0.035,

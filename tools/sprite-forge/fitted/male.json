@@ -1603,6 +1603,14 @@
  "gunwalk": {},
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "casual_cloak_hooded_drape",
+   "casual_cloak_hooded_plated",
+   "mage_robes_drape",
+   "mage_robes_plated"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1633,14 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "casual_cloak_hooded_drape",
+   "casual_cloak_hooded_plated",
+   "mage_robes_drape",
+   "mage_robes_plated"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1663,14 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "casual_cloak_hooded_drape",
+   "casual_cloak_hooded_plated",
+   "mage_robes_drape",
+   "mage_robes_plated"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
