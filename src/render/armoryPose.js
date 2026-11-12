@@ -747,10 +747,10 @@ export function poseFromForgeBody(
   const across = ((Number.isFinite(src.rootX) ? src.rootX : src.w / 2) - src.w / 2) * src.mpp * way;
   const cosYaw = Math.cos(yaw),
     sinYaw = Math.sin(yaw),
-    offX = right[0] * across,
-    offZ = right[2] * across;
-  const feetX = cosYaw * offX - sinYaw * offZ,
-    feetZ = sinYaw * offX + cosYaw * offZ;
+    offsetX = right[0] * across,
+    offsetZ = right[2] * across;
+  const feetX = cosYaw * offsetX - sinYaw * offsetZ,
+    feetZ = sinYaw * offsetX + cosYaw * offsetZ;
   const b = [0, 0, 0];
   POSE_POINTS.forEach((n, k) => {
     forgeBodyPoint(src, k, POSE_MIRROR[k], b);
@@ -774,15 +774,15 @@ export function poseFromForgeBody(
   }
   if (rays) {
     const fwd = cardForward(right, rays.feet, rays.eye, b);
-    const onRay = [0, 0, 0];
+    const point = [0, 0, 0];
     for (let i = 0; i < POSE_POINTS.length * 3; i += 3) {
-      onRay[0] = out.pts[i];
-      onRay[1] = out.pts[i + 1];
-      onRay[2] = out.pts[i + 2];
-      forgeOnRay(onRay, rays.feet, yaw, rays.eye, fwd);
-      out.pts[i] = onRay[0];
-      out.pts[i + 1] = onRay[1];
-      out.pts[i + 2] = onRay[2];
+      point[0] = out.pts[i];
+      point[1] = out.pts[i + 1];
+      point[2] = out.pts[i + 2];
+      forgeOnRay(point, rays.feet, yaw, rays.eye, fwd);
+      out.pts[i] = point[0];
+      out.pts[i + 1] = point[1];
+      out.pts[i + 2] = point[2];
     }
   }
   out.card = false;

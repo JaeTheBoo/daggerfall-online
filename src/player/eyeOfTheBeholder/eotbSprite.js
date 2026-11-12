@@ -20,6 +20,7 @@
 import { ORIENTATIONS, stateFor, tableArchive, spriteKey, STATE_TABLES, frameCount, ARCHIVE_LYCAN } from './eotbBillboard.js';
 import { layeredSprite, isLayeredKey, decodeLayered } from './layeredArmor.js';   // The on-foot body in the armour it wears
 import { classSkinOf, classRecord, classFrame, classRecordScale, classSkinKeyOf, CLASS_SPRITE_COUNT } from '../classSkins.js';   // Daggerfall's classes, past the mod's sixteen
+import { dressedSprite, isDressedSpriteKey, decodeDressedSprite } from './eotbDressed.js';   // a person in the forge's dress of their kit
 import { toColor32, toColor32OrderInPlace } from '../../formats/color32Order.js';   // The ONE row-order door a PNG crosses on its way to a world billboard
 import { horseLookCode, horseLookOfCode, lookSuffix, recolorHorse } from '../../systems/horse/horseCoats.js';   // The mount's look
 import { decodePng } from '../../systems/textureReplacement.js';   // The one PNG decoder the world's other PNG billboards take
@@ -40,7 +41,7 @@ const OWN_DEATH = Object.freeze(ownDeathKeys(EOTB_DERIVED));
 // duplicate-declaration ratchet caught the collision - ONE DFU
 // MEMBER, ONE EXPORT - and these two are genuinely different things,
 // so the answer is a distinct name rather than a shared home.
-export const eotbSpriteUrl = (key) => (isLayeredKey(key) ? key : IN_BROWSER ? derivedSpriteUrl(key) ?? classSpriteUrl(key) : null);   // A worn-armour key is its own "URL" - the decoders compose it (layeredArmor.js decodeLayered)
+export const eotbSpriteUrl = (key) => (isLayeredKey(key) || isDressedSpriteKey(key) ? key : IN_BROWSER ? derivedSpriteUrl(key) ?? classSpriteUrl(key) : null);   // A worn-armour key is its own "URL" - the decoders compose it (layeredArmor.js decodeLayered)
 /** How many sprites the build can draw - for the probes, and
  *  so "the art is wired" is a number rather than a hope. AUDIT 68
  *  S15-eotb-spritecount-hot: counted once - the table never changes, and
@@ -163,6 +164,11 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   const st = stateFor(table, orientation);
   if (!st) return null;
   const mirror = st.mirror !== !!flip;
+  // a person in the forge's dress of their kit (eotbDressed.js) draws it over any skin or worn armour, once composed
+  if (look.dressed != null && !table.endsWith('Horse') && !table.endsWith('Lycan')) {
+    const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), look.dressed, look.dressedBase, mirror);
+    if (dressed) return dressed;
+  }
   // An on-foot table of a CLASS skin reads the class sheet's own record and frame (player/classSkins.js); the
   // mounted and the beast tables are the mod's whatever is worn on foot
   // WORN-ARMOUR (player/eyeOfTheBeholder/layeredArmor.js): with the option on, an on-foot table draws the armour the
@@ -280,6 +286,7 @@ export function worldOrderLayered(image) {
  */
 export async function decodeSprite(url, { build = undefined } = {}) {
   if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { picture: decodeServedPng }));   // Composed from its strip
+  if (isDressedSpriteKey(url)) return decodeDressedSprite(url);
   if (isDerivedSprite(url)) return decodeDerivedSprite(url, build);
   return worldOrderColors(await decodeServedPng(url), { owned: true });   // The decode is this door's alone - turned in its own bytes
 }

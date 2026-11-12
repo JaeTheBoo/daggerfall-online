@@ -294,12 +294,13 @@ export function foeLook(f) {
  * A class foe as the forge's sprite draws it, at its spawn: what it wears (its equip table, as foeLook reads it) with
  * the clothes under the armour it has none over, by slot, and its race. The sprite is dressed before the foe stands
  * anywhere, so its seed is its kind and its rolled pieces (foeSeed's place is not known yet). Null for no class foe.
- * @param {any} entity @param {string} gender @param {{ kit?: boolean }} [opts] `kit`: its class's own clothes
- * (classKits.js), else the plain ones every foe wears @returns {{ slots: any[], race: string } | null}
+ * `worn` the pieces where not its own table's: a peer's copy wears its owner's kit (the record's `lw`), so it is drawn
+ * the same person, its face too. `kit`: its class's own clothes (classKits.js), else the plain ones every foe wears.
+ * @param {any} entity @param {string} gender @param {any[]} [worn] @param {{ kit?: boolean }} [opts] @returns {{ slots: any[], race: string, faceIndex: number } | null}
  */
-export function foeSpriteDress(entity, gender, { kit: ownKit = true } = {}) {
+export function foeSpriteDress(entity, gender, worn = undefined, { kit: ownKit = true } = {}) {
   if (!entity?.isClass) return null;
-  const worn = composeLook(entity, { eotbSet: null }).items;
+  worn ??= composeLook(entity, { eotbSet: null }).items;
   let seed = mix((entity.mobileType | 0) + 0x9e3779b9);
   for (const piece of worn)
     seed = mix(seed ^ (((piece.templateIndex | 0) << 4) + (piece.material | 0) + (piece.equipSlot | 0) * 997));
@@ -310,7 +311,8 @@ export function foeSpriteDress(entity, gender, { kit: ownKit = true } = {}) {
   /** @type {any[]} */
   const slots = [];
   for (const item of items) if (Number.isInteger(item.equipSlot)) slots[item.equipSlot] = item;
-  return { slots, race: bayPerson(seed).race };
+  const person = bayPerson(seed);
+  return { slots, race: person.race, faceIndex: person.faceIndex };
 }
 
 /** AUDIT MW-NPC II K2: a worn piece on the wire - [equipSlot, group (LOOK_GROUPS' index), templateIndex, material, dye,

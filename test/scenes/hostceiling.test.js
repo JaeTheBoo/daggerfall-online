@@ -61,7 +61,7 @@ const CEILINGS = [
   ['server/src/index.js', '_message', 2_046, METHOD],   // the relay's Room is 473 methods already - its knot is the one dispatcher
   // knots the code-line count missed because their lines are crowded (createFpArm stood at 1,999 code lines against
   // KNOT's 2,000); held from LEGIBLE 1 at their length plus ROOM
-  ['src/scenes/exteriorFoes.js', 'createExteriorFoes', 3_343, MODULE],
+  ['src/scenes/exteriorFoes.js', 'createExteriorFoes', 3_336, MODULE],
   ['src/combat/fpArm.js', 'createFpArm', 3_252, MODULE],
   ['src/scenes/eliteGates/egClient.js', 'createEgClient', 3_175, MODULE],
   ['src/scenes/decor/decorTool.js', 'createDecorTool', 3_014, MODULE],   // DECOR (2026-10-25): the decorator's tool, the module the host wires, crossed KNOT at 2,614 - the ceiling is that length plus ROOM

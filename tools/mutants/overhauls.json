@@ -140,8 +140,8 @@
     "tests": [
       "test/ui/overhauls.test.js"
     ],
-    "old": "export const playerTradeReady = () => typeof document !== 'undefined'; // OVH3: an online window - it keeps its own face over either skin",
-    "new": "export const playerTradeReady = () => false; // OVH3: an online window - it keeps its own face over either skin"
+    "old": "export const playerTradeReady = (entity = playerEntity) => typeof document !== 'undefined' && entity?.testRoom !== true; // OVH3: an online window - it keeps its own face over either skin",
+    "new": "export const playerTradeReady = (entity = playerEntity) => false; // OVH3: an online window - it keeps its own face over either skin"
   },
   {
     "name": "OVH3-chat-gated-back-on-the-skin",

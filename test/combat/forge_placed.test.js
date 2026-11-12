@@ -111,7 +111,7 @@ test('PL3: a record wholly the forge\'s takes its canvas and place; a mod\'s fra
   const load = async (customImage) => {
     const { renderer } = uploader();
     return loadFpsWeaponArt(bytes, palette, renderer, WEAPON_TYPES.LongBlade, WEAPON_MATERIALS.Steel, null,
-      { customImage, forgeImage, forgeLayer: async () => null });
+      { customImage, forgeImage, forgeLayer: async () => null, forgeFirst: false });
   };
   const art = await load(async () => null);
   assert.deepEqual([art.records[1].width, art.records[1].height, art.records[1].place], [9, 7, [100, 50]]);
@@ -298,7 +298,7 @@ test('PL11: a mod\'s frame answers before a forge frame at the classic size, and
   const modded = { width: 6, height: 5, colors: new Uint32Array(30).fill(0xff0000ff) };
   const { renderer, uploads } = uploader();
   const art = await loadFpsWeaponArt(bytes, palette, renderer, WEAPON_TYPES.LongBlade, WEAPON_MATERIALS.Steel, null,
-    { customImage: async (name) => (name.includes('_1-1') ? modded : null), forgeImage, forgeLayer: async () => null });
+    { customImage: async (name) => (name.includes('_1-1') ? modded : null), forgeImage, forgeLayer: async () => null, forgeFirst: false });
   assert.match(art.records[1].frames[1], /^fpw:WEAPON04\.CIF_1-1/, 'the mod\'s frame');
   assert.equal(uploads.get(art.records[1].frames[1]).colors, modded.colors, 'the mod\'s pixels, over the forge\'s');
   assert.match(art.records[1].frames[0], /^fpw:forge:/, 'beside it the forge\'s');

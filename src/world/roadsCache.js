@@ -32,6 +32,7 @@ import { ROAD_DIALS } from './road/roadNetwork.js';
 import { VOYAGER_DIALS } from './road/roadLand.js';
 import { RIVER_DIALS } from './road/riverNetwork.js';
 import { landLayer } from './land/landLayer.js'; // FOUNDATION F4: the land's rows
+import { storeName } from './offlineOnly.js'; // a preview build's databases apart from the live game's
 
 /** Bump when the generator changes shape. The dials are in the key on
  *  their own, so a tuned number does not need this.
@@ -40,7 +41,7 @@ import { landLayer } from './land/landLayer.js'; // FOUNDATION F4: the land's ro
  *  20 -> 21, OWN-WORK2: the Bay's rivers and streams, and the land's law. */
 export const GENERATOR_VERSION = 21;
 
-const DB = 'daggerfall-roads',
+const DB = storeName('daggerfall-roads'),
   STORE = 'networks';
 
 export function roadsCacheKey({ settlements, woodsLength, dials = {}, land = landLayer().stamp }) {

@@ -129,6 +129,26 @@
   "tr": "db62753f08f4",
   "by": "claude-in-session"
  },
+ "account.card.art": {
+  "en": "44ba3f0b667f",
+  "tr": "e47c8c6dbb9a",
+  "by": "claude-in-session"
+ },
+ "account.card.artNote": {
+  "en": "a03ac1a23003",
+  "tr": "14f2258166b2",
+  "by": "claude-in-session"
+ },
+ "account.card.artOff": {
+  "en": "e3de5ab0ca4c",
+  "tr": "6997e3eb2872",
+  "by": "claude-in-session"
+ },
+ "account.card.artOn": {
+  "en": "e0049a66519c",
+  "tr": "99690d58d4ab",
+  "by": "claude-in-session"
+ },
  "account.card.blurb.code": {
   "en": "42ef4423d9f5",
   "tr": "b2720b98a5cb",
@@ -12899,6 +12919,16 @@
   "tr": "965e01cbd7eb",
   "by": "claude-in-session"
  },
+ "features.forgeArt.note": {
+  "en": "474348a3b578",
+  "tr": "9a3094d8e572",
+  "by": "claude-in-session"
+ },
+ "features.forgeArt.title": {
+  "en": "44ba3f0b667f",
+  "tr": "e47c8c6dbb9a",
+  "by": "claude-in-session"
+ },
  "features.grass.effect": {
   "en": "ad23ea63e4c7",
   "tr": "8676213ccee8",
@@ -21954,6 +21984,11 @@
   "tr": "0cad29172e27",
   "by": "claude-in-session"
  },
+ "menu.home.previewOffline": {
+  "en": "e284e44b2d54",
+  "tr": "967c863b70e7",
+  "by": "claude-in-session"
+ },
  "menu.home.private": {
   "en": "75bc9d44704a",
   "tr": "925f426c1996",
@@ -23564,9 +23599,24 @@
   "tr": "3e7803f3700d",
   "by": "claude-in-session"
  },
+ "menu.test.enterHall": {
+  "en": "2b709f3144de",
+  "tr": "acb3dd6b4e98",
+  "by": "claude-in-session"
+ },
  "menu.test.enterLadder": {
   "en": "f07a2cf02c18",
   "tr": "322335290125",
+  "by": "claude-in-session"
+ },
+ "menu.test.enterTavern": {
+  "en": "2b9d24adf669",
+  "tr": "b2c7d334b33e",
+  "by": "claude-in-session"
+ },
+ "menu.test.enterWeapons": {
+  "en": "a7e6d7406318",
+  "tr": "3a7b0de6f493",
   "by": "claude-in-session"
  },
  "menu.test.outdoors": {
@@ -44197,6 +44247,71 @@
  "technique.noSignature": {
   "en": "512147f4746c",
   "tr": "25484d0853a6",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.about": {
+  "en": "8cd5f248d132",
+  "tr": "5a102eff08f3",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.blurb": {
+  "en": "c719b44e2330",
+  "tr": "41764f1237c4",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.standing": {
+  "en": "1376575f086a",
+  "tr": "8d6bd716b7df",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.title": {
+  "en": "9da1384355b2",
+  "tr": "c406ba8574ec",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.unknown": {
+  "en": "3bce9d970901",
+  "tr": "998f9bd9b6cf",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.usage": {
+  "en": "fe48718a2bf7",
+  "tr": "fe48718a2bf7",
+  "by": "claude-in-session"
+ },
+ "testroom.music.blurb": {
+  "en": "dbcecb17b0f8",
+  "tr": "505dfc1cfa59",
+  "by": "claude-in-session"
+ },
+ "testroom.music.inside": {
+  "en": "7557616f9e1c",
+  "tr": "fc291cf3a9d2",
+  "by": "claude-in-session"
+ },
+ "testroom.music.outside": {
+  "en": "7909768e06ec",
+  "tr": "4c4612dc2213",
+  "by": "claude-in-session"
+ },
+ "testroom.music.title": {
+  "en": "c81cb089e351",
+  "tr": "c1d108cc3e82",
+  "by": "claude-in-session"
+ },
+ "testroom.ride.blurb": {
+  "en": "b4da6002a4da",
+  "tr": "9203c0d4a751",
+  "by": "claude-in-session"
+ },
+ "testroom.weapons.blurb": {
+  "en": "0b04bac9e2a6",
+  "tr": "dbba19c9c5bb",
+  "by": "claude-in-session"
+ },
+ "testroom.weapons.title": {
+  "en": "eea9a14aa3d3",
+  "tr": "7ddbe200f49a",
   "by": "claude-in-session"
  },
  "timers.at": {

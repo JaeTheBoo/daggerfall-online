@@ -119,29 +119,29 @@ export function kitUnder(items, kit) {
 // class's kit over the armour named here, by [template, material]. A class look is never Daggerfall's own outfit.
 const STEEL = 513, CHAIN = 256, LEATHER = 0;
 const HELM = 107, CUIRASS = 102, GAUNTLETS = 103, GREAVES = 104, BOOTS = 108;
-const TYPE = MOBILE_TYPES;
+const TYPES = MOBILE_TYPES;
 const ARMOUR_SLOT = { [HELM]: EQUIP_SLOTS.Head, [CUIRASS]: EQUIP_SLOTS.ChestArmor, [GAUNTLETS]: EQUIP_SLOTS.Gloves,
   [GREAVES]: EQUIP_SLOTS.LegsArmor, [BOOTS]: EQUIP_SLOTS.Feet };
 /** @type {Readonly<Record<number, { type: number, body: 'male' | 'female', armour: [number, number][] }>>} */
 export const CLASS_ARCHIVES = Object.freeze({
-  399: { type: TYPE.Knight_CityWatch, body: 'male',
+  399: { type: TYPES.Knight_CityWatch, body: 'male',
     armour: [[HELM, STEEL], [CUIRASS, STEEL], [GAUNTLETS, STEEL], [GREAVES, STEEL], [BOOTS, STEEL]] },
-  488: { type: TYPE.Warrior, body: 'male', armour: [[HELM, CHAIN], [CUIRASS, CHAIN]] },
-  487: { type: TYPE.Warrior, body: 'female', armour: [[HELM, CHAIN], [CUIRASS, CHAIN]] },
-  482: { type: TYPE.Archer, body: 'male', armour: [[CUIRASS, LEATHER]] },
-  481: { type: TYPE.Archer, body: 'female', armour: [[CUIRASS, LEATHER]] },
-  486: { type: TYPE.Mage, body: 'male', armour: [] },
-  485: { type: TYPE.Mage, body: 'female', armour: [] },
-  476: { type: TYPE.Spellsword, body: 'male', armour: [[CUIRASS, CHAIN]] },
-  475: { type: TYPE.Spellsword, body: 'female', armour: [[CUIRASS, CHAIN]] },
-  478: { type: TYPE.Sorcerer, body: 'male', armour: [] },
-  477: { type: TYPE.Sorcerer, body: 'female', armour: [] },
-  480: { type: TYPE.Rogue, body: 'male', armour: [[CUIRASS, LEATHER]] },
-  479: { type: TYPE.Rogue, body: 'female', armour: [[CUIRASS, LEATHER]] },
-  484: { type: TYPE.Thief, body: 'male', armour: [] },
-  483: { type: TYPE.Thief, body: 'female', armour: [] },
-  490: { type: TYPE.Battlemage, body: 'male', armour: [[CUIRASS, STEEL]] },
-  489: { type: TYPE.Battlemage, body: 'female', armour: [[CUIRASS, STEEL]] },
+  488: { type: TYPES.Warrior, body: 'male', armour: [[HELM, CHAIN], [CUIRASS, CHAIN]] },
+  487: { type: TYPES.Warrior, body: 'female', armour: [[HELM, CHAIN], [CUIRASS, CHAIN]] },
+  482: { type: TYPES.Archer, body: 'male', armour: [[CUIRASS, LEATHER]] },
+  481: { type: TYPES.Archer, body: 'female', armour: [[CUIRASS, LEATHER]] },
+  486: { type: TYPES.Mage, body: 'male', armour: [] },
+  485: { type: TYPES.Mage, body: 'female', armour: [] },
+  476: { type: TYPES.Spellsword, body: 'male', armour: [[CUIRASS, CHAIN]] },
+  475: { type: TYPES.Spellsword, body: 'female', armour: [[CUIRASS, CHAIN]] },
+  478: { type: TYPES.Sorcerer, body: 'male', armour: [] },
+  477: { type: TYPES.Sorcerer, body: 'female', armour: [] },
+  480: { type: TYPES.Rogue, body: 'male', armour: [[CUIRASS, LEATHER]] },
+  479: { type: TYPES.Rogue, body: 'female', armour: [[CUIRASS, LEATHER]] },
+  484: { type: TYPES.Thief, body: 'male', armour: [] },
+  483: { type: TYPES.Thief, body: 'female', armour: [] },
+  490: { type: TYPES.Battlemage, body: 'male', armour: [[CUIRASS, STEEL]] },
+  489: { type: TYPES.Battlemage, body: 'female', armour: [[CUIRASS, STEEL]] },
 });
 
 /** What class archive `archive`'s look wears, as equip-table slots (its armour, then its kit where that leaves room),

@@ -18,8 +18,9 @@ import { isEnhanced } from '../systems/uiSkin.js';   // FONT3: the asset picker'
 import { PIXEL_FONT_CSS } from '../ui/pixelifyFive.js';   // FONT3
 import { optionPath } from '../ui/settings/settingsMap.js';   // ORG2
 import { noteTextureStoreRegistering } from '../systems/textureStoreGate.js';   // the door's ground sets wait for this registration
+import { storeName } from '../world/offlineOnly.js';   // a preview build's databases apart from the live game's
 
-const DB_NAME = 'project-dagger';
+const DB_NAME = storeName('project-dagger');
 const STORE = 'arena2';
 /** M-EXT: user-supplied music lives in its OWN store, and that is not
  *  tidiness. The ARENA2 store is filtered by KEEP - the download diet -

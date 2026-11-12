@@ -18,7 +18,8 @@ the Lute is the rarest and found only in better shops. None stacks. Each has its
 instrument into both hands and closes the pack; the HUD says how to play it. Use again lowers it, and another
 instrument's Use takes its place. The weapon rig keeps it up each frame (`src/combat/weapon/weaponRig.js`
 `keepInstrument`): it puts the weapon away once, silently, as the instrument rises. Readying a weapon, readying a spell,
-a climb, a profession's act or the instrument leaving the pack lowers it.
+a climb, a profession's act or the instrument leaving the pack lowers it. It may be raised in the saddle, as DFU draws a
+weapon over the horse: both hands hold it, so the reins' hands are not drawn (`src/systems/horse/rideHands.js`).
 
 **Playing** (`src/systems/instruments/noteKeys.js`). While it is up, the four arrows play its low four notes, left to
 right, and Shift with an arrow plays the high four, as a rhythm game lays them out. The keypad's 1 to 8 play all eight,
@@ -28,7 +29,9 @@ hotbar slot plays that slot, and a key bound to walking walks. The attack button
 
 **The keys' listener** (`src/ui/instrumentKeys.js`). It takes the keys on the window's capture and stops them, and the
 hotbar, the quickslots and the action ladder stand aside for them (`instrumentHoldsKeys`). Nothing is taken while a
-window is up, while text is typed, or while a window's button or list has the focus.
+window is up, while text is typed, or while a window's button or list has the focus. The enhanced hotbar is not shown
+while one is up: the instrument lies across its place, and a song's lane names the keys. It still shows under the
+pack, where items are dropped on it.
 
 **A musician strolls.** With an instrument up the minute's fatigue band is a step lighter: nothing at a walk, and the
 walk's price at a run (`src/systems/worldTick.js`). A climb and a swim keep their own: in the water, a run with one up
@@ -40,7 +43,8 @@ the jingles alone, and a short and a long shake (`TAMBOURINE_STROKES`). Each voi
 and played flat on the sound effects' bus (`src/systems/audio.js` `registerSamples`). The Lute is a plucked string in
 doubled courses; the Flute a breathy tone with a vibrato coming in; the Recorder a hollower tone with its windway's
 chiff; the Tambourine a skin's falling thump and its brass jingles rattling after it. Their noise is seeded, so a note
-sounds the same every time.
+sounds the same every time. A kind's eight voices are made one a tick before its first note (`warmVoices`): when it is
+raised, and when a musician of that kind first plays near (`src/systems/instruments/liveMusic.js` `setMusicSource`).
 
 **The hands** (`instrumentHand`). The tools' art draws them (`src/combat/toolArt.js`, `src/combat/toolForge.js`
 `TOOL_FORGE`): each frame snapped to the player's palette, its grey (the sleeve) dyed as iron, on the canvas its table

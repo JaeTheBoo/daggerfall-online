@@ -870,7 +870,7 @@ test('AUDIT UICALM-FIRM1 L5 M9, L5 L3, L3 N2, N3 (text pins): the enhanced door\
   // L5 M9: the two-question door's offline doors by railLabel (the L10N1b pin reads the classic list's loop alone)
   assert.match(menu, /for \(const label of HOME_OFFLINE\.slice\(0, 3\)\) games\.append\(doorBtn\(idOf\(label\), railLabel\(label\), '', \(\) => go\(idOf\(label\)\)\)\);/);
   assert.match(menu, /for \(const label of HOME_OFFLINE\.slice\(3\)\) more\.append\(doorBtn\(idOf\(label\), railLabel\(label\), '', \(\) => go\(idOf\(label\)\)\)\);/);
-  assert.match(menu, /\.append\(doorBtn\('online', railLabel\('Online'\), t\('menu\.home\.onlineSub', /);
+  assert.match(menu, /\.append\(OFFLINE_ONLY \? el\('p', 'px-pagenote', previewOfflineText\(\)\) : doorBtn\('online', railLabel\('Online'\), t\('menu\.home\.onlineSub', /);
   assert.match(menu, /\.append\(doorBtn\('offline', t\('menu\.home\.offline', 'Offline'\), t\('menu\.home\.offlineSub', /);
   // L3 N3: the foot's two plaques
   assert.match(menu, /const tuts = el\('button', 'px-about px-tuts door-tutorials', RAIL_TEXT\.tutorials\(\)\);/);

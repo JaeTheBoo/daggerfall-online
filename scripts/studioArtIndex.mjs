@@ -30,7 +30,7 @@ import {
   STUDIO_INDEX,
   STUDIO_LABEL,
 } from '../src/systems/studioArt/studioArt.js';
-import { forgeLayerFile } from '../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, forgeLayerListing } from '../src/systems/studioArt/forgeLayers.js';
 
 /** The studio in the tree. */
 export const STUDIO_TREE = `public/${STUDIO_DIR}`;
@@ -221,8 +221,13 @@ export function studioListing(root = process.cwd()) {
   return { files, problems, roster };
 }
 
-/** The listing as the game reads it (studioArt.js STUDIO_INDEX). */
-export const studioIndexJson = (listing) => `${JSON.stringify({ studio: 1, files: listing.files })}\n`;
+/** The listing as the game reads it (studioArt.js STUDIO_INDEX): the forge's layer strips said by the index's names
+ *  (forgeLayers.js forgeLayerListing), every other picture by its path. */
+export function studioIndexJson(listing) {
+  const strips = listing.files.filter((path) => forgeLayerFile(path));
+  const files = listing.files.filter((path) => !forgeLayerFile(path));
+  return `${JSON.stringify({ studio: 1, files, ...(strips.length ? { layers: forgeLayerListing(strips) } : {}) })}\n`;
+}
 
 /** The served path of the listing. */
 export const STUDIO_INDEX_PATH = `/${STUDIO_DIR}/${STUDIO_INDEX}`;

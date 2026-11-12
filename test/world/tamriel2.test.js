@@ -297,6 +297,6 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   // the worker's whole reach, every module pure: the ground and its laws (the Imperial City's water, the lands, the cone,
   // the relief, the town's blend and meet, its edge, its lanes and its meadow, the road's lift), the roads (the Bay's own
   // network, a gate's, a town's ways, the line, the ways in), the settlements' layout, ground and outskirts, World 2.0's
-  // ground and pads, the water's levels and Skyrim's plant catalog
+  // ground and pads, the water's levels, Skyrim's plant catalog and the preview build's switch
   assert.ok(seen.size > 20 && seen.size < 116, `${seen.size} modules`);
 });

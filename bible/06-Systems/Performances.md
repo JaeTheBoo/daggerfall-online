@@ -92,10 +92,12 @@ and leaves the room to it.
 
 **The minstrel.** The living world's minstrel plays its instrument, seeded by its name (`minstrelKindOf`). In its tavern
 evening it plays the room's set with the room's own musicians (`src/scenes/livingWorld/livingIndoors.js`). At the market
-it busks a set of its own (`src/systems/livingWorld/livingTown.js`). While it plays, it stands as Daggerfall's musician
-of its instrument. Spoken to, it offers the sheet of a song the player neither knows nor carries, for `SONG_SHEET_PRICE`
-(60 gold) (`src/scenes/livingWorld/minstrelOffer.js`). Its book holds every song, so a minstrel is how a bard far from a
-song's home finds it.
+it busks a set of its own (`src/systems/livingWorld/livingTown.js`), from 11:00 for three to five hours and done by
+16:00; its tavern evening runs from 18:30 to 23:00 (`src/systems/livingWorld/dayPlan.js` `MINSTREL_BUSK_H`,
+`MINSTREL_PLAY_H`). While it plays, it stands as Daggerfall's musician of its instrument. Spoken to, it offers the sheet
+of a song the player neither knows nor carries, for `SONG_SHEET_PRICE` (60 gold)
+(`src/scenes/livingWorld/minstrelOffer.js`). Its book holds every song, so a minstrel is how a bard far from a song's
+home finds it.
 
 ## Online
 

@@ -5,6 +5,7 @@
 //   node tools/gunStrips.mjs [--held <dir>]   (the studio's held layers by default)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readPng, writePng } from './pngIO.mjs';
 import { forgeGunStrip } from '../src/combat/gun/gunForge.js';
 import { THUNDERLOCK_STRIP } from '../src/combat/gun/thunderlockStrip.js';

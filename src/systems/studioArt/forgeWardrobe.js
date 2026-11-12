@@ -1,9 +1,10 @@
 // @ts-check
 // What a character wears, as the forge's layers (tools/sprite-forge/clothes.py, armour.py): each clothing template and
 // its variant the garment it is drawn as, each piece of armour its set's piece, and the rules where they meet. A helm
-// lays a hood down and paints the face under it as Daggerfall paints its helmed faces. Armour lays a cloak, a robe
-// or a skirt over it, not over the body. A cloak over a skirt to the ankles hangs clear of it. Armour with no
-// clothing under it has the set's padding under it. A garment takes its item's dye; a set's metal its material's.
+// lays a hood down and paints the face under it as Daggerfall paints its helmed faces. A raised hood paints it in its
+// own deeper shade. Armour lays a cloak, a robe or a skirt over it, not over the body. A cloak over a skirt to the
+// ankles hangs clear of it. Armour with no clothing under it has the set's padding under it. A garment takes its
+// item's dye; a set's metal its material's.
 
 import { EQUIP_SLOTS } from '../equip.js';
 import { isChain, isLeather, plateMetal } from '../armorMaterials.js';
@@ -146,14 +147,12 @@ export function garmentsOf(item) {
   return list[variant % list.length].split(' ');
 }
 
-/**
- * What is worn, as layers and dyes (armour's its metal's) and each hand's weapon on the body (`sheathOf`). A helm lays
- * a hood down; a drape hangs over armour, a full skirt in its own drape over hidden greaves; padding under plate.
- * @param {any} slots an equip table's slots @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json)
- * @param {boolean} [drawnOut] the right hand's weapon is drawn: its empty sheath is worn, not the sheathed weapon
- * @param {boolean} [leftOut] the left hand's is, as the right's unless said
- * @returns {{ gear: string[], dyes: Record<string, number> }}
- */
+/** What is worn, as layers and dyes (armour's its metal's), and each hand's weapon on the body (`sheathOf`). A helm
+ *  lays a hood down and shades the face, as a raised hood does (`face_hooded`); drapes hang over armour (`plated`).
+ *  `drawnOut`: the right hand's weapon is drawn, its empty sheath worn; `leftOut` the left's, as the right's unless said.
+ *  @param {any} slots an equip table's slots @param {Record<string, string[]>} drawn the body's layers
+ *  @param {boolean} [drawnOut] @param {boolean} [leftOut]
+ *  @returns {{ gear: string[], dyes: Record<string, number>, plated: boolean, pauldrons: boolean }} */
 export function wornLook(slots, drawn, drawnOut = false, leftOut = drawnOut) {
   const items = WORN.map((slot) => slots?.[slot]).filter(Boolean);
   const armour = items.filter((it) => ARMOUR_PIECE[it.templateIndex] && armourSet(it));
@@ -179,6 +178,7 @@ export function wornLook(slots, drawn, drawnOut = false, leftOut = drawnOut) {
   for (const it of clothes) {
     for (const garment of garmentsOf(it)) {
       const name = helmed ? (HOOD_DOWN[garment] ?? garment) : garment;
+      if (name in HOOD_DOWN) add('face_hooded');   // a raised hood: the face deep in its shade, as Daggerfall's are
       add(name, it.dye);
       // a skirt to the ankles keeps its own fitted drape over armour: its hang clear of every set reads as a box
       const own = FULL_SKIRT.has(garment) ? ['drape'] : hangs;
@@ -191,5 +191,6 @@ export function wornLook(slots, drawn, drawnOut = false, leftOut = drawnOut) {
     add(layer, forgeBowDye(held) ?? forgeStaffDye(held));
   }
   for (const layer of sheathOf(slots?.[EQUIP_SLOTS.LeftHand], leftOut, drawn, true)) add(layer);   // never dyed
-  return { gear, dyes };
+  const pauldrons = armour.some((it) => ARMOUR_PIECE[it.templateIndex] === 'pauldrons');
+  return { gear, dyes, plated, pauldrons };
 }

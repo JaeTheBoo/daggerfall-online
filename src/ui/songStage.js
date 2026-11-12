@@ -39,12 +39,12 @@ export const SONG_STAGE_CSS = `
   background: rgba(20,16,12,0.82); border: 2px solid ${FRAME_TONES.brassLo}; }
 .song-panel[hidden], .song-lane-wrap[hidden], .song-word[hidden] { display: none; }
 .song-title { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: ${FRAME_TONES.brassHi}; margin-bottom: 4px; }
-.song-row { display: flex; gap: 8px; align-items: baseline; padding: 3px 4px; border-top: 1px solid rgba(163,152,128,0.22); pointer-events: auto; cursor: pointer; }
+.song-row { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid rgba(163,152,128,0.22); pointer-events: auto; cursor: pointer; }
 .song-row.picked { background: rgba(243,207,134,0.16); outline: 1px solid rgba(243,207,134,0.55); }
 .song-row:first-of-type { border-top: 0; }
 .song-row kbd { flex: none; min-width: 16px; font: inherit; font-size: 12px; color: #f3cf86; }
 .song-row .name { flex: 1 1 auto; min-width: 0; font-size: 14px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.song-row .what { flex: none; font-size: 11px; color: #b7ae97; }
+.song-row .what { flex: 1 0 100%; padding-left: 24px; font-size: 11px; color: #b7ae97; }   /* under the title: beside it, the buff's words left the title a few letters */
 .song-row.join .name { color: #9fe8b4; }
 .song-foot { font-size: 11px; color: #9a9486; margin-top: 4px; }
 .song-lane-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }

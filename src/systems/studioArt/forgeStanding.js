@@ -106,7 +106,7 @@ const FOLK_FORGE = Object.freeze({ Breton: 'breton', Redguard: 'redguard', Nord:
   HighElf: 'highelf', WoodElf: 'woodelf', Khajiit: 'khajiit', Argonian: 'argonian', Imperial: 'breton' });
 
 /** A pose's frames as the record's `frames`, spread evenly: null where they are one to one. @param {number} frames @param {number} n */
-export function keysOf(frames, n) {
+export function standingKeysOf(frames, n) {
   if (frames === n) return null;
   return Array.from({ length: frames }, (_, i) => Math.min(n - 1, Math.floor((i * n) / frames)));
 }
@@ -186,7 +186,7 @@ export function standingLook(kind, rec, looks = LOOKS) {
     ?? (pose === 'idle' || pose === 'idle_staff' ? (outfit.held ? pick(outfit.held, mix(kind.seed ^ 0x4e1d)) : null) : null);
   const frames = rec?.[0] ?? 1;
   return { body, race: kind.race, gear: [...gear, ...props], dyes, weapon: held, records: [], own: [], anim, frames,
-    keys: keysOf(frames, POSE_FRAMES[/** @type {keyof typeof POSE_FRAMES} */ (anim)] ?? 1) };
+    keys: standingKeysOf(frames, POSE_FRAMES[/** @type {keyof typeof POSE_FRAMES} */ (anim)] ?? 1) };
 }
 
 /** Whether the studio holds every strip a look stacks in its pose, a beast's own body among them.

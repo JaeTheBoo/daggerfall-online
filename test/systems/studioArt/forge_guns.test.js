@@ -15,7 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../../src/characters/thunderlockIds.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
-import { GUN_MOVES, GUN_MOVE_FRAMES, GUN_RELOAD_RECORD, forgeGunLayerOf, gunHoldOf, gunMoveOf, gunGrow, offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
+import { GUN_MOVES, GUN_MOVE_FRAMES, GUN_RELOAD_RECORD, forgeGunLayerOf, forgeGunHoldOf, gunMoveOf, gunGrow, offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
 import { dressedLook, dressedWhole, dressedKey, heldWeaponLayer } from '../../../src/systems/studioArt/forgeDressed.js';
 import { layersOf, layerPath, recordCanvas, composeFrame } from '../../../src/systems/studioArt/forgeLayers.js';
 import { FORGE_MOVES } from '../../../src/systems/studioArt/forgeMoves.js';
@@ -40,12 +40,12 @@ test('GN1: a gun is held as its kind in its finish, the left fist a Pistolet alo
 });
 
 test('GN2: the hands hold a rifle, a Pistolet alone or a brace; a gun in the left fist alone is no hold', () => {
-  assert.equal(gunHoldOf(gun(THUNDERLOCK_TEMPLATE), null), 'rifle');
-  assert.equal(gunHoldOf(gun(PISTOLET_TEMPLATE), null), 'pistol');
-  assert.equal(gunHoldOf(gun(PISTOLET_TEMPLATE), sword), 'pistol', 'a Pistolet and a blade');
-  assert.equal(gunHoldOf(gun(PISTOLET_TEMPLATE), gun(PISTOLET_TEMPLATE)), 'brace');
-  assert.equal(gunHoldOf(sword, gun(PISTOLET_TEMPLATE)), null, 'the blade swings; the left gun is worn');
-  assert.equal(gunHoldOf(null, null), null);
+  assert.equal(forgeGunHoldOf(gun(THUNDERLOCK_TEMPLATE), null), 'rifle');
+  assert.equal(forgeGunHoldOf(gun(PISTOLET_TEMPLATE), null), 'pistol');
+  assert.equal(forgeGunHoldOf(gun(PISTOLET_TEMPLATE), sword), 'pistol', 'a Pistolet and a blade');
+  assert.equal(forgeGunHoldOf(gun(PISTOLET_TEMPLATE), gun(PISTOLET_TEMPLATE)), 'brace');
+  assert.equal(forgeGunHoldOf(sword, gun(PISTOLET_TEMPLATE)), null, 'the blade swings; the left gun is worn');
+  assert.equal(forgeGunHoldOf(null, null), null);
   assert.equal(gunMoveOf('walk', 'rifle'), 'gunwalk');
   assert.equal(gunMoveOf('attack_axe', 'pistol'), 'pistolshot');
   assert.equal(gunMoveOf('attack_sword', 'brace'), 'braceshot');

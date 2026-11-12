@@ -36,6 +36,7 @@ import {
   CLOAK_EMBLEM_LIFE, CLOAK_RIP_S, CLOAK_SHREDS, CLOAK_SHRED_AT, CLOAK_SHRED_HZ, CLOAK_HZ, CLOAK_FLOW, CLOAK_RGB, cloakRatesWhole,
   auraCloakGrid, glyphEdges, auraBeastStep, AuraRingRenderer, WARD_GLYPHS, RADIANCE_R, RADIANCE_H,
   CLOAK_SWING, CLOAK_REST_POSE, CLOAK_ACROSS, CLOAK_HEAD_ABOVE, CLOAK_BONES, auraMotionStep, auraCapePose, auraCapeStep,
+  CLOAK_ARM, auraForgeBones,
 } from '../../src/render/auraRing.js';
 import { glslFunctions, GlslDiscard } from '../glsl.mjs';
 import { rigPointToBody, armBonesInBody, NIF_TO_PASS } from '../../src/combat/fpArm.js';
@@ -544,11 +545,12 @@ test('SHADOW-CLOAK the draw: FARTHEST FIRST, so a nearer cloak\'s shadow lies ov
   r.draw([{ at: [0.2, 0, 0.2], aura: 'shadowcloak', yaw: 0 }], M, M, [0, 1.7, 0], 10);
   assert.deepEqual(draws(), [6, CLOAK_EMBLEMS * 6], 'from inside it: its ground and its emblems, no cloth');
   calls.length = 0;
-  const posed = { shoulders: Float32Array.of(0.01, 1.3, 0.05, 1.1), head: Float32Array.of(0, 1.6, 0.04, 0.2), kneeL: Float32Array.of(-0.1, 0.5, 0.2), kneeR: Float32Array.of(0.1, 0.5, -0.1) };
+  const posed = { shoulders: Float32Array.of(0.01, 1.3, 0.05, 1.1), head: Float32Array.of(0, 1.6, 0.04, 0.2), kneeL: Float32Array.of(-0.1, 0.5, 0.2), kneeR: Float32Array.of(0.1, 0.5, -0.1), arms: Float32Array.from({ length: 18 }, (_, i) => i / 10) };
   r.draw([{ at: [1, 0, 1], aura: 'shadowcloak', swing: { x: 0.1, z: -0.2, lift: 0.05, twist: 0.3 }, cape: posed }], M, M, [0, 0, 0], 10);
   const arg = (name, kind) => calls.find((c) => c[0] === kind && c[1] === name).slice(2);
   assert.deepEqual(arg('uSwing', 'uniform4f'), [0.1, -0.2, 0.05, 0.3], 'its swing: across, along, its lift, its lag');
   assert.deepEqual([arg('uCapeS', 'uniform4fv')[0], arg('uCapeH', 'uniform4fv')[0], arg('uKneeL', 'uniform3fv')[0], arg('uKneeR', 'uniform3fv')[0]], [posed.shoulders, posed.head, posed.kneeL, posed.kneeR], 'its pose: the shoulders, the head, the knees');
+  assert.equal(arg('uArms', 'uniform3fv')[0], posed.arms, 'and the arms');
   calls.length = 0;
   r.draw([{ at: [1, 0, 1], aura: 'shadowcloak', torn: 0.5 }], M, M, [0, 0, 0], 10);
   assert.deepEqual([per('uTorn', 'uniform1f'), draws()], [[0.5], [6, MESH, MESH, (CLOAK_EMBLEMS + CLOAK_SHREDS) * 6]], 'tearing: the cloth still drawn, and its shreds with its emblems');
@@ -585,7 +587,7 @@ test('SHADOW-CLOAK the hosts: the one gather every host draws through hands each
   const line = h.split('\n').find((l) => l.includes('for (const w of auraDraw) if (auraLookOf(w.aura).mesh)'));
   const code = line.includes('   //') ? line.slice(0, line.indexOf('   //')) : line;
   assert.ok(!code.includes('//'), 'no comment inside the code half');
-  assert.match(code, /for \(const w of auraDraw\) if \(auraLookOf\(w\.aura\)\.mesh\) \{ auraCapeStep\(w, w === self \? \{ feet: liftedFeet\(player\.bodyFeetAt\(\), selfLiftNow\), yaw: faced\?\.yaw \?\? player\.bodyYawFor\(deps\.camYaw\(\)\), turn: faced\?\.turn, bones: selfLiftNow > 0 \? null : mwViewBodyBones\(CLOAK_BONES\) \?\? auraSpriteBones\(mwViewSpriteFigure\(\)\), card: !!faced \} : deps\.bodies\(\)\?\.bonesOf\(w\.id, CLOAK_BONES\) \?\? forgeCape\(w, layers, eye, cardR\) \?\? auraSpritePosed\(w, spriteAnswer\(layers, 'figureOf', w\.id\), spriteAnswer\(layers, 'faceOf', w\.id, eye\)\), w === self \? player\.height \/ CAPSULE_HEIGHT : 1\); auraMotionStep\(w, now\); \}/, 'each cape hung on its body and swung where it is drawn');
+  assert.match(code, /for \(const w of auraDraw\) if \(auraLookOf\(w\.aura\)\.mesh\) \{ auraCapeStep\(w, w === self \? selfCape \?\? \{ feet: liftedFeet\(player\.bodyFeetAt\(\), selfLiftNow\), yaw: faced\?\.yaw \?\? player\.bodyYawFor\(deps\.camYaw\(\)\), turn: faced\?\.turn, bones: selfLiftNow > 0 \? null : mwViewBodyBones\(CLOAK_BONES\) \?\? auraSpriteBones\(mwViewSpriteFigure\(\)\), card: !!faced \} : deps\.bodies\(\)\?\.bonesOf\(w\.id, CLOAK_BONES\) \?\? forgeCape\(w, layers, eye, cardR\) \?\? auraSpritePosed\(w, spriteAnswer\(layers, 'figureOf', w\.id\), spriteAnswer\(layers, 'faceOf', w\.id, eye\)\), w === self \? player\.height \/ CAPSULE_HEIGHT : 1\); auraMotionStep\(w, now\); \}/, 'each cape hung on its body and swung where it is drawn');
   // AUDIT BACK-HOLSTER A2 (PIN MOVED): drawn in runs, farthest first, each sprite's back after its own (eotbHolster.js drawAurasThenBacks)
   codeMatch(h, /\n\s+drawAurasThenBacks\(auraDraw, \(run\) => \{ pass\.draw\(run, proj, view, eye, now, fog\);/, 'THEN every aura drawn');
   assert.ok(h.indexOf(line) < h.indexOf('pass.draw(run, proj, view, eye, now, fog);'), 'after the capes are hung');
@@ -652,6 +654,44 @@ test('SHADOW-CLOAK the pose, RUN: at rest the cape is the cape; it hangs from th
   for (const [u, y] of [[0.5, 0.05], [0.3, 0.4], [0.7, 0.9], [0.1, 0.2]]) assert.ok(near(at(u, y, rest, { t: 0 }), at(u, y, rest, { t: AURA_CLOCK_PERIOD }), 1e-6), `the cloth at the wrap is the cloth at zero (${u}, ${y})`);
 });
 
+test('SHADOW-CLOAK the arms, RUN: the cloth passes over an arm that swings out through it, just outside the arm\'s line (the depth test\'s slack covers its girth); an arm already under the cloth, one held out through the opening, and one with no shoulder move nothing; nothing over the shoulders moves; the pose reads the arms off the bones - a forge picture\'s too - and an arm with a joint missing is none (mutants: the push, its reach, the opening, the shoulders\' fade, the empty arm, the pose\'s arms)', () => {
+  const at = (u, y, pose) => vsAt(1, [u, y / CLOAK_H], { t: QUIET, pose }).w;
+  const rest = { uCapeS: [0, CLOAK_SHOULDER_Y, 0, 1], uCapeH: [0, CLOAK_HOOD_Y, 0, 0] };
+  const arms = (l, r = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]) => ({ ...rest, uArms: [...l, ...r] });
+  const same = (p, q) => p.every((x, i) => Math.abs(x - q[i]) < 1e-6);
+  const grid = [];
+  for (let j = 1; j < 24; j++) for (let i = 0; i < 24; i++) grid.push([i / 24, (j / 24) * CLOAK_H]);
+  // the left arm swung back past the cloth, as a side view's ready stance holds it: the cloth stands outside its elbow
+  const back = [[-0.18, 1.4, -0.1], [-0.23, 1.13, -0.2], [-0.32, 0.87, -0.22]], elbow = back[1];
+  const u = 1 + Math.atan2(elbow[0], elbow[2]) / TAU, b = [Math.sin(u * TAU), Math.cos(u * TAU)];
+  const along = (p) => p[0] * b[0] + p[2] * b[1], was = at(u, elbow[1], rest), now = at(u, elbow[1], arms(back));
+  assert.ok(along(was) < along(elbow) - 0.02, `the arm was outside the cloth (${along(was).toFixed(3)} to its ${along(elbow).toFixed(3)})`);
+  assert.ok(Math.abs(along(now) - along(elbow) - CLOAK_ARM.r) < 0.015, `now the cloth passes just outside it (${along(now).toFixed(3)})`);
+  assert.ok(same(at(0.25, 1.0, arms(back)), at(0.25, 1.0, rest)), 'and only where the arm is');
+  // an arm hanging under the cloth, at the side: nothing moves - the front stays as it was
+  const under = [[-0.2, 1.4, 0], [-0.21, 1.12, 0], [-0.2, 0.85, 0.02]];
+  for (const [gu, gy] of grid) assert.ok(same(at(gu, gy, arms(under, under.map(([x, y, z]) => [-x, y, z]))), at(gu, gy, rest)), `an arm under the cloth moves nothing (${gu.toFixed(3)}, ${gy.toFixed(2)})`);
+  // held out in front through the opening: out of the cloak, not under it
+  const out = [[0.2, 1.4, 0.05], [0.22, 1.2, 0.3], [0.12, 1.15, 0.55]];
+  for (const [gu, gy] of grid) if (gy < 1.2) assert.ok(same(at(gu, gy, arms(out.map(([x, y, z]) => [-x, y, z]), out)), at(gu, gy, rest)), `an arm out through the opening moves nothing (${gu.toFixed(3)}, ${gy.toFixed(2)})`);
+  // over the shoulders nothing moves, an arm raised beside the hood included; a zero shoulder is no arm
+  const raised = [[-0.2, 1.4, 0], [-0.35, 1.65, 0], [-0.4, 1.9, 0]];
+  for (const [gu, gy] of grid) if (gy >= CLOAK_SHOULDER_Y) assert.ok(same(at(gu, gy, arms(raised)), at(gu, gy, rest)), `over the shoulders (${gu.toFixed(3)}, ${gy.toFixed(2)})`);
+  const none = [[0, 0, 0], [-0.6, 1.0, -0.4], [-0.7, 0.8, -0.4]];
+  for (const [gu, gy] of grid) assert.ok(same(at(gu, gy, arms(none)), at(gu, gy, rest)), `no shoulder, no arm (${gu.toFixed(3)}, ${gy.toFixed(2)})`);
+  // the pose: each side's shoulder, elbow and wrist off the bones, a side with a joint missing all zero
+  const bones = { 'bip01 l upperarm': [-0.2, 1.4, 0], 'bip01 r upperarm': [0.2, 1.4, 0], 'bip01 neck': [0, 1.5, 0], 'bip01 head': [0, 1.6, 0], 'bip01 l forearm': [-0.22, 1.12, -0.1], 'bip01 l hand': [-0.25, 0.86, -0.15], 'bip01 r forearm': [0.22, 1.12, 0.1], 'bip01 r hand': null };
+  assert.deepEqual([...auraCapePose(bones).arms].map((x) => +x.toFixed(4)), [-0.2, 1.4, 0, -0.22, 1.12, -0.1, -0.25, 0.86, -0.15, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'the left arm whole, the right with no hand none');
+  assert.ok(['bip01 l forearm', 'bip01 r forearm', 'bip01 l hand', 'bip01 r hand'].every((n) => CLOAK_BONES.includes(n)), 'the bones it gathers name the arms');
+  assert.deepEqual([...CLOAK_REST_POSE.arms], new Array(18).fill(0), 'at rest, no arm');
+  // a forge picture's arms: its elbows and wrists, mirrored with its sides
+  const pts = new Float32Array(17 * 4).map((_, i) => (i % 4 === 0 ? 40 + (i >> 2) : i % 4 === 1 ? 20 + (i >> 2) * 3 : 0));
+  const src = { pts, w: 80, h: 120, mpp: 1 / 62, view: 0, rootX: 40, rootY: 110, flip: false };
+  const fb = auraForgeBones(src), fm = auraForgeBones({ ...src, flip: true });
+  assert.ok(fb['bip01 l forearm'] && fb['bip01 l hand'] && fb['bip01 r forearm'] && fb['bip01 r hand'], 'a forge picture names the arms');
+  assert.deepEqual([fm['bip01 l forearm'][1], fm['bip01 l hand'][1]], [fb['bip01 r forearm'][1], fb['bip01 r hand'][1]], 'its mirror swaps them');
+});
+
 test('SHADOW-CLOAK no pow of a negative: GLSL leaves pow(x < 0, y) undefined (a driver\'s exp2/log2 answers NaN, and the test evaluator\'s Math.pow would hide it) - every pow the cloak\'s shader takes, at rest and under its strongest poses, its ground, its emblems and its shreds, has a base of zero or more (mutants: a square written as pow)', () => {
   const guard = (src) => src.replace(/\bpow\(/g, 'cloakPowChk(').replace('const float CLOAK_TAU', 'float powNeg = 0.0;\nfloat cloakPowChk(float b, float e) { if (b < 0.0) powNeg = 1.0; return exp(e * log(max(abs(b), 1e-30))); }\nconst float CLOAK_TAU');
   const VS = guard(AURA_VS), FS = guard(AURA_FS);
@@ -680,6 +720,7 @@ test('SHADOW-CLOAK the winding: every cell of the cloth winds OUTWARD - at rest 
     fall: { uSwing: [0, 0, CLOAK_SWING.liftMax, 0.6] },
     lean: { uCapeS: [0, CLOAK_SHOULDER_Y, 0.12, 1.25], uCapeH: [0, CLOAK_HOOD_Y, 0.15, 0] },
     knee: { uKneeL: [-0.6, 0.5, 0.1] },
+    armsOut: { uArms: [[-0.2, 1.4, -0.1], [-0.4, 1.1, -0.35], [-0.6, 0.85, -0.4], [0.2, 1.4, 0], [0.6, 1.3, 0], [0.9, 1.3, 0.1]] },   // one swung back, one held out level
     flung: { uSwing: [3, -3, 0, 0] },   // past anything auraMotionStep hands it - the shader's own cap holds it
     backpedal: { uSwing: [0.56, 0.56, 0, 0] },   // a strafe reversed at its swing's most: the cloth carried through the legs' axis (AUDIT 2)
   };

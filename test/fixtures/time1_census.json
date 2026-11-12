@@ -1340,6 +1340,12 @@
    "has": "const cofferWeekNow = () => aurumWeekOf(Math.floor((sharedClockOn() ? wallMsForClassicMinutes(worldMinutes()) : Date.now()) / 1000));",
    "clock": "event",
    "why": "the coffer's UTC week, on the relay's instant, so every device fills an emptied coffer again at the Monday the service pays it again"
+  },
+  {
+   "file": "src/scenes/testPresetHost.js",
+   "has": "if (Number.isFinite(testEntry?.tod) && !params.has('tod') && !sharedClockOn()) setWorldMinutes(Math.floor(worldMinutes() / 1440) * 1440 + testEntry.tod);",
+   "clock": "event",
+   "why": "a Test Room door's hour (the music door's evening): offline alone, where the one clock is the sky too - its day kept and its hour the door's; ?tod= stands over it"
   }
  ]
 }

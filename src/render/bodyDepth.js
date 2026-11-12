@@ -56,15 +56,15 @@ export function bodyDepthOf(src, feet, right, eye, out = /** @type {any} */ ({})
   const kept = src?.depth;
   if (!kept || !(src.mpp > 0) || kept.width !== src.w || kept.height !== src.h || !feet || !right || !eye) return null;
   out.kept = kept;
-  const cardFeet = (out.feet ??= [0, 0, 0]),
-    cardRight = (out.right ??= [0, 0, 0]),
-    cardFwd = (out.fwd ??= [0, 0, 0]);
-  cardFeet[0] = feet[0];
-  cardFeet[1] = feet[1];
-  cardFeet[2] = feet[2];
-  cardRight[0] = right[0];
-  cardRight[2] = right[2];
-  cardForward(right, feet, eye, cardFwd);
+  const outFeet = (out.feet ??= [0, 0, 0]),
+    outRight = (out.right ??= [0, 0, 0]),
+    outFwd = (out.fwd ??= [0, 0, 0]);
+  outFeet[0] = feet[0];
+  outFeet[1] = feet[1];
+  outFeet[2] = feet[2];
+  outRight[0] = right[0];
+  outRight[2] = right[2];
+  cardForward(right, feet, eye, outFwd);
   out.mpp = src.mpp;
   out.w = src.w;
   out.h = src.h;
@@ -74,28 +74,28 @@ export function bodyDepthOf(src, feet, right, eye, out = /** @type {any} */ ({})
 }
 
 /** Where the eye sees world point `point` over the picture of `info` (bodyDepthOf's): `[x, y, level]`, its pixel (the
- *  source frame's own) and how far past the card the point stands, level (m) - or null where it is seen off the picture
- *  or beside the eye. bodyHides' own laying. Pure but for `out`. */
+ *  source frame's own) and how far past the card the point stands, level (m) - or null where it is seen off the picture or
+ *  beside the eye. bodyHides' own laying. Pure but for `out`. */
 export function bodySeenAt(/** @type {any} */ info, /** @type {ArrayLike<number>} */ point, /** @type {ArrayLike<number>} */ eye, out = [0, 0, 0]) {
   if (!info) return null;
-  const cardFwd = info.fwd,
-    cardRight = info.right,
+  const fwd = info.fwd,
+    right = info.right,
     feet = info.feet;
   const rayX = point[0] - eye[0],
     rayY = point[1] - eye[1],
     rayZ = point[2] - eye[2],
-    along = rayX * cardFwd[0] + rayZ * cardFwd[2];
+    along = rayX * fwd[0] + rayZ * fwd[2];
   if (along < 1e-4) return null;
-  const toCard = ((feet[0] - eye[0]) * cardFwd[0] + (feet[2] - eye[2]) * cardFwd[2]) / along;
-  const seenX = eye[0] + rayX * toCard,
-    seenY = eye[1] + rayY * toCard,
-    seenZ = eye[2] + rayZ * toCard;
-  const x = info.w * 0.5 + (((seenX - feet[0]) * cardRight[0] + (seenZ - feet[2]) * cardRight[2]) / info.mpp) * info.way,
-    y = info.h - (seenY - feet[1]) / info.mpp;
+  const toCard = ((feet[0] - eye[0]) * fwd[0] + (feet[2] - eye[2]) * fwd[2]) / along;
+  const cardX = eye[0] + rayX * toCard,
+    cardY = eye[1] + rayY * toCard,
+    cardZ = eye[2] + rayZ * toCard;
+  const x = info.w * 0.5 + (((cardX - feet[0]) * right[0] + (cardZ - feet[2]) * right[2]) / info.mpp) * info.way,
+    y = info.h - (cardY - feet[1]) / info.mpp;
   if (x < 0 || y < 0 || x >= info.w || y >= info.h) return null;
   out[0] = x;
   out[1] = y;
-  out[2] = (point[0] - feet[0]) * cardFwd[0] + (point[2] - feet[2]) * cardFwd[2];
+  out[2] = (point[0] - feet[0]) * fwd[0] + (point[2] - feet[2]) * fwd[2];
   return out;
 }
 
@@ -112,10 +112,10 @@ export function bodyHidesAt(/** @type {any} */ info, /** @type {ArrayLike<number
  *  pixels, as forgeBodyPoint reads them) at its drawn size (m), or null where none is painted. bodyHides' law. Pure. */
 export function bodyLevelAt(/** @type {any} */ src, /** @type {number} */ x, /** @type {number} */ y) {
   const kept = src?.depth,
-    col = Math.floor(x),
+    column = Math.floor(x),
     row = Math.floor(y);
-  if (!kept || col < 0 || row < 0 || col >= kept.width || row >= kept.height || !(src.mpp > 0)) return null;
-  const lie = forgeDepthOf(kept.depth[row * kept.width + col]);
+  if (!kept || column < 0 || row < 0 || column >= kept.width || row >= kept.height || !(src.mpp > 0)) return null;
+  const lie = forgeDepthOf(kept.depth[row * kept.width + column]);
   if (lie === null) return null;
   const rootY = Number.isFinite(src.rootY) ? src.rootY : src.h;
   const rise = (rootY - row - 0.5) / FORGE_PX_PER_M;

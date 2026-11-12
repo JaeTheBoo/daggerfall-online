@@ -104,11 +104,12 @@ test('INSTR5: the eight notes are the first eight hotbar keys as bound, the nint
   assert.equal(instrumentTakesAction('QuickUse1', 1, sound), true);
   assert.equal(instrumentTakesAction('Hotbar8', 2, sound), true);
   assert.equal(instrumentTakesAction('Hotbar9', 3, sound), true, 'slot 9 is the songbook while one is up');
-  assert.equal(instrumentTakesAction('Hotbar10', 3, sound), true, 'slot 10 is the stop while one is up');
   assert.equal(instrumentTakesAction('Interact', 3, sound), false);
   assert.equal(replayNote(4, sound), true, 'the attack plays the last note again');
   assert.equal(playNote(9, 5, sound), false);
   assert.deepEqual(played, [['recorder', 1], ['recorder', 8], ['recorder', 8]]);
+  assert.equal(instrumentTakesAction('Hotbar10', 6, sound), true, 'slot 10 is the stop while one is up');
+  assert.equal(heldInstrument(), null, 'with no song and no songbook, the stop lowers it');
   lowerInstrument();
 });
 
@@ -259,4 +260,10 @@ test('INSTR9: each voice is D Dorian in its own register, sounds at its note\'s 
   assert.equal(voiceSamples('lute', 3), voiceSamples('lute', 3), 'made once');
   assert.equal(voiceSamples('harp', 1), null);
   assert.equal(voiceSamples('lute', 9), null);
+});
+
+test('INSTRUMENTS the hotbar stands down while an instrument is up: the instrument lies across its place and its keys are the notes (a drop still finds it)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const bar = readFileSync(new URL('../../../src/ui/enhanced/enhancedHotbar.js', import.meta.url), 'utf8');
+  assert.match(bar, /const shown = on && \(dropping \|\| \(!lastHidden && !instrumentHoldsKeys\(\)\)\);/);
 });

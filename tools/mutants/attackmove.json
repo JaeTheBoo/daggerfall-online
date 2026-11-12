@@ -82,7 +82,7 @@
   {
     "name": "ATTACK-WARM-walker-not-wired",
     "file": "src/net/peer/peerRiders.js",
-    "old": "      if (worn) warmWalker(r, { onFoot: set ?? 0, ...worn });",
+    "old": "      if (worn && !dress) warmWalker(r, { onFoot: set ?? 0, ...worn });",
     "new": "",
     "tests": [
       "test/net/layered_peers.test.js"

@@ -225,7 +225,7 @@ def stance(rot, yaw, ground=grounded):
     return p
 
 
-def idle(frame, view, yaw):
+def idle(frame, view, yaw, rest=False):
     # the weight on one leg, its hip a little out and the spine set back over it, the axe's shoulder a little lower,
     # the head tilted and turned a few degrees: no two sides alike, as no one stands
     p = stance({
@@ -233,8 +233,10 @@ def idle(frame, view, yaw):
         'thigh_R': (-15, 14, 14), 'shin_R': (8, 0, 0), 'foot_R': (8, 0, -8),
         'thigh_L': (25, -2, -10), 'shin_L': (16, 0, 0), 'foot_L': (4, 0, 8),
         'clav_L': (0, -6, 0), 'uarm_L': (4, -12, 0), 'farm_L': (-12, 0, 8),
-        'clav_R': (0, 3, 0),
+        **({'clav_R': (0, 3, 0), 'uarm_R': (4, 12, 0), 'farm_R': (-12, 0, -8)} if rest else {'clav_R': (0, 3, 0)}),
     }, yaw)
+    if rest:
+        return p, bow_in_left(p, BOW_IDLE)
     if WEAPON[0] == 'staff':
         return p, {'axe': staff_at(p, STAFF_IDLE, pole_r=(-1, 0.6, -0.3))}
     if CARRY[0]:
@@ -280,7 +282,7 @@ def _mirror_legs(legs, stride=1.0):
     return out
 
 
-def walk(frame, view, yaw):
+def walk(frame, view, yaw, rest=False):
     # the right foot's step is not the left's mirror: a little shorter, the foot turned out a little more, the hips
     # and chest twisting a little less; the free arm swings back less than forward, the head keeps a slight tilt and
     # the axe's shoulder sits lower, so the walk does not move like a mirror
@@ -291,9 +293,16 @@ def walk(frame, view, yaw):
         legs['foot_R'] = (x, y, z - 3)
     swing = (16 if frame == 0 else -12 if frame == 2 else 0)
     arm = {'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8)}
+    if rest:   # the right arm empty, swinging against the left leg as the free arm swings against the right
+        back = (-14 if frame == 0 else 11 if frame == 2 else 0)
+        arm.update({'clav_R': (0, 6, 0), 'uarm_R': (back, 15, 0), 'farm_R': (-16, 0, -8)})
+    else:
+        arm['clav_R'] = (0, 4, 0)
     p = stance({
         'pelvis': (0, 0, -5 if lead_left else 4), 'spine': (8, 0, 0), 'chest': (3, 0, 3 if lead_left else -2),
-        'neck': (6, 0, 0), 'head': (-8, 3, 0), 'clav_R': (0, 4, 0), **arm, **legs}, yaw)
+        'neck': (6, 0, 0), 'head': (-8, 3, 0), **arm, **legs}, yaw)
+    if rest:
+        return p, bow_in_left(p, BOW_WALK[frame])
     if WEAPON[0] == 'staff':
         return p, {'axe': staff_at(p, STAFF_WALK[frame])}
     bob = (0.0, 0.015, 0.0, 0.015)[frame]
@@ -451,16 +460,19 @@ def attack(frame, view, yaw):
     return p, {'axe': axe}
 
 
-def hurt(frame, view, yaw):
+def hurt(frame, view, yaw, rest=False):
     """Knocked back: thrown onto the left leg, the right knee kicked up, the free arm flung straight out to the side,
-    the axe raised high and back over the right shoulder."""
+    the axe raised high and back over the right shoulder. At rest the bow is held out in the flung left fist and the
+    empty right arm is flung out as the left is."""
     p = stance({
         'pelvis': (-12, 0, 0), 'spine': (-16, 0, 4), 'chest': (-14, 0, 4), 'neck': (-8, 0, 0), 'head': (-20, 0, 0),
         'thigh_R': (-62, 12, 12), 'shin_R': (72, 0, 0), 'foot_R': (-10, 0, -6),
         'thigh_L': (12, -6, -8), 'shin_L': (10, 0, 0), 'foot_L': (2, 0, 6),
         'clav_L': (0, -14, 0), 'uarm_L': (-12, -82, 0), 'farm_L': (-6, 0, 0),
-        'clav_R': (0, 16, 0),
+        **({'clav_R': (0, 12, 0), 'uarm_R': (-20, 70, 0), 'farm_R': (-10, 0, 0)} if rest else {'clav_R': (0, 16, 0)}),
     }, yaw)
+    if rest:
+        return p, bow_in_left(p)
     if WEAPON[0] == 'staff':
         return p, {'axe': staff_at(p, STAFF_HURT, pole_r=(-1, 0.3, -0.5))}
     axe = axe_at(p, (-0.36, 0.04, 1.44), (-0.8, 0.22, 0.8), (1, 0, 0.8), pole_r=(-1, 0.3, -0.5))
@@ -541,6 +553,62 @@ def spell(frame, view, yaw):
         gear['spark'] = (Matrix.Translation(at + rot @ Vector(off)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z'), spark)
     gear['fist'] = {'L': False, 'R': True}
     return p, gear
+
+
+# The bow at rest: a bow or a crossbow in the left fist, the right hand empty, in the animations a carried weapon shows
+# in. Each is the animation it rests in (`AT_REST`), its arms changed, so the body draws them as animations of their own
+AT_REST = {'walk_bow': 'walk', 'idle_bow': 'idle', 'hurt_bow': 'hurt', 'parry_bow': 'parry', 'warcry_bow': 'warcry',
+           'breathe_bow': 'breathe'}
+# the left fist in body space as it walks, the forearm forward as a staff's is, swinging with the stride; and standing
+BOW_WALK = [(0.29, -0.30, 0.95), (0.29, -0.25, 0.96), (0.29, -0.19, 0.95), (0.29, -0.25, 0.96)]
+BOW_IDLE = (0.30, -0.24, 0.94)
+BOW_UP = (0.0, 0.17, 1.0)        # the bow's up at rest: upright, its foot a little ahead, clear of the leg
+XBOW_AIM = (0.0, -0.5, -0.87)    # the crossbow at rest: pointing down and forward from the fist
+XBOW_HOLD = 0.45                 # held at this share of its length back from the prod, by its stock
+
+
+def bow_in_left(pose, fist=None):
+    """The bow held at rest in the left fist, at `fist` (body space) or where the left hand is: upright, its string
+    toward the body, the arm solved to it, the right hand open. Gives the gear: the bow's frame, and the crossbow's
+    (`xbow`) held by its stock in the same fist, pointing down and forward."""
+    R = root_matrix(pose)
+    rot = R.to_3x3()
+    W = pose.world()
+    if fist is None:
+        H = W['hand_L']
+        fist = R.inverted() @ (H.translation + H.to_3x3() @ Vector((0, 0, -FIST)))
+    fist = Vector(fist)
+    # the knuckles out along the forearm's line, squared to the stave; forward where the forearm hangs along it
+    fore = R.inverted().to_3x3() @ (R @ fist - W['farm_L'].translation)
+    up = Vector(BOW_UP).normalized()
+    k = fore - fore.project(up)
+    k = k.normalized() if k.length > 0.05 * fore.length else Vector((0.0, -1.0, 0.0))
+    at_w, up_w, _ = grip(pose, 'L', fist, BOW_UP, (1.0, 0.3, -0.5), knuckles=k)
+    bow_m = frame_matrix(at_w, up_w, rot @ Vector((0, 1, 0)))
+    aim = (rot @ Vector(XBOW_AIM)).normalized()
+    lift = Vector((0.0, 0.0, 1.0))
+    return {'bow': bow_m, 'xbow': (at_w, aim, (lift - lift.project(aim)).normalized(), XBOW_HOLD),
+            'fist': {'L': True, 'R': False}}
+
+
+def walk_bow(frame, view, yaw):
+    return walk(frame, view, yaw, rest=True)
+
+
+def idle_bow(frame, view, yaw):
+    return idle(frame, view, yaw, rest=True)
+
+
+def hurt_bow(frame, view, yaw):
+    return hurt(frame, view, yaw, rest=True)
+
+
+def _captured_bow(name):
+    """A captured move at rest: its pose as captured, the bow in its left fist."""
+    def move(frame, view, yaw):
+        p = captured(name, frame, yaw)
+        return p, bow_in_left(p)
+    return move
 
 
 # The forge's own animations, which Daggerfall has none of: each one's frame count. Each plays captured motion
@@ -672,21 +740,25 @@ def breathe(frame, view, yaw):
 
 
 ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow, 'spell': spell,
-         'death': death, 'fallen': fallen, 'parry': parry, 'warcry': warcry, 'breathe': breathe}
+         'death': death, 'fallen': fallen, 'parry': parry, 'warcry': warcry, 'breathe': breathe,
+         'walk_bow': walk_bow, 'idle_bow': idle_bow, 'hurt_bow': hurt_bow, 'parry_bow': _captured_bow('parry'),
+         'warcry_bow': _captured_bow('warcry'), 'breathe_bow': _captured_bow('breathe')}
 
 
 # which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's
 FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'spell': 'R', 'parry': 'R', 'warcry': 'R',
-         'breathe': 'R'}
+         'breathe': 'R', **dict.fromkeys(AT_REST, 'L')}
 
 
 def pose_for(anim, frame, view, yaw, adj=None):
+    """A frame's pose and gear. An animation at rest (`AT_REST`) takes the fit and the keys of the one it rests in."""
     global _adj
-    _adj = adj if adj is not None else FIT.get(f'{anim}:{view}:{frame}', {})
-    if CARRY[0] and anim in ('walk', 'idle'):
+    base = AT_REST.get(anim, anim)
+    _adj = adj if adj is not None else FIT.get(f'{base}:{view}:{frame}', {})
+    if CARRY[0] and base in ('walk', 'idle') or base != anim:
         _adj = {k: v for k, v in _adj.items() if k not in WEAPON_FIT}
     _gap[0] = 0.0
-    pose, gear = ANIMS[anim](KEYS.get((anim, view), range(frame + 1))[frame], view, yaw)
+    pose, gear = ANIMS[anim](KEYS.get((base, view), range(frame + 1))[frame], view, yaw)
     _adj = {}
     gear['gap'] = _gap[0]
     gear.setdefault('fist', {s: s in FISTS.get(anim, '') for s in 'LR'})   # an animation may open a fist itself

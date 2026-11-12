@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { forgeFramePoints, isForgeArchive, REST_CROWN_M } from '../../src/systems/studioArt/forgePoints.js';
 import { forgeMovesArchive } from '../../src/systems/studioArt/forgeMoves.js';
-import { recordCanvas } from '../../src/systems/studioArt/forgeLayers.js';
+import { recordCanvas, lookCell } from '../../src/systems/studioArt/forgeLayers.js';
 import LOOKS from '../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { POSE_POINTS, POSE_AT, POSE_MIRROR, SPRITE_ROWS, newPose, poseFromForge, poseAtRest, limbHidden } from '../../src/render/armoryPose.js';
 import { armSide, armWornSide } from '../../src/render/armoryPass.js';
@@ -43,7 +43,7 @@ test('FP1: a forge frame\'s points are its record\'s forge canvas\'s, top to toe
   assert.equal(forgeFramePoints(488, 0, 0, -0.8, true).flip, true, 'mirrored as drawn');
   assert.equal(forgeFramePoints(488, 0, 0, 0), null, 'no width: none');
   const own = await pointsOf(forgeMovesArchive(488), 0, 0, 0.8);
-  assert.deepEqual([own.w, own.h], LOOKS.bodies.male.anims[LOOKS.looks[488].own[0].anim].cell, 'the forge\'s own record: its cell');
+  assert.deepEqual([own.w, own.h], lookCell(LOOKS.looks[488], LOOKS.looks[488].own[0].anim).cell, 'the forge\'s own record: its look\'s cell');
   const her = await pointsOf(481, 0, 0, 0.8);
   assert.deepEqual([her.w, her.h], recordCanvas(LOOKS, 481, 0).canvas, 'the woman\'s table');
 });

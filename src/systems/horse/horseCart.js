@@ -39,10 +39,10 @@
 //     phys: { raycastAll(origin, dir, max), sphereCastClear(origin, r, dir, d), threats() }   systems/horse/horseFollow.js's seam
 //     presentation: scenes/horseCartPool.js - { wagonParts() -> { wheelLeftPivot, wheelRightPivot, wheelRadius, bounds,
 //                     wheels? (WAGONS2: each { pivot, radius, front }), bogie? ({ kingpin, wheelbase, steerLimit }) } | null,
+//                     wagonFailed() -> why the mesh will never build, or null while it is up or still loading,
 //                     hitchOf() -> metres (WAGONS1: how far ahead of the wagon's rear axle its horse stands - the mod's
 //                     HITCHED_HORSE_LOCAL_Z for the classic wagon, each of Mac's its own; absent, the mod's),
-//                     horseArt: { ensureStationary() -> bool, ensureWalk() -> void, hasWalk() -> bool },
-//                     cameraPosition() -> [x,y,z], onChanged() }
+//                     horseArt: { ensureStationary() -> bool, ensureWalk() -> void, hasWalk() -> bool }, cameraPosition(), onChanged() }
 //     log: { warn, error, info }
 //   }
 
@@ -694,10 +694,13 @@ export function createHorseCartRuntime(deps) {
   }
 
   // ── the moving wagon's presentation object (CreateWagonVisual [IL_5694] / ClearMovingPresentation [IL_a794])
+  /** The wagon's mesh will never build (the pool says so, once it knows). A departure from the mod: DFU makes the mesh at
+   *  once and a null is its failure, where the pool loads it a while after the boot - meanwhile no error is said. */
+  const meshFailed = () => !!deps.presentation?.wagonFailed?.();
   function createWagonVisual() {
     const parts = deps.presentation?.wagonParts?.() ?? null;
     if (!parts) {
-      if (!spawnFailureLogged) {
+      if (!spawnFailureLogged && meshFailed()) {
         spawnFailureLogged = true;
         log.error?.(
           '[TrailingWagon] could not create the temporary wagon visual: the classic wagon model 41214 did not load.',
@@ -2549,7 +2552,7 @@ export function createHorseCartRuntime(deps) {
       if (now() < nextFollowingWagonSpawnRetryTime) return;
       if (!createWagonVisual()) {
         nextFollowingWagonSpawnRetryTime = now() + DEPLOYED_SPAWN_RETRY_SECONDS;
-        if (!followingWagonFailureLogged) {
+        if (!followingWagonFailureLogged && meshFailed()) {
           followingWagonFailureLogged = true;
           log.error?.('[TrailingWagon] hitched-team wagon presentation failed; persistent follow intent was retained.');
         }
@@ -2588,21 +2591,14 @@ export function createHorseCartRuntime(deps) {
     }
     if (!deployedVisual) {
       if (now() < nextDeployedSpawnRetryTime) return;
+      const parts = deps.presentation?.wagonParts?.() ?? null;
       try {
-        deployedVisual = new DeployedWagonVisual(
-          deps.presentation?.wagonParts?.() ?? null,
-          d.anchor,
-          d.heading,
-          weight,
-          limit,
-          phys,
-          now(),
-        );
+        deployedVisual = new DeployedWagonVisual(parts, d.anchor, d.heading, weight, limit, phys, now());
         changed();
       } catch (e) {
         deployedVisual = null;
         nextDeployedSpawnRetryTime = now() + DEPLOYED_SPAWN_RETRY_SECONDS;
-        if (!deployedSpawnFailureLogged) {
+        if (!deployedSpawnFailureLogged && (parts || meshFailed())) {
           deployedSpawnFailureLogged = true;
           log.error?.(`[TrailingWagon] could not create the deployed wagon presentation: ${e?.message ?? e}`);
         }

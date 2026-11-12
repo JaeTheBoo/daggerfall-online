@@ -30,6 +30,8 @@
 // localStorage THROWS under some privacy modes, and "no storage" must
 // read as null, never as a crash.
 
+import { ownStorage } from '../world/offlineOnly.js'; // a preview build's keys apart from the live game's, on one origin
+
 let _wrapped = null; // the shell bridge, wrapped once
 let _wrappedFrom = null;
 
@@ -62,7 +64,7 @@ function wrapShellStorage(bridge) {
  *  reload of that tab, and dies with it. Storage-shaped object or null. */
 export function tabStorage() {
   try {
-    return globalThis.sessionStorage ?? null;
+    return ownStorage(globalThis.sessionStorage ?? null);
   } catch {
     return null;
   }
@@ -79,7 +81,7 @@ export function appStorage() {
       }
       return _wrapped;
     }
-    return globalThis.localStorage ?? null;
+    return ownStorage(globalThis.localStorage ?? null);
   } catch {
     return null;
   }

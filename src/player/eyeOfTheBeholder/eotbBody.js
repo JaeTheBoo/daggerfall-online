@@ -77,6 +77,12 @@ import { createQuiverArt, loadQuiverArrow, quiverRidesWith, BACK_QUIVER } from '
 import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from './eotbBackShield.js';   // A sheathed layered body's shield on its back
 import { ammoCountFor } from '../../systems/inventory.js';   // QUIVER: arrows in it, with no rig to say
 import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the toybox's ghost: my own body drawn see-through
+import { createDressing } from '../../systems/studioArt/forgePeople.js';   // the forge's dress of my own kit
+import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
+import { isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
+import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
+import { dressedSpriteArchive } from './eotbDressed.js';
+import { preloadTextureArchive } from '../../systems/textureReplacement.js';
 
 /** PlayerHeightChanger's controllerStandingHeight, the capsule the
  *  billboard's parent sits at the centre of - the fallback when a
@@ -219,7 +225,14 @@ const norm2 = (v) => { const l = Math.hypot(v[0], v[2]); return l > 0 ? [v[0] / 
 
 const handWeapon = () => { try { return equipTableOf(playerEntity)?.[HOLSTER_HAND_SLOT] ?? null; } catch { return null; } };
 
-export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, decode = decodeSprite, loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArrow, loadBackShield = loadShieldPicture, holsterItem = null, glowOn = undefined, clock = () => Date.now() } = {}) {
+/** The player as the forge dresses them: their body, race, face and kit as drawn (a hidden cloak is not worn). */
+function playerPerson() {
+  try { return { gender: playerEntity?.gender, race: playerEntity?.race, face: playerEntity?.faceIndex, slots: drawnEquipTable(playerEntity) }; } catch { return null; }
+}
+/** My own sprite's dressing: a look is composed whole by the texture door before it is drawn, and held while it is. */
+const ownDressing = (holder) => createDressing({ compose: (got) => preloadTextureArchive(got.archive), hold: (archives) => holdDressed(holder, archives) });
+
+export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, decode = decodeSprite, loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArrow, loadBackShield = loadShieldPicture, holsterItem = null, glowOn = undefined, clock = () => Date.now(), dressing = null } = {}) {
   let renderer = null;
   /** the per-frame state thunk of the rig that owns the body (see attach) */
   let attachedState = null;
@@ -292,9 +305,23 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   let batchHeld = null;   // The weapon's own px in that picture (eotbGlow.js heldGlowPx), null for none of its own
   let batchHeldOff = null, batchPair = null;   // AUDIT: a pair's second weapon's px, and the hand on the line ('R'/'L')
   let figure = null;   // The frame last drawn, as an aura reads it - its base over the feet (m), its metres a pixel and its form
+  const forgeSrc = {};   // a forge picture's points as last drawn, my own copy (forgePoints.js shares the frame's)
+  let drawnSprite = /** @type {any} */ (null);   // the sprite the batch shows, whose picture is up
+  /** The forge's points of the frame drawn, `wide` metres across with its card's feet `at` and the `feet` its facing is
+   *  read about, where my sprite wears the forge's dress: what is worn on it stands on the body the forge drew
+   *  (scenes/auraHost.js). Null for any other. */
+  const forgeOf = (/** @type {any} */ sprite, /** @type {number} */ wide, /** @type {number[]} */ at, /** @type {number[]} */ feet) => {
+    if (!isForgeArchive(sprite?.archive)) return null;
+    const points = forgeFramePoints(sprite.archive, sprite.record, sprite.frame, wide, !!sprite.mirror);
+    return points ? { src: Object.assign(forgeSrc, points), at, feet: [feet[0], feet[1], feet[2]] } : null;
+  };
   let facingDrawn = null;   // The frame last drawn's facing, as an aura reads it - { yaw, turn } (facing(), below)
   /** The one sprite that decides whether this lane may open at all. See `ready()`. */
   let firstUp = false;
+  /** My kit in the forge's dress (forgePeople.js), made at the first frame; `inDress` while the sprite drawn wears it. */
+  let dress = dressing;
+  const dressHolder = Symbol('my sprite');
+  const inDress = () => isDressedArchive(batch?.archive);
 
   // ── HT-WAIST: the lantern at the waist (see the head above) ───────
   const lantern = createSpriteLantern();   // its swing, its batch, its placement - eotbLantern.js
@@ -329,7 +356,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
    *  up and the body drawn this frame - on foot and in third person, where alone `figure` stands. After the body, so the
    *  card's depth hides it from the front. */
   function drawHolster(camRight) {
-    const item = activeFlag && !died && !last.died && !last.transformed && last.sheathed ? handItemNow() : null;
+    const item = activeFlag && !died && !last.died && !last.transformed && last.sheathed && !inDress() ? handItemNow() : null;   // a dressed look holds it
     const art = item && holstersOnBack(item) ? holsterArt.ensure(item, playerEntity) : null;
     if (!art || !shown || !hangSpriteHolster(holster, figure, shown.orientation, cam.feet, cam.pos, camRight, art)) { dropHolster(); return false; }
     mintSpriteHolster(holster, renderer).conceal = material();
@@ -343,7 +370,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   /** QUIVER: a bow's quiver on the back - by drawHolster's gates but the sheath (it stays while the bow is drawn), with
    *  arrows while there are arrows. */
   function drawQuiver(camRight) {
-    const item = activeFlag && !died && !last.died && !last.transformed ? handItemNow() : null;
+    const item = activeFlag && !died && !last.died && !last.transformed && !inDress() ? handItemNow() : null;   // a dressed look wears its own
     const art = quiverRidesWith(item) ? quiverArt.ensure(arrowsNow(item)) : null;
     if (!art || !shown || !hangSpriteHolster(quiver, figure, shown.orientation, cam.feet, cam.pos, camRight, art, BACK_QUIVER)) { dropQuiver(); return false; }
     mintSpriteHolster(quiver, renderer).conceal = material();
@@ -353,7 +380,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   }
   /** The worn shield on a layered body's back - by drawHolster's gates (sheathed, alive, in your own form). */
   function drawBackShield(camRight) {
-    const lk = cfg.wornArmour && activeFlag && !died && !last.died && !last.transformed && last.sheathed ? lookNow() : null;
+    const lk = cfg.wornArmour && activeFlag && !died && !last.died && !last.transformed && last.sheathed && !inDress() ? lookNow() : null;
     const code = lk ? outfitPieces(lk.outfit)?.shield : null;
     const art = code && shown ? backShieldSeen(backShieldArt.ensure(code, lk.gender === 'female' ? 'female' : 'male'), shown.orientation) : null;
     if (!art || !hangSpriteHolster(backShield, figure, shown.orientation, cam.feet, cam.pos, camRight, art, BACK_SHIELD)) { dropBackShield(); return false; }
@@ -473,6 +500,28 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       () => { if (tex.get(cacheKey(s)) === p) tex.set(cacheKey(s), null); });
     return null;
   }
+  /** The forge's look my kit is drawn in once composed, as spriteFor reads it; none until then, or with the art off. */
+  const dressedNow = () => {
+    const worn = dress?.shown();
+    return worn ? { dressed: worn.archive, dressedBase: worn.base } : null;
+  };
+  /** The dressed archive whose pictures are up, so a look left behind lets its textures and pixels go once the sprite
+   *  after it is up (a new look, or the skin with the art off). */
+  let dressUp = null;
+  function releaseDress(sprite) {
+    const now = isDressedArchive(sprite.archive) ? sprite.archive : null;
+    if (now === dressUp) return;
+    const had = dressUp;
+    dressUp = now;
+    if (had == null) return;
+    for (const key of [...tex.keys()]) {
+      if (Number(key.slice(0, key.indexOf(':'))) !== had) continue;
+      tex.delete(key);
+      renderer?.evictTexture?.(key.replace(':', '_'));
+      evictHeld(renderer, key.replace(':', '_'));
+    }
+    for (const key of [...decoded.keys()]) if (dressedSpriteArchive(key) === had) decoded.delete(key);
+  }
   /** The worn-armour outfit last drawn up - `<archive>|<outfit>` - so armour put on or taken off (or
    *  the body, or the skin off) lets the last outfit's pictures go once the new one is up: its textures and its decoded
    *  strips. The frames the outfit drawn now still shares stand (a cloaked outfit draws the frames with no cloak art
@@ -515,7 +564,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
    *  spriteFor here asked for the werewolf, and a wereboar saw the wolf
    *  on themselves while the others (net/peer/peerRiders.js, off the pose's
    *  `wb`) draw the boar. The look is the settings plus the live form. */
-  const lookNow = () => ({ ...cfg, lycanthropyType: last.lycanthropyType, horse: last.horseLook ?? 0, ...(cfg.wornArmour ? { ...wornOutfit(layeredGenderOf(cfg.layeredChoice, playerEntity?.gender)), ...(isAnimating?.hands ?? layeredHands(last)) } : {}) });   // The own body read as the character is now   // COATS1: and the horse's look, off the rig's record
+  const lookNow = () => ({ ...cfg, lycanthropyType: last.lycanthropyType, horse: last.horseLook ?? 0, ...(cfg.wornArmour ? { ...wornOutfit(layeredGenderOf(cfg.layeredChoice, playerEntity?.gender)), ...(isAnimating?.hands ?? layeredHands(last)) } : {}), ...dressedNow() });   // The own body read as the character is now   // COATS1: and the horse's look, off the rig's record
   /** The form the lycan tables were last fetched for */
   let preloadedForm = null;
   /** The look the mounted tables were last fetched in */
@@ -1099,6 +1148,9 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       // the parent's head, so the orientation reads 0 through the zero vector
       if (FP) cam.pos = [cam.feet[0], cam.feet[1] + FP_HEAD, cam.feet[2]];
       if (!activeFlag) return { table: stateCurrent, frame: frameCurrent, clip: null };
+      // on foot and in my own form, my kit in the forge's dress: a look newly composed, or let go, is fetched whole
+      dress ??= ownDressing(dressHolder);
+      if (renderer && !last.riding && !last.transformed && dress.step(playerPerson())) preload();
       update(dt);
       runDelayed();
       advanceClip(dt);
@@ -1127,6 +1179,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       const up = ensure(s);
       if (up) {
         releaseOutfits(s, lk);   // The new outfit up - the last one goes
+        releaseDress(s);
         const xml = spriteOffset(s.archive, s.record);
         const size = spriteSize(up.w, up.h, { riding: last.riding, transformed: last.transformed, scale: cfg.scale }, xml.scale);
         const key = `${cacheKey(s)}|${grow}`;
@@ -1138,6 +1191,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
           batch.noShadow = grow > 1;   // AUDIT OW5 R2: OW-BIG's giant casts NOTHING - selfCard off was never that (render/shadowPass.js: it only keeps the card out of the lamps' maps when it is not the player's own; the sun's cascades drew the tenfold card, a fifty-metre shadow at a low sun, and the lamps' maps baked it)
           batchRec = key;
         }
+        drawnSprite = s;   // the sprite its batch shows
         batchSize = size; batchPx = up.h; batchPxW = up.w; batchArt = spriteArtScale(s.archive, s.record); batchMarks = up.marks ?? null; batchHeld = up.held ?? null;
         batchHeldOff = up.heldOff ?? null; batchPair = s.pair ?? null;   // AUDIT: a pair's second weapon, and whose is on the line
       }
@@ -1146,6 +1200,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       if (!c) return false;
       batch.origin[0] = c[0]; batch.origin[1] = c[1]; batch.origin[2] = c[2];
       figure = last.riding || FP ? null : { base: c[1] - cam.feet[1], mpp: batchPx > 0 ? batchSize.h * grow / batchPx : 0, beast: !!last.transformed, marks: batchMarks, shift: (c[0] - cam.feet[0]) * Math.cos(cam.yaw) - (c[2] - cam.feet[2]) * Math.sin(cam.yaw) };   // ARMORY: and where the body stands in it - its marks, and the quad's offset along its right   // SERAPH-WINGS: a rider's frame is the horse's too - no shoulders read off it; AUDIT 3: nor the first-person billboard's (the camera is in it), and its metres a pixel (the shoulders by the pixel - auraSpriteBones) and its form
+      if (figure) figure.forge = forgeOf(drawnSprite, batchSize.w * grow, batch.origin, cam.feet);   // and in the forge's dress, the body it drew
       // AND THE WAY THIS FRAME FACES - the picture's (portrayedYaw: the shown orientation about this frame's
       // eye, the repaint that has LANDED), which the wings and the cloak hang on; and the body's own turning (turnYaw),
       // which their swing reads. In the saddle too (the horse's picture faces as the rider's does); none in first person

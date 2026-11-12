@@ -160,7 +160,7 @@
     "tests": [
       "test/systems/auditve.test.js"
     ],
-    "old": "      if (preloadedAt.get(archive) !== textureTierEpoch()) await refresh(archive);   // AUDIT VE R1\n",
+    "old": "      if (pictures && preloadedAt.get(archive) !== textureTierEpoch(archive)) await refresh(archive);   // AUDIT VE R1\n",
     "new": ""
   },
   {
@@ -169,8 +169,8 @@
     "tests": [
       "test/systems/auditve.test.js"
     ],
-    "old": "export const textureTierEpoch = () => `${_tierGen}:${textureReplacementEnabled() ? 1 : 0}`;",
-    "new": "export const textureTierEpoch = () => '0';"
+    "old": "export const textureTierEpoch = (archive) =>\n  `${_tierGen}:${archive == null ? `+${_addedGen}` : (_archiveGen.get(Number(archive)) ?? 0)}:${textureReplacementEnabled() ? 1 : 0}`;",
+    "new": "export const textureTierEpoch = (archive) => '0';"
   },
   {
     "name": "AUDITVE-R1-src-without-content",

@@ -368,7 +368,8 @@ def _palette():
         'armplate': lamellar('armplate', (0.05, 0.05, 0.055), (0.34, 0.34, 0.37), bands=40.0),
         'leatherboot': plain('leatherboot', (0.20, 0.09, 0.035), rough=0.55, spec=0.3),
         'bracer': plain('bracer', (0.42, 0.42, 0.45), metal=1.0, rough=0.3),
-        'blade': plain('blade', (0.32, 0.32, 0.34), metal=1.0, rough=0.3),
+        # an axe's dark metal, rough: a smoother one throws the key light back off a whole flat, and the flat goes white
+        'blade': plain('blade', (0.32, 0.32, 0.34), metal=1.0, rough=0.6),
         'edge': plain('edge', (0.75, 0.75, 0.78), metal=1.0, rough=0.2),
         # a long flat blade mirrors the dark stage whole, so the sword's is half metal: its diffuse part takes the light
         'steel': plain('steel', (0.46, 0.46, 0.46), metal=0.45, rough=0.35, spec=0.6),

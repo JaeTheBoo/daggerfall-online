@@ -27,6 +27,11 @@ mod.
 
 - The dev server answers `art/studio/index.json` by reading the folder on every ask, so a dropped picture is worn on
   the next load. The build writes the same listing beside the copied pictures for the site and the desktop app.
+- The forge's layer strips are not listed one by one. The listing's `layers` names those the forge's index
+  (`forgeLooks.json`) names and the folder lacks, or those it holds, whichever is shorter
+  (`src/systems/studioArt/forgeLayers.js` `forgeLayerListing`). The install reads every shipped strip back
+  (`forgeLayersListed`), so a strip not shipped is never listed, and no look is drawn without it.
+- The dev server's watcher passes the forge's renders by (`vite.config.js` `server.watch`): no module imports them.
 - `installStudioArt` runs once from `src/scenes/shared.js` `ensureAudio`. It registers every picture on the texture
   door's vendor tier. An archive's first load waits for that registration at most `STUDIO_HOLD_MS` (3 s), so a slow
   network costs the art, never the world. Pictures of archives past TEXTURE.511 are decoded up front for the painted
@@ -57,6 +62,12 @@ mod.
 - The forge's creature frames (`forge/255/` and the others) are worn only while the monster switch is on
   (`src/systems/studioArt/forgeMonsters.js`, `07-Rendering/Beast-Forge.md`). It is off, so a monster keeps
   Daggerfall's sprite; an artist's picture of one is still worn.
+- The forge's art of weapons and people is worn unless the player turns it off: the `forge-art` row of the features
+  (`src/systems/features.js`, the `forgeArt` pref, on by default), which the settings (Graphics, Textures & looks) and
+  the profile card (`src/ui/enhanced/enhancedAccount.js` `artRow`) both show. Off, the install leaves out the forge's
+  first-person frames and their layers, its held pictures, its bows and the bodies' layer strips
+  (`studioArt.js` `forgeArtOn`, `isForgeCharacterArt`), so a weapon draws its mod's or Daggerfall's frames and a person
+  Daggerfall's sprite. It is read as the game loads.
 
 ### The painted doors
 

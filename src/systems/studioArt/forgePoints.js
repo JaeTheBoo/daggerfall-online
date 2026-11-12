@@ -5,7 +5,7 @@
 // Each body's table is read once, when first asked; until it is, a frame has none and the armory's guess stands in.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { forgeMovesArchive } from './forgeMoves.js';
-import { lookCell, recordCanvas } from './forgeLayers.js';
+import { lookCell, recordCanvas, recordLift } from './forgeLayers.js';
 import { depthKept } from './forgeDepth.js';
 import { LOCAL_BUILD } from '../../localBuild.js';
 
@@ -70,7 +70,7 @@ export function forgeFramePoints(archive, record, frame, metresWide, flip = fals
   if (!got) {
     got = framePoints(at, record, frame, looks, read);
     if (!got) return null;   // its body's table not read yet: asked again next time
-    frames.set(slot, got);
+    if (got.settled) frames.set(slot, got);
   }
   const mpp = Math.abs(metresWide) / got.w;
   if (!(mpp > 0)) return null;
@@ -95,8 +95,10 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   if (!got) return null;
   // the picture: a class record's forge canvas with its root at its place; the forge's own records are the look's cell
   const grown = at.own ? null : recordCanvas(looks, at.base, record, rec);
+  const known = grown ? recordLift(at.look, rec, rec.keys?.[frame] ?? frame, looks) : 0;   // its soles on the bottom row
+  const lift = known ?? 0;   // its body not read yet: as fitted, and asked again next time
   const { cell, root } = grown ? { cell: grown.canvas, root: grown.place } : lookCell(at.look, rec.anim, looks);
-  const [width, height] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1];
+  const [width, height] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1] - lift;
   const pts = new Float32Array(got.length * 4);
   got.forEach((/** @type {number[]} */ point, /** @type {number} */ i) => {
     pts[i * 4] = point[0] - dx;
@@ -106,5 +108,6 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   });
   const stand = table.anims.idle?.views?.[0]?.[0], crown = Math.max(0, table.points?.indexOf('crown') ?? 1);
   const standPx = stand ? table.anims.idle.root[1] - stand[crown][1] : 0;
-  return { w: width, standPx, out: { pts, w: width, h: height, mpp: 0, flip: false, scale: 1, view: rec.view ?? 0, rootX: root[0], rootY: root[1], depth: null } };
+  return { w: width, standPx, settled: known != null,
+    out: { pts, w: width, h: height, mpp: 0, flip: false, scale: 1, view: rec.view ?? 0, rootX: root[0], rootY: root[1] + lift, depth: null } };   // the painted feet, lifted with the soles
 }

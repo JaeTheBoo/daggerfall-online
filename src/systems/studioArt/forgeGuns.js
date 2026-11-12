@@ -39,7 +39,7 @@ export function forgeGunLayerOf(item, left = false) {
 
 /** How the hands hold guns: the Thunderlock as a rifle, a Pistolet alone, or a Pistolet in each fist as a brace; null
  *  when the right hand holds no gun. @param {any} right @param {any} left */
-export function gunHoldOf(right, left) {
+export function forgeGunHoldOf(right, left) {
   const kind = GUN_KIND_OF_TEMPLATE[/** @type {number} */ (right?.templateIndex)];
   if (kind === 'thunderlock') return 'rifle';
   if (kind !== 'pistolet') return null;

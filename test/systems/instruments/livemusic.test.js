@@ -351,6 +351,7 @@ test('WIRE2: the clock\'s ping and its answer, bounded; a relay before CLOCK_REL
   const wire = readFileSync(new URL('../../../src/net/wire.js', import.meta.url), 'utf8');
   const minted = /world(\d+): the songs' clock ping \(`clk`/.exec(wire);
   assert.equal(Number(minted?.[1]), CLOCK_RELAY_MIN);
+  for (const before of ['world306', 'world307']) assert.equal(relaySupportsClock(before), false, `${before} (main's hub book, the World Turtle) never answers it`);
 });
 
 // ── MY OWN SONG ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -655,4 +656,20 @@ test('STAGE5: the songbook\'s pick walks the whole book on the arrows - past a p
     stage.dispose();
     _resetSongbookForTests();
   }
+});
+
+test('WARM: a band\'s voices are made as it is placed, not on its first bar - a source new to the songs warms its part, each kind once', async () => {
+  const { warmVoices } = await import('../../../src/systems/instruments/instrumentVoices.js');
+  const { readFileSync } = await import('node:fs');
+  const queued = [];
+  warmVoices('tambourine', (fn) => queued.push(fn));
+  let steps = 0;
+  while (queued.length && steps++ < 20) queued.shift()();
+  const again = [];
+  warmVoices('tambourine', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'a kind warmed once');
+  warmVoices('kazoo', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'no such kind');
+  const live = readFileSync(new URL('../../../src/systems/instruments/liveMusic.js', import.meta.url), 'utf8');
+  assert.match(live, /if \(!_sources\.has\(id\)\) warmVoices\(src\.part\);/, 'a source new to the songs warms its part');
 });

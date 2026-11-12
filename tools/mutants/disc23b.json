@@ -47,8 +47,8 @@
   {
     "name": "D23B-walker-other-set",
     "file": "src/net/peer/peerRiders.js",
-    "old": ": { onFoot: set });",
-    "new": ": { onFoot: 0 });",
+    "old": ": { onFoot: set };",
+    "new": ": { onFoot: 0 };",
     "tests": [
       "test/net/disc23b_eotb_sprites.test.js"
     ]

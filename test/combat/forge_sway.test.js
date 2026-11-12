@@ -160,9 +160,13 @@ test('SW7 (ARENA2): the flail\'s art carries the forge\'s swing; a mod\'s idle f
   assert.equal(cif.recordCount, sway.record, 'the swing\'s record is past the file\'s own');
   const [w, h] = spec.records[0].canvas;
   const modded = { width: w, height: h, colors: new Uint8Array(w * h * 4) };
+  const idle = async (/** @type {string} */ name) => (name === 'WEAPON06.CIF_0-0_Dwarven' ? modded : null);
   const withMod = await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Flail, WEAPON_MATERIALS.Dwarven, null,
-    { customImage: async (name) => (name === 'WEAPON06.CIF_0-0_Dwarven' ? modded : null), forgeImage });
-  assert.equal(withMod.sway, undefined, 'a mod\'s idle frame is worn still');
+    { customImage: idle, attachedImage: idle, forgeImage });
+  assert.equal(withMod.sway, undefined, 'the idle frame of a mod the player attached is worn still');
+  const shipped = await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Flail, WEAPON_MATERIALS.Dwarven, null,
+    { customImage: idle, attachedImage: async () => null, forgeImage });
+  assert.equal(shipped.sway?.frames.length, sway.frames, 'the mod set the port ships yields: the forge\'s idle swings');
   const blade = await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.LongBlade, WEAPON_MATERIALS.Iron, null, { customImage: async () => null, forgeImage });
   assert.equal(blade.sway, undefined, 'a blade has no chain');
 });
