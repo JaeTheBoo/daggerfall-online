@@ -19,10 +19,12 @@ const HEADER_ART = /\/v1\/journal\/art\/header\.png/;
  */
 export function localUrl(url) {
   const u = String(url ?? '');
-  const m = /^https?:\/\/[^/]+(\/v1\/[^\s"]*)$/.exec(u);
-  if (m) return m[1];
-  return u.startsWith('/v1/') ? u : null;
+  const path = (/^https:\/\/[^/]+(\/v1\/[^\s"]*)$/.exec(u) ?? [])[1] ?? (u.startsWith('/v1/') ? u : null);
+  // only the pictures the service draws itself: anything else would be a request signed as the player
+  return path && LOCAL_PICTURES.test(path) ? path : null;
 }
+/** The service's own pictures: the worn-paper art, the map, the chart. */
+const LOCAL_PICTURES = /^\/v1\/(journal\/art\/(header|seal)\.png\?|pda\/map\.png(\?|$)|journal\/chart\.png$)/;
 
 /** An element with a class and, optionally, HTML. */
 function el(/** @type {string} */ tag, cls = '', html = '') {
@@ -46,7 +48,7 @@ function stamp(b, hands) {
     s.disabled = true;
     s.classList.add('spent');
   }
-  if (b.style === 5 && b.url) s.addEventListener('click', () => hands.openLink(String(b.url)));
+  if (b.style === 5 && /^https:\/\//.test(String(b.url ?? ''))) s.addEventListener('click', () => hands.openLink(String(b.url)));
   else if (b.custom_id) s.addEventListener('click', () => hands.press(String(b.custom_id)));
   return s;
 }
@@ -60,7 +62,7 @@ function ledger(m, hands) {
   const picked = new Set((m.options ?? []).filter((/** @type {any} */ o) => o.default).map((/** @type {any} */ o) => String(o.value)));
   const seal = el('button', 'stamp ink-primary ledger-seal');
   /** @type {HTMLButtonElement} */ (seal).type = 'button';
-  seal.textContent = 'Seal these';
+  seal.textContent = 'Confirm';
   const refresh = () => {
     const min = Number(m.min_values ?? 1);
     /** @type {HTMLButtonElement} */ (seal).disabled = picked.size < min;
@@ -69,6 +71,7 @@ function ledger(m, hands) {
     const v = String(o.value);
     const row = el('button', `ledger-row${picked.has(v) ? ' picked' : ''}${v === '-' ? ' spent' : ''}`);
     /** @type {HTMLButtonElement} */ (row).type = 'button';
+    if (many) row.setAttribute('aria-pressed', String(picked.has(v)));
     row.innerHTML = `<span class="tick" aria-hidden="true"></span><span class="ledger-label">${escapeHtml(o.label)}</span>${o.description ? `<span class="ledger-desc">${escapeHtml(o.description)}</span>` : ''}`;
     if (v === '-' || m.disabled) /** @type {HTMLButtonElement} */ (row).disabled = true;
     row.addEventListener('click', () => {
@@ -76,6 +79,7 @@ function ledger(m, hands) {
       if (picked.has(v)) picked.delete(v);
       else if (picked.size < Number(m.max_values)) picked.add(v);
       row.classList.toggle('picked', picked.has(v));
+      row.setAttribute('aria-pressed', String(picked.has(v)));
       refresh();
     });
     box.append(row);
@@ -176,7 +180,7 @@ export function renderPage(components, hands) {
             }
             into.append(ink(ledger(kids[0], hands)));
           } else if (kids.some((/** @type {any} */ k) => k?.type === C.USER_SELECT)) {
-            into.append(ink(el('p', 'margin', 'Choosing a Discord member is done in Discord itself.')));
+            into.append(ink(el('p', 'margin', 'Choose a member in Discord.')));
           } else {
             const r = ink(el('div', 'stamps'));
             for (const b of kids) if (b?.type === C.BUTTON) r.append(stamp(b, hands));

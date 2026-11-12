@@ -1,8 +1,8 @@
 // @ts-check
 // The Eltheric Ocean, in the journal. The chapter's page is the captain's ledger: the fleet to set sail from, or the
-// ship at sea (her hurts, stores, hands, the day's bounties and the log). "Unroll the sea chart" spreads the chart over
+// ship at sea (its damage, stores, crew, the day's bounties and the log). "Open the sea chart" spreads the chart over
 // the desk: the Ocean's bands and the Veil, the isles from their seeds, other captains, raiders and legends, wakes and
-// courses. Click the water to set a course, drag to pan, wheel to zoom; hover a ship for its card, press it to run out
+// courses. Click the water to set a course, drag to pan, wheel to zoom; hover a ship for its card, press it to attack
 // the guns. A fight is a side view of the two ships with the round's orders as cards; an isle is its ground, walked.
 import { ask, AskError } from './api.js';
 import { escapeHtml } from './md.js';
@@ -11,9 +11,9 @@ import { wordsFor } from './words.js';
 
 const TAU = Math.PI * 2;
 const BAND_SEA = { shallows: ['#2f6f78', '#3f8a8f'], reaches: ['#1f4f63', '#2b6274'], deep: ['#182a4f', '#22386a'], abyss: ['#120f2a', '#1d1640'] };
-const HELM_WORDS = { close: ['Close', 'Bear down on her: the bow chasers bear'], hold: ['Hold', 'Lie beam-on: the broadside bears'], open: ['Open', 'Bear away: half the broadside and the stern'], flee: ['Flee', 'Run: only the stern bears; the faster ship escapes'] };
-const HANDS_WORDS = { guns: ['To the guns', 'Faster reloading'], sails: ['To the sails', 'More way, mend canvas'], repair: ['Repair', 'Spend a store, or patch'], board: ['Boarders', 'Board her when alongside'] };
-const errWords = (/** @type {unknown} */ e) => (e instanceof AskError ? wordsFor(e.body?.error) : 'The sea did not answer.');
+const HELM_WORDS = { close: ['Close in', 'Move closer. Bow guns fire.'], hold: ['Hold', 'Turn side-on. All side guns fire.'], open: ['Pull back', 'Move away. Half the side guns and the stern fire.'], flee: ['Flee', 'Run away. Only the stern fires. A faster ship escapes at long range.'] };
+const HANDS_WORDS = { guns: ['Guns', 'Reload faster.'], sails: ['Sails', 'Go faster and repair sails.'], repair: ['Repair', 'Use a Carpenter’s Store to repair the hull.'], board: ['Board', 'Capture the other ship when side by side.'] };
+const errWords = (/** @type {unknown} */ e) => (e instanceof AskError ? wordsFor(e.body?.error) : 'Cannot reach the sea right now. Try again.');
 const pct = (/** @type {number} */ a, /** @type {number} */ b) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0);
 const bar = (/** @type {string} */ label, /** @type {number} */ now, /** @type {number} */ max, /** @type {string} */ cls) =>
   max > 0 ? `<div class="gauge ${cls}"><span>${escapeHtml(label)}</span><i style="--p:${pct(now, max)}%"></i><b>${now} / ${max}</b></div>` : '';
@@ -32,19 +32,35 @@ export function mountSea(host, { desk }) {
   let st = null;
   let alive = true;
   let busy = false;
-  host.innerHTML = '<div class="ledger-sea"><p class="margin">Reading the ship’s papers…</p></div>';
+  host.innerHTML = '<div class="ledger-sea"><p class="margin">Loading your ships…</p></div>';
   const ledger = /** @type {HTMLElement} */ (host.firstElementChild);
   /** @type {ReturnType<typeof openChart> | null} */
   let chart = null;
+  /** The newest ask's number: an older answer arriving late never overwrites a newer state. */
+  let seq = 0;
+  let polling = false;
+  /** The service's state taken whole: what it leaves out is gone (a fight ended, an island left), except the log,
+   *  Seals and bounties, which a light read does not carry. @param {any} next */
+  const take = (next) => {
+    st = { ...next, log: next.log ?? st?.log, bounties: next.bounties ?? st?.bounties, seals: next.seals ?? st?.seals, today: next.today ?? st?.today };
+    // the service's clock, so a round's time left is never the device's guess
+    st.skew = Number.isFinite(next.now) ? next.now - Date.now() / 1000 : (st.skew ?? 0);
+  };
 
   async function refresh(full = true) {
+    if (polling || busy) return;
+    polling = true;
+    const mine = ++seq;
     try {
-      st = await ask(`sea/state${full ? '?full=1' : ''}`);
+      const next = await ask(`sea/state${full ? '?full=1' : ''}`);
+      if (mine !== seq || !alive) return;
+      take(next);
     } catch (e) {
-      ledger.innerHTML = `<p class="margin">${escapeHtml(errWords(e))}</p>`;
+      if (mine === seq && !chart) ledger.innerHTML = `<p class="margin">${escapeHtml(errWords(e))}</p>`;
       return;
+    } finally {
+      polling = false;
     }
-    if (!alive) return;
     drawLedger();
     chart?.update(st);
   }
@@ -52,9 +68,11 @@ export function mountSea(host, { desk }) {
   async function act(route, body = {}) {
     if (busy) return null;
     busy = true;
+    const mine = ++seq;
     try {
       const r = await ask(route, body);
-      st = { ...st, ...r };
+      if (!alive) return r;
+      if (mine === seq) take(r);
       drawLedger();
       chart?.update(st, r);
       return r;
@@ -80,17 +98,17 @@ export function mountSea(host, { desk }) {
       const ships = st.fleet ?? [];
       ledger.innerHTML = `
         <h2 class="page-title ink">The Eltheric Ocean<small>West of the Bay, past the Veil</small></h2>
-        <p class="words ink">Choose a ship of your fleet to sail out from Veilhaven. She sails as she stands in your save: her refits, her hands, the stores in her hold.</p>
-        ${ships.length ? '' : '<p class="margin ink">Your fleet has no ship that can fight: a rowboat stays ashore. Buy or build one in the game.</p>'}
+        <p class="words ink">Choose a ship to sail from Veilhaven. It sails as it is in your save, with its upgrades, crew and Carpenter’s Stores.</p>
+        ${ships.length ? '' : '<p class="margin ink">You have no ship that can fight. A rowboat cannot sail out. Buy or build a ship in the game.</p>'}
         <div class="fleet">${ships
           .map(
             (s) => `<div class="ship-card ink"><div class="ship-name">${escapeHtml(s.ship.name)}</div><div class="ship-kind">${escapeHtml(s.ship.kind)}</div>
-            ${bar('Hull', s.ship.now.hull, s.ship.max.hull, 'hull')}${bar('Canvas', s.ship.now.sail, s.ship.max.sail, 'sail')}${bar('Hands', s.ship.now.crew, s.ship.max.crew, 'crew')}
-            <div class="ship-facts">Carpenter’s Stores: ${s.ship.stores} · Fire barrels: ${s.ship.barrels}${s.ship.cargo.length ? `<br>In the hold: ${s.ship.cargo.map((/** @type {any} */ x) => `${escapeHtml(x.name)} ×${x.n}`).join(', ')}` : ''}</div>
-            <button type="button" class="stamp ink-primary" data-sail="${escapeHtml(s.uid)}">Set sail in her</button></div>`,
+            ${bar('Hull', s.ship.now.hull, s.ship.max.hull, 'hull')}${bar('Sails', s.ship.now.sail, s.ship.max.sail, 'sail')}${bar('Crew', s.ship.now.crew, s.ship.max.crew, 'crew')}
+            <div class="ship-facts">Carpenter’s Stores: ${s.ship.stores} · Fire barrels: ${s.ship.barrels}${s.ship.cargo.length ? `<br>Cargo: ${s.ship.cargo.map((/** @type {any} */ x) => `${escapeHtml(x.name)} ×${x.n}`).join(', ')}` : ''}</div>
+            <button type="button" class="stamp ink-primary" data-sail="${escapeHtml(s.uid)}">Set sail</button></div>`,
           )
           .join('')}</div>
-        <p class="margin ink">Seals: ${st.seals ?? 0}. Seals are earned at sea and in the journal’s other games, and spent in the Courier’s Cabinet.</p>`;
+        <p class="margin ink">Seals: ${st.seals ?? 0}. Earn Seals at sea and on expeditions. Spend them in the Courier’s Cabinet.</p>`;
       for (const b of ledger.querySelectorAll('[data-sail]'))
         b.addEventListener('click', async () => {
           sounds.seal();
@@ -104,11 +122,11 @@ export function mountSea(host, { desk }) {
     ledger.innerHTML = `
       <h2 class="page-title ink">${escapeHtml(c.ship.name)}<small>${escapeHtml(c.ship.kind)} · ${escapeHtml(w.bandName)}, ${w.leagues} leagues west of the Veil${w.peace ? ' · in the peace' : ''}</small></h2>
       <div class="ship-card wide ink">${bar('Hull', c.now.hull, c.ship.max.hull, 'hull')}${bar('Canvas', c.now.sail, c.ship.max.sail, 'sail')}${bar('Hands', c.now.crew, c.ship.max.crew, 'crew')}
-        <div class="ship-facts">${c.state === 'battle' ? '<strong>The guns are run out.</strong> ' : c.state === 'ashore' ? '<strong>Ashore.</strong> ' : c.at.moving ? 'Under way. ' : 'At anchor. '}Stores: ${c.stores} · Barrels: ${c.barrels} · Shot: ${escapeHtml(st.facts.shot[c.shot] ?? c.shot)} · Won ${c.wins}, lost ${c.losses}</div></div>
-      <div class="stamps ink"><button type="button" class="stamp ink-primary" data-do="unroll">Unroll the sea chart</button>${c.state === 'sea' && c.stores > 0 && c.now.hull < c.ship.max.hull ? '<button type="button" class="stamp ink-good" data-do="mend">Spend a store mending</button>' : ''}${c.state === 'sea' ? '<button type="button" class="stamp ink-plain" data-do="home">Lay her up at Veilhaven</button>' : ''}</div>
-      <h3 class="ink-h3 ink">Bounties today</h3><ul class="bounties ink">${bounties}</ul>
-      <p class="margin ink">Seals: ${st.seals ?? 0} · from the sea today: ${st.today?.sea ?? 0} of ${st.today?.cap ?? 0}</p>
-      <h3 class="ink-h3 ink">The log</h3><ul class="sealog ink">${log || '<li class="margin">Nothing written yet.</li>'}</ul>`;
+        <div class="ship-facts">${c.state === 'battle' ? '<strong>In a fight.</strong> ' : c.state === 'ashore' ? '<strong>On an island.</strong> ' : c.at.moving ? 'Sailing. ' : 'Stopped. '}Carpenter’s Stores: ${c.stores} · Fire barrels: ${c.barrels} · Ammunition: ${escapeHtml(st.facts.shot[c.shot] ?? c.shot)} · Wins: ${c.wins} · Losses: ${c.losses}</div></div>
+      <div class="stamps ink"><button type="button" class="stamp ink-primary" data-do="unroll">Open the sea chart</button>${c.state === 'sea' && c.stores > 0 && c.now.hull < c.ship.max.hull ? '<button type="button" class="stamp ink-good" data-do="mend">Repair (uses 1 store)</button>' : ''}${c.state === 'sea' ? '<button type="button" class="stamp ink-plain" data-do="home">Return to Veilhaven</button>' : ''}</div>
+      <h3 class="ink-h3 ink">Today’s bounties</h3><ul class="bounties ink">${bounties}</ul>
+      <p class="margin ink">Seals: ${st.seals ?? 0} · earned at sea today: ${st.today?.sea ?? 0} of ${st.today?.cap ?? 0}</p>
+      <h3 class="ink-h3 ink">Ship’s log</h3><ul class="sealog ink">${log || '<li class="margin">No entries yet.</li>'}</ul>`;
     ledger.querySelector('[data-do="unroll"]')?.addEventListener('click', unroll);
     ledger.querySelector('[data-do="mend"]')?.addEventListener('click', () => act('sea/manage', { mend: true }).then(() => sounds.quill()));
     ledger.querySelector('[data-do="home"]')?.addEventListener('click', () => act('sea/home', {}));
@@ -120,7 +138,7 @@ export function mountSea(host, { desk }) {
   }
 
   refresh(true);
-  const timer = setInterval(() => !chart && refresh(true), 12000);
+  const timer = setInterval(() => !chart && !document.hidden && refresh(true), 12000);
   return () => {
     alive = false;
     clearInterval(timer);
@@ -138,12 +156,12 @@ function openChart(desk, st0, io) {
   root.className = 'sea sea-open';
   root.innerHTML = `
     <canvas class="sea-canvas"></canvas>
-    <header class="sea-head"><div class="sea-title"></div><div class="wind" title="The wind"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" class="rose"/><path class="needle" d="M0 -14 L5 4 L0 1 L-5 4 Z"/><text y="-21" text-anchor="middle">N</text></svg></div><div class="sea-seals"></div><button type="button" class="sea-find" aria-label="Find my ship" title="Find my ship (Space)">⌖</button><button type="button" class="sea-close" aria-label="Roll up the chart">Roll up the chart</button></header>
+    <header class="sea-head"><div class="sea-title"></div><div class="wind" title="The wind"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" class="rose"/><path class="needle" d="M0 -14 L5 4 L0 1 L-5 4 Z"/><text y="-21" text-anchor="middle">N</text></svg></div><div class="sea-seals"></div><button type="button" class="sea-find" aria-label="Find my ship" title="Find my ship (Space)">⌖</button><button type="button" class="sea-close" aria-label="Close the chart">Close the chart</button></header>
     <aside class="sea-card"></aside>
-    <aside class="sea-side"><h3>Bounties</h3><ul class="bounties"></ul><h3>The log</h3><ul class="sealog"></ul></aside>
+    <aside class="sea-side"><h3>Today’s bounties</h3><ul class="bounties"></ul><h3>Ship’s log</h3><ul class="sealog"></ul></aside>
     <div class="sea-tip" hidden></div>
     <div class="sea-say" hidden></div>
-    <div class="sea-help">Click the water to set a course · drag to look about · wheel to zoom · Space to find your ship</div>`;
+    <div class="sea-help">Click the water to sail there. Drag to look around. Scroll to zoom. Press Space to find your ship.</div>`;
   desk.append(root);
   requestAnimationFrame(() => root.classList.add('unrolled'));
   const cv = /** @type {HTMLCanvasElement} */ (root.querySelector('.sea-canvas'));
@@ -153,6 +171,8 @@ function openChart(desk, st0, io) {
   const card = /** @type {HTMLElement} */ (root.querySelector('.sea-card'));
   const side = /** @type {HTMLElement} */ (root.querySelector('.sea-side'));
   let alive = true;
+  /** A player who asked the system for less motion: no swell, no bobbing. */
+  const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let zoom = 16;
   let cam = { x: st.captain.at.x, y: st.captain.at.y };
   let follow = true;
@@ -176,10 +196,11 @@ function openChart(desk, st0, io) {
     /** @type {any} */ (say).t = setTimeout(() => (sayEl.hidden = true), 5200);
   };
 
-  /** Where the ship is now, carried on between the service's answers by her course and way. */
+  /** Where the ship is now, carried on between the service's answers by its course and speed. */
   function shipNow() {
     const c = st.captain;
-    if (!c?.to || !c.at.moving) return { x: c.at.x, y: c.at.y };
+    if (!c) return { x: cam.x, y: cam.y };
+    if (!c.to || !c.at.moving) return { x: c.at.x, y: c.at.y };
     const dt = (performance.now() - fetchedAt) / 60000;
     const dx = c.to.x - c.at.x, dy = c.to.y - c.at.y;
     const d = Math.hypot(dx, dy);
@@ -188,22 +209,27 @@ function openChart(desk, st0, io) {
   }
   const headingOf = (/** @type {any} */ c) => (c?.to ? Math.atan2(c.to.y - c.at.y, c.to.x - c.at.x) : (c?.lastHeading ?? -Math.PI / 2));
 
+  let cardKey = '';
   function drawCard() {
     const c = st.captain;
     if (!c) return;
     const w = c.waters;
-    /** @type {HTMLElement} */ (root.querySelector('.sea-title')).innerHTML = `<strong>${escapeHtml(c.ship.name)}</strong> · ${escapeHtml(w.bandName)}, ${w.leagues} leagues${w.peace ? ' · <em>Veilhaven’s peace</em>' : ''}`;
-    /** @type {HTMLElement} */ (root.querySelector('.sea-seals')).textContent = `${st.seals ?? '·'} Seals`;
+    /** @type {HTMLElement} */ (root.querySelector('.sea-title')).innerHTML = `<strong>${escapeHtml(c.ship.name)}</strong> · ${escapeHtml(w.bandName)}, ${Number(w.leagues)} leagues${w.peace ? ' · <em>near Veilhaven: no fighting</em>' : ''}`;
+    /** @type {HTMLElement} */ (root.querySelector('.sea-seals')).textContent = `${Number(st.seals ?? 0)} Seals`;
+    const key = JSON.stringify([c.now, c.ship.max, c.stores, c.barrels, c.shot, c.posts, c.state, c.at.moving, st.landable, st.bounties, (st.log ?? []).length && st.log[0]]);
+    if (key === cardKey) return;
+    cardKey = key;
+    const wasOpen = !!card.querySelector('details[open]');
     const posts = Object.entries(c.posts ?? {});
     card.innerHTML = `
       ${bar('Hull', c.now.hull, c.ship.max.hull, 'hull')}${bar('Canvas', c.now.sail, c.ship.max.sail, 'sail')}${bar('Hands', c.now.crew, c.ship.max.crew, 'crew')}
-      <div class="ship-facts">Stores ${c.stores} · Barrels ${c.barrels}</div>
-      <label class="loads">Shot <select>${Object.entries(st.facts.shot).map(([k, v]) => `<option value="${k}"${k === c.shot ? ' selected' : ''}>${escapeHtml(String(v))}</option>`).join('')}</select></label>
-      <details class="posts"><summary>Posts (${posts.length})</summary>${(c.ship.hands ?? []).slice(0, 24).map((/** @type {any} */ h) => `<label>${escapeHtml(h.name)} <select data-hand="${escapeHtml(h.name)}"><option value="">—</option>${Object.entries(st.facts.posts).map(([k, v]) => `<option value="${k}" title="${escapeHtml(String(v))}"${c.posts?.[h.name] === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>`).join('') || '<p>No hired hands aboard.</p>'}</details>
+      <div class="ship-facts">Carpenter’s Stores: ${c.stores} · Fire barrels: ${c.barrels}</div>
+      <label class="loads">Ammunition <select>${Object.entries(st.facts.shot).map(([k, v]) => `<option value="${k}"${k === c.shot ? ' selected' : ''}>${escapeHtml(String(v))}</option>`).join('')}</select></label>
+      <details class="posts"><summary>Crew jobs (${posts.length})</summary>${(c.ship.hands ?? []).slice(0, 24).map((/** @type {any} */ h) => `<label>${escapeHtml(h.name)} <select data-hand="${escapeHtml(h.name)}"><option value="">—</option>${Object.entries(st.facts.posts).map(([k, v]) => `<option value="${k}" title="${escapeHtml(String(v))}"${c.posts?.[h.name] === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>`).join('') || '<p>No hired crew on board.</p>'}</details>
       <div class="card-acts">
-        ${st.landable && c.state === 'sea' ? '<button type="button" class="stamp ink-good" data-do="land">Make landfall</button>' : ''}
-        ${c.state === 'sea' && c.at.moving ? '<button type="button" class="stamp ink-plain" data-do="stop">Drop anchor</button>' : ''}
-        ${c.state === 'sea' && c.stores > 0 && c.now.hull < c.ship.max.hull ? '<button type="button" class="stamp ink-good" data-do="mend">Mend (a store)</button>' : ''}
+        ${st.landable && c.state === 'sea' ? '<button type="button" class="stamp ink-good" data-do="land">Land on the island</button>' : ''}
+        ${c.state === 'sea' && c.at.moving ? '<button type="button" class="stamp ink-plain" data-do="stop">Stop</button>' : ''}
+        ${c.state === 'sea' && c.stores > 0 && c.now.hull < c.ship.max.hull ? '<button type="button" class="stamp ink-good" data-do="mend">Repair (uses 1 store)</button>' : ''}
       </div>`;
     card.querySelector('.loads select')?.addEventListener('change', (e) => io.act('sea/manage', { shot: /** @type {HTMLSelectElement} */ (e.target).value }));
     for (const s of card.querySelectorAll('[data-hand]'))
@@ -216,6 +242,7 @@ function openChart(desk, st0, io) {
     card.querySelector('[data-do="land"]')?.addEventListener('click', () => io.act('sea/land', {}));
     card.querySelector('[data-do="stop"]')?.addEventListener('click', () => io.act('sea/course', {}));
     card.querySelector('[data-do="mend"]')?.addEventListener('click', () => io.act('sea/manage', { mend: true }).then(() => sounds.quill()));
+    if (wasOpen) card.querySelector('details')?.setAttribute('open', '');
     const bounties = /** @type {HTMLElement} */ (side.querySelector('.bounties'));
     if (st.bounties) bounties.innerHTML = st.bounties.map((/** @type {any} */ b) => `<li class="${b.paid ? 'paid' : ''}">${escapeHtml(b.words)} <em>${b.have}/${b.count}</em> · ${b.seals}${b.paid ? ' ✓' : ''}</li>`).join('');
     const log = /** @type {HTMLElement} */ (side.querySelector('.sealog'));
@@ -269,6 +296,9 @@ function openChart(desk, st0, io) {
   }
   function frame(/** @type {number} */ t) {
     if (!alive) return;
+    if (!st.captain) return close();
+    // under the island's view, or with the frame hidden, the sea is not drawn
+    if (isle || document.hidden) return void requestAnimationFrame(frame);
     const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
     const W = Math.floor(cv.clientWidth * dpr), H = Math.floor(cv.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) {
@@ -310,7 +340,7 @@ function openChart(desk, st0, io) {
     g.strokeStyle = 'rgba(220,240,255,0.07)';
     g.lineWidth = 1.2 * dpr;
     const wind = st.wind?.bearing ?? 0;
-    for (let k = 0; k < 46; k++) {
+    for (let k = 0; k < (calm ? 0 : 46); k++) {
       const yy = ((k * 97 + (t / 60) * Math.sin(wind) * 4) % H + H) % H;
       const xx = ((k * 173 + (t / 60) * Math.cos(wind) * 4) % W + W) % W;
       g.beginPath();
@@ -395,7 +425,7 @@ function openChart(desk, st0, io) {
       g.fill();
     }
     // others: captains, raiders, legends
-    const bob = Math.sin(t / 600) * 0.06;
+    const bob = calm ? 0 : Math.sin(t / 600) * 0.06;
     for (const o of st.near?.captains ?? []) {
       const [sx, sy] = toScreen(o.x, o.y);
       const hue = hashHue(o.id);
@@ -403,7 +433,7 @@ function openChart(desk, st0, io) {
       g.fillStyle = 'rgba(255,245,220,0.9)';
       g.font = `${Math.round(12 * dpr)}px Fell, serif`;
       g.textAlign = 'center';
-      g.fillText(`${o.name}${o.awake ? '' : ' (at anchor)'}`, sx, sy - 18 * dpr);
+      g.fillText(`${o.name}${o.awake ? '' : ' (offline)'}`, sx, sy - 18 * dpr);
     }
     for (const o of st.near?.foes ?? []) {
       const [sx, sy] = toScreen(o.x, o.y);
@@ -414,7 +444,7 @@ function openChart(desk, st0, io) {
       g.textAlign = 'center';
       g.fillText(o.name, sx, sy - 22 * dpr);
     }
-    // her
+    // your ship
     if (c) {
       const [sx, sy] = toScreen(me.x, me.y);
       if (c.to) c.lastHeading = headingOf(c);
@@ -460,12 +490,60 @@ function openChart(desk, st0, io) {
     const near = (/** @type {any} */ o) => Math.hypot(o.x - wx, o.y - wy) <= 18 / zoom + 0.6;
     return (st.near?.foes ?? []).find(near) ?? (st.near?.captains ?? []).find(near) ?? null;
   };
+  /** A ship's card held open by a press: what it is, and what can be done about it. */
+  function pinShip(/** @type {any} */ hit, /** @type {number} */ x, /** @type {number} */ y) {
+    const me = shipNow();
+    const d = Math.hypot(hit.x - me.x, hit.y - me.y);
+    const inRange = d <= st.facts.hail + (hit.kind ? 1 : 0);
+    const peace = !hit.kind && hit.peace;
+    tip.hidden = false;
+    tip.classList.add('pinned');
+    tip.style.left = `${Math.min(x + 16, cv.clientWidth - 240)}px`;
+    tip.style.top = `${Math.min(y + 10, cv.clientHeight - 140)}px`;
+    tip.innerHTML = `${hit.kind ? `<strong>${escapeHtml(hit.name)}</strong><br>${hit.kind === 'legend' ? 'Legendary ship' : 'Raider'} · ${Number(hit.seals)} Seals` : `<strong>${escapeHtml(hit.name)}</strong> · ${escapeHtml(hit.ship)}<br>Hull ${Number(hit.hp)}%${hit.awake ? '' : ' · offline'}`}
+      <div class="tip-acts">${inRange && !peace ? '<button type="button" class="stamp ink-bad" data-tip="attack">Attack</button>' : ''}${!inRange ? '<button type="button" class="stamp ink-primary" data-tip="sail">Sail to it</button>' : ''}<button type="button" class="stamp ink-plain" data-tip="close">Close</button></div>`;
+    tip.querySelector('[data-tip="attack"]')?.addEventListener('click', async () => {
+      tip.hidden = true;
+      sounds.cannon();
+      await io.act('sea/engage', { target: hit.id });
+    });
+    tip.querySelector('[data-tip="sail"]')?.addEventListener('click', async () => {
+      tip.hidden = true;
+      await io.act('sea/course', { x: hit.x, y: hit.y });
+      say(`Sailing toward ${hit.name}.`);
+      follow = true;
+    });
+    tip.querySelector('[data-tip="close"]')?.addEventListener('click', () => (tip.hidden = true));
+  }
+  /** Two fingers on the chart: the pinch zooms. */
+  const fingers = new Map();
+  let pinch0 = 0;
   cv.addEventListener('pointerdown', (e) => {
     cv.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2) {
+      const [a, b] = [...fingers.values()];
+      pinch0 = Math.hypot(a.x - b.x, a.y - b.y);
+      drag = null;
+      return;
+    }
     drag = { x: e.clientX, y: e.clientY, moved: 0 };
   });
+  const lift = (/** @type {PointerEvent} */ e) => {
+    fingers.delete(e.pointerId);
+    if (fingers.size < 2) pinch0 = 0;
+  };
+  cv.addEventListener('pointercancel', lift);
   cv.addEventListener('pointermove', (e) => {
     const dpr = cv.width / cv.clientWidth;
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2 && pinch0) {
+      const [a, b] = [...fingers.values()];
+      const dd = Math.hypot(a.x - b.x, a.y - b.y);
+      zoom = Math.max(4, Math.min(48, zoom * (dd / pinch0)));
+      pinch0 = dd;
+      return;
+    }
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.moved += Math.abs(dx) + Math.abs(dy);
@@ -481,6 +559,7 @@ function openChart(desk, st0, io) {
     const r = cv.getBoundingClientRect();
     const [wx, wy] = toWorld((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr);
     hover = pick(wx, wy);
+    if (tip.classList.contains('pinned') && !tip.hidden) return;
     if (hover) {
       const me = shipNow();
       const d = Math.hypot(hover.x - me.x, hover.y - me.y);
@@ -488,11 +567,12 @@ function openChart(desk, st0, io) {
       tip.style.left = `${e.clientX - r.left + 16}px`;
       tip.style.top = `${e.clientY - r.top + 10}px`;
       tip.innerHTML = hover.kind
-        ? `<strong>${escapeHtml(hover.name)}</strong><br>${hover.kind === 'legend' ? 'A legend of the Ocean' : escapeHtml(String(hover.cls).replace(/^\w/, (m) => m.toUpperCase()))} · ${hover.seals} Seals<br><em>${d <= st.facts.hail + 1 ? 'In hail: press to run out the guns' : `${(d / st.facts.leaguePx).toFixed(1)} leagues off`}</em>`
-        : `<strong>${escapeHtml(hover.name)}</strong> · ${escapeHtml(hover.ship)}<br>${escapeHtml(hover.kind)} · hull ${hover.hp}%${hover.awake ? '' : ' · at anchor'}<br><em>${hover.peace ? 'In the peace' : d <= st.facts.hail ? 'In hail: press to engage' : `${(d / st.facts.leaguePx).toFixed(1)} leagues off`}</em>`;
+        ? `<strong>${escapeHtml(hover.name)}</strong><br>${hover.kind === 'legend' ? 'Legendary ship' : escapeHtml(String(hover.cls).replace(/^\w/, (m) => m.toUpperCase()))} · ${hover.seals} Seals<br><em>${d <= st.facts.hail + 1 ? 'In range: click to attack' : `${(d / st.facts.leaguePx).toFixed(1)} leagues away`}</em>`
+        : `<strong>${escapeHtml(hover.name)}</strong> · ${escapeHtml(hover.ship)}<br>${escapeHtml(hover.kind)} · hull ${hover.hp}%${hover.awake ? '' : ' · offline'}<br><em>${hover.peace ? 'Near Veilhaven: no fighting' : d <= st.facts.hail ? 'In range: click to attack' : `${(d / st.facts.leaguePx).toFixed(1)} leagues away`}</em>`;
     } else tip.hidden = true;
   });
   cv.addEventListener('pointerup', async (e) => {
+    lift(e);
     const was = drag;
     drag = null;
     if (!was || was.moved > 6) return;
@@ -500,16 +580,10 @@ function openChart(desk, st0, io) {
     const dpr = cv.width / cv.clientWidth;
     const [wx, wy] = toWorld((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr);
     const hit = pick(wx, wy);
-    if (hit) {
-      const me = shipNow();
-      if (Math.hypot(hit.x - me.x, hit.y - me.y) > st.facts.hail + (hit.kind ? 1 : 0)) {
-        await io.act('sea/course', { x: hit.x, y: hit.y });
-        say(`Course set for ${hit.name}.`);
-        follow = true;
-        return;
-      }
-      sounds.cannon();
-      await io.act('sea/engage', { target: hit.id });
+    if (hit) return pinShip(hit, e.clientX - r.left, e.clientY - r.top);
+    if (!tip.hidden && tip.classList.contains('pinned')) {
+      tip.hidden = true;
+      tip.classList.remove('pinned');
       return;
     }
     if (st.captain?.state !== 'sea') return;
@@ -527,7 +601,9 @@ function openChart(desk, st0, io) {
   );
   const onKey = (/** @type {KeyboardEvent} */ e) => {
     if (fight || isle) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') return close();
+    const t = /** @type {HTMLElement} */ (e.target);
+    if (t?.closest?.('button, summary, select, input, textarea, a') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === ' ') {
       e.preventDefault();
       follow = true;
@@ -552,7 +628,7 @@ function openChart(desk, st0, io) {
     if (!alive) return;
     n++;
     const inFight = st.captain?.state === 'battle' || !!st.battle;
-    if (!inFight && n % 2) return;
+    if (document.hidden || (!inFight && n % 2)) return;
     await io.refresh(n % 4 === 0);
   }, 1300);
 
@@ -613,17 +689,17 @@ function openFight(root, st0, io, done) {
   function drawHead() {
     const b = st.battle;
     const bars = (/** @type {any} */ s, /** @type {string} */ who) =>
-      `<div class="fight-side"><div class="ship-name">${escapeHtml(s.ship)}</div><div class="ship-kind">${escapeHtml(who)} · ${escapeHtml(s.kind)}${s.fire ? ' · <b class="afire">afire</b>' : ''}</div>${bar('Hull', s.now.hull, s.max.hull, 'hull')}${bar('Canvas', s.now.sail, s.max.sail, 'sail')}${bar('Hands', s.now.crew, s.max.crew, 'crew')}</div>`;
-    const left = Math.max(0, b.due - Math.floor(Date.now() / 1000));
+      `<div class="fight-side"><div class="ship-name">${escapeHtml(s.ship)}</div><div class="ship-kind">${escapeHtml(who)} · ${escapeHtml(s.kind)}${s.fire ? ' · <b class="afire">on fire</b>' : ''}</div>${bar('Hull', s.now.hull, s.max.hull, 'hull')}${bar('Canvas', s.now.sail, s.max.sail, 'sail')}${bar('Hands', s.now.crew, s.max.crew, 'crew')}</div>`;
+    const left = Math.max(0, b.due - Math.floor(Date.now() / 1000 + (st.skew ?? 0)));
     el.querySelector('.give')?.setAttribute('style', `--left:${Math.min(1, left / (st.facts.roundDue || 45)).toFixed(3)}`);
-    /** @type {HTMLElement} */ (el.querySelector('.fight-head')).innerHTML = `${bars(b.me, 'You')}<div class="fight-mid"><div class="round">Round ${b.round}</div><div class="range">${escapeHtml({ long: 'Long range', medium: 'Middle range', short: 'Close range', grapple: 'Alongside' }[/** @type {'long'} */ (b.range)] ?? b.range)}</div>${b.over ? '' : `<div class="due">${b.given ? 'Orders given · waiting' : `${left}s to give orders`}</div>`}</div>${bars(b.foe, b.foe.kind_of === 'legend' ? 'Legend' : b.foe.kind_of === 'raider' ? 'Raider' : 'Captain')}`;
+    /** @type {HTMLElement} */ (el.querySelector('.fight-head')).innerHTML = `${bars(b.me, 'Your ship')}<div class="fight-mid"><div class="round">Round ${b.round}</div><div class="range">${escapeHtml({ long: 'Long range', medium: 'Medium range', short: 'Close range', grapple: 'Side by side' }[/** @type {'long'} */ (b.range)] ?? b.range)}</div>${b.over ? '' : `<div class="due">${b.given ? 'Orders sent. Waiting for the other ship.' : `${left} seconds to choose`}</div>`}</div>${bars(b.foe, b.foe.kind_of === 'legend' ? 'Legend' : b.foe.kind_of === 'raider' ? 'Raider' : 'Captain')}`;
   }
   function drawOrders() {
     const b = st.battle;
     const box = /** @type {HTMLElement} */ (el.querySelector('.fight-orders'));
     if (b.over) {
       const paid = (st.log ?? []).find((/** @type {any} */ l) => l.seals > 0 && l.at >= (b.due ?? 0) - 120);
-      box.innerHTML = `<div class="fight-over ${b.over.mine ? 'won' : ''}"><h2>${b.over.mine ? 'Victory' : b.over.winner ? 'Your colours are struck' : 'The ships part'}</h2><p>${b.over.mine ? (paid ? `+${paid.seals} Seals` : 'Your log has it.') : b.over.winner ? 'She limps on. Mend her before the next fight.' : 'Neither ship gave way.'}</p><button type="button" class="wax" data-ack>Done</button></div>`;
+      box.innerHTML = `<div class="fight-over ${b.over.mine ? 'won' : ''}"><h2>${b.over.mine ? 'Victory' : b.over.winner ? 'Defeat' : 'Draw'}</h2><p>${b.over.mine ? (paid ? `+${paid.seals} Seals` : 'See your ship’s log.') : b.over.winner ? 'Repair your ship before the next fight.' : 'Neither ship won.'}</p><button type="button" class="wax" data-ack>Done</button></div>`;
       box.querySelector('[data-ack]')?.addEventListener('click', async () => {
         await io.act('sea/ack', {});
         close();
@@ -631,13 +707,13 @@ function openFight(root, st0, io, done) {
       if (b.over.mine) sounds.coin();
       return;
     }
-    const cards = (/** @type {string} */ name, /** @type {Record<string, string[]>} */ words) =>
+    const cards = (/** @type {string} */ name, /** @type {string} */ key, /** @type {Record<string, string[]>} */ words) =>
       `<div class="order-row"><span class="order-name">${name}</span>${Object.entries(words)
-        .map(([k, [label, hint]]) => `<button type="button" class="order${/** @type {any} */ (orders)[name.toLowerCase()] === k ? ' on' : ''}" data-k="${name.toLowerCase()}" data-v="${k}" title="${escapeHtml(hint)}"><strong>${escapeHtml(label)}</strong><small>${escapeHtml(hint)}</small></button>`)
+        .map(([k, [label, hint]]) => `<button type="button" class="order${/** @type {any} */ (orders)[key] === k ? ' on' : ''}" data-k="${key}" data-v="${k}" title="${escapeHtml(hint)}"><strong>${escapeHtml(label)}</strong><small>${escapeHtml(hint)}</small></button>`)
         .join('')}</div>`;
-    const shotWords = Object.fromEntries(Object.entries(st.facts.shot).map(([k, v]) => [k, [String(v), k === 'grape' ? 'Sweeps her deck: the hands' : k === 'chain' ? 'Tears her canvas' : k === 'heated' ? 'May set her afire; slower' : 'Holes her hull']]));
-    box.innerHTML = `${cards('Helm', HELM_WORDS)}${cards('Shot', shotWords)}${cards('Hands', HANDS_WORDS)}
-      <div class="order-row last"><label class="brace"><input type="checkbox"${orders.brace ? ' checked' : ''}> Brace for her fire <small>(half harm taken, your guns silent)</small></label><button type="button" class="wax give"${b.given ? ' disabled' : ''}>${b.given ? 'Given' : 'Give the orders'}</button></div>`;
+    const shotWords = Object.fromEntries(Object.entries(st.facts.shot).map(([k, v]) => [k, [String(v), k === 'grape' ? 'Hits the crew.' : k === 'chain' ? 'Tears the sails.' : k === 'heated' ? 'Can start a fire. Slower to reload.' : 'Damages the hull.']]));
+    box.innerHTML = `${cards('Move', 'helm', HELM_WORDS)}${cards('Ammo', 'shot', shotWords)}${cards('Crew', 'hands', HANDS_WORDS)}
+      <div class="order-row last"><label class="brace"><input type="checkbox"${orders.brace ? ' checked' : ''}> Brace <small>(take half damage, but your guns do not fire)</small></label><button type="button" class="wax give"${b.given ? ' disabled' : ''}>${b.given ? 'Sent' : 'Send orders'}</button></div>`;
     for (const o of box.querySelectorAll('.order'))
       o.addEventListener('click', () => {
         /** @type {any} */ (orders)[/** @type {HTMLElement} */ (o).dataset.k ?? ''] = /** @type {HTMLElement} */ (o).dataset.v;
@@ -719,6 +795,7 @@ function openFight(root, st0, io, done) {
     }
     g.restore();
   }
+  let lastT = 0;
   function frame(/** @type {number} */ t) {
     if (!alive) return;
     const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
@@ -747,12 +824,15 @@ function openFight(root, st0, io, done) {
     const b = st.battle;
     drawShipSide(W * (0.5 - gap / 2), y, s, false, b.me, t, '#f3ead2');
     drawShipSide(W * (0.5 + gap / 2), y, s * (b.foe.kind_of === 'legend' ? 1.2 : 1), true, b.foe, t, b.foe.kind_of === 'legend' ? 'rgba(170,255,215,0.85)' : b.foe.kind_of === 'raider' ? '#2b2420' : '#e8dcc0');
+    // the shot and smoke move by the time passed, so a fast screen does not play the fight faster
+    const step = lastT ? Math.min(3, (t - lastT) / 16.7) : 1;
+    lastT = t;
     for (let i = fx.length - 1; i >= 0; i--) {
       const p = fx[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += p.kind === 'smoke' ? -0.01 : 0.12;
-      p.life -= 1;
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      p.vy += (p.kind === 'smoke' ? -0.01 : 0.12) * step;
+      p.life -= step;
       if (p.kind === 'smoke') {
         g.fillStyle = `rgba(230,225,215,${Math.max(0, p.life / 140)})`;
         g.beginPath();
@@ -815,7 +895,7 @@ function openIsle(root, st0, io, done) {
   let st = st0;
   const el = document.createElement('div');
   el.className = 'sea-isle';
-  el.innerHTML = `<div class="isle-head"><h2></h2><button type="button" class="stamp ink-primary" data-embark>Back aboard</button></div><canvas class="isle-canvas"></canvas><div class="isle-spot"></div>`;
+  el.innerHTML = `<div class="isle-head"><h2></h2><button type="button" class="stamp ink-primary" data-embark>Back to the ship</button></div><canvas class="isle-canvas"></canvas><div class="isle-spot"></div>`;
   root.append(el);
   requestAnimationFrame(() => el.classList.add('shown'));
   const cv = /** @type {HTMLCanvasElement} */ (el.querySelector('canvas'));
@@ -831,14 +911,14 @@ function openIsle(root, st0, io, done) {
   function drawSpot() {
     const gr = st.ground;
     const s = gr.spots.find((/** @type {any} */ x) => Math.abs(x.x - pos.x) + Math.abs(x.y - pos.y) <= 1);
-    /** @type {HTMLElement} */ (el.querySelector('.isle-head h2')).innerHTML = `${escapeHtml(gr.name)} <small>${escapeHtml(gr.words)}${gr.good ? `, its strand bears ${escapeHtml(gr.good)}` : ''}</small>`;
+    /** @type {HTMLElement} */ (el.querySelector('.isle-head h2')).innerHTML = `${escapeHtml(gr.name)} <small>${escapeHtml(gr.words)}${gr.good ? `, with ${escapeHtml(gr.good)} on its beach` : ''}</small>`;
     const box = /** @type {HTMLElement} */ (el.querySelector('.isle-spot'));
     if (!s) {
-      box.innerHTML = `<p class="margin">Click the ground to walk. ${gr.spots.map((/** @type {any} */ x) => `${/** @type {Record<string, string>} */ (ICON)[x.kind] ?? '•'} ${escapeHtml(String(st.facts.spots[x.kind] ?? x.kind).split(':')[0])}`).join(' · ')}</p>`;
+      box.innerHTML = `<p class="margin">Click the ground to walk there. ${gr.spots.map((/** @type {any} */ x) => `${/** @type {Record<string, string>} */ (ICON)[x.kind] ?? '•'} ${escapeHtml(String(st.facts.spots[x.kind] ?? x.kind).split(':')[0])}`).join(' · ')}</p>`;
       return;
     }
-    const doneToday = gr.done?.[s.kind] === Math.floor(Date.now() / 86400000);
-    box.innerHTML = `<p><strong>${escapeHtml(String(st.facts.spots[s.kind] ?? s.kind))}</strong></p>${s.kind === 'board' ? `<ul class="bounties">${(st.bounties ?? []).map((/** @type {any} */ b) => `<li>${escapeHtml(b.words)} <em>${b.have}/${b.count}</em> · ${b.seals}</li>`).join('')}</ul>` : ''}<button type="button" class="stamp ink-primary" data-visit="${s.kind}"${doneToday ? ' disabled' : ''}>${doneToday ? 'Done today' : 'Go to it'}</button>`;
+    const doneToday = gr.done?.[s.kind] === Math.floor((Date.now() / 1000 + (st.skew ?? 0)) / 86400);
+    box.innerHTML = `<p><strong>${escapeHtml(String(st.facts.spots[s.kind] ?? s.kind))}</strong></p>${s.kind === 'board' ? `<ul class="bounties">${(st.bounties ?? []).map((/** @type {any} */ b) => `<li>${escapeHtml(b.words)} <em>${b.have}/${b.count}</em> · ${b.seals}</li>`).join('')}</ul>` : ''}<button type="button" class="stamp ink-primary" data-visit="${s.kind}"${doneToday ? ' disabled' : ''}>${doneToday ? 'Done for today' : 'Visit'}</button>`;
     box.querySelector('[data-visit]')?.addEventListener('click', async () => {
       sounds.quill();
       await io.act('sea/visit', { spot: s.kind });

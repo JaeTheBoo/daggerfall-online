@@ -12,11 +12,11 @@ import { sealsOf } from './seaJournal.js';
 
 /** How each kind is named on the page, and what it is in the game. */
 export const KIND_WORDS = Object.freeze({
-  aura: { label: 'Auras', what: 'Worn about you, seen by every player near.' },
-  title: { label: 'Titles', what: 'A plate beside your name.' },
-  glyph: { label: 'Badges', what: 'A mark beside your name.' },
-  icon: { label: 'Portraits', what: 'Your profile card’s picture.' },
-  armory: { label: 'The Tidebound line', what: 'Aura Armory pieces, worn on the body.' },
+  aura: { label: 'Auras', what: 'A glow around your character that nearby players can see.' },
+  title: { label: 'Titles', what: 'Shown next to your name.' },
+  glyph: { label: 'Badges', what: 'A small icon next to your name.' },
+  icon: { label: 'Portraits', what: 'The picture on your profile card.' },
+  armory: { label: 'Tidebound set', what: 'Aura Armory pieces you wear.' },
 });
 const grouped = (/** @type {number} */ n) => n.toLocaleString('en-US');
 /** The wax each kind's seal is pressed in on a ware's close-up. */
@@ -34,16 +34,16 @@ const rowOf = (db, id) => db.prepare('SELECT id, discord_wares FROM players WHER
 async function front(who) {
   const [seals, row] = await Promise.all([sealsOf(who.ctx.db, who.player.id), rowOf(who.ctx.db, who.player.id)]);
   const parts = [
-    text(`**${SEALS_WORD}:** ${grouped(seals)}\n-# Earned by play in Discord alone: at sea, on expeditions and in contracts. Never sold, never traded.`),
+    text(`**${SEALS_WORD}:** ${grouped(seals)}\n-# Earn Seals by playing in Discord: at sea and on expeditions. Seals cannot be bought or traded.`),
     divider(),
     ...SEAL_KINDS.map((k) => {
       const of = SEAL_WARES.filter((w) => w.kind === k);
       const held = of.filter((w) => holdsWare(row, w.id)).length;
       const kw = /** @type {Record<string, { label: string, what: string }>} */ (KIND_WORDS)[k];
-      return section([`**${kw.label}** · ${held} of ${of.length} yours`, `-# ${kw.what}`], button('Browse', `pda:cabinet:kind:${k}`));
+      return section([`**${kw.label}** · you own ${held} of ${of.length}`, `-# ${kw.what}`], button('Browse', `pda:cabinet:kind:${k}`));
     }),
     divider(),
-    text('-# Every ware is cosmetic and gives no power. It is yours on every character, and a letter in the game’s mailbox says so.'),
+    text('-# All items are cosmetic and give no power. They unlock for all your characters, and a letter arrives in your mailbox in the game.'),
   ];
   return frame(who, 'cabinet', parts, { actions: [button('Journal looks', 'pda:exp:shop')] });
 }
@@ -60,8 +60,8 @@ async function kindPage(who, kind) {
       const price = sealPrice(row, w.id);
       const owned = price === null;
       return section(
-        [`**${md(w.name, 60)}** · ${owned ? 'yours' : `${grouped(price)} ${SEALS_WORD}${price < w.seals ? ` (${grouped(w.seals)} less what you hold)` : ''}`}`, `-# ${w.look}`],
-        owned ? button('Yours', `pda:cabinet:held:${w.id}`, { disabled: true }) : button(price > seals ? 'Not yet' : 'Look closer', `pda:cabinet:ware:${w.id}`, { style: price > seals ? STYLE.SECONDARY : STYLE.PRIMARY }),
+        [`**${md(w.name, 60)}** · ${owned ? 'owned' : `${grouped(price)} ${SEALS_WORD}${price < w.seals ? ` (reduced from ${grouped(w.seals)} for pieces you own)` : ''}`}`, `-# ${w.look}`],
+        owned ? button('Owned', `pda:cabinet:held:${w.id}`, { disabled: true }) : button(price > seals ? 'Need more Seals' : 'View', `pda:cabinet:ware:${w.id}`, { style: price > seals ? STYLE.SECONDARY : STYLE.PRIMARY }),
       );
     }),
   ];
@@ -81,8 +81,8 @@ async function warePage(who, id) {
     'cabinet',
     [
       ...sealOf(who, w),
-      text(`### ${md(w.name, 60)}\n${w.look}\n\n**Price:** ${grouped(price)} ${SEALS_WORD} · **you hold:** ${grouped(seals)}`),
-      text(short ? `-# ${grouped(price - seals)} more ${SEALS_WORD} to go. The sea pays best.` : '-# Bought, it is yours at once on every character.'),
+      text(`### ${md(w.name, 60)}\n${w.look}\n\n**Price:** ${grouped(price)} ${SEALS_WORD} · **You have:** ${grouped(seals)}`),
+      text(short ? `-# You need ${grouped(price - seals)} more ${SEALS_WORD}.` : '-# It unlocks for all your characters right away.'),
     ],
     {
       title: w.name,
@@ -106,27 +106,25 @@ export async function buyWare(ctx, playerId, id) {
   const was = String(row.discord_wares ?? '');
   const next = withWare(was, id);
   const ref = `cabinet:${id}`;
+  // the ware first, and only over the row as it was read, while the balance holds the price and this ware was never
+  // paid for; the spend only beside it. The batch is one transaction, so neither stands without the other.
   const r = await ctx.db.batch([
-    // the spend: once a ware (its ref), and only while the balance holds the price
     ctx.db
       .prepare(
-        `INSERT OR IGNORE INTO exp_points (player_id, amount, why, ref, at)
-         SELECT ?1, ?2, 'cabinet', ?3, ?4 WHERE (SELECT COALESCE(SUM(amount), 0) FROM exp_points WHERE player_id = ?1) >= ?5`,
+        `UPDATE players SET discord_wares = ?2 WHERE id = ?1 AND discord_wares = ?3
+           AND (SELECT COALESCE(SUM(amount), 0) FROM exp_points WHERE player_id = ?1) >= ?4
+           AND NOT EXISTS (SELECT 1 FROM exp_points WHERE player_id = ?1 AND ref = ?5)`,
       )
-      .bind(playerId, -price, ref, ctx.nowS, price),
-    // the ware: only beside its spend, and only over the row as it was read
-    ctx.db.prepare('UPDATE players SET discord_wares = ?2 WHERE id = ?1 AND discord_wares = ?3 AND changes() = 1').bind(playerId, next, was),
+      .bind(playerId, next, was, price, ref),
+    ctx.db
+      .prepare("INSERT INTO exp_points (player_id, amount, why, ref, at) SELECT ?1, ?2, 'cabinet', ?3, ?4 WHERE changes() = 1")
+      .bind(playerId, -price, ref, ctx.nowS),
   ]);
-  const spent = Number(r?.[0]?.meta?.changes) === 1;
-  const granted = Number(r?.[1]?.meta?.changes) === 1;
-  if (spent && !granted) {
-    // the row moved under the purchase (another ware at the same moment): the Seals go back, and it is asked again
-    await ctx.db.prepare("DELETE FROM exp_points WHERE player_id = ?1 AND ref = ?2 AND why = 'cabinet'").bind(playerId, ref).run();
-    return { error: 'busy' };
-  }
-  if (!spent) {
-    const held = discordWareIds(await rowOf(ctx.db, playerId)).includes(id);
-    return { error: held ? 'owned' : 'seals' };
+  if (Number(r?.[0]?.meta?.changes) !== 1) {
+    const now = await rowOf(ctx.db, playerId);
+    if (discordWareIds(now).includes(id)) return { error: 'owned' };
+    // the row moved under the purchase (another ware at the same moment): nothing was spent, and it is asked again
+    return { error: String(now?.discord_wares ?? '') === was ? 'seals' : 'busy' };
   }
   await ctx.db
     .prepare('INSERT OR IGNORE INTO server_post (id, to_id, batch, sender, subject, body, item, sent_at) VALUES (lower(hex(randomblob(12))), ?1, ?2, ?3, ?4, ?5, NULL, ?6)')
@@ -135,7 +133,7 @@ export async function buyWare(ctx, playerId, id) {
       `cabinet:${playerId}:${id}`,
       POST_SENDER,
       `From the Courier: ${w.name}`.slice(0, 80),
-      `${w.name} is yours, bought in the Courier’s Cabinet for ${price} ${SEALS_WORD}. ${w.look} Wear it from your account card.`.slice(0, 1200),
+      `You bought ${w.name} in the Courier’s Cabinet for ${price} ${SEALS_WORD}. ${w.look} Equip it from your account card.`.slice(0, 1200),
       ctx.nowS,
     )
     .run();
@@ -163,10 +161,10 @@ export async function cabinetOf(who) {
 
 /** The refusals, in the cabinet's words. */
 const REFUSE = Object.freeze({
-  seals: `You do not hold enough ${SEALS_WORD} for that.`,
-  owned: 'That is yours already.',
-  busy: 'Another purchase was made at the same moment. Try again.',
-  gone: 'That ware is not in the Cabinet.',
+  seals: `You do not have enough ${SEALS_WORD}.`,
+  owned: 'You already own that.',
+  busy: 'Another purchase happened at the same time. Try again.',
+  gone: 'That item is not in the Cabinet.',
 });
 
 export const cabinetPda = {
@@ -187,8 +185,8 @@ export const cabinetPda = {
       return frame(
         who,
         'cabinet',
-        [...sealOf(who, r.ware), text(`### ${md(r.ware.name, 60)} is yours\n${r.ware.look}\n\n-# ${r.price} ${SEALS_WORD} spent. A letter waits in the game’s mailbox; wear it from your account card.`)],
-        { title: 'Bought', actions: [button('The Cabinet', 'pda:cabinet', { style: STYLE.PRIMARY }), button(KIND_WORDS[r.ware.kind].label, `pda:cabinet:kind:${r.ware.kind}`)] },
+        [...sealOf(who, r.ware), text(`### You bought ${md(r.ware.name, 60)}\n${r.ware.look}\n\n-# You spent ${r.price} ${SEALS_WORD}. Check your mailbox in the game, then equip it from your account card.`)],
+        { title: 'Purchased', actions: [button('The Cabinet', 'pda:cabinet', { style: STYLE.PRIMARY }), button(KIND_WORDS[r.ware.kind].label, `pda:cabinet:kind:${r.ware.kind}`)] },
       );
     },
   },

@@ -8,7 +8,7 @@
 import { whoOf, journalPress } from './pdaRouter.js';
 import { SCREENS } from './pdaFrame.js';
 import { ANSWER, C, loreName } from './pdaUi.js';
-import { overAccountRate } from './accounts.js';
+import { overAccountRate, overAddressLimit } from './accounts.js';
 import { hmac256, sha256, ART_PATH } from './journalArt.js';
 import { mapBase, CHART_W, CHART_H, MAP_PX } from './journalMap.js';
 import { encodeRgba } from './journalArt.js';
@@ -29,6 +29,8 @@ export const JOURNAL_ASK_MAX = 240;
 export const TICKET_TTL_S = 12 * 3600;
 /** The largest body the Activity sends: a letter's words and a form's five fields. */
 export const JOURNAL_BODY_MAX = 24 * 1024;
+/** Asks a minute from one address that no one vouches for: Discord's proxy is shared, so this is a ceiling on junk. */
+export const JOURNAL_UNKNOWN_MAX = 600;
 const SNOWFLAKE_RE = /^\d{5,25}$/;
 
 const utf8 = (/** @type {string} */ s) => new TextEncoder().encode(s);
@@ -211,7 +213,7 @@ export function journalAnswerOf(answer) {
   return { kind: 'note', components };
 }
 
-/** The chart under the map's pins, drawn once an isolate. @type {Uint8Array | null} */
+/** The chart under the map's pins, drawn once an isolate (the promise, so asks at once share one drawing). @type {Promise<Uint8Array> | null} */
 let chart = null;
 /** Tests stand fresh isolates. */
 export const _resetJournalDoorForTests = () => {
@@ -250,19 +252,51 @@ export async function mapOf(ctx, env, who = null) {
   };
 }
 
+/** A body's text, read no further than `max` bytes: null past it, whatever the length header said. @param {Request} request @param {number} max */
+async function readUpTo(request, max) {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n);
+  let at = 0;
+  for (const p of parts) {
+    all.set(p, at);
+    at += p.byteLength;
+  }
+  return new TextDecoder().decode(all);
+}
+
 const jsonOf = (/** @type {any} */ body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra },
   });
 
-/** A body read to its bound, as JSON, or null. @param {Request} request */
+/**
+ * A body read to its bound, as JSON, or null. Only the Activity's own asks are read: JSON, from its own page (a form
+ * or a plain-text post from another site is refused, whatever the proxy says of who sent it).
+ * @param {Request} request
+ */
 async function bodyOf(request) {
   if (request.method !== 'POST') return {};
+  if (!/^application\/json\b/i.test(request.headers.get('content-type') ?? '')) return null;
+  const site = request.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin' && site !== 'none') return null;
   const len = Number(request.headers.get('content-length') ?? 0);
   if (len > JOURNAL_BODY_MAX) return null;
-  const text = await request.text();
-  if (text.length > JOURNAL_BODY_MAX) return null;
+  const text = await readUpTo(request, JOURNAL_BODY_MAX);
+  if (text === null) return null;
   try {
     const v = JSON.parse(text || '{}');
     return v && typeof v === 'object' && !Array.isArray(v) ? v : null;
@@ -284,21 +318,28 @@ export async function journalDoor(ctx, env, request, path, io = {}) {
   const route = path.slice(JOURNAL_PREFIX.length);
   if (route === 'chart.png') {
     if (request.method !== 'GET') return jsonOf({ error: 'method' }, 405);
-    if (!chart) chart = await encodeRgba(await mapBase());
-    return new Response(chart, { status: 200, headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } });
+    chart ??= mapBase().then((c) => encodeRgba(c));
+    return new Response(await chart, { status: 200, headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } });
   }
   const body = await bodyOf(request);
   if (!body) return jsonOf({ error: 'body' }, 400);
   if (route === 'oauth') {
     if (request.method !== 'POST') return jsonOf({ error: 'method' }, 405);
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-    if (overAccountRate(`journal-oauth:${ip}`, ctx.nowS, 60, 60)) return jsonOf({ error: 'rate' }, 429);
+    if (overAccountRate(`journal-oauth:${ip}`, ctx.nowS, 300, 60)) return jsonOf({ error: 'rate' }, 429);
     const r = await oauthSignIn(env, body, ctx.nowS, fetchFn);
     return 'error' in r ? jsonOf(r, r.error === 'oauth-off' ? 501 : 401) : jsonOf(r);
   }
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (overAccountRate(`journal-ip:${ip}`, ctx.nowS, JOURNAL_UNKNOWN_MAX * 20, 60)) return jsonOf({ error: 'rate' }, 429);
   const who0 = await journalUser(env, request, ctx);
-  if ('error' in who0) return jsonOf({ error: who0.error, oauth: oauthOn(env) }, 401);
+  if ('error' in who0) {
+    if (overAccountRate(`journal-unknown:${ip}`, ctx.nowS, JOURNAL_UNKNOWN_MAX, 60)) return jsonOf({ error: 'rate' }, 429);
+    return jsonOf({ error: who0.error, oauth: oauthOn(env) }, 401);
+  }
+  // each player is limited by their Discord id: in this isolate, and across every location through the same limiter
   if (overAccountRate(`journal:${who0.id}`, ctx.nowS, Number(env?.JOURNAL_ASK_MAX) || JOURNAL_ASK_MAX, 60)) return jsonOf({ error: 'rate' }, 429);
+  if (await overAddressLimit(env.ADDRESS_LIMIT, `journal:${who0.id}`)) return jsonOf({ error: 'rate' }, 429);
   const pio = { fetchFn, later };
   if (route === 'hello') {
     const who = await whoOf(ctx, env, { user: { id: who0.id } }, pio);

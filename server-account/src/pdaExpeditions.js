@@ -66,11 +66,11 @@ const EXP_WORDS = Object.freeze({
   'no-save': 'Play this character online once, so its save holds its companions.',
   'no-companion': 'That companion is not sworn to this character.',
   'odd-id': 'That companion cannot be sent from Discord.',
-  abroad: 'It is already abroad.',
+  abroad: 'It is already on a mission.',
   sent: 'It already has an errand waiting to set out.',
   resting: 'It is still recovering.',
-  most: `${REMOTE_ERRANDS_MAX} of your sworn are abroad already, the most allowed at once.`,
-  renown: `Your character needs Renown ${REMOTE_MIN_RENOWN} to send revenants abroad.`,
+  most: `You already have ${REMOTE_ERRANDS_MAX} revenants on missions, the most allowed at once.`,
+  renown: `Your character needs Renown ${REMOTE_MIN_RENOWN} to send revenants on missions.`,
   'no-place': 'That is no place an errand goes.',
   'no-venture': 'That is no errand.',
   'exp-rate': 'You have sent many errands. Wait a while before the next.',
@@ -151,10 +151,10 @@ function statusWords(/** @type {any} */ c) {
   const r = c.row;
   if (r?.state === 'sent') return `Sent to ${placeName(r.place)} from your journal. It sets out when you next play.`;
   if (r?.state === 'recall') return 'Called home. It comes back when you next play.';
-  if (r?.state === 'out') return `Abroad in ${placeName(r.place)}, back ${when(r.due_at, 'R')}.`;
+  if (r?.state === 'out') return `On a mission in ${placeName(r.place)}. Back ${when(r.due_at, 'R')}.`;
   if (c.saveAbroad) {
-    const due = Number.isInteger(c.errand?.due) ? ` back ${when(wallSecondOf(c.errand.due), 'R')}` : '';
-    return `Abroad in ${placeName(c.errand?.place)}${due ? `,${due}` : ''}.`;
+    const due = Number.isInteger(c.errand?.due) ? ` Back ${when(wallSecondOf(c.errand.due), 'R')}` : '';
+    return `On a mission in ${placeName(c.errand?.place)}${due ? `.${due}` : ''}.`;
   }
   if (c.state === 'errand') return 'Back. Its haul waits for you in the game.';
   if (c.resting) return 'Recovering.';
@@ -187,12 +187,12 @@ async function mainScreen(who, said = '') {
   const parts = [...(said ? [text(said), divider()] : [])];
   if (!st?.save) parts.push(text(say('no-save')));
   else if (!st.roster.length)
-    parts.push(text('No revenant is sworn to this character yet. Spare one that kneels, and it can be sent abroad.'));
+    parts.push(text('This character has no sworn revenants yet. Spare a revenant that kneels, and you can send it on missions.'));
   else {
     const away = st.roster.filter((c) => c.abroad).length;
     parts.push(
       text(
-        `**Sworn:** ${st.roster.length} · **abroad:** ${away} of ${REMOTE_ERRANDS_MAX} · **points:** ${points}\n` +
+        `**Sworn:** ${st.roster.length} · **On missions:** ${away} of ${REMOTE_ERRANDS_MAX} · **Seals:** ${points}\n` +
           st.roster
             .slice(0, 6)
             .map((c) => `**${md(c.name, 40)}** · rank ${c.rank}\n-# ${statusWords(c)}`)
@@ -201,7 +201,7 @@ async function mainScreen(who, said = '') {
     );
     const enc = st.rows.filter((r) => r.source === 'discord' && r.enc_told === 1 && r.enc_choice == null);
     for (const r of enc.slice(0, 2))
-      parts.push(section([`**${md(r.name, 40)}** has met something on the road.`], button('Choose', `pda:exp:enc:${r.id}`)));
+      parts.push(section([`**${md(r.name, 40)}** ran into trouble on the way.`], button('Choose', `pda:exp:enc:${r.id}`)));
   }
   const recallable = (st?.rows ?? []).filter((r) => r.state === 'sent' || (r.state === 'out' && r.due_at > nowS));
   return frame(who, 'exp', parts, {
@@ -433,11 +433,11 @@ async function encounterScreen(who, rowId, said = '') {
       who,
       'exp',
       [...(said ? [text(said)] : []), text(`${scene}\n${md(r.name, 40)} ${o.words}.${r.enc_choice != null ? ` (+${o.points} Seals when it is back)` : ''}`)],
-      { title: 'On the road', actions: [button('Back', 'pda:exp')] },
+      { title: 'On the way', actions: [button('Back', 'pda:exp')] },
     );
   }
   return frame(who, 'exp', [text(`${scene}\n-# What does ${md(r.name, 40)} do?`)], {
-    title: 'On the road',
+    title: 'On the way',
     actions: [...e.choices.map((c, i) => button(c.label, `pda:exp:choose:${r.id}:${i}`, { style: STYLE.PRIMARY })), button('Later', 'pda:exp')],
   });
 }
@@ -487,7 +487,7 @@ async function shopScreen(who, said = '') {
     [
       ...(said ? [text(said), divider()] : []),
       text(
-        `**Seals:** ${points}\n-# Earned on errands, contracts, the road and at sea. They buy looks for your journal here, and cosmetics for the game in the Courier’s Cabinet.`,
+        `**Seals:** ${points}\n-# Earn Seals on missions, in contracts and at sea. Spend them on journal looks here, or on game cosmetics in the Courier’s Cabinet.`,
       ),
       ...(forSale.length
         ? [
@@ -576,7 +576,7 @@ async function useWare(who, key) {
   if ('accent' in w) {
     await db.prepare('UPDATE discord_links SET pda_theme = ?1 WHERE discord_id = ?2').bind(w.accent, who.discordId).run();
     who.link = { ...who.link, pda_theme: w.accent };
-    return { ok: true, words: `Your journal wears the ${w.label.toLowerCase()} now.` };
+    return { ok: true, words: `Your journal now uses the ${w.label.toLowerCase()}.` };
   }
   await db.prepare('UPDATE discord_links SET pda_title = ?1 WHERE discord_id = ?2').bind(w.label, who.discordId).run();
   who.link = { ...who.link, pda_title: w.label };

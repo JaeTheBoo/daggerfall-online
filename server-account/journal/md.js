@@ -9,8 +9,11 @@ export const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => /** 
 
 /** The marks a backslash keeps literal, as the bot's `md()` escapes them. */
 const ESCAPABLE = /\\([\\`*_~|>#[\]()<@:\-.!+={}])/g;
-/** Characters a literal stands in for while the marks are read: private-use, never typed by a player. */
-const HOLD = 0xe000;
+/** Control characters never shown: the markers below are made of them, so no player's text can forge one. */
+const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g;
+/** A held piece of text (a literal, a code span, a link) stands as \u0002<n>\u0002 until the marks are read. */
+const held = (/** @type {string[]} */ list, /** @type {string} */ v) => `\u0002${list.push(v) - 1}\u0002`;
+const HELD_RE = /\u0002(\d+)\u0002/g;
 
 /** A Discord timestamp's words in the reader's own locale. @param {number} s @param {string} f @param {number} nowMs */
 export function timeWords(s, f, nowMs = Date.now()) {
@@ -51,17 +54,9 @@ export function relativeWords(ms) {
   }
 }
 
-/** One line's inline marks. The line is escaped already; held literals are characters in the private-use range. */
-function inline(/** @type {string} */ s, /** @type {number} */ nowMs) {
-  /** @type {string[]} */
-  const codes = [];
-  let out = s.replace(/`([^`]+)`/g, (_, c) => `\u0001${codes.push(c) - 1}\u0001`);
-  out = out
-    .replace(/&lt;t:(-?\d{1,12})(?::([tTdDfFR]))?&gt;/g, (_, t, f = 'f') => `<time data-t="${t}" data-f="${f}">${escapeHtml(timeWords(Number(t), f, nowMs))}</time>`)
-    .replace(/&lt;a?:(\w{1,32}):\d{5,25}&gt;/g, ':$1:')
-    .replace(/&lt;@[!&]?\d{5,25}&gt;/g, '<span class="who">@someone</span>')
-    .replace(/&lt;#\d{5,25}&gt;/g, '<span class="who">#a channel</span>')
-    .replace(/\[([^\]\n]{1,200})\]\((https:\/\/[^\s)]{1,500})\)/g, (_, t, u) => `<a href="#" data-href="${u}">${t}</a>`)
+/** The emphasis marks: bold, underline, italics, strikethrough, spoilers. Escaped text in, HTML out. */
+function marks(/** @type {string} */ s) {
+  return s
     .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/__([^_]+)__/g, '<u>$1</u>')
@@ -69,7 +64,19 @@ function inline(/** @type {string} */ s, /** @type {number} */ nowMs) {
     .replace(/(^|[^\w_])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>')
     .replace(/~~([^~]+)~~/g, '<s>$1</s>')
     .replace(/\|\|([^|]+)\|\|/g, '<span class="spoiler" tabindex="0">$1</span>');
-  return out.replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
+}
+
+/** One line's inline marks. The line is escaped already; code spans and links are held so no mark runs inside them. */
+function inline(/** @type {string} */ s, /** @type {number} */ nowMs, /** @type {string[]} */ hold) {
+  let out = s
+    .replace(/`([^`]+)`/g, (_, c) => held(hold, `<code>${c}</code>`))
+    .replace(/\[([^\]\n]{1,200})\]\((https:\/\/[^\s)]{1,500})\)/g, (_, t, u) => held(hold, `<a href="#" data-href="${u}">${marks(t)}</a>`));
+  out = out
+    .replace(/&lt;t:(-?\d{1,12})(?::([tTdDfFR]))?&gt;/g, (_, t, f = 'f') => held(hold, `<time data-t="${t}" data-f="${f}">${escapeHtml(timeWords(Number(t), f, nowMs))}</time>`))
+    .replace(/&lt;a?:(\w{1,32}):\d{5,25}&gt;/g, ':$1:')
+    .replace(/&lt;@[!&]?\d{5,25}&gt;/g, '<span class="who">@someone</span>')
+    .replace(/&lt;#\d{5,25}&gt;/g, '<span class="who">#a channel</span>');
+  return marks(out);
 }
 
 /**
@@ -79,8 +86,10 @@ function inline(/** @type {string} */ s, /** @type {number} */ nowMs) {
  */
 export function mdToHtml(src, nowMs = Date.now()) {
   /** @type {string[]} */
-  const held = [];
-  const text = String(src ?? '').replace(ESCAPABLE, (_, c) => String.fromCharCode(HOLD + held.push(c) - 1));
+  const hold = [];
+  const text = String(src ?? '')
+    .replace(CONTROL, '')
+    .replace(ESCAPABLE, (_, c) => held(hold, escapeHtml(c)));
   const lines = escapeHtml(text).split('\n');
   /** @type {string[]} */
   const out = [];
@@ -109,47 +118,50 @@ export function mdToHtml(src, nowMs = Date.now()) {
     if ((m = /^(#{1,3}) (.*)$/.exec(ln))) {
       closeList();
       const n = m[1].length;
-      out.push(`<h${n + 1} class="ink-h${n}">${inline(m[2], nowMs)}</h${n + 1}>`);
+      out.push(`<h${n + 1} class="ink-h${n}">${inline(m[2], nowMs, hold)}</h${n + 1}>`);
     } else if ((m = /^-# (.*)$/.exec(ln))) {
       closeList();
-      out.push(`<p class="margin">${inline(m[1], nowMs)}</p>`);
+      out.push(`<p class="margin">${inline(m[1], nowMs, hold)}</p>`);
     } else if ((m = /^&gt;&gt;&gt; (.*)$/.exec(ln))) {
       closeList();
-      out.push(`<blockquote>${[m[1], ...lines.slice(i + 1)].map((l) => inline(l, nowMs)).join('<br>')}</blockquote>`);
+      out.push(`<blockquote>${[m[1], ...lines.slice(i + 1)].map((l) => inline(l, nowMs, hold)).join('<br>')}</blockquote>`);
       break;
     } else if ((m = /^&gt; (.*)$/.exec(ln))) {
       closeList();
-      out.push(`<blockquote>${inline(m[1], nowMs)}</blockquote>`);
+      out.push(`<blockquote>${inline(m[1], nowMs, hold)}</blockquote>`);
     } else if ((m = /^\s*[-*•] (.*)$/.exec(ln))) {
       if (list !== 'ul') {
         closeList();
         out.push('<ul>');
         list = 'ul';
       }
-      out.push(`<li>${inline(m[1], nowMs)}</li>`);
+      out.push(`<li>${inline(m[1], nowMs, hold)}</li>`);
     } else if ((m = /^\s*\d{1,3}\. (.*)$/.exec(ln))) {
       if (list !== 'ol') {
         closeList();
         out.push('<ol>');
         list = 'ol';
       }
-      out.push(`<li>${inline(m[1], nowMs)}</li>`);
+      out.push(`<li>${inline(m[1], nowMs, hold)}</li>`);
     } else if (!ln.trim()) {
       closeList();
       out.push('<div class="gap"></div>');
     } else {
       closeList();
-      out.push(`<p>${inline(ln, nowMs)}</p>`);
+      out.push(`<p>${inline(ln, nowMs, hold)}</p>`);
     }
   }
   closeList();
-  // the literals come back last, escaped, so a held mark is never read as one
-  return out.join('').replace(/[-]/g, (c) => escapeHtml(held[c.charCodeAt(0) - HOLD] ?? ''));
+  // the held pieces come back last (a held piece may hold another), so no mark is ever read inside one
+  let html = out.join('');
+  for (let i = 0; i < 4 && /\u0002\d+\u0002/.test(html); i++) html = html.replace(HELD_RE, (_, n) => hold[Number(n)] ?? '');
+  return html;
 }
 
 /** A page's text as plain words: for a picture's description and a note's title. @param {unknown} src */
 export const mdToPlain = (src) =>
   String(src ?? '')
+    .replace(CONTROL, '')
     .replace(ESCAPABLE, '$1')
     .replace(/^(#{1,3}|-#|>) /gm, '')
     .replace(/[*_~|`]/g, '')

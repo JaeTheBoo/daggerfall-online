@@ -40,11 +40,13 @@ test('Cabinet: the page holds Discord\'s law; a ware bought spends its Seals onc
   const close = assertScreenOk(await r.press(p, 'pda:cabinet:ware:dc-aura-veilwake'), 'ware');
   assert.ok(!customIds(close).includes('pda:cabinet:buy:dc-aura-veilwake'), 'no buy press while the Seals fall short');
   assert.equal((await buyWare(r.ctx(), p.id, 'dc-aura-veilwake')).error, 'seals');
+  assert.equal(r.raw.prepare('SELECT discord_wares FROM players WHERE id = ?').get(p.id).discord_wares, '', 'a short balance grants nothing');
+  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM exp_points WHERE player_id = ? AND why = 'cabinet'").get(p.id).n, 0, 'and spends nothing');
   seals(r, p.id, 2000);
   const ready = assertScreenOk(await r.press(p, 'pda:cabinet:ware:dc-aura-veilwake'), 'ware');
   assert.ok(customIds(ready).includes('pda:cabinet:buy:dc-aura-veilwake'));
   const bought = assertScreenOk(await r.press(p, 'pda:cabinet:buy:dc-aura-veilwake'), 'bought');
-  assert.match(screenText(bought), /Veilwake is yours/);
+  assert.match(screenText(bought), /You bought Veilwake/);
   assert.equal(balance(r, p.id), 500);
   assert.equal(r.raw.prepare('SELECT discord_wares FROM players WHERE id = ?').get(p.id).discord_wares, 'dc-aura-veilwake');
   const letter = r.raw.prepare("SELECT subject, body FROM server_post WHERE to_id = ? AND batch LIKE 'cabinet:%'").all(p.id);
@@ -52,7 +54,7 @@ test('Cabinet: the page holds Discord\'s law; a ware bought spends its Seals onc
   assert.match(letter[0].subject, /From the Courier: Veilwake/);
   assert.equal((await buyWare(r.ctx(), p.id, 'dc-aura-veilwake')).error, 'owned');
   assert.equal(balance(r, p.id), 500, 'a second press charges nothing');
-  assert.match(screenText(await r.press(p, 'pda:cabinet:buy:dc-aura-veilwake')), /yours already/);
+  assert.match(screenText(await r.press(p, 'pda:cabinet:buy:dc-aura-veilwake')), /already own that/);
 });
 
 test('Cabinet: two wares bought at once never spend Seals that are not there; the set bought over a piece costs the rest', async () => {

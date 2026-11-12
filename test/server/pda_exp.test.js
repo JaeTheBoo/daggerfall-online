@@ -111,8 +111,8 @@ test('EXPEDITIONS: refusals - under Renown 10, a resting one, one abroad by the 
     ],
   });
   assert.match(screenText(await busy.r.press(busy.p, 'pda:exp:go:kael:Skyrim:plunder')), /recovering/);
-  assert.match(screenText(await busy.r.press(busy.p, 'pda:exp:go:mora:Skyrim:plunder')), /already abroad/);
-  assert.match(screenText(await busy.r.press(busy.p, 'pda:exp')), /Abroad in Skyrim, back/);
+  assert.match(screenText(await busy.r.press(busy.p, 'pda:exp:go:mora:Skyrim:plunder')), /already on a mission/);
+  assert.match(screenText(await busy.r.press(busy.p, 'pda:exp')), /On a mission in Skyrim\. Back/);
   assert.match(screenText(await busy.r.press(busy.p, 'pda:exp:go:tull:HighRock:forage')), /Sent to/, 'its rest is over on its own clock');
   // one abroad whose world minute has passed is back as far as the PDA can tell
   const roster = rosterOf(saveWith([swornRec('a', { state: 'errand', errand: { place: 'Skyrim', due: w - 5 } })]), [], Math.floor(Date.now() / 1000));
@@ -186,7 +186,7 @@ test('EXPEDITIONS: errands the game sent are told here once (by their seed), cou
   assert.equal(list[0].source, 'game');
   assert.equal(list[0].state, 'out');
   assert.equal(list[0].enc_kind, null, 'the road\'s encounters are the PDA\'s own errands');
-  assert.match(screenText(await r.press(p, 'pda:exp')), /Abroad in Morrowind/);
+  assert.match(screenText(await r.press(p, 'pda:exp')), /On a mission in Morrowind/);
   // a minute far from the world's now is refused
   assert.equal((await r.call('/v1/expeditions/game', { ...body, seed: 100, due: w + 99999 }, p.secret)).status, 400);
   assert.equal((await r.call('/v1/expeditions/game', { ...body, character: 'r00000000000000000000' }, p.secret)).status, 404);

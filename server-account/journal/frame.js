@@ -7,6 +7,9 @@
 const OP = Object.freeze({ HANDSHAKE: 0, FRAME: 1, CLOSE: 2, HELLO: 3 });
 /** The SDK version the handshake names: the commands below are that version's. */
 export const SDK_VERSION = '2.5.0';
+/** How long a command waits for Discord before it fails, ms; sign-in waits on the player, so longer. */
+const COMMAND_MS = 15000;
+const AUTHORIZE_MS = 120000;
 /** Mobile clients older than this take no SDK version in the handshake. */
 const MOBILE_VERSION_FOR_SDK = 250;
 const ORIGINS = new Set([
@@ -59,17 +62,24 @@ export function openFrame({ clientId, query, win = globalThis.window }) {
   /** @type {Map<string, Set<(data: any) => void>>} */
   const listeners = new Map();
   let isReady = false;
+  /** @type {string | null} Discord's reason, once it has closed the frame */
+  let closedWhy = null;
   /** @type {(v?: any) => void} */
   let markReady = () => {};
   const ready = new Promise((r) => (markReady = r));
   const nonce = () => (win.crypto?.randomUUID ? win.crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
   const post = (/** @type {any[]} */ msg) => source?.postMessage(msg, origin);
-  /** @param {string} cmd @param {any} [args] @param {string} [evt] */
-  const send = (cmd, args = {}, evt) =>
+  /** A command, answered or refused, never left hanging: past `ms` it fails. @param {string} cmd @param {any} [args] @param {string} [evt] */
+  const send = (cmd, args = {}, evt, ms = COMMAND_MS) =>
     new Promise((resolve, reject) => {
+      if (closedWhy) return reject(new Error(closedWhy));
       const n = nonce();
-      pending.set(n, { resolve, reject });
+      const timer = setTimeout(() => {
+        pending.delete(n);
+        reject(new Error(`Discord did not answer ${cmd}`));
+      }, ms);
+      pending.set(n, { resolve: (v) => (clearTimeout(timer), resolve(v)), reject: (e) => (clearTimeout(timer), reject(e)) });
       post([OP.FRAME, { cmd, args, ...(evt ? { evt } : {}), nonce: n }]);
     });
 
@@ -77,6 +87,13 @@ export function openFrame({ clientId, query, win = globalThis.window }) {
     if (!ORIGINS.has(ev.origin) && ev.origin !== win.location?.origin) return;
     if (!Array.isArray(ev.data)) return;
     const [op, data] = ev.data;
+    if (op === OP.CLOSE) {
+      // Discord refused the frame (a bad client id, an origin it does not know): every waiting command fails now
+      closedWhy = String(data?.message ?? 'Discord closed the journal');
+      for (const p of pending.values()) p.reject(new Error(closedWhy));
+      pending.clear();
+      return;
+    }
     if (op !== OP.FRAME || !data || typeof data !== 'object') return;
     if (data.cmd === 'DISPATCH') {
       if (data.evt === 'READY') {
@@ -95,7 +112,8 @@ export function openFrame({ clientId, query, win = globalThis.window }) {
   win.addEventListener('message', onMessage);
 
   const hs = /** @type {Record<string, unknown>} */ ({ v: 1, encoding: 'json', client_id: clientId, frame_id: query.frameId });
-  const mobile = Number(String(query.mobileAppVersion ?? '').split('.')[0]);
+  const mv = String(query.mobileAppVersion ?? '');
+  const mobile = mv.includes('.') ? Number(mv.split('.')[0]) : -1;
   if (query.platform === 'desktop' || (Number.isFinite(mobile) && mobile >= MOBILE_VERSION_FOR_SDK)) hs.sdk_version = SDK_VERSION;
   post([OP.HANDSHAKE, hs]);
 
@@ -105,6 +123,9 @@ export function openFrame({ clientId, query, win = globalThis.window }) {
     ready,
     get isReady() {
       return isReady;
+    },
+    get closed() {
+      return closedWhy;
     },
     /** @param {string} cmd @param {any} [args] */
     command: (cmd, args) => send(cmd, args),
@@ -118,7 +139,7 @@ export function openFrame({ clientId, query, win = globalThis.window }) {
     },
     /** Discord's OAuth code for this application, asked without a prompt where the player already agreed. */
     authorize: (/** @type {string[]} */ scope) =>
-      send('AUTHORIZE', { client_id: clientId, response_type: 'code', state: '', prompt: 'none', scope }),
+      send('AUTHORIZE', { client_id: clientId, response_type: 'code', state: '', prompt: 'none', scope }, undefined, AUTHORIZE_MS),
     authenticate: (/** @type {string} */ accessToken) => send('AUTHENTICATE', { access_token: accessToken }),
     openLink: (/** @type {string} */ url) => send('OPEN_EXTERNAL_LINK', { url }),
     /** A fresh ticket for the proxy's signed headers, once the old one has lapsed. */

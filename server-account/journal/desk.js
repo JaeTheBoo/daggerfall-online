@@ -38,6 +38,11 @@ function candle() {
   const motes = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, v: 0.02 + Math.random() * 0.05, p: Math.random() * 6.28 }));
   let last = performance.now();
   const step = (/** @type {number} */ t) => {
+    // nothing drawn while the page is hidden or the sea chart covers the desk
+    if (document.hidden || document.querySelector('.sea-open')) {
+      last = t;
+      return void requestAnimationFrame(step);
+    }
     const dt = Math.min(0.05, (t - last) / 1000);
     last = t;
     if (c.width !== desk.clientWidth || c.height !== desk.clientHeight) {
@@ -105,10 +110,11 @@ function pinNote(/** @type {any[]} */ components, /** @type {any} */ hands, /** 
   const x = document.createElement('button');
   x.type = 'button';
   x.className = 'note-x';
-  x.setAttribute('aria-label', 'Put the note away');
+  x.setAttribute('aria-label', 'Close the note');
   x.textContent = '×';
-  slip.append(x, body);
   page.append(slip);
+  // the live region is in place before its words arrive, so a screen reader says them
+  requestAnimationFrame(() => slip.append(x, body));
   const away = () => {
     slip.classList.add('away');
     setTimeout(() => slip.remove(), 400);
@@ -118,29 +124,24 @@ function pinNote(/** @type {any[]} */ components, /** @type {any} */ hands, /** 
 }
 
 async function boot() {
-  dressMaterials(document.documentElement).catch(() => {});
-  candle();
   const q = frameQuery(location.search);
   const clientId = clientIdOf(location.host);
   if (q && clientId) {
     frame = openFrame({ clientId, query: q });
     onRenew(() => /** @type {any} */ (frame).refreshProxyTicket());
-    await Promise.race([frame.ready, sleep(8000)]);
-  } else {
-    // a ticket in the fragment: the service's own harness, or a player sent a link from the bot
-    const t = /#ticket=([\w.-]+)/.exec(location.hash);
-    if (t) {
-      useTicket(t[1]);
-      history.replaceState(null, '', location.pathname + location.search);
-    }
   }
+  // the paper and the candle while Discord answers: drawn after the greeting is on its way, never before it
+  dressMaterials(document.documentElement).catch(() => {});
+  candle();
+  if (frame) await Promise.race([frame.ready, sleep(8000)]);
+  if (frame?.closed) return shutCover('The journal is shut', 'Discord closed the journal. Close it and open it again.');
   /** @type {any} */
   let h;
   try {
     h = await hello();
   } catch (e) {
     const why = e instanceof AskError ? e.body?.error : '';
-    if (!q && !location.hash) return shutCover('Open this journal in Discord', 'Your journal opens from the DFO Online Discord: from the Courier, or the Apps button in any channel.');
+    if (!q) return shutCover('Open this journal in Discord', 'Open your journal from the DFO Online Discord server, in the Courier channel or with the Apps button.');
     return shutCover('The journal is shut', why ? wordsFor(why) : refusalWords(e));
   }
   if (h.barred) document.documentElement.classList.add('barred');
@@ -150,15 +151,17 @@ async function boot() {
   let pressing = false;
   const quill = (/** @type {boolean} */ on) => book?.page.querySelector('.quill')?.classList.toggle('writing', on);
 
-  /** One answer from the router, drawn: a page inked, a form laid out, or a note pinned. @param {any} a */
-  async function apply(a) {
+  /** One answer from the router, drawn: a page inked, a form laid out, or a note pinned. @param {any} a @param {string} [from] the chapter the press was made in */
+  async function apply(a, from = '') {
     if (a.kind === 'form') {
       const fields = await openSheet(desk, a.form);
       if (!fields) return;
       sounds.seal();
-      return apply(await ask('press', { id: a.form.custom_id, fields }));
+      return apply(await ask('press', { id: a.form.custom_id, fields }), from);
     }
     if (a.kind === 'page') {
+      // an answer that comes after the player has turned to another chapter is not drawn over it
+      if (from && book.current !== from && (a.chapter ?? from) !== book.current) return;
       await book.ink(book.leafOf(a.components, a.chapter ?? book.current, hands));
       sounds.quill();
       return;
@@ -171,8 +174,9 @@ async function boot() {
       if (pressing) return;
       pressing = true;
       quill(true);
+      const from = book.current;
       try {
-        await apply(await ask('press', { id, values }));
+        await apply(await ask('press', { id, values }), from);
       } catch (e) {
         pinNote([{ type: 10, content: refusalWords(e) }], hands, book.page);
       } finally {
@@ -180,8 +184,9 @@ async function boot() {
         pressing = false;
       }
     },
-    /** @param {string} url */
+    /** A link out of the journal: https alone, through Discord's own prompt. @param {string} url */
     openLink(url) {
+      if (!/^https:\/\//.test(String(url))) return;
       if (frame) frame.openLink(url).catch(() => {});
       else globalThis.open?.(url, '_blank', 'noopener');
     },
@@ -209,8 +214,16 @@ async function boot() {
           if (key === 'map') return mountMap(at, quiet);
           if (key === 'cabinet') return mountCabinet(at, { onSeals: (n) => book.setSeals(n) });
           let off = () => {};
-          import('./seaView.js').then((m) => (off = m.mountSea(at, { desk, hands, frame }))).catch(() => (at.textContent = 'The sea chart could not be unrolled.'));
-          return () => off();
+          let gone = false;
+          import('./seaView.js')
+            .then((m) => {
+              if (!gone) off = m.mountSea(at, { desk, hands, frame });
+            })
+            .catch(() => (at.textContent = 'The sea chart could not load. Try again later.'));
+          return () => {
+            gone = true;
+            off();
+          };
         },
       };
     }
@@ -220,7 +233,14 @@ async function boot() {
     return { kind: 'page', chapter: key, body, facts };
   }
 
-  book = createBook({ root: desk, hello: h, load });
+  book = createBook({ root: desk, hello: h, load, onError: (e) => pinNote([{ type: 10, content: refusalWords(e) }], hands, book.page) });
+  // a link inked in a page opens through Discord
+  desk.addEventListener('click', (e) => {
+    const a = /** @type {HTMLElement} */ (e.target)?.closest?.('a[data-href]');
+    if (!a) return;
+    e.preventDefault();
+    hands.openLink(/** @type {HTMLElement} */ (a).dataset.href ?? '');
+  });
   await book.open('home');
 
   // the desk's bell: the book's sounds on or off

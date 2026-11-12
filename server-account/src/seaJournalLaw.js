@@ -1,6 +1,6 @@
 // @ts-check
-// THE ELTHERIC OCEAN IN THE JOURNAL: the sea's law, pure. A character's own ship is read from its save (her hull,
-// refits, crew, hurts and the Carpenter's Stores in her hold) and sailed on the game's own Ocean (the isles, bands and
+// THE ELTHERIC OCEAN IN THE JOURNAL: the sea's law, pure. A character's own ship is read from its save (its hull,
+// refits, crew, hurts and the Carpenter's Stores in its hold) and sailed on the game's own Ocean (the isles, bands and
 // Veilhaven of src/world/ethericSea.js). Fights are turn-based: each round both captains give orders (the helm, the
 // shot, the hands, whether to brace) and the guns that bear fire by the game's own numbers (src/systems/naval/
 // navalShips.js GUNS and HULL_BUILDS, fleet.js refits; pinned equal by test/server/sea_journal.test.js). What happens
@@ -18,7 +18,6 @@ import {
   veilhaven,
   landfall,
   inEther,
-  KIND_WORDS,
 } from '../../src/world/ethericSea.js';
 
 // ── The ships ─────────────────────────────────────────────────────────
@@ -36,8 +35,8 @@ export const SEA_BARREL = Object.freeze({ hull: 45, sail: 6, crew: 3, burn: 2.5,
 export const SHIP_TOUGHNESS = 1.6;
 
 /**
- * Each hull as she fights (navalShips.js HULL_BUILDS and the player's battery weights): hull and canvas points, hands at
- * full, each battery's gun and count, and her way under sail in chart pixels a minute.
+ * Each hull as it fights (navalShips.js HULL_BUILDS and the player's battery weights): hull and canvas points, hands at
+ * full, each battery's gun and count, and its way under sail in chart pixels a minute.
  */
 export const SEA_HULLS = Object.freeze([
   Object.freeze({ hull: 0, name: 'Rowboat', hullHp: 96, sailHp: 0, crew: 0, broadside: null, bow: null, stern: null, ram: false, way: 6, tier: 0 }),
@@ -57,7 +56,7 @@ export function refitMul(/** @type {keyof typeof REFIT_PER} */ id, /** @type {un
   const share = Math.min(t, REFIT_BASE_TIERS) * REFIT_PER[id] + Math.max(0, t - REFIT_BASE_TIERS) * REFIT_PER[id] * REFIT_ORE_PER;
   return Math.round((1 + share) * 10000) / 10000;
 }
-/** Her refits as the sea reads them: cargo, speed, hull and guns multiples. @param {any} upgrades */
+/** Its refits as the sea reads them: cargo, speed, hull and guns multiples. @param {any} upgrades */
 export const refitsOf = (upgrades) => ({
   cargo: refitMul('hold', upgrades?.hold),
   speed: refitMul('rigging', upgrades?.rigging),
@@ -72,16 +71,16 @@ export const STORE_WORK = 64;
 /** The crew's posts (shipCrew.js) and what each lends the ship in the journal's fights. */
 export const POSTS = Object.freeze({
   gunner: 'Guns reload faster',
-  carpenter: 'Mends more with each store',
-  lookout: 'Sees farther at sea',
-  bosun: 'More way under sail',
-  cook: 'Hands keep their heart',
-  mate: 'Leads a boarding',
+  carpenter: 'Repairs more with each store',
+  lookout: 'See farther at sea',
+  bosun: 'Sail faster',
+  cook: 'Keeps the crew fed',
+  mate: 'Leads boarding attacks',
 });
 /** The shot a battery may load (shotKinds.js), each against round shot. */
 export const SHOT = Object.freeze({
   round: Object.freeze({ hull: 1, sail: 1, crew: 1, reload: 1, fire: 0, label: 'Round shot' }),
-  grape: Object.freeze({ hull: 0.2, sail: 1, crew: 4, reload: 1, fire: 0, label: 'Grape' }),
+  grape: Object.freeze({ hull: 0.2, sail: 1, crew: 4, reload: 1, fire: 0, label: 'Grapeshot' }),
   chain: Object.freeze({ hull: 1, sail: 4, crew: 1, reload: 1, fire: 0, label: 'Chain shot' }),
   heated: Object.freeze({ hull: 0.85, sail: 1, crew: 1, reload: 1.6, fire: 0.45, label: 'Heated shot' }),
 });
@@ -100,8 +99,8 @@ export function fleetOf(save) {
 }
 
 /**
- * A ship as the journal sails her, read from the save: her build and refits, her hurts and hands (NavalCombat's
- * record of her), her shot loads and fire barrels, the stores and cargo in her hold. Null for a ship not in the fleet.
+ * A ship as the journal sails it, read from the save: its build and refits, its hurts and hands (NavalCombat's
+ * record of it), its shot loads and fire barrels, the stores and cargo in its hold. Null for a ship not in the fleet.
  * @param {any} save @param {string} uid
  */
 export function shipFromSave(save, uid) {
@@ -154,7 +153,7 @@ export const LOOKOUT_PX = 6;
 export const HAIL_PX = 2.5;
 /** How near an isle's centre a ship must lie to land. */
 export const LANDING_PX = 3;
-/** Veilhaven's peace: no fight within this many pixels of her, nor in the Veil itself. */
+/** Veilhaven's peace: no fight within this many pixels of it, nor in the Veil itself. */
 export const PEACE_PX = 12;
 /** A captain not heard from in this long lies at anchor, and no rival may engage them. */
 export const AWAKE_S = 300;
@@ -180,19 +179,19 @@ export function windAt(nowS) {
   if (d < -0.5) d += 1;
   return { bearing: (a + d * s) * Math.PI * 2, strength: 0.6 + ((etherHash(i, 78) % 100) / 100) * 0.4 };
 }
-/** Her way along a heading with this wind: before it is best, into it worst. */
+/** Its way along a heading with this wind: before it is best, into it worst. */
 export function windFactor(/** @type {number} */ heading, /** @type {{ bearing: number, strength: number }} */ wind) {
   const c = Math.cos(heading - wind.bearing);
   return Math.max(0.55, Math.min(1.18, 0.86 + c * 0.3 * wind.strength));
 }
-/** Her way in chart pixels a minute: her build, rigging, canvas, the bosun, the wind. @param {any} cap @param {number} heading @param {number} nowS */
+/** Its way in chart pixels a minute: its build, rigging, canvas, the bosun, the wind. @param {any} cap @param {number} heading @param {number} nowS */
 export function wayOf(cap, heading, nowS) {
   const build = SEA_HULLS[cap.ship.hull];
   const canvas = cap.ship.max.sail ? 0.35 + 0.65 * (cap.sail / cap.ship.max.sail) : 1;
   const bosun = hasPost(cap, 'bosun') ? 1.08 : 1;
   return build.way * cap.ship.refit.speed * canvas * bosun * windFactor(heading, windAt(nowS));
 }
-/** Whether a post is filled among her hands. @param {any} cap @param {string} post */
+/** Whether a post is filled among its hands. @param {any} cap @param {string} post */
 export const hasPost = (cap, post) => Object.values(cap?.posts ?? {}).includes(post);
 
 /** Where a captain is now: at rest, or along their course. @param {any} cap @param {number} nowS */
@@ -239,7 +238,7 @@ export const LEGENDS = Object.freeze([
   Object.freeze({ id: 'regent', name: 'The Pale Regent', hull: 4, tough: 3.4, seals: 340, at: [900, -3600] }),
   Object.freeze({ id: 'starless', name: 'The Starless', hull: 4, tough: 3.8, seals: 400, at: [500, -5600] }),
 ]);
-/** A legend sunk lies on the sea floor this long for the captain who sank her. */
+/** A legend sunk lies on the sea floor this long for the captain who sank it. */
 export const LEGEND_REST_S = 30 * 86400;
 
 /** The ship the service sails, as a fighting ship: build, toughness and hands. */
@@ -299,7 +298,7 @@ export function foeById(/** @type {string} */ id, /** @type {number} */ nowS) {
 
 /** The ranges, near to far as a fight closes. */
 export const RANGES = Object.freeze(['long', 'medium', 'short', 'grapple']);
-export const RANGE_WORDS = Object.freeze({ long: 'Long range', medium: 'Middle range', short: 'Close range', grapple: 'Alongside' });
+export const RANGE_WORDS = Object.freeze({ long: 'Long range', medium: 'Medium range', short: 'Close range', grapple: 'Side by side' });
 /** A gun's chance to strike at each range. */
 export const HIT = Object.freeze({
   long: Object.freeze({ long: 0.35, medium: 0.6, short: 0.85, grapple: 0.95 }),
@@ -314,7 +313,7 @@ export const ROUND_S = 10;
 export const ROUND_DUE_S = 45;
 /** A fight that has not ended by then is broken off. */
 export const ROUNDS_MAX = 24;
-/** A ship strikes her colours at this share of her hull. */
+/** A ship strikes its colours at this share of its hull. */
 export const STRIKE_AT = 0.25;
 export const HELMS = Object.freeze(['close', 'hold', 'open', 'flee']);
 export const HANDS = Object.freeze(['guns', 'sails', 'repair', 'board']);
@@ -332,7 +331,7 @@ export function ordersOf(o, last = null) {
   };
 }
 
-/** The orders the service gives its own ship: close for her best guns, chain the canvas, board a broken foe. */
+/** The orders the service gives its own ship: close for its best guns, chain the canvas, board a broken foe. */
 export function aiOrders(/** @type {any} */ me, /** @type {any} */ foe, /** @type {string} */ range, /** @type {() => number} */ rng) {
   const build = SEA_HULLS[me.ship.hull];
   const wantShort = build.broadside?.gun === 'swivel' || build.bow?.gun === 'heavy';
@@ -390,7 +389,7 @@ export function resolveRound(fight, sides, orders, rng) {
   const step = net > 0.5 ? 1 : net < -0.5 ? -1 : 0;
   ri = Math.max(0, Math.min(3, ri + step));
   const range = RANGES[ri];
-  if (range !== fight.range) said.push(`The ships ${step > 0 ? 'close' : 'open'} to ${RANGE_WORDS[/** @type {'long'} */ (range)].toLowerCase()}.`);
+  if (range !== fight.range) said.push(`The ships move to ${RANGE_WORDS[/** @type {'long'} */ (range)].toLowerCase()}.`);
   // the guns that bear, and a rake where one lies beam-on to the other's bow
   const fireOf = (/** @type {any} */ me, /** @type {any} */ o, /** @type {any} */ them, /** @type {any} */ to) => {
     if (o.brace) return { hull: 0, sail: 0, crew: 0, balls: 0, fire: false, rake: false };
@@ -423,8 +422,8 @@ export function resolveRound(fight, sides, orders, rng) {
     s.sail = Math.max(0, s.sail - ds);
     s.crew = Math.max(0, s.crew - Math.min(dc, s.crew));
     if (h.fire && !s.fire) s.fire = 2;
-    if (h.balls) said.push(`${by}${h.rake ? ' rakes' : ' fires'}: ${h.balls} ${h.balls === 1 ? 'shot strikes' : 'shots strike'} ${nameOf(s)} for ${dh} hull${ds ? `, ${ds} canvas` : ''}${dc ? `, ${dc} ${dc === 1 ? 'hand' : 'hands'}` : ''}.`);
-    else if (!o.brace && (h.hull || h.sail)) said.push(`${by}'s shot falls short.`);
+    if (h.balls) said.push(`${by} fires${h.rake ? ' along the length of the other ship' : ''}. ${h.balls} ${h.balls === 1 ? 'shot hits' : 'shots hit'} ${nameOf(s)}: ${dh} hull${ds ? `, ${ds} sails` : ''}${dc ? `, ${dc} crew` : ''}.`);
+    else if (!o.brace && (h.hull || h.sail)) said.push(`${by} misses.`);
     return { hull: dh, sail: ds, crew: dc };
   };
   const toB = land(B, ob, hitB, nameOf(A));
@@ -435,7 +434,7 @@ export function resolveRound(fight, sides, orders, rng) {
       const burn = Math.round(SEA_BARREL.burn * ROUND_S * (o.hands === 'repair' ? 0.4 : 1));
       s.hull = Math.max(0, s.hull - burn);
       s.fire -= 1;
-      said.push(`Fire burns aboard ${nameOf(s)} (${burn} hull).`);
+      said.push(`Fire on ${nameOf(s)}: ${burn} hull damage.`);
     }
     if (o.hands === 'repair') {
       const carp = hasPost(s, 'carpenter') ? 1.25 : 1;
@@ -446,11 +445,11 @@ export function resolveRound(fight, sides, orders, rng) {
         const mh = Math.min(room, Math.round(work * 0.7)), ms = Math.min(roomS, Math.round(work * 0.3));
         s.hull += mh;
         s.sail += ms;
-        said.push(`${nameOf(s)}'s carpenters spend a store: ${mh} hull${ms ? ` and ${ms} canvas` : ''} mended.`);
+        said.push(`${nameOf(s)} uses a Carpenter’s Store: ${mh} hull${ms ? ` and ${ms} sails` : ''} repaired.`);
       } else if (room > 0) {
         const mh = Math.min(room, Math.round(s.ship.max.hull * 0.016 * ROUND_S * 0.125 * carp));
         s.hull += mh;
-        if (mh) said.push(`${nameOf(s)}'s hands patch ${mh} hull with what they have.`);
+        if (mh) said.push(`${nameOf(s)}'s crew patches ${mh} hull.`);
       }
     }
     if (o.hands === 'sails' && s.ship.max.sail) s.sail = Math.min(s.ship.max.sail, s.sail + Math.round(s.ship.max.sail * 0.03));
@@ -469,11 +468,11 @@ export function resolveRound(fight, sides, orders, rng) {
       if (rng() < ours / (ours + theirs)) {
         winner = key;
         why = 'boarded';
-        said.push(`${nameOf(me)}'s hands board ${nameOf(them)} and take her deck.`);
+        said.push(`${nameOf(me)} boards ${nameOf(them)} and captures it.`);
       } else {
         const lost = Math.min(me.crew, Math.ceil(me.crew * 0.12));
         me.crew -= lost;
-        said.push(`${nameOf(me)}'s boarders are thrown back${lost ? `, ${lost} lost` : ''}.`);
+        said.push(`${nameOf(me)}'s boarding attack fails${lost ? `: ${lost} crew lost` : ''}.`);
       }
     }
   }
@@ -486,7 +485,7 @@ export function resolveRound(fight, sides, orders, rng) {
       winner = sa ? 'b' : 'a';
       why = 'struck';
     }
-    if (winner) said.push(`${nameOf(winner === 'a' ? B : A)} strikes her colours.`);
+    if (winner) said.push(`${nameOf(winner === 'a' ? B : A)} surrenders.`);
   }
   // fleeing: at long range, the faster runs clear
   const fled = { ...(fight.fled ?? {}) };
@@ -496,15 +495,15 @@ export function resolveRound(fight, sides, orders, rng) {
       fled[key] = o.helm === 'flee' ? (fled[key] ?? 0) + 1 : 0;
       if (o.helm === 'flee' && range === 'long' && (mine > theirs * 1.05 || fled[key] >= 3)) escaped = key;
     }
-    if (escaped) said.push(`${nameOf(escaped === 'a' ? A : B)} runs clear and is lost to sight.`);
+    if (escaped) said.push(`${nameOf(escaped === 'a' ? A : B)} escapes.`);
   }
   const round = fight.round + 1;
   const over = winner ? 'won' : escaped ? 'fled' : round > ROUNDS_MAX ? 'parted' : null;
-  if (over === 'parted') said.push('Night falls on the fight, and the ships part.');
+  if (over === 'parted') said.push('Night falls. The fight ends in a draw.');
   return { range, round, fled, said, winner, why, escaped, over, hurts: { a: toA, b: toB } };
 }
 
-/** The Seals a fight pays the side that won it: a rival's ship by her size, a raider or legend by its own worth. */
+/** The Seals a fight pays the side that won it: a rival's ship by its size, a raider or legend by its own worth. */
 export function sealsForWin(/** @type {any} */ foe) {
   if (foe?.kind === 'raider' || foe?.kind === 'legend') return foe.seals;
   return 40 + 15 * (SEA_HULLS[foe?.ship?.hull ?? 1]?.tier ?? 1);
@@ -522,15 +521,17 @@ export const ISLE_H = 20;
 /** Tiles: ` ` deep water, `~` shallows, `.` sand, `,` grass, `T` trees, `^` rock, `#` paving, `H` house, `D` dock. */
 export const WALKABLE = Object.freeze(new Set(['.', ',', '#', 'D']));
 
+/** What each kind of isle is called where a player reads it. */
+export const ISLE_WORDS = Object.freeze({ port: 'a port', ruin: 'an island with a ruin', wild: 'a wild island', rock: 'a rocky island' });
 /** The spots an isle offers, by its kind, and what a visit to each does. */
 export const SPOTS = Object.freeze({
-  harbour: 'Harbourmaster: mend the ship in the yard and take on hands',
-  tavern: 'Tavern: hear what the captains say',
-  board: 'Notice board: the day’s bounties at sea',
-  ruin: 'The ruin: search it',
-  good: 'The strand: gather what washes up',
-  lookout: 'The lookout: watch the sea',
-  cairn: 'A cairn of stones: leave a mark',
+  harbour: 'Harbourmaster: repair your ship and refill your crew',
+  tavern: 'Tavern: hear rumors',
+  board: 'Notice board: today’s bounties',
+  ruin: 'Ruin: search it',
+  good: 'Beach: gather goods',
+  lookout: 'Lookout: see farther for ten minutes',
+  cairn: 'Cairn: add a stone',
 });
 
 /**
@@ -610,7 +611,7 @@ export function isleGround(isle) {
       if (!WALKABLE.has(g[y][x])) g[y][x] = isle.kind === 'port' ? '#' : g[y][x] === 'T' || g[y][x] === '^' ? ',' : g[y][x] === '~' || g[y][x] === ' ' ? '.' : g[y][x];
     }
   }
-  return { w: ISLE_W, h: ISLE_H, tiles: g.map((r) => r.join('')), land, spots, kind: isle.kind, name: isle.name, good: isle.good ?? null, words: KIND_WORDS[/** @type {'port'} */ (isle.kind)] };
+  return { w: ISLE_W, h: ISLE_H, tiles: g.map((r) => r.join('')), land, spots, kind: isle.kind, name: isle.name, good: isle.good ?? null, words: ISLE_WORDS[/** @type {'port'} */ (isle.kind)] };
 }
 
 /** The steps from one tile to another over walkable ground (breadth first), or null when none reach it. */
@@ -638,7 +639,7 @@ export function walkPath(/** @type {{ tiles: string[], w: number, h: number }} *
   return path;
 }
 
-/** The isle a ship may land on from where she lies, or null. */
+/** The isle a ship may land on from where it lies, or null. */
 export function isleToLand(/** @type {number} */ x, /** @type {number} */ y) {
   return islesNear(x, y, LANDING_PX).find((i) => Math.hypot(i.px - x, i.py - y) <= LANDING_PX + i.r) ?? null;
 }
@@ -656,7 +657,7 @@ export function seaBounties(day) {
   const third = rng() < 0.5 ? 'ruin' : 'good';
   return [
     { n: 0, kind: 'raider', band, count: 2, seals: 40, words: `Sink two raiders in ${/** @type {Record<string, string>} */ (names)[band]}.` },
-    { n: 1, kind: 'landfall', band: null, count: 3, seals: 25, words: 'Make landfall on three isles you have not walked today.' },
-    { n: 2, kind: third, band: null, count: 1, seals: 30, words: third === 'ruin' ? 'Search a ruin of the Ocean.' : 'Gather from a wild isle’s strand.' },
+    { n: 1, kind: 'landfall', band: null, count: 3, seals: 25, words: 'Land on three islands.' },
+    { n: 2, kind: third, band: null, count: 1, seals: 30, words: third === 'ruin' ? 'Search a ruin.' : 'Gather goods on a wild island.' },
   ];
 }

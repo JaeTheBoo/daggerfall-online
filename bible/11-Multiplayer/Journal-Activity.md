@@ -44,41 +44,44 @@ its event is live; its card says when and where, and keeps its reminder.
 ## The Eltheric Ocean in the journal
 
 **A captain** (`server-account/src/seaJournal.js`, `server-account/src/seaJournalLaw.js`). A character sets sail
-from Veilhaven in a ship of their own fleet, read from the save (`shipFromSave`): her hull and refits, her hurts,
-her named hands and their posts, her fire barrels, and the Carpenter's Stores and cargo in her hold. A rowboat never
-sails out. The captain's row is `sea_captains`. The save is read, never written.
+from Veilhaven in a ship of their own fleet, read from the save (`shipFromSave`): its hull and refits, its damage,
+its named hands and their posts, its fire barrels, and the Carpenter's Stores and cargo in its hold. A rowboat never
+sails out. The captain's row is `sea_captains`. The save is read, never written. Going home ends the voyage in
+Veilhaven's peace or ashore. Out on open water it sets a course for Veilhaven instead, so it never ends a chase.
 
 **The sea** is the game's own (`src/world/ethericSea.js`): its isles, names and kinds, its bands from the Shallows to
 the Abyss, the Veil, and Veilhaven's peace (`PEACE_PX`, no fight there). A course reaches `COURSE_MAX_PX` at most; a
-ship's way is her build, her rigging, her canvas, a bosun, and the wind, which swings through the day (`windAt`).
+ship's way is its build, its rigging, its canvas, a bosun, and the wind, which swings through the day (`windAt`).
 
 **Others at sea.** Captains within sight show on the chart: a lookout sees farther. A captain heard from in the last
-`AWAKE_S` may be engaged in hail (`HAIL_PX`), out of the peace. Raiders lie in wait, one at most in a six-pixel cell
+`AWAKE_S` may be engaged in hail (`HAIL_PX`), out of the peace. A rival is never a character of the same account,
+nor a ship under `MERCY_SHARE` of its hull. Two captains who fought wait `PAIR_REST_S` before they fight again.
+Raiders lie in wait, one at most in a six-pixel cell
 for twenty minutes, thicker where the band's pirates are; six legends sail the deep, and one sunk rests thirty days
-for the captain who sank her.
+for the captain who sank it.
 
 **A fight** (`resolveRound`). Each round both captains give orders: the helm (close, hold, open, flee), the shot
 (round, grape, chain, heated), the hands (guns, sails, repair, board), and whether to brace. The range moves by the
 helms and each ship's way. The guns that bear fire by the game's own numbers (`SEA_GUNS`, `SEA_HULLS`, pinned to
 `navalShips.js` and `fleet.js` by `test/server/sea_journal.test.js`). Holding beam-on against a ship closing bow-on
-rakes her. Alongside, the broadside bears.
+rakes it. Alongside, the broadside bears.
 
-**How a fight ends.** A ship strikes at a quarter of her hull (`STRIKE_AT`). Boarders alongside may take a deck. The
+**How a fight ends.** A ship strikes at a quarter of its hull (`STRIKE_AT`). Boarders alongside may take a deck. The
 faster ship running at long range escapes. Night parts a fight after `ROUNDS_MAX`. A round is resolved once,
 guarded on its number, when both have given orders or its `ROUND_DUE_S` has passed: by whoever asks first, or by the
 clock's minute (`seaMinute`). The service sails raiders and legends itself (`aiOrders`).
 
 **Ashore.** A ship within reach of an isle makes landfall, and its ground is walked (`isleGround`, `walkPath`): the
-same for every captain, from the isle's seed. A port's harbourmaster mends the ship whole and reads her again from the
+same for every captain, from the isle's seed. A port's harbourmaster mends the ship whole and reads it again from the
 save; its tavern tells where a legend was seen. A ruin is searched, a wild strand gathered, a lookout watched from,
 and a cairn marked, each once a day.
 
 **In Discord's messages** (`server-account/src/pdaSea.js`). The journal's Eltheric Ocean page there is the
-captain's ledger: the fleet to sail from, or the ship at sea with her bounties and log. Where the Activity is on, it
+captain's ledger: the fleet to sail from, or the ship at sea with its bounties and log. Where the Activity is on, it
 carries the press that opens it.
 
-**Seals at sea.** A raider or legend sunk pays its worth; a rival beaten pays by her ship's size, once a day for that
-rival. A first landfall on an isle pays a little, ruins and strands pay by their depth, and the day's three bounties
+**Seals at sea.** A raider or legend sunk pays its worth; a rival beaten pays by the size of the beaten ship, once
+a day for that rival. A first landfall on an isle pays a little, ruins and strands pay by their depth, and the day's three bounties
 (`seaBounties`) pay on top. The sea pays `SEA_SEALS_A_DAY` an account at most.
 
 ## Turning the Activity on

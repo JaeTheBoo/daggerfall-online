@@ -837,7 +837,9 @@ const service = {
 
     // Above every answer that can reach D1: the public siege read below and a junk token's session read have no bound of their own.
     const address = request.headers.get('cf-connecting-ip');
-    if (overAddressRate(address, nowS) || await overAddressLimit(env.ADDRESS_LIMIT, address)) return no('rate', 429, origin);
+    // the journal's Activity reaches us through Discord's proxy, so every player shares a few addresses: its door
+    // limits each player by Discord id instead (journalDoor.js), and a request no one vouches for by address
+    if (!isJournalPath(path) && (overAddressRate(address, nowS) || await overAddressLimit(env.ADDRESS_LIMIT, address))) return no('rate', 429, origin);
 
     // SEAT2a part three: THE DEPLOY BLACKOUT'S QUESTION (Seats-Arc 17) - public, as the health is: whether any battle is
     // live or starts within thirty minutes, and the latest end among them. It names no guild.

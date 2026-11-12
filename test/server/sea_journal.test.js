@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { journalRig } from '../journalRig.mjs';
 import { freshSave } from '../realmSeat.mjs';
 import * as L from '../../server-account/src/seaJournalLaw.js';
-import { seaMinute, resolveFight } from '../../server-account/src/seaJournal.js';
+import { seaMinute, resolveFight, PAIR_REST_S } from '../../server-account/src/seaJournal.js';
 import { GUNS, HULL_BUILDS, playerBatteryWeight } from '../../src/systems/naval/navalShips.js';
 import { refitOf } from '../../src/systems/fleet.js';
 import { veilhaven, islesNear, ETHER_BOX } from '../../src/world/ethericSea.js';
 
-/** A save with a fleet: a galleon refitted, her named hands at their posts, stores and cargo in her hold. */
+/** A save with a fleet: a galleon refitted, its named hands at their posts, stores and cargo in its hold. */
 const fleetSave = (o = {}) =>
   freshSave({
     modData: {
@@ -41,7 +41,7 @@ test('Sea law: every hull, gun and refit as the game builds them (navalShips.js,
   }
 });
 
-test('Sea law: a ship read from the save - her refits, hurts, hands and posts, stores and cargo; a rowboat never fights', () => {
+test('Sea law: a ship read from the save - its refits, damage, hands and posts, stores and cargo; a rowboat never fights', () => {
   const save = fleetSave();
   assert.deepEqual(L.fleetOf(save).map((s) => s.uid), ['s1']);
   const ship = L.shipFromSave(save, 's1');
@@ -94,7 +94,7 @@ test('Sea: setting sail from the fleet in the save, a course clamped and sailed,
   const st = await r.ask(p.discordId, 'sea/sail', { uid: 's1' });
   assert.equal(st.status, 200);
   assert.equal(st.json.captain.ship.name, 'Kestrel');
-  assert.equal(st.json.captain.waters.peace, true, 'she sets sail in Veilhaven\'s peace');
+  assert.equal(st.json.captain.waters.peace, true, 'the ship sets sail in Veilhaven\'s peace');
   assert.equal((await r.ask(p.discordId, 'sea/sail', { uid: 's1' })).json.error, 'at-sea');
   const h = veilhaven();
   const c = await r.ask(p.discordId, 'sea/course', { x: h.px - 1000, y: h.py });
@@ -102,15 +102,15 @@ test('Sea: setting sail from the fleet in the save, a course clamped and sailed,
   assert.ok(Math.abs(Math.hypot(c.json.captain.to.x - c.json.captain.at.x, c.json.captain.to.y - c.json.captain.at.y) - 120) < 0.01, 'a course reaches at most 120 pixels');
   assert.ok(c.json.captain.way > 0);
   r.raw.prepare('UPDATE sea_captains SET set_at = set_at - 600').run();
-  const later = await r.ask(p.discordId, 'sea/state');
-  assert.ok(later.json.captain.at.x < c.json.captain.at.x - 20, 'ten minutes on, she is well west');
+  const later = await r.ask(p.discordId, 'sea/state?full=1');
+  assert.ok(later.json.captain.at.x < c.json.captain.at.x - 20, 'ten minutes on, the ship is well west');
   const out = await r.ask(p.discordId, 'sea/course', {});
   assert.equal(out.json.captain.to, null, 'the anchor let go');
   assert.ok(Array.isArray(later.json.near.isles) && later.json.near.isles.length > 0, 'isles in sight');
   assert.equal(later.json.bounties.length, 3);
 });
 
-test('Sea: a raider fought round by round to its end - Seals paid once, she is gone for this captain, the log tells it; the clock sweeps an overdue round', async () => {
+test('Sea: a raider fought round by round to its end - Seals paid once, the raider gone for this captain, the log tells it; the clock sweeps an overdue round', async () => {
   const r = await journalRig();
   const p = await r.linked('Brand', { seated: true, save: fleetSave({ guns: 12, hull: 12 }) });
   await r.ask(p.discordId, 'sea/sail', { uid: 's1' });
@@ -142,7 +142,7 @@ test('Sea: a raider fought round by round to its end - Seals paid once, she is g
   } else assert.equal(seals, 0);
   const acked = await r.ask(p.discordId, 'sea/ack', {});
   assert.equal(acked.json.battle, undefined, 'the end seen, the fight put away');
-  assert.ok(acked.json.log.some((l) => /struck|took|boarded|parted/.test(l.words)), JSON.stringify(acked.json.log));
+  assert.ok(acked.json.log.some((l) => /surrendered|captured|defeated|draw|escaped/.test(l.words)), JSON.stringify(acked.json.log));
   // an overdue round runs on without either side asking
   const p2 = await r.linked('Sel', { seated: true, save: fleetSave() });
   await r.ask(p2.discordId, 'sea/sail', { uid: 's1' });
@@ -174,7 +174,7 @@ test('Sea: two captains in a duel - out of the peace, in hail, both awake; a rou
   assert.equal(bs.json.battle.mine, 'b', 'the defender is in the fight');
   const told = r.raw.prepare("SELECT card FROM discord_notices WHERE discord_id = ? AND kind = 'sea'").all(b.discordId);
   assert.equal(told.length, 1, 'the courier tells the one engaged');
-  assert.match(told[0].card, /runs out her guns/);
+  assert.match(told[0].card, /attacked/);
   assert.equal((await r.ask(b.discordId, 'sea/course', { x: x - 50, y })).json.error, 'in-battle', 'no sailing away from a fight but by fleeing it');
   let sa = e.json;
   for (let i = 0; i < 30 && !sa.battle?.over; i++) {
@@ -225,7 +225,7 @@ test('Sea: landfall on an isle in reach, the ground walked to a spot and visited
   assert.ok(sealsToday > 0 && sealsToday <= L.SEA_SEALS_A_DAY);
 });
 
-test('Sea in Discord\'s messages: the ledger page shows the fleet, then the ship at sea with her bounties and log; the Activity\'s press only where it is on', async () => {
+test('Sea in Discord\'s messages: the ledger page shows the fleet, then the ship at sea with its bounties and log; the Activity\'s press only where it is on', async () => {
   const { screenText, assertScreenOk, customIds } = await import('../pdaRig.mjs');
   const r = await journalRig();
   const p = await r.linked('Mae', { seated: true, save: fleetSave() });
@@ -264,4 +264,55 @@ test('Sea: a captain laid up keeps their record - a legend sunk still rests when
   r.raw.prepare('UPDATE sea_captains SET hull = 50 WHERE char_id = ?').run(bId);
   assert.equal((await r.ask(a.discordId, 'sea/engage', { target: bId })).json.error, 'mercy');
   assert.equal((await r.ask(b.discordId, 'sea/state')).json.captain.state, 'sea');
+});
+
+test('Sea: a duel is never against your own account, nor the same rival twice in a row; going home far out sails for Veilhaven first; a repair stops at whole', async () => {
+  const r = await journalRig();
+  const a = await r.linked('Oren', { seated: true, save: fleetSave({ guns: 12, hull: 12 }) });
+  const b = await r.linked('Pell', { seated: true, save: fleetSave() });
+  await r.ask(a.discordId, 'sea/sail', { uid: 's1' });
+  await r.ask(b.discordId, 'sea/sail', { uid: 's1' });
+  const aId = (await r.ask(a.discordId, 'sea/state')).json.captain.id;
+  const bId = (await r.ask(b.discordId, 'sea/state')).json.captain.id;
+  const x = ETHER_BOX.x0 + 4000, y = -5000;
+  r.raw.prepare('UPDATE sea_captains SET x = ?, y = ?, to_x = NULL, to_y = NULL').run(x, y);
+  // the rival's ship counted as the same account's: no fight
+  r.raw.prepare('UPDATE sea_captains SET player_id = ? WHERE char_id = ?').run(a.id, bId);
+  assert.equal((await r.ask(a.discordId, 'sea/engage', { target: bId })).json.error, 'own-ship');
+  r.raw.prepare('UPDATE sea_captains SET player_id = ? WHERE char_id = ?').run(b.id, bId);
+  // a fight a few minutes ago between the two: no new one until the rest is over
+  r.raw.prepare("INSERT INTO sea_battles (id, a, b, foe, round, state, due_at, began_at, ended_at, seed) VALUES ('old', ?, ?, NULL, 3, '{}', 0, ?, ?, 1)").run(bId, aId, Math.floor(Date.now() / 1000) - 120, Math.floor(Date.now() / 1000) - 60);
+  assert.equal((await r.ask(a.discordId, 'sea/engage', { target: bId })).json.error, 'cooldown');
+  r.raw.prepare("UPDATE sea_battles SET began_at = began_at - ? WHERE id = 'old'").run(PAIR_REST_S);
+  assert.equal((await r.ask(a.discordId, 'sea/engage', { target: bId })).status, 200, 'the rest over, the fight starts');
+  r.raw.prepare("UPDATE sea_battles SET ended_at = 1 WHERE ended_at IS NULL").run();
+  r.raw.prepare("UPDATE sea_captains SET state = 'sea', battle = NULL").run();
+  // going home out on open water: a course for Veilhaven, still at sea
+  const far = await r.ask(a.discordId, 'sea/home', {});
+  assert.equal(far.status, 200);
+  assert.equal(far.json.captain.state, 'sea', 'still at sea');
+  assert.match(far.json.said, /Sailing back to Veilhaven/);
+  assert.ok(far.json.captain.to, 'a course is set');
+  assert.ok(Math.hypot(far.json.captain.to.x - x, far.json.captain.to.y - y) > 100, 'toward home');
+  const port = L.setSailAt();
+  assert.ok(L.inPeace(port.x, port.y), 'the course ends in the peace');
+  // a repair one short of whole stops at whole, and spends one store
+  const max = far.json.captain.ship.max.hull;
+  r.raw.prepare('UPDATE sea_captains SET hull = ?, stores = 3 WHERE char_id = ?').run(max - 1, aId);
+  const mend = await r.ask(a.discordId, 'sea/manage', { mend: true });
+  assert.equal(mend.status, 200, JSON.stringify(mend.json));
+  const row = r.raw.prepare('SELECT hull, stores FROM sea_captains WHERE char_id = ?').get(aId);
+  assert.equal(row.hull, max, 'never past the ship\'s most');
+  assert.equal(row.stores, 2);
+  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM sea_log WHERE char_id = ? AND kind = 'mend'").get(aId).n, 1, 'one log line for one store');
+  // the posts and the shot kept over a visit's mark written meanwhile
+  r.raw.prepare('UPDATE sea_captains SET loads = ? WHERE char_id = ?').run(JSON.stringify({ posts: {}, shot: 'round', watchUntil: 99 }), aId);
+  await r.ask(a.discordId, 'sea/manage', { shot: 'chain' });
+  const cfg = JSON.parse(r.raw.prepare('SELECT loads FROM sea_captains WHERE char_id = ?').get(aId).loads);
+  assert.equal(cfg.shot, 'chain');
+  assert.equal(cfg.watchUntil, 99, 'the other setting kept');
+  // in the peace, home ends the voyage
+  r.raw.prepare('UPDATE sea_captains SET x = ?, y = ?, to_x = NULL, to_y = NULL WHERE char_id = ?').run(port.x, port.y, aId);
+  await r.ask(a.discordId, 'sea/home', {});
+  assert.equal(r.raw.prepare('SELECT state FROM sea_captains WHERE char_id = ?').get(aId).state, 'home');
 });

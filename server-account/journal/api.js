@@ -4,8 +4,18 @@
 // Discord once and the ask sent again.
 
 const BASE = '/v1/journal/';
-/** @type {{ ticket: string | null, renew: (() => Promise<unknown>) | null }} */
-const held = { ticket: null, renew: null };
+/** @type {{ ticket: string | null, renew: (() => Promise<unknown>) | null, renewing: Promise<unknown> | null }} */
+const held = { ticket: null, renew: null, renewing: null };
+/** How long a renewal of the proxy's ticket is waited on, ms. */
+const RENEW_MS = 8000;
+/** One renewal at a time, whatever number of asks found the ticket lapsed; it never hangs an ask. */
+function renewOnce() {
+  if (!held.renew) return Promise.resolve();
+  held.renewing ??= Promise.race([held.renew(), new Promise((r) => setTimeout(r, RENEW_MS))])
+    .catch(() => {})
+    .finally(() => (held.renewing = null));
+  return held.renewing;
+}
 try {
   held.ticket = globalThis.sessionStorage?.getItem('journal-ticket') ?? null;
 } catch {
@@ -52,7 +62,7 @@ export async function ask(route, body, o = {}) {
   }
   const json = await res.json().catch(() => ({}));
   if (res.status === 401 && json?.error === 'proxy-expired' && !o.retried && held.renew) {
-    await held.renew().catch(() => {});
+    await renewOnce();
     return ask(route, body, { retried: true });
   }
   if (!res.ok) throw new AskError(res.status, json);

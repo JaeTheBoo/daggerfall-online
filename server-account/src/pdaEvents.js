@@ -154,11 +154,11 @@ function serpent(nowMs, live) {
   });
 }
 
-/** Each Ketch station's voyage: boarding while she is docked, else her next arrival. */
+/** Each Ketch station's voyage: boarding while the ship is docked, else its next arrival. */
 function ketches(nowMs) {
   return KT_THEATRES.map((th) => {
     const at = ketchVoyageAt(nowMs, th);
-    // weighing anchor, she takes no more crews: her next arrival is the news
+    // weighing anchor, the ship takes no more crews: its next arrival is the news
     const v = at.phase === 'departing' ? { ...ketchVoyageOf(at.n + 1), phase: 'away' } : at;
     const city = KT_STATION_CITIES[th] ?? laneName(th);
     return /** @type {WorldEvent} */ ({

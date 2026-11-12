@@ -26,19 +26,19 @@ import { artUrl } from './journalArt.js';
  * @type {ReadonlyArray<{ key: string, label: string, hint: string, staff?: boolean, open?: boolean }>}
  */
 export const SCREENS = Object.freeze([
-  { key: 'home', label: 'Journal', hint: 'Your character, and what is new' },
-  { key: 'mail', label: 'Letters', hint: 'Your letters, and the developers’ post' },
-  { key: 'friends', label: 'Friends', hint: 'Who is about, and who asked' },
-  { key: 'guild', label: 'Guild', hint: 'Members, ranks, the board and invitations' },
-  { key: 'market', label: 'Market', hint: 'Buy and sell from your Stores' },
-  { key: 'events', label: 'World events', hint: 'Omens, voyages and battles to come', open: true },
-  { key: 'map', label: 'Map of Tamriel', hint: 'The provinces, and the events on them', open: true },
-  { key: 'exp', label: 'Expeditions', hint: 'Send your sworn revenants abroad' },
-  { key: 'sea', label: 'Eltheric Ocean', hint: 'Your ship, the open sea, and other captains' },
-  { key: 'cabinet', label: 'Courier’s Cabinet', hint: 'Cosmetics for the game, bought with Seals' },
-  { key: 'polls', label: 'Polls', hint: 'Have your say on what comes next', open: true },
+  { key: 'home', label: 'Journal', hint: 'Your character and recent news' },
+  { key: 'mail', label: 'Letters', hint: 'Letters from players and the developers' },
+  { key: 'friends', label: 'Friends', hint: 'Friends online and friend requests' },
+  { key: 'guild', label: 'Guild', hint: 'Members, ranks, the notice board and invites' },
+  { key: 'market', label: 'Market', hint: 'Buy and sell items from your Stores' },
+  { key: 'events', label: 'World events', hint: 'Current and upcoming world events', open: true },
+  { key: 'map', label: 'Map of Tamriel', hint: 'The provinces and the events on them', open: true },
+  { key: 'exp', label: 'Expeditions', hint: 'Send your revenants on missions' },
+  { key: 'sea', label: 'Eltheric Ocean', hint: 'Sail your ship and fight other captains' },
+  { key: 'cabinet', label: 'Courier’s Cabinet', hint: 'Buy cosmetics for the game with Seals' },
+  { key: 'polls', label: 'Polls', hint: 'Vote on what comes next', open: true },
   { key: 'feedback', label: 'Feedback', hint: 'Ideas, bugs and your reports' },
-  { key: 'settings', label: 'Settings', hint: 'The courier, your card, your character' },
+  { key: 'settings', label: 'Settings', hint: 'Messages, profile card and character' },
   { key: 'staff', label: 'Staff desk', hint: 'Cases, players, polls and feedback', staff: true },
 ]);
 export const SCREEN_KEYS = Object.freeze(SCREENS.map((s) => s.key));
@@ -173,21 +173,21 @@ export function terminalCard(env = null, origin = '', activity = false) {
         text(
           [
             activity
-              ? 'Your DFO Online journal, kept here in Discord: turn its pages, unfold the map, sail the Eltheric Ocean in your own ship, and spend Seals in the Courier’s Cabinet.'
-              : 'Your DFO Online journal, kept here in Discord. Read and write letters, run your guild, trade from your Stores, send revenants abroad, and have your say.',
+              ? 'Your DFO Online journal in Discord. Read letters, check the map, sail the Eltheric Ocean in your own ship and spend Seals in the Courier’s Cabinet.'
+              : 'Your DFO Online journal in Discord. Read and write letters, manage your guild, trade from your Stores, send revenants on missions and vote in polls.',
             '-# Only you see your journal. Link your account once to begin.',
           ].join('\n'),
         ),
         divider(),
         ...(activity
           ? [
-              section(['**Open the journal**', '-# The book itself, inside Discord: every page, the map and the sea.'], button('Open the journal', 'open:activity', { style: STYLE.PRIMARY })),
-              section(['**Its pages here**', '-# The same pages, in this channel’s messages.'], button('Pages', 'open:home')),
+              section(['**Open the journal**', '-# The full journal app inside Discord, with the map and the sea.'], button('Open the journal', 'open:activity', { style: STYLE.PRIMARY })),
+              section(['**Quick pages**', '-# The same pages as messages in this channel.'], button('Pages', 'open:home')),
             ]
           : [section(['**Your journal**', '-# Every page in one place.'], button('Open your journal', 'open:home', { style: STYLE.PRIMARY }))]),
-        section(['**World events**', '-# Omens, voyages and battles to come.'], button('Tidings', 'open:events')),
-        section(['**The map**', '-# Tamriel, and what stirs on it.'], button('Map', 'open:map')),
-        section(['**Polls**', '-# Have your say.'], button('Polls', 'open:polls')),
+        section(['**World events**', '-# Current and upcoming events.'], button('Events', 'open:events')),
+        section(['**The map**', '-# Tamriel and its events.'], button('Map', 'open:map')),
+        section(['**Polls**', '-# Vote on what comes next.'], button('Polls', 'open:polls')),
         section(['**Feedback**', '-# Ideas, bugs and balance.'], button('Feedback', 'open:feedback')),
         divider(),
         ...rows([button('Link account', 'open:link', { style: STYLE.SUCCESS })]),

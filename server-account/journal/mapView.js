@@ -82,10 +82,19 @@ export function mountMap(host, hands) {
       draw();
       if (k < 1 && alive) requestAnimationFrame(step);
     };
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      z = z1;
+      tx = x1;
+      ty = y1;
+      draw();
+      return;
+    }
     requestAnimationFrame(step);
   };
 
   // ── The hand: drag, wheel, pinch ──
+  /** How far the hand moved since it went down: a drag that ends is not a click on the chart. */
+  let travelled = 0;
   /** @type {Map<number, { x: number, y: number }>} */
   const touches = new Map();
   let pinch0 = 0;
@@ -94,6 +103,7 @@ export function mountMap(host, hands) {
     chart.setPointerCapture(e.pointerId);
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     chart.classList.add('grabbing');
+    travelled = 0;
     if (touches.size === 2) {
       const [a, b] = [...touches.values()];
       pinch0 = Math.hypot(a.x - b.x, a.y - b.y);
@@ -112,6 +122,7 @@ export function mountMap(host, hands) {
       pinch0 = d;
       return;
     }
+    travelled += Math.abs(now.x - was.x) + Math.abs(now.y - was.y);
     tx += now.x - was.x;
     ty += now.y - was.y;
     draw();
@@ -169,7 +180,7 @@ export function mountMap(host, hands) {
     const r = chart.getBoundingClientRect();
     const x = tx + p.x * z, y = ty + p.y * z;
     card.style.left = `${Math.max(8, Math.min(r.width - 268, x + 18))}px`;
-    card.style.top = `${Math.max(8, Math.min(r.height - 150, y - 30))}px`;
+    card.style.top = `${Math.max(8, Math.min(r.height - (card.offsetHeight || 150) - 8, y - 30))}px`;
   }
   function showCard(/** @type {number} */ i, keep = false) {
     const p = pins[i];
@@ -179,17 +190,25 @@ export function mountMap(host, hands) {
     card.style.setProperty('--pin', /** @type {Record<string, string>} */ (INKS)[p.family] ?? '#5a2a1c');
     card.innerHTML = `<div class="pin-family">${escapeHtml(/** @type {Record<string, string>} */ (FAMILY)[p.family] ?? p.family)}</div>
       <div class="pin-title">${escapeHtml(p.title)}</div>
-      <div class="pin-where">${escapeHtml(p.where)}${p.exact ? '' : ' <em>(somewhere in the province)</em>'}</div>
+      <div class="pin-where">${escapeHtml(p.where)}${p.exact ? '' : ' <em>(somewhere in this province)</em>'}</div>
       <div class="pin-when">${escapeHtml(whenWords(p))}</div>
       ${keep && p.remind && reminders !== null ? `<button type="button" class="stamp ${on ? 'ink-plain' : 'ink-primary'} pin-remind">${on ? 'Stop reminding me' : 'Remind me before it begins'}</button>` : ''}`;
     placeCard(i);
-    card.querySelector('.pin-remind')?.addEventListener('click', async () => {
+    card.querySelector('.pin-remind')?.addEventListener('click', async (e) => {
+      const btn = /** @type {HTMLButtonElement} */ (e.currentTarget);
+      if (btn.disabled) return;
+      btn.disabled = true;
       const had = reminders ?? [];
       const next = on ? had.filter((r) => r !== p.remind) : [...had, p.remind];
-      await hands.press('pda:events:remind', next);
-      reminders = next;
-      sounds.seal();
-      showCard(i, true);
+      try {
+        await hands.press('pda:events:remind', next);
+        reminders = next;
+        sounds.seal();
+        showCard(i, true);
+      } catch {
+        btn.disabled = false;
+        btn.textContent = 'That did not work. Try again.';
+      }
     });
   }
   function hideCard() {
@@ -198,6 +217,7 @@ export function mountMap(host, hands) {
     for (const e of pinsEl.querySelectorAll('.pin.open')) e.classList.remove('open');
   }
   chart.addEventListener('click', (e) => {
+    if (travelled > 6) return;
     if (!(/** @type {HTMLElement} */ (e.target).closest('.pin, .pin-card'))) hideCard();
   });
 
@@ -206,14 +226,17 @@ export function mountMap(host, hands) {
     try {
       m = await ask('map');
     } catch {
-      note.textContent = 'The chart could not be read just now.';
+      note.textContent = 'The map could not load. Try again later.';
       return;
     }
     if (!alive) return;
     W = m.chart?.w ?? W;
     H = m.chart?.h ?? H;
+    // the card held open stays on its own event, found again by what it is, or closes if that event has gone
+    const was = pinned >= 0 ? pins[pinned] : null;
     pins = m.pins ?? [];
     reminders = Array.isArray(m.reminders) ? m.reminders : null;
+    const again = was ? pins.findIndex((p) => p.family === was.family && p.title === was.title && p.where === was.where && p.startAt === was.startAt) : -1;
     pinsEl.replaceChildren();
     legend.replaceChildren();
     pins.forEach((p, i) => {
@@ -247,7 +270,12 @@ export function mountMap(host, hands) {
       });
       legend.append(li);
     });
-    note.textContent = pins.length ? (m.known ? '● its place  ○ somewhere in its province' : 'Places are not known right now; each event is ringed at its province.') : 'No events are live or coming in the next three hours.';
+    if (again >= 0) {
+      pinned = again;
+      pinsEl.children[again]?.classList.add('open');
+      showCard(again, true);
+    } else if (pinned >= 0) hideCard();
+    note.textContent = pins.length ? (m.known ? '● exact place  ○ somewhere in the province' : 'Exact places are unknown right now, so events are marked by province.') : 'No events are live or coming in the next three hours.';
   }
 
   img.addEventListener('load', () => {
@@ -266,7 +294,7 @@ export function mountMap(host, hands) {
   });
   ro.observe(chart);
   refresh();
-  const timer = setInterval(refresh, 60_000);
+  const timer = setInterval(() => !document.hidden && refresh(), 60_000);
   return () => {
     alive = false;
     clearInterval(timer);

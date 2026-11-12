@@ -17,7 +17,7 @@ const grouped = (/** @type {number} */ n) => Number(n).toLocaleString('en-US');
  * @param {HTMLElement} host @param {{ onSeals?: (n: number) => void }} [o]
  */
 export function mountCabinet(host, o = {}) {
-  host.innerHTML = '<div class="cabinet"><p class="margin">The Courier unlocks the cabinet…</p></div>';
+  host.innerHTML = '<div class="cabinet"><p class="margin">Loading the Cabinet…</p></div>';
   const root = /** @type {HTMLElement} */ (host.firstElementChild);
   /** @type {any} */
   let cab = null;
@@ -28,7 +28,7 @@ export function mountCabinet(host, o = {}) {
     try {
       cab = await ask('cabinet');
     } catch (e) {
-      root.innerHTML = `<p class="margin">${escapeHtml(e instanceof AskError ? wordsFor(e.body?.error) : 'The cabinet would not open just now.')}</p>`;
+      root.innerHTML = `<p class="margin">${escapeHtml(e instanceof AskError ? wordsFor(e.body?.error) : 'The Cabinet could not load. Try again later.')}</p>`;
       return;
     }
     if (alive) draw();
@@ -47,13 +47,13 @@ export function mountCabinet(host, o = {}) {
               <div class="ware-name">${escapeHtml(w.name)}</div>
               <div class="ware-look">${escapeHtml(w.look)}</div>
               <div class="ware-price">${w.held ? 'Yours' : `${grouped(w.price)} ${escapeHtml(cab.word)}${w.price < w.seals ? ` <s>${grouped(w.seals)}</s>` : ''}`}</div>
-              ${w.held ? '<div class="ribbon">Yours</div>' : `<div class="ware-hint">${short ? `${grouped(w.price - cab.seals)} more to go` : 'Press and hold the seal to buy'}</div>`}
+              ${w.held ? '<div class="ribbon">Yours</div>' : `<div class="ware-hint">${short ? `You need ${grouped(w.price - cab.seals)} more Seals` : 'Press and hold the seal to buy'}</div>`}
             </article>`;
           })
           .join('')}</div></section>`;
       })
       .join('');
-    root.innerHTML = `<div class="purse ink"><span class="purse-seal" aria-hidden="true"></span><strong>${grouped(cab.seals)}</strong> ${escapeHtml(cab.word)}<small>Earned at sea, on expeditions and in contracts. Never sold, never traded.</small></div>${shelves}<p class="margin ink">Every ware is cosmetic and is yours on every character at once. A letter in the game’s mailbox says so.</p>`;
+    root.innerHTML = `<div class="purse ink"><span class="purse-seal" aria-hidden="true"></span><strong>${grouped(cab.seals)}</strong> ${escapeHtml(cab.word)}<small>Earn Seals at sea and on expeditions. Seals cannot be bought or traded.</small></div>${shelves}<p class="margin ink">All items are cosmetic. They unlock for all your characters at once, and a letter arrives in your mailbox in the game.</p>`;
     for (const card of root.querySelectorAll('.ware')) wire(/** @type {HTMLElement} */ (card));
   }
 
@@ -110,7 +110,7 @@ export function mountCabinet(host, o = {}) {
     try {
       const a = await ask('press', { id: `pda:cabinet:buy:${w.id}` });
       const said = JSON.stringify(a.components ?? []);
-      if (/is yours/.test(said)) {
+      if (/You bought/.test(said)) {
         sounds.coin();
         card.classList.add('bought');
       }

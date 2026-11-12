@@ -91,8 +91,15 @@ export function woodTile(size = 512, seed = 11) {
 
 /** Every material set on the page's root as CSS variables. */
 export async function dressMaterials(/** @type {HTMLElement} */ root) {
-  const [paper, leather, wood] = await Promise.all([paperTile(), leatherTile(), woodTile()]);
+  // one tile at a time, the page free between them: the frame stays quick to answer Discord and the hand
+  const rest = () => new Promise((r) => setTimeout(r, 0));
+  await rest();
+  const paper = await paperTile(320);
   root.style.setProperty('--paper', `url("${paper}")`);
+  await rest();
+  const leather = await leatherTile(192);
+  await rest();
+  const wood = await woodTile(384);
   root.style.setProperty('--leather', `url("${leather}")`);
   root.style.setProperty('--wood', `url("${wood}")`);
 }

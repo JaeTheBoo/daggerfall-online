@@ -3,49 +3,52 @@
 // seaJournal.js): one place, so a word the service learns to say without a sentence here turns a test red
 // (test/server/journal_activity.test.js) rather than reaching a player as a code. Pure.
 
-/** The sea's refusals, as the captain's log would put them. */
+/** The sea's refusals. */
 export const SEA_WORDS = Object.freeze({
-  peace: 'Veilhaven’s peace holds here: no fight in sight of her.',
-  'too-far': 'Out of hail. Close to within a league first.',
-  asleep: 'That captain lies at anchor and is not at the helm.',
-  busy: 'That ship is already fighting.',
-  gone: 'She is gone from these waters.',
-  'too-hurt': 'Your ship is too hurt to fight. Mend her first.',
-  'no-isle': 'No isle lies in reach to land on.',
-  'no-way': 'No way leads there.',
-  'done-today': 'You have done that here today.',
-  'yard-busy': 'The yard is busy. Come back in a little while.',
-  'no-stores': 'There are no Carpenter’s Stores left aboard.',
-  whole: 'She is whole already.',
-  'in-battle': 'Not while the guns are run out.',
+  peace: 'You cannot fight near Veilhaven.',
+  'too-far': 'Too far away. Sail closer first.',
+  asleep: 'That captain is not online right now.',
+  busy: 'That ship is already in a fight.',
+  gone: 'That ship is no longer here.',
+  'too-hurt': 'Your ship is too damaged to fight. Repair it first.',
+  'no-isle': 'There is no island close enough to land on.',
+  'no-way': 'You cannot walk there.',
+  'done-today': 'You already did that here today.',
+  'yard-busy': 'The shipyard is busy. Try again in a few minutes.',
+  'no-stores': 'You have no Carpenter’s Stores left.',
+  whole: 'Your ship needs no repairs.',
+  'in-battle': 'You cannot do that during a fight.',
   'no-character': 'Your account has no online character yet.',
   'not-linked': 'Link your DFO Online account first.',
-  'at-sea': 'You are at sea already.',
-  'no-ship': 'That ship is not in your fleet, or cannot fight.',
+  'at-sea': 'You are already at sea.',
+  'no-ship': 'That ship is not in your fleet, or it cannot fight.',
   'not-at-sea': 'Set sail first.',
-  'no-battle': 'The guns are quiet: there is no fight.',
-  'not-ashore': 'You are not ashore.',
+  'no-battle': 'You are not in a fight.',
+  'not-ashore': 'You are not on an island.',
   'not-there': 'Walk to it first.',
-  mercy: 'She is too broken to fight. Let her limp home.',
+  mercy: 'That ship is too damaged to attack.',
+  'own-ship': 'You cannot attack a ship of your own account.',
+  cooldown: 'You fought that captain a few minutes ago. Try again later.',
+  raced: 'Something changed just then. Try again.',
 });
 
-/** The door's refusals, as the book says them. */
+/** The door's refusals. */
 export const DOOR_WORDS = Object.freeze({
-  who: 'Discord did not say who you are. Close the journal and open it again.',
-  ticket: 'Your sign-in has lapsed. Close the journal and open it again.',
-  none: 'Discord did not say who you are. Close the journal and open it again.',
-  'proxy-bad': 'Discord’s word could not be read. Close the journal and open it again.',
-  'proxy-expired': 'Discord’s word has lapsed. Close the journal and open it again.',
+  who: 'Discord did not tell us who you are. Close the journal and open it again.',
+  ticket: 'Your sign-in has expired. Close the journal and open it again.',
+  none: 'Discord did not tell us who you are. Close the journal and open it again.',
+  'proxy-bad': 'Discord sent a sign-in we could not check. Close the journal and open it again.',
+  'proxy-expired': 'Your Discord sign-in has expired. Close the journal and open it again.',
   'oauth-off': 'Signing in through Discord is not set up yet.',
-  'oauth-refused': 'Discord did not let the journal sign you in. Try again.',
-  rate: 'Slow down a little: the ink needs a moment to dry.',
-  body: 'The journal sent something the service could not read.',
-  method: 'The journal asked the wrong way. Reload it.',
-  'not-found': 'That page is not in this journal.',
-  'not-journal': 'That page is not in this journal.',
-  offline: 'The courier could not reach the service. Try again in a moment.',
+  'oauth-refused': 'Discord did not sign you in. Try again.',
+  rate: 'Too many requests. Wait a moment, then try again.',
+  body: 'The journal sent a request the server could not read.',
+  method: 'The journal sent a bad request. Reload it.',
+  'not-found': 'That page does not exist.',
+  'not-journal': 'That page does not exist.',
+  offline: 'Cannot reach the server. Try again in a moment.',
 });
 
 /** A refusal's words: the sea's, the door's, or a plain fallback. @param {unknown} word */
 export const wordsFor = (word) =>
-  /** @type {Record<string, string>} */ (SEA_WORDS)[String(word)] ?? /** @type {Record<string, string>} */ (DOOR_WORDS)[String(word)] ?? 'That could not be done.';
+  /** @type {Record<string, string>} */ (SEA_WORDS)[String(word)] ?? /** @type {Record<string, string>} */ (DOOR_WORDS)[String(word)] ?? 'That did not work. Try again.';

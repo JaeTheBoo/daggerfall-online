@@ -1,8 +1,8 @@
 // @ts-check
-// THE COURIER'S CABINET: the cosmetics bought in Discord with Seals, the currency the journal's games pay (the owner:
-// "for any minigames we use a discord shop for redeemable cosmetics ingame"). Seals are earned by play in Discord
-// alone, are never sold for money, never traded and never turned into Aurum, gold or items. Every ware is cosmetic and
-// is the account's at once: the game reads it off the account row (`players.discord_wares`) as it reads the shop's.
+// THE COURIER'S CABINET: the cosmetics bought in Discord with Seals, the currency the journal's games pay, so every
+// minigame shares one shop. Seals are earned by play in Discord alone, are never sold for money, never traded and
+// never turned into Aurum, gold or items. Every ware is cosmetic and is the account's at once: the game reads it off
+// the account row (`players.discord_wares`) as it reads the shop's.
 // Pure; imports nothing, so neither the relay's graph nor the token's grows by it.
 
 /** What the currency is called where a player reads it. */
@@ -29,18 +29,18 @@ export const TIDEBOUND_PIECES = Object.freeze(['tidecirclet', 'tidepearl', 'tide
  * glyph's, a portrait's, or the armory pieces (a set gives its line's every piece).
  */
 export const SEAL_WARES = Object.freeze([
-  ware('dc-aura-eltherictide', 'aura', ['eltherictide'], 'Eltheric Tide', 1800, 'Rings of sea-glass light turn at your feet, and foam rises from them.'),
-  ware('dc-aura-veilwake', 'aura', ['veilwake'], 'Veilwake', 1500, 'A pale mist of the Veil drifts about you and trails where you walk.'),
-  ware('dc-title-veilcourier', 'title', ['veilcourier'], 'Courier of the Veil', 900, 'Your name on a plate of sea-glass light.'),
-  ware('dc-glyph-waxseal', 'glyph', ['waxseal'], 'Courier’s Seal', 600, 'A wax seal pressed beside your name.'),
-  ware('dc-icon-courier', 'icon', ['courier'], 'The Courier', 400, 'A sealed letter and its quill, as your portrait.'),
-  ware('dc-icon-tidecompass', 'icon', ['tidecompass'], 'Tide Compass', 400, 'A compass rose over the Eltheric swell, as your portrait.'),
-  ware('dc-armory-tidecirclet', 'armory', ['tidecirclet'], 'Tidebound Circlet', 500, 'A circlet of sea-glass light over the brow.'),
-  ware('dc-armory-tidepearl', 'armory', ['tidepearl'], 'Tidebound Pearl', 500, 'A pearl of aether light that glows at the heart.'),
-  ware('dc-armory-tidebracers', 'armory', ['tidebracers'], 'Tidebound Bracers', 500, 'Bands of tide-light round both arms.'),
-  ware('dc-armory-tidegreaves', 'armory', ['tidegreaves'], 'Tidebound Greaves', 500, 'Foam-light curling round the shins.'),
-  ware('dc-armory-tideedge', 'armory', ['tideedge'], 'Tidebound Edge', 500, 'Your weapon runs with sea-glass light.'),
-  ware('dc-armory-tidebound', 'armory', [...TIDEBOUND_PIECES], 'The Tidebound Set', 2000, 'All five Tidebound pieces, for less than the five apart.'),
+  ware('dc-aura-eltherictide', 'aura', ['eltherictide'], 'Eltheric Tide', 1800, 'Rings of sea-green light spread slowly around your feet.'),
+  ware('dc-aura-veilwake', 'aura', ['veilwake'], 'Veilwake', 1500, 'A pale blue mist surrounds you and trails behind you as you move.'),
+  ware('dc-title-veilcourier', 'title', ['veilcourier'], 'Courier of the Veil', 900, 'Your name on a glowing sea-green plate.'),
+  ware('dc-glyph-waxseal', 'glyph', ['waxseal'], 'Courier’s Seal', 600, 'A red wax seal next to your name.'),
+  ware('dc-icon-courier', 'icon', ['courier'], 'The Courier', 400, 'A sealed letter and a quill, as your profile picture.'),
+  ware('dc-icon-tidecompass', 'icon', ['tidecompass'], 'Tide Compass', 400, 'A compass over ocean waves, as your profile picture.'),
+  ware('dc-armory-tidecirclet', 'armory', ['tidecirclet'], 'Tidebound Circlet', 500, 'A circlet of sea-green light on your head.'),
+  ware('dc-armory-tidepearl', 'armory', ['tidepearl'], 'Tidebound Pearl', 500, 'A glowing pearl on your chest.'),
+  ware('dc-armory-tidebracers', 'armory', ['tidebracers'], 'Tidebound Bracers', 500, 'Bands of sea-green light on both arms.'),
+  ware('dc-armory-tidegreaves', 'armory', ['tidegreaves'], 'Tidebound Greaves', 500, 'Sea-green light around your legs.'),
+  ware('dc-armory-tideedge', 'armory', ['tideedge'], 'Tidebound Edge', 500, 'Sea-green light along your weapon.'),
+  ware('dc-armory-tidebound', 'armory', [...TIDEBOUND_PIECES], 'The Tidebound Set', 2000, 'All five Tidebound pieces, for less than buying them one at a time.'),
 ]);
 
 /** A ware by its id, or null. */

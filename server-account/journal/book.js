@@ -31,9 +31,9 @@ function el(/** @type {string} */ tag, cls = '', html = '') {
 /**
  * The book, built into `root`. `load(chapter)` answers a chapter's leaf (the router's page or a view of its own);
  * the book asks it as a tab, the contents or the corner calls for it.
- * @param {{ root: HTMLElement, hello: Hello, load: (chapter: string) => Promise<Leaf> }} o
+ * @param {{ root: HTMLElement, hello: Hello, load: (chapter: string) => Promise<Leaf>, onError?: (e: unknown) => void }} o
  */
-export function createBook({ root, hello, load }) {
+export function createBook({ root, hello, load, onError = () => {} }) {
   const book = el('div', 'book');
   const cover = el('div', 'cover', `<div class="cover-face"><div class="cover-tool"></div><div class="cover-mark">DFO Online</div><div class="cover-title">The Journal</div><div class="cover-of">${escapeHtml(hello.character?.name ?? hello.name ?? '')}</div></div><div class="cover-inside"></div>`);
   const spread = el('div', 'spread');
@@ -88,7 +88,7 @@ export function createBook({ root, hello, load }) {
       <p class="front-hint">${escapeHtml(c.hint)}</p>
       <div class="keeper">
         <div class="wax-seal" aria-hidden="true"><span>${escapeHtml((ch?.name ?? hello.name ?? '?').slice(0, 1).toUpperCase())}</span></div>
-        <div class="keeper-words">${hello.seals != null ? `<span class="keeper-seals" title="Seals: earned in the journal's games, spent in the Courier's Cabinet">${Number(hello.seals).toLocaleString('en-US')} Seals</span><br>` : ''}${ch ? `<strong>${escapeHtml(ch.name)}</strong><br><em>${escapeHtml([ch.level ? `Level ${ch.level}` : '', [ch.race, ch.className].filter(Boolean).join(' '), ch.region].filter(Boolean).join(' · '))}</em>` : `<em>${hello.linked ? 'No online character yet' : 'Not yet linked to an account'}</em>`}${hello.title ? `<br><span class="keeper-title">${escapeHtml(hello.title)}</span>` : ''}</div>
+        <div class="keeper-words">${hello.seals != null ? `<span class="keeper-seals" title="Seals: earn them in the journal’s games and spend them in the Courier’s Cabinet">${Number(hello.seals).toLocaleString('en-US')} Seals</span><br>` : ''}${ch ? `<strong>${escapeHtml(ch.name)}</strong><br><em>${escapeHtml([ch.level ? `Level ${ch.level}` : '', [ch.race, ch.className].filter(Boolean).join(' '), ch.region].filter(Boolean).join(' · '))}</em>` : `<em>${hello.linked ? 'No online character yet' : 'Not yet linked to an account'}</em>`}${hello.title ? `<br><span class="keeper-title">${escapeHtml(hello.title)}</span>` : ''}</div>
       </div>
       <ol class="contents">${hello.chapters
         .map((x, i) => `<li><button type="button" data-key="${escapeHtml(x.key)}" class="${x.key === key ? 'here' : ''}"><span class="num">${ROMAN[i + 1] ?? i + 1}</span><span class="lbl">${escapeHtml(x.label)}</span><span class="dots"></span></button></li>`)
@@ -176,7 +176,15 @@ export function createBook({ root, hello, load }) {
     busy = true;
     quill.classList.add('writing');
     try {
-      const leaf = o.leaf ?? (await load(key));
+      /** @type {Leaf} */
+      let leaf;
+      try {
+        leaf = o.leaf ?? (await load(key));
+      } catch (e) {
+        // a chapter that would not load leaves the page as it was, and says so
+        onError(e);
+        return;
+      }
       const dir = order.indexOf(leaf.chapter) >= order.indexOf(current) ? 1 : -1;
       const newLeft = frontispiece(leaf.chapter);
       const newRight = rightOf(leaf);
@@ -259,8 +267,10 @@ export function createBook({ root, hello, load }) {
   // ── Keys and the book's lean toward the hand ──
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('.sheet-veil, .sea-open')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const t = /** @type {HTMLElement} */ (e.target);
-    if (t?.closest?.('input, textarea')) return;
+    // arrows inside a field, a menu, the map or its legend belong to them, not to the page
+    if (t?.closest?.('input, textarea, select, .chart-wrap, .ledger, .sheet')) return;
     const i = order.indexOf(current);
     if (e.key === 'ArrowRight' && i < order.length - 1) go(order[i + 1]);
     if (e.key === 'ArrowLeft' && i > 0) go(order[i - 1]);
@@ -280,10 +290,18 @@ export function createBook({ root, hello, load }) {
       await new Promise((r) => setTimeout(r, reduced() ? 0 : 500));
       cover.classList.add('opening');
       sounds.leaf();
-      const leaf = await first.catch(() => null);
+      const leaf = await first.catch((e) => {
+        onError(e);
+        return null;
+      });
       await new Promise((r) => setTimeout(r, reduced() ? 0 : 900));
       cover.classList.add('open');
       if (leaf) await go(leaf.chapter, { leaf });
+      else {
+        // the first chapter would not load: the contents stay, so the player can try another
+        leftIn.replaceChildren(frontispiece(key));
+        rightIn.replaceChildren(el('p', 'margin', 'This page could not load. Choose another chapter, or try again.'));
+      }
     },
     go,
     ink,
