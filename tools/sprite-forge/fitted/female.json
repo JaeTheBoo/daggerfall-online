@@ -164,20 +164,17 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -217,11 +214,9 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -275,7 +270,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -300,9 +294,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_steel_l",
+   "under_leather",
    "warhammer_iron"
   ]
  },
@@ -311,8 +311,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ],
   "d64245418cdc": [
    "belt",
@@ -367,10 +373,8 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -393,7 +397,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -553,11 +556,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -606,7 +607,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -681,7 +681,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -696,11 +695,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "beg": {
@@ -716,11 +721,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "shield_tower_adamantium",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "bow": {
@@ -869,11 +880,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -912,7 +921,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -967,7 +975,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -982,8 +989,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "braceready": {
@@ -991,9 +1004,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_leather"
   ]
  },
  "braceshot": {
@@ -1001,9 +1020,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_leather"
   ]
  },
  "bracewalk": {
@@ -1011,9 +1036,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_leather"
   ]
  },
  "breathe": {
@@ -1118,11 +1149,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -1162,7 +1191,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -1207,7 +1235,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -1229,11 +1256,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ]
  },
@@ -1243,8 +1276,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "carry": {
@@ -1267,11 +1306,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ]
  },
@@ -1433,11 +1478,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -1486,7 +1529,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -1561,7 +1603,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -1586,6 +1627,11 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
@@ -1593,6 +1639,7 @@
    "sheath_bow_short_adamantium",
    "shield_tower_adamantium",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ]
  },
@@ -1753,11 +1800,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -1806,7 +1851,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -1881,7 +1925,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -1906,6 +1949,11 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
@@ -1913,6 +1961,7 @@
    "sheath_bow_short_adamantium",
    "shield_tower_adamantium",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ]
  },
@@ -1929,11 +1978,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "shield_tower_adamantium",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "gunready": {
@@ -1941,8 +1996,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "gunreload": {
@@ -1950,8 +2011,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "gunshot": {
@@ -1959,8 +2026,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "gunwalk": {
@@ -1968,8 +2041,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "hold": {
@@ -2000,18 +2079,30 @@
   "afbe42c81fcf": [
    "casual_dress",
    "face_hooded",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "sheath_bow_short_adamantium"
+   "sheath_bow_short_adamantium",
+   "under_leather"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
    "casual_dress",
    "face_hooded",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "sheath_bow_short_adamantium"
+   "sheath_bow_short_adamantium",
+   "under_leather"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
@@ -2035,9 +2126,15 @@
   "a1f4af4ebaba": [
    "casual_dress",
    "face_hooded",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "sheath_bow_short_adamantium"
+   "sheath_bow_short_adamantium",
+   "under_leather"
   ],
   "fa1046899321": [
    "back_plate",
@@ -2063,12 +2160,18 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sheath_bow_short_adamantium",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ],
   "d8e89b242b66": [
@@ -2220,11 +2323,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -2273,7 +2374,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -2337,7 +2437,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -2363,8 +2462,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "hurt_staff": {
@@ -2421,10 +2526,8 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -2447,7 +2550,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -2481,8 +2583,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "idle": {
@@ -2491,12 +2599,18 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sheath_bow_short_adamantium",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ],
   "be8dcc603073": [
@@ -2672,20 +2786,17 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2735,11 +2846,9 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -2857,7 +2966,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -2885,8 +2993,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "idle_staff": {
@@ -2943,10 +3057,8 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -2969,7 +3081,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -3003,8 +3114,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "juggle": {
@@ -3035,11 +3152,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "shield_tower_adamantium",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "parry": {
@@ -3048,11 +3171,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ],
   "a70bdd0b2a1f": [
@@ -3156,11 +3285,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -3200,7 +3327,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -3245,7 +3371,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -3269,8 +3394,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "pistolready": {
@@ -3278,9 +3409,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_leather"
   ]
  },
  "pistolreload": {
@@ -3288,9 +3425,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_leather"
   ]
  },
  "pistolshot": {
@@ -3298,9 +3441,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_leather"
   ]
  },
  "pistolwalk": {
@@ -3308,9 +3457,15 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "under_leather"
   ]
  },
  "play_flute": {
@@ -3335,8 +3490,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "play_lute": {
@@ -3361,8 +3522,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "play_recorder": {
@@ -3387,8 +3554,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "play_tambourine": {
@@ -3396,8 +3569,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ],
   "4c7dce4f6365": [
    "back_plate",
@@ -3433,11 +3612,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "shield_tower_adamantium",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "smith": {
@@ -3453,12 +3638,18 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sheath_bow_short_adamantium",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ],
   "e5230eaa19ea": [
@@ -3544,10 +3735,8 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -3580,7 +3769,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -3644,11 +3832,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ]
  },
@@ -3658,11 +3852,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ]
  },
@@ -3672,11 +3872,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "twinmarch": {
@@ -3685,11 +3891,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "twinslash": {
@@ -3698,11 +3910,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
-   "sword"
+   "sword",
+   "under_leather"
   ]
  },
  "walk": {
@@ -3711,12 +3929,18 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sheath_bow_short_adamantium",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ],
   "976ea0f33af4": [
@@ -3892,20 +4116,17 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "greaves_thieves",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -3955,11 +4176,9 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -4077,7 +4296,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -4105,8 +4323,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  },
  "walk_staff": {
@@ -4114,8 +4338,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ],
   "f0a26f07ea3c": [
    "belt",
@@ -4170,10 +4400,8 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -4196,7 +4424,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -4233,11 +4460,17 @@
    "dagger_mithril",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
    "priest_robes",
    "scabbard_dagger_iron",
    "scabbard_dagger_steel_l",
    "sword",
+   "under_leather",
    "warhammer_iron"
   ],
   "223f3814277b": [
@@ -4341,11 +4574,9 @@
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
-   "greaves_steel",
    "helm",
    "helm_adamantium",
    "helm_chain",
-   "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
@@ -4385,7 +4616,6 @@
    "pauldrons_elven",
    "pauldrons_iron",
    "pauldrons_leather",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -4430,7 +4660,6 @@
    "under_ebony",
    "under_elven",
    "under_iron",
-   "under_leather",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -4454,8 +4683,14 @@
    "casual_dress",
    "face_hooded",
    "formal_tunic_drape",
+   "greaves_steel",
+   "helm_daedric",
+   "helm_knights",
+   "pauldrons_mithril",
+   "pauldrons_thieves",
    "plain_robes",
-   "priest_robes"
+   "priest_robes",
+   "under_leather"
   ]
  }
 }
