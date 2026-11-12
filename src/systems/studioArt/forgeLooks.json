@@ -9211,15 +9211,37 @@
      }
     },
     "casual_cloak_drape": {
-     "bracewalk": {
+     "breathe": {
       "cell": [
-       70,
-       115
+       64,
+       114
       ],
       "frames": 4,
       "root": [
-       35,
+       31,
        110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       64,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       110
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       154
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
       ]
      },
      "gunready": {
@@ -21628,6 +21650,28 @@
      }
     },
     "kimono_plated": {
+     "attack_sword": {
+      "cell": [
+       85,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       42,
+       112
+      ]
+     },
+     "bow": {
+      "cell": [
+       117,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       111
+      ]
+     },
      "braceready": {
       "cell": [
        66,
@@ -21637,6 +21681,17 @@
       "root": [
        33,
        111
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
       ]
      },
      "gunready": {
@@ -34290,7 +34345,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "casual_cloak_hooded_drape": [
      "walk",
@@ -40173,7 +40229,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "leggings": [
      "walk",
@@ -40354,7 +40411,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "loincloth_long": [
      "walk",
@@ -40706,34 +40764,35 @@
      "parry",
      "warcry",
      "breathe",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "breathe_bow"
     ],
     "long_skirt_slit_drape": [
      "walk",
@@ -84404,7 +84463,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "day_gown_drape": [
      "walk",
@@ -88750,7 +88813,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "loincloth_long_plated": [
      "walk",
@@ -90461,7 +90528,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "priest_robes_drape": [
      "walk",
@@ -94489,7 +94560,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "wrap_plated": [
      "walk",

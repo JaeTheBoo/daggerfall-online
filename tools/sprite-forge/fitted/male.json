@@ -80,7 +80,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -199,7 +198,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -234,7 +232,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -300,11 +297,22 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -484,7 +492,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -572,7 +579,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -612,7 +618,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -686,12 +691,28 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "priest_robes"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -779,7 +800,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -867,7 +887,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -897,7 +916,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -949,13 +967,39 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1164,14 +1208,46 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "priest_robes"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "priest_robes"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "priest_robes"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1381,10 +1457,26 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "priest_robes"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1595,14 +1687,61 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "priest_robes"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "priest_robes"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "day_gown",
+   "priest_robes"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1764,10 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "day_gown",
+   "priest_robes"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1790,10 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "day_gown",
+   "priest_robes"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1749,7 +1896,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -1847,7 +1993,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -1887,7 +2032,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -1959,12 +2103,30 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2165,7 +2327,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2284,7 +2445,6 @@
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -2329,7 +2489,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -2462,12 +2621,30 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2577,11 +2754,30 @@
    "waist_sash"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "priest_robes"
+  ]
+ },
+ "kneel": {
+  "1ca64fe531f0": [
+   "priest_robes"
+  ]
+ },
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "priest_robes"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2791,14 +2987,61 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +3064,12 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3092,12 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3120,12 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2886,12 +3147,27 @@
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "priest_robes"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "priest_robes"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
@@ -3063,11 +3339,35 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "priest_robes"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "day_gown",
+   "loincloth_long_drape",
+   "priest_robes",
+   "wrap_drape"
+  ]
+ },
  "twinguard": {},
  "twinmarch": {},
  "twinslash": {},
