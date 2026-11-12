@@ -20,7 +20,9 @@ table, whole).
 
 **Offers** (`offerFlow.js`) draw a quest from the quest lists (`questLists.js`, QuestListsManager.cs over the vendored
 QuestList tables) with DFU's membership, minimum-rank and reputation gates, put up the offer, and start or scrub the
-quest on the answer.
+quest on the answer. A departure from DFU: its `SelectQuest` draws once, so a quest that cannot be placed where the
+player stands (no such guild hall, no remote site in the region) is no work at all. The port's `selectQuest` draws on
+from the rest of the pool, and says no work only when none compiles.
 
 **The scene mount** (`sceneMount.js`, GameObjectHelper's quest half) places a quest's people, items and foes as a
 building, town or dungeon is laid out, and again when a quest assigns a resource to the place the player stands in.
