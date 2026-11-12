@@ -1812,9 +1812,49 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "casual_cloak_drape",
+   "casual_cloak_plated",
+   "casual_dress_drape",
+   "casual_dress_plated",
+   "day_gown_drape",
+   "day_gown_plated",
+   "dwynnen_surcoat_drape",
+   "dwynnen_surcoat_plated",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "long_skirt_slit_drape",
+   "long_skirt_slit_plated",
+   "short_tunic_drape",
+   "short_tunic_plated",
+   "strapless_dress_drape",
+   "strapless_dress_plated",
+   "wrap_drape",
+   "wrap_plated"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "casual_cloak_drape",
+   "casual_cloak_plated",
+   "casual_dress_drape",
+   "casual_dress_plated",
+   "day_gown_drape",
+   "day_gown_plated",
+   "dwynnen_surcoat_drape",
+   "dwynnen_surcoat_plated",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "long_skirt_slit_drape",
+   "long_skirt_slit_plated",
+   "short_tunic_drape",
+   "short_tunic_plated",
+   "strapless_dress_drape",
+   "strapless_dress_plated",
+   "wrap_drape",
+   "wrap_plated"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1875,26 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "casual_cloak_drape",
+   "casual_cloak_plated",
+   "casual_dress_drape",
+   "casual_dress_plated",
+   "day_gown_drape",
+   "day_gown_plated",
+   "dwynnen_surcoat_drape",
+   "dwynnen_surcoat_plated",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "long_skirt_slit_drape",
+   "long_skirt_slit_plated",
+   "short_tunic_drape",
+   "short_tunic_plated",
+   "strapless_dress_drape",
+   "strapless_dress_plated",
+   "wrap_drape",
+   "wrap_plated"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
