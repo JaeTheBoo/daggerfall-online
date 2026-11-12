@@ -94,7 +94,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -156,7 +155,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -302,9 +300,17 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "face_brotherhood",
+   "greaves_chain"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "face_brotherhood",
+   "greaves_chain"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -350,7 +356,6 @@
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -538,7 +543,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -688,10 +692,19 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "face_brotherhood",
+   "greaves_chain"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -833,7 +846,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -951,11 +963,30 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "face_brotherhood",
+   "greaves_chain"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1052,7 +1083,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1166,6 +1196,8 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "face_brotherhood",
+   "greaves_chain",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -1181,11 +1213,18 @@
    "sheath_sword_l"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "carry": {},
  "charm": {},
  "chop": {
   "58ff42c82443": [
+   "face_brotherhood",
+   "greaves_chain",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -1299,7 +1338,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1414,6 +1452,8 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "face_brotherhood",
+   "greaves_chain",
    "scabbard_pistolet",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -1488,6 +1528,8 @@
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
+   "face_brotherhood",
+   "greaves_chain",
    "scabbard_pistolet",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -1653,7 +1695,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -1769,11 +1810,36 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
@@ -1801,6 +1867,7 @@
    "eodoric_plated",
    "evening_gown_drape",
    "evening_gown_plated",
+   "face_brotherhood",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1809,6 +1876,7 @@
    "formal_cloak_plated",
    "formal_tunic_drape",
    "formal_tunic_plated",
+   "greaves_chain",
    "kimono_drape",
    "kimono_plated",
    "loincloth_drape",
@@ -1913,6 +1981,7 @@
    "eodoric_plated",
    "evening_gown_drape",
    "evening_gown_plated",
+   "face_brotherhood",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1921,6 +1990,7 @@
    "formal_cloak_plated",
    "formal_tunic_drape",
    "formal_tunic_plated",
+   "greaves_chain",
    "kimono_drape",
    "kimono_plated",
    "loincloth_drape",
@@ -2025,6 +2095,7 @@
    "eodoric_plated",
    "evening_gown_drape",
    "evening_gown_plated",
+   "face_brotherhood",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2033,6 +2104,7 @@
    "formal_cloak_plated",
    "formal_tunic_drape",
    "formal_tunic_plated",
+   "greaves_chain",
    "kimono_drape",
    "kimono_plated",
    "loincloth_drape",
@@ -2256,7 +2328,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2406,6 +2477,8 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "face_brotherhood",
+   "greaves_chain",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
@@ -2419,8 +2492,17 @@
    "slung_shield_round_steel"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "face_brotherhood",
+   "greaves_chain"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2466,7 +2548,6 @@
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2635,7 +2716,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -2697,7 +2777,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -2922,6 +3001,8 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "face_brotherhood",
+   "greaves_chain",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
@@ -2935,8 +3016,17 @@
    "slung_shield_round_steel"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "face_brotherhood",
+   "greaves_chain"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2982,7 +3072,6 @@
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3048,9 +3137,23 @@
  },
  "juggle": {},
  "kneel": {},
- "lean_cane": {},
+ "lean_cane": {
+  "3ca5d14c49c5": [
+   "boots"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -3066,7 +3169,6 @@
    "axe_silver",
    "axe_steel",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_chain",
    "boots_daedric",
@@ -3147,7 +3249,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3262,6 +3363,13 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -3277,12 +3385,71 @@
    "sheath_sword_l"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "armbands",
+   "boots",
+   "face_brotherhood",
+   "formal_cloak_hooded_plated_skirted",
+   "greaves_chain",
+   "kimono_plated",
+   "mage_top"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -3305,6 +3472,10 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "face_brotherhood",
+   "greaves_chain"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -3327,6 +3498,10 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "face_brotherhood",
+   "greaves_chain"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -3349,6 +3524,10 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "face_brotherhood",
+   "greaves_chain"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -3374,7 +3553,12 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -3453,7 +3637,6 @@
    "flail_silver",
    "flail_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -3549,6 +3732,8 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "face_brotherhood",
+   "greaves_chain",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -3578,6 +3763,8 @@
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
+   "face_brotherhood",
+   "greaves_chain",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -3595,6 +3782,8 @@
  },
  "thrust": {
   "06dbe8639c4b": [
+   "face_brotherhood",
+   "greaves_chain",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -3610,11 +3799,28 @@
    "sheath_sword_l"
   ]
  },
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "twinguard": {
+  "fb9f60730852": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "walk": {
   "29ec813c08fc": [
+   "face_brotherhood",
+   "greaves_chain",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
@@ -3731,7 +3937,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -3793,7 +3998,6 @@
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4018,7 +4222,12 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -4065,7 +4274,6 @@
    "face_silver",
    "face_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4127,10 +4335,16 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "face_brotherhood",
+   "greaves_chain"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
+   "face_brotherhood",
+   "greaves_chain",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -4240,7 +4454,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "greaves_adamantium",
-   "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
@@ -4355,5 +4568,10 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "face_brotherhood",
+   "greaves_chain"
+  ]
+ }
 }
