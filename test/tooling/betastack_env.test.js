@@ -28,7 +28,10 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
     [],
     'names the step reads but neither sets nor is handed',
   );
-  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES']) assert.ok(handed.has(v), `the step hears ${v}`);
+  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES', 'GS_REACH']) assert.ok(handed.has(v), `the step hears ${v}`);
+  // the reach is one word the relay and the game server both read, so a named one is written for both
+  assert.ok(script.split('\n').includes("case \"$GS_REACH\" in '' | bay | dungeons | indoors | all) ;; *) echo \"GS_REACH is bay, dungeons, indoors or all, not $GS_REACH\"; exit 1 ;; esac"));
+  assert.match(body, /if \[ -n "\$GS_REACH" \]; then\n\s*sed -i '\/\^GS_REACH=\/d' "\$BETA\/secrets\/relay\.env" "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$BETA\/secrets\/relay\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$BETA\/secrets\/gs\.env"\nfi/);
   assert.ok(script.split('\n').includes("case \"$MOVES\" in '' | log | on | off) ;; *) echo \"MOVES is log, on or off, not $MOVES\"; exit 1 ;; esac"));
   assert.match(body, /if \[ -n "\$MOVES" \]; then\n\s*sed -i '\/\^MOVES=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'MOVES=%s\\n' "\$MOVES" >> "\$BETA\/secrets\/relay\.env"\nfi/);
   // the claims setting is written only when the caller names one of its three values, so a later run keeps it
