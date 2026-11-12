@@ -21,7 +21,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -104,7 +103,6 @@
    "face_hooded",
    "face_iron",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -141,7 +139,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -170,16 +167,13 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_iron",
    "helm_knights",
@@ -189,7 +183,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -302,14 +295,31 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -344,7 +354,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -364,9 +373,7 @@
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -424,7 +431,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -504,7 +510,6 @@
    "face_ebony",
    "face_elven",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -528,7 +533,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -554,9 +558,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -688,10 +690,29 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -702,7 +723,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -799,7 +819,6 @@
    "face_ebony",
    "face_elven",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -823,7 +842,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -849,9 +867,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -951,11 +967,50 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -973,7 +1028,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -1024,7 +1078,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -1042,7 +1095,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -1068,9 +1120,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -1164,12 +1214,41 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1189,7 +1268,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -1240,7 +1318,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -1258,7 +1335,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -1284,9 +1360,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -1381,10 +1455,28 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1401,7 +1493,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -1452,7 +1543,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -1470,7 +1560,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -1496,9 +1585,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -1596,13 +1683,72 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1771,15 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1802,15 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1689,7 +1853,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -1769,7 +1932,6 @@
    "face_ebony",
    "face_elven",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -1803,7 +1965,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -1829,9 +1990,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -1961,15 +2120,42 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2004,7 +2190,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2024,9 +2209,7 @@
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -2096,7 +2279,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2189,7 +2371,6 @@
    "face_hooded",
    "face_iron",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -2226,7 +2407,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -2255,16 +2435,13 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_iron",
    "helm_knights",
@@ -2274,7 +2451,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -2464,15 +2640,42 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2507,7 +2710,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2527,9 +2729,7 @@
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -2581,7 +2781,17 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2599,7 +2809,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2650,7 +2859,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2668,7 +2876,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -2694,9 +2901,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -2791,14 +2996,82 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +3094,15 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +3125,15 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3156,15 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2890,7 +3190,17 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -2908,7 +3218,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2953,7 +3262,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2983,9 +3291,7 @@
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -3063,15 +3369,83 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3093,7 +3467,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -3186,7 +3559,6 @@
    "face_hooded",
    "face_iron",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -3223,7 +3595,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -3252,16 +3623,13 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_iron",
    "helm_knights",
@@ -3271,7 +3639,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -3463,13 +3830,22 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -3504,7 +3880,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -3524,9 +3899,7 @@
    "helm_adamantium",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -3572,9 +3945,27 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3591,7 +3982,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -3642,7 +4032,6 @@
    "face_elven",
    "face_hooded",
    "face_iron",
-   "face_leather",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -3660,7 +4049,6 @@
    "gauntlets_adamantium",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_iron",
@@ -3686,9 +4074,7 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -3785,5 +4171,15 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "boots_chain",
+   "face_leather",
+   "gauntlets_dwarven",
+   "greaves_thieves",
+   "helm_dwarven",
+   "helm_elven",
+   "helm_thieves"
+  ]
+ }
 }
