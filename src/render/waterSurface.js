@@ -32,7 +32,7 @@
 // pass draws water the player swims). The coverage inside a tile is
 // the bilinear blend of its corners - the diagonal the shore tile's own
 // art follows - feathered by SHORE_SOFTNESS.
-import { WATER_DRAW_MASK_TABLE } from '../world/water/waterCorners.js';
+import { WATER_DRAW_MASK_TABLE, RISE_MAX, RISE_FADE } from '../world/water/waterCorners.js'; // And the bank's rise's range
 import { snowCoreGlsl } from './snowCoverGlsl.js'; // AUDIT PRECIP GROUND-5: the ground's snow, for a puddle's mask under it
 import { PUDDLE_RECORDS } from '../world/puddleMask.js'; // WATER-PUDDLE: the records whose water is their art's   // MAC2: the corner table is a leaf the player's feet share; WATER-DRAW1: the DRAW's half of it - the feet's is the law's own table, and the two are not the same question
 import { WIND_ROW_CALM, WIND_ROW_SPAN } from '../systems/wind/wind.js';
@@ -42,9 +42,10 @@ import { FOG_GLSL } from './fogGlsl.js'; // AUDIT 68 S17-fog-glsl-dup: the fog e
 import { SEA_LOOK_GLSL, SEA_HAZE_BAND } from './horizonHaze.js'; // FAR-SEA1: the sea takes the far ring's haze; AUDIT FAR-SEA1 C12: and the open sea's light is one text with the ring's sea
 import { pageParam } from '../systems/pageQuery.js';
 import { EDGE_NOISE_GLSL } from './roadEdgeGlsl.js'; // COAST-LOOK: the edges' lattice noise, its one text
+
 import { groundWanderGlsl, groundKindsGlsl } from './groundEdgeGlsl.js'; // COAST-LOOK: the shore's wander and the transitions' table, the ground's own (the sheet, the sand and the silt on one line)
 import { RIPPLE_CELLS, RIPPLE_SCALE } from '../world/water/waterRipples.js';
-import { NO_BED_DEPTH, SHELF_SHEET_DEPTH } from '../world/water/waterCorners.js'; // AUDIT WATER-NEXT H2: its one home, the water's leaf (the kernel's worker writes it)   // WATER-NEXT 4: the ripple field the shader reads   // PERF-URL: the page's query, parsed once a search
+import { COAST_CUT, COAST_CUT_WANDER } from '../world/terrain/groundEdge.js'; // where the cap's ground is cut
 
 /** FT6 (2026-09-14, the Features arc): THE SWITCH, ONE HOME. Both
  *  exterior hosts composed "the enhanced skin, the pref, the kill door"
@@ -91,6 +92,9 @@ export const WATER_LAYER_UNITS = Object.freeze({
   breakers: -6,
 });
 
+/** Without the frame's copy, the clip's share over which the open sea's depth comes in, ending where the cap's ground
+ *  is cut (groundEdge.js COAST_CUT.share): the shallows before it are the sheet's own depth. */
+export const OFFSHORE_RAMP = 0.05;
 /** How far above the ground the surface is drawn, in world units (a
  *  tile is 6.4). Enough to clear the depth test on a slope, too little
  *  to read as a step at the shore. */
@@ -104,6 +108,9 @@ export const WATER_TINT = Object.freeze([0.36, 0.5, 0.6]);
 export const WATER_F0 = 0.02;
 /** Half-width of the shore feather, in coverage (0.5 is the diagonal). */
 export const SHORE_SOFTNESS = 0.16;
+/** The depth over the ground (units) over which the water fades in where the ground rises through its
+ *  plane - under the lift, so a shelf standing at the level is water whole. */
+export const SHORE_MEET = 0.06;
 /** The classic texel's slow flow, in tiles per second. AUDIT 65 CV-3:
  *  the ONE home for the rate - scenes/dungeon.js and scenes/worldModes.js
  *  import it, so a river and a dungeon pool crawl alike. */
@@ -126,52 +133,6 @@ export function tilemapRectHasWater(bytes, dim, width, height, table = WATER_DRA
     for (let x = 0; x < w; x++) if (table[bytes[row + x]]) return true;
   }
   return false;
-}
-
-/**
- * WATER-AUDIT (M4): THE WATER'S OWN INDEX SET. The pass drew the pixel's
- * whole terrain grid - 32,768 triangles for one stream tile, the far
- * ring's twin skirt included (a 40-unit vertical curtain of water at a
- * coast, both windings, four times). The quads of buildTerrainIndices'
- * layout whose tiles carry any water corner, and nothing else: an open
- * sea keeps every quad, a stream pixel keeps a few hundred triangles, no
- * pixel keeps a skirt. Null when the tilemap carries no water at all.
- * A quad (x, z) of the stride-`stride` grid covers the stride x stride
- * tiles at (x * stride.., z * stride..) - the grid's cell IS the tile at
- * stride 1 (6.4 units), which is the frame the shader samples in.
- */
-export function buildWaterIndices(
-  bytes,
-  stride = 1,
-  table = WATER_DRAW_MASK_TABLE,
-  tileDim = 128,
-  width = tileDim,
-  height = tileDim,
-) {
-  const g = width / stride + 1; // WATER-NEXT 2: a grid `width` x `height` tiles (the fixed town's), `tileDim` a row
-  const qx = g - 1,
-    qz = height / stride;
-  const out = [];
-  for (let z = 0; z < qz; z++) {
-    for (let x = 0; x < qx; x++) {
-      let wet = false;
-      for (let tz = z * stride; tz < (z + 1) * stride && !wet; tz++) {
-        const row = tz * tileDim;
-        for (let tx = x * stride; tx < (x + 1) * stride; tx++)
-          if (table[bytes[row + tx]]) {
-            wet = true;
-            break;
-          }
-      }
-      if (!wet) continue;
-      const i0 = z * g + x,
-        i1 = i0 + 1,
-        i2 = i0 + g,
-        i3 = i2 + 1;
-      out.push(i0, i2, i3, i0, i3, i1);
-    }
-  }
-  return out.length ? Uint32Array.from(out) : null;
 }
 
 /** 0..1: the eased wind row's strength on the sky's own scale
@@ -308,8 +269,6 @@ export const REFRACT_PATH_MAX = 4;
 export const REFRACT_FADE = 0.02;
 /** How far inside the copy's edges the pushed look is held, in screen fractions. */
 export const REFRACT_EDGE = 0.001;
-/** The depth a sheet without a bed stands for - world/water/waterCorners.js NO_BED_DEPTH, its one home, re-exported for the renderer. */
-export { NO_BED_DEPTH };
 /** The path, in units, past which the water is taken as deep everywhere it cannot measure itself (the open sea
  *  without a depth copy). */
 export const OPEN_PATH = 60.0;
@@ -331,6 +290,12 @@ export const CREST_SLOPE = 0.075;
 /** The texture units the scene's copy rides (bound before every water draw, never trusted to persist - inside
  *  Dynamic Skies' nine and under the lane's own, as BB_SURFACE_UNIT). */
 export const WATER_SCENE_UNIT = 7;
+/** The bank's rise over which the sheet fades out (world/water/waterLevel.js shoreMap's fourth field; its home the
+ *  leaf both reach). */
+export { RISE_FADE };
+/** The unit a water sheet's smoothed fields ride (world/water/waterLevel.js shoreMap) - the water's and its
+ *  ground's (the silt's line), no other pass's. */
+export const WATER_SHORE_UNIT = 26;
 /** WATER-NEXT 4: the ripple field's unit - 1, the billboards' emission unit, its shadow forgotten after the bind. */
 export const WATER_RIPPLE_UNIT = 1;
 export const WATER_SCENE_DEPTH_UNIT = 6;
@@ -344,12 +309,17 @@ export const AURORA_DOME_UV_GLSL = `vec2 auroraDomeUv(vec3 R) { return vec2((len
  *  shows the curtains as it shows a lamp's glint; the bare Fresnel, a few hundredths looking down, hid them. */
 export const AURORA_MIRROR = 0.3;
 
-/** WATER-NEXT 2: the sheet - the grid AS IT STOOD before the bed was carved under it (world/water/waterBed.js), its bed's
- *  depth on attribute 1, lifted WATER_LIFT and heaved by the swell. The open sea's sheet (Deep Waters' top, `uOpen`)
- *  has no bed attribute - a constant - and swells everywhere. */
+/** The sheet AT ITS LEVEL (world/water/waterLevel.js), lifted WATER_LIFT and heaved by the swell -
+ *  attribute 1 its depth over the carved ground and the shading's depth, attribute 2 the shore's cut, attribute 3 the
+ *  sea's marks (the share of Deep Waters' clip about it and its standing at the sea's level). The heave grows with the
+ *  depth over the ground alone, so a trough never dips under it, the ground the cap keeps included; the slope grows
+ *  over the clip too. The open sea's sheet (Deep Waters' top, `uOpen`) takes the swell as slope only, so its seams
+ *  with the terrain's sheets meet at one height. */
 export const WATER_SURFACE_VS = `#version 300 es
 layout(location=0) in vec3 aPos;
-layout(location=1) in float aDepth;
+layout(location=1) in vec2 aDepth;
+layout(location=2) in float aCut;
+layout(location=3) in vec2 aSea;
 uniform mat4 uProj;
 uniform mat4 uView;
 uniform mat4 uModel;
@@ -361,26 +331,27 @@ uniform int uOpen;
 uniform vec3 uCamPos;          // AUDIT WATER-NEXT G8: the eye, for the swell's reach
 out vec3 vWorldPos;
 out vec2 vLocalXZ;
-out float vDepth;
+out vec2 vDepth;
 out float vGrow;
+out float vCut;               // the shore's cut field (world/water/waterLevel.js waterSheet)
+out vec2 vSea;                // the clip's share (the open sea) and the sea's level
 ${SWELL_GLSL}
 void main() {
   vec4 world = uModel * vec4(aPos.x, aPos.y + uLift, aPos.z, 1.0);
-  // AUDIT WATER-NEXT H2: a negative depth is water on ground never carved (world/water/waterCorners.js SHEET_NO_BED) - its
-  // magnitude the tint's depth, and no swell: lifted only uLift over its ground, a heave of a fifth of a unit took its
-  // troughs under the ground in any fair wind
-  // BANK-FLUSH: the ground under the sheet is carved only past the shelf (world/water/waterBed.js SHELF_CHAMFER), so the swell
-  // grows past it too - a trough over the shelf's uncarved ground went under it in a fair wind
-  float grow = uOpen == 1 ? 1.0 : (aDepth < 0.0 ? 0.0 : smoothstep(${SHELF_SHEET_DEPTH.toFixed(3)}, ${(SHELF_SHEET_DEPTH + SWELL_DEPTH).toFixed(3)}, aDepth));
-  vec3 sw = swellAt(world.xz, uTime, uWindDir, uSwell * grow);
+  vec2 sea = uOpen == 1 ? vec2(0.0) : aSea;   // the open sea's sheet binds its uvs on 2 and nothing on 3
+  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);
+  float grow = uOpen == 1 ? 1.0 : max(heave, sea.x);
+  vec3 sw = swellAt(world.xz, uTime, uWindDir, uSwell * heave);
   // AUDIT WATER-NEXT G8: the heave fades out before the far rings' strided grids, whose cells are as long as the
   // shortest train (a vertex a wave: the distant sheet heaved in an aliased lattice); the slope stays the fragment's
   float lift = sw.x * (1.0 - smoothstep(${SWELL_REACH[0].toFixed(1)}, ${SWELL_REACH[1].toFixed(1)}, length(world.xz - uCamPos.xz)));
   world.y += lift;
   vWorldPos = world.xyz;
   vLocalXZ = aPos.xz;
-  vDepth = max(abs(aDepth) + lift, 0.0);
+  vDepth = vec2(aDepth.x + uLift + lift, max(aDepth.y + lift, 0.0));
   vGrow = grow;
+  vCut = aCut;
+  vSea = sea;
   gl_Position = uProj * uView * world;
 }`;
 
@@ -409,17 +380,20 @@ precision highp usampler2D;
 precision highp sampler2DArray;
 in vec3 vWorldPos;
 in vec2 vLocalXZ;
-in float vDepth;
+in vec2 vDepth;
 in float vGrow;
+in float vCut;
+in vec2 vSea;
 uniform sampler2DArray uTileArr;
 uniform usampler2D uTilemap;
 uniform highp ivec3 uEcoOrigin;   // AUDIT PRECIP GROUND-5: the pixel's first world tile on the snow lane (render/snowCoverGlsl.js)
 ${snowCoreGlsl()}
 uniform float uTileSize;
 uniform int uTileDim;          // WATER-AUDIT: the tilemap's side (128 in the world, the town's own in the fixed city)
-uniform uvec4 uWaterMask[8];   // WATER1: 256 nibbles - converted tile byte -> water corners
 uniform int uOpen;             // WATER-NEXT 2: the open sea's sheet - no tilemap, all water
-uniform vec3 uOpenColor;       // and the mod's tint over its water's colour
+uniform vec3 uOpenColor;       // and the mod's tint over its water's colour - the sea's, on the terrain's sheet too (vSea.y)
+uniform sampler2D uShore;      // the sheet's smoothed fields (world/water/waterLevel.js shoreMap), half a tile a texel
+uniform int uShoreOn;
 uniform float uTime;
 uniform vec2 uWindDir;
 uniform float uWindStrength;   // 0..1 on the sky's row scale
@@ -469,25 +443,10 @@ out vec4 outColor;
 ${FOG_GLSL}
 ${SEA_LOOK_GLSL}
 ${SWELL_GLSL}
-uint waterCorners(uint data) {
-  // the component by comparison, not by a dynamic index: a dynamic
-  // component index on a uvec4 answered zero on ANGLE/SwiftShader (the
-  // probe's first run), and a driver that cannot find the water is worse
-  // than three compares
-  uvec4 v = uWaterMask[data >> 5u];
-  uint j = (data >> 3u) & 3u;
-  uint word = j == 0u ? v.x : (j == 1u ? v.y : (j == 2u ? v.z : v.w));
-  return (word >> ((data & 7u) * 4u)) & 15u;
-}
 // WATER-PUDDLE: a tile's turn as TERRAIN_FS applies it (render/renderer.js - DFU's row-major initializers transposed)
 const mat2 PUDDLE_ROT[4] = mat2[4](mat2(1.0, 0.0, 0.0, 1.0), mat2(0.0, -1.0, 1.0, 0.0), mat2(-1.0, 0.0, 0.0, -1.0), mat2(0.0, 1.0, -1.0, 0.0));
 const vec2 PUDDLE_TRANS[4] = vec2[4](vec2(0.0, 0.0), vec2(0.0, 1.0), vec2(1.0, 1.0), vec2(1.0, 0.0));
 bool isPuddleRecord(uint r) { return ${PUDDLE_RECORDS.map((r) => `r == ${r}u`).join(' || ')}; }
-float coverage(uint m, vec2 f) {
-  float c00 = float(m & 1u), c10 = float((m >> 1u) & 1u);
-  float c01 = float((m >> 2u) & 1u), c11 = float((m >> 3u) & 1u);
-  return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
-}
 // WATER1's fine trains: the gradient of three short trains on the wind and two rain trains, each fading with the
 // distance on its own wavelength's scale, so a train a few units long is gone before it is a texel wide and aliases
 vec2 waveGradient(vec2 p, float t, float dist) {
@@ -521,6 +480,9 @@ float lace(vec2 p, float t) {
   vec2 drift = uWindDir * t * 0.35;
   return 0.65 * vnoise(p * 0.9 - drift) + 0.35 * vnoise(p * 2.7 + drift.yx);
 }
+// The sheet's smoothed fields here (world/water/waterLevel.js shoreMap): r the cut, b the clip's share, a the
+// bank's rise
+vec4 shoreAt() { return textureLod(uShore, (2.0 * vLocalXZ / uTileSize + 0.5) / vec2(textureSize(uShore, 0)), 0.0); }
 // the eye's distance to a window depth, off the frame's own projection (a GL perspective: z_ndc = 2d - 1)
 float eyeDepth(float d) { return uProj[3][2] / ((d * 2.0 - 1.0) + uProj[2][2]); }
 void main() {
@@ -535,11 +497,17 @@ void main() {
     // undefined in GLSL ES 3.00
     vec2 wgx = dFdx(unwrapped), wgy = dFdy(unwrapped);
     ivec2 cell = clamp(ivec2(floor(unwrapped)), ivec2(0), ivec2(uTileDim - 1));
-    uint data = texelFetch(uTilemap, cell, 0).r;
-    uint corners = waterCorners(data);
-    if (corners == 0u) discard;
+    uint data = texelFetch(uTilemap, cell, 0).r;   // the record, for a puddle's art and the ground's line - never the water's extent
     vec2 f = fract(unwrapped);
-    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, coverage(corners, f) - (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));   // COAST-LOOK: a shore the ground blends on the ground's own line (the water the land's complement)
+    // where the plane runs on over ground no higher than it, the cut field ends it (world/water/waterLevel.js),
+    // on the ground's wandering line where the ground blends (COAST-LOOK); elsewhere the ground rises through it.
+    // The field smoothed, read bilinear - the shore a curve, never a tile's edge
+    vec4 sh = uShoreOn == 1 ? shoreAt() : vec4(0.0);
+    float cut = uShoreOn == 1 ? sh.r * 2.0 - 1.0 : vCut;
+    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, 0.5 - 0.5 * cut - (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));
+    // Where the bank rises through the plane the water fades out on the rise's smoothed field, short of the
+    // ground's own triangles - the bank a curve, not their zigzag
+    edge *= 1.0 - smoothstep(${RISE_FADE[0].toFixed(3)}, ${RISE_FADE[1].toFixed(3)}, sh.a * ${RISE_MAX.toFixed(3)});
     // WATER-PUDDLE: a puddle record keeps only the texels its own art paints water (world/puddleMask.js)
     uint rec = data >> 2u;
     if (isPuddleRecord(rec)) {
@@ -554,11 +522,11 @@ void main() {
     }
     if (edge <= 0.002) discard;
     // the water's own colour: the climate's water texel (record 0), averaged to one colour by its mip chain
-    body = textureLod(uTileArr, vec3(0.5, 0.5, 0.0), 8.0).rgb * uTint;
+    body = textureLod(uTileArr, vec3(0.5, 0.5, 0.0), 8.0).rgb * uTint * mix(vec3(1.0), uOpenColor, vSea.y);   // the sea wears the mod's tint
   }
   // AUDIT WATER-NEXT G7: the open sea from under its own crest is not drawn - the mod's top discards the same
   // (uCamPos.y - vWorldPos.y + 0.02 < 0): a swimmer at the surface under a heaving sheet saw the wave's underside
-  if (uOpen == 1 && uCamPos.y - vWorldPos.y + 0.02 < 0.0) discard;
+  if ((uOpen == 1 || vSea.x > 0.5) && uCamPos.y - vWorldPos.y + 0.02 < 0.0) discard;   // the terrain's sheet over the clip too
   vec3 toEye = uCamPos - vWorldPos;
   float dist = length(toEye);
   vec3 V = toEye / max(dist, 1e-4);
@@ -609,7 +577,13 @@ void main() {
   lit += body * (iAtt * iAtt * max(dot(n, iL / max(iD, 1e-4)), 0.0)) * uIndirectColor * 0.25;
   // THE PATH through the water
   float slant = max(V.y, 0.12);
-  float bedPath = uOpen == 1 ? 0.0 : (vDepth + 0.02) / slant;   // what the bed under the sheet says
+  // Over the clip, with the frame's copy the sea reads the mod's floor as the mod's own sheet does; without one it is
+  // the open sea's depth, faded in by the clip's smoothed share - by the coast's line, just short of where the ground is
+  // cut, so the shallow band before it keeps its sand and its foam
+  float open = uOpen == 1 ? 1.0 : (uShoreOn == 1 ? shoreAt().b : vSea.x);
+  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;
+  float bedPath = uOpen == 1 ? 0.0 : (mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, uSceneOn == 1 ? 0.0 : offshore) + 0.02) / slant;   // what the bed under the sheet says
+  float meet = vDepth.x;   // how far over the ground the plane stands here - 0 where the ground rises through it
   float path = uOpen == 1 ? ${OPEN_PATH.toFixed(1)} : bedPath;
   vec2 uv0 = gl_FragCoord.xy / uSceneSize;
   // AUDIT WATER-NEXT G1/G3: THE COMPOSITION, PREMULTIPLIED. own is the water's own light at its share of the pixel;
@@ -623,6 +597,7 @@ void main() {
     float here = eyeDepth(gl_FragCoord.z);
     float bedD = eyeDepth(textureLod(uSceneDepth, uv0, 0.0).r);   // AUDIT WATER-NEXT G10: after the discards, an explicit level
     path = max(bedD - here, bedPath);   // the scene's measure, never less than the bed's (a sheet with no bed stands for one)
+    meet = (bedD - here) * slant;
     // the look pushed by the slope, by more the deeper the water under it, less the farther off
     vec2 push = n.xz * (${REFRACT_STRENGTH.toFixed(4)} * clamp(path, 0.0, ${REFRACT_PATH_MAX.toFixed(1)})) / (1.0 + dist * ${REFRACT_FADE.toFixed(2)});
     vec2 uv = clamp(uv0 + push, vec2(${REFRACT_EDGE.toFixed(3)}), vec2(${(1 - REFRACT_EDGE).toFixed(3)}));
@@ -640,7 +615,8 @@ void main() {
   }
   // WATER-NEXT 3: THE FOAM - the shore's band (the water's vertical depth here, the swell's crest pushing it up the
   // bank) and, on open water in a strong wind, the steep crests
-  float vdepth = uSceneOn == 1 ? path * slant : (uOpen == 1 ? ${OPEN_PATH.toFixed(1)} : vDepth);
+  float vdepth = uSceneOn == 1 ? path * slant : mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, offshore);
+  if (uOpen == 0) edge *= smoothstep(0.0, ${SHORE_MEET.toFixed(3)}, meet);   // the shore where the ground meets the plane, soft
   // the open sea's sheets are 6.4-unit cells, their edge a staircase over the beach: where a sheet covers no water
   // (the scene's ground at or above it) it is gone, so the shore is where the sea's plane meets the sand
   if (uOpen == 1 && uSceneOn == 1) edge *= smoothstep(0.0, 0.12, vdepth);

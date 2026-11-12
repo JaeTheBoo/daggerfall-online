@@ -101,8 +101,8 @@
   {
     "name": "UWR-a-second-list-called-through-optional-chaining",
     "file": "src/scenes/world.js",
-    "old": "      renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu);\n",
-    "new": "      renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu);\n      renderer?.drawWaterSurfaces(_waterRows, n, 6.4, wu);\n",
+    "old": "renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu, TERRAIN_TILE_DIM, _dwFrame?.look.topColor);",
+    "new": "renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu, TERRAIN_TILE_DIM, _dwFrame?.look.topColor); renderer?.drawWaterSurfaces(_waterRows, n, 6.4, wu, TERRAIN_TILE_DIM, _dwFrame?.look.topColor);",
     "tests": [
       "test/render/underwaterreach.test.js"
     ]

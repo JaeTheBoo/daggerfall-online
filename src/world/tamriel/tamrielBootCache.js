@@ -16,11 +16,12 @@
 // No IndexedDB, a blocked one, a store that fails: the boot builds as it always did, and keeps nothing.
 // ═══════════════════════════════════════════════════════════════════
 import { idbStore } from '../roadsCache.js';
+import { storeName } from '../offlineOnly.js'; // a preview build's databases apart from the live game's
 
 /** Moved whenever the trace's law (ui/tamrielTrace.js traceTamrielPicture), the relief's mask (tamrielRelief.js
  *  maskRelief) or the fit's (tamrielLand.js fitBayToPicture) moves - every kept continent is then built again. */
 export const BOOT_CACHE_VERSION = 2; // 2: NIBEN-SEA - the trace opens the Niben's mouth (ui/tamrielTrace.js openNiben)
-const DB = 'dfo-tamriel-boot',
+const DB = storeName('dfo-tamriel-boot'),
   STORE = 'continent';
 
 /** FNV-1a over bytes (or a string's char codes), from `h`. @param {ArrayLike<number>|string} data @param {number} [h] */
@@ -53,6 +54,20 @@ export async function keptTrace(store, key) {
   if (v.relief !== null && (!(v.relief instanceof Uint8Array) || v.relief.length !== v.land.length * 4)) return null;
   if (sumOf(v) !== v.sum) return null;
   return { w: v.w, h: v.h, land: v.land, province: v.province, relief: v.relief };
+}
+
+/** The record naming the trace the last boot kept or took. The front door's film reads it, since it has no files to key
+ *  a trace on before the player picks a game. */
+export const LATEST_KEY = 'tamriel-boot:latest';
+/** Name `key` the latest trace. @param {any} store @param {string} key */
+export const markLatest = (store, key) => (store ? store.set(LATEST_KEY, { key }).catch(() => null) : null);
+/** The trace the last boot kept or took, checked as keptTrace checks it - or null (no store, none kept, one kept under
+ *  another version's law). @param {any} [store] */
+export async function latestTrace(store = bootStore()) {
+  const pointer = store ? await store.get(LATEST_KEY).catch(() => null) : null;
+  if (!pointer || typeof pointer.key !== 'string' || !pointer.key.startsWith(`tamriel-boot:v${BOOT_CACHE_VERSION}:`))
+    return null;
+  return keptTrace(store, pointer.key);
 }
 
 /** Keep a trace under `key` (its relief with it). @param {any} store @param {string} key @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array, relief?: Uint8Array|null }} t */

@@ -69,7 +69,7 @@ test('TS9 the painter: a ring tile painted wherever it stands (past the rect, of
   const spots = { [RING.road]: [10, 20], [RING.NW]: [11, 20], [RING.NE]: [12, 20], [RING.SE]: [13, 20], [RING.SW]: [14, 20] };
   for (const [code, [x, y]] of Object.entries(spots)) rect.ring[y * D + x] = Number(code);
   const tiles = new Uint8Array(D * D), paths = new Uint8Array(D * D);
-  paintRoads(grass, tiles, DIR.N | DIR.S, 0, rect, 129, { paths });
+  paintRoads(grass, tiles, DIR.N | DIR.S, 0, rect, 129, { paths, ring: true });
   assert.equal(at(tiles, 10, 20), TILE.road, 'whole: road, past the rect');
   for (const code of [RING.NW, RING.NE, RING.SE, RING.SW]) {
     const [x, y] = spots[code];
@@ -79,18 +79,18 @@ test('TS9 the painter: a ring tile painted wherever it stands (past the rect, of
   // over dirt the dirt edge; over the sea nothing
   const ground = Uint8Array.from(grass); ground[20 * 129 + 11] = TILE.dirt; ground[20 * 129 + 12] = TILE.water;
   const t2 = new Uint8Array(D * D);
-  paintRoads(ground, t2, DIR.N | DIR.S, 0, rect, 129);
+  paintRoads(ground, t2, DIR.N | DIR.S, 0, rect, 129, { ring: true });
   assert.equal(at(t2, 11, 20) & 0x3f, TILE.roadDirt);
   assert.equal(at(t2, 12, 20), 0, 'the sea keeps its tile');
   // no road through the pixel: no ring
   const none = new Uint8Array(D * D);
-  paintRoads(grass, none, 0, DIR.E | DIR.W, rect, 129);
+  paintRoads(grass, none, 0, DIR.E | DIR.W, rect, 129, { ring: true });
   assert.equal(at(none, 10, 20), 0);
   // an arm's road is never halved: a half on the N-S arm's own column
   const armRect = { xMin: 0, xMax: 1, yMin: 0, yMax: 1, ring: new Uint8Array(D * D) };
   armRect.ring[20 * D + 63] = RING.NW;
   const t3 = new Uint8Array(D * D);
-  paintRoads(grass, t3, DIR.N | DIR.S, 0, armRect, 129);
+  paintRoads(grass, t3, DIR.N | DIR.S, 0, armRect, 129, { ring: true });
   assert.equal(at(t3, 63, 20), TILE.road, 'the arm\'s road kept');
 });
 
@@ -101,19 +101,19 @@ test('AUDIT BAY-LEFT F2 TS9 past the Bay: the curved painter (VOYAGER2) lays the
   const spots = [[RING.road, 10], [RING.NW, 11], [RING.NE, 12], [RING.SE, 13], [RING.SW, 14], [RING.NW, 16], [RING.SE, 17]];
   for (const [code, x] of spots) rect.ring[20 * D + x] = code;
   const bay = new Uint8Array(D * D);
-  paintRoads(ground, bay, DIR.N | DIR.S, 0, rect, 129);
+  paintRoads(ground, bay, DIR.N | DIR.S, 0, rect, 129, { ring: true });
   const past = new Uint8Array(D * D), paths = new Uint8Array(D * D);
-  paintRoads(ground, past, DIR.N | DIR.S, 0, rect, 129, { paths, curve: { px: 1500, py: 300, byteAt: () => 0 } });
+  paintRoads(ground, past, DIR.N | DIR.S, 0, rect, 129, { paths, ring: true, curve: { px: 1500, py: 300, byteAt: () => 0 } });
   assert.deepEqual(spots.map(([, x]) => at(past, x, 20)), spots.map(([, x]) => at(bay, x, 20)), 'every ring tile the Bay painter\'s byte');
   assert.deepEqual(spots.map(([, x]) => at(past, x, 20) & 0x3f), [TILE.road, TILE.roadGrass, TILE.roadGrass, TILE.roadGrass, TILE.roadGrass, TILE.roadDirt, 0]);
   assert.equal(new Set([11, 12, 13, 14].map((x) => at(past, x, 20) >> 6)).size, 4, 'each half turned its own way');
   assert.deepEqual([11, 12, 13, 14, 16, 17].map((x) => at(paths, x, 20)), [1, 1, 1, 1, 1, 0], 'a path the painter wrote, never the sea');
   const none = new Uint8Array(D * D);
-  paintRoads(ground, none, 0, DIR.E | DIR.W, rect, 129, { curve: { px: 1500, py: 300, byteAt: () => 0 } });
+  paintRoads(ground, none, 0, DIR.E | DIR.W, rect, 129, { ring: true, curve: { px: 1500, py: 300, byteAt: () => 0 } });
   assert.equal(at(none, 11, 20), 0, 'no road through the pixel: no ring');
 });
 
-test('TS9 with ARENA2: a town of the Bay and a walled city past it - every ring tile painted (none bare where the guard passed it by), every outer step on dry ground blended', { skip: skipReal }, async () => {
+test('TS9 with ARENA2: a town of the Bay and a walled city past it, on and past the Bay - no ring paved round it (its band bare but where an arm crosses it), and its yards\' paths the ring as it was painted, so no yard moves (mutants: the ring painted for the world; the yards\' copy unringed)', { skip: skipReal }, async () => {
   const { MapsFile, longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { BlocksFile } = await import('../../../src/formats/blocksFile.js');
@@ -150,20 +150,17 @@ test('TS9 with ARENA2: a town of the Bay and a walled city past it - every ring 
     setArenaRoads(at0 === P ? { roads: new Map([[beyondKey(P.x, P.y), DIR.N | DIR.S | DIR.E | DIR.W]]), tracks: new Map(), join: new Map() } : null);
     const g = generatePixelTerrain({ woods, px: at0.x, py: at0.y, tilemap, locationRect: rect, hasLocation: true, climateType: 0, roads: { roads, tracks: new Uint8Array(1000 * 500), smooth: true } });
     setArenaRoads(null);
-    // the ring as the job laid it: off the town's ground (townGroundMask, on its own samples), which the job answers
     const ground = g.townGround;
-    assert.ok(ground, `${what}: the job answers its ground`);
+    assert.ok(ground && g.yardGround && g.yardPaths, `${what}: the job answers its ground and its yards' paths`);
     const ring = townRoadRing(ground);
-    let whole = 0, halves = 0, painted = 0, codes = 0;
+    let whole = 0, paved = 0, off = 0, yards = 0;
     for (let i = 0; i < ring.length; i++) {
-      if (!ring[i]) continue;
-      const v = g.tilemap[i];
-      if (ring[i] === RING.road) { whole++; if ((v & 0x3f) === TILE.road || v === 0xff) painted++; else assert.ok(v !== 0, `${what}: a ring tile (${i % D}, ${Math.floor(i / D)}) bare`); }
-      else { codes++; if (v !== 0 && v !== 0xff) { halves++; assert.ok([TILE.roadDirt, TILE.roadGrass, TILE.road].includes(v & 0x3f), `${what}: a half its edge (${v})`); } }
+      if (ring[i] !== RING.road) continue;
+      whole++;
+      if ((g.tilemap[i] & 0x3f) === TILE.road && g.tilemap[i] !== 0xff) paved++;
+      if (!g.yardGround[i]) { off++; if (g.yardPaths[i]) yards++; }
     }
-    assert.ok(whole > 200 && painted > whole * 0.9, `${what}: the ring whole (${painted} of ${whole})`);
-    assert.ok(halves > 8, `${what}: its angled edges blended (${halves})`);
-    counts.push([halves, codes]);
+    assert.ok(whole > 200 && paved < whole * 0.15, `${what}: no ring - ${paved} of its ${whole} tiles paved, the arms' crossings`);
+    assert.ok(off > 100 && yards > off * 0.9, `${what}: the yards' paths the ring as painted (${yards} of ${off})`);
   }
-  assert.equal(counts[2][0], counts[2][1], `past the Bay every angled edge blended (${counts[2][0]} of ${counts[2][1]})`);
 });

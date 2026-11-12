@@ -538,15 +538,6 @@
     ]
   },
   {
-    "name": "AUDIT30-A11-a-pile-for-a-gone-pixel",
-    "file": "src/scenes/treeHost.js",
-    "old": "if (!t || LOGS_RECORD >= t.recordCount || torn.has(entry)) return;",
-    "new": "if (!t || LOGS_RECORD >= t.recordCount) return;",
-    "tests": [
-      "test/net/audit30_host.test.js"
-    ]
-  },
-  {
     "name": "AUDIT30-A5-the-act-s-node-fallen",
     "file": "src/scenes/gatherHost.js",
     "old": "const now = s?.nodes.find((x) => x.key === a.node.key) ?? null;",

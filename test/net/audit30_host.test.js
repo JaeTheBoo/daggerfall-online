@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 import { createProfBook } from '../../src/net/profBook.js';
 import { trees, nodeKey, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { xpForRank, CHOP_ACT, chopsFor } from '../../src/net/professionLaw.js';
-import { treeKind, FALL_S, LOGS_RECORD, STUMP_RECORD } from '../../src/scenes/treeHost.js';
+import { treeKind, FALL_S, STUMP_RECORD } from '../../src/scenes/treeHost.js';
+import { GATHER_ART_ARCHIVE, GATHER_ART } from '../../src/systems/gatherDebrisArt.js';
 import { createGatherHost, aimAt } from '../../src/scenes/gatherHost.js';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { FT } from '../../src/systems/foraging/foragingLaw.js';
@@ -54,10 +55,11 @@ async function stand({ nowS, specs = { 50: null, 100: null }, slowTexture = fals
   const book = createProfBook({ door, storage: memStorage(), character: () => 'c1', now: () => clock.s * 1000, sleep: () => Promise.resolve() });
   const said = [];
   const hud = { setPrompt: (p) => { said.prompt = p; }, setMeter: (m) => { said.meter = m; }, toast: (x) => said.push(x), banner: () => {}, setChip: () => {}, frame: () => {}, dispose: () => {} };
-  const made = [], destroyed = new Set(), moved = [];
+  const made = [], destroyed = new Set(), moved = [], fells = [];
   const renderer = {
     createBillboardBatch: (archive, record, size, centers) => { const b = { archive, record, size, centers }; made.push(b); return b; },
     destroyBatch: (b) => destroyed.add(b), moveBillboardBatch: (b, c) => { moved.push([b, c.map((x) => x.slice())]); return true; },
+    setFell: (v) => fells.push(v ? [...v] : null),   // the felled tree itself turned about its root
   };
   const texGate = { release: null };
   const getTexture = slowTexture
@@ -82,8 +84,8 @@ async function stand({ nowS, specs = { 50: null, 100: null }, slowTexture = fals
   await book.refresh();
   host.onBuilt(entry);
   await tick(); await tick();
-  /** Aim at a node and fell it with a clean ring. */
-  async function fell(n) {
+  /** Aim at a node and fell it with clean cuts - and, `land`, see it come down and strike the ground. */
+  async function fell(n, { land = true } = {}) {
     const [x, y, z] = n.local;
     feet[0] = x; feet[1] = y; feet[2] = z - 1.5;
     const at = aimAt([x, y + 1.6, z - 1.5], [x, y + n.lift, z], { yaw: 0, pitch: 0 });
@@ -92,15 +94,16 @@ async function stand({ nowS, specs = { 50: null, 100: null }, slowTexture = fals
     if (!host.press()) throw new Error('press refused: ' + JSON.stringify(said.prompt));
     for (let i = 0; i < 10 && host.acting(); i++) {
       input.v = { held: false, attack: false, choice: false };
-      host.tick(CHOP_ACT.ringS);
+      host.tick(CHOP_ACT.swingS + 0.01);
       input.v = { held: false, attack: true, choice: false };
       host.tick(0.001);
     }
     input.v = { held: false, attack: false, choice: false };
     host.tick(CHOP_ACT.swingS);   // GATHER-FEEL (PIN MOVED): the last chop's blow lands - the tree falls then, not on the press
+    if (land) for (let i = 0; i < 12; i++) host.tick(FALL_S / 8);   // it comes down and strikes the ground
     await tick(); await tick(); await tick();
   }
-  return { host, book, door, entry, forest, made, destroyed, moved, said, clock, day, fell, feet, view, built, texGate, input };
+  return { host, book, door, entry, forest, made, destroyed, moved, fells, said, clock, day, fell, feet, view, built, texGate, input };
 }
 
 const T0 = 1_800_000_000;
@@ -137,17 +140,20 @@ test('AUDIT 30 A7: the day turns under a shut switch - the felled tree\'s flat r
   w.host.dispose();
 });
 
-test('AUDIT 30 A11: a pixel torn down while its fall waits for the Logs picture lays no pile - a batch nobody would free', async () => {
+test('AUDIT 30 A11: a pixel torn down while its tree comes down breaks nothing apart on it - no logs, no leaves, no batch nobody would free', async () => {
   const w = await stand({ nowS: NOON, slowTexture: true });
   const n = w.host.nodesOf(400, 150)[0];
-  await w.fell(n);
+  await w.fell(n, { land: false });
+  w.host.tick(0.016);
+  assert.ok(w.fells.at(-1)?.[3] >= 0, 'coming down');
   w.host.onDestroyed(w.entry);
   for (const b of w.entry.batches) w.destroyed.add(b);
   w.built.delete('400,150');
-  w.texGate.release();
+  for (let i = 0; i < 20; i++) w.host.tick(FALL_S / 10);
+  w.texGate.release?.();
   await tick(); await tick();
-  // the pile is one picture at the tree's foot; the chops' chips, the same picture small, fly in bursts of several
-  assert.equal(w.made.some((b) => b.record === LOGS_RECORD && b.centers.length === 1), false);
+  assert.equal(w.made.some((b) => b.archive === GATHER_ART_ARCHIVE && (b.record === GATHER_ART.log || b.record === GATHER_ART.leaves)), false);
+  assert.equal(w.fells.at(-1), null, 'the renderer turns it no more');
   w.host.dispose();
 });
 
@@ -170,18 +176,19 @@ test('AUDIT 30 A5: an answer landing on a pixel stood again under the ask falls 
   w.host.onDestroyed(w.entry); w.built.set('400,150', entry2); w.host.onBuilt(entry2);
   for (let i = 0; i < 10 && w.host.acting(); i++) {
     w.input.v = { held: false, attack: false, choice: false };
-    w.host.tick(CHOP_ACT.ringS);
+    w.host.tick(CHOP_ACT.swingS + 0.01);
     w.input.v = { held: false, attack: true, choice: false };
     w.host.tick(0.001);
   }
   assert.equal(w.host.acting(), false, 'the act played to its end on the pixel stood again');
   w.input.v = { held: false, attack: false, choice: false };
   w.host.tick(CHOP_ACT.swingS);   // GATHER-FEEL (PIN MOVED): the last chop's blow lands - the node falls then
+  for (let i = 0; i < 3; i++) w.host.tick(0.016);
   for (let i = 0; i < 8; i++) await tick();
   process.off('unhandledRejection', onRej);
   assert.equal(w.book.taken(n.key, 'logs'), true);
   assert.equal(unhandled, null, `the act-start node's flat read in the new wood: ${unhandled}`);
-  assert.equal(w.made.filter((b) => b.tip).length, 0, 'no fall of a flat the new wood does not have');
+  assert.equal(w.fells.filter(Boolean).length, 0, 'no fall of a flat the new wood does not have');
   w.host.dispose();
   // GATHER-SPEED: and a wood stood again under the act with every flat one place on (a flat put first) falls the node's
   // OWN tree, where it stands - the act-start node's flat index is another tree's in the new wood
@@ -198,16 +205,17 @@ test('AUDIT 30 A5: an answer landing on a pixel stood again under the ask falls 
   v.host.onDestroyed(v.entry); v.built.set('400,150', entry3); v.host.onBuilt(entry3);
   for (let i = 0; i < 10 && v.host.acting(); i++) {
     v.input.v = { held: false, attack: false, choice: false };
-    v.host.tick(CHOP_ACT.ringS);
+    v.host.tick(CHOP_ACT.swingS + 0.01);
     v.input.v = { held: false, attack: true, choice: false };
     v.host.tick(0.001);
   }
   v.input.v = { held: false, attack: false, choice: false };
   v.host.tick(CHOP_ACT.swingS);   // GATHER-FEEL (PIN MOVED): the last chop's blow lands - the node falls then
+  for (let i = 0; i < 3; i++) v.host.tick(0.016);
   for (let i = 0; i < 8; i++) await tick();
-  const fallen = v.made.filter((b) => b.tip);
-  assert.equal(fallen.length, 1, 'the node fell');
-  assert.deepEqual(fallen[0].centers, [at], 'its own tree, where it stands in the new wood');
+  const fallen = v.fells.filter(Boolean);
+  assert.ok(fallen.length >= 1, 'the node fell');
+  assert.deepEqual(fallen.at(-1).slice(0, 2), [at[0], at[2]], 'its own tree, where it stands in the new wood');
   v.host.dispose();
 });
 
@@ -261,7 +269,7 @@ test('AUDIT 30 A5: the fall is the node\'s as its pixel stands NOW - a wood re-l
   assert.ok(w.host.press());
   for (let i = 0; i < 10 && w.host.acting(); i++) {
     w.input.v = { held: false, attack: false, choice: false };
-    w.host.tick(CHOP_ACT.ringS);
+    w.host.tick(CHOP_ACT.swingS + 0.01);
     w.input.v = { held: false, attack: true, choice: false };
     const before = w.host.acting();
     w.host.tick(0.001);
@@ -269,9 +277,10 @@ test('AUDIT 30 A5: the fall is the node\'s as its pixel stands NOW - a wood re-l
   }
   w.input.v = { held: false, attack: false, choice: false };
   w.host.tick(CHOP_ACT.swingS);   // GATHER-FEEL (PIN MOVED): the last chop's blow lands - the tree falls then, as the wood stands now
+  for (let i = 0; i < 3; i++) w.host.tick(0.016);
   for (let i = 0; i < 8; i++) await tick();
-  const falls = w.made.filter((b) => b.tip);
-  assert.equal(falls.length, 1);
-  assert.deepEqual(falls[0].centers[0], n.local, 'another tree fell - the flat at the chopped node\'s old index');
+  const falls = w.fells.filter(Boolean);
+  assert.ok(falls.length >= 1);
+  assert.deepEqual(falls.at(-1).slice(0, 2), [n.local[0], n.local[2]], 'the chopped tree fell, where it stands in the re-laid wood');
   w.host.dispose();
 });

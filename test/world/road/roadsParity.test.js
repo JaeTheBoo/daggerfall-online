@@ -28,6 +28,7 @@ test('AUDIT 51: our painter matches the mod\u2019s PaintPath byte for byte over 
     paintRoads(quadrants(), got, c.road ?? 0, c.track ?? 0, rect, 129, {
       river: c.river ?? 0, stream: c.stream ?? 0, water: !!c.water,
       corners: { road: c.roadCorners ?? 0, track: c.trackCorners ?? 0, river: c.riverCorners ?? 0, stream: c.streamCorners ?? 0 },
+      ring: true,   // the mod rings every town on a road; the world's towns have none, so the parity asks for it
     });
     for (let i = 0; i < want.length; i++) {
       if (want[i] !== got[i]) { diffs.push(`${JSON.stringify(c)} at (${i % 128},${(i / 128) | 0}): mod ${want[i]}, ours ${got[i]}`); break; }

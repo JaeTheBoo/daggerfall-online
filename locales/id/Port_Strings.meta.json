@@ -34,6 +34,11 @@
   "tr": "8220492de5d3",
   "by": "claude-in-session"
  },
+ "account.aura.worldshell": {
+  "en": "19090805e03d",
+  "tr": "19090805e03d",
+  "by": "claude-in-session"
+ },
  "account.card.aCharacter": {
   "en": "47abbc419858",
   "tr": "149d8c2669f4",
@@ -122,6 +127,26 @@
  "account.card.agree": {
   "en": "fc77c05b40e0",
   "tr": "4bb44edaec22",
+  "by": "claude-in-session"
+ },
+ "account.card.art": {
+  "en": "44ba3f0b667f",
+  "tr": "3f26434aaa7b",
+  "by": "claude-in-session"
+ },
+ "account.card.artNote": {
+  "en": "a03ac1a23003",
+  "tr": "3ffcce0c151b",
+  "by": "claude-in-session"
+ },
+ "account.card.artOff": {
+  "en": "e3de5ab0ca4c",
+  "tr": "609449ca31c3",
+  "by": "claude-in-session"
+ },
+ "account.card.artOn": {
+  "en": "e0049a66519c",
+  "tr": "89f29d42adb5",
   "by": "claude-in-session"
  },
  "account.card.blurb.code": {
@@ -702,6 +727,11 @@
  "account.glyph.wikimaid": {
   "en": "28aa6cf63e1f",
   "tr": "28aa6cf63e1f",
+  "by": "claude-in-session"
+ },
+ "account.glyph.worldturtle": {
+  "en": "1380373170e6",
+  "tr": "1380373170e6",
   "by": "claude-in-session"
  },
  "account.icon.aetherium": {
@@ -4424,6 +4454,11 @@
   "tr": "64fbf1490760",
   "by": "claude-in-session"
  },
+ "account.title.worldturtle": {
+  "en": "1380373170e6",
+  "tr": "1380373170e6",
+  "by": "claude-in-session"
+ },
  "account.wear.aura": {
   "en": "af0854de67de",
   "tr": "af0854de67de",
@@ -4667,6 +4702,11 @@
  "bank.housesFull": {
   "en": "60bb535f5d72",
   "tr": "f58c0f6339a0",
+  "by": "claude-in-session"
+ },
+ "biography.homeProvince.summerset": {
+  "en": "6c6aceebf0b0",
+  "tr": "2aa554c7ef7e",
   "by": "claude-in-session"
  },
  "body.beast.feet": {
@@ -9784,6 +9824,11 @@
   "tr": "33b810b9c47d",
   "by": "claude-in-session"
  },
+ "coll.look.worldshell": {
+  "en": "1e0e353c053e",
+  "tr": "364acbd2e36e",
+  "by": "claude-in-session"
+ },
  "coll.looks.group": {
   "en": "684558469604",
   "tr": "684558469604",
@@ -10172,536 +10217,6 @@
  "combat.noPellets": {
   "en": "1c2806781399",
   "tr": "7b32cfca8c8c",
-  "by": "claude-in-session"
- },
- "credits.ambientText.terms": {
-  "en": "9a9906c28b67",
-  "tr": "bb725e25046a",
-  "by": "claude-in-session"
- },
- "credits.ambientText.what": {
-  "en": "56eb485528a2",
-  "tr": "ac1baed4f40a",
-  "by": "claude-in-session"
- },
- "credits.author.andContributors": {
-  "en": "5aeb443464d2",
-  "tr": "92818face839",
-  "by": "claude-in-session"
- },
- "credits.author.pair": {
-  "en": "956630cf1a5b",
-  "tr": "234411a642dd",
-  "by": "claude-in-session"
- },
- "credits.author.projectAuthors": {
-  "en": "4a77ab9eb848",
-  "tr": "fa067480da1a",
-  "by": "claude-in-session"
- },
- "credits.author.unnamed": {
-  "en": "cb3348c8c65b",
-  "tr": "c10ba10c4132",
-  "by": "claude-in-session"
- },
- "credits.basicRoads.terms": {
-  "en": "5301108b507f",
-  "tr": "800bba13f4d8",
-  "by": "claude-in-session"
- },
- "credits.basicRoads.what": {
-  "en": "0f8ad772ad86",
-  "tr": "bc272c144a28",
-  "by": "claude-in-session"
- },
- "credits.betterAmbience.terms": {
-  "en": "d0d785325b5b",
-  "tr": "fc919a149b8c",
-  "by": "claude-in-session"
- },
- "credits.betterAmbience.what": {
-  "en": "100f862ea8ed",
-  "tr": "2710bef30597",
-  "by": "claude-in-session"
- },
- "credits.classSkins.terms": {
-  "en": "324ccfd7064b",
-  "tr": "95035d663322",
-  "by": "claude-in-session"
- },
- "credits.classSkins.title": {
-  "en": "535307fa12c7",
-  "tr": "b8402b1cbcdc",
-  "by": "claude-in-session"
- },
- "credits.classSkins.what": {
-  "en": "2bd085e5afa1",
-  "tr": "9d03193e3d03",
-  "by": "claude-in-session"
- },
- "credits.climatesCalories.terms": {
-  "en": "b2ddc6fd23a7",
-  "tr": "2bf9b48630dc",
-  "by": "claude-in-session"
- },
- "credits.climatesCalories.what": {
-  "en": "83172d962534",
-  "tr": "2e44bbff8faa",
-  "by": "claude-in-session"
- },
- "credits.comeSailAway.terms": {
-  "en": "aecd9f5f6b2c",
-  "tr": "b130a852987d",
-  "by": "claude-in-session"
- },
- "credits.comeSailAway.what": {
-  "en": "a876c4d15ad4",
-  "tr": "1507d7d271f0",
-  "by": "claude-in-session"
- },
- "credits.contact.dfuForums": {
-  "en": "754ac976086c",
-  "tr": "bd071c5e27ae",
-  "by": "claude-in-session"
- },
- "credits.contact.discordServer": {
-  "en": "bea806f12656",
-  "tr": "0f9af63cff98",
-  "by": "claude-in-session"
- },
- "credits.contact.forumsManifest": {
-  "en": "e32452ccfaa2",
-  "tr": "79a2f863e65f",
-  "by": "claude-in-session"
- },
- "credits.contact.forumsOrNexus": {
-  "en": "529ae7a442c9",
-  "tr": "26a078e478cb",
-  "by": "claude-in-session"
- },
- "credits.contact.manifest": {
-  "en": "5bd895cfb737",
-  "tr": "5bd895cfb737",
-  "by": "claude-in-session"
- },
- "credits.contact.nexus": {
-  "en": "98d5d79df75c",
-  "tr": "df3d81687e64",
-  "by": "claude-in-session"
- },
- "credits.daggerfall.what": {
-  "en": "76f60d40344d",
-  "tr": "15e7bdc42669",
-  "by": "claude-in-session"
- },
- "credits.dex.terms": {
-  "en": "a80c92201a98",
-  "tr": "db70cc079749",
-  "by": "claude-in-session"
- },
- "credits.dex.title": {
-  "en": "b7c44fa76f13",
-  "tr": "b7c44fa76f13",
-  "by": "claude-in-session"
- },
- "credits.dex.what": {
-  "en": "3af08e264254",
-  "tr": "88dab25f213b",
-  "by": "claude-in-session"
- },
- "credits.dfu.what": {
-  "en": "66672ca40a68",
-  "tr": "6922e0b08bf4",
-  "by": "claude-in-session"
- },
- "credits.diverseWeapons.terms": {
-  "en": "d699389463c3",
-  "tr": "c78e5c470c8a",
-  "by": "claude-in-session"
- },
- "credits.diverseWeapons.what": {
-  "en": "de7668ccb0e5",
-  "tr": "4344c50263ae",
-  "by": "claude-in-session"
- },
- "credits.dynamicSkies.terms": {
-  "en": "e807de593645",
-  "tr": "f3e8e2b6945f",
-  "by": "claude-in-session"
- },
- "credits.dynamicSkies.what": {
-  "en": "185c34a4a1d3",
-  "tr": "8731109db9e4",
-  "by": "claude-in-session"
- },
- "credits.eyeOfTheBeholder.terms": {
-  "en": "cd950ca6f993",
-  "tr": "2769de20328f",
-  "by": "claude-in-session"
- },
- "credits.eyeOfTheBeholder.what": {
-  "en": "3e7fcfad6a7c",
-  "tr": "eac29bf876b0",
-  "by": "claude-in-session"
- },
- "credits.foraging.terms": {
-  "en": "70bb85ac634a",
-  "tr": "2dcf674ba894",
-  "by": "claude-in-session"
- },
- "credits.foraging.what": {
-  "en": "349a8e208ce3",
-  "tr": "af5b5c26840b",
-  "by": "claude-in-session"
- },
- "credits.grimoireUi.terms": {
-  "en": "113d55e3a768",
-  "tr": "fed7c01ef769",
-  "by": "claude-in-session"
- },
- "credits.grimoireUi.what": {
-  "en": "20f299061854",
-  "tr": "2f10e9b90686",
-  "by": "claude-in-session"
- },
- "credits.handheldTorches.terms": {
-  "en": "070aca06d975",
-  "tr": "02701c1b15f1",
-  "by": "claude-in-session"
- },
- "credits.handheldTorches.what": {
-  "en": "7ff8f22e7606",
-  "tr": "eac414fe1b58",
-  "by": "claude-in-session"
- },
- "credits.horseCart.terms": {
-  "en": "1502ec1b2cef",
-  "tr": "929c661b1995",
-  "by": "claude-in-session"
- },
- "credits.horseCart.what": {
-  "en": "0212b5ee714e",
-  "tr": "b57a61900ec6",
-  "by": "claude-in-session"
- },
- "credits.iliacPuddle.terms": {
-  "en": "d35ec70eb275",
-  "tr": "82abc935451d",
-  "by": "claude-in-session"
- },
- "credits.iliacPuddle.what": {
-  "en": "1f7ddde709f4",
-  "tr": "51a6f189b0b0",
-  "by": "claude-in-session"
- },
- "credits.immersiveFootsteps.terms": {
-  "en": "102e603a77be",
-  "tr": "c3747327ffb6",
-  "by": "claude-in-session"
- },
- "credits.immersiveFootsteps.what": {
-  "en": "471d7dd4e1c1",
-  "tr": "83f7153b3bcb",
-  "by": "claude-in-session"
- },
- "credits.kingsGambit.terms": {
-  "en": "bf6980260a05",
-  "tr": "69567fc92627",
-  "by": "claude-in-session"
- },
- "credits.kingsGambit.title": {
-  "en": "cac39285f110",
-  "tr": "cac39285f110",
-  "by": "claude-in-session"
- },
- "credits.kingsGambit.what": {
-  "en": "b9ff34a82bbc",
-  "tr": "9ad94bd2b94f",
-  "by": "claude-in-session"
- },
- "credits.l10n.bundled": {
-  "en": "ded91a3c1865",
-  "tr": "295d7961168f",
-  "by": "claude-in-session"
- },
- "credits.l10n.checked": {
-  "en": "c7f707f3310b",
-  "tr": "12955169c3d2",
-  "by": "claude-in-session"
- },
- "credits.l10n.community": {
-  "en": "fd722a2996e3",
-  "tr": "3430f7c7418e",
-  "by": "claude-in-session"
- },
- "credits.l10n.machine": {
-  "en": "3e29e6d2ae04",
-  "tr": "70a166935bb4",
-  "by": "claude-in-session"
- },
- "credits.l10n.people": {
-  "en": "2e65a12aaf95",
-  "tr": "22c456fa91ce",
-  "by": "claude-in-session"
- },
- "credits.l10n.terms": {
-  "en": "7ecd6073bfb3",
-  "tr": "7ecd6073bfb3",
-  "by": "claude-in-session"
- },
- "credits.layeredArmor.terms": {
-  "en": "33961b6e098d",
-  "tr": "d84ef4652385",
-  "by": "claude-in-session"
- },
- "credits.layeredArmor.title": {
-  "en": "d526553a1364",
-  "tr": "121973eddb60",
-  "by": "claude-in-session"
- },
- "credits.layeredArmor.what": {
-  "en": "9dbdb0c94be2",
-  "tr": "ea687c8e0216",
-  "by": "claude-in-session"
- },
- "credits.meanerMonsters.terms": {
-  "en": "8917c475010e",
-  "tr": "894058605613",
-  "by": "claude-in-session"
- },
- "credits.meanerMonsters.what": {
-  "en": "28b8603eb4e1",
-  "tr": "b8c81f173058",
-  "by": "claude-in-session"
- },
- "credits.mudex.terms": {
-  "en": "e2ad3a44cdad",
-  "tr": "d01edb14b7c2",
-  "by": "claude-in-session"
- },
- "credits.mudex.what": {
-  "en": "dab7ae5a1402",
-  "tr": "46e7d27b4df3",
-  "by": "claude-in-session"
- },
- "credits.oblivionLeveling.terms": {
-  "en": "be5559b7f2d4",
-  "tr": "0a52807ac927",
-  "by": "claude-in-session"
- },
- "credits.oblivionLeveling.what": {
-  "en": "be9b010f37b6",
-  "tr": "d80e12e75d94",
-  "by": "claude-in-session"
- },
- "credits.oceanHoles.terms": {
-  "en": "daad4657afaf",
-  "tr": "3b0f3d5c5514",
-  "by": "claude-in-session"
- },
- "credits.oceanHoles.what": {
-  "en": "f08f2c22f309",
-  "tr": "440d40547d91",
-  "by": "claude-in-session"
- },
- "credits.pcaao.terms": {
-  "en": "82dfff891a45",
-  "tr": "b7a2b386a009",
-  "by": "claude-in-session"
- },
- "credits.pcaao.what": {
-  "en": "19270744ef3c",
-  "tr": "b9c8d7d829e1",
-  "by": "claude-in-session"
- },
- "credits.pixelifyGlyphs.terms": {
-  "en": "36906102db21",
-  "tr": "89079b267b6d",
-  "by": "claude-in-session"
- },
- "credits.pixelifyGlyphs.title": {
-  "en": "e6a6671b76a4",
-  "tr": "f32507546a73",
-  "by": "claude-in-session"
- },
- "credits.pixelifyGlyphs.what": {
-  "en": "b63c6e0d282a",
-  "tr": "c927f0bd2cca",
-  "by": "claude-in-session"
- },
- "credits.raidingParties.terms": {
-  "en": "0f2d294cf350",
-  "tr": "5bb52f52f604",
-  "by": "claude-in-session"
- },
- "credits.raidingParties.what": {
-  "en": "bb222d9a7638",
-  "tr": "631175cd68da",
-  "by": "claude-in-session"
- },
- "credits.raum.terms": {
-  "en": "10f98b7a06b2",
-  "tr": "7f6972726b5e",
-  "by": "claude-in-session"
- },
- "credits.raum.what": {
-  "en": "11d70004510b",
-  "tr": "7cccf4529afd",
-  "by": "claude-in-session"
- },
- "credits.rr.terms": {
-  "en": "7b0c2be59ef9",
-  "tr": "dbddba414b43",
-  "by": "claude-in-session"
- },
- "credits.rr.what": {
-  "en": "216b21fa8197",
-  "tr": "dc80b50ce035",
-  "by": "claude-in-session"
- },
- "credits.rrItems.terms": {
-  "en": "a738bf57ba37",
-  "tr": "b3d470b8b3db",
-  "by": "claude-in-session"
- },
- "credits.rrItems.what": {
-  "en": "350c872d11c6",
-  "tr": "3bed24d64004",
-  "by": "claude-in-session"
- },
- "credits.seasons.terms": {
-  "en": "daad4657afaf",
-  "tr": "3b0f3d5c5514",
-  "by": "claude-in-session"
- },
- "credits.seasons.what": {
-  "en": "fc66084d5d41",
-  "tr": "25b7f3a07973",
-  "by": "claude-in-session"
- },
- "credits.shieldWidget.terms": {
-  "en": "09ddb9b3f88c",
-  "tr": "323c1a4e67a8",
-  "by": "claude-in-session"
- },
- "credits.shieldWidget.what": {
-  "en": "05d6eb8db4f2",
-  "tr": "485cc9eebcb7",
-  "by": "claude-in-session"
- },
- "credits.silkscreen.terms": {
-  "en": "b3a1e6689be2",
-  "tr": "0c573d79f4d5",
-  "by": "claude-in-session"
- },
- "credits.silkscreen.what": {
-  "en": "394d2d009d49",
-  "tr": "e687b80756bd",
-  "by": "claude-in-session"
- },
- "credits.travelOptions.terms": {
-  "en": "d783191ec23c",
-  "tr": "33e6db56872c",
-  "by": "claude-in-session"
- },
- "credits.travelOptions.what": {
-  "en": "83625580eed4",
-  "tr": "16b4dd12ca1d",
-  "by": "claude-in-session"
- },
- "credits.unleveledLoot.contact": {
-  "en": "98d5d79df75c",
-  "tr": "df3d81687e64",
-  "by": "claude-in-session"
- },
- "credits.unleveledLoot.terms": {
-  "en": "da252ba3337a",
-  "tr": "be4c078c0421",
-  "by": "claude-in-session"
- },
- "credits.unleveledLoot.what": {
-  "en": "99cc05803fb7",
-  "tr": "2e7ea260e93d",
-  "by": "claude-in-session"
- },
- "credits.vorbis.author": {
-  "en": "fdd46b831149",
-  "tr": "430b7146b5ee",
-  "by": "claude-in-session"
- },
- "credits.vorbis.terms": {
-  "en": "9a48158a4746",
-  "tr": "1ec4b42a0474",
-  "by": "claude-in-session"
- },
- "credits.vorbis.title": {
-  "en": "03d0121c9a55",
-  "tr": "d3a8848c8ae1",
-  "by": "claude-in-session"
- },
- "credits.vorbis.what": {
-  "en": "e30c8baae0cb",
-  "tr": "1059a558cd58",
-  "by": "claude-in-session"
- },
- "credits.warmAshes.terms": {
-  "en": "91b057179e9a",
-  "tr": "6fb2034b8313",
-  "by": "claude-in-session"
- },
- "credits.warmAshes.what": {
-  "en": "2a6bc436fb0b",
-  "tr": "a7ffd67ab63f",
-  "by": "claude-in-session"
- },
- "credits.weaponSheathing.terms": {
-  "en": "632a66933b93",
-  "tr": "8f23af9b106e",
-  "by": "claude-in-session"
- },
- "credits.weaponSheathing.what": {
-  "en": "cb09390217e5",
-  "tr": "a3ed4bec0d82",
-  "by": "claude-in-session"
- },
- "credits.weaponWidget.terms": {
-  "en": "daad4657afaf",
-  "tr": "3b0f3d5c5514",
-  "by": "claude-in-session"
- },
- "credits.weaponWidget.what": {
-  "en": "241ce10bb666",
-  "tr": "a4736b580342",
-  "by": "claude-in-session"
- },
- "credits.windmills.terms": {
-  "en": "daad4657afaf",
-  "tr": "3b0f3d5c5514",
-  "by": "claude-in-session"
- },
- "credits.windmills.what": {
-  "en": "6e03944c3c7b",
-  "tr": "b534d9a6f449",
-  "by": "claude-in-session"
- },
- "credits.worldOfDaggerfall.terms": {
-  "en": "fd54791ea557",
-  "tr": "39e19065fa91",
-  "by": "claude-in-session"
- },
- "credits.worldOfDaggerfall.what": {
-  "en": "7126b25e0793",
-  "tr": "0e83cbaf9614",
-  "by": "claude-in-session"
- },
- "credits.worldTooltips.terms": {
-  "en": "d12d235fe258",
-  "tr": "462ceb34f423",
-  "by": "claude-in-session"
- },
- "credits.worldTooltips.what": {
-  "en": "484acee1e1ae",
-  "tr": "94df38e5eda7",
   "by": "claude-in-session"
  },
  "crewHall.asking": {
@@ -13170,8 +12685,8 @@
   "by": "claude-in-session"
  },
  "features.bowsLeftHand.note": {
-  "en": "346bf12e6d82",
-  "tr": "5f3bf6e2c82d",
+  "en": "5eb3a6f1c960",
+  "tr": "383a8f23dd91",
   "by": "claude-in-session"
  },
  "features.bowsLeftHand.title": {
@@ -13195,8 +12710,8 @@
   "by": "claude-in-session"
  },
  "features.chooseGuildJobs.note": {
-  "en": "b9b0e40ca9f2",
-  "tr": "d803219f5f3d",
+  "en": "50802ff29b9c",
+  "tr": "68a7330e7991",
   "by": "claude-in-session"
  },
  "features.chooseGuildJobs.title": {
@@ -13220,8 +12735,8 @@
   "by": "claude-in-session"
  },
  "features.combatVoices.note": {
-  "en": "01e5e7f8d89b",
-  "tr": "b9cdb24896cc",
+  "en": "31daec1279bf",
+  "tr": "945b86476b00",
   "by": "claude-in-session"
  },
  "features.combatVoices.title": {
@@ -13250,8 +12765,8 @@
   "by": "claude-in-session"
  },
  "features.dungeonWallStyle.note": {
-  "en": "4ed1d8fe2781",
-  "tr": "53ae658cb5a6",
+  "en": "e6b9c6604eec",
+  "tr": "07cdbe9ef567",
   "by": "claude-in-session"
  },
  "features.dungeonWallStyle.title": {
@@ -13285,8 +12800,8 @@
   "by": "claude-in-session"
  },
  "features.enemyInfighting.note": {
-  "en": "0068c752d758",
-  "tr": "16df19334d79",
+  "en": "71342ab6f6bb",
+  "tr": "411d2eb169f8",
   "by": "claude-in-session"
  },
  "features.enemyInfighting.title": {
@@ -13330,8 +12845,8 @@
   "by": "claude-in-session"
  },
  "features.enhancedEnvironments.note": {
-  "en": "ddc84f677ec7",
-  "tr": "47db63298167",
+  "en": "e2e8f7c3285c",
+  "tr": "cdb7a0d29372",
   "by": "claude-in-session"
  },
  "features.enhancedEnvironments.title": {
@@ -13402,6 +12917,16 @@
  "features.firstPersonLighting.title": {
   "en": "fc64a785bde6",
   "tr": "9da1846034c3",
+  "by": "claude-in-session"
+ },
+ "features.forgeArt.note": {
+  "en": "474348a3b578",
+  "tr": "7de74b68a954",
+  "by": "claude-in-session"
+ },
+ "features.forgeArt.title": {
+  "en": "44ba3f0b667f",
+  "tr": "3f26434aaa7b",
   "by": "claude-in-session"
  },
  "features.grass.effect": {
@@ -13575,13 +13100,13 @@
   "by": "claude-in-session"
  },
  "features.kind.classic": {
-  "en": "706514b2ff2d",
-  "tr": "7f1b319cbcf5",
+  "en": "583f153fe6e5",
+  "tr": "2684101846e1",
   "by": "claude-in-session"
  },
  "features.kind.classic.blurb": {
-  "en": "d51868bbfc6a",
-  "tr": "4b6dff35e273",
+  "en": "38bab63208ad",
+  "tr": "ab0997bb5a2a",
   "by": "claude-in-session"
  },
  "features.kind.enhanced": {
@@ -13595,13 +13120,13 @@
   "by": "claude-in-session"
  },
  "features.kind.mod": {
-  "en": "ac75ec631f07",
-  "tr": "beaeefeae03d",
+  "en": "6d1704748e0c",
+  "tr": "063bf66e4cda",
   "by": "claude-in-session"
  },
  "features.kind.mod.blurb": {
-  "en": "362979e11ba8",
-  "tr": "f54b9a5096dd",
+  "en": "caa27438972d",
+  "tr": "ccae0bfa2d84",
   "by": "claude-in-session"
  },
  "features.landViewDistance.note": {
@@ -13627,11 +13152,6 @@
  "features.lootRarity.title": {
   "en": "9c22ea8f66f3",
   "tr": "79605343f322",
-  "by": "claude-in-session"
- },
- "features.mod.beautifulTowns.effect": {
-  "en": "47a62f32ffd4",
-  "tr": "8922a94c7aca",
   "by": "claude-in-session"
  },
  "features.mod.betterAmbience.effect": {
@@ -13715,8 +13235,8 @@
   "by": "claude-in-session"
  },
  "features.mod.title": {
-  "en": "1c990cc8d9cd",
-  "tr": "aa6b1ebb03b1",
+  "en": "e40b3d8828fe",
+  "tr": "e40b3d8828fe",
   "by": "claude-in-session"
  },
  "features.mod.unleveledLoot.effect": {
@@ -13895,8 +13415,8 @@
   "by": "claude-in-session"
  },
  "features.nearDeathWarning.note": {
-  "en": "84f740402331",
-  "tr": "ff19183827d5",
+  "en": "c4fdfdc5336a",
+  "tr": "3a49542f0a2f",
   "by": "claude-in-session"
  },
  "features.nearDeathWarning.title": {
@@ -14090,8 +13610,8 @@
   "by": "claude-in-session"
  },
  "features.torchesFromItems.note": {
-  "en": "079eb33bce23",
-  "tr": "4a9c563ef104",
+  "en": "64e36d977b89",
+  "tr": "f40ea7a6a829",
   "by": "claude-in-session"
  },
  "features.torchesFromItems.title": {
@@ -14110,8 +13630,8 @@
   "by": "claude-in-session"
  },
  "features.variedDungeonMonsters.note": {
-  "en": "649711bb6d33",
-  "tr": "4a73968c16bc",
+  "en": "43903892953a",
+  "tr": "2b4b54e51af3",
   "by": "claude-in-session"
  },
  "features.variedDungeonMonsters.title": {
@@ -15844,6 +15364,21 @@
   "tr": "2afef57ead7f",
   "by": "claude-in-session"
  },
+ "gather.note.bruised": {
+  "en": "03db7e22320f",
+  "tr": "f3732d26c2af",
+  "by": "claude-in-session"
+ },
+ "gather.note.everyFind": {
+  "en": "c6c70bd3fbe8",
+  "tr": "072263d68c28",
+  "by": "claude-in-session"
+ },
+ "gather.note.unbruised": {
+  "en": "df763d7fd04b",
+  "tr": "2e82271de47a",
+  "by": "claude-in-session"
+ },
  "gather.stop.gone": {
   "en": "b38759e7e8df",
   "tr": "f352aa4a1b0b",
@@ -17359,6 +16894,66 @@
   "tr": "117a327b49ae",
   "by": "claude-in-session"
  },
+ "harbour.fisher": {
+  "en": "0d57bd5497ca",
+  "tr": "1136824aa019",
+  "by": "claude-in-session"
+ },
+ "harbour.fisher.info": {
+  "en": "9ca58ea759c8",
+  "tr": "1fcb80465ef9",
+  "by": "claude-in-session"
+ },
+ "harbour.fisher.line": {
+  "en": "a482aa60095b",
+  "tr": "82a8c0542097",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger": {
+  "en": "17c91a5dc28a",
+  "tr": "d3d81b71db80",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger.info": {
+  "en": "258006e873f7",
+  "tr": "63dd2a5a4a30",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger.line": {
+  "en": "1c1717714724",
+  "tr": "2fdb6a69f309",
+  "by": "claude-in-session"
+ },
+ "harbour.name": {
+  "en": "04656ff33070",
+  "tr": "f2312cbc2e30",
+  "by": "claude-in-session"
+ },
+ "harbour.nameless": {
+  "en": "4b4a856fe501",
+  "tr": "6a7062f37359",
+  "by": "claude-in-session"
+ },
+ "harbour.porter": {
+  "en": "8a48b54cc817",
+  "tr": "8cb94cdabd9b",
+  "by": "claude-in-session"
+ },
+ "harbour.porter.info": {
+  "en": "d1634db3e2ff",
+  "tr": "40c20d30d276",
+  "by": "claude-in-session"
+ },
+ "harbour.porter.line": {
+  "en": "31738570cd3d",
+  "tr": "8ff4ac1006b1",
+  "by": "claude-in-session"
+ },
+ "harbour.steal": {
+  "en": "7967402727db",
+  "tr": "21356ea1f036",
+  "by": "claude-in-session"
+ },
  "haul.capped": {
   "en": "a2549d3d4b2d",
   "tr": "e3e8e3304a5f",
@@ -17482,6 +17077,36 @@
  "home.mute.undone": {
   "en": "5b03bedff4c8",
   "tr": "589309d2ee10",
+  "by": "claude-in-session"
+ },
+ "home.packGone": {
+  "en": "d40445873930",
+  "tr": "25ee2900b4eb",
+  "by": "claude-in-session"
+ },
+ "home.packGone.line": {
+  "en": "17041f26b24f",
+  "tr": "bcd153253ca4",
+  "by": "claude-in-session"
+ },
+ "home.packGone.note": {
+  "en": "6db99f5ec317",
+  "tr": "d8a861bb43b3",
+  "by": "claude-in-session"
+ },
+ "home.packSold.line": {
+  "en": "14feeb7a5c6b",
+  "tr": "48f4d94d4317",
+  "by": "claude-in-session"
+ },
+ "home.packSold.note": {
+  "en": "89b22b02a788",
+  "tr": "2b6bd117d635",
+  "by": "claude-in-session"
+ },
+ "home.packSold.town": {
+  "en": "6fcfff19a4f6",
+  "tr": "893a45cde400",
   "by": "claude-in-session"
  },
  "horse.touch.bondGrows": {
@@ -18215,8 +17840,8 @@
   "by": "claude-in-session"
  },
  "instruments.raised": {
-  "en": "e6740667f3b8",
-  "tr": "000b8e0e3d93",
+  "en": "3119517f3030",
+  "tr": "ebeb48a52148",
   "by": "claude-in-session"
  },
  "interior.setDown.buried": {
@@ -20979,6 +20604,11 @@
   "tr": "be7b1ca94d8b",
   "by": "claude-in-session"
  },
+ "market.goods.each": {
+  "en": "b390c8e65eb8",
+  "tr": "c06d0b35d4ef",
+  "by": "claude-in-session"
+ },
  "market.goods.sell": {
   "en": "c136aded14cc",
   "tr": "4ad0a665c70b",
@@ -20992,6 +20622,11 @@
  "market.list.craftedLabel": {
   "en": "28f64ab188cf",
   "tr": "3088ffb1ea1e",
+  "by": "claude-in-session"
+ },
+ "market.list.goldEach": {
+  "en": "0fdf585befc7",
+  "tr": "d9266c7d7afb",
   "by": "claude-in-session"
  },
  "market.list.kindAuction": {
@@ -21092,6 +20727,26 @@
  "market.page.prev": {
   "en": "50f94286ba30",
   "tr": "c9caf74cdab0",
+  "by": "claude-in-session"
+ },
+ "market.sift.affixLabel": {
+  "en": "350f105edaf7",
+  "tr": "061ba342bfb1",
+  "by": "claude-in-session"
+ },
+ "market.sift.affixMin": {
+  "en": "2233bfd2f569",
+  "tr": "a711cca9a4a9",
+  "by": "claude-in-session"
+ },
+ "market.sift.affixMinWord": {
+  "en": "b4e380389a77",
+  "tr": "5c4821749cf6",
+  "by": "claude-in-session"
+ },
+ "market.sift.anyAffix": {
+  "en": "07e9e7d6e09f",
+  "tr": "df01081a6a38",
   "by": "claude-in-session"
  },
  "market.sift.anyQuality": {
@@ -22149,41 +21804,6 @@
   "tr": "b06d456f95d4",
   "by": "claude-in-session"
  },
- "menu.credits.blurb": {
-  "en": "353d1cf5b7ec",
-  "tr": "47ba4d6c1353",
-  "by": "claude-in-session"
- },
- "menu.credits.builtOn": {
-  "en": "5342a27487ee",
-  "tr": "00ef20e98c89",
-  "by": "claude-in-session"
- },
- "menu.credits.by": {
-  "en": "d057cb70c0f2",
-  "tr": "09ede34c5631",
-  "by": "claude-in-session"
- },
- "menu.credits.contact": {
-  "en": "9c40c054df78",
-  "tr": "ff1f4fe1d191",
-  "by": "claude-in-session"
- },
- "menu.credits.mods": {
-  "en": "cc459f63a7ae",
-  "tr": "f388dbfb78ec",
-  "by": "claude-in-session"
- },
- "menu.credits.title": {
-  "en": "bfac50d6424b",
-  "tr": "9e12621cc945",
-  "by": "claude-in-session"
- },
- "menu.credits.translations": {
-  "en": "8ad8302d110b",
-  "tr": "7f1ef28f551b",
-  "by": "claude-in-session"
- },
  "menu.exit.allLost": {
   "en": "167ac3ce542a",
   "tr": "a0f4660c6051",
@@ -22364,6 +21984,11 @@
   "tr": "33e9477c8833",
   "by": "claude-in-session"
  },
+ "menu.home.previewOffline": {
+  "en": "e284e44b2d54",
+  "tr": "84949082b44c",
+  "by": "claude-in-session"
+ },
  "menu.home.private": {
   "en": "75bc9d44704a",
   "tr": "39c358c430c7",
@@ -22539,16 +22164,6 @@
   "tr": "44164b908ecb",
   "by": "claude-in-session"
  },
- "menu.intro.creditInterkarma": {
-  "en": "01a71c58f07b",
-  "tr": "5366266342a4",
-  "by": "claude-in-session"
- },
- "menu.intro.creditNexus": {
-  "en": "a6d6ce7ba4e1",
-  "tr": "54c8f085bba9",
-  "by": "claude-in-session"
- },
  "menu.intro.enableSound": {
   "en": "9778152819e2",
   "tr": "bd22b1973032",
@@ -22560,28 +22175,48 @@
   "by": "claude-in-session"
  },
  "menu.intro.narration1": {
-  "en": "6cdda13c60fe",
-  "tr": "853e15f07f86",
+  "en": "ba3fc640a7e7",
+  "tr": "0fed55d18b0f",
   "by": "claude-in-session"
  },
  "menu.intro.narration2": {
-  "en": "a73d722e6148",
-  "tr": "054d9af12d96",
+  "en": "6a92dfe80c3c",
+  "tr": "5b13c0d0bc47",
   "by": "claude-in-session"
  },
  "menu.intro.narration3": {
-  "en": "b0db5c7d2264",
-  "tr": "e2cec0e024c8",
+  "en": "da98365bee66",
+  "tr": "799d140bae16",
   "by": "claude-in-session"
  },
  "menu.intro.narration4": {
-  "en": "02e54d9b7bf2",
-  "tr": "f63a8cb7c46a",
+  "en": "c549ee455225",
+  "tr": "08316c8d5e80",
   "by": "claude-in-session"
  },
  "menu.intro.narration5": {
-  "en": "bb1aec630851",
-  "tr": "b71dc2b107dc",
+  "en": "7ce927d41597",
+  "tr": "10bf398b4b86",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration6": {
+  "en": "6fd83a37eea0",
+  "tr": "61db0abf478f",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration7": {
+  "en": "46694b55349b",
+  "tr": "5d124f20e6c2",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration8": {
+  "en": "cf1e02540b99",
+  "tr": "6d070c9c72e6",
+  "by": "claude-in-session"
+ },
+ "menu.intro.narration9": {
+  "en": "8be6ff50f0b8",
+  "tr": "8db4beab8c39",
   "by": "claude-in-session"
  },
  "menu.intro.opening": {
@@ -22914,11 +22549,6 @@
   "tr": "5daeca07d8d1",
   "by": "claude-in-session"
  },
- "menu.ovh.addonBy": {
-  "en": "1c990cc8d9cd",
-  "tr": "aa6b1ebb03b1",
-  "by": "claude-in-session"
- },
  "menu.ovh.cursor": {
   "en": "2239943c8d0a",
   "tr": "f4c6f69e2388",
@@ -23055,8 +22685,8 @@
   "by": "claude-in-session"
  },
  "menu.packs.dfmodsBlurb": {
-  "en": "c4f4be415593",
-  "tr": "abc64aa2ad33",
+  "en": "2a574cf6ccbe",
+  "tr": "5752ad7793d9",
   "by": "claude-in-session"
  },
  "menu.packs.inBundle": {
@@ -23969,9 +23599,24 @@
   "tr": "0655657da2c0",
   "by": "claude-in-session"
  },
+ "menu.test.enterHall": {
+  "en": "2b709f3144de",
+  "tr": "eadba51bb9a6",
+  "by": "claude-in-session"
+ },
  "menu.test.enterLadder": {
   "en": "f07a2cf02c18",
   "tr": "67dd6070843f",
+  "by": "claude-in-session"
+ },
+ "menu.test.enterTavern": {
+  "en": "2b9d24adf669",
+  "tr": "6d564854046d",
+  "by": "claude-in-session"
+ },
+ "menu.test.enterWeapons": {
+  "en": "a7e6d7406318",
+  "tr": "ae63df0db451",
   "by": "claude-in-session"
  },
  "menu.test.outdoors": {
@@ -24310,8 +23955,8 @@
   "by": "claude-in-session"
  },
  "mods.betterAmbience.BetterFootsteps.armorVolume.description": {
-  "en": "ea78623b8aa0",
-  "tr": "da9fc71d62e2",
+  "en": "00d51dcc474b",
+  "tr": "7d583a121b00",
   "by": "claude-in-session"
  },
  "mods.betterAmbience.BetterFootsteps.enable.description": {
@@ -24320,18 +23965,18 @@
   "by": "claude-in-session"
  },
  "mods.betterAmbience.BetterFootsteps.footstepVolume.description": {
-  "en": "a24a22b52244",
-  "tr": "68dfc9622061",
+  "en": "acdd4857ab15",
+  "tr": "a329239828ed",
   "by": "claude-in-session"
  },
  "mods.betterAmbience.BetterRain.enableBetterRain.description": {
-  "en": "b01ebc8f57a9",
-  "tr": "f82d9f9ae1eb",
+  "en": "e2a7124b9c07",
+  "tr": "152bf0921c0f",
   "by": "claude-in-session"
  },
  "mods.betterAmbience.BetterRain.enableBetterSnow.description": {
-  "en": "9e2c57dfba94",
-  "tr": "3fe723b5e8f7",
+  "en": "483ccf6c9783",
+  "tr": "bd74f22a1f39",
   "by": "claude-in-session"
  },
  "mods.betterAmbience.CameraShake.fadeInTime.description": {
@@ -24390,8 +24035,8 @@
   "by": "claude-in-session"
  },
  "mods.betterAmbience.DungeonLighting.dungeonDarkness.description": {
-  "en": "5ef727ff388b",
-  "tr": "83448a2d8f89",
+  "en": "71b1e8387eb6",
+  "tr": "b7ae0c4bbe44",
   "by": "claude-in-session"
  },
  "mods.betterAmbience.DungeonLighting.enableFogAmbientEffect.description": {
@@ -24400,8 +24045,8 @@
   "by": "claude-in-session"
  },
  "mods.betterAmbience.DungeonLighting.fogAmbientEffect.description": {
-  "en": "080f2d8b0012",
-  "tr": "6779d3df1bc3",
+  "en": "61ded467af65",
+  "tr": "de59a525c990",
   "by": "claude-in-session"
  },
  "mods.betterAmbience.DungeonReverb.level.description": {
@@ -24449,11 +24094,6 @@
   "tr": "ff4dabadb3f3",
   "by": "claude-in-session"
  },
- "mods.comeSailAway.Compatibility.AnimatedWaterVertexWaves.description": {
-  "en": "10abe9a894af",
-  "tr": "dcfab84ef0ee",
-  "by": "claude-in-session"
- },
  "mods.comeSailAway.Compatibility.PersistentDungeonBoats.description": {
   "en": "a522d5de200b",
   "tr": "adc409f42d64",
@@ -24475,8 +24115,8 @@
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Controls.PortLocationSearchRange.description": {
-  "en": "da63f599ee82",
-  "tr": "7698902accf7",
+  "en": "82ee8544c68b",
+  "tr": "0b389f8e55df",
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Controls.ResetTimeScale.description": {
@@ -24517,6 +24157,16 @@
  "mods.comeSailAway.Enabled.description": {
   "en": "1d019af0c02b",
   "tr": "ff4377e2f852",
+  "by": "claude-in-session"
+ },
+ "mods.comeSailAway.Handling.BadTack.description": {
+  "en": "9c7b76c2d9c7",
+  "tr": "37efa56decb3",
+  "by": "claude-in-session"
+ },
+ "mods.comeSailAway.Handling.BadTackMultiplier.description": {
+  "en": "8fdaf9100a31",
+  "tr": "1e7a9c1559ec",
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Handling.OarMoveAcceleration.description": {
@@ -24570,28 +24220,33 @@
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Map.MarkerOutlineThickness.description": {
-  "en": "b8a31b1ef164",
-  "tr": "1b9e7158bf3e",
+  "en": "f0ce9c83ff9d",
+  "tr": "f1fb586cc854",
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Map.MarkerThickness.description": {
-  "en": "6c8779b2189e",
-  "tr": "6ffaa955fdd7",
+  "en": "9988d9b1687b",
+  "tr": "c0bb311e44bf",
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Map.PositionLineThickness.description": {
-  "en": "5630d67aba94",
-  "tr": "dcbe3625290b",
+  "en": "76ff67448447",
+  "tr": "cfa2c219f356",
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Map.RestrictPositionReadingTime.description": {
-  "en": "0c81c0e243fb",
-  "tr": "f85492544b1c",
+  "en": "358c8d335c18",
+  "tr": "e21a7d7ab30f",
   "by": "claude-in-session"
  },
  "mods.comeSailAway.Map.RestrictPositionReadingWeather.description": {
-  "en": "82151f1f93f5",
-  "tr": "1e811436d6f6",
+  "en": "2503d22a10b7",
+  "tr": "baea26ef775d",
+  "by": "claude-in-session"
+ },
+ "mods.comeSailAway.SailingAssist.AutoStowGaffSails.description": {
+  "en": "0207aab11f72",
+  "tr": "914608eff9bb",
   "by": "claude-in-session"
  },
  "mods.comeSailAway.SailingAssist.AutoStowSquareSails.description": {
@@ -24669,11 +24324,6 @@
   "tr": "16c3b0b77db2",
   "by": "claude-in-session"
  },
- "mods.comeSailAway.unread.description": {
-  "en": "d94d1768b9d1",
-  "tr": "b7cab158f201",
-  "by": "claude-in-session"
- },
  "mods.daggerfallEnemyExpansion.DisableTrollRespawn.description": {
   "en": "2f199fadc63d",
   "tr": "a0a98b5661f8",
@@ -24700,8 +24350,8 @@
   "by": "claude-in-session"
  },
  "mods.dynamicSkies.ActivatePixelSnow.description": {
-  "en": "a6061104e961",
-  "tr": "dc66bab2777a",
+  "en": "bde2660a495d",
+  "tr": "9c8220e415dd",
   "by": "claude-in-session"
  },
  "mods.dynamicSkies.Enabled.description": {
@@ -24710,23 +24360,23 @@
   "by": "claude-in-session"
  },
  "mods.dynamicSkies.MaxParticleSize.description": {
-  "en": "f9adbf4bc9c0",
-  "tr": "bfb5b5ad7af7",
+  "en": "1cf3b5f04450",
+  "tr": "6d40d15b125f",
   "by": "claude-in-session"
  },
  "mods.dynamicSkies.MaxParticles.description": {
-  "en": "d94d1768b9d1",
-  "tr": "b7cab158f201",
+  "en": "69faf5839dda",
+  "tr": "fe330d883603",
   "by": "claude-in-session"
  },
  "mods.dynamicSkies.MinParticleSize.description": {
-  "en": "252164e4c1c7",
-  "tr": "badd0e68ce82",
+  "en": "5709d70f8689",
+  "tr": "d909de7feda5",
   "by": "claude-in-session"
  },
  "mods.dynamicSkies.densitySetting.description": {
-  "en": "a135ebefc2ef",
-  "tr": "4455fba61c45",
+  "en": "13dc53637655",
+  "tr": "3fcba205bec2",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Animation.BillboardScale.description": {
@@ -24740,13 +24390,13 @@
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Animation.FineGlobalOffsetScale.description": {
-  "en": "d94d1768b9d1",
-  "tr": "b7cab158f201",
+  "en": "9ac5f2fe998c",
+  "tr": "ec0b4238b4d8",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Animation.GlobalOffsetScale.description": {
-  "en": "d94d1768b9d1",
-  "tr": "b7cab158f201",
+  "en": "b4a3edc73f2d",
+  "tr": "c92028a50538",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Animation.SyncFootsteps.description": {
@@ -24849,11 +24499,6 @@
   "tr": "79eb3053761c",
   "by": "claude-in-session"
  },
- "mods.eyeOfTheBeholder.Camera.TogglePerspective.description": {
-  "en": "61785571ee6a",
-  "tr": "6548acd917fc",
-  "by": "claude-in-session"
- },
  "mods.eyeOfTheBeholder.CameraOverrideBoat.Enable.description": {
   "en": "eb6b592109e4",
   "tr": "f650a13fa2c3",
@@ -24882,11 +24527,6 @@
  "mods.eyeOfTheBeholder.CameraScrolling.ScrollableZOffset.description": {
   "en": "e88e5f1a440f",
   "tr": "d9952314a0d9",
-  "by": "claude-in-session"
- },
- "mods.eyeOfTheBeholder.CameraScrolling.ScrollableZOffsetAxis.description": {
-  "en": "a1af156dffe2",
-  "tr": "9c707980523d",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Compatibility.DontHideHorse.description": {
@@ -24945,23 +24585,18 @@
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Graphics.OnFoot.description": {
-  "en": "9b6e80fbd98b",
-  "tr": "586463f0dff7",
+  "en": "0bdb1f3dc8b9",
+  "tr": "192d3b11ceb4",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Graphics.OnHorse.description": {
-  "en": "66382d4850bb",
-  "tr": "43b648e471c4",
-  "by": "claude-in-session"
- },
- "mods.eyeOfTheBeholder.Graphics.PingPongOffset.description": {
-  "en": "37ee0a84039b",
-  "tr": "1adfec1fb968",
+  "en": "71112fd2c2b5",
+  "tr": "6a00fc07a9af",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Graphics.ReadyStance.description": {
-  "en": "b9a13e8133b9",
-  "tr": "2a68576fe478",
+  "en": "53e43c5eabcd",
+  "tr": "abe4ec65543c",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Graphics.ShowCart.description": {
@@ -24970,13 +24605,13 @@
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Graphics.TorchOffset.description": {
-  "en": "14baa7d0a735",
-  "tr": "e07f26f79478",
+  "en": "30822cd2283d",
+  "tr": "0938ae827504",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.Graphics.TurnToView.description": {
-  "en": "5b8f4846d335",
-  "tr": "36abfd7c7a6c",
+  "en": "96af4ccb0a75",
+  "tr": "4b25b114c0cc",
   "by": "claude-in-session"
  },
  "mods.eyeOfTheBeholder.LongitudinalDistance.description": {
@@ -25185,43 +24820,43 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.BobWhileIdle.description": {
-  "en": "62b350a41e80",
-  "tr": "7e8e5489f9af",
+  "en": "032ef67478dc",
+  "tr": "72de967c6f9b",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.Length.description": {
-  "en": "c41e3b59724d",
-  "tr": "f7480581f7be",
+  "en": "05198a8c58f8",
+  "tr": "5d2a52e290e5",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.Offset.description": {
-  "en": "032cf0a5887b",
-  "tr": "ef42260c0f2d",
+  "en": "4229931a19c7",
+  "tr": "7a74c65775b1",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.Shape.description": {
-  "en": "6a14dd5fdf6e",
-  "tr": "d24294a0f664",
+  "en": "59747d613f5e",
+  "tr": "b4327149d23a",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.SizeX.description": {
-  "en": "4bf47b6b34e5",
-  "tr": "df8b20afaf99",
+  "en": "dd8a959ff71d",
+  "tr": "c2a6a22dcb9c",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.SizeY.description": {
-  "en": "eafc60d14110",
-  "tr": "a9725b6625a2",
+  "en": "4bf90d896b9a",
+  "tr": "2a9241a9b43f",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.SpeedMove.description": {
-  "en": "e09859e0647a",
-  "tr": "fa77d59379aa",
+  "en": "74d8fdf00582",
+  "tr": "c16d989fd4bc",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Bob.SpeedState.description": {
-  "en": "cdc96eafe40a",
-  "tr": "554c6d8b13f2",
+  "en": "d0078a55aa48",
+  "tr": "a95ad97a0495",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Compatibility.TextureScaleFactor.description": {
@@ -25240,28 +24875,28 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Handling.ManualDropInput.description": {
-  "en": "593759e44477",
-  "tr": "07ccef7078f3",
+  "en": "c5ff75a574ac",
+  "tr": "321d60bc1e5b",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Handling.OnPick.description": {
-  "en": "ef89ad20ea10",
-  "tr": "584d5e014d58",
+  "en": "9c03b537307d",
+  "tr": "fe580b3da353",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Handling.OnStow.description": {
-  "en": "a9b30ebac940",
-  "tr": "c377031b8ee6",
+  "en": "8978e7c89e15",
+  "tr": "c36889cf9c03",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Handling.RelaxedLanterns.description": {
-  "en": "d2c557936354",
-  "tr": "4b052e8090df",
+  "en": "2e41cc49ceed",
+  "tr": "1657a4c0a9ca",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Handling.RelaxedTwoHandedWeapons.description": {
-  "en": "40de3119a0f8",
-  "tr": "9302782ec5e6",
+  "en": "61872d04c7ec",
+  "tr": "2f2e4d0bc341",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Handling.RememberLastLightSource.description": {
@@ -25285,28 +24920,28 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Handling.ToggleLightInput.description": {
-  "en": "b9221a3e2616",
-  "tr": "5c0247d4bbd0",
+  "en": "7a6e53ec5f19",
+  "tr": "0e7453f06821",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Inertia.ForwardDepth.description": {
-  "en": "209176f0c1d4",
-  "tr": "a7aeb20158c3",
+  "en": "f26e75becbfe",
+  "tr": "5dd73c621573",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Inertia.ForwardSpeed.description": {
-  "en": "bf25937ad445",
-  "tr": "cf11ff9d5ed7",
+  "en": "eee4142e6667",
+  "tr": "fa9857cb8824",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Inertia.Scale.description": {
-  "en": "c520aa74f3e2",
-  "tr": "d6d44f56ae9a",
+  "en": "3199bd1876ac",
+  "tr": "b0bb85723f11",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Inertia.Speed.description": {
-  "en": "0cd72172a403",
-  "tr": "6e6abca8c04a",
+  "en": "60d0b864b912",
+  "tr": "7b5e6aeb1083",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Modules.Bob.description": {
@@ -25330,8 +24965,8 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Presentation.Ambidexterity.description": {
-  "en": "11de83687686",
-  "tr": "5090d5ac960a",
+  "en": "43b0ca77774c",
+  "tr": "b7ed31e0ec73",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Presentation.AudioVolume.description": {
@@ -25350,8 +24985,8 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Presentation.PlayerTorchAudio.description": {
-  "en": "99760b506da6",
-  "tr": "15b616c9dce1",
+  "en": "3a4a6a0632a1",
+  "tr": "f92d8f983749",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Presentation.Scale.description": {
@@ -25365,13 +25000,13 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Presentation.Tint.description": {
-  "en": "0d2001544ee1",
-  "tr": "df3a02d42b52",
+  "en": "66b9b70e7373",
+  "tr": "9f627e081384",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Step.Condition.description": {
-  "en": "996cff2a5590",
-  "tr": "411e15d7554b",
+  "en": "591a8ea5b625",
+  "tr": "cc2079e39549",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Step.Length.description": {
@@ -25410,8 +25045,8 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Throwing.EmissionShadows.description": {
-  "en": "0f221e5e6e6c",
-  "tr": "2140b8edf3ec",
+  "en": "405103d9d530",
+  "tr": "122c9bff7236",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Throwing.GravityStrength.description": {
@@ -25425,8 +25060,8 @@
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Throwing.ShowTrajectory.description": {
-  "en": "7ac6c9509a77",
-  "tr": "435a55a8331c",
+  "en": "7daf888048d6",
+  "tr": "2f217d64c507",
   "by": "claude-in-session"
  },
  "mods.handheldTorches.Throwing.ThrowAngleOffset.description": {
@@ -25510,18 +25145,18 @@
   "by": "claude-in-session"
  },
  "mods.horseCartAndCargo.Following.AvoidCombat.description": {
-  "en": "0502191ebe05",
-  "tr": "4c3f88471773",
+  "en": "52f7705c79dc",
+  "tr": "fa32beef3d9a",
   "by": "claude-in-session"
  },
  "mods.horseCartAndCargo.Following.FollowFastTravel.description": {
-  "en": "72b7cc93a2cf",
-  "tr": "c8fd94661dfb",
+  "en": "5b8f0f4f28c2",
+  "tr": "16d9ebde608a",
   "by": "claude-in-session"
  },
  "mods.horseCartAndCargo.Following.HorseFollowDistance.description": {
-  "en": "20479c8f6057",
-  "tr": "91e3c582489c",
+  "en": "dec15ec833f6",
+  "tr": "b2e229db8e93",
   "by": "claude-in-session"
  },
  "mods.horseCartAndCargo.Hotkeys.QuickMountDismount.description": {
@@ -25545,8 +25180,8 @@
   "by": "claude-in-session"
  },
  "mods.horseCartAndCargo.WagonAccess.InteriorAccessDistance.description": {
-  "en": "3847c1d65917",
-  "tr": "deaf8a8f9ef5",
+  "en": "8230378706c8",
+  "tr": "95c14472afef",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.Enabled.description": {
@@ -25555,18 +25190,18 @@
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.ArgonianInfiniteBreath.description": {
-  "en": "dc8a3f7c5f8b",
-  "tr": "6824444723f3",
+  "en": "bcc7ea16bc0f",
+  "tr": "848caed1ba35",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.DarkerSurfaceWater.description": {
-  "en": "4439fd587b6c",
-  "tr": "87d00d255e34",
+  "en": "17ab68fb8720",
+  "tr": "d2717964ab0f",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.DecorationFrequency.description": {
-  "en": "38cd81df3fb1",
-  "tr": "8047fec1f981",
+  "en": "1743358688e6",
+  "tr": "5e5ac4226cd1",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.DecorationPopulateRadius.description": {
@@ -25575,58 +25210,58 @@
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.EnableSwimStroke.description": {
-  "en": "141fea21a62e",
-  "tr": "76f0c8a2fc0d",
+  "en": "02227393c354",
+  "tr": "1f1be00416af",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.EnemyFrequency.description": {
-  "en": "a10e86878ec5",
-  "tr": "a43ba0a82c83",
+  "en": "f26b0526b447",
+  "tr": "4ac83ed45da7",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.MaxDecorationsPerTile.description": {
-  "en": "883fa3a6a23d",
-  "tr": "31d3d4d41572",
+  "en": "1fbe1db2c0bb",
+  "tr": "f43fdbfd3325",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.MaxLiveEnemies.description": {
-  "en": "ff1ef28b0863",
-  "tr": "31dccb8da007",
+  "en": "0932a44a3646",
+  "tr": "fdfc574f4c75",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.MaxLiveFish.description": {
-  "en": "bdd180dfab26",
-  "tr": "73d87820a344",
+  "en": "9ff07b9c8763",
+  "tr": "8b5c9f9051c3",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.MaxLiveLootObjects.description": {
-  "en": "ef50513af3d7",
-  "tr": "715c2b98d7b7",
+  "en": "1517d0da9ef1",
+  "tr": "3a8910001a7f",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.MaxLiveTreasureClusters.description": {
-  "en": "6aae19405166",
-  "tr": "563d5c6281bb",
+  "en": "afa21b3fbba0",
+  "tr": "43ca444ca80f",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.PassiveFishFrequency.description": {
-  "en": "db492606b319",
-  "tr": "a9c25ff2ca43",
+  "en": "04b519c7fe67",
+  "tr": "acc13c8ba233",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.SeafloorLootRate.description": {
-  "en": "229f8aa3401e",
-  "tr": "7bcbfe9e49e5",
+  "en": "59ec61a5a961",
+  "tr": "0dcc4cca55bf",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.SpawnUnderwaterDecorations.description": {
-  "en": "1e91f5bf6b57",
-  "tr": "97580b62e083",
+  "en": "9887d0ddd0d1",
+  "tr": "6bca6e16e4d3",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.SpawnUnderwaterEnemies.description": {
-  "en": "8dd68824af4b",
-  "tr": "357bae3b5567",
+  "en": "d956e9aa4e2b",
+  "tr": "c8c8ca23cd86",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.SpawnWaterSurfaces.description": {
@@ -25635,43 +25270,43 @@
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.SwimSpeedMultiplier.description": {
-  "en": "502a9c337596",
-  "tr": "3050cb2d08ad",
+  "en": "d4c21921fdd6",
+  "tr": "5cbcaeb98374",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.TreasureClusterRate.description": {
-  "en": "c4c61ecbb948",
-  "tr": "5fa627472215",
+  "en": "e8c8f8bacb8a",
+  "tr": "9bfc32ae7db2",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.TreasureCove.description": {
-  "en": "26aedf459dbb",
-  "tr": "c7b930ff5adf",
+  "en": "066cd0a95e9c",
+  "tr": "b665eb456c02",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.UnderwaterFogDistance.description": {
-  "en": "9bc1e9d87532",
-  "tr": "b15912212420",
+  "en": "e26102c6f8bf",
+  "tr": "a88d1c3f9a6e",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.UnderwaterFogStrength.description": {
-  "en": "61569e11279f",
-  "tr": "c940294d3c71",
+  "en": "e7e299d0c5fa",
+  "tr": "b09a2681fd46",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.WaterDepth.description": {
-  "en": "6a063c59805e",
-  "tr": "884ae70610de",
+  "en": "8bcd413fe736",
+  "tr": "965e2e583a05",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.WaterSurfaceBottomTransparency.description": {
-  "en": "8bdba6756ed0",
-  "tr": "554220dbad02",
+  "en": "98447d02d624",
+  "tr": "c3a7281bf538",
   "by": "claude-in-session"
  },
  "mods.iliacPuddleNoMore.General.WaterSurfaceTopTransparency.description": {
-  "en": "10422d2791a0",
-  "tr": "55de5734e702",
+  "en": "27d63c2443a2",
+  "tr": "fb6c7e692c60",
   "by": "claude-in-session"
  },
  "mods.immersiveFootsteps.ArmorSwaySettings.AllowArmorSwaySounds.description": {
@@ -25705,13 +25340,13 @@
   "by": "claude-in-session"
  },
  "mods.immersiveFootsteps.ErrorLoggingAndCompatibilitySettings.AllowVerboseErrorLogging.description": {
-  "en": "381e66ff63c7",
-  "tr": "ee63af34f660",
+  "en": "6ba4e2509236",
+  "tr": "58ba4e4eafff",
   "by": "claude-in-session"
  },
  "mods.immersiveFootsteps.ErrorLoggingAndCompatibilitySettings.DoNotSpamExceptionsLogs.description": {
-  "en": "381e66ff63c7",
-  "tr": "ee63af34f660",
+  "en": "e9cec2fe33fb",
+  "tr": "8775516230b3",
   "by": "claude-in-session"
  },
  "mods.immersiveFootsteps.FootstepSettings.AllowFootstepSounds.description": {
@@ -25740,8 +25375,8 @@
   "by": "claude-in-session"
  },
  "mods.meanerMonsters.Enabled.description": {
-  "en": "0d3ed4997fe8",
-  "tr": "6dd57ec19269",
+  "en": "35bdbe812fb9",
+  "tr": "0093dfee8643",
   "by": "claude-in-session"
  },
  "mods.oblivionRemasterLeveling.Enabled.description": {
@@ -25795,38 +25430,38 @@
   "by": "claude-in-session"
  },
  "mods.oceanHoles.General.DungeonVisualDarkness.description": {
-  "en": "0d8c9416374e",
-  "tr": "3c6fc7e8e8f5",
+  "en": "88bf74be2df1",
+  "tr": "d1ced1cd7836",
   "by": "claude-in-session"
  },
  "mods.oceanHoles.General.DungeonVisualIntensity.description": {
-  "en": "9f87fdd391f7",
-  "tr": "6d20a87119ec",
+  "en": "894bf1017171",
+  "tr": "f8487dbb8f27",
   "by": "claude-in-session"
  },
  "mods.oceanHoles.General.MiasmaHeight.description": {
-  "en": "d6ecb046fc82",
-  "tr": "8df962cea987",
+  "en": "0a03d23d3bd3",
+  "tr": "97f133eb491a",
   "by": "claude-in-session"
  },
  "mods.oceanHoles.General.MiasmaParticleCount.description": {
-  "en": "c35eb92c84af",
-  "tr": "0a9ececadf2e",
+  "en": "a3a6da28a910",
+  "tr": "0bbc3986eb87",
   "by": "claude-in-session"
  },
  "mods.oceanHoles.General.PitSpawnRate.description": {
-  "en": "40e788bb41b7",
-  "tr": "60318317c7fc",
+  "en": "355e1f6a1878",
+  "tr": "e243494793f2",
   "by": "claude-in-session"
  },
  "mods.oceanHoles.General.SeafloorHoleSize.description": {
-  "en": "af4c25029b62",
-  "tr": "b47ebcc0fe1e",
+  "en": "7822dedd66fc",
+  "tr": "2458450c085b",
   "by": "claude-in-session"
  },
  "mods.oceanHoles.General.SurfaceHoleSize.description": {
-  "en": "de447904d2b7",
-  "tr": "a3c3a1622405",
+  "en": "58050c284550",
+  "tr": "c89005c415c6",
   "by": "claude-in-session"
  },
  "mods.pane.clearKey": {
@@ -25840,8 +25475,8 @@
   "by": "claude-in-session"
  },
  "mods.pcaao.Enabled.description": {
-  "en": "3aa96bd5b25c",
-  "tr": "83437fd9ca81",
+  "en": "10b75b35b58d",
+  "tr": "457c76a6ad6a",
   "by": "claude-in-session"
  },
  "mods.pcaao.armorHitFormulaRedone.description": {
@@ -25880,8 +25515,8 @@
   "by": "claude-in-session"
  },
  "mods.roadsHazelnut.Enabled.description": {
-  "en": "1fdc1e899b3b",
-  "tr": "f95f23724c82",
+  "en": "7314a6b2e4b7",
+  "tr": "abe121220e4a",
   "by": "claude-in-session"
  },
  "mods.roadsHazelnut.RiversAndStreams.description": {
@@ -25900,193 +25535,193 @@
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.EnhancedRiding.GallopingInTowns.description": {
-  "en": "d79d5f274d6e",
-  "tr": "552ea65d904c",
+  "en": "8c121da77378",
+  "tr": "0c9b55858c93",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.EnhancedRiding.RealisticMovement.description": {
-  "en": "e50461917f93",
-  "tr": "ab0466fd3e1e",
+  "en": "1661545faa7b",
+  "tr": "f785e7320acd",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.EnhancedRiding.TrampleCivilians.description": {
-  "en": "5c14e2d54524",
-  "tr": "816e41708ac6",
+  "en": "5f6b5f476cb3",
+  "tr": "5f4d449854c2",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.EnhancedRiding.enhancedRiding.description": {
-  "en": "14e12a245070",
-  "tr": "d7711084d8d0",
+  "en": "17ef42c6edec",
+  "tr": "9c9af31bba75",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.EnhancedRiding.followTerrainEnabled.description": {
-  "en": "622443da8191",
-  "tr": "108a6ab68234",
+  "en": "b508120f330a",
+  "tr": "3340f3f5b219",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.EnhancedRiding.followTerrainSoftenFactor.description": {
-  "en": "dac4862143fb",
-  "tr": "a142d8e9c057",
+  "en": "8e8aa45beeaf",
+  "tr": "d06369b9a67c",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.RefinedTraining.intensiveTraining.description": {
-  "en": "1df5fe8b2e0b",
-  "tr": "702639f5b990",
+  "en": "c841004bd3ec",
+  "tr": "41b0145cc406",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.RefinedTraining.refinedTraining.description": {
-  "en": "c7117509c2e1",
-  "tr": "421d1ac4186e",
+  "en": "c64aa7d3acdc",
+  "tr": "b33c8e0422f7",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.RefinedTraining.variableTrainingPrice.description": {
-  "en": "5a9e45f22756",
-  "tr": "2e9c6bd19c5d",
+  "en": "d8b5c98e9a9b",
+  "tr": "aadec5194483",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.advancedArchery.description": {
-  "en": "07f293a12745",
-  "tr": "b1b76651ee2e",
+  "en": "1c7b56ec3b38",
+  "tr": "e6d1e16ce687",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.autoExtinguishLight.description": {
-  "en": "084006ef204d",
-  "tr": "57ef92b38fb5",
+  "en": "adb44e154ae4",
+  "tr": "0378b7ff566d",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.bandaging.description": {
-  "en": "3592f443feeb",
-  "tr": "bcea1346528e",
+  "en": "49d618b416d4",
+  "tr": "d707d37af3c8",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.bedSleeping.description": {
-  "en": "b61e5cd5f97c",
-  "tr": "3f2594fd091c",
+  "en": "dfeed73a89ed",
+  "tr": "2ab37b565bd9",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.classicStrengthDamageBonus.description": {
-  "en": "ed9c1551db20",
-  "tr": "e86f3029d8dd",
+  "en": "0a56dd04493e",
+  "tr": "411b8e15d7d4",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.climbingRestriction.description": {
-  "en": "6816aeb0173b",
-  "tr": "55ca123f9e82",
+  "en": "2bdeb986b150",
+  "tr": "4384152f3deb",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.encumbranceEffects.description": {
-  "en": "87ac37592500",
-  "tr": "d9e05b9416fd",
+  "en": "a053493b1bb3",
+  "tr": "2ab4472525c6",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.enemyAppearance.description": {
-  "en": "4d7053853656",
-  "tr": "646f81c4edb8",
+  "en": "d74f68790118",
+  "tr": "d702dc4577b5",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.equipDamage.description": {
-  "en": "78d6133620bf",
-  "tr": "6ce635d7139e",
+  "en": "dd4e4e0bc525",
+  "tr": "9b1795473f81",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.loanAmountPerLevel.description": {
-  "en": "43434bb29ea4",
-  "tr": "f81839dbfe43",
+  "en": "15254fd5fa55",
+  "tr": "bceec3000901",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.purificationPotion.description": {
-  "en": "2049f84c5639",
-  "tr": "f33cb602d51a",
+  "en": "0c6c9dd25c06",
+  "tr": "c8f8c2b36cb6",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.shipPorts.description": {
-  "en": "14625b7fb4eb",
-  "tr": "e13df3211fb0",
+  "en": "211bbf260709",
+  "tr": "281e2fc897c1",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.underworldExpulsion.description": {
-  "en": "fa55bed3be97",
-  "tr": "34117eec0da6",
+  "en": "0fb05e71672e",
+  "tr": "f927ab1bd0cf",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.variantNpcs.description": {
-  "en": "4f4ccc93d088",
-  "tr": "41587922a817",
+  "en": "aac348fce1e1",
+  "tr": "35251e06d0ff",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.variantResidents.description": {
-  "en": "a92c949ef2a5",
-  "tr": "11ed6e3f50c8",
+  "en": "39fea8e4e9cc",
+  "tr": "f70a52bad5be",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.weaponMaterials.description": {
-  "en": "68a9d9fa7c47",
-  "tr": "25385dbb26f6",
+  "en": "0bb005e54431",
+  "tr": "b82a34fb1258",
   "by": "claude-in-session"
  },
  "mods.roleplayRealism.weaponSpeed.description": {
-  "en": "8a4ec5796851",
-  "tr": "00f84221a18d",
+  "en": "10ca9f49ad17",
+  "tr": "2621acc40f65",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.Enabled.description": {
-  "en": "e318fc30b2c1",
-  "tr": "c2743347e325",
+  "en": "29090f4e5934",
+  "tr": "856bf2ea3b46",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.alchemistPotions.description": {
-  "en": "f616a58c5f01",
-  "tr": "8c63f623996c",
+  "en": "9ab422fc2486",
+  "tr": "a9fab05ba497",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.bandaging.description": {
-  "en": "1d53d6d41276",
-  "tr": "8e22d530db42",
+  "en": "78f7858fd880",
+  "tr": "8b05e9658b75",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.conditionBasedPrices.description": {
-  "en": "549787027110",
-  "tr": "22ea1da72726",
+  "en": "613602c09a5a",
+  "tr": "a4f092a87d86",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.lootRebalance.description": {
-  "en": "a226ed4e41d5",
-  "tr": "894493d0cf5a",
+  "en": "ed1a492bc886",
+  "tr": "46c5041e8e1b",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.newArmor.description": {
-  "en": "d0e1cc3427ef",
-  "tr": "d798309785fd",
+  "en": "15d92f6eb58e",
+  "tr": "e227e5dc504f",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.newWeapons.description": {
-  "en": "52992d5f6641",
-  "tr": "5398a3fc8845",
+  "en": "b3db5f55c0c4",
+  "tr": "371720a72b50",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.realisticEnemyEquipment.description": {
-  "en": "8c215c2355d4",
-  "tr": "a73c813ea8e3",
+  "en": "b1e7039b7908",
+  "tr": "a24b0ad7d351",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.skillBasedStartingEquipment.description": {
-  "en": "e3b84901772e",
-  "tr": "e24dfafef04f",
+  "en": "d420bdabbde0",
+  "tr": "d0f8e72bf4a3",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.skillBasedStartingSpells.description": {
-  "en": "2ce7c2d1c330",
-  "tr": "818dea2882ed",
+  "en": "7e516bb71830",
+  "tr": "07ce21f8a418",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.storeQualityItemCondition.description": {
-  "en": "aae4bd6a4f7d",
-  "tr": "4c8b54fd44d6",
+  "en": "479f476835a6",
+  "tr": "11360cb38632",
   "by": "claude-in-session"
  },
  "mods.roleplayRealismItems.weaponBalance.description": {
-  "en": "40a6a737dd2f",
-  "tr": "49ee8d15c7be",
+  "en": "446b565a283b",
+  "tr": "74a3d93ac94a",
   "by": "claude-in-session"
  },
  "mods.seasonsIliacBay.Enabled.description": {
@@ -26095,53 +25730,53 @@
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Animation.Direction.description": {
-  "en": "cbd2d5b47296",
-  "tr": "dda317057eb0",
+  "en": "2b35c70adc3d",
+  "tr": "a608d39a0217",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Animation.Speed.description": {
-  "en": "119b2934b1af",
-  "tr": "b24012eed08b",
+  "en": "e579e71bbd71",
+  "tr": "a37511318f56",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.BobWhileIdle.description": {
-  "en": "5de8481879f1",
-  "tr": "3e01328e9668",
+  "en": "69a3bfbc3951",
+  "tr": "148d0219343f",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.Length.description": {
-  "en": "c41e3b59724d",
-  "tr": "f7480581f7be",
+  "en": "c937aaf23b7f",
+  "tr": "909c7ff278d2",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.Offset.description": {
-  "en": "032cf0a5887b",
-  "tr": "ef42260c0f2d",
+  "en": "4229931a19c7",
+  "tr": "7a74c65775b1",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.Shape.description": {
-  "en": "6a14dd5fdf6e",
-  "tr": "d24294a0f664",
+  "en": "a3b339f6a97d",
+  "tr": "47d2550b39a7",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.SizeX.description": {
-  "en": "4bf47b6b34e5",
-  "tr": "df8b20afaf99",
+  "en": "89f27ba6d3e3",
+  "tr": "dc2a326d2b1e",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.SizeY.description": {
-  "en": "eafc60d14110",
-  "tr": "a9725b6625a2",
+  "en": "a868c142543c",
+  "tr": "e641d0ffdccb",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.SpeedMove.description": {
-  "en": "e09859e0647a",
-  "tr": "fa77d59379aa",
+  "en": "74d8fdf00582",
+  "tr": "c16d989fd4bc",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Bob.SpeedState.description": {
-  "en": "cdc96eafe40a",
-  "tr": "554c6d8b13f2",
+  "en": "d0078a55aa48",
+  "tr": "a95ad97a0495",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Compatibility.TextureScaleFactor.description": {
@@ -26155,28 +25790,28 @@
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Inertia.ForwardDepth.description": {
-  "en": "209176f0c1d4",
-  "tr": "a7aeb20158c3",
+  "en": "aea5d9e17af8",
+  "tr": "2372a93e268e",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Inertia.ForwardSpeed.description": {
-  "en": "bf25937ad445",
-  "tr": "cf11ff9d5ed7",
+  "en": "9bc5f91012b8",
+  "tr": "8edf9c94b7e7",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Inertia.Scale.description": {
-  "en": "c520aa74f3e2",
-  "tr": "d6d44f56ae9a",
+  "en": "4818f1d13dd9",
+  "tr": "a9811c27ea7a",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Inertia.Speed.description": {
-  "en": "0cd72172a403",
-  "tr": "6e6abca8c04a",
+  "en": "0351f2be0895",
+  "tr": "702cb493fcf7",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Modules.Animation.description": {
-  "en": "bf4cc1e8f6b9",
-  "tr": "3143d6adc90a",
+  "en": "457ef5972a32",
+  "tr": "9a2d8316d769",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Modules.Bob.description": {
@@ -26200,23 +25835,23 @@
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Recoil.Condition.description": {
-  "en": "54557c801508",
-  "tr": "34fe803dc6fc",
+  "en": "1753bc305c4c",
+  "tr": "298c6f1b8d12",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Recoil.Offset.description": {
-  "en": "c298b3aeb43f",
-  "tr": "943ff508efaa",
+  "en": "9794c606fd21",
+  "tr": "270b8514ef2a",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Recoil.Scale.description": {
-  "en": "67b9412c93fc",
-  "tr": "3f87959ef756",
+  "en": "c68057efd8cb",
+  "tr": "8417e6844a88",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Recoil.Speed.description": {
-  "en": "15a2d06ac3b1",
-  "tr": "2e59dfb17f09",
+  "en": "d7f3b27b82fc",
+  "tr": "221fe0f8da6f",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.ConditionThresholdLower.description": {
@@ -26230,48 +25865,48 @@
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.LockAspectRatio.description": {
-  "en": "3864eff42ba6",
-  "tr": "20cbaff4c4df",
+  "en": "0cd618b053fe",
+  "tr": "a6ec9df44008",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.OffsetHorizontal.description": {
-  "en": "b306e75dfe02",
-  "tr": "9ae3273b3228",
+  "en": "d36c8dbffc64",
+  "tr": "1108904996ed",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.OffsetVertical.description": {
-  "en": "4c66911d5aef",
-  "tr": "7bbf935b8759",
+  "en": "27eee9fbe6ac",
+  "tr": "85df4deb2ba2",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.Scale.description": {
-  "en": "20248d75e702",
-  "tr": "538373636132",
+  "en": "b770520c1ae0",
+  "tr": "0a88abf45b2c",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.Speed.description": {
-  "en": "0d63610468f3",
-  "tr": "564e73b94f07",
+  "en": "45be53865f3c",
+  "tr": "fe13de251a20",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.WhenAttacking.description": {
-  "en": "261588662dd2",
-  "tr": "0ad580378696",
+  "en": "819d02228d6b",
+  "tr": "7fd4f58372d3",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.WhenCasting.description": {
-  "en": "6ccb1cbacec4",
-  "tr": "9de4f3683f7b",
+  "en": "856fca0c8cf9",
+  "tr": "f5b10222209e",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Shield.WhenSheathed.description": {
-  "en": "e2d419eeba6a",
-  "tr": "50b88b379c40",
+  "en": "9790eb53ccd0",
+  "tr": "fe3b01ad4292",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Step.Condition.description": {
-  "en": "996cff2a5590",
-  "tr": "411e15d7554b",
+  "en": "9d5f8c03fa29",
+  "tr": "5abf7ebad3f1",
   "by": "claude-in-session"
  },
  "mods.shieldWidget.Step.Length.description": {
@@ -26370,28 +26005,28 @@
   "by": "claude-in-session"
  },
  "mods.travelOptions.CautiousTravel.FatigueMinimumValue.description": {
-  "en": "6162f9e06827",
-  "tr": "f5dab98cf444",
+  "en": "35578d73a2f8",
+  "tr": "47b26cbf7c78",
   "by": "claude-in-session"
  },
  "mods.travelOptions.CautiousTravel.HealthMinimumPercentage.description": {
-  "en": "f6e3cff0ded7",
-  "tr": "c34d621c7e4f",
+  "en": "ea15bc90f899",
+  "tr": "b9646e85b0ed",
   "by": "claude-in-session"
  },
  "mods.travelOptions.CautiousTravel.MaxChanceToAvoidEncounter.description": {
-  "en": "7aaf5db24a83",
-  "tr": "9ebe13fe3b96",
+  "en": "17b00e2de0ea",
+  "tr": "975544a516f1",
   "by": "claude-in-session"
  },
  "mods.travelOptions.CautiousTravel.PlayerControlledCautiousTravel.description": {
-  "en": "40b5cdb74286",
-  "tr": "144ca853d466",
+  "en": "28f3bca13204",
+  "tr": "89ce42be3ee1",
   "by": "claude-in-session"
  },
  "mods.travelOptions.CautiousTravel.SpeedPenalty.description": {
-  "en": "521c79369394",
-  "tr": "a04ebbb05665",
+  "en": "cd2accddc12a",
+  "tr": "86c567be5879",
   "by": "claude-in-session"
  },
  "mods.travelOptions.Enabled.description": {
@@ -26400,33 +26035,33 @@
   "by": "claude-in-session"
  },
  "mods.travelOptions.FastTravelCostScaling.FastTravelCostScaleFactor.description": {
-  "en": "bbafec95bfed",
-  "tr": "ed7427b01a4b",
+  "en": "7e690e3ed1b7",
+  "tr": "10a2a7803d64",
   "by": "claude-in-session"
  },
  "mods.travelOptions.FastTravelCostScaling.ShipTravelCostScaleFactor.description": {
-  "en": "70d8b748a0b8",
-  "tr": "75e0d5774da9",
+  "en": "9033f6b41e97",
+  "tr": "8b0f67d49790",
   "by": "claude-in-session"
  },
  "mods.travelOptions.GeneralOptions.AllowAnnoyingSounds.description": {
-  "en": "216ae912d460",
-  "tr": "c99718cec310",
+  "en": "f1e5289dbdda",
+  "tr": "234652226cd9",
   "by": "claude-in-session"
  },
  "mods.travelOptions.GeneralOptions.AllowRealGrass.description": {
-  "en": "ab10e1db80bf",
-  "tr": "12dda3d7797e",
+  "en": "fdeeddbee80f",
+  "tr": "af7ce6c8c059",
   "by": "claude-in-session"
  },
  "mods.travelOptions.GeneralOptions.AllowTargetingMapCoordinates.description": {
-  "en": "ee5f80053df6",
-  "tr": "60ea5d9e831f",
+  "en": "1d57063dd665",
+  "tr": "d702eb454f95",
   "by": "claude-in-session"
  },
  "mods.travelOptions.GeneralOptions.AllowWeather.description": {
-  "en": "33594f65aef5",
-  "tr": "b18ec8a5e688",
+  "en": "b78a1fe151c5",
+  "tr": "4ffd60c4233c",
   "by": "claude-in-session"
  },
  "mods.travelOptions.GeneralOptions.AvoidObstacles.description": {
@@ -26445,123 +26080,123 @@
   "by": "claude-in-session"
  },
  "mods.travelOptions.GeneralOptions.LocationPause.description": {
-  "en": "8691a09b1fec",
-  "tr": "c301c4daa791",
+  "en": "9f673507d8f3",
+  "tr": "3fc5077523f8",
   "by": "claude-in-session"
  },
  "mods.travelOptions.LocationColours.description": {
-  "en": "bcf37712a0ea",
-  "tr": "6d9f6feb0446",
+  "en": "d04a1d994217",
+  "tr": "e74028c6d753",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsIntegration.Enable.description": {
-  "en": "ca22628ddc2a",
-  "tr": "4ebcc4b156a7",
+  "en": "6776b8fe976a",
+  "tr": "3542af8afb1b",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsIntegration.EnableStreamsToggle.description": {
-  "en": "4961e4f368fa",
-  "tr": "8c596bcbcea4",
+  "en": "8cadc3ad4721",
+  "tr": "52c3fef6855f",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsIntegration.EnableWaterways.description": {
-  "en": "e4dd1e996afe",
-  "tr": "2285fba62271",
+  "en": "8f7d94805f83",
+  "tr": "6f064042d0b9",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsIntegration.FollowPathsCustomKeyBind.description": {
-  "en": "abaa608f88ca",
-  "tr": "1a50d89abcc1",
+  "en": "c0f73f515245",
+  "tr": "4daf113a66ae",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsIntegration.FollowPathsKey.description": {
-  "en": "edd4e864d6ef",
-  "tr": "b9fa9a0462fa",
+  "en": "5b0e38f927c9",
+  "tr": "2053da3c91e4",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsIntegration.MarkLocationColor.description": {
-  "en": "12f4ed800d71",
-  "tr": "15ba3cd340ea",
+  "en": "7e4ccc35f366",
+  "tr": "bddaa7ae90a2",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsIntegration.VariableSizeDots.description": {
-  "en": "c5518a6716fa",
-  "tr": "44c72d8036c1",
+  "en": "0dad54b2a2fe",
+  "tr": "389e23cee457",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.BackgroundColor.description": {
-  "en": "23b6f5914cd5",
-  "tr": "3ccfec177417",
+  "en": "9bbc2cfb9a6b",
+  "tr": "7873207667be",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.Circular.description": {
-  "en": "67ee9df149c4",
-  "tr": "ffea680939d2",
+  "en": "7da4eb4080ee",
+  "tr": "1e58167823eb",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.Enable.description": {
-  "en": "0cc147cc53a0",
-  "tr": "685706a8794c",
+  "en": "7df766c05477",
+  "tr": "8e7b563f710a",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.FilterMode.description": {
-  "en": "c4043dfd06b4",
-  "tr": "497320f05ca4",
+  "en": "a62aaeed6c3b",
+  "tr": "6970e7a877ac",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.Opaque.description": {
-  "en": "aae0cfe0ce1a",
-  "tr": "89d3536d1897",
+  "en": "82e5a54df0b7",
+  "tr": "79336fb6a0b8",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.PersistentMap.description": {
-  "en": "fc1e49ce6019",
-  "tr": "f1182109fec2",
+  "en": "7c344c3a9e34",
+  "tr": "a6f7e2cd081b",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.PlayerColor.description": {
-  "en": "7823f3c28a86",
-  "tr": "088fddc12d42",
+  "en": "7fbd6dee2be9",
+  "tr": "9e366fcb167f",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.ScreenPositionX.description": {
-  "en": "8a3a7254e61f",
-  "tr": "47bf59faa828",
+  "en": "463f722284dc",
+  "tr": "7fbc5aa2498c",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.ScreenPositionY.description": {
-  "en": "13c95072d5ac",
-  "tr": "feb795dd34ef",
+  "en": "a7eb69d2efbf",
+  "tr": "83980cea064b",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.ScreenSize.description": {
-  "en": "3a6eb9c83916",
-  "tr": "9aeb5dad71be",
+  "en": "da5689853eb8",
+  "tr": "0e7ccf06c212",
   "by": "claude-in-session"
  },
  "mods.travelOptions.RoadsJunctionMap.ToggleMapOffPaths.description": {
-  "en": "c93b0f80f148",
-  "tr": "4d1ca63141fa",
+  "en": "9956a441e7b6",
+  "tr": "2a9dbc77e9f9",
   "by": "claude-in-session"
  },
  "mods.travelOptions.ShipTravel.OnlyFromPorts.description": {
-  "en": "f49c221cc1a3",
-  "tr": "21555fd46141",
+  "en": "df1af8f811cd",
+  "tr": "4f00e6e12acf",
   "by": "claude-in-session"
  },
  "mods.travelOptions.ShipTravel.OnlyToPorts.description": {
-  "en": "5c00f598d322",
-  "tr": "34c4addd9e39",
+  "en": "7ce96ba31361",
+  "tr": "bfbcb6806696",
   "by": "claude-in-session"
  },
  "mods.travelOptions.StopAtInnsTravel.PlayerControlledInnsTravel.description": {
-  "en": "3d221bd54c8a",
-  "tr": "bb973ec8f193",
+  "en": "d43432a371dd",
+  "tr": "cadc66845993",
   "by": "claude-in-session"
  },
  "mods.travelOptions.Teleportation.EnablePaidTeleportation.description": {
-  "en": "464443b7920c",
-  "tr": "e279a62b480b",
+  "en": "9f2c9109b00b",
+  "tr": "527067a10409",
   "by": "claude-in-session"
  },
  "mods.travelOptions.option.bilinear": {
@@ -26570,23 +26205,23 @@
   "by": "claude-in-session"
  },
  "mods.travelOptions.option.customKeyBind": {
-  "en": "41f471e446c8",
-  "tr": "7088ae55c772",
+  "en": "b6d9f944eb02",
+  "tr": "fbb15724a40c",
   "by": "claude-in-session"
  },
  "mods.travelOptions.option.entered": {
-  "en": "ec8c104beacc",
-  "tr": "6118b25aa809",
+  "en": "808b66a4da5b",
+  "tr": "174ca38f13f7",
   "by": "claude-in-session"
  },
  "mods.travelOptions.option.nearby": {
-  "en": "88090209e5fe",
-  "tr": "d4b3e886f8d1",
+  "en": "235c6e6f3b01",
+  "tr": "906874e2889f",
   "by": "claude-in-session"
  },
  "mods.travelOptions.option.off": {
-  "en": "da7a68734367",
-  "tr": "d725dda03948",
+  "en": "80c3052d33cc",
+  "tr": "78fecd0a7407",
   "by": "claude-in-session"
  },
  "mods.travelOptions.option.point": {
@@ -26600,8 +26235,8 @@
   "by": "claude-in-session"
  },
  "mods.unleveledLoot.Enabled.description": {
-  "en": "d115fc493ff2",
-  "tr": "9fe9984f7a4f",
+  "en": "34e2afd81d7a",
+  "tr": "7e8aa8517a7f",
   "by": "claude-in-session"
  },
  "mods.unleveledLoot.MaterialSwitching.description": {
@@ -26615,43 +26250,43 @@
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.BobWhileIdle.description": {
-  "en": "2d3e5a0595cd",
-  "tr": "c9debbfa9150",
+  "en": "bbe1e63c5665",
+  "tr": "f263f60229ca",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.Length.description": {
-  "en": "c41e3b59724d",
-  "tr": "f7480581f7be",
+  "en": "60b0a7185cb1",
+  "tr": "ac805f848078",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.Offset.description": {
-  "en": "032cf0a5887b",
-  "tr": "ef42260c0f2d",
+  "en": "e1ce5260c331",
+  "tr": "e786614529f9",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.Shape.description": {
-  "en": "6a14dd5fdf6e",
-  "tr": "d24294a0f664",
+  "en": "e0e9fa272bb6",
+  "tr": "7ae3f4c5deeb",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.SizeX.description": {
-  "en": "4bf47b6b34e5",
-  "tr": "df8b20afaf99",
+  "en": "2649fbf82950",
+  "tr": "a18bc0e33b94",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.SizeY.description": {
-  "en": "eafc60d14110",
-  "tr": "a9725b6625a2",
+  "en": "b21bdc58cc29",
+  "tr": "7b91febdee26",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.SpeedMove.description": {
-  "en": "e09859e0647a",
-  "tr": "fa77d59379aa",
+  "en": "74d8fdf00582",
+  "tr": "c16d989fd4bc",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Bob.SpeedState.description": {
-  "en": "cdc96eafe40a",
-  "tr": "554c6d8b13f2",
+  "en": "d0078a55aa48",
+  "tr": "a95ad97a0495",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Enabled.description": {
@@ -26660,23 +26295,23 @@
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Inertia.ForwardDepth.description": {
-  "en": "209176f0c1d4",
-  "tr": "a7aeb20158c3",
+  "en": "f13bb910d56f",
+  "tr": "48f4fff6c5b1",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Inertia.ForwardSpeed.description": {
-  "en": "bf25937ad445",
-  "tr": "cf11ff9d5ed7",
+  "en": "d1a153e539e4",
+  "tr": "1c2bd68c549c",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Inertia.Scale.description": {
-  "en": "c520aa74f3e2",
-  "tr": "d6d44f56ae9a",
+  "en": "16ecdf1b556c",
+  "tr": "0ef757d9aa7b",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Inertia.Speed.description": {
-  "en": "0cd72172a403",
-  "tr": "6e6abca8c04a",
+  "en": "ea1079d3e6d1",
+  "tr": "4a7c8b6dda21",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Miscellaneous.MirrorBows.description": {
@@ -26750,8 +26385,8 @@
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Recoil.Chance.description": {
-  "en": "49815d1bc74e",
-  "tr": "39dc557cb737",
+  "en": "46711e7ad320",
+  "tr": "b2cdf3584279",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Recoil.Condition.description": {
@@ -26780,8 +26415,8 @@
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Step.Condition.description": {
-  "en": "996cff2a5590",
-  "tr": "411e15d7554b",
+  "en": "9d5f8c03fa29",
+  "tr": "5abf7ebad3f1",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Step.Length.description": {
@@ -26790,8 +26425,8 @@
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Swings.NoDaggerMirroredStrikes.description": {
-  "en": "a1cc926edca1",
-  "tr": "1e60744dd2cb",
+  "en": "30df87369165",
+  "tr": "f8cd1caf74c0",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Swings.Recovery.description": {
@@ -26810,8 +26445,8 @@
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Swings.VanillaRecoveryOverride.description": {
-  "en": "b12cf604a96d",
-  "tr": "8f314ea06576",
+  "en": "f613b12fffc9",
+  "tr": "11506f216a25",
   "by": "claude-in-session"
  },
  "mods.weaponWidget.Swings.Windup.description": {
@@ -26917,6 +26552,11 @@
  "mods.worldOfDaggerfall.Enabled.description": {
   "en": "cf0d9e0ea551",
   "tr": "845420a09d47",
+  "by": "claude-in-session"
+ },
+ "mods.worldOfDaggerfall.Mountains.description": {
+  "en": "200be5af72f9",
+  "tr": "6784f5e0a6bc",
   "by": "claude-in-session"
  },
  "mods.worldTooltips.Enabled.description": {
@@ -35039,14 +34679,29 @@
   "tr": "901524da6f9a",
   "by": "claude-in-session"
  },
- "prof.reticle.basket.glint": {
-  "en": "0937c9813bb7",
-  "tr": "2cbf43a33ef5",
+ "prof.reticle.basket.crushed": {
+  "en": "232d281c9527",
+  "tr": "10617f97a356",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.basket.find": {
+  "en": "94183cc09002",
+  "tr": "909281ead86a",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.basket.look": {
+  "en": "80a882b3d60c",
+  "tr": "89a42f75a981",
   "by": "claude-in-session"
  },
  "prof.reticle.basket.searching": {
   "en": "444d989b5aba",
   "tr": "d538dcaf5f8d",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.basket.take": {
+  "en": "a2183ea13031",
+  "tr": "302daac34a27",
   "by": "claude-in-session"
  },
  "prof.reticle.chop.chop": {
@@ -35059,9 +34714,29 @@
   "tr": "1758f5105abd",
   "by": "claude-in-session"
  },
- "prof.reticle.chop.notch": {
-  "en": "f648c9a492f1",
-  "tr": "250c2ba8d28e",
+ "prof.reticle.chop.cut": {
+  "en": "1f5bccb5dd7e",
+  "tr": "2b54eb27194b",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.chop.miss": {
+  "en": "ffbf2218ba75",
+  "tr": "41f89e9881cf",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.chop.start": {
+  "en": "80fe4df48b38",
+  "tr": "dac620d92f38",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.fish.bite": {
+  "en": "7da08051c5fc",
+  "tr": "780965e365f8",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.fish.fight": {
+  "en": "2498538efa2e",
+  "tr": "cc7032885be2",
   "by": "claude-in-session"
  },
  "prof.reticle.fish.fly": {
@@ -35069,29 +34744,34 @@
   "tr": "778632798665",
   "by": "claude-in-session"
  },
- "prof.reticle.fish.haul": {
-  "en": "4a786f38c454",
-  "tr": "62fc2de737e9",
-  "by": "claude-in-session"
- },
- "prof.reticle.fish.haulSlipping": {
-  "en": "3a540a465068",
-  "tr": "cd0d35110f13",
-  "by": "claude-in-session"
- },
  "prof.reticle.fish.metres": {
   "en": "6b77f8ce983e",
   "tr": "6b77f8ce983e",
   "by": "claude-in-session"
  },
- "prof.reticle.fish.tug": {
-  "en": "cb778b6fbc7c",
-  "tr": "1bb0cf431165",
+ "prof.reticle.fish.reel": {
+  "en": "a372e31f195c",
+  "tr": "176c8b964f49",
   "by": "claude-in-session"
  },
- "prof.reticle.fish.wait": {
-  "en": "f20e17fdb39d",
-  "tr": "1d6e3a489b11",
+ "prof.reticle.fish.spooked": {
+  "en": "56ce7261567a",
+  "tr": "f22338c2c3d7",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.fish.strain": {
+  "en": "7fc485322f7b",
+  "tr": "864aa560df0e",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.fish.wait2": {
+  "en": "540f18721f6f",
+  "tr": "5872b9cac107",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.fish.waitGentle": {
+  "en": "e93dbbb5a1a5",
+  "tr": "18c4dc330cf6",
   "by": "claude-in-session"
  },
  "prof.reticle.fish.waitSchool": {
@@ -35119,59 +34799,59 @@
   "tr": "a75f4b301747",
   "by": "claude-in-session"
  },
+ "prof.reticle.mine.crack": {
+  "en": "9890ca3f23b9",
+  "tr": "66ad4bc5b8a5",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.mine.heart": {
+  "en": "4566fb3c6141",
+  "tr": "38152b183c2b",
+  "by": "claude-in-session"
+ },
+ "prof.reticle.mine.miss": {
+  "en": "044632b09086",
+  "tr": "4a83ed8fa6b9",
+  "by": "claude-in-session"
+ },
  "prof.reticle.mine.strike": {
   "en": "a390d55b9caf",
   "tr": "8127fdc90df8",
   "by": "claude-in-session"
  },
- "prof.reticle.mine.strikeGlint": {
-  "en": "17a9960c1340",
-  "tr": "6ec724a037b1",
+ "prof.reticle.reap.bruised": {
+  "en": "679e3448dc6e",
+  "tr": "214f6fb74a69",
   "by": "claude-in-session"
  },
- "prof.reticle.steady.bruised": {
-  "en": "0eaf2cd37185",
-  "tr": "b94567a2d49e",
+ "prof.reticle.reap.key": {
+  "en": "7b46427f572a",
+  "tr": "345dc3097493",
   "by": "claude-in-session"
  },
- "prof.reticle.steady.bruisedKey": {
-  "en": "21dcb5b92b82",
-  "tr": "0ffc80820fa7",
+ "prof.reticle.reap.look": {
+  "en": "b1654ddc5e20",
+  "tr": "85b003ee42a5",
   "by": "claude-in-session"
  },
- "prof.reticle.steady.still": {
-  "en": "0b2976f2d195",
-  "tr": "ede5590d396f",
+ "prof.reticle.trace.holdKey": {
+  "en": "0cfb72332f03",
+  "tr": "198f52e19c60",
   "by": "claude-in-session"
  },
- "prof.reticle.steady.stillKey": {
-  "en": "cb1aed9a86d2",
-  "tr": "6df23763e825",
+ "prof.reticle.trace.still": {
+  "en": "0e784c1aeb6d",
+  "tr": "c47959b7252f",
   "by": "claude-in-session"
  },
- "prof.reticle.trace.again": {
-  "en": "823c0cf3fca7",
-  "tr": "2d0287b13597",
+ "prof.reticle.trace.torn": {
+  "en": "cd2733220d61",
+  "tr": "e00bef177187",
   "by": "claude-in-session"
  },
- "prof.reticle.trace.aim": {
-  "en": "bb1d5037fadb",
-  "tr": "fe11340d6f40",
-  "by": "claude-in-session"
- },
- "prof.reticle.trace.draw": {
-  "en": "d81b9870c3ad",
-  "tr": "10bbc11bd16a",
-  "by": "claude-in-session"
- },
- "prof.reticle.trace.hold": {
-  "en": "2f2e7a18dfa5",
-  "tr": "852ab949085a",
-  "by": "claude-in-session"
- },
- "prof.reticle.trace.slips": {
-  "en": "f46318b63f46",
-  "tr": "f8a01a9985b3",
+ "prof.reticle.trace.tornHint": {
+  "en": "4c2d9a8e81d7",
+  "tr": "eb14fcece95a",
   "by": "claude-in-session"
  },
  "prof.reticle.useKey": {
@@ -38345,8 +38025,8 @@
   "by": "claude-in-session"
  },
  "rvn.errand.place.sumurset": {
-  "en": "6b477a4e4134",
-  "tr": "c347f6948789",
+  "en": "1c47c1055626",
+  "tr": "2aa554c7ef7e",
   "by": "claude-in-session"
  },
  "rvn.errand.place.valenwood": {
@@ -41835,8 +41515,8 @@
   "by": "claude-in-session"
  },
  "settings.pack.none": {
-  "en": "3b1af7494957",
-  "tr": "545858b572d9",
+  "en": "8ecf698e22bf",
+  "tr": "819b798f1691",
   "by": "claude-in-session"
  },
  "settings.pack.remove": {
@@ -43184,9 +42864,9 @@
   "tr": "f68524a830fb",
   "by": "claude-in-session"
  },
- "song.book.foot": {
-  "en": "45de4b52c82b",
-  "tr": "aac9deb15a5f",
+ "song.book.foot2": {
+  "en": "cb6fe9fc5a70",
+  "tr": "acc67fd9d352",
   "by": "claude-in-session"
  },
  "song.book.join": {
@@ -43254,9 +42934,19 @@
   "tr": "f304efde0cdf",
   "by": "claude-in-session"
  },
+ "song.lane.plain": {
+  "en": "3a4758c3cc8d",
+  "tr": "4ef6c9ed6572",
+  "by": "claude-in-session"
+ },
  "song.lane.playing": {
   "en": "eaa42faceceb",
   "tr": "eaa42faceceb",
+  "by": "claude-in-session"
+ },
+ "song.lane.shift": {
+  "en": "abb63b892e2b",
+  "tr": "1ad7cb73838f",
   "by": "claude-in-session"
  },
  "song.lane.soon": {
@@ -44095,8 +43785,8 @@
   "by": "claude-in-session"
  },
  "start.Sumurset.title": {
-  "en": "6b477a4e4134",
-  "tr": "c347f6948789",
+  "en": "1c47c1055626",
+  "tr": "2aa554c7ef7e",
   "by": "claude-in-session"
  },
  "start.Sumurset.where": {
@@ -44557,6 +44247,71 @@
  "technique.noSignature": {
   "en": "512147f4746c",
   "tr": "fb9bfcdd36e9",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.about": {
+  "en": "8cd5f248d132",
+  "tr": "0ab4c17427e6",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.blurb": {
+  "en": "c719b44e2330",
+  "tr": "1f53ca7b3fb9",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.standing": {
+  "en": "1376575f086a",
+  "tr": "681d1c3a52de",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.title": {
+  "en": "9da1384355b2",
+  "tr": "a6dda2f0d9d4",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.unknown": {
+  "en": "3bce9d970901",
+  "tr": "5aa94bf118e5",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.usage": {
+  "en": "fe48718a2bf7",
+  "tr": "fe48718a2bf7",
+  "by": "claude-in-session"
+ },
+ "testroom.music.blurb": {
+  "en": "dbcecb17b0f8",
+  "tr": "2c8c47165361",
+  "by": "claude-in-session"
+ },
+ "testroom.music.inside": {
+  "en": "7557616f9e1c",
+  "tr": "32c6c320426c",
+  "by": "claude-in-session"
+ },
+ "testroom.music.outside": {
+  "en": "7909768e06ec",
+  "tr": "77064f9b4b88",
+  "by": "claude-in-session"
+ },
+ "testroom.music.title": {
+  "en": "c81cb089e351",
+  "tr": "e2aa601a3690",
+  "by": "claude-in-session"
+ },
+ "testroom.ride.blurb": {
+  "en": "b4da6002a4da",
+  "tr": "2c9ec65e8838",
+  "by": "claude-in-session"
+ },
+ "testroom.weapons.blurb": {
+  "en": "0b04bac9e2a6",
+  "tr": "7994b056da95",
+  "by": "claude-in-session"
+ },
+ "testroom.weapons.title": {
+  "en": "eea9a14aa3d3",
+  "tr": "b2ba5070c847",
   "by": "claude-in-session"
  },
  "timers.at": {
@@ -45145,8 +44900,8 @@
   "by": "claude-in-session"
  },
  "travel.nav.gatesShut": {
-  "en": "fd358facc6db",
-  "tr": "95cfbae1d3fc",
+  "en": "17f9bab0aa7c",
+  "tr": "160c68535a01",
   "by": "claude-in-session"
  },
  "travelView.planning": {
@@ -45337,6 +45092,11 @@
  "vendor.buy.onWay": {
   "en": "de19e280a092",
   "tr": "6f562eb41b47",
+  "by": "claude-in-session"
+ },
+ "vendor.buy.units": {
+  "en": "b57ba0798735",
+  "tr": "db848e512bfa",
   "by": "claude-in-session"
  },
  "vendor.collect.done": {

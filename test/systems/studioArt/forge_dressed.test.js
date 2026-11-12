@@ -4,12 +4,12 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { heldWeaponLayer, dressedLook, dressedWhole, dressedArchive, dressedKey, _resetDressed } from '../../../src/systems/studioArt/forgeDressed.js';
+import { heldWeaponLayer, dressedLook, dressedWhole, dressedArchive, dressedKey, forgetDressed, _resetDressed } from '../../../src/systems/studioArt/forgeDressed.js';
 import { layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
 import { metalDye } from '../../../src/systems/studioArt/forgeWardrobe.js';
 import { isForgeArchive } from '../../../src/systems/studioArt/forgePoints.js';
 import { DRESSED_ARCHIVE, isDressedArchive, forgeMovesArchive, isForgeMovesArchive, forgeMovesScale, hasForgeMove, FORGE_MOVES_SCALE } from '../../../src/systems/studioArt/forgeMoves.js';
-import { wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';
+import { wieldForgedWeapon, standingTexture, sweepDressed, dressedHeld } from '../../../src/characters/enemy/foeWeapon.js';
 import { foeSpriteDress, FOE_RACES } from '../../../src/characters/foeBodies.js';
 import { makeEnemyEntity } from '../../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
@@ -22,19 +22,22 @@ const helm = { templateIndex: 107, material: IRON_PLATE }, cuirass = { templateI
 const longsword = { templateIndex: 120, material: 0 }, waraxe = { templateIndex: 128, material: 1 };
 const slotsOf = (/** @type {Record<number, any>} */ pieces) => Object.assign([], pieces);
 
-test('FD1: a weapon is held as its metal\'s own layer where the body has it, else its kind\'s class layer; a mace or a bow has none', () => {
-  const drawn = { sword_iron: ['walk'], dagger_iron: ['walk'] };
+test('FD1: a weapon is held as its metal\'s own layer where the body has it, else its kind\'s class layer; a bow has none', () => {
+  const drawn = { sword_iron: ['walk'], dagger_iron: ['walk'], mace_iron: ['walk'], flail_iron: ['walk'] };
   assert.equal(heldWeaponLayer(longsword, drawn), 'sword_iron');
   assert.equal(heldWeaponLayer({ ...longsword, material: 9 }, drawn), 'sword', 'no daedric sword layer yet: the class sword');
   assert.equal(heldWeaponLayer({ templateIndex: 113, material: 0 }, drawn), 'dagger_iron');
   assert.equal(heldWeaponLayer({ templateIndex: 122, material: 0 }, drawn), 'sword_iron', 'a claymore as the sword');
   assert.equal(heldWeaponLayer(waraxe, drawn), 'axe');
-  assert.equal(heldWeaponLayer({ templateIndex: 124, material: 0 }, drawn), null, 'a mace');
+  assert.equal(heldWeaponLayer({ templateIndex: 124, material: 0 }, drawn), 'mace_iron', 'a mace in its own metal');
+  assert.equal(heldWeaponLayer({ templateIndex: 125, material: 0 }, drawn), 'flail_iron', 'a flail in its own metal');
+  assert.equal(heldWeaponLayer({ templateIndex: 126, material: 0 }, drawn), 'axe', 'a warhammer with no layer: the class axe, held in both hands');
+  assert.equal(heldWeaponLayer({ templateIndex: 124, material: 9 }, drawn), 'sword', 'a mace with no layer: the class sword, held in one hand');
   assert.equal(heldWeaponLayer({ templateIndex: 129, material: 0 }, drawn), null, 'a bow is held as a bow');
   assert.equal(heldWeaponLayer(null, drawn), null);
 });
 
-test('FD2: a dressed look wears each piece in its own metal and holds its own weapon; a blade in an axe archive swings as the sword does, an axe in a sword archive as its class swings', () => {
+test('FD2: a dressed look wears each piece in its own metal and holds its own weapon, swung as its own kind swings in the class\'s attack records', () => {
   const look = dressedLook(488, slotsOf({ [EQUIP_SLOTS.Head]: helm, [EQUIP_SLOTS.ChestArmor]: cuirass, [EQUIP_SLOTS.RightHand]: longsword }), { race: 'nord' });
   assert.ok(look);
   for (const layer of ['face_iron', 'helm_iron', 'cuirass_steel', 'under_steel']) assert.ok(look.gear.includes(layer), layer);
@@ -46,10 +49,12 @@ test('FD2: a dressed look wears each piece in its own metal and holds its own we
   assert.deepEqual(look.records.map((rec) => [rec.canvas, rec.place]), LOOKS.looks[488].records.map((rec) => [rec.canvas, rec.place]), 'in the class archive\'s canvases');
   const archer = dressedLook(482, slotsOf({ [EQUIP_SLOTS.RightHand]: waraxe }));
   assert.equal(archer.weapon, 'axe_steel', 'the steel war axe in its own metal');
-  assert.equal(archer.records, LOOKS.looks[482].records, 'the class sword\'s swing, the axe in hand');
+  const swings = archer.records.filter((rec) => rec.anim.startsWith('attack_')).map((rec) => rec.anim);
+  assert.ok(swings.length && swings.every((anim) => anim === 'attack_axe'), 'the axe\'s swing, the axe in hand');
+  assert.deepEqual(archer.records.map((rec) => [rec.canvas, rec.place]), LOOKS.looks[482].records.map((rec) => [rec.canvas, rec.place]), 'in the archer\'s own canvases');
   const bowman = dressedLook(482, slotsOf({ [EQUIP_SLOTS.RightHand]: { templateIndex: 130, material: 7 } }));
   assert.equal(bowman.bow, 'bow_long_ebony');
-  assert.equal(bowman.weapon, LOOKS.looks[482].weapon, 'the class weapon in the hand between shots');
+  assert.equal(bowman.weapon, LOOKS.looks[482].weapon, 'the class weapon kept for its swing');
   assert.equal(dressedLook(210, []), null, 'no class look');
 });
 
@@ -135,6 +140,48 @@ test('FD6: a class foe\'s billboard moves to its dressed archive once loaded, it
   wieldForgedWeapon(missing, {}, async () => null, () => true, () => DRESSED_ARCHIVE);
   await settle();
   assert.equal(missing.archive, 488, 'an archive that did not load: kept');
+});
+
+test('FD9: a dressed look no billboard draws lets its pictures go, and is registered afresh when asked again; a foe loading its look to stand holds it', async () => {
+  _resetDressed();
+  const look = dressedLook(488, slotsOf({ [EQUIP_SLOTS.Head]: helm }), { looks: TINY });
+  const fill = (/** @type {number[]} */ rgba) => ({ width: 4, height: 15, data: Uint8Array.from({ length: 4 * 15 * 4 }, (_, i) => rgba[i % 4]) });
+  const strips = { listed: listedFor(['body', 'face_iron', 'helm_iron', 'axe']), strip: async (/** @type {string} */ p) => fill(p.endsWith('_z.png') ? [0x75, 0x30, 0, 255] : [100, 100, 100, 255]) };
+  /** @type {any[][]} */
+  const registered = [];
+  const register = (/** @type {any[]} */ entries) => registered.push(entries);
+  const archive = /** @type {number} */ (dressedArchive(look, { strips, register, looks: TINY }));
+  /** @type {number[]} */
+  const released = [];
+  assert.equal(forgetDressed(archive, (a) => { released.push(a); return 1; }), 2);
+  assert.deepEqual(released, [archive, archive + 1], 'its records and its own moves');
+  assert.equal(forgetDressed(archive, () => 1), 0, 'once');
+  assert.equal(forgetDressed(488, () => 1), 0, 'a class archive is never forgotten');
+  assert.equal(dressedArchive(look, { strips, register, looks: TINY }), archive, 'asked again: the same archive');
+  assert.equal(registered.length, 2, 'registered afresh');
+  assert.notEqual(registered[1][0].fileName, registered[0][0].fileName, 'a source of its own, so its frames are composed together again');
+  // the sweep: a billboard holds its look until it is gone; a foe loading its look to stand holds it too
+  const at = DRESSED_ARCHIVE + 40, getTexture = async () => ({}), forgot = /** @type {number[]} */ ([]);
+  const batch = { archive: 488, _dead: false };
+  wieldForgedWeapon(batch, {}, getTexture, () => true, () => at);
+  await new Promise((r) => setTimeout(r, 0));
+  sweepDressed((a) => forgot.push(a));
+  assert.deepEqual(forgot, [], 'drawn: kept');
+  assert.equal(dressedHeld(at), true);
+  const foe = {};
+  let land = () => {};
+  const standing = standingTexture(488, foe, (a) => (a === at + 2 ? new Promise((r) => { land = () => r({}); }) : Promise.resolve({ a })), () => true, () => at + 2);
+  batch._dead = true;
+  sweepDressed((a) => forgot.push(a));
+  assert.deepEqual(forgot, [at], 'its billboard gone: let go');
+  assert.equal(dressedHeld(at + 2), true, 'a look loading to stand is held');
+  await new Promise((r) => setTimeout(r, 0));
+  land();
+  assert.equal((await standing).a, 488, 'the class archive\'s file, read alone');
+  const stood = { archive: 488 };
+  wieldForgedWeapon(stood, foe, getTexture, () => true, () => at + 2);
+  assert.equal(stood.archive, at + 2, 'its look loaded at its stand: drawn at once');
+  _resetDressed();
 });
 
 test('FD7: a dressed foe falls in its own dress', () => {

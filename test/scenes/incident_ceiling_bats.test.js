@@ -116,7 +116,7 @@ test('bats 1: both spawn hosts build the capsule from the idle sprite and drop a
   // the epoch guard still stands between the texture await and the AI
   const guard = x.indexOf('if (gen !== epoch) return null;');
   const foeAi = x.indexOf("const ai = new (nav && getPref('enhancedAI') ? EnhancedEnemyAI : EnemyAI)(");   // PIN MOVED (FIELD BUGS 2026-10-16b INDOOR-WATCH): the motor the switch's where the room hands a mesh
-  assert.ok(guard > x.indexOf('const tex = await getTexture(archive);') && foeAi > 0 && guard < foeAi,
+  assert.ok(x.indexOf('const tex = await standingTexture(archive, entity, getTexture);') > 0 && guard > x.indexOf('const tex = await standingTexture(archive, entity, getTexture);') && foeAi > 0 && guard < foeAi,   // a dressed foe's own look is loaded with its file
     'AUDIT-39r: a sweep across the texture await still cancels the spawn before anything stands');
 });
 

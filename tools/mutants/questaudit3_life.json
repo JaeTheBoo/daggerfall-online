@@ -667,9 +667,9 @@
   },
   {
     "name": "QA3L-DUEL-TOWN-the-questor-town",
-    "file": "src/systems/quest/questPatches.js",
-    "old": "  A0C00Y10: () => [{ old: ' _inn_ in ___giver_ in six hours.', new: ' _inn_ in ___inn_ in six hours.', count: 1 }],",
-    "new": "  A0C00Y10: () => [{ old: ' _inn_ in ___giver_ in six hours.', new: ' _inn_ in ___giver_ in six hours.', count: 1 }],",
+    "file": "src/systems/quest/own/A0C00Y10.txt",
+    "old": " in ___inn_, six hours from now.",
+    "new": " in ___giver_, six hours from now.",
     "tests": [
       "test/systems/quest/questaudit3_life.test.js"
     ]

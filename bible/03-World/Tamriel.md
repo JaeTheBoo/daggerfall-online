@@ -15,7 +15,8 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   own TMAP00I0.IMG (the race screen's painting) and TAMRIEL2.IMG (its picker): the picker's masks are the eight
   homelands, and the Imperial Province is what the masks and the painting's coast line enclose. The Bay's place on the
   picture is found, not authored. Nothing of either file ships. `?tamrieltrace=off` keeps the authored shape
-  (`src/world/tamriel/tamrielGeography.js`), offline only; online the land is the room's.
+  (`src/world/tamriel/tamrielGeography.js`), offline only; online the land is the room's. Each boot names the trace it
+  kept or took the latest (`src/world/tamriel/tamrielBootCache.js` `markLatest`), the one the intro film's map draws.
 - **The land law** (`src/world/tamriel/tamrielLand.js` `landLaw`). One smooth law answers land, sea and province for
   every point past the Bay: marching-squares outlines over the picture's pixel centres, cut by Chaikin's rule, signed
   distances read by Catmull-Rom, so coasts and borders are smooth lines, and every map line is its edge
@@ -35,7 +36,7 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 - **Waters** (`src/world/tamriel/tamrielWaters.js`). Lake Rumare is joined through the Niben to the Topal Bay
   (`NIBEN_COURSE`, `openNiben` in the trace), so ships and voyages reach the Imperial City. The city's lake is the sea's
   own water, carved as deep, reached through a mouth in the far shore (`src/world/imperialCity.js` `IMPERIAL.mouth`).
-  Cyrodiil's rivers are carved into the land.
+  Cyrodiil's rivers are carved into the land, and a settlement reads them as water (`carvedWaterAt`, `RMB-Contracts.md`).
 - **The held map** (`src/ui/heldMap.js`, `src/ui/tamrielInk.js`). The enhanced world sheet zooms out past the Bay onto
   the continent; a hover names the province, capital or sea. Painted only when the view reaches past the Bay. When a
   trace lands, its lines are made in idle time (`startTracedJob`): at most `TRACED_SLICE_STEPS` steps a slice, and a
@@ -50,7 +51,7 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 - The Imperial City's lake and the Niben are part of the sea, sailable by AI and player ships (the owner).
 - Landscapes follow the heightmap and are diverse below its grain; mountains stand as mountains (KPbICA's spec,
   forwarded by the owner). Coasts and borders are smoothed to the most detail (the owner).
-- Daggerfall's Tamriel: nine provinces, SUMURSET spelled the game's way, the Imperial Province at the heart.
+- Daggerfall's Tamriel: nine provinces, the Summerset Isles by their lore name (the game's picture spells it SUMURSET ISLE), the Imperial Province at the heart.
 - Game files are traced on the player's machine; no render of game data enters the repository.
 - `tamriel-map` (Features) shows the continent on the held map, on by default; `?tamriel=off` the kill door.
 - The Bay keeps its own data to the bit.

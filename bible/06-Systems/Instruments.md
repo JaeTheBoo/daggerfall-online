@@ -3,8 +3,8 @@
 The bard's instruments: the Lute, the Flute, the Recorder and the Tambourine. They are the four instruments
 Daggerfall's own musicians play in its townsfolk's pictures (TEXTURE.182: the lutenist with his foot on a chest, the
 flautist, the green-clad piper and the tambourine player), built in the woods, gut, bone and brass those pictures paint.
-The player buys one, raises it into both hands and plays its eight notes. The first-person art is the forge's own
-(`07-Rendering/First-Person-Forge.md`).
+The player buys one, raises it into both hands and plays its eight notes on the arrows. The first-person art is the
+forge's own (`07-Rendering/First-Person-Forge.md`).
 
 ## How it works
 
@@ -18,13 +18,24 @@ the Lute is the rarest and found only in better shops. None stacks. Each has its
 instrument into both hands and closes the pack; the HUD says how to play it. Use again lowers it, and another
 instrument's Use takes its place. The weapon rig keeps it up each frame (`src/combat/weapon/weaponRig.js`
 `keepInstrument`): it puts the weapon away once, silently, as the instrument rises. Readying a weapon, readying a spell,
-a climb, a profession's act or the instrument leaving the pack lowers it.
+a climb, a profession's act or the instrument leaving the pack lowers it. It may be raised in the saddle, as DFU draws a
+weapon over the horse: both hands hold it, so the reins' hands are not drawn (`src/systems/horse/rideHands.js`).
 
-**Playing.** While it is up, the first eight hotbar keys as the player has bound them are its notes (`NOTE_ACTIONS`:
-the quickslots' four and the hotbar's 5 to 8), and the ninth and tenth are the songbook and the stop
-(`SONGBOOK_ACTION`, `STOP_ACTION`). `src/ui/instrumentKeys.js` takes them on the window's capture and stops
-them, and the hotbar, the quickslots and the action ladder each stand aside for them (`instrumentHoldsKeys`). The
-attack button plays the last note again. Nothing is taken while a window is up or text is typed.
+**Playing** (`src/systems/instruments/noteKeys.js`). While it is up, the four arrows play its low four notes, left to
+right, and Shift with an arrow plays the high four, as a rhythm game lays them out. The keypad's 1 to 8 play all eight,
+and so do the first eight hotbar keys as bound (`NOTE_ACTIONS`). The ninth and tenth keys, and the keypad's 9 and 0,
+are the songbook and the stop (`SONGBOOK_ACTION`, `STOP_ACTION`). The player's bindings come first: a key bound to a
+hotbar slot plays that slot, and a key bound to walking walks. The attack button plays the last note again.
+
+**The keys' listener** (`src/ui/instrumentKeys.js`). It takes the keys on the window's capture and stops them, and the
+hotbar, the quickslots and the action ladder stand aside for them (`instrumentHoldsKeys`). Nothing is taken while a
+window is up, while text is typed, or while a window's button or list has the focus. The enhanced hotbar is not shown
+while one is up: the instrument lies across its place, and a song's lane names the keys. It still shows under the
+pack, where items are dropped on it.
+
+**A musician strolls.** With an instrument up the minute's fatigue band is a step lighter: nothing at a walk, and the
+walk's price at a run (`src/systems/worldTick.js`). A climb and a swim keep their own: in the water, a run with one up
+is priced as a swim.
 
 **The notes** (`src/systems/instruments/instrumentVoices.js`). Each key is one note of D Dorian: the Lute from D3, the
 Flute from D4, the Recorder from D5. The Tambourine's eight are strokes: two full strokes, two taps, a damped stroke,
@@ -32,13 +43,17 @@ the jingles alone, and a short and a long shake (`TAMBOURINE_STROKES`). Each voi
 and played flat on the sound effects' bus (`src/systems/audio.js` `registerSamples`). The Lute is a plucked string in
 doubled courses; the Flute a breathy tone with a vibrato coming in; the Recorder a hollower tone with its windway's
 chiff; the Tambourine a skin's falling thump and its brass jingles rattling after it. Their noise is seeded, so a note
-sounds the same every time.
+sounds the same every time. A kind's eight voices are made one a tick before its first note (`warmVoices`): when it is
+raised, and when a musician of that kind first plays near (`src/systems/instruments/liveMusic.js` `setMusicSource`).
 
 **The hands** (`instrumentHand`). The tools' art draws them (`src/combat/toolArt.js`, `src/combat/toolForge.js`
-`TOOL_FORGE`): each frame snapped to the player's palette, its grey (the sleeve) dyed as iron, at the canvas its table
-stands on the 320 x 200 screen. The Lute plucks through four frames and rests; a pipe holds each note's fingering while
-the note sounds; the Tambourine strikes in four frames or shakes for its stroke's length. A left-handed player's are
-mirrored.
+`TOOL_FORGE`): each frame snapped to the player's palette, its grey (the sleeve) dyed as iron, on the canvas its table
+stands on the 320 x 200 screen, drawn smaller than forged (`TOOL_SCALE`: the Lute 0.6, the Tambourine 0.58, the Flute
+0.78, the Recorder 0.85) so the Lute no longer spans the screen. Each shrinks toward one point on the screen's bottom
+edge for all its frames (`TOOL_ANCHOR_X`): the side its arm leaves the screen by, so no sleeve ends in a cut - the
+Lute's right edge, the Tambourine's left, the middle for the pipes. The Lute plucks through four frames and rests; a
+pipe holds each note's fingering while the note sounds; the Tambourine strikes in four frames or shakes for its
+stroke's length. A left-handed player's are mirrored.
 
 **In armour.** The hands wear the gauntlets worn (`src/combat/fistArmour.js` `fistArmourOf`): each of the twelve sets
 and the Thieves Guild's has its own frames of every instrument (`<state>-<frame>_<Set>.png`,
@@ -106,7 +121,8 @@ The classic outfits' gear is drawn over them (`public/art/studio/forge/layers/<b
 
 Daggerfall has no instrument item and DFU none either: the musicians are flats that stand in taverns and streets. The
 templates, the Use, the voices and the frames are the port's own. Their shelving is DFU's custom-item loop
-(`DaggerfallLoot.cs`'s custom items), unchanged.
+(`DaggerfallLoot.cs`'s custom items), unchanged. A departure: the lighter fatigue band. DFU's minute band
+(`PlayerEntity.cs`) prices a walk and a run the same whatever the hands hold.
 
 ## Code and tests
 
@@ -115,12 +131,15 @@ templates, the Use, the voices and the frames are the port's own. Their shelving
 - `src/systems/instruments/instrumentItems.js` - the rows registered, the words, shelves, Use and pictures
 - `src/systems/instruments/instrumentPlay.js` - the instrument up, its notes and the hands' frame
 - `src/systems/instruments/instrumentVoices.js` - the voices
+- `src/systems/instruments/noteKeys.js` - the arrows, Shift and the keypad as notes; the lane's way
 - `src/ui/instrumentKeys.js` - the note keys
 - `tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py` - the models, holds and renders
 - `tools/sprite-forge/playing.py` - the forge's bodies playing them, in third person
 - `test/systems/instruments/instruments.test.js` - rows, Use, keys, keeping, frames, art on disk and the voices' pitch
+- `test/systems/instruments/notekeys.test.js` - the arrows and Shift, the keypad, the player's bindings first, the
+  listener, the lane's way, the smaller hold and its anchor, and the lighter walk
 
-**Songs.** The ninth hotbar key opens the songbook and the tenth stops a song. A song is played on the same eight keys,
+**Songs.** The ninth hotbar key opens the songbook and the tenth stops a song. A song is played on the same keys,
 judged against its part, and heard by the players near (`06-Systems/Performances.md`).
 
 ## Open

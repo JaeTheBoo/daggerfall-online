@@ -200,8 +200,8 @@
   {
     "name": "WEREWOLF1-riders-skip-dropped",
     "file": "src/net/peer/peerRiders.js",
-    "old": "      if (beast && !riding && defer(peer)) { deferred.push(peer); continue; }   // WEREWOLF1 (AUDIT E4): settled below\n",
-    "new": "\n",
+    "old": "      if (beast && !riding && defer(peer)) { deferred.push(peer); continue; }   // Settled below",
+    "new": "",
     "tests": [
       "test/net/peer/werewolf1.test.js"
     ]

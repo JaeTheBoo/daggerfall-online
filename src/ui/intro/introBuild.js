@@ -1,4 +1,4 @@
-// INTRO4 (bible/10-UI/UI-Arc.md INTRO4) - THE FILM'S BUILD, ASKED FOR: the city and the continent from the intro's worker
+// THE FILM'S BUILD, ASKED FOR: the city and the continent from the intro's worker
 // (introBuildWorker.js), or - no Worker, a factory that throws, a worker that errors or dies - the same two builds on
 // this thread, one after the other with the page let breathe between them. Either way the answer is the same arrays,
 // and `city` always resolves before `field`. `new Worker(new URL(...))` stays in exactly that spelling for Vite; the
@@ -51,11 +51,12 @@ export function startIntroBuild({ factory = defaultWorkerFactory, here = null } 
   const onThisThread =
     here ??
     (async () => {
-      const [{ buildIntroCity }, { buildTamrielField }] = await Promise.all([
+      const [{ loadIntroCity }, { loadTamrielField }, { latestTrace }] = await Promise.all([
         import('./introCity.js'),
         import('./introTamriel.js'),
+        import('../../world/tamriel/tamrielBootCache.js'),
       ]);
-      return { buildIntroCity, buildTamrielField };
+      return { loadIntroCity, loadTamrielField, latestTrace };
     });
   const fallBack = async () => {
     if (fellBack || disposed) return;
@@ -63,9 +64,11 @@ export function startIntroBuild({ factory = defaultWorkerFactory, here = null } 
     stop();
     try {
       const b = await onThisThread();
-      if (!cityDone) giveCity(b.buildIntroCity());
+      if (!cityDone) giveCity(await b.loadIntroCity());
       await new Promise((r) => setTimeout(r, 0));
-      if (!fieldDone && !disposed) giveField(b.buildTamrielField());
+      const trace = b.latestTrace ? await b.latestTrace().catch(() => null) : null;
+      const field = await b.loadTamrielField(trace);
+      if (!fieldDone && !disposed) giveField(field);
     } catch (error) {
       if (!cityDone) rejectCity(error);
       if (!fieldDone) rejectField(error);

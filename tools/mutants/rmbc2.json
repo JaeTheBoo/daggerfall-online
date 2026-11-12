@@ -1,0 +1,725 @@
+[
+  {
+    "name": "RMBC2-padat-not-smallest",
+    "file": "src/world/settlement/settlementGeometry.js",
+    "old": "    if (a < bestArea) { best = pad; bestArea = a; }",
+    "new": "    if (true) { best = pad; bestArea = a; }",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-one-ring-nested",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "      const nested = Math.abs(ringArea2(pad.poly)) !== Math.abs(ringArea2(other.poly)) && (ringWithin(pad.poly, other.poly) || ringWithin(other.poly, pad.poly));",
+    "new": "      const nested = (ringWithin(pad.poly, other.poly) || ringWithin(other.poly, pad.poly));",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-half-over-nested",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "      const nested = Math.abs(ringArea2(pad.poly)) !== Math.abs(ringArea2(other.poly)) && (ringWithin(pad.poly, other.poly) || ringWithin(other.poly, pad.poly));",
+    "new": "      const nested = Math.abs(ringArea2(pad.poly)) !== Math.abs(ringArea2(other.poly)) && true;",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-onepad-smaller-unread",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    return ringWithin(ring, pad.poly) && !padList.some((other) => other !== pad && Math.abs(ringArea2(other.poly)) < a && ringsOverlap(ring, other.poly));",
+    "new": "    return ringWithin(ring, pad.poly);",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-base-unchecked",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (pad.base !== undefined && !PAD_BASES.includes(pad.base)) bad('pad', at, `base '${pad.base}' is not one of ${PAD_BASES}`);",
+    "new": "    if (false) bad('pad', at, `base '${pad.base}' is not one of ${PAD_BASES}`);",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-plot-overlap-gone",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    for (const other of plots.values()) if (ringsOverlap(plot.poly, other.poly)) bad('overlap', at, `overlaps plot ${other.id}`);",
+    "new": "    for (const other of plots.values()) if (false) bad('overlap', at, `overlaps plot ${other.id}`);",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-plot-pad-gone",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (!onePad(plot.poly, pad)) bad('off-pad', at, `reaches past pad '${plot.pad}'`);",
+    "new": "    if (false) bad('off-pad', at, `reaches past pad '${plot.pad}'`);",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-off-plot-gone",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (plot && !ringWithin(b.footprint, plot.poly)) bad('off-plot', at, `reaches past its plot '${plot.id}'`);",
+    "new": "    if (false) bad('off-plot', at, `reaches past its plot '${plot.id}'`);",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-feature-kind-gone",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (!FEATURE_KINDS.includes(feature.kind)) { bad('feature', at, `kind '${feature.kind}' is not one of ${FEATURE_KINDS}`); continue; }",
+    "new": "    if (false) { bad('feature', at, `kind '${feature.kind}' is not one of ${FEATURE_KINDS}`); continue; }",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-feature-pad-unread",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (feature.at !== undefined && (!ptOk(feature.at) || (feature.pad !== undefined ? padOf(feature.at) !== pads.get(feature.pad) : !foot || !inOrOn(feature.at, foot)))) bad('feature', at, feature.pad !== undefined ? `does not stand on pad '${feature.pad}'` : 'stands past the footprint');",
+    "new": "    if (feature.at !== undefined && (!ptOk(feature.at) || (feature.pad !== undefined ? false : !foot || !inOrOn(feature.at, foot)))) bad('feature', at, feature.pad !== undefined ? `does not stand on pad '${feature.pad}'` : 'stands past the footprint');",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-feature-path-unread",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (feature.path !== undefined && (!Array.isArray(feature.path) || feature.path.length < 2 || !feature.path.every((point) => ptOk(point) && !!foot && inOrOn(point, foot)))) bad('feature', at, 'its path must run inside the footprint');",
+    "new": "    if (feature.path !== undefined && (!Array.isArray(feature.path) || feature.path.length < 2 || false)) bad('feature', at, 'its path must run inside the footprint');",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-gate-pad-unread",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (!gatePad || !ptOk(gate.at) || padOf(gate.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${gate.pad}' within a step of the ground it meets`); continue; }",
+    "new": "    if (!gatePad || !ptOk(gate.at) || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${gate.pad}' within a step of the ground it meets`); continue; }",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-relax-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "      fromCell.h = Math.max(least(fromCell), fromCell.h + move * share);\n      toCell.h = Math.max(least(toCell), toCell.h - move * (1 - share));\n    }",
+    "new": "    }",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-deck-floor-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const least = (cell) => (cell.raised ? cell.top + DECK_CLEAR : -Infinity);",
+    "new": "  const least = (cell) => -Infinity;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-terrace-cap-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    return { ...w, a, b, run, bridge, max: (fromCell.raised || toCell.raised ? pitch : Math.min(style.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(streetWidth, shared(fromCell, toCell)) - 2 * sag - 0.1) : laneWidth };",
+    "new": "    return { ...w, a, b, run, bridge, max: pitch * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(streetWidth, shared(fromCell, toCell)) - 2 * sag - 0.1) : laneWidth };",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-bridge-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    const bridge = fromCell.raised && toCell.raised && gap > 0;",
+    "new": "    const bridge = false;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-landing-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    if (gateCell && islands && deck > STEP_MAX && gateCell.wet <= 0.5) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "new": "    if (false) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-front-sag-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      const half = (plotEndU - plotStartU) / 2, sag = frontR * (1 - dcos(half));",
+    "new": "      const half = (plotEndU - plotStartU) / 2, sag = 0;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-back-sag-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      const step = (cell.u1 - cell.u0) / Math.max(1, grids[cell.j].length - 1), backSag = (frontR + depth) * (1 - dcos(Math.min(half, step / 2)));",
+    "new": "      const step = (cell.u1 - cell.u0) / Math.max(1, grids[cell.j].length - 1), backSag = 0;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-services-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  for (const service of homeless) {",
+    "new": "  for (const service of []) {",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-temple-divine-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  const serve = (/** @type {any} */ plot, /** @type {any} */ service) => taken.set(plot.id, { type: types[service.type], factionId: types[service.type] === types.Temple ? DIVINES[style.temple] : service.guild ? GUILD_FACTION_IDS[service.guild] : 0 });",
+    "new": "  const serve = (/** @type {any} */ plot, /** @type {any} */ service) => taken.set(plot.id, { type: types[service.type], factionId: types[service.type] === types.Temple ? 0 : service.guild ? GUILD_FACTION_IDS[service.guild] : 0 });",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-ledger-unread",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  const ledger0 = input.keys === 'anchored' ? anchorLedger(place, buildings.map((b) => b.anchor)) : input.ledger ?? emptyIdLedger(place);",
+    "new": "  const ledger0 = input.keys === 'anchored' ? anchorLedger(place, buildings.map((b) => b.anchor)) : emptyIdLedger(place);",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-dress-unseeded",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const base = (input.districtSeeds?.[`d${j}`] ?? input.seed) >>> 0;",
+    "new": "  const base = 0;",
+    "tests": [
+      "test/world/settlement/rmbc3_exact.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-shore-sag-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "      const sag = arcRadius * (1 - dcos(size / (arcRadius + depthAll / 2) / 2)), back = shore.at - 2 - sag;",
+    "new": "      const sag = arcRadius * (1 - dcos(size / (arcRadius + depthAll / 2) / 2)), back = shore.at - 2;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-docks-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const n = Math.max(1, Math.floor(size / 24));",
+    "new": "  const n = 0;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-roads-unread",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    const wants = roads.length ? roads.map((degrees) => (degrees * Math.PI) / 180) : Array.from({ length: archetype.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / archetype.gates);",
+    "new": "    const wants = false ? roads.map((degrees) => (degrees * Math.PI) / 180) : Array.from({ length: archetype.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / archetype.gates);",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-fit-few-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      ok: !problems.length && !ids.conflicts.length && fit.buildings >= fit.least && fit.cutMax <= fit.cutLimit, fit,",
+    "new": "      ok: !problems.length && !ids.conflicts.length && fit.cutMax <= fit.cutLimit, fit,",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-fit-cut-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      ok: !problems.length && !ids.conflicts.length && fit.buildings >= fit.least && fit.cutMax <= fit.cutLimit, fit,",
+    "new": "      ok: !problems.length && !ids.conflicts.length && fit.buildings >= fit.least, fit,",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-open-gone",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      if (width < 5 || buildingDepth < 5 || draw(17, cell.k, cell.j, local) < openShare || !ringWithin(buildingRing, poly)) {   // too small, left open, or past its plot's curve",
+    "new": "      if (width < 5 || buildingDepth < 5 || !ringWithin(buildingRing, poly)) {   // too small, left open, or past its plot's curve",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-keep-gone",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (archetype.keep && cells.has('plaza') && !core) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-valenwood-cut",
+    "file": "src/world/settlement/settlementStyles.js",
+    "old": "  Valenwood: style({ look: 'Valenwood', ground: 'mossStone', wall: 'facadeTimber', roofArt: 'roof', pitch: 40, storeys: [1, 1], roof: 'gable', frontage: [7, 10], depth: [7, 9], gap: 3, street: 3, lane: 2, back: 2, deck: 4, terrace: 2, temple: 'Zenithar', walls: ['bark', 'facadeTimber'], roofs: ['leaves'], pitches: [36, 46], hips: 0.3 }),",
+    "new": "  Valenwood: style({ look: 'Valenwood', ground: 'mossStone', wall: 'facadeTimber', roofArt: 'roof', pitch: 40, storeys: [1, 1], roof: 'gable', frontage: [7, 10], depth: [7, 9], gap: 3, street: 3, lane: 2, back: 2, deck: 0, terrace: 2, temple: 'Zenithar', walls: ['bark', 'facadeTimber'], roofs: ['leaves'], pitches: [36, 46], hips: 0.3 }),",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-elsweyr-dropped",
+    "file": "src/world/settlement/settlementStyles.js",
+    "old": "  Elsweyr: style({ look: 'Elsweyr', ground: 'sandstone', wall: 'facadeOchre', roofArt: 'terracotta', pitch: 0, storeys: [1, 2], roof: 'flat', frontage: [8, 12], depth: [9, 12], gap: 1, street: 4.5, lane: 2.5, back: 2, deck: 0, terrace: 3, temple: 'Akatosh', walls: ['facadeWhite', 'sandstone'], roofs: ['terracotta'], pitches: [0, 0], hips: 0 }),",
+    "new": "  ElsweyrGone: style({ look: 'Elsweyr', ground: 'sandstone', wall: 'facadeOchre', roofArt: 'terracotta', pitch: 0, storeys: [1, 2], roof: 'flat', frontage: [8, 12], depth: [9, 12], gap: 1, street: 4.5, lane: 2.5, back: 2, deck: 0, terrace: 3, temple: 'Akatosh', walls: ['facadeWhite', 'sandstone'], roofs: ['terracotta'], pitches: [0, 0], hips: 0 }),",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-side-exact",
+    "file": "src/world/settlement/settlementGeometry.js",
+    "old": "const side = (lineStart, lineEnd, point) => { const signed = cross(lineStart, lineEnd, point) / (dhypot(lineEnd[0] - lineStart[0], lineEnd[1] - lineStart[1]) || 1); return signed > GEOM_EPS ? 1 : signed < -GEOM_EPS ? -1 : 0; };",
+    "new": "const side = (lineStart, lineEnd, point) => { const signed = cross(lineStart, lineEnd, point) / (dhypot(lineEnd[0] - lineStart[0], lineEnd[1] - lineStart[1]) || 1); return signed > 0 ? 1 : signed < 0 ? -1 : 0; };",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-eps-centimetre",
+    "file": "src/world/settlement/settlementGeometry.js",
+    "old": "export const GEOM_EPS = 0.02;",
+    "new": "export const GEOM_EPS = 0.01;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-layout-unseeded",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const rng = (...salts) => hash32(seed >>> 0, place >>> 0, ...salts) / 0x100000000;",
+    "new": "  const rng = (...salts) => hash32(place >>> 0, ...salts) / 0x100000000;",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACT-reach-none",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    const at = `feature:${feature.id}`, reach = featureReach(feature);",
+    "new": "    const at = `feature:${feature.id}`, reach = 0;",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACT-tree-trunk",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "      const room = feature.kind === 'tree' ? FEATURE_CLEAR : reach, onWay = feature.kind === 'tree' ? TREE_CLEAR : reach;",
+    "new": "      const room = feature.kind === 'tree' ? FEATURE_CLEAR : reach, onWay = reach;",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACT-wall-ways-free",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "      const way = feature.kind === 'wall' && runs.find((link) => segmentGap(from, to, link.a, link.b) < half + link.width / 2);   // a dock leaves from its quay's street",
+    "new": "      const way = false && runs.find((link) => segmentGap(from, to, link.a, link.b) < half + link.width / 2);   // a dock leaves from its quay's street",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACT-dock-ways-held",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "      const way = feature.kind === 'wall' && runs.find((link) => segmentGap(from, to, link.a, link.b) < half + link.width / 2);   // a dock leaves from its quay's street",
+    "new": "      const way = runs.find((link) => segmentGap(from, to, link.a, link.b) < half + link.width / 2);   // a dock leaves from its quay's street",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACT-wall-thin",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    const half = feature.kind === 'wall' ? FORT_WALL.thick / 2 : feature.kind === 'dock' ? DOCK_HALF : 0;",
+    "new": "    const half = feature.kind === 'wall' ? FORT_WALL.thick / 4 : feature.kind === 'dock' ? DOCK_HALF : 0;",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACT-market-ring-unread",
+    "file": "src/world/settlement/settlementLimits.js",
+    "old": "(feature.kind === 'market' ? (feature.size ?? MARKET_RING) : 0)",
+    "new": "(feature.kind === 'market' ? MARKET_RING : 0)",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-pools-mean",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    cell.natural = (dry.length ? dry : heights).reduce((sum, x) => sum + x, 0) / (dry.length || heights.length);   // its dry ground's: a pad never under the water it meets",
+    "new": "    cell.natural = heights.reduce((sum, x) => sum + x, 0) / (dry.length || heights.length);   // its dry ground's: a pad never under the water it meets",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "LANDING-any-share",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    if (gateCell && islands && deck > STEP_MAX && gateCell.wet <= 0.5) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "new": "    if (gateCell && islands && deck > STEP_MAX && gateCell.wet <= 1) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "SIZE-ring-square",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza * sizeK, archetype.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "new": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza, archetype.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "SIZE-ring-sectors",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(archetype.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it",
+    "new": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(archetype.sectors, 2) : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-cramped",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza * sizeK, archetype.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "new": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza * sizeK, 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "tests": [
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACT-body-over-pads",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "      const own = feature.pad !== undefined ? pads.get(feature.pad) : null, over = reach > 0 && padList.find((pad) => (pad === own ? edgeDistance(feature.at, pad.poly) < reach : pointInRing(feature.at, pad.poly) || edgeDistance(feature.at, pad.poly) < reach));",
+    "new": "      const own = feature.pad !== undefined ? pads.get(feature.pad) : null, over = false && padList.find((pad) => (pad === own ? edgeDistance(feature.at, pad.poly) < reach : pointInRing(feature.at, pad.poly) || edgeDistance(feature.at, pad.poly) < reach));",
+    "tests": [
+      "test/world/settlement/rmbc2_contract.test.js",
+      "test/world/settlement/rmbc2_gen.test.js"
+    ]
+  },
+  {
+    "name": "TREE-forks-gone",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "  for (const side of [1, -1]) street('lane', at(middle, aside, side * (greenHalf + 0.25))",
+    "new": "  for (const side of []) street('lane', at(middle, aside, side * (greenHalf + 0.25))",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-twigs-gone",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "if (kind.bands >= 2) for (const lane",
+    "new": "if (kind.bands >= 9) for (const lane",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-ranks",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "rank: one.role === 'trunk' ? 'main' : one.role === 'lane' ? 'side' : 'alley'",
+    "new": "rank: one.role === 'trunk' ? 'main' : 'side'",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-lane-gap",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "gap = halfOf(width) * Math.abs(dcos(lean) / dsin(lean)) + 0.25;",
+    "new": "gap = 0.25;",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-link-edge",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "one.side * (streets[one.parent].width / 2 + 0.5)",
+    "new": "one.side * (streets[one.parent].width / 2 + 2)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-link-landing",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "links.push(linkOf(parent, cell, round(from), at(one.start, dirOf(one.bearing), LANE_REACH)",
+    "new": "links.push(linkOf(parent, cell, round(from), at(one.start, dirOf(one.bearing), LANE_REACH + 1)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-plaza-link-line",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "const from = one.parent === 'plaza' ? at(one.start, dirOf(one.bearing), -(one.gap + LANE_REACH))",
+    "new": "const from = one.parent === 'plaza' ? at(middle, dirOf(one.bearing), greenHalf - LANE_REACH)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-along-break",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "at(one.start, way, cuts[i] - LANE_REACH), at(one.start, way, cuts[i] + LANE_REACH)",
+    "new": "at(one.start, way, cuts[i] - LANE_REACH - 1), at(one.start, way, cuts[i] + LANE_REACH)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-windows",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "for (const window of one.windows) if (window.side === side) spans =",
+    "new": "for (const window of one.windows) if (window.side === -side) spans =",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-landing",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "cell.alongFrom + (cell.alongFrom === 0 && one.parent !== 'plaza' ? LANE_CLEAR : 1)",
+    "new": "cell.alongFrom + 1",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-facing",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "compassBearing(-across[0] * side, -across[1] * side)",
+    "new": "compassBearing(across[0] * side, across[1] * side)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-green-clearance",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "if (ways.every((link) => distanceToSegment(spot, link.a, link.b) >= reach + link.width / 2 + FEATURE_CLEAR)) return",
+    "new": "if (ways.every((link) => distanceToSegment(spot, link.a, link.b) >= 0)) return",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-green-edge",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "        if (edgeDistance(spot, green.poly) < reach + FEATURE_CLEAR) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-gate-near-end",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": ".sort((one, other) => other.alongTo - one.alongTo)[0]",
+    "new": ".sort((one, other) => one.alongTo - other.alongTo)[0]",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-trees-window",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "      if (one.windows.some((window) => window.side === side && along > window.from - TREE_CLEAR && along < window.to + TREE_CLEAR)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-hull-collinear",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "while (lower.length >= 2 && turn(lower[lower.length - 2], lower[lower.length - 1], point) <= 0)",
+    "new": "while (lower.length >= 2 && turn(lower[lower.length - 2], lower[lower.length - 1], point) < 0)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-contour-turned",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "compassBearing(fall[1], -fall[0])",
+    "new": "compassBearing(fall[0], fall[1])",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-fix-unread",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "Number.isFinite(fix.bearing) ?",
+    "new": "false ?",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-road-unread",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": ": roads.length ? (roads[0] * Math.PI) / 180",
+    "new": ": false ? (roads[0] * Math.PI) / 180",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-bars-unread",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": " && !cellBarred(cell.poly, env, input.bounds)",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-water-unread",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "(islands || cell.wet <= 0.25)",
+    "new": "(true)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-deck-unraised",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "raised: islands, h: islands ? under.top + deck : under.natural",
+    "new": "raised: false, h: under.natural",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-overlap-unread",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": " && [...cells.values()].every((other) => !ringsOverlap(cell.poly, other.poly))",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-district-draw-shared",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "front = one.width / 2, draw = drawOf(cell.j);",
+    "new": "front = one.width / 2, draw = drawOf(0);",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-unseeded",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "hash32(seed >>> 0, place >>> 0, 0x7472, ...salt)",
+    "new": "hash32(7, place >>> 0, 0x7472, ...salt)",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-cuts-in-window",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "    if (window) cut = cut - (window[0] - 3) < window[1] + 3 - cut ? window[0] - 3 : window[1] + 3;\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-layout-undispatched",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (layout === 'tree') return /** @type {any} */ (layoutStreetTree(input, env, ground));",
+    "new": "  if (layout === 'tree') layout = 'row';",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-yard-undispatched",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (layout.layout === 'tree') return treeYardTrees(input, layout);\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-gate-services-inward",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    const score = (plot) => (service.near === 'plaza' ? -plot.c.k : service.near === 'gate' ? (gateSectors.includes(plot.c.j) ? 10 : 0) + (ring || tree ? plot.c.k : -plot.c.k) : 0) * 10 + plot.prestige + (service.type === 'Temple' ? plot.area / 100 : 0);",
+    "new": "    const score = (plot) => (service.near === 'plaza' ? -plot.c.k : service.near === 'gate' ? (gateSectors.includes(plot.c.j) ? 10 : 0) + (ring ? plot.c.k : -plot.c.k) : 0) * 10 + plot.prestige + (service.type === 'Temple' ? plot.area / 100 : 0);",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-bearing-unreported",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      layout, centre: frame.c, shore: laidOut.shore, ...(tree ? { bearing: laidOut.bearing } : {}), datum, problems, conflicts: ids.conflicts,",
+    "new": "      layout, centre: frame.c, shore: laidOut.shore, datum, problems, conflicts: ids.conflicts,",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "TREE-trees-ways-redundant",
+    "file": "src/world/settlement/settlementTree.js",
+    "old": "if (!layout.links.some((link) => distanceToSegment(spot, link.a, link.b) < link.width / 2 + TREE_CLEAR)) out.push(",
+    "new": "if (true) out.push(",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ],
+    "equivalent": true,
+    "why": "a yard stands behind its plots, a street's half width and a plot's depth off every link down a street, and a lane's window keeps it off the lane's link across its parent"
+  },
+  {
+    "name": "RMBC2-published-village-ring",
+    "file": "src/world/settlement/settlements.json",
+    "old": "\"layout\": \"tree\",\n    \"bearing\": 168.8",
+    "new": "\"layout\": \"ring\",\n    \"bearing\": 168.8",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-target-frame",
+    "file": "tools/settlementSites.mjs",
+    "old": "    type: LOCATION_TYPES.TownVillage,\n    frame: 'tree',\n  },\n  { province: 'Sumurset', archetype: 'river', style: 'Sumurset', name: 'Aleth Quay', type: LOCATION_TYPES.TownHamlet },",
+    "new": "    type: LOCATION_TYPES.TownVillage,\n  },\n  { province: 'Sumurset', archetype: 'river', style: 'Sumurset', name: 'Aleth Quay', type: LOCATION_TYPES.TownHamlet },",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  }
+]

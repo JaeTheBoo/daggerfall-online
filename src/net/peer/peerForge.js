@@ -65,14 +65,15 @@ export function createPeerForge(renderer) {
     frame(/** @type {any} */ id, /** @type {any} */ entry, /** @type {any} */ peer, /** @type {ArrayLike<number>|null} */ eye, veil = null) {
       const archive = entry?.archive, k = entry?.frameKeys;
       if (!isForgeArchive(archive) || !k) { peers.delete(id); return; }
-      const own = peers.get(id) ?? { glow: null, right: [1, 0, 0], pose: null, at: null, tick };
+      const own = peers.get(id) ?? { glow: null, right: [1, 0, 0], pose: null, src: null, at: null, tick };
       peers.set(id, own);
       own.tick = tick;
       const size = entry.batch?.size, flip = (size?.w ?? 0) < 0, origin = entry.batch?.origin;
       const quad = renderer?.drawnQuad?.(k.textureKey) ?? null;   // the picture as big as it is drawn, past its record
       const wide = (size?.w ?? 0) * (quad ? quad[0] : 1), high = (size?.h ?? 0) * (quad ? quad[1] : 1);
       own.at = origin;
-      own.pose = forgeFramePoints(archive, k.record, k.frame, wide, flip);
+      const points = forgeFramePoints(archive, k.record, k.frame, wide, flip);   // the frame's, shared: each peer its own copy
+      own.pose = points ? Object.assign((own.src ??= {}), points) : null;
       const shown = peer?.shown;
       if (!shown?.wd || gatherActOf(shown) || veil || !origin || !size || !eye) return;   // drawn, in a hand that strikes, seen
       const look = peerWeaponGlow(peerWeaponOf(peer.look, shown), peer.ak ?? null);

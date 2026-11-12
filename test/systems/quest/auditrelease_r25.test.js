@@ -286,3 +286,14 @@ test('R2-5 the lairs are bounded: the table asks the places host for the nearest
   p.getRegion(SKYRIM);
   assert.equal(asked.length, 1, 'the same questor\'s pixel: the table kept');
 });
+
+test('R2-5 a published settlement is no quest site: it stands no location, so a province\'s table never holds it and no draw lands on it (mutant: the settlements listed)', async () => {
+  const { SETTLEMENTS_SOURCE } = await import('../../../src/world/settlement/settlementPlaces.js');
+  const whiterun = townAt({ name: 'Whiterun', mapId: 0xa7000001, px: 1700, py: -420 });
+  const registry = createWorldPlaces();
+  registry.register('tesa', [{ mapId: 0xa7000001, name: 'Whiterun', px: 1700, py: -420, type: LOCATION_TYPES.TownCity }]);
+  registry.register(SETTLEMENTS_SOURCE, [{ mapId: 0x34200001, name: 'Sahr Waters', px: 1710, py: -410, type: LOCATION_TYPES.TownVillage }]);
+  const p = createQuestProvinceSites({ worldPlaces: registry, regionAt: () => SKYRIM, standAt: (px) => (px === 1700 ? whiterun : null), origin: () => ({ x: 1700, y: -400 }), heldSites: () => [] });
+  const region = p.getRegion(SKYRIM);
+  assert.deepEqual(region.mapTable.map((row) => row.mapId >>> 0), [0xa7000001], 'Whiterun alone');
+});

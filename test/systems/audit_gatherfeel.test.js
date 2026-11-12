@@ -176,7 +176,7 @@ test('AUDIT GATHER-FEEL F3/R11: one clock - at any frame length every blow\'s cl
       }
       t.input.v = { held: false, attack: false, choice: false };
       assert.equal(t.host.acting(), false, `dt ${dt}: worked out`);
-      assert.ok(strikes >= 3 && kicks.length === strikes && blows(t) === strikes, `dt ${dt}: every blow felt and heard once (${strikes} strikes, ${kicks.length} kicks, ${blows(t)} clacks)`);
+      assert.ok(strikes >= 2 && kicks.length === strikes && blows(t) === strikes, `dt ${dt}: every blow felt and heard once (${strikes} strikes, ${kicks.length} kicks, ${blows(t)} clacks)`);   // struck at the heart: two strikes in the crack fell a tier-1 vein
       assert.equal(fellAt, lastKick, `dt ${dt}: the vein went on its last blow\'s frame`);
       for (let i = 0; i < 4; i++) await tick();
       assert.equal(bursts(r).at(-1), VEIN_CHUNKS.last, `dt ${dt}: the breaking burst`);
@@ -189,7 +189,7 @@ test('AUDIT GATHER-FEEL F3/R11: one clock - at any frame length every blow\'s cl
     t.face(v);
     t.host.tick(0.016);
     assert.equal(t.host.press(), true);
-    t.view.yaw += 10;   // off the glint: every strike plain
+    t.view.yaw += 10;   // on the rock, off its heart: every strike plain
     press(t);
     t.host.tick(0.05);
     const c0 = blows(t);

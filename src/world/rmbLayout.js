@@ -17,6 +17,7 @@
 // Flats/billboards live in rmbFlats.js (milestone 3). Interiors and people
 // records are later features of this arc; see bible/03-World/World-Arc.md.
 
+import { WALL_MODELS } from './wallModels.js';
 import { ROTATION_DIVISOR, RMB_DIMENSION } from '../formats/blocksFile.js';
 import { PLACEMENTS as WINDMILL_PLACEMENTS } from './windmillMesh.js'; // WM2d: the mills Daggerfall does not stand
 import { WINDMILL_INTERIOR } from './windmillInterior.js'; // WM2g: and the inside of one
@@ -37,8 +38,8 @@ export const GROUND_TILE_DIM = 16;
  *  combiner (:857) so AddStandaloneModel can hang a component on them -
  *  DaggerfallCityGate at :959-963, DaggerfallBulletinBoard at :965-969.
  *  The gate component's whole law is world/city/cityGate.js. */
-export const CITY_GATE_OPEN_MODEL_ID = 446;
-export const CITY_GATE_CLOSED_MODEL_ID = 447;
+export const CITY_GATE_OPEN_MODEL_ID = WALL_MODELS.gate;
+export const CITY_GATE_CLOSED_MODEL_ID = WALL_MODELS.shut;
 /** IsCityGate (RMBLayout.cs:1007-1011) - "Two variants of City Gate
  *  model known", so BOTH ids answer true and a block that places the
  *  CLOSED variant is tracked too. */

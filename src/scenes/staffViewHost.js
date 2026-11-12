@@ -38,6 +38,7 @@ import { NAMEPLATE_DIST } from '../net/staffHook.js';
 import { projectToScreen } from '../player/tapRay.js';
 import { worldViewportRect } from '../ui/hud/hudLarge.js';
 import { multiply } from '../world/mat4.js';
+import { ownStorage } from '../world/offlineOnly.js'; // a preview build's keys apart from the live game's
 import { STAFF_LINE, createStaffTags } from '../ui/staffTags.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import { createStaffFlatMapHost } from './staffFlatMapHost.js'; // STAFF-FLATMAP: Shift+N
@@ -150,7 +151,7 @@ export function loadDismissedFlags(win) {
   /** @type {Map<string, string>} */
   const m = new Map();
   try {
-    const o = JSON.parse(win?.localStorage?.getItem?.(DISMISSED_KEY) ?? 'null');
+    const o = JSON.parse(ownStorage(win?.localStorage)?.getItem?.(DISMISSED_KEY) ?? 'null');
     if (Array.isArray(o))
       for (const e of o.slice(-DISMISSED_FLAGS_MAX))
         if (Array.isArray(e) && typeof e[0] === 'string' && ID_RE.test(e[0]) && typeof e[1] === 'string')
@@ -164,7 +165,7 @@ export function loadDismissedFlags(win) {
 export function saveDismissedFlags(win, m) {
   while (m.size > DISMISSED_FLAGS_MAX) m.delete(/** @type {string} */ (m.keys().next().value));
   try {
-    win?.localStorage?.setItem?.(DISMISSED_KEY, JSON.stringify([...m]));
+    ownStorage(win?.localStorage)?.setItem?.(DISMISSED_KEY, JSON.stringify([...m]));
   } catch {
     /* storage full or blocked: kept for this page only */
   }

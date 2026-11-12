@@ -56,8 +56,8 @@
   {
     "name": "GATE-ROADS-the-reach-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (nc > GATE_ROAD.reach || nc >= best[j * 9 + d]) continue;",
-    "new": "      if (nc >= best[j * 9 + d]) continue;",
+    "old": "      if (nc > reach || nc >= best(j * 9 + d)) continue;",
+    "new": "      if (nc >= best(j * 9 + d)) continue;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "GATE-ROADS-a-street-widened",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (paving(out[k])) continue;\n      const ax = out[k - 1] % D,",
-    "new": "      const ax = out[k - 1] % D,",
+    "old": "      if (paving(out[k]) || track(out[k])) continue;",
+    "new": "      if (track(out[k])) continue;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -236,7 +236,7 @@
   {
     "name": "GATE-ROADS-the-gates-never-handed",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (locationRect) locationRect.gateRoads = townGateRoads(groundLocation, maps, blocks);   // GATE-ROADS: its gates for the kernel to lay their roads (world/townGates.js)\n",
+    "old": "    if (locationRect) locationRect.gateRoads = townGateRoads(groundLocation, maps, blocks);   // Its gates for the kernel to lay their roads (world/townGates.js)\n",
     "new": "",
     "tests": [
       "test/world/gateroads.test.js"
@@ -245,7 +245,7 @@
   {
     "name": "GATE-ROADS-the-roads-never-laid",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask);   // FB1028: on its ground\n",
+    "old": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask, { far: true });   // on its ground, every gate on to a road\n",
     "new": "",
     "tests": [
       "test/world/gateroads.test.js"
@@ -346,6 +346,268 @@
     "file": "src/world/townGates.js",
     "old": "    half: GATE_OPENING.half / TILE_M,",
     "new": "    half: 0,",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-far-unread",
+    "file": "src/world/road/gateRoads.js",
+    "old": "  while (far && left.length) {",
+    "new": "  while (false && left.length) {",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-far-reach",
+    "file": "src/world/road/gateRoads.js",
+    "old": "    const still = left.filter((gate) => !layGate(gate, GATE_ROAD.far, true));",
+    "new": "    const still = left.filter((gate) => !layGate(gate, GATE_ROAD.reach, true));",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-next-gate-unjoined",
+    "file": "src/world/road/gateRoads.js",
+    "old": "    if (still.length === left.length) break;",
+    "new": "    break;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-diagonal-corner",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      if (dx && dy) widen(dx * dy > 0 ? ax + dx : ax, dx * dy > 0 ? ay : ay + dy);\n      widen(bx + dy, by - dx);",
+    "new": "      widen(bx + dy, by - dx);",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-world-not-far",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "locationRect.gateRoads, locationRect.mask, { far: true });",
+    "new": "locationRect.gateRoads, locationRect.mask);",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-OUT-no-road-ahead-asked",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      !outward || ((i % D) - g.x) * ox + (Math.floor(i / D) - g.y) * oy >= GATE_ROAD.ahead;",
+    "new": "      true || ((i % D) - g.x) * ox + (Math.floor(i / D) - g.y) * oy >= GATE_ROAD.ahead;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-OUT-the-skirts-unread",
+    "file": "src/world/road/gateRoads.js",
+    "old": "            return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
+    "new": "            return w <= 1 && townWay(i) ? GATE_ROAD.lane : w;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-OUT-the-near-pass-round-the-wall",
+    "file": "src/world/road/gateRoads.js",
+    "old": "  let left = gates.filter((gate) => !layGate(gate, GATE_ROAD.reach, far));",
+    "new": "  let left = gates.filter((gate) => !layGate(gate, GATE_ROAD.reach));",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-lanes-not-walked",
+    "file": "src/world/road/gateRoads.js",
+    "old": "            return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
+    "new": "            return w * (near[i] ? GATE_ROAD.hug : 1);",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-roads-kind-unread",
+    "file": "src/world/road/gateRoads.js",
+    "old": "    const toTrack = outward && out.length > 0 && !paving(out[out.length - 1]);",
+    "new": "    const toTrack = outward && out.length > 0;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-track-paved",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;",
+    "new": "      tilemap[i] = TILE.road;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-track-widened",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      if (paving(out[k]) || track(out[k])) continue;",
+    "new": "      if (paving(out[k])) continue;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-FLOOR-the-floor-unpaved",
+    "file": "src/world/road/gateRoads.js",
+    "old": "          if (tile !== from) passage.add(tile);",
+    "new": "          if (tile === -2) passage.add(tile);",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ],
+    "note": "the tiles under the gate's floor not paved: its towers' beside the opening left as they lie"
+  },
+  {
+    "name": "GATE-ROADS-FLOOR-its-depth-unread",
+    "file": "src/world/road/gateRoads.js",
+    "old": "        for (let depth = 0; depth <= GATE_ROAD.floor; depth += 0.25) {",
+    "new": "        for (let depth = 0; depth <= 0; depth += 0.25) {",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-FLOOR-its-depth-the-passages",
+    "file": "src/world/road/gateRoads.js",
+    "old": "        for (let depth = 0; depth <= GATE_ROAD.floor; depth += 0.25) {",
+    "new": "        for (let depth = 0; depth <= GATE_ROAD.through; depth += 0.25) {",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-FLOOR-its-width-the-passages",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      for (const across of [0, -h, h, -2 * h, 2 * h])",
+    "new": "      for (const across of [0, -h, h])",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-ALONE-the-passage-not-kept",
+    "file": "src/world/road/gateRoads.js",
+    "old": "  if (far) for (const gate of left) layGate(gate, 0, false, true);",
+    "new": "",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-ALONE-kept-on-the-yards-copies",
+    "file": "src/world/road/gateRoads.js",
+    "old": "  if (far) for (const gate of left) layGate(gate, 0, false, true);",
+    "new": "  for (const gate of left) layGate(gate, 0, false, true);",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-ALONE-counted-as-a-road",
+    "file": "src/world/road/gateRoads.js",
+    "old": "    if (!alone) laid++;",
+    "new": "    laid++;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-ALONE-its-mouth-left-out",
+    "file": "src/world/road/gateRoads.js",
+    "old": "    for (const i of [\n      ...passage,\n      ...(alone ? [outer] : out.slice(0, -1)),\n      ...beside,\n      ...(into ? into.slice(0, -1) : []),\n    ]) {",
+    "new": "    for (const i of [...passage, ...(alone ? [] : out.slice(0, -1)), ...beside, ...(into ? into.slice(0, -1) : [])]) {",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-the-floor-kept",
+    "file": "src/world/wallModels.js",
+    "old": "plane.points.length >= 3 && plane.points.every(",
+    "new": "plane.points.length >= 99 && plane.points.every(",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-every-model-floorless",
+    "file": "src/world/wallModels.js",
+    "old": "if ((modelId !== WALL_MODELS.gate && modelId !== WALL_MODELS.shut) || !dfMesh",
+    "new": "if (!dfMesh",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-the-counts-unmatched",
+    "file": "src/world/wallModels.js",
+    "old": "return { ...dfMesh, subMeshes, totalVertices: points, totalTriangles: triangles };",
+    "new": "return { ...dfMesh, subMeshes };",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-a-face-touching-the-ground-taken",
+    "file": "src/world/wallModels.js",
+    "old": "plane.points.every((/** @type {any} */ point) => point.y === 0)",
+    "new": "plane.points.some((/** @type {any} */ point) => point.y === 0)",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-the-pipeline-draws-the-floor",
+    "file": "src/scenes/dataPipeline.js",
+    "old": "    const dfMesh = gateFloorless(modelIdNum, patchSeams(modelIdNum, arch.getMesh(index)));",
+    "new": "    const dfMesh = patchSeams(modelIdNum, arch.getMesh(index));",
+    "tests": [
+      "test/world/dungeonseams.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-a-walls-gates-floored",
+    "file": "src/scenes/dataPipeline.js",
+    "old": "dfMeshToModel(gateFloorless(id, arch.getMesh(i)), getTextureSize)",
+    "new": "dfMeshToModel(arch.getMesh(i), getTextureSize)",
+    "tests": [
+      "test/world/arena/arena1_model.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-BLOCKED-the-blocked-gate-unpaved",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      if (far)",
+    "new": "      if (false)",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-FLOOR-the-floor-over-water",
+    "file": "src/world/road/gateRoads.js",
+    "old": "          if (tile < 0 || wet(tilemap, tileData, tile)) break;",
+    "new": "          if (tile < 0) break;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-FLOOR-the-shut-gate-floored",
+    "file": "src/world/wallModels.js",
+    "old": "(modelId !== WALL_MODELS.gate && modelId !== WALL_MODELS.shut)",
+    "new": "(modelId !== WALL_MODELS.gate)",
     "tests": [
       "test/world/gateroads.test.js"
     ]

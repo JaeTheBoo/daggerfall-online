@@ -17,7 +17,7 @@
 // be): a birth waits on it before the heir is made (world.js's birth chain), so they are born, and first saved, there.
 // Where no way stands they are born where the world stood, and it is said.
 import { getInt } from '../systems/settings/settings.js'; // U31: StartCellX/Y + StartInDungeon, the classic start's own three keys
-import { REGION_NAMES, isProvinceRegion } from '../formats/mapsTables.js';
+import { isProvinceRegion, regionIndexOfName } from '../formats/mapsTables.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';
 import { BAY_THEATRE } from '../world/worldWide/worldGrid.js';
 import { countryPixelOfId } from '../world/tamrielCountry.js';
@@ -39,7 +39,7 @@ export const BAY_DEFAULT_START = Object.freeze({ region: 'Daggerfall', loc: 'Dag
 export function farStartOf(params, regionName, locationName) {
   const seat = params.get('seat') ?? '';
   const id = /^\d+$/.test(seat) ? Number(seat) >>> 0 : null;
-  if (id == null && !isProvinceRegion(REGION_NAMES.indexOf(regionName))) return null;
+  if (id == null && !isProvinceRegion(regionIndexOfName(regionName))) return null;
   return { id, region: String(regionName), loc: String(locationName) };
 }
 
@@ -60,7 +60,7 @@ export function farPixelOf(far, worldPlaces) {
     if (isle) return isle;
   }
   const named = (worldPlaces?.all?.() ?? []).find(
-    (p) => !inBay(p.px, p.py) && p.name === far.loc && REGION_NAMES[p.region] === far.region,
+    (p) => !inBay(p.px, p.py) && p.name === far.loc && p.region === regionIndexOfName(far.region),
   );
   return named ? { x: named.px, y: named.py } : null;
 }

@@ -298,10 +298,12 @@ def buckle(sh, slot=SLOT['gilt'], size=(0.04, 0.032)):
 
 def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0.0, lace=True, cuffs=True, band='shirt',
           puff=0.0, off_shoulder=False):
-    """A shirt or a blouse: the torso from its hem to its neckline and the arms to the sleeves' end (long, short, cap,
-    none), eased below the chest, gathered at the cuffs; its neck round, a V laced across, deep, high, square, or open
-    down the front; `puff` metres of fullness in its sleeves (a blouse's); `off_shoulder` cut round the shoulders."""
-    end = {'long': WRIST_Z + 0.012, 'short': ELBOW_Z + 0.1, 'cap': SHOULDER_Z - 0.06, 'none': None}[sleeve]
+    """A shirt or a blouse: the torso from its hem to its neckline and the arms to the sleeves' end (long, short, to the
+    elbow, cap, none), eased below the chest, gathered at the cuffs; its neck round, a V laced across, deep, high,
+    square, or open down the front; `puff` metres of fullness in its sleeves (a blouse's); `off_shoulder` cut round the
+    shoulders."""
+    end = {'long': WRIST_Z + 0.012, 'short': ELBOW_Z + 0.1, 'elbow': ELBOW_Z + 0.02, 'cap': SHOULDER_Z - 0.06,
+           'none': None}[sleeve]
     depth, width = {'v': (0.13, 0.9), 'deep': (0.24, 0.8), 'round': (0.035, 1.2), 'high': (0.0, 1.0),
                     'square': (0.07, 1.5)}[neck]
     top = 1.39 if off_shoulder else None
@@ -336,7 +338,7 @@ def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0
         if lace and neck in ('v', 'deep') and not opening:
             laces(sh, NECK_Z - 0.01 - depth + 0.012, NECK_Z - 0.025)
     out = [worn(body, mats, name, parts, push, folds=folds, extras=extras)]
-    if end is not None and sleeve in ('long', 'short') and not puff:   # its cuffs
+    if end is not None and sleeve in ('long', 'short', 'elbow') and not puff:   # its cuffs
         out.append(edge_band(body, mats, f'{name}_cuffs', {a: (lambda p: np.abs(p[:, 2] - (end + 0.016)) - 0.016) for a in ARMS},
                         lambda p: base + 0.0022, folds=lambda p, n: gathers(p, end + 0.016, 0.016, 16, 0.001)))
     if neck in ('round', 'square', 'high') and not off_shoulder:   # its collar band
@@ -356,13 +358,14 @@ def vest(body, mats, name='vest', laced=True, hem=WAIST_Z - 0.03):
                  folds=lambda p, n: drapes(p, CHEST_Z, hem, 7, 0.0012), roll=0.0026, extras=extras)]
 
 
-def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False):
-    """A belt round the waist, buckled at the front; a sash is wider and of cloth, gathered round."""
+def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False, clasp=SLOT['gilt']):
+    """A belt round the waist, buckled at the front (in `clasp`'s metal); a sash is wider and of cloth, gathered
+    round."""
     slot = SLOT['cloth'] if sash else SLOT['hide']
     def extras(sh):
         if sash:
             return
-        buckle(sh)
+        buckle(sh, clasp)
         for x in (0.035, 0.06):   # the strap's end through its keepers, beside the buckle
             i = _near_front(sh, z, x, 0.02)
             if i is not None:
@@ -472,13 +475,15 @@ def brassiere(body, mats, name, formal=False, gems=False):
                  slots=_all(SLOT['gilt'] if formal else SLOT['cloth']))]
 
 
-def loincloth(body, mats, name, long=False):
-    """A loincloth: a band round the hips and a cloth falling before and behind from it."""
+def loincloth(body, mats, name, long=False, top=HIP_Z - 0.05, hem=None, half=0.42, folds=5):
+    """A loincloth: a band round the hips (or from `top`) and a cloth falling before and behind from it, each panel
+    `half` radians either side of the front and the back, to `hem`."""
     import drape
-    band = [worn(body, mats, f'{name}_band', {'torso': lambda p: np.abs(p[:, 2] - (HIP_Z - 0.03)) - 0.022},
+    band = [worn(body, mats, f'{name}_band', {'torso': lambda p: np.abs(p[:, 2] - (top + 0.02)) - 0.022},
                  BAND['legs'] + 0.002, roll=0.0016)]
-    return band + [drape.Skirt(name, mats, HIP_Z - 0.05, 0.55 if long else 0.72, ease=0.008, flare=0.02, folds=5,
-                               fold_depth=0.12, panels=[(-0.42, 0.42), (math.pi - 0.42, math.pi + 0.42)])]
+    hem = hem if hem is not None else 0.55 if long else 0.72
+    return band + [drape.Skirt(name, mats, top, hem, ease=0.008, flare=0.02, folds=folds, fold_depth=0.12,
+                               panels=[(-half, half), (math.pi - half, math.pi + half)])]
 
 
 LONG_SKIRT = dict(hem=0.30, flare=0.0, folds=11, fold_depth=0.13, fall=0.98, ease=0.008)   # the long skirt's cut
@@ -520,10 +525,12 @@ def cloak(body, mats, name, hem=0.42, hooded=False, fur=False, short=False):
 
 
 def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, stripes=False):
-    """A robe: loose over the shoulders and chest, its sleeves belling from the elbow, its skirt hung from the belt to
-    the feet; hooded, or (a priest's) with a band of stripes down its front from the collar to the hem."""
+    """A robe: loose over the shoulders and chest, its sleeves belling from the elbow (or loose to it, `sleeves`
+    'elbow'), its skirt hung from the belt to the feet; hooded, or (a priest's) with a band of stripes down its front
+    from the collar to the hem."""
     import drape
-    out = shirt(body, mats, f'{name}_top', 'long', 'round', hem=WAIST_Z - 0.08, lace=False, band='over')
+    out = shirt(body, mats, f'{name}_top', 'elbow' if sleeves == 'elbow' else 'long', 'round', hem=WAIST_Z - 0.08,
+                lace=False, band='over', puff=0.012 if sleeves == 'elbow' else 0.0)
     # drawn in at the waist by its cord; heavy wool, so it falls back in below a knee and its hem swings little
     skirt_ = drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.012, flare=0.02, folds=12, fold_depth=0.09,
                          cinch=0.004, fall=0.93)
@@ -649,6 +656,81 @@ def sandals(body, mats, name='sandals'):
                  BAND['feet'], thick=0.004, roll=0.0012, roll_slot=SLOT['hide'], slots=_all(SLOT['hide']))]
 
 
+# Daggerfall's mages' own pieces (TEXTURE.486, 485), worn by their class looks alone: no clothing template draws them
+GLOVE_Z = WRIST_Z + 0.55 * (ELBOW_Z - WRIST_Z)   # a glove's cuff, halfway up the forearm
+# the pouches on a mage's belt: each one's place round the hips from the front, radians toward the body's left
+POUCHES = {'man': (-0.8, 0.8, math.pi * 0.62), 'woman': (-0.95,)}
+
+
+def glove_cuffs(body, mats, name):
+    """A glove's cuff up the forearm from the wrist, flared a little at its top; the hand's own cover is made
+    apart (`glove_covers`), shaped as each hand is."""
+    def field(p):
+        return np.maximum(p[:, 2] - GLOVE_Z, WRIST_Z - 0.03 - p[:, 2])
+
+    def push(p):
+        return BAND['shirt'] + 0.004 * np.clip((p[:, 2] - WRIST_Z) / (GLOVE_Z - WRIST_Z), 0, 1)
+    return [worn(body, mats, name, {a: field for a in ARMS}, push, thick=0.003, roll=0.003,
+                 roll_slot=SLOT['hide'], slots=_all(SLOT['hide']))]
+
+
+def glove_covers(hands, mats):
+    """The hands gloved: each hand's open and closed mesh again 2.5 mm out, in the glove's leather. Gives (the hand's
+    object's name, its cover), each to be shown and moved with that hand."""
+    import bpy
+    out = []
+    for kinds in hands.values():
+        for ob in kinds.values():
+            me = ob.data.copy()
+            co = np.array([v.co[:] for v in me.vertices])
+            n = np.array([v.normal[:] for v in me.vertices])
+            me.vertices.foreach_set('co', (co + n * 0.0025).ravel())
+            me.materials.clear()
+            me.materials.append(mats[SLOT['hide']])
+            me.update()
+            cover = bpy.data.objects.new(f'glove.{ob.name}', me)
+            bpy.context.scene.collection.objects.link(cover)
+            for mod in ob.modifiers:
+                if mod.type == 'SUBSURF':
+                    sub = cover.modifiers.new('subsurf', 'SUBSURF')
+                    sub.levels = sub.render_levels = mod.render_levels
+            out.append((ob.name, cover))
+    return out
+
+
+def pouch_belt(body, mats, name, pouches, z=WAIST_Z - 0.01):
+    """A belt round the waist with an iron buckle, and a leather pouch hung under it at each of `pouches` (radians
+    round the hips from the front, toward the body's left), each a soft block standing out over a robe's skirt."""
+    out = belt(body, mats, name, z=z, width=0.04, clasp=SLOT['iron'])
+    top, low, half = z - 0.02, 0.95, 0.4   # a pouch from under the belt to the hip's joint, where the pelvis carries it
+
+    def field(at):
+        return lambda p: np.maximum(facing(around(p), FRONT + at) - half, np.maximum(p[:, 2] - top, low - p[:, 2]))
+
+    def push(at):
+        def bulge(p):
+            u = np.clip(1 - (facing(around(p), FRONT + at) / half) ** 2, 0, 1)
+            v = np.clip(1 - ((p[:, 2] - (top + low) / 2) / ((top - low) / 2)) ** 2, 0, 1)
+            return BAND['belt'] + 0.006 + 0.03 * np.sqrt(u * v)
+        return bulge
+    for k, at in enumerate(pouches):
+        out.append(worn(body, mats, f'{name}_pouch{k}', {'torso': field(at)}, push(at), thick=0.003, roll=0.002,
+                        roll_slot=SLOT['leather'], slots=_all(SLOT['leather'])))
+    return out
+
+
+def bare_top(body, mats, name, hem=WAIST_Z - 0.03, top=1.44):
+    """A close top from the waist to under the bare shoulders, open in a V at the bust, as Daggerfall's woman mage
+    wears hers."""
+    def field(p):
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]
+        vee = np.where((y < -0.02) & (z > 1.30), 0.55 * (z - 1.30) + 0.01 - np.abs(x), -1.0)
+        return np.maximum.reduce([hem - z, z - top, vee])
+    return [worn(body, mats, name, {'torso': field}, lambda p: BAND['shirt'] + 0.002 * np.clip((CHEST_Z - p[:, 2])
+                                                                                                / 0.2, 0, 1),
+                 folds=lambda p, n: drapes(p, CHEST_Z, hem, 7, 0.0012), roll=0.0024)]
+
+
 def _wardrobe():
     """The wardrobe by Daggerfall's templates: a name for each garment and each of its variants, built over a body,
     each giving its skinned shells and drapes."""
@@ -723,12 +805,23 @@ def _wardrobe():
         + belt(b, m, 'casual_dress_belt'))
     add('strapless_dress', lambda b, m: gown(b, m, 'strapless_dress', 'none', 'round', flare=0.14, folds=12))
     add('priestess_robes', lambda b, m: robe(b, m, 'priestess_robes', belted=False, stripes=True))
+    # the mages' own: his short-sleeved hooded robe and green gloves, a belt hung with pouches; her dark top and long
+    # narrow loincloth to the shin
+    add('mage_robes', lambda b, m: robe(b, m, 'mage_robes', hooded=True, sleeves='elbow', belted=False))
+    add('mage_gloves', lambda b, m: glove_cuffs(b, m, 'mage_gloves'))
+    add('mage_belt', lambda b, m: pouch_belt(b, m, 'mage_belt', POUCHES['man']))
+    add('mage_top', lambda b, m: bare_top(b, m, 'mage_top'))
+    add('mage_loincloth', lambda b, m: loincloth(b, m, 'mage_loincloth', top=WAIST_Z - 0.06, hem=0.2, half=0.3,
+                                                folds=3))
     return W
 
 
 WARDROBE = _wardrobe()
 # a woman's garment where hers is cut otherwise, as Daggerfall draws hers (TEXTURE.235 against 239): her vest unlaced
-WOMAN = {'vest': lambda b, m: vest(b, m, laced=False)}
+WOMAN = {'vest': lambda b, m: vest(b, m, laced=False),
+         'mage_belt': lambda b, m: pouch_belt(b, m, 'mage_belt', POUCHES['woman'])}   # one pouch, at her right hip
+# the garments that glove the hands, their covers made over the hands apart (`glove_covers`)
+GLOVED = ('mage_gloves',)
 
 # each garment's cloth, its weave or print and its accent's colour (a vest's leather, a sash's silk, an embroidery's
 # thread), and the colour it is shown in before the game dyes it, Daggerfall's own where it has one
@@ -765,9 +858,23 @@ LOOK = {
     'toga': {'dye': (0.86, 0.84, 0.78), 'accent': (0.55, 0.1, 0.12)},
     'loincloth': {'dye': (0.5, 0.36, 0.22)},
     'loincloth_long': {'dye': (0.5, 0.36, 0.22)},
+    'mage_robes': {'cloth': 'wool', 'dye': (0.16, 0.42, 0.42)},
+    'mage_gloves': {'dye': (0.36, 0.6, 0.18)},
+    'mage_belt': {'dye': (0.3, 0.2, 0.12)},
+    'mage_top': {'dye': (0.12, 0.3, 0.12)},
+    'mage_loincloth': {'dye': (0.18, 0.42, 0.16)},
 }
 SHIRT = {'dye': (0.55, 0.66, 0.86), 'accent': (0.6, 0.09, 0.07)}
 LOOK_WOMAN = {'vest': {'dye': (0.16, 0.3, 0.16)}}   # her vest green
+
+
+def garment_mats(name, woman=False, dye=None, grey=False):
+    """Garment `name`'s materials (`palette`): its own cloth, weave and accent, shown in `dye` (else its preview
+    colour); `grey`, its cloth in a dye's grey for the game to dye."""
+    look = LOOK.get(name, SHIRT if name.startswith(('shirt', 'open_tunic', 'short_tunic')) else {})
+    look = LOOK_WOMAN.get(name, look) if woman else look
+    shown = (GREY,) * 3 if grey else (dye or look.get('dye', (0.5, 0.5, 0.52)))
+    return palette(look.get('cloth', 'linen'), shown, look.get('accent', (0.85, 0.66, 0.2)), look.get('pattern'))
 
 
 def wear(name, body, dye=None, grey=False):
@@ -775,11 +882,7 @@ def wear(name, body, dye=None, grey=False):
     its cloth in a dye's grey for the game to dye. It stands clear of everything the game lets be worn under it."""
     import clothkit
     woman = getattr(body, 'woman', False)   # set on her body by layers.py
-    look = LOOK.get(name, SHIRT if name.startswith(('shirt', 'open_tunic', 'short_tunic')) else {})
-    look = LOOK_WOMAN.get(name, look) if woman else look
-    cloth = look.get('cloth', 'linen')
-    shown = (GREY,) * 3 if grey else (dye or look.get('dye', (0.5, 0.5, 0.52)))
-    mats = palette(cloth, shown, look.get('accent', (0.85, 0.66, 0.2)), look.get('pattern'))
+    mats = garment_mats(name, woman, dye, grey)
     below = [reach_of(g, body) for g in unders(name)]
     # a cloth's thickness over the reach of what is under it, so its inside clears it too
     clothkit.FLOOR = clothkit.spread(np.maximum.reduce(below), _tris(body), rounds=2, margin=0.0025) if below else None
@@ -857,13 +960,14 @@ LAYERS = [n for n in WARDROBE if n not in VARIANTS]
 # how much nearer each kind of layer is drawn than it lies (metres), so what Daggerfall draws over lies over where two
 # meet: the clothes' bands in their order, armour over clothes, and what hangs (skirts, robes, cloaks) over armour
 ORDER = {'skin': 0.0008, 'legs': 0.0015, 'feet': 0.003, 'shirt': 0.0045, 'over': 0.006, 'belt': 0.0075, 'armour': 0.035,
-         'drape': 0.045, 'cloak': 0.065}
+         'drape': 0.045, 'pouch': 0.05, 'cloak': 0.065}
 BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'breeches': 'legs', 'loincloth': 'legs',
            'loincloth_long': 'legs', 'short_skirt': 'legs', 'wrap': 'legs', 'long_skirt': 'legs',
            'long_skirt_slit': 'legs', 'shoes': 'feet', 'tall_boots': 'feet', 'boots': 'feet', 'boots_laced': 'feet',
            'sandals': 'feet', 'belt': 'belt', 'waist_sash': 'belt', 'sash': 'belt', 'straps': 'belt',
            'straps_disc': 'belt', 'straps_cross': 'belt', 'challenger_straps': 'belt', 'champion_straps': 'belt',
            'armbands': 'belt', 'fancy_armbands': 'belt', 'eodoric': 'belt', 'formal_eodoric': 'belt', 'vest': 'over',
+           'mage_belt': 'pouch', 'mage_gloves': 'shirt', 'mage_top': 'shirt', 'mage_loincloth': 'legs',
            'open_tunic': 'over', 'toga': 'over', 'kimono': 'over', 'brassiere': 'shirt', 'formal_brassiere': 'shirt'}
 
 

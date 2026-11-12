@@ -110,17 +110,17 @@
   {
     "name": "AUDIT-ENVIRONS-G3-flip-asked-of-the-bitmap",
     "file": "src/render/snowfallSurface.js",
-    "old": "    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);",
-    "new": "    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);\n    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);",
+    "old": "    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);",
+    "new": "    else {\n      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);\n      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);\n    }",
     "tests": [
       "test/systems/audit_environs.test.js"
     ]
   },
   {
-    "name": "AUDIT-ENVIRONS-G3-decoded-top-down",
+    "name": "AUDIT-ENVIRONS-G3-our-albedo-not-made",
     "file": "src/scenes/snowfallHost.js",
-    "old": "  return createImageBitmap(await r.blob(), {\n    imageOrientation: 'flipY',\n    premultiplyAlpha: 'none',\n    colorSpaceConversion: 'none',\n  });",
-    "new": "  return createImageBitmap(await r.blob());",
+    "old": "const defaultAlbedo = async () => snowAlbedo(64);",
+    "new": "const defaultAlbedo = async () => null;",
     "tests": [
       "test/systems/audit_environs.test.js"
     ]
@@ -137,7 +137,7 @@
   {
     "name": "AUDIT-ENVIRONS-G2-no-layer",
     "file": "src/render/snowfallGlsl.js",
-    "old": "export const SNOW_LAYER = Object.freeze({ factor: -0.25, units: -0.25 });",
+    "old": "export const SNOW_LAYER = Object.freeze({ factor: -0.5, units: -1 });",
     "new": "export const SNOW_LAYER = Object.freeze({ factor: 0, units: 0 });",
     "tests": [
       "test/render/snowfall1_runtime.test.js",
@@ -183,8 +183,8 @@
   {
     "name": "AUDIT-ENVIRONS-G10-implicit-gradient",
     "file": "src/render/snowfallGlsl.js",
-    "old": "  vec3 albedo = ${decode('textureGrad(uSnowAlbedo, albedoUV, albedoDx, albedoDy).rgb')} * (1.0 - clamp(pathW, 0.0, 1.0) * 0.03);",
-    "new": "  vec3 albedo = ${decode('texture(uSnowAlbedo, albedoUV).rgb')} * (1.0 - clamp(pathW, 0.0, 1.0) * 0.03);",
+    "old": "  vec3 albedo = mix(${decode('textureGrad(uSnowAlbedo, albedoUV, albedoDx, albedoDy).rgb')}, second,",
+    "new": "  vec3 albedo = mix(${decode('texture(uSnowAlbedo, albedoUV).rgb')}, second,",
     "tests": [
       "test/render/snowfall1_runtime.test.js"
     ]
@@ -346,8 +346,8 @@
   {
     "name": "AUDIT-ENVIRONS-G7-world-snow-after-the-ground",
     "file": "src/scenes/world.js",
-    "old": "    if (!tvf) snowfall.draw(cullOn ? snowOutside : null);\n    // GROUND-LAST: the ground of every visible pixel, after every opaque\n    // mesh of every pixel (see the queue above). Before the sky, the ring,\n    // the water and the flats, as it always was: the water reads its depth\n    // and the flats are cut-outs blended over it.\n    renderer.setCloudShadow(sky?.cloudShadow ?? null);\n    if (deepWaters) groundQueue.sort(dwClipLast);   // FAR-CLIP1: the cap's pixels last - one swap to the clip program a frame\n    for (const p of groundQueue) {\n      if (p.deepWaters?.hide) continue;   // DW-C: DeepWaterTerrainCapRenderer.Apply - a pure-ocean pixel's drawHeightmap = false\n      const pixelMatrix = p._pixelMatrix;\n      renderer.drawTerrain(p.dwTerrain ?? p.terrain, pixelMatrix,   // DW-C: what the cap clipped whole is out of the index set (the cull)\n        snowCover.arrayOf(p.groundArchive), p.tilemapTex, 6.4, !!p._dwBytes, ecoDraw(p), snowCover.drawOf(p));   // FAR-CLIP1: and the rest of its clip is the clip program's - DeepWaterTerrainCapRenderer.ApplyWaterTexelClip's material, per terrain it patched; ECOTONE1: a border pixel's neighbours' sets\n    }\n",
-    "new": "    // GROUND-LAST: the ground of every visible pixel, after every opaque\n    // mesh of every pixel (see the queue above). Before the sky, the ring,\n    // the water and the flats, as it always was: the water reads its depth\n    // and the flats are cut-outs blended over it.\n    renderer.setCloudShadow(sky?.cloudShadow ?? null);\n    if (deepWaters) groundQueue.sort(dwClipLast);   // FAR-CLIP1: the cap's pixels last - one swap to the clip program a frame\n    for (const p of groundQueue) {\n      if (p.deepWaters?.hide) continue;   // DW-C: DeepWaterTerrainCapRenderer.Apply - a pure-ocean pixel's drawHeightmap = false\n      const pixelMatrix = p._pixelMatrix;\n      renderer.drawTerrain(p.dwTerrain ?? p.terrain, pixelMatrix,   // DW-C: what the cap clipped whole is out of the index set (the cull)\n        snowCover.arrayOf(p.groundArchive), p.tilemapTex, 6.4, !!p._dwBytes, ecoDraw(p), snowCover.drawOf(p));   // FAR-CLIP1: and the rest of its clip is the clip program's - DeepWaterTerrainCapRenderer.ApplyWaterTexelClip's material, per terrain it patched; ECOTONE1: a border pixel's neighbours' sets\n    }\n    if (!tvf) snowfall.draw(cullOn ? snowOutside : null);\n",
+    "old": "    if (!tvf) snowfall.draw(cullOn ? snowOutside : null);\n    // GROUND-LAST: the ground of every visible pixel, after every opaque\n    // mesh of every pixel (see the queue above). Before the sky, the ring,\n    // the water and the flats, as it always was: the water reads its depth\n    // and the flats are cut-outs blended over it.\n    renderer.setCloudShadow(sky?.cloudShadow ?? null);\n    if (deepWaters) groundQueue.sort(dwClipLast);   // FAR-CLIP1: the cap's pixels last - one swap to the clip program a frame\n    for (const p of groundQueue) {\n      if (p.deepWaters?.hide) continue;   // DW-C: DeepWaterTerrainCapRenderer.Apply - a pure-ocean pixel's drawHeightmap = false\n      const pixelMatrix = p._pixelMatrix;\n      renderer.drawTerrain(p.dwTerrain ?? p.terrain, pixelMatrix,   // DW-C: what the cap clipped whole is out of the index set (the cull)\n        snowCover.arrayOf(p.groundArchive), p.tilemapTex, 6.4, !!p._dwBytes, ecoDraw(p), snowCover.drawOf(p));   // FAR-CLIP1: and the rest of its clip is the clip program's - DeepWaterTerrainCapRenderer.ApplyWaterTexelClip's material, per terrain it patched; ECOTONE1: a border pixel's neighbours' sets\n      settlements?.drawYards(renderer, p, snowCover.arrayOf(p.groundArchive), ecoDraw(p), snowCover.drawOf(p));   // its settlement's yards on its own ground, after it (scenes/settlementHost.js)\n    }\n",
+    "new": "    // GROUND-LAST: the ground of every visible pixel, after every opaque\n    // mesh of every pixel (see the queue above). Before the sky, the ring,\n    // the water and the flats, as it always was: the water reads its depth\n    // and the flats are cut-outs blended over it.\n    renderer.setCloudShadow(sky?.cloudShadow ?? null);\n    if (deepWaters) groundQueue.sort(dwClipLast);   // FAR-CLIP1: the cap's pixels last - one swap to the clip program a frame\n    for (const p of groundQueue) {\n      if (p.deepWaters?.hide) continue;   // DW-C: DeepWaterTerrainCapRenderer.Apply - a pure-ocean pixel's drawHeightmap = false\n      const pixelMatrix = p._pixelMatrix;\n      renderer.drawTerrain(p.dwTerrain ?? p.terrain, pixelMatrix,   // DW-C: what the cap clipped whole is out of the index set (the cull)\n        snowCover.arrayOf(p.groundArchive), p.tilemapTex, 6.4, !!p._dwBytes, ecoDraw(p), snowCover.drawOf(p));   // FAR-CLIP1: and the rest of its clip is the clip program's - DeepWaterTerrainCapRenderer.ApplyWaterTexelClip's material, per terrain it patched; ECOTONE1: a border pixel's neighbours' sets\n      settlements?.drawYards(renderer, p, snowCover.arrayOf(p.groundArchive), ecoDraw(p), snowCover.drawOf(p));   // its settlement's yards on its own ground, after it (scenes/settlementHost.js)\n    }\n    if (!tvf) snowfall.draw(cullOn ? snowOutside : null);\n",
     "tests": [
       "test/render/snowfall1_runtime.test.js"
     ]

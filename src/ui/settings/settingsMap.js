@@ -85,6 +85,7 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('looks', 'Textures & looks', [
       'link:overhauls',
+      'feat:forge-art',
       'feat:dungeon-wall-style',
       'Video/RandomDungeonTextures',
       'Video/MainFilterMode',
@@ -100,7 +101,7 @@ export const CATEGORIES = Object.freeze([
       'Video/RetroModeAspectCorrection',
       'Video/PalettizationLUTShift',
     ]),
-    sec('shadows', "Daggerfall Unity's shadows", [
+    sec('shadows', 'Light shadows', [
       'Video/DungeonLightShadows',
       'Video/InteriorLightShadows',
       'Video/ExteriorLightShadows',
@@ -250,8 +251,6 @@ export const CATEGORIES = Object.freeze([
     sec('weather', 'Weather & ambience', ['feat:weather-events', 'feat:mod-better-ambience']),
     sec('towns', 'Towns & people', [
       'feat:living-world',
-      'feat:mod-beautiful-villages',
-      'feat:mod-beautiful-cities',
       'feat:mod-windmills-kamer',
       'feat:mod-kings-gambit',
       'feat:town-watch',
@@ -438,7 +437,7 @@ export const CATEGORIES = Object.freeze([
   ]),
   tab('mods', 'Mods & files', [
     sec('files', 'Your files', ['card:morrowind', 'card:packs']),
-    sec('dfu', "Daggerfall Unity's mod system", [
+    sec('dfu', 'Mod loading and folders', [
       'Enhancements/LypyL_ModSystem',
       'Enhancements/AssetInjection',
       'Enhancements/CompressModdedTextures',

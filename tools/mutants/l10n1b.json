@@ -191,8 +191,8 @@
   {
     "name": "L10N1b-account-over-offer",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "if (!offer && !accountOpen && !accountOffered && !signedIn())",
-    "new": "if (!accountOpen && !accountOffered && !signedIn())",
+    "old": "if (!OFFLINE_ONLY && !offer && !accountOpen && !accountOffered && !signedIn())",
+    "new": "if (!OFFLINE_ONLY && !accountOpen && !accountOffered && !signedIn())",
     "tests": [
       "test/systems/l10n1b.test.js"
     ]

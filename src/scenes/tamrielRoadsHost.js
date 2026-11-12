@@ -30,6 +30,7 @@ import { resetPastBayPlaces, addPastBayPlaces } from '../world/pastBayPlaces.js'
 import { cyrodiilTrunkSpec, CYRODIIL_ROADS } from '../world/road/cyrodiilRoads.js';   // VOYAGER-CYRODIIL
 import { resetExactPieces, addExactPieces, clearExactPieces } from '../systems/travel/landPieces.js';   // EXACT-PIECES: the land's pieces, a region at a time
 import { landLayer } from '../world/land/landLayer.js';   // FOUNDATION F4: the land's rows, in the kept set's print
+import { gen2Shipped } from '../world/gen2/gen2Ground.js';   // The published regions, posted with the trace
 
 /** VOYAGER-CYRODIIL: THE IMPERIAL CITY'S KEY in the capitals' table - its ring and its gates the plan's own. */
 export const CYRODIIL_CAPITAL = 'imperial-city';
@@ -140,7 +141,7 @@ export function createTamrielRoadsHost({ terrainGen, woodsBytes, heightAt, joinL
     const ground = `w1|g${GROUND_ROLL_VERSION}|b${BIOMES_VERSION}|${landLayer().stamp ? `l${landLayer().stamp}|` : ''}${fit ? `${fit.ox}:${fit.oy}:${fit.ppu}` : '-'}|${fnv32(woodsBytes ?? []).toString(36)}`;   // w1: the kept set is the regions EXACT-PIECES wants (regionWanted - the Bay's own too), not the regions with land a boot before it kept
     const regions = regionsByNearness(lattice, keptLandRegions({ lattice, scan: (r) => regionWanted(r, heightAt), ground }), from);   // EXACT-PIECES: the Bay's own regions too
     // AUDIT TESA II R9: the crossings' runs past the Bay held as an Arena place's pixel is - no rolled place on the road
-    const inputs = { woodsBytes, trace, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null, spec, nodes, obstacles, gates, held: [...held, ...joinRunPixels(joins)], lattice, trunks };
+    const inputs = { woodsBytes, trace, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null, wg2: gen2Shipped(), spec, nodes, obstacles, gates, held: [...held, ...joinRunPixels(joins)], lattice, trunks };   // The published regions
     landed = 0;
     total = regions.length;
     build++; asked = false; done = new Set();   // WW7-9: a new build - nothing of it landed
@@ -156,12 +157,13 @@ export function createTamrielRoadsHost({ terrainGen, woodsBytes, heightAt, joinL
       onRegion: (region, layer, stats, places, land) => {
         addPastBayPlaces(places ?? []);   // TESA15: before the roads, so the map's repaint for them has both
         addExactPieces(region, land ?? null);   // EXACT-PIECES: its land's pieces, joined to its landed neighbours'
+        // laid before its layer's word, so a pixel the landing asks of reads its region as laid (`landedIn`)
+        const g = build === mine ? grids.find((q) => q.key === `${region.i},${region.j}`) : null;
+        if (g) done.add(g.key);
         terrainGen.addArenaRoads(layer, onLanded);
         landed++;
         log.log(`[roads] region (${region.i}, ${region.j}): ${layer.roads.size} road and ${layer.tracks.size} track pixels, ${places?.length ?? 0} places ${stats.cached ? 'from the cache' : `in ${stats.ms} ms`}; ${landed} of ${total}${landed === total ? `, all in ${((Date.now() - t0) / 1000).toFixed(1)} s` : ''}`);
-        const g = grids.find((q) => q.key === `${region.i},${region.j}`);   // WW7-9: its word, the layer and its places in
-        if (!g || build !== mine) return;
-        done.add(g.key);
+        if (!g) return;   // WW7-9: its word, the layer and its places in
         for (const fn of told) fn(g, build);
       },
     })).then(() => { if (build === mine) asked = true; }, () => {});

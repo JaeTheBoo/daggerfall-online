@@ -54,6 +54,11 @@ import { reliefLift, continentLift, cosPi, sinPi, LANDFORM_FLOOR } from '../land
 import { perlinNoise } from '../perlin.js';
 import { WATER } from '../terrain/terrainTiles.js';
 import { DIR } from '../road/roadNetwork.js'; // the roads' compass, for the rivers' pixels
+import { gen2Share } from '../gen2/gen2Ground.js';
+/** The landforms' waters are the world's own ground's: where World 2.0's regions hold half of it or more, the region's
+ *  ground stands instead (landforms.js gen2Units) with its own waters, so these stand down - painted, asked or carved. */
+export const REGION_HOLDS = 0.5;
+const regionHolds = (/** @type {number} */ x, /** @type {number} */ y) => gen2Share(x, y) >= REGION_HOLDS;
 
 /** Where the courses were read: named in the record, never shipped. */
 export const WATERS_SOURCE =
@@ -945,7 +950,8 @@ export function paintTamrielWaters(tileData, px, py, rect = null, tdDim = HEIGHT
     for (let x = 0; x < tdDim; x++) {
       if (rect && x > rect.xMin && x < rect.xMax && y > rect.yMin && y < rect.yMax) continue;
       if (paths && onPath(paths, x, y, span)) continue; // RIVER-FORDS: a road's or a track's own tiles keep their ground - the ford
-      if (!wetAt(law, rids, lids, px + x / span, py + 1 - y / span)) continue;
+      if (regionHolds(px + x / span, py + 1 - y / span) || !wetAt(law, rids, lids, px + x / span, py + 1 - y / span))
+        continue;
       tileData[y * tdDim + x] = WATER;
       n++;
     }
@@ -959,6 +965,22 @@ function onPath(paths, x, y, span) {
     for (let tx = x - 1; tx <= x; tx++)
       if (tx >= 0 && ty >= 0 && tx < span && ty < span && paths[ty * span + tx]) return true;
   return false;
+}
+/** Does a channel or a lake the landforms carve reach Bay pixel (px, py)? A settlement's carve asks no point of one that does not. */
+export function carvedWatersOn(px, py) {
+  if (bayEdgeDistance(px, py) <= SEAM_PX + BLEND_PX) return false;
+  const law = tamrielWaters(),
+    k = px * 65536 + py;
+  return !!law && (law.index.has(k) || law.lakeIndex.has(k));
+}
+/** Is a Bay point in a channel or a lake the landforms carve (the paint's own water, the trace's left out)? Never on the
+ *  Bay or its seam; with no law compiled, none. A settlement's layout and carve read their water by it. */
+export function carvedWaterAt(x, y) {
+  if (bayEdgeDistance(Math.floor(x), Math.floor(y)) <= SEAM_PX + BLEND_PX || regionHolds(x, y)) return false;
+  const law = tamrielWaters();
+  if (!law) return false;
+  const [rids, lids] = pixelIds(law, x, y);
+  return (!!rids || !!lids) && wetAt(law, rids, lids, x, y);
 }
 /** Is a Bay point in a channel or a lake (the compiled law's own water, not the trace's)? */
 function wetAt(law, rids, lids, x, y) {
@@ -985,7 +1007,7 @@ const pixelIds = (law, x, y) => [
  * @param {number} x @param {number} y
  */
 export function waterAt(x, y) {
-  if (bayEdgeDistance(Math.floor(x), Math.floor(y)) <= SEAM_PX + BLEND_PX) return null;
+  if (bayEdgeDistance(Math.floor(x), Math.floor(y)) <= SEAM_PX + BLEND_PX || regionHolds(x, y)) return null;
   const law = tamrielWaters();
   if (!law) return null;
   const [rids, lids] = pixelIds(law, x, y);
@@ -1010,6 +1032,27 @@ export function waterAt(x, y) {
     }
   }
   return { kind: 'sea', key: null, name, level: SCALED_OCEAN_ELEVATION * UNIT_M };
+}
+
+/**
+ * HOW FAR A BAY POINT LIES FROM THE WATER'S EDGE, metres - under 0 inside a river's channel or a lake - by the nearest of
+ * those that reach its pixel, or NaN where none does: the water's drawn shore takes this line, never its tiles'.
+ * @param {number} x @param {number} y
+ */
+export function shoreDistanceAt(x, y) {
+  if (bayEdgeDistance(Math.floor(x), Math.floor(y)) <= SEAM_PX + BLEND_PX || regionHolds(x, y)) return NaN;
+  const law = tamrielWaters();
+  if (!law) return NaN;
+  const [rids, lids] = pixelIds(law, x, y);
+  let best = NaN;
+  if (lids)
+    for (const lake of lids) {
+      const away = lakeDistance(law.lakes[lake], x, y) * PIXEL_M;
+      if (!(away >= best)) best = away;
+    }
+  const river = rids ? nearestRiver(law, rids, x, y) : null;
+  if (river && !(river.d - river.w / 2 >= best)) best = river.d - river.w / 2;
+  return best;
 }
 
 /**

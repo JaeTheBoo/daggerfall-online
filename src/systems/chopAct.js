@@ -1,51 +1,28 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// PROF4 (2026-09-28, Mac: "Continue") - LOGGING'S ACT, the Wood-Axe at a
-// tree, as a machine the host feeds a frame at a time (bible/06-Systems/
-// Professions-Arc.md 5.2, 25; FORAGE0 14.4). Pure: the host hands in the
-// frame's time and whether attack was pressed this frame; the machine
-// answers where the act stands - the ring the meter draws - and, at its
-// end, the report the harvest carries.
-//
-//   THE CHOPS. A tree takes chopsFor(tier) - 5 at tiers 1-2, 6 at 3-4, 8
-//   at 5-6, a Lumberjack two fewer and three at least. Attack chops, one
-//   a swing (CHOP_ACT.swingS); a press inside a swing is nothing.
-//   THE RING. A circle shrinks from CHOP_ACT.ringFrom times the notch's
-//   radius onto it over CHOP_ACT.ringS and on past it to ringTo, then
-//   starts again; it starts again after every chop too. A chop while it
-//   stands within the band of the notch (professionLaw ringBand: 12% of
-//   its radius at Novice to 20% at Master, x the Wood-Axe's band) is a
-//   CLEAN CUT, worth two chops.
-//   THE FINISH. Every chop a Clean Cut is the clean act (+50% XP); each
-//   Clean Cut a Heartwood chance, the service's (the report's `cuts`,
-//   bounded there by cutsMax). The tree creaks at half its chops.
-//
-// GENTLE ACTS (a setting, accessibility - PROF0 5.1): every chop plain,
-// no ring to catch, no clean act, no Heartwood.
-//
-// Esc (the host's `cancel`) ends it, nothing lost: the tree stands, no
-// tool wears, no harvest is asked.
-//
-// GATHER-FEEL (2026-10-13): A CHOP LANDS ON ITS HIT FRAME. The count is
-// the press's; the blow the hand draws lands MELEE_HIT_SHARE into its
-// swing (`landsIn`), and the swing runs out after the act's end, so the
-// last chop is drawn landing (scenes/gatherHost.js's follow-through) and
-// heard as it lands (systems/gatherSounds.js).
-// AUDIT GATHER-FEEL LANDING: and the machine counts its blows landed
-// (`landed`) as its swing passes the hit frame - the one clock the host
-// feels a blow on and the ear says it on, true in a frame long enough to
-// land one blow and begin the next swing.
-// ═══════════════════════════════════════════════════════════════════
-import { CHOP_ACT, chopsFor, ringBand } from '../net/professionLaw.js';
+// LOGGING'S ACT: the Wood-Axe at a tree, fed a frame at a time - the time, attack's edge, and where the look meets the
+// trunk (`contact`, scenes/gatherContact.js trunkContact). Pure. The first blow on the wood opens the cut there; a blow
+// in the cut (near its height and side, professionLaw notchReach) deepens it and counts two, a Clean Cut and a
+// Heartwood chance; elsewhere on the wood it counts one; at the air nothing, and it wears nothing. The tree takes
+// chopsFor(tier) chops, creaks at half and falls on the last; every chop a Clean Cut is the clean act. A chop counts on
+// its press and lands on its swing's hit frame (`landsIn`, `landed` - the one clock the host and the ear feel it on).
+// Gentle acts land every blow, each worth one, with no clean act. Esc ends it with nothing lost.
+import { CHOP_ACT, chopsFor, notchReach } from '../net/professionLaw.js';
 import { MELEE_HIT_SHARE } from '../characters/weaponStates.js';
 
-/** AUDIT GATHER-FEEL LANDING: the swing still to run once its blow has landed (s) - the hit frame, MELEE_HIT_SHARE in. */
+/** The swing still to run once its blow has landed (s): the hit frame is MELEE_HIT_SHARE in. */
 const CHOP_REST_S = CHOP_ACT.swingS * (1 - MELEE_HIT_SHARE);
 
-/** The ring's radius, in the notch's radii, `t` seconds into a pass: ringFrom down to ringTo, one speed. */
-export const ringAt = (t) => CHOP_ACT.ringFrom - ((CHOP_ACT.ringFrom - 1) * t) / CHOP_ACT.ringS;
-/** How long a pass lasts before the ring starts again: from ringFrom to ringTo. */
-export const RING_PASS_S = (CHOP_ACT.ringS * (CHOP_ACT.ringFrom - CHOP_ACT.ringTo)) / (CHOP_ACT.ringFrom - 1);
+/** The shortest turn between two bearings round the trunk, radians. */
+const turn = (a, b) => {
+  let d = (a - b) % (2 * Math.PI);
+  if (d > Math.PI) d -= 2 * Math.PI;
+  if (d < -Math.PI) d += 2 * Math.PI;
+  return Math.abs(d);
+};
+
+/** Whether a blow at `contact` lands in `notch` (`{ h, a }`), `reach` metres of height either way. */
+export const inNotch = (notch, contact, reach) =>
+  !!notch && !!contact && Math.abs(contact.h - notch.h) <= reach && turn(contact.a, notch.a) <= CHOP_ACT.arc;
 
 /**
  * @param {{ tier: number, rank?: number, band?: number, lumberjack?: boolean, gentle?: boolean }} o `band` the
@@ -59,17 +36,23 @@ export function createChopAct({ tier, rank = 0, band = 1, lumberjack = false, ge
     points: 0,
     chops: 0,
     cuts: 0,
+    misses: 0,
     done: false,
     cancelled: false,
     gentle,
-    /** the ring's pass so far, and the band a Clean Cut stands in (a share of the notch's radius) */
-    ring: 0,
-    band: gentle ? 0 : ringBand(rank, band),
-    /** the swing under way, and the last chop - whether it was clean (the meter flashes it); the blows landed */
+    /** how near the cut's height a chop still lands in it (m) */
+    reach: notchReach(rank, band),
+    /** the cut, once opened: its height up the trunk and its bearing round it; and how deep it is, 0 to 1 */
+    notch: /** @type {{ h: number, a: number } | null} */ (null),
+    depth: 0,
+    /** where the look meets the trunk now, and where the blow in the air lands (the chips fly from there) */
+    contact: /** @type {any} */ (null),
+    at: /** @type {number[] | null} */ (null),
+    /** the swing under way, and the last blow: in the cut, on the wood, or at the air; the blows landed */
     swing: 0,
-    last: /** @type {null|'clean'|'plain'} */ (null),
+    last: /** @type {null|'clean'|'plain'|'miss'} */ (null),
     landed: 0,
-    /** the tree has creaked (half its chops) - the host plays it once */
+    /** the tree has creaked (half its chops) - the ear says it once */
     creaked: false,
   };
 
@@ -79,40 +62,44 @@ export function createChopAct({ tier, rank = 0, band = 1, lumberjack = false, ge
     get progress() {
       return Math.min(1, st.points / st.need);
     },
-    /** The ring's radius now, in the notch's radii. */
-    get ring() {
-      return ringAt(st.ring);
-    },
-    /** Whether the ring stands in the band now - a chop now would be clean. */
+    /** Whether a blow now would land in the cut - the hint says so. */
     get inBand() {
-      return !gentle && Math.abs(ringAt(st.ring) - 1) <= st.band;
+      return !gentle && !!st.contact?.on && (!st.notch || inNotch(st.notch, st.contact, st.reach));
     },
     /** The swing's phase, 0 (none) to 1 (just struck) - the hand draws the chop's frames by it. */
     get swing() {
       return st.swing > 0 ? st.swing / CHOP_ACT.swingS : 0;
     },
-    /** GATHER-FEEL: seconds until the swing under way lands its blow - 0 once it has, or with none under way. */
+    /** Seconds until the swing under way lands its blow - 0 once it has, or with none under way. */
     get landsIn() {
       return Math.max(0, st.swing - CHOP_REST_S);
     },
-    /** One frame. `attack` - attack pressed this frame (an edge). @param {number} dt @param {{ attack?: boolean }} input */
-    tick(dt, { attack = false } = {}) {
+    /**
+     * One frame. `attack` - attack pressed this frame (an edge); `contact` - where the look meets the trunk now.
+     * @param {number} dt @param {{ attack?: boolean, contact?: { on: boolean, h: number, a: number, point?: number[] } | null }} input
+     */
+    tick(dt, { attack = false, contact = null } = {}) {
       const aloft = st.swing > CHOP_REST_S;
-      st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands
-      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing
+      st.swing = Math.max(0, st.swing - Math.max(0, Number(dt) || 0)); // the last swing runs out past the end, so its blow lands
+      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++; // counted before a press can begin the next swing
       if (st.done || st.cancelled) return;
-      if (Number.isFinite(dt) && dt > 0) {
-        st.ring += dt;
-        if (st.ring >= RING_PASS_S) st.ring -= RING_PASS_S;
-      }
+      st.contact = contact;
       if (!attack || st.swing > 0) return;
       st.swing = CHOP_ACT.swingS;
-      const clean = this.inBand;
+      st.at = contact?.point ? [...contact.point] : null;
+      if (!gentle && contact && !contact.on) {
+        st.misses++;
+        st.last = 'miss';
+        return;
+      }
+      const opens = !st.notch && !!contact?.on;
+      const clean = !gentle && !!contact?.on && (opens || inNotch(st.notch, contact, st.reach)); // no word of where: plain
+      if (opens && contact) st.notch = { h: contact.h, a: contact.a }; // the cut is drawn where it opened, gentle or not
       st.chops++;
       st.points += clean ? 2 : 1;
       if (clean) st.cuts++;
       st.last = clean ? 'clean' : 'plain';
-      st.ring = 0; // the ring starts again after a chop
+      st.depth = Math.min(1, st.points / st.need);
       if (!st.creaked && st.points >= st.need * CHOP_ACT.creakAt) st.creaked = true;
       if (st.points >= st.need) st.done = true;
     },

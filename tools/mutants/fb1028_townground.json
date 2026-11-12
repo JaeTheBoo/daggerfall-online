@@ -51,8 +51,8 @@
   {
     "name": "FB1028-the-edge-row-blended",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "      if (e === 0) continue;   // the pixel's edge the land's own, so a neighbour's ground meets it\n",
-    "new": "",
+    "old": "      if (e === 0) continue;   // the pixel's edge the land's own, so a neighbour's ground meets it\n      // AUDIT FB1028 A3: the land keeps the least of its departure x the smoothstep and the cone, which never falls as it",
+    "new": "      // AUDIT FB1028 A3: the land keeps the least of its departure x the smoothstep and the cone, which never falls as it",
     "tests": [
       "test/world/terrain/fb1028_townground.test.js"
     ]
@@ -124,8 +124,8 @@
   {
     "name": "FB1028-CROP-the-fields-off-the-box",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "fields: townFieldTiles(width, height, (bx, by) => blockAt[by * width + bx], SHAPE_PAD)",
-    "new": "fields: townFieldTiles(width, height, (bx, by) => blockAt[by * width + bx], 0)",
+    "old": "  return { padded, stamp, fields: townFieldTiles(width, height, (bx, by) => blockAt[by * width + bx], SHAPE_PAD), PW, PH, walled: !!dfLocation.outline?.walled, x0: tilePos.x - SHAPE_PAD, y0: tilePos.y - SHAPE_PAD,",
+    "new": "  return { padded, stamp, fields: townFieldTiles(width, height, (bx, by) => blockAt[by * width + bx], 0), PW, PH, walled: !!dfLocation.outline?.walled, x0: tilePos.x - SHAPE_PAD, y0: tilePos.y - SHAPE_PAD,",
     "tests": [
       "test/world/terrain/fb1028_townground.test.js"
     ]
@@ -218,7 +218,7 @@
   {
     "name": "FB1028-the-ground-law-unmoved",
     "file": "src/net/wire.js",
-    "old": "export const GROUND_LAW = 5;",
+    "old": "export const GROUND_LAW = 6;",
     "new": "export const GROUND_LAW = 2;",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"
@@ -298,7 +298,7 @@
   {
     "name": "AUDIT-FB1028-A2A3-the-ground-law-unmoved",
     "file": "src/net/wire.js",
-    "old": "export const GROUND_LAW = 5;",
+    "old": "export const GROUND_LAW = 6;",
     "new": "export const GROUND_LAW = 3;",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"
@@ -348,8 +348,8 @@
   {
     "name": "FB1028-frame-town-move-unhanded",
     "file": "src/scenes/groundFrameHost.js",
-    "old": "movedAt: groundMovedAt, townMovedAt, meetMovedAt });",
-    "new": "movedAt: groundMovedAt, meetMovedAt });",
+    "old": "movedAt: groundMovedAt, townMovedAt, meetMovedAt, padsMovedAt, readOwed: padsOwedFrom });",
+    "new": "movedAt: groundMovedAt, meetMovedAt, padsMovedAt, readOwed: padsOwedFrom });",
     "tests": [
       "test/world/terrain/fb1028_townground_frame.test.js"
     ]
@@ -357,8 +357,8 @@
   {
     "name": "FB1028-frame-before-read-as-today",
     "file": "src/world/landforms.js",
-    "old": "  if (blendShapedBefore(was, shapeWas, ground, hDim) === null)",
-    "new": "  if (blendLocationTerrain(was, avg, locationRect, hDim, ground) === null)",
+    "old": "  if (blendShapedBefore(was, shapeWas, ground, hDim) === null) blendLocationTerrain(was, avg, { ...locationRect, shape: null }, hDim);",
+    "new": "  if (blendLocationTerrain(was, avg, locationRect, hDim, ground) === null) blendLocationTerrain(was, avg, { ...locationRect, shape: null }, hDim);",
     "tests": [
       "test/world/terrain/fb1028_townground_frame.test.js"
     ]
@@ -366,8 +366,8 @@
   {
     "name": "FB1028-frame-move-sign",
     "file": "src/world/landforms.js",
-    "old": "blendLocationTerrain(was, avg, { ...locationRect, shape: null }, hDim);\n  const moved = now.map((v, i) => (v - was[i]) * MAX_TERRAIN_HEIGHT);",
-    "new": "blendLocationTerrain(was, avg, { ...locationRect, shape: null }, hDim);\n  const moved = now.map((v, i) => (was[i] - v) * MAX_TERRAIN_HEIGHT);",
+    "old": "  if (blendShapedBefore(was, shapeWas, ground, hDim) === null) blendLocationTerrain(was, avg, { ...locationRect, shape: null }, hDim);\n  const moved = now.map((v, i) => (v - was[i]) * MAX_TERRAIN_HEIGHT);",
+    "new": "  if (blendShapedBefore(was, shapeWas, ground, hDim) === null) blendLocationTerrain(was, avg, { ...locationRect, shape: null }, hDim);\n  const moved = now.map((v, i) => (was[i] - v) * MAX_TERRAIN_HEIGHT);",
     "tests": [
       "test/world/terrain/fb1028_townground_frame.test.js"
     ]

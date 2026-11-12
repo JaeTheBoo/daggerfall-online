@@ -164,8 +164,8 @@
   {
     "name": "DFLOOK-the-port-painted",
     "file": "src/scenes/portHost.js",
-    "old": "wearPainted(PORT_ARCHIVE, rec, () => dfLook(pic, lookSeed(PORT_ARCHIVE, rec)),",
-    "new": "wearPainted(PORT_ARCHIVE, rec, () => (void dfLook, void lookSeed, pic),",
+    "old": "wearPainted(archive, rec, () => dfLook(pic, lookSeed(archive, rec)),",
+    "new": "wearPainted(archive, rec, () => (void dfLook, void lookSeed, pic),",
     "tests": [
       "test/world/dflook.test.js"
     ]

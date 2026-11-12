@@ -7,7 +7,7 @@
 // played by players hears it, and one who heard most of it carries its buff away (songBuffs.js). An NPC's song gives no
 // buff: a bard's is a player's to give.
 import { audio } from '../audio.js';
-import { registeredVoice } from './instrumentVoices.js';
+import { registeredVoice, warmVoices } from './instrumentVoices.js';
 import { SONGS, SONG_PARTS, songOf, partNotes, songSeconds } from './songScores.js';
 import { joinBar, LANE_LEAD_S } from './performance.js';
 import { SONG_HEARD_SHARE, grantSongBuff } from './songBuffs.js';
@@ -52,8 +52,10 @@ export const SOURCE_TTL_MS = 1500;
 
 /** A source set, or `null` to take it away. Each publisher sets its own every frame they play. */
 export function setMusicSource(/** @type {string} */ id, /** @type {any} */ src, wall = Date.now()) {
-  if (src && SONG_PARTS.includes(src.part) && Array.isArray(src.pos) && src.pos.length >= 3) _sources.set(id, { ...src, seen: wall });
-  else _sources.delete(id);
+  if (src && SONG_PARTS.includes(src.part) && Array.isArray(src.pos) && src.pos.length >= 3) {
+    if (!_sources.has(id)) warmVoices(src.part);   // a band's voices made as it is placed, not on its first bar
+    _sources.set(id, { ...src, seen: wall });
+  } else _sources.delete(id);
 }
 /** Every source whose id begins `prefix` taken away (an interior left, a town unloaded). */
 export function clearMusicSources(/** @type {string} */ prefix) {
@@ -139,7 +141,7 @@ export function soundLiveNote(/** @type {string} */ kind, /** @type {number} */ 
  *   onBuff?: ((song: any, key: string) => void) | null }} o
  */
 export function liveMusicFrame({ nowMs, mine, kind, listener, entity, ctxNow = audio.contextNow(), sound = soundLiveNote, onBuff = null }) {
-  const dt = _lastMs == null ? 0 : Math.max(0, Math.min(250, nowMs - _lastMs));
+  const dt = _lastMs == null ? 0 : Math.max(0, Math.min(1000, nowMs - _lastMs));   // a slow frame still hears its time; a hidden tab (no frames) does not
   _lastMs = nowMs;
   _joinable = [];
   _held = false;

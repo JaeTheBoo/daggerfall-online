@@ -1,38 +1,23 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// PUDDLE-DRY (2026-10-07, Mac: "removing the water puddles entirely from town layouts"; asked, "Puddles only" - the
-// moats and the docks' water stay - and "Both skins"): A TOWN'S PUDDLES ARE DRY GROUND. THE PORT'S DEPARTURE.
-//
-// What a puddle is, MEASURED on BLOCKS.BSA (every RMB block's ground, a census in the record, Water-Arc PUDDLE-DRY):
-// 920 blocks, 1,311 patches of water (4-connected, a tile counted wet where the draw's corner table gives it any water
-// corner - world/water/waterCorners.js WATER_DRAW_MASK_TABLE, the shore ring part of its pond). 674 of them are ONE tile:
-// 632 of those are DFU's shallow-water art (records 8, 9 and 23 - a pool painted on sand or grass, the "one square"
-// WATER-PUDDLE drew in its art's shape), the rest a lone shore corner or edge (a sliver) or one of the two lone record-0
-// tiles. The rest are ponds a block was laid out with - a water heart in its shore ring, a garden pond, the castles'
-// moats (a CASTAA block's runs to 202 tiles with its ring - AUDIT WATER-NEXT m11), Sentinel's harbour - and they stay.
-// WATER-DRAW2 (2026-10-07) taught the draw's table the islands, the corners and the half-turned saddles, and the census
-// moved with it: 1,246 patches, 660 of one tile, 686 dried and 560 kept (Water-Arc WATER-DRAW2).
-//
-// THE RULE: a patch is a puddle when it is ONE tile, or every tile of it is shallow-water art (PUDDLE_RECORDS: DFU's
-// PlayerMotor.OnShallowWaterTile records the shore families do not hold, world/water/waterCorners.js SHALLOW_WHOLE, and
-// WATER-DRAW1's SHALLOW_DRAWN). A puddle's tiles take the ground most of their dry neighbours stand on (the eight
-// round each, in the block; the most common byte, its turn and flip kept; on a tie the first in the walk's order), so
-// a pool in the sand is sand. A patch with no dry neighbour is left as it is.
-//
-// ONE DOOR. It runs where a block is served (formats/blocksFile.js getBlock, BLOCKS.BSA's and a world-data mod's
-// alike), so every reader of the ground - the streamed terrain's stamp (terrainTiles.js setLocationTiles), the fixed
-// town (scenes/exterior.js), the streamed town's tilemap (scenes/world.js), the layout (rmbLayout.js
-// buildGroundTilemap), the townsfolk's paths (cityNavigation.js), the town map (ui/ink/inkTown.js) - sees one ground, and
-// the feet, the grass and the paths follow it with no seam of their own. readClassicBlock (a mod's diff base) stays
-// BLOCKS.BSA's bytes.
-// ═══════════════════════════════════════════════════════════════════
-import { waterCorners, WATER_DRAW_MASK_TABLE } from './water/waterCorners.js';
-import { PUDDLE_RECORDS } from './puddleMask.js'; // the shallow-water art's records, one list (WATER-PUDDLE's)
+// PUDDLE-DRY: A BLOCK'S STANDING WATER IS DRY GROUND, PUDDLES AND PONDS, ON BOTH SKINS. THE PORT'S DEPARTURE.
+// A patch (a block's 4-connected wet tiles, a pond's shore ring in it) dries but a moat or a ship's sea (`keepsWater`)
+// and a waterway, open water reaching its block's edge to run on past it; a puddle (one tile, or shallow-water art
+// alone) dries even so. It takes one ground, the byte most of its border stands on (each dry tile once, turn and flip
+// kept, a tie to the walk's first): the land's own whole ground first, the paving with none, then an edge's art, which
+// would run on as a stripe; ringed by edges alone, its shores' land. It runs where a block is served (getBlock), so
+// every reader sees one ground; readClassicBlock keeps the file's.
+import { waterCorners, WATER_DRAW_MASK_TABLE, SHORE_FAMILIES } from './water/waterCorners.js';
+import { PUDDLE_RECORDS } from './puddleMask.js'; // the shallow-water art's records, one list
 import { convertTile } from './terrain/terrainSurface.js';
-import { GROUND_RECORD_LIMIT as RECORD_LIMIT } from './terrain/terrainTiles.js'; // AUDIT WATER-NEXT m8: MeshReader.cs:487's marker, one home
+import { GROUND_RECORD_LIMIT as RECORD_LIMIT, WHOLE_GROUND } from './terrain/terrainTiles.js'; // MeshReader.cs:487's marker, one home
+import { ROAD_PAVING } from './road/roadEdge.js';
 
 /** The shallow-water art: a patch made of these alone is a puddle, whatever its size. */
 const PUDDLE = new Set(PUDDLE_RECORDS);
+/** The land's own whole ground, one kind to every corner: dirt, grass, stone. */
+const NATURAL = new Set(WHOLE_GROUND);
+/** A shore's land by its record: the water-dirt family's dirt, the water-grass twins' grass, the water-stone's stone. */
+const SHORE_LAND = new Map(SHORE_FAMILIES.flatMap((family, k) => family.map((record) => [record, WHOLE_GROUND[k]])));
 /** An RMB block's ground is 16 tiles a side. */
 const DIM = 16;
 const NEIGHBOURS = Object.freeze([
@@ -52,6 +37,14 @@ const STEPS = Object.freeze([
   [0, -1],
 ]);
 
+/** The blocks whose ponds stay: the castles' (CAST, CARN), the ruined castles' (RUIN) and Castle Daggerfall's
+ *  (CUSTAA05), whose water is a moat, and the ships' (SHIP), whose water is the sea under the hull. Its garden's pond
+ *  (CUSTAA04) is a pond. */
+const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\w{4}|CUSTAA05)\.RMB$/i;
+
+/** Whether a block keeps its ponds, by its name. */
+export const keepsWater = (blockName) => typeof blockName === 'string' && KEEPS_WATER.test(blockName);
+
 /** Whether one RMB ground tile carries water as the draw sees it (the zero byte is record 0 whether or not it rides
  *  the stamps' 0xFF sentinel: convertTile answers 0 for both). */
 export function groundTileWet(tile) {
@@ -68,19 +61,50 @@ const tileOf = (bitfield) => ({
 });
 
 const _dried = new WeakSet();
+/** A dried ground's placing grid (`groundAsPlaced`). */
+const _placed = new WeakMap();
+
+/** The ground a town's places were laid on, as the block was served before its ponds dried: its puddles dried as
+ *  they always were (each tile its dry neighbours' most common byte), its ponds kept. The yards, the ports, the
+ *  fabric, the walls' streets and the capitals' blocks read it, so a dried pond moves none of them; any ground not
+ *  dried is its own. @param {any} groundTiles */
+export const groundAsPlaced = (groundTiles) => _placed.get(groundTiles) ?? groundTiles;
+
+/** A puddle's tile as the placing ground has it: the most common byte of its dry neighbours, any byte, a tie to the
+ *  first; null with none. */
+function placedByte(at, px, py) {
+  const count = new Map();
+  for (const [dx, dy] of NEIGHBOURS) {
+    const n = at(px + dx, py + dy);
+    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;
+    count.set(n.tileBitfield, (count.get(n.tileBitfield) ?? 0) + 1);
+  }
+  let best = null,
+    most = 0;
+  for (const [bits, n] of count)
+    if (n > most) {
+      most = n;
+      best = bits;
+    }
+  return best;
+}
 
 /**
- * Dry a block's puddles, in place, once (a ground already dried is left). `groundTiles` is the reader's [x][y] grid.
+ * Dry a block's water, in place, once (a ground already dried is left). `groundTiles` is the reader's [x][y] grid;
+ * `blockName` says whether its ponds stay (`keepsWater`). A patch with no dry ground round it stays wet.
  * @param {Array<Array<{tileBitfield:number,textureRecord:number}>>} groundTiles
+ * @param {string} [blockName]
  * @returns {number} the tiles dried
  */
-export function dryPuddles(groundTiles) {
+export function dryPuddles(groundTiles, blockName) {
   if (!Array.isArray(groundTiles) || groundTiles.length !== DIM || _dried.has(groundTiles)) return 0;
   _dried.add(groundTiles);
   const at = (x, y) => (x >= 0 && y >= 0 && x < DIM && y < DIM ? groundTiles[x]?.[y] : null);
   const wet = (x, y) => groundTileWet(at(x, y));
+  const keep = keepsWater(blockName);
   const seen = new Uint8Array(DIM * DIM);
-  const plan = [];
+  const plan = [],
+    placing = [];
   for (let x = 0; x < DIM; x++) {
     for (let y = 0; y < DIM; y++) {
       if (seen[x * DIM + y] || !wet(x, y)) continue;
@@ -88,35 +112,59 @@ export function dryPuddles(groundTiles) {
       const stack = [[x, y]];
       seen[x * DIM + y] = 1;
       while (stack.length) {
-        const [cx, cy] = /** @type {number[]} */ (stack.pop());
-        patch.push([cx, cy]);
+        const [tileX, tileY] = /** @type {number[]} */ (stack.pop());
+        patch.push([tileX, tileY]);
         for (const [dx, dy] of STEPS) {
-          const nx = cx + dx,
-            ny = cy + dy;
-          if (wet(nx, ny) && !seen[nx * DIM + ny]) {
-            seen[nx * DIM + ny] = 1;
-            stack.push([nx, ny]);
+          const nextX = tileX + dx,
+            nextY = tileY + dy;
+          if (wet(nextX, nextY) && !seen[nextX * DIM + nextY]) {
+            seen[nextX * DIM + nextY] = 1;
+            stack.push([nextX, nextY]);
           }
         }
       }
-      if (patch.length > 1 && !patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord))) continue;
+      const puddle = patch.length === 1 || patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord));
+      if (puddle)
+        for (const [px, py] of patch) {
+          const bits = placedByte(at, px, py);
+          if (bits !== null) placing.push([px, py, bits]);
+        }
+      const runsOn = patch.some(
+        ([px, py]) => at(px, py).textureRecord === 0 && (px === 0 || py === 0 || px === DIM - 1 || py === DIM - 1),
+      );
+      if (!puddle && (keep || runsOn)) continue;
+      const border = new Set(),
+        natural = new Map(),
+        paving = new Map(),
+        land = new Map(),
+        any = new Map();
       for (const [px, py] of patch) {
-        const count = new Map();
+        const shore = SHORE_LAND.get(at(px, py).textureRecord);
+        if (shore !== undefined) land.set(shore, (land.get(shore) ?? 0) + 1);
         for (const [dx, dy] of NEIGHBOURS) {
-          const n = at(px + dx, py + dy);
-          if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;
+          const nearX = px + dx,
+            nearY = py + dy,
+            n = at(nearX, nearY);
+          if (!n || border.has(nearX * DIM + nearY) || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;
+          border.add(nearX * DIM + nearY);
+          const count = NATURAL.has(n.textureRecord) ? natural : n.textureRecord === ROAD_PAVING ? paving : any;
           count.set(n.tileBitfield, (count.get(n.tileBitfield) ?? 0) + 1);
         }
-        let best = -1,
-          most = 0;
-        for (const [bits, n] of count)
-          if (n > most) {
-            most = n;
-            best = bits;
-          }
-        if (best >= 0) plan.push([px, py, best]);
       }
+      let best = -1,
+        most = 0;
+      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)
+        if (n > most) {
+          most = n;
+          best = bits;
+        }
+      if (best >= 0) for (const [px, py] of patch) plan.push([px, py, best]);
     }
+  }
+  if (plan.length) {
+    const placed = groundTiles.map((column) => column.slice());
+    for (const [x, y, bits] of placing) placed[x][y] = tileOf(bits);
+    _placed.set(groundTiles, placed);
   }
   for (const [x, y, bits] of plan) groundTiles[x][y] = tileOf(bits); // written after the walk: every choice is the art's own ground
   return plan.length;

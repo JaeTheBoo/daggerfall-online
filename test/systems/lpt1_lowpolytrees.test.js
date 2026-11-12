@@ -935,7 +935,7 @@ test('LPT1 destroy: the buffers, every atlas and every far picture given back (E
 
 // ---- the hosts ------------------------------------------------------------------------------------------------------
 
-test('LPT1 the felled trees: a sink or a stand moves FOREST_STAMP (the near set gathered anew), and a low-poly tree falls as its own far picture at its own size', () => {
+test('LPT1 the felled trees: a sink or a stand moves FOREST_STAMP (the near set gathered anew), and a low-poly tree falls as itself - its 3D model turned about its root by the flats\' program, its far picture with it', () => {
   const before = FOREST_STAMP.n;
   const c = [1, 0, 1];
   const g = { batch: {}, centers: [c], size: { w: 4, h: 8 } };
@@ -943,7 +943,10 @@ test('LPT1 the felled trees: a sink or a stand moves FOREST_STAMP (the near set 
   assert.equal(FOREST_STAMP.n, before + 1);
   sinkFelled({ groups: new Map([['504_12', g]]) }, new Set(), { moveBillboardBatch: () => true });
   assert.equal(FOREST_STAMP.n, before + 2, 'stood again');
-  assert.match(read('src/scenes/treeHost.js'), /createBillboardBatch\(g\.batch\.archive, g\.batch\.record, g\.size, \[c\], g\.scales \? \{ scales: \[g\.scales\[n\.flat\.i\]\] \} : undefined\)/);
+  const r = read('src/render/renderer.js');
+  assert.match(r, /if \(uFell\.w != 0\.0 && distance\(aInst\.xz, uFell\.xy\) < 0\.35\) \{[^}]*world = aInst\.xyz \+ fellTurn\(world - aInst\.xyz\);/, 'the 3D tree at the fall\'s root turned');
+  assert.match(r, /if \(uFell\.w != 0\.0 && distance\(\(aCenter \+ uOrigin\)\.xz, uFell\.xy\) < 0\.35\) \{/, 'and its far picture');
+  assert.match(read('src/scenes/treeFall.js'), /renderer\?\.setFell\?\.\(lean\);/, 'the fall handed to the renderer every frame it comes down');
 });
 
 test('LPT1 the hosts: world.js and exterior.js stand the trees behind the mod\'s switch and ?trees=off, through the one door; a far-picture batch a handle, HELD while it stands (AUDIT LPT B5), MAC1\'s far rings reading the flat\'s own height (AUDIT LPT A8/B1); the near set handed on between the gibs\' call and the wind (WIND3 keeps the wind and the flats\' draw adjacent), culled to the view; the terrain\'s own flats alone take DFU\'s variety', () => {
@@ -1001,7 +1004,7 @@ test('LPT1 the hosts: world.js and exterior.js stand the trees behind the mod\'s
 test('LPT1 the mod\'s row: Low Poly Trees, SquidKamer, on by default - a switch that takes effect when the world next loads', () => {
   const m = MOD_SETTINGS['low-poly-trees'];
   assert.equal(m.title, 'Low Poly Trees');
-  assert.equal(m.author, 'SquidKamer');
+  assert.ok(!('author' in m), 'no author named: the game carries no credits');
   assert.equal(m.keys.Enabled.default, true);
   assert.match(read('src/systems/features.js'), /modFeature\('low-poly-trees', \(\) => t\('features\.effect\.worldLoads', 'Takes effect when the world next loads\.'\), 'sight'\)/);
 });

@@ -3,7 +3,7 @@
 
     pip install UnityPy lz4
     apt install vkd3d-compiler spirv-cross
-    python3 -I tools/dxbcGlsl.py "<path-to>/windfall.dfmod" vendor/windfall/shaders
+    python3 -I tools/dxbcGlsl.py "<path-to>/<mod>.dfmod" vendor/<mod>/shaders
 
 A `.dfmod` built for Windows carries its shaders as DXBC only (Direct3D 11
 bytecode; the platform list is `[4]`), and a DXBC program has its reflection
@@ -27,8 +27,8 @@ names. So the recipe is three steps:
 Only the variants a port reads are written: each pass's program with the
 fewest keywords (the plain DIRECTIONAL forward base, a shadow caster's
 SHADOWS_DEPTH, an unlit pass's none). The listings are read beside the port
-(render/heatHaze.js, render/renderer.js, render/snowSurface.js cite them by
-file); nothing compiles them.
+(render/renderer.js, render/snowSurface.js cite them by file; Heat Haze's
+left the tree in OWN-WORK1); nothing compiles them.
 """
 import os
 import re

@@ -62,8 +62,8 @@
   {
     "name": "OW-WOD-LAG-host-no-settle",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    collider.settle(key);\n    await breather.breathe();\n\n    // SIB1:",
-    "new": "    await breather.breathe();\n\n    // SIB1:",
+    "old": "    collider.settle(key);\n    await breather.breathe();",
+    "new": "    await breather.breathe();",
     "tests": [
       "test/world/worldOfDaggerfall/ow_wod.test.js"
     ],

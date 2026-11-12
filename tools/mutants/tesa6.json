@@ -80,8 +80,8 @@
   {
     "name": "TESA6-a-port-clone-kept",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": " && had.arena.port === !!place.port) return had;",
-    "new": ") return had;",
+    "old": "      if (place && had.arena.provinceIndex === place.provinceIndex && had.arena.id === place.id && had.arena.port === !!place.port) return had;   // TESA6: a city made a port is cloned again",
+    "new": "      if (place && had.arena.provinceIndex === place.provinceIndex && had.arena.id === place.id) return had;   // TESA6: a city made a port is cloned again",
     "tests": [
       "test/tesa6_ports.test.js",
       "test/tesa2_arena.test.js"

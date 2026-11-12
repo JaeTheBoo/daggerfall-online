@@ -209,5 +209,5 @@ test('BAY-LEFT-B B7: %lp past the Bay is the province\'s own name (Skyrim, Cyrod
   const { REGION_RACES } = await import('../../../src/formats/mapsTables.js');
   const lp = (r) => getMacroValue('%lp', null, { world: { currentRegionIndex: () => r, currentRegionRace: () => REGION_RACES[r] + 1 } });
   assert.deepEqual([17, 20, 62, 63, 64, 65, 66, 67, 68, 69, 70].map(lp),
-    ['High Rock', 'Hammerfell', 'High Rock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Sumurset Isle', 'Valenwood', 'Elsweyr', 'Black Marsh', 'Cyrodiil']);
+    ['High Rock', 'Hammerfell', 'High Rock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Summerset Isles', 'Valenwood', 'Elsweyr', 'Black Marsh', 'Cyrodiil']);
 });

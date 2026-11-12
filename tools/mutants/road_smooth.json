@@ -82,8 +82,8 @@
   {
     "name": "RS-the-last-legs-not-handed-the-walk",
     "file": "src/systems/travel/travelOptions.js",
-    "old": ", cornerTurn: LANE_CORNER_TURN, walk: st.autopilot?.walk });   // AUDIT OW-REVISITED L2-2",
-    "new": ", cornerTurn: LANE_CORNER_TURN });   // AUDIT OW-REVISITED L2-2",
+    "old": "        { path: finalPath(r, r.point, false), cornerTurn: LANE_CORNER_TURN, walk: st.autopilot?.walk });   // A spot's last road run walked on the road, then off it",
+    "new": "        { path: finalPath(r, r.point, false), cornerTurn: LANE_CORNER_TURN });   // A spot's last road run walked on the road, then off it",
     "tests": [
       "test/systems/travel/road_smooth.test.js"
     ],

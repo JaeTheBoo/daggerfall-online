@@ -1,0 +1,339 @@
+[
+  {
+    "name": "PORT-SHORE-the-slip-unread",
+    "file": "src/world/portShore.js",
+    "old": "        if (wet < shore.slip.wet) continue;",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-the-footprint-let-into-the-sea",
+    "file": "src/world/portShore.js",
+    "old": "      bad[k] = !Number.isFinite(ground) || wet[k] || (inTown",
+    "new": "      bad[k] = !Number.isFinite(ground) || (inTown",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-the-rise-unread",
+    "file": "src/world/portShore.js",
+    "old": "        if (!(level - low <= shore.rise)) continue;\n        const offX",
+    "new": "        const offX",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-closed-unread",
+    "file": "src/world/portShore.js",
+    "old": " || land.closed(x, z) ? 1 : 0;",
+    "new": " ? 1 : 0;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-held-unread",
+    "file": "src/world/portShore.js",
+    "old": "(inTown && (land.held ? land.held(x, z) : true))",
+    "new": "inTown",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-at-sea-unread",
+    "file": "src/world/portShore.js",
+    "old": "    const atSea = standsAtSea(site, wetAt),",
+    "new": "    const atSea = false,",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-pinned-unread",
+    "file": "src/world/portShore.js",
+    "old": "  if (pinned || !sites?.length) return sites.map((site) => ({ ...site }));",
+    "new": "  if (!sites?.length) return sites.map((site) => ({ ...site }));",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-apart-unread",
+    "file": "src/world/portShore.js",
+    "old": "        if (yard && rectGap(rect, yard) < shore.apart) continue;",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-the-light-s-back-unread",
+    "file": "src/world/portShore.js",
+    "old": "  if (!meets(back[0], back[1])) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-foot-unread",
+    "file": "src/world/portPlatform.js",
+    "old": "      y0 = under[k] - PORT_PLATFORM.foot,\n      y1 = under[k + 1] - PORT_PLATFORM.foot;",
+    "new": "      y0 = under[k],\n      y1 = under[k + 1];",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-ways-short-of-the-water",
+    "file": "src/world/portPlatform.js",
+    "old": "    footY = below.sea - plat.slipFoot;",
+    "new": "    footY = below.sea + plat.slipFoot;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-keep-unfiled",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  if (file) registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, keepRects);",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-lane-unstamped",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "    stampWays(roadLine, { lanes: lanesOut, fields, squares: plaza ? [[(originX + plaza.at[0]) / tileM, (originZ + plaza.at[1]) / tileM, plaza.r / tileM, 0]] : [] });",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-trees-kept-on",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "=> onPlaza(localX, localZ) || feet.some(",
+    "new": "=> false && feet.some(",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-HOST-the-season-unread",
+    "file": "src/scenes/portHost.js",
+    "old": "      at.season = pixel.season;",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-HOST-the-table-undrawn",
+    "file": "src/scenes/portHost.js",
+    "old": "drawMesh(mesh, pl.matrix, table);",
+    "new": "drawMesh(mesh, pl.matrix, null);",
+    "tests": [
+      "test/world/portshore.test.js",
+      "test/world/shipyards1_place.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-port-twin-unwired",
+    "file": "src/world/portWinter.js",
+    "old": "  [PORT_ARCHIVE, { twin: PORT_WINTER_ARCHIVE, records: new Set(winterRecords(PORT_WINTER_ARCHIVE).map((w) => w.record)) }],",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js",
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-ART-the-winter-unpainted",
+    "file": "src/scenes/portHost.js",
+    "old": "    ...WINTERS.map((w) =>",
+    "new": "    ...[].map((w) =>",
+    "tests": [
+      "test/systems/shipyards1_audit_port.test.js",
+      "test/world/beacontower.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-stair-unbuilt",
+    "file": "src/world/portPlatform.js",
+    "old": "  stair(mesh, gate, foot.hz, ground.gate ?? 0);",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-ladder-unbuilt",
+    "file": "src/world/portPlatform.js",
+    "old": "  if ((ground.back ?? 0) <= -ladder.least) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-rings-in-the-ways",
+    "file": "src/world/portPlatform.js",
+    "old": "    if (Math.abs(x - gate.ladder) < 0.8 || (gate.ways && x > gate.ways[0] && x < gate.ways[1])) continue;",
+    "new": "    if (Math.abs(x - gate.ladder) < 0.8) continue;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "LIGHT-the-davit-on-a-merlon",
+    "file": "src/world/lighthouseModel.js",
+    "old": "const DAVIT_BEARING = Math.PI / TOWER_SIDES;",
+    "new": "const DAVIT_BEARING = 0;",
+    "tests": [
+      "test/world/portshore.test.js",
+      "test/world/beacontower.test.js"
+    ]
+  },
+  {
+    "name": "LIGHT-the-fuel-in-the-cottage",
+    "file": "src/world/lighthouseModel.js",
+    "old": "  fuel: Object.freeze([4.55, -5.6, 5.65, -3.4]),",
+    "new": "  fuel: Object.freeze([4.55, 1.0, 5.65, 3.2]),",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-STAND-the-apart-unread",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const apart = (/** @type {any} */ site) => rectGap(site.shore.rect, town) >= HARBOUR.apart;",
+    "new": "  const apart = (/** @type {any} */ site) => rectGap(site.shore.rect, town) >= -Infinity;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-STAND-the-quarter-unlaid",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "harbourOf({ grid, land, placed, moved, town, seaY, dfLocation, toward })",
+    "new": "null",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-STAND-its-houses-unkept",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const standing = [...moved, ...(harbour?.buildings ?? [])],",
+    "new": "  const standing = [...moved],",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-the-quarter-unwalked",
+    "file": "src/scenes/portHost.js",
+    "old": "    for (let part = 0; part < 2; part++) {",
+    "new": "    for (let part = 0; part < 1; part++) {",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-the-paving-undrawn",
+    "file": "src/scenes/portHost.js",
+    "old": "        if (pl.baseMesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(pl.baseMesh, pl.matrix, pl.site.kind === 'paving' ? table : null);",
+    "new": "        if (pl.baseMesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(pl.baseMesh, pl.matrix, null);",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-the-harbour-unlit",
+    "file": "src/scenes/portHost.js",
+    "old": "          if (!lantern) continue;",
+    "new": "          continue;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-its-folk-unnamed",
+    "file": "src/scenes/portHost.js",
+    "old": "const harbourName = (site) => (site?.townName ? t('harbour.name', '{town} Harbour', { town: site.townName }) : t('harbour.nameless', 'The harbour'));",
+    "new": "const harbourName = (site) => t('harbour.nameless', 'The harbour');",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-ways-unkept",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "    ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),\n",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-plaza-s-trees",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "    !!plaza && (localX - originX - plaza.at[0]) ** 2",
+    "new": "    false && (localX - originX - plaza.at[0]) ** 2",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-lane-from-the-gate",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "harbour?.anchor === site && harbour.townward ? harbour.townward : ",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-LANE-the-street-unasked",
+    "file": "src/scenes/portShoreStand.js",
+    "old": ": gateWay(from, open, (i) => !!paths?.[i] || street(i), PORT_LANE.reach) ?? ",
+    "new": ": ",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-LANE-the-buildings-crossed",
+    "file": "src/scenes/portShoreStand.js",
+    "old": " || clear(localX, localZ) || built(i)) return Infinity;",
+    "new": " || clear(localX, localZ)) return Infinity;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-LANE-the-blocks-edge-never-tried",
+    "file": "src/scenes/portShoreStand.js",
+    "old": " ?? gateWay(from, open, (i) => !!paths?.[i] || inTown(i), PORT_LANE.reach);",
+    "new": ";",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-LANE-a-lone-dirt-tile-a-street",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "sizes[patch[i]] >= WAY_IN.street",
+    "new": "sizes[patch[i]] >= 1",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  }
+]

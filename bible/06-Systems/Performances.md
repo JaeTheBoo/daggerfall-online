@@ -28,14 +28,17 @@ anywhere, and a song not yet known three times in four (`songSheetFind`).
 
 **Playing** (`instrumentPlay.js`). With an instrument up, the ninth hotbar key opens the songbook and the tenth stops a
 song. The songbook (`src/ui/songStage.js`) lists the songs near the player with a part free for the instrument held,
-then every song known. Keys 1 to 8 choose a row and the ninth turns the page. A song begun alone starts the lane's lead
-(`LANE_LEAD_S`) away. The part played is the held instrument's, and raising another instrument stops the song.
+then every song known. The up and down arrows walk the pick through the whole book, onto the next page past a page's
+last row; the right arrow plays the song picked; the left turns a page back, and on the first page closes the book.
+Keys 1 to 8 choose a row and the ninth turns the page. A song begun alone starts the lane's lead (`LANE_LEAD_S`) away.
+The part played is the held instrument's, and raising another instrument stops the song.
 
-**The lane.** Each key has a column, and each note falls to the line as its moment comes. A press within
-`HIT_GREAT_S` of its note is great, within `HIT_GOOD_S` good, and a note past its window unpressed is a miss
-(`performance.js` `judgePress`). Every press sounds its key, so a wrong key is heard as a wrong note. The quality is the
-hits' worth over the notes judged: a great hit counts whole, a good one `GOOD_WORTH`. When the song ends the HUD says
-how well it was played.
+**The lane.** Each note falls to the line in its key's column as its moment comes. The lane is drawn the way the player
+last played (`noteKeys.js` `noteLayout`, kept on the prefs' shelf): four arrow columns, a square mark for a plain arrow
+and a round one for Shift with it, or eight number columns. A press within `HIT_GREAT_S` of its note is great, within
+`HIT_GOOD_S` good, and a note past its window unpressed is a miss (`performance.js` `judgePress`). Every press sounds
+its key, so a wrong key is heard as a wrong note. The quality is the hits' worth over the notes judged: a great hit
+counts whole, a good one `GOOD_WORTH`. When the song ends the HUD says how well it was played.
 
 ## Together
 
@@ -89,10 +92,12 @@ and leaves the room to it.
 
 **The minstrel.** The living world's minstrel plays its instrument, seeded by its name (`minstrelKindOf`). In its tavern
 evening it plays the room's set with the room's own musicians (`src/scenes/livingWorld/livingIndoors.js`). At the market
-it busks a set of its own (`src/systems/livingWorld/livingTown.js`). While it plays, it stands as Daggerfall's musician
-of its instrument. Spoken to, it offers the sheet of a song the player neither knows nor carries, for `SONG_SHEET_PRICE`
-(60 gold) (`src/scenes/livingWorld/minstrelOffer.js`). Its book holds every song, so a minstrel is how a bard far from a
-song's home finds it.
+it busks a set of its own (`src/systems/livingWorld/livingTown.js`), from 11:00 for three to five hours and done by
+16:00; its tavern evening runs from 18:30 to 23:00 (`src/systems/livingWorld/dayPlan.js` `MINSTREL_BUSK_H`,
+`MINSTREL_PLAY_H`). While it plays, it stands as Daggerfall's musician of its instrument. Spoken to, it offers the sheet
+of a song the player neither knows nor carries, for `SONG_SHEET_PRICE` (60 gold)
+(`src/scenes/livingWorld/minstrelOffer.js`). Its book holds every song, so a minstrel is how a bard far from a song's
+home finds it.
 
 ## Online
 

@@ -689,8 +689,8 @@
   {
     "name": "BLS-host-pin-unhanded",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "px, py, arena: slot, pinPort: capitalPinPort(at.k),",
-    "new": "px, py, arena: slot,",
+    "old": "    const loc = synthesizeCapitalLocation(at, { base: _capitalBase, names: _capitalNames, blockOf: (name) => blocks.getBlockByName(name), px, py, arena: slot, pinPort: capitalPinPort(at.k),   // BAY-LEFT-SEA: its harbour's port word",
+    "new": "    const loc = synthesizeCapitalLocation(at, { base: _capitalBase, names: _capitalNames, blockOf: (name) => blocks.getBlockByName(name), px, py, arena: slot,   // BAY-LEFT-SEA: its harbour's port word",
     "tests": [
       "test/world/worldWide/bayleftsea_capitals.test.js",
       "test/tesa10_capitals.test.js"
@@ -699,8 +699,8 @@
   {
     "name": "BLS-host-kept-slice-never-made-again",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "        && (had.exterior?.exteriorData?.portTownAndUnknown !== 0) === capitalSlicePort(at.k, at.s, capitalPinPort(at.k))) return had;",
-    "new": "        ) return had;",
+    "old": "        && (had.exterior?.exteriorData?.portTownAndUnknown !== 0) === capitalSlicePort(at.k, at.s, capitalPinPort(at.k))) return had;   // BAY-LEFT-SEA: and its harbour's port word (its canal opened)",
+    "new": "        ) return had;   // BAY-LEFT-SEA: and its harbour's port word (its canal opened)",
     "tests": [
       "test/world/worldWide/bayleftsea_capitals.test.js",
       "test/tesa10_capitals.test.js"

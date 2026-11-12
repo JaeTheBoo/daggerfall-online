@@ -122,8 +122,8 @@
   {
     "name": "OW3-J3-stale-join-walked",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    if (r.legs[best]?.at && !r.legs[best].ring && best + 1 < r.legs.length) best++;   // OW-TOWN-RING: a ring's point is no join\n",
-    "new": "",
+    "old": "    if (r.legs[best]?.at && !r.legs[best].ring && best + 1 < r.legs.length) best++;   // A ring's point is no join\n    r.i = best;",
+    "new": "    r.i = best;",
     "tests": [
       "test/systems/travel/tv2_click_to_move.test.js"
     ],

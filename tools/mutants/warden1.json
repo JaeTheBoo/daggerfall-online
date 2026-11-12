@@ -326,8 +326,8 @@
   {
     "name": "WARDEN-held-drawn",
     "file": "src/scenes/horseCartPool.js",
-    "old": "    if (_held.has(owner)) return null;   // WARDEN1: on the watch's shoulders\n",
-    "new": "",
+    "old": "    if (_held.has(owner)) return null;   // On the watch's shoulders\n    if (owner === '') {",
+    "new": "    if (owner === '') {",
     "tests": [
       "test/systems/horse/warden1.test.js"
     ]
@@ -335,8 +335,8 @@
   {
     "name": "WARDEN-held-pressed",
     "file": "src/scenes/horseCartPool.js",
-    "old": "      if (_held.has(owner)) continue;   // WARDEN1\n",
-    "new": "",
+    "old": "      if (_held.has(owner)) continue;\n      const theirs = p.wagon && p.shownWagon ? partsOf(p.wagon.model) : null;",
+    "new": "      const theirs = p.wagon && p.shownWagon ? partsOf(p.wagon.model) : null;",
     "tests": [
       "test/systems/horse/warden1.test.js"
     ]

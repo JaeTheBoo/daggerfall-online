@@ -119,8 +119,8 @@
   {
     "name": "WEAPON-POOL-fingerprint-without-daggerfalls-row",
     "file": "src/systems/conditionRepair.js",
-    "old": "  [\n    ITEM_TEMPLATES[templateIndex]?.hitPoints,\n    templateByIndex(templateIndex)?.hitPoints,\n    RRI_ROW_POOLS.get(templateIndex),\n  ].filter((hp) => typeof hp === 'number');",
-    "new": "  [templateByIndex(templateIndex)?.hitPoints, RRI_ROW_POOLS.get(templateIndex)].filter((hp) => typeof hp === 'number');",
+    "old": "  [\n    ITEM_TEMPLATES[templateIndex]?.hitPoints,\n    templateByIndex(templateIndex)?.hitPoints,\n    RRI_RELEASE_POOLS.get(templateIndex),\n  ].filter((hp) => typeof hp === 'number');",
+    "new": "  [templateByIndex(templateIndex)?.hitPoints, RRI_RELEASE_POOLS.get(templateIndex)].filter(\n    (hp) => typeof hp === 'number',\n  );",
     "tests": [
       "test/systems/weaponpool.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "WEAPON-POOL-fingerprint-without-a-custom-row",
     "file": "src/systems/conditionRepair.js",
-    "old": "  [\n    ITEM_TEMPLATES[templateIndex]?.hitPoints,\n    templateByIndex(templateIndex)?.hitPoints,\n    RRI_ROW_POOLS.get(templateIndex),\n  ].filter((hp) => typeof hp === 'number');",
-    "new": "  [ITEM_TEMPLATES[templateIndex]?.hitPoints, RRI_ROW_POOLS.get(templateIndex)].filter((hp) => typeof hp === 'number');",
+    "old": "  [\n    ITEM_TEMPLATES[templateIndex]?.hitPoints,\n    templateByIndex(templateIndex)?.hitPoints,\n    RRI_RELEASE_POOLS.get(templateIndex),\n  ].filter((hp) => typeof hp === 'number');",
+    "new": "  [ITEM_TEMPLATES[templateIndex]?.hitPoints, RRI_RELEASE_POOLS.get(templateIndex)].filter(\n    (hp) => typeof hp === 'number',\n  );",
     "tests": [
       "test/systems/weaponpool.test.js"
     ]
@@ -137,7 +137,7 @@
   {
     "name": "WEAPON-POOL-fingerprint-without-the-mods-patch",
     "file": "src/systems/conditionRepair.js",
-    "old": "  [\n    ITEM_TEMPLATES[templateIndex]?.hitPoints,\n    templateByIndex(templateIndex)?.hitPoints,\n    RRI_ROW_POOLS.get(templateIndex),\n  ].filter((hp) => typeof hp === 'number');",
+    "old": "  [\n    ITEM_TEMPLATES[templateIndex]?.hitPoints,\n    templateByIndex(templateIndex)?.hitPoints,\n    RRI_RELEASE_POOLS.get(templateIndex),\n  ].filter((hp) => typeof hp === 'number');",
     "new": "  [ITEM_TEMPLATES[templateIndex]?.hitPoints, templateByIndex(templateIndex)?.hitPoints].filter(\n    (hp) => typeof hp === 'number',\n  );",
     "tests": [
       "test/systems/weaponpool.test.js"

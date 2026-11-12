@@ -1158,6 +1158,7 @@ export class ShadowPass {
         size: u(bb, 'uSize'), tex: u(bb, 'uTex'), flatWind: u(bb, 'uFlatWind'), sway: u(bb, 'uSway'),
         wfSway: u(bb, 'uWindfallSway'), wfAxis: u(bb, 'uWindfallAxis'),   // WINDFALL1: render/windfallSway.js
         face: u(bb, 'uFacePoint'),   // DISC29-E: the lamp each flat turns to face, per vertex (renderer.js BB_VS)
+        fell: u(bb, 'uFell'), fellSent: new Float32Array(4),   // a felled tree coming down (renderer.setFell), as last sent
       },
     };
     // the sun map: a depth array of one layer per cascade, one framebuffer per layer
@@ -1174,6 +1175,8 @@ export class ShadowPass {
     this.cacheFbos = [];
     this._copyVao = gl.createVertexArray();                       // CACHE-COPY: the copy's triangle reads no attribute
     this.cacheOn = true;                                          // SC1: the door (renderer.setShadowCache)
+    /** @type {Float32Array|null} a felled tree's fall, the renderer's own (renderer.setFell) */
+    this.fell = null;
     this._slotSig = new Int32Array(2 * SHADOW_POINT_CASTERS);     // SC1: per slot, the static signature's (hash, count) the cache was drawn from
     this._slotCached = new Uint8Array(SHADOW_POINT_CASTERS);      // SC1: the cache holds this slot's light's statics
     this._slotLiveDyn = new Uint8Array(SHADOW_POINT_CASTERS);     // SC1: the live layers carry dynamics over the cache
@@ -1479,6 +1482,17 @@ export class ShadowPass {
       for (let c = 0; c < SHADOW_CASCADES.length; c++) if (!aabbOutside(this._sunPlanes[c], box, ox, oy, oz)) return true;
     }
     return false;
+  }
+  /** A felled tree's fall (the renderer's `fell`, renderer.setFell) on the flat program, or none for a replay a cache
+   *  keeps: its wood is a mover while it falls, drawn with the movers. Sent only when it differs from what it holds. */
+  _fellUniform(prog, live) {
+    if (!prog.fell) return;
+    const held = prog.fellSent, fell = live ? this.fell : null;
+    let same = true;
+    for (let i = 0; i < 4; i++) if (held[i] !== (fell ? fell[i] : 0)) same = false;
+    if (same) return;
+    for (let i = 0; i < 4; i++) held[i] = fell ? fell[i] : 0;
+    this.gl.uniform4fv(prog.fell, held);
   }
   /** The flat record's wind on the flat program, sent only when it differs from what the program holds. */
   _windUniforms(prog, r) {
@@ -1846,7 +1860,7 @@ export class ShadowPass {
       // placements, not a swaying plant) - is marked the first time its look changes and stays a mover: it never enters
       // or leaves the static caches again (one that never animates stays cached, as SC1 keeps it)
       if (lookChanged && b._dyn !== true && b.selfCard !== true && !b._place && !(b.sway > 0)) b._shIdler = true;
-      const moving = b._dyn === true || b.selfCard === true || b._shIdler === true || (b._shMovedAt != null && this.frameNo - b._shMovedAt < SHADOW_DYNAMIC_HOLD);   // built dynamic, the player's own card (DISC24-C), moved now, or within the hold
+      const moving = b._dyn === true || b.selfCard === true || b._shIdler === true || b._falling === true || (b._shMovedAt != null && this.frameNo - b._shMovedAt < SHADOW_DYNAMIC_HOLD);   // built dynamic, the player's own card (DISC24-C), a felled tree's wood while it comes down (scenes/treeFall.js), moved now, or within the hold
       const dyn = moving || swaying;
       // DISC29-E: ANIMATING IN PLACE - a mover only because its silhouette changes where it stands (an idling mage, a
       // 211 prop): never built dynamic, never the player's card, never swaying. The lo tier keeps it (REPLAY_LO) - the
@@ -1858,7 +1872,7 @@ export class ShadowPass {
       // so each time one of those walked on, the lamps outside the eight - the maps they read - kept its silhouette
       // where it had stood (a ghost on half the frames of a torchlit fight of six), and every stop and start rebuilt
       // every lo map in its reach. A flat an origin places stays the eight's, as it was before DISC29-E.
-      const anim = moving && !swaying && b._dyn !== true && b.selfCard !== true && o == null;
+      const anim = moving && !swaying && b._dyn !== true && b.selfCard !== true && b._falling !== true && o == null;
       b._shSeen = true; b._shOx = ox; b._shOy = oy; b._shOz = oz; b._shFrame = fr; b._shRec = rec; b._shFlip = flip; b._shDyn = dyn; b._shSway = swaying && !moving; b._shAnim = anim;   // sway alone: the slow cadence
       if (dyn) anyDyn = true;
       if (b.selfCard === true) this._selfCard = b;   // AUDIT PRE-MERGE 0929 E2: met here, where every batch is met already
@@ -2720,7 +2734,7 @@ export class ShadowPass {
    *    player by up to two frames and caught up in a jerk - the flicker. It casts only into a map redrawn EVERY frame
    *    (`self`), and a slot is redrawn the frame that changes.
    *  - it was turned to FACE each lamp, which the mod's card never does: Unity renders a ShadowsOnly renderer's shadow
-   *    in its own transform (the billboard's turn to the camera - Eye_Of_The_Beholder.il IL_4e42 sets
+   *    in its own transform (the billboard's turn to the camera - Eye Of The Beholder 2.1's IL_4e42 sets
    *    shadowCastingMode 2), so walking round a lamp swung the silhouette through a half turn. It casts in the basis it
    *    was drawn with.
    */
@@ -2852,6 +2866,7 @@ export class ShadowPass {
       } else {
         use(P.bb);
         if (!P.bb.texUp) { gl.uniform1i(P.bb.tex, 0); P.bb.texUp = true; }   // the sampler's unit never changes: sent once for the program's life
+        this._fellUniform(P.bb, filter !== REPLAY_STATIC && filter !== REPLAY_LO);   // a cache never bakes a tree mid-fall
         this._windUniforms(P.bb, r);   // the record's wind, sent when it differs from the last record's
         gl.activeTexture(gl.TEXTURE0);
         let lastSway = null;

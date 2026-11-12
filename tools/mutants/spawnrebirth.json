@@ -93,8 +93,8 @@
   {
     "name": "SPAWN-REBIRTH: a pixel streaming in starts no clock",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "      // A first sight here started them for every spawn within the terrain distance of a road walked, entered or not\n      return loc;",
-    "new": "      // A first sight here started them for every spawn within the terrain distance of a road walked, entered or not\n      _spawnSeen(key);\n      return loc;",
+    "old": "      return loc;",
+    "new": "      _spawnSeen(key);\n      return loc;",
     "tests": [
       "test/world/spawneddungeons.test.js",
       "test/net/ow6_ledger.test.js"
@@ -203,8 +203,8 @@
   {
     "name": "AUDIT SPAWN-REBIRTH F6: a hall taken out by a spawn's clocks",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "    if (loc?.spawned && !loc.wildHall && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {",
-    "new": "    if (loc?.spawned && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {",
+    "old": "    if (loc?.spawned && !loc.wildHall && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {   // AUDIT SPAWN-REBIRTH F6: a hall's day is its own",
+    "new": "    if (loc?.spawned && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {   // AUDIT SPAWN-REBIRTH F6: a hall's day is its own",
     "tests": [
       "test/world/spawneddungeons.test.js"
     ]

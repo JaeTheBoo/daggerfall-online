@@ -1,0 +1,119 @@
+[
+  {
+    "name": "WG2-CROPS-the-lattices-frame",
+    "file": "src/world/settle2/settle2Crops.js",
+    "old": "const x = field.at[0] + (dirX * along + acrossX * across) / PIXEL_M,",
+    "new": "const x = field.at[0] + along / PIXEL_M,",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-nudge-unbounded",
+    "file": "src/world/settle2/settle2Crops.js",
+    "old": "nudge(hash32(town.ordinal, index, row, col, 1)) * CROP_SOW.noise,",
+    "new": "nudge(hash32(town.ordinal, index, row, col, 1)) * 1.5,",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-edge-unkept",
+    "file": "src/world/settle2/settle2Crops.js",
+    "old": "Math.floor((side - 2 * CROP_SOW.edge) / CROP_SOW.spacing)",
+    "new": "Math.floor(side / CROP_SOW.spacing)",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-foot-off-the-ground",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "waterAt(x, y)).map(([x, y]) => [...toLocal(x, y), ground(x, y)]);",
+    "new": "waterAt(x, y)).map(([x, y]) => [...toLocal(x, y), 0]);",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-flats-offset-unread",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "YPos: BLOCK_FLATS_OFFSET_Y - Math.round(height / GLOBAL_SCALE)",
+    "new": "YPos: -Math.round(height / GLOBAL_SCALE)",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-marker-drawn",
+    "file": "src/world/rmbFlats.js",
+    "old": "    if (!isSownMarker(f.archive, f.record)) flats.push(f);",
+    "new": "    if (f) flats.push(f);",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-season-unread",
+    "file": "src/world/flatFields.js",
+    "old": "  const [archive, records] = cropRecordsFor(natureArchive, climateIndex);\n  return { archive, record:",
+    "new": "  const [archive, records] = cropRecordsFor(natureArchive >= 505 ? natureArchive - 1 : natureArchive, climateIndex);\n  return { archive, record:",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-water-unread",
+    "file": "src/world/settle2/settle2Crops.js",
+    "old": "        if (wet(x, y)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-roads-unread",
+    "file": "src/world/settle2/settle2Crops.js",
+    "old": "        if (roads.some((road) => onRoad(road, x, y))) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-a-roads-width-unread",
+    "file": "src/world/settle2/settle2Crops.js",
+    "old": "const reach = (road.width / 2 + CROP_SOW.road) / PIXEL_M,",
+    "new": "const reach = CROP_SOW.road / PIXEL_M,",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-a-boardwalk-keeps-off",
+    "file": "src/world/settle2/settle2Crops.js",
+    "old": "roads = town.roads.filter((road) => road.kind !== 'boardwalk');",
+    "new": "roads = town.roads;",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-crop-unmarked",
+    "file": "src/world/rmbFlats.js",
+    "old": "sownPlant(natureArchive, climateIndex, f.rawX, f.rawZ), crop: true });",
+    "new": "sownPlant(natureArchive, climateIndex, f.rawX, f.rawZ) });",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  },
+  {
+    "name": "WG2-CROPS-the-crop-read-as-scenery",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "          if (flat.crop) { addFlat(flat.archive, flat.record, fx, blockY + flat.y + lift, fz, { block, n }); continue; }   // a field's plant: on the ground its field sowed, never lifted as scenery\n",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2crops.test.js"
+    ]
+  }
+]

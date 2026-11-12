@@ -88,7 +88,26 @@ the world's pixels too.
 Elite Dungeon, and at most one, one time in five, in any other dungeon: five times the health (`ELITE_FOE_HEALTH_MULT`), three times the blows,
 a quarter larger, glowing, with a gear drop of its own. Never under level 3, never the watch or an ally.
 
-**The Test Room** (`testRoom.js`): a room for trying items, foes and effects; asked for online, it boots offline.
+**The Test Room** (`testRoom.js`): a room for trying items, foes and effects. Asked for online, it boots offline, except
+on a private server (`privateRunOn`), which has no account service and no live realm. There its character never trades
+(`playerTradeDoor.js` `playerTradeReady`), so its armory cannot reach a character that goes to the live realm.
+
+Its doors, each a `test=<id>` entry. A door begins no story: the start's quests and the welcome tour are not begun
+(`testDoorBeginsNoStory`), so no popup takes the door's first keys. A plain preset begins the Bay's story as a new
+character does.
+- **Songs and musicians** (`music`) starts in Daggerfall at 20:00, when the minstrels play the taverns (a `?tod=`
+  stands over it). It walks into The Beaver and Bird through its own door as soon as the tavern's block stands, tried
+  each second while the city builds (`scenes/testRoomDoors.js`). The four instruments are on the hotbar. Every song is
+  learnt at the first stand, because the boot's end lays the songbook fresh.
+- **The forge hall** (`hall`, `scenes/forgeHall.js`) stands each class foe the forge draws, on each body it has, in front
+  of the player. Each wears a full suit of one metal and its class's weapon in the same metal, chained as the arena
+  undercroft's beasts are, as its sprite lands. The street's pool lays the kit before the sprite is dressed
+  (`exteriorFoes.js` `kit`). The - and = keys change the metal in free play on the street: never under a window, a held
+  key once. The console's `hall` command also plays a swing or a hurt and lets the chain go. A sweep of the street (a
+  load, a teleport) takes the hall and its keys down.
+- **Weapons and wear** (`weapons`) holds each metal's seven weapon kinds, new and at Used, Worn and Battered. Each copy
+  weighs nothing (its own `weightInKg`), so the 280 do not slow the character.
+- **The ride** carries a cart. Mounting the horse parks it where the rider mounts; it goes along only when driven.
 
 ## Rules
 

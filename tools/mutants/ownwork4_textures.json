@@ -1,0 +1,302 @@
+[
+  {
+    "name": "OWN4-upscale-clamp-dropped",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "        value = value < lo ? lo : value > hi ? hi : value;\n        out[offset + channel] = channel === 3 ? (value >= 127.5 ? 255 : 0) : value + 0.5;",
+    "new": "        out[offset + channel] = channel === 3 ? (value >= 127.5 ? 255 : 0) : value + 0.5;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-upscale-alpha-soft",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "        out[offset + channel] = channel === 3 ? (value >= 127.5 ? 255 : 0) : value + 0.5;",
+    "new": "        out[offset + channel] = value + 0.5;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-sharpen-past-its-range",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "      sharpened = sharpened < lo ? lo : sharpened > hi ? hi : sharpened;\n      const lift = sharpened - luma[i];",
+    "new": "      const lift = sharpened - luma[i];",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-grain-unseeded",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "  addDetail(sharp, src, { strength: factor > 1.01 ? 0.07 : 0.04, cells, seed, wrap });",
+    "new": "  addDetail(sharp, src, { strength: factor > 1.01 ? 0.07 : 0.04, cells, seed: 0, wrap });",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-grade-dropped",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "  return grade(sharp, { contrast: 0.12, saturation: 1.08 });",
+    "new": "  return sharp;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-road-relief-unlit",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "      const k = pave * (1 + clamp01(0.5 - (slopeX + slopeY) * relief) * 0.5 - 0.25) + verge * 0.88 + (1 - pave - verge);",
+    "new": "      const k = pave + verge * 0.88 + (1 - pave - verge);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-road-verge-dropped",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "      const k = pave * (1 + clamp01(0.5 - (slopeX + slopeY) * relief) * 0.5 - 0.25) + verge * 0.88 + (1 - pave - verge);",
+    "new": "      const k = pave * (1 + clamp01(0.5 - (slopeX + slopeY) * relief) * 0.5 - 0.25) + (1 - pave);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-desert-water-graded",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    const kept = (1 - waterOf(red, green, blue)) * (1 - smooth(0.02, 0.08, (green - Math.max(red, blue)) / 255));",
+    "new": "    const kept = 1 - smooth(0.02, 0.08, (green - Math.max(red, blue)) / 255);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-desert-ripple-dropped",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "      const k = Math.min(1.1, Math.max(0.62, 0.86 + 0.7 * (rel - 1))) * (1 + 0.06 * ripple);",
+    "new": "      const k = Math.min(1.1, Math.max(0.62, 0.86 + 0.7 * (rel - 1))) * (1 + 0 * ripple);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-desert-speck-a-dune",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    field[i] = smooth(0.3, 0.6, near[i]) * kept * (1 - paved);",
+    "new": "    field[i] = own[i] * kept * (1 - paved);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-desert-paving-paled",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    const paved = wide ? (1 - smooth(0.49, 0.53, wide[i])) * side : 0;",
+    "new": "    const paved = wide ? 0 * side : 0;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-desert-flank-side-dropped",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    const side = road === 'flank' ? smooth(-0.3, -0.1, ((i % width) + ((i / width) | 0) + 1) / width - 1) : 1;",
+    "new": "    const side = 1;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-desert-road-unread",
+    "file": "src/systems/ownTextures/ownTexturePacks.js",
+    "old": "        seed,\n        ...(roadOf(record) && { road: roadOf(record) }),\n",
+    "new": "        seed,\n",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-on-the-water",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    cover[i] = (1 - water) * (fromSummer ? clamp01(1.02 - 0.75 * steep) : smooth(0.62, 0.71, ground.ht[i]));",
+    "new": "    cover[i] = water * 0 + (fromSummer ? clamp01(1.02 - 0.75 * steep) : smooth(0.62, 0.71, ground.ht[i]));",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-summer-left-bare",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    cover[i] = (1 - water) * (fromSummer ? clamp01(1.02 - 0.75 * steep) : smooth(0.62, 0.71, ground.ht[i]));",
+    "new": "    cover[i] = (1 - water) * (fromSummer ? 0 * steep : smooth(0.62, 0.71, ground.ht[i]));",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-paving-snowed-on",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    cover[i] = (1 - water) * (fromSummer ? clamp01(1.02 - 0.75 * steep) : smooth(0.62, 0.71, ground.ht[i]));",
+    "new": "    cover[i] = (1 - water) * (fromSummer ? clamp01(1.02 - 0.75 * steep) : smooth(0.32, 0.41, ground.ht[i]));",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-left-warm",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "      const tone = [light * (240 - 16 * hollow), light * (244 - 8 * hollow), light * 254];",
+    "new": "      const tone = [light * 254, light * (244 - 8 * hollow), light * (240 - 16 * hollow)];",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-grain-dropped",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "      const own = 255 * keepOwn * (lumaOf(srcData[offset], srcData[offset + 1], srcData[offset + 2]) - ground.ht[i]);",
+    "new": "      const own = 0 * keepOwn;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-mask-rows-flipped",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "      out[y * width + x] = coverage >= 0.96 ? 255 : coverage < 0.02 ? 0 : Math.round(coverage * 255);",
+    "new": "      out[(height - 1 - y) * width + x] = coverage >= 0.96 ? 255 : coverage < 0.02 ? 0 : Math.round(coverage * 255);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-albedo-warm",
+    "file": "src/systems/ownTextures/ownTextureRules.js",
+    "old": "    data[i * 4 + 2] = Math.min(255, 255 * (light + 0.03 + glint) + 0.5);",
+    "new": "    data[i * 4 + 2] = Math.min(255, 255 * (light - 0.08 + glint) + 0.5);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-swamp-winter-snowed",
+    "file": "src/systems/ownTextures/ownTexturePacks.js",
+    "old": "      const summer = archive === SWAMP_SUMMER ? archive : archive - 1;",
+    "new": "      const summer = archive;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js",
+      "test/systems/ve4_vanillaEnhancedShipped.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-fallback-dropped",
+    "file": "src/systems/ownTextures/ownTexturePacks.js",
+    "old": "      return {\n        rule: 'snow',\n        from: [archive, record, frame],\n        fallback: [archive - 1, record, frame],\n        w: width,\n        h: height,\n        seed,\n      };",
+    "new": "      return { rule: 'snow', from: [archive, record, frame], w: width, h: height, seed };",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js",
+      "test/systems/environs_texturePacks.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-masks-summer-unread",
+    "file": "src/systems/ownTextures/ownTexturePacks.js",
+    "old": "        src = await picture(archive - 1, record).catch(() => null);",
+    "new": "        src = null;",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-masks-nothing-taken-for-snow",
+    "file": "src/systems/ownTextures/ownTexturePacks.js",
+    "old": "    if (!read) throw new Error(`TEXTURE.${String(archive).padStart(3, '0')}: no record to lay the snow by`);\n    masks.push(out);",
+    "new": "    masks.push(out);",
+    "tests": [
+      "test/systems/ownwork4_textures.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-shipped-look-credited-to-carademono",
+    "file": "src/systems/overhauls.js",
+    "old": "          if (!b || b.shipped) return OUR_NAME;",
+    "new": "          if (!b) return OUR_NAME;",
+    "tests": [
+      "test/systems/ve1_vanillaEnhanced.test.js",
+      "test/ui/overhauls.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-vs-cell-one-tap",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "  vec2 m = min(snowDynAt(uv), snowDynAt(uv + vec2(t.x, 0.0)));\n  m = min(m, snowDynAt(uv - vec2(t.x, 0.0)));",
+    "new": "  vec2 m = snowDynAt(uv);",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-vs-press-unread",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "      vec2 dyn = uSnowFlags.x >= 0.5 ? snowPressed(dynUV) : snowDynAt(dynUV);",
+    "new": "      vec2 dyn = snowDynAt(dynUV);",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-vs-track-unsharpened",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "  float track = mix(r, r * r * (3.0 - 2.0 * r), clamp(uSnowFlags.w, 0.0, 1.0));",
+    "new": "  float track = r;",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-vs-body-depth-unread",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "  float body = mix(min(1.0, uSnowLimits.w / max(depth, 0.0001)), 1.0, m.y);",
+    "new": "  float body = 1.0;",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-vs-ease-a-smoothstep",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "  return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);",
+    "new": "  return t * t * (3.0 - 2.0 * t);",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-vs-landing-at-the-end",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "float snowLanding(float past, float span) { return snowEase(past / (0.75 * span)); }",
+    "new": "float snowLanding(float past, float span) { return snowEase(past / span); }",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-albedo-second-dropped",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "second, ${f(SNOW_ALBEDO_SECOND.share)})",
+    "new": "second, 0.0)",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  },
+  {
+    "name": "OWN4-snow-albedo-second-a-whole-tile",
+    "file": "src/render/snowfallGlsl.js",
+    "old": "  scale: 0.381966,",
+    "new": "  scale: 1,",
+    "tests": [
+      "test/render/snowfall1_runtime.test.js"
+    ]
+  }
+]

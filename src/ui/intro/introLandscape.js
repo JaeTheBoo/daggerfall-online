@@ -1,31 +1,29 @@
-// INTRO2: the cinematic's own, data-free landscape. One perspective camera
-// replaces U65's incompatible column-renderer / orthographic-map pair.
-// Geometry and texture are generated once; every moving frame stays on the GPU.
-//
-// INTRO4 (bible/10-UI/UI-Arc.md INTRO4): the landscape is the Imperial City and the continent. Two scales in one frame:
-// THE CONTINENT (introTamriel.js's field on a grid, its sea, its painted clouds) drawn first with its own near plane,
-// then the depth cleared and THE CITY (introCity.js: its ground and lake, the landmarks TESA built, the houses on its
-// plan, its trees, a flock about the Tower, the cloud deck) drawn over it, its ground fading at the rim into the
-// continent beneath. A shadow map from the low sun over the city, MSAA, and a last pass for the bloom, the sun's rays and
-// the grade. The heavy build is the worker's (introBuild.js); the city arrives first, the continent before the ascent.
+// The film's own landscape, data-free: one perspective camera, the geometry built once, every moving frame on the GPU.
+// Two scales in one frame: THE CONTINENT (introTamriel.js's field on a grid, its sea, its painted clouds) drawn first with
+// its own near plane, then the depth cleared and THE CITY (introCity.js: its ground and lake, the game's landmarks, its
+// streets' buildings, its trees, a flock about the Tower, the cloud deck) drawn over it, its ground fading at the rim into
+// the continent beneath. A shadow map from the low sun over the city, MSAA, and a last pass for the bloom, the sun's rays
+// and the grade. The heavy build is the worker's (introBuild.js); the city arrives first, the continent before the ascent.
 import { multiply, perspective, lookAt, ortho } from '../../world/mat4.js';
 import { introCameraAt, introAtmosphereAt } from './introCue.js';
-import { loseGlContext, onPageGone } from '../../render/glRelease.js'; // GL-LEAK: the intro's context let go with it
-import { startPrograms, buildProgram, releasePrograms } from '../../render/glProgram.js'; // SHADER-STALL: compiled beside the gate, never on it
+import { loseGlContext, onPageGone } from '../../render/glRelease.js'; // The intro's context let go with it
+import { startPrograms, buildProgram, releasePrograms } from '../../render/glProgram.js'; // Compiled beside the gate, never on it
 import { startIntroBuild } from './introBuild.js';
-import { UNIT_M, BYTE_M, SHORE, IMPERIAL_CITY_AT, RIVER_SEGMENTS, CITY_POINTS, fieldColourAt } from './introTamriel.js';
+import { UNIT_M, BYTE_M, SHORE, IMPERIAL_CITY_AT, CITY_POINTS, fieldColourAt } from './introTamriel.js';
 import { PICTURE_W, PICTURE_H } from '../../world/tamriel/tamrielFrame.js';
 import * as S from './introShaders.js';
 
 const MAX_PIXELS = 900000;
 /** The city's own ground reaches this far each way (metres); past it the continent. */
-export const GROUND_REACH = 40000;
+export const GROUND_REACH = 60000;
+/** Lake Rumare's far shore (world/imperialCity.js IMPERIAL.lake): the hills rise past it. */
+const SHORE_M = 10000;
 /** The flock about the Tower. */
 const BIRDS = 70;
-/** The shadow map's side, and the square of the city it covers (metres each way from the middle). */
-const SHADOW_SIZE = 2048,
-  SHADOW_HALF = 3600;
-/** The camera heights past which the city's passes stand down (metres): the houses and trees, the shadow, the
+/** The shadow map's side at most, and the square of the city it covers (metres each way from the middle). */
+const SHADOW_MAX = 4096,
+  SHADOW_HALF = 8000;
+/** The camera heights past which the city's passes stand down (metres): the buildings and trees, the shadow, the
  *  landmarks, the city's ground. */
 const HOUSES_UNTIL = 60000,
   SHADOW_UNTIL = 40000,
@@ -69,15 +67,14 @@ export function introGroundGrid(n = 256, reach = GROUND_REACH, power = 2.3) {
   return g;
 }
 
-/** A house's box (no floor) and its roof, unit-sized (introShaders.js HOUSE_VERTEX scales them). */
-const BOX = new Float32Array([
-  -0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 1, 0.5, -0.5, 1, 0.5, 0.5, 0, -0.5, -0.5, 0, -0.5, -0.5, 1, -0.5, 0.5, 1, -0.5, 0.5,
-  0, 0.5, 0.5, 0, -0.5, 0.5, 1, -0.5, 0.5, 1, 0.5, -0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0.5, -0.5, 1, -0.5, -0.5, 1,
-  0.5, 0.5, 1, 0.5, 0.5, 1, -0.5, -0.5, 1, -0.5,
+/** A building's template (introShaders.js BUILDING_VERTEX places it): each vertex [point, height] - the corners a, b, c,
+ *  d (0-3) on the ground (0) and at the eave (1), the ridge's ends (4, 5) at the ridge (2). Four walls, two slopes from the
+ *  long sides up to the ridge, two gables. */
+export const BUILDING_TEMPLATE = new Float32Array([0, 0, 1, 0, 2, 0, 3, 0, 0, 1, 1, 1, 2, 1, 3, 1, 4, 2, 5, 2]);
+export const BUILDING_INDEX = new Uint16Array([
+  0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7, 4, 5, 9, 4, 9, 8, 6, 7, 8, 6, 8, 9, 5, 6, 9,
+  7, 4, 8,
 ]);
-const BOX_INDEX = new Uint16Array(Array.from({ length: 5 }, (_, f) => [0, 1, 2, 0, 2, 3].map((k) => k + f * 4)).flat());
-const ROOF = new Float32Array([-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, 0.5, -0.5, 1, 0, 0.5, 1, 0]);
-const ROOF_INDEX = new Uint16Array([0, 1, 5, 0, 5, 4, 2, 3, 4, 2, 4, 5, 3, 0, 4, 1, 2, 5]);
 /** A tree: a rounded crown of two five-sided rings on a three-sided trunk (26 triangles - a city holds thirty thousand). */
 const TREE = (() => {
   const rings = [
@@ -111,9 +108,6 @@ const TREE = (() => {
 })();
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/** The rivers, as the continent's shader takes them (at most 32 segments). */
-const RIVERS = new Float32Array(32 * 4);
-RIVER_SEGMENTS.slice(0, 32).forEach((seg, i) => RIVERS.set(seg, i * 4));
 /** The cities, as the continent's shader takes them (at most 80). */
 const CITIES = new Float32Array(80 * 2);
 CITY_POINTS.slice(0, 80).forEach((q, i) => CITIES.set(q, i * 2));
@@ -141,13 +135,13 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
     ocean: [S.PLANE_VERTEX, S.OCEAN_FRAGMENT],
     ground: [S.GROUND_VERTEX, S.GROUND_FRAGMENT],
     landmark: [S.LANDMARK_VERTEX, S.LANDMARK_FRAGMENT],
-    house: [S.HOUSE_VERTEX, S.HOUSE_FRAGMENT],
+    building: [S.BUILDING_VERTEX, S.BUILDING_FRAGMENT],
     tree: [S.TREE_VERTEX, S.TREE_FRAGMENT],
     bird: [S.BIRD_VERTEX, S.BIRD_FRAGMENT],
     deck: [S.PLANE_VERTEX, S.DECK_FRAGMENT],
     post: [S.FULLSCREEN, S.POST_FRAGMENT],
     landmarkDepth: [S.LANDMARK_VERTEX, S.DEPTH_FRAGMENT],
-    houseDepth: [S.HOUSE_VERTEX, S.DEPTH_FRAGMENT],
+    buildingDepth: [S.BUILDING_VERTEX, S.DEPTH_FRAGMENT],
   };
   const pairs = Object.values(SOURCES);
   const dispose = () => {
@@ -158,7 +152,7 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
     for (const release of allocations.reverse()) release();
     allocations.length = 0;
     unseat();
-    loseGlContext(gl); // GL-LEAK: its multisampled buffer goes now, not when the collector reaches the canvas
+    loseGlContext(gl); // Its multisampled buffer goes now, not when the collector reaches the canvas
   };
   const unseat = onPageGone(dispose);
   try {
@@ -245,6 +239,7 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
     };
     const shadowTex = own(gl.createTexture(), gl.deleteTexture),
       shadowFbo = own(gl.createFramebuffer(), gl.deleteFramebuffer);
+    const SHADOW_SIZE = Math.min(SHADOW_MAX, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048);
     gl.bindTexture(gl.TEXTURE_2D, shadowTex);
     gl.texImage2D(
       gl.TEXTURE_2D,
@@ -307,40 +302,31 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
       };
       attr(0, L.positions, 3);
       attr(1, L.normals, 3);
-      attr(2, L.uvs, 2);
       attr(3, L.material, 1, gl.UNSIGNED_BYTE);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, L.indices, gl.STATIC_DRAW);
       const landmarks = { vao, count: L.indices.length };
-      // the houses: one instance buffer under two meshes
-      const instances = own(gl.createBuffer(), gl.deleteBuffer);
-      gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+      // the streets' buildings: one template under one instance buffer
+      const buildingVao = own(gl.createVertexArray(), gl.deleteVertexArray);
+      gl.bindVertexArray(buildingVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
+      gl.bufferData(gl.ARRAY_BUFFER, BUILDING_TEMPLATE, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
       gl.bufferData(gl.ARRAY_BUFFER, city.buildings, gl.STATIC_DRAW);
-      const houseVao = (mesh, index) => {
-        const v = own(gl.createVertexArray(), gl.deleteVertexArray);
-        gl.bindVertexArray(v);
-        gl.bindBuffer(gl.ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
-        gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, instances);
-        const stride = Y.buildingFloats * 4;
-        for (const [loc, size, off] of [
-          [1, 4, 0],
-          [2, 4, 16],
-          [3, 4, 32],
-          [4, 2, 48],
-        ]) {
-          gl.enableVertexAttribArray(loc);
-          gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off);
-          gl.vertexAttribDivisor(loc, 1);
-        }
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
-        return { vao: v, count: index.length };
-      };
-      const body = houseVao(BOX, BOX_INDEX),
-        roof = houseVao(ROOF, ROOF_INDEX);
+      const stride = Y.buildingFloats * 4;
+      for (const [loc, off] of [
+        [1, 0],
+        [2, 16],
+        [3, 32],
+      ]) {
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, stride, off);
+        gl.vertexAttribDivisor(loc, 1);
+      }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, BUILDING_INDEX, gl.STATIC_DRAW);
       const treeVao = own(gl.createVertexArray(), gl.deleteVertexArray);
       gl.bindVertexArray(treeVao);
       gl.bindBuffer(gl.ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
@@ -355,27 +341,23 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, own(gl.createBuffer(), gl.deleteBuffer));
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, TREE.i, gl.STATIC_DRAW);
       gl.bindVertexArray(null);
-      // the ground's tiles one-hot (water, sand, grass, stone; the land past the lake none), filtered into a shore
-      const n = Math.round(Math.sqrt(city.ground.length)),
-        hot = new Uint8Array(n * n * 4);
-      for (let i = 0; i < city.ground.length; i++) {
-        const t = city.ground[i];
-        if (t < 4) hot[i * 4 + t] = 255;
-      }
+      const n = Y.groundN;
       scene.city = {
         landmarks,
-        body,
-        roof,
-        houses: city.buildingCount,
+        buildings: { vao: buildingVao, count: BUILDING_INDEX.length, instances: city.buildingCount },
         trees: { vao: treeVao, count: TREE.i.length, instances: city.trees.length / Y.treeFloats },
-        ground: texture(n, n, gl.RGBA8, gl.RGBA, hot),
-        plan: texture(Y.cells, Y.cells, gl.R8, gl.RED, city.plan, { filter: gl.NEAREST }),
+        ground: texture(n, n, gl.RGBA8, gl.RGBA, city.ground),
+        street: texture(n, n, gl.R8, gl.RED, city.street),
         layout: Y,
+        walls: new Float32Array(Y.walls.flatMap((c) => c.map((v) => v / 255))),
         roofs: new Float32Array(Y.roofs.flatMap((c) => c.map((v) => v / 255))),
+        tower: new Float32Array(Y.tower.flat()),
       };
     };
+    let mapLabels = null;
     const uploadField = (field) => {
       if (disposed) return;
+      mapLabels = field.labels ?? null;
       scene.field = {
         rgba: texture(field.w, field.h, gl.RGBA8, gl.RGBA, field.rgba, { mips: true }),
         border: texture(field.w, field.h, gl.R8, gl.RED, field.border, { mips: true }),
@@ -394,7 +376,7 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
         return false;
       });
     const ready = Promise.all([programsReady, cityReady]).then(([a, b]) => a && b && !disposed);
-    // TITLE-DOOR: the continent's own readiness - a title landed before the film reached it (introScreen.js land) waits
+    // The continent's own readiness - a title landed before the film reached it (introScreen.js land) waits
     // for the map, not the city
     const fieldReady = job.field
       .then((field) => {
@@ -431,18 +413,21 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
       gl.uniform1i(p.u('uShadow'), 3);
       gl.uniformMatrix4fv(p.u('uShadowVP'), false, shadowVP);
       gl.uniform1f(p.u('uShadowOn'), on ? 1 : 0);
+      gl.uniform1f(p.u('uShadowTexel'), 1 / SHADOW_SIZE);
     };
-    const drawHouses = (p, part) => {
-      const C = scene.city,
-        m = part === 0 ? C.body : C.roof;
-      gl.uniform1i(p.u('uPart'), part);
+    const drawBuildings = () => {
+      const m = scene.city.buildings;
       gl.bindVertexArray(m.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, C.houses);
+      gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, m.instances);
     };
 
     return {
       ready,
       mapReady,
+      /** The map's words as the continent that arrived places them (introTamriel.js fieldLabels), or null. */
+      get mapLabels() {
+        return mapLabels;
+      },
       /** The last frame's projection of a point of the film's world into the canvas's CSS pixels: [x, y, in front]. */
       project(point) {
         const p = [point[0] - frame.eye[0], point[1] - frame.eye[1], point[2] - frame.eye[2]],
@@ -491,7 +476,7 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
           lastShadowSun = a.sun.slice();
           const L = a.sun.map((v) => v * 30000);
           multiply(
-            ortho(SHADOW_HALF, SHADOW_HALF, 1000, 62000),
+            ortho(SHADOW_HALF, SHADOW_HALF, 18000, 42000),
             lookAt(L, [0, 0, 0], Math.abs(a.sun[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]),
             shadowVP,
           );
@@ -511,11 +496,10 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
           gl.uniform3fv(P.landmarkDepth.u('uEye'), zero);
           gl.bindVertexArray(scene.city.landmarks.vao);
           gl.drawElements(gl.TRIANGLES, scene.city.landmarks.count, gl.UNSIGNED_INT, 0);
-          gl.useProgram(P.houseDepth.program);
-          gl.uniformMatrix4fv(P.houseDepth.u('uVP'), false, shadowVP);
-          gl.uniform3fv(P.houseDepth.u('uEye'), zero);
-          drawHouses(P.houseDepth, 0);
-          drawHouses(P.houseDepth, 1);
+          gl.useProgram(P.buildingDepth.program);
+          gl.uniformMatrix4fv(P.buildingDepth.u('uVP'), false, shadowVP);
+          gl.uniform3fv(P.buildingDepth.u('uEye'), zero);
+          drawBuildings();
           gl.disable(gl.POLYGON_OFFSET_FILL);
           gl.colorMask(true, true, true, true);
         }
@@ -571,8 +555,6 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
           }
           gl.useProgram(P.continent.program);
           fieldUniforms(P.continent);
-          gl.uniform4fv(P.continent.u('uRivers'), RIVERS);
-          gl.uniform1i(P.continent.u('uRiverCount'), RIVER_SEGMENTS.length);
           gl.uniform2fv(P.continent.u('uCities'), CITIES);
           gl.uniform1i(P.continent.u('uCityCount'), Math.min(80, CITY_POINTS.length));
           gl.uniform1f(P.continent.u('uBorders'), a.borders);
@@ -601,11 +583,12 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
           gl.bindTexture(gl.TEXTURE_2D, C.ground);
           gl.uniform1i(P.ground.u('uGround'), 0);
           gl.activeTexture(gl.TEXTURE1);
-          gl.bindTexture(gl.TEXTURE_2D, C.plan);
-          gl.uniform1i(P.ground.u('uPlan'), 1);
+          gl.bindTexture(gl.TEXTURE_2D, C.street);
+          gl.uniform1i(P.ground.u('uStreet'), 1);
           gl.uniform1f(P.ground.u('uSpan'), C.layout.groundSpan);
-          gl.uniform1f(P.ground.u('uCellM'), C.layout.cellM);
-          gl.uniform1f(P.ground.u('uCells'), C.layout.cells);
+          gl.uniform1f(P.ground.u('uShore'), SHORE_M);
+          gl.uniform4fv(P.ground.u('uTower'), C.tower);
+          gl.uniform2f(P.ground.u('uWall'), C.layout.wall[0], C.layout.wall[1]);
           gl.uniform3fv(P.ground.u('uFar'), scene.farGround);
           gl.uniform1f(P.ground.u('uRim'), GROUND_REACH);
           gl.uniform1f(P.ground.u('uClouds'), a.clouds);
@@ -628,13 +611,13 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
             gl.drawElements(gl.TRIANGLES, C.landmarks.count, gl.UNSIGNED_INT, 0);
           }
           if (alt < HOUSES_UNTIL) {
-            gl.useProgram(P.house.program);
-            common(P.house, a, eye);
-            bindShadow(P.house, shadowOn);
-            gl.uniformMatrix4fv(P.house.u('uVP'), false, vp);
-            gl.uniform3fv(P.house.u('uRoofs'), C.roofs);
-            drawHouses(P.house, 0);
-            drawHouses(P.house, 1);
+            gl.useProgram(P.building.program);
+            common(P.building, a, eye);
+            bindShadow(P.building, shadowOn);
+            gl.uniformMatrix4fv(P.building.u('uVP'), false, vp);
+            gl.uniform3fv(P.building.u('uWalls'), C.walls);
+            gl.uniform3fv(P.building.u('uRoofs'), C.roofs);
+            drawBuildings();
             gl.useProgram(P.tree.program);
             common(P.tree, a, eye);
             bindShadow(P.tree, shadowOn);
@@ -656,7 +639,7 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
           gl.useProgram(P.deck.program);
           common(P.deck, a, eye);
           gl.uniformMatrix4fv(P.deck.u('uVP'), false, vp);
-          gl.uniform1f(P.deck.u('uHalfSize'), 34000);
+          gl.uniform1f(P.deck.u('uHalfSize'), 60000);
           gl.uniform1f(
             P.deck.u('uCover'),
             a.deck * sstep(DECK_BAND[0], DECK_BAND[0] * 1.5, alt) * (1 - sstep(9000, DECK_BAND[1], alt)),

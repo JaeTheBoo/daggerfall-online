@@ -38,8 +38,8 @@
   {
     "name": "U1-the-imperial-city-dressed",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "climate: at.k === 0 ? getWorldClimateSettings",
-    "new": "climate: at.k === -1 ? getWorldClimateSettings",
+    "old": "      where: { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: at.k === 0 ? getWorldClimateSettings(maps.getClimateIndex(px, py)) : townClimateAt(px, py, getWorldClimateSettings(maps.getClimateIndex(px, py))) } });",
+    "new": "      where: { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: at.k === -1 ? getWorldClimateSettings(maps.getClimateIndex(px, py)) : townClimateAt(px, py, getWorldClimateSettings(maps.getClimateIndex(px, py))) } });",
     "tests": [
       "test/world/urban/urban1_look.test.js"
     ]
@@ -462,8 +462,8 @@
   {
     "name": "U3S-the-model-unmerged",
     "file": "src/scenes/pixelBuild.js",
-    "old": "          if (cpuF.normals && cpuF.uvs) { addStatic(cpuF, local, false); entry._batched = true; }\n",
-    "new": "",
+    "old": "          if (cpuF.normals && cpuF.uvs) { addStatic(cpuF, local, false); entry._batched = true; }\n          late.add(key, cpuF.positions, cpuF.indices, local, { translation: onFloatingFrame(host.state, ((o) => () => host.state.pixelTranslation(px, py, o))([0, 0, 0])) });",
+    "new": "          late.add(key, cpuF.positions, cpuF.indices, local, { translation: onFloatingFrame(host.state, ((o) => () => host.state.pixelTranslation(px, py, o))([0, 0, 0])) });",
     "tests": [
       "test/world/urban/urban3_stand.test.js"
     ]

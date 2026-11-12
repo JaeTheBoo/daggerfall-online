@@ -293,8 +293,8 @@
   {
     "name": "TESA11-flatten-cache-any",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  if (had && had.woods === inputs.woods && had.roads === inputs.roads && had.sites === inputs.sites && had.beyond === inputs.beyond && had.climates === inputs.climates) return had;",
-    "new": "  if (had) return had;",
+    "old": "  if (had && had.woods === inputs.woods && had.roads === inputs.roads && had.sites === inputs.sites && had.beyond === inputs.beyond && had.climates === inputs.climates) return had;   // BAY-LEFT-GROUND: and the sites past the Bay",
+    "new": "  if (had) return had;   // BAY-LEFT-GROUND: and the sites past the Bay",
     "tests": [
       "test/tesa11_imperial.test.js"
     ],
@@ -303,8 +303,8 @@
   {
     "name": "TESA11-host-flatten-unsent",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      flattenAt: dfLocation?.capital?.flattenAt ?? null,",
-    "new": "      flattenAt: null,",
+    "old": "      flattenAt: dfLocation?.capital?.flattenAt ?? dfLocation?.settle2?.ground ?? null,   // A capital over several pixels flattened to its centre's ground; a World 2.0 town on its own",
+    "new": "      flattenAt: dfLocation?.settle2?.ground ?? null,   // A capital over several pixels flattened to its centre's ground; a World 2.0 town on its own",
     "tests": [
       "test/tesa11_imperial.test.js"
     ]
@@ -312,8 +312,8 @@
   {
     "name": "TESA11-host-slice-reused",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "had.capital.k === at.k && had.capital.s === at.s &&",
-    "new": "had.capital.k === at.k &&",
+    "old": "      if (at && had.capital.k === at.k && had.capital.s === at.s && (had.arena?.id ?? null) === (slot?.id ?? null) && (had.arena?.provinceIndex ?? null) === (slot?.provinceIndex ?? null)",
+    "new": "      if (at && had.capital.k === at.k && (had.arena?.id ?? null) === (slot?.id ?? null) && (had.arena?.provinceIndex ?? null) === (slot?.provinceIndex ?? null)",
     "tests": [
       "test/tesa11_imperial.test.js",
       "test/tesa10_capitals.test.js"

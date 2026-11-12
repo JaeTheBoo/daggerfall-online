@@ -118,10 +118,11 @@ import { normalizeReputations, NORMALIZE_INTERVAL_MINUTES, RECOVERY_INTERVAL_MIN
 // S43: the entity update's 7-day and 38-day arms (PlayerEntity.cs:460-472).
 import { regionPowerUpdate } from './region/regionPower.js';
 import { runSurvivalMinutes, clearSurvivalMods, pauseSurvival } from './survival/needs.js';   // SURV1: the needs, a world minute at a time; AUDIT SURV A: and the drains dropped when the feed stops; AUDIT SURV-TIERS: and paused while Off
-import { installSurvivalIcons } from './survival/items.js';   // SURV2: the templates register at its import; the icons here
+import { installSurvivalIcons } from './survival/itemIcons.js';   // SURV2: the templates register at its import; the icons here
 import { installThunderlockIcons } from './thunderlock.js';   // THUNDERLOCK: same wire - the import IS the registration (AUDIT-THUNDERLOCK F1)
 import { installCrossbowIcons } from './crossbow.js';   // the crossbow: the same wire
 import { installInstrumentIcons } from './instruments/instrumentItems.js';   // INSTRUMENTS: the same wire
+import { heldInstrument } from './instruments/instrumentPlay.js';   // a raised instrument lightens the minute's band
 import { installPistoletIcons } from './pistolet.js';   // PISTOLET: the same wire
 import './ayleidStones.js';   // LOOT21: the Ayleid stones - their rows, their late finds and their uses register at its import
 import './gems.js';   // GEM2: the graded gems - their rows and the world's gem find register at its import
@@ -821,13 +822,17 @@ function tickPlayerMinutesOnce({
     // price a climb and a swim, whose passed roll pays the walk (treading water is not standing on the ground).
     // Roleplay Realism's overload is its own round and keeps the mod's rule. A departure: Ledger A, FATIGUE-IDLE.
     let loss = activity.standing && !activity.swimming ? 0 : FATIGUE_LOSS.Default;
+    // A musician strolls: with an instrument up the band is a step lighter - nothing at a walk, the walk's price at a
+    // run - so a bard can play through a market or a tavern without tiring. In the water a run with one up is a swim,
+    // and pays the swim's price. A departure from the same PlayerEntity band.
     // AUDIT 26 F083: the CLIMBING arm heads DFU's band
     // (PlayerEntity.cs:405-408 - climbing, else running, else the
     // swimming arms; ClimbingFatigueLoss 22 at :110). The port tested
     // running and swimming alone and FATIGUE_LOSS.Climbing had zero
     // consumers - a climber paid half the classic drain per minute.
     if (activity.climbing) loss = FATIGUE_LOSS.Climbing;
-    else if (activity.running) loss = FATIGUE_LOSS.Running;
+    else if (activity.running && !(heldInstrument() && activity.swimming)) loss = heldInstrument() ? FATIGUE_LOSS.Default : FATIGUE_LOSS.Running;
+    else if (heldInstrument() && !activity.swimming) loss = 0;
     else if (activity.swimming) {
       // AUDIT 21 F8: THE ARGONIAN EXEMPTION, and its short-circuit.
       //     if (Race != Races.Argonian && Dice100.FailedRoll(...Swimming))

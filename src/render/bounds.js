@@ -231,29 +231,28 @@ export function batchSphere(b, out) {
 }
 
 /**
- * FIELD BUGS 2026-10-04d CULL-SIZE (Discord, "Disappearing Horse? It's there
- * but it gets culled on its right side"): THE RADIUS REACHES THE QUAD AT THE
- * SIZE IT IS DRAWN AT. createBillboardBatch adds the half-diagonal of the
- * size a batch is BORN with, and a producer that writes its size every frame
- * never re-mints it. Every mobile pool is born at { w: 1, h: 1 } - the street's
- * foes (the crew's hands and the sworn among them), the watch, the townspeople
- * of both exterior hosts, a ship's crew, a dungeon's mobiles - so all of them
- * were culled by a 0.707 sphere: a 2.5 m sprite was dropped with half a metre
- * of it still on screen, and a tall one lost its head at the top edge. The
- * cart's horse is born on its still picture (94 px) and drawn on its walk
- * (95). The radius is now the larger of the stored one and the half-diagonal
- * of the size the batch has NOW: a batch of one placement is bounded exactly,
- * and one of many (a pixel's flats, born at the size they keep) keeps what it
- * was born with - the stored float32 stands unless the size grew past it (the
- * hair is that float's rounding, so an unchanged batch keeps its sphere bit
- * for bit).
+ * FIELD BUGS 2026-10-04d CULL-SIZE (Discord, "Disappearing Horse? It's there but it gets culled on its right side"):
+ * THE RADIUS REACHES THE QUAD AT THE SIZE IT IS DRAWN AT. createBillboardBatch adds the half-diagonal of the size a
+ * batch is BORN with, and a producer that writes its size every frame never re-mints it. Every mobile pool is born at {
+ * w: 1, h: 1 } - the street's foes (the crew's hands and the sworn among them), the watch, the townspeople of both
+ * exterior hosts, a ship's crew, a dungeon's mobiles - so all of them were culled by a 0.707 sphere: a 2.5 m sprite was
+ * dropped with half a metre of it still on screen, and a tall one lost its head at the top edge. The cart's horse is
+ * born on its still picture (94 px) and drawn on its walk (95). The radius is now the larger of the stored one and the
+ * half-diagonal of the size the batch has NOW: a batch of one placement is bounded exactly, and one of many (a pixel's
+ * flats, born at the size they keep) keeps what it was born with - the stored float32 stands unless the size grew past
+ * it (the hair is that float's rounding, so an unchanged batch keeps its sphere bit for bit).
  * @param {{ bounds?: ArrayLike<number>|null, size?: { w?: number, h: number }|null }} b  a batch WITH bounds - batchSphere answers null for one without
+ * @param {ArrayLike<number>|null} [grow] its picture's drawn size over its record's, [across, up] (drawnGrowOf)
  */
-export function batchReach(b) {
+export function batchReach(b, grow = drawnGrowOf(b)) {
   const r = b.bounds[3],
     z = b.size;
   if (!z) return r;
-  const q = (z.w * z.w + z.h * z.h) * 0.25; // the half-diagonal, squared - a root only when it is the answer
+  // a forge picture is drawn bigger than its record: across about its middle, up from its feet - so its farthest corner
+  // from the sphere's centre (half the record's height up) is this far
+  const wide = grow ? (z.w ?? 0) * grow[0] : (z.w ?? 0),
+    tall = grow ? z.h * (2 * grow[1] - 1) : z.h;
+  const q = (wide * wide + tall * tall) * 0.25; // the half-diagonal, squared - a root only when it is the answer
   return q > r * r * (1 + 1e-6) ? Math.sqrt(q) : r;
 }
 
@@ -281,6 +280,37 @@ export function batchLift(b) {
  *  (moveBillboardBatch) and each quad's bound (placementRadius), which had written it three times. */
 export function quadHalfDiagonal(size) {
   return Math.hypot(size.w, size.h) * 0.5;
+}
+/** How much bigger than its record each picture is drawn, [across, up], by archive, record and frame (-1 for none): a
+ *  forge picture's grown canvas (forgeLayers.js recordCanvas), written as the renderer uploads it. Read off the numbers
+ *  a batch carries, so no batch keeps a field for it and a cull allocates nothing. @type {Map<number, Map<number, Map<number, ArrayLike<number>>>>} */
+const grown = new Map();
+let grownCount = 0;
+/** @param {string} key a texture's plain key, `archive_record` or `archive_record#frame` @param {ArrayLike<number>|null|undefined} size its picture's, or none */
+export function setDrawnGrow(key, size) {
+  const parts = /^(-?\d+)_(\d+)(?:#(\d+))?$/.exec(key);
+  if (!parts) return;
+  const archive = +parts[1],
+    record = +parts[2],
+    frame = parts[3] == null ? -1 : +parts[3];
+  const frames = grown.get(archive)?.get(record);
+  if (frames?.delete(frame)) grownCount--;
+  if (!size) return;
+  if (!grown.has(archive)) grown.set(archive, new Map());
+  const records = /** @type {Map<number, Map<number, ArrayLike<number>>>} */ (grown.get(archive));
+  if (!records.has(record)) records.set(record, new Map());
+  /** @type {Map<number, ArrayLike<number>>} */ (records.get(record)).set(frame, size);
+  grownCount++;
+}
+/** How much bigger than its record batch `b`'s picture is drawn now, or null. @param {any} b */
+export function drawnGrowOf(b) {
+  if (grownCount === 0) return null;
+  return (
+    grown
+      .get(b.archive)
+      ?.get(b.record)
+      ?.get(b.frame ?? -1) ?? null
+  );
 }
 const _batchSphere = new Float64Array(4); // batchVisible's scratch - the replays' hot path allocates nothing
 /** A billboard batch against the planes, on batchSphere's sphere (no bounds: always drawn). */

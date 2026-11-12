@@ -30,6 +30,7 @@
 // Pure, but for the registrations (standTownWall - the host stands them).
 // ═══════════════════════════════════════════════════════════════════
 import { townTiles, townRound, isWallCarrier, shutOffGround, SHAPE_TILES_PER_BLOCK, SHAPE_AUTOMAP_SIDE, WALL_ROUND } from './townShape.js';
+import { groundAsPlaced } from './puddleDry.js'; // the ground its places were laid on
 import { composeArenaModel } from './arena/arenaModel.js';
 import { registerPortBlock, blockFromJson } from '../formats/worldData/worldDataReplacement.js';
 import { layoutRmbBlock } from './rmbLayout.js';   // FB1028 YARDS Y1: the carrier as #1184 laid it, for the yards' measures
@@ -45,9 +46,9 @@ import { inBay } from './tamriel/tamrielFrame.js';
 import { ROAD_RECORDS } from './road/roadEdge.js';
 import { GATE_ROAD } from './road/gateRoads.js';   // AUDIT CAPITAL-CARRIAGES L2: a gate's passage, as it is laid   // GATE-ROADS: Daggerfall's paving, a town's streets
 import { subMeshDoorType, DOOR_TYPE } from './meshReader.js';   // FB1028 DOORS: a wall piece's door faces, by DFU's door law
+import { WALL_MODELS } from './wallModels.js';
 
-/** Daggerfall's wall pieces (ARCH3D): a tower, a length of wall (25.6 m, 9.6 m thick, its inside its local -z), a gate. */
-export const WALL_MODELS = Object.freeze({ tower: 444, wall: 445, gate: 446 });
+export { WALL_MODELS };
 /** GATE-ROADS: THE GATE'S OPENING - the gate model's way through is its floor face, x -8.05 to 1.68 m of its own frame
  *  (ARCH3D 446): its middle `along` the model's +x from its origin - a piece's (out[1], -out[0]), so its start marker stands
  *  that side (TOWN_WALL.marker) - and `half` its half width, in metres. */
@@ -410,7 +411,7 @@ export const GATE_WAY = Object.freeze({ reach: 3 * TOWN_WALL.piece, half: 2, dep
 export function townStreets(w, h, rmbAt) {
   const T = SHAPE_TILES_PER_BLOCK, W = w * T, out = new Uint8Array(W * h * T);
   for (let by = 0; by < h; by++) for (let bx = 0; bx < w; bx++) {
-    const gt = rmbAt(bx, by)?.fldHeader?.groundData?.groundTiles;
+    const gt = groundAsPlaced(rmbAt(bx, by)?.fldHeader?.groundData?.groundTiles);   // a dried pond's paving is no street
     if (!gt) continue;
     for (let ty = 0; ty < T; ty++) for (let tx = 0; tx < T; tx++) if (ROAD_RECORDS.includes(gt[tx]?.[T - 1 - ty]?.textureRecord)) out[(by * T + ty) * W + bx * T + tx] = 1;
   }
@@ -626,9 +627,9 @@ export function gateFurniture(wall, classicOf, extra = carriageRecordsOf, blocke
     for (const side of [-1, 1]) {
       const group = items.filter((it) => (it.at[1] < 0 ? -1 : 1) === side);
       // AUDIT CAPITAL-CARRIAGES L2: the things outside a gate on the town's ground, off its roads (townGateOutside)
-      const clear = (it, da, db) => {
+      const clear = (it, da, db, roads = true) => {
         const q = place([it.at[0] + da, it.at[1] + side * db]), reach = it.model ? GATE_CLEAR.model : GATE_CLEAR.flat;
-        return clearAt(blocked, q, reach) && (side < 0 || !outside || outside(q[0], q[1], reach));
+        return clearAt(blocked, q, reach) && (side < 0 || !outside || outside(q[0], q[1], reach, roads));
       };
       let d = 0;
       while (d < GATE_CLEAR.most && !group.every((it) => clear(it, 0, d))) d += GATE_CLEAR.step;
@@ -636,8 +637,9 @@ export function gateFurniture(wall, classicOf, extra = carriageRecordsOf, blocke
       const shift = group.every((it) => clear(it, 0, d)) ? [0, d] : nearestClear((a, b) => group.every((it) => clear(it, a, b)), null, outside ? GATE_ROAD_CLEAR.most : GATE_CLEAR.most);
       for (const it of group) {
         // the group moved together where it can; else each of its own, the nearest clear place on its side (a wall bent at
-        // the gate, a house behind it - 2 of the Bay's 3,280 boards)
-        const [da, db] = shift ?? nearestClear((a, b) => clear(it, a, b));
+        // the gate, a house behind it - 2 of the Bay's 3,280 boards); else the nearest off its gate's passage, a painted
+        // road allowed (eight roads in)
+        const [da, db] = shift ?? nearestClear((a, b) => clear(it, a, b), null) ?? nearestClear((a, b) => clear(it, a, b, false));
         const [x, z] = place([it.at[0] + da, it.at[1] + side * db]);
         if (it.model) models.push({ ...it.r, ...record(x, z), YRotation: (it.r.YRotation ?? 0) + turn });
         else flats.push({ ...it.r, ...record(x, z) });
@@ -647,16 +649,19 @@ export function gateFurniture(wall, classicOf, extra = carriageRecordsOf, blocke
   return { models, flats };
 }
 /** AUDIT CAPITAL-CARRIAGES L2: the tiles of a gate's passage out (world/road/gateRoads.js layGateRoads' `through`: its lines
- *  across the opening, out to GATE_ROAD.through and two tiles more - laid through whatever stands there), as town tiles
- *  "x,y". @param {{ at: number[], out: number[] }} g its opening (gateOpening) */
+ *  across the opening, out to GATE_ROAD.through and two tiles more - laid through whatever stands there, its floor's
+ *  among them), as town tiles "x,y". @param {{ at: number[], out: number[] }} g its opening (gateOpening) */
 const passageTiles = (g, out = new Set()) => {
   const h = GATE_OPENING.half / TILE_M / 2, [ox, oy] = g.out, x0 = g.at[0] / TILE_M, y0 = g.at[1] / TILE_M;
-  for (const j of [0, -h, h]) for (let t = 0; t <= GATE_ROAD.through + 2; t += 0.25) out.add(`${Math.floor(x0 + ox * t - oy * j)},${Math.floor(y0 + oy * t + ox * j)}`);
+  const lay = (across, depth) => out.add(`${Math.floor(x0 + ox * depth - oy * across)},${Math.floor(y0 + oy * depth + ox * across)}`);
+  for (const across of [0, -h, h]) for (let depth = 0; depth <= GATE_ROAD.through + 2; depth += 0.25) lay(across, depth);
+  for (const across of [-2 * h, 2 * h]) for (let depth = 0; depth <= GATE_ROAD.floor; depth += 0.25) lay(across, depth);
   return out;
 };
-/** AUDIT CAPITAL-CARRIAGES L2: WHERE A WALLED TOWN'S GATE THINGS STAND OUTSIDE IT (the town's metres): `(x, z, reach)` - on
- *  the town's own ground (its round and apron, locationShapeField - past it the painter's ring road) and clear of each road
- *  and track its pixel paints (`paths`, as roadGatePoints walks them) and of each gate's passage out, by the thing's reach.
+/** AUDIT CAPITAL-CARRIAGES L2: WHERE A WALLED TOWN'S GATE THINGS STAND OUTSIDE IT (the town's metres): `(x, z, reach,
+ *  roads)` - on the town's own ground (its round and apron, locationShapeField - past it the roads' arms) and clear of
+ *  each road and track its pixel paints (`paths`, as roadGatePoints walks them; none asked with `roads` false) and of
+ *  each gate's passage out, by the thing's reach.
  *  The carriages of 33 of 108 gates past the Bay stood on a road. Null with no paths known (no roads to read).
  *  @param {any} dfLocation @param {any} wall @param {any} paths @param {(name: string) => any} rmbOf */
 export function townGateOutside(dfLocation, wall, paths, rmbOf) {
@@ -679,8 +684,8 @@ export function townGateOutside(dfLocation, wall, paths, rmbOf) {
     const dx = b[0] - a[0], dz = b[1] - a[1], ll = dx * dx + dz * dz, t = ll ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / ll)) : 0;
     return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < d;
   });
-  return (x, z, reach) => [[0, 0], [reach, 0], [-reach, 0], [0, reach], [0, -reach]].every(([a, b]) => onGround(x + a, z + b))
-    && !lines.some((l) => nearLine(l, x, z, C.line + reach)) && !nearPassage(x, z, reach);
+  return (x, z, reach, roads = true) => [[0, 0], [reach, 0], [-reach, 0], [0, reach], [0, -reach]].every(([a, b]) => onGround(x + a, z + b))
+    && !(roads && lines.some((l) => nearLine(l, x, z, C.line + reach))) && !nearPassage(x, z, reach);
 }
 /** TS7: a classic block's misc model and flat as the carrier's JSON writes them (formats/worldData/worldDataJson.js modelJson,
  *  flatJson - zero scales dropped). */
@@ -1153,7 +1158,7 @@ export function registerTownWall(dfLocation, templateNames, io, open, made = und
   const rmbOf = (n) => (isWallCarrier(n) ? null : servedOf(n)?.rmbBlock ?? null);
   // the model registered when the wall is made - never one built off a wall still waiting (its mesh is kept by its id)
   const model = () => registerCustomModel(modelId, (ctx) => townWallModel(kept.wall?.pieces ?? [], (id) => ctx?.classicModel?.(id) ?? null), () => true, {
-    needs: Object.values(WALL_MODELS),
+    needs: [WALL_MODELS.tower, WALL_MODELS.wall, WALL_MODELS.gate],   // the pieces it draws: never the shut gate
     buildSliced: (ctx, breathe) => townWallModelSliced(kept.wall?.pieces ?? [], (id) => ctx?.classicModel?.(id) ?? null, breathe),   // WALL-FLICKER: a breath at a time
   });
   // ROAD-FOLLOW: made when first read with its pixel's roads known (its gates where they come in - townWall's `paths`);

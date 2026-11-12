@@ -541,15 +541,6 @@
     ]
   },
   {
-    "name": "AUF-L5H5-glint-unwidened",
-    "file": "src/systems/herbAct.js",
-    "old": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band * sky;",
-    "new": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band;",
-    "tests": [
-      "test/systems/audit_uicalm_firm1.test.js"
-    ]
-  },
-  {
     "name": "AUF-L5H3-offline-sky-on",
     "file": "src/scenes/world.js",
     "old": "  setFirmamentOnline(params.has('online'));",

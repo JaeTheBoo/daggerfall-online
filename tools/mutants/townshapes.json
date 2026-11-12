@@ -56,8 +56,8 @@
   {
     "name": "TS-a-capital-shaped",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "  if (!dfLocation?.exterior?.exteriorData || dfLocation.capital) return null;",
-    "new": "  if (!dfLocation?.exterior?.exteriorData) return null;",
+    "old": "  if (!dfLocation?.exterior?.exteriorData || dfLocation.capital || dfLocation.settle2) return null;   // A World 2.0 town stands whole on its own ground",
+    "new": "  if (!dfLocation?.exterior?.exteriorData || dfLocation.settle2) return null;   // A World 2.0 town stands whole on its own ground",
     "tests": [
       "test/world/terrain/townshapes.test.js"
     ]
@@ -93,8 +93,8 @@
   {
     "name": "TS-the-edge-moved",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "      if (e === 0) continue;   // the pixel's edge the land's own",
-    "new": "      // the pixel's edge the land's own",
+    "old": "      if (e === 0) continue;   // the pixel's edge the land's own, so a neighbour's ground meets it",
+    "new": "      // the pixel's edge the land's own, so a neighbour's ground meets it",
     "note": "Re-aimed (AUDIT FB1028): FB1028-the-edge-share-unread holds the ease's edge share; this one the pixel's edge left the land's.",
     "tests": [
       "test/world/terrain/townshapes.test.js",
@@ -104,8 +104,8 @@
   {
     "name": "TS-the-sea-s-tiles-kept",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "      unstampOffShape(tilemap, locationRect.shape, mask);   // its tiles over the sea the sea's\n",
-    "new": "",
+    "old": "      unstampOffShape(tilemap, locationRect.shape, mask);   // its tiles over the sea the sea's\n      locationRect = { ...locationRect, mask, ring: townRoadRing(mask) };   // the road's ring round its outline (roadPainter.js)",
+    "new": "      locationRect = { ...locationRect, mask, ring: townRoadRing(mask) };   // the road's ring round its outline (roadPainter.js)",
     "tests": [
       "test/world/terrain/townshapes.test.js"
     ]
@@ -122,8 +122,8 @@
   {
     "name": "TS-the-lift-off-the-outline",
     "file": "src/world/landforms.js",
-    "old": "blendLocationTerrain(field, sum / field.length, locationRect, hDim, unmet?.classic ?? classic, true, unmet?.field);",
-    "new": "blendLocationTerrain(field, sum / field.length, locationRect, hDim);",
+    "old": "    blendLocationTerrain(field, sum / field.length, locationRect, hDim, unmet?.classic ?? classic, true, unmet?.field);   // TOWN-SHAPES: the outline's, the sea read on DFU's own ground",
+    "new": "    blendLocationTerrain(field, sum / field.length, locationRect, hDim);   // TOWN-SHAPES: the outline's, the sea read on DFU's own ground",
     "tests": [
       "test/world/terrain/townshapes.test.js"
     ]
@@ -131,8 +131,8 @@
   {
     "name": "TS-the-reader-blind",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "autoMapData: part.autoMapData }, misc3dObjectRecords: part.misc3dObjectRecords, miscFlatObjectRecords: part.miscFlatObjectRecords } }",
-    "new": "} } }",
+    "old": "        b = part ? { rmbBlock: { fldHeader: { groundData: { groundTiles: part.groundTiles }, autoMapData: part.autoMapData }, misc3dObjectRecords: part.misc3dObjectRecords, miscFlatObjectRecords: part.miscFlatObjectRecords } } : blocksFile.getBlock(index);   // a block with none fails SetLocationTiles as it did",
+    "new": "        b = part ? { rmbBlock: { fldHeader: { groundData: { groundTiles: part.groundTiles }, } } } : blocksFile.getBlock(index);   // a block with none fails SetLocationTiles as it did",
     "tests": [
       "test/world/terrain/townshapes.test.js"
     ]

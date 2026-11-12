@@ -24,7 +24,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { forgeLayerFile, layerPath, layersOf, layerCellOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, layerPath, layersOf, layerCellOf, lookCell, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 import { TOWNSFOLK_ARCHIVES } from '../../../src/characters/mobile/townsfolkKits.js';
@@ -383,7 +383,8 @@ test('FL6: the studio installs the looks its listing has the strips of: their re
     assert.equal(t.recordCount, look.own.length);
     assert.deepEqual(t.getScale(0), FORGE_MOVES_SCALE);
     const pic = decodedTexture(FORGE_MOVES_ARCHIVE + 488, 0, 0);
-    assert.deepEqual([pic.width, pic.height], LOOKS.bodies.male.anims.death.cell);
+    // the canvas holds every layer the look stacks: the axe it drops in the death reaches under the body's cell
+    assert.deepEqual([pic.width, pic.height], lookCell(look, 'death').cell);
   } finally {
     reset();
   }

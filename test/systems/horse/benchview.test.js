@@ -208,7 +208,7 @@ function fakeRenderer() {
 }
 
 test('BENCH THE POOL: driving a bench wagon the pool tells the bench my team - its kind, its heading, its front axle\'s steer - and none parked or on the Small Cart; while the bench\'s view shows, my team\'s billboards, its traces and lines and the pole stand down, and come back when it does not; the gate asks the bench, first person and the billboards (mutants: the team untold, the stand-down unread, the pole drawn under it)', async () => {
-  const art = { fetchFn: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }), decode: () => ({ width: 1, height: 1, data: new Uint8Array(4) }) };
+  const art = { horsePicture: () => ({ width: 1, height: 1, data: new Uint8Array(4) }) };   // our horse's pictures, built not fetched
   const bakeOf = (kind) => JSON.parse(rd(`src/assets/wagons/${kind}.json`));
   const worldOf = async (kind) => {
     const renderer = fakeRenderer();

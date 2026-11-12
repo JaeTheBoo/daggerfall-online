@@ -2,8 +2,8 @@
   {
     "name": "GROUND-AGREE-the-build-shapes-the-stood",
     "file": "src/scenes/pixelBuild.js",
-    "old": "const groundLocation = spawnGroundPlace.groundLocationAt(px, py, dfLocation);",
-    "new": "const groundLocation = dfLocation;",
+    "old": "    const groundLocation = spawnGroundPlace.groundLocationAt(px, py, dfLocation);",
+    "new": "    const groundLocation = dfLocation;",
     "tests": [
       "test/scenes/fb1024_groundagree.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "GROUND-AGREE-the-rect-the-stood's",
     "file": "src/scenes/pixelBuild.js",
-    "old": "if (groundLocation) locationRect = setLocationTiles(groundLocation, maps, blocks, seedTilemap);",
-    "new": "if (dfLocation) locationRect = setLocationTiles(dfLocation, maps, blocks, seedTilemap);",
+    "old": "    if (groundLocation) locationRect = setLocationTiles(groundLocation, maps, blocks, seedTilemap);",
+    "new": "    if (dfLocation) locationRect = setLocationTiles(dfLocation, maps, blocks, seedTilemap);",
     "tests": [
       "test/scenes/fb1024_groundagree.test.js",
       "test/world/terrain/terrainworker.test.js"
@@ -30,8 +30,8 @@
   {
     "name": "GROUND-AGREE-the-blend-the-stood's",
     "file": "src/scenes/pixelBuild.js",
-    "old": "locationRect, hasLocation: !!groundLocation, climateType: climateBase,",
-    "new": "locationRect, hasLocation: !!dfLocation, climateType: climateBase,",
+    "old": "      px, py, stride, tilemap: seedTilemap, locationRect, hasLocation: !!groundLocation, climateType: climateBase,",
+    "new": "      px, py, stride, tilemap: seedTilemap, locationRect, hasLocation: !!dfLocation, climateType: climateBase,",
     "tests": [
       "test/scenes/fb1024_groundagree.test.js"
     ]
@@ -103,8 +103,8 @@
   {
     "name": "GATE-AGREE-a-held-pick-stands",
     "file": "src/scenes/pixelBuild.js",
-    "old": "const stood = wodPicks.filter((_, i) => !wodHeld[i]);",
-    "new": "const stood = wodPicks.filter(() => true);",
+    "old": "      const stood = wodPicks.filter((_, i) => !wodHeld[i]);",
+    "new": "      const stood = wodPicks.filter(() => true);",
     "tests": [
       "test/world/gate/gateclear.test.js"
     ]

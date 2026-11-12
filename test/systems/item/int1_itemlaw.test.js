@@ -296,7 +296,15 @@ test('AUDIT WAGON-PRICE Y4: a marked wagon counts to the wealth measure at its o
   const cart = mint('cart');
   assert.equal(worthCeiling(cart), worthCeiling({ ...cart, wagonKind: 'nonsense' }), 'a kind the law does not know: DFU\'s cart');
   assert.equal(itemWorth(cart), cart.value, 'the Small Cart as it was');
-  assert.equal(WEALTH_VERSION, 2, 'the measure moved: every stored record measured again, no gain charged');
+  assert.ok(WEALTH_VERSION >= 2, 'the measure moved: every stored record measured again, no gain charged');
+});
+
+test('WEALTH: the item rows\' prices are the floor of an item\'s worth - the game\'s own Foraging, fish and Roleplay & Realism rows moved them, and the measure\'s version moved with them (mutants: the measure unmoved)', async () => {
+  const { WEALTH_VERSION } = await import('../../../server-account/src/judge.js');
+  const { setItemFields, mintCondition } = await import('../../../src/systems/item/itemTemplates.js');
+  const axe = mintCondition(setItemFields({ templateIndex: 1600 }));
+  assert.equal(itemWorth({ ...axe, value: 0 }), itemBaseValue(axe, lawTemplate), 'a piece priced at nothing is worth its row\'s price');
+  assert.equal(WEALTH_VERSION, 3, 'every stored record measured again under the rows as they stand');
 });
 
 // HACKED-GOLD PRICE-CAP (bible/01-Overview/bugs/Field-Bugs-2026-10-12f.md; the session: "I dont wanna mess with honest

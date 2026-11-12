@@ -582,6 +582,10 @@ export const PATRON_LATE_MIN = 45;
 /** LW13: a visiting pilgrim's hours at the temple - the morning's, the evening's. */
 export const PILGRIM_TEMPLE_H = Object.freeze([8.5, 15.5]);
 export const MINSTREL_PLAY_H = Object.freeze([18.5, 23]);
+/** A minstrel's day busking at the market (hours: from late morning, three to five hours, done by the
+ *  afternoon's end), before its tavern evening. */
+export const MINSTREL_BUSK_H = Object.freeze([11, 16]);
+export const MINSTREL_BUSK_MIN = Object.freeze([180, 300]);
 
 /** LW-ERRANDS: the shop an errand of `job` takes one into, of `shops` (the shops nearest home, the nearest first): of a
  *  kind ERRAND_NEEDS gives the trade and the town keeps, ERRAND_NEED_SHARE of the time, by weight, the nearer of its two
@@ -974,8 +978,14 @@ export function dayPlan(
     case 'minstrel':
     case 'minstrel-visit': {
       // LW9: THE MINSTREL plays a tavern's common room of an evening (lodged at it, away from home; at home, their own
-      // town's), a turn about the market first
-      I('market', fav.market, h(11), rollInt(rng, 30, 60));
+      // town's), and busks at the market through the day before it (livingTown.js plays a minstrel standing there)
+      I(
+        'market',
+        fav.market,
+        h(MINSTREL_BUSK_H[0]),
+        rollInt(rng, MINSTREL_BUSK_MIN[0], MINSTREL_BUSK_MIN[1]),
+        h(MINSTREL_BUSK_H[1]),
+      );
       const room = job === 'minstrel-visit' && lodger ? home : fav.tavern;
       I(
         'tavern',

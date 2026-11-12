@@ -18,7 +18,7 @@ import { GATHER_SFX, GATHER_SFX_FILES, GATHER_SAY, GATHER_SOUND, installGatherSo
 import { enhancedSoundsOn } from '../../src/systems/enhancedSounds.js';
 import { PROF_CUES } from '../../src/systems/professions/profSounds.js';
 import { createChopAct } from '../../src/systems/chopAct.js';
-import { createMineAct, MINE_POINTS } from '../../src/systems/mineAct.js';
+import { createMineAct } from '../../src/systems/mineAct.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { createFishAct, FLY_S } from '../../src/systems/fishAct.js';
@@ -165,10 +165,12 @@ function beatsOf(act, frames, drive) {
   return out;
 }
 
-test('GATHER-FEEL G5: the chop\'s beats - the swing at once, the blow as it lands (a Clean Cut its own), the tree\'s creak once at half its chops just after the blow that bent it, never on the felling chop (mutants: the blow on the press, the creak every chop, the creak on the fall)', () => {
+test('GATHER-FEEL G5: the chop\'s beats - the swing at once, the blow as it lands (a Clean Cut its own), the tree\'s creak once at half its chops just after the blow that bent it, never on the felling chop; a swing at the air the swing alone (mutants: the blow on the press, the creak every chop, the creak on the fall)', () => {
   const lands = Math.round(CHOP_ACT.swingS * MELEE_HIT_SHARE * 1000) / 1000;
   const creak = Math.round((CHOP_ACT.swingS * MELEE_HIT_SHARE + GATHER_SOUND.CREAK_AFTER_S) * 1000) / 1000;
-  // five plain chops on a tier-1 tree: the creak after the third (points 3 of 5 past half)
+  // the cut opens at 1.2 m on the near side; a chop into it is a Clean Cut
+  const inCut = { on: true, h: 1.2, a: 0, point: [0, 1.2, 0] };
+  // five plain chops on a tier-1 tree, each struck where no word says the cut is: the creak after the third
   const plain = beatsOf(createChopAct({ tier: 1 }), 40, (a, i) => { if (i % 2) a.tick(0.001, { attack: true }); else a.tick(CHOP_ACT.swingS + 0.01); });
   assert.equal(chopsFor(1), 5);
   assert.deepEqual(plain, [
@@ -179,71 +181,96 @@ test('GATHER-FEEL G5: the chop\'s beats - the swing at once, the blow as it land
     ['swing', 0, 1], ['chop', lands, 1],
   ]);
   // Clean Cuts: each worth two - the creak after the second, and the third fells it (no creak on the felling chop)
-  const clean = beatsOf(createChopAct({ tier: 1 }), 40, (a, i) => { if (i % 2) a.tick(0.0001, { attack: true }); else a.tick(CHOP_ACT.ringS); });
+  const clean = beatsOf(createChopAct({ tier: 1 }), 40, (a, i) => { if (i % 2) a.tick(0.0001, { attack: true, contact: inCut }); else a.tick(CHOP_ACT.swingS + 0.01); });
   assert.deepEqual(clean, [['swing', 0, 1], ['chopClean', lands, 1], ['swing', 0, 1], ['chopClean', lands, 1], ['creak', creak, 1], ['swing', 0, 1], ['chopClean', lands, 1]]);
-  // a Lumberjack's three: plain, then the Clean Cut that both bends and fells it - the fall groans its own
+  // a Lumberjack's three: the cut opened, a chop off it, then the Clean Cut that both bends and fells it
   const quick = beatsOf(createChopAct({ tier: 1, lumberjack: true }), 40, (a, i) => {
     if (i === 0) a.tick(0.001, { attack: true });
-    else if (i === 1) a.tick(CHOP_ACT.ringS);
-    else a.tick(0.0001, { attack: true });
+    else if (i === 2) a.tick(0.001, { attack: true, contact: inCut });
+    else a.tick(CHOP_ACT.swingS + 0.01);
   });
   assert.equal(chopsFor(1, true), 3);
   assert.deepEqual(quick, [['swing', 0, 1], ['chop', lands, 1], ['swing', 0, 1], ['chopClean', lands, 1]]);
+  // a swing at the air: the swing heard, no blow
+  const air = beatsOf(createChopAct({ tier: 1 }), 2, (a) => a.tick(0.001, { attack: true, contact: { on: false, h: 1, a: 0 } }));
+  assert.deepEqual(air, [['swing', 0, 1]]);
 });
 
-test('GATHER-FEEL G6: the strike\'s beats - the pick\'s swing (a heavier head, lower), the blow as it lands, the ore ringing on the glint (mutants: the glint crossed, the pick\'s swing the axe\'s)', () => {
+test('GATHER-FEEL G6: the strike\'s beats - the pick\'s swing (a heavier head, lower), the blow as it lands, the ore ringing in the crack; a swing at the air the swing alone (mutants: the crack crossed, the pick\'s swing the axe\'s)', () => {
   const lands = Math.round(MINE_ACT.swingS * MELEE_HIT_SHARE * 1000) / 1000;
   const p = GATHER_SOUND.PICK_SWING_PITCH;
-  const a = createMineAct({ tier: 1, rng: dice(0, 0.3, 0.6, 0.9) });
+  const a = createMineAct({ tier: 1 });
   const out = beatsOf(a, 40, (m, i) => {
-    if (i % 2) m.tick(0.001, { attack: true, aim: i === 1 ? { yaw: MINE_POINTS[m.state.glint][0], pitch: MINE_POINTS[m.state.glint][1] } : { yaw: 40, pitch: 40 } });
+    if (i === 1) m.tick(0.001, { attack: true, contact: { on: true, off: 0 } });
+    else if (i === 3) m.tick(0.001, { attack: true, contact: { on: true, off: 30 } });
+    else if (i === 5) m.tick(0.001, { attack: true, contact: { on: false, off: 60 } });
     else m.tick(MINE_ACT.swingS + 0.01);
   });
-  assert.deepEqual(out.slice(0, 4), [['swing', 0, p], ['pickGlint', lands, 1], ['swing', 0, p], ['pick', lands, 1]]);
+  assert.deepEqual(out.slice(0, 5), [['swing', 0, p], ['pickGlint', lands, 1], ['swing', 0, p], ['pick', lands, 1], ['swing', 0, p]]);
   assert.ok(p < 1);
 });
 
-test('GATHER-FEEL G7: the herb\'s beats - a kneel among the leaves as the act begins; the steady hand bruised once; the herb pulled at the end, bruised or not; the Basket\'s glint shown, a find, a glint gone unfound (mutants: the kneel lost, the pluck on a let-go, a bruise every frame)', () => {
+test('GATHER-FEEL G7: the herb\'s beats - a kneel among the leaves as the act begins; each plant the Sickle reaps a stroke, its pitch climbing through the patch; a foot among the plants a bruise, once; the herb pulled at the end; the Basket\'s finds each heard taken (mutants: the kneel lost, a bruise every frame)', () => {
   const hand = beatsOf(createHerbAct({ kind: 'hand' }), 40, (a) => a.tick(0.1));
   assert.deepEqual(hand.map((b) => b[0]), ['kneel', 'pluck']);
-  const turn = { yaw: 0, pitch: 0 };
-  const steady = beatsOf(createHerbAct({ kind: 'steady' }), 60, (a, i) => { if (i === 3) turn.yaw = 10; a.tick(0.1, { held: true, view: turn, pos: { x: 0, z: 0 } }); });
-  assert.deepEqual(steady.map((b) => b[0]), ['kneel', 'bruise', 'pluck'], 'bruised once, and pulled');
-  assert.ok(HERB_ACT.steadyS < 6);
-  const letGo = beatsOf(createHerbAct({ kind: 'steady' }), 60, (a, i) => a.tick(0.1, { held: i < 4, view: turn, pos: { x: 0, z: 0 } }));
-  assert.deepEqual(letGo.map((b) => b[0]), ['kneel'], 'let go before the end: nothing pulled');
-  // the Basket: three glints - found, missed, found
+  const places = [[0, 0, 2], [1, 0, 2], [2, 0, 2]];
+  const feet = [0, 0, 0];
+  const steady = beatsOf(createHerbAct({ kind: 'steady', plants: 3 }), 60, (a, i) => {
+    if (i === 3) { feet[0] = 1.9; feet[2] = 2; }   // a step into the patch, on a plant still standing
+    a.tick(0.25, { held: true, contact: { look: [0, 0, 2], places, feet } });
+  });
+  assert.deepEqual(steady.map((b) => b[0]), ['kneel', 'slice', 'slice', 'bruise', 'slice', 'pluck'], 'each plant reaped, bruised once, pulled');
+  const strokes = steady.filter((b) => b[0] === 'slice').map((b) => b[2]);
+  assert.ok(strokes[0] < strokes[1] && strokes[1] < strokes[2], 'the pitch climbs through the patch');
+  // the Basket: its three finds, each taken where it lies
+  const spots = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0], [4, 0, 0]];
   const basket = beatsOf(createHerbAct({ kind: 'basket', rng: dice(0.1, 0.5, 0.9) }), 400, (a) => {
     const st = a.state;
-    const press = st.spot >= 0 && st.showing > 0.2 && st.find !== 1;
-    a.tick(0.05, { attack: press });
+    const next = st.lying.find((_, i) => !st.taken[i]);
+    a.tick(0.05, { held: false, attack: st.reach === 0, contact: { look: next != null ? spots[next] : null, places: spots } });
   });
-  assert.deepEqual(basket.map((b) => b[0]), ['kneel', 'sparkle', 'find', 'sparkle', 'miss', 'sparkle', 'find']);
+  assert.deepEqual(basket.map((b) => b[0]), ['kneel', 'sparkle', 'find', 'sparkle', 'find', 'sparkle', 'find'], 'the look come onto each find, each taken');
   assert.equal(BASKET_ACT.finds, 3);
+  // a step onto a find crushes it: heard once, and the search ends one find short
+  const step = [0, 0, -3];
+  let crushedOne = false;
+  const crush = createHerbAct({ kind: 'basket', rng: dice(0.1, 0.5, 0.9) });
+  const crushed = beatsOf(crush, 400, (a, i) => {
+    const st = a.state;
+    if (i === 2) step.splice(0, 3, ...spots[st.lying[0]]);   // walked onto the first find
+    if (i === 3) step.splice(0, 3, 0, 0, -3);
+    const next = st.lying.find((spot, k) => !st.taken[k] && !st.crushed[k]);
+    a.tick(0.05, { held: false, attack: i > 3 && st.reach === 0, contact: { look: next != null && i > 3 ? spots[next] : null, places: spots, feet: step } });
+    crushedOne ||= st.crushed[0];
+  });
+  assert.equal(crushedOne, true);
+  assert.equal(crushed.filter((b) => b[0] === 'bruise').length, 1, 'the crush heard once');
+  assert.equal(crushed.filter((b) => b[0] === 'find').length, 2, 'two left to take');
+  assert.deepEqual(crush.report(), { finds: 2 }, 'the report holds the finds taken, never the crushed');
 });
 
-test('GATHER-FEEL G8: the knife\'s beats - the knife going in, each point passed a stroke, its pitch climbing along the line, a slip a tear, the pelt off at the end; Gentle acts the pelt alone (mutants: the pitch flat, the slip unheard)', () => {
-  const t = createTraceAct({ tier: 1, rng: dice(0.5) });
+test('GATHER-FEEL G8: the knife\'s beats - the knife going in, each point passed a stroke, its pitch climbing along the line, a step a tear, the pelt off at the end; Gentle acts the pelt alone (mutants: the pitch flat, the tear unheard)', () => {
+  const t = createTraceAct({ tier: 1 });
   const pts = t.state.points;
-  let k = 0, slipped = false;
-  const out = beatsOf(t, 400, (a) => {
-    // hold on the first point, slip once after the second, then draw the line to its end
-    const p = pts[Math.min(pts.length - 1, Math.floor(k))];
-    if (!slipped && k >= 2) { slipped = true; k = 0; a.tick(0.05, { held: false, aim: { yaw: p[0], pitch: p[1] } }); return; }
-    a.tick(0.05, { held: true, aim: { yaw: p[0], pitch: p[1] } });
-    k += 0.5;
-  });
+  let k = 0;
+  const out = beatsOf(t, 400, (a) => { a.tick(0.05, { held: true, pos: { x: k > 10 ? 1 : 0, z: 0 } }); k++; });
   const names = out.map((b) => b[0]);
   assert.equal(names[0], 'knife');
-  assert.ok(names.includes('tear'), 'the slip torn');
+  assert.ok(names.includes('tear'), 'the step torn');
+  assert.equal(names.filter((n) => n === 'tear').length, 1, 'torn once');
   assert.equal(names.at(-1), 'peel');
   const strokes = out.filter((b) => b[0] === 'slice');
-  assert.ok(strokes.length >= pts.length - 2, `a stroke a point: ${JSON.stringify(out)}`);
-  const lastRun = strokes.slice(-(pts.length - 2));
-  for (let i = 1; i < lastRun.length; i++) assert.ok(lastRun[i][2] > lastRun[i - 1][2], 'the pitch climbs along the line');
-  assert.ok(lastRun[0][2] >= GATHER_SOUND.SLICE_FROM && lastRun.at(-1)[2] <= GATHER_SOUND.SLICE_TO + 1e-9);
+  assert.equal(strokes.length, pts.length - 2, 'a stroke a point passed, the last the pelt\'s');
+  for (let i = 1; i < strokes.length; i++) assert.ok(strokes[i][2] > strokes[i - 1][2], 'the pitch climbs along the line');
+  assert.ok(strokes[0][2] >= GATHER_SOUND.SLICE_FROM && strokes.at(-1)[2] <= GATHER_SOUND.SLICE_TO + 1e-9);
   const gentle = beatsOf(createTraceAct({ tier: 1, gentle: true }), 200, (a) => a.tick(0.1, { held: true }));
   assert.deepEqual(gentle.map((b) => b[0]), ['peel']);
+  // let go mid-cut and taken up again: the knife waits in the cut, and no point is sounded twice
+  let j = 0;
+  const again = beatsOf(createTraceAct({ tier: 3 }), 400, (a) => { a.tick(0.05, { held: !(j >= 8 && j < 14), pos: { x: 0, z: 0 } }); j++; });
+  const slices = again.filter((b) => b[0] === 'slice').map((b) => b[2]);
+  assert.equal(new Set(slices).size, slices.length, 'each point\'s stroke once');
+  assert.equal(again.filter((b) => b[0] === 'knife').length, 2, 'the knife going in each time it is taken up');
   assert.ok(TRACE_ACT.gentleS < 20);
 });
 
@@ -257,10 +284,21 @@ test('GATHER-FEEL G9: the net\'s beats - thrown (on the act\'s first frame where
   });
   assert.ok(haul);
   assert.deepEqual(out.map((b) => b[0]), ['throw', 'netLand', 'tug', 'hauling', 'netOut'], 'a tapped E throws at once');
+  // the hook slipping is heard as the line let go at the net, never as a catch coming in
+  const slip = createFishAct({ rng: dice(0), fight: 0.9 });
+  const slipped = beatsOf(slip, 4000, (a) => {
+    const st = a.state;
+    if (st.phase === 'tug') return void a.tick(0.01, { attack: true });
+    a.tick(0.05, { held: st.phase === 'haul', view: { yaw: st.castYaw + 60, pitch: 0 } });
+  });
+  assert.equal(slip.state.why, 'slipped');
+  assert.equal(slipped.at(-1)[0], 'snap');
+  assert.ok(!slipped.some((b) => b[0] === 'netOut'));
+  assert.equal(GATHER_SAY.snap.where, 'net');
   assert.ok(FLY_S > 0 && FISH_ACT.waitMinS > 0);
   // the classic skin: what the HUD said for each beat before the ear (systems/professions/profSounds.js)
   const classic = Object.fromEntries(Object.entries(GATHER_SAY).filter(([, s]) => s.classic).map(([n, s]) => [n, s.classic]));
-  assert.deepEqual(classic, { chop: 'strike', chopClean: 'glint', pick: 'strike', pickGlint: 'glint', bruise: 'slip', find: 'tick', miss: 'slip', slice: 'tick', tear: 'slip', throw: 'swing', netLand: 'splash', tug: 'tug', hauling: 'tick', clean: 'clean' });
+  assert.deepEqual(classic, { chop: 'strike', chopClean: 'glint', pick: 'strike', pickGlint: 'glint', bruise: 'slip', find: 'tick', slice: 'tick', tear: 'slip', throw: 'swing', netLand: 'splash', tug: 'tug', hauling: 'tick', clean: 'clean', snap: 'slip' });
   for (const c of Object.values(classic)) assert.ok(PROF_CUES[c], `${c}: a DFU cue`);
 });
 
@@ -310,7 +348,7 @@ test('GATHER-FEEL G10: the ear says a blow as it LANDS (its machine counting it 
   assert.deepEqual(pick?.at, [1, 0, 1], 'its own node');
 });
 
-test('GATHER-FEEL G11: the net\'s place - where it landed, along the look\'s bearing at the throw\'s metres, out to NET_REF_M at full volume; a plip by the floats while it waits, the catch fighting while it hauls, quicker and louder slipping outside the band (mutants: the plip\'s clock, the slip\'s haste)', () => {
+test('GATHER-FEEL G11: the net\'s place - where it landed, along the look\'s bearing at the throw\'s metres, out to NET_REF_M at full volume; a plip by the floats while it waits, the catch fighting while it hauls, quicker and louder while the line strains, at its own pace while it rests (mutants: the plip\'s clock, the strain\'s haste)', () => {
   assert.deepEqual(netLanding([0, 1.6, 0], [0, 1, 3], 8), [0, 1, 8]);
   assert.deepEqual(netLanding([0, 1.6, 0], [3, 1, 0], 5), [5, 1, 0]);
   assert.equal(netLanding(null, [0, 0, 1], 5), null);
@@ -323,7 +361,7 @@ test('GATHER-FEEL G11: the net\'s place - where it landed, along the look\'s bea
   while (!f.state.done && t < 60) {
     const st = f.state;
     if (st.phase === 'tug') f.tick(0.01, { attack: true });
-    else f.tick(0.05, { held: st.phase === 'wind' ? t < 1 : st.phase === 'haul' && st.weight > st.bandAt + st.bandW / 2 });   // wound a second: thrown well past the cast's point
+    else f.tick(0.05, { held: st.phase === 'wind' ? t < 1 : st.phase === 'haul' && st.tension < 0.5, view: { yaw: st.castYaw + (st.fishDeg ?? 0), pitch: 0 } });   // wound a second: thrown well past the cast's point
     const n = audio.shots.length;
     e.frame(0.05, f, at, eye);
     for (const s of audio.shots.slice(n)) if (sfxOf(s.key) === 'plip') plips.push(t);
@@ -341,28 +379,34 @@ test('GATHER-FEEL G11: the net\'s place - where it landed, along the look\'s bea
     assert.ok(gap >= GATHER_SOUND.PLIP_MIN_S - 0.06 && gap <= GATHER_SOUND.PLIP_MAX_S + 0.06, `a plip ${gap} s after the last`);
   }
   assert.ok(f.state.waitS < GATHER_SOUND.PLIP_MIN_S || plips.length > 0, 'the wait heard');
-  // the haul: a slipping catch fights every THRASH_SLIP_S, louder
+  // the haul: a fighter on a strained line fights every THRASH_SLIP_S, louder; resting on an easy line, at its own pace
   const { audio: b2, e: e2 } = ear({ rand: dice(0) });
-  const g = createFishAct({ rng: dice(0) });
+  const g = createFishAct({ rng: dice(0), fight: 0.8 });
   for (let i = 0; i < 4000 && g.state.phase !== 'haul'; i++) { if (g.state.phase === 'tug') g.tick(0.01, { attack: true }); else g.tick(0.05); e2.frame(0.05, g, at, eye); }
-  assert.equal(g.state.phase, 'haul');
-  const n0 = b2.shots.length;
-  const when = [];   // the frame each fight was heard on
-  for (let i = 0; i < 30 && !g.state.done; i++) {
-    g.state.weight = 1; g.state.speed = 0;   // the weight held hard against the top, the band let fall: slipping all along
-    g.tick(0.05, { held: false });
-    const before = b2.shots.length;
-    e2.frame(0.05, g, at, eye);
-    for (const s of b2.shots.slice(before)) if (s.key.startsWith('gather:thrash')) when.push({ i, s });
+  assert.deepEqual([g.state.phase, g.state.fighting], ['haul', true]);
+  const heard = (frames, poke) => {
+    const when = [];   // the frame each fight was heard on
+    for (let i = 0; i < frames && !g.state.done; i++) {
+      poke(g.state);
+      g.tick(0.05, { held: false });
+      const before = b2.shots.length;
+      e2.frame(0.05, g, at, eye);
+      for (const s of b2.shots.slice(before)) if (s.key.startsWith('gather:thrash')) when.push({ i, s });
+    }
+    return when;
+  };
+  const strained = heard(30, (st) => { st.tension = 0.8; });   // the line held strained: let go, it eases, never to slack
+  assert.ok(strained.length >= 3, `the catch fights the strained line: ${strained.length} in a second and a half`);
+  for (let k = 2; k < strained.length; k++) {
+    const gap = (strained[k].i - strained[k - 1].i) * 0.05;
+    assert.ok(Math.abs(gap - GATHER_SOUND.THRASH_SLIP_S) <= 0.051, `strained, a fight every ${GATHER_SOUND.THRASH_SLIP_S} s: ${gap.toFixed(2)}`);
   }
-  const fights = when.map((w) => w.s);
-  assert.ok(fights.length >= 3, `the catch fights slipping: ${fights.length} in a second and a half`);
-  for (let k = 2; k < when.length; k++) {
-    const gap = (when[k].i - when[k - 1].i) * 0.05;
-    assert.ok(Math.abs(gap - GATHER_SOUND.THRASH_SLIP_S) <= 0.051, `slipping, a fight every ${GATHER_SOUND.THRASH_SLIP_S} s: ${gap.toFixed(2)}`);
-  }
-  assert.equal(b2.shots.slice(n0).length, fights.length);
-  assert.ok(near(fights[0].volume, GATHER_SAY.thrash.volume * GATHER_SOUND.THRASH_SLIP_GAIN), 'louder');
+  assert.ok(near(strained[0].s.volume, GATHER_SAY.thrash.volume * GATHER_SOUND.THRASH_SLIP_GAIN), 'louder');
+  const resting = heard(60, (st) => { st.tension = 0; st.darting = false; st.rest = 99; });   // an easy line, the fish holding still
+  assert.ok(resting.length >= 1, 'a resting fish still fights now and then');
+  for (const { s } of resting) assert.ok(near(s.volume, GATHER_SAY.thrash.volume), 'at its own volume');
+  for (let k = 2; k < resting.length; k++)
+    assert.ok((resting[k].i - resting[k - 1].i) * 0.05 >= GATHER_SOUND.THRASH_MIN_S - 0.051, 'and its own pace');
 });
 
 test('GATHER-FEEL G12: a beat said - at its own place or the ear, after its delay; a burst of goods rings once (its gap), a rank\'s chime after the goods\' bag; stop() drops the stopped act\'s blows in the air, never a finished act\'s nor a beat said (mutants: the gap dropped, the rank at once, stop dropping all)', () => {
@@ -569,8 +613,10 @@ test('GATHER-FEEL G16: an act with nothing in the air goes at its end - a patch\
     t.face(p);
     t.host.tick(0.016);
     assert.equal(t.host.press(), true, 'then the Basket');
+    t.input.v = { held: true, attack: false, choice: false };   // E held: the hand takes each find in turn
     let ended = false;
     for (let i = 0; i < 400 && !ended; i++) { t.host.tick(0.05); ended = !t.host.acting(); }
+    t.input.v = { held: false, attack: false, choice: false };
     assert.ok(ended);
     for (let i = 0; i < 4; i++) await tick();   // no host frame past the search's end: what goes went with it
     assert.ok(t.centers() < drawn, 'the frame the search ended: the patch gone, nothing waiting on a blow');
@@ -597,7 +643,8 @@ test('GATHER-FEEL G17: a tree falls heard - its creak at half its chops, the fal
     t.host.tick(0.2);
     const names = keysOf(t.audio.shots).map(sfxOf);
     assert.equal(names.filter((s) => s === 'creak').length, 1, 'one creak');
-    assert.ok(names.indexOf('creak') < names.lastIndexOf('chop'), 'at half its chops');
+    const lastBlow = Math.max(names.lastIndexOf('chop'), names.lastIndexOf('chopClean'));
+    assert.ok(names.indexOf('creak') < lastBlow, 'at half its chops');
     const fall = t.audio.shots.find((s) => sfxOf(s.key) === 'fall');
     assert.ok(fall, 'the fall heard');
     assert.ok(Math.abs(fall.at[0] - n.local[0]) < 1e-6 && Math.abs(fall.at[2] - n.local[2]) < 1e-6, 'at the tree');

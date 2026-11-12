@@ -6,6 +6,8 @@
 // with neither, the rest pose. A sprite's limbs past the shoulder and the hip are its rest pose's: a painting has no
 // bones, so a sprite's pose says so (`limbs`), and a piece on a forearm or a weapon stands down on it. Pure.
 import { EOTB_FIGURE, CLOAK_HEAD_ABOVE, CLOAK_SHOULDER_HALF, CLOAK_SHOULDER_Y, AURA_SADDLE_M } from './auraRing.js';
+import { forgeMirrorOf, forgeBodyPoint, forgeOnRay, cardForward } from './forgeBody.js';
+import { forgeDepthOf } from '../systems/studioArt/forgeDepth.js';
 
 /** The rig's bones a pose reads (fpArm.thirdBones, peerBodies.bonesOf - lowercase, as the skeleton's byName keeps them). */
 export const ARMORY_BONES = Object.freeze([
@@ -48,6 +50,8 @@ export const POSE_POINTS = Object.freeze([
 ]);
 /** A point's index in `pts` (times three). */
 export const POSE_AT = Object.freeze(Object.fromEntries(POSE_POINTS.map((n, i) => [n, i * 3])));
+/** Each point's partner across the body (shL's is shR): a mirrored picture's left is its source's right. */
+export const POSE_MIRROR = forgeMirrorOf(POSE_POINTS);
 /** How far the crown stands over the head's middle (m). */
 export const CROWN_ABOVE = 0.13;
 /** How far the head's middle stands under the top of its picture's head (the sets' pixels: the joint at 96, its middle a
@@ -681,10 +685,10 @@ export function limbHidden(/** @type {any} */ pose, /** @type {keyof typeof FORG
 
 /** THE POSE OFF A FORGE FRAME'S OWN POINTS (forgePoints.js forgeFramePoints), written into `out`, or false without
  *  them. `src.pts` is four numbers a point in POSE_POINTS' order: across and down the picture (its pixels, top left),
- *  its depth (unread) and 1 where the body hides it. `src.w` by `src.h` is the picture, `src.mpp` its metres a pixel,
- *  `src.flip` drawn mirrored, `src.scale` the body's size over the rest pose's. A card, as a sprite's is, but its limbs
- *  are its own in every view (`limbs` 'full', `armsTurned`), and a limb behind the body (limbHidden) wears nothing.
- *  Pure but for `out`. */
+ *  its depth (unread here) and 1 where the body hides it. `src.w` by `src.h` is the picture, `src.mpp` its metres a
+ *  pixel, `src.flip` drawn mirrored, `src.scale` the body's size over the rest pose's. A card, as a sprite's is, but its
+ *  limbs are its own in every view (`limbs` 'full', `armsTurned`), and a limb behind the body (limbHidden) wears
+ *  nothing. A mirrored picture's left arm is its source's right, drawn across (POSE_MIRROR). Pure but for `out`. */
 export function poseFromForge(/** @type {any} */ src, /** @type {any} */ out) {
   const points = src?.pts,
     width = src?.w,
@@ -696,13 +700,14 @@ export function poseFromForge(/** @type {any} */ src, /** @type {any} */ out) {
   let hidden = 0;
   POSE_POINTS.forEach((n, k) => {
     const i = POSE_AT[n],
-      x = points[k * 4],
-      y = points[k * 4 + 1];
+      from = (src.flip ? POSE_MIRROR[k] : k) * 4,
+      x = points[from],
+      y = points[from + 1];
     out.pts[i] = 0;
     out.pts[i + 1] = (height - y) * metres;
     out.pts[i + 2] = n === 'chest' ? SPRITE_ROWS.chestFwd * scale : n === 'head' || n === 'crown' ? 0.01 : 0;
     out.dx[k] = (x - width / 2) * metres * way;
-    if (points[k * 4 + 3] && k >= POSE_AT.shL / 3) hidden |= 1 << k; // a limb's alone: the head and the chest are on the card
+    if (points[from + 3] && k >= POSE_AT.shL / 3) hidden |= 1 << k; // a limb's alone: the head and the chest are on the card
   });
   out.card = true;
   out.limbs = 'full';
@@ -717,6 +722,94 @@ export function poseFromForge(/** @type {any} */ src, /** @type {any} */ out) {
   out.chestSpan = null;
   out.hidden = hidden;
   return true;
+}
+
+/** THE BODY OFF A FORGE FRAME'S OWN POINTS, AS IT STOOD: each point where the forge posed it (forgeBody.js
+ *  forgeBodyPoint: its eye's tilt and its view's turn undone, a mirrored picture's sides swapped), a rig's pose and no
+ *  card's, written into `out` - or false without points. Worn at the card's feet and turned by `yaw`, the yaw its card
+ *  portrays (forgeBody.js auraCardYaw), every point lands on its own pixel, the painted feet `right` of the card's
+ *  across the picture. The chest's face stands on the painted chest where the picture shows it (armour stands proud of
+ *  the bare chest), and where it shows the back, the chest's back piece stands on the painted back. `rays` - the
+ *  card's `feet` and the `eye` - stands each point on the eye's ray through its own pixel (forgeBody.js forgeOnRay).
+ *  What the body hides of a piece is its depth's to say (render/bodyDepth.js). Pure but for `out`. */
+export function poseFromForgeBody(
+  /** @type {any} */ src,
+  /** @type {any} */ out,
+  /** @type {number} */ yaw,
+  /** @type {ArrayLike<number>} */ right,
+  /** @type {{ feet: ArrayLike<number>, eye: ArrayLike<number> } | null} */ rays = null,
+) {
+  const points = src?.pts;
+  if (!points || points.length < POSE_POINTS.length * 4 || !(src.w > 0) || !(src.h > 0) || !(src.mpp > 0)) return false;
+  const way = src.flip ? -1 : 1,
+    scale = src.scale > 0 ? src.scale : 1;
+  // the painted feet off the card's, along its right - in the body's frame (poseWorld's turn undone)
+  const across = ((Number.isFinite(src.rootX) ? src.rootX : src.w / 2) - src.w / 2) * src.mpp * way;
+  const cosYaw = Math.cos(yaw),
+    sinYaw = Math.sin(yaw),
+    offsetX = right[0] * across,
+    offsetZ = right[2] * across;
+  const feetX = cosYaw * offsetX - sinYaw * offsetZ,
+    feetZ = sinYaw * offsetX + cosYaw * offsetZ;
+  const b = [0, 0, 0];
+  POSE_POINTS.forEach((n, k) => {
+    forgeBodyPoint(src, k, POSE_MIRROR[k], b);
+    const i = POSE_AT[n];
+    out.pts[i] = b[0] + feetX;
+    out.pts[i + 1] = b[1];
+    out.pts[i + 2] = b[2] + feetZ;
+  });
+  const chest = POSE_AT.chest / 3,
+    surface = paintedLie(src, chest);
+  let back = 0;
+  if (surface !== null && !points[chest * 4 + 3] && surface * 100 < points[chest * 4 + 2]) {
+    forgeBodyPoint(src, chest, chest, b, surface * 100);
+    out.pts[POSE_AT.chest] = b[0] + feetX;
+    out.pts[POSE_AT.chest + 1] = b[1];
+    out.pts[POSE_AT.chest + 2] = b[2] + feetZ;
+  } else if (surface !== null && points[chest * 4 + 3]) {
+    const face = out.pts[POSE_AT.chest + 2] - feetZ;
+    forgeBodyPoint(src, chest, chest, b, surface * 100);
+    if (face - b[2] > 0.08 * scale) back = face - b[2]; // the back the picture shows, behind the chest's face
+  }
+  if (rays) {
+    const fwd = cardForward(right, rays.feet, rays.eye, b);
+    const point = [0, 0, 0];
+    for (let i = 0; i < POSE_POINTS.length * 3; i += 3) {
+      point[0] = out.pts[i];
+      point[1] = out.pts[i + 1];
+      point[2] = out.pts[i + 2];
+      forgeOnRay(point, rays.feet, yaw, rays.eye, fwd);
+      out.pts[i] = point[0];
+      out.pts[i + 1] = point[1];
+      out.pts[i + 2] = point[2];
+    }
+  }
+  out.card = false;
+  out.limbs = 'full';
+  out.sunk = false;
+  out.scale = scale;
+  out.back = back;
+  out.arm = 1;
+  out.hock = false;
+  out.armsTurned = false;
+  out.bands = null;
+  out.flank = null;
+  out.chestSpan = null;
+  out.hidden = 0;
+  out.dx.fill(0);
+  return true;
+}
+
+/** How deep the painted body stands along the forge eye's line (m) at point `k`'s pixel of a forge frame, the
+ *  source frame's own (a mirrored frame's middle points are their own), or null with no depth kept or no body there. */
+function paintedLie(/** @type {any} */ src, /** @type {number} */ k) {
+  const kept = src.depth;
+  if (!kept || kept.width !== src.w || kept.height !== src.h) return null;
+  const x = Math.floor(src.pts[k * 4]),
+    y = Math.floor(src.pts[k * 4 + 1]);
+  if (x < 0 || y < 0 || x >= kept.width || y >= kept.height) return null;
+  return forgeDepthOf(kept.depth[y * kept.width + x]);
 }
 
 /** THE REST POSE written into `out`, pressed down to `crouch` (the body's height over its standing height, 1 standing)

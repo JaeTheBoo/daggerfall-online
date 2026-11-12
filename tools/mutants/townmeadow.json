@@ -1,0 +1,74 @@
+[
+  {
+    "name": "TOWN-MEADOW-the-falloff-unread",
+    "file": "src/world/terrain/townMeadow.js",
+    "old": "(1 - smooth((far[i] - near) / (reach - near)))",
+    "new": "(far[i] <= near ? 1 : 0)",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-MEADOW-the-edge-unfaded",
+    "file": "src/world/terrain/townMeadow.js",
+    "old": " * smooth(Math.min(x, y, SIDE - x, SIDE - y) / edge);",
+    "new": ";",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-MEADOW-a-diagonal-step-1",
+    "file": "src/world/terrain/townMeadow.js",
+    "old": "const DIAGONAL = Math.SQRT2;",
+    "new": "const DIAGONAL = 1;",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-MEADOW-the-spreads-unclosed",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "return getWeightedRecord(noiseWeight(latitude, longitude), 0.5 + (dirt - 0.5) * meadow, 0.95 + (stone - 0.95) * meadow);",
+    "new": "return getWeightedRecord(noiseWeight(latitude, longitude));",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-MEADOW-the-stone-kept",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "0.95 + (stone - 0.95) * meadow);",
+    "new": "0.95);",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-MEADOW-the-meadow-growing-a-patch",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "0.5 + (dirt - 0.5) * meadow,",
+    "new": "0.5 - (dirt - 0.5) * meadow,",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-MEADOW-the-beach-unread",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "if (height <= Math.fround(SCALED_BEACH_ELEVATION + jitter)) return DIRT;",
+    "new": "if (!(meadow > 0) && height <= Math.fround(SCALED_BEACH_ELEVATION + jitter)) return DIRT;",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-MEADOW-the-meadow-never-handed",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "generateTileData(classic ?? samples, px, py, undefined, meadow)",
+    "new": "generateTileData(classic ?? samples, px, py)",
+    "tests": [
+      "test/world/terrain/townmeadow.test.js"
+    ]
+  }
+]

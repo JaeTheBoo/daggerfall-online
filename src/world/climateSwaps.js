@@ -24,6 +24,7 @@
 // Swamp 400) directly - the exact integers DFU's conversion produces.
 
 import { SEASONS, seasonValue, dateFromClassicMinutes } from '../systems/gameDate.js';
+import { isPortWinterArchive, portWinterOf } from './portWinter.js';
 
 export const SEASON = { Summer: 0, Winter: 1, Rain: 2 };
 
@@ -231,6 +232,9 @@ export function getClimateTextureInfo(archive) {
 export function applyClimate(archive, record, climateBase, season) {
   // Do not swap the door-frame tapestry.
   if (archive % 100 === 74 && record === 3) return archive;
+  // DEPARTURE: the port's own pictures, which DFU never swaps, take a winter twin of ours (world/portWinter.js).
+  if (isPortWinterArchive(archive))
+    return season === SEASON.Winter && climateBase !== BASE.Desert ? portWinterOf(archive, record) : archive;
 
   const ci = getClimateTextureInfo(archive);
   if (ci.textureSet === SET.None) return archive;

@@ -1,9 +1,8 @@
-// PROF2 (2026-09-28, Mac: "Go") - MINING'S CLIENT: the Pick-Axe's act (the strikes, the glint that counts double and
-// moves, the clean finish, Gentle acts), where a node stands (a rock field's piece, else a stone tile, else nature's
-// ground; a boulder a piece itself), the plan the prompt says, the one gathering host every profession is a kind in,
-// the new materials as items (DFU's own metals and gems, the registered ores, ingots and stone on DFU's dyed pictures),
-// the forge's arithmetic - and the done-when, driven through the real Worker: VEINS PLACED ON ROCK FIELDS; SIGNATURES BY
-// KINGDOM. Then the hosts' wiring. bible/06-Systems/Professions-Arc.md 23.
+// Mining's client: the Pick-Axe's act (strikes landing where they are aimed, the crack at the rock's heart that counts
+// double and spreads, a swing at the air, the clean finish, Gentle acts), where a node stands (a rock field's piece,
+// else a stone tile, else nature's ground; a boulder a piece itself), the plan the prompt says, the one gathering host
+// every profession is a kind in, the new materials as items, the forge's arithmetic - and the done-when, driven through
+// the real Worker: veins placed on rock fields, signatures by kingdom. Then the hosts' wiring.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
@@ -14,8 +13,8 @@ import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { veins, boulders, nodeKey, utcDayOfMs, dveinKey } from '../../src/net/nodeLaw.js';
-import { MINE_ACT, strikesFor, glintsMax, SMELT_RECIPES, smeltRecipe } from '../../src/net/professionLaw.js';
-import { createMineAct, MINE_POINTS, aimOff } from '../../src/systems/mineAct.js';
+import { MINE_ACT, strikesFor, glintsMax, crackReach, SMELT_RECIPES, smeltRecipe } from '../../src/net/professionLaw.js';
+import { createMineAct } from '../../src/systems/mineAct.js';
 import {
   standMineNodes, rockFoot, mineFlats, mineRecord, minePlan, pickHandFrame, standDungeonVeins, ROCK_OFFSET, NODE_SPACING_M, VEIN_FLATS, LODESTONE_RECORD,
   PICK_HAND, PROSPECT_M, DUNGEON_SKIP, mineKind,
@@ -55,54 +54,54 @@ const seq = (...u) => { let i = 0; return () => u[i++ % u.length]; };
 
 // ─── THE ACT ─────────────────────────────────────────────────────────
 
-test('PROF2 act: a node takes its tier\'s strikes; a strike on the glint counts two; one strike a swing; the glint moves after a strike and when its time is out', () => {
-  const a = createMineAct({ tier: 1, rng: seq(0, 0.5, 0.9) });   // the glint on point 0, then 2, then 4
+test('PROF2 act: a node takes its tier\'s strikes; a strike in the crack at the rock\'s heart counts two; one strike a swing; the crack\'s reach grows as it spreads; a swing at the air counts nothing', () => {
+  const a = createMineAct({ tier: 1 });
   assert.equal(a.state.need, strikesFor(1));
-  assert.equal(a.state.glint, 0);
-  const on = { yaw: MINE_POINTS[0][0], pitch: MINE_POINTS[0][1] };
-  a.tick(0.1, { attack: true, aim: on });
+  const heart = { on: true, off: 0, point: [0, 1, 2] };
+  a.tick(0.1, { attack: true, contact: heart });
   assert.deepEqual([a.state.points, a.state.glints, a.state.strikes, a.state.last], [2, 1, 1, 'glint']);
-  assert.equal(a.state.glint, 2, 'moved after the strike');
-  a.tick(0.1, { attack: true, aim: on });
+  assert.deepEqual(a.state.at, [0, 1, 2], 'the chunks fly from where it struck');
+  assert.ok(a.state.reach > crackReach(0), 'the crack spread: its reach grows');
+  a.tick(0.1, { attack: true, contact: heart });
   assert.equal(a.state.strikes, 1, 'inside the swing: nothing');
-  a.tick(MINE_ACT.swingS, { attack: false, aim: on });
-  a.tick(0.01, { attack: true, aim: { yaw: 0, pitch: 0 } });
-  assert.deepEqual([a.state.points, a.state.glints, a.state.last], [3, 1, 'plain'], 'off the glint: one');
+  a.tick(MINE_ACT.swingS, { attack: false, contact: heart });
+  a.tick(0.01, { attack: true, contact: { on: true, off: 20 } });
+  assert.deepEqual([a.state.points, a.state.glints, a.state.last], [3, 1, 'plain'], 'on the rock, off the crack: one');
   assert.ok(a.swing > 0.9, 'the swing just struck');
   a.tick(MINE_ACT.swingS, {});
-  a.tick(0.01, { attack: true, aim: { yaw: MINE_POINTS[a.state.glint][0], pitch: MINE_POINTS[a.state.glint][1] } });
+  a.tick(0.01, { attack: true, contact: { on: false, off: 30 } });
+  assert.deepEqual([a.state.points, a.state.strikes, a.state.misses, a.state.last], [3, 2, 1, 'miss'], 'a swing at the air: nothing counted');
+  a.tick(MINE_ACT.swingS, {});
+  a.tick(0.01, { attack: true, contact: heart });
   assert.equal(a.state.done, true);
-  assert.deepEqual(a.report(), { strikes: 3, glints: 2, clean: false }, 'a strike off the glint: no clean finish');
-  // the glint's own time
-  const b = createMineAct({ tier: 1, band: 1, rng: seq(0, 0.3) });
-  b.tick(MINE_ACT.glintS - 0.01, {});
-  assert.equal(b.state.glint, 0);
-  b.tick(0.02, {});
-  assert.equal(b.state.glint, 1, 'past 1.2 s it moves');
-  assert.equal(createMineAct({ tier: 1, master: true }).state.glintS, MINE_ACT.masterGlintS);
-  assert.equal(createMineAct({ tier: 1, band: 1.3 }).state.glintS, MINE_ACT.glintS * 1.3, 'the Pick-Axe\'s band widens it');
-  assert.equal(aimOff({ yaw: 3, pitch: 4 }, [0, 0]), 5);
+  assert.deepEqual(a.report(), { strikes: 3, glints: 2, clean: false }, 'a strike off the crack: no clean finish');
+  // the crack's reach: wider as it spreads, by the Pick-Axe's band and a Master's hand
+  assert.equal(crackReach(0), MINE_ACT.crackDeg);
+  assert.equal(crackReach(1), MINE_ACT.crackDeg + MINE_ACT.growDeg);
+  assert.equal(crackReach(0, 1.3), MINE_ACT.crackDeg * 1.3, 'the Pick-Axe\'s band widens it');
+  assert.equal(crackReach(0, 1, true), MINE_ACT.crackDeg * MINE_ACT.master);
+  const near = createMineAct({ tier: 1 });
+  near.tick(0.01, { attack: true, contact: { on: true, off: MINE_ACT.crackDeg + 0.1 } });
+  assert.equal(near.state.last, 'plain', 'the first strike lands in the crack only at the heart');
 });
 
-test('PROF2 act: every strike on the glint is the clean finish, in the fewest strikes; Gentle acts strike plain; Escape cancels; a report only at the end', () => {
-  const a = createMineAct({ tier: 5, rng: seq(0.1, 0.5, 0.7, 0.3, 0.9) });
+test('PROF2 act: every strike in the crack is the clean finish, in the fewest strikes; Gentle acts strike plain anywhere; Escape cancels; a report only at the end', () => {
+  const a = createMineAct({ tier: 5 });
   let strikes = 0;
   while (!a.state.done) {
-    const g = MINE_POINTS[a.state.glint];
     a.tick(MINE_ACT.swingS + 0.01, {});
-    a.tick(0.01, { attack: true, aim: { yaw: g[0] + 2, pitch: g[1] - 1 } });   // within 2.5 degrees
+    a.tick(0.01, { attack: true, contact: { on: true, off: 2 } });   // within the crack's 2.5 degrees
     strikes++;
   }
   assert.equal(strikes, glintsMax(5));
   assert.deepEqual(a.report(), { strikes: 4, glints: 4, clean: true });
   const g = createMineAct({ tier: 1, gentle: true });
-  assert.equal(g.state.glint, -1, 'no glint to find');
-  for (let i = 0; i < 4; i++) { g.tick(MINE_ACT.swingS + 0.01, {}); g.tick(0.01, { attack: true, aim: { yaw: 0, pitch: 0 } }); }
-  assert.deepEqual(g.report(), { strikes: 4, glints: 0, clean: false });
+  for (let i = 0; i < 4; i++) { g.tick(MINE_ACT.swingS + 0.01, {}); g.tick(0.01, { attack: true, contact: { on: false, off: 40 } }); }
+  assert.deepEqual(g.report(), { strikes: 4, glints: 0, clean: false }, 'every strike lands, plain');
   const c = createMineAct({ tier: 1 });
   assert.equal(c.report(), null);
   c.cancel();
-  c.tick(0.1, { attack: true, aim: { yaw: 0, pitch: 0 } });
+  c.tick(0.1, { attack: true, contact: { on: true, off: 0 } });
   assert.equal(c.state.strikes, 0, 'a cancelled act strikes nothing');
 });
 
@@ -414,7 +413,7 @@ test('PROF2 DONE WHEN: veins placed on rock fields; signatures by kingdom - a co
 
 test('PROF2 hosts: the streaming world stands every kind through the one host, its rock pieces carried on the pixel; the dungeon\'s veins through its own doors; the forge at a smith\'s or a home; the Prospector\'s compass on both skins', () => {
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /gatherHost = createGatherHost\(\{\n\s*book: profBook, hud, kinds: \[herbKind\(\{ book: profBook \}\), mineKind\(\{ book: profBook, lodes: motherlodeBook, marks: marksBook \}\),[^\n]*\n\s*treeKind\(\{ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord \}\),[^\n]*\n\s*huntKind\(\{ book: profBook, bodies: \(\) => host\.huntBodies\(\), openLoot: openHuntLoot, trophy: trophyDoor\(saveSoon\) \}\),/);   // PROF4: Logging's trees, the third; PROF7: Hunting's bodies, the fourth; PROF8's casts after them; PIN MOVED (PROF2b): Mining's with the Motherlodes; PIN MOVED (HUNTERS-MARK): and a Trophy Hunter's trophy door
+  assert.match(w, /gatherHost = createGatherHost\(\{\n\s*book: profBook, hud, kinds: \[herbKind\(\{ book: profBook, renderer, getTexture, uploadRecord \}\), mineKind\(\{ book: profBook, lodes: motherlodeBook, marks: marksBook \}\),[^\n]*\n\s*treeKind\(\{ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord \}\),[^\n]*\n\s*huntKind\(\{ book: profBook, bodies: \(\) => host\.huntBodies\(\), openLoot: openHuntLoot, trophy: trophyDoor\(saveSoon\) \}\),/);   // PROF4: Logging's trees, the third; PROF7: Hunting's bodies, the fourth; PROF8's casts after them; PIN MOVED (PROF2b): Mining's with the Motherlodes; PIN MOVED (HUNTERS-MARK): and a Trophy Hunter's trophy door
   assert.match(w, /if \(rockPick\(m\.pick\)\) \{ const foot = rockFootprint\(cpu\.positions, cpu\.indices, m\.matrix, samples\); if \(foot\) pixelRocks\.push\(foot\); \}/, 'a rock piece that stood - after the road\'s clearance; ROCK-FOOT: as it stands out of the ground');
   assert.match(w, /rocks: pixelRocks,/);
   assert.match(w, /const rockPick = \(i\) => WOD_ROCK_SITES\.includes\(stood\[i\]\?\.name\);/);   // PIN MOVED (GATE-AGREE): the standing picks' list   // ROCK-SUNK: the rock sites one list, the shrub's exemption's too

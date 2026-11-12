@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite';
-import { createReadStream, readdirSync, statSync } from 'node:fs';
+import { createReadStream, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { landingHtml, readBuildSha } from './scripts/landingHtml.mjs';
 import { studioArtIndex } from './scripts/studioArtIndex.mjs';   // STUDIO1: the studio's listing, served and built from the folder
 import { firstVisitPinsPlugin } from './scripts/firstVisitPins.mjs';   // FIRST-VISIT: the kept answers' pins, computed by the build and the dev server
 import { noImportedTopLevelAwait } from './scripts/noTopLevelAwait.mjs';   // WEBKIT-TLA (AUDIT FB1029g TLA-1): no imported chunk awaits at its top level
 import { limitOpenFiles } from './scripts/openFileLimit.mjs';   // FOUNDATION F5: the assets' reads held under Windows' open-file limit (EMFILE)
+import { leanBundlePlugin } from './scripts/leanBundle.mjs';
 
 limitOpenFiles();
 
@@ -131,11 +132,28 @@ function buildTagMeta() {
   };
 }
 
+// The notices the MIT and OFL licences require travel with every copy of the build as plain files - LICENSE (ours, the
+// MIT works we ship or ported) and Silkscreen's OFL. Nothing in the game shows or links them.
+function licenceFiles() {
+  return {
+    name: 'licence-files',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'LICENSE.txt', source: readFileSync('LICENSE', 'utf8') });
+      this.emitFile({ type: 'asset', fileName: 'OFL-Silkscreen.txt', source: readFileSync('vendor/silkscreen-five/OFL.txt', 'utf8') });
+    },
+  };
+}
+
 // base is './' - RELATIVE, so the same build serves from a project path
 // (lattymoy.github.io/daggerfall-js-source/) and from the apex of the
 // custom domain (daggerfalljs.dev, U64) without a rebuild.
 export default defineConfig({
   base: './',
+  // the dev server's watcher reloads on a module's change; the forge's renders are some 24,000 pictures no module imports,
+  // and watching them ran a machine out of file watchers. The studio's listing is read at every ask
+  // (scripts/studioArtIndex.mjs), so a picture dropped in there is still served on the next load.
+  server: { watch: { ignored: ['**/public/art/studio/forge/**'] } },
   build: {
     target: 'es2022',
     // AUDIT DEPS1 (the review): Vite 8 minifies CSS with Lightning CSS -
@@ -240,6 +258,7 @@ export default defineConfig({
         spire: 'spire.html', // EG-G2: an Elite Breach's circle in its band's dress, made in code (src/tools/spireLab.js) - tools/spireLabProbe.mjs
         cards: 'cards.html', // CARDS3: the card table lab (src/tools/cardsLab.js) - tools/cardsProbe.mjs
         delve: 'delve.html', // DLV5: the curated blocks' lab - its front page (src/tools/delveLabPage.js), the bench's `?dungeon=lab` its floor (src/tools/delveLab.js)
+        worldEditor: 'worldeditor.html', // WG2: the World Editor (src/tools/worldEditor.js) - bible/03-World/World-2-Canon.md, Editing
         // MW-D: the Morrowind data inspector. Reads a player's own
         // archives and reports what is IN them; it draws nothing, stores
         // nothing and is wired to nothing the game runs. It exists
@@ -310,5 +329,9 @@ export default defineConfig({
       },
     },
   },
-  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],
+  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait(), licenceFiles(), leanBundlePlugin()],
+  // the workers' bundles are built apart and carry the same lean text. Every worker is a module worker, so they build
+  // as ES modules: a dynamic import in a worker's graph (the studio's placed-people rules) becomes its own chunk, which
+  // an IIFE bundle cannot hold
+  worker: { format: 'es', plugins: () => [leanBundlePlugin()] },
 });

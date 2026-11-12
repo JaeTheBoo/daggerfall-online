@@ -573,6 +573,17 @@ uniform float uSway;      // WIND3: this batch's share of the lean (0 = stands s
 ${WINDFALL_SWAY_GLSL}
 uniform vec3 uTip;        // PROF4: a felled tree's fall - x, z the way it falls, the angle it has leaned (0 = stands)
 uniform vec4 uShake;      // a struck tree's shudder: its root's x, z and its crown's lean x, z, a share of its height (0 none)
+uniform vec4 uFell;       // a felled tree coming down: its root's x, z, the way it falls (radians) and how far it has leaned (0 stands)
+// A FELLED TREE COMES DOWN WHOLE: whatever stands at the fall's root - its 3D tree near the eye, its picture farther off -
+// turned about that root, its height laid along the way it falls by the angle. Every other flat and tree stands.
+vec3 fellTurn(vec3 rel) {
+  vec2 way = vec2(sin(uFell.z), cos(uFell.z));
+  float along = dot(rel.xz, way);
+  vec2 across = rel.xz - way * along;
+  float c = cos(uFell.w), s = sin(uFell.w);
+  float along2 = along * c + rel.y * s;
+  return vec3(across.x + way.x * along2, rel.y * c - along * s, across.y + way.y * along2);
+}
 uniform vec4 uFacePoint;  // DISC29-E: a lamp's position (w = 1) - each flat turns to face it; w = 0 in every other pass
 uniform vec4 uElitePad;   // ELITE FOES: the quad widened past the sprite (left, bottom, right, top, as fractions of it) - 0 in every other pass
 uniform sampler2D uTex;   // ELITE FOES: the sprite's own size, for the pad's floor in texels (the fragment shader's same sampler)
@@ -658,6 +669,10 @@ void main() {
     float topS = aCorner.y + 0.5;
     world.xz += uShake.zw * topS * topS * uSize.y * fs;
   }
+  if (uFell.w != 0.0 && distance((aCenter + uOrigin).xz, uFell.xy) < 0.35) {   // the felled tree's picture, coming down
+    vec3 root = aCenter + uOrigin;
+    world = root + fellTurn(world - root);
+  }
   // PROF4 (bible/06-Systems/Professions-Arc.md 25): A FELLED TREE TIPS OVER. The quad turns about its root, the height
   // up it laid along the fall's way by the angle; 0 for every batch but a falling tree's.
   if (uTip.z != 0.0) {
@@ -701,6 +716,10 @@ void main() {
       float leanS = clamp(p.y / max(uSize.y * aScale, 1e-3), 0.0, 1.0);
       world.xz += uShake.zw * leanS * leanS * uSize.y * aScale;
     }
+    if (uFell.w != 0.0 && distance(aInst.xz, uFell.xy) < 0.35) {   // the felled tree itself coming down, its faces turned with it
+      world = aInst.xyz + fellTurn(world - aInst.xyz);
+      wn = fellTurn(wn);
+    }
     vBBBase = aInst.xyz;
     vUV = aCorner;
     // its faces' light (AUDIT LPT A2): the far picture's own - FLORA-GROUND: the sky's, from straight above
@@ -734,7 +753,7 @@ export function bbVertexShader(ext = null) {
 
 import { createClusterSpace, buildLightClusters, CLUSTER_GRID_W, CLUSTER_GRID_H, CLUSTER_LIST_W, CLUSTER_LIST_ROWS, CLUSTER_X, CLUSTER_Y, CLUSTER_NEAR, CLUSTER_Z_SCALE, CLUSTER_GRID_UNIT, CLUSTER_LIST_UNIT, CLUSTER_BANDS } from './lightClusters.js';   // LC1: the lantern loop's grid
 import { ShadowPass, SHADOW_GLSL, SHADOW_VIEW_SCALE } from './shadowPass.js';   // EL7: the receiver block, for the water surface's lane program
-import { boundsOf, spherePlanes, sphereInPlanes, batchVisible, batchSphere, ZERO_ORIGIN, placementGrid, quadHalfDiagonal } from './bounds.js';   // PERF-EXT1: and a batch's placement grid; the review: and the half-diagonal's one home
+import { boundsOf, spherePlanes, sphereInPlanes, batchVisible, batchSphere, ZERO_ORIGIN, placementGrid, quadHalfDiagonal, setDrawnGrow } from './bounds.js';   // PERF-EXT1: and a batch's placement grid; the review: and the half-diagonal's one home
 import { billboardKey, sortByKey } from './billboardKey.js';   // AUDIT 68 S16-bbkey-stale-shadow-reach: the batch's texture key - one home with the two replays; LA-COST2: and the cutout pass's sort by it
 import { cullDisabled } from './frustum.js';   // PERF-CROWD2: the billboard pass culls for every host, so no host can forget to
 import { getPref } from '../systems/uiPrefs.js';   // GRAIN2: the ground-sharpness dial, read where the tile array is built
@@ -1102,7 +1121,11 @@ void main() {
   if (!ge) tex = ecotone(tex, ew, vec3(tuv, float(layer)), gx, gy);   // ECOTONE1: a border's ground, its neighbours' share
   float snowC = snowCover(vLocalXZ, vWorldPos.y, gx, gy);   // PRECIP4: the snow the ground keeps (the bed below reads it too)
   snowC = snowFace(tex, snowC, vLocalXZ, vWorldPos.y, normalize(vNormal), tuv, gx, gy);   // PEAKS1: a steep face over the cap's line is bare rock (render/snowCapGlsl.js)
-  tex = ge ? mix(snowGround(tex, ew, snowC, vec3(tileUV, float(geA)), dux, duy), snowGround(tex, ew, snowC, vec3(tileUV, float(geB)), dux, duy), geS) : snowGround(tex, ew, snowC, vec3(tuv, float(layer)), gx, gy);
+  snowC *= 1.0 - roadTrod(data, unwrapped);   // a track trodden through the snow, its dirt showing
+  if (snowC > 0.0) {   // the winter picture, a road's line drawn in the winter set over it as over the bare ground
+    vec3 white = ge ? mix(snowWhite(ew, vec3(tileUV, float(geA)), dux, duy), snowWhite(ew, vec3(tileUV, float(geB)), dux, duy), geS) : snowWhite(ew, vec3(tuv, float(layer)), gx, gy);
+    tex = mix(tex, roadEdgeIn(white, data, unwrapped, gx, gy, t, snowHalf()), snowC);
+  }
   ${waterBedMix()}
   tex = mix(tex, uFadeTint.rgb, uFadeTint.a);   // MID-RING: out of the middle ring's tint, a just-built pixel's
   vec3 n = normalize(vNormal);
@@ -1525,11 +1548,18 @@ export const INTERIOR_CLEAR = Object.freeze([0, 0, 0, 1.0]);
 /** RW1: the view out's clear - nothing at all, so the background paints its sky wherever the street drew nothing. */
 export const VIEW_OUT_CLEAR = Object.freeze([0, 0, 0, 0]);
 
+/** a tilemap's bytes and its road lines as one texture's texels - the byte, then its three words. Exported for
+ *  the tests. @param {Uint8Array} bytes @param {Uint32Array} line world/road/roadLine.js roadLineBytes' */
+export function withLine(bytes, line) {
+  const out = new Uint32Array(bytes.length * 4);
+  for (let i = 0; i < bytes.length; i++) { out[i * 4] = bytes[i]; out[i * 4 + 1] = line[i * 3]; out[i * 4 + 2] = line[i * 3 + 1]; out[i * 4 + 3] = line[i * 3 + 2]; }
+  return out;
+}
 /** AUDIT 65 RS-3: the texture unit the cloud-shadow map is RESERVED on
  *  (_uploadCloudShadow). It used to be 7, which is also where the
- *  Dynamic Skies pass lands `_MoonTex`: that mod binds its nine
+ *  Dynamic Skies pass landed `_MoonTex`: the sky binds its
  *  TEXTURE_SLOTS as `TEXTURE0 + i` (dynamicSkiesRenderer.js:"for (let i = 0; i < TEXTURE_SLOTS.length; i++)",
- *  over systems/dynamicSkies/dynamicSkies.js:"export const TEXTURE_SLOTS"'s nine names),
+ *  over systems/dynamicSkies/dynamicSkies.js:"export const TEXTURE_SLOTS"'s names - one since OWN-WORK4),
  *  so unit 7 was written by a foreign pass while the renderer's
  *  per-program stamp still said the shadow map was there. 15 sits
  *  above the mod's nine and above every other pass in the tree (none
@@ -1604,7 +1634,7 @@ export const PANEL_CLEAR_RGBA = Object.freeze([49 / 255, 77 / 255, 121 / 255, 5 
 // see AUTOMAP_WATER_COLOR below for the seam DFU reads it across.
 import { WATER_MAP_COLOR } from './underwaterFog.js';
 import { WATER_SURFACE_VS, waterSurfaceFs } from './waterSurface.js';   // WATER1: the enhanced water pass over the terrain grid
-import { WATER_LAYER_UNITS, WATER_SCENE_UNIT, WATER_SCENE_DEPTH_UNIT, NO_BED_DEPTH, WATER_RIPPLE_UNIT, AURORA_SKY_UNIT } from './waterSurface.js';   // FIELD BUGS 2026-09-29 (the sea) #4: WATER1's offset is the sea's surface film's
+import { WATER_LAYER_UNITS, WATER_SCENE_UNIT, WATER_SCENE_DEPTH_UNIT, WATER_RIPPLE_UNIT, AURORA_SKY_UNIT, WATER_SHORE_UNIT } from './waterSurface.js';   // FIELD BUGS 2026-09-29 (the sea) #4: WATER1's offset is the sea's surface film's
 import { waterRowsReach, waterReachHolds, waterSheetBox } from './waterSurface.js';   // the part of the frame a list of water rows can read, the only part copied for it
 import { WATER_BED_GLSL, waterBedMix } from './waterBedGlsl.js';   // WATER-NEXT 2: the ground under the water is a bed
 import { packWaterMask, WATER_DRAW_MASK_TABLE } from '../world/water/waterCorners.js';   // MAC2: the corner table's one home; WATER-DRAW1: the PASS takes the draw's table, not the feet's
@@ -2100,6 +2130,8 @@ export class Renderer {
       this._bindVao(null);
     }
     this._shake = new Float32Array(4);   // a struck tree's shudder (setShake): its root's x, z and its crown's lean
+    this._fell = new Float32Array(4);   // a felled tree coming down (setFell): its root's x, z, its way and its lean
+    this._fellDirty = true;   // the fall not yet sent to the flats' program
     this._shakeDirty = true;   // the shudder not yet sent to the flats' program
     this._flatWind = new Float32Array(4);   // WIND3: rate x, z, clock, gust - zero until an exterior host sets it, and zero is still
     this._windfall = new Float32Array(8);   // WINDFALL1: the mod's law (render/windfallSway.js windfallUniforms) - zero is WIND3's
@@ -2589,6 +2621,8 @@ export class Renderer {
     this.tUTileSize = gl.getUniformLocation(this.terrainProgram, 'uTileSize');
     this.tUWaterBed = gl.getUniformLocation(this.terrainProgram, 'uWaterBed');   // WATER-NEXT 2: the bed under the water
     this.tUBedMask = gl.getUniformLocation(this.terrainProgram, 'uBedMask');
+    this.tUShore = gl.getUniformLocation(this.terrainProgram, 'uShore'); this.tUShoreOn = gl.getUniformLocation(this.terrainProgram, 'uShoreOn');   // The silt's line, the water's
+    this._tShoreOn = null;   // the program's own value unknown: the next draw sends it
     this.tURoadEdge = gl.getUniformLocation(this.terrainProgram, 'uRoadEdge');   // ROAD-LOOK: the road's edge blended (render/roadEdgeGlsl.js)
     this.tUGroundEdge = gl.getUniformLocation(this.terrainProgram, 'uGroundEdge');   // COAST-LOOK: the ground's kinds blended, the sea cut on their line (render/groundEdgeGlsl.js)
     // ECOTONE1 (render/ecotoneGlsl.js): the neighbours' tile sets' samplers, which set each neighbour wears, and the
@@ -2652,6 +2686,8 @@ export class Renderer {
     this.bbUWindfallAxis = gl.getUniformLocation(this.bbProgram, 'uWindfallAxis');   // WINDFALL1
     this.bbUTip = gl.getUniformLocation(this.bbProgram, 'uTip');   // PROF4: a felled tree's fall
     this.bbUShake = gl.getUniformLocation(this.bbProgram, 'uShake');   // a struck tree's shudder
+    this.bbUFell = gl.getUniformLocation(this.bbProgram, 'uFell');   // a felled tree coming down
+    this._shakeDirty = this._fellDirty = true;   // a uniform is its program's: the one installed hears both afresh
     // LPT1: a low-poly tree's mesh mode and the far pictures' handover (BB_VS)
     this.bbLpt = Object.fromEntries(['uMesh', 'uMeshScale', 'uMeshColor', 'uMeshAlpha', 'uLptCut', 'uLptBand', 'uLptSun', 'uSunLift'].map((n) => [n, gl.getUniformLocation(this.bbProgram, n)]));   // AUDIT BANTHA1 TREE-2: uSunLift, the lane's (null on the classic set)
     // DW-F: COLUMN_GLSL's (both lanes' flats declare it)
@@ -2707,6 +2743,7 @@ export class Renderer {
     if (lane?.shadows) {
       this._shadows = this._shadowPass ??= new ShadowPass(this.gl, { build: (vs, fs) => this._buildProgram(vs, fs), vs: { mesh: VS, bb: BB_VS, terrain: TERRAIN_VS, char: CHAR_VS, charSkin: CHAR_SKIN_VS } });   // MWNPC16: and a Morrowind body's skin
       this._shadows.cacheOn = this._shadowCacheWanted !== false;   // SC1   // EL7: the rigs cast
+      this._shadows.fell = this._fell;   // a felled tree's fall, the one array setFell writes: its shadow comes down with it
       // EL7: the water surface receives the lane's sun shadow - its own program with the receiver block, built once
       if (lane.shadows && !this.waterSurfaceProgramLane) {
         this.waterSurfaceProgramLane = this._buildProgram(WATER_SURFACE_VS, waterSurfaceFs(CLOUD_SHADOW_GLSL, SHADOW_GLSL));
@@ -2796,7 +2833,16 @@ export class Renderer {
   shadowReachSphere(x, y, z, r) { return this._casting && this._shadows.reachesSphere(x, y, z, r); }
   /** SHADOW-REACH: record a caster for the maps WITHOUT drawing it - the seams drawMesh, drawTerrain and drawBillboards
    *  record through, with none of their draw. The billboards take the frame's wind as drawBillboards does. */
-  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (this._casting && mesh?.vao) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1)); }   // AUDIT BAY A12: a fading ship's share
+  recordShadowMesh(mesh, modelMatrix, texRemap = null) { if (mesh?.lodFar) mesh = this._lodOf(mesh, modelMatrix); if (this._casting && mesh?.vao) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1)); }
+  /** A mesh's far twin (`lodFar`: its mesh, its middle in the model's frame `at`, the squared distance `d2`
+   *  past which it stands) where the camera stands that far from the middle - one form drawn, never both. */
+  _lodOf(mesh, matrix) {
+    const twin = mesh.lodFar, mid = twin.at, eye = this._camPos;
+    const x = matrix[0] * mid[0] + matrix[4] * mid[1] + matrix[8] * mid[2] + matrix[12] - eye[0];
+    const y = matrix[1] * mid[0] + matrix[5] * mid[1] + matrix[9] * mid[2] + matrix[13] - eye[1];
+    const z = matrix[2] * mid[0] + matrix[6] * mid[1] + matrix[10] * mid[2] + matrix[14] - eye[2];
+    return x * x + y * y + z * z > twin.d2 && twin.mesh?.vao ? twin.mesh : mesh;
+  }   // AUDIT BAY A12: a fading ship's share
   recordShadowTerrain(surface, modelMatrix, arrayTex, tilemapTex, tileSize) { if (this._casting && surface?.vao) this._shadows.recordTerrain(surface, modelMatrix, arrayTex, tilemapTex, tileSize); }
   recordShadowBillboards(batches, camRight, camUp) { if (this._casting && batches?.length) this._shadows.recordBillboards(batches, this._flatWind, camRight, camUp, this._windfall); }
   /** MWNPC16: A MORROWIND BODY'S OWN SHADOW - its mesh (GPU-skinned or packed), its world model matrix and a world
@@ -3498,6 +3544,7 @@ export class Renderer {
     (this._tEcoTex ??= [null, null, null]).fill(null);   // ECOTONE1: the neighbours' sets on units 3-5
     this._tEcoOn = null;   // ECOTONE1: and the border switch, a frame's like the tile size
     this._tSnowOn = null; this._tSnowArr = [-1, -1, -1, -1];   // PRECIP4: and the snow's
+    this._tShoreOn = null; this._shoreBound = null;   // The ground's switch for its water's fields, and their unit
     // LA-COST1 (2026-09-27): THE FOUR FRAME BLOCKS ARE A TEXTURE SHADOW TOO. Each binds the lane's images - the three
     // shadow arrays, the eye, the previous depth, the grid - on units 8 to 14 and then trusts them until the stamp
     // moves; a foreign pass binds its own there (the far ring its 1x1 on unit 11 when the air is off - LA-AUDIT C3: not
@@ -5682,6 +5729,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (opts.replacement) { if (tex) this._replacements.add(tex); }   // AUDIT RETRO1 A4: TryImportTexture's - DFU's retro arm never reaches it (J7: a lost context's null is no key)
     else if (mips && !this._retroMips) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 0);   // RETRO1: loaded under retro mode without mip maps (_applyRetroMips)
     this.textures.set(key, tex);
+    setDrawnGrow(key, tex && color32?.quad);   // every cull reaches the picture as big as it is drawn (bounds.js batchReach)
     if (tex && color32?.quad) (this._quadArt ??= new WeakMap()).set(tex, color32.quad);   // the billboard drawn as much bigger as the picture is
     if (opts.placeholder) (this._placeholders ??= new Set()).add(key);
     if (opts.alpha && tex) (this._alphaArt ??= new WeakSet()).add(tex);   // OVH2: the texture's own treatment, read at every screen draw of it (AUDIT RETRO1 J7: a lost context's null is no key)
@@ -5723,6 +5771,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (tex === undefined) return false;
     this.textures.delete(key);
     this._placeholders?.delete(key);
+    setDrawnGrow(key, null);
     const base = this._texBaseOf?.get(key);
     this._texBaseOf?.delete(key);
     const keys = base === undefined ? null : this._texKeysByBase.get(base);
@@ -5801,6 +5850,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
         const tex = this.textures.get(key);
         if (!tex) continue;
         this.textures.delete(key);
+        setDrawnGrow(key, null);
         this.gl.deleteTexture(tex);
         freed = true;
       }
@@ -7043,10 +7093,10 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._frameStamp++;      // LA-COST1: and every frame block carries the lights
   }
 
-  /** DS1: THE LIGHTNING FLASH - Dynamic Skies' LightningFlash point light
-   *  (a Unity point light over the player, colour x intensity, range
-   *  500..1000, on for a fifth of a second). Takes {x, y, z, range,
-   *  color} or null (off, which is every frame the storm is quiet).
+  /** DS1: THE LIGHTNING FLASH - Dynamic Skies' storm flash as a point
+   *  light (our strokes at a strike off to one side of the
+   *  player, systems/dynamicSkies/dynamicSkies.js FLASH_LOOK). Takes {x, y, z,
+   *  range, color} or null (off, which is every frame the storm is quiet).
    *  Called AFTER setPointLights on the frame - it composes the flash
    *  into the arrays that call just stored, as their FIRST entry, so
    *  the host's own lanterns, candle and torch keep their order behind
@@ -7448,7 +7498,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       _arena: arena, _q0: q0, _ibOff: q0 * BB_QUAD_INDEX_BYTES,
       _scales: scales ?? null, lptProto: undefined, farH: undefined, sunLift: undefined,
       _place: count > 1 && !dynamic ? placementGrid(centers) : null,
-      _box: undefined, sway: undefined, windfall: undefined, tip: undefined, conceal: undefined, hitFlash: undefined, eliteGlow: undefined, eliteTime: undefined, elitePad: undefined, glint: undefined, dissolve: undefined, crack: undefined, tint: undefined, dye: undefined, noShadow: undefined, ghost: undefined, selfCard: undefined, _dead: undefined, _moveScratch: undefined, dwColumn: undefined,
+      _box: undefined, sway: undefined, windfall: undefined, tip: undefined, _falling: undefined, conceal: undefined, hitFlash: undefined, eliteGlow: undefined, eliteTime: undefined, elitePad: undefined, glint: undefined, dissolve: undefined, crack: undefined, tint: undefined, dye: undefined, noShadow: undefined, ghost: undefined, selfCard: undefined, _dead: undefined, _moveScratch: undefined, dwColumn: undefined,
       castOnly: undefined,
       _bbKey: undefined, _bbKeyId: undefined, _bbKeyRecord: undefined, _bbKeyFrame: undefined, _bbKeyArchive: undefined,
       _shGen: undefined, _shAx: NaN, _shAy: NaN, _shAz: NaN, _shSeen: undefined, _shOx: NaN, _shOy: NaN, _shOz: NaN, _shFrame: undefined,
@@ -7630,11 +7680,35 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     return { vao, buffers, indexCount: indexSet.count, bounds: boundsOf(positions) };   // EL5: the replays cull by it
   }
 
-  /** WATER-AUDIT (M4): a second surface over a terrain surface's OWN
-   *  vertex buffers with an index set of its own (buildWaterIndices'
-   *  water quads) - the water pass draws this, not the whole grid. Dies
-   *  with the terrain it rides: destroy it before destroyMesh frees the
-   *  buffers it points at. */
+  /** A surface the terrain draws (drawTerrain: its tile array, its tilemap, its lights) that is no grid's: a settlement's
+   *  yards over its paving (world/settlement/settlementModels.js yardMesh). Its own index buffer is among its buffers, so
+   *  destroyMesh frees it whole - the grid's shared index sets are never written for it. Indices a Uint32Array. */
+  createTerrainDecal(positions, normals, indices) {
+    const gl = this.gl;
+    const vao = gl.createVertexArray();
+    this._bindVao(vao);
+    const buffers = [];
+    for (const [data, loc] of [[positions, 0], [normals, 1]]) {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 12, 0);
+      buffers.push(b);
+    }
+    const ebo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    buffers.push(ebo);
+    this._bindVao(null);
+    return { vao, buffers, indexCount: indices.length, bounds: boundsOf(positions) };
+  }
+
+  /** A second surface over a terrain surface's OWN
+   *  vertex buffers with an index set of its own (the clip's cull draws
+   *  the ground through it; the water's sheet has its own mesh).
+   *  Dies with the terrain it rides: destroy it before destroyMesh frees
+   *  the buffers it points at. */
   createWaterSurface(terrain, indices) {
     const gl = this.gl;
     const vao = gl.createVertexArray();
@@ -7653,44 +7727,70 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     return { vao, ebo, indexCount: indices.length };
   }
 
-  /** WATER-NEXT 2: THE WATER'S SHEET - the water pass's own surface: the grid AS IT STOOD before its bed was carved
-   *  (world/water/waterBed.js; `positions`, uploaded here), the bed's depth under each vertex on attribute 1 (`depths`), and
-   *  the water quads (`indices`). Without a bed (`positions` null: no vertex of the grid is under water - a one-tile
-   *  stream) it rides the terrain's own position buffer and attribute 1 is the constant NO_BED_DEPTH: the water lies
-   *  on the ground as WATER1's did, shallow. destroyWaterSurface frees what it owns. */
-  createWaterSheet(indices, { terrain = null, positions = null, depths = null } = {}) {
+  /** THE WATER'S SHEET - its own mesh at the water's level (world/water/waterLevel.js waterSheet): the
+   *  positions, attribute 1 the depth over the carved ground and the shading's, attribute 2 the shore's cut, attribute 3
+   *  the sea's marks, and the quads that hold a level. Its smoothed fields ride a texture (`shore`), which the
+   *  ground drawn with `tilemapTex` reads too (its silt). destroyWaterSurface frees what it owns. */
+  createWaterSheet({ positions, depths, cut, sea, shore, indices }, tilemapTex = null) {
     const gl = this.gl;
     const vao = gl.createVertexArray();
     this._bindVao(vao);
     const owned = [];
-    const own = (data, loc, size) => {
+    for (const [data, loc, size] of [[positions, 0, 3], [depths, 1, 2], [cut, 2, 1], [sea, 3, 2]]) {
+      if (!data) continue;
       const b = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, size, gl.FLOAT, false, size * 4, 0);
       owned.push(b);
-    };
-    if (positions) own(positions, 0, 3);
-    else {
-      gl.bindBuffer(gl.ARRAY_BUFFER, terrain.buffers[0]);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
     }
-    if (positions && depths) own(depths, 1, 1);
-    else gl.disableVertexAttribArray(1);
     const ebo = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
     this._bindVao(null);
-    return { vao, ebo, buffers: owned, indexCount: indices.length, box: waterSheetBox(indices, positions, terrain?.bounds ?? null) };   // the box: what the copy under the water is taken for
+    const sheet = { vao, ebo, buffers: owned, indexCount: indices.length, box: waterSheetBox(indices, positions), shore: shore ? this._shoreTexture(shore) : null, ground: tilemapTex };   // the box: what the copy under the water is taken for
+    if (sheet.shore && tilemapTex) this._shoreOf.set(tilemapTex, sheet.shore);
+    return sheet;
   }
+
+  /** A sheet's fields (world/water/waterLevel.js shoreMap) as an RGBA8 texture, read bilinear - a texel a
+   *  lattice point, half a tile apart. */
+  _shoreTexture({ w: width, h: height, data }) {
+    const gl = this.gl, tex = gl.createTexture();
+    this._activeTexture(gl.TEXTURE0 + WATER_SHORE_UNIT);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    for (const [param, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, param, value);
+    this._activeTexture(gl.TEXTURE0);
+    this._shoreBound = null;
+    return tex;
+  }
+  /** Each ground's water's fields, by the tilemap the ground draws with (createWaterSheet's). */
+  /** @type {WeakMap<object, any>} */ _shoreOf = new WeakMap();
 
   destroyWaterSurface(water) {
     const gl = this.gl;
     gl.deleteBuffer(water.ebo);
     for (const b of water.buffers ?? []) gl.deleteBuffer(b);   // WATER-NEXT 2: a sheet's own
     gl.deleteVertexArray(water.vao);
+    if (water.shore) {
+      if (water.ground && this._shoreOf.get(water.ground) === water.shore) this._shoreOf.delete(water.ground);
+      gl.deleteTexture(water.shore);
+      this._shoreBound = null;
+    }
+  }
+
+  /** A sheet's fields on their unit, or none (`locs` a water program's table, else the terrain's switch) -
+   *  bound only when they change. */
+  _bindShore(tex, onLoc, locs) {
+    const gl = this.gl, on = tex ? 1 : 0;
+    if (locs ? locs.shoreOn !== on : this._tShoreOn !== on) { gl.uniform1i(onLoc, on); if (locs) locs.shoreOn = on; else this._tShoreOn = on; }
+    if (!tex || this._shoreBound === tex) return;
+    this._activeTexture(gl.TEXTURE0 + WATER_SHORE_UNIT);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    this._activeTexture(gl.TEXTURE0);
+    this._shoreBound = tex;
   }
 
   /** WHAT LIES UNDER THE WATER - the frame's colour and depth as they stand before the first water
@@ -7742,6 +7842,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._use(P);
     this.gl.uniform1i(L.snow.lines, SNOW_LINES_UNIT); L.snowUnit = true;
     this.gl.uniform1i(L.auroraSky, AURORA_SKY_UNIT);
+    this.gl.uniform1i(L.shore, WATER_SHORE_UNIT);
   }
 
   /** SKYRIM-AURORA: the aurora's dome map on its unit (render/auroraPass.js, waterUniforms' `aurora`), or the black texel
@@ -7801,13 +7902,16 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   }
 
   /** Upload a 128x128 tilemap byte texture (R8UI, NEAREST). */
-  uploadTilemapTexture(bytes, dim) {
+  /** With a pixel's road lines (world/road/roadLine.js), four words a texel - its byte in red as ever, its
+   *  ground and its lines' distances in the rest; without, the byte alone. */
+  uploadTilemapTexture(bytes, dim, line = null) {
     const gl = this.gl;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, dim, dim, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
+    if (line) { this._lineOf.set(tex, line); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32UI, dim, dim, 0, gl.RGBA_INTEGER, gl.UNSIGNED_INT, withLine(bytes, line)); }
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, dim, dim, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -7823,9 +7927,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.bindTexture(gl.TEXTURE_2D, tex);
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
+    const line = this._lineOf.get(tex);   // a texture with lines takes its bytes beside them
+    if (line) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RGBA_INTEGER, gl.UNSIGNED_INT, withLine(bytes, line));
+    else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   }
+  /** each tilemap texture's road lines, by the texture (uploadTilemapTexture's). */
+  /** @type {WeakMap<object, Uint32Array>} */ _lineOf = new WeakMap();
   /** Upload/cache a ground archive as a 64x64 TEXTURE_2D_ARRAY. */
   uploadTileArray(archive, layers) {
     const steps = this.uploadTileArraySteps(archive, layers);
@@ -7984,6 +8092,15 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   setCloudShadow(d) { d = d ?? null; if (d !== this._cloudShadow) { this._cloudShadow = d; this._csStamp++; } }   // VC4: the stamp moves only when the deck does (the hosts hand the same object per pixel)
   /** OW-HORIZON: the deck the frame's ground takes (null for none) - the far ring takes the same map and far law. */
   get cloudShadow() { return this._cloudShadow; }
+  /** A felled tree coming down (scenes/treeFall.js): [root x, z, the way it falls in radians, the angle it has leaned], or
+   *  null for none. Numbers only; sent to the flats' program when it moves, as the shudder is. */
+  setFell(value) {
+    const held = this._fell;
+    for (let i = 0; i < 4; i++) {
+      const to = value ? Number(value[i]) || 0 : 0;
+      if (held[i] !== to) { held[i] = to; this._fellDirty = true; }
+    }
+  }
   setShake(value) {   // a struck tree's shudder (scenes/treeShake.js): [root x, z, lean x, z], its height's share; null none
     const held = this._shake;
     for (let i = 0; i < 4; i++) {
@@ -8283,6 +8400,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       // WATER-NEXT 2: the ground under the enhanced water is a bed - the switch and the corner table, a frame's like the rest
       gl.uniform1f(this.tUWaterBed, this.waterBed ? 1 : 0);
       gl.uniform4uiv(this.tUBedMask, BED_MASK);
+      gl.uniform1i(this.tUShore, WATER_SHORE_UNIT);
       gl.uniform1f(this.tURoadEdge, this.roadEdges ? 1 : 0);   // ROAD-LOOK: a frame's, as the bed's switch
       gl.uniform1f(this.tUGroundEdge, this.coastEdges ? 1 : 0);   // COAST-LOOK: a frame's, as the road edge's
       this._uploadFog(this._terrainFog);
@@ -8324,6 +8442,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     }
     this._activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, tilemapTex);
+    this._bindShore(this.waterBed ? this._shoreOf.get(tilemapTex) ?? null : null, this.tUShoreOn, null);   // The silt on its water's own line
     this._terrainFade(surface);   // MID-RING: a just-built pixel's tint, its share left
     // ECOTONE1: a border pixel's neighbours - their sets on units 3-5 (shadowed: a frame's border pixels share them) and
     // the three uniforms that say which wears which; any other pixel sets the one switch off, once while it stays off
@@ -8437,13 +8556,14 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     const gl = this.gl, u = (n) => gl.getUniformLocation(P, n);
     return {
       proj: u('uProj'), view: u('uView'), model: u('uModel'), lift: u('uLift'),
-      tileArr: u('uTileArr'), tilemap: u('uTilemap'), tileSize: u('uTileSize'), tileDim: u('uTileDim'), mask: u('uWaterMask'),
+      tileArr: u('uTileArr'), tilemap: u('uTilemap'), tileSize: u('uTileSize'), tileDim: u('uTileDim'),
       pointCount: u('uPointCount'), pointLights: u('uPointLights'), pointColors: u('uPointColors'), indirect: u('uIndirect'), indirectColor: u('uIndirectColor'),
       time: u('uTime'), windDir: u('uWindDir'), windStrength: u('uWindStrength'), rain: u('uRain'),
       lightDir: u('uLightDir'), ambient: u('uAmbient'), sunScale: u('uSunScale'), sunColor: u('uSunColor'),
       moonDir: u('uMoonDir'), moonScale: u('uMoonScale'), moonColor: u('uMoonColor'),
       zenith: u('uSkyZenith'), horizon: u('uSkyHorizon'), tint: u('uTint'), f0: u('uF0'), shoreSoft: u('uShoreSoft'), groundEdge: u('uGroundEdge'),
       swell: u('uSwell'), absorb: u('uAbsorb'), open: u('uOpen'), openColor: u('uOpenColor'),   // WATER-NEXT 2
+      shore: u('uShore'), shoreSwitch: u('uShoreOn'),   // The sheet's smoothed fields, and whether a row has them
       sceneOn: u('uSceneOn'), scene: u('uScene'), sceneDepth: u('uSceneDepth'), sceneSize: u('uSceneSize'),
       rippleOn: u('uRippleOn'), ripple: u('uRipple'), rippleRect: u('uRippleRect'),   // WATER-NEXT 4
       auroraSky: u('uAuroraSky'), auroraSkyOn: u('uAuroraSkyOn'), auroraOn: 0,   // SKYRIM-AURORA: the aurora's dome map, its switch as sent (GL's own 0)
@@ -8456,7 +8576,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       // the program's own snow state, shadowed (PERF-EXT13: a frame without snow costs the water no call): its lines'
       // unit sent, its switch (GL's own 0 - off - until sent), the altitude it holds, the winter half it reads
       snowUnit: false, snowOn: false, snowAlt: NaN, snowArr: -1,
-      maskUploaded: false,
+      shoreOn: 0,   // The switch as sent (GL's own 0)
     };
   }
 
@@ -8510,7 +8630,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    * @param {Array<Array<any>>} rows  [surface, modelMatrix, arrayTex, tilemapTex] rows; the first `n` are drawn
    * @param {number} n
    */
-  drawWaterSurfaces(rows, n, tileSize, u, tileDim = 128) {
+  drawWaterSurfaces(rows, n, tileSize, u, tileDim = 128, sea = null) {
     if (!n) return;   // no water in sight: not a GL call, as when no pixel called
     this._close2D();   // PERF-2D: the baseline back, before anything that needs it
     const gl = this.gl;
@@ -8518,13 +8638,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     const L = laneWater ? this._wsLane : this._ws;
     this._use(laneWater ? this.waterSurfaceProgramLane : this.waterSurfaceProgram);
     this._csLoc.water = L.cloud; this._waterSurfaceFog = L.fog;
-    if (!L.maskUploaded) { gl.uniform4uiv(L.mask, packWaterMask(WATER_DRAW_MASK_TABLE)); L.maskUploaded = true; }   // WATER-DRAW1
     this._askUnderWater(rows, n, u);   // the copy under the water, of the part these rows can read
     this._waterFrameBlock(L, u, 0);
     gl.uniform1f(L.tileSize, tileSize);
     gl.uniform1i(L.tileDim, tileDim);
     gl.uniform1i(L.tileArr, 0);
     gl.uniform1i(L.tilemap, 2);
+    gl.uniform3f(L.openColor, sea ? sea[0] : 1, sea ? sea[1] : 1, sea ? sea[2] : 1);   // `sea` the open sea's tint (the mod's Top Color) on the sheets' sea, white with none
     this._drawWaterRows(L, rows, n);
   }
 
@@ -8593,7 +8713,6 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   _drawWaterRows(L, rows, n) {
     this._close2D();   // PERF-2D: every draw hands the baseline back first (a no-op after the callers' own)
     const gl = this.gl;
-    gl.vertexAttrib1f(1, -NO_BED_DEPTH);   // a sheet without a bed: attribute 1 is a shallow constant (createWaterSheet) - AUDIT WATER-NEXT H2: negative, no bed under it (world/water/waterCorners.js SHEET_NO_BED)
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
@@ -8643,6 +8762,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
         gl.bindTexture(gl.TEXTURE_2D, tilemapTex ?? null);
         this.stats.texBinds++;
       }
+      this._bindShore(surface.shore ?? null, L.shoreSwitch, L);   // The open sea's rows have none
       this._bindVao(surface.vao);
       gl.drawElements(gl.TRIANGLES, surface.indexCount, gl.UNSIGNED_INT, 0);
       this.stats.draws++;
@@ -8755,6 +8875,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.uniform3f(this.bbUOrigin, 0, 0, 0);
     if (this._bbTipOn) { gl.uniform3f(this.bbUTip, 0, 0, 0); this._bbTipOn = false; }
     if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder, its 3D model's
+    if (this.bbUFell && this._fellDirty) { gl.uniform4fv(this.bbUFell, this._fell); this._fellDirty = false; }   // a felled tree coming down, its 3D model
     this._bindVao(f.gpu.vao);
     this._bindEmission(this._blackTex);   // a tree glows nowhere
     let lastAlpha = -1, lastCull = 0, lr = -1, lg = -1, lb = -1;
@@ -8938,6 +9059,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     bbU[0] = camUp[0]; bbU[1] = camUp[1]; bbU[2] = camUp[2];
     if (this.bbUFlatWind) gl.uniform4fv(this.bbUFlatWind, this._flatWind ?? ZERO_FLAT_WIND);   // WIND3: one upload a call; uSway is the batch's
     if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder: the frame's, sent when it moves
+    if (this.bbUFell && this._fellDirty) { gl.uniform4fv(this.bbUFell, this._fell); this._fellDirty = false; }   // a felled tree coming down: sent when it moves
     if (this.bbUWindfallAxis) { gl.uniform4fv(this.bbUWindfallSway, this._windfallSway); gl.uniform4fv(this.bbUWindfallAxis, this._windfallAxis); }   // WINDFALL1: the mod's law, one upload a call
     const wfLaw = windfallLawOn(this._windfall);   // WINDFALL1: a batch's share is its mask under the mod's law
     // LA-COST1 (2026-09-27, Mac: "a deep audit on the enhanced lighting system ... performance improvements"): THE
@@ -9290,6 +9412,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  noShadow are off). */
   drawMesh(mesh, modelMatrix, texRemap = null, { noShadow = false, translucent = 0 } = {}) {
     this._close2D();   // PERF-2D: the baseline back, before anything that needs it
+    if (mesh?.lodFar && modelMatrix) mesh = this._lodOf(mesh, modelMatrix);   // a World of Daggerfall massif's far form past its distance
     if (this._rwOutside && this._rwSkips(mesh)) return;   // RW1: the view out leaves out what a context asked it to (outsideViewSkip)
     // POI-2 (render/meshAlpha.js): A TRANSLUCENT DRAW - its texels' alpha times `translucent` over what is drawn, depth
     // tested and never written, no shadow cast; the caller draws it after the opaque world, back to front

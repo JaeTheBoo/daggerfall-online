@@ -37,8 +37,9 @@ import { natureStandsAt, groundAt, insideRocks } from '../world/terrain/terrainN
 import { WORLD_MAP_TILE_DIM } from '../world/terrain/terrainTiles.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';   // STONE-HEAPS: the ground World of Daggerfall's rock fields stand on
-import { createMineAct, MINE_POINTS } from '../systems/mineAct.js';
-import { onRock, markAt } from './gatherMarks.js';   // the face's points laid on the rock
+import { createMineAct } from '../systems/mineAct.js';
+import { bearing } from './gatherMarks.js';
+import { faceContact } from './gatherContact.js';   // where the pick meets the rock
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -48,6 +49,7 @@ import { getPref } from '../systems/uiPrefs.js';
 import { MOTHERLODE_TIER, MOTHERLODE_RANK } from '../net/motherlodeLaw.js';   // PROF2b
 import { MOTHERLODE_TEXT } from '../net/motherlodeBook.js';
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
+import { settlementClearing } from '../world/settlement/townGrowth.js';   // a settlement's ground, as the kernel's trees keep off it
 
 /** The item flats' archive; a picture a new ore has none of its own borrows Lodestone's (PROF0 4.8). */
 export const ORE_FLAT_ARCHIVE = 254;
@@ -435,13 +437,21 @@ export function motherlodePlan({ node, taken, counting, found, rank, pick, store
 /** PROF-MENU: what a mine node is called - the boulder, the Motherlode or the vein, by its ore. */
 export const mineNodeName = (n) => (n.what === 'boulder' ? 'Boulder' : n.what === 'motherlode' ? `Motherlode of ${materialLabel(n.material).replace(/ Ore$/, '')}` : `${materialLabel(n.material).replace(/ Ore$/, '')} Vein`);
 
-/** A node's rock (its piece's box, pixel-local) where it stands now, its centre at `c` (the act's world): null for a
- *  dungeon's vein, which stands on its wall alone. */
-export function rockBox(n, centre) {
-  const rock = n?.rock;
-  if (!Array.isArray(rock) || rock.length < 6 || !centre) return null;
-  const offset = [centre[0] - n.local[0], centre[1] - n.local[1] - (n.lift ?? 0.3), centre[2] - n.local[2]];
-  return [rock[0] + offset[0], rock[1] + offset[1], rock[2] + offset[2], rock[3] + offset[0], rock[4] + offset[1], rock[5] + offset[2]];
+/** Where the look from `eye` along `dir` meets a rock centred at `centre` and `size` big (its mark's, metres): on it or
+ *  not, how far off its heart (degrees), and the point on its face. Pure. */
+export function rockContact(eye, dir, centre, size) {
+  const b = bearing(eye, centre);
+  const flat = Math.hypot(dir[0], dir[2]);
+  const yaw = (Math.atan2(dir[0], dir[2]) * 180) / Math.PI,
+    pitch = (Math.atan2(dir[1], flat) * 180) / Math.PI;
+  let dy = (yaw - b.yaw) % 360;
+  if (dy > 180) dy -= 360;
+  if (dy <= -180) dy += 360;
+  const dist = Math.hypot(centre[0] - eye[0], centre[1] - eye[1], centre[2] - eye[2]);
+  const face = faceContact({ yaw: dy, pitch: pitch - b.pitch }, { w: size.w * 1.1, h: size.h * 1.1 }, dist);
+  const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+  const reach = Math.max(0.3, dist - 0.25);
+  return { ...face, point: [eye[0] + (dir[0] / length) * reach, eye[1] + (dir[1] / length) * reach, eye[2] + (dir[2] / length) * reach] };
 }
 
 /** The hand's StrikeDown frame for a swing's phase (1 just struck, 0 none) - Idle between swings. */
@@ -462,7 +472,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
     professions: Object.freeze(['mining']),
     nodesOf({ px, py, day, info, confirmed, specs, entry, near }) {
       const stone = {
-        samples: entry.samples, tilemap: entry.tilemap, locationRect: entry.locationRect ?? entry.wodSite ?? null, rocks: entry.rocks ?? [],   // AUDIT 29 C8
+        samples: entry.samples, tilemap: entry.tilemap, locationRect: settlementClearing(entry) ?? entry.locationRect ?? entry.wodSite ?? null, rocks: entry.rocks ?? [],   // AUDIT 29 C8; a settlement's ground first
         near: near ?? [],   // ROCK-NEAR: the neighbours' pieces reaching in
         beach: entry.beach ?? null,   // AUDIT LANDFORMS II H2: the beach line DFU's own blend draws in a town's pixel
         verge: entry.verge ?? null,   // VERGE1: off the roads
@@ -506,6 +516,10 @@ export function mineKind({ book, lodes = null, marks = null }) {
       ground: n.what !== 'dvein' && entry?.samples ? (x, z) => groundAt(entry.samples, x, z) : null,
     }),
     where: (n) => (n.what === 'dvein' ? null : actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS)),   // SETTLE-SAID: a dungeon's vein asks no settlement (DUNGEON_SKIP)
+    /** Where the pick meets the rock now: the look against its face as the eye sees it, and how far from its heart. */
+    contact(a, eye, dir) {
+      return rockContact(eye, dir, a.world, a.node.what === 'motherlode' ? MOTHERLODE_MARK : MINE_MARKS[a.node.what] ?? MINE_MARKS.vein);
+    },
     /** PROF-MENU: the menu's title - the boulder, or the vein's ore. */
     nodeName: mineNodeName,
     plan(n, { entity, rank }) {
@@ -536,11 +550,9 @@ export function mineKind({ book, lodes = null, marks = null }) {
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.PickAxe), profession: 'mining', label: '',
         // AUDIT BAG1 B4: the ore a vein or a Motherlode is, for the held count - a boulder's stone is the service's roll
         ...(n.what === 'boulder' ? {} : { material: n.material }),
-        // the face's points on the rock, and the Pick-Axe's point brought down on the glint (on the rock's middle
-        // where none glints)
-        marks: (eye, centre) => onRock(eye, centre, rockBox(n, centre), MINE_POINTS),
+        // the Pick-Axe's point brought down where the strike was aimed (on the rock's middle where it was not known)
         hand: (a) => (a.tool ? { ...PICK_HAND, ...pickHandFrame(a.act.swing), ...(a.act.swing > 0 ? { swing: a.act.swing,
-          target: { at: markAt(a.world, a.marks?.[a.act.state?.glint]) ?? a.world } } : {}) } : null),
+          target: { at: a.act.state?.at ?? a.world } } : {}) } : null),
         // AUDIT SILVER-WAYS D5: the receipt asked again at the act's end - the newest standing then (one the relay handed
         // during a long act), the start's where none newer stands
         ...(watch ? { ask: () => ({ watch: lodes?.watchFor?.(n.lode.x, n.lode.y, 0) ?? watch }) } : {}),
@@ -560,7 +572,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
       const line = d.marks ? marks?.strikeLine?.(d.marks) ?? null : null;   // the balance kept either way
       if (typeof line === 'string' && line && o?.hauled !== true) toast(line);   // HAUL-CARDS: its card says the silver
     },
-    cleanNote: () => ' (every strike on the glint)',
+    cleanNote: () => ' (every strike in the crack)',
     title: () => 'Miner',
   };
 }

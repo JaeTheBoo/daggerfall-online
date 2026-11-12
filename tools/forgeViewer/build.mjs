@@ -12,8 +12,10 @@ import { SLOT_RULES } from '../../src/characters/equipRules.js';
 import { GARMENTS_OF_TEMPLATE } from '../../src/systems/studioArt/forgeWardrobe.js';
 import { DYE_COLORS } from '../../src/characters/dyes.js';
 import { GUILD_SETS } from '../../src/systems/guildSets.js';
+import { fileURLToPath } from 'node:url';
+import { isMain } from '../lib/isMain.mjs';
 
-const FORGE = new URL('../../public/art/studio/forge/', import.meta.url).pathname;
+const FORGE = fileURLToPath(new URL('../../public/art/studio/forge/', import.meta.url));
 const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
 /** Each armour set the forge draws, as an armour piece names it: a material's number, or a guild's own set. */
 const SETS = [['Leather', { material: 0 }], ['Chain', { material: 256 }],
@@ -67,7 +69,7 @@ function firstPersonFiles() {
   return out;
 }
 
-const HERE = new URL('.', import.meta.url).pathname;
+const HERE = fileURLToPath(new URL('.', import.meta.url));
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : fallback;
@@ -103,7 +105,7 @@ function palette() {
   return [...b.subarray(b.length - 768)];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const out = arg('out');
   if (!out) throw new Error('--out <dir>');
   mkdirSync(out, { recursive: true });

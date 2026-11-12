@@ -269,7 +269,7 @@ export async function strikeMotherlode(ctx, player, env, body = {}) {
   const track = await trackRow(db, player.id, character, 'mining');
   const rank = rankOfXp(Number(track?.xp ?? 0));
   if (rank < MOTHERLODE_RANK) return { error: 'prof-rank' };
-  // THE ACT, bounded as a vein's: the glints at most tier 6's, a clean finish only with every strike on the glint
+  // THE ACT, bounded as a vein's: the strikes in the crack at most tier 6's, a clean finish only with every one in it
   const most = glintsMax(MOTHERLODE_TIER);
   const glints = Number.isSafeInteger(act?.glints) ? Math.max(0, Math.min(most, act.glints)) : 0;
   const clean = act?.clean === true && glints === most;

@@ -3,6 +3,7 @@
   "body": "male",
   "race": "redguard",
   "gear": [
+   "face_hooded",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shoes"
@@ -147,6 +148,7 @@
   "body": "male",
   "race": "nord",
   "gear": [
+   "face_hooded",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "boots"
@@ -273,6 +275,7 @@
   "body": "female",
   "race": "redguard",
   "gear": [
+   "face_hooded",
    "casual_cloak_hooded_skirted",
    "shirt_long_deep",
    "long_skirt",
@@ -316,6 +319,7 @@
   "body": "female",
   "race": "nord",
   "gear": [
+   "face_hooded",
    "casual_cloak_hooded_skirted",
    "shirt_long_deep",
    "long_skirt",
@@ -398,6 +402,7 @@
   "body": "female",
   "race": "breton",
   "gear": [
+   "face_hooded",
    "casual_cloak_hooded_skirted",
    "shirt_long_deep",
    "long_skirt",
@@ -521,6 +526,7 @@
   "type": 141,
   "gear": [
    "cuirass_leather",
+   "face_hooded",
    "casual_cloak_hooded_plated",
    "open_tunic",
    "casual_pants",
@@ -539,6 +545,7 @@
   "type": 141,
   "gear": [
    "cuirass_leather",
+   "face_hooded",
    "casual_cloak_hooded_plated",
    "short_tunic",
    "short_tunic_plated",
@@ -558,6 +565,7 @@
   "body": "female",
   "type": 138,
   "gear": [
+   "face_hooded",
    "casual_cloak_hooded_drape",
    "shirt_long_round",
    "belt",
@@ -576,6 +584,7 @@
   "body": "male",
   "type": 138,
   "gear": [
+   "face_hooded",
    "casual_cloak_hooded_drape",
    "shirt_long_round",
    "belt",
@@ -594,6 +603,7 @@
   "body": "female",
   "type": 128,
   "gear": [
+   "face_hooded",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shoes"
@@ -608,6 +618,7 @@
   "body": "male",
   "type": 128,
   "gear": [
+   "face_hooded",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "shoes"

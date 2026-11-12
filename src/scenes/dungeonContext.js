@@ -491,7 +491,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       else if (index === -1) {
         // DS1: GetModelData answers false (RDBLayout.cs:634-638) - nothing drawn, no door taken - a world-data
         // block naming a model no one supplies is DFU's logged miss, never a thrown dungeon
-        console.warn(`[dungeon] model ${id}: not in ARCH3D and no mod supplies it - nothing stands there, as in DFU`);
+        console.warn(`[dungeon] model ${id}: not in ARCH3D and no mod supplies it - nothing stands there`);
         preModels.set(id, emptyModel());
       } else preModels.set(id, dfMeshToModel(arch.getMesh(index), () => ({ width: 1, height: 1 })));
     }
@@ -9694,7 +9694,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       }
       this.discardBeneathDeath();   // AUDIT DUPE-LOAD: what waits under the death screen goes before the save is read
       opts.modStartLoad?.();   // CSA-J (the audit): SaveLoadManager.OnStartLoad ahead of the save's player (:1378)
-      const extras = restorePlayer(playerEntity, snap, spellsByIndex);
+      const extras = restorePlayer(playerEntity, snap, spellsByIndex, { outdoors: false });
       if (!extras) { hudText.add('Save version mismatch.'); return; }
       // AUDIT DISC28 (27h's DIAL-LOAD read, recorded there): SaveLoadManager's OnStartLoad reaches the HOST's hands too -
       // CameraRecoiler's own (ResetRecoil: the incoming character inherits no reel). The world's load resets the world's

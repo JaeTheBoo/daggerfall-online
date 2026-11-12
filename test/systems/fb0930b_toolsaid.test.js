@@ -54,7 +54,7 @@ const WOODS = CLIMATES.Woodlands, GLENUMBRA = 59;
 const WILD = Object.freeze({ inside: false, insideDungeon: false, insideCastle: false, locationType: LOCATION_TYPES.None, inLocationRect: false,
   hour: 12, climate: WOODS, region: 17, enemiesNear: false, carriedWeight: 10, maxEncumbrance: 100, swimming: false, exteriorWater: 'None' });
 const player = () => ({ stats: { intelligence: 62, strength: 55, agility: 50, endurance: 50, luck: 45 }, items: [], wagonItems: [], fatigue: 40 * FATIGUE_MULTIPLIER, health: 20, maxHealth: 100, magicka: 5, maxMagicka: 50 });
-const CHOP = 'You were able to chop and gather three Wood Bundles!';
+const CHOP = 'You cut and tie three Wood Bundles.';
 const PROFESSION_TOOLS = Object.freeze([FT.WoodAxe, FT.PickAxe, FT.Sickle, FT.Basket, FT.FishingNet]);
 const tick = () => new Promise((r) => setImmediate(r));
 
@@ -174,7 +174,7 @@ async function stage({ online = true, open = true, world = {}, rank = 100, under
   /** The frames of an act played through - `every` the input each frame, `dt` its length - to its end or `s` seconds. */
   S.play = (every, dt = 0.1, s = 20) => { for (let t = 0; t < s && S.host.acting(); t += dt) { S.input = every(t); S.host.tick(dt); } S.input = { held: false, attack: false, choice: false }; };
   /** The chop, as test/systems/prof4_client.test.js plays it: attack as the ring meets the notch. */
-  S.chop = () => { for (let i = 0; i < 20 && S.host.acting(); i++) { S.input = { held: false, attack: false, choice: false }; S.host.tick(CHOP_ACT.ringS); S.input = { held: false, attack: true, choice: false }; S.host.tick(0.001); } S.input = { held: false, attack: false, choice: false }; };
+  S.chop = () => { for (let i = 0; i < 20 && S.host.acting(); i++) { S.input = { held: false, attack: false, choice: false }; S.host.tick(CHOP_ACT.swingS + 0.01); S.input = { held: false, attack: true, choice: false }; S.host.tick(0.001); } S.input = { held: false, attack: false, choice: false }; };
   /** Every strike its own swing. */
   S.strike = () => S.play((t) => ({ held: false, attack: Math.round(t * 10) % 5 === 0, choice: false }), 0.1, 10);
   /** Nothing of Foraging's: no yield in the pack, no quest, no wear. */
@@ -219,7 +219,7 @@ test('TOOL-USE: the report, answered - the hotbar\'s Wood-Axe at a tree starts t
   } finally { key.done(); }
 });
 
-test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searches for food (PROF-MENU: both the patch\'s list, its prompt the choice where no plaque stands); the Sickle\'s Use holds the steady hand; a tool\'s own harvest taken says so, never the other\'s act', async () => {
+test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searches for food (PROF-MENU: both the patch\'s list, its prompt the choice where no plaque stands); the Sickle\'s Use holds its reaping and the Basket\'s its search; a tool\'s own harvest taken says so, never the other\'s act', async () => {
   const s = await stage();
   try {
     const patch = s.retier(s.nodes('herb')[0], 2);   // a Sickle's patch: the steady hand
@@ -237,8 +237,8 @@ test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searc
     s.host.tick(0.016);
     assert.equal(s.prompt?.verb, 'Choose', 'the choice as it stood');
     s.hotbar(FT.Sickle);
-    s.play(() => ({ held: false, attack: false, choice: false }), 0.1, HERB_ACT.steadyS + 1);   // E never held: the Use holds it
-    assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.clean]), [[patch.key, 'herbs', true]], 'the herbs, kept still: unbruised');
+    s.play(() => ({ held: false, attack: false, choice: false }), 0.1, HERB_ACT.reapS * 8 + 1);   // E never held: the Use holds it, a plant a swing
+    assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.clean]), [[patch.key, 'herbs', true]], 'the herbs, reaped from outside the patch: unbruised');
     assert.equal(s.tools[FT.Sickle].currentCondition, 49, 'the act wore the Sickle');
     // the Basket at a fresh patch, the choice on the herbs: the food, the choice unmoved
     const other = s.nodes('herb')[1];
@@ -246,7 +246,7 @@ test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searc
     assert.equal(s.prompt?.rest, `Pick ${templateByIndex(other.herb).name} / Search with the Basket`);
     assert.equal(s.hotbar(FT.Basket).kind, 'used');
     s.host.tick(0.016);
-    assert.deepEqual([s.meter?.kind, s.meter?.label], ['basket', 'click the glint']);   // PIN MOVED (AUDIT HERB-CURSOR C3): the cursor is free to click it
+    assert.deepEqual([s.meter?.kind, s.meter?.label], ['basket', ''], 'the Basket\'s Use holds the search: no key to name');
     s.host.cancel();
     s.host.tick(0.016);
     assert.equal(s.prompt?.rest, `Pick ${templateByIndex(other.herb).name} / Search with the Basket`, 'the choice still both');
@@ -278,15 +278,16 @@ test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searc
     s.counting.add(`${other.key}|herbs`);
     s.hotbar(FT.Sickle);
     assert.deepEqual(s.said, ['That gathering is being counted.']);
-    // E's steady hand is still E's hold: let go, it ends
+    // E's reaping waits on E: let go, the Sickle waits among the plants - nothing reaped, nothing lost
     s.counting.clear();
     const third = s.retier(s.nodes('herb')[2], 2);
     s.face(third);
     s.said.length = 0;
     assert.equal(s.host.press(), true);
     s.host.tick(0.016);
-    assert.equal(s.host.acting(), false, 'E let go before the end: nothing lost');
-    assert.deepEqual(s.said, [ACT_STOPPED_LINE]);
+    assert.deepEqual([s.host.acting(), s.meter?.act?.state?.reaped?.length], [true, 0], 'E let go: the Sickle waits');
+    assert.equal(s.host.cancel(), true);
+    assert.deepEqual([s.host.acting(), s.said], [false, []], 'Escape: nothing lost, nothing said');
   } finally { s.done(); }
 });
 
@@ -311,7 +312,7 @@ test('TOOL-USE: the Pick-Axe at a vein mines it - in the wild, and underground (
       assert.equal(silver.tier, 3, 'an unconfirmed dungeon: Silver');
       d.face(silver);
       const r = d.hotbar(FT.PickAxe);
-      assert.deepEqual(heard, [], `rank ${rank}: "You cannot mine in here!" is not said`);
+      assert.deepEqual(heard, [], `rank ${rank}: "There is no rock to work in here." is not said`);
       if (rank === 0) {
         assert.deepEqual([r.kind, d.host.acting(), d.said], ['refused', false, ['Mine Silver: needs Mining 25 - your Mining is 0']], 'the vein says what it needs, at once');
       } else {
@@ -401,7 +402,7 @@ test('TOOL-USE: the open pack\'s Use - its window holds the world off - says the
     s.world = { ...WILD, inside: true };
     heard.length = 0;
     s.pack(FT.PickAxe);
-    assert.deepEqual(heard, [lineOf(FT.PickAxe)], 'the line alone - "You cannot mine in here!" was Foraging\'s');
+    assert.deepEqual(heard, [lineOf(FT.PickAxe)], 'the line alone - "There is no rock to work in here." is Foraging\'s');
   } finally { s.done(); }
 });
 
@@ -512,9 +513,9 @@ test('PROF-MENU: a patch IS the loot plaque\'s list - named, its herbs and its B
     s.lit = 'herbs';
     assert.equal(s.host.press({ click: true }), true);
     s.host.tick(0.016);
-    assert.deepEqual([s.meter?.kind, s.meter?.byUse, s.meter?.label], ['steady', true, ''], 'the click\'s steady hand: held by the press, no key named');
-    s.play(() => ({ held: false, attack: false, choice: false }), 0.1, HERB_ACT.steadyS + 1);
-    assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.clean]), [[patch.key, 'herbs', true]], 'no key held, kept still: unbruised');
+    assert.deepEqual([s.meter?.kind, s.meter?.byUse, s.meter?.label], ['steady', true, ''], 'the click\'s Sickle: held by the press, no key named');
+    s.play(() => ({ held: false, attack: false, choice: false }), 0.1, HERB_ACT.reapS * 8 + 1);
+    assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.clean]), [[patch.key, 'herbs', true]], 'no key held, reaped from outside the patch: unbruised');
   } finally { s.done(); }
 });
 
@@ -554,7 +555,7 @@ test('PROF-MENU: where no plaque stands the prompt says the choice and E opens i
     assert.deepEqual([s.host.press(), s.host.acting(), list?.rows], [true, false, [`Pick ${name}`, 'Search with the Basket']]);
     list.pick(1);
     s.host.tick(0.016);
-    assert.deepEqual([s.meter?.kind, s.meter?.byUse], ['basket', false], 'the list\'s pick: the Basket');
+    assert.deepEqual([s.meter?.kind, s.meter?.byUse], ['basket', true], 'the list\'s pick: the Basket, its search held by the pick');
     s.host.cancel();
     list.pick(0);
     s.host.tick(0.016);

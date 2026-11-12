@@ -39,11 +39,10 @@
 // DOCK_ANGLE of the berth's line either way, is WARPED IN by her hands - eased onto it at DOCK_EASE a second. Within
 // FAST_M and FAST_DEG of it she lies MADE FAST: a gangway runs from the quay's face to her rail (`gangwayOf`).
 
-import { alongside, berthSize, BERTH_HULL } from './shipLife.js';
+import { alongside, berthSize, BERTH_HULL, JETTY_BEACH, JETTY_MAX, RAMP_MAX } from './shipLife.js';
 import { hullBuild, MOD_BUILDS } from './navalShips.js'; // GALLEON-HOLDINGS: hull 2's gangway follows the build that stands (SHIPS-2: hull 4's too)
 import { hash32 } from '../../world/spawnedDungeons.js';
 import { mulberry32 } from '../../combat/blood/bloodArt.js';
-import { SHORE_TERRAIN_FIT_METERS } from '../../world/deepWater/deepWaterFloor.js'; // HARBOUR-BOOK: the shelf a pier crosses
 
 /** The water between her widest and the quay's face (m) - the fenders' room. */
 export const QUAY_GAP = 0.8;
@@ -58,21 +57,18 @@ export const QUAY_ENDS = 3;
 export const PILE_STEP = 4;
 export const PILE_R = 0.22;
 export const PILE_DEPTH = 6;
-/** The jetty to the shore: its width, the walk's step and its reach from the quay's back, and how far onto a bank (m).
- *  HARBOUR-BOOK: its reach the Deep Waters shelf's whole shore fit - past it the floor is carved full depth (no shallower
- *  than min(11.2 m, Water Depth), deepBathymetry.js), so the deepest keel's berth lies within it - and JETTY_BEACH more
- *  over a beach standing under DRY_M at the water's edge. */
+/** The jetty to the shore: its width, the walk's step, and how far onto a bank (m); its reach from the quay's back is
+ *  shipLife.js JETTY_MAX, the walk her berth's keep is asked along. */
 export const JETTY_WIDTH = 3;
 export const JETTY_STEP = 1;
-export const JETTY_BEACH = 20;
-export const JETTY_MAX = SHORE_TERRAIN_FIT_METERS + JETTY_BEACH;
+export { JETTY_BEACH, JETTY_MAX };
 export const JETTY_LAND = 2;
 /** Ground this far over the sea's top is dry land; within STEP_M of the deck it meets the deck (m). */
 export const DRY_M = 0.1;
 export const STEP_M = 0.35;
-/** A ramp down to a beach: its fall a metre, and its longest run (m). */
+/** A ramp down to a beach: its fall a metre, and its longest run (shipLife.js RAMP_MAX, m). */
 export const RAMP_SLOPE = 0.45;
-export const RAMP_MAX = 10;
+export { RAMP_MAX };
 /** A bollard's radius and height, a lantern's head over the deck (m). */
 export const BOLLARD_R = 0.18;
 export const BOLLARD_H = 0.55;

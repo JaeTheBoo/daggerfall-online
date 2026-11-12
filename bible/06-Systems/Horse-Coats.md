@@ -34,9 +34,11 @@ A look is the same pictures dyed as they upload (`recolorHorse`), never new art 
 
 - the riding sprite (`src/systems/riding.js`, `src/player/mountRig.js`); the cart's sprite is never dyed;
 - the forge's ride (`src/systems/horse/rideForge.js`), dyed on the 3D horse's own texels: each frame's coat map names
-  the texel each coat pixel shows (`dyeRideFrame`), so a marking sits where the 3D horse wears it;
-- Horse Cart and Cargo's standing views and walk frames (`src/scenes/horseCartPool.js`), dyed a few pictures a frame
-  and the least-used looks let go;
+  the texel each coat pixel shows (`dyeRideFrame`), so a marking sits where the 3D horse wears it; a mount look paints
+  its mane as the 3D horse's hair (`dyeRideMane`);
+- Horse Cart and Cargo's standing views and walk frames (`src/scenes/horseCartPool.js`), our horse built from
+  Daggerfall's rider records (`src/systems/horse/horseArt.js`), dyed a few pictures a frame and the least-used looks
+  let go;
 - Eye Of The Beholder's riders, the player's own and other players' (`src/net/peer/peerRiders.js`);
 - the road's strangers (`src/world/road/roadTeams.js`), each on `strangerHorseLook(key)` so every client sees the same.
 

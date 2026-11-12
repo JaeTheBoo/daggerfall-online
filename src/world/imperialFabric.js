@@ -1704,7 +1704,7 @@ export const GROUND = Object.freeze({
   under: 11,
 });
 /** The park's paths: a lattice of lanes, each wandering, every 64 m. */
-function parkPath(x, z) {
+export function fabricParkPath(x, z) {
   const w = 3.2,
     p = 64,
     ox = x + 9 * Math.sin(z / 47),
@@ -1746,8 +1746,8 @@ function groundIn(L, x, z, stairs) {
   for (const q of L.canals) if (inQuad(q, x, z)) return GROUND.canal;
   for (const q of L.courts) if (inQuad(q, x, z)) return GROUND.court;
   for (const q of L.squares) if (inQuad(q, x, z)) return GROUND.square;
-  for (const q of L.parks) if (inQuad(q, x, z)) return parkPath(x, z) ? GROUND.path : GROUND.park;
-  return hoodHere.kind === 'park' ? (parkPath(x, z) ? GROUND.path : GROUND.park) : GROUND.street;
+  for (const q of L.parks) if (inQuad(q, x, z)) return fabricParkPath(x, z) ? GROUND.path : GROUND.park;
+  return hoodHere.kind === 'park' ? (fabricParkPath(x, z) ? GROUND.path : GROUND.park) : GROUND.street;
 }
 /** A park statue's plinth, its height, and the figure on it. */
 export const STATUE = Object.freeze({ plinth: 3.2, plinthH: 2.2, figure: 5.4 });
@@ -1833,6 +1833,33 @@ export const FABRIC_LAWS = Object.freeze({
  * @returns {Array<{ q: number[][], h: number, gable: boolean, wall: string, roofTex: string }>}
  */
 export function fabricMasses(rect) {
+  const out = [];
+  for (const { hood, blk } of sliceBlocks(rect)) {
+    if (!blk.plots.length) continue;
+    const hs = blk.plots.map((p) => p.h).sort((a, b) => a - b),
+      mid = hs[Math.floor(hs.length / 2)];
+    const gable = blk.plots.filter((p) => p.roof !== 'flat').length * 2 > blk.plots.length;
+    const st = hood.style;
+    if (blk.court) {
+      // the ring as four runs between the block's outer corners and its court's
+      const C = blk.corners,
+        K = blk.court;
+      for (let e = 0; e < 4; e++)
+        out.push({
+          q: [C[e], C[(e + 1) & 3], K[(e + 1) & 3], K[e]],
+          h: mid,
+          gable,
+          wall: st.walls[0],
+          roofTex: st.roof,
+        });
+    } else out.push({ q: blk.corners, h: mid, gable, wall: st.walls[0], roofTex: st.roof });
+  }
+  return out;
+}
+
+/** The frame blocks of a slice's neighbourhoods whose middle stands in the slice and whose corners and middle stand
+ *  clear, in the far view's order: `{ hood, blk }` each. @param {number[]} rect the slice's [x0, z0, x1, z1] */
+function sliceBlocks(rect) {
   const [x0, z0, x1, z1] = rect,
     out = [],
     hoods = new Map();
@@ -1841,32 +1868,34 @@ export function fabricMasses(rect) {
       const h = hoodAt(x0 + ((x1 - x0) * i) / 8, z0 + ((z1 - z0) * j) / 8);
       if (h) hoods.set(h.key, h);
     }
-  for (const h of hoods.values()) {
+  for (const h of hoods.values())
     for (const [i, j] of blocksOver(h, x0, z0, x1, z1)) {
       const blk = blockPlots(h, i, j),
         m = centroid(blk.corners);
-      if (!blk.plots.length || m[0] < x0 || m[0] >= x1 || m[1] < z0 || m[1] >= z1) continue;
+      if (m[0] < x0 || m[0] >= x1 || m[1] < z0 || m[1] >= z1) continue;
       if (!clearPts(h, [...blk.corners, m])) continue;
-      const hs = blk.plots.map((p) => p.h).sort((a, b) => a - b),
-        mid = hs[Math.floor(hs.length / 2)];
-      const gable = blk.plots.filter((p) => p.roof !== 'flat').length * 2 > blk.plots.length;
-      const st = h.style;
-      if (blk.court) {
-        // the ring as four runs between the block's outer corners and its court's
-        const C = blk.corners,
-          K = blk.court;
-        for (let e = 0; e < 4; e++)
-          out.push({
-            q: [C[e], C[(e + 1) & 3], K[(e + 1) & 3], K[e]],
-            h: mid,
-            gable,
-            wall: st.walls[0],
-            roofTex: st.roof,
-          });
-      } else out.push({ q: blk.corners, h: mid, gable, wall: st.walls[0], roofTex: st.roof });
+      out.push({ hood: h, blk });
     }
-  }
   return out;
+}
+
+/**
+ * A SLICE'S BLOCKS WHOLE, for the intro's set (tools/introSet.mjs bakes them; ui/intro/introSet.js reads them): the far
+ * view's blocks (fabricMasses' walk), each with its corners, its court, whether it is a park or a square, its
+ * neighbourhood's district and style, and its buildings.
+ * @param {number[]} rect the slice's [x0, z0, x1, z1]
+ * @returns {Array<{ corners: number[][], court: number[][] | null, park: boolean, square: boolean, district: string, style: any, plots: Plot[] }>}
+ */
+export function fabricSetBlocks(rect) {
+  return sliceBlocks(rect).map(({ hood, blk }) => ({
+    corners: blk.corners,
+    court: blk.court,
+    park: blk.park,
+    square: blk.square,
+    district: hood.district,
+    style: hood.style,
+    plots: blk.plots,
+  }));
 }
 
 // ---------------------------------------------------------------- the streets themselves

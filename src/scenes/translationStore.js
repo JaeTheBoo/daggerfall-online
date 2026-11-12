@@ -17,8 +17,9 @@ import {
   packNameOf,
   TEXT_KINDS,
 } from '../systems/translationPacks.js';
+import { storeName } from '../world/offlineOnly.js'; // a preview build's databases apart from the live game's
 
-const DB_NAME = 'daggerfall-translations';
+const DB_NAME = storeName('daggerfall-translations');
 const PACKS = 'packs';
 const FILES = 'files';
 let _db = null;
@@ -116,8 +117,7 @@ export async function removePack(code) {
 export async function installPack(code, entries, { name = null } = {}) {
   const list = [...(entries ?? [])];
   const { files, counts } = packContents(list.map((e) => e.path));
-  if (!isTranslationPack(counts))
-    throw new Error('no string table, quest or book in it - is this a Daggerfall Unity translation?');
+  if (!isTranslationPack(counts)) throw new Error('no string table, quest or book in it - is this a translation pack?');
   const byPath = new Map(list.map((e) => [e.path, e]));
   const loaded = [];
   for (const f of files) {

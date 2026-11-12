@@ -1,4 +1,4 @@
-// MM1 (2026-09-12) - MEANER MONSTERS 1.5.2 (Ralzar), THE MOD, 1:1.
+// MEANER MONSTERS 1.5.2 (Ralzar), THE MOD, 1:1.
 // Mac: "Next is this mod to integrate 1-1. Additionally for mod options,
 // everything should be compatible across the board and there shouldn't
 // be compatibility switches between mods."
@@ -16,7 +16,6 @@ import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 import { makeEnemyEntity } from '../../../src/characters/enemy/enemyEntity.js';
 import { MEANER_MONSTERS as PCAAO_EDIT } from '../../../src/combat/pcaaoMeanerMonsters.js';
 import { MOD_SETTINGS, setModSetting, _resetModSettings, modSettingIfDeclared } from '../../../src/systems/modSettings.js';
-import { CREDITS } from '../../../src/ui/credits.js';
 import { hostText } from '../../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
 const rd = (p) => hostText(p);
@@ -38,7 +37,7 @@ test('MM1: the table is the DLL\'s, row for row - twenty-four rows in its order,
   assert.deepEqual(foldMeanerMonsters(MEANER_MONSTERS_PCO_ROWS)[4].armorValue, 8, '...and foldable, were pco ever true');
   // no row sets a sound or a corpse
   assert.ok(MEANER_MONSTERS_ROWS.every((r) => r.moveSnd === -1 && r.barkSnd === -1 && r.attackSnd === -1 && r.corpseTex === -1));
-  // AUDIT MM1: were a row ever to set one, CorpseTexture's packed int unpacks to the port's {archive, record}
+  // Were a row ever to set one, CorpseTexture's packed int unpacks to the port's {archive, record}
   assert.deepEqual(unpackCorpseTexture((96 << 16) + 5), { archive: 96, record: 5 });
   assert.deepEqual(foldMeanerMonsters([{ id: 9, level: -1, minHp: -1, maxHp: -1, armor: -1, minDmg: -1, maxDmg: -1, minDmg2: -1, maxDmg2: -1, minDmg3: -1, maxDmg3: -1, moveSnd: 12, barkSnd: -1, attackSnd: -1, corpseTex: (405 << 16) + 2 }])[9], { moveSound: 12, corpseTexture: { archive: 405, record: 2 } });
 });
@@ -54,7 +53,7 @@ test('MM1: the row at mint - the edit over the base row under the mod\'s Enabled
   assert.equal(meanerMonstersEnabled(), true, 'MO1 (Mac, 2026-09-12): on by default - every mod is');
   setModSetting('meanerMonsters', 'Enabled', false);
   assert.equal(makeEnemyEntity(0, ENEMY_BASICS[0], career(), 5, () => 0.5).basics.maxHealth, ENEMY_BASICS[0].maxHealth);
-  setModSetting('meanerMonsters', 'Enabled', true); setModSetting('pcaao', 'Enabled', false);   // MO1: the overhaul is on by default too - this is Ralzar's alone
+  setModSetting('meanerMonsters', 'Enabled', true); setModSetting('pcaao', 'Enabled', false);   // The overhaul is on by default too - this is Ralzar's alone
   const rat = makeEnemyEntity(0, ENEMY_BASICS[0], career(), 5, () => 0.5);
   assert.equal(rat.basics.maxHealth, 25, 'Ralzar\'s rat'); assert.equal(rat.basics.armorValue, 8);
   assert.equal(rat.maxHealth, 20, 'Range(15, 26) at a half roll');
@@ -72,21 +71,21 @@ test('MM1: the row at mint - the edit over the base row under the mod\'s Enabled
   assert.equal(modSettingIfDeclared('meanerMonsters', 'Enabled'), true, 'MO1: on by default');
 });
 
-test('MM1: the forty-six xml files - the vendored files equal the table (werewolf and wereboar x1.2, the dragonling x2.5, its corpse x2), and DFU\'s SetBillboardScale applies them after the record\'s own scale, under the switch alone (mutants: the scale before the truncation, or always on)', () => {
-  // the vendored xml, parsed
-  const parsed = {};
-  for (const dir of ['Werewolf', 'Wereboar', 'AlternateDragon']) {
-    for (const f of readdirSync(new URL(`../../../vendor/meanerMonsters/xml/${dir}`, import.meta.url))) {
-      const m = /^(\d+)_(\d+)-0\.xml$/.exec(f); assert.ok(m, f);
-      const x = rd(`vendor/meanerMonsters/xml/${dir}/${f}`);
-      const sx = /<scaleX>([\d.]+)<\/scaleX>/.exec(x), sy = /<scaleY>([\d.]+)<\/scaleY>/.exec(x);
-      (parsed[Number(m[1])] ??= {})[Number(m[2])] = [Number(sx[1]), Number(sy[1])];
-    }
-  }
-  assert.equal(Object.values(parsed).reduce((n, a) => n + Object.keys(a).length, 0), 46);
-  assert.deepEqual(JSON.parse(JSON.stringify(MEANER_MONSTERS_BILLBOARD_XML)), parsed, 'the table IS the files');
-  const manifest = JSON.parse(rd('vendor/meanerMonsters/MeanerMonsters.dfmod.json'));
-  assert.equal(manifest.Files.filter((f) => f.endsWith('.xml')).length, 46); assert.equal(manifest.ModVersion, '1.5.2'); assert.equal(manifest.ModAuthor, 'Ralzar');
+test('MM1: the forty-six xml files - the shipped files equal the table (werewolf and wereboar x1.2, the dragonling x2.5, its corpse x2), and DFU\'s SetBillboardScale applies them after the record\'s own scale, under the switch alone (mutants: the scale before the truncation, or always on)', () => {
+  // The forty-six xml files of Meaner Monsters 1.5.2 (`<archive>_<record>-0.xml`, each
+  // `<info><scaleX>..</scaleX><scaleY>..</scaleY></info>`), read off the files and written out when
+  // vendor/meanerMonsters left the tree: archive -> record -> [scaleX, scaleY]
+  const shipped = {
+    96: { 0: [2, 2] },
+    264: { 0: [1.2, 1.2], 1: [1.2, 1.2], 2: [1.2, 1.2], 3: [1.2, 1.2], 4: [1.2, 1.2], 5: [1.2, 1.2], 6: [1.2, 1.2], 7: [1.2, 1.2],
+      8: [1.2, 1.2], 9: [1.2, 1.2], 10: [1.2, 1.2], 11: [1.2, 1.2], 12: [1.2, 1.2], 13: [1.2, 1.2], 14: [1.2, 1.2] },
+    269: { 0: [1.2, 1.2], 1: [1.2, 1.2], 2: [1.2, 1.2], 3: [1.2, 1.2], 4: [1.2, 1.2], 5: [1.2, 1.2], 6: [1.2, 1.2], 7: [1.2, 1.2],
+      8: [1.2, 1.2], 9: [1.2, 1.2], 10: [1.2, 1.2], 11: [1.2, 1.2], 12: [1.2, 1.2], 13: [1.2, 1.2], 14: [1.2, 1.2] },
+    295: { 0: [2.5, 2.5], 1: [2.5, 2.5], 2: [2.5, 2.5], 3: [2.5, 2.5], 4: [2.5, 2.5], 5: [2.5, 2.5], 6: [2.5, 2.5], 7: [2.5, 2.5],
+      8: [2.5, 2.5], 9: [2.5, 2.5], 10: [2.5, 2.5], 11: [2.5, 2.5], 12: [2.5, 2.5], 13: [2.5, 2.5], 14: [2.5, 2.5] },
+  };
+  assert.equal(Object.values(shipped).reduce((n, a) => n + Object.keys(a).length, 0), 46, 'the manifest named forty-six xml files');
+  assert.deepEqual(JSON.parse(JSON.stringify(MEANER_MONSTERS_BILLBOARD_XML)), shipped, 'the table IS the files');
   // the registry and the size law
   unregisterBillboardXml(MEANER_MONSTERS_VENDOR);
   let on = false;
@@ -103,7 +102,7 @@ test('MM1: the forty-six xml files - the vendored files equal the table (werewol
   on = false;
   assert.deepEqual(mobileBillboardSize(t, 0), plain, 'off: the record\'s own size');
   assert.deepEqual(mobileBillboardSize({ getSize: () => ({ width: 10, height: 10 }), getScale: () => ({ width: 0, height: 0 }) }, 0), scaledBillboardSize({ width: 10, height: 10 }, { width: 0, height: 0 }), 'a texture with no archive: no xml');
-  // AUDIT MM1: a STATIC billboard reads the xml only with an imported texture for the record
+  // A STATIC billboard reads the xml only with an imported texture for the record
   // (GetStaticBillboardMaterial's `if (LoadFromCacheOrImport(...))`, TextureReplacement.cs:504-519) - so the
   // dragonling's corpse (96/0, x2 in the file) stays classic-sized under this mod, which ships no PNG
   on = true;
@@ -126,13 +125,13 @@ test('MM1: the forty-six xml files - the vendored files equal the table (werewol
   installMeanerMonsters();   // the real switch back
 });
 
-test('MM1: the seams - the archive on a parsed TEXTURE.###, every billboard sized through the one door, the boot install before the overhaul\'s, the Mods pane entry, the credit, the vendor README, and the overhaul\'s two compatibility switches GONE (mutant: any)', () => {
+test('MM1: the seams - the archive on a parsed TEXTURE.###, every billboard sized through the one door, the boot install before the overhaul\'s, the Mods pane entry, the credit, and the overhaul\'s two compatibility switches GONE (mutant: any)', () => {
   assert.match(rd('src/formats/textureFile.js'), /this\.archive = Number\.parseInt\(fileName\.slice\('TEXTURE\.'\.length\), 10\);/);
-  for (const f of readdirSync(new URL('../../../src/scenes', import.meta.url), { recursive: true }).filter((x) => x.endsWith('.js'))) {   // TIDY2: and the feature folders
+  for (const f of readdirSync(new URL('../../../src/scenes', import.meta.url), { recursive: true }).filter((x) => x.endsWith('.js'))) {   // And the feature folders
     const s = rd(`src/scenes/${f}`);
     assert.doesNotMatch(s, /scaledBillboardSize\(\w+(?:\.\w+)*\.getSize\(/, `${f}: a billboard sized past the xml door`);
   }
-  // AUDIT MM1: the mobile units through the mobile door (DaggerfallMobileUnit / MobilePersonBillboard), everything else static
+  // The mobile units through the mobile door (DaggerfallMobileUnit / MobilePersonBillboard), everything else static
   assert.match(rd('src/characters/enemy/enemyAnchor.js'), /return mobileBillboardSize\(t, 0\)\.h;/, 'the idle height reads the scaled record');
   assert.match(rd('src/scenes/exteriorFoes.js'), /const sz0? = mobileBillboardSize\(o\.tex \?\? f\.tex, o\.record\);/);   // ELITE FOES: `sz0`, then an elite's quarter more
   assert.match(rd('src/scenes/dungeonContext.js'), /const sz = mobileBillboardSize\(out\.tex \?\? f\.mobileTex, out\.record\);/);
@@ -144,12 +143,14 @@ test('MM1: the seams - the archive on a parsed TEXTURE.###, every billboard size
   const wt = rd('src/systems/worldTick.js');
   assert.ok(wt.indexOf('installMeanerMonsters();') < wt.indexOf('installPcaao();'), 'the dependency Awakes first');
   const m = MOD_SETTINGS.meanerMonsters;
-  assert.equal(m.author, 'Ralzar'); assert.deepEqual(Object.keys(m.keys), ['Enabled']); assert.equal(m.keys.Enabled.default, true);   // MO1
+  assert.ok(!('author' in m), 'no author named: the game carries no credits'); assert.deepEqual(Object.keys(m.keys), ['Enabled']); assert.equal(m.keys.Enabled.default, true);
   assert.ok(Object.keys(MOD_SETTINGS).indexOf('meanerMonsters') < Object.keys(MOD_SETTINGS).indexOf('pcaao'), 'listed before the overhaul, as it loads');
   assert.equal(MOD_SETTINGS.pcaao.keys.meanerMonsters, undefined, 'Mac: no compatibility switches between mods');
   assert.equal(MOD_SETTINGS.pcaao.keys.rolePlayRealismArchery, undefined);
-  const credit = CREDITS.mods.find((c) => c.title === 'Meaner Monsters');
-  assert.ok(credit); assert.equal(credit.author, 'Ralzar'); assert.equal(credit.version, '1.5.2'); assert.deepEqual([...credit.vendor], ['meanerMonsters']); assert.match(credit.terms, /MIT/);
-  assert.match(rd('vendor/meanerMonsters/README.md'), /Ralzar/); assert.match(rd('vendor/meanerMonsters/README.md'), /MIT/);
+  assert.match(rd('LICENSE'), /Meaner Monsters\n1\.5\.2 \(Meaner Monsters' header: "Author: Hazelnut & Ralzar"\)[\s\S]*Copyright \(C\) 2020 Ralzar\n/, 'CREDITS-OUT: the MIT notice travels in LICENSE');
   assert.match(rd('src/characters/enemy/enemyEntity.js'), /const basics = editAtMint\(mobileType, pcaaoMeanerMonstersRow\(mobileType, applyMeanerMonsters\(mobileType, basicsIn\)\)\);/, 'Ralzar\'s row, then the overhaul\'s edit over it (DEX1: and a Start-time mod\'s over both, registerMintRowEditor)');
+});
+
+test('OWN-WORK1: the record of the retired vendor/meanerMonsters is Own-Work.md\'s row - Ralzar, MIT', () => {
+  assert.match(readFileSync(new URL('../../../bible/01-Overview/Own-Work.md', import.meta.url), 'utf8'), /^\| `meanerMonsters` \|.*Ralzar.*MIT/m);
 });

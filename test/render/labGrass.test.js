@@ -231,7 +231,7 @@ test('GR4: the game feeds each tile\'s MEAN colour, averaged once where the texe
   // a blade takes the colour of the very tile keep let it stand on.
   const g = world.slice(world.indexOf('const ground = (x, z) => {'), world.indexOf('if (!labGrassField) labGrassField = '));   // PIN MOVED (BANTHA2): the field's line pairs the jungle floor's   // AUDIT 68: `createGrassFields(` was never there - the slice ran to -1
   assert.match(g, /const tx = Math\.floor\(lx \/ 6\.4\); const tz = Math\.floor\(lz \/ 6\.4\);/);
-  assert.match(g, /const rec = p\.tilemapBytes\[tz \* TERRAIN_TILE_DIM \+ tx\] >> 2;/);
+  assert.match(g, /const rec = groundByteOf\(p, tz \* TERRAIN_TILE_DIM \+ tx\) >> 2;/);   // under a road's tile, the land it was laid on (roadLine.js)
   // PIN MOVED (ECOTONE1, 2026-10-07): the colour of the set the ground there is drawn from - at a climate border, the one
   // the ground's border gives the point (keep's own ask, so a blade's root and its colour agree)
   assert.match(g, /return groundMeanColour\.get\(p\.ecoGround \? borderGround\(p, lx, lz\) : p\.groundArchive\)\?\.\[rec\] \?\? null;/);

@@ -16,10 +16,11 @@
 import { packNature, natureBuffers } from './natureWire.js';   // AUDIT BANTHA1 PERF-2
 import { WoodsFile } from '../../formats/woodsFile.js';
 import { groundWoods, dropGroundCache } from '../tamriel/tamrielGround.js';   // TAMRIEL2: the ground beyond the Bay
+import { gen2Install } from '../gen2/gen2Ground.js';   // The published regions
 import { etherWoods } from '../ethericSea.js';   // ETHER-SEA: the Eltheric Ocean's ground
 import { setTamrielTrace } from '../tamriel/tamrielLand.js';   // TAMRIEL3: the picture's own land
-import { setTamrielFit } from '../tamriel/tamrielFrame.js';
-import { generatePixelTerrain, restrideGrid } from './terrainGen.js';   // PERF-EXT26: and a built pixel's grid at another stride
+import { setTamrielFit, tamrielFit } from '../tamriel/tamrielFrame.js';
+import { generatePixelTerrain, restrideGrid, bedBuffers } from './terrainGen.js';   // PERF-EXT26: and a built pixel's grid at another stride
 import { buildMidRingHeights, buildFarFieldBytes, midRingPixel, farFieldCell } from './midRingGrid.js';   // MID-RING: the middle ring's ground, off the frame; FAR-FIELD: and the far field's
 import { farCellClimate, midRingWet, DRY } from './farClimate.js';   // FAR-FIELD: a far cell's climate past the Bay, worked out here; MAP-WATERS: a middle-ring pixel's rivers
 import { midRingFloraPixel, midRingCoverPixel, bandTreesPixel } from './floraCover.js';   // FAR-FLORA: the near law's woods at the middle ring's samples; FAR-TREES: a band pixel's own trees
@@ -77,7 +78,8 @@ function handle(m) {
     // BAY-LEFT-GROUND: the sites past the Bay - made again whenever the places past the Bay move; every job after it reads it
     if (m.t === 'landform-beyond') { beyond = m.beyond ?? null; return; }
     // TAMRIEL3: the picture's own land and the Bay's fit, as the host's modules hold them
-    if (m.t === 'tamriel') { setTamrielTrace(m.trace ?? null); setTamrielFit(m.fit ?? null); dropGroundCache(); return; }
+    if (m.t === 'wg2') { gen2Install(m.wg2 ?? [], tamrielFit()); dropGroundCache(); return; }   // the regions again, a town laid out anew
+    if (m.t === 'tamriel') { setTamrielTrace(m.trace ?? null); setTamrielFit(m.fit ?? null); gen2Install(m.wg2 ?? [], m.fit ?? null); dropGroundCache(); return; }   // The published regions with them
     // MAP-WATERS: the held map's rivers and lakes - the law this worker compiles for its carve anyway, packed and moved
     if (m.t === 'waters') { const { ink, transfer } = lawWatersInk(); globalThis.postMessage({ t: 'watersInk', ink }, transfer); return; }
     // ROADS 3: the network arrives ONCE, after init, and rides every job
@@ -88,12 +90,9 @@ function handle(m) {
     // keep off the frame. The stats go back so the host can log them.
     if (m.t === 'roads') {
       roads = null;
-      // ROADS 22: his arrays arrive ready-made and ride every job from
-      // now on; no build, no cache, nothing to wait for.
-      // AUDIT 58 F3: `smooth` rides his data on this arm too - it was
-      // dropped here (and at both of the client's rebuilds) while `water`
-      // survived, so the Mods pane's SmoothRoads switch was inert on the
-      // path the game actually takes.
+      // ROADS 22: a network handed in ready-made rides every job from now
+      // on; no build, no cache, nothing to wait for (the tests' door).
+      // AUDIT 58 F3: `smooth` rides it on this arm too.
       if (m.net) { roads = { roads: m.net.roads, tracks: m.net.tracks, rivers: m.net.rivers ?? null, streams: m.net.streams ?? null, water: !!m.net.water, smooth: m.net.smooth !== false }; globalThis.postMessage({ t: 'roads', stats: m.stats ?? null, net: null }); return; }
       if (m.settlements && woods) {
         // ROADS 19: through the cache. The key is everything that shapes
@@ -106,13 +105,13 @@ function handle(m) {
           key: roadsCacheKey({ settlements: m.settlements, woodsLength: woods._bytes?.byteLength ?? 0 }),
           build: () => buildRoadsFromSettlements(m.settlements, woods),
         }).then((net) => {
-          roads = net ? { roads: net.roads, tracks: net.tracks, ...(m.switches ?? {}) } : null;   // ROADS 24
+          roads = net ? { roads: net.roads, tracks: net.tracks, rivers: net.rivers ?? null, streams: net.streams ?? null, ...(m.switches ?? {}) } : null;   // ROADS 24; OWN-WORK2: the rivers
           // ROADS 7: the map draws the network too, on this thread's other
           // side, so the arrays go back ONCE - a copy, transferred - and
           // the worker keeps its own for the terrain jobs.
-          const back = roads ? { roads: roads.roads.slice(), tracks: roads.tracks.slice() } : null;
+          const back = roads ? { roads: roads.roads.slice(), tracks: roads.tracks.slice(), rivers: roads.rivers?.slice() ?? null, streams: roads.streams?.slice() ?? null } : null;
           const stats = net ? { ...net.stats, cached: !!net.cached } : null;
-          globalThis.postMessage({ t: 'roads', stats, net: back }, back ? [back.roads.buffer, back.tracks.buffer] : []);
+          globalThis.postMessage({ t: 'roads', stats, net: back }, back ? [back.roads, back.tracks, back.rivers, back.streams].filter(Boolean).map((a) => a.buffer) : []);
           pendingRoads = null;
         });
       }
@@ -145,9 +144,10 @@ function handle(m) {
     const out = generatePixelTerrain({ ...m, woods, roads, sites, beyond, climates });
     const transfer = [out.samples.buffer, out.tilemap.buffer, out.positions.buffer, out.normals.buffer, out.tilemapBytes.buffer];
     if (out.paths) transfer.push(out.paths.buffer);   // GRASS-PATH1: null on a roadless pixel, and a null is not a buffer
+    if (out.roadLine) transfer.push(out.roadLine.buffer);   // null where nothing is painted
     if (out.beach) transfer.push(out.beach.buffer);   // AUDIT LANDFORMS II H2: a location's DFU blend, with the row on
     if (out.landProps?.length) transfer.push(out.landProps.buffer);   // TESA-LANDS: the landmarks (a Fens pixel's 5,000 reeds)
-    if (out.bed) transfer.push(out.bed.depths.buffer, out.bed.sheetDepths.buffer, out.bed.positions.buffer, out.bed.normals.buffer, ...(out.bed.halo ? [out.bed.halo.bits.buffer] : []));   // AUDIT WATER-NEXT P1: the bed, carved here
+    transfer.push(...bedBuffers(out.bed));   // The bed, carved here, and its sheet
     out.nature = packNature(out.nature);   // AUDIT BANTHA1 PERF-2: by column, its buffers transferred - never a clone of 12,000 objects
     transfer.push(...natureBuffers(out.nature));
     globalThis.postMessage({ t: 'done', ...out }, transfer);
@@ -235,7 +235,7 @@ function answerGrid(m) {
     // worker's own network - the one its jobs paint
     const { positions, normals, bed } = restrideGrid({ ...m, woods, roads, sites, beyond, climates });
     const transfer = [positions.buffer, normals.buffer];
-    if (bed) transfer.push(bed.depths.buffer, bed.sheetDepths.buffer, bed.positions.buffer, bed.normals.buffer, ...(bed.halo ? [bed.halo.bits.buffer] : []));   // AUDIT WATER-NEXT P1: and its bed
+    transfer.push(...bedBuffers(bed));   // And its bed and its sheet
     globalThis.postMessage({ t: 'grid', id: m.id, positions, normals, bed }, transfer);
   } catch (e) {
     globalThis.postMessage({ t: 'gridError', id: m.id, message: e?.message ?? String(e) });

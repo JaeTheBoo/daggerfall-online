@@ -103,7 +103,7 @@ import { questTracker, followOn, trackButton } from '../quest/questTracker.js'; 
 import { closeOnOutsideTap } from './enhancedOverlays.js';   // OT1: a tap on the scrim resumes
 import { drawTutorialsPane, releaseTutorialsPane } from '../tutorialsPane.js';   // TUT1: the Tutorials tab and section - every tutorial page, to read again
 import { drawShotsPane, releaseShotsPane } from '../shotsPane.js';   // LOAD1: the Screenshots pane - the gallery the PrintScreen key keeps
-import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
+import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT, TEST_MUSIC, TEST_HALL, TEST_WEAPONS } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';
 import { EQUIP_SLOTS, equipTableOf } from '../../systems/equip.js';
 import { boonStatRows } from '../temperatureCard.js';   // AUDIT C&C B11: the Attributes page names the boons that raise them
@@ -140,6 +140,7 @@ import { legacySettings } from '../../systems/legacy/settings.js';   // RPT1026-
 import { mintCharacterId } from '../../systems/characterId.js';   // REALM P1.4: a copy to offline is a new offline character
 import { exportSavesZip, collectSlots, importSlots, entriesFromFiles, slotPathOf, TRANSFER_ZIP_NAME } from '../../systems/save/saveTransfer.js';   // SP1: saves move between the website and the app
 import { appStorage, tabStorage } from '../../systems/appStorage.js';   // SP1: the store under this build - the browser's on the site, the file store in the app   // SAV4: the slot store; SLOTS1: every slot
+import { OFFLINE_ONLY, ownStorage } from '../../world/offlineOnly.js';   // a preview build has no online door, and keeps its own tab's words
 import { uiSkin, SKIN_NAMES, isEnhanced } from '../../systems/uiSkin.js';   // FD1: which boot rail
 import { getPref, setPref, isOpen, setOpen, PREF_DEFAULTS } from '../../systems/uiPrefs.js';
 import { EG_DANGER_PALETTES, EG_DANGER_PALETTE_KEYS } from '../eliteGates/egAccess.js';   // EG-G1: the Spire's danger palettes, named once
@@ -215,7 +216,6 @@ import { MOD_SETTINGS, modSetting, setModSetting, onlineModSetting, isIntKey, is
 import { keyCodeForDomCode, KEYCODE_NONE } from '../../systems/keyCodes.js';   // HT1: a TextKey's capture spells the key as Unity would
 import { isOnlinePage, onlineForcedPref, onlineForcedModSetting, onlineForcedSetting, onlineWholeModKey, ONLINE_ROOM_MOD_KEYS } from '../../systems/online/onlineLane.js';   // OL1: online is the enhanced lane, whole - a forced switch is shown locked   // ROADS 24; DS1: the integer keys; UL1: the choice keys
 import { onlineSyncPlan, applyOnlineSync, lastOnlineSync, undoOnlineSync } from '../../systems/online/onlineSync.js';   // UXB1-E: the room's rules, copied home
-import { CREDITS, translationCredits } from '../credits.js';   // CR1: who made what the port carries
 import { SUPPORT_ASKS } from '../supportAsks.js';   // SUPPORT1: the project's asks - the website's corner and this door's
 import { t, tIn, currentLocale, localeInfo, localeTable, availableLocales, BASE_LOCALE, localizedText, formatText } from '../../systems/textManager.js';   // L10N1b: the port's own strings, the language row and the first-run offer; L10N3d: DFU's Internal_Strings
 import { localeForBrowser, catalogLocale } from '../../systems/localeCatalog.js';   // L10N1b
@@ -287,7 +287,7 @@ import { maxRoundsRemaining } from '../hud/hudActiveSpells.js';   // BUFF-END: a
 // "which game", which is settled once one is running.
 // FT0 (Mac, 2026-09-13): FEATURES on every rail - ONE home for every
 // enhanceable feature, a list where each row wears its kind (Enhanced,
-// Mod Authored, DFU Classic) as a coloured label and a chip row filters
+// Expanded, Classic Option) as a coloured label and a chip row filters
 // by it. Empty at FT0; the Enhanced category of Settings and the Mods
 // section keep their rows until each one's slice moves it here
 // (bible/10-UI/Features-Arc.md).
@@ -344,6 +344,8 @@ const RAIL_TEXT = Object.freeze({
   exit: () => t('menu.rail.exit', 'Exit'),
 });
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
+/** What a preview build says where the Online door stands: it never goes online, and its saves are its own. */
+const previewOfflineText = () => t('menu.home.previewOffline', 'This preview plays offline only. Your live saves stay apart.');
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
  *  show - a screen whose only content is a button repeating the word
@@ -1146,6 +1148,14 @@ function paneTest(body) {
   loot.append(el('p', 'meta', TEST_LOOT.blurb));
   loot.append(acts([{ label: t('menu.test.enterLadder', 'Enter with the ladder'), primary: true, onClick: () => onAction(`test:${TEST_LOOT.id}`) }]));
   body.append(loot);
+  // the next release's doors: the songs in a tavern, the forge hall's class foes, and every metal's weapons worn
+  for (const [door, label] of [[TEST_MUSIC, t('menu.test.enterTavern', 'Enter the tavern')], [TEST_HALL, t('menu.test.enterHall', 'Enter the hall')], [TEST_WEAPONS, t('menu.test.enterWeapons', 'Enter with the weapons')]]) {
+    const card = el('div', 'card');
+    card.append(el('h3', null, door.label));
+    card.append(el('p', 'meta', door.blurb));
+    card.append(acts([{ label, primary: true, onClick: () => onAction(`test:${door.id}`) }]));
+    body.append(card);
+  }
   // FT12 (Mac, 2026-09-14: "move the test the outdoors to the test room
   // tab"): the outdoors test door lives with the other test doors. It
   // was the last row of the Enhanced category of Settings, which is off
@@ -1289,7 +1299,7 @@ function profileMark() {
  *  door - the one corner it had free. An icon a platform, its mark drawn by ui/supportAsks.js exactly as the website's
  *  corner draws it, its name on the pointer's tooltip and in what a screen reader says. Each is a LINK out of the game,
  *  never a press the door acts on: a new tab on the web, the system browser from the desktop app (app/main.cjs hands
- *  http(s) there), as the credits' links and TERMS1's documents open. */
+ *  http(s) there), as TERMS1's documents open. */
 function supportMarks() {
   const nav = el('nav', 'px-support');
   nav.setAttribute('aria-label', 'Support');
@@ -1324,6 +1334,7 @@ function accountWindow() {
 // head and the relay to join ride the prefs shelf. The action boots
 // the world host with ?online beside ?load (main.js).
 function paneOnline(body) {
+  if (OFFLINE_ONLY) { body.append(empty(railLabel('Online'), previewOfflineText())); return; }
   // ═══ ACC1h: THE PANE IS THE TILES ══════════════════════════════════
   //
   // Mac: "So the online pane should just be the new save panels,
@@ -1929,7 +1940,7 @@ let pickedFeature = null;   // ORG2: the Features row the help pane reads (picke
 let optScrollTo = null;     // ORG2: a row to bring into view after the next paint (the mods' list sends you to one)
 
 /** ORG2: the filters over the rows - what you changed, then the Features home's three kinds. */
-const OPT_FILTERS = Object.freeze([['all', 'All'], ['changed', 'Changed'], ['enhanced', 'Enhanced'], ['mod', 'Mods'], ['classic', 'Daggerfall Unity']]);
+const OPT_FILTERS = Object.freeze([['all', 'All'], ['changed', 'Changed'], ['enhanced', 'Enhanced'], ['mod', 'Mods'], ['classic', 'Classic options']]);
 
 /** ORG2: the port's own rows, built once a paint and found by the id each carries (`dataset.opt`). A row its builder
  *  does not draw here - the touch knobs off a touch device, the HUD's layout on the classic skin, the start video at
@@ -2797,7 +2808,7 @@ function translationPackRow() {
   main.append(el('div', 'row-name', t('settings.pack.name', 'Translation pack')));
   main.append(el('div', 'row-note', pack
     ? t('settings.pack.installed', '{name}: {tables, plural, one {# table} other {# tables}}, {quests, plural, one {# quest} other {# quests}}, {books, plural, one {# book} other {# books}}. Its text replaces the machine translation.', { name: pack.name, tables: pack.counts?.table ?? 0, quests: pack.counts?.quest ?? 0, books: pack.counts?.book ?? 0 })
-    : t('settings.pack.none', 'Install a Daggerfall Unity translation into {language} from your own files. Nothing is uploaded.', { language: info.name })));
+    : t('settings.pack.none', 'Install a translation into {language} from your own files. Nothing is uploaded.', { language: info.name })));
   row.append(main);
   const ctl = el('div', 'ctl');
   const install = el('button', 'act', pack ? t('settings.pack.replace', 'Replace…') : t('settings.pack.install', 'Install…'));
@@ -3548,7 +3559,7 @@ function packsCard() {
   const seen = new Map();
   for (const m of mods) { const k = sameTitle(m.title); seen.set(k, (seen.get(k) ?? 0) + 1); }
   if ([...seen.values()].some((n) => n > 1)) c.append(el('p', 'meta', t('menu.packs.twoVersions', 'Two versions of the same mod are attached (for example DREAM and DREAM 90s). Only one shows for each texture, but both use memory. Remove one.')));
-  c.append(el('p', 'meta', t('menu.packs.dfmodsBlurb', 'Daggerfall Unity texture mods, such as DREAM. Pick one or more .dfmod files. Mod scripts don\u2019t run. Vanilla Enhanced comes with the game, and a copy you attach is used instead of the built-in one.')));
+  c.append(el('p', 'meta', t('menu.packs.dfmodsBlurb', 'Pick one or more .dfmod texture packs, such as DREAM. Mod scripts don\u2019t run. Vanilla Enhanced comes with the game, and a copy you attach is used instead of the built-in one.')));
   // VE1: listed in load order - a mod loads after the mods it depends on, and where two carry the same texture the one
   // loaded later is drawn (DFU's ModManager)
   if (mods.length > 1) c.append(el('p', 'meta', t('menu.packs.loadOrder', 'In load order: where two mods carry the same texture, the later one is drawn. A mod always loads after the mods it is built on.')));
@@ -4364,9 +4375,8 @@ function overhaulPanel(p) {
   // the look is worn (the PLUS rows' shape); each takes effect when the world next loads, and is kept for the next wear
   const addons = o === cur ? o.addons?.() ?? [] : [];
   for (const m of addons) {
-    // ALIKR1/SNOWFALL1: the environment packs ride the look as its add-ons do (built on its Base) - each named with its
-    // own author where the archive names one, so Snowfall does not read as carademono's
-    const label = /^Vanilla Enhanced - /.test(m.title) ? String(m.title).replace(/^Vanilla Enhanced - /, '') : m.author ? t('menu.ovh.addonBy', '{title} by {author}', { title: m.title, author: m.author }) : m.title;
+    // ALIKR1/SNOWFALL1: the environment packs ride the look as its add-ons do (built on its Base), each by its title
+    const label = /^Vanilla Enhanced - /.test(m.title) ? String(m.title).replace(/^Vanilla Enhanced - /, '') : m.title;   // CREDITS-OUT: no author
     const row = el('div', 'look-colours');
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', label);
@@ -4513,45 +4523,7 @@ function paneAbout(body) {
     [t('menu.about.settings', 'Settings'), t('menu.about.keys', '{n, plural, other {# keys}}', { n: Object.values(DEFAULTS).reduce((n, s2) => n + Object.keys(s2).length, 0) })],
   ]));
   body.append(c);
-  body.append(creditsCard());
   body.append(empty(t('menu.about.exit', 'Exit'), t('menu.about.exitNote', 'A browser tab can\u2019t close itself. Close the tab yourself. Your quicksave is kept.')));
-}
-
-// CR1: THE CREDITS (Mac, 2026-08-30). Rendered from ui/credits.js, the
-// one table every vendored work has a row in; this function knows the
-// shape and nothing about the works. Mods are the point - a modder's
-// name on the screen the player sees, not only in a README - so they
-// take their own heading, with the terms the work is carried under.
-function creditsCard() {
-  const c = el('div', 'card credits');
-  c.append(el('h3', null, t('menu.credits.title', 'Credits')));
-  c.append(el('p', 'meta', t('menu.credits.blurb', 'What this game is built on, and the mods included with their authors\' permission.')));
-  const group = (heading, rows) => {
-    c.append(el('h4', 'credits-head', heading));
-    for (const r of rows) {
-      const row = el('div', 'credit');
-      const title = el('div', 'credit-title');
-      title.append(el('span', 'credit-name', r.version ? `${r.title} ${r.version}` : r.title));
-      title.append(el('span', 'credit-by', t('menu.credits.by', 'by {author}', { author: r.author })));
-      row.append(title);
-      row.append(el('p', 'credit-what', r.what));
-      const foot = [];
-      if (r.terms) foot.push(r.terms);
-      if (r.contact) foot.push(t('menu.credits.contact', 'Contact: {contact}.', { contact: r.contact }));
-      if (foot.length) row.append(el('p', 'credit-terms', foot.join(' ')));
-      if (r.link) {
-        const a = el('a', 'credit-link', r.link.replace(/^https?:\/\//, ''));
-        a.href = r.link; a.target = '_blank'; a.rel = 'noopener';
-        row.append(a);
-      }
-      c.append(row);
-    }
-  };
-  group(t('menu.credits.builtOn', 'Built on'), CREDITS.builtOn);
-  group(t('menu.credits.mods', 'Mods'), CREDITS.mods);
-  const languages = translationCredits();   // L10N6: whose words each language's are, a bundled pack's terms
-  if (languages.length) group(t('menu.credits.translations', 'Translations'), languages);
-  return c;
 }
 
 // ── SHELL ────────────────────────────────────────────────────────
@@ -4768,7 +4740,7 @@ function renderHome() {
   // L10N1b: the language is asked first - the window waits while the
   // offer stands (found by tools/languageProbe.mjs: it covered the
   // offer, so a French player was asked in English before French).
-  if (!offer && !accountOpen && !accountOffered && !signedIn()) { accountOffered = true; accountOpen = true; }
+  if (!OFFLINE_ONLY && !offer && !accountOpen && !accountOffered && !signedIn()) { accountOffered = true; accountOpen = true; }   // a preview build has no service to sign in to
   if (accountOpen) {
     const acct = el('div', 'px-stage px-acctstage');
     acct.append(accountWindow());
@@ -4859,7 +4831,7 @@ function drawDoors(menu) {
     return;
   }
   page('px-page-online', t('menu.home.realmHead', 'The Realm'))
-    .append(doorBtn('online', railLabel('Online'), t('menu.home.onlineSub', 'Play with others in the shared world'), globalThis.daggerShell ? () => go('online') : level('where')));
+    .append(OFFLINE_ONLY ? el('p', 'px-pagenote', previewOfflineText()) : doorBtn('online', railLabel('Online'), t('menu.home.onlineSub', 'Play with others in the shared world'), globalThis.daggerShell ? () => go('online') : level('where')));
   page('px-page-offline', t('menu.home.ownHead', 'Thine Own Tale'))
     .append(doorBtn('offline', t('menu.home.offline', 'Offline'), t('menu.home.offlineSub', 'Your own game, kept on this device'), level('offline')));
   // Settings and Overhauls stand in the foot's box beside Screenshots and About (appendPxFoot) - UI-CALM, a player:
@@ -6524,7 +6496,7 @@ export function mountEnhancedMenu(host, {
   injectEnhancedStyle();
   injectEnhancedFonts();
   app = host;
-  onAction = handler;
+  onAction = OFFLINE_ONLY ? (act, ...rest) => { if (!String(act).startsWith('online')) handler(act, ...rest); } : handler;   // no online boot from a preview build
   mode = m === 'pause' ? 'pause' : 'boot';
   hooks = h ?? {};
   windowOwner = owner;   // before the first render: the Growth tab hands it to the Ascension it draws
@@ -6572,7 +6544,7 @@ export function mountEnhancedMenu(host, {
   cloudWhy = null;   // the pre-merge audit (0927b): a refusal is last visit's news - this visit asks the service again
   realmAsked = false; realmRows = null; realmRowsOk = false; realmBusy = false; realmLinesAsked = false; realmLineIds = null;   // REALM P1.3: the realm is asked again each visit
   // REALM P1.3: why the last online boot came back here - a refused Play in a popup over the Online door, any other on it
-  const notice = takeRealmNoticeEntry(globalThis.sessionStorage);
+  const notice = takeRealmNoticeEntry(ownStorage(globalThis.sessionStorage));
   realmWords = notice && !notice.popup ? [notice.text] : [];
   if (notice?.popup && globalThis.document) Promise.resolve().then(() => showRealmMessage(globalThis.document, notice.text));
   sections = mode === 'pause' ? SECTIONS_PAUSE : isEnhanced() ? SECTIONS_BOOT : SECTIONS_CLASSIC;   // FD1: one door, two rails

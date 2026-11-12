@@ -14,7 +14,7 @@ import { weaponOffsetHeight } from '../ui/hud/hudLarge.js';
 import { snapForgeFrame } from './forgeFrames.js';
 import { fistRecordLook } from './fistArmour.js';
 import { frameToColor32 } from './fpsWeapon.js';
-import { TOOL_FORGE, ARMOURED_TOOLS, toolFrameFile, toolTableFile, FLOAT } from './toolForge.js';
+import { TOOL_FORGE, ARMOURED_TOOLS, toolFrameFile, toolTableFile, toolScale, toolAnchorX, FLOAT } from './toolForge.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from './fishLine.js';
 import { onto, strikeOnto, markOnScreen, TOOL_REACH } from './toolAim.js';
 
@@ -110,6 +110,14 @@ export function createToolHands({ renderer, palette, fetch = (address) => global
       const ringWidth = Math.max(3 * scaleX, Math.round((size * 1.6) / scaleX) * scaleX), waterY = line.sunk >= 1 ? b.y : b.y + size * (1 - 0.6 * line.sunk);
       renderer.drawScreenQuad(texture('tool:ripple', ['S']), { x: Math.round((b.x - ringWidth / 2) / scaleX) * scaleX, y: Math.round(waterY / scaleY) * scaleY, w: ringWidth, h: scaleY }, undefined, tint ?? undefined);
     }
+    if (line.splash) {   // the fish breaking the water as it runs or comes in: white thrown up about the line's end
+      const drop = texture('tool:splash', ['W']);
+      const beat = (globalThis.performance?.now?.() ?? Date.now()) / 90;
+      for (let i = 0; i < 6; i++) {
+        const k = (Math.sin(beat + i * 2.3) + 1) / 2;
+        renderer.drawScreenQuad(drop, { x: Math.round((b.x + (i - 2.5) * size * 0.35) / scaleX) * scaleX, y: Math.round((b.y - k * size * 0.9) / scaleY) * scaleY, w: scaleX, h: scaleY }, undefined, tint ?? undefined);
+      }
+    }
     if (line.sunk >= 1) return;   // drawn under on the haul: the line runs into the water
     const shown = 1 - 0.6 * line.sunk, floatWidth = Math.max(scaleX, Math.round((size * 0.6) / scaleX) * scaleX);
     renderer.drawScreenQuad(texture('tool:float', ['RRR', 'RRR', 'WWW', 'WWW', 'DDD']),
@@ -140,13 +148,18 @@ export function createToolHands({ renderer, palette, fetch = (address) => global
     }
     if (hand.sink > 0) shift = { x: shift.x, y: shift.y + Math.min(1, hand.sink) * TOOL_REACH };
     const [rectX, rectY, rectW, rectH] = rec.rect;
-    const w = rectW * scaleX, height = rectH * scaleY;
+    // the canvas scaled about the tool's one anchor on the screen's bottom, so a smaller instrument still rises from it
+    // and an arm that left the screen at a side still does
+    const size = toolScale(hand.tool);
+    const footX = toolAnchorX(hand.tool) + shift.x, footY = NATIVE_H + shift.y;
+    const left = footX + (rectX + shift.x - footX) * size, top = footY + (rectY + shift.y - footY) * size;
+    const w = rectW * size * scaleX, height = rectH * size * scaleY;
     const point = rec.points?.[frame];
     return {
       tex: rec.frames[frame],
-      quad: { x: flip ? canvas.width - (rectX + rectW + shift.x) * scaleX : (rectX + shift.x) * scaleX, y: (rectY + shift.y) * scaleY - offsetHeight, w, h: height },
+      quad: { x: flip ? canvas.width - (left + rectW * size) * scaleX : left * scaleX, y: top * scaleY - offsetHeight, w, h: height },
       flip,
-      point: point ? { x: point[0] + shift.x, y: point[1] + shift.y } : null,
+      point: point ? { x: footX + (point[0] + shift.x - footX) * size, y: footY + (point[1] + shift.y - footY) * size } : null,
     };
   }
 

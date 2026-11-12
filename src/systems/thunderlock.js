@@ -242,11 +242,15 @@ export function spendPellet(items) {
 
 /** Where the doll's fists close, panel pixels: the gap a classic one-handed weapon's doll record leaves for the fist
  *  (TEXTURE.234). The doll's panel is 110x184, its origin on the screen at (200, 8). */
-export const DOLL_FISTS = Object.freeze({ right: Object.freeze({ x: 27, y: 96 }), left: Object.freeze({ x: 69, y: 95 }) });
+export const DOLL_FISTS = Object.freeze({
+  right: Object.freeze({ x: 27, y: 96 }),
+  left: Object.freeze({ x: 69, y: 95 }),
+});
 /** Where a doll picture lays its fist on the doll: its top left, on the screen, so the picture's fist (`grip`, its
  *  pixels, gunpics.py's print) lands on `fist` (panel pixels). @param {{x: number, y: number}} fist
  *  @param {{x: number, y: number}} grip */
-export const dollOffset = (fist, grip) => Object.freeze({ x: 200 + Math.round(fist.x - grip.x), y: 8 + Math.round(fist.y - grip.y) });
+export const dollOffset = (fist, grip) =>
+  Object.freeze({ x: 200 + Math.round(fist.x - grip.x), y: 8 + Math.round(fist.y - grip.y) });
 /** The Thunderlock's doll picture's fist: the middle of the gap across its grip. It hangs from the right fist, its
  *  muzzle down across the body as the doll's long sword does. */
 export const THUNDERLOCK_DOLL_GRIP = Object.freeze({ x: 24.3, y: 22.91 });
@@ -314,8 +318,7 @@ export function installThunderlockIcons({ fetchBytes = null } = {}) {
       if (!r.ok) throw new Error(`${name}: ${r.status}`);
       return new Uint8Array(await r.arrayBuffer());
     });
-  // FIELD-GUN1 (Mac, from play: "the inventory sprites dont have
-  // their sprites"). `standIn: true` IS THE REGISTRATION, not a hint.
+  // `standIn: true` IS THE REGISTRATION, not a hint.
   // Archives 560 and 561 exist ONLY as this art - there is no
   // TEXTURE.560 in ARENA2 and never will be - and `standIn` is the
   // flag the pipeline reads to know that: `isVendorArchive` sends the
@@ -327,10 +330,8 @@ export function installThunderlockIcons({ fetchBytes = null } = {}) {
   // 560/0 and 561/0 correctly, as the audit said they would, and then
   // every door refused to draw them.
   //
-  // This is SURV-ART verbatim, one mod over - "the sprites aren't
-  // showing at all" - and textureReplacement.js:"sprites aren't showing" says so in the
-  // comment right above the function. The audit read that file for F7
-  // and took the URL law out of it while walking past the flag.
+  // Every vendored archive's stand-in is held to the same, and textureReplacement.js:"IT MUST ANSWER" says why in
+  // the comment right above the function.
   return addVendorTextures(
     ICON_FILES.map(({ archive, record, frame, file, offset, look }) => ({
       archive,

@@ -101,8 +101,8 @@
   {
     "name": "EXACT-PIECES-the-host-unhanded",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        addExactPieces(region, land ?? null);",
-    "new": "        addExactPieces(region, null);",
+    "old": "        addExactPieces(region, land ?? null);   // EXACT-PIECES: its land's pieces, joined to its landed neighbours'",
+    "new": "        addExactPieces(region, null);   // EXACT-PIECES: its land's pieces, joined to its landed neighbours'",
     "tests": [
       "test/systems/travel/exact_pieces.test.js"
     ]

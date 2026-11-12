@@ -1,4 +1,4 @@
-// INTRO2: one decoded source, from the first note through the menu.
+// One decoded source, from the first note through the menu.
 // A user gesture unlocks AudioContext BEFORE any await. Playback starts only
 // after every cinematic asset is ready. No silent wall-clock substitute.
 // getOutputTimestamp maps the audio DEVICE clock onto performance.now():
@@ -6,10 +6,28 @@
 import { trackGain } from './song/songPlayer.js';
 import { onSettingChange } from './settings/settings.js';
 
-export const THEME_URL = new URL('../assets/intro/theme.mp3', import.meta.url).href;
+export const THEME_URL = new URL('../assets/intro/theme.ogg', import.meta.url).href;
+/** The same recording as MP3, for a browser that cannot decode Ogg Vorbis. tools/introAudioCheck.mjs decodes both and
+ *  holds every landmark of the two to the same sample window. */
+export const THEME_FALLBACK_URL = new URL('../assets/intro/theme.mp3', import.meta.url).href;
+export const THEME_OGG_TYPE = 'audio/ogg; codecs="vorbis"';
 export const INTRO_THEME_GAIN = 0.82;
 export const MENU_THEME_GAIN = 0.26;
 export const THEME_LOAD_TIMEOUT_MS = 15000;
+
+const audioCanPlay = (type) => globalThis.document?.createElement?.('audio')?.canPlayType?.(type) ?? 'maybe';
+
+/** The recordings to try, in order: the Ogg master unless the browser says it cannot play it, then the MP3. A browser
+ *  that answers "maybe" and then fails to decode still gets the MP3. */
+export function themeSources(canPlay = audioCanPlay) {
+  let ogg = true;
+  try {
+    ogg = canPlay(THEME_OGG_TYPE) !== '';
+  } catch {
+    /* no answer: try the Ogg */
+  }
+  return ogg ? [THEME_URL, THEME_FALLBACK_URL] : [THEME_FALLBACK_URL];
+}
 
 /** Audio device time corresponding to a presentation time (milliseconds).
  * A zero timestamp before the device starts is not a usable clock. Fallback
@@ -24,7 +42,7 @@ export function audibleContextTime(context, presentationMs) {
 
 /** Session ownership belongs to the front door, NOT the cinematic DOM. */
 export class IntroTheme {
-  constructor({ makeContext, fetcher = globalThis.fetch?.bind(globalThis), readVolume = trackGain, subscribe = onSettingChange, now = () => performance.now() } = {}) {
+  constructor({ makeContext, fetcher = globalThis.fetch?.bind(globalThis), readVolume = trackGain, subscribe = onSettingChange, now = () => performance.now(), canPlay = audioCanPlay } = {}) {
     this.makeContext = makeContext ?? (() => {
       const Ctor = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       return Ctor ? new Ctor({ latencyHint: 'interactive' }) : null;
@@ -33,6 +51,7 @@ export class IntroTheme {
     this.readVolume = readVolume;
     this.subscribe = subscribe;
     this.now = now;
+    this.canPlay = canPlay;
     this.context = null;
     this.source = null;
     this.gain = null;
@@ -65,11 +84,21 @@ export class IntroTheme {
       });
       const context = this.context;
       const load = async () => {
-        const response = await this.fetcher(THEME_URL, { signal: this.abort.signal });
-        if (!response.ok) throw new Error(`Theme request failed (${response.status})`);
-        const bytes = await response.arrayBuffer();
-        if (this.disposed) return null;
-        return context.decodeAudioData(bytes);
+        let failure = null;
+        for (const url of themeSources(this.canPlay)) {
+          try {
+            const response = await this.fetcher(url, { signal: this.abort.signal });
+            if (!response.ok) throw new Error(`Theme request failed (${response.status})`);
+            const bytes = await response.arrayBuffer();
+            if (this.disposed) return null;
+            return await context.decodeAudioData(bytes);
+          } catch (error) {
+            // a timeout or a disposal ends the load; any other failure tries the next recording
+            if (this.disposed || this.abort.signal.aborted) throw error;
+            failure = error;
+          }
+        }
+        throw failure;
       };
       // Bound fetch AND decode. Aborting fetch alone cannot stop a decoder
       // that never settles, and the player's Begin button must not get stuck.

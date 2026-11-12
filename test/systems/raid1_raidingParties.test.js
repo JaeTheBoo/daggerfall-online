@@ -34,7 +34,6 @@ import { modSaveRecords, restoreModSaveRecords, _resetModSaveData } from '../../
 import { MOD_SETTINGS, setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { ONLINE_ROOM_MOD_KEYS, ONLINE_PLAYERS_OWN_MODS } from '../../src/systems/online/onlineLane.js';
 import { FEATURES } from '../../src/systems/features.js';
-import { CREDITS } from '../../src/ui/credits.js';
 import { travelMapPickerData, _setTravelMapArtForTests } from '../../src/ui/travel/travelMapWindow.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -469,20 +468,20 @@ test('RAID1 the save record: RaidSaveData\'s own fields and the port\'s two; a r
   assert.deepEqual(getSaveData(), newSaveData(), 'a save without the record: NewSaveData');
 });
 
-test('RAID1 the lane, the row, the credit: the switch on by default, the room\'s online (RAID2); a world row; Kamer credited with the permission record', () => {
+test('RAID1 the lane, the row, the record: the switch on by default, the room\'s online (RAID2); a world row; the permission record in the vendor README', () => {
   const mod = MOD_SETTINGS[RAIDING_PARTIES_VENDOR];
-  assert.equal(mod.author, 'Kamer');
+  assert.ok(!('author' in mod), 'no author named: the game carries no credits');
   assert.equal(mod.keys.Enabled.default, true);
   assert.deepEqual(Object.keys(mod.keys), ['Enabled'], 'no modsettings of its own');
   assert.ok(!ONLINE_PLAYERS_OWN_MODS.includes(RAIDING_PARTIES_VENDOR), 'RAID2: online the raids are the world\'s');
   assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS[RAIDING_PARTIES_VENDOR] }, { Enabled: true }, 'forced on, its own default');
   const row = FEATURES.find((f) => f.id === `mod-${RAIDING_PARTIES_VENDOR}`);
   assert.equal(row.group, 'world');
-  assert.equal(row.title, 'World Events - Raiding Parties by Kamer');
+  assert.equal(row.title, 'World Events - Raiding Parties', 'CREDITS-OUT: the mod\'s name alone');
   assert.equal(row.effect, 'Takes effect at once.');
-  const credit = CREDITS.mods.find((m) => m.vendor.includes(RAIDING_PARTIES_VENDOR));
-  assert.equal(credit.version, '1.1');
-  assert.equal(credit.terms, 'Made by Kamer for this game, used with his permission, with some bugs fixed.');
+  const readme = read(`vendor/${RAIDING_PARTIES_VENDOR}/README.md`);   // The README is the record, no screen credit
+  assert.match(readme, /World Events - Raiding Parties 1\.1\*\*/);
+  assert.match(readme, /\*\*Permission: granted by the author, who made the mod for this port/);
 });
 
 test('RAID1 the picker\'s bytes: the travel map\'s own TRAV0I01 bitmap, null until its art has loaded (mutant: never at hand)', () => {
@@ -496,21 +495,16 @@ test('RAID1 the picker\'s bytes: the travel map\'s own TRAV0I01 bitmap, null unt
 
 test('RAID1 the world host by source: the seams answered where GameManager would - the street\'s pool, loose and transient, on the mod\'s band; the watch\'s defender; the sea refused; the street alone; both frames; the watch kept up for a raid', () => {
   const w = read('src/scenes/world.js');
-  // PIN MOVED (WW6): the seams moved verbatim out of bootWorld to scenes/raidHost.js (HOST-SPLIT) - the host's live names
-  // read there as `host.<name>`, the host constructing it where they stood
   const rh = read('src/scenes/raidHost.js');
   const at = rh.indexOf('  setRaidingPartiesHost({');
   assert.ok(at > 0);
   const body = rh.slice(at, rh.indexOf('\n  });', at));
   assert.match(w, /\n {2}createRaidHost\(\{/, 'the host constructs it');
-  assert.match(body, /spawn: \(mt, pos, o\) => exteriorFoes\.spawnFoe\(mt, pos, \{ yaw: o\.yawRad, loose: true, transient: true, eventFoe: boss \}\)/);   // PIN MOVED (STAR-MASTER-FLED): a staff event's boss asked as an event's own
-  assert.match(body, /\}, mobileType, \{ \.\.\.raidSpawnRange\(at\), reach: \(spot\) => host\.raidSites\?\.reachable\?\.\(spot, at\?\.at \?\? at\?\.near \?\? enchantFeet\(\)\) \?\? true \}\),/);   // PIN MOVED (STAFF-EVENT PACKS): the band through raidSpawnRange; PIN MOVED (RAID-REACH): and a spot on its player's streets
-  assert.deepEqual(raidSpawnRange(undefined), { minDistance: RAID_SPAWN_MIN_DISTANCE, maxDistance: RAID_SPAWN_MAX_DISTANCE, lineOfSightCheck: true, open: true });   // PACK-OPEN: never in a house or building
+  assert.match(body, /spawn: \(mt, pos, o\) => exteriorFoes\.spawnFoe\(mt, pos, \{ yaw: o\.yawRad, loose: true, transient: true, eventFoe: boss \}\)/);
+  assert.match(body, /\}, mobileType, \{ \.\.\.raidSpawnRange\(at\), reach: \(spot\) => host\.raidSites\?\.reachable\?\.\(spot, at\?\.at \?\? at\?\.near \?\? enchantFeet\(\)\) \?\? true \}\),/);
+  assert.deepEqual(raidSpawnRange(undefined), { minDistance: RAID_SPAWN_MIN_DISTANCE, maxDistance: RAID_SPAWN_MAX_DISTANCE, lineOfSightCheck: true, open: true });   // Never in a house or building
   assert.match(body, /standDefender: \(threats\) => cityGuards\.standDefender\(\{/);
-  // PIN MOVED (AUDIT CAPTAIN'S SEA G7): nor the Eltheric Ocean, whose composed politic is the isles' region's
-  // PIN MOVED (AUDIT TAMRIEL-WIDE C1): a province's politic is its region's - test/world/worldWide/audit_tamrielwide.test.js runs it
   assert.match(body, /regionIndex: \(\) => \{ const px = playerTravelPixel\(\), pol = maps\.getPoliticIndex\(px\.x, px\.y\); return !\(etherSea && inEther\(px\.x, px\.y\)\) && \(politicClaimed\(pol\) \|\| isProvinceRegion\(pol - 128\)\) \? _questRegionIndex\(\) : -1; \}/);
-  // PIN MOVED (STAFF-EVENT): `outdoors` (true) asks only that the player stands outdoors - an area's event; a raid's ask is the same
   assert.match(body, /townHere: \(outdoors\) => \(\(host\.modes\?\.mode \?\? 'exterior'\) !== 'exterior' \? null : outdoors \|\| \(_musicInLocationRect\(\) \? _questLoc\(\) : null\)\)/);
   assert.match(body, /picker: \(\) => travelMapPickerData\(\)/);
   assert.match(body, /defendersAllowed: \(\) => !playerEntity\.crimeCommitted && !isTransformedLycanthrope\(playerEntity\)/);

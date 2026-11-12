@@ -146,8 +146,8 @@
   {
     "name": "DISC20-C-no-grounding",
     "file": "src/scenes/horseCartPool.js",
-    "old": "      groundPeer(p);   // DISC20-C: a parked wagon and a standing horse, on MY ground\n",
-    "new": "",
+    "old": "      groundPeer(p);   // A parked wagon and a standing horse, on MY ground\n      retarget(p);   // AUDIT HCC O1: the wire frame, converted THIS frame - a rebase or a re-anchor of mine moves nothing of theirs",
+    "new": "      retarget(p);   // AUDIT HCC O1: the wire frame, converted THIS frame - a rebase or a re-anchor of mine moves nothing of theirs",
     "tests": [
       "test/systems/disc20.test.js"
     ]
@@ -290,7 +290,7 @@
   {
     "name": "DISC20-E-the-stamp-never-written",
     "file": "src/systems/modSettings.js",
-    "old": "  for (const r of SWITCH_RESETS) if (r.vendor === vendor && r.key === key) m[vendor][r.stamp] = true; // DISC20-E: chosen after the reset - kept\n  save();",
+    "old": "  for (const r of SWITCH_RESETS) if (r.vendor === vendor && r.key === key) m[vendor][r.stamp] = true; // Chosen after the reset - kept\n  save();",
     "new": "  save();",
     "tests": [
       "test/systems/disc20.test.js"

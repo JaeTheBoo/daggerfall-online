@@ -137,8 +137,8 @@
   {
     "name": "OTW-resume-way-kept",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    r.street = null; r.streetFor = null;   // OW-TOWN-WALK: a resume",
-    "new": "    r.streetFor = null;   // OW-TOWN-WALK: a resume",
+    "old": "    r.street = null; r.streetFor = null;   // A resume in a town takes its streets again, from where it stands",
+    "new": "    r.streetFor = null;   // A resume in a town takes its streets again, from where it stands",
     "tests": [
       "test/systems/travel/ow_townwalk.test.js"
     ]

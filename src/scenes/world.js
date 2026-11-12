@@ -61,19 +61,19 @@ import { closeArenaDoor, arenaDoorOpen } from '../ui/arena/arenaDoor.js'; import
 import { cityFloorCentre, standsRail, SAND_R } from '../world/arena/arenaFloor.js';   // ARENA2: the city floor's sand, in its block's frame
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // ARENA1: the Daggerfall Bank's letter
 import { moveArenaRecords, arenaHomeFor, emptyArenaScene } from '../systems/arena/arenaMove.js';   // ARENA1: a deed whose house the arena took, moved once; ARENA4b: and an online home, by its owner's client
+import { packHomesHost } from './packHomesHost.js';   // a save's houses in a retired town layout, sold back
 import { loadModWorldData, ensureWorldDataPack, worldDataPacksMissing } from './modWorldData.js';   // RR3b; WD3: a pack a save's pins let in
 import { configureLayoutPins, layoutRecordsOf, pinsFrom, setLayoutPins, admitPinnedPacks, stampLayout, layoutStampOfMapId, layoutsMatch, HOME_LAYOUTS_WAIT_MS, HOME_LAYOUTS_RETRIES, PINS_DROPPED_LINE } from '../systems/layoutPins.js';   // WD3: a town keeps the layout a save's things were made in; FIELD BUGS 2026-10-07 CRATE-LAYOUT: a moved home's town, as it stands
 import { DFPalette } from '../formats/dfPalette.js';
 import { MapsFile, getWorldClimateSettings, longitudeLatitudeToMapPixel, getPixelFromPixelID, REGION_RACES, LOCATION_TYPES, CLIMATES, REGION_NAMES } from '../formats/mapsFile.js';   // SPAWNED-DUNGEONS1: the ocean gate and the synthesized location's region name
 import { questTracker } from '../ui/quest/questTracker.js';   // GUIDE5: the quest the player follows - its places, marked
 import { marksOn, questMapMarks } from '../ui/quest/questMarks.js'; import { boatCompassPoints } from '../ui/boatMarks.js';   // GUIDE5: where the quests point, on the held map and the compass; BOAT-MARK: where my boats lie, on the compass
-import { settlementsOf, loadModRoads, retryModRoads, basicRoadsPathsPoint, WATER_BYTE } from '../world/roadsProducer.js';   // ROADS 3 / AUDIT ROADS F2 / ROADS 22; WOD2: Basic Roads' getPathsPoint, the question World of Daggerfall's loader asks
+import { settlementsOf, basicRoadsPathsPoint, WATER_BYTE } from '../world/roadsProducer.js';   // ROADS 3 / AUDIT ROADS F2; WOD2: Basic Roads' getPathsPoint, the question World of Daggerfall's loader asks
 import { modSetting, modSettingsOf, modSettingsGeneration, MOD_SETTINGS, latchModLoaded } from '../systems/modSettings.js';   // ROADS 24; HCC: the mod's eight switches; CSA-D: a mod's title for the load's failure line; AUDIT PRE-MERGE 0928 S4: the next-load mods latched at mount
 import { hasPortFor, hasPort, setSeatHarbours, PORT_LOCATION_IDS } from '../systems/travel/travelPorts.js';   // AUDIT-RR2 G22: Travel Options' port list for RR's ship gate; SEAT2b part two: a members' Harbour among them (hasPortFor)
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
 import { buildTerrainIndices, isOutdoorWaterTile, TERRAIN_TILE_DIM, surfaceHeightAt, surfaceNormalAt, terrainSampleHeightAt, walkGroundAt } from '../world/terrain/terrainSurface.js';   // GRASS-LIT2: the ground's normal under a blade; SNOWFALL1: and a pixel's that keeps none; FLORA-GROUND: the ground's one law
-import { waterUniforms, buildWaterIndices, waterSwitchOn } from '../render/waterSurface.js';   // WATER1: the enhanced water surface over the pixel's own grid; WATER-AUDIT: its own index set
-import { bedFields, sheetDepthsOf } from '../world/water/waterBed.js';   // WATER-NEXT 2: the bed under the water, carved for the eye alone (AUDIT WATER-NEXT H1: the cap's re-carve asks its depths)
+import { waterUniforms, waterSwitchOn, WATER_LIFT } from '../render/waterSurface.js';   // The enhanced water surface; its sheet stands at its level (world/water/waterLevel.js), carved with the bed
 import { createRipples, createRippleStir, RIPPLE_SPAN, RIPPLE_CELLS, BOAT_STIR, BOAT_WAKE_SPEED } from '../world/water/waterRipples.js';   // WATER-NEXT 4: the rings and wakes
 import { waterCorners, WATER_DRAW_MASK_TABLE } from '../world/water/waterCorners.js';   // GRASS-WET1: the one table that says which of a tile's corners stand in water - the DRAW's, because a blade in a puddle is a picture, not a physics
 import { windowEmissionRGB } from '../render/windowEmission.js';
@@ -94,7 +94,7 @@ import { FarRingRenderer, ringDisabled, ringGroundAt, RING_HAZE_HOLD, BuiltPixel
 import { syncLightingLane, lanternColor } from '../render/enhancedLighting.js';   // EL1: the Enhanced Lighting lane, installed at mount
 import { collectBlockFlats, billboardSize, mobileBillboardSize, centredBase, classicBillboardSize } from '../world/rmbFlats.js'; // TREES-SEATED: a block's trees on the hills drawn under them; FIELD BUGS 2026-10-13e HILL-SEAT: and the pads under what its author stood on them
 import { flatFieldFor } from '../world/flatFields.js';   // FIELD BUGS 2026-10-04d CROPS: a crop field keeps a metre off the block's solids; AUDIT MERCHANT-YARDS G1: and a yard off the field
-import { textureReplacementEnabled, hasTextureReplacement, preloadTextureRecord, decodePng, decodedTextureTopDown } from '../systems/textureReplacement.js';   // DW-E2: a decoration's replacement (UnderwaterDecorationReplacementCache)
+import { textureReplacementEnabled, hasTextureReplacement, preloadTextureRecord, decodedTextureTopDown } from '../systems/textureReplacement.js';   // DW-E2: a decoration's replacement (UnderwaterDecorationReplacementCache)
 import { SeasonHelper } from '../systems/seasonsIliacBay.js';   // SIB1: Seasons of the Iliac Bay's SeasonHelper; WINDFALL1: and its atlases' prefixes, which Windfall's own tables key on
 import { loadSeasonsTextures, seasonsInstalled } from '../systems/seasonsIliacBayAssets.js';   // SIB1: its textures, from the player's own copy of the mod
 import { createSeasonReskin } from '../world/seasonReskin.js';
@@ -247,10 +247,10 @@ import { LabGrassRenderer, createGrassField, discSlotCount, LAB_GRASS, LAB_DIM }
 import { windDrive, floraSwayOn, gustPhaseAfterShift, gustClock } from '../systems/wind/windDrive.js';   // WIND3: the one wind in every consumer's units; the flats' sway
 import { WindWispsRenderer, wispsOn } from '../render/windWisps.js'; import { DryFallRenderer } from '../render/dryFall.js';   // WIND3: the wind, seen; WEATHER2d: the sandstorm's sand in the same program - ASHFALL1: the dry falls, the sand and the ash, one renderer
 import { HeatHazeRenderer } from '../render/heatHaze.js';   // HAZE1: Heat Haze's ring, drawn
-import { createHeatHaze, hazeFrameSettings } from '../systems/heatHaze.js';   // HAZE1: Heat Haze's law (demifiend000, vendor/heat-haze/)
-import { createWindfallHost } from './windfallHost.js';   // WINDFALL1: Windfall (demifiend000, vendor/windfall/) - its wind, its sounds, its leaves
+import { createHeatHaze, hazeFrameSettings } from '../systems/heatHaze.js';   // HAZE1: Heat Haze's law (demifiend000's Heat Haze 1.0.1)
+import { createWindfallHost } from './windfallHost.js';   // WINDFALL1: Windfall 1.0.0 (demifiend000) - its wind, its sounds, its leaves (OWN-WORK4: the sounds and pictures ours)
 import { createAmbientLifeHost, streamedWorld } from './ambientLifeHost.js';   // AMBIENT-LIFE: the birds, bats and small animals outdoors
-import { createSnowfallHost } from './snowfallHost.js';   // SNOWFALL1: Snowfall (demifiend000, vendor/snowfall/) - the snow on the ground, its tracks
+import { createSnowfallHost } from './snowfallHost.js';   // SNOWFALL1: Snowfall 1.0.5 (demifiend000) - the snow on the ground, its tracks (OWN-WORK4: its ground, masks and look ours)
 import { createWindAudio, windSoundOn } from '../systems/wind/windAudio.js';   // WIND3: the wind, heard
 import { placeFoeFreely } from '../systems/quest/sceneMount.js';   // B1: CreateFoe's raycast ring
 import { PLAYED_STEP_MAX_SECONDS } from '../systems/quest/clock.js';   // WORLD7: the quest clocks' played step online
@@ -291,6 +291,7 @@ import { landformsOn, tamrielLandOn, tamrielTraceOn, etherSeaOn, etherCrossOutOn
 import { preloadTamrielTrace } from '../ui/tamrielTrace.js';   // TAMRIEL3: Daggerfall's own map of Tamriel, off the player's two files
 import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';   // WW2: which picture a theatre's gate scan read
 import { keptBayFit } from '../world/tamriel/bayFitKept.js';   // TAMRIEL3: where the Bay stands on it; FIRST-VISIT: kept across launches
+import { gen2Bakes } from './gen2Host.js';   // The published regions' bakes
 import { arenaPlaces, arenaPixels, setArenaStanding, pastBayLakeAt } from '../world/arenaPlaces.js';   // TESA1: the places on it (TESA12: the port's own); TESA2: the pixels they stand on
 import { arenaRoadsLayer, setArenaRoads } from '../world/arenaRoads.js';   // TESA4: the roads past the Bay's layer
 import { arenaTemplates, ARENA_LOAD_WAIT_MS } from '../world/arenaLocations.js';   // TESA2: the places stood, each a Daggerfall town or dungeon cloned
@@ -329,8 +330,10 @@ import { createFleetHost } from './fleetHost.js';   // HOLDINGS: the Fleet page'
 import { createQuayPool } from './quayPool.js';   // QUAYS: a harbour's quays, stood off its berths, and the gangways
 import { createMonuments } from './lefayMonumentHost.js';   // LEFAY1: the monuments - Julian LeFay's in Gothway Garden, Patrick Stewart's by the White-Gold Tower - and the flowers laid at them
 import { createMerchantYards } from './merchantYardsHost.js';   // MERCHANT-YARDS: every city's and town's Stable and Wagon Yard, and their trade
+import { createSettlementHost, fullResGround } from './settlementHost.js';   // the settlements past the Bay, stood off their pixels' layouts
+import { grownHomeWaits } from '../world/settlement/townGrowth.js';   // a grown town's house: the room's roads lay it
 import { createWitchesHost } from './witchesHost.js';   // WITCH1: the Witches' Festival in the streets - the Hearth Offerings, the Wyrd Sister's window, the festival's doors
-import { createPortHost, PORT_TEXT, stairRefusal, stairFeetY } from './portHost.js';   // SHIPYARDS: every port town's shipyard and lighthouse, their people, their press and the lamp - and the stair's refusals
+import { createPortHost, scenePortSites, PORT_TEXT, stairRefusal, stairFeetY } from './portHost.js';   // SHIPYARDS: every port town's shipyard and lighthouse, their people, their press and the lamp - and the stair's refusals
 import { createShipyardHost } from './shipyardHost.js';   // SHIPYARDS: the shipmaster's window's host half
 import { createPassageHost } from './naval/passageHost.js';   // PASSAGE: a berth's friendly ship, booked and sailed
 import { createStartsHost } from './startsHost.js';   // START2: where a new character's story begins
@@ -632,7 +635,8 @@ import { CONTAINER_IMAGES } from '../ui/targetIconPanel.js';   // DW-E3: a fish'
 import { preloadPaperDollArt } from '../ui/paperDoll.js';   // U8f: the avatar base
 import { seedStartingEquipment } from '../systems/equip.js';   // U8h: the worn-weapon binding
 import { loadSpellIndex, handHeroGenderToGrammar } from '../systems/chargenSession.js';   // S3c/U9; L10N3g: the hero's gender to the grammar
-import { testEntryById, testRoomOnlineRefused, TEST_ROOM_OFFLINE_TEXT, TEST_SEA, TEST_SEA_TEXT, enableTestSea } from '../systems/testRoom.js';   // TR3: the Test Room's one home; TSR4: the ride; AUDIT SET D4: its character's online refusal
+import { testEntryById, testRoomOnlineRefused, TEST_ROOM_OFFLINE_TEXT, TEST_SEA, TEST_SEA_TEXT } from '../systems/testRoom.js';   // TR3: the Test Room's one home; TSR4: the ride; AUDIT SET D4: its character's online refusal
+import { testRoomFrame } from './testRoomDoors.js';
 import { publishBootParams, refuseOnlinePowerFlags, BOOT_DOOR_KEYS } from '../systems/online/onlineLane.js';   // AUDIT SET D4: a refused Test Room boot drops `online` from the URL the lane reads; REALM P0.1: the URL's powers stay offline
 import { preloadChargenArt } from '../ui/chargenArt.js';   // U10
 import { preloadMessageBoxArt } from '../ui/messageBox.js';   // U11
@@ -645,7 +649,8 @@ import { hasActiveEffect } from '../systems/effects.js';   // PEERLIGHT2: my Lig
 import { combatVisualsOn, peerDraw } from '../systems/combatVisuals.js';   // INVIS-LOOK: a concealed peer, drawn as the enhanced lane draws a concealed foe
 import { isEntityWaterWalking, assignModBundle, removeBundleNamed, WATER_WALKING_SILENT_KIND } from '../systems/effects.js';   // CSA-I: the boat's water walk
 import { UNITS_PER_METRE, CAMP_ROAD_CLEAR_M } from '../world/road/roadClearance.js';   // FOREST1: and which picks are sites, and a site's footprint   // ROADS-CLEAR: WoD sites and pieces, and the camps, off the painted roads
-import { nearRoad } from '../world/road/roadBand.js';   // AUDIT TAMRIEL-WIDE C2: ROADS-CLEAR past the Bay
+import { nearRoad } from '../world/road/roadBand.js';
+import { groundByteOf, grassOnRoad } from '../world/road/roadLine.js';   // the grass to a road's own line   // AUDIT TAMRIEL-WIDE C2: ROADS-CLEAR past the Bay
 import { gateClearFor, createGateClearSweep } from '../world/gate/gateClearance.js';   // GATE-CLEAR: WoD's rock off the day's Oblivion Gate
 import { raidMapMarks } from '../ui/eventMapMarks.js';   // EVENT-TIP: the towns under attack, on the held map
 import { StreamingWorldState, TerrainSlots, worldCoordToMapPixel, locationWorldRect, isInLocationRect, mapPixelToWorldCoords, SCENE_MAP_RATIO } from '../world/streamingWorld.js';   // HCC: StreamingWorld.SceneMapRatio; AUDIT BRANCH (WoD) L1-3: DFU's terrain array; AUDIT 68 S22: the load list's one order
@@ -690,8 +695,9 @@ import { createSailingCabinLink } from '../net/sailingCabinLink.js';
 import { capsuleFits } from '../player/parkour.js';
 import { TRIGGER_MODEL as CSA_TRIGGER_MODEL, HULL_NAMES as CSA_HULL_NAMES, AUDIO_CLIPS as CSA_AUDIO_CLIPS, colliderBoundsInChildren as csaColliderBoundsInChildren, animatorOf as csaAnimatorOf, meshLocalBounds as csaMeshLocalBounds } from '../systems/comeSailAway/comeSailAwayBoat.js';   // CSA-B: the probe's lanterns; CSA-D: the plaque's word for a boat; CSA-G: the loops' objects and the five clips; CSA-J: Eye of the Beholder's Collider.bounds
 import { createComeSailAwayRuntime, cargoModWords, comeSailAwayCarrier, WATER_WALKING_SILENT, COME_SAIL_AWAY_VENDOR, CONSOLE as CSA_CONSOLE, NO_WATER_LEVEL, NICE_BOAT_TEXT as CSA_NICE_BOAT_TEXT, activationModelOf as csaActivationModelOf, customModelOf as csaCustomModelOf, ACTIVATION_DISTANCE as CSA_ACTIVATION_DISTANCE, windWidgetFrameCount as csaWindWidgetFrameCount, BOAT_ACTIONS as CSA_BOAT_ACTIONS, hullFromMessage as csaHullFromMessage, tileMapIndexAtPosition as csaTileMapIndexAtPosition, tileMapIndexAtXZ as csaTileMapIndexAtXZ } from '../systems/comeSailAway/comeSailAway.js';   // NAV-H: the tile a sea ship floats on
-import { windWidgetFrameUrl as csaWindWidgetFrameUrl, waveDerivedUrl as csaWaveDerivedUrl, wavePaintUrl as csaWavePaintUrl, soundUrl as csaSoundUrl } from '../systems/comeSailAway/comeSailAwayModels.js';   // CSA-E: the wind widget's pictures; CSA-F: the waves' recipes and paints
-import { WAVE_FRAME_COUNT as CSA_WAVE_FRAME_COUNT, waveDitherOf as csaWaveDitherOf } from '../systems/comeSailAway/comeSailAwayWaves.js';   // CSA-F
+import { windWidgetFrame as csaWindWidgetFrame, waveFrames as csaOwnWaveFrames, splashPicture as csaSplashPicture } from '../systems/comeSailAway/csaPictures.js';   // The wind widget's arrow, the breakers and the splash, painted
+import { registerCsaClips } from '../systems/comeSailAway/csaSynth/csaClips.js';   // The boats' five clips, made
+import { waveDitherOf as csaWaveDitherOf } from '../systems/comeSailAway/comeSailAwayWaves.js';   // CSA-F
 import { ComeSailAwayRenderer, softParticleTexture as csaSoftParticleTexture } from '../render/comeSailAwayRender.js';   // CSA-F: the waves' and the particles' passes
 import { createNavalHost, hullBoxOf as navalHullBoxOf, NAVAL_SAVE_VENDOR, NAVAL_TAG_RANGE } from './naval/navalHost.js';   // NAV-H: the sea fight - the Iliac Bay's ships, the guns, boarding, the law and the word
 import { peaceWayOf, heldPeaceWay } from '../systems/comeSailAway/peaceWay.js';   // PEACE-WAY: her way out of a fight (held a moment)
@@ -737,7 +743,6 @@ import { navalRecordKey } from '../systems/naval/navalWire.js';   // NAV-G: my s
 import { CROWNS as NAVAL_CROWNS, crownOf as navalCrownOf } from '../systems/naval/navalShips.js';   // NAV-C: the three crowns, whose capitals name the waters; AUDIT NAV1 (B2): a raid at sea parsed in theirs
 import { particleMeshRotation as csaParticleMeshRotation, RENDER_MODE as CSA_RENDER_MODE } from '../world/unityParticles.js';   // CSA-F
 import { quatRotate as csaQuatRotate, quatMultiply as csaQuatMultiply, quatAngleAxis as csaQuatAngleAxis } from '../world/quat.js';   // CSA-F: the effects probe's flag forward; CSA-K: the helm's turn a frame ahead
-import { classicRecordRgba } from '../formats/derivedTexture.js';   // CSA-F: the snow the waves' paints key
 import { toScreenOrder as csaToScreenOrder } from '../formats/color32Order.js';   // CSA-E: a screen quad's PNG keeps its rows
 import { parseHexColor as csaParseHexColor } from '../ui/toolTip.js';   // CSA-E: the widget's colour setting, RRGGBBAA
 import { horseOffsetHeight as csaHorseOffsetHeight } from '../ui/hud/hudLarge.js';   // CSA-E: OnGUI's LargeHUD lift   // CSA-C: the boats placed, kept and saved; CSA-D: sailed
@@ -1193,7 +1198,8 @@ import { performanceFrame, songsHoldMusic, performancePose } from './performance
 import { mustSpawnOnFloor, alignFloorEnemyY, spawnRevealDistance, enemyRoster } from '../world/underwater/underwaterEnemies.js';   // DW-E4: where the mod sets a foe's transform; DW-E5: SpawnRevealDistance
 import { puddleWetAt, PUDDLE_RECORDS } from '../world/puddleMask.js';   // WATER-PUDDLE: the puddle is the art's
 import { rayUprightCapsule } from '../world/passiveFish.js';   // DW-E3: a fish's probe meets the player's capsule
-import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishPictureUrl, fishIconArchive } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items
+import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishIconArchive } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items
+import { fishPicture } from '../systems/deepWater/fishArt.js';   // The fish's own pictures, ours
 import { clearEdgeBlackPixels } from '../world/underwater/underwaterDecorations.js';   // DW-E3: a fish's picture, edge-cleaned   // DW-E2: the seafloor's decorations   // DW-D: DeepWaterRuntime's load grace
 import { carvedFloorLocalY } from './deepWater/deepWatersHost.js';   // DW-D: the shore probes see no terrain over a carved cell
 import { etherPlaceRects } from '../world/etherWatersBake.js';   // ETHER-DEEP: the Eltheric Ocean's places' rects, for its own bake
@@ -1262,6 +1268,7 @@ import { createLandformSites } from './landformSitesHost.js';   // BAY-LEFT-GROU
 import { createGroundFrame } from './groundFrameHost.js';   // HOST-SPLIT
 import { createHarbourHost } from './harbourHost.js';   // HOST-SPLIT
 import { createPoiEditorMount } from './poiEditorMount.js';   // HOST-SPLIT
+import { createTownLayoutMount } from './townLayoutMount.js';   // HOST-SPLIT
 import { createTravelFareDeps } from './travelFareHost.js';   // HOST-SPLIT
 import { createShipBoard } from './shipBoardHost.js';   // HOST-SPLIT
 import { createWorldShotHooks } from './worldShotHooks.js';   // HOST-SPLIT
@@ -1613,10 +1620,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const terrainGen = new TerrainGenClient({ woods, woodsBytes });
   // ROADS 3: OUR network, from the player's own map. Built once here,
   // handed to both terrain kernels; a failure draws a world without
-  // roads and says so, never no world.
-  // ROADS 22: HIS NETWORK FIRST, 1:1 - Basic Roads' arrays, vendored
-  // with Hazelnut's permission. Ours is the fallback for a map where
-  // they cannot load. The log line says which it was.
+  // roads and says so, never no world. OWN-WORK2: it is the Bay's only
+  // network - roads, tracks, rivers and streams (world/roadsProducer.js).
   const logRoads = (st) => {
     console.log(`[roads] ${st.roadNodes} towns, ${st.roadEdges} roads, ${st.trackEdges} tracks, ${st.unrouted} unrouted, ${st.ms}ms`);
     // AUDIT 45 F7: an unrouted pair is a finding, and it is named.
@@ -1630,9 +1635,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // as the world loads - SmoothRoads on, RiversAndStreams off, as the
   // mod ships them - and carried on the network object into the kernel.
   const roadSwitches = { smooth: modSetting('roads-hazelnut', 'SmoothRoads'), water: modSetting('roads-hazelnut', 'RiversAndStreams') };
-  // BR3: and the mod's OWN switch, which it did not have. Off is not a
-  // roadless world - it is the port's own network (ROADS 3), the same
-  // fallback a map his arrays cannot load already takes.
+  // BR3: and the mod's OWN switch. Off is not a roadless world: the same
+  // network is painted, but its rivers are not, and the maps and the
+  // journeys do not read it (`source`, TO1).
   const basicRoadsOn = modSetting('roads-hazelnut', 'Enabled');
   // ROADS 25 (Mac: "some roads are missing even though they show on
   // the map"): the network arrives AFTER the world has started
@@ -1640,7 +1645,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // painted with no network and then kept. The map rebuilt itself on
   // arrival; the terrain never did. Every pixel painted without a
   // network is torn down here, and the stream rebuilds it with one.
-  // Called on BOTH arrival paths - the mod's data and our own network.
+  // Called as the network is asked for (OWN-WORK2: one arrival path).
   //
   // FIX-C (2026-09-08, Mac: "players on first start either spawn in the
   // ground or the sky"): THIS SWEEP WAS THE FIRST START'S BUG. It tore
@@ -1673,32 +1678,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     swap.rebuild(again);   // IC-SWAP-BEHIND: each built again behind its standing view (scenes/swapBehind.js)
     console.log(`[roads] ${again.length} pixel(s) built before the network landed - rebuilt with roads`);
   }
-  (basicRoadsOn ? loadModRoads() : Promise.resolve(null)).then((his) => {
-    if (!basicRoadsOn) {
-      console.log('[roads] Basic Roads off in the Mods pane - generating the port\'s own network');
-      terrainGen.setRoads(settlementsOf(maps), logRoads, roadSwitches);
-      rebuildRoadless();
-      return;
-    }
-    if (his) { terrainGen.setRoadsData({ ...his, ...roadSwitches }, (st) => console.log(`[roads] Basic Roads, 1:1: ${st.roadPixels ?? '?'} road pixels (Hazelnut)${roadSwitches.water ? ', rivers and streams on' : ''}${roadSwitches.smooth ? '' : ', smoothing off'}`)); rebuildRoadless(); return; }
-    // AUDIT LANDFORMS C3: ONLINE, HIS NETWORK OR NONE YET. The room's ground is cut along his arrays (the lane forces the
-    // mod, onlineLane.js), and one failed fetch stood this client on the port's own network - other roads, no rivers: with
-    // the Landforms row a river pixel's ground a median 4.8 m off its peers'. Asked again (retryModRoads, WOD6's backoff);
-    // the pixels stand roadless meanwhile and ROADS 25 rebuilds them when the arrays land - the port's own network only
-    // once every try has failed.
-    if (params.has('online')) {
-      retryModRoads({ onTry: (n, ms) => console.warn(`[roads] Basic Roads data did not load - asking again in ${ms / 1000} s (online: the room's network)`) }).then((late) => {
-        if (late) { terrainGen.setRoadsData({ ...late, ...roadSwitches }, (st) => console.log(`[roads] Basic Roads, 1:1, landed late: ${st.roadPixels ?? '?'} road pixels (Hazelnut)`)); rebuildRoadless(); return; }
-        console.warn('[roads] Basic Roads data did not load on any try - generating our own network');
-        terrainGen.setRoads(settlementsOf(maps), logRoads, roadSwitches);
-        rebuildRoadless();
-      });
-      return;
-    }
-    console.warn('[roads] Basic Roads data did not load - generating our own network');
-    terrainGen.setRoads(settlementsOf(maps), logRoads, roadSwitches);
-    rebuildRoadless();
-  });
+  // AUDIT 58 F5: one bare statement, no lane's gate - every path ends at a network
+  terrainGen.setRoads(settlementsOf(maps), logRoads, { ...roadSwitches, water: basicRoadsOn && roadSwitches.water }, basicRoadsOn ? 'basic-roads' : 'generated');
+  rebuildRoadless();
   // WOD2: WORLD OF DAGGERFALL (Kamer, vendor/world-of-daggerfall/) - the
   // page's one LocationLoader, opened as the world mounts:
   // LocationModLoader.Init stands it at the Start state, and its Awake
@@ -1804,8 +1786,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     get woods() { return woods; },
   });
   // LocationLoader.cs:146-151 asks the Basic Roads MOD for the pixel's
-  // road|track mask - so only Hazelnut's own arrays answer; the port's
-  // generated fallback is not his mod, and with it the static stays 0.
+  // road|track mask - so only the network the Basic Roads switch turns on
+  // answers (`source`, TO1); with the switch off the static stays 0.
   const wodPathsPoint = (x, y) => {
     const net = terrainGen.roads();
     return net?.source === 'basic-roads' ? basicRoadsPathsPoint(net, x, y) : 0;
@@ -1846,6 +1828,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   let poiFeed = null;   // POI-2: the approved set they are read from (poi/poiFeed.js) - the editor's drafts laid over it (POI-3)
   let poiEditor = null;   // POI-3: the editor in the world (scenes/poiEditorHost.js) - `?editor` alone, a builder's; read late (the frame)
   let poiEditorLeave = null;   // AUDIT POI E14: its door out (mountPoiEditor's exit) - a death leaves it, read late as the editor is
+  let settlements = null;   // the settlements (scenes/settlementHost.js), made beside the yards; read late as they are
   let merchantYards = null;   // MERCHANT-YARDS: the towns' Stables and Wagon Yards (scenes/merchantYardsHost.js), made beside the monument; read late as it is
   let portHost = null;   // SHIPYARDS: the port towns' shipyards and lighthouses (scenes/portHost.js), made beside the yards; read late as they are
   let witches = null;   // WITCH1: the Witches' Festival in the streets (scenes/witchesHost.js), made before the modes host; read late as it is
@@ -4028,7 +4011,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
           ports = keptPortSitesOn(g, seaField(g.width, g.height, townSeaOf(yl, bearing), bearing), portPlacesNear(mapId, layoutStampOfMapId(mapId), layoutsMatch));   // WESTHEAD-NORTH: in the layout its row was measured in
         }
         if (g && yardTown) sites.push(...await stepsBreathing(craftYardSitesSteps(g), breathe));   // CARP-YARD: the joinery on what the yards and the port left - none of theirs moves
-        memo = { sig, sites: g && shut?.now ? await stepsBreathing(keptTownSitesSteps(yl, measures, shut.now, townYardsOf(dfLocation), sites, ports), breathe) : sites, ports };   // FB1028 YARDS: #1184's places, a broken one placed again on the town as it stands
+        memo = { sig, sites: g && shut?.now ? await stepsBreathing(keptTownSitesSteps(yl, measures, shut.now, townYardsOf(dfLocation), sites, ports), breathe) : sites, ports, ground: g };   // FB1028 YARDS: #1184's places, a broken one placed again on the town as it stands
         _yardMemo.delete(mapId);
         _yardMemo.set(mapId, memo);
         while (_yardMemo.size > 8) _yardMemo.delete(_yardMemo.keys().next().value);
@@ -4037,6 +4020,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       }
       const shipmaster = portKeeper(mapId, 'shipyard', regionIndex, folk), crewmaster = portKeeper(mapId, 'crewhall', regionIndex, folk), lightkeeper = portKeeper(mapId, 'lighthouse', regionIndex, folk);
       return {
+        ground: memo.ground,   // what is left of its ground: a port place moved to the shore stands only where it is free (scenes/portShoreStand.js)
         yards: memo.sites.map((t) => ({ ...t, key: `${mapId}:${t.kind}`, mapId, regionIndex, race, keeper: yardKeeper(mapId, t.kind, regionIndex, folk) })),
         ports: memo.ports.map((t) => {
           const keeper = t.kind === 'lighthouse' ? lightkeeper : shipmaster;
@@ -4393,7 +4377,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   };
   const collider = new Collider(heightAt, surfaceAt);
   collider.cover = createCoverIndex();   // TACT1: the streamed world's trees, rocks and props are cover, with the switch on
-  // DW-B: ILIAC PUDDLE NO MORE 1.2.2 (jet082, vendor/iliac-puddle-no-more/)
+  // DW-B: ILIAC PUDDLE NO MORE 1.2.2 (jet082)
   // - the sea carved out of the streamed ground (deepWatersHost.js says
   // how). Opened as the world mounts, its switch read once: the bake
   // starts building at once on its own worker, and every pixel promoted
@@ -4425,7 +4409,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // whose blocks come next, and no variant names a clone)
     ether: etherSea ? etherPlaceRects(_etherTemplates, locationRectReader(maps, blocks, { regionIndex: ETHER_REGION, locationIndex: -1000 })) : null,   // AUDIT ETHER-OW C1-4: one tilemap for the walk; BOOT-RECTS: and each block parsed once (terrainTiles.js locationRectReader)
   }) : null;
-  /** OH-B: THERE'S A HOLE IN THE BOTTOM OF THE OCEAN 1.1.0 (jet082, vendor/ocean-holes/) - made below, after the decorations its
+  /** OH-B: THERE'S A HOLE IN THE BOTTOM OF THE OCEAN 1.1.0 (jet082, the shipped release) - made below, after the decorations its
    *  pits keep out; the sea's floor builds are late-bound to it (a promote lands only after the world is up). */
   let oceanHoles = null;
   let ohAbyss = null;   // OH-D: the abyss (scenes/oceanHolesAbyss.js) - the pit's way down, built with the pits below
@@ -4615,11 +4599,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (_ohParts.length) ohRender.drawMiasma(_ohParts);
     renderer.markForeignPass();
   }
-  // DW-E3: THE FISH - the pulse that stands and clears them, their laws, their loot; their pictures the mod's own
-  // (vendored), their items' icons on the texture door
+  // DW-E3: THE FISH - the pulse that stands and clears them, their laws, their loot; their pictures our own
+  // (OWN-WORK4, systems/deepWater/fishArt.js), their items' icons on the texture door
   const dwFishPictures = deepWaters ? createFishPictures({
-    fetchBytes: async (name) => { const res = await fetch(fishPictureUrl(name)); if (!res.ok) throw new Error(`${name}: ${res.status}`); return new Uint8Array(await res.arrayBuffer()); },
-    decode: decodePng, clean: clearEdgeBlackPixels, createTexture: (frames) => dwRender.createDecorationTexture(frames),
+    picture: fishPicture, clean: clearEdgeBlackPixels, createTexture: (frames) => dwRender.createDecorationTexture(frames),
   }) : null;
   let _dwFishInventoryAt = 0;   // PassiveFishResources' FishItemGroupMigrationInterval clock
   // DW-E4: THE DEEP'S FOES - the pulse's other lane (UnderwaterEnemySpawner), each foe the exterior pool's own
@@ -4944,30 +4927,31 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  edge, where the mod's floor is fitted to the vanilla shore - carved under it, the ground stood metres below the floor
    *  it should meet, and the gap between them was open. */
   function bedBytesOf(p) { return p._dwBytes ?? p.tilemapBytes; }
-  /** AUDIT WATER-NEXT H1 (2026-10-07): A REPAINTED TILE IS GROUND. The cap repaints a water tile that stands above the
+  /** A REPAINTED TILE IS GROUND. The cap repaints a water tile that stands above the
    *  sea with the ground beside it (world/deepWater/deepWaterCap.js) - and the bed had been carved by the pixel's own TileMap at
    *  the build, so every such tile was a pit four units deep, of grass or sand, with no water over it (Iliac Puddle No
    *  More is on by default: a river's mouth on a coast). When the cap's TileMap moves the bed, the ground is carved again
-   *  from the grid as it stood (`_bed.sheet` and `_bed.normals`); the clip and the water's sheet are re-made after it by
-   *  the caller. Once a cap (a coastal pixel's): one depth pass, and a carve and an upload where the bed moved. */
+   *  from the grid as it stood (`_bed.grid` and `_bed.normals`); the clip and the water's sheet are re-made after it by
+   *  the caller. The sheet is levelled again whenever the TileMap moves (the cap's clip is its edge); the
+   *  ground is uploaded again only where the carve moved. */
   function dwRecarve(p) {
-    if (!waterOn || !p._bed || !p.terrain) return;   // no vertex was under water: a cap only takes water away
+    if (!waterOn || !p._bed || !p.terrain) return;   // no tile was water: a cap only takes water away
     const stride = p._stride ?? 1;
     const halo = stride === 1 ? p._bed.halo : null;   // AUDIT WATER-NEXT F2: the seams' tiles the build read
-    const fields = bedFields(bedBytesOf(p), { stride, halo });   // BANK-FLUSH: the ground's carve (`_bed.depths`) and the sheet's depths, one chamfer
-    const g = 128 / stride + 1, same = (a, b) => a === b || (a && b && a.length === b.length && a.every((d, i) => d === b[i]));
-    if (same(fields?.carve ?? null, p._bed.depths) && same(fields ? sheetDepthsOf(fields.depths, g, g) : null, p._bed.sheetDepths)) return;
-    const grid = { positions: p._bed.sheet, normals: p._bed.normals };
-    const bed = fields ? gridBed(grid, bedBytesOf(p), stride, halo) : null;
+    const grid = { positions: p._bed.grid, normals: p._bed.normals };
+    const bed = gridBed(grid, bedBytesOf(p), stride, halo, p);   // Carved and levelled by the TileMap that stands
+    const same = (a, b) => a === b || (a && b && a.length === b.length && a.every((d, i) => d === b[i]));
+    const moved = !same(bed?.depths ?? null, p._bed.depths);
+    p._bed = { grid: grid.positions, normals: grid.normals, depths: bed?.depths ?? null, sheet: bed?.sheet ?? null, halo };   // the grid kept: a cap lifted carves it back
+    if (!moved) return;
     renderer.destroyMesh(p.terrain);
     p.terrain = renderer.createTerrainSurface(bed?.positions ?? grid.positions, bed?.normals ?? grid.normals,
       stride === 1 ? TERRAIN_INDICES : TERRAIN_INDICES_LOD);
-    p._bed = { sheet: grid.positions, normals: grid.normals, depths: bed?.depths ?? null, sheetDepths: bed?.sheetDepths ?? null, halo };   // the grid kept: a cap lifted carves it back
     seatFlora(p, renderer);   // FLORA-GROUND, THE RINGS: its plants on the ground as carved now (scenes/floraSeat.js)
   }
-  /** WATER-NEXT 2: a pixel's bed as the host keeps it - the grid AS IT STOOD (the water's sheet, and its normals for a
-   *  re-carve) and the depths; the carved ground is uploaded and let go. null where no vertex is under water. */
-  function hostBed(grid, bed) { return bed ? { sheet: grid.positions, normals: grid.normals, depths: bed.depths, sheetDepths: bed.sheetDepths, halo: bed.halo ?? null } : null; }
+  /** A pixel's bed as the host keeps it - the grid AS IT STOOD (its normals too, for a re-carve), the
+   *  depths and the water's sheet; the carved ground is uploaded and let go. null where no tile is water. */
+  function hostBed(grid, bed) { return bed ? { grid: grid.positions, normals: grid.normals, depths: bed.depths, sheet: bed.sheet, halo: bed.halo ?? null } : null; }
   // DW-F: WATER1 - the port's own water, drawn over the tiles whose art is water - reads the TileMap the cap
   // leaves: a texel the mod clips (the carved sea) or repaints from the ground beside it (raised water) takes
   // WATER1's sheet with it, as it takes the ground's water art, and the texture's water is the sheet's again
@@ -4977,12 +4961,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function dwWaterSurface(p) {
     if (!waterOn || !p.terrain) return;
     if (p.water) { renderer.destroyWaterSurface(p.water); p.water = null; }
-    const idx = buildWaterIndices(p._dwBytes ?? p.tilemapBytes, p._stride ?? 1);
-    p.water = idx ? renderer.createWaterSheet(idx, waterSheetOf(p._bed, p.terrain)) : null;   // WATER-NEXT 2: the bed the build carved
+    p.water = p._bed?.sheet ? renderer.createWaterSheet(p._bed.sheet, p.tilemapTex) : null;   // The sheet dwRecarve levelled by the cap's TileMap; its fields the ground's silt reads
   }
-  /** WATER-NEXT 2: a water sheet's source - the bed's grid and depths, or (no vertex under water) the terrain's own
-   *  positions with no bed (renderer.createWaterSheet). */
-  function waterSheetOf(bed, terrain) { return bed?.depths ? { positions: bed.sheet, depths: bed.sheetDepths } : { terrain }; }   // AUDIT WATER-NEXT H2: the sheet's own depths
   // DW-C: THE CLIP'S CULL - a quad, and at a far stride a skirt segment, whose every tile the cap clipped leaves the
   // ground's index set: the mod's discard exactly while a tile is a quad (stride 1). FAR-CLIP1: at EV4's far stride a
   // quad is sixteen tiles and a part-clipped one stands - its clipped tiles are the clip program's to discard
@@ -5251,13 +5231,13 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _dwSurfaceList.length = 0;
     for (const p of cells ?? built.values()) {   // RW1 x WAGONS2 (FINAL AUDIT): `cells` the view out's own, culled by its own planes (the street frame's _visible is the street's)
       const h = p.deepWaters?.gpu;
-      if ((cells || p._visible) && h?.surface) _dwSurfaceList.push({ h, model: p._pixelMatrix });
+      if ((cells || p._visible) && h?.surface && !(waterOn && !f.underwater && p.water && !p.deepWaters.hide)) _dwSurfaceList.push({ h, model: p._pixelMatrix });   // From above, a coastal pixel's sea is its own sheet's
     }
     if (!_dwSurfaceList.length) return;
     // WATER-NEXT 2: from above, the sea is the water's own - the swell, the depth to the floor the mod carved, the
     // look through it - drawn by the water program over the mod's own sheets; from under it, the mod's underside
     if (waterOn && !f.underwater && _waterU) {
-      renderer.drawSeaSurfaces(_dwSurfaceList, deepWaters.oceanLocalY + SURFACE_RENDER_Y_OFFSET, _waterU, f.look.topColor, snowCover.arrayOf(seaGroundArchive()));   // its rgb read in place
+      renderer.drawSeaSurfaces(_dwSurfaceList, deepWaters.oceanLocalY + WATER_LIFT, _waterU, f.look.topColor, snowCover.arrayOf(seaGroundArchive()));   // at the terrain's sheets' height, so their seams meet
       return;
     }
     dwRender.drawSurfaces(_dwSurfaceList, { ...f.look, underwater: f.underwater, liftY: deepWaters.oceanLocalY + SURFACE_RENDER_Y_OFFSET, surfaceScroll: surfaceScrollAt(nowMs / 1000), surfaceTexture: _dwSurfaceTex });
@@ -5298,7 +5278,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const TERRAIN_INDICES_LOD = lodOn ? buildTerrainIndices(LOD_STRIDE) : null;   // AUDIT EV: the 1:1 lane never pays for the strided twin
   const lodStride = lodOn ? LOD_STRIDE : 1;   // FLORA-GROUND, THE RINGS: the far ring's class, its plants' lifts made ahead in a near pixel's build
   const strideFor = (px, py) => ((lodOn
-    && Math.max(Math.abs(px - state.current.x), Math.abs(py - state.current.y)) >= LOD_NEAR)
+    && Math.max(Math.abs(px - state.current.x), Math.abs(py - state.current.y)) >= LOD_NEAR && !fullResGround(built.get(`${px},${py}`)))
     ? LOD_STRIDE : 1);
 
   // AUDIT EV F-SIM1 (2026-08-31): ONE build per pixel, ever in
@@ -5457,7 +5437,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     livingKilled, livingPlaceOf, livingRate, livingSlay, livingTownAt, livingTripsOf, loadGroundSet, lookOfHome,
     jungle, lowPolyTrees, maps, modelFeetOf, onlineHomes, personTex, playerTravelPixel, portOnSea, renderer, restrideTerrain,
     seasons, siegeFieldsByTown, snowCover, snowfall, standPixelNpcs, standWodPile, strideFor, terrainGen, tileSide,
-    townEcon, townPlacesFor, townSeats, verges, waterOn, waterSheetOf, wod, wodForgetPeerSites, wodOpened, wodPathsPoint,
+    townEcon, townPlacesFor, townSeats, verges, waterOn, wod, wodForgetPeerSites, wodOpened, wodPathsPoint,
     worldHeight, lodStride,   // FLORA-GROUND, THE RINGS: the far ring's class
     provinceAt, arenaRoadsStale, _arenaRoadsStale, swap,   // TESA: the province past the Bay, the Arena roads' stale law and its set; IC-SWAP-BEHIND: a rebuild built behind its view
     townMeets,   // ACROSS-EDGE: the towns its ground meets (scenes/townMeetsHost.js)
@@ -5633,7 +5613,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     terrainGen.grid({ ...gridGround(p), stride, landform, bed: bedBytes }).then((grid) => {   // LANDFORM1-3: the ghost rows the build took; ACROSS-EDGE: and its meets
       if (built.get(key) !== p) return;                              // evicted, or rebuilt, while the worker built it
       if (strideFor(p.px, p.py) !== stride || p._stride === stride) return;   // walked back out, or restrided meanwhile
-      if (waterOn && bedBytesOf(p) !== bedBytes) grid = { ...grid, bed: gridBed(grid, bedBytesOf(p), stride, grid.bed?.halo ?? null) };   // the cap's TileMap moved meanwhile: carved by the one that stands
+      if (waterOn && bedBytesOf(p) !== bedBytes) grid = { ...grid, bed: gridBed(grid, bedBytesOf(p), stride, grid.bed?.halo ?? null, p) };   // the cap's TileMap moved meanwhile: carved by the one that stands
       restrideTerrain(p, stride, grid);
     }).catch((e) => console.error(`[terrain] restride of ${key} failed:`, e));
   }
@@ -5646,8 +5626,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     p._bed = bed;
     p.terrain = renderer.createTerrainSurface(grid.bed?.positions ?? grid.positions, grid.bed?.normals ?? grid.normals,
       stride === 1 ? TERRAIN_INDICES : TERRAIN_INDICES_LOD);
-    const waterIndices = waterOn ? buildWaterIndices(p._dwBytes ?? p.tilemapBytes, stride) : null;   // DW-F: the cap's TileMap, where it patched one
-    p.water = waterIndices ? renderer.createWaterSheet(waterIndices, waterSheetOf(bed, p.terrain)) : null;
+    p.water = bed?.sheet ? renderer.createWaterSheet(bed.sheet, p.tilemapTex) : null;   // The kernel's sheet, levelled by the TileMap the water draws from (DW-F); its fields the ground's silt reads
     p._stride = stride;
     seatFlora(p, renderer);   // FLORA-GROUND, THE RINGS: its plants drawn on the ground it draws at the new ring class (scenes/floraSeat.js)
     p.groundNormals = labGrass && stride === 1 ? grid.normals : null;   // GRASS-LIT2: the grass's slope, at the ring class it stands on; AUDIT B1: only with grass
@@ -6515,7 +6494,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (!trace) { console.warn('[tamriel] the picture traced to nothing; the authored continent stands'); return; }
       const fit = await keptBayFit({ bayLand: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedHeight(x, y, woods.getHeightMapValue(x, y))), trace });   // AUDIT FOUNDATION II L1: the Bay as it came
       const fitPx = fit ? { ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu } : null;
-      terrainGen.setTamriel({ trace, fit: fitPx });
+      terrainGen.setTamriel({ trace, fit: fitPx, wg2: await gen2Bakes() });   // The published regions (scenes/gen2Host.js)
       StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;
       console.log(`[tamriel] the picture traced: ${trace.land.reduce((n, v) => n + v, 0)} land pixels; the Bay fitted at picture (${fit?.ox}, ${fit?.oy}) x${fit?.ppu}, ${fit ? Math.round((100 * fit.score) / fit.cells) : 0}% of its cells and ${fit ? Math.round((100 * fit.seam) / fit.edge) : 0}% of its edge agreeing`);   // TAMRIEL4: the seam the fit is made for
       arenaWarm();   // TESA1: the places onto the trace that just landed
@@ -6628,7 +6607,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // BA1: StartGameBehaviour.OnStartGame's two listeners in Better Ambience (the fog, the rain source), and
     // Immersive Footsteps' ModCompatibilityWarning_OnStartGame - the box a DFU player sees with both strides on.
     betterAmbience.onStartGame();
-    reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) });   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
+    reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) }, 6);   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
   };
   // TR3: THE TEST ROOM's boot - the same headless seam as ?class=
   // below, with the preset's identity seeded first (applyCharacter
@@ -6641,9 +6620,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   if (!playerEntity.chargenDone && params.has('test') && !testPreset) {
     console.warn(`[testroom] no preset "${params.get('test')}" - the wizard stands`);
   }
-  // FIELD BUGS 2026-09-29 (the sea) #5: the sea battle's two switches, turned on before Come Sail Away's latch below
-  // reads its own at this load (systems/testRoom.js enableTestSea)
-  if (testEntry?.sea) enableTestSea();
   // TSR4: RIDE OUT. Runs from the frame loop's spawn gate and never
   // before the player stands: re-lands at the location's EDGE (the
   // fast-travel arrival's own law - outside the walls, facing in; a
@@ -7035,11 +7011,11 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const outer = extras?.world?.outerCamps;
     if (!Array.isArray(outer)) return;
     const savedScale = scaleOf(extras.terrainScale);   // TERRAIN-SCALE1: each stood again on today's ground, as the world branch's
-    const rows = savedScale === STREAMING_TERRAIN_SCALE && !landform ? outer : outer.map((r) => {   // LANDFORM1: and the row's lift put back on (DFU's frame, AUDIT LANDFORMS C1)
+    const rows = outer.map((r) => {   // LANDFORM1: and the row's lift put back on (DFU's frame, AUDIT LANDFORMS C1); an older frame's moves and a settlement's carve, the row off too
       const p = r?.pos;
       if (!Array.isArray(p)) return r;
       const [x, z] = state.localFromWorld(p[0], p[2]);
-      return { ...r, pos: [p[0], restandHeight(p[1], x, z, savedScale, extras.groundFrame), p[2]] };   // BAY-LEFT-GROUND: by its frame's law
+      return { ...r, pos: [p[0], restandHeight(p[1], x, z, savedScale, extras), p[2]] };   // BAY-LEFT-GROUND: by its frame's law, and the carve it owes
     });
     camps.dropOwn(); camps.restore(rows, campFromNatives);
   }
@@ -8246,39 +8222,17 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const csaRender = csaRuntime ? new ComeSailAwayRenderer(renderer) : null;
   if (csaRender) void warmPrograms(csaRender.warmSteps());   // PERF-COMPILE1 (stutter): the sea's four programs at idle, not on the first frame at sea; SHADER-STALL: each built once its compile is done
   let _csaWaveLoad = null;
-  function csaWaveFrames() {
-    _csaWaveLoad ??= (async () => {
-      const r = await fetch(csaWaveDerivedUrl);
-      if (!r.ok) throw new Error(`derived.json: ${r.status}`);
-      const derived = await r.json();
-      const names = [];
-      const specs = Array.from({ length: CSA_WAVE_FRAME_COUNT }, (_, i) => {
-        const d = derived[`112395_2-${i}`];
-        if (!d || d.key !== 'ff00ffff' || d.from?.[0] !== 303 || d.from?.[1] !== 1) throw new Error(`112395_2-${i}: not a frame over TEXTURE.303 record 1 keyed ff00ffff`);
-        if (!names.includes(d.paint)) names.push(d.paint);
-        return { paint: names.indexOf(d.paint), scroll: d.scroll, tile: d.tile, size: d.size };
-      });
-      const paints = await Promise.all(names.map(async (n) => {
-        const pr = await fetch(csaWavePaintUrl(n));
-        if (!pr.ok) throw new Error(`${n}: ${pr.status}`);
-        return decodePng(new Uint8Array(await pr.arrayBuffer()));
-      }));
-      const t = await getTexture(303);
-      const bm = t?.getDFBitmap(1, 0);
-      if (!bm?.width) throw new Error('TEXTURE.303 record 1 is not in this ARENA2');
-      csaRender.setWaveFrames({ paints, snow: classicRecordRgba(bm, palette), specs });
-    })().catch((e) => console.warn('[come-sail-away] the waves\' pictures did not load', e));
+  function csaWaveFrames() {   // Our breakers, painted (systems/comeSailAway/csaPictures.js)
+    _csaWaveLoad ??= Promise.resolve().then(() => csaRender.setWaveFrames(csaOwnWaveFrames())).catch((e) => console.warn('[come-sail-away] the waves\' pictures did not paint', e));
   }
   /** CSA-F: the particles' pictures - the mod's splash (112395_0-0, point-sampled) and the port's own soft dot for Unity's
    *  Default-Particle - loaded at boot, as the bundle's materials are there at Start (CSA-J). */
   let _csaParticleLoad = null;
   function csaParticleTextures() {
-    _csaParticleLoad ??= (async () => {
-      const r = await fetch(new URL('../../vendor/come-sail-away/Textures/112395_0-0.png', import.meta.url).href);
-      if (!r.ok) throw new Error(`112395_0-0.png: ${r.status}`);
-      csaRender.setParticleTexture('112395_0-0', await decodePng(new Uint8Array(await r.arrayBuffer())));
+    _csaParticleLoad ??= Promise.resolve().then(() => {   // Our splash, painted
+      csaRender.setParticleTexture('112395_0-0', csaSplashPicture());
       csaRender.setParticleTexture('Default-Particle', csaSoftParticleTexture(), { linear: true });
-    })().catch((e) => console.warn('[come-sail-away] the particles\' pictures did not load', e));
+    }).catch((e) => console.warn('[come-sail-away] the particles\' pictures did not paint', e));
   }
   /** CSA-F: every boat's living particles, by the material their renderer wears. */
   function csaParticleLists() {
@@ -8366,13 +8320,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const csaUnityGain = (v) => plainSourceGain(v, getFloat('Controls', 'SoundVolume', 0, 1));
   const csaClipKey = (name) => `come-sail-away/${name}`;
   let _csaSoundLoad = null;
-  /** Start's five clips (1022-1029), decoded once onto the bus's register - at the first boat heard. */
+  /** Start's five clips (1022-1029) - OWN-WORK4: ours, made once (csaSynth/csaClips.js) - onto the bus's register; refused
+   *  (no audio context yet), the next ask tries again. */
   function csaSounds() {
-    _csaSoundLoad ??= Promise.all(CSA_AUDIO_CLIPS.map(async (name) => {
-      const r = await fetch(csaSoundUrl(name));
-      if (!r.ok) throw new Error(`${name}.ogg: ${r.status}`);
-      await audio.registerSound(csaClipKey(name), new Uint8Array(await r.arrayBuffer()));
-    })).catch((e) => console.warn('[come-sail-away] the boats\' sounds did not load', e));
+    _csaSoundLoad ??= registerCsaClips((name, c) => audio.registerSamples(csaClipKey(name), c.samples, c.rate), CSA_AUDIO_CLIPS).catch(() => { _csaSoundLoad = null; });
     return _csaSoundLoad;
   }
   if (csaRuntime) csaSounds();   // decoded before the first boat is heard (here, below the names it reads)
@@ -8396,13 +8347,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const _csaWidgetFrames = [];
   let _csaWidgetLoad = null;
   function csaWindWidgetFrames() {
-    _csaWidgetLoad ??= Promise.all(Array.from({ length: csaWindWidgetFrameCount() }, async (_, i) => {
-      const r = await fetch(csaWindWidgetFrameUrl(i));
-      if (!r.ok) throw new Error(`112395_1-${i}.png: ${r.status}`);
-      return decodePng(new Uint8Array(await r.arrayBuffer()));
-    })).then((imgs) => {
+    _csaWidgetLoad ??= Promise.resolve().then(() => {   // Our arrow, painted a frame a step (systems/comeSailAway/csaPictures.js)
+      const imgs = Array.from({ length: csaWindWidgetFrameCount() }, (_, i) => csaWindWidgetFrame(i));
       _csaWidgetFrames.push(...imgs.map((img, i) => ({ tex: renderer.uploadTexture('img', `csa-wind:${i}`, csaToScreenOrder(img)), w: img.width, h: img.height })));
-    }).catch((e) => console.warn('[come-sail-away] the wind widget\'s pictures did not load', e));
+    }).catch((e) => console.warn('[come-sail-away] the wind widget\'s pictures did not paint', e));
     return _csaWidgetFrames;
   }
   /** CSA-E: OnGUI's wind widget - after the HUD, as GUI.depth -1 draws it over DFU's - in every mode the helm is taken. */
@@ -12911,6 +12859,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     lefay?.destroyAll();   // LEFAY1: and the monuments - each stood again the next frame that finds its place built
     poiHost?.destroyAll();   // POI-2: and the POIs - stood again the next frame off the new anchor
     merchantYards?.destroyAll();   // MERCHANT-YARDS: and the yards - stood again the next frame, in the new frame
+    settlements?.destroyAll();   // and the settlements, stood again off the built pixels
     portHost?.destroyAll();   // SHIPYARDS: and the shipyards and lighthouses, the same
     wardenShows?.destroyAll();   // WARDEN1: and a throw in flight - its team set down where it landed
     riteHost?.destroyAll();   // WB12d: and the faithful's circle - its faithful went with the live pools; it stands again the next frame
@@ -13214,7 +13163,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     return true;
   }
   const { boardOrDisembark } = createShipBoard({   // HOST-SPLIT: src/scenes/shipBoardHost.js
-    _teleportToPixel, cacheExteriorScene, cam, enterLinkedBankCabin, groundFrameHeight, landform, player,
+    _teleportToPixel, cacheExteriorScene, cam, enterLinkedBankCabin, groundFrameHeight, player,
     playerTravelPixel, restandHeight, restoreExteriorScene, scaleOf, setTransportModeHere, state, walkMode,
     worldMoveBusy,
     get veilRefused() { return veilRefused; },
@@ -13561,7 +13510,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT RELEASE R2-6 (scenes/vampireCrypt.js): the Bay's region's cemetery (DFU's draw); past the Bay the province's own,
     // never skipped - the region's MAPS.BSA rows were the whole search, and a province holds none
     const pos = vampireCryptPixel(playerTravelPixel(), _questRegionIndex(), maps, worldPlaces);
-    if (!pos) { console.warn('[infection] no cemetery in this region - the transfer is skipped (DFU throws here)'); return; }
+    if (!pos) { console.warn('[infection] no cemetery in this region - the transfer is skipped'); return; }
     modes?.forceExitToExterior();
     Promise.resolve().then(async () => {
       _wodInside = true;   // WOD6: the crypt is inside
@@ -14365,6 +14314,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, ARENA_REGION)] ?? null;
     if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold);
   }
+  function sellPackHomes() { return packHomesHost({ player: () => playerEntity, maps, blocks, arch, giveOwn: arenaGiveOwn, note: (line) => questBridge.notebook.addNote(line), say: (line) => townTalk.say(line), online: !!realmSession }).sellBack(); }
   function moveArenaDeed() {
     try {
       const now = arenaCityNow();
@@ -14453,7 +14403,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    * discoveries were made forgets them (systems/discovery.js). `extras` is the restore's - the inside save's building.
    */
   async function applyLayoutPins(extras = null) {
-    if (!homeLayoutsOnline) moveArenaDeed();   // ARENA1: before the pins are read - a deed the arena displaced names its new house
+    if (!homeLayoutsOnline) moveArenaDeed();   // before the pins are read - a deed the arena displaced names its new house
+    sellPackHomes();   // and one in a retired town layout is sold back
     const gen = ++_pinsGen;
     // ONLINE THE TOWNS ARE THE ROOM'S: only the service's homes hold one (every client the same pins - a save's own
     // records would stand one player's town apart from the room's); offline, the save's
@@ -14635,14 +14586,13 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         // exact over the arrival pixel, which is built by now, and over the
         // building an inside save re-enters)
         const was = scaleOf(extras.terrainScale);
-        const today = was === STREAMING_TERRAIN_SCALE && !landform;   // LANDFORM1: every height DFU's frame - the row's lift goes back on
-        const restandNative = (nx, nz, y) => { const [x, z] = state.localFromWorld(nx, nz); return restandHeight(y, x, z, was, extras.groundFrame); };   // BAY-LEFT-GROUND: by its frame's law
+        const restandNative = (nx, nz, y) => { const [x, z] = state.localFromWorld(nx, nz); return restandHeight(y, x, z, was, extras); };   // BAY-LEFT-GROUND: by its frame's law
         // a list the envelope does not carry passes through as it came, and a record without its position is the restore's to refuse
-        const restandRows = (rows) => (today || !Array.isArray(rows) ? rows : rows.map((r) => (r ? { ...r, y: restandNative(r.nativeX, r.nativeZ, r.y) } : r)));
-        const restandAt = (key) => (rows) => (today || !Array.isArray(rows) ? rows : rows.map((r) => { const p = r?.[key]; return Array.isArray(p) ? { ...r, [key]: [p[0], restandNative(p[0], p[2], p[1]), p[2]] } : r; }));
+        const restandRows = (rows) => (!Array.isArray(rows) ? rows : rows.map((r) => (r ? { ...r, y: restandNative(r.nativeX, r.nativeZ, r.y) } : r)));
+        const restandAt = (key) => (rows) => (!Array.isArray(rows) ? rows : rows.map((r) => { const p = r?.[key]; return Array.isArray(p) ? { ...r, [key]: [p[0], restandNative(p[0], p[2], p[1]), p[2]] } : r; }));
         if (extras.interior) { extras.interior.foes = restandRows(extras.interior.foes); extras.interior.guards = restandRows(extras.interior.guards); }
         const [lx, lz] = state.localFromWorld(w.nativeX, w.nativeZ);
-        const ly = restandHeight(w.y ?? 2, lx, lz, was, extras.groundFrame) + state.compensation[1];
+        const ly = restandHeight(w.y ?? 2, lx, lz, was, extras) + state.compensation[1];
         // IS1: an inside save re-enters its building BEFORE the player
         // lands - the Respawner's building arm (PlayerEnterExit
         // .cs:559-567) with RestorePosition landing the saved
@@ -14693,6 +14643,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         lefay?.destroyAll();   // LEFAY1: and the monument - its collider down, stood again off the loaded world (a flower in the air lands nowhere: thrown before the restore - AUDIT LEFAY1 B1)
         poiHost?.destroyAll();   // POI-2: and the POIs - their colliders down, stood again off the loaded world
         merchantYards?.destroyAll();   // MERCHANT-YARDS: and the yards, their colliders down, stood again off the loaded world
+        settlements?.destroyAll();   // and the settlements
         portHost?.destroyAll(); closeShipyard();   // SHIPYARDS: and the shipyards and lighthouses, and the shipmaster's window over a world gone
         // SHIPYARDS: stood again at once off the loaded world, the player already where the save stood them - the frame
         // steps the player before its pools stand, so a save made on a lighthouse's gallery found no floor for a frame
@@ -14812,7 +14763,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // BA1: SaveLoadManager.OnLoad's listeners - Better Ambience's fog and rain source (four frames on), and
       // Immersive Footsteps' ModCompatibilityWarning_OnLoadSave.
       betterAmbience.onLoad();
-      reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) });   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
+      reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) }, 5);   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
       dwLoadFinished(performance.now() / 1000);   // DW-D: DeepWaterRuntime.OnLoad - 1.5 s more (a load that throws raises none, as DFU's does not)
       if (dwPlayer) { dwPlayer.saveLoad(player); dwFlushStateChange(); }   // AUDIT DW-F: ...and OutdoorSwimDriver.OnSaveLoad on OnLoad - the save's crouch is back, so it stands
       oceanHoles?.saveLoaded();   // OH-B: OceanHoles.OnSaveLoaded - the queue dropped, every loaded terrain promoted again
@@ -15287,13 +15238,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     settings: travelOptionsSettings,
     ui: travelControlUI,
     junctionMap: travelJunctionMap,
-    // THE PATH DATA IS HIS, OR IT IS NOTHING. The port draws roads
-    // either way - his vendored arrays, or its own generated network
-    // when Basic Roads is off - and FOLLOWING them is his mod's
-    // feature. A follower walking the port's generated tracks would be
-    // offering something the player never switched on, so the network
-    // is handed over only when it is actually his (`source`, TO1's own
-    // field on the network object, terrainGenClient.js).
+    // THE PATH DATA IS BASIC ROADS', OR IT IS NOTHING. The port paints
+    // its network either way, and FOLLOWING it is a Basic Roads feature:
+    // with the switch off the network is not handed over (`source`, TO1's
+    // own field on the network object, terrainGenClient.js).
     roads: () => { const net = terrainGen.roads(); return net?.source === 'basic-roads' ? net : null; },
     onRoad: () => travellerOnRoad(),   // RATE-LAW: a straight walk's ground - the road's rate while it runs along one
     isWater: (x, y) => tvWater(x, y),   // AUDIT DEEP T2-1: a road journey's resume never aims across the sea - AUDIT TAMRIEL-WIDE C5: the ground's own sea, past the Bay too
@@ -15403,7 +15351,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     },
     setWeatherEnabled: (on) => { _travelWeatherOff = !on; },
     setTravelSoundsEnabled: (on) => { _travelSoundsOff = !on; },
-    setRealGrassEnabled: () => { /* Real Grass is not a mod the port has - recorded in bible/06-Systems/Travel-Options.md */ },
   }) : null;
   /** TO1: what the autopilot asked for THIS frame - the yaw and the
    *  forward force, or null when no journey is running. Written by the
@@ -15856,7 +15803,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   }
 
   async function pump() {
-    if (building || !state.owes(queue) || !capitalPrebuild.firstReady(queue)) return;   // QUEUE-OWED: a pixel the stream let go while it waited is never built; IC-STUTTER (scenes/capitalPrebuild.js): nor one of the Imperial City whose pieces its workers have not made - the next one ready first
+    if (building || _reskin.urgent(built, state.current) || !state.owes(queue) || !capitalPrebuild.firstReady(queue)) return;   // a season's turn on the player's own ground before the next build (world/seasonReskin.js urgent); QUEUE-OWED: a pixel the stream let go while it waited is never built; IC-STUTTER (scenes/capitalPrebuild.js): nor one of the Imperial City whose pieces its workers have not made - the next one ready first
     building = true;
     const next = queue.shift();
     _streamSince ??= performance.now();   // PERF-EXT24: a run of streamed builds begins
@@ -22756,7 +22703,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  crater; its coven's waves and master on the camp law (`px,py:star.<night>.<k>`), its cell's ledger and receipts; the
    *  tracker, the bar, the map, the compass and the timers. It reads what it needs of this scope by name. */
   const _eventHostDeps = {   // STOREFRONT: the world's bindings, one object the Starfall and the season share
-    renderer, state, exteriorFoes, gateScanOf, warmGateScan, surfaceAt, gateGroundAt, player, gamePaused, townTalk,
+    renderer, state, exteriorFoes, gateScanOf, warmGateScan, surfaceAt, gateGroundAt, player, gamePaused, townTalk, terrainRoads: () => terrainGen.roads(),   // The season's fissures keep off the Bay's network
     _wodPeerSprung, wodPeerHeldAgo, wodForgetPeer, wodSprang, wodUnsprang, _questRegionIndex,
     get chatNotice() { return chatNotice; },   // made below
     get collider() { return collider; }, get online() { return online; }, get walkMode() { return walkMode; }, get playerSpawned() { return playerSpawned; },
@@ -23515,7 +23462,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       mountPoiEditor(r.data, io);
     }, (e) => console.warn('[poi] the editor\'s door', e?.message ?? e));
   }
-  const { mountPoiEditor } = createPoiEditorMount({   // HOST-SPLIT: src/scenes/poiEditorMount.js
+  const { mountPoiEditor, host: editorBag } = createPoiEditorMount({   // HOST-SPLIT: src/scenes/poiEditorMount.js; its bag the town layout editor's mount's too
     _mode, _teleportToPixel, buildTravelMapWindow, built, cam, canvas, climbFeel, collider, csaRuntime, gamePaused,
     keys, latch, player, pointerSurfaces, renderer, state, surfaceAt, townTalk, tvSeaY, walkMode,
     get _lastProj() { return _lastProj; },
@@ -23528,6 +23475,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     get poiHost() { return poiHost; },
     get travelView() { return travelView; },
   });
+  createTownLayoutMount(editorBag, params, terrainGen, swap);   // HOST-SPLIT: `?layout`, the town layout editor over this world (src/scenes/townLayoutMount.js)
   // MERCHANT-YARDS: THE TOWNS' STABLES AND WAGON YARDS (scenes/merchantYardsHost.js) - each where its pixel's build
   // placed it (`p.merchantYards`, the location frame), carried by the live floating-origin translation; its horses Horse
   // Cart and Cargo's standing horse, its wagons on show the pool's own wagons; its trade the modes' counter
@@ -23558,6 +23506,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     mend: () => mendAtYard(),   // WAGONS4: the Wagon Yard's wright
     bench: () => openYardBench(),   // CARP-YARD: the joinery's workbench
   });
+  // THE SETTLEMENTS (scenes/settlementHost.js) - each where its pixel's worker laid it out (`p.settlement`)
+  settlements = createSettlementHost({ pipeline, collider: () => collider, built: () => built.values(), translation: onFloatingFrame(state, (px, py, out) => state.pixelTranslation(px, py, out)),
+    blocksFile: () => blocks, feet: () => (walkMode && playerSpawned ? player.feetAt() : null), exterior: () => _mode() === 'exterior' });
   /** CARP-YARD (bible/03-World/Merchant-Yards.md CARP-YARD): THE JOINERY'S WORKBENCH PRESSED - the Crafting page (CRAFT-HALL;
    *  the Stores page until then), landed on the workbench's section, as a home's workbench opens it (worldModes
    *  useDecorStation: the page's own gate, forgeOffered); where the page is not (offline, the switch shut) the bench says
@@ -23595,23 +23546,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // pixel's build placed it on the town's seaward ground (`p.portSites`, the location frame), carried by the live
   // floating-origin translation as the yards are; the shipmaster's window opened on the page pressed (openShipyard), the
   // lighthouse's stair a placing of the player (climbLighthouse), its lamp lit in the lanterns' hours
-  const _portT = [0, 0, 0], _portSites = [];
+  const _portSites = [];
   portHost = createPortHost({
     renderer, getTexture, uploadRecordFrame, collider: () => collider,
-    sites: () => {
-      _portSites.length = 0;
-      if (_mode() !== 'exterior') return _portSites;
-      for (const p of built.values()) {
-        if (!p.portSites?.length || !p.locOrigin) continue;
-        const t = state.pixelTranslation(p.px, p.py, _portT);
-        for (const s of p.portSites) {
-          const at = (s.scene ??= { ...s });
-          at.x = t[0] + p.locOrigin[0] + s.x; at.z = t[2] + p.locOrigin[2] + s.z; at.comp = state.compensation[1];
-          _portSites.push(at);
-        }
-      }
-      return _portSites;
-    },
+    sites: () => scenePortSites(_mode() === 'exterior' ? built : null, state, _portSites),   // each in its pixel's season
     groundAt: (x, z) => surfaceAt(x, z),   // the drawn ground, as the yards stand on
     feet: () => (walkMode && playerSpawned ? player.feetAt() : null),
     lit: () => lightsOnAt(minuteNow()),   // the lamp's hours: the town's lanterns'
@@ -27102,7 +27040,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         const row = _waterRows[n++] ??= [null, null, null, null, null];
         row[0] = p.water; row[1] = p._pixelMatrix; row[2] = snowCover.arrayOf(p.groundArchive); row[3] = p.tilemapTex; row[4] = snowCover.drawOf(p);
       }
-      r.drawWaterSurfaces(_waterRows, n, 6.4, _waterU);
+      r.drawWaterSurfaces(_waterRows, n, 6.4, _waterU, TERRAIN_TILE_DIM, _dwFrame?.look.topColor);   // The sea in the mod's tint
       for (let i = 0; i < n; i++) _waterRows[i].fill(null);
     }
     if (flats.length) r.drawBillboards(flats, new Float32Array([Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)]), UP_Y);
@@ -27700,8 +27638,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     },
     // WD3 (AUDIT WD3 O1/O2): whether the homes' towns are heard (offline always), and asked again on a claim refused for its town's layout
     homeLayoutsHeard: () => !homeLayoutsOnline || (_homeLayoutsApplied && !worldDataPacksMissing().length),
-    // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's
-    homeTownsMissing: () => homeLayoutsOnline && worldDataPacksMissing().length > 0,
+    // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's;
+    // nor is a grown town's house where this client's roads are not the room's (Basic Roads failed: its outskirts are others)
+    homeTownsMissing: (building) => homeLayoutsOnline && (worldDataPacksMissing().length > 0 || grownHomeWaits(building, terrainGen.roads()?.source)),
     hearHomeLayouts,
     holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online
@@ -27842,10 +27781,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // So the bag is the pipeline, as `dungeon.js` has always handed it. `arch` and `palette` ride along because
     // `createDataPipeline` takes them as inputs and returns only the palette.
     pipeline: { ...pipeline, arch, palette },   // PORTRAIT1: THE WHOLE PIPELINE, as the standalone ?dungeon scene has always handed it (dungeon.js) - see the note above
-    doorTargets: () => buildingDoors.map((e) => ({
+    doorTargets: () => [...buildingDoors.map((e) => ({
       ...e, door: shiftedDoor(e), localDoor: e.door,   // AUDIT 68 S22: the pixel-local door rides the hit - it is the block INSTANCE's, which the world one no longer says
       ...arenaDoorTarget(e),   // ARENA1: the colosseum's stair goes down to the undercroft, never into the castle
-    })),
+    })), ...(settlements?.doorTargets() ?? [])],   // and the settlements' doors (their records ride the hit)
     // CRUX1: THE DOORLESS DUNGEON START - the player's own pixel's
     // location, when it has a dungeon, in the shape a door hit has
     // (what tryEnterDungeon reads: the location, the climate base, the
@@ -27901,7 +27840,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // WORLD-HOVER: the token that says whether the list above is still
     // the one it was. See `doorGeneration`'s own note for why this
     // host has one and the fixed city does not.
-    doorGeneration: () => doorGeneration,
+    doorGeneration: () => doorGeneration + (settlements?.doorsGen() ?? 0),   // and the settlements' doors as they stand and go
     // IS1: the save composer's doors for the interior mode's pause and
     // F9/F11 (GameManager.cs:570-586 dispatches the quick keys
     // scene-free). THE FOUR HOSTS: world.js hands its ONE composer in
@@ -28003,7 +27942,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // origin); the name matches the directory only while the topics
     // pixel is the door's pixel (else '' - the window shows Shelves).
     buildingDataForDoor: (hit) => {
-      if (!hit?.pixelKey) return null;
+      if (!hit?.pixelKey) return hit?.settlement ? { ...hit.settlement } : null;   // a settlement's door carries its building's record (no RMB block, no location) - a copy, as the transition writes on it
       const dfLoc = locationIndex.get(hit.pixelKey);
       const p = built.get(hit.pixelKey);
       if (!dfLoc || !p?.locBlocks || !p.locOrigin) return null;
@@ -28322,7 +28261,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   // location"; his calls: "Both, by target" and "Cap it to what loads cleanly"): THE CLICK, THE TRIP AND THE CAP.
   // A click is a ray from the view's own eye through this frame's matrices (player/tapRay.js), met with the built
   // ground (player/travelPick.js); what it lands on decides the journey - a known place is reached by the roads
-  // (systems/travel/travelRoute.js over Hazelnut's bytes), open ground is walked to - and Travel Options walks it
+  // (systems/travel/travelRoute.js over the Bay's network), open ground is walked to - and Travel Options walks it
   // (beginTravelAlongRoute / beginTravelToPoint, the port's own two journeys built from the mod's parts). The places
   // around the traveller wear plates a click also takes; the trip's way is the line under them.
   const TV_PLACE_GROW = 6144;   // native units (1.5 RMB blocks): a click this near a town's walls is a click on the town (OW-TOWN-ROUND: its journey asked at its middle alone)
@@ -28385,8 +28324,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   function travelViewRouteTo(summary, { roads = false, voyage = false, noWay = null } = {}) {
     return planJourney(() => {   // PLAN-SLICES: its plans a slice of cells at a time - it goes on when they land
     const from = playerTravelPixel();
-    // AUDIT DEEP T2-7: Hazelnut's bytes or none - the port's own generated network (Basic Roads off) is not his mod's, as
-    // the follow key and the static's paths already hold (`source`): with none, the journey goes across country
+    // AUDIT DEEP T2-7: the Basic Roads switch's network or none (Basic Roads off: `source` 'generated'), as the follow key
+    // and the static's paths already hold: with none, the journey goes across country
     let means = dragonMounted() ? null : tvSeaMeans();   // OWS2: a boat to cross the water in (at its helm, moored in reach, packed in the pack), or none - DRAGON6: never on the dragon, which flies it
     const raw = terrainGen.roads();
     const roadNet = raw?.source === 'basic-roads' ? raw : null;
@@ -28519,7 +28458,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (!door && !water && !dragonMounted() && tvRouteGround().peakAt(pix.x, pix.y)) { tvSay(TRAVEL_VIEW_TEXT.mountains); return false; }   // OW-MOUNTAINS; OW-WOD-PATH: a World of Daggerfall massif's pixel too
     // OW-MOUNTAINS: to the spot's pixel round the peaks (the roads where they help), then to the spot itself
     const from = playerTravelPixel();
-    const roadsRaw = terrainGen.roads(), roadNet = roadsRaw?.source === 'basic-roads' ? roadsRaw : null;   // AUDIT DEEP T2-7's law: Hazelnut's bytes or none
+    const roadsRaw = terrainGen.roads(), roadNet = roadsRaw?.source === 'basic-roads' ? roadsRaw : null;   // AUDIT DEEP T2-7's law: the Basic Roads switch's network or none
     let wnet = (roads || travelPathUsesRoads()) ? roadNet : null;   // OW-PATH: FREE never asks the roads
     // OWS2: a spot across the water, one on it, or any from a helm is a route that may put to sea (the planner's sea
     // layers); THE MERGE: every other spot is still routed on land, round the peaks (OW-MOUNTAINS) - never the straight walk
@@ -30393,6 +30332,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       }
       if (rideOutWanted && playerSpawned) rideOut();   // TSR4: after the first stand, whichever of the two came second
       if (seaTestWanted && playerSpawned) seaTest();   // FIELD BUGS 2026-09-29 (the sea) #5: the same gate, a stage a frame
+      testRoomFrame(playerSpawned, modes, exteriorFoes, player, cam, building || queue.length || inFlight.size, townTalk);   // the music door's songs and tavern, the forge hall (testRoomDoors.js)
       if (playerSpawned) {
         const jumpHeld = held(keys, 'Jump');
         const swingKey = swingKeyHeld(keys);   // MAC-SWING1: a swing bound to a KEY or pad code has no mousedown - the latch is polled here, and fed to the rig on the change
@@ -31707,6 +31647,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     try { lefay?.frame(); } catch (e) { console.warn('[lefay] monument', e?.message ?? e); }   // LEFAY1: each monument stood where its place is built, its flowers in flight and laid
     try { poiEditor?.frame(); poiHost?.frame(); } catch (e) { console.warn('[poi] host', e?.message ?? e); }   // POI-3: the editor's drafts laid over the feed first   // POI-2: the approved POIs on the built pixels - stood, placed, collided; the feed asked each minute
     try { merchantYards?.frame(); } catch (e) { console.warn('[yards] the yards', e?.message ?? e); }   // MERCHANT-YARDS: each town's Stable and Wagon Yard stood where it is built
+    settlements?.frame();   // each settlement stood where it is built (it warns its own throw)
     portFrame();   // SHIPYARDS: each port town's shipyard and lighthouse stood where it is built, before the lights (its lamp)
     witches?.frame();   // WITCH1: the town underfoot's Hearth Offerings stood, before the lights (their lanterns)
     // Lanterns on 17:00-08:00, flickering verbatim; pixel-local lights
@@ -31817,6 +31758,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     yards?.draw(renderer);   // HOME-YARD: the pieces outside the town's homes, and the one being placed
     lefay?.draw(renderer);   // LEFAY1: the monuments
     merchantYards?.draw(renderer, yardCull);   // MERCHANT-YARDS: the yards' timber and the Wagon Yards' wagons on show; PERF-YARD (AUDIT 15): the street's view test
+    settlements?.draw(renderer, yardCull);   // the settlements' ground, features, buildings and doors, by the street's view test
     poiHost?.draw(renderer, yardCull);   // POI-2: the approved POIs' opaque parts, by the street's view test
     portHost?.draw(renderer, yardCull);   // SHIPYARDS: the shipyards' timber and the lighthouses' stone, by the street's view test as the yards are
     if (_mode() === 'exterior') wardenShows?.draw(renderer);   // WARDEN1: a wagon on a guard's shoulders, or in the air
@@ -32078,6 +32020,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       const pixelMatrix = p._pixelMatrix;
       renderer.drawTerrain(p.dwTerrain ?? p.terrain, pixelMatrix,   // DW-C: what the cap clipped whole is out of the index set (the cull)
         snowCover.arrayOf(p.groundArchive), p.tilemapTex, 6.4, !!p._dwBytes, ecoDraw(p), snowCover.drawOf(p));   // FAR-CLIP1: and the rest of its clip is the clip program's - DeepWaterTerrainCapRenderer.ApplyWaterTexelClip's material, per terrain it patched; ECOTONE1: a border pixel's neighbours' sets
+      settlements?.drawYards(renderer, p, snowCover.arrayOf(p.groundArchive), ecoDraw(p), snowCover.drawOf(p));   // its settlement's yards on its own ground, after it (scenes/settlementHost.js)
     }
     if (deepWaters) drawDeepWatersFloors(groundQueue);   // DW-C: the seafloor, opaque, under the ground's holes (the sky's foreign span, below, covers it)
     if (oceanHoles) drawOceanHolesOpaque(groundQueue);   // OH-C: the pit's black and the surface's underside, with the floors
@@ -32155,6 +32098,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // and the water's own body - the camera climate's tiles and Iliac Puddle No More's tint over its open sea (L1)
         skyZenith: waterSkyNow?.zenith, skyHorizon: waterSkyNow?.horizon, eye: renderer._camPos, worldProj: renderer._proj,
         seaTiles: waterSkyNow ? snowCover.arrayOf(seaGroundArchive()) : null, seaTint: _dwFrame && !_dwFrame.underwater ? _dwFrame.look.topColor : null,
+        winter: season === SEASON.Winter && !snowCover.on,   // Daggerfall's winter on the horizon off the snow lane (on it, the lane's own line - render/ringSnow.js)
       });
       // FAR-SEA1: and the streamed sea meets it at the ring's haze - with a sky to reflect: under the classic panorama
       // the water reflects WATER1's default day, which the fog had hidden past its end and the hold would show at night
@@ -32180,7 +32124,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         const row = _waterRows[n++] ??= [null, null, null, null, null];
         row[0] = p.water; row[1] = p._pixelMatrix; row[2] = snowCover.arrayOf(p.groundArchive); row[3] = p.tilemapTex; row[4] = snowCover.drawOf(p);
       }
-      renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu);
+      renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu, TERRAIN_TILE_DIM, _dwFrame?.look.topColor);   // The sea in the mod's tint
       for (let i = 0; i < n; i++) _waterRows[i].fill(null);   // a scratch keeps no evicted pixel's surface alive
     }
     };
@@ -32543,7 +32487,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // the game's sun, ambient and colour in the lab's uniforms, the same
     // integrated wind the rain reads, and the lab's weather dim.
     const frameGrass = () => {   // PERF-V8
-    if (labGrass && !tvf) {   // TV1: from 150 m up a blade is under a pixel - the field waits for the traveller's eye
+    if (labGrass && !tvf && !travelOptions?.grassHidden) {   // TV1: from 150 m up a blade is under a pixel - the field waits for the traveller's eye, and a sped-up journey's, AllowRealGrass off
       const ex = cam.pos[0]; const ez = cam.pos[2];
       // GR5: THE FIELD IS ANCHORED TO THE WORLD. GR2's walk placed every
       // blade relative to the eye and swapped the whole field when the
@@ -32589,7 +32533,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         const lx = x - t[0]; const lz = z - t[2];
         const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
         const ti = tz * TERRAIN_TILE_DIM + tx;
-        const byte = p.tilemapBytes[ti];
+        const byte = groundByteOf(p, ti);   // a painted tile's blades on the land under it (world/road/roadLine.js)
         const rec = byte >> 2;
         // ECOTONE1: at a climate border the root stands in the climate the ground's border gives it - its grass, its puddles
         const ga = p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive;
@@ -32601,7 +32545,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // marching squares write - so the record cannot tell a path from
         // a field's edge and the placer grew a lawn straight down every
         // track. The painter knows, and now says (world/road/roadPainter.js).
-        if (p.paths?.[ti]) return null;
+        if (grassOnRoad(p, ti, lx / 6.4, lz / 6.4)) return null;   // and off the road's own line, not its tiles
         // WOD2: and not across a World of Daggerfall site - DFU keeps its
         // nature off the loader's locationRect, and the grass is this
         // lane's nature underfoot; a camp's floor or a rock field's
@@ -32650,7 +32594,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         const { p, t } = hit;
         const lx = x - t[0]; const lz = z - t[2];
         const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
-        const rec = p.tilemapBytes[tz * TERRAIN_TILE_DIM + tx] >> 2;
+        const rec = groundByteOf(p, tz * TERRAIN_TILE_DIM + tx) >> 2;   // under a painted tile, the land's
         return groundMeanColour.get(p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive)?.[rec] ?? null;   // ECOTONE1: the border's
       };
       // GRASS-LIT2: the ground's normal under a blade - the drawn surface's own (the near grid's vertex normals over the

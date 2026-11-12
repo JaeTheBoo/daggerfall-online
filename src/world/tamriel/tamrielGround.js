@@ -37,6 +37,7 @@ import { rumareBasin, rumareMouthPixel } from '../rumareWaters.js';   // RUMARE-
 import { perlinNoise } from '../perlin.js';   // RELIEF-PEAKS: the large map before it (largeMapBefore), for the records written on it
 import { inEtherLaw } from '../ethericSea.js';   // RELIEF-PEAKS: the Eltheric Ocean's box keeps its own large map
 import { landLayer } from '../land/landLayer.js';   // FOUNDATION F4: the land's rows, asked before the law
+import { gen2Byte, gen2Climate, gen2Beneath, gen2Hidden } from '../gen2/gen2Ground.js';   // The published regions' ground, asked before the law
 import { BASE_HEIGHT_SCALE, NOISE_MAP_SCALE, MAX_TERRAIN_HEIGHT, EXTRA_NOISE_SCALE, cubicInterpolator } from '../terrain/terrainSampler.js';   // RELIEF-PEAKS: the kernel's own two terms
 
 /** The height law's bytes (WOODS' own units: byte * 8 metres; the sea at 3 and under). AUDIT TESA II R1/G12: the shore - the
@@ -117,6 +118,22 @@ const cacheKey = (x, y) => (x + 8192) * 32768 + (y + 8192);
 export const groundCacheSize = () => _bytes.size;
 export const dropGroundCache = () => { _bytes.clear(); _large.clear(); };   // TAMRIEL-DEEP: the large map reads the land too
 
+/** A pixel's key in the caches for the ground under the published regions (a read gen2Beneath runs): its own, apart from
+ *  the ground's, and dropped with it. */
+const underKey = (x, y) => -1 - cacheKey(x, y);
+/**
+ * The world's own ground under the published regions: the composed reader `woods` (groundWoods', or one laid over it)
+ * with every region's byte left out of its bytes and its large map. A region's bytes hold its ease in already, so the
+ * near ground eases the region in over this, once (world/landforms.js landAt).
+ * @param {any} woods
+ */
+export function groundUnderRegions(woods) {
+  const under = Object.create(woods);
+  under.getHeightMapValue = (/** @type {number} */ x, /** @type {number} */ y) => gen2Beneath(() => woods.getHeightMapValue(x, y));
+  under.getLargeMapData = (/** @type {number} */ x, /** @type {number} */ y) => gen2Beneath(() => woods.getLargeMapData(x, y));
+  return under;
+}
+
 /** THE AUTHORED HEIGHT at a Bay-coordinate pixel beyond the Bay (integers), with the lattice noise, cached. Asked of
  *  a pixel on the Bay it still answers the authored law - the composition below is what chooses. RUMARE-WATER
  *  (world/rumareWaters.js rumareBasin): about the Imperial City, where its canal stands, the land let down toward the shore
@@ -124,14 +141,31 @@ export const dropGroundCache = () => { _bytes.clear(); _large.clear(); };   // T
  *  the land round it as a shore; the sea and the land already that low never moved; and the span's pixels the
  *  Waterfront's mouth crosses the sea's (rumareMouthPixel), the canal's water laid on into it. */
 export function tamrielHeightByte(x, y) {
+  if (gen2Hidden()) return underByte(x, y);
   const k = cacheKey(x, y);
   const hit = _bytes.get(k);
   if (hit !== undefined) return hit;
+  let byte = lawByte(x, y);
+  byte = gen2Byte(x, y, byte) ?? byte;   // A published region's ground over the law
+  byte = landLayer().heightAt(x, y) ?? byte;   // FOUNDATION F4: a row of the land's (world/land/landLayer.js) over the law
+  if (_bytes.size >= GROUND_CACHE_MAX) _bytes.clear();
+  _bytes.set(k, byte);
+  return byte;
+}
+/** The law's own byte at a pixel: the authored height, and the land about the Imperial City let down to the shore. */
+function lawByte(x, y) {
   const [px, py] = bayToPicture(x + 0.5, y + 0.5);
   let byte = rumareMouthPixel(x, y) ? 0 : authoredHeightByte(px, py, (groundHash(x, y) - 0.5) * 4);   // RUMARE-WATER: the mouth's pixels the sea's
   const basin = byte > SHORE_BYTE ? rumareBasin(x, y) : 0;
   if (basin > 0) byte = Math.round(byte - (byte - SHORE_BYTE) * basin);
-  byte = landLayer().heightAt(x, y) ?? byte;   // FOUNDATION F4: a row of the land's (world/land/landLayer.js) over the law
+  return byte;
+}
+/** tamrielHeightByte with no region's byte in it: the law and the land's rows over it. */
+function underByte(x, y) {
+  const k = underKey(x, y);
+  const hit = _bytes.get(k);
+  if (hit !== undefined) return hit;
+  const byte = landLayer().heightAt(x, y) ?? lawByte(x, y);
   if (_bytes.size >= GROUND_CACHE_MAX) _bytes.clear();
   _bytes.set(k, byte);
   return byte;
@@ -142,7 +176,7 @@ export function tamrielHeightByte(x, y) {
  *  biomeAtPicture answers one for any point of a province's land), so the province's own climate it fell back to answered
  *  nothing and is gone; every reader asks of a pixel past the Bay (the Bay's own read the Bay's map). */
 export function tamrielClimateAt(x, y) {
-  return landLayer().climateAt(x, y) ?? tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;   // FOUNDATION F4: a row's climate first, for every reader
+  return landLayer().climateAt(x, y) ?? gen2Climate(x, y) ?? tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;   // FOUNDATION F4: a row's climate first, for every reader; WG2: a published region's next
 }
 
 /** AUDIT TESA-BIOME Z4: whether a pixel (px, py)'s 3x3 of climates (ECOTONE1, the host's climates3x3) reads its neighbour
@@ -190,7 +224,7 @@ export function largeOfByte(b) {
 /** @type {Map<number, Uint8Array[]>} the pixels' cells, kept (a kernel reads nine a pixel, a neighbour's again) */
 const _large = new Map();
 export function tamrielLargeMap(x, y) {
-  const k = cacheKey(x, y), hit = _large.get(k);
+  const k = gen2Hidden() ? underKey(x, y) : cacheKey(x, y), hit = _large.get(k);   // under the regions, their own
   if (hit) return hit;
   const data = [], sea = tamrielHeightByte(x, y) === 0, keep = 1 - rumareBasin(x, y);   // RUMARE-WATER: the basin's floor the shore's
   // the bytes about the node (x - 2 .. x + 3 each way), and the small term between them as the kernel reads it

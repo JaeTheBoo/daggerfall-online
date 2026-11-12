@@ -693,16 +693,15 @@ test('AUDIT UICALM-FIRM1 L5 H2/H3: the hosts - every strike and spell at a playe
   assert.match(w, /firmBook\?\.read\(\)\.catch\(\(\) => \{\}\);   \/\/ FIRM1: a Renown level is a Star/);
 });
 
-test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s Basket glints longer by the steadier hand', () => {
+test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s Basket finds a find with the look further off it by the steadier hand', () => {
   const plain = createHerbAct({ kind: 'basket', rng: () => 0.5 });
   setFirmamentOnline(true);
   setFirmamentTree(walk('rt.start', named('Gentle Hands')));
   const mult = firmActMult('herbalism');
   assert.ok(mult > 1);
   const steady = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  const g = (a) => a.state?.glint ?? a.glint;
-  assert.ok(Number.isFinite(g(plain)), 'the act says its glint');
-  assert.ok(Math.abs(g(steady) - g(plain) * mult) < 1e-9);
+  assert.ok(Number.isFinite(plain.state.lookM), 'the act says its reach');
+  assert.ok(Math.abs(steady.state.lookM - plain.state.lookM * mult) < 1e-9);
 });
 
 // ─── LANE 4 and LANE 5: the saddle panel, the calm HUD ──────────────
@@ -871,7 +870,7 @@ test('AUDIT UICALM-FIRM1 L5 M9, L5 L3, L3 N2, N3 (text pins): the enhanced door\
   // L5 M9: the two-question door's offline doors by railLabel (the L10N1b pin reads the classic list's loop alone)
   assert.match(menu, /for \(const label of HOME_OFFLINE\.slice\(0, 3\)\) games\.append\(doorBtn\(idOf\(label\), railLabel\(label\), '', \(\) => go\(idOf\(label\)\)\)\);/);
   assert.match(menu, /for \(const label of HOME_OFFLINE\.slice\(3\)\) more\.append\(doorBtn\(idOf\(label\), railLabel\(label\), '', \(\) => go\(idOf\(label\)\)\)\);/);
-  assert.match(menu, /\.append\(doorBtn\('online', railLabel\('Online'\), t\('menu\.home\.onlineSub', /);
+  assert.match(menu, /\.append\(OFFLINE_ONLY \? el\('p', 'px-pagenote', previewOfflineText\(\)\) : doorBtn\('online', railLabel\('Online'\), t\('menu\.home\.onlineSub', /);
   assert.match(menu, /\.append\(doorBtn\('offline', t\('menu\.home\.offline', 'Offline'\), t\('menu\.home\.offlineSub', /);
   // L3 N3: the foot's two plaques
   assert.match(menu, /const tuts = el\('button', 'px-about px-tuts door-tutorials', RAIL_TEXT\.tutorials\(\)\);/);

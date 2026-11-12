@@ -47,8 +47,8 @@
   {
     "name": "D23B-walker-other-set",
     "file": "src/net/peer/peerRiders.js",
-    "old": ": { onFoot: set });",
-    "new": ": { onFoot: 0 });",
+    "old": ": { onFoot: set };",
+    "new": ": { onFoot: 0 };",
     "tests": [
       "test/net/disc23b_eotb_sprites.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "D23B2-back-on-the-tile",
     "file": "src/systems/features.js",
-    "old": "  'eye-of-the-beholder': Object.freeze(['Camera.LongitudinalDistance', 'Camera.FrontalPlaneOffset',",
-    "new": "  'eye-of-the-beholder': Object.freeze(['Graphics.OnFoot', 'Camera.LongitudinalDistance', 'Camera.FrontalPlaneOffset',",
+    "old": "  // are drawn. Everything else stays in the mod's own pane.\n  // KB1: its two keys (SwitchShoulder, ToggleInput) are Controls' ShoulderSwitch and AutoPerspective.\n  // DISC23-B (Scratchie on Discord: \"the game is not allowing us to choose between the different index slots\"): the two\n  // sprite sliders are NOT here. \"The mod's own pane\" went with FT14's Mods pane, so they were on no screen at all and\n  // every player was the first set - and who you are drawn as is not a feature's dial: Mac put it on the PLAYER'S\n  // PROFILE (\"a choosable skin system in the menu player profile system itself instead of it being hidden in the\n  // feature menu\") - ui/skinCard.js, the picture of every set, in the window the door's profile mark opens.\n  'eye-of-the-beholder': Object.freeze(['Camera.LongitudinalDistance', 'Camera.FrontalPlaneOffset',",
+    "new": "  // are drawn. Everything else stays in the mod's own pane. KB1: its two keys (SwitchShoulder, ToggleInput) are\n  // Controls' ShoulderSwitch and AutoPerspective. DISC23-B (Scratchie on Discord: \"the game is not allowing us to\n  // choose between the different index slots\"): the two sprite sliders are NOT here. \"The mod's own pane\" went with\n  // FT14's Mods pane, so they were on no screen at all and every player was the first set - and who you are drawn as is\n  // not a feature's dial: Mac put it on the PLAYER'S PROFILE (\"a choosable skin system in the menu player profile\n  // system itself instead of it being hidden in the feature menu\") - ui/skinCard.js, the picture of every set, in the\n  // window the door's profile mark opens.\n  'eye-of-the-beholder': Object.freeze(['Graphics.OnFoot', 'Camera.LongitudinalDistance', 'Camera.FrontalPlaneOffset',",
     "tests": [
       "test/net/disc23b_eotb_sprites.test.js"
     ]

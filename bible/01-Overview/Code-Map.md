@@ -19,7 +19,7 @@ change that adds a directory adds its row here.
 | `tools/` | Developer tools run by hand or by the suite: probes, bakes, gates, the mutation lists (`tools/mutants/`). |
 | `scripts/` | Build, release and bake scripts run by npm and CI (`buildTag`, `desktopRelease`, `updateNumber`, the `bake*` scripts). |
 | `public/` | Vite's static root, copied into the build as-is: art, sound, fonts, the mods' assets. No game data (`Port-Doctrine.md`). |
-| `vendor/` | Daggerfall Unity mods' published files, kept as handed over, for reference and for the bakes. |
+| `vendor/` | The outside work the game still carries, each folder with a README of its source and terms: Daggerfall Unity's MIT data, GrimoireUI, Kamer's and Kamer & Kab's mods, and DFO's own packs (`01-Overview/Mod-Registry.md`). |
 | `locales/` | Translations: one folder per language, string tables in DFU's format (`locales/README.md`). |
 | `play/`, `privacy/`, `terms/` | Static pages served beside the game. |
 | `*.html` at the root | The game's entry (`index.html`) and the labs: one page per prototype or viewer, each registered in `vite.config.js`. |
@@ -30,6 +30,9 @@ change that adds a directory adds its row here.
 |---|---|
 | `src/` | `main.js`, the entry point and scene router; `buildTag.js`, written by the build. |
 | `src/ai/` | Enemy behaviour: tactics, blows, the navmesh. |
+| `src/audio/` | Sound helpers above the synth: `layeredLoop.js` plays loops of different lengths as one sound, so a long bed comes round after hours. |
+| `src/audio/synth/` | Sound the game makes of its own: the synth's primitives (noise, filters, envelopes, resonators) and the clips made of them for the sound mods. Pure and seeded; no recording is read. Any sound work reuses it. |
+| `src/art/` | Our own pixel painter (`01-Overview/Own-Work.md`): shapes, dithered light and a dark rim. Each picture's recipe lives with its feature. |
 | `src/characters/` | People and creatures: bodies and rigs, outfits and dyes, enemies, NPC builders. |
 | `src/combat/` | Combat law: FormulaHelper's port, weapons, hits, spells in the hand. |
 | `src/formats/` | The readers for Daggerfall's (and Morrowind's) file formats. Exact to DFU's (`Port-Doctrine.md`, Scope). |
@@ -279,12 +282,13 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/bounty/` | The bounty board's law: the board, the journal and the reward. |
 | `src/systems/card/` | The card table's law (`11-Multiplayer/Tavern-Cards.md`): the regulars, the session at a table, a remote table, where the cards come from. |
 | `src/systems/comeSailAway/` | Come Sail Away's boats: the boat itself, its hulls, models, items and waves, the helm's actions, the map, the wire's words and the boat's menu (`03-World/Come-Sail-Away.md`). |
+| `src/systems/comeSailAway/csaSynth/` | Come Sail Away's five clips made as PCM: the synthesizer's pieces and the clips. |
 | `src/systems/decor/` | Decorating a home: the catalogue, placing, the rooms - the law. |
 | `src/systems/delve/` | DELVE II, the dungeons' encounters (`03-World/Delve-II.md`): their words and the vault's roll. |
 | `src/systems/deepWater/` | Deep Waters' law: the swimmer, the fish as items and as rows. |
 | `src/systems/dragon/` | The Dwarven Dragon (`11-Multiplayer/Dwarven-Dragon.md`) - where it comes down, its words, the tamed mount, and a journey flown. |
 | `src/systems/dungeon/` | A dungeon's state: its respawn, tier, echo and sense. |
-| `src/systems/dynamicSkies/` | The Dynamic Skies mod - the law. |
+| `src/systems/dynamicSkies/` | Dynamic Skies, our own sky (`07-Rendering/Dynamic-Skies.md`) - the law. |
 | `src/systems/eliteGates/` | The Elite Breach's law on this screen (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the Weir Key and its find, the Spire's kit and Vestiges, the lords' arms, the spoils, the score and its mix and echo. |
 | `src/systems/enemyExpansion/` | Daggerfall Enemy Expansion (Kamer & Kab), the mod's own (`04-Characters/Enemy-Expansion.md`): its CSV reading, its tables and art index as generated text, the tables read as BestiaryMod reads them, its pictures on the texture door, its encounter tables as it picks them, its equipment as its copy of RRI's class arm reads a class (`dexEquipment.js`), and its install - the fifty enemies on DFU's custom-enemy doors. |
 | `src/systems/faction/` | The factions' relations, reputation and standing - the law. |
@@ -309,6 +313,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/map/` | The map's tabs, directory and waypoints. |
 | `src/systems/naval/` | Ships and the sea: naval combat, crews, ship life, harbours, trade goods. |
 | `src/systems/online/` | The online save: checkpoints, homes, the lane, the sync - the law. |
+| `src/systems/ownTextures/` | Our own texture packs (`07-Rendering/Vanilla-Enhanced.md`): each pack's names and sizes, and the rules that build its pictures and the snow's masks and albedo from the player's own classic records. |
 | `src/systems/party/` | A party: travelling, resting and walking together - the law. |
 | `src/systems/pass/` | The Battle Pass's season (`06-Systems/Battle-Pass.md`, STOREFRONT): the page's asks to the service and its notices, the season in the world's law (the tremor, the Brass Fissures, their camps and the Colossus) and its words, the Resonant Maul's record. |
 | `src/systems/professions/` | The professions' law (`06-Systems/Professions-Arc.md`): their items, templates and sounds. |
@@ -338,11 +343,12 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/town/` | A town's population, seats and watch. |
 | `src/systems/travel/` | Travel's law: the trip, routes and paths, pace, the autopilot, ports, far places and the dungeons on the way. |
 | `src/systems/upkeep/` | Upkeep: a horse's care and a wagon's wear (`06-Systems/Horse-Care.md`, `06-Systems/Wagon-Upkeep.md`) - the law. |
-| `src/systems/vanillaEnhanced/` | The Vanilla Enhanced texture pack (`Port-Doctrine.md`, its exception) - the law. |
+| `src/systems/vanillaEnhanced/` | The Vanilla Enhanced look and the shipped packs in the texture door (`07-Rendering/Vanilla-Enhanced.md`), whose pictures `src/systems/ownTextures/` builds - the law. |
 | `src/systems/wagon/` | Wagons: kinds, looks, seats, ropes, the town watch (`06-Systems/Wagons.md`) - the law. |
 | `src/systems/weather/` | Weather: fronts, the field, the sim, the map - the law. |
 | `src/systems/wild/` | The Wrothgarian open zone's law (`11-Multiplayer/Wild-Zone.md`): the zone, its dungeons and giants, the cart, the drop, death and the waypoint home. |
 | `src/systems/wind/` | Wind, its drive and its sound - the law. |
+| `src/systems/windfall/` | Windfall's own sounds and pictures (`07-Rendering/Windfall.md`): the clips' synthesizer and the painter of the leaves and the flake. The mod's law stays loose beside it (`windfall.js`, `windfallEffects.js`). |
 
 #### `src/tools/`
 
@@ -368,8 +374,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/hud/` | The classic HUD: vitals, compass, crosshair, active spells - its windows. |
 | `src/ui/icons/` | The drawn icons' art, each drawn by `profileIcons.js` drawnIconNode: the profile icons' shared shapes and motions, Season One's and the daily wares' icons (none a figure, `06-Systems/Aurum.md` section 7) and the effect emblems (`06-Systems/Storefront.md` section 9). |
 | `src/ui/ink/` | The ink maps: town, dungeon, automap - its windows. |
-| `src/ui/intro/` | The intro: its screen, cue, landscape and shaders, the city it draws (`introCity.js`) and the continent (`introTamriel.js`), built in its worker (`introBuildWorker.js`, `introBuild.js`); the Bay's authored shape (`introMap.js`) - its windows. |
-| `src/ui/intro/set/` | The film's set (INTRO4, `10-UI/UI-Arc.md`): the Imperial City as the intro was shot on it - the city's plan (`imperialCity.js`), its landmarks (`capitalImperial.js`) and the shapes they are built of (`capitalShapes.js`), kept as shot, never the game's grown city. |
+| `src/ui/intro/` | The intro: its screen, cue, landscape and shaders, the city it draws (`introCity.js` - the game's landmarks, Daggerfall's arena and the baked set `introSet.js` reads) and the continent (`introTamriel.js`), built in its worker (`introBuildWorker.js`, `introBuild.js`); the Bay's authored shape (`introMap.js`) - its windows. |
 | `src/ui/item/` | Items on screen: the icons, the item maker and the scroller. |
 | `src/ui/ketch/` | The Sky-Ketch on the screen (`11-Multiplayer/Sky-Ketch.md`, `Sky-Ketch-Look.md`): the voyage's tracker, the Tonal Warden's bar, her ring on the held map. |
 | `src/ui/legacy/` | Project Legacy: heirs and the realm line (`06-Systems/Legacy-Arc.md`) - its windows. |
@@ -381,6 +386,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/naval/` | Ships on screen: the naval HUD, plunder and the yard's window. |
 | `src/ui/plus/` | Enhanced Plus: the pad, its binds, the cursor - its windows. |
 | `src/ui/poi/` | Points of interest: the editor's panels - its windows. |
+| `src/ui/townLayout/` | The town layout editor's panel: its tools, palette, counts, problems and saves (`src/scenes/townLayoutEditor.js` its machine). |
 | `src/ui/professions/` | The professions on screen: the HUD, the reticle, the pages and their styles. |
 | `src/ui/quest/` | Quests - its windows. |
 | `src/ui/questlines/` | The Quests tab's questline parts: objectives, rewards waiting, a questline's and a ladder's page (`06-Systems/Questlines-Arc.md` section 6). |
@@ -404,6 +410,10 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/world/arena/` | The Arena's place: the city, the floor, the undercroft, the plaques and the model. |
 | `src/world/atlas/` | The world's places entity-major (`03-World/Foundation-Arc.md`, FOUNDATION): a place's bundle - its identity, grid, dungeon plan, buildings and doors - over a vocabulary of blocks, every name resolved as the layout serves it (`atlas.js`, `atlasServed.js`). |
 | `src/world/land/` | The land as data (`03-World/Foundation-Arc.md` F4): a shoreline or a hill fixed by a row of `landEdits.json`, written into the Bay's served files and asked by the ground past it (`landLayer.js`). |
+| `src/world/gen2/` | World 2.0 (`03-World/World-2-Canon.md`): the exact kit, fields, stages, manifest, canon, the generator's stages (geology, climate, erosion, drainage, hydrology, soil, biome, resources, vegetation), the bake and its codec, the runtime sampler and the seam (`gen2Ground.js`, with each byte's far height in its `BYTE_METRES`); its tables under `data/`. |
+| `src/world/gen2/settle/` | Settlement System 2.0: the building record and its ids, the generator and its validator, the prototype towns; the RMB adapter and site selection, built but wired into nothing yet. |
+| `src/world/gen2/edit/` | The World Editor's model: layers of edits, undo, revisions and publishing, protected property, packages; the prefab checks, built but wired into nothing yet. |
+| `src/world/settle2/` | World 2.0's towns standing in the streamed world (`03-World/World-2-Canon.md`): the installed towns and their id lanes, the building shells (a model family), the blocks (a port block family: subrecords, records, made interiors, the ways the kernel wears and the town map), the crops sown on its fields and the location with its place row. `scenes/settle2Host.js` stands them. |
 | `src/world/card/` | The card table in the world: the tables, the scene, the regulars, a hand and its motion. |
 | `src/world/city/` | A city's gates, lights and navigation - its models and assembly. |
 | `src/world/deepWater/` | Deep Waters in the world: the sea floor and its bathymetry, the surface, swimming, the look and the bake. |
@@ -416,8 +426,10 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/world/lands/` | The lands' landmarks past the Bay (`03-World/Tamriel-Lands.md`): the meshes made (`landPropMesh.js` - parasols, spires, the Hist, reeds, vines, groves) and where they stand, what they look like and their bodies (`landProps.js`). |
 | `src/world/merchantYards/` | A town's Stable and Wagon Yard (`03-World/Merchant-Yards.md`) - its models and assembly. |
 | `src/world/peaks/` | The mountains' high ground (`03-World/Peaks.md`): PEAKS1's snow caps and bare faces (`snowcap.js`), and PEAKS2's massif - its spurs, crests, summits and saddles (`massif.js`, built and pinned, not yet wired). |
-| `src/world/road/` | Roads: the network, its painter, verges and clearance - its models and assembly. |
+| `src/world/road/` | Roads: the network, its painter, verges and clearance - its models and assembly - and a World 2.0 town's ways worn into its ground. |
+| `src/world/settlement/` | A settlement as a plan (`03-World/RMB-Contracts.md`): the contract and its check, the key bands and the key ledger, the plane geometry it is checked with, a legacy RMB town read as a plan, the generator - its styles and archetypes as data (`settlementStyles.js`), its worker-safe layout (`settlementLayout.js`, the street tree's `settlementTree.js`) and its dressing (`settlementGen.js`) - its exact maths, the ground carved under its pads and the worker's step (`settlementGround.js`, `settlementStand.js`), every town's outskirts (`townGrowth.js`, `townGrowthJob.js`), the published settlements (`settlementPlaces.js`, `settlements.json`), their models (`settlementModels.js`) and features (`settlementFeatures.js`), the steps and features' reach (`settlementLimits.js`), the carve under a record and the debt of a record stood without it (`settlementOwed.js`), a revision's protected keys (`settlementPublish.js`) and the editor's seam (`settlementEditor.js`); `scenes/settlementHost.js` stands them. |
 | `src/world/ships/` | The port's own ships: the galleon, the carrack, the large boat - its models and assembly. |
+| `src/world/ships/ownBoats/` | Come Sail Away's five hulls and seven triggers built as our own (`03-World/Come-Sail-Away.md`): the parts, sails, effects, animators, pictures and the files they make. |
 | `src/world/starfall/` | The Starfall in the world: the star's art, its crater and stone, and Starfall Glass's picture. |
 | `src/world/superDungeon/` | The Abyss Dungeon in the world: the halls, the steps, the rift, the realm and its sky, the Remnant, and their art. |
 | `src/world/tamriel/` | The continent's ground: geography, frame, raster - its models and assembly; TESA-LANDS' zones' own land (`tamrielLands.js`) and the ground's dress (`groundDress.js`, dressed on its own worker - `groundDressWorker.js`, the page's side `groundDressClient.js`; `03-World/Tamriel-Lands.md`). |

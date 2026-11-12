@@ -28,6 +28,20 @@ export const TOOL_FORGE = Object.freeze({
 /** The tools drawn in the gauntlets worn: the instruments, rendered again in each armour set beside the bare hands. */
 export const ARMOURED_TOOLS = Object.freeze(Object.keys(INSTRUMENT_FRAMES));
 
+/** How large a tool's frames stand against the canvas its table gives them: the instruments are drawn smaller than
+ *  they were forged, so the Lute no longer spans the screen and the Tambourine no longer fills its height. Every other
+ *  tool stands at its forged size. */
+export const TOOL_SCALE = Object.freeze({ lute: 0.6, flute: 0.78, recorder: 0.85, tambourine: 0.58 });
+/** A tool's scale on the screen, 1 for one that names none. */
+export const toolScale = (tool) => TOOL_SCALE[/** @type {keyof typeof TOOL_SCALE} */ (tool)] ?? 1;
+/** Where on the 320 x 200 screen's bottom edge a smaller tool shrinks toward, its x: one point for all its states, so it
+ *  never jumps as it moves, and on the side an arm leaves the screen, so no sleeve ends in a cut. The Lute's right arm
+ *  leaves at the right edge, the Tambourine's left hand at the left; the rest leave by the bottom and shrink toward the
+ *  middle. */
+export const TOOL_ANCHOR_X = Object.freeze({ lute: 320, tambourine: 0 });
+/** A tool's anchor on the screen's bottom edge, the middle for one that names none. */
+export const toolAnchorX = (tool) => TOOL_ANCHOR_X[/** @type {keyof typeof TOOL_ANCHOR_X} */ (tool)] ?? 160;
+
 /** A tool's frame `k` of `state`, as served: `set` an armour set's own (`_Daedric`), none the bare hands'. */
 export const toolFrameFile = (tool, state, k, set = null) => `${TOOL_FORGE_DIR}${tool}/${state}-${k}${set ? `_${set}` : ''}.png`;
 
@@ -79,7 +93,8 @@ export const ROD_HAUL_FPS = 5;
 
 /**
  * The rod in the hand for a fishing act's state (systems/fishAct.js): drawn back as the wind is held, snapped forward
- * as the line flies, nodding while it waits, snatched down at the tug and bowed against the fish on the haul.
+ * as the line flies, nodding while it waits and twitching at a nibble, snatched down at the bite and bowed against the
+ * fish on the haul - the harder the line strains, the harder it bucks.
  * @param {any} state the act's state
  * @returns {{ tool: string, state: string, frame: number }}
  */
@@ -92,11 +107,12 @@ export function rodHand(state, cast = null, now = nowS()) {
     case 'fly':
       return hand('Fly', toolFrameAt('rod', 'Fly', (state.t ?? 0) / FLY_S));
     case 'wait':
+      if ((state.nibble ?? 0) > 0.3) return hand('Tug', 0);
       return hand('Wait', Math.floor(Math.max(0, (state.waitS ?? 0) - (state.waitLeft ?? 0)) * ROD_WAIT_FPS) % TOOL_FORGE.rod.Wait);
     case 'tug':
       return hand('Tug', toolFrameAt('rod', 'Tug', state.tugS ? 1 - (state.tugLeft ?? 0) / state.tugS : 0));
     case 'haul':
-      return hand('Haul', Math.floor((state.haulS ?? 0) * ROD_HAUL_FPS) % TOOL_FORGE.rod.Haul);
+      return hand('Haul', Math.floor((state.buck ?? 0) * ROD_HAUL_FPS) % TOOL_FORGE.rod.Haul);
     default:
       return hand('Idle', 0);
   }
@@ -127,7 +143,19 @@ export function castPoint(eye, throwM, waterY = null) {
   const y = waterY?.(at);
   at[1] = Number.isFinite(y) ? /** @type {number} */ (y) : eye.pos[1] - 1.7;
   const near = [eye.pos[0] + forwardX * 1.5, at[1], eye.pos[2] + forwardZ * 1.5];
-  return { at, near, from: [eye.pos[0] + forwardX * 1.2, eye.pos[1] + 0.3, eye.pos[2] + forwardZ * 1.2], side: [forwardZ, 0, -forwardX] };
+  return {
+    at, near, from: [eye.pos[0] + forwardX * 1.2, eye.pos[1] + 0.3, eye.pos[2] + forwardZ * 1.2], side: [forwardZ, 0, -forwardX],
+    origin: [eye.pos[0], eye.pos[2]], forward: [forwardX, forwardZ],
+  };
+}
+
+/** Where a fish on the line is on the water: `deg` off the cast's line (to the right), `metres` from the angler. */
+export function fishOnWater(cast, deg, metres) {
+  const turn = (deg * Math.PI) / 180, along = Math.cos(turn), aside = Math.sin(turn);
+  const [forwardX, forwardZ] = cast.forward ?? [cast.side[2] * -1, cast.side[0]];
+  const [originX, originZ] = cast.origin ?? [cast.from[0] - forwardX * 1.2, cast.from[2] - forwardZ * 1.2];
+  const dx = forwardX * along + cast.side[0] * aside, dz = forwardZ * along + cast.side[2] * aside;
+  return [originX + dx * metres, cast.at[1], originZ + dz * metres];
 }
 
 /**
@@ -148,14 +176,19 @@ export function floatOf(state, cast, now) {
   }
   if (state.phase === 'wait') {
     const point = [...cast.at];
-    point[1] += FLOAT.bob * Math.sin(2 * Math.PI * FLOAT.bobHz * now);
-    return { hang: false, at: point, sunk: 0.2 };
+    const nibble = Math.max(0, Math.min(1, state.nibble ?? 0));
+    point[1] += FLOAT.bob * Math.sin(2 * Math.PI * FLOAT.bobHz * now) - FLOAT.dip * 0.6 * nibble;
+    return { hang: false, at: point, sunk: 0.2 + 0.45 * nibble };
   }
   if (state.phase === 'tug') return { hang: false, at: [cast.at[0], cast.at[1] - FLOAT.dip, cast.at[2]], sunk: 0.75 };
   if (state.phase === 'haul') {
+    // the fish where it runs on the water, the line drawn in as it tires; a fish reeled in breaks the surface
+    if (Number.isFinite(state.lineM) && state.lineM > 0) {
+      const at = fishOnWater(cast, state.fishDeg ?? 0, state.lineM);
+      return { hang: false, at, sunk: state.fighting ? 1 : 0.6, splash: state.fighting ? state.darting === true : true };
+    }
     const point = lerp(cast.at, cast.near, FLOAT.reel * Math.min(1, Math.max(0, state.fill ?? 0)));
-    const pull = ((state.weight ?? 0.5) - 0.5) * 2 * FLOAT.fight;
-    return { hang: false, at: [point[0] + cast.side[0] * pull, point[1], point[2] + cast.side[2] * pull], sunk: 1 };
+    return { hang: false, at: point, sunk: 1 };
   }
   return null;
 }
@@ -193,7 +226,7 @@ export const GATHER_REACH = Object.freeze([
 export function basketHand(state, spotAt = () => null) {
   const rest = { tool: 'basket', state: 'Idle', frame: 0 };
   if (!state || typeof state !== 'object' || !(state.reach > 0)) return rest;
-  const untilReach = BASKET_REACH_S - state.reach;
+  const untilReach = (Number(state.takeS) || BASKET_REACH_S) - state.reach;
   let at = 0,
     k = 0;
   for (; k < GATHER_REACH.length && untilReach >= at + GATHER_REACH[k][1]; k++) at += GATHER_REACH[k][1];

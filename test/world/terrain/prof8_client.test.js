@@ -1,8 +1,8 @@
-// PROF8 (2026-09-30, Mac: "Continue the arc"; "XP follows your rank") - FISHING'S CLIENT: the net's act (the wind and
-// its throw, the wait and its clock, the tug, the haul's band and weight, a full net or a plain one, gentle acts, Esc);
-// the kind in the gathering host (the cast only with a net in the net's water, its key and its ground, the plan and its
-// words, Foraging's refusals, the day's schools on water and a cast landing in one, the species named, a trophy once);
-// the meter; the book's day; the page; the host's wiring. bible/06-Systems/Professions-Arc.md 5.2, 30.
+// FISHING'S CLIENT: the net's act (the wind and its throw, the wait and its clock, the tug, the haul's band and weight,
+// a full net or a plain one, gentle acts, Esc); the kind in the gathering host (the cast only with a net in the net's
+// water, its key and its ground, the plan and its words, Foraging's refusals, the day's schools on water and a cast
+// landing in one, the species named, a trophy once); the meter; the book's day; the page; the host's wiring.
+// bible/06-Systems/Professions-Arc.md 5.2, 30.
 import { actBand } from '../../../src/net/professionLaw.js';   // AUDIT GATHER F6: the net's band on its tug
 import '../../chargenDom.mjs';
 import { test } from 'node:test';
@@ -13,9 +13,10 @@ import { readFileSync } from 'node:fs';
 import { createFishAct, FLY_S, WIND_HOLD_S } from '../../../src/systems/fishAct.js';
 import {
   fishKind, fishPlan, haulLine, speciesOfHaul, keyRng, bearingWord, haulId, standSchools, NET_WHERE_WORDS, CAST_AHEAD_M, SCHOOL_PICTURE,
+  fishFight, fishDarts,
 } from '../../../src/scenes/fishHost.js';
 import { parseNodeKey, haulKey, utcDayOfMs, SCHOOL_R } from '../../../src/net/nodeLaw.js';
-import { FISH_ACT, tugWindow, PEARL, fishBand } from '../../../src/net/professionLaw.js';
+import { FISH_ACT, tugWindow, PEARL, fishZone } from '../../../src/net/professionLaw.js';
 import { setForagingHost } from '../../../src/systems/foraging/foragingInstall.js';
 import { PASSIVE_FISH_SPECIES } from '../../../src/world/passiveFish.js';
 import { climateToBiome } from '../../../src/world/underwater/underwaterDecorations.js';
@@ -23,7 +24,8 @@ import { createProfHud } from '../../../src/ui/professions/profHud.js';
 import { accountRefusalText } from '../../../src/net/accountClient.js';
 import { WORLD_MAP_TILE_DIM } from '../../../src/world/terrain/terrainTiles.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../../src/world/terrain/terrainSampler.js';
-import { hostText } from '../../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
+import { FORAGING_ITEM_ROWS } from '../../../src/systems/foraging/foragingItems.js';   // Foraging's rows, our own
+import { hostText } from '../../hostText.mjs';
 
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const WOODS = 231, OCEAN = 223;
@@ -39,8 +41,8 @@ function throwFor(act, s) {
   act.tick(0.05, { held: false });
 }
 const waitOut = (act) => { for (let n = 0; n < 4000 && !act.state.done && (act.state.phase === 'fly' || act.state.phase === 'wait'); n++) act.tick(0.05, { held: false }); };
-/** A hand that follows the weight: the band raised while it is below it. */
-const follow = (st) => ({ held: st.phase === 'haul' ? st.bandAt + st.bandW / 2 < st.weight : false });
+/** An angler who follows the fish with the look and reels while the line is easy, letting go as it strains. */
+const follow = (st) => ({ held: st.phase === 'haul' ? st.tension < 0.6 : false, view: { yaw: st.castYaw + (st.fishDeg ?? 0), pitch: 0 } });
 
 // ─── THE ACT ─────────────────────────────────────────────────────────
 
@@ -100,31 +102,93 @@ test('PROF8 act: the tug - E (a new press) or attack inside 600 ms (an Angler\'s
   assert.equal(e.state.phase, 'haul', 'let go and pressed again: the tug taken');
 });
 
-test('PROF8 act: the haul - the weight kept inside the band fills a full net (clean); two seconds outside in all comes in plain ("slipped"); twenty seconds without filling, plain ("slow"); the band\'s width the rank\'s', () => {
-  const haul = (rng, input) => {
-    const a = createFishAct({ rng });
+test('PROF8 act: the fight - a fish followed with the look and reeled while the line is easy tires and comes in clean; one never reeled fights past its time ("slow"); one reeled off its line strains it till the hook slips ("slipped"); a small fish comes straight in; a school\'s fish fights the harder; the catch zone the rank\'s', () => {
+  const hooked = (o = {}) => {
+    const a = createFishAct({ rng: () => 0.5, fight: 0.6, ...o });
     throwFor(a, 0.3);
     waitOut(a);
-    a.tick(0.05, { attack: true });
+    a.tick(0.05, { attack: true, view: { yaw: 0, pitch: 0 } });
     assert.equal(a.state.phase, 'haul');
-    return run(a, input);
+    return a;
   };
-  const good = haul(() => 0.5, follow);
+  const good = run(hooked(), follow);
   assert.deepEqual([good.report().clean, good.report().tugged, good.report().why], [true, true, null]);
-  assert.ok(good.state.haulS <= FISH_ACT.haulS);
-  const dropped = haul(() => 0.5, (st) => ({ held: false, attack: false, ...(st.phase === 'haul' && st.weight < 0.3 ? {} : {}) }));
-  assert.equal(dropped.report().clean, false);
-  assert.ok(['slipped', 'slow'].includes(dropped.report().why), dropped.report().why);
-  // the weight parked outside a band held at the top: slipped
-  const slip = createFishAct({ rng: () => 0.5 });
-  throwFor(slip, 0.3); waitOut(slip); slip.tick(0.05, { attack: true });
-  slip.state.weight = 0; slip.state.speed = 0;
-  run(slip, () => ({ held: true }));
-  assert.deepEqual([slip.report().clean, slip.report().why, slip.report().slipped], [false, 'slipped', true]);
-  assert.ok(slip.state.haulS >= FISH_ACT.slipS - 0.1 && slip.state.haulS <= FISH_ACT.slipS + 0.2, 'two seconds outside');
-  // the band's width: a Novice's 20%, a Master's 30%, an attribute band's widening on top
-  assert.ok(Math.abs(createFishAct({ rank: 0 }).state.bandW - fishBand(0)) < 1e-9);
-  assert.ok(Math.abs(createFishAct({ rank: 100, band: 1.3 }).state.bandW - 0.39) < 1e-9);
+  assert.ok(good.state.haulS <= FISH_ACT.haulS && good.state.stamina === 0);
+  assert.ok(good.state.lineM < good.state.throwM, 'drawn in as it tired');
+  const idle = run(hooked(), () => ({ held: false, view: { yaw: 0, pitch: 0 } }));
+  assert.deepEqual([idle.report().clean, idle.report().why], [false, 'slow'], 'never reeled: it fights past its time');
+  const away = run(hooked(), () => ({ held: true, view: { yaw: 90, pitch: 0 } }));
+  assert.deepEqual([away.report().clean, away.report().why, away.report().slipped], [false, 'slipped', true], 'reeled hard off its line: the hook slips');
+  assert.ok(away.state.haulS < 5, 'quickly');
+  const small = hooked({ fight: 0.1 });
+  assert.equal(small.state.fighting, false, 'a small fish never runs');
+  run(small, () => ({ held: false }));
+  assert.deepEqual([small.report().clean, small.state.haulS <= FISH_ACT.reelS + 0.1], [true, true], 'it comes straight in, the clean catch');
+  const school = createFishAct({ rng: () => 0.5, fight: 0.4, schoolAt: () => 0 });
+  throwFor(school, 0.3); waitOut(school); school.tick(0.05, { attack: true });
+  assert.ok(Math.abs(school.state.fight - (0.4 + FISH_ACT.schoolFight)) < 1e-9, 'a school\'s fish fights the harder');
+  // a jerk of the reel: a press just after letting go gives the fish its strength back
+  const jerky = hooked();
+  jerky.tick(0.05, { held: true, view: { yaw: jerky.state.castYaw } });
+  jerky.tick(0.05, { held: false, view: { yaw: jerky.state.castYaw } });
+  const before = jerky.state.stamina;
+  jerky.tick(0.05, { held: true, view: { yaw: jerky.state.castYaw + 90 } });
+  assert.ok(jerky.state.stamina > before && jerky.state.jerks === 1, 'snatched: the fish recovers');
+  assert.equal(fishZone(0), FISH_ACT.zoneDeg);
+  assert.equal(fishZone(100), FISH_ACT.zoneMaster);
+  assert.ok(Math.abs(createFishAct({ rank: 100, band: 1.3 }).state.zone - FISH_ACT.zoneMaster * 1.3) < 1e-9, 'an attribute band\'s widening on top');
+});
+
+test('PROF8 act: the wait - the float nibbled now and then; a strike before the bite scares the fish off, and the wait runs spookS longer, never shorter', () => {
+  let seen = 0;
+  const a = createFishAct({ rng: () => 0.9 });
+  throwFor(a, 0.3);
+  for (let n = 0; n < 2000 && a.state.phase !== 'tug'; n++) { a.tick(0.05, { held: false }); if (a.state.nibble > 0.5) seen++; }
+  assert.ok(seen > 0, 'a nibble dipped the float');
+  const b = createFishAct({ rng: () => 0.5 });
+  throwFor(b, 0.3);
+  for (let n = 0; n < 30; n++) b.tick(0.05, { held: false });
+  assert.equal(b.state.phase, 'wait');
+  b.tick(0.05, { attack: true });
+  assert.deepEqual([b.state.phase, b.state.spooks], ['wait', 1], 'struck at nothing: still waiting');
+  assert.ok(b.state.waitS >= FISH_ACT.spookS + FISH_ACT.waitMinS, 'the wait over again, the longer');
+  for (const roll of [0.05, 0.5, 0.95]) {
+    let r = roll;
+    const c = createFishAct({ rng: () => ((r = (r + 0.37) % 1)) });
+    throwFor(c, 0.3);
+    for (let n = 0; n < 100 && c.state.phase !== 'wait'; n++) c.tick(0.05, { held: false });
+    c.tick(0.05, { held: false });
+    const left = c.state.waitLeft;
+    c.tick(0.05, { attack: true });
+    assert.ok(Math.abs(c.state.waitLeft - (left - 0.05 + FISH_ACT.spookS)) < 1e-9, `a strike lengthens what is left by spookS (${left} -> ${c.state.waitLeft})`);
+    assert.equal(c.state.nibble, 0, 'and the nibble it struck at is gone');
+  }
+});
+
+test('PROF8 act: a tired fish comes in from where it tired, never jumping back out; the wind\'s let-go is no snatch of the reel', () => {
+  const a = createFishAct({ rng: () => 0.2, fight: 0.5 });
+  throwFor(a, 1.5);
+  for (let n = 0; n < 4000 && a.state.phase !== 'tug'; n++) a.tick(0.05, {});
+  a.tick(0.02, { attack: true });
+  assert.equal(a.state.fighting, true);
+  let lineM = a.state.lineM, deg = Math.abs(a.state.fishDeg);
+  let reeled = false, from = null;
+  for (let n = 0; n < 2000 && !a.state.done; n++) {
+    const wasFighting = a.state.fighting;
+    a.tick(1 / 60, { held: true, view: { yaw: a.state.castYaw + a.state.fishDeg, pitch: 0 } });
+    assert.ok(a.state.lineM <= lineM + 1e-9, `the line only ever comes in (${lineM} -> ${a.state.lineM})`);
+    if (!wasFighting) {
+      reeled = true;
+      from ??= deg;   // where its bearing was as the reel-in began
+      assert.ok(Math.abs(a.state.fishDeg) <= deg + 1e-9, 'its bearing eases onto the line');
+      const most = (from * (1 / 60)) / a.state.reelOf + 1e-6;   // an even ease over the reel-in, never a snap
+      if (!a.state.done) assert.ok(deg - Math.abs(a.state.fishDeg) <= most, `never snapping onto it (${deg} -> ${a.state.fishDeg})`);
+    }
+    lineM = a.state.lineM;
+    deg = Math.abs(a.state.fishDeg);
+  }
+  assert.equal(reeled, true, 'it tired and was reeled in');
+  assert.deepEqual([a.state.done, a.state.clean, a.state.jerks], [true, true, 0], 'clean, and no reel snatched by the wind');
 });
 
 test('PROF8 act: gentle acts - no moment, a plain net after the wait; Esc - nothing, no report; the school the cast landed in, in the report', () => {
@@ -153,19 +217,15 @@ test('PROF8 plan and words: cast the net, or what it needs - the ground\'s refus
   const base = { taken: false, counting: false, hauls: 3, rank: 12, storesFull: false };
   assert.deepEqual(fishPlan(base), { harvest: 'fish', verb: 'Cast the line', rest: 'Fishing 12', ready: true });
   assert.equal(fishPlan({ ...base, school: 'a school rises 14 m north' }).rest, 'Fishing 12 - a school rises 14 m north');
-  // PIN MOVED (ANY-HOUR, 2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"): the
-  // ground's words were the daylight's too ("the fish bite by daylight (07:00-17:59)"); now a settlement's
   assert.deepEqual(fishPlan({ ...base, where: NET_WHERE_WORDS.town }), { harvest: 'fish', verb: 'Cast the line', rest: 'not in a settlement', ready: false });
   assert.equal(NET_WHERE_WORDS.daylight, undefined, 'no hour has words');
-  // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): forty hauls said 'Fishing 12 - 40 of 40 hauls today'
   assert.deepEqual(fishPlan({ ...base, hauls: 400, cap: 40 }), fishPlan(base), 'a day past the old forty: the cast as ready');
   assert.equal(fishPlan({ ...base, storesFull: true }).ready, false);
   assert.equal(fishPlan({ ...base, counting: true }).rest, 'being counted');
   const bass = PASSIVE_FISH_SPECIES.find((s) => s.templateIndex === 9002);
-  assert.equal(haulLine({ qty: 2, gem: PEARL.key, extra: 'hide:slaughterfish', extraQty: 1 }, bass), '+2 Largemouth Bass, as Raw Fish, a Pearl and Slaughterfish Scales to your Stores', '5.2\'s toast: "+2 Largemouth Bass, as Raw Fish"');
-  assert.equal(haulLine({ qty: 1 }, bass), '+1 Largemouth Bass, as Raw Fish to your Stores');
+  assert.equal(haulLine({ qty: 2, gem: PEARL.key, extra: 'hide:slaughterfish', extraQty: 1 }, bass), '+2 Rusttail Bass, as Raw Fish, a Pearl and Slaughterfish Scales to your Stores', '5.2\'s toast: "+2 Rusttail Bass, as Raw Fish" (OWN-WORK3: our name)');
+  assert.equal(haulLine({ qty: 1 }, bass), '+1 Rusttail Bass, as Raw Fish to your Stores');
   assert.equal(haulLine({ qty: 2 }, null), '+2 Raw Fish to your Stores');
-  // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): the service says it no more - kept, without its forty, for one not yet redeployed
   assert.match(accountRefusalText('prof-fish-cap'), /^Your account has hauled all the nets a day allows, across your characters\./);
   assert.equal(bearingWord(0, 10), 'north');
   assert.equal(bearingWord(10, 0), 'east');
@@ -242,22 +302,24 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     const specs = () => ({ 50: 'angler', 100: null });
     const plan = k.plan(cast, { rank, keyLabel: () => 'E' });
     assert.deepEqual([plan.verb, plan.rest, plan.ready, plan.profession], ['Cast the line', 'Fishing 7', true, 'fishing']);
-    // PIN MOVED (ANY-HOUR): 21:00 put the daylight's words on the prompt; now the net is cast by night
     w = world({ hour: 21 });
     assert.deepEqual([k.plan(cast, { rank, keyLabel: () => 'E' }).rest, k.plan(cast, { rank, keyLabel: () => 'E' }).ready], ['Fishing 7', true], 'by night as by day');
     assert.equal(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }).act?.state.kind, 'fish', 'and started');
     w = world({ enemiesNear: true });
-    assert.deepEqual(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }), { refused: 'You cannot fish with enemies nearby!' }, 'Foraging\'s own line');
+    assert.deepEqual(k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' }), { refused: 'You cannot cast a net with enemies close by.' }, 'Foraging\'s own line');
     w = world();
     const a = k.start(cast, plan, { entity, rank, specs, keyLabel: () => 'E' });
     assert.equal(a.act.state.kind, 'fish');
     assert.ok(Math.abs(a.act.state.tugS - tugWindow(true) * actBand(0)) < 1e-9, 'an Angler\'s tug - PIN MOVED (AUDIT GATHER F6): at the net\'s attribute band, FORAGE0 14.5\'s "600 ms x the band" (a character of no stats the lowest, x0.85)');
     assert.deepEqual([a.harvest, a.profession, a.label, a.ask], ['fish', 'fishing', 'E', { climate: WOODS, region: 17 }]);
+    const species = speciesOfHaul(cast.key, WOODS);
+    assert.ok(species, 'the haul names its fish');
+    assert.equal(a.act.state.fight, fishFight(species), 'the fish that bites fights as its kind does');
     assert.equal(a.tool, NET);
-    assert.deepEqual(k.tally(), { n: 5 });   // PIN MOVED (CAP-OFF): the account's day against no cap - it was { n: 5, cap: 40 }
+    assert.deepEqual(k.tally(), { n: 5 });
     assert.equal(k.actNote({ clean: true }), ' (a fine catch)');
-    assert.equal(k.actNote({ clean: false, why: 'missed' }), ' (the tug missed: a plain haul)');
-    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (the line slipped: a plain haul)');
+    assert.equal(k.actNote({ clean: false, why: 'missed' }), ' (the bite was missed: a plain haul)');
+    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (it threw the hook: a plain haul)');
     assert.equal(k.title(), 'Angler');
   } finally { setForagingHost(prev); }
 });
@@ -285,7 +347,7 @@ test('PROF8 schools: the day\'s two stood on water (none on dry ground), their f
     assert.ok(nodes.every((n) => k.gone(n)), 'never a target');
     const [flat] = k.goneFlatsOf(nodes[0], entry);
     assert.deepEqual([flat.archive, flat.record, flat.centers.length], [...Object.values(itemArtAddress(1605)), 3], 'the Fish item\'s own picture, three on the water');
-    const fish = JSON.parse(src('vendor/foraging/ItemTemplates.json')).find((t) => t.index === 1605);
+    const fish = FORAGING_ITEM_ROWS.find((t) => t.index === 1605);   // Our own row
     assert.deepEqual([fish.worldTextureArchive, fish.worldTextureRecord], [...SCHOOL_PICTURE], 'Foraging\'s Fish, DFU\'s own picture');
     const [cast] = k.looseNodesOf({ entity: { items: [NET] }, dungeon: false });
     assert.match(k.plan(cast, { rank: () => 0, keyLabel: () => 'E' }).rest, /^Fishing 0 - a school rises 8 m east$/);
@@ -318,30 +380,31 @@ test('PROF8 answers: the goods\' line the kind\'s (the species named), and a tro
   // the host hooks read them
   const gh = src('src/scenes/gatherHost.js');
   assert.match(gh, /hud\.toast\(k\?\.storesLine \? k\.storesLine\(d\) : storesLine\(d\), \{ keep: true \}\);/);
-  assert.match(gh, /try \{ k\?\.answered\?\.\(d, \(t\) => hud\.toast\(t\), \{ hauled, entity: deps\.entity\?\.\(\) \?\? null \}\); \}/);   // HAUL-CARDS (PIN MOVED): whether its card said the goods; PIN MOVED (HUNTERS-MARK): and whose pack a trophy goes to
+  assert.match(gh, /try \{ k\?\.answered\?\.\(d, \(t\) => hud\.toast\(t\), \{ hauled, entity: deps\.entity\?\.\(\) \?\? null \}\); \}/);   // HAUL-CARDS (PIN MOVED): whether its card said the goods; PIN MOVED: and whose pack a trophy goes to
   assert.match(gh, /if \(!n \|\| n\.kind === 'body' \|\| n\.kind === 'haul'\) return;/);
 });
 
 // ─── THE METER, THE BOOK, THE PAGE, THE HOST ─────────────────────────
 
-test('PROF8 meter: each phase its words - wind (the throw it makes), the wait (over a school), the tug flashed, the haul\'s band and weight on the bar and its fill under it', () => {
+test('PROF8 meter: each phase its words - the wind (the cast it makes), the wait (over a school), the bite flashed, the fight\'s zone, fish and strain', () => {
   const hud = createProfHud();
   const meter = () => document.body.querySelector('.prof-meter');
-  const a = createFishAct({ rng: () => 0.5, schoolAt: () => 0 });
+  const a = createFishAct({ rng: () => 0.5, schoolAt: () => 0, fight: 0.7 });
   hud.setMeter(a, 'E');
   assert.match(meter().textContent, /hold E to draw the rod back, let go to cast \(3 m\)/);
   throwFor(a, 0.3);
-  a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {});
+  for (let i = 0; i < 13; i++) a.tick(0.05, {});
   hud.setMeter(a, 'E');
   assert.match(meter().textContent, /waiting for a bite, over a school/);
   waitOut(a);
   hud.setMeter(a, 'E');
-  assert.match(meter().textContent, /a tug! press E now/);
-  assert.ok(meter().className.split(' ').includes('fish-tug'), 'the tug flashed (PROF-SCENES: on the panel, whole)');
-  a.tick(0.05, { attack: true });
+  assert.match(meter().textContent, /a bite! Strike now \(E\)/);
+  assert.ok(meter().className.split(' ').includes('fish-tug'), 'the bite flashed, on the panel whole');
+  a.tick(0.05, { attack: true, view: { yaw: 0, pitch: 0 } });
+  a.tick(0.05, { held: true, view: { yaw: 0, pitch: 0 } });
   hud.setMeter(a, 'E');
-  assert.match(meter().textContent, /hold E to raise the band and let go to lower it\. Keep the weight inside/);
-  assert.ok(meter().querySelector('.prof-haulband') && meter().querySelector('.prof-haulweight'));
+  assert.match(meter().textContent, /keep the fish in your sights and hold E to reel/);
+  assert.ok(meter().querySelector('.prof-fishzone') && meter().querySelector('.prof-fish') && meter().querySelector('.prof-strain'));
   hud.setMeter(null);
 });
 
@@ -349,14 +412,97 @@ test('PROF8 book, page, words and wiring: the book keeps the account\'s hauls (t
   const pb = src('src/net/profBook.js');
   assert.match(pb, /applyHauls\(data\?\.hauls\);/);
   assert.match(pb, /applyHauls\(r\.data\?\.hauls\);/);
-  assert.doesNotMatch(pb, /'prof-fish-cap'/, 'no forty to learn');   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills")
+  assert.doesNotMatch(pb, /'prof-fish-cap'/, 'no forty to learn');
   const pp = src('src/ui/professions/profPages.js');
   assert.match(pp, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing',/);
-  assert.match(pp, /t\('prof\.page\.today\.hauls', 'Today: \{hauls, plural, one \{# haul\} other \{# hauls\}\} \(shared by all your characters\)', \{ hauls \}\)/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): 'of forty'; PIN MOVED (L10N4): the line through t(), its plural ICU's
+  assert.match(pp, /t\('prof\.page\.today\.hauls', 'Today: \{hauls, plural, one \{# haul\} other \{# hauls\}\} \(shared by all your characters\)', \{ hauls \}\)/);
   const w = hostText('src/scenes/world.js');
   assert.match(w, /fishKind\(\{ book: profBook, host: \{/);
   assert.match(w, /storm: \(\) => currentWeather\(\) === 'thunder',/);
   assert.match(w, /const item = createFishItem\(species\);\n\s+if \(!item\) return false;\n\s+addItem\(\(playerEntity\.items \?\?= \[\]\), item\);/);
-  assert.doesNotMatch(src('server-account/src/index.js'), /'prof-fish-cap':/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): a status for a refusal said no more
+  assert.doesNotMatch(src('server-account/src/index.js'), /'prof-fish-cap':/);
   assert.equal(utcDayOfMs(86_400_000 * 3 + 5), 3);
+});
+
+const near = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
+
+test('PROF8 act: the fight\'s own rules - let go, the line eases and the fish gets its strength back; it darts across the water and rests; a dart strains even a line held on the fish; the look\'s bearing wraps at the back of the turn', () => {
+  const hooked = (o = {}) => {
+    const a = createFishAct({ rng: () => 0.2, fight: 0.8, ...o });
+    throwFor(a, 0.6);
+    for (let n = 0; n < 4000 && a.state.phase !== 'tug'; n++) a.tick(0.05, {});
+    a.tick(0.02, { attack: true });
+    assert.equal(a.state.fighting, true);
+    return a;
+  };
+  const a = hooked();
+  for (let n = 0; n < 20; n++) a.tick(0.05, { held: true, view: { yaw: a.state.castYaw + 60, pitch: 0 } });   // off the fish: strained
+  const strained = a.state.tension, weak = a.state.stamina;
+  a.state.stamina = 0.5;
+  a.tick(0.25, { held: false });
+  assert.ok(a.state.tension < strained, 'let go: the line eases');
+  assert.ok(near(a.state.stamina, 0.5 + FISH_ACT.recover * 0.25), 'and the fish gets its strength back');
+  assert.ok(weak <= 1);
+  // it darts and rests, by its kind: its bearing moves away from where it was hooked
+  const b = hooked();
+  const seen = new Set();
+  let run = 0;
+  for (let n = 0; n < 200 && !b.state.done; n++) {
+    const was = b.state.fishDeg;
+    b.tick(0.05, { held: false });
+    seen.add(b.state.darting);
+    run = Math.max(run, Math.abs(b.state.fishDeg - was));
+  }
+  assert.deepEqual([...seen].sort(), [false, true], 'darting and resting');
+  assert.ok(run > 0.5, `a dart crosses the water far faster than a rest drifts (${run} degrees a frame at most)`);
+  assert.ok(Math.abs(b.state.fishDeg) > 1, `it ran across the water (${b.state.fishDeg})`);
+  assert.ok(Math.abs(b.state.fishDeg) <= FISH_ACT.spreadDeg);
+  // a dart strains a held line even with the fish in the zone; a rest eases it
+  const c = hooked();
+  c.state.darting = true; c.state.fishTo = c.state.fishDeg + 20; c.state.tension = 0.2;
+  c.tick(0.1, { held: true, view: { yaw: c.state.castYaw + c.state.fishDeg, pitch: 0 } });
+  assert.equal(c.state.onFish, true);
+  assert.ok(c.state.tension > 0.2, 'a dart strains it');
+  c.state.darting = false; c.state.rest = 99;
+  const was = c.state.tension;
+  c.tick(0.1, { held: true, view: { yaw: c.state.castYaw + c.state.fishDeg, pitch: 0 } });
+  assert.ok(c.state.tension < was, 'a rest on the fish eases it');
+  // cast facing behind the turn's seam: the look at -179 is two degrees from a cast at 179, never 358
+  const d = createFishAct({ rng: () => 0.2, fight: 0.8 });
+  for (let n = 0; n < 12; n++) d.tick(0.05, { held: true, view: { yaw: 179, pitch: 0 } });
+  d.tick(0.05, { held: false, view: { yaw: 179, pitch: 0 } });
+  for (let n = 0; n < 4000 && d.state.phase !== 'tug'; n++) d.tick(0.05, {});
+  d.tick(0.02, { attack: true });
+  d.state.fishDeg = 2; d.state.darting = false; d.state.rest = 99;
+  d.tick(0.01, { held: true, view: { yaw: -179, pitch: 0 } });
+  assert.ok(near(d.state.look, 2, 1e-6), `the look ${d.state.look} degrees off the cast`);
+  assert.equal(d.state.onFish, true, 'on the fish across the seam');
+});
+
+test('PROF8 the fish\'s fight: a small common fish next to nothing, a big or a rare one the hardest; never past 0 to 1; with no species, a middling fight; its darts its kind\'s rests and speed', () => {
+  const fry = { billboardHeight: 0.4, minHeightMultiplier: 1, maxHeightMultiplier: 1, spawnWeight: 10 };
+  const bass = { billboardHeight: 1, minHeightMultiplier: 0.9, maxHeightMultiplier: 1.3, spawnWeight: 6 };
+  const pike = { billboardHeight: 2, minHeightMultiplier: 1, maxHeightMultiplier: 1.4, spawnWeight: 2 };
+  assert.ok(fishFight(fry) < FISH_ACT.smallFight, 'small fry come straight in');
+  assert.ok(fishFight(fry) < fishFight(bass) && fishFight(bass) < fishFight(pike), 'bigger and rarer, harder');
+  assert.ok(fishFight(pike) <= 1 && fishFight({ billboardHeight: 9, minHeightMultiplier: 3, maxHeightMultiplier: 3, spawnWeight: -5 }) === 1);
+  assert.equal(fishFight(null), 0.5);
+  assert.deepEqual(fishDarts({ fleeDartHoldMin: 0.5, fleeDartHoldMax: 1, fleeSpeedMultiplier: 1.6 }), { hold: [0.5, 1], speed: 1.6 });
+  assert.deepEqual(fishDarts(null), { hold: [1.4, 2.6], speed: 1 }, 'a kind that names none: its own pace');
+  for (const s of PASSIVE_FISH_SPECIES) {
+    const f = fishFight(s);
+    assert.ok(f >= 0 && f <= 1, `${s.name ?? '?'}: ${f}`);
+  }
+});
+
+test('PROF8 act: the wind\'s let-go is on the cast\'s old clock - a short dawn wait and the reel\'s first press in the fight is never a snatch that hands the fish its strength', () => {
+  const a = createFishAct({ rng: () => 0, hour: 7, fight: 0.8 });
+  for (let t = 0; t < 3 - 1e-9; t += 0.05) a.tick(0.05, { held: true });
+  a.tick(0.05, { held: false });   // let go at the wind's three seconds
+  for (let n = 0; n < 400 && a.state.phase !== 'tug'; n++) a.tick(0.05, {});
+  a.tick(0.01, { attack: true });
+  assert.equal(a.state.fighting, true);
+  assert.ok(a.state.t < 3.3, `the fight begun inside the old let-go's reach (${a.state.t})`);
+  a.tick(0.01, { held: true, view: { yaw: a.state.castYaw + a.state.fishDeg, pitch: 0 } });
+  assert.equal(a.state.jerks, 0, 'the reel taken up: no snatch');
 });

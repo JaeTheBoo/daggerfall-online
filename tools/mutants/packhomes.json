@@ -1,0 +1,273 @@
+[
+  {
+    "name": "PACKHOMES-any-stamp-a-pack",
+    "file": "src/systems/packHomes.js",
+    "old": "export const packStamped = (stamp) => stampVendors(stamp).size > 0;",
+    "new": "export const packStamped = (stamp) => !!stamp;",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-mean-not-the-middle",
+    "file": "src/systems/packHomes.js",
+    "old": "  return prices.length % 2 ? prices[mid] : Math.trunc((prices[mid - 1] + prices[mid]) / 2);",
+    "new": "  return Math.trunc(prices.reduce((sum, price) => sum + price, 0) / prices.length);",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-a-shop-priced",
+    "file": "src/systems/packHomes.js",
+    "old": "    if (b?.buildingType !== BUILDING_TYPES.HouseForSale && !isResidence(b?.buildingType)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-a-strangers-chest-given",
+    "file": "src/systems/packHomes.js",
+    "old": "        owned: (entry) => packStamped(entry?.layout),",
+    "new": "        owned: () => true,",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-unplaced-deed-sold",
+    "file": "src/systems/packHomes.js",
+    "old": "      if (price == null) {\n        kept.add(",
+    "new": "      if (false) {\n        kept.add(",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-every-home-door-dropped",
+    "file": "src/systems/packHomes.js",
+    "old": "    (spot) => !(spot?.k === 'home' && sales.some((sale) => sale.mapId === spot.m && sale.buildingKey === spot.b)),",
+    "new": "    (spot) => spot?.k !== 'home',",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-online-paid",
+    "file": "src/scenes/packHomesHost.js",
+    "old": "          if (!online) pay(entity, sale.regionIndex, sale.price + sale.refund);",
+    "new": "          pay(entity, sale.regionIndex, sale.price + sale.refund);",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-unplaced-deed-dropped-online",
+    "file": "src/scenes/packHomesHost.js",
+    "old": "          if (!buildings) return null; // a town the game cannot place: its deed's building never moved\n",
+    "new": "",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-retry-dropped",
+    "file": "src/scenes/packHomesHost.js",
+    "old": "      if (tries > 0) setTimeout(() => whenReady(write, line, tries - 1), 500);",
+    "new": "",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-online-words-the-offline-ones",
+    "file": "src/scenes/packHomesHost.js",
+    "old": "      whenReady(say, online ? packGoneLine() : packSoldLine());",
+    "new": "      whenReady(say, packSoldLine());",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-call-dropped",
+    "file": "src/scenes/world.js",
+    "old": "    sellPackHomes();   // and one in a retired town layout is sold back\n",
+    "new": "",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-online-read-off-the-homes-door",
+    "file": "src/scenes/world.js",
+    "old": "online: !!realmSession }).sellBack(); }",
+    "new": "online: homeLayoutsOnline }).sellBack(); }",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-services-list-unread",
+    "file": "src/systems/online/onlineHomes.js",
+    "old": "    (Array.isArray(packSold) ? packSold : []).map(([mapId, buildingKey]) => homeSceneName(mapId, buildingKey)),",
+    "new": "    [].map(([mapId, buildingKey]) => homeSceneName(mapId, buildingKey)),",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-stamp-unread",
+    "file": "src/systems/online/onlineHomes.js",
+    "old": "    if (at && packStamped(entry?.layout)) packHomes.add(homeSceneName(at.mapId, at.buildingKey));",
+    "new": "    if (false) packHomes.add(homeSceneName(at.mapId, at.buildingKey));",
+    "tests": [
+      "test/systems/packHomes.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-retired-pack-held-back",
+    "file": "src/systems/layoutPins.js",
+    "old": "      if (retired.has(v)) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/systems/quest/qa2_layouts.test.js",
+      "test/world/townDress.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-a-retired-stamp-seated",
+    "file": "server-account/src/homes.js",
+    "old": "  if (!homeLayoutOk(layout)) return { error: 'bad-home' };   // WD3: the layout the claimant's town stands in (null: Daggerfall's)\n  if (homeLayoutRetired(layout)) return { error: 'home-update' };",
+    "new": "  if (!homeLayoutOk(layout)) return { error: 'bad-home' };   // WD3: the layout the claimant's town stands in (null: Daggerfall's)\n  if (false) return { error: 'home-update' };",
+    "tests": [
+      "test/net/wd3_online.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-a-retired-hold-held",
+    "file": "server-account/src/homes.js",
+    "old": "!homeLayoutOk(layout)) return { error: 'bad-home' };\n  if (homeLayoutRetired(layout)) return { error: 'home-update' };",
+    "new": "!homeLayoutOk(layout)) return { error: 'bad-home' };\n  if (false) return { error: 'home-update' };",
+    "tests": [
+      "test/systems/fb1004d_knight_house.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-old-build-told-nothing",
+    "file": "server-account/src/homes.js",
+    "old": "  return { homes: [...results.map(homeOf), ...kept], cap: HOME_CAP };",
+    "new": "  return { homes: results.map(homeOf), cap: HOME_CAP };",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-the-asking-build-told-nothing",
+    "file": "server-account/src/homes.js",
+    "old": "  if (body?.packSold === true) return {",
+    "new": "  if (false) return {",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-the-pieces-at-half",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "    MAX(0, MAX(h.paid, 0) + MAX(h.rent_due, 0)\n      + (SELECT COALESCE(SUM(MAX(d.paid, 0)), 0) FROM home_decor d",
+    "new": "    MAX(0, MAX(h.paid, 0) + MAX(h.rent_due, 0)\n      + (SELECT COALESCE(SUM(MAX(d.paid, 0) / 2), 0) FROM home_decor d",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-the-tenants-uncapped",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "    CASE WHEN s.owed <= s.worth THEN",
+    "new": "    CASE WHEN 1 THEN",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-the-owner-paid-the-tenants-too",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "      - (SELECT COALESCE(SUM(CAST(json_extract(p.item, '$.value') AS INTEGER)), 0) FROM server_post p\n          WHERE p.batch LIKE 'packroom-' || h.map_id || '-' || h.building_key || '-%')) AS gold\n  FROM homes h\n  WHERE h.guild_id IS NULL",
+    "new": "      - 0) AS gold\n  FROM homes h\n  WHERE h.guild_id IS NULL",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-the-halls-chest-to-its-buyer",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "    CASE WHEN h.guild_id IS NULL THEN h.player\n      ELSE (SELECT m.player",
+    "new": "    CASE WHEN 1 THEN h.player\n      ELSE (SELECT m.player",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-the-rest-past-the-cap-lost",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "WHERE x.rest > 0 AND x.to_id IS NOT NULL;",
+    "new": "WHERE 0;",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-the-mark-on-a-still-treasury",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "WHERE treasury < 1000000000 AND EXISTS (SELECT 1 FROM pack_hall_back b WHERE b.guild_id = guilds.id AND b.gold > 0);",
+    "new": "WHERE treasury < 1000000000 AND EXISTS (SELECT 1 FROM pack_hall_back b WHERE b.guild_id = guilds.id);",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-every-homes-sharing-wiped",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "DELETE FROM decor_access WHERE EXISTS (",
+    "new": "DELETE FROM decor_access WHERE 1 OR EXISTS (",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-every-open-offer-wiped",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "DELETE FROM home_offers WHERE state = 'open' AND EXISTS (",
+    "new": "DELETE FROM home_offers WHERE state = 'open' OR EXISTS (",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-a-halls-members-unlisted",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "FROM homes h JOIN guild_members m ON m.guild_id = h.guild_id\nWHERE",
+    "new": "FROM homes h JOIN guild_members m ON 0\nWHERE",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-0215-a-nameless-piece-unnamed",
+    "file": "server-account/migrations/0215_pack_homes_sold_back.sql",
+    "old": "      ELSE json_set(b.item, '$.name', 'Goods') END AS item",
+    "new": "      ELSE b.item END AS item",
+    "tests": [
+      "test/server/packhomes_migration.test.js"
+    ]
+  },
+  {
+    "name": "PACKHOMES-a-retired-hall-bought",
+    "file": "server-account/src/halls.js",
+    "old": "  if (homeLayoutRetired(layout)) return { error: 'home-update' };   // a build that still stands a retired town layout\n",
+    "new": "",
+    "tests": [
+      "test/systems/quest/audit1003_wd.test.js"
+    ]
+  }
+]

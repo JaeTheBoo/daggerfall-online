@@ -56,6 +56,18 @@ owner's explicit approval, quoted in `05-Combat/Power-Ceiling.md`. `src/systems/
 
 **LOOT-GATE** (Dudey). Public text never gives the levels, factors or chances in `src/systems/loot/lootLevelGate.js`.
 
+**WG2** (the owner). Before touching `src/world/gen2/`, the ground's seam, `public/worldgen2/` or the World Editor, read
+`03-World/World-2-Canon.md`. Gameplay fields use exact arithmetic only. A law that moves a bake re-bakes with
+`node tools/wg2Bake.mjs all`. Publishing a region raises `GROUND_LAW` and is the owner's call.
+
+**OWN-WORK** (the owner: "no latching onto other mod authors or needing permissions"). A feature that came from an
+outside mod keeps its switch, settings and behaviour; its pictures, sounds, models, data and words are ours, made by our
+code or by our rules over the player's ARENA2. A spec of a classic picture carries no author's pixel. What the tree
+still carries, and why, is `01-Overview/Own-Work.md`.
+
+**CREDITS-OUT** (the owner). No text a player or a site visitor reads credits a work or names Daggerfall Unity, DFU,
+Interkarma or Nexus. The licences' notices ship as plain files nothing links to (`01-Overview/Port-Doctrine.md`).
+
 **ONE DFU MEMBER, ONE EXPORT.** Before porting a DFU class or method, grep the tree for its name and its constants. If
 two files need it, one exports and the other imports.
 
@@ -116,7 +128,7 @@ number.
 
 ## Sections
 
-- `01-Overview/` - doctrine, code map, host split, desktop app, mod registry
+- `01-Overview/` - doctrine, code map, host split, desktop app, mod registry, our own work
 - `02-Formats/` - the binary readers, Morrowind's formats, world-data patches
 - `03-World/` - terrain, places, streaming, the provinces, the sea
 - `04-Characters/` - bodies, NPCs, the Morrowind look
@@ -134,6 +146,14 @@ number.
 Production is GitHub Pages via `.github/workflows/deploy.yml`, gated on CI's `verify`. Builds contain no game data.
 At runtime `src/scenes/dataSource.js` resolves files from memory, then IndexedDB, then `./arena2/`. On the deployed
 site a boot overlay asks once for the player's ARENA2 folder and keeps it in IndexedDB.
+
+A preview build is built with `VITE_OFFLINE_ONLY=1 npm run build` and served at `/preview/next/`, on the live game's
+origin. `src/world/offlineOnly.js` holds the flag. The build plays offline only: the boot drops the `online`,
+`realm`, `realmnew` and `server` keys from its URL, the account service and the relay resolve to no address, and the
+front menu shows a note where the Online door stands. It also keeps storage of its own, since a browser gives an origin
+one set: each localStorage and sessionStorage key, IndexedDB database, Cache Storage box and BroadcastChannel takes
+the prefix `preview.next.` (`appStorage`, `storeName`). The live game's saves and settings stay out of its sight, so
+the preview asks for the ARENA2 folder once on its own. Without the variable the build is the live one.
 
 ## Repo layout
 
@@ -153,8 +173,8 @@ Generated from the FLAGGED and INTERIM sites in `src/` by `node tools/regenOpenF
 - `src/scenes/dungeonContext.js` - FLAGGED (bible/12-Enhanced-AI/Feud-Arc.md 10.1, section 32): this stream carries none of the street record's z, nm, yd, ex or sp - FEUD adds its own fields alone (RVN13: so no band follower's rt either)
 - `src/scenes/exterior.js` - NOTICE-PANEL: a town's board (RMBLayout's standalone 41739) does not stand. FLAGGED: the bench stands no town panel.
 - `src/scenes/exterior.js` - TP2 INTERIM - THE ONE ARM THIS HOST CANNOT TAKE: a jump to an anchor on ANOTHER map pixel. Teleport.cs:145-163 respawns at the anchor's world position, which is StreamingWorld's job (scenes/world.js's `_teleportToPixel`, the door `teleportPrompt -> teleportTo` opens); `?exterior` loads ONE fixed city and runs no streamer, so there is no arrival to build - and it says so instead of eating the cast, the way the standalone dungeon says so about its two windows.
-- `src/scenes/horseCartPool.js` - FLAGGED: a peer's word does not say how many horses they own - their parked pair is drawn whole, and their second horse is not drawn at their parked wagon while they ride the first (bible/06-Systems/Wagons.md WAGONS3).
-- `src/scenes/horseCartPool.js` - FLAGGED: the horses are billboards, so a trace's collar and a rein's bit are measured points on the picture, not on a body - from some angles a trace meets the picture beside the horse's chest (bible/06-Systems/Wagons.md WAGONS3).
+- `src/scenes/horseCartPool.js` - FLAGGED: a peer's word does not say how many horses they own - their parked pair is drawn whole, and their
+- `src/scenes/horseCartPool.js` - FLAGGED: the horses are billboards, so a trace's collar and a rein's bit are measured points on the picture, not on
 - `src/scenes/jungleHost.js` - scenes/exterior.js (the fixed city), scenes/worldModes.js (interiors), scenes/dungeonContext.js (dungeons) - FLAGGED: none stands the wilderness the jungle grows in
 - `src/scenes/ketch/ketchFight.js` - BOSS-TRAITS (bible/05-Combat/Boss-Traits.md section 3; AUDIT WORLD-EVENTS L5-16) - FLAGGED: the Tonal Warden carries no boss traits; its health and blows are the ship's room's, and this deck host has no striker's half yet.
 - `src/scenes/ketch/ketchFight.js` - /** THE INTERIM WARDEN'S DARKS (KETCH-LOOK KL2, Sky-Ketch-Look.md section 10, until its baked sheets land - KL15): the Ketch's
@@ -165,6 +185,7 @@ Generated from the FLAGGED and INTERIM sites in `src/` by `node tools/regenOpenF
 - `src/scenes/raidSitesHost.js` - scenes/exterior.js - FLAGGED: the fixed-city bench runs no raid; the streaming host is where its towns are raided.
 - `src/scenes/raidSitesHost.js` - scenes/worldModes.js and scenes/dungeonContext.js - FLAGGED: a raid is the street's, and stands nothing indoors (RAID1).
 - `src/scenes/seatBanners.js` - and dungeonContext.js stand no street; exterior.js (the bench) FLAGGED -
+- `src/scenes/settlementHost.js` - buildingDataForDoor (no line of its own); scenes/exterior.js and scenes/dungeonContext.js FLAGGED: they stream no pixel.
 - `src/scenes/soundscapeHost.js` - scenes/exterior.js - FLAGGED: the fixed-city bench stands no sea, no boats and no streamed shore - its ambience is DFU's.
 - `src/scenes/wagon/wagonWardenHost.js` - scenes/exterior.js - FLAGGED: the single-town bench runs no town watch (its wagon is never stamped nor thrown).
 - `src/scenes/world.js` - FLAGGED (Legacy-Arc.md section 3): exterior.js, the fixed city, keeps DFU's death - no streamer to birth an heir into.

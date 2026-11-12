@@ -6,6 +6,7 @@
 // TWO MONUMENTS, one stone (MONUMENTS): Julian LeFay's and (STEWART-MONUMENT) Patrick Stewart's. Each its own text,
 // plaque, key and tribute; the steps, the pedestal, the obelisk and the flowers' law are one.
 import { REGION_NAMES } from '../formats/mapsTables.js';
+import { groundAsPlaced } from './puddleDry.js'; // the ground its places were laid on
 import { CityNavigation, NAV_CELL, HALF_CELL } from './city/cityNavigation.js';
 import { THROWN_FLOWERS } from '../systems/arena/arenaCrowd.js';
 import { ROAD_WEIGHT } from './city/cityNavigation.js';
@@ -229,7 +230,7 @@ export function lefaySpotOf(loc) {
   for (const b of loc.blocks) {
     const fld = b.dfBlock?.rmbBlock?.fldHeader;
     if (!fld?.autoMapData || !fld.groundData?.groundTiles) continue;
-    const tiles = fld.groundData.groundTiles;
+    const tiles = groundAsPlaced(fld.groundData.groundTiles); // a dried pond moves no monument
     nav.setBlockData(b.x, b.y, fld.autoMapData, (tx, ty) => tiles[tx][ty].textureRecord, { enhancedWater: true });
   }
   const way = northEntrance(nav);

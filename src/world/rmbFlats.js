@@ -39,7 +39,7 @@ import { RMB_DIMENSION, SCALE_DIVISOR } from '../formats/blocksFile.js';
 import { GLOBAL_SCALE } from './meshReader.js';
 import { applyBillboardXml, billboardXmlScaleOf, billboardXmlGeneration } from './billboardXml.js'; // MM1: the xml scale registry (a leaf)
 import { textureReplacementEnabled, hasTextureReplacement } from '../systems/textureReplacement.js'; // AUDIT MM1: DFU's two gates on the xml scale
-import { flatFieldFor, sowField } from './flatFields.js'; // WD3: a scene model that is a field of flats (the town mods' crops)
+import { flatFieldFor, sowField, isSownMarker, sownPlant } from './flatFields.js'; // WD3: a scene model that is a field of flats (the town mods' crops)
 import { PROPS_OFFSET_Y } from './rmbLayout.js'; // FIELD BUGS 2026-10-04d CROPS: a field's batch stands where its misc model does
 import { quarterOf } from '../ui/town/townQuarters.js'; // HOUSE-BUSH: an automap byte's building, by the town map's own ladder
 import { NATURE_ARCHIVE_MIN, NATURE_ARCHIVE_MAX, isNatureArchive } from './natureArchives.js'; // TREES-SEATED: a leaf (AUDIT FB1031 Y6)
@@ -337,15 +337,21 @@ export function collectBlockFlats(dfBlock, natureArchive, { climateIndex = null,
   const rmb = dfBlock.rmbBlock;
   const flats = [];
 
-  // Misc block flats (lights included - AddLights uses the same position) - their own export (HOLD-MONUMENT).
-  for (const f of collectMiscFlats(dfBlock)) flats.push(f);
+  // Misc block flats (lights included - AddLights uses the same position) - their own export (HOLD-MONUMENT). A sown
+  // marker stands the plant of the climate and the season, asked with a nature archive only (as a field's batch is).
+  // Every field's plant is `crop`: winter's stubble shares the snowed archive, yet stands where its field sows it.
+  const sowing = natureArchive >= NATURE_ARCHIVE_MIN && natureArchive <= NATURE_ARCHIVE_MAX;
+  for (const f of collectMiscFlats(dfBlock)) {
+    if (!isSownMarker(f.archive, f.record)) flats.push(f);
+    else if (sowing) flats.push({ ...f, ...sownPlant(natureArchive, climateIndex, f.rawX, f.rawZ), crop: true });
+  }
 
   // WD3: a scene model that is a FIELD OF FLATS (world/flatFields.js - the RMB Resource Pack's crop batches, which
   // Beautiful Cities lays over its farmland): the plants it sows, the climate's, round the spot the block places it.
   // Asked with a nature archive only - the climate picks the plant (a caller reading markers passes none).
   // FIELD BUGS 2026-10-04d CROPS: the batch is the misc model's prefab, so it stands where RMBLayout.AddProps stands
   // the model - propsOffsetY under its record - and every plant's foot is there (CreateBillboard: the batch's own y).
-  if (natureArchive >= NATURE_ARCHIVE_MIN && natureArchive <= NATURE_ARCHIVE_MAX) {
+  if (sowing) {
     for (const obj of rmb.misc3dObjectRecords ?? []) {
       const spec = flatFieldFor(obj.modelIdNum);
       if (!spec) continue;
@@ -357,7 +363,7 @@ export function collectBlockFlats(dfBlock, natureArchive, { climateIndex = null,
           (-obj.yPos + PROPS_OFFSET_Y) * GLOBAL_SCALE,
           (obj.zPos + RMB_DIMENSION) * GLOBAL_SCALE,
           { climateIndex, solid },
-        ),
+        ).map((plant) => ({ ...plant, crop: true })),
       );
     }
   }

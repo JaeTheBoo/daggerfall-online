@@ -1,13 +1,12 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// DW-E3 (2026-09-25): ILIAC PUDDLE NO MORE'S FISH AS ITEMS (jet082,
+// ILIAC PUDDLE NO MORE'S FISH AS ITEMS (jet082,
 // 1.2.2) - the seven templates the mod registers (DeepWaters.Init's
 // RegisterCustomItem, UselessItems2), the pictures its PassiveFishResources
 // gives them, and the item a fish carries (TryCreateFishItem).
 //
-// THE TEMPLATES are the mod's own ItemTemplates.json (vendored verbatim,
-// tools/iliacPuddleAssets.mjs): names, weights, prices, rarity 20, not
-// repairable - "Juvenile Finulon" at 30 kg among them.
+// THE TEMPLATES are our own (OWN-WORK3, deepWatersFishRows.js): our names,
+// weights and prices by the rules written there, rarity 20, not repairable.
 //
 // THE PICTURES. The mod writes each fish's icon into ItemHelper's image
 // cache (CacheInventoryIcons) under TEXTURE.216 records 41-47, undyed,
@@ -19,18 +18,19 @@
 // a mod's item art) - and every item picture the mod's cache would have
 // answered answers the same. The icon is the drawn fish's picture with
 // its shape given back (RestoreIconAspect: Unity's import rounded each to
-// powers of two).
+// powers of two). OWN-WORK4: the pictures are our own (fishArt.js).
 // ═══════════════════════════════════════════════════════════════════
 
-import { FISH_GROUP, fishIconArchive, DEEP_WATERS_FISH_TEMPLATES } from './deepWatersFishRows.js'; // INT1: the rows' leaf - the item law reads them headless
+import { FISH_GROUP, fishIconArchive, DEEP_WATERS_FISH_TEMPLATES, FISH_NAMES } from './deepWatersFishRows.js'; // The rows' leaf - the item law reads them headless
 import {
   registerCustomTemplates,
   setItemFields,
   mintCondition,
   registerCustomItemGroup,
-} from '../item/itemTemplates.js'; // CSA-H: DeepWaters.Init's RegisterCustomItem group, on the shelves' one table (FORAGE1's one home)
+} from '../item/itemTemplates.js'; // DeepWaters.Init's RegisterCustomItem group, on the shelves' one table (FORAGE1's one home)
 import { modSetting, modLatchedOn } from '../modSettings.js';
-import { addVendorTextures, decodePng } from '../textureReplacement.js';
+import { addVendorTextures } from '../textureReplacement.js';
+import { fishPicture } from './fishArt.js'; // Our own seven pictures
 import {
   PASSIVE_FISH_SPECIES,
   isFishTemplateIndex,
@@ -53,24 +53,14 @@ for (const t of DEEP_WATERS_FISH_TEMPLATES)
     () => modLatchedOn('iliac-puddle-no-more') ?? modSetting('iliac-puddle-no-more', 'Enabled') === true,
   );
 
-/** A fish's own drawn picture's URL (the vendored Flats/<name>.png). */
-export const fishPictureUrl = (name) =>
-  new URL(`../../../vendor/iliac-puddle-no-more/Flats/${name}.png`, import.meta.url).href;
-
-async function fetchPicture(name) {
-  const r = await fetch(fishPictureUrl(name));
-  if (!r.ok) throw new Error(`${name}: ${r.status}`);
-  return new Uint8Array(await r.arrayBuffer());
-}
-
 let _iconsInstalled = false;
 /**
  * The icons on the texture door: each fish's archive, record 0, built
  * from its picture (LoadFishIconTexture falls back to the species' own
  * picture when no 216_NN-0 file is in the bundle - none is) with its
- * aspect restored. Once; a test passes its own bytes and decoder.
+ * aspect restored. Once; a test passes its own `picture(name)`.
  */
-export function installDeepWatersFishIcons({ fetchBytes = fetchPicture, decode = decodePng } = {}) {
+export function installDeepWatersFishIcons({ picture = fishPicture } = {}) {
   if (_iconsInstalled) return 0;
   _iconsInstalled = true;
   return addVendorTextures(
@@ -80,7 +70,8 @@ export function installDeepWatersFishIcons({ fetchBytes = fetchPicture, decode =
       frame: 0,
       standIn: true,
       fileName: `${s.textureName}.png`,
-      build: async () => restoreIconAspect(await decode(await fetchBytes(s.textureName)), s.billboardAspect),
+      selfBuilt: true,
+      build: async () => restoreIconAspect(await picture(s.textureName), s.billboardAspect),
     })),
   );
 }
@@ -144,7 +135,8 @@ const SET_ITEM_FIELDS = Object.freeze([
  * NormalizeFishItemCollection: a fish item that is not in UselessItems2
  * put back there - SetItem(UselessItems2, its template), which keeps the
  * item's UID and everything SetItem does not write (its enchantments, its
- * quest tie, its poison) - and its stack and condition given back.
+ * quest tie, its poison) - and its stack and condition given back. Ours
+ * besides: a fish named other than its template takes the template's name.
  * @param {Array<any>} items
  * @returns {number} how many were put back
  */
@@ -152,6 +144,8 @@ export function normalizeFishItems(items) {
   let n = 0;
   for (let i = 0; i < (items?.length ?? 0); i++) {
     const it = items[i];
+    if (it && isFishTemplateIndex(it.templateIndex) && it.name !== FISH_NAMES[it.templateIndex])
+      it.name = FISH_NAMES[it.templateIndex]; // A catch from before the rename, renamed by its index
     if (!it || it.group === FISH_GROUP || !isFishTemplateIndex(it.templateIndex)) continue;
     const { stackCount, currentCondition, maxCondition } = it;
     const fresh = createFishItem(speciesOfTemplate(it.templateIndex));

@@ -160,6 +160,7 @@ export function paintRoads(tileData, tilemap, roadMask, trackMask, locationRect 
       rect: locationRect,
       paths: opts.paths ?? null,
       tdDim,
+      ring: !!opts.ring,
     });
     return (
       curved +
@@ -184,7 +185,7 @@ export function paintRoads(tileData, tilemap, roadMask, trackMask, locationRect 
   let painted = 0;
   // FAST-SUITE: ONE context for the pixel's 16,384 tiles, its place moved tile to tile - the painters only read it, and
   // none keeps it past its call - where a fresh object a tile made the garbage a terrain build swept
-  const ctx = { tilemap, i: 0, x: 0, y: 0, ground: 0, rect: locationRect, paths };
+  const ctx = { tilemap, i: 0, x: 0, y: 0, ground: 0, rect: locationRect, paths, ringed: !!opts.ring };
   for (let y = 0; y < DIM; y++) {
     for (let x = 0; x < DIM; x++) {
       const i = y * DIM + x;
@@ -364,15 +365,13 @@ function paintPath(ctx, T, m, corners) {
     if (m & DIR.S && m & DIR.W && x === MID_LO - o && y === MID_LO - o) tile(ctx, T[ICORNER], true, false);
     if (m & DIR.S && m & DIR.E && x === MID_HI + o && y === MID_LO - o) tile(ctx, T[ICORNER], false, true);
   }
-  // "Paint roads around locations": a road pixel paves the rect's
-  // padding - strictly inside the rect, roads only, whatever was left.
-  // THIS is how the mod rings a town: the location's own tiles are
-  // non-zero and untouched; the band between them and the rect's edge
-  // becomes road.
-  // TOWN-SHAPES: round a town with an outline, its ring (terrainTiles.js townRoadRing) - where the rect's padding was;
-  // AUDIT TESA III E1-1: never over the sea a shore town keeps (TS2: 2,670 ring tiles over water, 516 of them paved)
+  // Basic Roads' "paint roads around locations", only where asked (`ring`): a road pixel paves the rect's padding, or
+  // round a town with an outline its ring (terrainTiles.js townRoadRing), never over the sea a shore town keeps. The
+  // world's towns have none: each road meets its town on its own arm. Only the yards' paths are painted with it, as the
+  // yards are placed on them (terrain/terrainGen.js).
   if (
     m &&
+    ctx.ringed &&
     ctx.rect &&
     T === ROAD_TILES &&
     (ctx.rect.ring
@@ -385,7 +384,7 @@ function paintPath(ctx, T, m, corners) {
   }
   // TS9: and its angled edges blended - a half tile, the diagonal's own edge (DIAG_OUT), its road toward the ring; never
   // over the sea nor over a road an arm laid here
-  const half = m && ctx.rect?.ring && T === ROAD_TILES ? RING_HALF[ctx.rect.ring[ctx.i]] : null;
+  const half = m && ctx.ringed && ctx.rect?.ring && T === ROAD_TILES ? RING_HALF[ctx.rect.ring[ctx.i]] : null;
   if (half && !has && ctx.ground !== TILE.water) return tile(ctx, T[DIAG_OUT], half[0], half[1]);
   // Map pixel corners: a neighbour's diagonal brushes this pixel's corner
   if (corners && T[DIAG_OUT]) {
@@ -593,7 +592,7 @@ export function classify(x, y, mask) {
  *  with JobHelpers.cs:19-22 Idx(r, c, dim) = r + c*dim) and the
  *  HEIGHTMAP is JobA.Idx(y, x, hDim) = y + x*hDim (TerrainSampler
  *  .cs:123) - which is what terrainSampler.js:"data[x * hDim + y]" writes and what every
- *  consumer in this tree reads (terrainTiles.js:"sampleHeight(heightmapData[hy + hx * hDim])" and :344,
+ *  consumer in this tree reads (terrainTiles.js:"tileData[index] =" and :344,
  *  terrainSurface.js:"const at = (x, z) => heightmapData", terrainSurface.js:"const f = Math.fround".."const at = (x, z) =>" and :329, terrainNature.js:"const at = (a, b)", terrainNature.js:"const h = (a, b)", terrainNature.js:"const at = (x, y) => heightmapData[x * hDim + y] * worldHeight" and :446). The mod
  *  reads its tile at Idx(x, y, tDim) and its corner base at
  *  Idx(y, x, hDim) - BOTH in the layout that owns them - and so does

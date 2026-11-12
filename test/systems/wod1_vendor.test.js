@@ -23,7 +23,6 @@ import { encodeRegionPack, decodeRegionPack, WOD_PACK_COLUMNS } from '../../src/
 import { readRegionFolder, WOD_BUNDLE_ASSETS } from '../../tools/worldOfDaggerfallAssets.mjs';
 import { MOD_SETTINGS } from '../../src/systems/modSettings.js';
 import { FEATURES } from '../../src/systems/features.js';
-import { CREDITS } from '../../src/ui/credits.js';
 import { ONLINE_ROOM_MOD_KEYS, ONLINE_PLAYERS_OWN_MODS } from '../../src/systems/online/onlineLane.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -224,24 +223,26 @@ test('WOD1: the pack round-trips a folder exactly, at the narrowest width that h
 
 // ── the wiring every vendored mod carries ───────────────────────────
 
-test('WOD1: the registry row, the credit, the Features row and the online lane all name the mod as the others are named', () => {
-
-  const credit = CREDITS.mods.filter((m) => m.author === 'Kamer');
-  assert.deepEqual(credit.map((m) => m.title), ['Windmills of Daggerfall', 'World of Daggerfall', 'Warm Ashes - Ships', 'World Events - Raiding Parties', 'Daggerfall Arena'], 'the mill first (CR1 finds it by his name), then this (WA1: then his third; RAID1: his fourth; ARENA1: his fifth)');
-  assert.deepEqual([...credit[1].vendor], ['world-of-daggerfall']);
-  assert.equal(credit[1].version, '2.0');
-  assert.equal(credit[1].contact, 'DFU forums', 'the manifest\'s ContactInfo, verbatim');
+test('WOD1: the registry row, the Features row and the online lane all name the mod as the others are named', () => {
+  const reg = rd('bible/01-Overview/Mod-Registry.md');
+  const row = reg.split('\n').find((l) => l.startsWith('| `world-of-daggerfall` |'));
+  assert.ok(row, 'a registry row');
+  const cells = row.slice(row.indexOf('|', 1) + 1).split(' | ').map((c) => c.trim());
+  assert.equal(cells[1], 'Kamer');
+  assert.equal(cells[2], '2.0');
+  assert.doesNotMatch(row, /RECORD OPEN/, 'the permission is confirmed, not a prompt');
+  assert.match(row, /`03-World\/World-Of-Daggerfall\.md`/);
 
   const mod = MOD_SETTINGS['world-of-daggerfall'];
   assert.equal(mod.title, 'World of Daggerfall');
-  assert.equal(mod.author, 'Kamer');
-  assert.deepEqual(Object.keys(mod.keys), ['Enabled', 'Mountains'], 'no modsettings.json ships, so Enabled - and the port\'s own Mountains switch (WOD-PEAKS), off');   // PIN MOVED (WOD-PEAKS)
-  assert.equal(mod.keys.Mountains.default, false, 'the spires stand only when asked for');
+  assert.ok(!('author' in mod), 'no author named: the game carries no credits');
+  assert.deepEqual(Object.keys(mod.keys), ['Enabled', 'Mountains'], 'no modsettings.json ships, so Enabled - and the port\'s own Mountains switch (WOD-PEAKS), on');   // PIN MOVED (WOD-PEAKS)
+  assert.equal(mod.keys.Mountains.default, true, 'the massifs stand unless asked not to');
   const row2 = FEATURES.find((f) => f.id === 'mod-world-of-daggerfall');
   assert.equal(row2.effect, 'Takes effect when the world next loads.');
   assert.equal(row2.group, 'world');
 
   // The ground the room stands on: room-owned, like the roads.
-  assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS['world-of-daggerfall'] }, { Enabled: true, Mountains: false });   // PIN MOVED (WOD-PEAKS): the spires the room's too, off
+  assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS['world-of-daggerfall'] }, { Enabled: true, Mountains: true });   // PIN MOVED (WOD-PEAKS): the massifs the room's too, on
   assert.ok(!ONLINE_PLAYERS_OWN_MODS.includes('world-of-daggerfall'));
 });

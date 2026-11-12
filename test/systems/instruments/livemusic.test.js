@@ -3,6 +3,7 @@
 // frame, the stage and the minstrel's sale.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   setMusicSource, clearMusicSources, musicSourceIds, liveMusicFrame, joinableSongs, npcSongAt, notePlayed,
   NPC_SLOT_MS, NPC_LEAD_MS, SONG_HEAR_M, MUSIC_HOLD_M, MUSIC_EARSHOT_M, SCHEDULE_AHEAD_S, SOURCE_TTL_MS, _resetLiveMusicForTests,
@@ -22,7 +23,7 @@ import {
 } from '../../../src/net/wire.js';
 import {
   raiseInstrument, lowerInstrument, startPerformance, stopPerformance, currentPerformance, keepPerformance, playNote,
-  instrumentPose, instrumentKey, instrumentKeyOfAction, setInstrumentMenu, SONGBOOK_KEY, STOP_KEY,
+  instrumentPose, instrumentKey, instrumentKeyOfAction, setInstrumentMenu, SONGBOOK_KEY, STOP_KEY, instrumentMenuOpen, instrumentNav,
 } from '../../../src/systems/instruments/instrumentPlay.js';
 import { INSTRUMENT_KINDS, LUTE_TEMPLATE, TAMBOURINE_TEMPLATE } from '../../../src/systems/instruments/instrumentIds.js';
 import { createInstrument } from '../../../src/systems/instruments/instrumentItems.js';
@@ -32,6 +33,9 @@ import { minstrelBook, minstrelOffers } from '../../../src/scenes/livingWorld/mi
 import { _resetSongbookForTests, learnSong, knowsSong } from '../../../src/systems/instruments/songbook.js';
 import { SONG_SHEET_PRICE, sheetSongOf } from '../../../src/systems/instruments/songSheets.js';
 import { HIT_GREAT_S } from '../../../src/systems/instruments/performance.js';
+import { NOTE_LAYOUT_PREF } from '../../../src/systems/instruments/noteKeys.js';
+import { setPref } from '../../../src/systems/uiPrefs.js';
+import { instrumentKeyOf } from '../../../src/ui/instrumentKeys.js';
 
 const L0 = { x: 0, y: 0, z: 0 };
 const frame = (o) => liveMusicFrame({ mine: null, kind: null, listener: L0, entity: null, ctxNow: 100, sound: () => {}, ...o });
@@ -342,6 +346,12 @@ test('WIRE2: the clock\'s ping and its answer, bounded; a relay before CLOCK_REL
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN - 1}`), false);
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN}`), true);
   assert.equal(relaySupportsClock(RELAY_VERSION), true);
+  // The minimum is the relay that first answers the ping, as RELAY_VERSION's deploy notes name it: a relay before it
+  // closes the socket on `clk`.
+  const wire = readFileSync(new URL('../../../src/net/wire.js', import.meta.url), 'utf8');
+  const minted = /world(\d+): the songs' clock ping \(`clk`/.exec(wire);
+  assert.equal(Number(minted?.[1]), CLOCK_RELAY_MIN);
+  for (const before of ['world306', 'world307']) assert.equal(relaySupportsClock(before), false, `${before} (main's hub book, the World Turtle) never answers it`);
 });
 
 // ── MY OWN SONG ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -575,4 +585,91 @@ test('NPC4: a minstrel does not sell again a sheet the player carries unread', (
   minstrelOffers({ living: { res } }, () => {}, deps);
   assert.match(opened.lines[0], new RegExp(`I can teach you ${book[1].title}`), 'the next song, not the one in the pack');
   _resetSongbookForTests();
+});
+
+test('STAGE4: played on the arrows the lane is four columns, a high note a round mark in its arrow\'s column; on the numbers it is eight; the songbook\'s pick moves on the arrows and the right arrow plays it', () => {
+  _resetSongbookForTests();
+  lowerInstrument();
+  setPref(NOTE_LAYOUT_PREF, 'arrows');
+  const doc = fakeDocument();
+  const stage = /** @type {any} */ (createSongStage({ doc, now: () => 0 }));
+  raiseInstrument(createInstrument(LUTE_TEMPLATE));
+  stage.frame({ perf: null, nowMs: 0, kind: 'lute', joinable: [{ song: 'two-moons', startMs: -1000, fromBar: 2 }] });
+  instrumentKey(SONGBOOK_KEY, 0, () => {});
+  assert.equal(instrumentMenuOpen(), true);
+  const picked = () => byClass(doc, 'song-row').findIndex((r) => String(r.className).includes('picked'));
+  assert.equal(picked(), 0, 'the first row picked as the book opens');
+  assert.equal(instrumentNav('down'), true);
+  assert.equal(picked(), 1);
+  assert.equal(instrumentNav('down'), true);
+  assert.equal(picked(), 0, 'past the last row it wraps to the first');
+  instrumentNav('up');
+  assert.equal(picked(), 1);
+  instrumentNav('choose');
+  assert.equal(stage.open, false);
+  const solo = currentPerformance();
+  assert.equal(solo.song.key, 'simple-air', 'the picked row\'s song');
+  stage.frame({ perf: solo, nowMs: solo.startMs + 4000, kind: 'lute', joinable: [] });
+  const cols = byClass(doc, 'song-col');
+  assert.equal(cols.filter((c) => !c.hidden).length, 4, 'four arrow columns');
+  const notes = byClass(doc, 'song-note');
+  assert.ok(notes.length > 0);
+  for (const n of notes) assert.ok(/ (square|round) /.test(` ${n.className} `), n.className);
+  assert.ok(notes.every((n) => cols.indexOf(n.parentNode) < 4), 'every mark in an arrow\'s column');
+  setPref(NOTE_LAYOUT_PREF, 'numbers');
+  stage.frame({ perf: solo, nowMs: solo.startMs + 4000, kind: 'lute', joinable: [] });
+  assert.equal(byClass(doc, 'song-col').filter((c) => !c.hidden).length, 8, 'eight number columns');
+  stopPerformance();
+  lowerInstrument();
+  setPref(NOTE_LAYOUT_PREF, 'arrows');
+  stage.dispose();
+});
+
+test('STAGE5: the songbook\'s pick walks the whole book on the arrows - past a page\'s last row onto the next page, back past its first onto the last; the left arrow turns a page back, and on the first page closes the book; while it is open the arrows move it and play nothing', () => {
+  _resetSongbookForTests();
+  lowerInstrument();
+  for (const s of SONGS) learnSong(s.key, 1);
+  const doc = fakeDocument();
+  const stage = /** @type {any} */ (createSongStage({ doc, now: () => 0 }));
+  raiseInstrument(createInstrument(LUTE_TEMPLATE));
+  try {
+    stage.frame({ perf: null, nowMs: 0, kind: 'lute', joinable: [] });
+    instrumentKey(SONGBOOK_KEY, 0, () => {});
+    const rows = songbookRows({ kind: 'lute', joinable: [], known: SONGS.map((s) => s.key) }).length;
+    assert.ok(rows > SONGBOOK_ROWS, `more songs than a page holds (${rows})`);
+    const picked = () => byClass(doc, 'song-row').findIndex((r) => String(r.className).includes('picked'));
+    assert.deepEqual(instrumentKeyOf({ code: 'ArrowDown' }), { nav: 'down' }, 'the book open: an arrow moves the pick');
+    for (let i = 0; i < SONGBOOK_ROWS; i++) instrumentNav('down');
+    assert.equal(picked(), 0, 'past the first page\'s last row: the next page\'s first');
+    assert.equal(stage.open, true);
+    instrumentNav('up');
+    assert.equal(picked(), SONGBOOK_ROWS - 1, 'back past its first: the first page\'s last');
+    instrumentNav('down');   // onto the second page again
+    instrumentNav('back');
+    assert.equal(stage.open, true, 'a page back: still open');
+    assert.equal(picked(), 0, 'on the first page, its first row');
+    instrumentNav('back');
+    assert.equal(stage.open, false, 'on the first page, back closes the book');
+    assert.equal(instrumentMenuOpen(), false);
+  } finally {
+    lowerInstrument();
+    stage.dispose();
+    _resetSongbookForTests();
+  }
+});
+
+test('WARM: a band\'s voices are made as it is placed, not on its first bar - a source new to the songs warms its part, each kind once', async () => {
+  const { warmVoices } = await import('../../../src/systems/instruments/instrumentVoices.js');
+  const { readFileSync } = await import('node:fs');
+  const queued = [];
+  warmVoices('tambourine', (fn) => queued.push(fn));
+  let steps = 0;
+  while (queued.length && steps++ < 20) queued.shift()();
+  const again = [];
+  warmVoices('tambourine', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'a kind warmed once');
+  warmVoices('kazoo', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'no such kind');
+  const live = readFileSync(new URL('../../../src/systems/instruments/liveMusic.js', import.meta.url), 'utf8');
+  assert.match(live, /if \(!_sources\.has\(id\)\) warmVoices\(src\.part\);/, 'a source new to the songs warms its part');
 });

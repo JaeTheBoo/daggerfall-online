@@ -99,6 +99,7 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     'port',
     'the large boat (moved from 38151 - AUDIT SD IV R6)',
   ),
+  N(38176, 'world/ships/ownBoats/ownBoatArt.js', 'OWN_BOAT_ARCHIVE', 'port', "the boats' own pictures (OWN-WORK4)"),
   N(38181, 'world/wagonArt.js', 'WAGON_ARCHIVE', 'port', 'the wagons'),
   N(
     38191,
@@ -126,7 +127,8 @@ export const PSEUDO_ARCHIVES = Object.freeze([
   N(38202, 'world/townPictures.js', 'TOWN_PICTURE_ARCHIVE', 'port', "the towns' pictures"),
   N(38211, 'world/lefayMonument.js', 'LEFAY_ARCHIVE', 'port', "Lefay's monument"),
   N(38221, 'world/merchantYards/merchantYardArt.js', 'YARD_ARCHIVE', 'port', 'the merchant yards'),
-  N(38231, 'world/portArt.js', 'PORT_ARCHIVE', 'port', 'the harbour - the shipyard and the lighthouse'),
+  N(38230, 'world/portRecords.js', 'PORT_WINTER_ARCHIVE', 'port', "the harbour's roofs and yards under the snow"),
+  N(38231, 'world/portRecords.js', 'PORT_ARCHIVE', 'port', 'the harbour - the shipyard and the lighthouse'),
   N(
     38232,
     'systems/lampKeeper.js',
@@ -261,12 +263,20 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     'the capitals past the Bay - their stone, roofs, domes and statues, painted at run time (TESA10, TESA-LORE)',
   ),
   N(
+    38401,
+    'world/capitalShapes.js',
+    'CAPITAL_WINTER_ARCHIVE',
+    'port',
+    "the capitals' roofs and grounds under the snow",
+  ),
+  N(
     38500,
     'world/urban/urbanRecords.js',
     'URBAN_ARCHIVE',
     'port',
     "the towns' fabric past the Bay - brick, half-timbering, ashlar and each province's paving, painted at run time (URBANIZER)",
   ),
+  N(38501, 'world/urban/urbanRecords.js', 'URBAN_WINTER_ARCHIVE', 'port', "the towns' paving under the snow"),
   N(38990, 'tools/abyssLab.js', 'LAB_ARCHIVE', 'port', "the abyss lab's walls and floor"),
   N(
     39000,
@@ -293,6 +303,13 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     55359,
   ),
   N(56790, 'world/townStandIns.js', 'TOWN_CLUTTER_ARCHIVE', 'data', "the towns' clutter Daggerfall's blocks name"),
+  N(
+    56800,
+    'systems/gatherDebrisArt.js',
+    'GATHER_ART_ARCHIVE',
+    'port',
+    "the gathering's own pictures: an axe's cut, chips, logs, branches, leaves, dust and the Basket's finds",
+  ),
   N(
     57344,
     'systems/studioArt/forgeCrossbows.js',
@@ -359,7 +376,13 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     'Eye Of The Beholder: mounted, five',
     112386,
   ),
-  N(112395, 'systems/comeSailAway/comeSailAwayWaves.js', 'WAVE_ARCHIVE', 'mod', "Come Sail Away's waves"),
+  N(
+    112395,
+    'systems/comeSailAway/comeSailAwayWaves.js',
+    'WAVE_ARCHIVE',
+    'port',
+    "Come Sail Away's waves, painted as ours (OWN-WORK4)",
+  ),
   N(
     600000,
     'poi/poiRuntime.js',

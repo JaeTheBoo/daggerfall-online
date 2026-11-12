@@ -10,8 +10,8 @@ frame of those has room past the screen (`ROOM`), and with FORGE_WHOLE=1 every f
 Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work` writes the whole screens instead, and
 `--wear-only` each frame's wear map in its place, with no render (fpwear.py). A record with a `sway` (the flail's
 idle) is rendered again a frame a step of its swing, as a record past the file's own
-(`<archive>_<sway record>-<k>.png`). Metal comes out grey and nothing else does: the game reads grey as the metal the
-dye recolours (src/combat/forgeFrames.js)."""
+(`<archive>_<sway record>-<k>.png`). A record with a `grow` is cut to a canvas grown past its own (`cut`). Metal
+comes out grey and nothing else does: the game reads grey as the metal the dye recolours (src/combat/forgeFrames.js)."""
 import argparse
 import json
 import os

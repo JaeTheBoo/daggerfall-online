@@ -3,7 +3,8 @@
 // same body in the same records, in the armour, clothes and weapon a character has (forgeWardrobe.js wornLook), each
 // piece in its own metal. Each distinct look gets an archive pair when first asked: its records at an even number past
 // DRESSED_ARCHIVE, the forge's own moves at the odd one beside it. Its frames are composed when first drawn, as the
-// class looks' are. A look is used only once every layer it needs is drawn in every animation it plays.
+// class looks' are. A look is used only once every layer it needs is drawn in every animation it plays. Its hair is
+// its face's (forgeHair.js), uncovered.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../equip.js';
 import { MATERIAL_NAMES } from '../item/itemInfo.js';
@@ -11,13 +12,20 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { composeFrame, composeRecord, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, beastBodyOf, LAYER_DIR } from './forgeLayers.js';
-import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE } from './forgeMoves.js';
-import { forgeGunLayerOf, gunHoldOf, gunLook, offAnims } from './forgeGuns.js';
+import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, LAYER_DIR, AT_REST } from './forgeLayers.js';
+import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
+import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
+import { releaseVendorArchive } from '../textureReplacement.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
 const BLADES = new Set(['dagger', 'sword', 'greatsword']);
+/** The blunt weapons by template (blunts3p.py LAYERS): the layer each is held as and the swing it plays. A mace is held
+ *  in one hand, where the sword is; a flail or a warhammer in both, where the axe is (DFU ItemEquipTable.GetItemHands). */
+const BLUNTS = Object.freeze({ 124: ['mace', 'attack_sword'], 125: ['flail', 'attack_axe'], 126: ['warhammer', 'attack_axe'] });
+/** The swing each held layer plays, by its kind: the class layer's own where a kind has none here. */
+const swingOf = (/** @type {string} */ layer) => (/^(axe|flail|warhammer)(_|$)/.test(layer) ? 'attack_axe' : 'attack_sword');
 /** A layer worn on the body that is drawn by design in a few frames only (sheaths.py `anims_of`). */
 const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_)/.test(layer) || layer === 'quiver';
 
@@ -32,35 +40,44 @@ export function heldWeaponLayer(item, drawn) {
   if (gun) return drawn[gun] ? gun : null;
   const kind = SHEATH_OF_TEMPLATE[/** @type {number} */ (item?.templateIndex)];
   const metal = (MATERIAL_NAMES[item?.material ?? -1] ?? '').toLowerCase();
+  const blunt = BLUNTS[/** @type {keyof typeof BLUNTS} */ (item?.templateIndex)];
+  if (blunt) return metal && drawn[`${blunt[0]}_${metal}`] ? `${blunt[0]}_${metal}` : blunt[1] === 'attack_axe' ? 'axe' : 'sword';
   const own = !metal ? null : kind === 'axe' ? `axe_${metal}` : kind === 'dagger' ? `dagger_${metal}` : BLADES.has(kind) ? `sword_${metal}` : null;
   if (own && drawn[own]) return own;
   return kind === 'axe' ? 'axe' : BLADES.has(kind) ? 'sword' : null;
 }
 
-/**
- * The look of what a character wears and holds, on class archive `base`'s body and records: the armour and clothes
- * (wornLook, the weapon in hand drawn out of its sheath; the left hand's sheathed unless a brace holds it), each dyed
- * as its piece is; the right hand's gun, bow, crossbow, staff or blade. A gun plays its own moves (forgeGuns.js). A
- * blade in an archive whose class swings an axe is swung as the sword swings, in the axe's records (their canvases
- * hold the swing). `race` the forge's race (forgeRaces.js). Null for an archive with no class look.
- * @param {number} base @param {any} slots an equip table's slots @param {{ race?: string | null, looks?: any }} [o]
- */
-export function dressedLook(base, slots, { race = null, looks = LOOKS } = {}) {
+/** What a character wears and holds on class archive `base`'s body and records: its armour and clothes (wornLook; the
+ *  left hand's sheathed unless a brace holds it), each dyed; the right hand's gun (forgeGuns.js), bow, crossbow, staff
+ *  or blade. A bow at rest is in the left fist (AT_REST); a blade in an axe's class swings as the sword does. `race`
+ *  its race, `face` (0..9) its hair (forgeHair.js), hung for the armour and cloak worn. Null with no class look.
+ *  @param {number} base @param {any} slots an equip table's slots
+ *  @param {{ race?: string | null, face?: number | null, looks?: any }} [o] */
+export function dressedLook(base, slots, { race = null, face = null, looks = LOOKS } = {}) {
   const look = looks.looks?.[base];
   if (!look) return null;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const right = slots?.[EQUIP_SLOTS.RightHand] ?? null, left = slots?.[EQUIP_SLOTS.LeftHand] ?? null;
-  const hold = gunHoldOf(right, left);
+  const hold = forgeGunHoldOf(right, left);
   const worn = wornLook(slots, drawn, true, hold === 'brace');
   /** @type {any} */
   const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: look.own };
   if (race) out.race = race;
+  const own = hairCovered(worn.gear) ? null : forgeHairOf(look.body, race, face);
+  const hair = own && { ...own, layer: hairHung(own.layer, { plated: worn.plated || worn.pauldrons, cloaked: hairCloaked(worn.gear) }) };
+  if (hair && drawn[hair.layer]) out.hair = hair;
   if (hold) return gunLook(out, hold, right, left, looks, lookCell);
   const bow = forgeBowLayerOf(right) ?? forgeCrossbowLayerOf(right);
   if (bow && drawn[bow]) {
     out.bow = bow;
     const dye = forgeBowDye(bow) ?? forgeCrossbowDye();
     if (dye != null) out.dyes[bow] = dye;
+    const rest = (/** @type {any} */ rec) => {
+      const twin = AT_REST[/** @type {keyof typeof AT_REST} */ (rec.anim)];
+      return twin && drawn[bow].includes(twin) ? { ...rec, anim: twin } : rec;
+    };
+    out.records = look.records.map(rest);
+    out.own = look.own.map(rest);
     return out;
   }
   if (look.weapon === 'staff') {
@@ -69,37 +86,49 @@ export function dressedLook(base, slots, { race = null, looks = LOOKS } = {}) {
       out.staff = staff;
       const dye = forgeStaffDye(staff);
       if (dye != null) out.dyes[staff] = dye;
+    } else {   // the staff records hold no other weapon: one held in the right hand is worn in its sheath, not drawn out
+      const sheathed = wornLook(slots, drawn, false);
+      out.gear = sheathed.gear;
+      out.dyes = { ...sheathed.dyes };
     }
     return out;
   }
   const held = heldWeaponLayer(right, drawn);
   if (!held) return out;
   out.weapon = held;   // a class sword or axe in its own grey, as the class looks draw it
-  if (BLADES.has(SHEATH_OF_TEMPLATE[right.templateIndex]) && look.weapon === 'axe') {
-    out.records = look.records.map((/** @type {any} */ rec) => (rec.anim === 'attack_axe' ? { ...rec, anim: 'attack_sword' } : rec));
-  }
+  // a weapon swings its own kind's swing in the class's attack records, whose canvases hold both (tools/forgeCanvas.mjs)
+  const swing = swingOf(held);
+  out.records = look.records.map((/** @type {any} */ rec) => (/^attack_(axe|sword)$/.test(rec.anim) && rec.anim !== swing ? { ...rec, anim: swing } : rec));
   return out;
 }
 
 /**
  * Whether every layer a dressed look draws is drawn in every animation it plays, both strips listed - its body (a
- * beast race's own), each piece worn and the weapon in hand; a worn weapon only where it is drawn by design.
+ * beast race's own, helmed under a helm or a hood, with its own face there: forgeLayers.js beastOf), its hair, each
+ * piece worn and the weapon in hand; a worn weapon only where it is drawn by design.
  * @param {any} look @param {Set<string>} listed the studio's listed strips (forgeLayers.js forgeStripsOf)
  */
 export function dressedWhole(look, listed, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const has = (/** @type {string} */ layer, /** @type {string} */ anim) =>
     !!drawn[layer]?.includes(anim) && listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true));
-  const own = beastBodyOf(look, drawn);
-  if (own !== 'body' && !forgeLookAnims(look).every((anim) => has(own, anim))) return false;
-  return forgeLookAnims(look).every((anim) =>
-    look.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || has(layer, anim)) &&
-    has(own, anim) &&
-    has(heldLayerOf(look, anim, looks), anim)) && offAnims(look).every((anim) => has(look.off, anim));
+  if (look.race && drawn[`body_${look.race}`] && !forgeLookAnims(look).every((anim) => has(`body_${look.race}`, anim))) return false;
+  return forgeLookAnims(look).every((anim) => {
+    const beast = beastOf(look, anim, looks);
+    // a beast's own face where the index draws one; else none, never a man's (layersOf)
+    const own = (/** @type {string} */ layer) => (beast && beast.face(layer) !== layer && !drawn[beast.face(layer)]) || has(beast ? beast.face(layer) : layer, anim);
+    return (!look.hair || has(look.hair.layer, anim)) &&
+      look.gear.every((/** @type {string} */ layer) => wornWeapon(layer) || own(layer)) &&
+      has(beast?.body ?? 'body', anim) && has(heldLayerOf(look, anim, looks), anim);
+  }) && offAnims(look).every((anim) => has(look.off, anim));   // a brace's left-hand gun in its own frames
 }
 
 /** @type {Map<string, number>} each dressed look's archive, by its key */
 const dressed = new Map();
+/** The dressed archives whose pictures were let go (forgetDressed), each registered afresh when its look is asked. */
+const forgotten = new Set();
+let registrations = 0;
+
 /** @type {Map<number, any>} each dressed archive's look */
 const dressedLooks = new Map();
 /** The look a dressed archive draws, or null. @param {number} archive */
@@ -107,45 +136,98 @@ export const dressedLookOf = (archive) => dressedLooks.get(archive) ?? null;
 
 /** A dressed look's key: everything its pictures are drawn from. @param {any} look */
 export const dressedKey = (look) => JSON.stringify([look.base, look.race ?? '', look.weapon, look.off ?? '', look.bow ?? '', look.staff ?? '',
-  look.gear, Object.entries(look.dyes ?? {}).sort(), look.records.map((/** @type {any} */ rec) => rec.anim).join()]);
+  look.gear, Object.entries(look.dyes ?? {}).sort(), look.records.map((/** @type {any} */ rec) => rec.anim).join(),
+  look.hair ? `${look.hair.layer} ${look.hair.colour}` : '']);
 
 /**
  * A dressed look's archive: registered with the texture door the first time the look is asked (its records' frames
  * and its own moves', composed when first drawn), the same archive after. Null where the studio's strips are not
- * installed, the look is not whole, or every archive is taken.
+ * installed, the look is not whole, or every archive is taken. A look forgotten is registered again, so its frames are
+ * composed together again, under its own archive.
  * @param {any} look @param {{ strips: { listed: Set<string>, strip: (path: string) => Promise<any> } | null,
  *   register: (entries: any[]) => number, looks?: any }} io
  */
 export function dressedArchive(look, { strips, register, looks = LOOKS }) {
   const key = dressedKey(look);
   const known = dressed.get(key);
-  if (known != null) return known;
-  if (!strips || dressed.size >= DRESSED_KEPT || !dressedWhole(look, strips.listed, looks)) return null;
-  const archive = DRESSED_ARCHIVE + 2 * dressed.size, own = archive + 1, strip = strips.strip;
-  const fileName = `studio:${LAYER_DIR}/${look.body}#dressed-${archive}`;
+  if (known != null && !forgotten.has(known)) return known;
+  if (!strips) return known ?? null;
+  if (known == null && (dressed.size >= DRESSED_KEPT || !dressedWhole(look, strips.listed, looks))) return null;
+  const archive = known ?? DRESSED_ARCHIVE + 2 * dressed.size;
+  forgotten.delete(archive);
+  register(dressedEntries(look, archive, strips.strip, looks));
+  if (known == null) {
+    addForgeArchive(archive, look, false);
+    addForgeArchive(archive + 1, look, true);
+    dressed.set(key, archive);
+    dressedLooks.set(archive, look);
+  }
+  return archive;
+}
+
+/** A dressed look's texture-door entries: its records at `archive`, its own moves beside it, each frame rebuilt by its
+ *  `build` once its picture was let go (readOnly). */
+function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, /** @type {(path: string) => Promise<any>} */ strip, /** @type {any} */ looks) {
+  const own = archive + 1;
+  const fileName = `studio:${LAYER_DIR}/${look.body}#dressed-${archive}.${++registrations}`;   // a source of its own each time
   /** @type {any[]} */
   const entries = [];
+  const group = composeGroup(), ownGroup = composeGroup();
   look.records.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
     for (let frame = 0; frame < rec.frames; frame++) {
       const key = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
-      entries.push({ archive, record, frame, studio: true, standIn: true, fileName,
-        build: async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE }) });
+      entries.push({ archive, record, frame, studio: true, standIn: true, readOnly: true, fileName,
+        build: group.add(rec.anim, async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE })) });
     }
   });
   look.own.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
     const { cell, root } = lookCell(look, rec.anim, looks);
     for (let frame = 0; frame < rec.frames; frame++) {
-      entries.push({ archive: own, record, frame, studio: true, standIn: true, fileName,
-        build: async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks))), scale: FORGE_MOVES_SCALE }) });
+      entries.push({ archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
+        build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => laidOnGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })) });
     }
   });
-  register(entries);
-  addForgeArchive(archive, look, false);
-  addForgeArchive(own, look, true);
-  dressed.set(key, archive);
-  dressedLooks.set(archive, look);
-  return archive;
+  return entries;
+}
+
+/**
+ * Let a dressed look's pictures go, its records' and its own moves': none draws it now (characters/enemy/foeWeapon.js
+ * sweepDressed). A frame still drawn is the GPU's; one asked again is composed again. Answers how many went.
+ * @param {number} archive @param {(archive: number) => number} release the texture door's (releaseVendorArchive)
+ */
+export function forgetDressed(archive, release) {
+  if (!isDressedArchive(archive) || forgotten.has(archive) || ![...dressed.values()].includes(archive)) return 0;
+  forgotten.add(archive);
+  return release(archive) + release(archive + 1);
+}
+
+/** The people drawn in a dressed look - the player's own sprite, another player's - each with the archives it holds. */
+const PEOPLE = new Map();
+/** Whether a foe's billboard or stand still holds an archive: characters/enemy/foeWeapon.js answers once it loads. */
+let foesHold = (/** @type {number} */ archive) => archive < 0;
+
+/** Who answers whether a foe holds an archive (foeWeapon.js). @param {(archive: number) => boolean} test */
+export function setFoeHolds(test) { foesHold = test; }
+
+/** Whether some person draws or composes `archive`. @param {number} archive */
+export function wornByPeople(archive) {
+  for (const held of PEOPLE.values()) if (held.has(archive)) return true;
+  return false;
+}
+
+/**
+ * Hold the dressed archives `holder` draws or composes; none lets go of them all. A person's look stays on screen
+ * after its foes are gone, so the foes' sweep keeps it (foeWeapon.js sweepDressed). One let go that no person and no
+ * foe holds lets its pictures go at once; one a foe holds is left to the foes' sweep.
+ * @param {any} holder @param {Iterable<number | null | undefined>} [archives] @param {(archive: number) => number} [release]
+ */
+export function holdDressed(holder, archives = [], release = releaseVendorArchive) {
+  const was = PEOPLE.get(holder);
+  const now = new Set([...archives].filter((archive) => isDressedArchive(archive)));
+  if (now.size) PEOPLE.set(holder, now);
+  else PEOPLE.delete(holder);
+  for (const archive of was ?? []) if (!now.has(archive) && !wornByPeople(archive) && !foesHold(archive)) forgetDressed(archive, release);
 }
 
 /** Forget every dressed look (tests). */
-export function _resetDressed() { dressed.clear(); dressedLooks.clear(); }
+export function _resetDressed() { dressed.clear(); dressedLooks.clear(); forgotten.clear(); PEOPLE.clear(); }

@@ -205,8 +205,8 @@
   {
     "name": "AUDIT-UPDATE-T5-an-embarks-ring-sailed",
     "file": "src/systems/travel/travelRoute.js",
-    "old": "    legs.push({\n      x: pixels[0].x,\n      y: pixels[0].y,\n      kind: kinds[0] === 'embark' ? 'open' : (kinds[0] ?? 'open'),\n      at: { x: at.x, z: at.z },\n      ring: true,\n    }); // AUDIT UPDATE T5: an embark's ring walked ashore",
-    "new": "    legs.push({ x: pixels[0].x, y: pixels[0].y, kind: kinds[0] ?? 'open', at: { x: at.x, z: at.z }, ring: true }); // AUDIT UPDATE T5: an embark's ring walked ashore",
+    "old": "      kind: 'open', // the ring is walked on the land round the town: no ring road is paved",
+    "new": "      kind: kinds[0] ?? 'open',",
     "tests": [
       "test/systems/travel/ow_town_round.test.js"
     ],

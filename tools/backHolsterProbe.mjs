@@ -1,12 +1,11 @@
-// BACK-HOLSTER (bible/06-Systems/Eye-Of-The-Beholder.md): the weapon on a sprite's back in the REAL renderer, from all
-// eight views, on a skin's idle (112364) and on Layered Gearing's (male, leather). Each weapon's picture is read from the
-// player's ARENA2 (ARENA2_PATH) and stood up by the game's own law. Each view is drawn with and without the weapon; what
-// changed must lean to the right shoulder from behind, stand upright from the side and hide behind the body in front.
-// From the side no pixel of it lies over the body. Under the Shadow Cloak (the real aura pass, hung at the painted body
-// as the aura host hangs it) the cape's mass is behind the body, and after the redraw no weapon pixel is tinted.
-// BACK-HOLSTER GLOW: a shock and the Brand glow on the claymore on its back, and round the whole sprite drawn - seen
-// from the back, hidden with the weapon from the front, animated, over the cape. --shots writes sheets of the crops -
-// a render of game data, so never into the repo.
+// The weapon on a sprite's back in the REAL renderer, from all eight views, on a skin's idle (112364) and on Layered
+// Gearing's (male, leather). Each weapon's picture is read from the player's ARENA2 (ARENA2_PATH) and stood up by the
+// game's own law. Each view is drawn with and without the weapon; what changed must lean to the right shoulder from
+// behind, stand upright from the side and hide behind the body in front. From the side no pixel of it lies over the body.
+// Under the Shadow Cloak (the real aura pass, hung at the painted body as the aura host hangs it) the cape's mass is
+// behind the body, and after the redraw no weapon pixel is tinted. BACK-HOLSTER GLOW: a shock and the Brand glow on the
+// claymore on its back, and round the whole sprite drawn - seen from the back, hidden with the weapon from the front,
+// animated, over the cape. --shots writes sheets of the crops - a render of game data, so never into the repo.
 //     ARENA2_PATH=... node tools/backHolsterProbe.mjs [--shots DIR]
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -18,6 +17,7 @@ import { TextureFile, texName } from '../src/formats/textureFile.js';
 import { DFPalette } from '../src/formats/dfPalette.js';
 import { changeMask } from '../src/formats/baseImageFile.js';
 import { uprightWeaponPicture } from '../src/player/eyeOfTheBeholder/eotbHolster.js';
+import { eotbPictures } from './lib/eotbPictures.mjs';
 
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= '/opt/pw-browsers';
 const PORT = 5231;
@@ -46,6 +46,9 @@ tf207.load(new Uint8Array(readFileSync(join(A2, texName(207)))), texName(207), p
 const ac = tf207.getColor32(changeMask(tf207.getDFBitmap(16, 0)), 0);
 const ap0 = uprightWeaponPicture({ width: ac.width, height: ac.height, colors: new Uint8Array(ac.colors.buffer, ac.colors.byteOffset, ac.colors.byteLength) });
 const arrowPic = { width: ap0.width, height: ap0.height, colors: Buffer.from(ap0.colors).toString('base64') };
+// The skin's five views are Daggerfall's own TEXTURE.481, built from the player's ARENA2 as the game builds them
+const EOTB = eotbPictures({ arena2: A2 });
+const skinUrls = Object.fromEntries(await Promise.all([0, 1, 2, 3, 4].map(async (rec) => [rec, await EOTB.dataUrl(`112364_${rec}-0`)])));
 
 const server = await createServer({ root: fileURLToPath(new URL('..', import.meta.url)), server: { port: PORT, strictPort: true, hmr: false }, logLevel: 'error' });
 await server.listen();
@@ -54,7 +57,7 @@ const page = await browser.newPage({ viewport: { width: 400, height: 400 } });
 page.on('pageerror', (e) => console.log('pageerror', e.message));
 await page.goto(`http://127.0.0.1:${PORT}/LICENSE`, { waitUntil: 'domcontentloaded', timeout: 180000 });   // a page at the origin, nothing of its own to boot
 const W = 240, H = 320;
-const { out: shots, glowOut, quiverOut } = await page.evaluate(async ({ pics, arrowPic, W, H }) => {
+const { out: shots, glowOut, quiverOut } = await page.evaluate(async ({ pics, arrowPic, skinUrls, W, H }) => {
   const [{ Renderer }, m4, Hs, bb, sp, ap, ar] = await Promise.all([
     import('/src/render/renderer.js'), import('/src/world/mat4.js'), import('/src/player/eyeOfTheBeholder/eotbHolster.js'),
     import('/src/player/eyeOfTheBeholder/eotbBillboard.js'), import('/src/player/eyeOfTheBeholder/eotbSprite.js'), import('/src/render/armoryPose.js'),
@@ -88,7 +91,7 @@ const { out: shots, glowOut, quiverOut } = await page.evaluate(async ({ pics, ar
     return { width: img.width, height: img.height, colors: out };
   }
   const BODIES = {
-    skin: { archive: 112364, url: (rec) => `/vendor/eye-of-the-beholder/Textures/112364/112364_${rec}-0.png`, base: 0 },
+    skin: { archive: 112364, url: (rec) => skinUrls[rec], base: 0 },
     layered: { archive: 1700, url: (rec) => `/vendor/layered-armor/male/leather_leather_leather/${rec}-0.png`, base: 15 },
   };
   const out = [];
@@ -177,9 +180,9 @@ const { out: shots, glowOut, quiverOut } = await page.evaluate(async ({ pics, ar
       const x = (xml.x / xml.scale) * (mirror ? -1 : 1), base = xml.y / xml.scale;
       const fig = { base, mpp: size.h / pic.height, marks: ap.spriteMarks(new Uint32Array(pic.colors.buffer), pic.width, pic.height, { arms: o % 4 !== 2, art }), shift: x };
       const origin = [right[0] * x, base, right[2] * x];
-      const near = [eye[0] / 3, 0, eye[2] / 3];   // AUDIT A2: another wearer a third of the way to the eye
+      const near = [eye[0] / 3, 0, eye[2] / 3];   // Another wearer a third of the way to the eye
       const frame = ({ back = false, look = null, hand = null, cape = false, other = false, fog = false } = {}) => {
-        r.setFog(fog ? 'linear' : 'off', 0, 0.2, 0.5, new Float32Array([0.5, 0.5, 0.5]));   // AUDIT A7: fog all the way, short of the sprite
+        r.setFog(fog ? 'linear' : 'off', 0, 0.2, 0.5, new Float32Array([0.5, 0.5, 0.5]));   // Fog all the way, short of the sprite
         r.beginFrame(proj, view, new Float32Array([0.3, -0.9, 0.2]));
         const bodyBatch = r.createBillboardBatch('probe-body', key, size, [[0, 0, 0]]);
         bodyBatch.origin = origin.slice();
@@ -187,7 +190,7 @@ const { out: shots, glowOut, quiverOut } = await page.evaluate(async ({ pics, ar
         let l = null;
         if (back) { l = Hs.hangSpriteHolster(Hs.createSpriteHolster(), fig, o, [0, 0, 0], eye, right, arts.claymore); Hs.mintSpriteHolster(l, r); r.drawBillboards(l.list, l.right, l.up); }
         const backGlow = () => { if (look && l) r.drawBillboardGlow(`${l.archive}_${l.mirror ? 1 : 0}`, LOOKS[look], { origin: l.origin, right: l.right, up: l.up, w: l.w, h: l.h, art: [l.cellW, l.cellH] }); };
-        if (cape || other) {   // the aura host's order (AUDIT A2): farthest first, each wearer's back straight after its own aura
+        if (cape || other) {   // the aura host's order: farthest first, each wearer's back straight after its own aura
           const wearer = (at) => {
             const w = { at: at.slice(), seed: 0.37, kindle: 1, aura: 'shadowcloak', torn: -1, yaw: 0 };
             ar.auraCapeStep(w, { feet: at, yaw: bb.portrayedYaw(o, [eye[0], 0, eye[2]]), bones: ar.auraSpriteBones(fig) });
@@ -212,7 +215,7 @@ const { out: shots, glowOut, quiverOut } = await page.evaluate(async ({ pics, ar
       const shock2 = frame({ back: true, look: 'shock' }), brand = frame({ back: true, look: 'brand' });
       const caped = frame({ back: true, cape: true }), capedGlow = frame({ back: true, cape: true, look: 'shock' });
       const handGlow = frame({ hand: 'shock' });
-      // AUDIT A2: a nearer wearer's cape over this one's weapon; A7: in full fog the glow is fogged to nothing; A8: culled
+      // A nearer wearer's cape over this one's weapon; A7: in full fog the glow is fogged to nothing; A8: culled
       const otherOnly = frame({ other: true }), both = frame({ back: true, cape: true, other: true });
       const wornFog = frame({ back: true, fog: true }), shockFog = frame({ back: true, look: 'shock', fog: true });
       r.setFog('off', 0, 0, 1, null);
@@ -298,7 +301,7 @@ const { out: shots, glowOut, quiverOut } = await page.evaluate(async ({ pics, ar
     }
   }
   return { out, glowOut, quiverOut };
-}, { pics, arrowPic, W, H });
+}, { pics, arrowPic, skinUrls, W, H });
 await browser.close();
 await server.close();
 

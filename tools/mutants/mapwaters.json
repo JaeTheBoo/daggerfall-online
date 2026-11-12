@@ -119,8 +119,8 @@
   {
     "name": "MAP-WATERS-client-wet-offset",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "if (m.wet) (wet ??= new Uint8Array(side * side)).set(m.wet, pj0 * job.sub * side);",
-    "new": "if (m.wet) (wet ??= new Uint8Array(side * side)).set(m.wet, 0);",
+    "old": "      if (m.wet) (wet ??= new Uint8Array(side * side)).set(m.wet, pj0 * job.sub * side);",
+    "new": "      if (m.wet) (wet ??= new Uint8Array(side * side)).set(m.wet, 0);",
     "tests": [
       "test/ui/mapwaters.test.js"
     ]

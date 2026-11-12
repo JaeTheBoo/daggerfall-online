@@ -1,0 +1,200 @@
+[
+  {
+    "name": "TRAILS-IN-the-way-unlaid",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "    for (const i of way.slice(1, -1)) wear(i);",
+    "new": "",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-house-crossed",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "    if (blocked[i]) return Infinity;",
+    "new": "    if (false) return Infinity;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-a-flat-crossed",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "    if (blocked[i]) return Infinity;",
+    "new": "    if (blocked[i] === 1) return Infinity;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-corners-unworn",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "      tileData[k] = DIRT;\n      worn[k] = 1;",
+    "new": "      worn[k] = 1;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-towns-tiles-not-dirt",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "      tilemap[i] = TILE.dirt;\n      return;",
+    "new": "      return;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-edge-tiles-unmarked",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "    if (worn[corner] + worn[corner + 1] + worn[corner + CORNERS] + worn[corner + CORNERS + 1] >= 2) {",
+    "new": "    if (worn[corner] + worn[corner + 1] + worn[corner + CORNERS] + worn[corner + CORNERS + 1] >= 5) {",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-water-crossed",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "    if (paths[i] || !dry(i)) return Infinity;",
+    "new": "    if (paths[i]) return Infinity;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-outside-walked",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "    return approach[i] === stamp ? WAY_IN.margin : Infinity;",
+    "new": "    return WAY_IN.margin;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-reach-unbounded",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "export const TRAIL_IN = Object.freeze({ reach: WAY_IN.reach, tip: 2, cross: NATURE_CLEARANCE + 2 });",
+    "new": "export const TRAIL_IN = Object.freeze({ reach: 1000, tip: 2, cross: NATURE_CLEARANCE + 2 });",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-tip-a-tile-from-the-clearing",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "export const TRAIL_IN = Object.freeze({ reach: WAY_IN.reach, tip: 2, cross: NATURE_CLEARANCE + 2 });",
+    "new": "export const TRAIL_IN = Object.freeze({ reach: WAY_IN.reach, tip: 1, cross: NATURE_CLEARANCE + 2 });",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-road-no-goal",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "  const goal = (/** @type {number} */ i) => !!street[i] || road(i);",
+    "new": "  const goal = (/** @type {number} */ i) => !!street[i];",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-tips-never-the-clearings",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "    const tips = tiles.filter((i) => near(i, TRAIL_IN.tip, (j) => !!cleared[j]));",
+    "new": "    const tips = tiles.filter(() => true);",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-laid-ways-a-trail",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "  const trail = (/** @type {number} */ i) => !!paths[i] && !before[i] && !laidIn[i];",
+    "new": "  const trail = (/** @type {number} */ i) => !!paths[i] && !before[i];",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-kernels-hook-gone",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "    if (layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)) { yardPaths ??= trailed; untrailedIn = trailed; }",
+    "new": "    if (false) { yardPaths ??= trailed; untrailedIn = trailed; }",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-yards-on-the-trails-ways",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "locationRect, tileData)) { yardPaths ??= trailed;",
+    "new": "locationRect, tileData)) { yardPaths ??= paths;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-outskirts-on-the-trails-ways",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "{ paths: untrailedIn ?? paths, led, tilemap, camps, wet }",
+    "new": "{ paths, led, tilemap, camps, wet }",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-parts-unjoined",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "  if (laid) joinParts();",
+    "new": "",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-a-street-repainted",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "        for (const i of way.slice(1, -1)) if (!street[i]) wear(i);",
+    "new": "        for (const i of way.slice(1, -1)) wear(i);",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-a-loose-patch-joined",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "      if (!tiles.some(road)) continue; // a patch no way came into is left as it lies",
+    "new": "",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-join-round-the-outside",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "      return ground[i] ? WAY_IN.outline : Infinity;",
+    "new": "      return ground[i] ? WAY_IN.outline : WAY_IN.margin;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-join-unbounded",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "gateWay(grown, joinCost, goal, WAY_IN.join)",
+    "new": "gateWay(grown, joinCost, goal, 1000)",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  },
+  {
+    "name": "TRAILS-IN-the-join-through-a-house",
+    "file": "src/world/jungle/trailsIn.js",
+    "old": "      if (blocked[i] || paths[i] || !dry(i)) return Infinity;",
+    "new": "      if (paths[i] || !dry(i)) return Infinity;",
+    "tests": [
+      "test/world/jungletrailsin.test.js"
+    ]
+  }
+]

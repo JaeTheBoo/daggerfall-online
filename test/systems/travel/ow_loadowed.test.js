@@ -63,6 +63,7 @@ function journeyHost() {
     // PIN MOVED (IC-STUTTER): the pump asks the Imperial City's workers which pixel is ready (scenes/capitalPrebuild.js
     // firstReady) - none of the city's here, every pixel ready
     capitalPrebuild: { firstReady: () => true },
+    _reskin: { urgent: () => false },   // no season's turn owed on the player's ground
     // the journey and the view
     travelControlUI: { isShowing: true }, travelOptions: { state: { autopilot: {} } },
     travelView: { active: true, state: 'up' }, tvOwnsJourneys: () => true,

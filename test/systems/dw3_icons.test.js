@@ -8,10 +8,10 @@
 // none of its three icon doors carried one. Pins: GetName's dye arm and
 // the names DFU prints, the key with the dye in it (a pack's two dyes no
 // longer collide), DaggerfallUnityItem.dyeColor as the port's items
-// carry it (the four writers), the registration off the shipped index
-// behind the mod's switch, the preload's lanes, the DOM door and the
-// classic list drawer executed by dye, the paper doll's arm by source,
-// and the wiring.
+// carry it (the four writers), the registration off our index behind
+// the mod's switch (OWN-WORK4: each icon ours, built from the player's
+// record), the preload's lanes, the DOM door and the classic list drawer
+// executed by dye, the paper doll's arm by source, and the wiring.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,9 +28,6 @@ import {
   addVendorTextures, clearVendorTextures, vendorTextureCount, preloadTextureArchive, preloadTextureRecord, PRELOAD_CONCURRENCY,
 } from '../../src/systems/textureReplacement.js';
 import { setValue } from '../../src/systems/settings/settings.js';
-import { diverseWeaponsIconEntries, installDiverseWeaponsIcons, _resetDiverseWeaponsIcons, ICON_ARCHIVES } from '../../src/combat/diverseWeapons/diverseWeaponsIcons.js';
-import { hasDiverseWeaponsSprite, DIVERSE_WEAPONS_SPRITE_COUNT } from '../../src/combat/diverseWeapons/diverseWeaponsAssets.js';
-import { DIVERSE_WEAPONS_STEMS, DIVERSE_WEAPONS_BARE } from '../../src/combat/diverseWeapons/diverseWeaponsIndex.js';
 import { setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { makeIconDrawer } from '../../src/ui/item/itemScroller.js';
 
@@ -40,6 +37,14 @@ const on = () => setValue('Enhancements', 'AssetInjection', 'True');
 
 /** A top-down 2x2 raster whose rows differ, so a flip shows. */
 const topDown = () => ({ width: 2, height: 2, data: new Uint8Array([1, 1, 1, 255, 2, 2, 2, 255, 3, 3, 3, 255, 4, 4, 4, 255]) });
+
+/** A lazy icon of 233 record 5 in Iron, in Daedric and bare (a silver weapon's ask), as a pack or the forge registers
+ *  one by its dye, behind `gate` when one is given; each build logged. */
+function registerIcons(loads, gate = undefined) {
+  return addVendorTextures([[DYE_COLORS.Iron, '233_5-0_Iron'], [DYE_COLORS.Daedric, '233_5-0_Daedric'], [null, '233_5-0']].map(
+    ([dye, fileName]) => ({ archive: 233, record: 5, frame: 0, dye, fileName, selfBuilt: true, lazy: true, ...(gate ? { gate } : {}),
+      build: async () => { loads.push(fileName); await Promise.resolve(); return topDown(); } })));
+}
 
 test('DW3 law: GetName\'s dye arm - `_<Dye>` for every dye but Unchanged, and Unchanged IS 18, so a silver weapon asks by the bare name; the names are the enum\'s', () => {
   assert.equal(dyeToken(DYE_COLORS.Iron), 'Iron');
@@ -107,75 +112,51 @@ test('DW3 law: DaggerfallUnityItem.dyeColor as the port\'s items carry it - a we
   assert.equal(inventoryItemImage({ group: 'Books', templateIndex: 277 }).dye, DYE_COLORS.Unchanged);
 });
 
-test('DW3 registration: every icon the shipped index names, as a vendor entry by its dye (the bare stem for Unchanged), behind the mod\'s switch - decoded once, answering only while on', async () => {
-  const entries = diverseWeaponsIconEntries();
-  assert.ok(entries.length > 500 && entries.length <= 561, `${entries.length}: the 561 shipped icons on 233/234/432/433, less the Silver-named`);
-  assert.deepEqual([...new Set(entries.map((e) => e.archive))].sort(), [233, 234, 432, 433]);
-  for (const e of entries) {
-    assert.ok(hasDiverseWeaponsSprite(e.fileName), e.fileName);
-    assert.equal(e.frame, 0);
-    if (e.dye === null) assert.ok(!/_[A-Za-z]+$/.test(e.fileName), 'a bare stem has no suffix');
-    else assert.equal(e.fileName, `${e.archive}_${e.record}-0_${DYE_NAMES[e.dye]}`, 'a dyed one spells its dye as GetName would');
-  }
-  const iconStems = Object.entries(DIVERSE_WEAPONS_STEMS).filter(([k]) => /^(233|234|432|433)_/.test(k));
-  const silverNamed = iconStems.filter(([, b]) => b & (1 << 2)).length;
-  assert.equal(entries.length, iconStems.reduce((n, [, b]) => n + (b.toString(2).split('1').length - 1), 0) - silverNamed, 'nothing dropped but the Silver-named files, nothing invented');
-  assert.ok(silverNamed > 0, 'the mod does ship some `_Silver` icons; keyed by their dye they would be the bare key');
-  const rri = Object.entries(DIVERSE_WEAPONS_STEMS).filter(([k]) => /^(513|514)_/.test(k)).reduce((n, [, b]) => n + (b.toString(2).split('1').length - 1), 0);
-  assert.equal(rri, 40, 'Roleplay & Realism: Items\' two archives are in the index and not registered - no template here draws them');
-  assert.deepEqual([...ICON_ARCHIVES], [233, 234, 432, 433]);
-  assert.ok(entries.some((e) => e.archive === 432 && e.record === 25 && e.dye === null), 'the Wabbajack\'s icon is bare - a minted artifact\'s dye is Unchanged');
-  assert.ok(!entries.some((e) => e.dye === DYE_COLORS.Silver), 'no Silver entries: they could never be asked (DYE_NAMES)');
-  assert.ok(iconStems.filter(([, b]) => b & DIVERSE_WEAPONS_BARE).length >= 50, 'and ships the bare stem for most: the name a silver weapon asks by');
-  assert.ok(DIVERSE_WEAPONS_SPRITE_COUNT > entries.length);
-
-  _resetModSettings(); clearVendorTextures(); _resetDiverseWeaponsIcons();
+test('DW3 door: a lazy entry by its dye, behind its gate - the archive preload builds none, a record builds once when it is drawn, the bare one answers the silver ask, and a gated-off one costs no build', async () => {
+  _resetModSettings(); clearVendorTextures();
+  let open = true;
+  let inFlight = 0, most = 0;
   try {
     const loads = [];
-    let inFlight = 0, most = 0;
-    const fetchBytes = async (name) => { loads.push(name); inFlight++; most = Math.max(most, inFlight); await Promise.resolve(); await Promise.resolve(); inFlight--; return new Uint8Array([1]); };
-    assert.equal(installDiverseWeaponsIcons({ fetchBytes }), entries.length);
-    assert.equal(installDiverseWeaponsIcons({ fetchBytes }), 0, 'once');
-    assert.equal(vendorTextureCount(), entries.length);
-    assert.equal(hasTextureReplacement(233, 5, 0, 'Albedo', DYE_COLORS.Iron), true, 'on by default (MO1)');
+    assert.equal(registerIcons(loads, () => open), 3);
+    assert.equal(vendorTextureCount(), 3);
+    assert.equal(hasTextureReplacement(233, 5, 0, 'Albedo', DYE_COLORS.Iron), true);
     assert.equal(hasTextureReplacement(233, 5, 0, 'Albedo', DYE_COLORS.Silver), true, 'the bare stem answers the silver ask');
     assert.equal(hasTextureReplacement(233, 5, 0, 'Albedo', 'Glass'), false);
-    setModSetting('diverse-weapons', 'Enabled', false);
+    open = false;
     assert.equal(hasTextureReplacement(233, 5, 0, 'Albedo', DYE_COLORS.Iron), false, 'the gate, read at lookup');
-    setModSetting('diverse-weapons', 'Enabled', true);
-    // AUDIT-DW F1: the icons are LAZY - the archive's preload fetches none
-    // of them (it used to fetch all 280 before the first classic icon could
-    // draw); a record decodes when an item wearing it is drawn
+    open = true;
+    // AUDIT-DW F1: a lazy entry is built when an item wearing it is drawn, never with the archive's preload
     assert.equal(await preloadTextureArchive(233, { decode: async () => topDown() }), 0, 'the archive preload skips lazy entries');
     assert.equal(loads.length, 0);
     assert.equal(decodedTexture(233, 5, 0, 'Albedo', DYE_COLORS.Iron), null, 'nothing decoded yet');
     const decode = async () => topDown();
     const [a, b] = await Promise.all([preloadTextureRecord(233, 5, 0, 'Albedo', DYE_COLORS.Iron, { decode }), preloadTextureRecord(233, 5, 0, 'Albedo', DYE_COLORS.Iron, { decode })]);
-    assert.ok(a?.colors && a === b, 'one record, one fetch shared by the asks in flight');
-    assert.deepEqual(loads, ['233_5-0_Iron'], 'the one file');
+    assert.ok(a?.colors && a === b, 'one record, one build shared by the asks in flight');
+    assert.deepEqual(loads, ['233_5-0_Iron'], 'the one record, in its own dye');
     const iron = decodedTexture(233, 5, 0, 'Albedo', DYE_COLORS.Iron);
     assert.equal(iron, a, 'decoded, in color32 order');
     assert.equal(await preloadTextureRecord(233, 5, 0, 'Albedo', DYE_COLORS.Iron, { decode }), iron, 'idempotent');
     assert.equal((await preloadTextureRecord(233, 5, 0, 'Albedo', DYE_COLORS.Silver, { decode }))?.width, 2, 'the bare one too');
-    assert.equal(await preloadTextureRecord(233, 5, 0, 'Albedo', 'Glass', { decode }), null, 'nothing registered: null, no fetch');
-    assert.equal(loads.length, 2);
-    setModSetting('diverse-weapons', 'Enabled', false);
+    assert.equal(await preloadTextureRecord(233, 5, 0, 'Albedo', 'Glass', { decode }), null, 'nothing registered: null, no build');
+    assert.deepEqual(loads, ['233_5-0_Iron', '233_5-0']);
+    open = false;
     assert.equal(decodedTexture(233, 5, 0, 'Albedo', DYE_COLORS.Iron), null, 'off: the classic draws, the decode is kept');
-    assert.equal(await preloadTextureRecord(233, 5, 0, 'Albedo', DYE_COLORS.Daedric, { decode }), null, 'off: a gated-off icon costs no fetch');
+    assert.equal(await preloadTextureRecord(233, 5, 0, 'Albedo', DYE_COLORS.Daedric, { decode }), null, 'off: a gated-off entry costs no build');
     assert.equal(loads.length, 2);
-    setModSetting('diverse-weapons', 'Enabled', true);
-    assert.equal(decodedTexture(233, 5, 0, 'Albedo', DYE_COLORS.Iron), iron, 'on again: the same texture, no second fetch');
+    open = true;
+    assert.equal(decodedTexture(233, 5, 0, 'Albedo', DYE_COLORS.Iron), iron, 'on again: the same texture, no second build');
     // a pack's (non-lazy) entries still preload with the archive, in lanes
     on(); clearTextureReplacements();
     setTextureReplacements(['233_7-0_Iron.png', '233_7-0_Steel.png', '233_7-0_Elven.png'], async (n) => { loads.push(n); inFlight++; most = Math.max(most, inFlight); await Promise.resolve(); inFlight--; return new Uint8Array([1]); });
     assert.equal(await preloadTextureArchive(233, { decode }), 3);
     assert.ok(most > 1 && most <= PRELOAD_CONCURRENCY, `${most} in flight: lanes, bounded`);
     clearTextureReplacements();
-  } finally { _resetModSettings(); clearVendorTextures(); _resetDiverseWeaponsIcons(); }
+  } finally { _resetModSettings(); clearVendorTextures(); }
 });
 
 test('DW3 DOM door: requestIcon by dye - the replacement drawn as it is, keyed apart per dye, the bare ask for a silver weapon, and nothing for a dye the set lacks', async () => {
-  _resetModSettings(); clearVendorTextures(); _resetDiverseWeaponsIcons();
+  _resetModSettings(); clearVendorTextures();
   const { requestIcon, loadIcon } = await import('../../src/ui/textureCanvas.js');
   const puts = [];
   const canvasStub = () => ({
@@ -191,26 +172,23 @@ test('DW3 DOM door: requestIcon by dye - the replacement drawn as it is, keyed a
   globalThis.document = { createElement: canvasStub };
   try {
     const loads = [];
-    installDiverseWeaponsIcons({ fetchBytes: async (n) => { loads.push(n); return new Uint8Array([1]); } });
-    // AUDIT-DW F1: the door decodes the record it draws (preloadTextureRecord);
-    // node has no PNG decoder, so the records this pin draws are decoded
-    // here with one, and the door finds them - the archive's preload
-    // fetches none (lazy)
-    const decode = async () => topDown();
-    for (const dye of [DYE_COLORS.Iron, DYE_COLORS.Daedric, DYE_COLORS.Silver]) await preloadTextureRecord(233, 5, 0, 'Albedo', dye, { decode });
-    assert.deepEqual(loads, ['233_5-0_Iron', '233_5-0_Daedric', '233_5-0'], 'three records, three fetches, nothing else');
+    registerIcons(loads);
+    // AUDIT-DW F1: the door builds the record it draws (preloadTextureRecord),
+    // and the archive's preload builds none (lazy)
+    for (const dye of [DYE_COLORS.Iron, DYE_COLORS.Daedric, DYE_COLORS.Silver]) await preloadTextureRecord(233, 5, 0, 'Albedo', dye);
+    assert.deepEqual(loads, ['233_5-0_Iron', '233_5-0_Daedric', '233_5-0'], 'three records, three builds, nothing else');
     assert.equal(requestIcon(233, 5, { scale: 1, dye: DYE_COLORS.Iron }), null, 'cold, as every requestIcon is');
     const iron = await loadIcon(233, 5, { scale: 1, dye: DYE_COLORS.Iron });
     assert.match(iron ?? '', /^data:image\/png;base64,STUB/, 'the replacement, drawn');
     assert.equal(requestIcon(233, 5, { scale: 1, dye: DYE_COLORS.Iron }), iron, 'warm on the next repaint');
-    assert.deepEqual([...puts.at(-1).data.slice(0, 4)], [1, 1, 1, 255], 'the canvas\'s top row is the PNG\'s top row (the color32 flip undone)');
+    assert.deepEqual([...puts.at(-1).data.slice(0, 4)], [1, 1, 1, 255], 'the canvas\'s top row is the picture\'s top row (the color32 flip undone)');
     const daedric = await loadIcon(233, 5, { scale: 1, dye: DYE_COLORS.Daedric });
     assert.ok(daedric && daedric !== iron, 'a second key for the second dye');
     const silver = await loadIcon(233, 5, { scale: 1, dye: DYE_COLORS.Silver });
     assert.ok(silver && silver !== daedric, 'the bare stem answers the silver ask');
     assert.equal(await loadIcon(233, 5, { scale: 1, dye: 'Glass' }), null, 'no such file: the classic arm, which has no ARENA2 here');
-    assert.equal(loads.length, 3, 'the door fetched nothing the pin had not: a record decodes once');
-  } finally { globalThis.document = hadDocument; _resetModSettings(); clearVendorTextures(); _resetDiverseWeaponsIcons(); }
+    assert.equal(loads.length, 3, 'the door built nothing the pin had not: a record builds once');
+  } finally { globalThis.document = hadDocument; _resetModSettings(); clearVendorTextures(); }
 });
 
 test('DW3 GL door: the list drawer asks the pipeline by dye and reads back the variant the upload answered - an Iron dagger and a Daedric one two textures, a silver one its own (DYE-ICON: the classic arm dyes it by the Silver table, and its warm key is by dye and swatch - never the bare key an undyed picture has)', async () => {
@@ -255,8 +233,8 @@ test('DW3 wiring: the paper doll asks by item.dyeColor and blits an imported tex
   assert.match(rd('src/ui/enhanced/enhancedHotbar.js'), /requestFittedIcon\(image\.archive, image\.record, \{\n\s*box: fit\.box,\n\s*dpr: fit\.dpr,\n\s*dye: image\.dye,\n\s*dyeTarget: image\.dyeTarget,\n\s*onReady: again,\n\s*\}\)/);   // UI2 + DYE-ICON: the bar's slot the same
   assert.match(rd('src/ui/textureCanvas.js'), /\(wake\) => requestIcon\(archive, record, \{ scale: 1, dye, dyeTarget, onReady: wake \}\)/, 'MERGE (UI1 x DYE-ICON): the fitted door asks its source by the swatch too');
   // PIN MOVED (AUDIT VE R2): before the store's one registration - the seam's own copy of it is gone
-  assert.match(rd('src/scenes/shared.js'), /installDiverseWeaponsIcons\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);[^\n]*\n\s+installRoleplayRealism\(\);[^\n]*\n\s+installEnemyExpansion\(\);[^\n]*\n(?:\s+\/\/[^\n]*\n)*\s+const textures = registerTextureStore\(\)/, 'installed at the scene boot, before the archives load - not at worldTick\'s module scope (a TDZ through the cycle)');
-  assert.ok(!/installDiverseWeaponsIcons/.test(rd('src/systems/worldTick.js')));
+  assert.match(rd('src/scenes/shared.js'), /installWarmAshesShips\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);[^\n]*\n\s+installRoleplayRealism\(\);[^\n]*\n\s+installEnemyExpansion\(\);[^\n]*\n(?:\s+\/\/[^\n]*\n)*\s+const textures = registerTextureStore\(\)/, 'installed at the scene boot, before the archives load - not at worldTick\'s module scope (a TDZ through the cycle)');
+  assert.ok(!/installDiverseWeaponsIcons/.test(rd('src/scenes/shared.js') + rd('src/systems/worldTick.js')), 'the game registers no icons of its own for the mod');
   for (const f of ['src/ui/item/itemScroller.js', 'src/ui/native/nativeInventory.js']) {
     assert.match(rd(f), /icons\.uploadRecord\(img\.archive, img\.record, \{ mips: false, removeMask: true, dye: img\.dye, dyeTarget: img\.dyeTarget \}\)/, f);
     assert.match(rd(f), /sizes\.set\(key, tex\.getSize\(img\.record\)\);/, `${f}: the CLASSIC record's size (ItemListScroller.cs:440-441)`);

@@ -464,8 +464,8 @@
   {
     "name": "SERAPHWINGS-the-figure-never-kept",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "      figure = last.riding || FP ? null : { base: c[1] - cam.feet[1], mpp: batchPx > 0 ? batchSize.h * grow / batchPx : 0, beast: !!last.transformed, marks: batchMarks, shift: (c[0] - cam.feet[0]) * Math.cos(cam.yaw) - (c[2] - cam.feet[2]) * Math.sin(cam.yaw) };",
-    "new": "",
+    "old": "      figure = last.riding || FP ? null : { base: c[1] - cam.feet[1], mpp: batchPx > 0 ? batchSize.h * grow / batchPx : 0, beast: !!last.transformed, marks: batchMarks, shift: (c[0] - cam.feet[0]) * Math.cos(cam.yaw) - (c[2] - cam.feet[2]) * Math.sin(cam.yaw) };   // ARMORY: and where the body stands in it - its marks, and the quad's offset along its right   // SERAPH-WINGS: a rider's frame is the horse's too - no shoulders read off it; AUDIT 3: nor the first-person billboard's (the camera is in it), and its metres a pixel (the shoulders by the pixel - auraSpriteBones) and its form\n      if (figure) figure.forge = forgeOf(drawnSprite, batchSize.w * grow, batch.origin, cam.feet);   // and in the forge's dress, the body it drew\n      // AND THE WAY THIS FRAME FACES - the picture's (portrayedYaw: the shown orientation about this frame's",
+    "new": "   // ARMORY: and where the body stands in it - its marks, and the quad's offset along its right   // SERAPH-WINGS: a rider's frame is the horse's too - no shoulders read off it; AUDIT 3: nor the first-person billboard's (the camera is in it), and its metres a pixel (the shoulders by the pixel - auraSpriteBones) and its form\n      if (figure) figure.forge = forgeOf(drawnSprite, batchSize.w * grow, batch.origin, cam.feet);   // and in the forge's dress, the body it drew\n      // SPRITE-FACE: AND THE WAY THIS FRAME FACES - the picture's (portrayedYaw: the shown orientation about this frame's",
     "tests": [
       "test/net/seraphwings.test.js"
     ],
@@ -811,8 +811,8 @@
   {
     "name": "SERAPHWINGS-the-beasts-layer-figureless",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    figureOf: layer.figureOf,   // AUDIT 3 (SERAPH-WINGS): a beast's on foot - none in the saddle\n",
-    "new": "",
+    "old": "    figureOf: layer.figureOf,   // A beast's on foot - none in the saddle\n    faceOf: layer.faceOf,   // A beast's, and a rider's",
+    "new": "    faceOf: layer.faceOf,   // A beast's, and a rider's",
     "tests": [
       "test/net/seraphwings.test.js"
     ]

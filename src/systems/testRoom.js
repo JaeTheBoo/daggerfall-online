@@ -31,11 +31,20 @@ import { equipItem } from './equip.js';
 import { mintCondition, templateByIndex, itemBaseValue, setItemFields } from './item/itemTemplates.js';   // MAC-N1: SetItem's name + value, the one export
 import { WEAPONS_ENUM, ARMOR_ENUM, createWeapon, ARROW_TEMPLATE } from '../combat/enemyEquipment.js';
 import { ARMOR_MATERIAL } from './armorMaterials.js';
-import { TRANSPORT_HORSE_TEMPLATE, hasHorse } from './inventorySession.js';   // TSR4: the mount is the pack's own question
+import { TRANSPORT_HORSE_TEMPLATE, hasHorse, hasCart } from './inventorySession.js';   // TSR4: the mount is the pack's own question
+import { newWagonItem } from './wagon/wagonKinds.js';   // the ride's cart, minted as the Wagon Yard mints one
+import { createInstrument, LUTE_TEMPLATE, FLUTE_TEMPLATE, RECORDER_TEMPLATE, TAMBOURINE_TEMPLATE } from './instruments/instrumentItems.js';
+import { learnSong } from './instruments/songbook.js';
+import { SONGS } from './instruments/songScores.js';
+import { mintSongSheet } from './instruments/songSheets.js';
+import { sheetReadDay } from './sheetDrop.js';
+import { t } from './textManager.js';
+import { setHotbarSlot, hotbarEntryForItem, firstFreeHotbarSlot } from './quickslots.js';
 import { BOOK_TEMPLATE, createBook } from './books.js';   // EB3: books in the pack, for the reader
 import { BOOK_ID_TITLES } from './booksData.js';
 import { setPref } from './uiPrefs.js';   // LR3: the loot door turns the ladder on for the session
 import { setModSetting } from './modSettings.js';   // FIELD BUGS 2026-09-29 (the sea) #5: the sea door turns Come Sail Away on
+import { privateRunOn } from '../net/privateServer.js';   // a private server takes the room's character (testRoomOnlineRefused)
 import { applyRarity, LEGENDARIES, ROLLED_TIERS, exaltLegendary, WARDROBE_LEGENDARIES, ARCANE_LEGENDARIES, cursePiece, SOCKET_EMPTY, GEM_IDS, socketMax, addTechniqueLine } from './loot/lootRarity.js';   // LR3: one of everything the ladder can mint; LOOT2: and an Exalted; LOOT15: the wardrobe's; LOOT16: a curse; TECH1: a technique; BAL9c: the arcane three
 import { TECHNIQUE_IDS, TECHNIQUES, GAUNTLETS_TEMPLATE } from '../combat/technique/techniqueRoster.js';   // TECH1: one piece a technique, to try them all
 import { AETHERIC_RECORDS, mintAetheric } from './aetheric.js';   // SET6: the Aetheric rung - Ruhn's Regalia, whole (RAID4b: and the raiding parties' three sets)
@@ -76,7 +85,8 @@ export const testPresetById = (id) => TEST_PRESETS.find((p) => p.id === id) ?? n
  *  what `test=ride` is. */
 export const TEST_RIDE = Object.freeze({
   id: 'ride', label: 'Ride out', preset: 'nord-warrior',
-  blurb: 'The Nord Warrior on a horse, outside the town. Press T to dismount.',
+  // the cart is a transport of its own (Horse Cart and Cargo): a horse mounted parks it (horseCart.js deployWagonBeforeHorseTravel)
+  get blurb() { return t('testroom.ride.blurb', 'The Nord Warrior on the Courser, outside the town. The cart stands where you mount. Press T to get down, or to drive the cart when you are near it.'); },
 });
 
 /** LR3 (loot rarity): THE LOOT LADDER - a door that opens with one of
@@ -108,8 +118,46 @@ export const TEST_SEA_TEXT = Object.freeze({
   noRoom: 'No open water here for a pirate ship.',
 });
 
+/** The songs: inside a Daggerfall tavern whose own musicians play (The Beaver and Bird, FIGHAA02.RMB record 6 - a
+ *  recorder player and a flutist; no tavern in the game stands a lute player), every song known and the four instruments
+ *  on the hotbar. `door` is the tavern's door as a save names it (worldModes.js restoreInterior). */
+export const TEST_MUSIC = Object.freeze({
+  id: 'music', preset: 'nord-warrior',
+  door: Object.freeze({ blockIndex: 676, recordIndex: 6, doorIndex: 0, buildingKey: 197894 }),
+  /** The minute of the day the door starts at: the evening, when the living world's minstrels play the taverns too
+   *  (livingWorld/dayPlan.js MINSTREL_PLAY_H). A `?tod=` of the player's own stands over it. */
+  tod: 20 * 60,
+  get label() { return t('testroom.music.title', 'Songs and musicians'); },
+  get blurb() { return t('testroom.music.blurb', 'Inside The Beaver and Bird in Daggerfall, where a recorder player and a flutist play. Every song is known and the four instruments are on the hotbar.'); },
+});
+/** What the music door says once it stands: inside, or the tavern not reached. */
+export const TEST_MUSIC_TEXT = Object.freeze({
+  get inside() { return t('testroom.music.inside', 'Use an instrument from the hotbar, then press the ninth hotbar key for the songbook.'); },
+  get outside() { return t('testroom.music.outside', 'The tavern could not be reached. Walk to The Beaver and Bird to hear its musicians.'); },
+});
+
+/** The forge hall: every class the forge draws, on each body it has, standing chained in one metal
+ *  (scenes/forgeHall.js). */
+export const TEST_HALL = Object.freeze({
+  id: 'hall', preset: 'nord-warrior',
+  get label() { return t('testroom.hall.title', 'The forge hall'); },
+  get blurb() { return t('testroom.hall.blurb', 'Every human class the forge draws, on both bodies, standing still in one metal. Press - or = to change the metal.'); },
+});
+
+/** Weapons and wear: every metal's seven weapon kinds, new and at each wear tier, in the classic dungeon. */
+export const TEST_WEAPONS = Object.freeze({
+  id: 'weapons', preset: 'nord-warrior',
+  get label() { return t('testroom.weapons.title', 'Weapons and wear'); },
+  get blurb() { return t('testroom.weapons.blurb', 'Every metal\'s dagger, sword, mace, flail, staff, battle axe and long bow, new and at Used, Worn and Battered. They weigh nothing here. Swing them at the dungeon\'s foes.'); },
+});
+
+/** Whether a Test Room entry is one of the doors (the ride, the sea, the ladder, the songs, the hall, the weapons) and
+ *  not a plain preset: a door begins no story, so the welcome tour and the courier's letter never take its first keys. */
+export const testDoorBeginsNoStory = (/** @type {any} */ entry) =>
+  !!(entry && (entry.ride || entry.sea || entry.loot || entry.music || entry.hall || entry.weapons));
+
 /** The doors that start OUTDOORS - a spawn, not a character: never the classic start's dungeon (main.js's route). */
-export const testStartsOutdoors = (id) => id === TEST_RIDE.id || id === TEST_SEA.id;
+export const testStartsOutdoors = (id) => id === TEST_RIDE.id || id === TEST_SEA.id || id === TEST_MUSIC.id || id === TEST_HALL.id;
 
 /** #5: the sea door's two switches - Come Sail Away (the world latches it once, at the load this door starts) and
  *  Naval Combat - turned on, and left on, as the loot door leaves its ladder. */
@@ -126,6 +174,9 @@ export function testEntryById(id) {
   if (id === TEST_RIDE.id) return { preset: testPresetById(TEST_RIDE.preset), ride: true };
   if (id === TEST_SEA.id) return { preset: testPresetById(TEST_SEA.preset), ride: false, sea: true };
   if (id === TEST_LOOT.id) return { preset: testPresetById(TEST_LOOT.preset), ride: false, loot: true };
+  if (id === TEST_MUSIC.id) return { preset: testPresetById(TEST_MUSIC.preset), ride: false, music: true, tod: TEST_MUSIC.tod };
+  if (id === TEST_HALL.id) return { preset: testPresetById(TEST_HALL.preset), ride: false, hall: true };
+  if (id === TEST_WEAPONS.id) return { preset: testPresetById(TEST_WEAPONS.preset), ride: false, weapons: true };
   const preset = testPresetById(id);
   return preset ? { preset, ride: false } : null;
 }
@@ -144,6 +195,60 @@ export function seedTestMount(entity) {
   horse.value = itemBaseValue(horse);
   addItem(entity.items, horse);
   return true;
+}
+
+/** The ride's cart, minted as the Wagon Yard mints one (systems/merchantYards.js); once. */
+export function seedTestCart(entity) {
+  if (hasCart(entity.items)) return false;
+  addItem(entity.items, mintCondition(setItemFields(newWagonItem('cart'))));
+  return true;
+}
+
+/** The music door's four instruments, each on the hotbar's next free slot so a press raises it, the hotbar shown. */
+export function seedTestInstruments(entity) {
+  const added = [];
+  for (const template of [LUTE_TEMPLATE, FLUTE_TEMPLATE, RECORDER_TEMPLATE, TAMBOURINE_TEMPLATE]) {
+    const item = createInstrument(template);
+    addItem(entity.items, item);
+    added.push(item);
+    const slot = firstFreeHotbarSlot();
+    if (slot >= 0) setHotbarSlot(slot, hotbarEntryForItem(item));
+  }
+  for (const song of SONGS.slice(1, 4)) addItem(entity.items, mintSongSheet(song.key));   // spare sheets, to read or sell
+  setPref('quickbarStyle', 'hotbar');
+  return added;
+}
+
+/** Every song known. The songbook is the game's, laid fresh at the boot's end, so this runs once the player stands
+ *  (scenes/testRoomDoors.js). */
+export function learnTestSongs(day = sheetReadDay()) {
+  for (const song of SONGS) learnSong(song.key, day);
+}
+
+/** Each wear tier the weapons door shows - new, Used, Worn, Battered - by its share of the weapon's condition
+ *  (combat/weaponWear.js tiers). */
+export const TEST_WEAR = Object.freeze([1, 0.5, 0.3, 0.1]);
+/** The seven kinds each metal has a new picture of: dagger, longsword, mace, flail, staff, battle axe, long bow
+ *  (enemyEquipment.js WEAPONS_ENUM). */
+export const TEST_WEAPON_KINDS = Object.freeze([113, 120, 124, 125, 115, 127, 130]);
+
+/** The weapons door's pack: each kind in each of the ten metals, new and at each wear tier. Each copy weighs nothing (an
+ *  item's own `weightInKg`, the field Feather Weight sets): the 280 weigh over a tonne, and the encumbrance it put on
+ *  the pack took most of the character's speed. */
+export function seedTestWeapons(entity) {
+  const added = [];
+  for (const template of TEST_WEAPON_KINDS) {
+    for (let metal = 0; metal <= 9; metal++) {
+      for (const share of TEST_WEAR) {
+        const weapon = createWeapon(template, metal);
+        weapon.weightInKg = 0;
+        if (share < 1) weapon.currentCondition = Math.max(1, Math.floor(weapon.maxCondition * share));
+        addItem(entity.items, weapon);
+        added.push(weapon);
+      }
+    }
+  }
+  return added;
 }
 
 /**
@@ -470,12 +575,12 @@ export async function applyTestCharacter(playerEntity, preset, { fetchBytes, spe
  * (any Test Room entry) hands the armory to a character no save ever marked, straight into a live session.
  * `snap()` is the boot's own pick of the save its load door restores (AUDIT FINAL F9: world.js bootSnap, main's MW-EARLY
  * F3 one parse - the check asked the save a second time); without it, `loadSlot(key)` and `mostRecent()`, the save
- * slots' own synchronous readers (systems/save/saveSlots.js).
+ * slots' own synchronous readers (systems/save/saveSlots.js). A private server, with no live realm, is never refused.
  * @param {URLSearchParams} params
- * @param {{ snap?: () => any, loadSlot?: (key: number) => any, mostRecent?: () => ({ snap: any } | null) }} saves
+ * @param {{ snap?: () => any, loadSlot?: (key: number) => any, mostRecent?: () => ({ snap: any } | null), privateRun?: boolean }} saves
  */
-export function testRoomOnlineRefused(params, { snap: pick = null, loadSlot, mostRecent } = {}) {
-  if (!params?.has?.('online')) return false;
+export function testRoomOnlineRefused(params, { snap: pick = null, loadSlot, mostRecent, privateRun = privateRunOn() } = {}) {
+  if (!params?.has?.('online') || privateRun) return false;
   if (params.has('test') && testEntryById(params.get('test'))) return true;
   if (!params.has('load')) return false;
   let snap = null;

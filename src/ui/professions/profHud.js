@@ -189,11 +189,9 @@ export function createProfHud({ doc = globalThis.document, anchor = null } = {})
         panel = { act, which, ui: buildActReticle(doc, meter, act) };
       }
       panel.ui.update(act, { label, byUse, reduced: reduced(), focal });
-      // the act's flashes - a blow on the glint, a Clean Cut, a bruise, the tug - on the reticle itself, whole
+      // the act's moments on the reticle itself, whole: a bruised patch, the bite
       const flags = ['prof-meter', 'prof-reticle', `prof-kind-${which}`];
       if (st.bruised) flags.push('bruised');
-      if (st.kind === 'mine' && st.last === 'glint' && act.swing > 0) flags.push('struck-glint');
-      if (st.kind === 'chop' && st.last === 'clean' && act.swing > 0) flags.push('clean-cut');
       if (st.kind === 'fish' && st.phase === 'tug') flags.push('fish-tug');
       const c = flags.join(' ');
       if (meter.className !== c) meter.className = c;

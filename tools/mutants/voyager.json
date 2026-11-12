@@ -83,8 +83,8 @@
   {
     "name": "VOYAGER2-the-rect-unpaved",
     "file": "src/world/road/roadCurves.js",
-    "old": "  if (road && rect) {",
-    "new": "  if (false && road && rect) {",
+    "old": "  if (ring && road && rect && !rect.own) {",
+    "new": "  if (false && ring && road && rect && !rect.own) {",
     "tests": [
       "test/world/road/voyager2_curves.test.js"
     ]
@@ -119,8 +119,8 @@
   {
     "name": "VOYAGER2-the-seam-unhanded",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "curve: arena ? { px, py, byteAt: arenaRoadByte } : null,",
-    "new": "curve: null,",
+    "old": "      curve: arena ? { px, py, byteAt: arenaRoadByte } : null,   // VOYAGER2: past the Bay, the roads drawn as curves (world/road/roadCurves.js)",
+    "new": "      curve: null,   // VOYAGER2: past the Bay, the roads drawn as curves (world/road/roadCurves.js)",
     "tests": [
       "test/world/road/voyager2_curves.test.js"
     ]
@@ -272,8 +272,8 @@
   {
     "name": "VOYAGER1-the-region-no-land",
     "file": "src/world/tamrielRoads.js",
-    "old": "terrain: land, trunks: legs,",
-    "new": "terrain: null, trunks: legs,",
+    "old": "    terrain: land, trunks: legs,",
+    "new": "    terrain: null, trunks: legs,",
     "tests": [
       "test/world/road/voyager1_land.test.js"
     ]
@@ -281,8 +281,8 @@
   {
     "name": "VOYAGER1-the-bay-a-ford",
     "file": "src/world/tamrielRoads.js",
-    "old": "landForRoutes(heights, water, bay, MAP_W, MAP_H,",
-    "new": "landForRoutes(heights, water, null, MAP_W, MAP_H,",
+    "old": "  const land = landForRoutes(heights, water, bay, MAP_W, MAP_H, VOYAGER_DIALS, (u, v) => landGrain(gx + u, gy + v), still);",
+    "new": "  const land = landForRoutes(heights, water, null, MAP_W, MAP_H, VOYAGER_DIALS, (u, v) => landGrain(gx + u, gy + v), still);",
     "tests": [
       "test/world/road/voyager1_land.test.js"
     ]
@@ -291,8 +291,8 @@
     "name": "VOYAGER1-the-version-unmoved",
     "reaimed": "ROAD-LOOK: re-aimed by content - the version 8, the carved lakes refused (bible/03-World/Roads.md ROAD-LOOK)",
     "file": "src/world/tamrielRoads.js",
-    "old": "export const TAMRIEL_ROADS_VERSION = 8;",
-    "new": "export const TAMRIEL_ROADS_VERSION = 7;",
+    "old": "export const TAMRIEL_ROADS_VERSION = 8;   // ROAD-LOOK: the carved lakes water no route crosses; EXACT-PIECES: a region's land's pieces in its answer; ROAD-GAPS: a region's networks linked where they meet; RIVER-FORDS (AUDIT RELEASE R1-3): the carved rivers crossed as fords; TESA15: a region's places in its answer, Arena's dungeons routed round; AUDIT TESA II R7 and R9: a gate stepped by every region that routes onto it, the crossings' runs held; VOYAGER1: the land's law (the grade, the height, the shore, the fords), VOYAGER-CYRODIIL: the named roads' legs",
+    "new": "export const TAMRIEL_ROADS_VERSION = 7;   // ROAD-LOOK: the carved lakes water no route crosses; EXACT-PIECES: a region's land's pieces in its answer; ROAD-GAPS: a region's networks linked where they meet; RIVER-FORDS (AUDIT RELEASE R1-3): the carved rivers crossed as fords; TESA15: a region's places in its answer, Arena's dungeons routed round; AUDIT TESA II R7 and R9: a gate stepped by every region that routes onto it, the crossings' runs held; VOYAGER1: the land's law (the grade, the height, the shore, the fords), VOYAGER-CYRODIIL: the named roads' legs",
     "tests": [
       "test/world/road/voyager1_land.test.js"
     ]
@@ -300,8 +300,8 @@
   {
     "name": "VOYAGER-CYRODIIL-the-named-unprinted",
     "file": "src/world/tamrielRoads.js",
-    "old": "VOYAGER_DIALS, trunks]);",
-    "new": "VOYAGER_DIALS]);",
+    "old": "  const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, BIOMES_VERSION, VOYAGER_DIALS, trunks]);   // AUDIT TESA-BIOME Z3: a region cached under an older zones' law is built again; VOYAGER1: and under other dials of the land's law; VOYAGER-CYRODIIL: and other named roads",
+    "new": "  const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, BIOMES_VERSION, VOYAGER_DIALS]);   // AUDIT TESA-BIOME Z3: a region cached under an older zones' law is built again; VOYAGER1: and under other dials of the land's law; VOYAGER-CYRODIIL: and other named roads",
     "tests": [
       "test/world/road/voyager1_land.test.js"
     ]
@@ -426,8 +426,8 @@
   {
     "name": "VOYAGER-CYRODIIL-a-written-gate",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "gates: capitalGates(k, { walkable }).map((g) => [g.x, g.y]) }",
-    "new": "gates: [] }",
+    "old": "  const capital = centre ? { centre: [centre.px, centre.py], half: (capitalSpan(CAPITALS[k]) + 1) >> 1, gates: capitalGates(k, { walkable }).map((g) => [g.x, g.y]) } : null;",
+    "new": "  const capital = centre ? { centre: [centre.px, centre.py], half: (capitalSpan(CAPITALS[k]) + 1) >> 1, gates: [] } : null;",
     "tests": [
       "test/world/road/voyager_cyrodiil.test.js"
     ]
@@ -556,6 +556,15 @@
     "new": "for (let k = 0; k < onRing.length - 1 && onRing.length > 2; k++)",
     "tests": [
       "test/world/road/voyager_cyrodiil.test.js"
+    ]
+  },
+  {
+    "name": "VOYAGER2-own-rect-paved",
+    "file": "src/world/road/roadCurves.js",
+    "old": "  if (ring && road && rect && !rect.own) {",
+    "new": "  if (ring && road && rect) {",
+    "tests": [
+      "test/world/road/voyager2_curves.test.js"
     ]
   }
 ]

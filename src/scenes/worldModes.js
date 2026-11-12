@@ -3049,7 +3049,7 @@ export function createWorldModes(host) {
     // value is what says whether any live quest owned the click.
     const foundInActiveQuest = s.behaviour?.doClick() ?? false;
     if (!foundInActiveQuest) {
-      console.log('[quest] clicked a stand no active quest claims (DFU would fall through to the world here)');
+      console.log('[quest] clicked a stand no active quest claims - the click goes on to the world');
     }
   };
   /** FIELD BUGS 2026-10-04d QUEST-MARKERS: the building backstop's spots in the room's frame - the site's other markers,
@@ -6577,7 +6577,7 @@ export function createWorldModes(host) {
       // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: online the house is held by the account service (holdGrantedHouse), and a
       // building key names a building only in its town's layout - none is given before the room's layouts of the homes'
       // towns are heard (buyHomeAt's gates, AUDIT WD3 O1/O2/B1)
-      if (host.homeTownsMissing?.()) return { rows: [{ text: accountRefusalText('home-towns'), center: true }] };
+      if (host.homeTownsMissing?.(decision.house)) return { rows: [{ text: accountRefusalText('home-towns'), center: true }] };
       if (host.homeLayoutsHeard?.() === false) { host.hearHomeLayouts?.(); return { rows: [{ text: accountRefusalText('home-layout'), center: true }] }; }
       const given = allocateHouseToPlayer(playerEntity.houses, region, {
         buildingKey: decision.house.buildingKey,
@@ -7606,7 +7606,7 @@ export function createWorldModes(host) {
     // AUDIT PRE-MERGE 1003 WD1: A HALL IS A HOME - its key names a building only in its town's layout, so buyHomeAt's
     // gates (AUDIT WD3 O1/O2/B1) hold it too: none bought before the room's layouts of the homes' towns are heard, it is
     // bought in its town's layout, and one refused for that layout hears them again
-    if (host.homeTownsMissing?.()) { townTalk?.say?.(accountRefusalText('home-towns')); return; }
+    if (host.homeTownsMissing?.(bd)) { townTalk?.say?.(accountRefusalText('home-towns')); return; }
     if (host.homeLayoutsHeard?.() === false) { townTalk?.say?.(accountRefusalText('home-layout')); host.hearHomeLayouts?.(); return; }
     const id = homeIdOf(bd);
     if (_hallBuying.has(id)) return;
@@ -8075,7 +8075,7 @@ export function createWorldModes(host) {
     if (!homes) return;
     // WD3 (AUDIT WD3 O1/O2): a home is a building key, which names a building only in its town's layout - none is bought
     // before the room's layouts of the homes' towns are heard, and a claim refused for its town's layout hears them again
-    if (host.homeTownsMissing?.()) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1: a town mod's pack did not load here
+    if (host.homeTownsMissing?.(bd)) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1: a town mod's pack did not load here
     if (host.homeLayoutsHeard?.() === false) { townTalk?.say?.(accountRefusalText('home-layout')); host.hearHomeLayouts?.(); return; }
     const region = bd.regionIndex ?? 0;
     const mapId = homeTownOf(bd);

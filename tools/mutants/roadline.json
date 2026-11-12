@@ -1,0 +1,587 @@
+[
+  {
+    "name": "ROADLINE-paved-unraised",
+    "file": "src/world/road/roadLine.js",
+    "old": "{ paved[at] = 1; anyPaved = true; }",
+    "new": "{ anyPaved = true; }",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-flank-whole",
+    "file": "src/world/road/roadLine.js",
+    "old": "(!half || Math.abs(along - half[0]) + Math.abs(up - half[1]) <= 1)",
+    "new": "(true)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-flank-other-half",
+    "file": "src/world/road/roadLine.js",
+    "old": "Math.abs(along - half[0]) + Math.abs(up - half[1]) <= 1",
+    "new": "Math.abs(along - half[0]) + Math.abs(up - half[1]) >= 1",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-sign",
+    "file": "src/world/road/roadLine.js",
+    "old": "(on[i] ? 0.5 - toIn[i] : toOut[i] - 0.5)",
+    "new": "(on[i] ? toIn[i] - 0.5 : toOut[i] - 0.5)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-unsmoothed",
+    "file": "src/world/road/roadLineLaw.js",
+    "old": "sigma: Object.freeze({ paved: 0.7, dirt: 0.25 })",
+    "new": "sigma: Object.freeze({ paved: 0.05, dirt: 0.25 })",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-track-unread",
+    "file": "src/world/road/roadLine.js",
+    "old": "(kinds.a === GROUND_KIND.dirt || kinds.b === GROUND_KIND.dirt) ? 'dirt' : null",
+    "new": "false ? 'dirt' : null",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-corner-side",
+    "file": "src/world/road/roadLine.js",
+    "old": "(kinds.b === GROUND_KIND.dirt ? share : 1 - share)",
+    "new": "(kinds.b === GROUND_KIND.dirt ? 1 - share : share)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ground-worn",
+    "file": "src/world/road/roadLine.js",
+    "old": "const corner = (/** @type {number} */ k) => (corners[k] === WATER ? WATER : natural[k]);",
+    "new": "const corner = (/** @type {number} */ k) => corners[k];",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-water-dropped",
+    "file": "src/world/road/roadLine.js",
+    "old": "const corner = (/** @type {number} */ k) => (corners[k] === WATER ? WATER : natural[k]);",
+    "new": "const corner = (/** @type {number} */ k) => natural[k];",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-plus-one",
+    "file": "src/world/road/roadLine.js",
+    "old": "corner(southWest + CORNERS), corner(southWest + CORNERS + 1))) + 1;",
+    "new": "corner(southWest + CORNERS), corner(southWest + CORNERS + 1)));",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-bound-off",
+    "file": "src/world/road/roadLine.js",
+    "old": "    return Math.min(bilinear, bound + ROAD_LINE.bound);",
+    "new": "    return bilinear;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-bound-off",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  return min(bilinear, bound + ${f(ROAD_LINE.bound)});",
+    "new": "  return bilinear;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-byte",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "8u * uint((s.x & 1) + 2 * (s.y & 1))",
+    "new": "8u * uint((s.y & 1) + 2 * (s.x & 1))",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-near",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "return me.g != 0u || m > ${LINE_FAR}u;",
+    "new": "return me.g != 0u;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-bypass",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  if (rlNear(me)) return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t, off) : own;   // its own line\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-water-drawn",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t, off) : own;",
+    "new": "return roadLine(own, me, p, gx, gy, t, off);",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-ground-unturned",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u) + off)",
+    "new": "vec3(fract(p), float(g >> 2u) + off)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-amt-tiles",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  if (rlNear(rlCell(p))) return rlShares(p).x;   // the paving's own share\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-upload-format",
+    "file": "src/render/renderer.js",
+    "old": "gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32UI, dim, dim, 0, gl.RGBA_INTEGER, gl.UNSIGNED_INT, withLine(bytes, line)); }",
+    "new": "gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, dim, dim, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes); }",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-write-plain",
+    "file": "src/render/renderer.js",
+    "old": "    if (line) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RGBA_INTEGER, gl.UNSIGNED_INT, withLine(bytes, line));",
+    "new": "    if (false) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RGBA_INTEGER, gl.UNSIGNED_INT, withLine(bytes, line));",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-interleave",
+    "file": "src/render/renderer.js",
+    "old": "out[i * 4 + 2] = line[i * 3 + 1]; out[i * 4 + 3] = line[i * 3 + 2];",
+    "new": "out[i * 4 + 2] = line[i * 3 + 2]; out[i * 4 + 3] = line[i * 3 + 1];",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-grass-ground",
+    "file": "src/world/road/roadLine.js",
+    "old": "(pixel.roadLine?.[tile * 3] ? pixel.roadLine[tile * 3] - 1 : pixel.tilemapBytes[tile])",
+    "new": "(pixel.tilemapBytes[tile])",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-grass-share",
+    "file": "src/world/road/roadLine.js",
+    "old": "return Math.max(share.paved, share.dirt) > ROAD_LINE.grass;",
+    "new": "return Math.max(share.paved, share.dirt) > 1;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-grass-river",
+    "file": "src/world/road/roadLine.js",
+    "old": "  if (pixel.paths?.[tile] && !line[tile * 3]) return true;\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-grass-old-mask",
+    "file": "src/scenes/world.js",
+    "old": "if (grassOnRoad(p, ti, lx / 6.4, lz / 6.4)) return null;",
+    "new": "if (p.paths?.[ti]) return null;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-stamp-least",
+    "file": "src/world/road/roadLine.js",
+    "old": "half = Math.max(street.width, ROAD_LINE.least) / 2 / tileM;",
+    "new": "half = street.width / 2 / tileM;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-stamp-kind",
+    "file": "src/world/road/roadLine.js",
+    "old": "const channel = !street.earth && street.width >= ROAD_LINE.paved ? 1 : 2,",
+    "new": "const channel = 1,",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-stamp-nearer",
+    "file": "src/world/road/roadLine.js",
+    "old": "      if (byte > was) {",
+    "new": "      if (byte !== was) {",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-settled-no-lines",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "wayCells }) ?? (settlement ? emptyRoadLine() : null);",
+    "new": "wayCells });",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-streets-quads-kept",
+    "file": "src/scenes/settlementHost.js",
+    "old": "style, dry, !lined, cobbled), lined,",
+    "new": "style, dry, true, cobbled), lined,",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-streets-unstamped",
+    "file": "src/scenes/settlementHost.js",
+    "old": "  if (lined) stampPlanStreets(plan, /** @type {Uint32Array} */ (pixel.roadLine), dry, cobbled);",
+    "new": "  if (false) stampPlanStreets(plan, /** @type {Uint32Array} */ (pixel.roadLine), dry, cobbled);",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-streets-unwritten",
+    "file": "src/scenes/settlementHost.js",
+    "old": "if (town.lined && !town.linesWritten && drawer.writeTilemapTexture)",
+    "new": "if (false)",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-streets-clip-undone",
+    "file": "src/scenes/settlementHost.js",
+    "old": "drawer.writeTilemapTexture(pixel.tilemapTex, pixel._dwBytes ?? pixel.tilemapBytes, 128)",
+    "new": "drawer.writeTilemapTexture(pixel.tilemapTex, pixel.tilemapBytes, 128)",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-dirt-wander-whole",
+    "file": "src/world/road/roadLine.js",
+    "old": "field.dirt + w * ROAD_LINE.dirtWander",
+    "new": "field.dirt + w",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-root-road",
+    "file": "src/scenes/world.js",
+    "old": "        const rec = groundByteOf(p, tz * TERRAIN_TILE_DIM + tx) >> 2;   // under a painted tile, the land's",
+    "new": "        const rec = p.tilemapBytes[tz * TERRAIN_TILE_DIM + tx] >> 2;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-stamp-pad-unread",
+    "file": "src/world/road/roadLine.js",
+    "old": "(x, y) => Math.max(segmentDistance(x, y, x0, y0, x1, y1) - half, pad(x, y))",
+    "new": "(x, y) => segmentDistance(x, y, x0, y0, x1, y1) - half",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-streets-unclipped",
+    "file": "src/scenes/settlementHost.js",
+    "old": ", within: shift(padOf.get(street.pad).poly) })));",
+    "new": " })));",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-unstamped",
+    "file": "src/world/road/roadLine.js",
+    "old": "  if (ways) stampWays(out, ways);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-rastered",
+    "file": "src/world/road/roadLine.js",
+    "old": "kinds[i] = wayCells?.[i] ? 'way' : paintedKind(tiles[i], !!paths?.[i]);",
+    "new": "kinds[i] = paintedKind(tiles[i], !!paths?.[i]);",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-least",
+    "file": "src/world/road/roadLine.js",
+    "old": "const width = Math.max(half, WAY_HALF_LEAST);",
+    "new": "const width = half;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-plaza-dirt",
+    "file": "src/world/road/roadLine.js",
+    "old": "stampShape(line, paved ? 1 : 2, segmentBox(midX",
+    "new": "stampShape(line, 2, segmentBox(midX",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-field-sign",
+    "file": "src/world/road/roadLine.js",
+    "old": "(pointInRing([x, y], ring) ? -1 : 1) * edgeDistance([x, y], ring)",
+    "new": "edgeDistance([x, y], ring)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-untouched",
+    "file": "src/world/road/townWays.js",
+    "old": "&& !paths?.[tileY * last + tileX]) touched[tileY * last + tileX] = 1;",
+    "new": "&& !paths?.[tileY * last + tileX]) touched[tileY * last + tileX] = 0;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-over-painter",
+    "file": "src/world/road/townWays.js",
+    "old": "tileY < last && !paths?.[tileY * last + tileX]) touched",
+    "new": "tileY < last) touched",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-unwired",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "ways: wayCells ? flattenAt.ways : null, wayCells })",
+    "new": "ways: null, wayCells: null })",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-village-plaza-paved",
+    "file": "src/world/road/roadLine.js",
+    "old": "stampShape(line, paved ? 1 : 2, segmentBox(midX",
+    "new": "stampShape(line, 1, segmentBox(midX",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-earth-street-paved",
+    "file": "src/world/road/roadLine.js",
+    "old": "const channel = !street.earth && street.width >= ROAD_LINE.paved ? 1 : 2,",
+    "new": "const channel = street.width >= ROAD_LINE.paved ? 1 : 2,",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROAD-LINE-end-kept-unread",
+    "file": "src/world/road/roadLine.js",
+    "old": "out[y * SAMPLES + x] = ends?.[y * SAMPLES + x] ? Math.min(acc, signed[y * SAMPLES + x] + ROAD_LINE.keep) : acc;",
+    "new": "out[y * SAMPLES + x] = acc;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-winter-ground-summers",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u) + off)",
+    "new": "vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u))",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-winter-dirt-summers",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "rlBase(${LINE_DIRT}u, p, dux, duy, off)",
+    "new": "rlBase(${LINE_DIRT}u, p, dux, duy, 0.0)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-winter-paving-summers",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "rlBase(${LINE_PAVING}u, p, dux, duy, off)",
+    "new": "rlBase(${LINE_PAVING}u, p, dux, duy, 0.0)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-the-set-unread",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "textureGrad(uTileArr, vec3(fract(p), float(layer) + off), dux, duy)",
+    "new": "textureGrad(uTileArr, vec3(fract(p), float(layer)), dux, duy)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-no-snow-shed",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  return ${f(ROAD_LINE.trod)} * sh.y * (1.0 - sh.x);",
+    "new": "  return 0.0 * sh.y;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-the-paving-sheds-too",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  return ${f(ROAD_LINE.trod)} * sh.y * (1.0 - sh.x);",
+    "new": "  return ${f(ROAD_LINE.trod)} * max(sh.y, sh.x);",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-snow-shed-off-the-line",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  if (!rlNear(me) || !(reTakes(data) || me.g != 0u)) return 0.0;",
+    "new": "  if (false) return 0.0;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-the-earth-unpacked",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "rlBase(${LINE_DIRT}u, p, dux, duy, off) * ${f(ROAD_LINE.packed)}",
+    "new": "rlBase(${LINE_DIRT}u, p, dux, duy, off)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-lane-snows-over-the-line",
+    "file": "src/render/enhancedLighting.js",
+    "old": "    tex = mix(tex, roadEdgeIn(white, data, unwrapped, gx, gy, t, snowHalf()), snowC);",
+    "new": "    tex = mix(tex, white, snowC);",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-lane-sheds-no-snow",
+    "file": "src/render/enhancedLighting.js",
+    "old": "  snowC *= 1.0 - roadTrod(data, unwrapped);   // a track trodden through the snow, its dirt showing\n",
+    "new": "",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-classic-snows-over-the-line",
+    "file": "src/render/renderer.js",
+    "old": "    tex = mix(tex, roadEdgeIn(white, data, unwrapped, gx, gy, t, snowHalf()), snowC);",
+    "new": "    tex = mix(tex, white, snowC);",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-classic-sheds-no-snow",
+    "file": "src/render/renderer.js",
+    "old": "  snowC *= 1.0 - roadTrod(data, unwrapped);   // a track trodden through the snow, its dirt showing\n",
+    "new": "",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-no-paved-skeleton",
+    "file": "src/world/road/roadLine.js",
+    "old": "  if (anyPaved) stampSkeleton(out, 1, DIM, (x, y) => kinds[y * DIM + x] === 'paved', 0.5, ROAD_LINE.skeleton.paved);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-the-tracks-corners-unjoined",
+    "file": "src/world/road/roadLine.js",
+    "old": "    stampSkeleton(out, 2, CORNERS, (x, y) => corners[y * CORNERS + x] === 1, 0, ROAD_LINE.skeleton.dirt);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-the-worn-unjoined",
+    "file": "src/world/road/roadLine.js",
+    "old": "    stampSkeleton(out, 2, DIM, worn, 0.5, ROAD_LINE.skeleton.paved);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-a-lone-tile-no-disc",
+    "file": "src/world/road/roadLine.js",
+    "old": "    if (!joined) moved += stampShape(",
+    "new": "    if (false) moved += stampShape(",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-a-dirt-corner-every-corner",
+    "file": "src/world/road/roadLine.js",
+    "old": "    for (const [east, north] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (dirtAt(tiles[y * DIM + x], east, north)) out[(y + north) * CORNERS + x + east] = 1;",
+    "new": "    for (const [east, north] of [[0, 0], [1, 0], [0, 1], [1, 1]]) out[(y + north) * CORNERS + x + east] = 1;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  }
+]

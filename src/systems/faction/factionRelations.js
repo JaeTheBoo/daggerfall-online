@@ -709,7 +709,7 @@ export const BORDERS_PER_REGION = 11;
 /** PROVINCE-COURTS (bible/03-World/World-Wide.md): THE BORDERS PAST THE BAY - DFU's table is the Bay's 62 rows, and a
  *  province's region (62..70, WW-R) is no row of it. These are the pairs whose land meets on the politic map past the Bay
  *  (WW-R's groundPoliticIndex, measured on the freeware: every two regions whose pixels touch), each pair both ways:
- *  the provinces with each other (Sumurset Isle meets none), and each across the Bay's edge with the Bay regions it
+ *  the provinces with each other (the Summerset Isles meet none), and each across the Bay's edge with the Bay regions it
  *  meets there. A pair with a province in it is read here and nowhere else - DFU's rows name a 62 three times
  *  (Bantha's and the two High Rock coasts', regions no faction holds), which was never the port's High Rock. */
 export const PROVINCE_BORDERS = Object.freeze(

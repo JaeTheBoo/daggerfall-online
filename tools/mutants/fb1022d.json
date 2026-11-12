@@ -261,8 +261,8 @@
   {
     "name": "FB1022D-PEER-ART-every-picture-kept",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    if (pixels.size > RIDER_PIXELS_KEPT) pixels.delete(pixels.keys().next().value);   // PEER-ART: the longest unasked goes\n",
-    "new": "",
+    "old": "    if (pixels.size > RIDER_PIXELS_KEPT) pixels.delete(pixels.keys().next().value);   // The longest unasked goes\n    const p = img.then(async (raw) => {",
+    "new": "    const p = img.then(async (raw) => {",
     "tests": [
       "test/net/peer/fb1022d_peerart.test.js"
     ]
@@ -270,8 +270,8 @@
   {
     "name": "FB1022D-PEER-ART-asked-again-not-recent",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    if (img) pixels.delete(s.key);   // PEER-ART: asked again - the most recent\n",
-    "new": "    if (img) void 0;\n",
+    "old": "    if (img) pixels.delete(s.key);   // Asked again - the most recent",
+    "new": "    if (img) void 0;",
     "tests": [
       "test/net/peer/fb1022d_peerart.test.js"
     ]
@@ -542,8 +542,8 @@
   {
     "name": "FB1022D-AUDIT-D4-old-outfit-kept",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "        releaseOutfits(s, lk);   // AUDIT FB1022d D4: the new outfit up - the last one goes\n",
-    "new": "",
+    "old": "        releaseOutfits(s, lk);   // The new outfit up - the last one goes\n        releaseDress(s);\n        const xml = spriteOffset(s.archive, s.record);",
+    "new": "        releaseDress(s);\n        const xml = spriteOffset(s.archive, s.record);",
     "tests": [
       "test/net/peer/fb1022d_peerart.test.js"
     ]

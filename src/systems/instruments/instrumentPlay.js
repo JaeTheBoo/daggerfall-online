@@ -1,15 +1,16 @@
 // @ts-check
 // Playing an instrument. Use raises it into both hands and puts the weapon away; Use
-// again lowers it. While it is up, the eight quick keys (the quickslots' four and the hotbar's 5 to 8, as the player
-// has bound them) are its eight notes, the ninth opens the songbook and the tenth stops a song; the attack button plays
-// the last note again. While a song is played each note is judged against its part (performance.js). The hands' frames
+// again lowers it. While it is up, the arrows play its low four notes and Shift with an arrow its high four, the keypad
+// and the eight quick keys (the quickslots' four and the hotbar's 5 to 8, as the player has bound them) play all eight
+// (noteKeys.js), the ninth opens the songbook and the tenth stops a song; the attack button plays the last note again. While a song is played each note is judged against its part (performance.js). The hands' frames
 // are the forge's (tools/sprite-forge/fpinstruments.py), drawn by the tools' own art (combat/toolArt.js). A weapon
 // drawn, a spell readied, a climb, an act's tool or the instrument leaving the pack lowers it.
 import { audio } from '../audio.js';
 import { HOTBAR_SLOT_ACTIONS } from '../inputActions.js';
 import { instrumentKind, INSTRUMENT_FRAMES, INSTRUMENT_KINDS } from './instrumentIds.js';
 export { INSTRUMENT_FRAMES };
-import { registeredVoice, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
+import { registeredVoice, warmVoices, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
+export { warmVoices };
 import { createPerformance, judgePress, sweepMisses, performanceQuality, performanceDone } from './performance.js';
 import { songIndexOf, SONG_PARTS } from './songScores.js';
 import { sharedNowMs } from '../../net/sharedClock.js';
@@ -49,8 +50,8 @@ export const setInstrumentKeyWords = (/** @type {() => { book: string, stop: str
   if (typeof fn === 'function') keyWords = fn;
 };
 export const instrumentKeyWords = () => keyWords();
-/** The songbook's door while it is open: it takes the keys (ui/songStage.js). */
-let menu = /** @type {{ open: () => boolean, key: (n: number) => boolean } | null} */ (null);
+/** The songbook's door while it is open: it takes the keys, and the arrows move its pick (ui/songStage.js). */
+let menu = /** @type {{ open: () => boolean, key: (n: number) => boolean, nav?: (dir: string) => boolean } | null} */ (null);
 
 /** The instrument up, or null. */
 export const heldInstrument = () => held;
@@ -68,6 +69,7 @@ export function raiseInstrument(item) {
   held = { kind, item, note: 0, at: -Infinity, sheathe: true };
   perf = null;   // a song is the instrument's that began it: another raised takes the hands, and the song stops
   freeSaid = false;
+  warmVoices(kind);
   return kind;
 }
 
@@ -159,13 +161,26 @@ export const instrumentKeyOfAction = (action) =>
   noteOfAction(action) || (action === SONGBOOK_ACTION ? SONGBOOK_KEY : action === STOP_ACTION ? STOP_KEY : 0);
 
 /** Key `n` pressed while an instrument is up: the open songbook's, else a note played, else the songbook's door's
- *  (the songbook opened, the song stopped). Whether it was taken. */
+ *  (the songbook opened, the song stopped). With no song and no songbook, the stop lowers the instrument: the hotbar's
+ *  keys are its notes while it is up, so the hotbar cannot Use it again. Whether it was taken. */
 export function instrumentKey(n, now = nowS(), sound = soundNote) {
   if (!held || !n) return false;
   if (menu?.open()) return menu.key(n);
   if (n <= NOTES) return playNote(n, now, sound);
   if (n === STOP_KEY && stopPerformance()) return true;
-  return menu?.key(n) ?? false;
+  if (menu?.key(n)) return true;
+  if (n !== STOP_KEY) return false;
+  lowerInstrument();
+  return true;
+}
+
+/** Whether the songbook is open over the instrument: the arrows move its pick then, and play no note. */
+export const instrumentMenuOpen = () => !!held && menu?.open() === true;
+/** An arrow pressed while the songbook is open: 'up' and 'down' move its pick, 'choose' plays the song picked and
+ *  'back' turns a page back. Whether it was taken. */
+export function instrumentNav(/** @type {string} */ dir) {
+  if (!instrumentMenuOpen()) return false;
+  return menu?.nav?.(dir) ?? false;
 }
 
 /** An action pressed while an instrument may be up (ui/input.js routeAction): a note key plays its note and is spent;

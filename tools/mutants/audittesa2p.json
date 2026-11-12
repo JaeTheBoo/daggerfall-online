@@ -2,8 +2,8 @@
   {
     "name": "P1-hall-unasked",
     "file": "src/scenes/spawnStandHost.js",
-    "old": ": null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || host.capitalLocationAt(px, py)",
-    "new": ": null) || host.capitalLocationAt(px, py)",
+    "old": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
+    "new": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "P1-hall-offline-too",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "(params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py))",
-    "new": "(zoneHalls.standIn(cyrodiilMask(), px, py))",
+    "old": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
+    "new": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ]
@@ -21,8 +21,8 @@
   {
     "name": "P1-hall-after-the-places",
     "file": "src/scenes/spawnStandHost.js",
-    "old": ": null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py);",
-    "new": ": null) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || spawnPastBayAt(px, py);",
+    "old": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
+    "new": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || spawnPastBayAt(px, py);   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ],
@@ -87,8 +87,8 @@
   {
     "name": "Z7-rolls-unhanded",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "  if (_countryTemplates) zoneHalls?.standsToo(pastBayRolledAt);\n",
-    "new": "",
+    "old": "  if (_countryTemplates) zoneHalls?.standsToo(pastBayRolledAt);\n  /** AUDIT TESA II P2/P3/Z3: THE NEAREST TOWN OF THE WORLD to a map pixel - of the world's registry (the Bay's MAPS.BSA rows",
+    "new": "  /** AUDIT TESA II P2/P3/Z3: THE NEAREST TOWN OF THE WORLD to a map pixel - of the world's registry (the Bay's MAPS.BSA rows",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ]
@@ -96,8 +96,8 @@
   {
     "name": "P7-unregistered",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "  if (worldPlaces && (_arenaTemplates || _capitalBase)) {\n",
-    "new": "  if (false) {\n",
+    "old": "  if (worldPlaces && (_arenaTemplates || _capitalBase)) {",
+    "new": "  if (false) {",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ]
@@ -105,8 +105,8 @@
   {
     "name": "P3-stood-towns-unread",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "nearestSafePlace([worldPlaces?.all() ?? [], countryTowns()], px, accept)",
-    "new": "nearestSafePlace([worldPlaces?.all() ?? []], px, accept)",
+    "old": "  const nearestTownOf = (/** @type {{ x: number, y: number }} */ px, /** @type {((hit: any) => boolean)|null} */ accept = null) => nearestSafePlace([worldPlaces?.all() ?? [], countryTowns()], px, accept);",
+    "new": "  const nearestTownOf = (/** @type {{ x: number, y: number }} */ px, /** @type {((hit: any) => boolean)|null} */ accept = null) => nearestSafePlace([worldPlaces?.all() ?? []], px, accept);",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js",
       "test/audit_tesa.test.js"
@@ -115,8 +115,8 @@
   {
     "name": "P3-accept-dropped",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "countryTowns()], px, accept);",
-    "new": "countryTowns()], px, null);",
+    "old": "  const nearestTownOf = (/** @type {{ x: number, y: number }} */ px, /** @type {((hit: any) => boolean)|null} */ accept = null) => nearestSafePlace([worldPlaces?.all() ?? [], countryTowns()], px, accept);",
+    "new": "  const nearestTownOf = (/** @type {{ x: number, y: number }} */ px, /** @type {((hit: any) => boolean)|null} */ accept = null) => nearestSafePlace([worldPlaces?.all() ?? [], countryTowns()], px, null);",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ]
@@ -124,8 +124,8 @@
   {
     "name": "P3-a-lair-a-town",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "if (l?.country && !l.country.dungeon) out.push(",
-    "new": "if (l?.country) out.push(",
+    "old": "    for (const l of locationIndex.values()) if (l?.country && !l.country.dungeon) out.push({ type: l.mapTableData?.locationType, dungeonType: l.mapTableData?.dungeonType, px: l.country.px, py: l.country.py, name: l.name, region: l.regionIndex, mapId: l.mapTableData?.mapId });",
+    "new": "    for (const l of locationIndex.values()) if (l?.country) out.push({ type: l.mapTableData?.locationType, dungeonType: l.mapTableData?.dungeonType, px: l.country.px, py: l.country.py, name: l.name, region: l.regionIndex, mapId: l.mapTableData?.mapId });",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ]
@@ -535,8 +535,8 @@
   {
     "name": "K5-renamed-kept",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name;",
-    "new": "had.country.template === at.pick.template.mapTableData?.mapId;",
+    "old": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name;",
+    "new": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId;",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]

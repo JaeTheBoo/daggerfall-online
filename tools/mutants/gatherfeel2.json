@@ -351,15 +351,6 @@
     ]
   },
   {
-    "name": "GF2-VEINCRACKS-breaking-a-vein-that-stands",
-    "file": "src/scenes/gatherHost.js",
-    "old": "    shed(a, k, chunksFor(done && a.fell === true, b.clean));\n",
-    "new": "    shed(a, k, chunksFor(done, b.clean));\n",
-    "tests": [
-      "test/systems/gf2_veincracks.test.js"
-    ]
-  },
-  {
     "name": "GF2-VEINCRACKS-the-chunks-never-moved",
     "file": "src/scenes/gatherHost.js",
     "old": "      deps.renderer.moveBillboardBatch?.(bu.batch, centers);\n",
@@ -678,8 +669,8 @@
   {
     "name": "GF2-PEERACTS-the-knife-unsent",
     "file": "src/net/peer/peerGather.js",
-    "old": "  pluck: 'pluck',\n  find: 'find',\n  miss: 'miss',\n  knife: 'knife',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
-    "new": "  pluck: 'pluck',\n  find: 'find',\n  miss: 'miss',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
+    "old": "  find: 'find',\n  knife: 'knife',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
+    "new": "  find: 'find',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]
@@ -813,8 +804,8 @@
   {
     "name": "GF2-PEERACTS-the-net-in-unheard",
     "file": "src/net/peer/peerGather.js",
-    "old": "          this._say(\n            BEAT_SAYS[/** @type {keyof typeof BEAT_SAYS} */ (kind)],\n            kind === 'out' ? peerActAt(feet, yaw, 0, PEER_ACT_HIGH_M) : place,\n          );",
-    "new": "          this._say(BEAT_SAYS[/** @type {keyof typeof BEAT_SAYS} */ (kind)], place);",
+    "old": "            kind === 'out' ? peerActAt(feet, yaw, 0, PEER_ACT_HIGH_M) : kind === 'snap' ? (s.net ?? place) : place,",
+    "new": "            kind === 'snap' ? (s.net ?? place) : place,",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]

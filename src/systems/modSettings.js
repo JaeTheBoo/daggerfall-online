@@ -2,8 +2,8 @@
 // 171 keys and nothing else (settings.test.js pins the count), and a
 // mod's switches are not DFU's - in DFU they live in the mod's own
 // modsettings, under the Mods menu. So they live here: one small store,
-// keyed by the vendor folder, with the mod's own names, defaults and
-// descriptions exactly as its modsettings ships them. localStorage-
+// keyed by the vendor folder, with the mod's own names and defaults,
+// each described in our own words. localStorage-
 // backed through the port's ONE storage seam where there is storage,
 // in-memory where there is not, so the worker and node both read
 // defaults without a DOM.
@@ -15,13 +15,13 @@ import {
   isOnlinePage,
   rollingAsTheRoom,
   ONLINE_ROOM_MOD_KEYS,
-} from './online/onlineLane.js'; // MODS-ONLINE-2: online, the room's ground is forced and every other switch is the player's; REALM P0.2: and the balance mods whole
-import { FOOT_SKIN_COUNT, CLASS_SKINS, classSkinLabel } from '../player/classSkins.js'; // SKIN2: the class skins past the mod's sixteen
-import { t, localizedText } from './textManager.js'; // L10N4: every setting's description and option names in the player's language, read when they are read; DFU's own key where it has the same word
+} from './online/onlineLane.js'; // Online, the room's ground is forced and every other switch is the player's; REALM P0.2: and the balance mods whole
+import { FOOT_SKIN_COUNT, CLASS_SKINS, classSkinLabel } from '../player/classSkins.js'; // The class skins past the mod's sixteen
+import { t, localizedText } from './textManager.js'; // Every setting's description and option names in the player's language, read when they are read; DFU's own key where it has the same word
 
 const STORE_KEY = 'dfjs-mod-settings';
 
-/** L10N4: A LIST OF WORDS, READ IN THE PLAYER'S LANGUAGE. A MultipleChoiceKey's option names (and a slider's labels)
+/** A LIST OF WORDS, READ IN THE PLAYER'S LANGUAGE. A MultipleChoiceKey's option names (and a slider's labels)
  *  are indexed by the value a setting stores, so the list stays one frozen array whose length and order are the
  *  mod's; each entry is a getter over its own text-core call - read when the pane reads it, never at module load - and
  *  a plain string (a key's own name) stands as it is. */
@@ -50,40 +50,36 @@ const EOTB_VIEWS = lazyWords(
   () => t('mods.eyeOfTheBeholder.option.thirdPerson', 'ThirdPerson'),
 );
 
-/** Every vendored mod that has switches, by vendor key. Names, defaults
- *  and descriptions are the mod's own (Basic Roads 1.3.1 modsettings).
- *  `author` is the manifest's ModAuthor (Basic Roads: its README's),
- *  and the Mods pane puts it IN THE TITLE (Mac, 2026-09-08: "place each
- *  creator's name in the mod title").
+/** Every feature that began as a mod and has switches, by vendor key. Names and defaults are the mod's own; the
+ *  descriptions are ours. No author is named: the game carries no credits.
  *  L10N4: every key's `description` is a getter over `t('mods.<vendor>.<Key>.description', ...)` and every list of
  *  option names (or labels) a `lazyWords`, so each reads in the player's language at the moment it is read - the
- *  English is the mod's own, byte for byte. Titles and authors are names, and stay as they are.
- *  PLAIN-TEXT (2026-10-19, the owner: "Remove overexplaining text and replace it with proper palatable descriptions"):
+ *  English is DFO's own words. Titles are names, and stay as they are.
+ *  PLAIN-TEXT:
  *  a description that read as a note to a developer (the port's codes, "INERT", engine terms, a typo, "|| Default =
- *  True") is reworded for a player - an inert key says "Has no effect" and why. A description that already read plainly
- *  is still the mod's own; the tests pin each reworded one by its words. */
+ *  True") is reworded for a player - an inert key says "Has no effect" and why. OWN-WORK4 rewrote every description still
+ *  in an author's words; the tests pin each one by its words. */
 export const MOD_SETTINGS = Object.freeze({
-  // DS1: DYNAMIC SKIES 2.3.4 (BadLuckBurt and carademono). Its own two
-  // sections, names and descriptions as modsettings.json ships them
+  // DYNAMIC SKIES 2.3.4 (BadLuckBurt and carademono). Its own two
+  // sections, names as modsettings.json ships them, our own descriptions
   // (FogDensity/densitySetting; SnowSizeAndNumberOfParticles/*), plus
   // `Enabled`, which is the port's: DFU enables a mod by listing it, and
   // the port has no mod list, so the whole sky is one switch here. A
   // key with `min`/`max` is a SliderIntKey and reads as an integer.
-  // VC1 (2026-09-07, Mac: "remove the pixelated sky look"): OFF by
+  // VC1: OFF by
   // default. The mod's look - 512-pixel cloud sheets drawn nearest and
   // its own colour posterise - is the pixelation Mac named, and it is
   // the mod's to keep; the port's own dome is the enhanced lane's sky
   // and the mod is a choice in the Mods pane (Ledger row DS1).
-  // MO1 (2026-09-12, Mac: "All mods should be enabled by default"):
+  // MO1:
   // every mod's `Enabled` defaults TRUE - this one, Meaner Monsters,
   // the Physical Combat And Armor Overhaul and Unleveled Loot alike -
   // and the Mods pane is where a player turns one off. While this one
   // is on the mod's skybox is the enhanced lane's sky, as DS1 shipped
-  // it - with the volumetric clouds over it (DS2) and the Pixelated sky
-  // switch on it (PS2); the port's own dome draws while it is off.
+  // it - with the volumetric clouds over it and the Pixelated sky
+  // switch on it; the port's own dome draws while it is off.
   'dynamic-skies': Object.freeze({
     title: 'Dynamic Skies',
-    author: 'BadLuckBurt and carademono',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -99,13 +95,19 @@ export const MOD_SETTINGS = Object.freeze({
         min: 1,
         max: 10,
         get description() {
-          return t('mods.dynamicSkies.densitySetting.description', 'Makes fog thicker');
+          return t(
+            'mods.dynamicSkies.densitySetting.description',
+            'How thick the fog is in every weather. 1 is the lightest.',
+          );
         },
       }),
       ActivatePixelSnow: Object.freeze({
         default: false,
         get description() {
-          return t('mods.dynamicSkies.ActivatePixelSnow.description', 'Turn the pixel snow replacement on or off');
+          return t(
+            'mods.dynamicSkies.ActivatePixelSnow.description',
+            'Snow falls as small square flakes in place of the usual snow.',
+          );
         },
       }),
       MinParticleSize: Object.freeze({
@@ -113,7 +115,7 @@ export const MOD_SETTINGS = Object.freeze({
         min: 100,
         max: 800,
         get description() {
-          return t('mods.dynamicSkies.MinParticleSize.description', 'Minimum snow particle size');
+          return t('mods.dynamicSkies.MinParticleSize.description', 'Size of the smallest square snowflake.');
         },
       }),
       MaxParticleSize: Object.freeze({
@@ -121,28 +123,27 @@ export const MOD_SETTINGS = Object.freeze({
         min: 100,
         max: 800,
         get description() {
-          return t('mods.dynamicSkies.MaxParticleSize.description', 'Maximum snow particle size');
+          return t('mods.dynamicSkies.MaxParticleSize.description', 'Size of the largest square snowflake.');
         },
       }),
-      // AUDIT 61: the value is read and logged by the mod and never applied; carried as it ships. PLAIN-TEXT (2026-10-19): the pane says so - it read as the author wrote it, a slider that did nothing.
+      // The mod read this and never applied it; ours caps the pixel snow by it.
       MaxParticles: Object.freeze({
         default: 20,
         min: 15,
         max: 20,
         get description() {
-          return t('mods.dynamicSkies.MaxParticles.description', 'Has no effect: the mod never uses this setting.');
+          return t('mods.dynamicSkies.MaxParticles.description', 'Most snowflakes drawn, in thousands.');
         },
       }),
     }),
   }),
-  // WORLD-HOVER: WORLD TOOLTIPS 1.1 (jefetienne). The mod ships exactly
+  // WORLD TOOLTIPS 1.1 (jefetienne). The mod ships exactly
   // ONE key, and its description is the author's own word for word -
   // it exists so the main quest's puzzles are not given away by a
   // label on the thing you are meant to find for yourself.
-  // `Enabled` is the port's, as it is for every vendored mod (MO1).
+  // `Enabled` is the port's, as it is for every vendored mod.
   'world-tooltips': Object.freeze({
     title: 'World Tooltips',
-    author: 'jefetienne',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -166,11 +167,10 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // RSH1: READIED SPELLCASTING HANDS 1.3 (jefetienne, the World Tooltips author). The mod ships no modsettings - it is
+  // READIED SPELLCASTING HANDS 1.3 (jefetienne, the World Tooltips author). The mod ships no modsettings - it is
   // on when it is listed - so `Enabled` is the port's alone (MO1: on by default), and its description is written here.
   'readied-spellcasting-hands': Object.freeze({
     title: 'Readied Spellcasting Hands',
-    author: 'jefetienne',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -182,7 +182,6 @@ export const MOD_SETTINGS = Object.freeze({
   }),
   'seasons-iliac-bay': Object.freeze({
     title: 'Seasons of the Iliac Bay',
-    author: 'RosyTheRascal',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -196,12 +195,11 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // LPT1 (2026-10-05): LOW POLY TREES 5 (SquidKamer). No modsettings of its own - 253 prefabs - so one switch: the
+  // LOW POLY TREES 5 (SquidKamer). No modsettings of its own - 253 prefabs - so one switch: the
   // port's Enabled, read once when the world loads (a flip reaches it as it next loads). The player's own online: it
-  // changes how the trees are drawn, never where they stand (bible/07-Rendering/Low-Poly-Trees.md).
+  // changes how the trees are drawn, never where they stand.
   'low-poly-trees': Object.freeze({
     title: 'Low Poly Trees',
-    author: 'SquidKamer',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -211,28 +209,24 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // AUDIT BASIC ROADS (BR3, 2026-09-13, Mac: "can you do an audit on
-  // basic roads, I dont think its working"). THIS MOD HAD NO `Enabled`
+  // AUDIT BASIC ROADS. THIS MOD HAD NO `Enabled`
   // AND NO GATE - the only one of the six. MO1 gave every mod the
   // switch and defaulted it TRUE; this one was missed, so Basic Roads
   // was not enabled-by-default, it was UNCONDITIONAL: world.js called
-  // loadModRoads() with nothing to ask, and a player could neither see
-  // that it was on nor turn it off. OFF does not mean a roadless map -
-  // the port has had its OWN network since ROADS 3 and it is the
-  // fallback for a map his arrays cannot load. So the switch reads the
-  // way Dynamic Skies' does: on, the mod's network 1:1; off, the
-  // port's own, generated from the player's map.
+  // its network with nothing to ask, and a player could neither see
+  // that it was on nor turn it off. OFF does not mean a roadless map.
+  // OWN-WORK2: the network is the port's own either way; on, its rivers
+  // paint and the maps and journeys read it, off they do not.
   'roads-hazelnut': Object.freeze({
     title: 'Basic Roads',
-    author: 'Hazelnut',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
         get description() {
           return t(
             'mods.roadsHazelnut.Enabled.description',
-            'Hazelnut’s roads, tracks, rivers and streams across the whole Iliac Bay, painted onto the land. Off, ' +
-              'the game builds its own roads between the towns on your map.',
+            'Roads, tracks, rivers and streams across the Iliac Bay, painted onto the land and drawn on the maps. ' +
+              'Off, the roads stay without rivers, and the maps and journeys do not use them.',
           );
         },
       }),
@@ -253,14 +247,13 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // WOD1: WORLD OF DAGGERFALL 2.0 (Kamer). No modsettings of its own -
+  // WORLD OF DAGGERFALL 2.0 (Kamer). No modsettings of its own -
   // `Enabled` alone (DFU enables a mod by listing it), the Meaner
   // Monsters precedent. Read once, at the world's mount: the loader's
   // instance list is built for the life of the world (LocationLoader.cs
   // hangs it off the Start state), so a flip reaches the next world.
   'world-of-daggerfall': Object.freeze({
     title: 'World of Daggerfall',
-    author: 'Kamer',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -272,53 +265,31 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // WOD-PEAKS (2026-10-09, the owner of the pyramid massifs in the Wrothgarian Mountains: "i actually would prefer
-      // [them removed everywhere] BUT can you place more rounded not SUPER HUGE mountains?"): the port's own switch, off -
-      // the mod's Mountains layouts are ARCH3D pebbles stretched by hundreds and thousands into faceted spires up to 1.4 km
-      // tall (world/worldOfDaggerfall/wodRockUv.js). The rounded mountains the land stands instead are the landforms' (world/landforms.js
-      // LANDFORM8). Online the room's (onlineLane.js): the layouts level the ground and stand collidable rock.
+      // WOD-PEAKS: the port's own switch, on - each of the mod's Mountains layouts stands as one rock massif on the
+      // landforms' ground, no taller than their peaks and never stacked on one (world/worldOfDaggerfall/wodMassif.js). Off,
+      // the land's rounded mountains stand alone. Online the room's (onlineLane.js): the layouts level the ground and
+      // stand collidable rock.
       Mountains: Object.freeze({
-        default: false,
-        description: 'Adds the mod’s mountains: giant, sharp rock spires. Off, the land has rounded mountains instead.',
-      }),
-    }),
-  }),
-  // WD3 (2026-10-01): BEAUTIFUL VILLAGES OF DAGGERFALL 1.4.2 and BEAUTIFUL
-  // CITIES OF DAGGERFALL 0.5.0 (carademono). No modsettings of their own -
-  // 7,317 and 410 places laid out again, their blocks with them - so one
-  // switch each: the port's Enabled, read once when the game loads
-  // (scenes/modWorldData.js latches it - a town never moves under the
-  // player), online the room's (systems/online/onlineLane.js).
-  'beautiful-villages': Object.freeze({
-    title: 'Beautiful Villages of Daggerfall',
-    author: 'carademono',
-    keys: Object.freeze({
-      Enabled: Object.freeze({
         default: true,
-        description:
-          'Villages, hamlets, farms, manors and temples get new layouts, and roadside taverns are rebuilt. ' +
-          'A town where you own a house, rent a room or have a quest building stays as you found it.',
+        get description() {
+          return t(
+            'mods.worldOfDaggerfall.Mountains.description',
+            'Raises the mod’s mountains as rock massifs with ridges, crags and ledges, no taller than the land’s own ' +
+              'peaks. Off, only the land’s rounded mountains stand.',
+          );
+        },
       }),
     }),
   }),
-  'beautiful-cities': Object.freeze({
-    title: 'Beautiful Cities of Daggerfall',
-    author: 'carademono',
-    keys: Object.freeze({
-      Enabled: Object.freeze({
-        default: true,
-        description:
-          'Cities get new layouts, with new districts, walls, gates, markets and docks. A city where you ' +
-          'own a house, rent a room or have a quest building stays as you found it.',
-      }),
-    }),
-  }),
-  // WA1 (2026-09-25): WARM ASHES - SHIPS 1.1 (Kamer). No modsettings of its
+  // WD3's BEAUTIFUL VILLAGES 1.4.2 and BEAUTIFUL CITIES 0.5.0 (carademono) are
+  // retired: their switches went with them, and a
+  // stored value for either is let go on load (migrate, below). The towns are
+  // Daggerfall's, dressed by our own law with no switch (world/townDress.js).
+  // WA1: WARM ASHES - SHIPS 1.1 (Kamer). No modsettings of its
   // own - a travel hook, a quest action and six world-data variants - so
   // one switch.
   'warm-ashes-ships': Object.freeze({
     title: 'Warm Ashes - Ships',
-    author: 'Kamer',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -332,11 +303,10 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // RAID1 (2026-09-27): WORLD EVENTS - RAIDING PARTIES 1.1 (Kamer, made for
+  // WORLD EVENTS - RAIDING PARTIES 1.1 (Kamer, made for
   // this port). No modsettings of its own - one script - so one switch.
   'world-events-raiding-parties': Object.freeze({
     title: 'World Events - Raiding Parties',
-    author: 'Kamer',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -350,11 +320,10 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // FORAGE1 (2026-09-28): FORAGING 1.7 (Harbinger451). No modsettings of
+  // FORAGING 1.7 (Harbinger451). No modsettings of
   // its own - six tools, five foods, a quest pack - so one switch.
   'foraging': Object.freeze({
     title: 'Foraging',
-    author: 'Harbinger451',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -370,16 +339,15 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // DW-A (2026-09-25): ILIAC PUDDLE NO MORE 1.2.2 (jet082). Its one section,
+  // ILIAC PUDDLE NO MORE 1.2.2 (jet082). Its one section,
   // General, restated flat with the section in front of each name (the
   // Immersive Footsteps convention), in the shipped order with the shipped
-  // defaults, ranges and descriptions - the typo in "Spawn underwate
-  // enemies" is the mod's own. Plus the port's `Enabled` (MO1: on). The
+  // defaults and ranges - the sea's tuning, ported. OWN-WORK3: every
+  // description is our own words. Plus the port's `Enabled`. The
   // steppers are the Mods pane's: a metre for the depth, a twentieth on
   // the 0..1 sliders, a quarter on the swim multiplier (its floor).
   'iliac-puddle-no-more': Object.freeze({
     title: 'Iliac Puddle No More',
-    author: 'jet082',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -398,7 +366,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 1,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.WaterDepth.description', 'Maximum water depth');
+          return t('mods.iliacPuddleNoMore.General.WaterDepth.description', 'How deep the sea gets, in meters');
         },
       }),
       'General.SpawnWaterSurfaces': Object.freeze({
@@ -410,7 +378,10 @@ export const MOD_SETTINGS = Object.freeze({
       'General.SpawnUnderwaterEnemies': Object.freeze({
         default: true,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.SpawnUnderwaterEnemies.description', 'Spawn underwater enemies');
+          return t(
+            'mods.iliacPuddleNoMore.General.SpawnUnderwaterEnemies.description',
+            'Hostile creatures in the deep sea',
+          );
         },
       }),
       'General.EnemyFrequency': Object.freeze({
@@ -420,11 +391,14 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.EnemyFrequency.description', 'Enemy frequency rate');
+          return t(
+            'mods.iliacPuddleNoMore.General.EnemyFrequency.description',
+            'How often a creature appears in the deep',
+          );
         },
       }),
       // SEA-CAP (2026-09-26, SquidKamer: "puddle no more is too aggressive ... it summoned an army of everything"; Mac:
-      // "Yes, cap at 32"): THE PORT'S DEFAULT IS 32, not the 128 the mod ships (vendor modsettings.json). The pulse
+      // "Yes, cap at 32"): THE PORT'S DEFAULT IS 32, not the 128 Iliac Puddle No More 1.2.2 ships. The pulse
       // fills every sea pixel within 200 m of an outdoor player from nothing to the cap in about two seconds, each foe
       // hostile and told where the player is, and in a browser a hundred and twenty-eight of them is a crowd the AI
       // cannot carry. The range is the mod's own - a player offline may still raise it to 256. Ledger A.
@@ -433,7 +407,10 @@ export const MOD_SETTINGS = Object.freeze({
         min: 0,
         max: 256,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.MaxLiveEnemies.description', 'Maximum underwater enemies at once');
+          return t(
+            'mods.iliacPuddleNoMore.General.MaxLiveEnemies.description',
+            'The most deep-sea creatures near you at one time',
+          );
         },
       }),
       'General.PassiveFishFrequency': Object.freeze({
@@ -443,7 +420,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.PassiveFishFrequency.description', 'Fish frequency rate');
+          return t('mods.iliacPuddleNoMore.General.PassiveFishFrequency.description', 'How many fish swim in the sea');
         },
       }),
       'General.MaxLiveFish': Object.freeze({
@@ -451,13 +428,16 @@ export const MOD_SETTINGS = Object.freeze({
         min: 0,
         max: 1080,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.MaxLiveFish.description', 'Maximum fish at once');
+          return t('mods.iliacPuddleNoMore.General.MaxLiveFish.description', 'The most fish near you at one time');
         },
       }),
       'General.SpawnUnderwaterDecorations': Object.freeze({
         default: true,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.SpawnUnderwaterDecorations.description', 'Decorate the seafloor');
+          return t(
+            'mods.iliacPuddleNoMore.General.SpawnUnderwaterDecorations.description',
+            'Weed, coral and rocks on the seafloor',
+          );
         },
       }),
       'General.DecorationPopulateRadius': Object.freeze({
@@ -478,7 +458,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.DecorationFrequency.description', 'Decoration rate');
+          return t(
+            'mods.iliacPuddleNoMore.General.DecorationFrequency.description',
+            'How much weed, coral and rock covers the seafloor',
+          );
         },
       }),
       'General.MaxDecorationsPerTile': Object.freeze({
@@ -488,7 +471,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.iliacPuddleNoMore.General.MaxDecorationsPerTile.description',
-            'Maximum decorations per map square. Lower runs faster',
+            'The most weed, coral and rock in one map square. Fewer runs faster',
           );
         },
       }),
@@ -499,7 +482,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.SeafloorLootRate.description', 'Random loot rate');
+          return t(
+            'mods.iliacPuddleNoMore.General.SeafloorLootRate.description',
+            'How much loose treasure lies on the seafloor',
+          );
         },
       }),
       'General.MaxLiveLootObjects': Object.freeze({
@@ -507,7 +493,10 @@ export const MOD_SETTINGS = Object.freeze({
         min: 0,
         max: 256,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.MaxLiveLootObjects.description', 'Maximum loose loot at once');
+          return t(
+            'mods.iliacPuddleNoMore.General.MaxLiveLootObjects.description',
+            'The most loose treasure near you at one time',
+          );
         },
       }),
       'General.TreasureClusterRate': Object.freeze({
@@ -517,7 +506,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.TreasureClusterRate.description', 'Wreckage treasure rate');
+          return t(
+            'mods.iliacPuddleNoMore.General.TreasureClusterRate.description',
+            'How many wrecks lie on the seafloor',
+          );
         },
       }),
       'General.MaxLiveTreasureClusters': Object.freeze({
@@ -525,13 +517,16 @@ export const MOD_SETTINGS = Object.freeze({
         min: 0,
         max: 32,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.MaxLiveTreasureClusters.description', 'Maximum wrecks');
+          return t(
+            'mods.iliacPuddleNoMore.General.MaxLiveTreasureClusters.description',
+            'The most wrecks near you at one time',
+          );
         },
       }),
       'General.TreasureCove': Object.freeze({
         default: false,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.TreasureCove.description', 'More and better loot');
+          return t('mods.iliacPuddleNoMore.General.TreasureCove.description', 'More treasure in the deep, and better');
         },
       }),
       'General.WaterSurfaceTopTransparency': Object.freeze({
@@ -543,7 +538,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.iliacPuddleNoMore.General.WaterSurfaceTopTransparency.description',
-            'Water surface transparency from above',
+            'How clear the water looks from above',
           );
         },
       }),
@@ -556,7 +551,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.iliacPuddleNoMore.General.WaterSurfaceBottomTransparency.description',
-            'Water surface transparency from below',
+            'How clear the surface looks from under the water',
           );
         },
       }),
@@ -567,7 +562,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.DarkerSurfaceWater.description', 'Darker surface water tint');
+          return t('mods.iliacPuddleNoMore.General.DarkerSurfaceWater.description', 'Darkens the surface of the sea');
         },
       }),
       'General.UnderwaterFogStrength': Object.freeze({
@@ -577,7 +572,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.UnderwaterFogStrength.description', 'Underwater fog strength');
+          return t(
+            'mods.iliacPuddleNoMore.General.UnderwaterFogStrength.description',
+            'How thick the haze is under the water',
+          );
         },
       }),
       'General.UnderwaterFogDistance': Object.freeze({
@@ -587,7 +585,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.UnderwaterFogDistance.description', 'Underwater fog view distance');
+          return t(
+            'mods.iliacPuddleNoMore.General.UnderwaterFogDistance.description',
+            'How far you can see under the water',
+          );
         },
       }),
       'General.SwimSpeedMultiplier': Object.freeze({
@@ -599,7 +600,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.iliacPuddleNoMore.General.SwimSpeedMultiplier.description',
-            'Multiplies your swimming speed outdoors',
+            'How fast you swim in open water, as a multiple of your speed',
           );
         },
       }),
@@ -608,28 +609,30 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.iliacPuddleNoMore.General.EnableSwimStroke.description',
-            'Press Run while swimming for a burst of speed',
+            'Press Run in the water for a fast stroke',
           );
         },
       }),
       'General.ArgonianInfiniteBreath': Object.freeze({
         default: true,
         get description() {
-          return t('mods.iliacPuddleNoMore.General.ArgonianInfiniteBreath.description', 'Argonians never drown');
+          return t(
+            'mods.iliacPuddleNoMore.General.ArgonianInfiniteBreath.description',
+            'Argonians can breathe under water',
+          );
         },
       }),
     }),
   }),
-  // OH-A (2026-09-26): THERE'S A HOLE IN THE BOTTOM OF THE OCEAN 1.1.0
+  // THERE'S A HOLE IN THE BOTTOM OF THE OCEAN 1.1.0
   // (jet082). Listed AFTER Iliac Puddle No More, its one non-optional
   // dependency (DFU Awakes a dependency first). Its one section, General,
   // restated flat in the shipped order with the shipped defaults, ranges
-  // and descriptions - seven 0..1 sliders, a twentieth a step - plus the
-  // port's `Enabled` (MO1: on). With the sea's own switch off it has no
+  // and our own descriptions - seven 0..1 sliders, a twentieth a step - plus the
+  // port's `Enabled`. With the sea's own switch off it has no
   // sea to open (oceanHoles.js reads that switch, as DFU asks ModManager).
   'ocean-holes': Object.freeze({
     title: 'There’s a Hole in the Bottom of the Ocean',
-    author: 'jet082',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -651,7 +654,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.oceanHoles.General.PitSpawnRate.description',
-            'How many blue holes there are: none at 0, 1 square in 48 at the middle, 1 in 24 at most',
+            'How common blue holes are. The default gives about one in 48 open-sea squares, the top of the slider one in 24, and 0 none.',
           );
         },
       }),
@@ -662,7 +665,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.oceanHoles.General.SurfaceHoleSize.description', 'Surface hole size');
+          return t('mods.oceanHoles.General.SurfaceHoleSize.description', 'How wide a blue hole looks on the water.');
         },
       }),
       'General.SeafloorHoleSize': Object.freeze({
@@ -672,7 +675,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.oceanHoles.General.SeafloorHoleSize.description', 'Sea floor hole size');
+          return t(
+            'mods.oceanHoles.General.SeafloorHoleSize.description',
+            'How wide the pit is where a blue hole reaches the seafloor.',
+          );
         },
       }),
       'General.MiasmaParticleCount': Object.freeze({
@@ -682,7 +688,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.oceanHoles.General.MiasmaParticleCount.description', 'Amount of mist over a hole');
+          return t(
+            'mods.oceanHoles.General.MiasmaParticleCount.description',
+            'How much dark mist rises from a blue hole.',
+          );
         },
       }),
       'General.MiasmaHeight': Object.freeze({
@@ -692,7 +701,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.oceanHoles.General.MiasmaHeight.description', 'Height of the mist over a hole');
+          return t(
+            'mods.oceanHoles.General.MiasmaHeight.description',
+            'How high the dark mist climbs above a blue hole.',
+          );
         },
       }),
       'General.DungeonVisualIntensity': Object.freeze({
@@ -702,7 +714,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.oceanHoles.General.DungeonVisualIntensity.description', 'Underwater dungeon fog intensity');
+          return t(
+            'mods.oceanHoles.General.DungeonVisualIntensity.description',
+            'How thick the fog is in a flooded dungeon.',
+          );
         },
       }),
       'General.DungeonVisualDarkness': Object.freeze({
@@ -714,30 +729,23 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.oceanHoles.General.DungeonVisualDarkness.description',
-            'How dark the fog and light are in flooded dungeons',
+            'Higher makes the fog and light of a flooded dungeon darker.',
           );
         },
       }),
     }),
   }),
-  // CSA-A (2026-09-27): COME SAIL AWAY 2.1 (RedRoryOTheGlen). Its ten
-  // sections as the shipped modsettings.json carries them, section and
-  // name joined with a dot, the shipped defaults and ranges; the four
-  // unnamed spacer sections ("---", "----", "-", "--") carry no keys and
-  // fall between Controls and WindDirectionWidget, Waves and Cargo, Cargo
-  // and Audio, Audio and Handling. The mod wrote six descriptions
-  // (PortLocationSearchRange and five of Map's) and they are the pane's;
-  // the rest are the port's, each saying what ComeSailAway.LoadSettings
-  // does with the key. THREE KEYS THE ASSEMBLY NEVER READS - LoadSettings
-  // takes no Handling.BadTack, no Handling.BadTackMultiplier and no
-  // SailingAssist.AutoStowGaffSails, and nothing else in it does - are
-  // declared as shipped, so a player's file keeps them, and do nothing,
-  // as in DFU. The nine Controls keys are Unity KeyCode names (`text`);
-  // each becomes a registry action (systems/inputActions.js MOD_ACTIONS)
-  // with the slice that reads it. Plus the port's `Enabled` (MO1: on).
+  // COME SAIL AWAY 2.1 (RedRoryOTheGlen). Its ten sections as the shipped modsettings.json carries them, section and
+  // name joined with a dot, the shipped defaults and ranges; the four unnamed spacer sections ("---", "----", "-",
+  // "--") carry no keys and fall between Controls and WindDirectionWidget, Waves and Cargo, Cargo and Audio, Audio and
+  // Handling. Every description is the port's (OWN-WORK4 rewrote the six the mod wrote), each saying what
+  // ComeSailAway.LoadSettings does with the key. THREE KEYS THE ASSEMBLY NEVER READS - Handling.BadTack,
+  // Handling.BadTackMultiplier and SailingAssist.AutoStowGaffSails - are ours since OWN-AUDIT (2026-11-01,
+  // comeSailAway/sailAssist.js); Compatibility.AnimatedWaterVertexWaves named a mod the game has not got and is retired
+  // (RETIRED_KEYS). The nine Controls keys are Unity KeyCode names (`text`); each becomes a registry action
+  // (systems/inputActions.js MOD_ACTIONS) with the slice that reads it. Plus the port's `Enabled`.
   'come-sail-away': Object.freeze({
     title: 'Come Sail Away',
-    author: 'RedRoryOTheGlen',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -756,14 +764,14 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t('mods.comeSailAway.Controls.Disembark.description', 'Leave the helm (the Transport key does too).');
         },
-      }), // CSA-D / KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Controls.ToggleSail': Object.freeze({
         default: 'Space',
         text: true,
         get description() {
           return t('mods.comeSailAway.Controls.ToggleSail.description', 'Raise or stow the sails at the helm.');
         },
-      }), // CSA-E / KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Controls.ToggleLight': Object.freeze({
         default: 'Period',
         text: true,
@@ -773,7 +781,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Light or douse the boat’s lanterns at the helm.',
           );
         },
-      }), // CSA-D / KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Controls.IncreaseTimeScale': Object.freeze({
         default: 'KeypadPlus',
         text: true,
@@ -804,7 +812,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Hold to trim the sails to the right (with Sailing Assist’s auto trimming off).',
           );
         },
-      }), // CSA-E / KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Controls.TrimLeft': Object.freeze({
         default: 'LeftBracket',
         text: true,
@@ -814,7 +822,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Hold to trim the sails to the left (with Sailing Assist’s auto trimming off).',
           );
         },
-      }), // CSA-E / KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Controls.TrimModifier': Object.freeze({
         default: 'Backslash',
         text: true,
@@ -824,7 +832,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Hold with a trim key to trim the square sails instead; hold with Toggle Sail to raise or stow the square sails alone.',
           );
         },
-      }), // CSA-E / KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Controls.PortLocationSearchRange': Object.freeze({
         default: 3,
         min: 1,
@@ -832,7 +840,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.comeSailAway.Controls.PortLocationSearchRange.description',
-            'How far from you a port can be found',
+            'How many map squares away a port may be and still count as near you.',
           );
         },
       }),
@@ -1068,7 +1076,10 @@ export const MOD_SETTINGS = Object.freeze({
       'Handling.BadTack': Object.freeze({
         default: false,
         get description() {
-          return t('mods.comeSailAway.unread.description', 'Has no effect: the mod never uses this setting.');
+          return t(
+            'mods.comeSailAway.Handling.BadTack.description',
+            'The sails lose speed the closer you sail to the wind.',
+          );
         },
       }),
       'Handling.BadTackMultiplier': Object.freeze({
@@ -1077,7 +1088,10 @@ export const MOD_SETTINGS = Object.freeze({
         max: 1,
         float: true,
         get description() {
-          return t('mods.comeSailAway.unread.description', 'Has no effect: the mod never uses this setting.');
+          return t(
+            'mods.comeSailAway.Handling.BadTackMultiplier.description',
+            'The share of sail speed kept when you sail close to the wind.',
+          );
         },
       }),
       'SailingAssist.AutoTrimming': Object.freeze({
@@ -1098,15 +1112,9 @@ export const MOD_SETTINGS = Object.freeze({
       'SailingAssist.AutoStowGaffSails': Object.freeze({
         default: true,
         get description() {
-          return t('mods.comeSailAway.unread.description', 'Has no effect: the mod never uses this setting.');
-        },
-      }),
-      'Compatibility.AnimatedWaterVertexWaves': Object.freeze({
-        default: false,
-        get description() {
           return t(
-            'mods.comeSailAway.Compatibility.AnimatedWaterVertexWaves.description',
-            'Has no effect here: Animated Water isn’t included, so the mod’s own waves are always drawn.',
+            'mods.comeSailAway.SailingAssist.AutoStowGaffSails.description',
+            'Stow the gaff sails for you when the wind would push them back.',
           );
         },
       }),
@@ -1128,7 +1136,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.comeSailAway.Map.RestrictPositionReadingTime.description',
-            'Position can only be viewed around midday and midnight',
+            'The position reading works only near noon and near midnight.',
           );
         },
       }),
@@ -1137,7 +1145,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.comeSailAway.Map.RestrictPositionReadingWeather.description',
-            'Position can only be viewed in Sunny or Cloudy weather',
+            'The position reading works only under a clear or cloudy sky.',
           );
         },
       }),
@@ -1159,7 +1167,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.comeSailAway.Map.PositionLineThickness.description',
-            'Additional pixels on each side of the position line',
+            'How thick the red cross that marks your position is.',
           );
         },
       }),
@@ -1168,7 +1176,7 @@ export const MOD_SETTINGS = Object.freeze({
         min: 1,
         max: 5,
         get description() {
-          return t('mods.comeSailAway.Map.MarkerThickness.description', 'Additional pixels around the map marker');
+          return t('mods.comeSailAway.Map.MarkerThickness.description', 'How large the markers you place are.');
         },
       }),
       'Map.MarkerOutlineThickness': Object.freeze({
@@ -1178,7 +1186,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.comeSailAway.Map.MarkerOutlineThickness.description',
-            'Thickness of the marker outline in pixels',
+            'How thick the black edge around each marker is. 0 draws none.',
           );
         },
       }),
@@ -1204,39 +1212,35 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // MM1: MEANER MONSTERS 1.5.2 (Ralzar). No modsettings of its own -
+  // MEANER MONSTERS 1.5.2 (Ralzar). No modsettings of its own -
   // `Enabled` alone (DFU enables a mod by listing it). Listed BEFORE
   // the overhaul because the overhaul names it as a dependency and so
   // Awakes after it in DFU.
   'meanerMonsters': Object.freeze({
     title: 'Meaner Monsters',
-    author: 'Ralzar',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
         get description() {
           return t(
             'mods.meanerMonsters.Enabled.description',
-            'Many monsters hit harder and take more to kill, while rats, bats and zombies are weaker. 20 monsters ' +
-              'are changed, and werebeasts and the dragonling are bigger. With Physical Combat And Armor Overhaul ' +
-              'also on, that mod’s version of these changes is used. With Daggerfall Enemy Expansion on, MUDEX, the ' +
-              'author’s version made for it, is used instead.',
+            'Many monsters hit harder and take more to kill. Rats, bats ' +
+              'and zombies are weaker. The combat overhaul uses its own version of these numbers. With Daggerfall Enemy ' +
+              'Expansion on, our own version made for that mod is used.',
           );
         },
       }),
     }),
   }),
-  // PCO1: PHYSICAL COMBAT AND ARMOR OVERHAUL 1.44 (Kirk.O). Its seven
+  // PHYSICAL COMBAT AND ARMOR OVERHAUL 1.44 (Kirk.O). Its seven
   // Modules keys, names and descriptions as modsettings.json ships them
   // (all seven on, as shipped), plus the port's `Enabled` (DFU enables
-  // a mod by listing it). MM1 (Mac: "there shouldn't be compatibility
-  // switches between mods"): the two arms DFU derives from OTHER mods
+  // a mod by listing it). MM1: the two arms DFU derives from OTHER mods
   // being loaded - Roleplay Realism's advancedArchery and the presence
   // of Meaner Monsters - are no longer switches here; combat/pcaao.js
   // reads the other mod's own switch, as DFU asks ModManager.
   'pcaao': Object.freeze({
     title: 'Physical Combat And Armor Overhaul',
-    author: 'Kirk.O',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -1245,7 +1249,7 @@ export const MOD_SETTINGS = Object.freeze({
             'mods.pcaao.Enabled.description',
             'Armour reduces the damage you take instead of your chance to be hit, your skills decide whether you ' +
               'hit, shields block according to their material, and critical hits multiply ' +
-              'damage. Off uses Daggerfall Unity’s combat.',
+              'damage. Off uses the classic combat.',
           );
         },
       }),
@@ -1319,14 +1323,13 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // UL1: UNLEVELED LOOT 1.1.2 (Ralzar). Its one section, MaterialSwitching,
+  // UNLEVELED LOOT 1.1.2 (Ralzar). Its one section, MaterialSwitching,
   // ten MultipleChoiceKeys named for the ten materials, each defaulting
   // to itself, as modsettings.json ships them, plus the port's `Enabled`.
   // Listed AFTER the overhaul: its manifest orders it after Roleplay
   // Realism, and its two overrides register last.
   'unleveledLoot': Object.freeze({
     title: 'Unleveled Loot',
-    author: 'Ralzar',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -1334,8 +1337,8 @@ export const MOD_SETTINGS = Object.freeze({
           return t(
             'mods.unleveledLoot.Enabled.description',
             'Loot and shop stock no longer scale with your level. What materials drop depends on your luck, the ' +
-              'shop’s quality and the type of dungeon, and the gold you find follows your luck. Off uses Daggerfall ' +
-              'Unity’s rolls.',
+              'shop’s quality and the type of dungeon, and the gold you find follows your luck. Off uses the classic ' +
+              'rolls.',
           );
         },
       }),
@@ -1345,7 +1348,7 @@ export const MOD_SETTINGS = Object.freeze({
             name,
             Object.freeze({
               default: i,
-              // L10N4: the names are Daggerfall's own materials, DFU's keys; the key names in front stay the mod's
+              // The names are Daggerfall's own materials, DFU's keys; the key names in front stay the mod's
               options: lazyWords(
                 () => localizedText('iron', 'Iron'),
                 () => localizedText('steel', 'Steel'),
@@ -1370,34 +1373,22 @@ export const MOD_SETTINGS = Object.freeze({
       ),
     }),
   }),
-  // WW1 (2026-09-14, Mac: "This is our next mod I want to add 1:1 while
-  // also having it work with morrowind's first person view"): WEAPON
-  // WIDGET 1.6 (RedRoryOTheGlen). Its nine sections as modsettings.json
-  // ships them - Modules' nine toggles, then each module's own knobs -
-  // the key named section-dot-name because four names repeat across
-  // sections (Speed, Length, Offset, Condition). A key with `float`
-  // is a SliderFloatKey and reads as a number on its range; `step` is
-  // the Mods pane's stepper for it. Descriptions are the mod's own where
-  // it wrote one. Plus the port's `Enabled` (MO1: on).
-  // SW1 (2026-09-19) - SHIELD WIDGET 1.6, RedRoryOTheGlen. The mod's own
-  // eight sections restated flat, section and name joined with a dot, in
-  // the bundle's own order with the bundle's own defaults, ranges and
-  // descriptions. The six keys the mod ships with no description carry
-  // the port's words instead. Plus the port's `Enabled` (MO1: on).
-  // DW1: Diverse Weapons 1.7.3 (RealAKP) ships no settings of its own -
-  // its one script sets FPSWeapon.moddedWeaponHUDAnimsEnabled and stops
-  // (vendor/diverse-weapons/DiverseWeaponsMain.cs:37). `Enabled` IS that
-  // flag. The second key is the port's rendering of the mod's readme -
-  // "For Weapon Widget users, select Diverse Weapons settings preset in
-  // Weapon Widget mod options": the preset the bundle carries
-  // (vendor/diverse-weapons/weapon-widget-preset.json) is laid over the
-  // player's Weapon Widget settings while this is on, and their own
-  // values are untouched underneath, where DFU's preset picker would
-  // have overwritten them. Off by default, as a preset nobody has
-  // selected is; the readme says select it, so the switch says so too.
+  // WEAPON WIDGET 1.6 (RedRoryOTheGlen). Its nine sections as modsettings.json ships them - Modules' nine toggles, then
+  // each module's own knobs - the key named section-dot-name because four names repeat across sections (Speed, Length,
+  // Offset, Condition). A key with `float` is a SliderFloatKey and reads as a number on its range; `step` is the Mods
+  // pane's stepper for it. Descriptions are the mod's own where it wrote one. Plus the port's `Enabled`. SW1 - SHIELD
+  // WIDGET 1.6, RedRoryOTheGlen. The mod's own eight sections restated flat, section and name joined with a dot, in the
+  // bundle's own order with the bundle's own defaults, ranges and descriptions. The six keys the mod ships with no
+  // description carry the port's words instead. Plus the port's `Enabled`. DW1: Diverse Weapons 1.7.3 (RealAKP) ships
+  // no settings of its own - its one script sets FPSWeapon.moddedWeaponHUDAnimsEnabled and stops
+  // (DiverseWeaponsMain.cs:37, in the 1.7.3 release). `Enabled` IS that flag. The second key is the port's rendering of
+  // the mod's readme - "For Weapon Widget users, select Diverse Weapons settings preset in Weapon Widget mod options":
+  // the preset the bundle carries (restated in combat/diverseWeapons/diverseWeapons.js) is laid over the player's
+  // Weapon Widget settings while this is on, and their own values are untouched underneath, where DFU's preset picker
+  // would have overwritten them. Off by default, as a preset nobody has selected is; the readme says select it, so the
+  // switch says so too.
   'diverse-weapons': Object.freeze({
     title: 'Diverse Weapons',
-    author: 'RealAKP',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -1411,7 +1402,7 @@ export const MOD_SETTINGS = Object.freeze({
         },
       }),
       WeaponWidgetPreset: Object.freeze({
-        default: false, // DISC16-B (2026-09-24, Mac: "I just want it how it was before diverse weapons"): OFF, as at DW1 - the mod's sprites move with Weapon Widget's own defaults, as every weapon did before the mod; the preset (its step, inertia, true size and 142 bob) is the player's to choose. DW-CLIP ("mod should be defaulted on") had it on, DISC14-B off with two departures of its own
+        default: false, // OFF, as at DW1 - the mod's sprites move with Weapon Widget's own defaults, as every weapon did before the mod; the preset (its step, inertia, true size and 142 bob) is the player's to choose. DW-CLIP ("mod should be defaulted on") had it on, DISC14-B off with two departures of its own
         get description() {
           return t(
             'mods.diverseWeapons.WeaponWidgetPreset.description',
@@ -1422,28 +1413,29 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // RRI1: Roleplay & Realism: Items 1.3 (Hazelnut & Ralzar) - eleven
-  // modules, each a bool in the mod's [Modules] section, the mod's own
-  // words. `Enabled` is the mod being loaded at all: the fourteen custom
-  // items and the twenty template patches ride it.
+  // Roleplay & Realism: Items 1.3 (Hazelnut & Ralzar) - eleven
+  // modules, each a bool in the mod's [Modules] section; OWN-WORK3: the
+  // words are ours. `Enabled` is the mod being loaded at all: the
+  // fourteen custom items and the template patches ride it.
   'roleplay-realism-items': Object.freeze({
     title: 'Roleplay & Realism: Items',
-    author: 'Hazelnut & Ralzar',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
         get description() {
           return t(
             'mods.roleplayRealismItems.Enabled.description',
-            'Adds 2 new weapons and light and medium armor sets in every metal, and changes what items weigh and ' +
-              'cost.',
+            'Two new weapons, a light and a chain armor set in every metal, and lighter arrows, paper and small goods.',
           );
         },
       }),
       lootRebalance: Object.freeze({
         default: true,
         get description() {
-          return t('mods.roleplayRealismItems.lootRebalance.description', 'Rebalances loot on mobs and in piles');
+          return t(
+            'mods.roleplayRealismItems.lootRebalance.description',
+            'Foes and loot piles carry loot that fits them.',
+          );
         },
       }),
       bandaging: Object.freeze({
@@ -1451,7 +1443,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.bandaging.description',
-            'Allows bandages to stack, and to be used for healing based on medical skill',
+            'Bandages stack, and a bandage heals you by your Medical skill.',
           );
         },
       }),
@@ -1460,7 +1452,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.conditionBasedPrices.description',
-            'Item prices are based on condition and loot you find can be quite worn out',
+            'A worn item is worth less, and loot you find is often worn.',
           );
         },
       }),
@@ -1469,7 +1461,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.storeQualityItemCondition.description',
-            'Items in shops can be in a used condition dependent on the quality of the store',
+            'A poorer shop sells used goods.',
           );
         },
       }),
@@ -1478,7 +1470,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.realisticEnemyEquipment.description',
-            'Enemy equipment is realistic for their class and can be variable condition',
+            'Foes carry gear that suits their class, in any state of wear.',
           );
         },
       }),
@@ -1487,7 +1479,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.skillBasedStartingEquipment.description',
-            'Player starting equipment is based on skills',
+            'You start with gear for your skills.',
           );
         },
       }),
@@ -1496,7 +1488,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.skillBasedStartingSpells.description',
-            'Player starting spells are based on skills',
+            'You start with spells for your magic skills.',
           );
         },
       }),
@@ -1505,17 +1497,14 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.weaponBalance.description',
-            'Balances weapon attack speed and damage ranges against weight to give more valid choices',
+            'A heavier weapon swings slower and hits harder, so every weapon has a use.',
           );
         },
       }),
       newWeapons: Object.freeze({
         default: true,
         get description() {
-          return t(
-            'mods.roleplayRealismItems.newWeapons.description',
-            'Adds two new weapons to the game, Archers Axe and Light Flail',
-          );
+          return t('mods.roleplayRealismItems.newWeapons.description', 'Adds the Hatchet and the Short Flail.');
         },
       }),
       newArmor: Object.freeze({
@@ -1523,7 +1512,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.newArmor.description',
-            'Adds new chest, arm, leg and foot armor pieces to the game',
+            'Adds light and chain armor for the chest, arms, legs, hands, feet and head.',
           );
         },
       }),
@@ -1532,7 +1521,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealismItems.alchemistPotions.description',
-            'Adds random potions for sale at alchemist stores, for a premium price',
+            'Alchemists sell a few random potions at twice the price.',
           );
         },
       }),
@@ -1540,7 +1529,6 @@ export const MOD_SETTINGS = Object.freeze({
   }),
   'roleplay-realism': Object.freeze({
     title: 'Roleplay & Realism',
-    author: 'Hazelnut',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -1554,14 +1542,11 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // the mod's own descriptions (modsettings.json, Modules)
+      // The descriptions are ours
       bedSleeping: Object.freeze({
         default: true,
         get description() {
-          return t(
-            'mods.roleplayRealism.bedSleeping.description',
-            'Allows sleep to be initiated by clicking on a bed.',
-          );
+          return t('mods.roleplayRealism.bedSleeping.description', 'Click a bed to sleep in it.');
         },
       }),
       advancedArchery: Object.freeze({
@@ -1569,35 +1554,26 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.advancedArchery.description',
-            'Alters to-hit and damage done by arrows depending on the length of draw.',
+            'How long you draw a bow changes its aim and its damage.',
           );
         },
       }),
       encumbranceEffects: Object.freeze({
         default: true,
         get description() {
-          return t(
-            'mods.roleplayRealism.encumbranceEffects.description',
-            'Provides speed and fatigue penalties when carrying too much weight.',
-          );
+          return t('mods.roleplayRealism.encumbranceEffects.description', 'A heavy load slows you and tires you.');
         },
       }),
       bandaging: Object.freeze({
         default: true,
         get description() {
-          return t(
-            'mods.roleplayRealism.bandaging.description',
-            'Allows bandages to be used for healing based on medical skill.',
-          );
+          return t('mods.roleplayRealism.bandaging.description', 'A bandage heals you by your Medical skill.');
         },
       }),
       shipPorts: Object.freeze({
         default: false,
         get description() {
-          return t(
-            'mods.roleplayRealism.shipPorts.description',
-            'Player can only board their ship when in a port town.',
-          );
+          return t('mods.roleplayRealism.shipPorts.description', 'You can board your ship only from a port town.');
         },
       }), // SHIP-PORTS (2026-09-23, a player on Discord: "cant access my boat anymore"): the mod ships this ON, the port ships it OFF - a restriction nobody chose took the boat away from every owner the day the mod landed, and the switch was nowhere a player could reach; recorded on the RR page
       underworldExpulsion: Object.freeze({
@@ -1605,14 +1581,14 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.underworldExpulsion.description',
-            'Enables underworld guilds to expel members for poor performance... with prejudice.',
+            'The Thieves Guild and the Dark Brotherhood expel a failing member and send killers after them.',
           );
         },
       }),
       climbingRestriction: Object.freeze({
         default: true,
         get description() {
-          return t('mods.roleplayRealism.climbingRestriction.description', 'Prevents climbing with a weapon drawn.');
+          return t('mods.roleplayRealism.climbingRestriction.description', 'You cannot climb with a weapon drawn.');
         },
       }),
       weaponSpeed: Object.freeze({
@@ -1620,7 +1596,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.weaponSpeed.description',
-            'Lowers weapon damage per second for characters with high Speed.',
+            'Swing speed comes from Speed and Strength together, by how the weapon is held.',
           );
         },
       }),
@@ -1629,23 +1605,20 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.weaponMaterials.description',
-            'Moderates the to-hit bonuses of weapon materials so skill remains key factor',
+            'A better metal adds less to your aim, so skill matters most.',
           );
         },
       }),
       equipDamage: Object.freeze({
         default: false,
         get description() {
-          return t(
-            'mods.roleplayRealism.equipDamage.description',
-            'Increases equipment damage proportional to max condition.',
-          );
+          return t('mods.roleplayRealism.equipDamage.description', 'Armor wears five times faster from blows.');
         },
-      }), // WEAR-VANILLA (2026-10-01): the mod ships it ON (armour x5), the port OFF - see the overhaul's wear modules above; the room's too (onlineLane.js)
+      }), // The mod ships it ON (armour x5), the port OFF - see the overhaul's wear modules above; the room's too (onlineLane.js)
       enemyAppearance: Object.freeze({
         default: true,
         get description() {
-          return t('mods.roleplayRealism.enemyAppearance.description', 'Remixes human enemy appearance based on class');
+          return t('mods.roleplayRealism.enemyAppearance.description', 'Human foes look like their class.');
         },
       }),
       purificationPotion: Object.freeze({
@@ -1653,7 +1626,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.purificationPotion.description',
-            'Changes purification potion to cure poison rather than grant invisibility',
+            'The Purification potion cures poison in place of invisibility.',
           );
         },
       }),
@@ -1662,7 +1635,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.autoExtinguishLight.description',
-            'Automatically extinguish any light sources when you exit a dungeon',
+            'Your light goes out when you leave a dungeon by day.',
           );
         },
       }),
@@ -1671,14 +1644,17 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.classicStrengthDamageBonus.description',
-            'Shows the strength damage bonus at half, as the classic game did.',
+            'Strength adds half its damage bonus, as in the classic game.',
           );
         },
       }),
       variantNpcs: Object.freeze({
         default: true,
         get description() {
-          return t('mods.roleplayRealism.variantNpcs.description', 'Enable variant NPC sprites in shops & taverns');
+          return t(
+            'mods.roleplayRealism.variantNpcs.description',
+            'Shopkeepers and innkeepers look different by the quality of the place.',
+          );
         },
       }),
       variantResidents: Object.freeze({
@@ -1686,28 +1662,28 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.variantResidents.description',
-            'Fills 80% of houses with the townsfolk you see walking around, instead of random adventurers',
+            'Most people at home look like the townsfolk in the street.',
           );
         },
       }),
-      // fightersTeachHandToHand RETIRED (FGH2H-R, 2026-09-24, Mac: "retire it") - see RETIRED_KEYS below
+      // fightersTeachHandToHand RETIRED - see RETIRED_KEYS below
       loanAmountPerLevel: Object.freeze({
         default: 4,
         options: Object.freeze(['2000', '4000', '6000', '8000', '10000', '20000', '30000', '40000', '50000']),
         get description() {
           return t(
             'mods.roleplayRealism.loanAmountPerLevel.description',
-            'Sets the maximum amount per level that can be borrowed from banks',
+            'The most a bank lends you for each of your levels.',
           );
         },
       }),
-      // EnhancedRiding (RR2)
+      // EnhancedRiding
       'EnhancedRiding.enhancedRiding': Object.freeze({
         default: true,
         get description() {
           return t(
             'mods.roleplayRealism.EnhancedRiding.enhancedRiding.description',
-            'Enable enhanced horse riding module, improving presentation and allowing galloping.',
+            'A better view from the saddle, and galloping.',
           );
         },
       }),
@@ -1716,7 +1692,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.EnhancedRiding.RealisticMovement.description',
-            'Makes the horse and cart movement backwards and sideways more realistic and limited.',
+            'A horse or a cart moves slowly backward and sideways.',
           );
         },
       }),
@@ -1725,7 +1701,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.EnhancedRiding.followTerrainEnabled.description',
-            'Enables terrain following when riding.',
+            'Your mount tilts with the ground.',
           );
         },
       }),
@@ -1736,35 +1712,32 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.EnhancedRiding.followTerrainSoftenFactor.description',
-            'How much the ride smooths out slopes, from 0 (none) to 32 (most).',
+            'How much the ride smooths slopes: 0 is none, 32 the most.',
           );
         },
       }),
       'EnhancedRiding.GallopingInTowns': Object.freeze({
         default: true,
         get description() {
-          return t(
-            'mods.roleplayRealism.EnhancedRiding.GallopingInTowns.description',
-            'Enables galloping (sprinting) while riding horses in towns.',
-          );
+          return t('mods.roleplayRealism.EnhancedRiding.GallopingInTowns.description', 'You can gallop in towns.');
         },
-      }), // TOWN-GALLOP (2026-10-13, Mac: "Remove forced horse walking in towns"): the mod ships this OFF, the port ships it ON - off, the mod's CanRun refused the run in every town, and horse care's horse walked there with Run held (HORSE-WALK); the room's too (onlineLane.js ONLINE_WHOLE_MODS reads this default); no tile ever reached the switch (FT14), so no saved off stands to reset; TrampleCivilians, the mod's own, rides with it; recorded on the RR page
+      }), // The mod ships this OFF, the port ships it ON - off, the mod's CanRun refused the run in every town, and horse care's horse walked there with Run held; the room's too (onlineLane.js ONLINE_WHOLE_MODS reads this default); no tile ever reached the switch, so no saved off stands to reset; TrampleCivilians, the mod's own, rides with it; recorded on the RR page
       'EnhancedRiding.TrampleCivilians': Object.freeze({
         default: true,
         get description() {
           return t(
             'mods.roleplayRealism.EnhancedRiding.TrampleCivilians.description',
-            'Enables the crime of trampling innocent townsfolk when galloping in a town. Be careful!',
+            'A gallop into townsfolk hurts them, and it is a crime.',
           );
         },
       }),
-      // RefinedTraining (RR2)
+      // RefinedTraining
       'RefinedTraining.refinedTraining': Object.freeze({
         default: true,
         get description() {
           return t(
             'mods.roleplayRealism.RefinedTraining.refinedTraining.description',
-            'Enable refined skill training service.',
+            'Pick the skill first, then see its price.',
           );
         },
       }),
@@ -1773,7 +1746,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.RefinedTraining.variableTrainingPrice.description',
-            'Makes price of training based on skill level as well as player level.',
+            'Training a low skill costs less.',
           );
         },
       }),
@@ -1782,7 +1755,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.roleplayRealism.RefinedTraining.intensiveTraining.description',
-            'Enables intensive training option for a session per day for five days, for extra cost.',
+            'Offers five days of training, a session each day, for a higher price.',
           );
         },
       }),
@@ -1790,7 +1763,6 @@ export const MOD_SETTINGS = Object.freeze({
   }),
   'shield-widget': Object.freeze({
     title: 'Shield Widget',
-    author: 'RedRoryOTheGlen',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -1809,7 +1781,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Shield.Scale.description', 'Size of the sprite');
+          return t('mods.shieldWidget.Shield.Scale.description', 'How large the shield is drawn.');
         },
       }),
       'Shield.OffsetHorizontal': Object.freeze({
@@ -1821,7 +1793,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Shield.OffsetHorizontal.description',
-            'Offsets the sprite relative to the left edge of the screen',
+            'Moves the shield left or right on the screen.',
           );
         },
       }),
@@ -1832,10 +1804,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t(
-            'mods.shieldWidget.Shield.OffsetVertical.description',
-            'Offsets the sprite relative to the bottom edge of the screen',
-          );
+          return t('mods.shieldWidget.Shield.OffsetVertical.description', 'Moves the shield up or down on the screen.');
         },
       }),
       'Shield.Speed': Object.freeze({
@@ -1845,7 +1814,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Shield.Speed.description', 'Speed of stance transition when attacking');
+          return t(
+            'mods.shieldWidget.Shield.Speed.description',
+            'How fast the shield moves aside, and back, when you swing, sheathe or cast.',
+          );
         },
       }),
       'Shield.WhenSheathed': Object.freeze({
@@ -1854,7 +1826,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Shield.WhenSheathed.description',
-            "The shield's behavior when sheathing your weapon",
+            'Where the shield goes while your weapon is sheathed.',
           );
         },
       }),
@@ -1864,7 +1836,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Shield.WhenAttacking.description',
-            "The shield's behavior when attacking with a weapon",
+            'Where the shield goes while you swing a weapon.',
           );
         },
       }),
@@ -1874,7 +1846,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Shield.WhenCasting.description',
-            "The shield's behavior when readying or while casting a spell",
+            'Where the shield goes while you ready or cast a spell.',
           );
         },
       }),
@@ -1883,7 +1855,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Shield.LockAspectRatio.description',
-            "Enable to prevent the sprite from stretching or squishing depending on the screen's aspect ratio",
+            'Keeps the shield in proportion on a wide or narrow screen.',
           );
         },
       }),
@@ -1929,7 +1901,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Modules.Animation.description',
-            'Animation: the shield is raised and lowered frame by frame instead of sliding (art by WilhelmBlack).',
+            'Animation: the shield is raised and lowered frame by frame instead of sliding.',
           );
         },
       }),
@@ -1956,7 +1928,7 @@ export const MOD_SETTINGS = Object.freeze({
         min: 0,
         max: 200,
         get description() {
-          return t('mods.shieldWidget.Bob.Length.description', 'Amount of bobs in a single stride');
+          return t('mods.shieldWidget.Bob.Length.description', 'How quickly the shield sways as you walk.');
         },
       }),
       'Bob.Offset': Object.freeze({
@@ -1966,7 +1938,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Bob.Offset.description', 'Advances the bob timing. For use with weapon bob.');
+          return t(
+            'mods.shieldWidget.Bob.Offset.description',
+            'Shifts where in your stride the sway begins, to keep it in time with your weapon.',
+          );
         },
       }),
       'Bob.SizeX': Object.freeze({
@@ -1976,7 +1951,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Bob.SizeX.description', 'Extent of horizontal movement when bobbing');
+          return t('mods.shieldWidget.Bob.SizeX.description', 'How far the shield sways from side to side.');
         },
       }),
       'Bob.SizeY': Object.freeze({
@@ -1986,7 +1961,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Bob.SizeY.description', 'Extent of vertical movement when bobbing');
+          return t('mods.shieldWidget.Bob.SizeY.description', 'How far the shield sways up and down.');
         },
       }),
       'Bob.SpeedMove': Object.freeze({
@@ -1996,7 +1971,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Bob.SpeedMove.description', 'Speed of transition between stationary and moving');
+          return t(
+            'mods.shieldWidget.Bob.SpeedMove.description',
+            'How fast the sway fades when you leave the ground, and returns when you land.',
+          );
         },
       }),
       'Bob.SpeedState': Object.freeze({
@@ -2006,7 +1984,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Bob.SpeedState.description', 'Speed of transition between movement states');
+          return t(
+            'mods.shieldWidget.Bob.SpeedState.description',
+            'How fast the sway settles into a new pace when you walk, run, crouch or stop.',
+          );
         },
       }),
       'Bob.Shape': Object.freeze({
@@ -2017,7 +1998,7 @@ export const MOD_SETTINGS = Object.freeze({
           () => t('mods.shieldWidget.option.invertedU', 'Inverted U'),
         ),
         get description() {
-          return t('mods.shieldWidget.Bob.Shape.description', 'Shape of bob');
+          return t('mods.shieldWidget.Bob.Shape.description', 'The path the shield follows as it sways.');
         },
       }),
       'Bob.BobWhileIdle': Object.freeze({
@@ -2025,7 +2006,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Bob.BobWhileIdle.description',
-            'Whether the shield will slightly bob while stationary',
+            'The shield sways a little even while you stand still.',
           );
         },
       }),
@@ -2038,7 +2019,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Inertia.Scale.description',
-            'The maximum distance that the sprite will be offset',
+            'How far the shield trails behind when you look around or move.',
           );
         },
       }),
@@ -2051,7 +2032,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Inertia.Speed.description',
-            'The speed that the sprite will move at towards the target offset',
+            'How fast the shield catches up after it trails behind.',
           );
         },
       }),
@@ -2064,7 +2045,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Inertia.ForwardDepth.description',
-            'Multiplier for the change in scale when moving forward or backward',
+            'How much the shield swells as you step ahead and shrinks as you back away.',
           );
         },
       }),
@@ -2077,7 +2058,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Inertia.ForwardSpeed.description',
-            'The speed that the sprite will scale towards the target depth',
+            'How fast the shield swells or shrinks as you step ahead or back away.',
           );
         },
       }),
@@ -2088,7 +2069,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Animation.Speed.description', 'Determines how fast the animation plays');
+          return t(
+            'mods.shieldWidget.Animation.Speed.description',
+            'How fast the shield’s frames play as it is raised and lowered.',
+          );
         },
       }),
       'Animation.Direction': Object.freeze({
@@ -2101,7 +2085,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Animation.Direction.description',
-            'Set which animations will play during actions',
+            'Plays the frames both ways, only as the shield moves aside, or only as it comes back.',
           );
         },
       }),
@@ -2122,7 +2106,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Step.Condition.description',
-            'Whether the snapping only affects Sheathing or also other options like Bob, Inertia and Recoil',
+            'Which moves go in steps: only sheathing and swinging, or the sway, the trail and the recoil too.',
           );
         },
       }),
@@ -2133,7 +2117,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Recoil.Scale.description', 'The amount the shield will recoil');
+          return t('mods.shieldWidget.Recoil.Scale.description', 'How hard a blow rocks the shield.');
         },
       }),
       'Recoil.Offset': Object.freeze({
@@ -2141,7 +2125,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.shieldWidget.Recoil.Offset.description',
-            'Whether the shield should be moved to the center when recoiling',
+            'The shield swings to the middle of the screen to meet a blow.',
           );
         },
       }),
@@ -2152,7 +2136,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.shieldWidget.Recoil.Speed.description', 'The speed that the shield recovers from recoil');
+          return t('mods.shieldWidget.Recoil.Speed.description', 'How fast the shield settles after a blow rocks it.');
         },
       }),
       'Recoil.Condition': Object.freeze({
@@ -2166,7 +2150,7 @@ export const MOD_SETTINGS = Object.freeze({
           () => t('mods.shieldWidget.option.anyAttack', 'Any Attack'),
         ),
         get description() {
-          return t('mods.shieldWidget.Recoil.Condition.description', 'Event required for the shield to recoil');
+          return t('mods.shieldWidget.Recoil.Condition.description', 'Which attacks rock the shield and make it ring.');
         },
       }),
       'Compatibility.TextureScaleFactor': Object.freeze({
@@ -2184,7 +2168,6 @@ export const MOD_SETTINGS = Object.freeze({
   }),
   'weapon-widget': Object.freeze({
     title: 'Weapon Widget',
-    author: 'RedRoryOTheGlen',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -2256,7 +2239,7 @@ export const MOD_SETTINGS = Object.freeze({
             'DoubleScaleTextures: draws the idle pose at double size from the mod’s own textures. Add the mod’s .dfmod under Your own textures.',
           );
         },
-      }), // DISC16-B: the mod's own again (DISC14-B had it on)
+      }), // The mod's own again (DISC14-B had it on)
       'Modules.TrueTextureSize': Object.freeze({
         default: false,
         get description() {
@@ -2320,7 +2303,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Swings.VanillaRecoveryOverride.description',
-            'Plays the StrikeUp animation in reverse during recovery for some vanilla weapons',
+            'After a thrust, some of the game’s own weapons pull back by playing the thrust in reverse.',
           );
         },
       }),
@@ -2329,7 +2312,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Swings.NoDaggerMirroredStrikes.description',
-            'Prevents Daggers from using the opposite hand animations',
+            'A dagger slashes from one side only, the side drawn for the hand that holds it.',
           );
         },
       }),
@@ -2348,7 +2331,7 @@ export const MOD_SETTINGS = Object.freeze({
         min: 0,
         max: 200,
         get description() {
-          return t('mods.weaponWidget.Bob.Length.description', 'Amount of bobs in a single stride');
+          return t('mods.weaponWidget.Bob.Length.description', 'How quickly the weapon sways as you walk.');
         },
       }),
       'Bob.Offset': Object.freeze({
@@ -2358,7 +2341,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.weaponWidget.Bob.Offset.description', 'Advances the bob timing. For use with weapon bob.');
+          return t('mods.weaponWidget.Bob.Offset.description', 'Shifts where in your stride the sway begins.');
         },
       }),
       'Bob.SizeX': Object.freeze({
@@ -2368,7 +2351,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.weaponWidget.Bob.SizeX.description', 'Extent of horizontal movement when bobbing');
+          return t('mods.weaponWidget.Bob.SizeX.description', 'How far the weapon sways from side to side.');
         },
       }),
       'Bob.SizeY': Object.freeze({
@@ -2378,7 +2361,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.weaponWidget.Bob.SizeY.description', 'Extent of vertical movement when bobbing');
+          return t('mods.weaponWidget.Bob.SizeY.description', 'How far the weapon sways up and down.');
         },
       }),
       'Bob.SpeedMove': Object.freeze({
@@ -2388,7 +2371,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.weaponWidget.Bob.SpeedMove.description', 'Speed of transition between stationary and moving');
+          return t(
+            'mods.weaponWidget.Bob.SpeedMove.description',
+            'How fast the sway fades when you leave the ground, and returns when you land.',
+          );
         },
       }),
       'Bob.SpeedState': Object.freeze({
@@ -2398,7 +2384,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.weaponWidget.Bob.SpeedState.description', 'Speed of transition between movement states');
+          return t(
+            'mods.weaponWidget.Bob.SpeedState.description',
+            'How fast the sway settles into a new pace when you walk, run, crouch or stop.',
+          );
         },
       }),
       'Bob.Shape': Object.freeze({
@@ -2409,7 +2398,7 @@ export const MOD_SETTINGS = Object.freeze({
           () => t('mods.weaponWidget.option.invertedU', 'Inverted U'),
         ),
         get description() {
-          return t('mods.weaponWidget.Bob.Shape.description', 'Shape of bob');
+          return t('mods.weaponWidget.Bob.Shape.description', 'The path the weapon follows as it sways.');
         },
       }),
       'Bob.BobWhileIdle': Object.freeze({
@@ -2417,7 +2406,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Bob.BobWhileIdle.description',
-            'Whether the weapon will slightly bob while stationary',
+            'The weapon sways a little even while you stand still.',
           );
         },
       }),
@@ -2438,7 +2427,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Step.Condition.description',
-            'Whether the snapping only affects Sheathing or also other options like Bob, Inertia and Recoil',
+            'Which moves go in steps: only sheathing and swinging, or the sway, the trail and the recoil too.',
           );
         },
       }),
@@ -2451,10 +2440,10 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Inertia.Scale.description',
-            'The maximum distance that the sprite will be offset',
+            'How far the weapon trails behind when you look around or move.',
           );
         },
-      }), // DISC16-B: the mod's own again (DISC14-B had it at 0)
+      }), // The mod's own again (DISC14-B had it at 0)
       'Inertia.Speed': Object.freeze({
         default: 1.0,
         min: 0.0,
@@ -2464,7 +2453,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Inertia.Speed.description',
-            'The speed that the sprite will move at towards the target offset',
+            'How fast the weapon catches up after it trails behind.',
           );
         },
       }),
@@ -2477,7 +2466,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Inertia.ForwardDepth.description',
-            'Multiplier for the change in scale when moving forward or backward',
+            'How much the weapon swells as you step ahead and shrinks as you back away.',
           );
         },
       }),
@@ -2490,7 +2479,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Inertia.ForwardSpeed.description',
-            'The speed that the sprite will scale towards the target depth',
+            'How fast the weapon swells or shrinks as you step ahead or back away.',
           );
         },
       }),
@@ -2526,7 +2515,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.weaponWidget.Recoil.Chance.description',
-            'Chance, in percent, of a recoil when the condition is met',
+            'The odds, in percent, that a swing bounces back when it could. At 100 it always does.',
           );
         },
       }),
@@ -2602,16 +2591,14 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // HT1 (2026-09-14): HANDHELD TORCHES 1.4.1 (RedRoryOTheGlen), ported
-  // 1:1 - the shipped modsettings.json (vendor/handheld-torches/) key
-  // for key, section and name joined with a dot. Two kinds are new
+  // HANDHELD TORCHES 1.4.1 (RedRoryOTheGlen), ported
+  // 1:1 - the shipped release's modsettings.json (no longer carried,
+  // OWN-WORK4) key for key, section and name joined with a dot. Two kinds are new
   // here: a TextKey (a Unity KeyCode name - `text`), and the two Tuple
-  // keys (`tuple: 'int' | 'float'`, the value a pair). Where the mod
-  // wrote a description it is the pane's; where it wrote none the port
-  // did.
+  // keys (`tuple: 'int' | 'float'`, the value a pair). Every description is
+  // the port's own (OWN-WORK4 rewrote the ones the mod wrote).
   'handheld-torches': Object.freeze({
     title: 'Handheld Torches',
-    author: 'RedRoryOTheGlen',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -2624,18 +2611,15 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // SOC5 (2026-09-16, Mac: "Players should be able to interact with others
-      // in the world upon encountering them by pressing F on their body"): THE
-      // SECOND DEPARTURE FROM THE MOD'S SHIPPED KEYS, and the same shape as
-      // HT4's below. Handheld Torches ships F, and in Daggerfall Unity that is
-      // free. It is not free here any more: SOC5 spends F on the port's own
-      // SocialInteract action (systems/inputActions.js DEFAULT_BINDINGS), the
-      // key Mac named, and online forces every vendored mod ON
-      // (systems/online/onlineLane.js) - so one press would both open the F-menu on a
-      // player and light a torch, for every player online, by default. O is
-      // unbound in DFU's own defaults and unused by this mod's other two keys
-      // and by every other vendored mod, and it says what it does: on and off.
-      // The player may still bind it wherever they like; this is about what
+      // THE SECOND DEPARTURE FROM THE MOD'S SHIPPED KEYS, and the same shape as HT4's
+      // below. Handheld Torches ships F, and in Daggerfall Unity that is free. It is
+      // not free here any more: SOC5 spends F on the port's own SocialInteract action
+      // (systems/inputActions.js DEFAULT_BINDINGS), the key Mac named, and online
+      // forces every vendored mod ON (systems/online/onlineLane.js) - so one press
+      // would both open the F-menu on a player and light a torch, for every player
+      // online, by default. O is unbound in DFU's own defaults and unused by this mod's
+      // other two keys and by every other vendored mod, and it says what it does: on
+      // and off. The player may still bind it wherever they like; this is about what
       // SHIPS. test/systems/ht1_handheldtorches.test.js HT4 is the gate that caught it.
       'Handling.ToggleLightInput': Object.freeze({
         default: 'O',
@@ -2643,10 +2627,10 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Handling.ToggleLightInput.description',
-            'Button used to quickly ignite or douse your light source',
+            'The key that lights your torch, candle or lantern, or puts it out.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Handling.RememberLastLightSource': Object.freeze({
         default: true,
         get description() {
@@ -2656,8 +2640,7 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // HT4 (2026-09-15, Mac: "Pressing tab drops torches, tab is reserved
-      // for the menu"): THE ONE DEPARTURE FROM THE MOD'S SHIPPED KEYS.
+      // THE ONE DEPARTURE FROM THE MOD'S SHIPPED KEYS.
       // Handheld Torches ships Tab, and in Daggerfall Unity that is free.
       // It is not free here: PX15 gave Tab to the port's own pixel dial
       // (ui/input.js, the radial menu DFU has not got), so the mod's
@@ -2672,12 +2655,12 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Handling.ManualDropInput.description',
-            'Button used to manually drop a light source',
+            'The key that drops the light from your hand.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
-      // HT7 (2026-09-17, Mac: "Take care of both") - THE ONE DEFAULT THIS
-      // PORT MOVES, and it is an owner decision rather than a misread.
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      // THE ONE DEFAULT THIS PORT MOVES, and it is an owner decision
+      // rather than a misread.
       //
       // Handheld Torches ships `OnStow = Drop` (1), and the port kept it
       // with every other shipped default. HT6 recorded the consequence:
@@ -2702,7 +2685,10 @@ export const MOD_SETTINGS = Object.freeze({
           () => t('mods.handheldTorches.option.drop', 'Drop'),
         ),
         get description() {
-          return t('mods.handheldTorches.Handling.OnStow.description', 'Behavior when forced to stow a light source');
+          return t(
+            'mods.handheldTorches.Handling.OnStow.description',
+            'What happens to your light when your hand is needed: Unequip puts it in your pack, Drop leaves it on the ground.',
+          );
         },
       }),
       'Handling.OnPick': Object.freeze({
@@ -2713,7 +2699,10 @@ export const MOD_SETTINGS = Object.freeze({
           () => t('mods.handheldTorches.option.forceEquip', 'Force Equip'),
         ),
         get description() {
-          return t('mods.handheldTorches.Handling.OnPick.description', 'Behavior when picking up a light source');
+          return t(
+            'mods.handheldTorches.Handling.OnPick.description',
+            'What happens when you pick up a light. Store packs it, Equip holds it if a hand is free, and Force Equip sheathes your weapon to hold it.',
+          );
         },
       }),
       'Handling.StowWhenSpellcasting': Object.freeze({
@@ -2748,7 +2737,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Handling.RelaxedTwoHandedWeapons.description',
-            'Two-handed weapons will only occupy your off-hand when attacking',
+            'A two-handed weapon leaves your light alone until you swing it. A bow still needs both hands.',
           );
         },
       }), // 3ARMS: the mod ships true; the port ships false - see the departure in Handheld-Torches.md
@@ -2757,7 +2746,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Handling.RelaxedLanterns.description',
-            'If enabled, will not stow lanterns when both hands are occupied',
+            'A lantern stays lit even when both your hands are full.',
           );
         },
       }),
@@ -2794,7 +2783,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Hold to wind up a throw, release to throw a torch.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Throwing.ThrowStrength': Object.freeze({
         default: 1.0,
         min: 0.0,
@@ -2862,7 +2851,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Throwing.ShowTrajectory.description',
-            'Has no effect here: the throw’s arc isn’t drawn in this game.',
+            'While you wind up a throw, dots show where the torch will fly and land.',
           );
         },
       }),
@@ -2930,17 +2919,16 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Throwing.EmissionShadows.description',
-            'Has no effect here: a burning foe’s light casts no shadows in this game.',
+            'The light of a burning foe casts shadows.',
           );
         },
       }),
-      // MODS-ON (2026-09-14, Mac: "all mods should be on by default"): the
-      // shipped modsettings.json carries `Sprite = False`, so the mod itself
-      // ships its first-person hand switched off - and the hand is the mod's
-      // whole subject. The HT2 audit measured what that costs: everything
-      // works (all eight sprites decode and upload, the hand is free, the
-      // torch is lit) and `draw()` still answers false, so a player lights a
-      // torch and sees nothing. This ONE default departs; Ledger A row MODS-ON.
+      // The shipped modsettings.json carries `Sprite = False`, so the mod
+      // itself ships its first-person hand switched off - and the hand is the
+      // mod's whole subject. The HT2 audit measured what that costs: everything
+      // works (all eight sprites decode and upload, the hand is free, the torch
+      // is lit) and `draw()` still answers false, so a player lights a torch
+      // and sees nothing. This ONE default departs; Ledger A row MODS-ON.
       'Modules.Sprite': Object.freeze({
         default: true,
         get description() {
@@ -2950,18 +2938,17 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // HT5 (2026-09-16, Mac: "the torch when being held isn't affected by
-      // the weapon bob like everything else"): THE THIRD DEPARTURE FROM THE
-      // MOD'S SHIPPED KEYS. The mod ships its three motion modules OFF -
-      // they restate Weapon Widget's Bob, Inertia and Step laws so the hand
-      // can move WITH the weapon, and the mod leaves it to the player to
-      // switch on whichever the widget has on (its Bob.Offset says so: "For
-      // use with weapon bob"). This port ships Weapon Widget with Bob ON
-      // (its own shipped default), so a torch hand that shipped still beside
-      // a weapon that sways is the two mods disagreeing about one walk. Bob
-      // follows the widget's shipped default; Inertia and Step stay off, as
-      // the widget ships them. The player may still turn any of the three
-      // either way; this is about what SHIPS.
+      // THE THIRD DEPARTURE FROM THE MOD'S SHIPPED KEYS. The mod ships its
+      // three motion modules OFF - they restate Weapon Widget's Bob, Inertia
+      // and Step laws so the hand can move WITH the weapon, and the mod
+      // leaves it to the player to switch on whichever the widget has on
+      // (its Bob.Offset says so: "For use with weapon bob"). This port ships
+      // Weapon Widget with Bob ON (its own shipped default), so a torch hand
+      // that shipped still beside a weapon that sways is the two mods
+      // disagreeing about one walk. Bob follows the widget's shipped
+      // default; Inertia and Step stay off, as the widget ships them. The
+      // player may still turn any of the three either way; this is about
+      // what SHIPS.
       'Modules.Bob': Object.freeze({
         default: true,
         get description() {
@@ -2994,7 +2981,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Presentation.Tint.description',
-            "Matches the weapon sprite's tint when using First-Person-Lighting.",
+            'The hand with the light is shaded by the room, as your weapon is. Off keeps it bright.',
           );
         },
       }),
@@ -3003,7 +2990,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Presentation.Ambidexterity.description',
-            'Mirror the first-person graphic depending on the free hand. Recommended when using Shield Widget.',
+            'The light is drawn in whichever hand is free, left or right.',
           );
         },
       }),
@@ -3054,7 +3041,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Presentation.PlayerTorchAudio.description',
-            'Plays a burning sound while you hold a torch',
+            'A torch in your hand crackles as it burns.',
           );
         },
       }),
@@ -3076,7 +3063,7 @@ export const MOD_SETTINGS = Object.freeze({
         min: 0,
         max: 200,
         get description() {
-          return t('mods.handheldTorches.Bob.Length.description', 'Amount of bobs in a single stride');
+          return t('mods.handheldTorches.Bob.Length.description', 'How quickly the light sways as you walk.');
         },
       }),
       'Bob.Offset': Object.freeze({
@@ -3086,7 +3073,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.05,
         get description() {
-          return t('mods.handheldTorches.Bob.Offset.description', 'Advances the bob timing. For use with weapon bob.');
+          return t(
+            'mods.handheldTorches.Bob.Offset.description',
+            'Shifts where in your stride the sway begins, to keep it in time with your weapon.',
+          );
         },
       }),
       'Bob.SizeX': Object.freeze({
@@ -3096,7 +3086,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.handheldTorches.Bob.SizeX.description', 'Extent of horizontal movement when bobbing');
+          return t('mods.handheldTorches.Bob.SizeX.description', 'How far the light sways from side to side.');
         },
       }),
       'Bob.SizeY': Object.freeze({
@@ -3106,7 +3096,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.handheldTorches.Bob.SizeY.description', 'Extent of vertical movement when bobbing');
+          return t('mods.handheldTorches.Bob.SizeY.description', 'How far the light sways up and down.');
         },
       }),
       'Bob.SpeedMove': Object.freeze({
@@ -3118,7 +3108,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Bob.SpeedMove.description',
-            'Speed of transition between stationary and moving',
+            'How fast the sway fades when you leave the ground, and returns when you land.',
           );
         },
       }),
@@ -3129,7 +3119,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.handheldTorches.Bob.SpeedState.description', 'Speed of transition between movement states');
+          return t(
+            'mods.handheldTorches.Bob.SpeedState.description',
+            'How fast the sway settles into a new pace when you walk, run, crouch or stop.',
+          );
         },
       }),
       'Bob.Shape': Object.freeze({
@@ -3140,7 +3133,7 @@ export const MOD_SETTINGS = Object.freeze({
           () => t('mods.handheldTorches.option.invertedU', 'Inverted U'),
         ),
         get description() {
-          return t('mods.handheldTorches.Bob.Shape.description', 'Shape of bob');
+          return t('mods.handheldTorches.Bob.Shape.description', 'The path the light follows as it sways.');
         },
       }),
       'Bob.BobWhileIdle': Object.freeze({
@@ -3148,7 +3141,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Bob.BobWhileIdle.description',
-            'Whether the light will slightly bob while stationary',
+            'The light sways a little even while you stand still.',
           );
         },
       }),
@@ -3161,7 +3154,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Inertia.Scale.description',
-            'The maximum distance that the sprite will be offset',
+            'How far the light trails behind when you look around or move.',
           );
         },
       }),
@@ -3174,7 +3167,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Inertia.Speed.description',
-            'The speed that the sprite will move at towards the target offset',
+            'How fast the light catches up after it trails behind.',
           );
         },
       }),
@@ -3187,7 +3180,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Inertia.ForwardDepth.description',
-            'Multiplier for the change in scale when moving forward or backward',
+            'How much the light swells as you step ahead and shrinks as you back away.',
           );
         },
       }),
@@ -3200,7 +3193,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Inertia.ForwardSpeed.description',
-            'The speed that the sprite will scale towards the target depth',
+            'How fast the light swells or shrinks as you step ahead or back away.',
           );
         },
       }),
@@ -3221,7 +3214,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.handheldTorches.Step.Condition.description',
-            'Whether the snapping only affects Sheathing or also other options like Bob, Inertia and Recoil',
+            'Which moves go in steps: only sheathing and swinging, or the sway and the trail too.',
           );
         },
       }),
@@ -3238,7 +3231,7 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // AT0: AMBIENT TEXT 1.8 (Regnier). Its one section, `AmbientText`,
+  // AMBIENT TEXT 1.8 (Regnier). Its one section, `AmbientText`,
   // and its four SliderIntKeys, names, bounds and defaults exactly as
   // modsettings.json ships them, plus the port's own `Enabled`.
   // `interval` keeps the mod's own name and not the field's
@@ -3248,7 +3241,6 @@ export const MOD_SETTINGS = Object.freeze({
   // are standing still or riding a horse at 14x.
   'ambient-text': Object.freeze({
     title: 'Ambient Text',
-    author: 'Regnier',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -3299,15 +3291,13 @@ export const MOD_SETTINGS = Object.freeze({
   // RedRoryOTheGlen's third-person camera and player sprite, every key
   // the bundle's modsettings.json ships, under its own section name, as
   // it ships them - plus the port's own `Enabled`. Mac's ruling on why
-  // a port that already has third person carries a second one
-  // (2026-09-15): "This is moreso for those who opt out of using
+  // a port that already has third person carries a second one: "This is moreso for those who opt out of using
   // morrowind." The Morrowind body needs Morrowind data; this one does
   // not, and `player/mwView.js` says in its own head that a player
   // without it "has no third person at all". Three defaults depart from
   // the bundle, each marked at its key.
   'eye-of-the-beholder': Object.freeze({
     title: 'Eye Of The Beholder',
-    author: 'RedRoryOTheGlen',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -3411,28 +3401,11 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // EOTB4 (2026-09-15, Mac: "instead of numpad being used to change
-      // views, I want it scrollable like how we handle morrowind").
-      // THE MOD'S OWN KEY, KEPT AND SUPERSEDED. The wheel is the only
-      // way in and out now, so this binding does nothing - listed all
-      // the same, because the pane is a record of what the mod ships
-      // and a key quietly deleted is a key nobody can ask about (the
-      // shape HT's `Throwing.ShowTrajectory` is kept in).
-      'Camera.TogglePerspective': Object.freeze({
-        default: 'KeypadEnter',
-        text: true,
-        get description() {
-          return t(
-            'mods.eyeOfTheBeholder.Camera.TogglePerspective.description',
-            'Has no effect here: scroll the mouse wheel to change view.',
-          );
-        },
-      }),
-      // HT4's finding again, same author, same key: the mod ships Tab,
-      // which is free in Daggerfall Unity and SPENT here - PX15 gave it
-      // to the port's own pixel dial (ui/input.js). B is unbound in
-      // DFU's defaults and unused by the port and by this mod's other
-      // keys, and it stays the player's to rebind.
+      // EOTB4 put the view on the wheel. OWN-AUDIT: the mod's Camera.TogglePerspective key is the game's
+      // TogglePerspective action, bound in Controls and shown on this mod's tile (inputActions.js MOD_TILE_ACTIONS) -
+      // retired here (RETIRED_KEYS). HT4's finding again, same author, same key: the mod ships Tab, which is free in
+      // Daggerfall Unity and SPENT here - PX15 gave it to the port's own pixel dial (ui/input.js). B is unbound in
+      // DFU's defaults and unused by the port and by this mod's other keys, and it stays the player's to rebind.
       'Camera.SwitchShoulder': Object.freeze({
         default: 'B',
         text: true,
@@ -3442,7 +3415,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Moves the camera to your other shoulder.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'CameraOverrideWeapon.Enable': Object.freeze({
         default: false,
         get description() {
@@ -3533,8 +3506,8 @@ export const MOD_SETTINGS = Object.freeze({
       }),
       // MODS-ON, and Mac's own ask. The mod ships this OFF, and it is
       // the arm the port's whole view seam is built on - with it off
-      // there is no way into third person at all, because the key
-      // above is inert here. Ledger A row MODS-ON, as HT's
+      // the wheel takes no one into third person (VIEW-TOGGLE's
+      // action came later). Ledger A row MODS-ON, as HT's
       // `Modules.Sprite` is.
       'CameraScrolling.ScrollableZOffset': Object.freeze({
         default: true,
@@ -3557,23 +3530,8 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // `axis`, not `text`: this names a Unity input AXIS, not a
-      // KeyCode, and the two are different kinds wearing the same
-      // JSON type (TextKey). Declaring it as a key told HT4's
-      // spent-key gate to resolve "Mouse ScrollWheel" as a binding,
-      // which it is not and never could be. The port's wheel is the
-      // DOM's, so this is informational here.
-      'CameraScrolling.ScrollableZOffsetAxis': Object.freeze({
-        default: 'Mouse ScrollWheel',
-        text: true,
-        axis: true,
-        get description() {
-          return t(
-            'mods.eyeOfTheBeholder.CameraScrolling.ScrollableZOffsetAxis.description',
-            'Has no effect here: the mouse wheel always moves the camera.',
-          );
-        },
-      }),
+      // CameraScrolling.ScrollableZOffsetAxis named a Unity input axis ("Mouse ScrollWheel"),
+      // which a browser has not got - the wheel is the page's own. Retired (RETIRED_KEYS).
       'AutoTogglePerspective.ToggleInput': Object.freeze({
         default: 'KeypadPlus',
         text: true,
@@ -3583,7 +3541,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Key that turns the automatic view changes below on or off.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'AutoTogglePerspective.OnFoot': Object.freeze({
         default: 0,
         options: EOTB_VIEWS,
@@ -3688,14 +3646,14 @@ export const MOD_SETTINGS = Object.freeze({
       // Heavy Fighter F 4 and M 5, Mage F 6 and M 7, Thief Mage 8/9, Fighter Mage 10/11, Thief 12/13, Fighter Thief
       // 14/15), and the art says the rest: every even set is a woman and every odd set a man, and the five riders are
       // the fighters by their helms and boots (green-booted women, cyan-booted men - the on-foot sets' own colours).
-      // SKIN2 (2026-09-25, Mac: "Implement these as new skin options"): Daggerfall's own classes follow the mod's
+      // SKIN2: Daggerfall's own classes follow the mod's
       // sixteen as 16 onwards (player/classSkins.js) - the mod's range kept as its own, the port's past it.
       'Graphics.OnFoot': Object.freeze({
         default: 0,
         min: 0,
         max: FOOT_SKIN_COUNT - 1,
         get description() {
-          return t('mods.eyeOfTheBeholder.Graphics.OnFoot.description', 'Sprite when on foot');
+          return t('mods.eyeOfTheBeholder.Graphics.OnFoot.description', 'Which character you are drawn as on foot.');
         },
         labels: lazyWords(
           () => t('mods.eyeOfTheBeholder.skin.lightFighterFemale', 'Light Fighter (female)'),
@@ -3716,13 +3674,13 @@ export const MOD_SETTINGS = Object.freeze({
           () => t('mods.eyeOfTheBeholder.skin.fighterThiefMale', 'Fighter Thief (male)'),
           ...CLASS_SKINS.map((skin) => () => classSkinLabel(skin)),
         ),
-      }), // L10N4: the class skins' names read when they are read, as the mod's are
+      }), // The class skins' names read when they are read, as the mod's are
       'Graphics.OnHorse': Object.freeze({
         default: 0,
         min: 0,
         max: 4,
         get description() {
-          return t('mods.eyeOfTheBeholder.Graphics.OnHorse.description', 'Sprite when riding a horse');
+          return t('mods.eyeOfTheBeholder.Graphics.OnHorse.description', 'Which rider you are drawn as in the saddle.');
         },
         labels: lazyWords(
           () => t('mods.eyeOfTheBeholder.skin.lightFighterFemale', 'Light Fighter (female)'),
@@ -3766,13 +3724,12 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.eyeOfTheBeholder.Graphics.ReadyStance.description',
-            'Whether the sprite will change states when readying a weapon or spell',
+            'When a readied weapon or spell changes how your character stands.',
           );
         },
       }),
-      // TURN-FREE (2026-10-31, the owner: "Allow players to view all rotations of their character when idle or moving in a
-      // direction with the camera facing another direction"): the bundle ships 2, When Weapon Readied, and a readied body
-      // only ever showed its back. The port ships 1: it faces the camera only while a blow or a cast plays.
+      // The bundle ships 2, When Weapon Readied, and a readied body only ever showed its back. The port ships 1: it
+      // faces the camera only while a blow or a cast plays.
       'Graphics.TurnToView': Object.freeze({
         default: 1,
         options: lazyWords(
@@ -3784,7 +3741,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.eyeOfTheBeholder.Graphics.TurnToView.description',
-            'When the sprite turns to face where you look',
+            'When your figure turns toward where you are looking',
           );
         },
       }),
@@ -3815,17 +3772,8 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      'Graphics.PingPongOffset': Object.freeze({
-        default: 1,
-        min: -3,
-        max: 3,
-        get description() {
-          return t(
-            'mods.eyeOfTheBeholder.Graphics.PingPongOffset.description',
-            'Has no effect here: attacks never play backwards in this game.',
-          );
-        },
-      }),
+      // Graphics.PingPongOffset tuned the ping-pong that ONE-STROKE retired (a blow plays one
+      // stroke, eotbBillboard.js meleeStrokeFrames). Retired (RETIRED_KEYS).
       'Graphics.FirstPersonBillboard': Object.freeze({
         default: 1,
         options: lazyWords(
@@ -3859,7 +3807,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.eyeOfTheBeholder.Graphics.TorchOffset.description',
-            'Whether the torch follows the orientation of the sprite',
+            'Where a held torch is drawn as your character turns.',
           );
         },
       }),
@@ -3913,7 +3861,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.eyeOfTheBeholder.Animation.GlobalOffsetScale.description',
-            'Has no effect: the mod never uses this setting.',
+            'How far each sprite is shifted to keep it centred on you. 1 is the art’s own shift.',
           );
         },
       }),
@@ -3925,7 +3873,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.eyeOfTheBeholder.Animation.FineGlobalOffsetScale.description',
-            'Has no effect: the mod never uses this setting.',
+            'Added to GlobalOffsetScale, for a finer adjustment.',
           );
         },
       }),
@@ -3967,17 +3915,16 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // IF1 (2026-09-16, Mac: "Next mod we will be adding 1:1"): IMMERSIVE
-  // FOOTSTEPS 1.01 (Kirk.O). The shipped modsettings.json's four sections
-  // and ten keys, section and name joined with a dot, the port's own
-  // `Enabled` in front (MO1: on by default). The mod ships its clips in
-  // two qualities and LoadAudio picks by SoundClipQuality; the two
-  // ErrorLogging keys and the compat-warning key are declared so the pane
-  // matches the mod's, though the port has no log file to spam and no
-  // Better Ambience / Tempered Interiors / Travel Options to warn about.
+  // IMMERSIVE FOOTSTEPS 1.01 (Kirk.O). The shipped modsettings.json's
+  // four sections and ten keys, section and name joined with a dot, the
+  // port's own `Enabled` in front (MO1: on by default). The mod ships its
+  // clips in two qualities and LoadAudio picks by SoundClipQuality; the
+  // two ErrorLogging keys and the compat-warning key are declared so the
+  // pane matches the mod's, though the port has no log file to spam and
+  // no Better Ambience / Tempered Interiors / Travel Options to warn
+  // about.
   'immersive-footsteps': Object.freeze({
     title: 'Immersive Footsteps',
-    author: 'Kirk.O',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -4085,7 +4032,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.immersiveFootsteps.ErrorLoggingAndCompatibilitySettings.AllowVerboseErrorLogging.description',
-            'Has no effect here: this game keeps no error log.',
+            'Logs a caught error in full, not in one line.',
           );
         },
       }),
@@ -4094,17 +4041,16 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.immersiveFootsteps.ErrorLoggingAndCompatibilitySettings.DoNotSpamExceptionsLogs.description',
-            'Has no effect here: this game keeps no error log.',
+            'Logs only the first caught error, not every one.',
           );
         },
       }),
     }),
   }),
-  // BA1 (2026-09-16, Mac: "Next mod to integrate 1:1 ensuring compatibility"):
   // BETTER AMBIENCE 0.1.4 (Joshua Steinhauer). The shipped modsettings.json's
   // six sections and twenty keys, section and name joined with a dot (the
   // section names carry spaces, as the mod wrote them: 'Better Footsteps.enable'),
-  // the port's own `Enabled` in front (MO1). ONE DEPARTURE FROM THE SHIPPED
+  // the port's own `Enabled` in front. ONE DEPARTURE FROM THE SHIPPED
   // KEYS: `Better Footsteps.enable` ships OFF. The mod ships it on, and so
   // does Immersive Footsteps ship its own stride on - and Immersive Footsteps'
   // author wrote the ruling (ImmersiveFootstepsMain.cs:424-449): with both
@@ -4113,9 +4059,7 @@ export const MOD_SETTINGS = Object.freeze({
   // disabled", and it posts a warning box at every game start until you do.
   // This port ships the pair the way that author says a player should run
   // them, and ports his warning for the player who turns both on anyway.
-  // BA2 (2026-09-17, Mac: "before any lighting work/the ambient mod that was
-  // introduced I really liked how the dungeons were properly dark ... is
-  // there any way to reintroduce that properly?"): THE SECOND DEPARTURE.
+  // BA2: THE SECOND DEPARTURE.
   // `Dungeon Lighting.enableFogAmbientEffect` ships OFF. The mod ships it
   // on, and on it replaces DFU's flat 0.12 dungeon ambient with a Trilight
   // grey of ~0.40 tinted toward the dungeon's fog colour - three times the
@@ -4128,7 +4072,6 @@ export const MOD_SETTINGS = Object.freeze({
   // description for carry the port's words (the pin requires one).
   'better-ambience': Object.freeze({
     title: 'Better Ambience',
-    author: 'Joshua Steinhauer',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -4156,7 +4099,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.betterAmbience.BetterFootsteps.armorVolume.description', 'Volume for armor clanking');
+          return t(
+            'mods.betterAmbience.BetterFootsteps.armorVolume.description',
+            'How loud your armor clanks as you walk.',
+          );
         },
       }),
       'Better Footsteps.footstepVolume': Object.freeze({
@@ -4166,7 +4112,7 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.betterAmbience.BetterFootsteps.footstepVolume.description', 'Volume for footsteps');
+          return t('mods.betterAmbience.BetterFootsteps.footstepVolume.description', 'How loud your footsteps are.');
         },
       }),
       'Dungeon Reverb.level': Object.freeze({
@@ -4312,7 +4258,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Lights each dungeon in the color of its fog',
           );
         },
-      }), // BA2: ships off (see above)
+      }), // Ships off (see above)
       'Dungeon Lighting.dungeonDarkness': Object.freeze({
         default: 1.0,
         min: 0.0,
@@ -4320,7 +4266,10 @@ export const MOD_SETTINGS = Object.freeze({
         float: true,
         step: 0.1,
         get description() {
-          return t('mods.betterAmbience.DungeonLighting.dungeonDarkness.description', 'The darkness of dungeons');
+          return t(
+            'mods.betterAmbience.DungeonLighting.dungeonDarkness.description',
+            'How bright each dungeon’s fog and light are. Lower makes dungeons darker.',
+          );
         },
       }),
       'Dungeon Lighting.fogAmbientEffect': Object.freeze({
@@ -4332,7 +4281,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.betterAmbience.DungeonLighting.fogAmbientEffect.description',
-            'How much the random dungeon color affects dungeon lighting',
+            'How much a dungeon’s light takes on the color of its fog.',
           );
         },
       }),
@@ -4341,7 +4290,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.betterAmbience.BetterRain.enableBetterRain.description',
-            'Makes rain particles look a bit better',
+            'Draws our rain: streaks set by the wind, denser in a storm.',
           );
         },
       }),
@@ -4350,13 +4299,13 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.betterAmbience.BetterRain.enableBetterSnow.description',
-            'Makes snow particles look a bit better',
+            'Draws our snow: slower, wind-carried flakes in many sizes.',
           );
         },
       }),
     }),
   }),
-  // ORL1 (2026-09-17): OBLIVION-REMASTER-LIKE LEVELING 0.5.3 - the
+  // OBLIVION-REMASTER-LIKE LEVELING 0.5.3 - the
   // first MORROWIND mod in this store, and the only one whose switches
   // come out of OpenMW `I.Settings.registerGroup` calls rather than a
   // `modsettings.json`. The mod's own two groups are `levelUpSettings`
@@ -4378,10 +4327,8 @@ export const MOD_SETTINGS = Object.freeze({
   'oblivion-remaster-leveling': Object.freeze({
     title: 'Oblivion Remaster Like Leveling',
     // The archive names no author (no LICENCE, no script header, an
-    // empty `.omwaddon` author field). The registry row and the vendor
-    // README both carry the same open record; until Mac fills it in,
+    // empty `.omwaddon` author field). Its row in Own-Work.md carries the open record; until Mac fills it in,
     // the pane says what is true rather than inventing a name.
-    author: 'Nexus Morrowind 56569',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -4479,23 +4426,19 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // TO1 (2026-09-17, Mac: "This is the next daggerfall mod we are to
-  // implement 1:1"): TRAVEL OPTIONS 1.11 (Hazelnut). Its twelve sections
-  // as modsettings.json ships them, the key named section-dot-name;
-  // descriptions are the mod's own, verbatim. The shipped file's five
-  // unnamed spacer sections ("__", "-", "_", "--", ".") carry no keys
-  // and are noted where they fall. Plus the port's `Enabled` (MO1: on).
+  // TRAVEL OPTIONS 1.11 (Hazelnut). Its twelve sections, the key named section-dot-name (a saved setting's own name). OWN-WORK3: the descriptions and choices are our own words, the defaults our decisions. The mod's five spacer
+  // sections carry
+  // no keys. Plus the port's `Enabled`.
   //
   // A key with `color` is a ColorKey - DFU has the kind natively
   // (ModSettings.ColorKey) and the port did not until this mod, which
   // has seventeen of them: the fourteen travel-map location colours,
   // the middle-click mark, and the junction map's player and background.
-  // The value is an `#rrggbbaa` string; the mod's own presets write the
-  // same eight hex digits without the hash ("D77727FF"), and
+  // The value is an `#rrggbbaa` string; Travel Options 1.11's presets wrote
+  // the same eight hex digits without the hash ("D77727FF"), and
   // `colorKeyRgba` below reads either.
   'travel-options': Object.freeze({
     title: 'Travel Options',
-    author: 'Hazelnut',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -4513,7 +4456,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.CautiousTravel.PlayerControlledCautiousTravel.description',
-            'Enables the travel option "Cautiously" to initiate time accelerated travel, instead of vanilla fast travel',
+            'Choose Cautiously and you make the journey yourself, sped up, in place of fast travel.',
           );
         },
       }),
@@ -4524,7 +4467,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.CautiousTravel.SpeedPenalty.description',
-            'Speed penalty for travelling cautiously, as a percentage',
+            'How much slower a cautious journey goes, in percent.',
           );
         },
       }),
@@ -4535,7 +4478,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.CautiousTravel.MaxChanceToAvoidEncounter.description',
-            'Maximum chance to avoid an encounter when travelling cautiously, as a percentage',
+            'The best chance, in percent, that a cautious journey slips past an encounter.',
           );
         },
       }),
@@ -4546,7 +4489,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.CautiousTravel.HealthMinimumPercentage.description',
-            'Level of health that will automatically pause the journey when travelling cautiously, as a percentage',
+            'A cautious journey stops when your health falls to this percent.',
           );
         },
       }),
@@ -4557,7 +4500,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.CautiousTravel.FatigueMinimumValue.description',
-            'Level of fatigue that will automatically pause the journey when travelling cautiously, absolute value',
+            'A cautious journey stops when your fatigue falls to this many points.',
           );
         },
       }),
@@ -4580,7 +4523,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.StopAtInnsTravel.PlayerControlledInnsTravel.description',
-            'Enables the stop for night travel option "Inns" to initiate time accelerated travel, instead of fast travel',
+            'Choose to stop at Inns and you make the journey yourself, sped up, in place of fast travel.',
           );
         },
       }),
@@ -4589,7 +4532,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.ShipTravel.OnlyFromPorts.description',
-            'Restricts ship travel to be possible only from places with ports',
+            'You can sail only from a place with a port.',
           );
         },
       }),
@@ -4598,7 +4541,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.ShipTravel.OnlyToPorts.description',
-            'Restricts ship travel to be possible only if destination has a port, if from ports setting is enabled',
+            'With the setting above on, you can sail only to a place with a port.',
           );
         },
       }),
@@ -4607,21 +4550,21 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.GeneralOptions.AllowTargetingMapCoordinates.description',
-            'Allows travel map to target any coordinates using time accelerated travel',
+            'Any spot on the travel map can be the end of a sped-up journey, as well as a named place.',
           );
         },
       }),
       'GeneralOptions.LocationPause': Object.freeze({
         default: 0,
         options: lazyWords(
-          () => t('mods.travelOptions.option.off', 'off'),
-          () => t('mods.travelOptions.option.nearby', 'nearby'),
-          () => t('mods.travelOptions.option.entered', 'entered'),
+          () => t('mods.travelOptions.option.off', 'Never'),
+          () => t('mods.travelOptions.option.nearby', 'Near a place'),
+          () => t('mods.travelOptions.option.entered', 'Inside a place'),
         ),
         get description() {
           return t(
             'mods.travelOptions.GeneralOptions.LocationPause.description',
-            'Auto pause when encountering a game location during real time accelerated travel',
+            'Stop a sped-up journey when you come near a place, or when you enter one.',
           );
         },
       }),
@@ -4630,7 +4573,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.GeneralOptions.AllowWeather.description',
-            'Allows weather effects during time accelerated travel',
+            'Show the weather during a sped-up journey.',
           );
         },
       }),
@@ -4639,7 +4582,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.GeneralOptions.AllowAnnoyingSounds.description',
-            'Allows footstep and hoof sounds during time accelerated travel',
+            'Play footsteps and hoofbeats during a sped-up journey.',
           );
         },
       }),
@@ -4648,14 +4591,12 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.GeneralOptions.AllowRealGrass.description',
-            'Has no effect here: Real Grass isn’t included.',
+            'Show the grass during a sped-up journey.',
           );
         },
       }),
-      // TRAVEL-NAV1 (2026-09-25, Mac: "Improving travel options navigation
-      // to properly route around objects and stopping before running into
-      // buildings"): THE PORT'S OWN KEY on the mod's pane, as HT-WAIST's is
-      // on Handheld Torches' - the vendored modsettings.json does not carry
+      // THE PORT'S OWN KEY on the mod's pane, as HT-WAIST's is
+      // on Handheld Torches' - Travel Options 1.11's settings do not carry
       // it and its words say so. ON: a journey steers round buildings,
       // walls and rocks and pauses short of what it cannot pass
       // (systems/travel/travelSteer.js). OFF: the mod's own beeline, exactly.
@@ -4684,7 +4625,7 @@ export const MOD_SETTINGS = Object.freeze({
       }),
       // TO-ROADS (FIELD BUGS 2026-09-29d, SylviaBun on the Discord: "Travel Options First Person doesn't follow roads like
       // Overworld Travel Options does" - "A way to toggle this behavior to match or not would be nice"): THE PORT'S OWN
-      // KEY beside First-Person Travel, the same shape - not in the vendored modsettings.json, on the tile, read live. ON,
+      // KEY beside First-Person Travel, the same shape - not in Travel Options 1.11's settings, on the tile, read live. ON,
       // with First-Person Travel on: a journey picked on the travel map is the Overworld's route - its planner, its legs,
       // its refusals (scenes/world.js tvRoutesJourneys) - walked in first person, the view not raised. OFF, the default:
       // First-Person Travel is the mod's own straight journey, the original travel option Mac asked back.
@@ -4697,17 +4638,17 @@ export const MOD_SETTINGS = Object.freeze({
           );
         },
       }),
-      // RATE-LAW (2026-10-04, Mac: "Remove travel options dials" / "Roads now travel at x100 and non roads at x60"): the
-      // mod's TimeAcceleration section (DefaultStartingAcceleration, AlwaysUseStartingAcceleration, AccelerationLimit)
-      // is not declared - the spinner it started and bounded is gone, and a journey runs at its ground's rate
-      // (systems/timeScale.js travelRateOf). The vendored modsettings.json keeps the three; test/systems/travel/to1_travelOptions.test.js
-      // names them as the one section the port leaves out.
+      // RATE-LAW (2026-10-04, Mac: "Remove travel options dials" / "Roads now travel at x100 and non roads at x60"):
+      // the mod's TimeAcceleration section (DefaultStartingAcceleration, AlwaysUseStartingAcceleration,
+      // AccelerationLimit) is not declared - the spinner it started and bounded is gone, and a journey runs at its
+      // ground's rate (systems/timeScale.js travelRateOf). Travel Options 1.11's settings had the three;
+      // test/systems/travel/to1_travelOptions.test.js names them as the one section the port leaves out.
       'Teleportation.EnablePaidTeleportation': Object.freeze({
         default: false,
         get description() {
           return t(
             'mods.travelOptions.Teleportation.EnablePaidTeleportation.description',
-            'Enable paid Mages teleportation service for all guild members, before rank 8',
+            'Mages Guild members below rank 8 can pay the guild to teleport them.',
           );
         },
       }),
@@ -4717,7 +4658,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsIntegration.Enable.description',
-            'Enhances the travel map with larger location dots for cities & towns, and shows roads & tracks with toggle buttons',
+            'On the travel map, cities and towns get bigger markers, and roads and tracks each get a button to show them.',
           );
         },
       }),
@@ -4726,16 +4667,16 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsIntegration.VariableSizeDots.description',
-            'All locations, except for cities & towns, are rendered as smaller dots',
+            'Every place but a city or a town is drawn as a smaller dot.',
           );
         },
       }),
-      // AUDIT-TO1 I1: the mod ships index 1, "F" - and F is the key SOC5
+      // The mod ships index 1, "F" - and F is the key SOC5
       // spent on SocialInteract (inputActions.js DEFAULT_BINDINGS), the
       // same collision HT4 moved Handheld Torches' light toggle off.
       // One press did both: the friends card opened AND a road leg
       // began. Of the mod's own six: F is SOC5's, G is Handheld
-      // Torches' light toggle (HT4), O its ignite and X its throw
+      // Torches' light toggle, O its ignite and X its throw
       // (Throwing.ThrowTorchInput above) - so K, index 3, is the one
       // letter nothing in the port or a vendored mod answers. The
       // player may still pick F from the list; this is about what
@@ -4752,31 +4693,31 @@ export const MOD_SETTINGS = Object.freeze({
           'K',
           'O',
           'X',
-          () => t('mods.travelOptions.option.customKeyBind', 'Custom Key Bind'),
+          () => t('mods.travelOptions.option.customKeyBind', 'Your own key'),
         ),
         get description() {
           return t(
             'mods.travelOptions.RoadsIntegration.FollowPathsKey.description',
-            'Sets the key to initiate time accelerated travelling following paths if roads integration enabled',
+            'The key that starts a sped-up journey along the road or track you stand on.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'RoadsIntegration.FollowPathsCustomKeyBind': Object.freeze({
         default: '',
         text: true,
         get description() {
           return t(
             'mods.travelOptions.RoadsIntegration.FollowPathsCustomKeyBind.description',
-            'Custom key bind for following paths used if CustomBind set above',
+            'Your own key for following a road, used when the setting above asks for it.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'RoadsIntegration.EnableWaterways': Object.freeze({
         default: false,
         get description() {
           return t(
             'mods.travelOptions.RoadsIntegration.EnableWaterways.description',
-            'Enhances the travel map with rivers and streams with a toggle button',
+            'The travel map shows rivers and streams, with a button to show or hide them.',
           );
         },
       }),
@@ -4785,7 +4726,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsIntegration.EnableStreamsToggle.description',
-            'Adds a streams toggle button separate from rivers button',
+            'Streams get a button of their own, apart from the rivers.',
           );
         },
       }),
@@ -4795,7 +4736,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsIntegration.MarkLocationColor.description',
-            'The colour used to highlight locations using middle mouse button on travel map',
+            'The color of a place you mark on the travel map with the middle mouse button.',
           );
         },
       }),
@@ -4807,7 +4748,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.FastTravelCostScaling.FastTravelCostScaleFactor.description',
-            'Scales the cost of inns when using standard fast travel, suggest x4-x6 for Climate & Calories.',
+            'Multiplies what the inns cost on fast travel. With Climates & Calories, four to six times suits it.',
           );
         },
       }),
@@ -4818,7 +4759,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.FastTravelCostScaling.ShipTravelCostScaleFactor.description',
-            'Scales the cost of ships when using standard fast travel, suggest x2-x3 for Climate & Calories.',
+            "Multiplies what a ship's passage costs on fast travel. With Climates & Calories, two to three times suits it.",
           );
         },
       }),
@@ -4826,7 +4767,10 @@ export const MOD_SETTINGS = Object.freeze({
       'RoadsJunctionMap.Enable': Object.freeze({
         default: true,
         get description() {
-          return t('mods.travelOptions.RoadsJunctionMap.Enable.description', 'Enables the junction mini-map');
+          return t(
+            'mods.travelOptions.RoadsJunctionMap.Enable.description',
+            'Show a small map of the roads when you reach a junction.',
+          );
         },
       }),
       'RoadsJunctionMap.PersistentMap': Object.freeze({
@@ -4834,7 +4778,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.PersistentMap.description',
-            'Set this to have the junction mini-map always displayed when following paths',
+            'Keep the junction map on screen the whole time you follow a road.',
           );
         },
       }),
@@ -4843,7 +4787,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.ToggleMapOffPaths.description',
-            'Set this to have the junction mini-map toggled when follow key pressed and not on a path',
+            'Off a road, the follow key shows or hides the junction map.',
           );
         },
       }),
@@ -4854,7 +4798,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.ScreenSize.description',
-            'The width and height the mini-map is rendered on the screen',
+            'How wide and tall the junction map is on screen.',
           );
         },
       }),
@@ -4865,7 +4809,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.ScreenPositionX.description',
-            'The X coordinate the mini-map is rendered on the screen',
+            'How far from the left of the screen the junction map sits.',
           );
         },
       }),
@@ -4876,7 +4820,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.ScreenPositionY.description',
-            'The Y coordinate the mini-map is rendered on the screen',
+            'How far from the top of the screen the junction map sits.',
           );
         },
       }),
@@ -4890,7 +4834,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.FilterMode.description',
-            'Pixel filtering to use when rendering the mini-map',
+            "How the junction map's pixels are smoothed.",
           );
         },
       }),
@@ -4899,7 +4843,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.Circular.description',
-            'Draw the mini-map in a circle around the player',
+            'Draw the junction map as a circle around you.',
           );
         },
       }),
@@ -4909,7 +4853,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.PlayerColor.description',
-            'The colour of the player position and direction indicator',
+            'The color of the marker that shows where you are and which way you face.',
           );
         },
       }),
@@ -4918,7 +4862,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.Opaque.description',
-            'Render the mini-map with an opaque background color',
+            'Give the junction map a solid background.',
           );
         },
       }),
@@ -4928,7 +4872,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.travelOptions.RoadsJunctionMap.BackgroundColor.description',
-            'The opaque background color to use for the mini-map',
+            "The color of the junction map's solid background.",
           );
         },
       }),
@@ -4938,110 +4882,150 @@ export const MOD_SETTINGS = Object.freeze({
         default: '#d77727ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.DungeonKeep': Object.freeze({
         default: '#bf571bff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.DungeonRuin': Object.freeze({
         default: '#ab330fff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Graveyard': Object.freeze({
         default: '#930f07ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Coven': Object.freeze({
         default: '#0f0f0fff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Farm': Object.freeze({
         default: '#9b696aff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.WealthyHome': Object.freeze({
         default: '#bc8a8aff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.PoorHome': Object.freeze({
         default: '#7e5159ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Temple': Object.freeze({
         default: '#b0cdffff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Cult': Object.freeze({
         default: '#447cc0ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Tavern': Object.freeze({
         default: '#8c5637ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.City': Object.freeze({
         default: '#e3b490ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Hamlet': Object.freeze({
         default: '#c18564ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
       'LocationColours.Village': Object.freeze({
         default: '#a56446ff',
         color: true,
         get description() {
-          return t('mods.travelOptions.LocationColours.description', 'The colour shown on the travel map');
+          return t(
+            'mods.travelOptions.LocationColours.description',
+            'The color of this kind of place on the travel map.',
+          );
         },
       }),
     }),
   }),
-  // IT1 (2026-10-04, the owner: "Actually lets let this be the next mod we integrate 1:1"): IMMERSIVE TRAVEL - kkgobkk's
-  // carriages outside the city gates, 1.5, its three sections restated verbatim (vendor/immersive-travel/modsettings.json),
-  // the author's own words and spellings, a null or empty description carried as empty. Read live: the map reads them
+  // IMMERSIVE TRAVEL - kkgobkk's carriages outside the city gates, 1.5, its three sections restated (the release's
+  // modsettings.json), in our own words, a null or empty description carried as empty. Read live: the map reads them
   // as it opens (systems/immersiveTravel.js readImmersiveTravelSettings), the calculator as it bills - where the mod's
   // static constructors read four of them once a session (the bible's page records it).
   'immersive-travel': Object.freeze({
     title: 'Immersive Travel',
-    author: 'kkgobkk',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -5049,65 +5033,63 @@ export const MOD_SETTINGS = Object.freeze({
           'Carriage drivers wait outside the gates of the walled cities. Talk to one and pay the fare to fast ' +
           'travel to a town or village; with Disable Normal Travel on, a carriage is the only fast travel there is.',
       }),
-      // IT1: DEPARTURE FROM THE MOD'S SHIPPED DEFAULT (it ships true), on the owner's word that the carriage is instant
+      // DEPARTURE FROM THE MOD'S SHIPPED DEFAULT (it ships true), on the owner's word that the carriage is instant
       // travel "as an option" - TO-FIELD2's shape. On, the travel map refuses every trip to a place (the mod's
       // ImmersiveTravelPopUp in DFU's) and Travel Options' walked journeys from the map go with it; online the room
       // holds it off (systems/online/onlineLane.js). The key is still a key: turning it on restores the mod's own default.
       'General.DisableNormalTravel': Object.freeze({
         default: false,
-        description: 'You can no longer travel from the map, and must use carriages and ships.',
+        description: 'Turns off travel from the map. Carriages and ships become your only fast travel.',
       }),
       'General.DailyCarriageFee': Object.freeze({
         default: 1,
         min: 0,
         max: 99,
-        description: 'The fee you must pay to travel with a carriage for every day of travel',
+        description: 'Gold a carriage driver charges for each day on the road.',
       }),
       'General.ClearerMapDots': Object.freeze({
         default: true,
-        description: 'Draws larger dots depending on town size in the travel map.',
+        description: 'On the carriage map, cities and hamlets get big dots and smaller places small ones.',
       }),
       'General.DrawRoads': Object.freeze({
         default: true,
-        description: 'Draws roads on the map when Basic Roads is on.',
+        description: 'The carriage map marks the roads. Needs Basic Roads.',
       }),
       'General.DrawTracks': Object.freeze({
         default: true,
-        description: 'Draws dirt tracks on the map when Basic Roads is on.',
+        description: 'The carriage map marks the dirt tracks. Needs Basic Roads.',
       }),
       'General.RegionLockedCarriages': Object.freeze({
         default: false,
-        description:
-          'Prevent carriages from travelling to a different region. You must travel from the capital city to leave the region.',
+        description: 'A carriage keeps to its own region, unless you board it in the region’s capital.',
       }),
       'ShipTravel.DisableShipTravelOutsideDocks': Object.freeze({
         default: true,
-        description: 'Prevents you from choosing ship transport mode during land travel',
+        description: 'A carriage trip is always by land. To go by sea, find a sailor at a dock.',
       }),
       'ShipTravel.DailyShipCost': Object.freeze({
         default: 15,
         min: 0,
         max: 99,
-        description: 'Daily cost of renting a ship, if you don’t own one.',
+        description: 'Gold per day at sea to hire a ship. You pay nothing if you own one.',
       }),
       'ShipTravel.DailyCaptainFee': Object.freeze({
         default: 10,
         min: 0,
         max: 99,
-        description: 'Daily cost of hiring a captain and crew. You pay a captain even if you own the ship.',
+        description: 'Gold per day at sea for a captain and crew. You pay it even on your own ship.',
       }),
       'ShipTravel.LimitedRangeInSmallDocks': Object.freeze({
         default: true,
-        description:
-          "Ships in smaller locations will only take you to ports in the same region. To travel to a different region you'll need to sail from a city",
+        description: 'A sailor in a small port sails only within its region. Large port cities sail anywhere.',
       }),
       'ShipTravel.ShowLargerDocks': Object.freeze({
         default: true,
-        description: 'Uses larger dots on the map for locations with a dock.',
+        description: 'On the sailor’s map, every place with a dock gets a big dot.',
       }),
       'ShipTravel.ShowOnlyDocks': Object.freeze({
         default: false,
-        description: 'Hides every location on the map except those that have a dock',
+        description: 'The sailor’s map shows only places with a dock.',
       }),
       'AllowedDestinations.Cities': Object.freeze({ default: true, description: '' }),
       'AllowedDestinations.Covens': Object.freeze({ default: false, description: '' }),
@@ -5123,14 +5105,13 @@ export const MOD_SETTINGS = Object.freeze({
   }),
   // PI1 (2026-10-07, Mac: "This is the next mod I would like to integrate (permission has been granted)"): PHYSICAL ITEMS
   // - demifiend000's items in the world as themselves, 0.1.29, its five sections the port reads restated verbatim
-  // (vendor/physical-items/modsettings.json), the author's own words. Read live by the layer (systems/physicalItems.js
+  // (Physical Items 0.1.29's modsettings.json), the author's own words. Read live by the layer (systems/physicalItems.js
   // readPhysicalItemsSettings, again whenever this store changes) - the mod reads them at its load and on a settings
   // change (ApplySettings). NOT DECLARED: the Interaction section's four keys (the placement keys P, O and LeftControl,
-  // and Character Item Collision) - their placement is not ported (bible/06-Systems/Physical-Items.md), and a key the
+  // and Character Item Collision) - their placement is not ported, and a key the
   // port never reads is a switch that does nothing.
   'physical-items': Object.freeze({
     title: 'Physical Items',
-    author: 'demifiend000',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -5576,17 +5557,14 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // HAZE1 / WINDFALL1 / SNOWFALL1 (2026-10-08, Mac: "We have permission to use and implement everything into the
-  // codebase. These should be on by default and integrate into our enhanced environments seamlessly"): demifiend000's
-  // three environment mods, their modsettings restated verbatim (vendor/heat-haze/, vendor/windfall/ and
-  // vendor/snowfall/ modsettings.json) - every name, default, range and description the mod's, section and name joined
-  // with a dot. Each mod's own Enabled (Heat Haze's in its one section, Windfall's and Snowfall's in General) IS the
-  // port's `Enabled`, the mod's switch, on by default (MO1), with the port's words for the Features row; a slider's
-  // `step` is the port's (the pane's grain), chosen so the mod's default sits on it. The three ride the enhanced
-  // outdoors (systems/heatHaze.js, systems/windfall.js, systems/snowfall.js say how).
+  // demifiend000's three environment mods, their modsettings restated (Heat Haze 1.0.1's, Windfall 1.0.0's and Snowfall
+  // 1.0.5's modsettings.json) - every name, default and range the mod's, the words ours, section and name joined with a
+  // dot. Each mod's own Enabled (Heat Haze's in its one section, Windfall's and Snowfall's in General) IS the port's
+  // `Enabled`, the mod's switch, on by default, with the port's words for the Features row; a slider's `step` is the
+  // port's (the pane's grain), chosen so the mod's default sits on it. The three ride the enhanced outdoors
+  // (systems/heatHaze.js, systems/windfall.js, systems/snowfall.js say how).
   'heat-haze': Object.freeze({
     title: 'Heat Haze',
-    author: 'demifiend000',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -5595,7 +5573,7 @@ export const MOD_SETTINGS = Object.freeze({
       }),
       'Heat Haze.AllowSubtropical': Object.freeze({
         default: false,
-        description: 'Also allow heat haze in subtropical climates during sunny or cloudy daytime weather.',
+        description: 'Heat haze also shows in subtropical lands, on clear or cloudy days.',
       }),
       'Heat Haze.Intensity': Object.freeze({
         default: 1.5,
@@ -5611,7 +5589,7 @@ export const MOD_SETTINGS = Object.freeze({
         max: 3000.0,
         float: true,
         step: 0.1,
-        description: 'Distance from you, in meters, of the ring of haze.',
+        description: 'How far from you the haze shimmers, in meters.',
       }),
       'Heat Haze.RingHeight': Object.freeze({
         default: 1006.0,
@@ -5619,7 +5597,7 @@ export const MOD_SETTINGS = Object.freeze({
         max: 1500.0,
         float: true,
         step: 2,
-        description: 'Height of the haze, in meters.',
+        description: 'How tall the haze rises, in meters.',
       }),
       'Heat Haze.NoiseScale': Object.freeze({
         default: 4.5,
@@ -5635,27 +5613,20 @@ export const MOD_SETTINGS = Object.freeze({
         max: 4.0,
         float: true,
         step: 0.1,
-        description: 'Speed of the rising-air motion.',
+        description: 'How fast the shimmer rises.',
       }),
     }),
   }),
   'windfall': Object.freeze({
     title: 'Windfall',
-    author: 'demifiend000',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
         description:
           'Wind in the enhanced outdoors that changes by the day. Trees and plants sway, some days turn windy or stormy, gusts come with their own sound, and leaves and snow blow off the trees.',
       }),
-      'General.WindDirectionDegrees': Object.freeze({
-        default: 35.0,
-        min: 0.0,
-        max: 360.0,
-        float: true,
-        step: 5,
-        description: 'Has no effect here. The enhanced outdoors set the wind’s direction.',
-      }),
+      // General.WindDirectionDegrees retired - the mod added it to a heading rolled each day, and
+      // the outdoors' one wind sets the heading here (windfall.js WINDFALL_HEADING_OFFSET, RETIRED_KEYS).
       'General.OverallWindyPeriodFrequency': Object.freeze({
         default: 100.0,
         min: 0.0,
@@ -6080,7 +6051,6 @@ export const MOD_SETTINGS = Object.freeze({
   }),
   'snowfall': Object.freeze({
     title: 'Snowfall',
-    author: 'demifiend000',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -6208,9 +6178,11 @@ export const MOD_SETTINGS = Object.freeze({
         step: 0.5,
         description: 'How many meters the snow takes to deepen past the edge of a town.',
       }),
+      // The three Location Loader keys read World of Daggerfall's sites (snowfallHost.js
+      // siteFootprintsIn) - the camps, ruins and rock fields its loader levels in the wilds
       'Context.LocationLoaderIntegration': Object.freeze({
         default: true,
-        description: 'Has no effect here: this game doesn’t use Location Loader.',
+        description: 'Keeps the snow shallow on the camps, ruins and other sites in the wilds.',
       }),
       'Context.LocationLoaderMaximumDepth': Object.freeze({
         default: 0.1,
@@ -6218,7 +6190,7 @@ export const MOD_SETTINGS = Object.freeze({
         max: 1.0,
         float: true,
         step: 0.01,
-        description: 'Has no effect here: this game doesn’t use Location Loader.',
+        description: 'Most snow depth on the camps, ruins and other sites in the wilds, in meters.',
       }),
       'Context.LocationLoaderBoundaryFeather': Object.freeze({
         default: 4.0,
@@ -6226,7 +6198,7 @@ export const MOD_SETTINGS = Object.freeze({
         max: 32.0,
         float: true,
         step: 0.5,
-        description: 'Has no effect here: this game doesn’t use Location Loader.',
+        description: 'How many meters the snow takes to deepen past the edge of a site in the wilds.',
       }),
       'Basic Roads.Enabled': Object.freeze({
         default: true,
@@ -6375,27 +6347,24 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // HCC (2026-09-23, Mac: "Next mod I want to implement 1 to 1 and also
-  // enhance its online integration functionality"): HORSE CART AND CARGO -
-  // demifiend000's persistent horse and wagon, 1.0.0-rc12, its five
-  // sections restated verbatim (vendor/horse-cart-and-cargo/modsettings.json).
-  // The two TextKeys are Unity KeyCode names. THE PORT SHIPS THEM ON 5 AND 6
-  // (Alpha5 / Alpha6), NOT THE MOD'S K AND G (HCC-KEYS, a recorded departure
-  // on HT4's own law): K is Travel Options' FollowPathsKey and G is Handheld
-  // Torches' ManualDropInput here, both vendored before this mod, and every
-  // letter is spent - DFU's bindings, the port's own, the other mods'.
-  // AUDIT HCC K1: the first departure shipped F7 and F10 and neither was
-  // free. F10 is DFU's own LargeHUDToggle and Shift-F10 its HUDToggle
-  // (DialogShortcuts.txt, systems/dialogShortcuts.js) - the HUD shortcuts
-  // are world keys, not a window's, so one press flipped the HUD AND
-  // summoned the team - and F7 is the browser's caret-browsing prompt.
-  // The digits past the four quick slots are free on every count: DFU's
-  // bindings, its world shortcuts, every vendored mod, and the browser.
-  // The notes say the port's control, not the mod's text box: the Mods
-  // pane captures a key, and its clear writes `None`, which disables one.
+  // HCC: HORSE CART AND CARGO - demifiend000's persistent horse and wagon,
+  // 1.0.0-rc12, its five sections restated (the 1.0.0-rc12 release's
+  // modsettings.json), in our words. The two TextKeys are Unity KeyCode names.
+  // THE PORT SHIPS THEM ON 5 AND 6 (Alpha5 / Alpha6), NOT THE MOD'S K AND G
+  // (HCC-KEYS, a recorded departure on HT4's own law): K is Travel Options'
+  // FollowPathsKey and G is Handheld Torches' ManualDropInput here, both
+  // vendored before this mod, and every letter is spent - DFU's bindings, the
+  // port's own, the other mods'. AUDIT HCC K1: the first departure shipped F7
+  // and F10 and neither was free. F10 is DFU's own LargeHUDToggle and Shift-F10
+  // its HUDToggle (DialogShortcuts.txt, systems/dialogShortcuts.js) - the HUD
+  // shortcuts are world keys, not a window's, so one press flipped the HUD AND
+  // summoned the team - and F7 is the browser's caret-browsing prompt. The
+  // digits past the four quick slots are free on every count: DFU's bindings,
+  // its world shortcuts, every vendored mod, and the browser. The notes say the
+  // port's control, not the mod's text box: the Mods pane captures a key, and
+  // its clear writes `None`, which disables one.
   'horse-cart-and-cargo': Object.freeze({
     title: 'Horse Cart and Cargo',
-    author: 'demifiend000',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -6433,7 +6402,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.horseCartAndCargo.Following.HorseFollowDistance.description',
-            'How closely a following horse, or horse and wagon, stays behind you.',
+            'How far back your horse walks when it follows you.',
           );
         },
       }),
@@ -6442,7 +6411,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.horseCartAndCargo.Following.AvoidCombat.description',
-            'A following horse, or horse and wagon, keeps away from enemies in a fight.',
+            'Your horse stays out of fights and keeps clear of your foes while it follows you.',
           );
         },
       }),
@@ -6451,7 +6420,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.horseCartAndCargo.Following.FollowFastTravel.description',
-            'A following horse or wagon comes with you when you fast travel. Off, it waits where it was.',
+            'When you fast travel, a horse that follows you arrives with you. Off, it stays behind.',
           );
         },
       }),
@@ -6462,7 +6431,7 @@ export const MOD_SETTINGS = Object.freeze({
         get description() {
           return t(
             'mods.horseCartAndCargo.WagonAccess.InteriorAccessDistance.description',
-            'How close to a building or dungeon entrance your wagon must be for you to use it from inside.',
+            'From inside, you can reach your wagon’s cargo only if it stands this close to the door you came in by.',
           );
         },
       }),
@@ -6475,7 +6444,7 @@ export const MOD_SETTINGS = Object.freeze({
             'Mounts your last-used horse or wagon if it’s in reach, or dismounts if you’re riding. Click it and press a key to change it; \u2715 clears it.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
       'Hotkeys.SummonTransport': Object.freeze({
         default: 'Alpha6',
         text: true,
@@ -6485,20 +6454,18 @@ export const MOD_SETTINGS = Object.freeze({
             'Brings your horse and wagon to you when you’re outdoors. Click it and press a key to change it; \u2715 clears it.',
           );
         },
-      }), // KB1: not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
+      }), // Not read by the mod any more - the key is the registry's action (inputActions.js MOD_ACTIONS); a player's saved value is carried there once (migrateKeyBinds)
     }),
   }),
-  // LEGACY1 (2026-10-05, bible/06-Systems/Legacy-Arc.md, Mac: "this is actually my DFU mod that I want to integrate"):
   // PROJECT LEGACY 0.4.1 (Lattymoy, Ghð§† and Positronico). The mod's own "Family" section, its names and descriptions
   // as modsettings.json ships them (vendor/project-legacy/modsettings.json) - but B14: the mod shipped Max Siblings 0
   // and Siblings Probability 0, so a fresh install never rolled a sibling; the port ships 2 and 50. Its "Input" section
   // (the G key and the second key) is the keybinding registry's (KB1, inputActions.js MOD_ACTIONS: LegacyFamily). The
   // "Legacy" section is the port's own: the model a family founded without the chargen's answer takes, Arkay's toll in
-  // an Enduring family, the heirloom's chance at a Bloodline death, and whether the family stands in the world
-  // (LEGACY-HOME). `Enabled` is the port's (MO1: on).
+  // an Enduring family, the heirloom's chance at a Bloodline death, and whether the family stands in the world.
+  // `Enabled` is the port's.
   'project-legacy': Object.freeze({
     title: 'Project Legacy',
-    author: 'Lattymoy, Gh\u00f0\u00a7\u2020 and Positronico',
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -6544,15 +6511,14 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
-  // DEX0: DAGGERFALL ENEMY EXPANSION 1.3.4 (Kamer & Kab). Its one section and key as modsettings.json ships them
+  // DAGGERFALL ENEMY EXPANSION 1.3.4 (Kamer & Kab). Its one section and key as modsettings.json ships them
   // (vendor/daggerfall-enemy-expansion/modsettings.json: Cheat.DisableTrollRespawn, a ToggleKey, off), read by the
   // troll's corpse each frame it counts down (BestiaryMod.LoadSettings, :136-139 - the mod reads it at load and on a
-  // settings change). `Enabled` is the port's (MO1: on) - the whole mod: its enemies, its tables, its art.
+  // settings change). `Enabled` is the port's - the whole mod: its enemies, its tables, its art.
   'daggerfall-enemy-expansion': Object.freeze({
     get title() {
       return t('mods.daggerfallEnemyExpansion.title', 'Daggerfall Enemy Expansion');
-    }, // the manifest's ModTitle (L10N4)
-    author: 'Kamer & Kab',
+    }, // the manifest's ModTitle
     keys: Object.freeze({
       Enabled: Object.freeze({
         default: true,
@@ -6599,8 +6565,7 @@ export const KEY_MIGRATIONS = Object.freeze([
   Object.freeze({ vendor: 'horse-cart-and-cargo', key: 'Hotkeys.QuickMountDismount', was: 'F7' }),
   Object.freeze({ vendor: 'horse-cart-and-cargo', key: 'Hotkeys.SummonTransport', was: 'F10' }),
 ]);
-/** DISC20-E (2026-09-24, Mac: "The weapon widget default toggle under diverse weapons should be set to off by
- *  default"): A SWITCH WHOSE DEFAULT MOVED, RESET ONCE. Diverse Weapons' Weapon Widget Preset has shipped off since
+/** A SWITCH WHOSE DEFAULT MOVED, RESET ONCE. Diverse Weapons' Weapon Widget Preset has shipped off since
  *  DISC16-B, but a default only answers for a player who never touched the switch, and every player who turned it on
  *  while DW-CLIP shipped it on (or tried it) holds a SAVED value and still sees it on. So a stored value WITHOUT this
  *  entry's stamp is let go on load and the file written back, and the shipped off applies. setModSetting stamps the
@@ -6608,18 +6573,25 @@ export const KEY_MIGRATIONS = Object.freeze([
  *  KEY_MIGRATIONS, which can only match a value. A file that never mentioned the mod is not grown one. */
 export const SWITCH_RESETS = Object.freeze([
   Object.freeze({ vendor: 'diverse-weapons', key: 'WeaponWidgetPreset', stamp: 'WeaponWidgetPreset@DISC20' }),
-  // WEAR-VANILLA (2026-10-01): the three wear switches that moved to off
+  // The three wear switches that moved to off
   Object.freeze({ vendor: 'pcaao', key: 'equipmentDamageEnhanced', stamp: 'equipmentDamageEnhanced@WEAR-VANILLA' }),
   Object.freeze({ vendor: 'pcaao', key: 'fadingEnchantedItems', stamp: 'fadingEnchantedItems@WEAR-VANILLA' }),
   Object.freeze({ vendor: 'roleplay-realism', key: 'equipDamage', stamp: 'equipDamage@WEAR-VANILLA' }),
 ]);
-/** FGH2H-R (2026-09-24, Mac: "retire it"): A SWITCH TAKEN OFF THE PANE. Roleplay & Realism's
+/** A SWITCH TAKEN OFF THE PANE. Roleplay & Realism's
  *  fightersTeachHandToHand swapped Giantish for HandToHand in the Fighters Guild's lists; FGH2H put HandToHand in the
  *  base lists beside Giantish, which left the switch one effect - taking Giantish away - so it is retired whole (the
  *  Port-Ledger's FGH2H row). A player who turned it on holds a SAVED true for a key nothing declares, so the stored
  *  value is let go on load, once, and the file written back; a file that never mentioned the key is not touched. */
 export const RETIRED_KEYS = Object.freeze([
   Object.freeze({ vendor: 'roleplay-realism', key: 'fightersTeachHandToHand' }),
+  // Keys that could mean nothing here - a mod the game has not got (Animated Water), a Unity
+  // input axis, the ping-pong ONE-STROKE retired, a heading the one wind sets; the view's key is Controls' now
+  Object.freeze({ vendor: 'come-sail-away', key: 'Compatibility.AnimatedWaterVertexWaves' }),
+  Object.freeze({ vendor: 'eye-of-the-beholder', key: 'Camera.TogglePerspective' }),
+  Object.freeze({ vendor: 'eye-of-the-beholder', key: 'CameraScrolling.ScrollableZOffsetAxis' }),
+  Object.freeze({ vendor: 'eye-of-the-beholder', key: 'Graphics.PingPongOffset' }),
+  Object.freeze({ vendor: 'windfall', key: 'General.WindDirectionDegrees' }),
 ]);
 function migrate(m) {
   let changed = false;
@@ -6670,38 +6642,38 @@ function save() {
   }
 }
 
-/** DS1: a SliderIntKey (declared with min/max) reads as an integer
+/** A SliderIntKey (declared with min/max) reads as an integer
  *  clamped to its range; every other key is a ToggleKey and reads as a
  *  boolean, exactly as before. */
 export function isIntKey(def) {
   return def && typeof def.min === 'number' && typeof def.max === 'number' && !def.float;
 }
-/** WW1: a SliderFloatKey (Weapon Widget's speeds and sizes) - `float`
+/** A SliderFloatKey (Weapon Widget's speeds and sizes) - `float`
  *  declared, min/max its range, `step` the pane's stepper. */
 export function isFloatKey(def) {
   return def && def.float === true && typeof def.min === 'number' && typeof def.max === 'number';
 }
-/** UL1: a MultipleChoiceKey - `options` is the list, the value its index. */
+/** A MultipleChoiceKey - `options` is the list, the value its index. */
 export function isChoiceKey(def) {
   return def && Array.isArray(def.options);
 }
-/** HT1: a TextKey (Handheld Torches' three key bindings) - a Unity
+/** A TextKey (Handheld Torches' three key bindings) - a Unity
  *  KeyCode name, `text` declared; the pane captures a key for it. */
 export function isTextKey(def) {
   return def && def.text === true;
 }
-/** HT1: a TupleIntKey / TupleFloatKey - `tuple` names the pair's kind,
+/** A TupleIntKey / TupleFloatKey - `tuple` names the pair's kind,
  *  the value `[first, second]`. */
 export function isTupleKey(def) {
   return def && (def.tuple === 'int' || def.tuple === 'float');
 }
-/** TO1: a ColorKey (DFU's ModSettings.ColorKey - Travel Options has
+/** A ColorKey (DFU's ModSettings.ColorKey - Travel Options has
  *  seventeen) - `color` declared, the value an `#rrggbbaa` string. */
 export function isColorKey(def) {
   return def && def.color === true;
 }
 
-/** TO1: the eight hex digits of a ColorKey, in either of the two
+/** The eight hex digits of a ColorKey, in either of the two
  *  spellings the mod itself uses - `#rrggbbaa` as this store writes it
  *  and `RRGGBBAA` as its own presets write it (modpresets.json:
  *  "D77727FF") - as `[r, g, b, a]` 0..255. Three or six digits are
@@ -6759,14 +6731,14 @@ function coerce(def, v) {
   }
   if (isFloatKey(def)) {
     const f = Number(v);
-    return Number.isFinite(f) ? Math.max(def.min, Math.min(def.max, Math.round(f * 1000) / 1000)) : def.default; // WW1: on its range, to a thousandth
+    return Number.isFinite(f) ? Math.max(def.min, Math.min(def.max, Math.round(f * 1000) / 1000)) : def.default; // On its range, to a thousandth
   }
   if (!isIntKey(def)) return !!v;
   const n = Math.trunc(Number(v));
   return Number.isFinite(n) ? Math.max(def.min, Math.min(def.max, n)) : def.default;
 }
 
-/** MM1: a read across mods - `ModManager.GetMod(...)` / another mod's
+/** A read across mods - `ModManager.GetMod(...)` / another mod's
  *  ModSettings - that answers undefined for a mod the port has not
  *  vendored (DFU: the mod is not loaded) instead of throwing. */
 export function modSettingIfDeclared(vendor, key) {
@@ -6774,7 +6746,7 @@ export function modSettingIfDeclared(vendor, key) {
 }
 
 /**
- * MODS-ONLINE-2: A DECLARED KEY IS AN OWN KEY. The three doors below
+ * A DECLARED KEY IS AN OWN KEY. The three doors below
  * read `MOD_SETTINGS[vendor].keys[key]` and treated anything truthy as
  * a declaration - so every name on Object.prototype was one. A read of
  * `toString`, `constructor` or `valueOf` sailed past "is not a declared
@@ -6847,14 +6819,14 @@ export function modSetting(vendor, key) {
 function readModSetting(vendor, key) {
   const def = declaredKey(vendor, key);
   if (!def) throw new Error(`modSetting: ${vendor}/${key} is not a declared switch`);
-  const forced = onlineModSetting(vendor, key); // MODS-ONLINE-2: online, a key the room's ground depends on reads the room's value and the store is not written; REALM P0.2: and a balance mod's every key its shipped default
+  const forced = onlineModSetting(vendor, key); // Online, a key the room's ground depends on reads the room's value and the store is not written; REALM P0.2: and a balance mod's every key its shipped default
   if (forced !== undefined) return forced;
   const v = load()[vendor]?.[key];
   return v === undefined ? def.default : coerce(def, v);
 }
 
 /**
- * AUDIT PRE-MERGE 0928 S4: A MOD LOADED FOR THE GAME. A mod whose tile says it takes effect when the game (or the world)
+ * A MOD LOADED FOR THE GAME. A mod whose tile says it takes effect when the game (or the world)
  * next loads is loaded or not for the game, as DFU's mods are: the host that builds it reads its switch once, at its
  * mount, and latches the answer here. The mod's other doors - a shelf's row, its keys, an effect's restore - ask the
  * latch, so a switch flipped mid-game reaches none of them before the next load. A vendor no host latched answers
@@ -6867,9 +6839,9 @@ export function latchModLoaded(vendor, on) {
 }
 export const modLatchedOn = (vendor) => _loadedForGame.get(vendor);
 
-/** DS1: every key of one vendored mod, resolved - what a mod reads its
+/** Every key of one vendored mod, resolved - what a mod reads its
  *  ModSettings as, in one object. */
-/** KB1: the value a player SAVED for a key, raw, or undefined when they never touched it - the keybinding registry's
+/** The value a player SAVED for a key, raw, or undefined when they never touched it - the keybinding registry's
  *  one-time carry of the mods' old TextKeys (systems/inputActions.js migrateKeyBinds) needs "chose" from "shipped". */
 export function storedModSetting(vendor, key) {
   if (!declaredKey(vendor, key)) return undefined;
@@ -6906,14 +6878,14 @@ export function setModSetting(vendor, key, value) {
   const m = load();
   const v = coerce(def, value);
   (m[vendor] ??= {})[key] = v;
-  for (const r of SWITCH_RESETS) if (r.vendor === vendor && r.key === key) m[vendor][r.stamp] = true; // DISC20-E: chosen after the reset - kept
+  for (const r of SWITCH_RESETS) if (r.vendor === vendor && r.key === key) m[vendor][r.stamp] = true; // Chosen after the reset - kept
   save();
   _generation++;
   return v;
 }
 
 /**
- * DW1: A DFU ModSettings PRESET, flattened to this store's keys.
+ * A DFU ModSettings PRESET, flattened to this store's keys.
  *
  * A mod's presets ship as `{ Values: { Section: { Key: "string" } } }`
  * (ModSettingsData.cs's Preset, every value a string - "True", "142",

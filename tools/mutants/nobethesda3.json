@@ -1,0 +1,193 @@
+[
+  {
+    "name": "NB3-the-tool-forgets-the-file",
+    "file": "tools/classicDerive.mjs",
+    "old": "  return best.file ? { file: best.file, ...spec, pal: best.pal } : { ...spec, pal: best.pal };",
+    "new": "  return { ...spec, pal: best.pal };",
+    "tests": [
+      "test/formats/classicpictures.test.js"
+    ],
+    "why": "a CIF or RCI spec names its file in one field, `file`"
+  },
+  {
+    "name": "NB3-the-tool-writes-an-archive-for-a-file",
+    "file": "tools/classicDerive.mjs",
+    "old": "deriveSpec(best.file ? [best.record, best.frame] : [best.archive, best.record, best.frame]",
+    "new": "deriveSpec([best.archive, best.record, best.frame]",
+    "tests": [
+      "test/formats/classicpictures.test.js"
+    ],
+    "why": "a CIF or RCI record is [record, frame], no archive"
+  },
+  {
+    "name": "NB3-a-file-spec-is-read-as-a-texture",
+    "file": "src/formats/classicPictures.js",
+    "old": "spec.file ? (r, f) => cifRciPicture(spec.file, r, f, pal) :",
+    "new": "spec.rci ? (r, f) => cifRciPicture(spec.rci, r, f, pal) :",
+    "tests": [
+      "test/formats/classicpictures.test.js"
+    ],
+    "why": "the reader builds the `file` form from the player's CIF or RCI file"
+  },
+  {
+    "name": "NB3-the-rotten-fish-is-not-rotted",
+    "file": "src/systems/survival/itemIcons.js",
+    "old": "  return o.seed == null ? fresh : rotPicture(fresh, { seed: o.seed, ...(o.mouldy ? MOULDY : {}) });",
+    "new": "  return fresh;",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "our rotten fish is built over the player's record, never a file"
+  },
+  {
+    "name": "NB3-the-rotten-fish-reads-another-record",
+    "file": "src/systems/survival/itemIcons.js",
+    "old": "    ...FOOD(536, [211, 10, 0]),",
+    "new": "    ...FOOD(536, [211, 9, 0]),",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "the cooked fish, TEXTURE.211 record 10 - both its faces"
+  },
+  {
+    "name": "NB3-rot-keeps-the-rim",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "    const rim = depth[i] < 3 ? ROT_RIM[depth[i] - 1] : 1;",
+    "new": "    const rim = 1;",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "the two pixels inside the outline darken"
+  },
+  {
+    "name": "NB3-rot-keeps-the-hue",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "lum * ROT_TINT[channel] * mix",
+    "new": "lum * mix",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "the light is drawn toward a green-grey, not a grey"
+  },
+  {
+    "name": "NB3-rot-paints-the-clear",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "    if (!depth[i]) continue;\n    const lum = lumAt(src, i);",
+    "new": "    const lum = lumAt(src, i);",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "a clear pixel stays clear"
+  },
+  {
+    "name": "NB3-mould-ignores-the-rim",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "* (1 - MOULD_EDGE + MOULD_EDGE * rim)",
+    "new": "* 1",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "mould lies thicker toward the rim (OWN-AUDIT 2026-11-01: re-aimed from the specks to the mould's patches)"
+  },
+  {
+    "name": "NB3-mould-ignores-the-seed",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "const depth = rimDepth(pic), next = rng(seed),",
+    "new": "const depth = rimDepth(pic), next = rng(1),",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "the patches fall where our seed puts them (OWN-AUDIT 2026-11-01: re-aimed from the specks to the mould's patches)"
+  },
+  {
+    "name": "NB3-mould-hard-edged",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "    const amount = Math.max(0, Math.min(1, (density[i] - edge + MOULD_SOFT) / (2 * MOULD_SOFT)));",
+    "new": "    const amount = density[i] >= edge ? 1 : 0;",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "a patch's border is soft, not a hard-edged blot (OWN-AUDIT 2026-11-01: re-aimed from the specks to the mould's patches)"
+  },
+  {
+    "name": "NB3-mould-ignores-the-cover",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * (1 - cover)))]",
+    "new": "sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.9))]",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "the mould covers its share of the food, and the first stage more (OWN-AUDIT 2026-11-01: re-aimed from the specks to the mould's patches)"
+  },
+  {
+    "name": "NB3-the-mouldy-fish-is-the-plain-fish",
+    "file": "src/systems/survival/itemIcons.js",
+    "old": "    ...FOOD(536, [211, 10, 0]),",
+    "new": "    FOOD(536, [211, 10, 0])[1],",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js",
+      "test/systems/surv2_items.test.js"
+    ],
+    "why": "OWN-AUDIT (2026-11-01): the mouldy cooked fish is our mould, not the plain fish"
+  },
+  {
+    "name": "NB3-mould-ignores-the-hollows",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "+ MOULD_HOLLOW * hollow +",
+    "new": "+ 0 * hollow +",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "OWN-AUDIT (2026-11-01): mould gathers in the hollows of the food's shading"
+  },
+  {
+    "name": "NB3-mould-over-the-highlight",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "    while (lumAt(data, i) > light) data[i * 4 + brightest()]--;\n",
+    "new": "",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "OWN-AUDIT (2026-11-01): no mould pixel is brighter than the food's highlight"
+  },
+  {
+    "name": "NB3-mould-lifted-past-the-highlight",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "    const want = lum + (light - lum) * (0.3 + 0.7 * white) * Math.sqrt(lum / (light || 1));",
+    "new": "    const want = lum + (255 - lum) * (0.3 + 0.7 * white);",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "OWN-AUDIT (2026-11-01): the mould is lifted toward the food's own highlight and no further - a white speck past it is a sparkle"
+  },
+  {
+    "name": "NB3-mould-unshaded",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "* Math.sqrt(lum / (light || 1));",
+    "new": "* 1;",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "OWN-AUDIT (2026-11-01): in shadow the mould is shadowed too"
+  },
+  {
+    "name": "NB3-mould-no-white",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "    const white = Math.max(0, Math.min(1, (density[i] - edge) / (2 * MOULD_SOFT))) * (0.45 + 0.55 * tone[i]);",
+    "new": "    const white = 0;",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "OWN-AUDIT (2026-11-01): a patch's core goes white"
+  },
+  {
+    "name": "NB3-mould-not-green",
+    "file": "src/systems/survival/rotPicture.js",
+    "old": "export const MOULD_GREEN = Object.freeze([0.78, 1, 0.74]);",
+    "new": "export const MOULD_GREEN = Object.freeze([1, 0.7, 0.9]);",
+    "tests": [
+      "test/systems/survival/nobethesda3_rotfish.test.js"
+    ],
+    "why": "OWN-AUDIT (2026-11-01): mould is grey-green, never a pink or a purple"
+  }
+]

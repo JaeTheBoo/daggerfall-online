@@ -20,8 +20,8 @@
   {
     "name": "HT-WAIST-loadsettings-never-reads-it",
     "file": "src/systems/handheldTorches.js",
-    "old": "    lanternsAtWaist: !!s['Handling.LanternsAtWaist'], // HT-WAIST: the port's own switch on the mod's pane (Ledger A)",
-    "new": "    lanternsAtWaist: false, // HT-WAIST: the port's own switch on the mod's pane (Ledger A)",
+    "old": "    lanternsAtWaist: !!s['Handling.LanternsAtWaist'], // The port's own switch on the mod's pane (Ledger A)",
+    "new": "    lanternsAtWaist: false, // The port's own switch on the mod's pane (Ledger A)",
     "tests": [
       "test/systems/htwaist_setting.test.js",
       "test/systems/htwaist_handlaw.test.js"
@@ -66,8 +66,8 @@
   {
     "name": "HT-WAIST-the-throw-douses-it",
     "file": "src/systems/handheldTorches.js",
-    "old": "          if (lit && !((w.s.lanternRelaxed || w.s.lanternsAtWaist) && isLantern(lit))) setLight(null); // HT-WAIST: the waist's lantern stays lit through a throw too",
-    "new": "          if (lit && !(w.s.lanternRelaxed && isLantern(lit))) setLight(null); // HT-WAIST: the waist's lantern stays lit through a throw too",
+    "old": "          if (lit && !((w.s.lanternRelaxed || w.s.lanternsAtWaist) && isLantern(lit))) setLight(null); // The waist's lantern stays lit through a throw too",
+    "new": "          if (lit && !(w.s.lanternRelaxed && isLantern(lit))) setLight(null); // The waist's lantern stays lit through a throw too",
     "tests": [
       "test/systems/htwaist_handlaw.test.js"
     ]
@@ -75,8 +75,8 @@
   {
     "name": "HT-WAIST-the-hand-frames-a-waist-lantern",
     "file": "src/systems/handheldTorches.js",
-    "old": "      w.offsetFrame = cur && !atWaist(cur) ? (isLantern(cur) ? 4 : isTorch(cur) ? 0 : -1) : -1; // HT-WAIST: the waist's lantern has no hand frames - the hand slides off",
-    "new": "      w.offsetFrame = cur ? (isLantern(cur) ? 4 : isTorch(cur) ? 0 : -1) : -1; // HT-WAIST: the waist's lantern has no hand frames - the hand slides off",
+    "old": "      w.offsetFrame = cur && !atWaist(cur) ? (isLantern(cur) ? 4 : isTorch(cur) ? 0 : -1) : -1; // The waist's lantern has no hand frames - the hand slides off",
+    "new": "      w.offsetFrame = cur ? (isLantern(cur) ? 4 : isTorch(cur) ? 0 : -1) : -1; // The waist's lantern has no hand frames - the hand slides off",
     "tests": [
       "test/systems/htwaist_handlaw.test.js"
     ]
@@ -84,8 +84,8 @@
   {
     "name": "HT-WAIST-the-hand-draws-a-waist-lantern",
     "file": "src/systems/handheldTorches.js",
-    "old": "    if (atWaist(held)) return false; // HT-WAIST: the lantern hangs at the waist - the hand holds nothing",
-    "new": "    // HT-WAIST: the lantern hangs at the waist - the hand holds nothing",
+    "old": "    if (atWaist(held)) return false; // The lantern hangs at the waist - the hand holds nothing",
+    "new": "    // The lantern hangs at the waist - the hand holds nothing",
     "tests": [
       "test/systems/htwaist_handlaw.test.js"
     ]
@@ -140,8 +140,8 @@
   {
     "name": "HT-WAIST-the-arm-never-told",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "        fpArm.setHipLight(lanternAtWaist(entity?.lightSource));\n",
-    "new": "",
+    "old": "        fpArm.setHipLight(lanternAtWaist(entity?.lightSource));\n        // THE SPELL IS A STANCE. spellArmed() is already the",
+    "new": "        // MW-D39: THE SPELL IS A STANCE. spellArmed() is already the",
     "tests": [
       "test/combat/htwaist_mwbody.test.js"
     ]
@@ -359,8 +359,8 @@
   {
     "name": "HT-WAIST-the-sprite-never-draws-it",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "      if (grow === 1) drawLantern();   // HT-WAIST: the lantern at the waist, its own billboard, after the body - OW-BIG: a grown body's waist is not where the lantern hangs\n",
-    "new": "",
+    "old": "      if (grow === 1) drawLantern();   // The lantern at the waist, its own billboard, after the body - OW-BIG: a grown body's waist is not where the lantern hangs\n      if (grow === 1) drawHolster(camRight); else dropHolster();   // The weapon on the back, after the body (OW-BIG's rule too)",
+    "new": "      if (grow === 1) drawHolster(camRight); else dropHolster();   // The weapon on the back, after the body (OW-BIG's rule too)",
     "tests": [
       "test/systems/htwaist_eotb.test.js"
     ]
@@ -368,8 +368,8 @@
   {
     "name": "HT-WAIST-the-sprite-never-swings-it",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "      stepLantern(dt);   // HT-WAIST: not the IL's - the lantern at the waist, after the frame the mod ran\n",
-    "new": "",
+    "old": "      stepLantern(dt);   // Not the IL's - the lantern at the waist, after the frame the mod ran\n      return { table: stateCurrent, frame: frameCurrent, clip: isAnimating ? { table: isAnimating.table, i: isAnimating.i, phase: isAnimating.phase } : null };",
+    "new": "      return { table: stateCurrent, frame: frameCurrent, clip: isAnimating ? { table: isAnimating.table, i: isAnimating.i, phase: isAnimating.phase } : null };",
     "tests": [
       "test/systems/htwaist_eotb.test.js"
     ]
@@ -522,8 +522,8 @@
   {
     "name": "HT-WAIST-BACK-the-walker-lantern-leaks-with-the-walker",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    if (r?.lantern) dropSpriteLantern(r.lantern, renderer);   // HT-WAIST-BACK: a walker's lantern goes with the walker\n",
-    "new": "",
+    "old": "    if (r?.lantern) dropSpriteLantern(r.lantern, renderer);   // A walker's lantern goes with the walker\n    if (r?.holster) dropSpriteHolster(r.holster, renderer);   // And the weapon on its back",
+    "new": "    if (r?.holster) dropSpriteHolster(r.holster, renderer);   // And the weapon on its back",
     "tests": [
       "test/player/eyeOfTheBeholder/htwaistback.test.js"
     ]

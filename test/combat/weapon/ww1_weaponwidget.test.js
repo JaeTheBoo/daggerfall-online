@@ -1,6 +1,4 @@
-// WW1 - WEAPON WIDGET 1.6 (RedRoryOTheGlen), THE MOD, 1:1 (2026-09-14,
-// Mac: "This is our next mod I want to add 1:1 while also having it
-// work with morrowind's first person view").
+// WEAPON WIDGET 1.6 (RedRoryOTheGlen), THE MOD, 1:1.
 //
 // The mod's script is a compiled DLL (FPSWeaponClone) read off the IL
 // and restated in combat/weapon/weaponWidget.js method by method; the pins
@@ -35,7 +33,6 @@ import { WEAPON_MATERIALS, WEAPONS } from '../../../src/characters/weapons.js';
 import { swingSoundFor, SOUND } from '../../../src/systems/soundClips.js';
 import { MOD_SETTINGS, isFloatKey, isIntKey, isChoiceKey, modSettingsOf, setModSetting, _resetModSettings } from '../../../src/systems/modSettings.js';
 import { FEATURES } from '../../../src/systems/features.js';
-import { CREDITS } from '../../../src/ui/credits.js';
 import { hostText } from '../../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -43,43 +40,110 @@ const rd = (p) => hostText(p);
 const T = WEAPON_TYPES, S = STATE_INDEX;
 const near = (a, b, eps = 1e-6, msg) => assert.ok(Math.abs(a - b) <= eps, msg ?? `${a} ~ ${b}`);
 
+// vendor/weapon-widget is retired. Its manifest and modsettings.json, as they read at
+// 1b97b3a8f, are written here so a changed default, range or word still fails the pins below.
+const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
+const TEXTURE_FILES = ['WEAPON00', 'WEAPON01', 'WEAPON02', 'WEAPON03', 'WEAPON04', 'WEAPON05', 'WEAPON06', 'WEAPON07', 'WEAPON08', 'WEAPON09',
+  'WEAPO101', 'WEAPO102', 'WEAPO104', 'WEAPO105', 'WEAPO106', 'WEAPO107', 'WEAPO108'];
+const SHIPPED_MANIFEST = Object.freeze({
+  ModTitle: 'Weapon Widget', ModVersion: '1.6', ModAuthor: 'RedRoryOTheGlen', GUID: '9f301f2b-298b-43d8-8f3f-c54deaa841e0',
+  // Files: the script, the settings and the manifest, then 173 textures, by name without `.png`
+  script: 'Assets/Game/Mods/FPSWeaponClone/Scripts/FPSWeaponClone.cs',
+  textures: Object.freeze([...TEXTURE_FILES.flatMap((f) => METALS.map((m) => `w_${f}.CIF_0-0_${m}`)),
+    'w_WEAPO101.CIF_0-0', 'w_WEAPON10.CIF_0-0', 'w_WEAPON11.CIF_0-0']),
+});
+/** modsettings.json, key by key: [section.name, $type, Value, [Min, Max] or Options, Description]. */
+const SHIPPED_SETTINGS = Object.freeze([
+  ['Modules.Swings', 'ToggleKey', true],
+  ['Modules.Ambidexterity', 'ToggleKey', true],
+  ['Modules.Offset', 'ToggleKey', true],
+  ['Modules.Bob', 'ToggleKey', true],
+  ['Modules.Inertia', 'ToggleKey', false],
+  ['Modules.Step', 'ToggleKey', false],
+  ['Modules.DoubleScaleTextures', 'ToggleKey', false],
+  ['Modules.TrueTextureSize', 'ToggleKey', false],
+  ['Modules.Recoil', 'ToggleKey', false],
+  ['Swings.Speed', 'SliderFloatKey', 1, [0, 5]],
+  ['Swings.Windup', 'MultipleChoiceKey', 1, ['Hide', 'Idle', 'First Frame']],
+  ['Swings.Recovery', 'MultipleChoiceKey', 0, ['Hide', 'Last Frame']],
+  ['Swings.VanillaAlignmentOverride', 'ToggleKey', true],
+  ['Swings.VanillaRecoveryOverride', 'ToggleKey', true, null, 'Plays the StrikeUp animation in reverse during recovery for some vanilla weapons'],
+  ['Swings.NoDaggerMirroredStrikes', 'ToggleKey', true, null, 'Prevents Daggers from using the opposite hand animations'],
+  ['Offset.Speed', 'SliderFloatKey', 1, [0, 5]],
+  ['Bob.Length', 'SliderIntKey', 100, [0, 200], 'Amount of bobs in a single stride'],
+  ['Bob.Offset', 'SliderFloatKey', 0, [0, 1], 'Advances the bob timing. For use with weapon bob.'],
+  ['Bob.SizeX', 'SliderFloatKey', 1, [0, 2], 'Extent of horizontal movement when bobbing'],
+  ['Bob.SizeY', 'SliderFloatKey', 1, [0, 2], 'Extent of vertical movement when bobbing'],
+  ['Bob.SpeedMove', 'SliderFloatKey', 1, [0, 2], 'Speed of transition between stationary and moving'],
+  ['Bob.SpeedState', 'SliderFloatKey', 1, [0, 2], 'Speed of transition between movement states'],
+  ['Bob.Shape', 'MultipleChoiceKey', 0, ['U', 'Sideways 8', 'Inverted U'], 'Shape of bob'],
+  ['Bob.BobWhileIdle', 'ToggleKey', true, null, 'Whether the shield will slightly bob while stationary'],
+  ['Step.Length', 'SliderIntKey', 1, [1, 10], 'The number (x8) whose multiples will be used for snapping'],
+  ['Step.Condition', 'MultipleChoiceKey', 0, ['Sheathe/Attack Only', 'All Transforms'], 'Whether the snapping only affects Sheathing or also other options like Bob, Inertia and Recoil'],
+  ['Inertia.Scale', 'SliderFloatKey', 1, [0, 2], 'The maximum distance that the sprite will be offset'],
+  ['Inertia.Speed', 'SliderFloatKey', 1, [0, 2], 'The speed that the sprite will move at towards the target offset'],
+  ['Inertia.ForwardDepth', 'SliderFloatKey', 1, [0, 2], 'Multiplier for the change in scale when moving forward or backward'],
+  ['Inertia.ForwardSpeed', 'SliderFloatKey', 1, [0, 2], 'The speed that the sprite will scale towards the target depth'],
+  ['TrueTextureSize.TextureScaleFactor', 'SliderIntKey', 1, [1, 8]],
+  ['Recoil.Condition', 'MultipleChoiceKey', 0, ['Hits Only', 'Hits and Parries', 'Parries Only', 'Parries and Misses', 'Misses Only', 'All Attacks']],
+  ['Recoil.Chance', 'SliderIntKey', 100, [0, 100], '% chance of recoil happening when condition is met'],
+  ['Recoil.PlayEntityMissEffects', 'ToggleKey', true],
+  ['Recoil.DetectEnvironment', 'ToggleKey', true, null, ''],
+  ['Recoil.PlayEnvironmentMissEffects', 'ToggleKey', true],
+  ['Recoil.MissEffectPlacement', 'MultipleChoiceKey', 0, ['Target', 'Crosshair']],
+  ['Miscellaneous.MirrorBows', 'ToggleKey', false],
+  ['Miscellaneous.MirrorTwoHandedSwords', 'ToggleKey', false],
+  ['Miscellaneous.MirrorTwoHandedAxes', 'ToggleKey', false],
+  ['Miscellaneous.MirrorTwoHandedBlunts', 'ToggleKey', false],
+]);
+
 // ═══ the settings ═══════════════════════════════════════════════════════
 
-test('WW1: the Mods pane entry is the shipped modsettings.json - every key, its kind, its range or options, its default, and the mod\'s own words where it wrote any', () => {
+test('WW1: the Mods pane entry is the shipped modsettings.json - every key, its kind, its range or options, its default, and our own words where the mod wrote any', () => {
   const m = MOD_SETTINGS[WEAPON_WIDGET_VENDOR];
   assert.ok(m, 'the vendor entry');
-  const manifest = JSON.parse(rd('vendor/weapon-widget/weapon-widget.dfmod.json'));
+  const manifest = SHIPPED_MANIFEST;
   assert.equal(manifest.GUID, WEAPON_WIDGET_MOD.guid);
   assert.equal(manifest.ModTitle, WEAPON_WIDGET_MOD.title);
   assert.equal(manifest.ModVersion, WEAPON_WIDGET_MOD.version);
   assert.equal(manifest.ModAuthor, WEAPON_WIDGET_MOD.author);
-  assert.equal(m.title, manifest.ModTitle); assert.equal(m.author, manifest.ModAuthor);
-  assert.equal(manifest.Files.filter((f) => /\.png$/i.test(f)).length, 173, 'the 173 double-scale textures the manifest names, none vendored');
-  assert.ok(manifest.Files.some((f) => /FPSWeaponClone\.cs$/.test(f)), 'the one script the manifest names and the bundle does not carry');
-  const shipped = JSON.parse(rd('vendor/weapon-widget/modsettings.json'));
-  // PLAIN-TEXT (2026-10-19): three of the mod's lines said plainly for a player (the idle bob named the shield) - their words, exactly
+  assert.equal(m.title, manifest.ModTitle); assert.ok(!('author' in m), 'no author named: the game carries no credits');
+  assert.equal(manifest.textures.length, 173, 'the 173 double-scale textures the manifest names, none vendored');
+  assert.match(manifest.script, /FPSWeaponClone\.cs$/, 'the one script the manifest names and the bundle does not carry');
+  // Every line the mod wrote is in our own words now (PLAIN-TEXT, 2026-10-19, said Step.Length plainly) - ours, exactly
   const PLAIN = {
-    'Bob.BobWhileIdle': 'Whether the weapon will slightly bob while stationary',
+    'Swings.VanillaRecoveryOverride': 'After a thrust, some of the game’s own weapons pull back by playing the thrust in reverse.',
+    'Swings.NoDaggerMirroredStrikes': 'A dagger slashes from one side only, the side drawn for the hand that holds it.',
+    'Bob.Length': 'How quickly the weapon sways as you walk.',
+    'Bob.Offset': 'Shifts where in your stride the sway begins.',
+    'Bob.SizeX': 'How far the weapon sways from side to side.',
+    'Bob.SizeY': 'How far the weapon sways up and down.',
+    'Bob.SpeedMove': 'How fast the sway fades when you leave the ground, and returns when you land.',
+    'Bob.SpeedState': 'How fast the sway settles into a new pace when you walk, run, crouch or stop.',
+    'Bob.Shape': 'The path the weapon follows as it sways.',
+    'Bob.BobWhileIdle': 'The weapon sways a little even while you stand still.',
     'Step.Length': 'Size of each step. Higher moves in bigger jumps.',
-    'Recoil.Chance': 'Chance, in percent, of a recoil when the condition is met',
+    'Step.Condition': 'Which moves go in steps: only sheathing and swinging, or the sway, the trail and the recoil too.',
+    'Inertia.Scale': 'How far the weapon trails behind when you look around or move.',
+    'Inertia.Speed': 'How fast the weapon catches up after it trails behind.',
+    'Inertia.ForwardDepth': 'How much the weapon swells as you step ahead and shrinks as you back away.',
+    'Inertia.ForwardSpeed': 'How fast the weapon swells or shrinks as you step ahead or back away.',
+    'Recoil.Chance': 'The odds, in percent, that a swing bounces back when it could. At 100 it always does.',
   };
   let n = 0;
-  for (const section of shipped.Sections) {
-    for (const k of section.Keys) {
-      n += 1;
-      const name = `${section.Name}.${k.Name}`;
-      const def = m.keys[name];
-      assert.ok(def, `${name} is on the pane`);
-      const kind = k.$type.slice(k.$type.lastIndexOf('.') + 1);
-      if (kind === 'ToggleKey') { assert.equal(typeof def.default, 'boolean', name); assert.equal(def.default, k.Value, `${name} defaults as shipped`); assert.ok(!isIntKey(def) && !isFloatKey(def) && !isChoiceKey(def), name); }
-      else if (kind === 'SliderIntKey') { assert.ok(isIntKey(def), `${name} is an int slider`); assert.deepEqual([def.default, def.min, def.max], [k.Value, k.Min, k.Max], name); }
-      else if (kind === 'SliderFloatKey') { assert.ok(isFloatKey(def), `${name} is a float slider`); assert.deepEqual([def.default, def.min, def.max], [k.Value, k.Min, k.Max], name); assert.ok(def.step > 0 && def.step <= (k.Max - k.Min), `${name} has a stepper`); }
-      else if (kind === 'MultipleChoiceKey') { assert.ok(isChoiceKey(def), `${name} is a choice`); assert.deepEqual([...def.options], k.Options, name); assert.equal(def.default, k.Value, name); }
-      else assert.fail(`${name}: an unknown key kind ${kind}`);
-      if (k.Description) assert.equal(def.description, PLAIN[name] ?? k.Description, `${name}'s description is the mod's own, or its plain rewording`);
-      else assert.ok(def.description?.length > 8, `${name}: the mod wrote no description, the port did`);
-      if (PLAIN[name]) assert.ok(k.Description && PLAIN[name] !== k.Description, `${name}: a plain rewording replaces words the mod wrote`);
-    }
+  for (const [name, kind, Value, range, Description] of SHIPPED_SETTINGS) {
+    const k = { Value, Min: range?.[0], Max: range?.[1], Options: range, Description };
+    n += 1;
+    const def = m.keys[name];
+    assert.ok(def, `${name} is on the pane`);
+    if (kind === 'ToggleKey') { assert.equal(typeof def.default, 'boolean', name); assert.equal(def.default, k.Value, `${name} defaults as shipped`); assert.ok(!isIntKey(def) && !isFloatKey(def) && !isChoiceKey(def), name); }
+    else if (kind === 'SliderIntKey') { assert.ok(isIntKey(def), `${name} is an int slider`); assert.deepEqual([def.default, def.min, def.max], [k.Value, k.Min, k.Max], name); }
+    else if (kind === 'SliderFloatKey') { assert.ok(isFloatKey(def), `${name} is a float slider`); assert.deepEqual([def.default, def.min, def.max], [k.Value, k.Min, k.Max], name); assert.ok(def.step > 0 && def.step <= (k.Max - k.Min), `${name} has a stepper`); }
+    else if (kind === 'MultipleChoiceKey') { assert.ok(isChoiceKey(def), `${name} is a choice`); assert.deepEqual([...def.options], k.Options, name); assert.equal(def.default, k.Value, name); }
+    else assert.fail(`${name}: an unknown key kind ${kind}`);
+    if (k.Description) assert.equal(def.description, PLAIN[name], `${name}: our own words in place of the mod's`);
+    else assert.ok(def.description?.length > 8, `${name}: the mod wrote no description, the port did`);
+    if (PLAIN[name]) assert.ok(k.Description && PLAIN[name] !== k.Description, `${name}: our words replace words the mod wrote`);
   }
   assert.equal(n, 41, 'the nine sections carry 41 keys');
   assert.equal(Object.keys(m.keys).length, 42, 'plus the port\'s Enabled, and nothing else');
@@ -91,17 +155,13 @@ test('WW1: the Mods pane entry is the shipped modsettings.json - every key, its 
   assert.deepEqual(Object.values(STEP_CONDITION), [0, 1]);
   assert.deepEqual(Object.values(RECOIL_CONDITION), [0, 1, 2, 3, 4, 5]); assert.equal(m.keys['Recoil.Condition'].options.length, 6);
   assert.deepEqual(Object.values(MISS_VFX_AT), [0, 1]);
-  // the home row, the credit, the vendor note
+  // the home row, the vendor note
   const row = FEATURES.find((f) => f.id === 'mod-weapon-widget');
-  assert.ok(row, 'FT9: a Mod Authored row over the switch');
+  assert.ok(row, 'FT9: an Expanded row over the switch');
   assert.deepEqual([row.control.store, row.control.vendor ?? row.control.mod ?? row.control.key], ['mods', row.control.vendor ?? row.control.mod ?? row.control.key]);
   assert.match(JSON.stringify(row.control), /weapon-widget/);
-  const credit = CREDITS.mods.find((c) => c.title === 'Weapon Widget');
-  assert.ok(credit); assert.equal(credit.author, 'RedRoryOTheGlen'); assert.equal(credit.version, '1.6'); assert.deepEqual([...credit.vendor], ['weapon-widget']);
-  assert.match(credit.link ?? '', /nexusmods\.com\/daggerfallunity\/mods\/860/);
-  const readme = rd('vendor/weapon-widget/README.md');
-  assert.match(readme, /RedRoryOTheGlen/); assert.match(readme, /Permission/); assert.match(readme, /173 textures/); assert.match(readme, /Weapon Widget\.dll/);
-  // a float key coerces: clamped to its range, rounded to a thousandth; the pane steps it
+  // The vendor README's four text pins left with it. a float key coerces: clamped to its
+  // range, rounded to a thousandth; the pane steps it
   _resetModSettings();
   setModSetting(WEAPON_WIDGET_VENDOR, 'Swings.Speed', 7.7);
   assert.equal(modSettingsOf(WEAPON_WIDGET_VENDOR)['Swings.Speed'], 5);
@@ -115,7 +175,7 @@ test('WW1: the Mods pane entry is the shipped modsettings.json - every key, its 
 });
 
 test('WW1: LoadSettings - the fields carry the mod\'s own multipliers (Offset x10, Bob.Length /100, Size x2, SpeedMove x4, SpeedState x500, Shape x0.5, Inertia x500, Forward x0.2, Chance /100)', () => {
-  _resetModSettings(); setModSetting('diverse-weapons', 'WeaponWidgetPreset', false);   // DW-CLIP: the preset defaults on
+  _resetModSettings(); setModSetting('diverse-weapons', 'WeaponWidgetPreset', false);   // The preset defaults on
   const s = readWidgetSettings();
   assert.equal(s.enabled, true);
   assert.deepEqual([s.swing, s.ambidexterity, s.offset, s.bob, s.inertia, s.stepTransforms, s.doubleScale, s.trueSize, s.recoil], [true, true, true, true, false, false, false, false, false], 'the nine modules as shipped');
@@ -166,7 +226,7 @@ test('WW1: Unity\'s pieces - MoveTowards (scalar and Vector2), Mathf.Round half 
 /** A store the widget reads: the shipped defaults with overrides. */
 function settingsOf(over = {}) {
   _resetModSettings();
-  setModSetting('diverse-weapons', 'WeaponWidgetPreset', false);   // DW-CLIP: the preset defaults on now - the clone's own numbers are the bench's subject
+  setModSetting('diverse-weapons', 'WeaponWidgetPreset', false);   // The preset defaults on now - the clone's own numbers are the bench's subject
   const base = modSettingsOf(WEAPON_WIDGET_VENDOR);
   return () => readWidgetSettings(() => ({ ...base, ...over }));
 }
@@ -501,7 +561,7 @@ test('WW1: Offset, Bob and Inertia - the channels the frame publishes: the sheat
   const tgt = [(-1 + Math.sin(w.time * rate)) * -size[0], (1 - Math.sin(w.time * rate * 2)) * size[1]];
   near(w.bobSmooth[0], tgt[0], 1e-6, 'x: the U\'s sideways term'); near(w.bobSmooth[1], tgt[1], 1e-6, 'y: twice the rate');
   assert.ok(w.bobSmooth[1] >= 0, 'the U never rises above the rest');
-  // WW2: STANDING STILL - the slight idle stride (BobWhileIdle: s = 0.1, a tenth of the size and of the rate), never
+  // STANDING STILL - the slight idle stride (BobWhileIdle: s = 0.1, a tenth of the size and of the rate), never
   // the walking one (the world-hosted dungeon lane left `standing` unsent and the full stride played at rest)
   { const idle = bench({ over: { 'Modules.Offset': false, 'Modules.Inertia': false } }); idle.ctx.motion.standing = true;
     let maxX = 0, maxY = 0;
@@ -581,8 +641,6 @@ test('WW1: the rig runs the clone beside the machine - the late update after the
   const rig = rd('src/combat/weapon/weaponRig.js');
   assert.match(rig, /const widget = createWeaponWidget\(\{\s*audio, envHit: envCast, missEffect,/);
   assert.match(rig, /const widgetOn = \(\) => modSetting\('weapon-widget', 'Enabled'\);/);
-  // PIN MOVED (TWO-HANDS): the recoil is the STRIKING hand's clone - a pair's left hand's blow recoils the left's (was:
-  // `=> widget.onAttackDamageCalculated(...)`, the one clone)
   assert.match(rig, /playerWeapon\.onAttackResult = \(\{ foe, damage \}\) => \(pairUp\(\) && playerWeapon\.activeHand === 'L' \? twoHands\.offWidget : widget\)\.onAttackDamageCalculated\(\{ damage, parrySounds: !!foe\?\.basics\?\.parrySounds, pos: foe\?\.pos \?\? foe\?\.ai\?\.pos \?\? null, isEnemy: true \}\);/);
   // SW1 widened the inner span from 2800: the shield widget's own frame
   // feed now sits inside it, between the torch component's and this one's.
@@ -593,15 +651,15 @@ test('WW1: the rig runs the clone beside the machine - the late update after the
   // Widget's step is counted at the gate, just above it, with its reason.
   // What the pin holds is the ORDER - the machine steps, then the clone's
   // LateUpdate - and that is untouched.
-  // PIN MOVED (MIXED-PAIR): the gate's gun leg is `gunUp()` - a Pistolet in either hand, a blade's partner included
+  // PIN MOVED: the gate's gun leg is `gunUp()` - a Pistolet in either hand, a blade's partner included
   // (was: `thunderlockHeld()`, the right hand's alone)
   assert.match(rig, /playerWeapon\.update\(dt\);[\s\S]{0,4800}?if \(widgetOn\(\) \|\| _torchesOn \|\| shieldOn\(\) \|\| gunUp\(\)\) \{[\s\S]{0,5200}if \(widgetOn\(\)\) widget\.lateUpdate\(dt, \{/, 'LateUpdate after the machine\'s Update (HT1: the torch component shares the frame\'s inputs; SW1b: the shield opens the block too)');
   assert.match(rig, /const look = takeFrameLook\(\);/, 'the look read once a frame'); assert.match(rig, /look: lookAxes, swingHeld: _held, cursorActive: cursorActive\(\), camera: camThunk,/, 'WIDGET-LOOK: as DFU\'s look axes (test/combat/weapon/fb1003_widgetlook.test.js)');
-  // SW1: the shield's coroutines resume on the same edge, in the same finally
-  // PIN MOVED (TWO-HANDS): and the left hand's clone resumes on it too (was: the right's and the shield's alone)
+  // The shield's coroutines resume on the same edge, in the same finally
+  // PIN MOVED: and the left hand's clone resumes on it too (was: the right's and the shield's alone)
   assert.match(rig, /try \{ return onUiScreen\(renderer, cv\(\), \(\) => drawInner\(\{ paralyzed \}\)\); \} finally \{ widget\.endOfFrame\(\); twoHands\.offWidget\.endOfFrame\(\); shield\.endOfFrame\(\); \}/, 'WaitForEndOfFrame resumes after the draw (RETRO-UI: drawn on the UI screen)');
-  assert.match(rig, /fpArm\.setScreenTransform\(widgetOn\(\) && !armsClimb \? \(base\) => widget\.armsTransform\(base\) : null\);/);   // PIN MOVED (CLIMB-HANDS II): not on arms whose hands are on the stone
-  // MAC-I: every sprite in this seam takes the frame's TINT now (FPSWeapon.Tint, off the room's light);
+  assert.match(rig, /fpArm\.setScreenTransform\(widgetOn\(\) && !armsClimb \? \(base\) => widget\.armsTransform\(base\) : null\);/);
+  // Every sprite in this seam takes the frame's TINT now (FPSWeapon.Tint, off the room's light);
   // the ORDER and the returns are what this pin holds, and neither moved.
   // SW1b: the shield's verdict moved ABOVE the gate (its poses live in the frames `shown()` calls hidden), so the
   // step here is the one line, and `if (!shown()) return;` stops a shield-only frame before the clone and the sprite
@@ -610,7 +668,7 @@ test('WW1: the rig runs the clone beside the machine - the late update after the
   // (the arm's branch has returned above it, so the held-sheet pose is
   // untouched). The ORDER of the four is what this pin holds, and it did
   // not move.
-  // PIN MOVED (SPELL-HAND): the clone's draw passes the spell hand's guard, under its own comment (was:
+  // PIN MOVED: the clone's draw passes the spell hand's guard, under its own comment (was:
   // `widget.draw(renderer, c, fpTint)`); the order did not move
   assert.match(rig, /if \(fpArm\.active\(\)\) \{[^}]*fpArm\.draw\(c\);[^}]*return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(sheetWindowUp\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(shieldRect\) shield\.draw\(\(index, rect, uv\) => drawShieldSprite\(index, rect, uv, fpTint\)\);\s*if \(handheldOn\(\) && c\) handheld\.draw\(renderer, c, fpTint\);\s*if \(torchOnly && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(!shown\(\) && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*const tlArt = c && thunderlockHeld\(\) \? artFor\(playerWeapon\.weapon\) : null;\s*if \(tlArt\?\.anchor && tlArt\.unionBox\) \{ drawThunderlock\(tlArt, c, fpTint\); return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(gunSliding && !shown\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(widgetOn\(\) && c && widget\.draw\(renderer, c, fpTint, _spellGuard\.weapon > 0 \? \{ transform: \(r\) => \(\{ \.\.\.r, y: r\.y \+ guardDrop\(_spellGuard\.weapon, r\.h\) \}\) \} : undefined\)\) return;/, 'the arms first, MAP-WEAPON\\u2019s map gate, SW1\\u2019s shield (the off hand, behind both), the torch, the clone, the classic sprite last');
   assert.match(rig, /const envCast = envHit \?\? \(\(reach\) => \{/, 'CheckForEnvDamage\'s cast from the host\'s collider');
@@ -619,10 +677,9 @@ test('WW1: the rig runs the clone beside the machine - the late update after the
   const arm = rd('src/combat/fpArm.js');
   assert.match(arm, /setScreenTransform\(fn\) \{ screenTransform = typeof fn === 'function' \? fn : null; \}/);
   assert.match(arm, /const rect = screenTransform \? screenTransform\(\{ x: 0, y: 0, w: W, h: H \}\) : null;/, 'the composite\'s whole rect through the transform');
-  // PIN MOVED (MW-DETAIL, 2026-10-22): against the sprite target's edge as it stands (renderer.js charSpriteRoom)
   assert.match(arm, /const win = rect \? fpFrameWindow\(rect, W, H, pw, ph, edge\) : null;/, 'DISC13-C: the frame window the moved rect shows on the screen');
   assert.match(arm, /renderer\.drawScreenQuad\(tex, win\.dst, \{ u0: 0, v0: fh \/ edge, u1: fw \/ edge, v1: 0 \}\)/, 'drawn as a screen quad with the overlay\'s own uv (DISC13-C: laid where the frame window says, at the rect\'s own sub-pixel place)');
-  // WW2: the motor's words for the bob ride ONE bag (motionBagOf) at every site - a per-file grep let a second, partial
+  // The motor's words for the bob ride ONE bag (motionBagOf) at every site - a per-file grep let a second, partial
   // site in worldModes.js (the world-hosted dungeon lane) ship without `standing`, and the walking bob played at rest
   for (const [host, sites] of [['src/scenes/world.js', 1], ['src/scenes/exterior.js', 1], ['src/scenes/worldModes.js', 2], ['src/scenes/dungeon.js', 1]]) {
     const s = rd(host);
@@ -658,8 +715,7 @@ test('WW1: the bundle door - TryImportCifRci\'s spelling with the w_ prefix and 
   assert.equal(widgetTextureName('WEAPON10.CIF', 0, 0, WEAPON_MATERIALS.None), 'w_WEAPON10.CIF_0-0', 'MetalTypes.None adds nothing');
   assert.equal(widgetTextureName('WEAPON11.CIF', 0, 0, null), 'w_WEAPON11.CIF_0-0');
   assert.equal(widgetTextureName('WEAPO104.CIF', 0, 0, WEAPON_MATERIALS.Daedric), 'w_WEAPO104.CIF_0-0_Daedric');
-  const manifest = JSON.parse(rd('vendor/weapon-widget/weapon-widget.dfmod.json'));
-  const shippedNames = manifest.Files.filter((f) => /\.png$/i.test(f)).map((f) => f.slice(f.lastIndexOf('/') + 1).replace(/\.png$/i, ''));
+  const shippedNames = SHIPPED_MANIFEST.textures;
   assert.ok(shippedNames.includes('w_WEAPON04.CIF_0-0_Elven'), 'the manifest names the spelling the port asks for');
   assert.ok(shippedNames.includes('w_WEAPON10.CIF_0-0'), 'bare hands, no metal');
   assert.ok(shippedNames.every((n) => /^w_WEAPO(N\d\d|1\d\d)\.CIF_0-0(_[A-Za-z]+)?$/.test(n)), 'every shipped texture is record 0 frame 0 of a weapon file');
@@ -683,7 +739,7 @@ test('WW1: the bundle door - TryImportCifRci\'s spelling with the w_ prefix and 
   assert.match(rd('src/combat/weapon/weaponWidgetAssets.js'), /import \{ DFMOD_KEY_PREFIX \} from '\.\.\/\.\.\/systems\/seasonsIliacBayAssets\.js';/);
   // the atlas asks the door by that name and, until it lands, draws the classic frame at the classic size.
   // DW1: WHICH file is FPSWeapon.cs:637-644's choice - Diverse Weapons is on
-  // by default (MO1), so a longsword asks LONGSWORD.CIF (WeaponBasics.cs
+  // by default, so a longsword asks LONGSWORD.CIF (WeaponBasics.cs
   // GetModdedWeaponFilename); with the mod off it is WEAPON04.CIF as before.
   const b = bench({ over: { 'Modules.DoubleScaleTextures': true } }); b.frame();
   assert.equal(b.draws.at(-1).tex, 'tex:0:0:0');
@@ -717,7 +773,7 @@ test('WW4 (Mac\'s curated fix): a clone that chooses silence OWNS the draw seam 
   const none = bench({ weaponType: T.None }); none.frame();
   assert.equal(none.widget.draw(none.renderer, none.ctx.canvas), false, 'no weapon type: not the clone\'s');
   // and the rig's seam reads the answer exactly that way
-  // PIN MOVED (SPELL-HAND): the seam passes the spell hand's guard as a transform (was: `widget.draw(renderer, c, fpTint)`)
+  // PIN MOVED: the seam passes the spell hand's guard as a transform (was: `widget.draw(renderer, c, fpTint)`)
   assert.match(rd('src/combat/weapon/weaponRig.js'), /if \(widgetOn\(\) && c && widget\.draw\(renderer, c, fpTint, _spellGuard\.weapon > 0 \? \{ transform: \(r\) => \(\{ \.\.\.r, y: r\.y \+ guardDrop\(_spellGuard\.weapon, r\.h\) \}\) \} : undefined\)\) return;/);
 });
 

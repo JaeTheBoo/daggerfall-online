@@ -302,8 +302,8 @@
   {
     "name": "ICS-build-pieces-unflooded",
     "file": "src/scenes/pixelBuild.js",
-    "old": "        await stepsBreathing(componentsSteps(nav), () => breather.breathe());\n",
-    "new": "",
+    "old": "        await stepsBreathing(componentsSteps(nav), () => breather.breathe());\n        population = livingWorldOn() ? new LivingTown(nav, {",
+    "new": "        population = livingWorldOn() ? new LivingTown(nav, {",
     "tests": [
       "test/world/ic_stutter.test.js"
     ],
@@ -352,8 +352,8 @@
   {
     "name": "ICS-journey-never-asks-again",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    if (st.autopilot && st.route?.streetWait && !st.route.street) { st.route.streetWait = false; startRouteLeg(); applyRate(); }\n",
-    "new": "",
+    "old": "    // A TOWN'S WAY STILL IN THE MAKING (scenes/townWalkHost.js: a search of a city's grid a few thousand\n    // cells a frame, never one task) asked again until it is found\n    if (st.autopilot && st.route?.streetWait && !st.route.street) { st.route.streetWait = false; startRouteLeg(); applyRate(); }\n    // A SAILED LEG AIMED AGAIN once its pixel's ground is built - aimed before it was, at its middle",
+    "new": "    // A TOWN'S WAY STILL IN THE MAKING (scenes/townWalkHost.js: a search of a city's grid a few thousand cells a frame,\n    // never one task) asked again until it is found AUDIT FB1021d PS-1: A SAILED LEG AIMED AGAIN once its pixel's ground\n    // is built - aimed before it was, at its middle",
     "tests": [
       "test/world/ic_stutter.test.js"
     ],
@@ -392,8 +392,8 @@
   {
     "name": "ICS-build-grid-in-one",
     "file": "src/scenes/pixelBuild.js",
-    "old": "          await breather.breathe();   // IC-STUTTER: a block of the walkers' grid a breath (a city's sixty-four were one task)\n",
-    "new": "",
+    "old": "          await breather.breathe();   // A block of the walkers' grid a breath (a city's sixty-four were one task)\n        }",
+    "new": "        }",
     "tests": [
       "test/world/ic_stutter.test.js"
     ],

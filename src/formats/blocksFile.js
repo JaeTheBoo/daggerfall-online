@@ -16,7 +16,7 @@
 
 import { BsaFile, DIRECTORY_TYPES } from './bsaFile.js';
 import { worldDataDoor } from './worldData/worldDataDoor.js'; // RR3b: WorldDataReplacement's four asks (BlocksFile.cs:214, :273, :385, :850)
-import { dryPuddles } from '../world/puddleDry.js'; // PUDDLE-DRY: a town's puddles are dry ground, served so to every reader
+import { dryPuddles } from '../world/puddleDry.js'; // PUDDLE-DRY: a block's puddles and ponds are dry ground, served so to every reader
 
 export const BLOCK_TYPES = Object.freeze({
   Unknown: 0,
@@ -119,10 +119,10 @@ export function readBuildingData(view, pos) {
   };
 }
 
-/** PUDDLE-DRY (world/puddleDry.js): the block as the port serves it - an RMB's puddles dried, once; readClassicBlock
- *  keeps BLOCKS.BSA's bytes. */
+/** PUDDLE-DRY (world/puddleDry.js): the block as the port serves it - an RMB's puddles and ponds dried, once, its name
+ *  saying whether its moat or its sea stays; readClassicBlock keeps BLOCKS.BSA's bytes. */
 const dryBlock = (dfBlock) => {
-  dryPuddles(dfBlock?.rmbBlock?.fldHeader?.groundData?.groundTiles);
+  dryPuddles(dfBlock?.rmbBlock?.fldHeader?.groundData?.groundTiles, dfBlock?.name);
   return dfBlock;
 };
 

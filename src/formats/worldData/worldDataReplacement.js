@@ -350,6 +350,18 @@ const familyIndex = (name) => {
 /** IC-STUTTER (bible/03-World/Arena-Provinces.md IC-STUTTER): whether a family's block is made and kept - a read of it
  *  makes nothing (scenes/capitalPrebuild.js asks before a build). @param {string} name */
 export const portBlockFamilyHas = (name) => _blockFamilies.some((f) => f.cache.has(name)); // a family's cache holds its own names alone
+/** The made blocks whose names `match` takes, let go: the next read makes each again from what its family reads now (a
+ *  town laid out again in the live world keeps its blocks' names). Answers how many went. @param {(name: string) => boolean} match */
+export function forgetPortBlocks(match) {
+  let gone = 0;
+  for (const family of _blockFamilies)
+    for (const name of [...family.cache.keys()]) {
+      if (!match(name)) continue;
+      family.cache.delete(name);
+      gone++;
+    }
+  return gone;
+}
 const familyName = (index) => {
   for (const f of _blockFamilies) {
     const n = f.nameOf(index);

@@ -139,11 +139,26 @@ export function keyRng(key) {
 export const speciesOfHaul = (key, climate) =>
   pickSpecies(PASSIVE_FISH_SPECIES, Number(climate) || 0, 0.5, keyRng(String(key)));
 
-/** A haul's goods in one line (GATHER-SAID): the species named, as Raw Fish - "+2 Largemouth Bass, as Raw Fish, a Pearl
+/** How hard a fish fights on the line, 0 to 1: its size past the small fry (its picture's height, as Deep Waters stands
+ *  it) and its rarity (its spawn weight). A small common fish comes straight in; a big or a rare one runs. */
+export function fishFight(species) {
+  if (!species) return 0.5;
+  const size = (species.billboardHeight * (species.minHeightMultiplier + species.maxHeightMultiplier)) / 2;
+  const big = Math.max(0, Math.min(1, (size - 0.6) / 1.1));
+  const rare = Math.max(0, Math.min(1, (10 - species.spawnWeight) / 8));
+  return Math.max(0, Math.min(1, big * 0.75 + rare * 0.25));
+}
+/** How a fish runs on the line: its rest between runs and its speed, Deep Waters' own darting for the species. */
+export const fishDarts = (species) => ({
+  hold: /** @type {[number, number]} */ ([species?.fleeDartHoldMin ?? 1.4, species?.fleeDartHoldMax ?? 2.6]),
+  speed: species?.fleeSpeedMultiplier ?? 1,
+});
+
+/** A haul's goods in one line (GATHER-SAID): the species named, as Raw Fish - "+2 Rusttail Bass, as Raw Fish, a Pearl
  *  and Slaughterfish Scales to your Stores". */
 export function haulLine(d, species) {
   const n = Number(d.qty) || 1;
-  // a fish's name is its plural too ("2 Largemouth Bass", "2 Mackerel"), as Raw Fish's is
+  // a fish's name is its plural too ("2 Rusttail Bass", "2 Grey Mackerel"), as Raw Fish's is
   const fish = species
     ? `${n} ${species.itemName}, as ${materialCountLabel(FISH_KEY, n)}`
     : `${n} ${materialCountLabel(FISH_KEY, n)}`;
@@ -358,8 +373,8 @@ export function fishKind({ book, host }) {
     gone: (n) => !!n.school || goneIn(book, n.key, 'fish'), // GATHER-SPEED: or being counted
     /** NODE-MARKS: the day's schools are Fishing's marks - where the fish are; the cast (the look itself) none. */
     mark: (n) => (n.school ? SCHOOL_MARK : null),
-    /** TOOL-USE: the Fishing-Net's Use at the cast is E there - a tap of it: no wind held, the net flies its shortest,
-     *  and E (or attack) takes the tug. */
+    /** The rod's Use at the water is E there: a tap of it casts at the shortest, E or attack strikes at the bite, and
+     *  the Use holds the reel through the fight. */
     tools: Object.freeze([FISHING_ROD.templateIndex, FT.FishingNet]),
     frame(_dt, { translation: t }) {
       translation = t;
@@ -368,7 +383,7 @@ export function fishKind({ book, host }) {
         live = null;
       } // FISH-TIRED
     },
-    /** PROF-MENU: the menu's title - the water the net is cast on. */
+    /** The menu's title - the water the line is cast on. */
     nodeName: () => 'Open Water',
     plan(n, { rank, entity }) {
       const plan = fishPlan({
@@ -389,7 +404,10 @@ export function fishKind({ book, host }) {
       const parsed = parseNodeKey(n.key);
       if (!g || parsed?.kind !== 'haul') return { refused: 'There is no water here to fish.' };
       climates.set(n.key, g.climate);
+      const species = speciesOfHaul(n.key, g.climate); // the fish that bites is the fish the haul names
       const act = createFishAct({
+        fight: fishFight(species),
+        darts: fishDarts(species),
         rank: rank('fishing'),
         angler: specs('fishing')[50] === 'angler',
         hour: host.hour(),
@@ -425,9 +443,9 @@ export function fishKind({ book, host }) {
     actNote: (rep) => {
       if (!rep) return '';
       if (rep.clean) return ' (a fine catch)';
-      if (rep.why === 'missed') return ' (the tug missed: a plain haul)';
-      if (rep.why === 'slipped') return ' (the line slipped: a plain haul)';
-      if (rep.why === 'slow') return ' (hauled in slowly: a plain haul)';
+      if (rep.why === 'missed') return ' (the bite was missed: a plain haul)';
+      if (rep.why === 'slipped') return ' (it threw the hook: a plain haul)';
+      if (rep.why === 'slow') return ' (it fought too long: a plain haul)';
       return '';
     },
     /** The goods, the species named. */

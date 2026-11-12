@@ -377,9 +377,9 @@ export function edgeKind(a, b, bit, roads, tracks) {
  * road tiles with the water either side (the inlet's: 256 tiles, two wide, its ground at or over the ocean's
  * elevation). The step law refused them, so a route along the road left it at the causeway's foot and went round by
  * the open pixel beside - from Grayidge's road in (72, 132) to (73, 131) across the inlet's east arm, into the water
- * the causeway stands in. A step ON his road (both ends carrying the edge) is taken onto a water pixel and through a
+ * the causeway stands in. A step ON a road (both ends carrying the edge) is taken onto a water pixel and through a
  * corner of it. A track is not: his track table paints water over it (TRACK_TILES column 0 - a ford). Travel Options'
- * follow key walks his bytes whatever the ground under them.
+ * follow key walks the bytes whatever the ground under them. OWN-WORK2: the port's own network lays no road on the sea.
  */
 function pavedStep(ax, ay, bx, by, bit, width, height, roads) {
   if (!roads || ax < 0 || ay < 0 || bx < 0 || by < 0 || ax >= width || ay >= height || bx >= width || by >= height)
@@ -410,7 +410,7 @@ function stepKind(
   leaving,
   beyond = null,
 ) {
-  // RPT1026-WORLD CAUSEWAY: his road's own step is ground - asked only where the sea would refuse it (pavedStep)
+  // RPT1026-WORLD CAUSEWAY: a road's own step is ground - asked only where the sea would refuse it (pavedStep)
   if (goal === 0 && isWater(bx, by) && !pavedStep(ax, ay, bx, by, bit, width, height, roads)) return -1;
   // AUDIT DEEP T2-5: nor through a corner of the sea - a diagonal between two water pixels is a swim (the roads' own
   // ROADS 6, whose stricter half would refuse a coast road's own diagonal)
@@ -2172,13 +2172,13 @@ export function routeLegs(
     legs.push({
       x: pixels[0].x,
       y: pixels[0].y,
-      kind: kinds[0] === 'embark' ? 'open' : (kinds[0] ?? 'open'),
+      kind: 'open', // the ring is walked on the land round the town: no ring road is paved
       at: { x: at.x, z: at.z },
       ring: true,
     }); // AUDIT UPDATE T5: an embark's ring walked ashore
   // OW-TOWN-RING: a pixel the route passes THROUGH (never its last - the place itself is arrived at) that holds a town
   // is walked round its border ring - the ring's points (`ringAt`: the town's own rects, travelOptions.js
-  // ringPassPoints) each a leg of the incoming step's kind, aimed at its own point (`at`) and marked `ring`; the run
+  // ringPassPoints) each an open-ground leg (no ring road is paved), aimed at its own point (`at`) and marked `ring`; the run
   // before it ends at the pixel before, so no straight leg is aimed across the town. FIELD BUGS 2026-10-21d PASSAGE-IN: never
   // a pixel reached or left under sail - the ring's points stand on the town's land, and a sailed leg aimed at one ran
   // her at the shore (15 of 312 voyages to Wayrest, Daggerfall or Sentinel passed a town on the heightmap's water).
@@ -2205,13 +2205,14 @@ export function routeLegs(
     const kind = kinds[i - 1] ?? 'open';
     const pts = rings[i];
     if (pts && pts.length) {
-      for (const at of pts) legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: at.x, z: at.z }, ring: true });
+      for (const at of pts)
+        legs.push({ x: pixels[i].x, y: pixels[i].y, kind: 'open', at: { x: at.x, z: at.z }, ring: true });
       continue;
     }
     if (i === n - 1 && ringEnd.length) {
       // OW-TOWN-ROUND: round the spot's own town, then the spot's own leg
       for (const at of ringEnd)
-        legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: at.x, z: at.z }, ring: true });
+        legs.push({ x: pixels[i].x, y: pixels[i].y, kind: 'open', at: { x: at.x, z: at.z }, ring: true });
       legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: end.x, z: end.z } });
       continue;
     }

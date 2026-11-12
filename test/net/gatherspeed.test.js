@@ -30,7 +30,7 @@ import { createGatherHost, aimAt } from '../../src/scenes/gatherHost.js';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { FT } from '../../src/systems/foraging/foragingLaw.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../src/world/terrain/terrainSampler.js';
-import { createMarketBook } from '../../src/net/marketBook.js';
+import { createMarketBook, MARKET_CACHE_MS } from '../../src/net/marketBook.js';
 import { createMarketTab } from '../../src/ui/marketTab.js';
 import { SEAT_ROWS_SQL, SEAT_JUDGED_SQL } from '../../server-account/src/townSeats.js';   // LEAN-WITNESS
 
@@ -360,8 +360,8 @@ test('MARKET-SPEED client: the book says whether its minute\'s cache would answe
   await book.read('materials', q);
   assert.equal(book.fresh('materials', q), true);
   assert.equal(book.fresh('orders', q), false, 'another view');
-  t += 60_000;
-  assert.equal(book.fresh('materials', q), false, 'the minute past');
+  t += MARKET_CACHE_MS;
+  assert.equal(book.fresh('materials', q), false, 'the cache time past');
 });
 
 test('MARKET-SPEED client: a view the minute\'s cache answers is drawn once, with its answer - never a "Reading the market..." frame first; an uncached one draws its wait (mutant: the wait drawn whatever the cache)', async () => {
@@ -405,30 +405,34 @@ test('AUDIT GATHER-SPEED G1: `gone` asked of every node near the player, every f
   assert.equal(book.gone('n9', 'ore'), true, 'another tab\'s, PUMP_IDLE_MAX_MS on');
 });
 
-test('AUDIT GATHER-SPEED G2: a tree felled as its act ended and then refused takes back its fall and its logs - laid, or still to be laid (mutants: the refusal leaves the fall; the logs laid after it)', async () => {
-  const made = [], destroyed = new Set();
-  let release = null;
+test('AUDIT GATHER-SPEED G2: a tree felled as its act ended and then refused takes back its fall and what it broke into - landed, or still coming down (mutants: the refusal leaves the fall; the pieces left lying)', async () => {
+  const made = [], destroyed = new Set(), fells = [];
   const kind = treeKind({
-    book: { taken: () => false, counting: () => false }, renderer: { createBillboardBatch: (a, r, size, centers) => { const b = { a, r, centers }; made.push(b); return b; }, destroyBatch: (b) => destroyed.add(b) },
-    getTexture: () => new Promise((res) => { release = () => res({ recordCount: 99 }); }), billboardSize: () => ({ w: 1, h: 1 }), uploadRecord: () => {}, flatBatchAabb: () => [0, 0, 0, 1, 1, 1],
+    book: { taken: () => false, counting: () => false },
+    renderer: { createBillboardBatch: (a, r, size, centers) => { const b = { a, r, centers }; made.push(b); return b; }, destroyBatch: (b) => destroyed.add(b), moveBillboardBatch: () => true, setFell: (v) => fells.push(v ? [...v] : null) },
+    getTexture: async () => ({ recordCount: 99 }), billboardSize: () => ({ w: 1, h: 1 }), uploadRecord: () => {}, flatBatchAabb: () => [0, 0, 0, 1, 1, 1],
   });
   const forest = { base: 504, archive: 504, groups: new Map([['g', { batch: { archive: 504, record: 12 }, size: { w: 4, h: 8 }, centers: [[5, 0, 5], [9, 0, 9]] }]]) };
   const entry = { forest, batches: [] };
+  const translation = () => [0, 0, 0];
   const fell = (key, i) => kind.felled({ key, flat: { group: 'g', i } }, { entry, from: [0, 0, 0], tr: [0, 0, 0] });
-  // refused after its logs lay
-  const a = fell('tree:a', 0);
-  release(); await a;
-  assert.equal(entry.batches.length, 2, 'the fall and the logs');
+  // refused after it struck the ground and broke apart
+  fell('tree:a', 0);
+  for (let i = 0; i < 10; i++) kind.frame(0.25, { feet: [99, 0, 99], translation });
+  await tick(); await tick();
+  assert.ok(entry.batches.length > 0, 'its pieces lie');
   kind.refused('tree:a', 'prof-rank');
-  assert.equal(entry.batches.length, 0, 'both gone');
-  assert.equal(destroyed.size, 2);
-  // refused while its logs' texture is under way: they are never laid
-  const b = fell('tree:b', 1);
-  assert.equal(entry.batches.length, 1, 'the fall, its logs to come');
+  assert.equal(entry.batches.length, 0, 'all gone');
+  assert.ok(destroyed.size > 0);
+  // refused while it still comes down: it stands again, nothing broken
+  fell('tree:b', 1);
+  kind.frame(0.25, { feet: [99, 0, 99], translation });
+  assert.ok(fells.at(-1)?.[3] > 0, 'coming down');
   kind.refused('tree:b', 'lapsed');
-  release(); await b;
+  assert.equal(fells.at(-1), null, 'stood again');
+  for (let i = 0; i < 10; i++) kind.frame(0.25, { feet: [99, 0, 99], translation });
+  await tick(); await tick();
   assert.deepEqual(entry.batches, [], 'nothing lies');
-  assert.equal(made.length, 4, 'its logs were made, and let go at once');
 });
 
 test('AUDIT GATHER-SPEED G5: a fresh harvest whose dice found no silver asks after no find - its line, the day\'s finds and the balance are read only where a find was struck (mutant: the find\'s reads always asked)', async () => {

@@ -1,8 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import {
   STATE_TABLES, RECORD_OFFSETS, MIRRORED, ORIENTATIONS, ANGLE_PER_ORIENTATION, TABLE_FRAMES, frameCount,
@@ -12,25 +9,40 @@ import {
   STRING, meleeAnimTickTime, meleeStrokeFrames, forwardFrames, holdDrawFrames,
   mirrorFlips, MIRROR_TABLES, mirrorRevertTime, autoToggleRows, DELAYED_FRAMES, ORIENTATION_TIME,
 } from '../../../src/player/eyeOfTheBeholder/eotbBillboard.js';
+import { EOTB_DERIVED, eotbHas } from '../../../tools/lib/eotbPictures.mjs';
+import { ownDeathKeys } from '../../../src/player/eyeOfTheBeholder/eotbDeath.js';
 
 // ═══ EOTB3: THE PLAYER BILLBOARD ══════════════════════════════════
 //
-// The body you see in third person when you have no Morrowind data
-// (Mac: "This is moreso for those who opt out of using morrowind").
-// EOTB-IL (2026-09-17): every law below is read off the assembly, and
+// The body you see in third person when you have no Morrowind data.
+// EOTB-IL: every law below is read off the assembly, and
 // the two Mac reported - the chop and the turn - are the first two
 // pins after the table.
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const bundle = JSON.parse(readFileSync(join(root, 'vendor/eye-of-the-beholder/states.json'), 'utf8'));
-const TEX = join(root, 'vendor/eye-of-the-beholder/Textures');
+// The mod's states.json (PlayerBillboard.InitializeStates, read off Eye Of The Beholder 2.1's
+// IL), written out - its copy left the tree. Each table: its eight records in orientation order, a flipped one marked
+// `m`, and the constructor's ignored fourth argument.
+const SHIPPED_STATES = {
+  Idle: ['0 1m 2m 3m 4 3 2 1', 0], Move: ['5 6m 7m 8m 9 8 7 6', 0], Death: ['10 11m 12m 13m 14 13 12 11', 0],
+  IdleMelee: ['15 16m 17m 18m 19 18 17 16', 0], MoveMelee: ['20 21m 22m 23m 24 23 22 21', 0], AttackMelee: ['25 26m 27m 28m 29 28 27 26', 0],
+  IdleRanged: ['30 31m 32m 33m 34 33 32 31', 3], MoveRanged: ['35 36m 37m 38m 39 38 37 36', 3], AttackRanged: ['40 41m 42m 43m 44 43 42 41', 0],
+  IdleSpell: ['45 46m 47m 48m 49 48 47 46', 0], MoveSpell: ['50 51m 52m 53m 54 53 52 51', 0], AttackSpell: ['55 56m 57m 58m 59 58 57 56', 0],
+  IdleHorse: ['0 1m 2m 3m 4 3 2 1', 0], MoveHorse: ['5 6m 7m 8m 9 8 7 6', 0], GallopHorse: ['10 11m 12m 13m 14 13 12 11', 0],
+  IdleLycan: ['0 1m 2m 3m 4 3 2 1', 0], MoveLycan: ['5 6m 7m 8m 9 8 7 6', 0], IdleMeleeLycan: ['15 16m 17m 18m 19 18 17 16', 0],
+  MoveMeleeLycan: ['20 21m 22m 23m 24 23 22 21', 0], AttackMeleeLycan: ['25 26m 27m 28m 29 28 27 26', 0], DeathLycan: ['10 11m 12m 13m 14 13 12 11', 0],
+};
+const bundle = { tables: Object.fromEntries(Object.entries(SHIPPED_STATES).map(([t, [recs, frames]]) => [t, recs.split(' ').map((r) => ({ record: parseInt(r, 10), mirror: r.endsWith('m'), frames }))])) };
+// A sprite the mod ships is an eotbDerived.json spec, rebuilt from the player's ARENA2;
+// OWN-WORK4: or our own death (eotbDeath.js) - so the names the mod has are both (nobethesda2_eotb.test.js)
+const SPRITE_NAMES = [...Object.keys(EOTB_DERIVED), ...ownDeathKeys(EOTB_DERIVED)];
 
 test('EOTB3: the GENERATED table is the mod’s own - all 168 states, checked not claimed', () => {
   // THE PIN THIS SLICE EXISTS FOR. The port carries 21 base records and
   // one wheel; the mod carries 168 written-out states. The claim that
   // those are the same thing is worth exactly nothing as a sentence in
-  // a comment, so the mod's table is vendored out of the IL and the
-  // port's is generated and compared, state for state, forever.
+  // a comment, so the mod's table was taken out of the IL (written out
+  // above since OWN-WORK4) and the port's is generated and compared,
+  // state for state, forever.
   const names = Object.keys(bundle.tables);
   assert.equal(names.length, 21, 'the bundle builds 21 tables');
   assert.deepEqual(names.sort(), Object.keys(STATE_TABLES).sort(), 'and the port knows the same 21');
@@ -53,17 +65,15 @@ test('EOTB-IL: THE CHOP - the clip lengths are the ART’s, counted per record o
   // Mac: "Frame chopping between animations". The port ran every table
   // on a five-frame clock; the bundle's records are not five frames.
   // `InitializeTextures` counts `archive_record-i` while the bundle has
-  // one (IL_5a70-IL_5ad4), so the count is asked of the vendored files
-  // - every archive, every record - and compared with TABLE_FRAMES.
+  // one (IL_5a70-IL_5ad4), so the count is asked of the sprites the
+  // port names - every archive, every record - and compared with TABLE_FRAMES.
   const counts = new Map();   // archive -> record -> frames
-  for (const arch of readdirSync(TEX)) {
-    const per = new Map();
-    for (const f of readdirSync(join(TEX, arch))) {
-      const m = /^(\d+)_(\d+)-(\d+)\.png$/.exec(f);
-      if (!m) continue;
-      per.set(+m[2], (per.get(+m[2]) ?? 0) + 1);
-    }
-    counts.set(+arch, per);
+  for (const name of SPRITE_NAMES) {   // The specs; OWN-WORK4: and our death
+    const m = /^(\d+)_(\d+)-(\d+)$/.exec(name);
+    if (!m) continue;
+    if (!counts.has(+m[1])) counts.set(+m[1], new Map());
+    const per = counts.get(+m[1]);
+    per.set(+m[2], (per.get(+m[2]) ?? 0) + 1);
   }
   assert.equal(counts.size, 23, 'the 23 archives');
   const kinds = { foot: [], horse: [], lycan: [] };
@@ -117,19 +127,20 @@ test('EOTB3: every sprite the table asks for is a sprite the bundle actually shi
       const { record } = stateFor(table, o);
       const archive = tableArchive(table, { onFoot: 0, onHorse: 0, lycanthropyType: 1 });
       for (let f = 0; f < frameCount(table); f++) {
-        const file = join(TEX, String(archive), `${spriteKey(archive, record, f)}.png`);
         asked++;
-        if (!existsSync(file)) missing.push(`${table}[${o}] -> ${spriteKey(archive, record, f)}`);
+        if (!eotbHas(spriteKey(archive, record, f))) missing.push(`${table}[${o}] -> ${spriteKey(archive, record, f)}`);   // A spec; OWN-WORK4: or our death
       }
     }
   }
   assert.ok(asked > 168, 'the sweep really ran over every state and every frame');
-  assert.deepEqual(missing, [], 'every frame of every state is in the vendored art');
+  assert.deepEqual(missing, [], 'every frame of every state is rebuilt from the player\'s art, or ours');
 });
 
 test('EOTB3: every on-foot and horse archive the settings can pick is present', () => {
-  for (let i = 0; i <= 15; i++) assert.ok(existsSync(join(TEX, String(ARCHIVE_FOOT + i))), `OnFoot ${i}`);
-  for (let i = 0; i <= 4; i++) assert.ok(existsSync(join(TEX, String(ARCHIVE_HORSE + i))), `OnHorse ${i}`);
+  // An archive is its specs (OWN-WORK4: and our death) - no folder
+  const has = (archive) => SPRITE_NAMES.some((n) => n.startsWith(`${archive}_`));
+  for (let i = 0; i <= 15; i++) assert.ok(has(ARCHIVE_FOOT + i), `OnFoot ${i}`);
+  for (let i = 0; i <= 4; i++) assert.ok(has(ARCHIVE_HORSE + i), `OnHorse ${i}`);
   assert.equal(tableArchive('Idle', { onFoot: 7 }), ARCHIVE_FOOT + 7);
   assert.equal(tableArchive('GallopHorse', { onHorse: 3 }), ARCHIVE_HORSE + 3);
 });
@@ -281,7 +292,7 @@ test('EOTB-IL: the one-shots’ arithmetic - the melee tick, ONE-STROKE’s halv
   // GetMeleeAnimTickTime (IL_545c-IL_549c): the weapon's frame time times five over the clip's frames
   assert.equal(meleeAnimTickTime(0.2, 6), 0.2 * 5 / 6);
   assert.equal(meleeAnimTickTime(0.2, 5), 0.2, 'a five-frame clip runs at the weapon’s own tick');
-  // ONE-STROKE (Mac: "attacking plays only one animation"): a blow plays ONE of the swing's two strokes, by its count's
+  // A blow plays ONE of the swing's two strokes, by its count's
   // parity - the six-frame swing is frames 0-2 and 3-5; the IL's ping-pong (0 1 2 3 3 2 1) is retired
   assert.deepEqual([0, 1, 2, 3].map((k) => meleeStrokeFrames(6, k)), [[0, 1, 2], [3, 4, 5], [0, 1, 2], [3, 4, 5]]);
   assert.deepEqual(meleeStrokeFrames(6), [0, 1, 2], 'no count named: the first stroke');
@@ -347,6 +358,6 @@ test('EOTB3: the sprite key is the bundle’s own naming', () => {
   assert.equal(spriteKey(112364, 25, 3), '112364_25-3');
   const { record } = stateFor('AttackMelee', 0);
   assert.equal(spriteKey(ARCHIVE_FOOT, record, 0), '112364_25-0');
-  assert.ok(existsSync(join(TEX, '112364', '112364_25-5.png')), 'and the swing really has a sixth frame');
-  assert.ok(!existsSync(join(TEX, '112364', '112364_0-1.png')), 'and the idle really has no second');
+  assert.ok(eotbHas('112364_25-5'), 'and the swing really has a sixth frame');   // A spec
+  assert.ok(!eotbHas('112364_0-1'), 'and the idle really has no second');
 });

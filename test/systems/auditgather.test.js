@@ -106,6 +106,7 @@ test('AUDIT GATHER F5: an act on yesterday\'s node ends at the UTC day\'s turn -
   const pick = t.entity.items.find((it) => it.templateIndex === FT.PickAxe);
   assert.equal(parseNodeKey(vein.key).day, utcDayOfMs(t.clock.ms), 'today\'s vein');
   assert.equal(t.host.press(), true);
+  t.view.yaw += 10;   // on the rock, off its heart: plain strikes, so the work outlasts the second left
   for (let n = 0; n < 20 && t.host.acting(); n++) {
     t.input.v = { held: false, attack: false, choice: false };
     t.clock.ms += (MINE_ACT.swingS + 0.01) * 1000;
@@ -177,26 +178,30 @@ test('AUDIT GATHER F6: the tug\'s window is the attribute band\'s - FORAGE0 14.4
   assert.ok(createFishAct({ band: actBand(100) }).state.tugS > createFishAct({ band: actBand(0) }).state.tugS, 'a quick hand\'s window the longer');
 });
 
-test('AUDIT GATHER F7: rain wets the herbs (5.3) - rain or thunder FALLING narrows the steady hand\'s window x0.8; a turn the dry window takes bruises a wet herb; the word is the street\'s, never the sim\'s over a dry spell (mutants: the wet unread; the window unscaled; thunder dry)', () => {
-  assert.equal(HERB_ACT.wet, 0.8);
+test('AUDIT GATHER F7: rain wets the herbs (5.3) - rain or thunder FALLING spreads a foot\'s harm among the plants x1.25; a step the dry ground spares bruises a wet patch; the word is the street\'s, never the sim\'s over a dry spell (mutants: the wet unread; the reach unscaled; thunder dry)', () => {
+  assert.equal(HERB_ACT.wet, 1.25);
   assert.deepEqual(['rain', 'thunder', 'clear', 'cloudy', 'overcast', 'fog', 'snow'].map((w) => herbsWet(w)), [true, true, false, false, false, false, false]);
   setHeardWeather('rain');
   assert.equal(herbsWet(), true, 'the street\'s rain');
   setHeardWeather('cloudy');
   assert.equal(herbsWet(), false, 'a dry spell under the sim\'s rain is dry');
   const dry = createHerbAct({ kind: 'steady' }), wet = createHerbAct({ kind: 'steady', wet: true });
-  assert.equal(wet.state.window, dry.state.window * HERB_ACT.wet);
-  const turn = (a, deg) => { a.tick(0.1, { view: { yaw: 0, pitch: 0 } }); a.tick(0.1, { view: { yaw: deg, pitch: 0 } }); return a.state.bruised; };
-  const between = (HERB_ACT.steadyDeg + HERB_ACT.steadyDeg * HERB_ACT.wet) / 2;
-  assert.deepEqual([turn(createHerbAct({ kind: 'steady' }), between), turn(createHerbAct({ kind: 'steady', wet: true }), between)], [false, true]);
-  assert.equal(turn(createHerbAct({ kind: 'steady', wet: true, gentle: true }), 90), false, 'Gentle Acts still bruise nothing');
-  assert.equal(createHerbAct({ kind: 'basket', wet: true }).state.glint, createHerbAct({ kind: 'basket' }).state.glint, 'the rain wets the steady hand alone - the Basket\'s glints stand (AUDIT LOCKPICK D5)');
-  // the host's own act: Herbalism's kind reads the fall when the Sickle's steady hand begins
+  assert.ok(Math.abs(wet.state.trample - dry.state.trample * HERB_ACT.wet) < 1e-12);
+  const between = (HERB_ACT.trampleM + HERB_ACT.trampleM * HERB_ACT.wet) / 2;
+  const step = (a) => {
+    a.tick(0.1, { held: false, contact: { look: [9, 0, 9], places: [[0, 0, 0]], feet: [3, 0, 3] } });   // begun off the patch
+    a.tick(0.1, { held: false, contact: { look: [9, 0, 9], places: [[0, 0, 0]], feet: [between, 0, 0] } });   // a step in
+    return a.state.bruised;
+  };
+  assert.deepEqual([step(createHerbAct({ kind: 'steady' })), step(createHerbAct({ kind: 'steady', wet: true }))], [false, true]);
+  assert.equal(step(createHerbAct({ kind: 'steady', wet: true, gentle: true })), false, 'Gentle Acts still bruise nothing');
+  assert.equal(createHerbAct({ kind: 'basket', wet: true }).state.lookM, createHerbAct({ kind: 'basket' }).state.lookM, 'the rain spreads a step\'s harm, never the look\'s reach for a find');
+  // the host's own act: Herbalism's kind reads the fall when the Sickle's work begins
   setForagingHost({ world: () => OUTDOORS });
   const kind = herbKind({ book: { track: () => ({ specs: {} }) } });
   const entity = { items: [{ templateIndex: FT.Sickle, currentCondition: 50, maxCondition: 50 }], stats: {} };
-  const begun = (word) => { setHeardWeather(word); return kind.start({ tier: 2, herb: 3, key: 'herb:1:1:1:0' }, { harvest: 'herbs' }, { entity, rank: () => 0 }).act.state.window; };
-  assert.equal(begun('rain'), begun('clear') * HERB_ACT.wet, 'the patch\'s act begun in the rain');
+  const begun = (word) => { setHeardWeather(word); return kind.start({ tier: 2, herb: 3, key: 'herb:1:1:1:0', local: [0, 0, 0], slot: 1 }, { harvest: 'herbs' }, { entity, rank: () => 0 }).act.state.trample; };
+  assert.ok(Math.abs(begun('rain') - begun('clear') * HERB_ACT.wet) < 1e-12, 'the patch\'s act begun in the rain');
 });
 
 /** A peer tracing a hide, a new beat every pose (sent at >= 100 ms on its own 60 Hz frames), heard on a receiver drawing

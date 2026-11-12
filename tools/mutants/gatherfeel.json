@@ -54,24 +54,6 @@
     ]
   },
   {
-    "name": "GATHER-FEEL-chop-swing-frozen-at-end",
-    "file": "src/systems/chopAct.js",
-    "old": "      st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands\n      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing\n      if (st.done || st.cancelled) return;",
-    "new": "      if (st.done || st.cancelled) return;\n      st.swing = Math.max(0, st.swing - dt);\n      if (aloft && !(st.swing > CHOP_REST_S)) st.landed++;",
-    "tests": [
-      "test/systems/gatherfeel.test.js"
-    ]
-  },
-  {
-    "name": "GATHER-FEEL-strike-swing-frozen-at-end",
-    "file": "src/systems/mineAct.js",
-    "old": "      st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands\n      if (aloft && !(st.swing > MINE_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing\n      if (st.done || st.cancelled) return;",
-    "new": "      if (st.done || st.cancelled) return;\n      st.swing = Math.max(0, st.swing - dt);\n      if (aloft && !(st.swing > MINE_REST_S)) st.landed++;",
-    "tests": [
-      "test/systems/gatherfeel.test.js"
-    ]
-  },
-  {
     "name": "GATHER-FEEL-blow-on-the-press",
     "file": "src/systems/gatherSounds.js",
     "old": "    out.push(beat(st.last === 'clean' ? 'chopClean' : 'chop', lands, 1, 1, rides(0)));",
@@ -146,8 +128,8 @@
   {
     "name": "GATHER-FEEL-find-crossed",
     "file": "src/systems/gatherSounds.js",
-    "old": "    if (st.hits.length > (prev.hits ?? 0)) out.push(beat(st.hits[st.hits.length - 1] ? 'find' : 'miss'));",
-    "new": "    if (st.hits.length > (prev.hits ?? 0)) out.push(beat(st.hits[st.hits.length - 1] ? 'miss' : 'find'));",
+    "old": "    if ((st.finds ?? 0) > (prev.finds ?? 0)) out.push(beat('find'));",
+    "new": "    if ((st.finds ?? 0) > (prev.finds ?? 0)) out.push(beat('sparkle'));",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]
@@ -157,15 +139,6 @@
     "file": "src/systems/gatherSounds.js",
     "old": "        out.push(beat('slice', 0, GATHER_SOUND.SLICE_FROM + (GATHER_SOUND.SLICE_TO - GATHER_SOUND.SLICE_FROM) * share));",
     "new": "        out.push(beat('slice', 0, 1 + 0 * share));",
-    "tests": [
-      "test/systems/gatherfeel.test.js"
-    ]
-  },
-  {
-    "name": "GATHER-FEEL-slip-unheard",
-    "file": "src/systems/gatherSounds.js",
-    "old": "      if (st.slips > (prev.slips ?? 0)) out.push(beat('tear'));",
-    "new": "      if (st.slips > (prev.slips ?? 0)) void 0;",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]
@@ -182,7 +155,7 @@
   {
     "name": "GATHER-FEEL-net-in-unheard",
     "file": "src/systems/gatherSounds.js",
-    "old": "    if (st.done && !prev.done && !st.cancelled) out.push(beat('netOut'));",
+    "old": "    if (st.done && !prev.done && !st.cancelled) out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));",
     "new": "    if (st.done && !prev.done && !st.cancelled) void 0;",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -272,7 +245,7 @@
   {
     "name": "GATHER-FEEL-slip-haste",
     "file": "src/systems/gatherSounds.js",
-    "old": "              slipping\n                ? GATHER_SOUND.THRASH_SLIP_S\n                : GATHER_SOUND.THRASH_MIN_S + rand() * (GATHER_SOUND.THRASH_MAX_S - GATHER_SOUND.THRASH_MIN_S);",
+    "old": "              hard\n                ? GATHER_SOUND.THRASH_SLIP_S\n                : GATHER_SOUND.THRASH_MIN_S + rand() * (GATHER_SOUND.THRASH_MAX_S - GATHER_SOUND.THRASH_MIN_S);",
     "new": "              GATHER_SOUND.THRASH_MIN_S + rand() * (GATHER_SOUND.THRASH_MAX_S - GATHER_SOUND.THRASH_MIN_S);",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -281,7 +254,7 @@
   {
     "name": "GATHER-FEEL-slip-as-loud",
     "file": "src/systems/gatherSounds.js",
-    "old": "              queue(beat('thrash', 0, 1, slipping ? GATHER_SOUND.THRASH_SLIP_GAIN : 1));",
+    "old": "              queue(beat('thrash', 0, 1, hard ? GATHER_SOUND.THRASH_SLIP_GAIN : 1));",
     "new": "              queue(beat('thrash', 0, 1, 1));",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -326,7 +299,7 @@
   {
     "name": "GATHER-FEEL-follow-never-put-away",
     "file": "src/scenes/gatherHost.js",
-    "old": "        if (follow && !(follow.act.swing > 0)) follow = null;\n",
+    "old": "        if (follow && !(follow.act.swing > 0)) { follow = null; if (!act) hud.setMeter(null); }   // the last blow down: its marks go\n",
     "new": "",
     "tests": [
       "test/systems/gatherfeel.test.js"
@@ -437,15 +410,6 @@
     "file": "src/scenes/gatherHost.js",
     "old": "    if (k.goneSound) ear.say(k.goneSound, actWorld(a) ?? a.world, { voice: a.node.key });",
     "new": "    if (k.goneSound) void a;",
-    "tests": [
-      "test/systems/gatherfeel.test.js"
-    ]
-  },
-  {
-    "name": "GATHER-FEEL-logs-unheard",
-    "file": "src/scenes/treeHost.js",
-    "old": "logsLying.splice(i, 1); say?.('logs'); }",
-    "new": "logsLying.splice(i, 1); }",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]

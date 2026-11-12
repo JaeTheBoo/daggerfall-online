@@ -232,6 +232,13 @@ export function homeLayoutOk(v) {
   return true;
 }
 
+/** The layout mods no town stands in now: a stamp naming one is a build from before they were retired, and its claim,
+ *  deed hold or hall names a building of a layout gone (server-account refuses it as out of date). */
+export const HOME_LAYOUT_RETIRED = Object.freeze([...HOME_LAYOUT_MODS]);
+/** Whether a stamp names a retired layout mod. */
+export const homeLayoutRetired = (stamp) =>
+  typeof stamp === 'string' && stamp.split('+').some((part) => HOME_LAYOUT_RETIRED.includes(part.split('@')[0]));
+
 /** Whether two stamps are one layout - the same layout mods, whatever versions they name; null (or absent) is
  *  Daggerfall's own (systems/layoutPins.js layoutsMatch, the same law where the service can read it). */
 export function homeLayoutsMatch(a, b) {

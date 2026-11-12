@@ -74,8 +74,8 @@
   {
     "name": "TESA15-the-held-unread",
     "file": "src/world/tamrielRoads.js",
-    "old": "  for (const o of [...obstacles, ...held, ...ghostfenceRoadBlocks()]) {",
-    "new": "  for (const o of [...obstacles, ...ghostfenceRoadBlocks()]) {",
+    "old": "  for (const o of [...obstacles, ...held, ...ghostfenceRoadBlocks()]) {   // GHOSTFENCE: and the Ghostfence's line but at Ghostgate",
+    "new": "  for (const o of [...obstacles, ...ghostfenceRoadBlocks()]) {   // GHOSTFENCE: and the Ghostfence's line but at Ghostgate",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -84,8 +84,8 @@
   {
     "name": "TESA15-the-apron-s-places",
     "file": "src/world/tamrielRoads.js",
-    "old": "const standing = places.filter((p) => inCore(region, p.x, p.y) && ",
-    "new": "const standing = places.filter((p) => ",
+    "old": "  const standing = places.filter((p) => inCore(region, p.x, p.y) && !inBay(p.x, p.y) && !theirs.has(`${p.x},${p.y}`)).sort((a, b) => a.y - b.y || a.x - b.x);",
+    "new": "  const standing = places.filter((p) => !inBay(p.x, p.y) && !theirs.has(`${p.x},${p.y}`)).sort((a, b) => a.y - b.y || a.x - b.x);",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -94,8 +94,8 @@
   {
     "name": "TESA15-a-place-on-theirs",
     "file": "src/world/tamrielRoads.js",
-    "old": " && !theirs.has(`${p.x},${p.y}`)).sort((a, b) => a.y - b.y || a.x - b.x);\n  const trunkPath",
-    "new": ").sort((a, b) => a.y - b.y || a.x - b.x);\n  const trunkPath",
+    "old": "  const standing = places.filter((p) => inCore(region, p.x, p.y) && !inBay(p.x, p.y) && !theirs.has(`${p.x},${p.y}`)).sort((a, b) => a.y - b.y || a.x - b.x);",
+    "new": "  const standing = places.filter((p) => inCore(region, p.x, p.y) && !inBay(p.x, p.y)).sort((a, b) => a.y - b.y || a.x - b.x);",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -104,8 +104,8 @@
   {
     "name": "TESA15-the-places-unordered",
     "file": "src/world/tamrielRoads.js",
-    "old": ".sort((a, b) => a.y - b.y || a.x - b.x);\n  const trunkPath",
-    "new": ";\n  const trunkPath",
+    "old": "  const standing = places.filter((p) => inCore(region, p.x, p.y) && !inBay(p.x, p.y) && !theirs.has(`${p.x},${p.y}`)).sort((a, b) => a.y - b.y || a.x - b.x);",
+    "new": "  const standing = places.filter((p) => inCore(region, p.x, p.y) && !inBay(p.x, p.y) && !theirs.has(`${p.x},${p.y}`));",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -154,8 +154,8 @@
   {
     "name": "TESA15-the-host-never-resets",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "    resetPastBayPlaces();   // TESA15: and the map's places\n",
-    "new": "",
+    "old": "    resetPastBayPlaces();   // TESA15: and the map's places\n    resetExactPieces(lattice, regions);   // EXACT-PIECES: the land's pieces, none landed",
+    "new": "    resetExactPieces(lattice, regions);   // EXACT-PIECES: the land's pieces, none landed",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -164,8 +164,8 @@
   {
     "name": "TESA15-the-host-keeps-none",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        addPastBayPlaces(places ?? []);",
-    "new": "        void places;",
+    "old": "        addPastBayPlaces(places ?? []);   // TESA15: before the roads, so the map's repaint for them has both",
+    "new": "        void places;   // TESA15: before the roads, so the map's repaint for them has both",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -174,8 +174,8 @@
   {
     "name": "TESA15-the-host-holds-nothing",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "standing.capitals(), standing.held?.() ?? [], player);",
-    "new": "standing.capitals(), [], player);",
+    "old": "        start(standing.towns(), standing.spec(), standing.capitals(), standing.held?.() ?? [], player);",
+    "new": "        start(standing.towns(), standing.spec(), standing.capitals(), [], player);",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -411,8 +411,8 @@
   {
     "name": "TESA15-the-add-not-installed",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "    installArenaRoads(layer, reset ? null : add);",
-    "new": "    installArenaRoads(layer);",
+    "old": "    installArenaRoads(layer, reset ? null : add);   // TESA15: a region's add moves only the ink tiles it reaches",
+    "new": "    installArenaRoads(layer);   // TESA15: a region's add moves only the ink tiles it reaches",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"
@@ -441,8 +441,8 @@
   {
     "name": "TESA15-the-world-holds-nothing",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "standing: { pixels: arenaPixels, towns: tamrielRoadTowns, spec: tamrielRoadsSpec, capitals: () => !!_capitalBase, held: tamrielRoadHeld } }) : null;",
-    "new": "standing: { pixels: arenaPixels, towns: tamrielRoadTowns, spec: tamrielRoadsSpec, capitals: () => !!_capitalBase } }) : null;",
+    "old": "    standing: { pixels: arenaPixels, towns: tamrielRoadTowns, spec: tamrielRoadsSpec, capitals: () => !!_capitalBase, held: tamrielRoadHeld } }) : null;",
+    "new": "    standing: { pixels: arenaPixels, towns: tamrielRoadTowns, spec: tamrielRoadsSpec, capitals: () => !!_capitalBase } }) : null;",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"

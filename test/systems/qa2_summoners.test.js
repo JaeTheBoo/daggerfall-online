@@ -1,13 +1,11 @@
 // QUEST-AUDIT II TEMPLE-SUMMONER (bible/01-Overview/audits/Quest-Audit-II.md; the owner: "Restore the summoner"): every
 // Daggerfall temple stands its deity's Daedra summoner, and all 24 of Beautiful Villages' temple designs leave it out
 // (1,855 temples). Each design's summoner - Daggerfall's own of the temple's deity - stands at a floor spot measured over
-// the player's data (tools/templeSummoners.mjs: the walk's nearest clear floor to the priest), put in where the block
+// the player's data (the walk's nearest clear floor to the priest), put in where the block
 // becomes the port's (formats/worldData/worldDataReplacement.js getDFBlockReplacementData) for every consumer at once. The door
-// tests' own builders (test/wd3Fakes.mjs, blockToDfuJson); the measurement re-run, gated on the player's ARENA2.
+// tests' own builders (test/wd3Fakes.mjs, blockToDfuJson).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
-import { existsSync } from 'node:fs';
 import {
   registerWorldDataAsset, installWorldDataReplacement, bindWorldDataBlocks, _resetWorldDataReplacement, getDFBlockReplacementData, setLayoutPinOracle,
 } from '../../src/formats/worldData/worldDataReplacement.js';
@@ -128,25 +126,4 @@ test('QUEST-AUDIT II TEMPLE-SUMMONER: the rows are the 24 designs of Beautiful V
   // the deity -> summoner pairs Daggerfall's temples stand (TEMPAA?0; Akatosh is 92 there and 26 in the mod)
   const PAIRS = { 21: 456, 22: 464, 24: 470, 26: 475, 27: 482, 29: 488, 33: 492, 35: 498 };
   for (const r of CURATED_TEMPLE_SUMMONERS) assert.equal(r.person.factionID, PAIRS[r.deity], `${r.block}: deity ${r.deity}`);
-});
-
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE_GEOMETRY = !!ARENA2 && ['MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK', 'ARCH3D.BSA'].every((f) => existsSync(join(ARENA2, f)));
-test('QUEST-AUDIT II TEMPLE-SUMMONER, gated on ARENA2_PATH (with ARCH3D): the rows are the measurement - every design laid out over the player\'s geometry, walked from its entrance, its summoner at the nearest clear floor to its priest (tools/templeSummoners.mjs)', { skip: HAVE_GEOMETRY ? false : 'ARENA2_PATH (with ARCH3D.BSA) not set' }, async () => {
-  const { openTownData } = await import('../../tools/townQuestMarkers.mjs');
-  const { measureSummoners } = await import('../../tools/templeSummoners.mjs');
-  const log = console.log; console.log = () => {};
-  let rows;
-  try { rows = await measureSummoners(await openTownData(ARENA2)); } finally { console.log = log; }
-  assert.deepEqual(rows, CURATED_TEMPLE_SUMMONERS.map(({ block, record, deity, person: p }) => ({ block, record, deity, person: { ...p } })));
-  // AUDIT QA2 B1, in the producer's own shape: every row's temple, served by the door from the vendored pack as a town
-  // lays it (TEMPASA2's JSON names itself TEMPAS2.RMB), stands exactly its summoner, at its spot, under a name seed no
-  // other person of the room holds
-  for (const r of CURATED_TEMPLE_SUMMONERS) {
-    const b = getDFBlockReplacementData(-1, r.block);
-    const people = collectInteriorPeople(b.rmbBlock.subRecords[r.record]);
-    const s = people.filter((p) => SUMMONER_FACTIONS.includes(p.factionID));
-    assert.deepEqual(s.map((p) => [p.factionID, p.rawX, p.rawY, p.rawZ, p.position]), [[r.person.factionID, r.person.xPos, r.person.yPos, r.person.zPos, r.person.position]], `${r.block} #${r.record}`);
-    assert.equal(people.filter((p) => p.position === r.person.position).length, 1, `${r.block}: its name seed its own`);
-  }
 });

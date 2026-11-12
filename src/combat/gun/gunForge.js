@@ -24,13 +24,13 @@ export const GILDED_LAYER = 'GunGilded';
 function lay(out, pic, x) {
   for (let y = 0; y < pic.height; y++) {
     for (let i = 0; i < pic.width; i++) {
-      const s = (y * pic.width + i) * 4;
-      if (pic.data[s + 3] < 128) continue;
-      const o = (y * out.width + x + i) * 4;
-      out.data[o] = pic.data[s];
-      out.data[o + 1] = pic.data[s + 1];
-      out.data[o + 2] = pic.data[s + 2];
-      out.data[o + 3] = 255;
+      const picAt = (y * pic.width + i) * 4;
+      if (pic.data[picAt + 3] < 128) continue;
+      const outAt = (y * out.width + x + i) * 4;
+      out.data[outAt] = pic.data[picAt];
+      out.data[outAt + 1] = pic.data[picAt + 1];
+      out.data[outAt + 2] = pic.data[picAt + 2];
+      out.data[outAt + 3] = 255;
     }
   }
 }
@@ -51,19 +51,28 @@ export function dyedHands(pic, palette, dye) {
  * @param {'thunderlock' | 'pistolet'} kind @param {{ frames: number, cellW: number, cellH: number }} strip
  * @param {{ gilded?: boolean, hand?: string | null, handDye?: number | null, palette?: any, record?: number,
  *   ask?: (archive: any, record: number, frame: number, layer: string) => any }} [opts] `record` 1 the sprint's */
-export async function forgeGunStrip(kind, strip, { gilded = false, hand = null, handDye = null, palette = null, record = 0,
-  ask = forgeHeldPicture } = {}) {
+export async function forgeGunStrip(
+  kind,
+  strip,
+  { gilded = false, hand = null, handDye = null, palette = null, record = 0, ask = forgeHeldPicture } = {},
+) {
   const archive = GUN_ARCHIVE[kind];
   const layers = [gilded ? GILDED_LAYER : GUN_LAYER, `${HANDS_LAYER}${hand ?? ''}`];
-  const pics = await Promise.all(Array.from({ length: strip.frames }, (_, f) => Promise.all(
-    layers.map((layer) => Promise.resolve(ask(archive, record, f, layer)).catch(() => null)))));
+  const pics = await Promise.all(
+    Array.from({ length: strip.frames }, (_, frame) =>
+      Promise.all(layers.map((layer) => Promise.resolve(ask(archive, record, frame, layer)).catch(() => null))),
+    ),
+  );
   const fits = (/** @type {any} */ pic) => pic && pic.width === strip.cellW && pic.height === strip.cellH;
   if (!pics.every(([gun, hands]) => fits(gun) && fits(hands))) return null;
-  const out = { width: strip.frames * strip.cellW, height: strip.cellH,
-    data: new Uint8ClampedArray(strip.frames * strip.cellW * strip.cellH * 4) };
-  pics.forEach(([gun, hands], f) => {
-    lay(out, gun, f * strip.cellW);
-    lay(out, dyedHands(hands, palette, handDye), f * strip.cellW);
+  const out = {
+    width: strip.frames * strip.cellW,
+    height: strip.cellH,
+    data: new Uint8ClampedArray(strip.frames * strip.cellW * strip.cellH * 4),
+  };
+  pics.forEach(([gun, hands], frame) => {
+    lay(out, gun, frame * strip.cellW);
+    lay(out, dyedHands(hands, palette, handDye), frame * strip.cellW);
   });
   return out;
 }

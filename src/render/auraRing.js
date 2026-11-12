@@ -203,7 +203,9 @@ import { FOG_FACTOR_GLSL } from './labGrass.js';
 import { AURA_PIXEL_GLSL } from './auraPixel.js';   // every look in Daggerfall's pixels
 import { buildProgram, compiledPass } from './glProgram.js';
 import { wrapAngle } from '../world/mat4.js';
-import { GLYPH_PATH, GLYPH_DETAIL, CRYSTAL_PURPLE, HOUR_BRASS, HOUR_GOLD, HOUR_LIGHT, HOUR_DAWN, HOUR_PEARL, HOUR_SUN, COIL_SEA, COIL_TIDE, COIL_FOAM, SPIRE_BEACON, SPIRE_BEACON_WHITE, SPIRE_EMBER, SPIRE_COAL, SPIRE_DAWN, SPIRE_DAWN_GOLD, SPIRE_DAWN_ROSE, WARREN_AMETHYST, WARREN_LILAC, WARREN_BLUSH, WARREN_FRILL, WARREN_PLUM, WITCH_MOSS, WITCH_FIRE, WITCH_GLOW, WITCH_VIOLET, HEARTH_TALLOW, NIRN_LEAF, NIRN_GLOW, NIRN_HAZE, NIRN_DEEP, NIRN_SMOKE, COLD_LAVENDER, COLD_VIOLET, COLD_CRIMSON, COLD_BLOOD, COLD_ROSE, COLD_SMOKE, COLD_MAGENTA, GENESIS_DEEP, GENESIS_ROOT, GENESIS_BLUE, GENESIS_VIOLET, GENESIS_HEART, GENESIS_CORE } from '../ui/playerBadge.js';   // SHADOW-CLOAK: the wearer's own glyph, its emblem; CRYSTAL-FIST AUDIT: the Crystal Fist's purple, the resonance's one colour; WIKIMAID: the warren's five
+import { forgeBodyPoint, forgeOnRay } from './forgeBody.js';   // a forge picture's points where its body holds them
+import { BODY_DEPTH_GLSL, BODY_DEPTH_UNIFORMS, bindBodyDepth, releaseBodyDepth } from './bodyDepth.js';   // what a forge picture's body hides
+import { GLYPH_PATH, GLYPH_DETAIL, CRYSTAL_PURPLE, HOUR_BRASS, HOUR_GOLD, HOUR_LIGHT, HOUR_DAWN, HOUR_PEARL, HOUR_SUN, COIL_SEA, COIL_TIDE, COIL_FOAM, SPIRE_BEACON, SPIRE_BEACON_WHITE, SPIRE_EMBER, SPIRE_COAL, SPIRE_DAWN, SPIRE_DAWN_GOLD, SPIRE_DAWN_ROSE, WARREN_AMETHYST, WARREN_LILAC, WARREN_BLUSH, WARREN_FRILL, WARREN_PLUM, WITCH_MOSS, WITCH_FIRE, WITCH_GLOW, WITCH_VIOLET, HEARTH_TALLOW, NIRN_LEAF, NIRN_GLOW, NIRN_HAZE, NIRN_DEEP, NIRN_SMOKE, COLD_LAVENDER, COLD_VIOLET, COLD_CRIMSON, COLD_BLOOD, COLD_ROSE, COLD_SMOKE, COLD_MAGENTA, GENESIS_DEEP, GENESIS_ROOT, GENESIS_BLUE, GENESIS_VIOLET, GENESIS_HEART, GENESIS_CORE, SHELL_JADE, SHELL_VIOLET, SHELL_LILAC, SHELL_DEEP, SHELL_OCEAN } from '../ui/playerBadge.js';   // SHADOW-CLOAK: the wearer's own glyph, its emblem; CRYSTAL-FIST AUDIT: the Crystal Fist's purple, the resonance's one colour; WIKIMAID: the warren's five
 
 /** The ring's radius about the feet (m), the ground quad's half-width, the flames' height, and the ground's lift. */
 export const AURA_RING_R = 0.85;
@@ -311,6 +313,11 @@ export const CLOAK_HEM_Y = Object.freeze({ back: 0.1, edge: 0.26 });
  *  (m) at the hem. The mesh's steps round and up. */
 export const CLOAK_SQUASH = Object.freeze({ shoulder: 0.32, hem: 0.1, hood: 0.1 });
 export const CLOAK_FOLD_M = 0.022;
+/** How the cloth passes over an arm that swings out through it (m): how far outside the arm's line it is pushed to (the
+ *  depth test's slack covers the arm's own girth past that), the most it is pushed, how far along the cloth a push
+ *  spreads, the hand past the wrist, and how far past the opening's edge (turns) an arm still counts as under the
+ *  cloth. An arm already under the cloth moves nothing. */
+export const CLOAK_ARM = Object.freeze({ r: 0.02, most: 0.25, spread: 0.14, hand: 0.12, open: 0.03 });
 export const CLOAK_ROUND = 48;
 export const CLOAK_ROWS = 48;
 /** Its opening at the front, half its width in turns: at the hem and at the chest - closing from there to the clasp,
@@ -1069,6 +1076,50 @@ export function hazeCardsInto(cards, looks, t, kindle, at, eye) {
   return cards;
 }
 
+// THE WORLDSHELL, the World Turtle's own: a turtle's shell in green and purple, seven hexagons making one big one, on
+// the Flower of Life of the wearer's own art. Added whole. On the ground, seven plates turn slowly at the feet - one
+// under them, six round it - violet within jade rims, lit one after another round the middle, the world the turtle
+// carries glowing in the middle plate; the Flower of Life's seed (seven circles, each through its neighbours' middles)
+// traced in lilac over them; a ring round the whole, beaded where the circles touch it. On the strip, a low veil of
+// hexagons climbing off the ring, and small hexagons of shell rising past the chest.
+export const SHELL_PLATE_M = 0.265;                       // a plate's middle to its corner, m
+export const SHELL_STEP_M = Math.sqrt(3) * SHELL_PLATE_M;  // a plate's middle to its neighbour's - the seed's circles' radius too
+export const SHELL_R = 2 * SHELL_STEP_M;                  // the ring round the seed, where its outer circles touch, m
+export const SHELL_FILL = 0.86;                           // the share of a plate inside its seam
+export const SHELL_PLATES = 7;
+export const SHELL_VEIL_H = 0.5;                          // the veil off the ring, gone by the knee, m
+export const SHELL_H = 1.5;                               // the wall: the motes past the chest, m
+export const SHELL_CELLS = 24;                            // the veil's hexagons round the ring
+export const SHELL_MOTES = 12;
+export const SHELL_MOTE_M = 0.065;                        // a mote's middle to its corner, m
+export const SHELL_HZ = Object.freeze({ turn: 1 / 40, breath: 1 / 6, wave: 1 / 10, trace: 1 / 20, mote: 1 / 8, cell: 1 / 4 });
+export const SHELL_FLOW = Object.freeze({ veil: 0.5 });   // the veil's climb, its hexagons' rows a second
+/** Every rate whole over the clock, so the shell never jumps at the wrap. Pure. */
+export const shellRatesWhole = () => [...Object.values(SHELL_HZ), ...Object.values(SHELL_FLOW)].every((rate) => rate > 0 && Number.isInteger(Math.round(rate * AURA_CLOCK_PERIOD * 1e6) / 1e6));
+/** The World Turtle's colours (ui/playerBadge.js SHELL_*), RGB 0..1. */
+export const SHELL_RGB = Object.freeze({
+  jade: Object.freeze(SHELL_JADE.slice(0, 3)), violet: Object.freeze(SHELL_VIOLET.slice(0, 3)), lilac: Object.freeze(SHELL_LILAC.slice(0, 3)),
+  deep: Object.freeze(SHELL_DEEP.slice(0, 3)), ocean: Object.freeze(SHELL_OCEAN.slice(0, 3)),
+});
+/** Plate k's middle in the shell's own frame, metres: 0 under the feet, 1..6 round it from +x a sixth of a turn apart. Pure. */
+export const shellPlateMiddle = (k) => (k === 0 ? [0, 0] : [SHELL_STEP_M * Math.cos(((k - 1) * Math.PI) / 3), SHELL_STEP_M * Math.sin(((k - 1) * Math.PI) / 3)]);
+/** A point's reach from a plate's middle in the plate's own measure: its apothem at a side, its corners at +-y. Pure. */
+export const shellHexD = (x, y) => Math.max(Math.abs(x), 0.5 * Math.abs(x) + 0.8660254 * Math.abs(y));
+/** Which plate the ground's point (x, y metres about the feet; the shell turned `turn` radians) lies on: 0..6, or -1 in
+ *  a seam or past the seven. The shader's own pick (shellGround). Pure. */
+export function shellPlateAt(x, y, turn = 0) {
+  const turnCos = Math.cos(turn), turnSin = Math.sin(turn), px = turnCos * x + turnSin * y, py = -turnSin * x + turnCos * y;
+  let best = -1, nearest = Infinity;
+  for (let k = 0; k < SHELL_PLATES; k++) {
+    const [midX, midY] = shellPlateMiddle(k), reach = shellHexD(px - midX, py - midY);
+    if (reach < nearest) { nearest = reach; best = k; }
+  }
+  return nearest < SHELL_PLATE_M * 0.8660254 * SHELL_FILL ? best : -1;
+}
+/** How lit plate k (1..6) is at the clock `seconds`: the wave going round the middle, one plate after the next. The shader's
+ *  shellLit. Pure. */
+export const shellLit = (k, seconds) => 0.7 + 0.6 * Math.pow(Math.max(0, Math.cos(2 * Math.PI * (SHELL_HZ.wave * seconds - (k - 1) / 6))), 6);
+
 /** SHOP (2026-10-28, the owner: "Eternal ... an extremely detailed flaming cape aura that attachs and flows on the back of
  *  your character"; bible/06-Systems/Shop.md): ETERNAL, the sixteenth look - A CAPE OF FIRE in the Genesis fire's colours
  *  (ui/playerBadge.js GENESIS_*). Its cloth is the Holo Shadow Cloak's (cloakPoint: hung from the posed shoulders, swung
@@ -1183,6 +1234,7 @@ export const AURA_LOOK = Object.freeze({
   gildedcoil: Object.freeze({ kind: 18, ringR: HELIX_R, flameH: HELIX_H, glyphs: 0 }),
   aetherwings: Object.freeze({ kind: 19, ringR: WING_POOL_R, flameH: WING_REACH[1], glyphs: WING_CARDS, mesh: 'wings' }),   // STOREFRONT: the Seraph Wings in aetherium blue (AETHER_WING_RGB), the Gilded Folio's capstone
   vampirichaze: Object.freeze({ kind: 20, ringR: HAZE_RUNE_R, flameH: HAZE_WALL_H, glyphs: HAZE_CARDS, shade: true }),   // BLOOD-OF-COLDHARBOUR: the runes and the haze's shade at the feet, the low haze on the strip, the wisps and the blood the third draw
+  worldshell: Object.freeze({ kind: 21, ringR: SHELL_R, flameH: SHELL_H, glyphs: 0 }),   // the plates and the seed at the feet, the veil and the motes on the strip
 });
 /** The look a wearer's aura is drawn with - Dagon's Fire for one that names none (the fire was the only aura before). */
 export const auraLookOf = (aura) => (typeof aura === 'string' && Object.hasOwn(AURA_LOOK, aura) ? AURA_LOOK[aura] : AURA_LOOK.dagonfire);
@@ -2181,6 +2233,30 @@ float cloakKneePush(vec3 k, float u, float r, float y) {
   if (kr < 1e-4) return 0.0;
   return min(0.2, max(0.0, kr + 0.07 - r)) * smoothstep(0.75, 0.97, dot(vec2(sin(u * CLOAK_TAU), cos(u * CLOAK_TAU)), k.xz / kr)) * exp(-cloakSq(y - k.y) / 0.04);   // never more than a hand's tent
 }
+// A LIMB under the cloth, from a to c (the body's frame): how far the cloth at v, facing out along b, is pushed to pass
+// over it. None where the limb leaves through the opening: an arm held out in front is out of the cloak, not under it
+float cloakLimbPush(vec3 a, vec3 c, vec3 v, vec2 b) {
+  vec3 ac = c - a;
+  vec3 p = a + ac * clamp(dot(v - a, ac) / max(dot(ac, ac), 1e-6), 0.0, 1.0), off = p - v;
+  float reach = dot(off.xz, b), aside = max(0.0, dot(off, off) - reach * reach);
+  vec2 ax = p.xz - uCapeS.xz * (1.0 - 0.5 * cloakHangOf(p.y));
+  float open = cloakOpenHalf(p.y) + ${g3(CLOAK_ARM.open)}, turn = abs(atan(ax.x, ax.y)) / CLOAK_TAU;
+  return clamp(reach + ${g3(CLOAK_ARM.r)}, 0.0, ${g3(CLOAK_ARM.most)}) * exp(-aside / ${g3(CLOAK_ARM.spread * CLOAK_ARM.spread)}) * smoothstep(open, open + 0.04, turn);
+}
+// THE ARMS under it (\`uArms\`: each side's shoulder, elbow and wrist, a zero shoulder for none), the hand past the
+// wrist: the cloth hangs over one that swings out through it, fading to nothing at the shoulders (no shelf there, and
+// the hood wraps no arm)
+float cloakArmsPush(vec3 v, vec2 b, float y) {
+  float push = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec3 s = uArms[i * 3], e = uArms[i * 3 + 1], w = uArms[i * 3 + 2];
+    if (s.y <= 0.0) continue;
+    vec3 fore = w - e;
+    vec3 hand = w + fore * (${g3(CLOAK_ARM.hand)} / max(length(fore), 1e-3));
+    push = max(push, max(cloakLimbPush(s, e, v, b), cloakLimbPush(e, hand, v, b)));
+  }
+  return push * (1.0 - smoothstep(${g3(CLOAK_SHOULDER_Y - 0.25)}, ${g3(CLOAK_SHOULDER_Y)}, y));
+}
 vec3 cloakPoint(vec2 q, float t) {
   float u = q.x, y = q.y * uFlameH, rip = cloakRipOf(), h = cloakHangOf(y);
   float ut = u + cloakTwistAt(y);   // lagging a turn
@@ -2214,6 +2290,9 @@ vec3 cloakPoint(vec2 q, float t) {
   if (along < keep) d += cloakBearing(ut) * (keep - along);
   // the knees, where a stride carries one past the cloth
   d += cloakBearing(ut) * (cloakKneePush(uKneeL, ut, r, py) + cloakKneePush(uKneeR, ut, r, py));
+  // and the arms, where a swing carries one past it
+  vec2 bb = vec2(sin(ut * CLOAK_TAU), cos(ut * CLOAK_TAU));
+  d += cloakBearing(ut) * cloakArmsPush(vec3(dot(d, vec2(cos(uYaw), -sin(uYaw))), py, dot(d, cloakFwd())), bb, y);
   return uAt + vec3(d.x, py + rip * 0.2 * q.y, d.y);
 }
 // emblem k's life (s): CLOAK_EMBLEM_LIFE[k mod 3]
@@ -2962,6 +3041,93 @@ vec4 warrenBunny(vec2 uv, vec3 s) {
   return vec4(col * cover, cover);
 }
 `;
+/** THE WORLDSHELL - a ground (`p` metres about the feet) and a wall (the strip: `q` = (u round, v up)), added whole,
+ *  kindled within. A plate is the nearest of the seven middles (shellPlateAt's law); the veil's hexagons are a lattice
+ *  a whole number round the ring and up its climb, so neither seams behind the wearer nor jumps at the wrap. */
+const SHELL_GLSL = `
+const vec3 SH_JADE = ${v3(SHELL_RGB.jade)};
+const vec3 SH_VIOLET = ${v3(SHELL_RGB.violet)};
+const vec3 SH_LILAC = ${v3(SHELL_RGB.lilac)};
+const vec3 SH_DEEP = ${v3(SHELL_RGB.deep)};
+const vec3 SH_OCEAN = ${v3(SHELL_RGB.ocean)};
+float shellHexD(vec2 q) { q = abs(q); return max(q.x, 0.5 * q.x + 0.8660254 * q.y); }
+vec2 shellMiddle(int k) { if (k == 0) return vec2(0.0); float a = float(k - 1) * TAU / 6.0; return vec2(cos(a), sin(a)) * ${g3(SHELL_STEP_M)}; }
+float shellBreath() { return 0.85 + 0.15 * sin(uTime * TAU ${hzGlsl(SHELL_HZ.breath)}); }
+float shellLit(int k) { return k == 0 ? 0.5 + 0.4 * shellBreath() : 0.7 + 0.6 * pow(max(cos(TAU * (uTime ${hzGlsl(SHELL_HZ.wave)} - float(k - 1) / 6.0)), 0.0), 6.0); }
+vec3 shellGround(vec2 p) {
+  float r = length(p);
+  if (r > uGroundR) discard;
+  float px = turnPixel(), breath = shellBreath();
+  float turn = uTime * TAU ${hzGlsl(SHELL_HZ.turn)}, c = cos(turn), s = sin(turn);
+  vec2 q = vec2(c * p.x + s * p.y, -s * p.x + c * p.y);   // the shell's own frame, turned with it
+  // THE POOL: the shell's green under the feet, its deep in the seams
+  vec3 col = SH_JADE * exp(-r * r / 0.3) * 0.05 * breath + SH_DEEP * 0.12 * (1.0 - smoothstep(uRingR - 0.1, uRingR, r));
+  col += SH_VIOLET * 0.07 * smoothstep(0.5, 0.95, r / uRingR) * (1.0 - smoothstep(uRingR, uRingR + 0.05, r)) * breath;   // the shell's margin, lit toward the ring
+  // THE PLATES: violet within a jade rim, the seam between them dark, a scute's growth ring inside each
+  float d = 1e3;
+  int k = 0;
+  for (int j = 0; j < ${SHELL_PLATES}; j++) { float dj = shellHexD(q - shellMiddle(j)); if (dj < d) { d = dj; k = j; } }
+  float edge = ${g3(SHELL_PLATE_M * 0.8660254 * SHELL_FILL)}, lit = shellLit(k);
+  float inside = clamp((edge - d) / px + 0.5, 0.0, 1.0);
+  float wr = length(q), world = k == 0 ? clamp((edge * 0.62 - wr) / px + 0.5, 0.0, 1.0) : 0.0;
+  col += SH_VIOLET * inside * (0.16 + 0.34 * smoothstep(0.3 * edge, edge, d)) * lit * (1.0 - 0.8 * world);
+  col += SH_JADE * (turnBand(d, edge - 0.012, edge, px) * 0.85 + exp(-(d - edge) * (d - edge) / 0.00012) * 0.25) * lit * breath;
+  col += SH_LILAC * turnBand(d, edge * 0.55 - 0.004, edge * 0.55 + 0.004, px) * 0.18 * lit * (1.0 - world);
+  // THE WORLD the turtle carries, in the middle plate: the ocean's blue, its lands in the shell's green, turning with it
+  float land = smoothstep(0.5, 0.58, vnoiseP(q * 9.0 + 3.0, vec2(64.0)));
+  float sky = edge * 0.62 - wr;
+  col += (mix(SH_OCEAN, SH_JADE, land) * 0.55 * breath) * world + SH_LILAC * exp(-sky * sky / 0.0003) * 0.3 * (k == 0 ? 1.0 : 0.0);
+  // THE SEED OF LIFE: seven circles, each through its neighbours' middles, traced in lilac; a spark runs round each
+  float seed = 0.0, spark = 0.0;
+  for (int j = 0; j < ${SHELL_PLATES}; j++) {
+    vec2 o = q - shellMiddle(j);
+    float line = clamp((0.0045 - abs(length(o) - ${g3(SHELL_STEP_M)})) / px + 0.5, 0.0, 1.0);
+    float run = fract(atan(o.y, o.x) / TAU - uTime ${hzGlsl(SHELL_HZ.trace)} + float(j) / 7.0);
+    seed += line;
+    spark += line * pow(run, 16.0);
+  }
+  col += mix(SH_LILAC, SH_VIOLET, 0.35) * min(seed, 1.0) * 0.42 * breath + SH_LILAC * min(spark, 1.0) * 0.8;
+  // THE RING round the seed, and six jade beads where its outer circles touch it
+  float dr = r - uRingR;
+  col += SH_LILAC * turnBand(dr, -0.009, 0.009, px) * 0.8 * breath + SH_VIOLET * exp(-dr * dr / 0.004) * 0.35 * breath;
+  float sk = floor(atan(q.y, q.x) / (TAU / 6.0) + 0.5);
+  float bd = shellHexD(q - vec2(cos(sk * TAU / 6.0), sin(sk * TAU / 6.0)) * uRingR);
+  col += SH_JADE * (clamp((0.035 - bd) / px + 0.5, 0.0, 1.0) * 0.9 * breath + exp(-bd * bd / 0.002) * 0.2);
+  return col * uKindle * (1.0 - smoothstep(uGroundR - 0.25, uGroundR, r));
+}
+vec3 shellWall(vec2 q) {
+  float v = q.y, y = v * uFlameH, circ = TAU * uRingR, cell = circ / ${g1(SHELL_CELLS)};
+  float breath = shellBreath(), yv = y / ${g3(SHELL_VEIL_H)}, fv = max(1.0 - yv, 0.0);
+  // THE VEIL: hexagons climbing off the ring, jade at its foot into violet, gone by the knee - a lattice of period
+  // (1, root 3), so a whole number of it round the ring and its rows wrap with the clock
+  vec2 g = vec2(q.x * ${g1(SHELL_CELLS)}, (y / cell - uTime * ${SHELL_FLOW.veil.toFixed(3)}) * 1.7320508);
+  vec2 sp = vec2(1.0, 1.7320508);
+  vec2 a = mod(g, sp) - sp * 0.5, b = mod(g - sp * 0.5, sp) - sp * 0.5;
+  vec2 h = dot(a, a) < dot(b, b) ? a : b, id = g - h;
+  float hd = shellHexD(h);
+  float line = 1.0 - smoothstep(0.0, 0.07, 0.5 - hd);
+  vec2 slot = vec2(mod(floor(id.x * 2.0 + 0.5), ${g1(SHELL_CELLS * 2)}), mod(floor(id.y / 0.8660254 + 0.5), ${g1(SHELL_FLOW.veil * AURA_CLOCK_PERIOD * 2)}));
+  float hsh = fract(sin(dot(slot, vec2(12.9898, 78.233))) * 43758.5453);
+  float glint = pow(max(sin(uTime * TAU ${hzGlsl(SHELL_HZ.cell)} + hsh * TAU), 0.0), 8.0) * step(0.55, hsh);
+  vec3 tint = mix(SH_JADE, SH_VIOLET, smoothstep(0.0, 0.9, yv));
+  vec3 col = tint * (line * 0.55 + glint * 0.3 * (1.0 - smoothstep(0.3, 0.5, hd))) * fv * fv * breath;
+  col += mix(SH_JADE, SH_LILAC, 0.3) * exp(-yv * 7.0) * 0.18 * breath;
+  // THE MOTES: small hexagons of shell rising off the ring past the chest, jade and violet by turns, their rims bright
+  float mj = 0.0, mvi = 0.0;
+  for (int m = 0; m < ${SHELL_MOTES}; m++) {
+    float fm = float(m);
+    float h1 = fract(sin(fm * 73.31 + 2.7) * 43758.5453), h2 = fract(sin(fm * 29.17 + 5.3) * 24634.6345);
+    float mv = fract(uTime ${hzGlsl(SHELL_HZ.mote)} * (1.0 + mod(fm, 2.0)) + h2);
+    vec2 dm = vec2((fract(q.x - h1 + 0.5) - 0.5) * circ + 0.04 * sin(TAU * (mv * 2.0 + h1)), y - mv * uFlameH);
+    float md = shellHexD(dm) / (${g3(SHELL_MOTE_M * 0.8660254)} * (1.0 - 0.5 * mv));
+    float shape = (1.0 - smoothstep(0.85, 1.0, md)) * (0.45 + 0.55 * smoothstep(0.5, 0.9, md)) * (1.0 - mv) * smoothstep(0.0, 0.06, mv);
+    if (mod(fm, 2.0) < 0.5) mj += shape; else mvi += shape;
+  }
+  col += SH_JADE * mj * 0.9 + mix(SH_VIOLET, SH_LILAC, 0.35) * mvi;
+  // kindled UP: the veil rising from the feet
+  return col * clamp(uKindle * 1.25 - v, 0.0, 0.15) / 0.15;
+}
+`;
 /** STOREFRONT: THE DAEDRIC DOMINION - a ground (`p` metres about the feet) and a wall (the strip: `q` = (u round, v up)),
  *  each PREMULTIPLIED: its black band, its shadow and its thorns cover the ground, the script's fire and the embers are
  *  added. A letter's strokes are segments in its box along the ring (dominionLetter), DOMINION_SCRIPT its bits. */
@@ -3114,6 +3280,7 @@ uniform vec4 uSwing;    // SHADOW-CLOAK: the swing (auraMotionStep) - its trail 
 uniform vec4 uCapeS;    // SHADOW-CLOAK: the shoulders' middle in the body's frame (x right, y up, z forward, m about the feet) - the pose it hangs from - and (w) its scale across them
 uniform vec4 uCapeH;    // SHADOW-CLOAK: the head's middle in the same frame, and (w) its turn from the body's (rad)
 uniform vec3 uKneeL, uKneeR;   // SHADOW-CLOAK: the knees, in the same frame
+uniform vec3 uArms[6];   // the cloak's: each arm's shoulder, elbow and wrist, the left's then the right's, in the same frame (a zero shoulder: no arm)
 uniform vec3 uTorsoU, uTorsoF;   // SERAPH-WINGS: the torso's up (along its spine) and forward (out of its chest) in the same frame (auraCapePose) - the back the wings grow from
 uniform float uWingBack;   // WINGS-FIT: how much further back the wings root (m) - a sprite's flat card (WING_SPRITE_BACK), else 0
 uniform vec4 uWarren[${WARREN_BUNNIES}];   // WIKIMAID: each rabbit - its angle, its feet's height, its stretch, its facing times how far it has come up (warrenBunniesInto, farthest first)
@@ -3342,15 +3509,16 @@ uniform vec2 uFogRange;
 uniform vec3 uCamPos;
 uniform float uPixel;   // 1 the look in Daggerfall's pixels, 2 the levels alone (a probe's) - the pass sets it; 0 per pixel
 out vec4 o;
-${FOG_FACTOR_GLSL}${AURA_NOISE_GLSL}${AURA_PIXEL_GLSL}
+${FOG_FACTOR_GLSL}${AURA_NOISE_GLSL}${AURA_PIXEL_GLSL}${BODY_DEPTH_GLSL}
 const float TAU = 6.283185307179586;
-${WARD_GLSL}${RADIANCE_GLSL}${RESONANCE_GLSL}${TURNING_GLSL}${MAELSTROM_GLSL}${SPIRE_GLSL}${CLOAK_SHAPE_GLSL}${CLOAK_FS_GLSL}${ETERNAL_SHAPE_GLSL}${ETERNAL_FS_GLSL}${WING_SHARED_GLSL}${WING_FS_GLSL}${WARREN_GLSL}${WITCH_GLSL}${SAGE_GLSL}${HAZE_GLSL}${DOMINION_GLSL}${HELIX_GLSL}
+${WARD_GLSL}${RADIANCE_GLSL}${RESONANCE_GLSL}${TURNING_GLSL}${MAELSTROM_GLSL}${SPIRE_GLSL}${CLOAK_SHAPE_GLSL}${CLOAK_FS_GLSL}${ETERNAL_SHAPE_GLSL}${ETERNAL_FS_GLSL}${WING_SHARED_GLSL}${WING_FS_GLSL}${WARREN_GLSL}${WITCH_GLSL}${SAGE_GLSL}${HAZE_GLSL}${DOMINION_GLSL}${HELIX_GLSL}${SHELL_GLSL}
 void auraLook(vec2 vP) {   // vP the surface's point the look answers - its texel's middle, or the fragment's
   if (uAura == 16) { vec4 c = uKind == 0 ? dominionGround(vP) : dominionWall(vP); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // STOREFRONT: the Daedric Dominion, premultiplied (AURA_LOOK shade), kindled within
   if (uAura == 17) { vec3 c = uKind == 0 ? helixGround(vP) : helixWall(vP); o = vec4(c * fogFactorAt(vWorld), 1.0); return; }   // STOREFRONT: the Aetherium Coil, added whole, kindled within
   if (uAura == 18) { vec3 c = uKind == 0 ? gildedGround(vP) : gildedWall(vP); o = vec4(c * fogFactorAt(vWorld), 1.0); return; }   // STOREFRONT: the Gilded Coil, as the Aetherium Coil is drawn
   if (uAura == 15) { vec4 c = uKind == 0 ? eternalGround(vP) : uKind == 1 ? eternalWall(vP) : eternalCard(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // SHOP: Eternal, premultiplied (AURA_LOOK shade), kindled within
   if (uAura == 20) { vec4 c = uKind == 0 ? hazeGround(vP) : uKind == 1 ? hazeWall(vP) : hazeCard(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // BLOOD-OF-COLDHARBOUR: premultiplied (AURA_LOOK shade), fogged
+  if (uAura == 21) { vec3 c = uKind == 0 ? shellGround(vP) : shellWall(vP); o = vec4(c * fogFactorAt(vWorld), 1.0); return; }   // the Worldshell, added whole, kindled within
   if (uAura == 14) { vec4 c = uKind == 0 ? sageGround(vP) : uKind == 1 ? sageWall(vP) : sageCard(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // NIRNROOT-SAGE: premultiplied (AURA_LOOK shade), fogged to nothing; kindled within (the shade and the runes fade in, the low smoke rises, the puffs and the nirnroots by node's law)
   if (uAura == 13) { vec3 c = uKind == 0 ? witchGround(vP) : witchWall(vP); o = vec4(c * fogFactorAt(vWorld), 1.0); return; }   // WITCH1: Witchfire, added whole, kindled within
   if (uAura == 12) { vec4 c = uKind == 0 ? warrenGround(vP) : uKind == 1 ? warrenWall(vP) : warrenBunny(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // WIKIMAID: premultiplied (AURA_LOOK shade), fogged to nothing; kindled within (the ground fades in, the sparkles rise, the rabbits come up - node's law)
@@ -3456,6 +3624,7 @@ vec2 auraSnapOf() {
   return auraTexel(vP, vWorld, AURA_TEXEL, vec2(1.0));
 }
 void main() {
+  if (bodyHides(vWorld)) discard;   // behind the painted body, where a forge picture says how deep it stands
   if (uPixel > 0.5) {
     vec2 t = vP;
     auraCell = floor(gl_FragCoord.xy);
@@ -3523,7 +3692,7 @@ export const AURA_CARDS = Math.max(...Object.values(AURA_LOOK).map((l) => l.glyp
  *  up, z forward, m about the feet): the shoulders' middle (w its scale across them - 1 at rest), the head's middle (w
  *  its turn from the body's, rad), and no knee to press it (at the feet's own axis, nowhere). A wearer with no posed
  *  body hangs it from this. */
-export const CLOAK_REST_POSE = Object.freeze({ shoulders: Float32Array.of(0, CLOAK_SHOULDER_Y, 0, 1), head: Float32Array.of(0, CLOAK_HOOD_Y, 0, 0), kneeL: new Float32Array(3), kneeR: new Float32Array(3), torso: Float32Array.of(0, 1, 0, 0, 0, 1), wingBack: 0 });   // SERAPH-WINGS: the torso upright and facing forward; WINGS-FIT: the wings at the back itself
+export const CLOAK_REST_POSE = Object.freeze({ shoulders: Float32Array.of(0, CLOAK_SHOULDER_Y, 0, 1), head: Float32Array.of(0, CLOAK_HOOD_Y, 0, 0), kneeL: new Float32Array(3), kneeR: new Float32Array(3), arms: new Float32Array(18), torso: Float32Array.of(0, 1, 0, 0, 0, 1), wingBack: 0 });   // SERAPH-WINGS: the torso upright and facing forward; WINGS-FIT: the wings at the back itself
 /** CAPE-CARD: the rest pose on a flat card with no figure to read (a paperdoll, a class sprite, a sprite rider -
  *  auraSpritePosed): the wings and the Eternal cape stand WING_SPRITE_BACK behind the card, WINGS-FIT's law (AUDIT
  *  CAPE-CARD D4: the Holo Shadow Cloak wraps the body and reads no `uWingBack`). Shared, as the rest pose is: never
@@ -3532,7 +3701,7 @@ export const CLOAK_CARD_POSE = Object.freeze({ ...CLOAK_REST_POSE, wingBack: WIN
 const posedOwn = (p) => (p && p !== CLOAK_REST_POSE && p !== CLOAK_CARD_POSE ? p : null);   // a wearer's own pose, to write into - never a shared one
 /** SHADOW-CLOAK: THE BONES IT HANGS FROM - the retail third-person skeleton's (base_anim.nif and its kin, lowercase as
  *  the skeleton's byName keeps them): the shoulder joints, the neck and the head, the knees. */
-export const CLOAK_BONES = Object.freeze(['bip01 l upperarm', 'bip01 r upperarm', 'bip01 neck', 'bip01 head', 'bip01 l calf', 'bip01 r calf', 'bip01 spine2']);   // SERAPH-WINGS: and the upper spine, the back's own up
+export const CLOAK_BONES = Object.freeze(['bip01 l upperarm', 'bip01 r upperarm', 'bip01 neck', 'bip01 head', 'bip01 l calf', 'bip01 r calf', 'bip01 spine2', 'bip01 l forearm', 'bip01 r forearm', 'bip01 l hand', 'bip01 r hand']);   // SERAPH-WINGS: and the upper spine, the back's own up
 /** The rest shoulders' half-width its measures assume (m) - a broader or narrower body scales the cloth across, within
  *  CLOAK_ACROSS - and how far past the head's own joint (the top of the neck) its middle is, along the neck (m). */
 export const CLOAK_SHOULDER_HALF = 0.2;
@@ -3554,10 +3723,20 @@ export function auraCapePose(bones, out = null) {
   Hd[0] = H[0] + (ux / ul) * CLOAK_HEAD_ABOVE; Hd[1] = Math.max(H[1] + (uy / ul) * CLOAK_HEAD_ABOVE, S[1] + 0.18); Hd[2] = H[2] + (uz / ul) * CLOAK_HEAD_ABOVE; Hd[3] = 0;   // the head a neck over the shoulders at least (AUDIT 2: nearer, the collar folds over itself)
   o.kneeL.set(bones['bip01 l calf'] ?? [0, 0, 0]);
   o.kneeR.set(bones['bip01 r calf'] ?? [0, 0, 0]);
+  cloakArms(o.arms ?? (o.arms = new Float32Array(18)), L, bones['bip01 l forearm'], bones['bip01 l hand'], R, bones['bip01 r forearm'], bones['bip01 r hand']);
   auraTorso(L, R, bones['bip01 spine2'] ?? null, N ?? null, H, o.torso ?? (o.torso = new Float32Array(6)));
   o.sunk = bones.sunk === true;   // AUDIT 3: a sprite sunk to its neck (auraSpriteBones) - folded, closed
   o.wingBack = Number.isFinite(bones.wingBack) ? bones.wingBack : 0;   // WINGS-FIT: a sprite's flat card - the wings rooted further back (auraSpriteBones)
   return o;
+}
+/** The cloak's arms: each side's shoulder, elbow and wrist into `out` (18 floats, the left's then the right's), an arm with a
+ *  joint missing all zero: the cloth passes over no arm there. Pure but for `out`. */
+function cloakArms(out, ...joints) {
+  for (let side = 0; side < 2; side++) {
+    const [shoulder, elbow, wrist] = joints.slice(side * 3, side * 3 + 3), at = side * 9;
+    if (shoulder && elbow && wrist) { out.set(shoulder, at); out.set(elbow, at + 3); out.set(wrist, at + 6); } else out.fill(0, at, at + 9);
+  }
+  return out;
 }
 /** SERAPH-WINGS: THE TORSO'S OWN AXES, written into `out` [up, forward] - up the spine (the upper spine to the neck, or
  *  the neck to the head without it), across from the left shoulder to the right, and forward out of the chest square to
@@ -3603,24 +3782,33 @@ export function auraSpriteBones(fig) {
     'bip01 l calf': null, 'bip01 r calf': null, sunk: at(EOTB_FIGURE.shoulder) < CLOAK_SHOULDER_Y * 0.4, wingBack: WING_SPRITE_BACK * m / EOTB_FIGURE.mpp,
   };
 }
-/** THE BONES A FORGE PICTURE STANDS FOR (`src` armoryPose.js poseFromForge's: its points in its pixels, its
- *  metres a pixel, its body's scale) - the shoulders, the neck, the head and the chest at the heights the forge drew them
- *  this frame, a crouch, a swing and a fall included; across them the rest shoulders at its body's size. Null without
- *  points. Pure. */
-export function auraForgeBones(src) {
-  const points = src?.pts, metres = src?.mpp, height = src?.h;
-  if (!points || !(metres > 0) || !(height > 0)) return null;
-  const y = (/** @type {number} */ k) => (height - points[k * 4 + 1]) * metres, bodyScale = src.scale > 0 ? src.scale : 1, half = CLOAK_SHOULDER_HALF * bodyScale;
-  const shoulderY = (y(5) + y(6)) / 2;   // POSE_POINTS: head 0, neck 2, chest 3, the shoulders 5 and 6
+/** THE BONES A FORGE PICTURE STANDS FOR (`src` forgePoints.js forgeFramePoints': its points in its pixels and depth,
+ *  its view, its painted feet, its metres a pixel, its body's scale) - each where the body held it as the forge drew
+ *  this frame (forgeBody.js forgeBodyPoint: the eye's tilt and the view's turn undone, a mirrored picture's sides
+ *  swapped), from the painted feet (auraForgeAcross): the shoulders, the neck, the head, the knees, and the upper
+ *  spine on the line from the pelvis to the neck. Turned by its card's yaw (forgeBody.js auraCardYaw) each lands on its
+ *  own pixel in every view; `rays` - the painted `feet`, the `yaw`, the `eye` and the card's forward `fwd` - stands each
+ *  on the eye's ray through its pixel (forgeBody.js forgeOnRay). Null without points. Pure. */
+export function auraForgeBones(src, rays = null) {
+  if (!src?.pts || !(src.mpp > 0) || !(src.h > 0) || !(src.w > 0)) return null;
+  const at = (/** @type {number} */ k, partner = k) => {   // POSE_POINTS' order
+    const b = forgeBodyPoint(src, k, partner, [0, 0, 0]);
+    return rays ? forgeOnRay(b, rays.feet, rays.yaw, rays.eye, rays.fwd) : b;
+  };
+  const neck = at(2), pelvis = at(4), spine = neck.map((neckCoord, i) => pelvis[i] + (neckCoord - pelvis[i]) * FORGE_SPINE_AT);
   return {
-    'bip01 l upperarm': [-half, shoulderY, 0], 'bip01 r upperarm': [half, shoulderY, 0], 'bip01 neck': [0, y(2), 0], 'bip01 head': [0, y(0), 0],
-    'bip01 spine2': [0, y(3), 0], 'bip01 l calf': null, 'bip01 r calf': null, sunk: false, wingBack: WING_SPRITE_BACK * bodyScale,
+    'bip01 l upperarm': at(5, 6), 'bip01 r upperarm': at(6, 5), 'bip01 neck': neck, 'bip01 head': at(0),
+    'bip01 spine2': spine, 'bip01 l calf': at(13, 14), 'bip01 r calf': at(14, 13), sunk: false,
+    'bip01 l forearm': at(7, 8), 'bip01 r forearm': at(8, 7), 'bip01 l hand': at(9, 10), 'bip01 r hand': at(10, 9),
+    wingBack: 0,   // rooted on the back itself: its painted depth hides what stands behind the body (bodyDepth.js)
   };
 }
-/** Where a forge picture's painted body stands along the view's right from its feet (m) - its chest's offset
- *  across the picture (auraSpriteAcross's law, off the forge's own point). Pure. */
+/** How far up the line from the pelvis to the neck the upper spine stands: the torso's axis, never the chest's face. */
+export const FORGE_SPINE_AT = 0.6;
+/** Where a forge picture's painted feet stand along the view's right from the card's own feet (m): its root's offset
+ *  across the picture, mirrored as drawn. The bones (auraForgeBones) stand from there. Pure. */
 export const auraForgeAcross = (src) => (src?.pts && src.mpp > 0 && src.w > 0
-  ? (src.pts[3 * 4] - src.w / 2) * src.mpp * (src.flip ? -1 : 1) : 0);
+  ? ((Number.isFinite(src.rootX) ? src.rootX : src.w / 2) - src.w / 2) * src.mpp * (src.flip ? -1 : 1) : 0);
 /** BACK-HOLSTER (2026-10-30, Mac: "Why is the cape backwards on the side facing?"): where a sprite's PAINTED body stands
  *  along the view's right from its feet (m) - the quad's offset and the picture's chest mark (armoryPose.js poseFromFigure's
  *  `dx`, one law) - or 0. A side view's sword held out stands the body a third of a metre off its feet, and a cape hung
@@ -3697,7 +3885,7 @@ export function auraCapeStep(w, posed, crouch = 1) {
   const card = posed?.card === true;   // CAPE-CARD: a flat card with no figure - behind it
   if (k >= 1 && !lift) { w.cape = card ? CLOAK_CARD_POSE : CLOAK_REST_POSE; return w; }
   const c = posedOwn(w.cape) ?? { shoulders: new Float32Array(4), head: new Float32Array(4), kneeL: new Float32Array(3), kneeR: new Float32Array(3), torso: new Float32Array(6) };
-  c.shoulders.fill(0); c.shoulders[1] = CLOAK_SHOULDER_Y * k + lift; c.shoulders[3] = 1; c.head.fill(0); c.head[1] = CLOAK_HOOD_Y * k + lift; c.kneeL.fill(0); c.kneeR.fill(0); c.sunk = false; c.wingBack = card ? WING_SPRITE_BACK : 0;   // AUDIT 4: a reused pose never stays sunk (a swim, then a ride: the wings stayed closed); WINGS-FIT: nor rooted back for a sprite no longer drawn; CAPE-CARD: a card's, behind it
+  c.shoulders.fill(0); c.shoulders[1] = CLOAK_SHOULDER_Y * k + lift; c.shoulders[3] = 1; c.head.fill(0); c.head[1] = CLOAK_HOOD_Y * k + lift; (c.arms ?? (c.arms = new Float32Array(18))).fill(0); c.kneeL.fill(0); c.kneeR.fill(0); c.sunk = false; c.wingBack = card ? WING_SPRITE_BACK : 0;   // AUDIT 4: a reused pose never stays sunk (a swim, then a ride: the wings stayed closed); WINGS-FIT: nor rooted back for a sprite no longer drawn; CAPE-CARD: a card's, behind it
   (c.torso ?? (c.torso = new Float32Array(6))).set(CLOAK_REST_POSE.torso);
   w.cape = c;
   return w;
@@ -3787,7 +3975,7 @@ export function auraBeastStep(w, beast, t) {
 /** AURA-SPLIT (#1143, bible/07-Rendering/Performance-Priority.md): every look's kind, once each. */
 export const AURA_KINDS = Object.freeze([...new Set(Object.values(AURA_LOOK).map((l) => l.kind))]);
 /** AURA-SPLIT: the uniforms a look's program is handed (`uAura` is its constant, not one of them). */
-const AURA_UNIFORMS = Object.freeze(['uVP', 'uKind', 'uAt', 'uGroundR', 'uRingR', 'uFlameH', 'uLift', 'uTime', 'uSeed', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uCamPos', 'uFocus', 'uJungleHaze', 'uYaw', 'uSide', 'uTorn', 'uSwing', 'uCapeS', 'uCapeH', 'uKneeL', 'uKneeR', 'uTorsoU', 'uTorsoF', 'uWingBack', 'uResLit', 'uResCap', 'uWarren', 'uWarrenPrint', 'uSage', 'uSageLook', 'uPixel']);   // and the pixel law's switch
+const AURA_UNIFORMS = Object.freeze(['uVP', 'uKind', 'uAt', 'uGroundR', 'uRingR', 'uFlameH', 'uLift', 'uTime', 'uSeed', 'uKindle', 'uFogMode', 'uFogDensity', 'uFogRange', 'uCamPos', 'uFocus', 'uJungleHaze', 'uYaw', 'uSide', 'uTorn', 'uSwing', 'uCapeS', 'uCapeH', 'uKneeL', 'uKneeR', 'uArms', 'uTorsoU', 'uTorsoF', 'uWingBack', 'uResLit', 'uResCap', 'uWarren', 'uWarrenPrint', 'uSage', 'uSageLook', 'uPixel', ...BODY_DEPTH_UNIFORMS]);   // and the pixel law's switch, and what a forge picture's body hides
 const _lookPrograms = new Map();
 /** AURA-SPLIT (#1143): ONE PROGRAM A LOOK - AURA_VS and AURA_FS with `uAura` declared a constant, so the compiler drops
  *  every other look's code. The whole source (every look, 81 KB of fragment shader) compiled 8.5-11 s on D3D11; a look
@@ -3950,9 +4138,11 @@ export class AuraRingRenderer {
         gl.uniform4f(U.uSwing, sw[0], sw[1], sw[2], sw[3]);
         gl.uniform4fv(U.uCapeS, pose.shoulders); gl.uniform4fv(U.uCapeH, pose.head);
         gl.uniform3fv(U.uKneeL, pose.kneeL); gl.uniform3fv(U.uKneeR, pose.kneeR);
+        gl.uniform3fv(U.uArms, pose.arms ?? CLOAK_REST_POSE.arms);   // the arms the cloth passes over
         const torso = pose.torso ?? CLOAK_REST_POSE.torso;   // SERAPH-WINGS: the back the wings grow from
         gl.uniform3f(U.uTorsoU, torso[0], torso[1], torso[2]); gl.uniform3f(U.uTorsoF, torso[3], torso[4], torso[5]);
         gl.uniform1f(U.uWingBack, Number.isFinite(pose.wingBack) ? pose.wingBack : 0);   // WINGS-FIT: a sprite's wings rooted further back
+        bindBodyDepth(gl, U, w.bodyDepth ?? null);   // a forge picture's body: what it hides of the aura
         // CRYSTAL-FIST AUDIT: the resonance's counts, node's law on the wearer's own clock - the GPU lights exactly these
         if (look === AURA_LOOK.resonance) {
           const t = resonanceClock(seconds, w.seed), kin = Math.max(0, Math.min(1, Number.isFinite(w.kindle) ? w.kindle : 1));
@@ -4000,6 +4190,7 @@ export class AuraRingRenderer {
         this.drawn++;
       }
     } finally {   // SHADOW-CLOAK (AUDIT): the frame's state handed back whatever a wearer did mid-pass
+      releaseBodyDepth(gl);
       gl.bindVertexArray(null);
       gl.cullFace(gl.BACK);
       gl.disable(gl.POLYGON_OFFSET_FILL);

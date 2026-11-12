@@ -547,7 +547,7 @@ test('LAVA-CLEAR, FENCE-CLEAR the readers: the pixel build asks the clearing of 
   const pb = read('src/scenes/pixelBuild.js');
   assert.match(pb, /const fire = onTheBay\(px, py\) \? null : fireClearing\(px, py\);/);
   assert.match(pb, /standLandProps\(px, py, fire \? clearedLandProps\(fire, landProps\) : landProps, /);
-  assert.match(pb, /for \(const f of nature\) \{\n\s+if \(offLand\?\.\(f\.x, f\.z\)\) continue;[^\n]*\n\s+if \(fire\?\.\(f\.x, f\.z\)\) continue;/);
+  assert.match(pb, /for \(const f of nature\) \{\n\s+if \(portShore\?\.clear\?\.\(f\.x, f\.z\)\) continue;[^\n]*\n\s+if \(offLand\?\.\(f\.x, f\.z\)\) continue;[^\n]*\n\s+if \(fire\?\.\(f\.x, f\.z\)\) continue;/);   // a port's platform's ground first
   const td = read('src/world/tamrielDungeons.js');
   assert.equal((td.match(/!onGhostfence\(px, py\) && !redMountainLavaIn\(px, py\)/g) ?? []).length, 2, 'lairStandsAt\'s and lairMayStandAt\'s');
   // a spawn's ground: a bed's pixel and the line refused before the plateau is read (no woods asked)

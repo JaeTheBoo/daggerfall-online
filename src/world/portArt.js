@@ -36,6 +36,10 @@ import {
   YARD_ART_KIT,
   SIGN_EMBLEM,
   SIGN_ART_H,
+  SIGN_GLYPH_W,
+  SIGN_GLYPH_H,
+  SIGN_LETTER_SCALE,
+  signGlyph,
   yardWoodArt,
   yardPlankArt,
   yardShingleArt,
@@ -44,44 +48,14 @@ import {
   yardGravelArt,
   yardWaterArt,
   yardIronArt,
-  YARD_REC,
   YARD_ART_SIZE,
 } from './merchantYards/merchantYardArt.js';
 import { PORT_PLACES } from '../systems/portPlaces.js';
+import { PORT_REC } from './portRecords.js';
 
 const { rng, noiseField, image, put, get, mix, IRON_DARK, IRON_LIGHT, board, paintWord } = YARD_ART_KIT; // the yards' painting tools
 
-/** The pseudo-archive the port's pictures stand under (the yards' neighbour, world/merchantYards/merchantYardArt.js YARD_ARCHIVE). */
-export const PORT_ARCHIVE = 38231;
-/** Its records: the yards' materials at the yards' own records, then the port's. */
-export const PORT_REC = Object.freeze({
-  wood: YARD_REC.wood,
-  plank: YARD_REC.plank,
-  shingle: YARD_REC.shingle,
-  hay: YARD_REC.hay,
-  dirt: YARD_REC.dirt,
-  gravel: YARD_REC.gravel,
-  water: YARD_REC.water,
-  iron: YARD_REC.iron,
-  stone: 10,
-  whitewash: 11,
-  slate: 13,
-  glass: 14,
-  window: 15,
-  rope: 16,
-  canvas: 17,
-  tar: 18,
-  sawdust: 20,
-  hull: 21,
-  cobble: 22,
-  door: 23,
-  notices: 24,
-  brass: 25,
-  signShips: 26,
-  signCrew: 27,
-  flame: 28,
-  embers: 29, // BEACON-TOWER: the beacon's fire - the tower's red bands (12) and its dome's copper (19) went with the age of steam
-});
+export { PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_REC } from './portRecords.js';
 const S = YARD_ART_SIZE;
 
 /** Grey ashlar: courses sixteen texels high, blocks of 20 to 36 across, staggered, mortar between, each block its own
@@ -385,6 +359,109 @@ export function portEmbersArt(seed = 0xe3b1) {
   return img;
 }
 
+/** A kitchen garden's greens: rosettes of leaves, each its own shade, lit at their middles, dark soil between. Tileable. */
+export function portGreensArt(seed = 0x9e3a) {
+  const img = image(S),
+    rand = rng(seed),
+    n = noiseField(seed + 1, 8),
+    heads = Array.from({ length: 22 }, () => [rand() * S, rand() * S, 5 + rand() * 4, rand()]);
+  const wrapD = (/** @type {number} */ delta) => Math.min(Math.abs(delta), S - Math.abs(delta));
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      let best = null,
+        nearest = Infinity;
+      for (const head of heads) {
+        const dx = wrapD(x - head[0]),
+          dy = wrapD(y - head[1]),
+          dist = Math.sqrt(dx * dx + dy * dy) / head[2];
+        if (dist < nearest) {
+          nearest = dist;
+          best = head;
+        }
+      }
+      const soil = mix([44, 32, 22], [74, 56, 38], n(x, y));
+      if (!best || nearest > 1) put(img, x, y, soil);
+      else {
+        const vein = Math.abs(Math.sin(Math.atan2(y - best[1], x - best[0]) * 5)) < 0.18;
+        put(img, x, y, mix([40, 92, 34], [132, 186, 92], (1 - nearest) * 0.7 + 0.3 * best[3] - (vein ? 0.25 : 0)));
+      }
+    }
+  return img;
+}
+/** A fisher's net: diamond meshes of tarred twine, knotted where they cross, nothing between - a cutout (PORT_HOW). */
+export function portNetArt() {
+  const side = 32,
+    img = image(side);
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      const a = (x + y) % 8,
+        b = (x - y + side) % 8;
+      if (a === 0 || b === 0)
+        put(
+          img,
+          x,
+          y,
+          a === 0 && b === 0 ? [40, 30, 20] : mix([70, 54, 34], [128, 102, 66], ((x * 7 + y * 3) % 5) / 5),
+        );
+    }
+  return img;
+}
+/** SIGNAL FLAGS, four to a sheet, each a quarter (BUNTING_FLAGS): a red flag with a white saltire, a blue one with a
+ *  yellow band, a yellow and black chequer, a white one bordered red - wool bunting, its weave in the light. */
+export function portBuntingArt(seed = 0xb7f1) {
+  const img = image(S),
+    weave = noiseField(seed, 16),
+    half = S / 2;
+  const red = [168, 36, 30],
+    white = [222, 216, 200],
+    blue = [36, 58, 132],
+    yellow = [212, 172, 44],
+    black = [30, 28, 26];
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const across = x % half,
+        down = y % half,
+        flag = (y < half ? 0 : 2) + (x < half ? 0 : 1);
+      let colour;
+      if (flag === 0) colour = Math.abs(across - down) < 3 || Math.abs(across + down - half + 1) < 3 ? white : red;
+      else if (flag === 1) colour = down > half / 3 && down < (2 * half) / 3 ? yellow : blue;
+      else if (flag === 2) colour = (Math.floor(across / 8) + Math.floor(down / 8)) % 2 ? black : yellow;
+      else colour = across < 4 || down < 4 || across >= half - 4 || down >= half - 4 ? red : white;
+      const lit = 0.86 + 0.14 * weave(x, y) + ((x + y) % 2) * 0.03;
+      put(
+        img,
+        x,
+        y,
+        colour.map((channel) => Math.min(255, Math.round(channel * lit))),
+      );
+    }
+  return img;
+}
+/** Which quarter of the bunting each flag is: [u0, v0, u1, v1]. */
+export const BUNTING_FLAGS = Object.freeze({
+  saltire: Object.freeze([0, 0, 0.5, 0.5]),
+  band: Object.freeze([0.5, 0, 1, 0.5]),
+  chequer: Object.freeze([0, 0.5, 0.5, 1]),
+  border: Object.freeze([0.5, 0.5, 1, 1]),
+});
+/** Sea-washed stone: the ashlar's courses, its blocks darkened by the spray, green weed and lichen over them in patches
+ *  and a crust of salt here and there. Tileable. */
+export function portSeaStoneArt(seed = 0x5e45) {
+  const img = portStoneArt(seed, { light: [132, 132, 126], dark: [74, 76, 72], mortar: [52, 54, 50] }),
+    weed = noiseField(seed + 2, 6),
+    fine = noiseField(seed + 3, 24),
+    rand = rng(seed + 4);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const pixel = get(img, x, y),
+        w = weed(x, y) + 0.3 * (fine(x, y) - 0.5);
+      if (w > 0.62) put(img, x, y, mix(pixel, [62, 84, 46], Math.min(1, (w - 0.62) * 4)));
+      else if (w < 0.22) put(img, x, y, mix(pixel, [46, 42, 36], 0.35));
+      if (rand() < 0.012) put(img, x, y, [214, 214, 206]);
+    }
+  return img;
+}
+
 // ── THE SIGNBOARDS ───────────────────────────────────────────────────────────────────────────────────────────────
 const PAINT = [232, 214, 166];
 /** The SHIPS board's anchor: a ring at its head, its shank, a stock across under the ring, and two flukes curving up
@@ -443,6 +520,192 @@ export function portSignArt(place) {
   return img;
 }
 
+// ── THE HARBOUR QUARTER'S PICTURES ────────────────────────────────────────────────────────────────────────────────
+/** The harbour's two boards: each its word and the texels between its letters (CHANDLER set close to fit). */
+export const HARBOUR_SIGNS = Object.freeze({
+  tavern: Object.freeze({ word: 'TAVERN', gap: SIGN_LETTER_SCALE }),
+  chandlery: Object.freeze({ word: 'CHANDLER', gap: 2 }),
+});
+/** Letters the yards' painter has not drawn (merchantYardArt.js SIGN_GLYPHS), in the same hand. */
+export const HARBOUR_GLYPHS = Object.freeze({
+  V: Object.freeze(['#...#', '#...#', '#...#', '#...#', '.#.#.', '.#.#.', '..#..']),
+});
+const WORD_SHADOW = [26, 16, 10];
+const WOOD_LIGHT = [168, 120, 70];
+const WOOD_SHADE = [112, 76, 42];
+/** A board's word in the yards' letters, `gap` texels between them, centred right of the emblem; its shadow a texel
+ *  down and right. */
+function paintBoardWord(img, word, gap) {
+  const scale = SIGN_LETTER_SCALE,
+    advance = SIGN_GLYPH_W * scale + gap,
+    left = SIGN_EMBLEM + Math.round((img.width - SIGN_EMBLEM - 8 - (word.length * advance - gap)) / 2),
+    top = Math.round((img.height - SIGN_GLYPH_H * scale) / 2);
+  const cells = [];
+  [...word].forEach((letter, k) => {
+    const glyph = signGlyph(letter) ?? HARBOUR_GLYPHS[letter];
+    for (let row = 0; row < SIGN_GLYPH_H; row++)
+      for (let col = 0; col < SIGN_GLYPH_W; col++)
+        if (glyph?.[row][col] === '#')
+          for (let dy = 0; dy < scale; dy++)
+            for (let dx = 0; dx < scale; dx++)
+              cells.push([left + k * advance + col * scale + dx, top + row * scale + dy]);
+  });
+  for (const [x, y] of cells) put(img, x + 1, y + 1, WORD_SHADOW);
+  for (const [x, y] of cells) put(img, x, y, PAINT);
+}
+/** An emblem from its parts' tests and their colours: a painted cream edge round them all, then each part filled. */
+function paintEmblem(img, parts) {
+  const any = (x, y) => parts.some(([inside]) => inside(x, y));
+  for (let y = 0; y < SIGN_ART_H; y++)
+    for (let x = 0; x < SIGN_EMBLEM + 8; x++) {
+      if (any(x, y)) continue;
+      if (any(x - 1, y) || any(x + 1, y) || any(x, y - 1) || any(x, y + 1)) put(img, x, y, PAINT);
+    }
+  for (let y = 0; y < SIGN_ART_H; y++)
+    for (let x = 0; x < SIGN_EMBLEM + 8; x++) {
+      const part = parts.find(([inside]) => inside(x, y));
+      if (part) put(img, x, y, part[1](x, y));
+    }
+}
+/** The TAVERN board's tankard: wooden staves in two iron hoops, its handle, a head of foam spilling over its rim. */
+function paintTankard(img) {
+  const left = 22,
+    right = 52,
+    rim = 36,
+    foot = 82;
+  const heads = [
+    [26, 33, 6],
+    [34, 28, 8],
+    [44, 29, 8],
+    [51, 34, 5],
+    [36, 35, 7],
+    [53, 41, 3],
+  ];
+  const foam = (x, y) => heads.some(([headX, headY, size]) => Math.hypot(x - headX, y - headY) <= size);
+  const hoop = (y) => (y >= 42 && y <= 45) || (y >= 74 && y <= 77);
+  const body = (x, y) => x >= left && x <= right && y >= rim && y <= foot;
+  const handle = (x, y) => {
+    const dist = Math.hypot((x - right) * 1.1, y - 58);
+    return x > right && dist >= 8 && dist <= 14;
+  };
+  paintEmblem(img, [
+    [foam, (x, y) => mix([228, 216, 186], [255, 250, 236], ((x * 7 + y * 3) % 5) / 6 + 0.2)],
+    [
+      body,
+      (x, y) =>
+        hoop(y)
+          ? mix(IRON_LIGHT, IRON_DARK, (y % 4) / 4)
+          : (x - left) % 6 === 0
+            ? WOOD_SHADE
+            : mix(WOOD_LIGHT, WOOD_SHADE, ((x - left) / (right - left)) * 0.6 + 0.1),
+    ],
+    [handle, (x, y) => mix(WOOD_LIGHT, WOOD_SHADE, (y - 44) / 28)],
+  ]);
+}
+/** The CHANDLER board's tackle block: its wooden shell round a sheave on a brass pin, an iron eye over it and a hook
+ *  under it, the rope's two parts running down from the sheave. */
+function paintBlock(img) {
+  const midX = 44,
+    midY = 44;
+  const shell = (x, y) => ((x - midX) / 16) ** 2 + ((y - midY) / 21) ** 2 <= 1;
+  const sheave = (x, y) => Math.hypot(x - midX, y - midY + 3) <= 9;
+  const pin = (x, y) => Math.hypot(x - midX, y - midY + 3) <= 2.5;
+  const eye = (x, y) => {
+    const dist = Math.hypot(x - midX, y - 17);
+    return dist >= 3.5 && dist <= 7 && y <= 22;
+  };
+  const hook = (x, y) => {
+    if (Math.abs(x - midX) <= 2 && y >= 64 && y <= 77) return true;
+    const dist = Math.hypot(x - midX + 7, y - 77);
+    return dist >= 5 && dist <= 9 && y >= 77;
+  };
+  const rope = (x, y) => (Math.abs(x - midX + 11) <= 2 || Math.abs(x - midX - 11) <= 2) && y >= 50 && y <= 88;
+  paintEmblem(img, [
+    [pin, () => [222, 186, 96]],
+    [sheave, (x, y) => mix([60, 40, 26], [96, 66, 40], ((x + y) % 4) / 4)],
+    [rope, (x, y) => mix([118, 92, 54], [214, 176, 112], ((x + y) % 5) / 5)],
+    [shell, (x, y) => mix(WOOD_LIGHT, WOOD_SHADE, ((x - midX) / 16 + (y - midY) / 21) * 0.4 + 0.45)],
+    [eye, () => IRON_LIGHT],
+    [hook, (x, y) => mix(IRON_LIGHT, IRON_DARK, (y - 64) / 26)],
+  ]);
+}
+/** A harbour board: the yards' board, its emblem (the tavern's tankard, the chandler's block) and its word. Row 0 is
+ *  the board's top. */
+export function portHarbourSignArt(place) {
+  const tavern = place === 'tavern',
+    img = board(tavern ? 0x51b5 : 0x51b7),
+    sign = HARBOUR_SIGNS[tavern ? 'tavern' : 'chandlery'];
+  if (tavern) paintTankard(img);
+  else paintBlock(img);
+  paintBoardWord(img, sign.word, sign.gap);
+  return img;
+}
+/** Fish laid on wet boards, for a market's tables and crates and a drying rack: dark grey boards glistening with wet,
+ *  and silver-grey fish across them each at its own angle - a dark back, a pale belly, a tail, an eye. Tileable. */
+export function portFishArt(seed = 0xf154) {
+  const size = YARD_ART_SIZE,
+    img = image(size),
+    rand = rng(seed),
+    grain = noiseField(seed + 1, 4, size, size, 16);
+  const shades = Array.from({ length: size / 16 }, () => 0.7 + 0.3 * rand());
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      let colour = mix([50, 46, 42], [94, 88, 80], (0.3 + 0.55 * grain(x, y)) * shades[Math.floor(y / 16)]);
+      if (y % 16 === 0) colour = [26, 24, 22];
+      else if (rand() < 0.025) colour = mix(colour, [176, 184, 188], 0.55);
+      put(img, x, y, colour);
+    }
+  const wrap = (delta) => ((((delta + size / 2) % size) + size) % size) - size / 2;
+  const fish = Array.from({ length: 6 }, (_, k) => ({
+    at: [(k % 2) * 32 + 16 + (rand() - 0.5) * 8, Math.floor(k / 2) * 21.3 + 10 + (rand() - 0.5) * 5],
+    ang: (k % 2 ? Math.PI : 0) + (rand() - 0.5) * 0.7,
+    len: 24 + rand() * 6,
+    tone: rand(),
+  }));
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++)
+      for (const one of fish) {
+        const dx = wrap(x - one.at[0]),
+          dy = wrap(y - one.at[1]),
+          half = one.len / 2;
+        const along = dx * Math.cos(one.ang) + dy * Math.sin(one.ang),
+          across = -dx * Math.sin(one.ang) + dy * Math.cos(one.ang);
+        const reach = Math.max(0, 1 - (along / (half * 0.8)) ** 2),
+          width = half * 0.3 * Math.sqrt(reach);
+        const inBody = Math.abs(along) < half * 0.8 && Math.abs(across) <= width,
+          inTail = along <= -half * 0.72 && along >= -half && Math.abs(across) <= (-along - half * 0.72) * 1.1 + 0.6;
+        if (!inBody && !inTail) continue;
+        const side = inBody ? across / Math.max(1, width) : 0;
+        let colour = mix([62, 78, 92], [206, 212, 214], 0.5 + side * 0.5 + 0.15 * one.tone);
+        if (inTail) colour = mix([60, 70, 80], [140, 150, 156], one.tone);
+        else if (Math.abs(across + width * 0.2) < 0.5) colour = mix(colour, [40, 46, 54], 0.5);
+        if (Math.hypot(along - half * 0.6, across + width * 0.15) < 1.4) colour = [18, 18, 22];
+        else if (Math.abs(along - half * 0.48) < 0.6 && inBody) colour = mix(colour, [90, 60, 60], 0.5);
+        put(img, x, y, colour);
+      }
+  return img;
+}
+/** Thatch: combed straw in courses eight texels deep, each strand its own shade, weathered grey-gold, the course over
+ *  it casting a line of shadow at its foot and the reeds' butt ends showing there. Tileable. */
+export function portThatchArt(seed = 0x7a7c) {
+  const size = YARD_ART_SIZE,
+    img = image(size),
+    rand = rng(seed),
+    blot = noiseField(seed + 1, 4);
+  const strands = Array.from({ length: size }, () => rand());
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const course = Math.floor(y / 8),
+        within = y % 8,
+        strand = strands[(x + course * 5 + Math.floor(within / 3)) % size];
+      let colour = mix([92, 80, 58], [170, 148, 104], 0.2 + 0.5 * strand + 0.3 * (blot(x, y) - 0.5) + within * 0.025);
+      if (within === 7) colour = mix(colour, [46, 38, 28], 0.6);
+      else if (within === 6 && strand > 0.7) colour = mix(colour, [204, 184, 132], 0.5);
+      put(img, x, y, colour);
+    }
+  return img;
+}
+
 /** Each picture of the port's own and its painter, in record order - painted one at a time (scenes/portHost.js paints a
  *  few a frame: the twenty-six at once were a frame's ~60 ms at the first port stood, AUDIT SHIPYARDS L5-5).
  *  @type {ReadonlyArray<readonly [number, () => any]>} */
@@ -473,6 +736,14 @@ export const PORT_PAINTERS = Object.freeze([
   [PORT_REC.signCrew, () => portSignArt('crewhall')],
   [PORT_REC.flame, () => portFlameArt()],
   [PORT_REC.embers, () => portEmbersArt()],
+  [PORT_REC.greens, () => portGreensArt()],
+  [PORT_REC.net, () => portNetArt()],
+  [PORT_REC.seaStone, () => portSeaStoneArt()],
+  [PORT_REC.bunting, () => portBuntingArt()],
+  [PORT_REC.signTavern, () => portHarbourSignArt('tavern')],
+  [PORT_REC.signChandler, () => portHarbourSignArt('chandlery')],
+  [PORT_REC.fish, () => portFishArt()],
+  [PORT_REC.thatch, () => portThatchArt()],
 ]);
 /** BEACON-TOWER: HOW A PICTURE IS UPLOADED where it is not as the rest - the flame a CUTOUT (renderer.uploadTexture's
  *  `cutout`: a texel under half alpha is a hole), and the fire's two their OWN LIGHT (renderer.uploadEmissionTexture,
@@ -481,6 +752,7 @@ export const PORT_PAINTERS = Object.freeze([
 export const PORT_HOW = Object.freeze({
   [PORT_REC.flame]: Object.freeze({ cutout: true, glows: true }),
   [PORT_REC.embers]: Object.freeze({ cutout: false, glows: true }),
+  [PORT_REC.net]: Object.freeze({ cutout: true, glows: false }),
 });
 /** Every picture the port's two wear, by record - what a host uploads under PORT_ARCHIVE before it draws. */
 export const portArt = () => PORT_PAINTERS.map(([rec, paint]) => [rec, paint()]);

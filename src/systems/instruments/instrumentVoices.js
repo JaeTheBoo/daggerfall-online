@@ -212,6 +212,21 @@ export function voiceSamples(kind, note) {
   return _made.get(key);
 }
 
+/** A kind's eight voices made one a tick, ahead of their first note: made in a keydown or a band's first bar, a note's
+ *  samples came late on the beat (a shaken Tambourine's is a fifth of a second). A kind is warmed once. */
+const _warmed = new Set();
+export function warmVoices(kind, later = (fn) => setTimeout(fn, 0)) {
+  if (!Object.hasOwn(MAKE, kind) || _warmed.has(kind)) return;
+  _warmed.add(kind);
+  let note = 0;
+  const next = () => {
+    if (++note > NOTES) return;
+    voiceSamples(kind, note);
+    later(next);
+  };
+  later(next);
+}
+
 /** A note's voice made and registered with `sounds` (the game's audio): its key to play it by, or null. */
 export function registeredVoice(kind, note, /** @type {any} */ sounds) {
   const key = voiceKey(kind, note);

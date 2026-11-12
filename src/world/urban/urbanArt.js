@@ -20,7 +20,16 @@
 import { CAPITAL_PAINT } from '../capitalModels.js';
 import { CAPITAL_ARCHIVE, CAPITAL_ART } from '../capitalShapes.js';
 import { addVendorTextures } from '../../systems/textureReplacement.js';
-import { URBAN_ARCHIVE, URBAN_KINDS, URBAN_ART, URBAN_STYLES, URBAN_STYLE_KEYS } from './urbanRecords.js';
+import {
+  URBAN_ARCHIVE,
+  URBAN_WINTER_ARCHIVE,
+  URBAN_KINDS,
+  URBAN_ART,
+  URBAN_STYLES,
+  URBAN_STYLE_KEYS,
+} from './urbanRecords.js';
+import { winterRecords } from '../portWinter.js';
+import { winterPicture } from '../winterArt.js';
 
 export { URBAN_ARCHIVE, URBAN_KINDS, URBAN_ART, URBAN_STYLES, URBAN_STYLE_KEYS };
 /** The painting laws (world/capitalModels.js's). The capitals' landmarks name these pictures through
@@ -277,6 +286,20 @@ export function installUrbanArt({ addTextures = addVendorTextures } = {}) {
       standIn: true,
       fileName: `urban-${URBAN_ARCHIVE}_${record}`,
       build: async () => pictureOf(record),
+    })),
+  );
+  // each style's paving under the snow (world/portWinter.js)
+  addTextures(
+    winterRecords(URBAN_WINTER_ARCHIVE).map((w) => ({
+      archive: URBAN_WINTER_ARCHIVE,
+      record: w.record,
+      frame: 0,
+      standIn: true,
+      fileName: `urban-${URBAN_WINTER_ARCHIVE}_${w.record}`,
+      build: async () => {
+        const summer = pictureOf(w.from);
+        return summer && winterPicture(summer, w.law, w.record);
+      },
     })),
   );
   return true;

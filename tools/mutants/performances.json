@@ -355,8 +355,8 @@
  {
   "name": "AUDIT-raise-keeps-count",
   "file": "src/systems/instruments/instrumentPlay.js",
-  "old": "  freeSaid = false;\n  return kind;",
-  "new": "  return kind;",
+  "old": "  freeSaid = false;\n  warmVoices(kind);\n  return kind;",
+  "new": "  warmVoices(kind);\n  return kind;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -446,8 +446,8 @@
  {
   "name": "AUDIT2-count-restarts",
   "file": "src/systems/instruments/instrumentPlay.js",
-  "old": "  freeSaid = false;\n  return kind;",
-  "new": "  freeSaid = false;\n  freeCount = 0;\n  return kind;",
+  "old": "  freeSaid = false;\n  warmVoices(kind);\n  return kind;",
+  "new": "  freeSaid = false;\n  freeCount = 0;\n  warmVoices(kind);\n  return kind;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]

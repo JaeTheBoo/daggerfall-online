@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { buildShipyardModel, SHIPYARD, HULL_STATIONS } from '../../src/world/shipyardModel.js';
 import { buildLighthouseModel, buildLighthouseFire, LIGHTHOUSE, LIGHTHOUSE_POINTS, GALLERY_Y, LANTERN_H, TOWER_SIDES, towerR, OIL_CASKS, WATER_BUTT, STEP_BOX } from '../../src/world/lighthouseModel.js';
 import { PORT_REC, PORT_PAINTERS, PORT_ARCHIVE } from '../../src/world/portArt.js';
+import { winterRecords } from '../../src/world/portWinter.js';
+import { PORT_WINTER_ARCHIVE } from '../../src/world/portRecords.js';
 import { peopleOf, createPortHost, feetInPort, guardFor, GUARD_HEADROOM, beamPuffs, nearFade, BEAM_PUFFS, BEAM_NEAR_FADE, BEAM_PERIOD_S, OFFICE_LAMP_RANGE } from '../../src/scenes/portHost.js';
 import { KEEPER_HALF, KEEPER_HEIGHT, yardToScene } from '../../src/scenes/merchantYardsHost.js';
 import { DECOR_SHADOW } from '../../src/scenes/decor/decorRoom.js';
@@ -425,9 +427,11 @@ test('AUDIT SHIPYARDS THE ART A FEW PICTURES A FRAME (L5-5): the twenty-six pict
   let frames = 1;
   while (log.meshes.length === 0 && frames < 100) { host.frame(); frames++; }
   assert.ok(frames > 5, `spread over ${frames} frames`);
-  assert.equal(log.uploads.length, PORT_PAINTERS.length, 'every picture once');
-  assert.deepEqual(new Set(log.uploads.map(([a, r]) => `${a}:${r}`)).size, PORT_PAINTERS.length);
-  assert.ok(log.uploads.every(([a]) => a === PORT_ARCHIVE));
+  const winters = winterRecords(PORT_WINTER_ARCHIVE);
+  assert.equal(log.uploads.length, PORT_PAINTERS.length + winters.length, 'every picture once, and each winter twin');
+  assert.deepEqual(new Set(log.uploads.map(([a, r]) => `${a}:${r}`)).size, PORT_PAINTERS.length + winters.length);
+  assert.ok(log.uploads.slice(0, PORT_PAINTERS.length).every(([a]) => a === PORT_ARCHIVE), 'the summer pictures first');
+  assert.deepEqual(log.uploads.slice(PORT_PAINTERS.length).map(([a, r]) => [a, r]), winters.map((w) => [PORT_WINTER_ARCHIVE, w.record]), 'then each winter one, painted from its summer\'s');
   assert.equal(log.meshes.length, 3);
 });
 

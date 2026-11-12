@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// DW-E3 (2026-09-25): ILIAC PUDDLE NO MORE'S PASSIVE FISH - the species
+// ILIAC PUDDLE NO MORE'S PASSIVE FISH - the species
 // and the laws a fish lives by, as pure functions (jet082, 1.2.2):
 // PassiveFishSpecies.cs, PassiveFishSpeciesCatalog.cs, PassiveFishSchool
 // .cs, PassiveFishBehaviour.cs and the placement half of
@@ -9,7 +9,7 @@
 // deepWatersFish.js.
 //
 // THE SPECIES. Seven, each an item the player can take (templates 9001 -
-// 9007, the mod's ItemTemplates.json), with a spawn weight, a billboard
+// 9007, systems/deepWater/deepWatersFishRows.js, which names them), with a spawn weight, a billboard
 // height and aspect, a school size, the water biomes it lives in and the
 // band of the sea's depth it keeps to (a weight that falls off over 0.18
 // of the depth past either edge).
@@ -35,6 +35,7 @@ import { WATER_BIOME, climateToBiome } from './underwater/underwaterDecorations.
 import { rangeInt, rangeFloat } from '../systems/unleveledLoot.js'; // Random.Range(int, int) and (float, float)
 import { insideUnitSphere } from '../scenes/magicCandle.js'; // Random.insideUnitSphere
 import { roundToInt } from '../systems/mathf.js'; // Mathf.RoundToInt
+import { FISH_NAMES } from '../systems/deepWater/deepWatersFishRows.js'; // One name a fish, its item's and its species'
 
 export { rangeInt, rangeFloat, insideUnitSphere };
 
@@ -115,11 +116,11 @@ export function passiveFishSpecies(
 
 const B = WATER_BIOME;
 const species = passiveFishSpecies;
-/** PassiveFishSpeciesCatalog.All, in its order. */
+/** PassiveFishSpeciesCatalog.All, in its order, under our own names. */
 export const PASSIVE_FISH_SPECIES = Object.freeze([
   species(
     9001,
-    'Longnose Butterflyfish',
+    FISH_NAMES[9001],
     42,
     10,
     0.5,
@@ -139,7 +140,7 @@ export const PASSIVE_FISH_SPECIES = Object.freeze([
   ),
   species(
     9002,
-    'Largemouth Bass',
+    FISH_NAMES[9002],
     43,
     4,
     1.2,
@@ -159,7 +160,7 @@ export const PASSIVE_FISH_SPECIES = Object.freeze([
   ),
   species(
     9003,
-    'Canary Rockfish',
+    FISH_NAMES[9003],
     44,
     8,
     0.5,
@@ -179,7 +180,7 @@ export const PASSIVE_FISH_SPECIES = Object.freeze([
   ),
   species(
     9004,
-    'Crucian Carp',
+    FISH_NAMES[9004],
     45,
     6,
     1.2,
@@ -197,10 +198,29 @@ export const PASSIVE_FISH_SPECIES = Object.freeze([
     1.6,
     3,
   ),
-  species(9005, 'Mackerel', 46, 15, 0.8, 2.2666667, 'mackerel', 1.1, 1.1, 5, 12, B.Any, 0.1, 1, 0.8, 1.2, 0.9, 1.8),
+  species(
+    9005,
+    FISH_NAMES[9005],
+    46,
+    15,
+    0.8,
+    2.2666667,
+    'mackerel',
+    1.1,
+    1.1,
+    5,
+    12,
+    B.Any,
+    0.1,
+    1,
+    0.8,
+    1.2,
+    0.9,
+    1.8,
+  ),
   species(
     9006,
-    'White Zebra Angelfish',
+    FISH_NAMES[9006],
     47,
     2,
     0.4,
@@ -220,7 +240,7 @@ export const PASSIVE_FISH_SPECIES = Object.freeze([
   ),
   species(
     9007,
-    'Finulon',
+    FISH_NAMES[9007],
     41,
     5,
     1.8,

@@ -10,6 +10,8 @@ import { join } from 'node:path';
 
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { createSpawnGroundPlace } from '../../src/world/spawnGroundPlace.js';
+import { SETTLEMENT_ROWS, settlementOnPixel } from '../../src/world/settlement/settlementPlaces.js';
+import { setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import {
   spawnsDungeon, spawnedMapId, synthesizeDungeonLocation, isEliteSpawn, pickTemplate, pathFreePixel, createSpawnLedger,
   WORLD_SALT, ELITE_NAME_PREFIX, GENERAL_TTL_MINUTES,
@@ -80,6 +82,12 @@ test('SPAWN-WORLD the spawn law past the Bay (world/spawnGroundPlace.js): the sa
   assert.deepEqual([plain.mapTableData.mapId, plain.spawned, plain.elite, plain.name], [worldLaneMapId(SPAWN_WORLD_LANE, sx, sy), true, false, `Old Crypt (${sx},${sy})`]);
   assert.deepEqual([elite.elite, elite.name], [true, `${ELITE_NAME_PREFIX}Old Crypt (${ex},${ey})`], 'the Elite tier past the Bay, by the same roll');
   assert.equal(law({ placeAt: (x, y) => x === sx && y === sy }).spawnAt(sx, sy), null, 'a place past the Bay stands first');
+  const r0 = SETTLEMENT_ROWS[0];   // a fit that sets a settlement on the rolled pixel: the roll never takes it, nor shapes its ground
+  setTamrielFit({ ox: r0.at[0] * 18.75 - (sx + 0.5), oy: r0.at[1] * 18.75 - (sy + 0.5), ppu: 18.75 });
+  try {
+    assert.equal(settlementOnPixel(sx, sy), r0);
+    assert.deepEqual([law().spawnAt(sx, sy), law().groundLocationAt(sx, sy, null)], [null, null], 'a settlement past the Bay stands first');
+  } finally { setTamrielFit(null); }
   const [bx, by] = rolledAt(500, 250);
   assert.equal(law({ placeAt: () => true }).spawnAt(bx, by).mapTableData.mapId, spawnedMapId(WORLD_SALT, bx, by), 'on the Bay the places are the index\'s (`stood`) - the gate is past the Bay\'s alone, and the Bay\'s id its own');
   // the Eltheric Ocean's box past the Veil: its isles stand their own places
@@ -114,10 +122,12 @@ function stand({ places = new Set(), online = true } = {}) {
   const src = rd('src/scenes/spawnStandHost.js');
   const lift = (head, close) => { const i = src.indexOf(head); assert.ok(i > 0, head); return src.slice(i, src.indexOf(close, i) + close.length); };
   const d = { index: new Map(), ledger: createSpawnLedger(), now: 0, inside: null, gen: 0, roads: { roads: new Uint8Array(1000 * 500), tracks: new Uint8Array(1000 * 500) } };
-  const make = new Function('d', 'places', 'online', 'cloneAt', 'pathFreePixel', 'spawnsDungeon', 'CLIMATES', `
+  // the spawn asks a settlement's pixel first - the real one, handed in
+  const make = new Function('d', 'places', 'online', 'cloneAt', 'pathFreePixel', 'spawnsDungeon', 'CLIMATES', 'settlementOnPixel', `
     const params = { has: (k) => k === 'online' && online }, _spawnSalt = 1, maps = { getClimateIndex: () => 231 }, _spawnGround = () => true;
     const terrainGen = { roads: () => d.roads }, _spawnUnroaded = new Set(), _spawnLedger = d.ledger, _insideSpawn = (k) => k === d.inside, locationIndex = d.index;
     const cyrodiilMask = () => null, wildInside = () => false, zoneHalls = { standOf: () => null, standIn: () => null };
+    const settle2LocationAt = () => null;   // no World 2.0 town here (scenes/settle2Host.js)
     const etherSea = false, inEther = () => false, etherPlaceAt = () => null, onTheBay = (x, y) => x >= 0 && y >= 0 && x < 1000 && y < 500;
     const _arenaTemplates = {}, _countryTemplates = {}, _capitalBase = {};
     const farm = { name: 'The Ulfgar Farmstead', country: { type: 0 } };
@@ -128,7 +138,7 @@ function stand({ places = new Set(), online = true } = {}) {
     ${lift('  function _locationToBuild(px, py) {', '\n  }\n')}
     ${lift('  function spawnPastBayAt(px, py) {', '\n  }\n')}
     return { _locationToBuild, spawnedDungeonAt };`);
-  return { d, ...make(d, places, online, cloneAt, pathFreePixel, spawnsDungeon, CLIMATES) };
+  return { d, ...make(d, places, online, cloneAt, pathFreePixel, spawnsDungeon, CLIMATES, settlementOnPixel) };
 }
 
 test('SPAWN-WORLD the stand past the Bay (scenes/spawnStandHost.js, run): online the spawner stands last, after every place; kept in the index; its clocks the Bay\'s (gone past its time, never while the player is in it); a road landing on a provisional one takes it back - the index and its clocks; offline none (mutants: the spawner\'s tail, the clocks past the Bay, the roads\' take-back, the place gate)', () => {
@@ -230,7 +240,7 @@ test('SPAWN-WORLD by source: the host hands the place law to the ground\'s and t
   const w = hostText('src/scenes/world.js');
   assert.match(w, /placeAt: \(x, y\) => !!provinceQuestPlaces\?\.placeOnPixel\(x, y\),/);
   assert.match(w, /get provinceQuestPlaces\(\) \{ return provinceQuestPlaces; \},   \/\/ SPAWN-WORLD/);
-  assert.match(w, /\|\| host\.lairLocationAt\(px, py\) \|\| spawnPastBayAt\(px, py\);/);
+  assert.match(w, /\|\| \(settlementOnPixel\(px, py\) \? null : host\.countryLocationAt\(px, py\) \|\| host\.lairLocationAt\(px, py\) \|\| spawnPastBayAt\(px, py\)\);/);
   assert.match(w, /if \(!onTheBay\(px, py\) && host\.provinceQuestPlaces\?\.placeOnPixel\(px, py\)\) return null;/);
   assert.match(w, /: !provinceQuestPlaces\.placeOnPixel\(x, y\) && !spawnsDungeon\(_spawnSalt, x, y\)\)/, 'a board\'s pack never on a spawn past the Bay');
 });
@@ -297,4 +307,16 @@ test('SPAWN-WORLD with ARENA2: over the player\'s own maps, trace and woods, a s
     assert.ok(s.regionIndex >= 62 && s.regionIndex <= 70 && s.dungeon.blocks.length > 0 && rows.some((r) => r.name === s.name.replace(/^Elite /, '').replace(/ \(-?\d+,-?\d+\)$/, '')), 'a dungeon of the game\'s own, in its province\'s region');
     assert.equal(s.climate.worldClimate, maps.getClimateIndex(sx, sy), 'its climate the composed map\'s');
   } finally { setTamrielTrace(null); setTamrielFit(null); }
+});
+
+test('SPAWN-WORLD a rolled place never takes a published settlement\'s pixel: a farm the countryside rolls there stands nowhere, so the settlement stands; the places host\'s own stand reads it so (mutants: the stand\'s guard, the places host\'s)', () => {
+  const [sx, sy] = rolledAt(2200, -371), key = `${sx},${sy}`, r0 = SETTLEMENT_ROWS[0];
+  const h = stand({ places: new Set([key]) });
+  assert.equal(h._locationToBuild(sx, sy).name, 'The Ulfgar Farmstead', 'no settlement there: the farm stands');
+  setTamrielFit({ ox: r0.at[0] * 18.75 - (sx + 0.5), oy: r0.at[1] * 18.75 - (sy + 0.5), ppu: 18.75 });
+  try {
+    assert.equal(settlementOnPixel(sx, sy), r0);
+    assert.equal(stand({ places: new Set([key]) })._locationToBuild(sx, sy), null, 'a settlement\'s pixel: no farm, no spawn');
+  } finally { setTamrielFit(null); }
+  assert.match(rd('src/scenes/tamrielPlacesHost.js'), /\|\| \(settlementOnPixel\(px, py\) \? null : countryLocationAt\(px, py\) \|\| lairLocationAt\(px, py\)\) \|\| null\);/);
 });

@@ -49,7 +49,7 @@ test('classKits: a class foe is dressed in its kit, the same each time', () => {
 
 test('classKits: without its kit a class foe wears the plain clothes, the same race either way', () => {
   const entity = { isClass: true, mobileType: 145, equipTable: null };
-  const own = foeSpriteDress(entity, 'male'), plain = foeSpriteDress(entity, 'male', { kit: false });
+  const own = foeSpriteDress(entity, 'male'), plain = foeSpriteDress(entity, 'male', undefined, { kit: false });
   assert.equal(own.race, plain.race);
   assert.notEqual(plain.slots[EQUIP_SLOTS.ChestClothes].templateIndex, 176);   // a shirt, not the knight's surcoat
   assert.equal(plain.slots[EQUIP_SLOTS.Cloak1], undefined);

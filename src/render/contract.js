@@ -38,7 +38,6 @@
  * block is the renderer's own bookkeeping - the key's memory
  * (billboardKey.js) and the shadow pass's (shadowPass.js recordBillboards
  * and the static signature) - declared so the mint and this list stay one.
- *
  * @typedef {object} BillboardBatch
  * @property {WebGLVertexArrayObject|null} vao        the quad geometry (nulled by destroyBillboardBatch)
  * @property {number} indexCount                      6 per flat
@@ -51,6 +50,7 @@
  * @property {number} [sway]                          WIND3: this batch's share of the wind's lean - the flora have one, nothing else does
  * @property {number} [windfall]                      WINDFALL1: its share under Windfall's law - its record's wind mask (systems/windfall.js windfallResponse), the nature archives' alone
  * @property {number[]} [tip]                         PROF4: a felled tree's fall - [x, z] the way it falls, the angle it has leaned
+ * @property {boolean} [_falling]                     a felled tree's wood while it comes down: a mover in the shadows (scenes/treeFall.js)
  * @property {object|null} [conceal]                  ECV1: the concealment visual, which moves the batch into the blended pass
  * @property {number} [hitFlash]                     HITFLASH1: a struck body's red, 0..1 - read by both billboard shaders, over any concealment
  * @property {number} [eliteGlow]                    ELITE FOES: the glow's pulse (0 off; negative an elite's corpse, the rim alone) - systems/eliteFoes.js

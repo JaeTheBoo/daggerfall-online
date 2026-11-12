@@ -1,10 +1,9 @@
 // @ts-check
 // WHERE A TOOL WORKS ON ITS NODE. An act's marks are laid on its node in the world as the act starts, and seen from
-// wherever the eye stands after: a vein's five points on its rock (systems/mineAct.js MINE_POINTS), the knife's line
-// on the body (systems/traceAct.js), the Basket's finds on the patch's ground (systems/herbAct.js BASKET_SPOTS), the
-// patch's plants for the Sickle. Each mark is an offset from the node's centre (the act's `world`), so it moves with
-// the land when the world's origin does. `faceDeg` turns one back into the angles the acts score by: what the act
-// counts is unchanged, only where its points stand. Pure.
+// wherever the eye stands after: the knife's line on the body (systems/traceAct.js), the Basket's finds on the patch's
+// ground (systems/herbAct.js BASKET_SPOTS), the patch's plants for the Sickle. Each mark is an offset from the node's
+// centre (the act's `world`), so it moves with the land when the world's origin does. `faceDeg` turns one back into
+// the angles the reticle draws by. Pure.
 import { BASKET_SPOTS } from '../systems/herbAct.js';
 
 const DEG = 180 / Math.PI;
@@ -40,25 +39,6 @@ export function lookOff(eye, centre, deg) {
   return [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
 }
 
-/** How far along the look `d` from `o` it first meets the box `min`-`max`, or null if it misses (or it is behind). */
-export function lookBox(origin, direction, min, max) {
-  let near = 0,
-    far = Infinity;
-  for (let i = 0; i < 3; i++) {
-    if (Math.abs(direction[i]) < 1e-9) {
-      if (origin[i] < min[i] || origin[i] > max[i]) return null;
-      continue;
-    }
-    let a = (min[i] - origin[i]) / direction[i],
-      b = (max[i] - origin[i]) / direction[i];
-    if (a > b) [a, b] = [b, a];
-    near = Math.max(near, a);
-    far = Math.min(far, b);
-    if (near > far) return null;
-  }
-  return near;
-}
-
 /** How far along the look `d` from `o` it meets the plane through `c` square to the way from the eye to `c`. */
 function lookFacing(origin, direction, centre) {
   const n = sub(origin, centre);
@@ -68,20 +48,6 @@ function lookFacing(origin, direction, centre) {
 }
 
 const along = (origin, direction, distance) => [origin[0] + direction[0] * distance, origin[1] + direction[1] * distance, origin[2] + direction[2] * distance];
-
-/**
- * A vein's points on its rock, each where the look along it (its [yaw, pitch] off the centre's bearing) meets the
- * rock's box (`box`, world [x0, y0, z0, x1, y1, z1]); a look that misses the rock stops on the plane through the centre
- * square to the eye. Offsets from the centre `c`.
- * @param {number[]} eye @param {number[]} centre @param {number[]|null} box @param {ReadonlyArray<ReadonlyArray<number>>} points
- */
-export function onRock(eye, centre, box, points) {
-  return points.map((deg) => {
-    const direction = lookOff(eye, centre, deg);
-    const distance = box ? lookBox(eye, direction, box.slice(0, 3), box.slice(3, 6)) : null;
-    return sub(along(eye, direction, distance ?? lookFacing(eye, direction, centre)), centre);
-  });
-}
 
 /**
  * A knife's line on the body, each point where its look meets the body's top (the level of its centre, `c`): the line

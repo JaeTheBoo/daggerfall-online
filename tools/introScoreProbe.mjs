@@ -17,8 +17,13 @@ import http from 'node:http';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CLOUD_REVEAL_TIME, CREST_TIME as TITLE_IMPACT_TIME } from '../src/ui/intro/introCue.js'; // INTRO4: the score's impact is the 19 s beat, the film's crest
-import { introThemeSong, INTRO_CHANNELS, INTRO_SECONDS_PER_TICK } from '../src/systems/introScore.js';
+import {
+  introThemeSong,
+  INTRO_CHANNELS,
+  INTRO_SECONDS_PER_TICK,
+  SCORE_CLOUD_TIME as CLOUD_REVEAL_TIME,
+  SCORE_IMPACT_TIME as TITLE_IMPACT_TIME,
+} from '../src/systems/introScore.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);

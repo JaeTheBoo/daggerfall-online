@@ -50,6 +50,7 @@
 // THE ID: its own lane (CAPITAL_LANE, after the lairs'), the capital's ordinal in the low 20 with 0x80000; its location
 // index its own negative, past the lairs'.
 import { mapPixelToLongitudeLatitude, LOCATION_TYPES } from '../formats/mapsFile.js';
+import { groundAsPlaced } from './puddleDry.js'; // the ground its places were laid on
 import { hash32, BLOCK_M } from './spawnedDungeons.js';
 import { capitalCastleDungeon, CASTLE_DUNGEON_TYPE } from './capitalCastles.js';   // WW7-4
 import { pictureToBay, tamrielFit, inBay } from './tamriel/tamrielFrame.js';
@@ -823,7 +824,7 @@ export function dryKinds(names, blockOf) {
   for (const kind of WET_KINDS) {
     const list = names.get(kind);
     if (!list?.length) continue;
-    const wet = (name) => { let n = 0; for (const col of blockOf(name)?.rmbBlock?.fldHeader?.groundData?.groundTiles ?? []) for (const t of col ?? []) if (t?.textureRecord === 0) n++; return n >= WET_TILES; };
+    const wet = (name) => { let n = 0; for (const col of groundAsPlaced(blockOf(name)?.rmbBlock?.fldHeader?.groundData?.groundTiles ?? [])) for (const t of col ?? []) if (t?.textureRecord === 0) n++; return n >= WET_TILES; };   // a dried pond moves no capital's block
     const dry = list.filter((name) => !wet(name));
     if (dry.length) out.set(kind, dry);
   }

@@ -1,53 +1,45 @@
-// INTRO2: score, session ownership, transition and independent asset identity.
+// Score, session ownership, transition and independent asset identity.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { IntroTheme, audibleContextTime, INTRO_THEME_GAIN, MENU_THEME_GAIN } from '../../src/systems/introTheme.js';
-import { introTitleAt, introFrameAt, introCameraAt, INTRO_CREDITS, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, TITLE_READY_TIME, LANDSCAPE_HOLD_TIME, TITLE_DEPTH, TITLE_BLUR, CREST_TIME } from '../../src/ui/intro/introCue.js';
+import { IntroTheme, audibleContextTime, themeSources, INTRO_THEME_GAIN, MENU_THEME_GAIN, THEME_URL, THEME_FALLBACK_URL } from '../../src/systems/introTheme.js';
+import { introTitleAt, introFrameAt, introCameraAt, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, TITLE_READY_TIME, LANDSCAPE_HOLD_TIME, TITLE_DEPTH, TITLE_BLUR, CREST_TIME } from '../../src/ui/intro/introCue.js';
 import { introTerrainGrid, introGroundGrid } from '../../src/ui/intro/introLandscape.js';
-import { seaDistance, BALFIERA } from '../../src/ui/intro/introMap.js';
 import { brandMark } from '../../src/ui/brandMark.js';
 
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url));
-/** INTRO-REVERT II (the owner, 2026-10-26: "Intro music currently isnt working. We need to revert before we started
- *  tinkering with this"): systems/introTheme.js as INTRO2 left it, before INTRO3's #906 and THEME-BUFFER. */
-const INTRO2_THEME_SHA256 = '6954cf4c01f2a32e098a08c4ae4edb81b00823573076fd1c74c2f9c5ac24c8ec';
+/** systems/introTheme.js as it stands: INTRO2's one decoded source, with the Ogg and its MP3 beside it. */
+const INTRO2_THEME_SHA256 = '0bd410c9a446981025b9df0e3b47ff45f872f5539a148800b1d4f4294de62235';
 
-test('INTRO2: supplied logo and Mac\u2019s remastered recording are byte-exact; timing cannot drift behind a replacement track', () => {
-  // BR4 (2026-09-27) shipped Mac's earlier cut as he supplied it
-  // (real alpha; INTRO2's JPEG had a black backing to screen away). BR5
-  // (2026-10-11): his DFO Online logo, its 800 x 600 file cut to the 526 x 322
-  // its paint covers - every pixel inside his, unchanged, and none outside
-  // with any alpha. BR6 (2026-10-26): his dragon mark - its 2000 x 1434
-  // file cut to the 1680 x 1410 its paint covers, then scaled to 1232 x 1034
-  // at his word (the same 56:47; 785 KB where the cut was 1.28 MB).
-  assert.equal(createHash('sha256').update(read('src/assets/branding/dfo-online.png')).digest('hex'), 'bf7a6bca77b6f29f31738a85545cd7fb51c3e91dce4df985a93c7874804b57a7');
+test('INTRO5: the logo and the owner\u2019s recording are byte-exact, and the MP3 beside the Ogg is the same recording retitled', () => {
+  // The wordmark: its file cut to the paint it covers, then scaled to 1232 x 699.
+  assert.equal(createHash('sha256').update(read('src/assets/branding/dfo-online.png')).digest('hex'), '14ef7beef2912014c3a12cdf6fa64f867fd6aeab4ec5345e209434704be5c654');
+  // The owner's theme as supplied, every byte: the cue is measured off its decode.
+  assert.equal(createHash('sha256').update(read('src/assets/intro/theme.ogg')).digest('hex'), '222cb0ce9e2a4988ff47b9161e01f065246bb3f891788e6034189b43aa55e456');
+  // The MP3 a browser without Vorbis plays: the same recording, encoded once, titled by the product's name. A re-encode
+  // moves the payload's hash, and tools/introAudioCheck.mjs holds its landmarks to the Ogg's.
   const track = read('src/assets/intro/theme.mp3');
-  assert.equal(createHash('sha256').update(track).digest('hex'), 'c8eb0eccf3265244c0f4424d26efee835d40cccf4e11a66744ec4b284d8392e3');
-
-  // BR1 forbids the old name on any shipped surface, and the supplied master
-  // carried it in its ID3 title. ONLY that title was rewritten: the tag is
-  // reassembled frame for frame and the MPEG payload behind it is Mac's file
-  // bit for bit, which is what this second hash exists to prove. A re-encode
-  // or a trim would move it, and the cue above is measured off this recording.
-  // BR4 retitled it the same way, and BR5 again, and this hash did not move.
+  assert.equal(createHash('sha256').update(track).digest('hex'), '8d32a91f0e083148dce1758fb4fd307af6abf9e7a7f64a82cbf0b30fcfd09444');
   const tag = 10 + ((track[6] & 0x7f) << 21 | (track[7] & 0x7f) << 14 | (track[8] & 0x7f) << 7 | (track[9] & 0x7f));
-  assert.equal(createHash('sha256').update(track.subarray(tag)).digest('hex'), '3a1bc066e12951a6450b04649a2ffaa0b614c0848b520d033c2448b155bf56d7');
+  assert.equal(createHash('sha256').update(track.subarray(tag)).digest('hex'), '8fed387e03b67404be8f2be570c99e5f8eb82cfc831f606e47c0f3e3e65d481f');
   const header = track.subarray(0, tag).toString('latin1');
   assert.ok(header.includes('DFO Online Main Theme'), 'the track titles itself by the product\u2019s name');
-  // Spelled in parts, so this assertion is not itself a surface BR1 or BR4 must sweep.
+  // Spelled in parts, so this assertion is not itself a surface the brand sweep must clear.
   const gone = ['Daggerfall', 'JS', 'JavaScript', 'Enhanced', 'Online'];
   for (const name of [`${gone[0]} ${gone[1]}`, `${gone[0]}${gone[1]}`, `${gone[0]} ${gone[2]}`, `${gone[0]} ${gone[3]}`, `${gone[0]} ${gone[4]}`, gone[0]]) {
     assert.ok(!header.includes(name), `the old name survives in the ID3 tag: ${name}`);
   }
+  // The Ogg carries no tag but its encoder's.
+  const ogg = read('src/assets/intro/theme.ogg').toString('latin1');
+  for (const name of ['Daggerfall', 'Interkarma', 'Nexus']) assert.ok(!ogg.includes(name), name);
 });
 
-test('INTRO4: the 19 s beat (decoded sample 230016 / 12000) is the crest; the logo lands on bar 16 at sample 592128 / 12000, and one frame earlier it is still out in front', () => {
-  assert.ok(Math.abs(CREST_TIME - 230016 / 12000) < 1e-9, 'Mac\u2019s beat is the one around 19 seconds - INTRO2\u2019s landing, INTRO4\u2019s crest');
-  const measured = 592128 / 12000; // reproduced by tools/introAudioCheck.mjs, independently of the cue
-  assert.ok(measured > 49.3 && measured < 49.4, 'the third phrase\u2019s downbeat, sixteen bars after the 19 s beat');
-  assert.ok(Math.abs(TITLE_IMPACT_TIME - measured) < 1e-6);
+test('INTRO5: the logo lands on the owner\u2019s fourth mark, the start of bar 33 (67.765 s), and one frame earlier it is still out in front', () => {
+  const measured = 67.765; // the owner's mark; tools/introAudioCheck.mjs finds the recording's onset there in both files
+  assert.ok(Math.abs(measured - 32 * 16.941 / 8) < 0.002, 'twenty-four bars after the theme enters');
+  assert.equal(TITLE_IMPACT_TIME, measured);
+  assert.ok(Math.abs(CREST_TIME - 14 * 16.941 / 8) < 1e-9, 'the crest is bar 15');
   const before = introTitleAt(measured - 1 / 60), at = introTitleAt(measured + 1e-8);
   assert.ok(before.scale < 0.95 && before.opacity > 0.9, 'still arriving, and already legible');
   assert.equal(at.scale, 1); assert.equal(at.blur, 0); assert.equal(at.opacity, 1);
@@ -86,27 +78,19 @@ test('INTRO2b: the camera is already at rest before the logo starts moving, so t
 });
 
 test('INTRO2: the final title never auto-dismisses, including after the entire recording loops', () => {
-  for (const time of [TITLE_READY_TIME + 1, 60, 165, 600]) {
+  for (const time of [TITLE_READY_TIME + 1, 120, 165, 600]) {
     const st = introFrameAt(time);
     assert.equal(st.title.opacity, 1); assert.equal(st.title.y, 0);
     assert.equal(st.ready, true); assert.equal(st.prompt, 1);
-    assert.equal(st.credits.every(c => c.opacity === 0), true);
   }
   assert.equal(introFrameAt(TITLE_READY_TIME - 0.01).ready, false);
 });
 
-test('INTRO2: both credits end before the climb, with a readable hold and no overlap', () => {
-  for (const c of INTRO_CREDITS) {
-    assert.ok(c.out - c.up >= 1.8);
-    assert.ok(c.end < 9.45);
-    const st = introFrameAt((c.up + c.out) / 2);
-    assert.equal(st.credits.filter(x => x.opacity > 0).length, 1);
-    assert.equal(st.credits.find(x => x.key === c.key).opacity, 1);
-  }
-});
+// INTRO2's test of the two logo cards' holds is RETIRED with the cards; test/systems/credits.test.js holds
+// them gone.
 
 test('INTRO2: camera is continuous, finite, and keeps the full horizontal frame on portrait screens', () => {
-  // INTRO4: the flight climbs from a dozen metres to thousands of kilometres, so "no teleport" is held against the
+  // The flight climbs from a dozen metres to thousands of kilometres, so "no teleport" is held against the
   // camera's height: no frame moves the eye more than a tenth of how high it stands (and never more than 15 m low down)
   for (const aspect of [0.47, 1, 16 / 9, 21 / 9]) {
     let previous = introCameraAt(0, aspect);
@@ -138,19 +122,39 @@ test('INTRO2: generated mesh indices remain within the grid; INTRO4: the city\u2
   const xs = [...new Set(Array.from(ground.vertices.filter((_, i) => i % 2 === 0)))].sort((a, b) => a - b);
   assert.deepEqual([xs[0], xs.at(-1)], [-1000, 1000]);
   assert.ok(xs[9] - xs[8] < xs[16] - xs[15], 'the middle\u2019s cells are the small ones');
-  // INTRO2's bay shape stays authored (it is drawn inside the continent now): Balfiera is still land
-  assert.ok(seaDistance(BALFIERA.x, BALFIERA.y) > 0);
 });
 
-test('INTRO-REVERT II: the theme plays on the context it had before INTRO3 - interactive, as INTRO2 built it (THEME-BUFFER undone)', () => {
+test('INTRO-REVERT II: the theme plays on an interactive context, one decoded source as INTRO2 built it', () => {
   const made = [];
   const had = globalThis.AudioContext;
   globalThis.AudioContext = class { constructor(o) { made.push(o); } };
   try { new IntroTheme({ subscribe: () => () => {} }).makeContext(); }
   finally { if (had === undefined) delete globalThis.AudioContext; else globalThis.AudioContext = had; }
   assert.deepEqual(made, [{ latencyHint: 'interactive' }]);
-  // and the file is the one INTRO2 shipped, byte for byte (6f501bf5d, the merge before INTRO3's #906)
+  // and the file is pinned as it stands: INTRO2's player with the Ogg and its MP3 beside it
   assert.equal(createHash('sha256').update(read('src/systems/introTheme.js')).digest('hex'), INTRO2_THEME_SHA256);
+});
+
+test('INTRO5: the Ogg is asked for first, the MP3 where the browser cannot play Vorbis or the Ogg will not decode', async () => {
+  assert.deepEqual(themeSources(() => 'probably'), [THEME_URL, THEME_FALLBACK_URL]);
+  assert.deepEqual(themeSources(() => 'maybe'), [THEME_URL, THEME_FALLBACK_URL]);
+  assert.deepEqual(themeSources(() => ''), [THEME_FALLBACK_URL], 'a browser that says no is never sent the Ogg');
+  assert.deepEqual(themeSources(() => { throw new Error('no audio element'); }), [THEME_URL, THEME_FALLBACK_URL]);
+  assert.ok(THEME_URL.endsWith('/theme.ogg') && THEME_FALLBACK_URL.endsWith('/theme.mp3'));
+  // a decoder that refuses the Ogg: the MP3 is fetched and played
+  const asked = [];
+  const r = audioRig({
+    fetcher: async (url) => { asked.push(url); return { ok: true, arrayBuffer: async () => new ArrayBuffer(url.endsWith('.ogg') ? 2 : 3) }; },
+    decode: async (bytes) => { if (bytes.byteLength === 2) throw new Error('EncodingError'); return { duration: 108 }; },
+  });
+  assert.equal(await r.theme.prepare(), true);
+  assert.deepEqual(asked, [THEME_URL, THEME_FALLBACK_URL]);
+  assert.equal(r.theme.buffer.duration, 108);
+  await r.theme.dispose();
+  // a missing Ogg (a 404) falls back the same way; both gone is a theme that did not load
+  const none = audioRig({ fetcher: async () => ({ ok: false, status: 404 }) });
+  assert.equal(await none.theme.prepare(), false);
+  await none.theme.dispose();
 });
 
 test('INTRO2: audible clock uses the device timestamp, with a latency-aware fallback', () => {
@@ -159,7 +163,7 @@ test('INTRO2: audible clock uses the device timestamp, with a latency-aware fall
   assert.equal(audibleContextTime({ currentTime: 10.2, outputLatency: 0.2, getOutputTimestamp: () => ({ contextTime: 0, performanceTime: 0 }) }, 10016), 10);
 });
 
-function audioRig() {
+function audioRig({ fetcher = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }), decode = async () => ({ duration: 108 }) } = {}) {
   const events = [], sources = [];
   let volume = 0.5, listener = null;
   const gain = {
@@ -170,7 +174,7 @@ function audioRig() {
   const ctx = {
     currentTime: 10, state: 'suspended', outputLatency: 0.1, destination: {},
     createGain: () => ({ gain, connect: () => events.push(['connectGain']), disconnect: () => events.push(['disconnectGain']) }),
-    decodeAudioData: async () => ({ duration: 164.5 }),
+    decodeAudioData: decode,
     resume() { events.push(['resume']); this.state = 'running'; return Promise.resolve(); },
     suspend() { this.state = 'suspended'; return Promise.resolve(); },
     close() { events.push(['close']); this.state = 'closed'; return Promise.resolve(); },
@@ -179,8 +183,8 @@ function audioRig() {
       sources.push(s); return s;
     },
   };
-  const theme = new IntroTheme({ makeContext: () => ctx, readVolume: () => volume, now: () => 10000,
-    fetcher: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }),
+  const theme = new IntroTheme({ makeContext: () => ctx, readVolume: () => volume, now: () => 10000, canPlay: () => 'maybe',
+    fetcher,
     subscribe: f => { listener = f; return () => { listener = null; events.push(['unsubscribe']); }; },
   });
   return { theme, ctx, gain, events, sources, volume: (v) => { volume = v; listener?.('Controls', 'MusicVolume'); } };
@@ -225,8 +229,8 @@ test('INTRO2: disposing during fetch prevents late audio and releases the loadin
 
 test('INTRO2: the shared logo has accessible text and its exact natural aspect ratio', () => {
   const logo = brandMark({ createElement: (tag) => ({ tag }) });
-  assert.equal(logo.tag, 'img'); assert.equal(logo.alt, 'DFO Online');   // BR5: the product's name alone - the mark names no other game
-  // BR4: the element's size is the FILE's, read from its own IHDR - a new
+  assert.equal(logo.tag, 'img'); assert.equal(logo.alt, 'DFO Online');   // The product's name alone - the mark names no other game
+  // The element's size is the FILE's, read from its own IHDR - a new
   // logo dropped in without its dimensions reddens here, not in a layout
   // (BR5's did: 2112 x 850 to 526 x 322; BR6's: to 1232 x 1034).
   const png = read('src/assets/branding/dfo-online.png');
@@ -235,7 +239,7 @@ test('INTRO2: the shared logo has accessible text and its exact natural aspect r
   assert.equal(logo.draggable, false);
 });
 
-// ═══ INTRO-FIELD (Mac, 2026-09-18) ═══════════════════════════════════
+// ═══ INTRO-FIELD ═══════════════════════════════════
 // "For the first screen where you have to touch to begin. Remove all the
 // text except the begin button."
 test('INTRO-FIELD: the gate is the BEGIN button and nothing drawn beside it - the status line is spoken, not shown (mutants: INTROFIELD-*)', () => {

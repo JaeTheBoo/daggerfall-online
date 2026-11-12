@@ -7,7 +7,9 @@ import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';
 import { inEther } from '../world/ethericSea.js';
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
 import { pathFreePixel, spawnsDungeon } from '../world/spawnedDungeons.js';
+import { settlementOnPixel } from '../world/settlement/settlementPlaces.js';   // a settlement's pixel
 import { wildInside } from '../systems/wild/wildZone.js';
+import { settle2LocationAt } from './settle2Host.js';   // A World 2.0 town first past the Bay
 
 /** @param {any} host */
 export function createSpawnStand(host) {
@@ -61,9 +63,10 @@ export function createSpawnStand(host) {
    *  out with nobody in it: then it leaves the index and the pixel is built empty; else what spawnedDungeonAt stands. The
    *  build took the index's word for a spawn it held, so one stood again at every rebuild whatever its clocks said, while
    *  the Overworld (tvSpawnGone) had it gone. */
+  // a rolled place (the countryside, a lair, a spawn) never takes a published settlement's pixel: the settlement stands there
   function _locationToBuild(px, py) {
     if (etherSea && inEther(px, py)) return etherPlaceAt(px, py);   // ETHER-PLACES: an isle's place, or the open sea's none
-    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py);   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's
+    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py));   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's
     const key = `${px},${py}`;
     const loc = locationIndex.get(key);
     if (loc?.spawned && !loc.wildHall && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {   // AUDIT SPAWN-REBIRTH F6: a hall's day is its own
@@ -80,6 +83,7 @@ export function createSpawnStand(host) {
    *  Bay's roads sweep takes one back (_dropRoadedSpawns: the index and its clocks), unless the player stands in it - the
    *  layer's landing builds the pixels it reaches again (scenes/tamrielSweepsHost.js arenaRoadsLanded). */
   function spawnPastBayAt(px, py) {
+    if (settlementOnPixel(px, py)) return null;   // a settlement keeps its pixel from the spawn roll
     const key = `${px},${py}`;
     const loc = locationIndex.get(key);
     if (!loc?.spawned || loc.wildHall) return spawnedDungeonAt(px, py);

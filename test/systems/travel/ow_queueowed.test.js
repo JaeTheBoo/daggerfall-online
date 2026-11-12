@@ -72,8 +72,8 @@ test('QUEUE-OWED, the host\'s pump: crossings that leave queued pixels behind - 
   const destroyPixel = (px, py) => { built.delete(`${px},${py}`); };
   // PIN MOVED (IC-STUTTER): the pump asks the Imperial City's workers which pixel is ready (scenes/capitalPrebuild.js
   // firstReady) - none of the city's here, every pixel ready
-  const s = { state, built, queue, buildPixel, destroyPixel, _wodArrival: { keys: new Set() }, console: { error() {} }, performance: { now: () => 0 }, capitalPrebuild: { firstReady: () => true } };
-  const pump = new Function('s', `let { state, built, queue, buildPixel, destroyPixel, _wodArrival, console, performance, capitalPrebuild } = s;
+  const s = { state, built, queue, buildPixel, destroyPixel, _wodArrival: { keys: new Set() }, console: { error() {} }, performance: { now: () => 0 }, capitalPrebuild: { firstReady: () => true }, _reskin: { urgent: () => false } };   // no season's turn owed on the player's ground
+  const pump = new Function('s', `let { state, built, queue, buildPixel, destroyPixel, _wodArrival, console, performance, capitalPrebuild, _reskin } = s;
     let building = false, _streamSince = null;
     ${cut('pump')}
     return pump;`)(s);
@@ -124,6 +124,7 @@ async function journey({ mps, buildS, turnS, seconds }) {
   let cur = null;
   const scope = {
     capitalPrebuild: { firstReady: () => true },   // PIN MOVED (IC-STUTTER): the pump asks the Imperial City's workers - none here
+    _reskin: { urgent: () => false },   // no season's turn owed on the player's ground
     travelControlUI: { isShowing: true }, travelOptions: { state: { autopilot: {} } },
     travelView: { active: true, state: 'up' }, tvOwnsJourneys: () => true,
     worldTimeScale: timeScale, setWorldTimeScale: setTimeScale, resetTimeScale, createLoadGovernor, travellerPace, MAX_TIME_SCALE,

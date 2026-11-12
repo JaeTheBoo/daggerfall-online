@@ -50,7 +50,19 @@ import { CORPSE_ACTIVATION_DISTANCE } from '../player/activate.js';
 import { PITCH_FLOOR } from '../player/lookFilter.js';
 
 /** The Skinning Knife in the hand (FORAGE0 14.2): DFU's own Dagger. */
-export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' });   // the dagger's, till the knife's own frames are in
+export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' });
+/** Where the knife is along the cut on the body, the world's: between the marks it has opened the hide to. Null with
+ *  none laid. */
+export function knifeAt(a) {
+  const marks = a?.marks;
+  const state = a?.act?.state;
+  if (!Array.isArray(marks) || !marks.length || !a.world || !state) return null;
+  const i = Math.max(0, Math.min(marks.length - 1, Math.floor(state.along ?? 0)));
+  const j = Math.min(marks.length - 1, i + 1);
+  const share = Math.max(0, Math.min(1, (state.along ?? 0) - i));
+  const offset = marks[i].map((value, k) => value + (marks[j][k] - value) * share);
+  return [a.world[0] + offset[0], a.world[1] + offset[1], a.world[2] + offset[2]];
+}   // the dagger's, till the knife's own frames are in
 /** A body answers E within this many metres of the eye - DFU's own reach for a corpse (CorpseActivationDistance, 3.75:
  *  AUDIT 32 H7 - the knife reaches the body the loot does; it was 2.5 against the eye's height, and a body a metre
  *  downhill or under a rider was none) - and stands this far above its ground for the look. */
@@ -243,12 +255,14 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
         heldByUse: !!used,
         ask: (skinned.set(b.key, b.foe), { foe: b.foe }),   // the harvest names the foe the body is (PROF0 6: the tier is the client's claim)
         material: b.hide,   // AUDIT BAG1 B4: the hide the foe gives, for the held count
-        // the line on the body as the eye stood over it; the knife's tip on the crosshair as it draws along it
+        // the cut's line on the body as the eye stood over it; the knife's tip where it has opened the hide to
         marks: (eye, centre, a) => onBody(eye, centre, a.act.state.line),
         hand: (a) => {
           if (!a.tool) return null;
-          const frame = knifeHandFrame(a.act?.progress ?? 0, a.act?.state?.tracing === true);
-          return { ...KNIFE_HAND, ...frame, ...(frame.state === 'Cut' ? { target: { look: true } } : {}) };
+          const state = a.act?.state;
+          const frame = knifeHandFrame(a.act?.progress ?? 0, state?.tracing === true);
+          const at = knifeAt(a);
+          return { ...KNIFE_HAND, ...frame, ...(frame.state === 'Cut' ? { target: at ? { at } : { look: true } } : {}) };
         },
       };
     },
@@ -264,13 +278,11 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
       if (Number.isSafeInteger(foe) && trophy(foe, o?.entity ?? null)) toast(trophyLine(foe));
     },
     cleanNote: () => ' (a clean pelt)',
-    /** AUDIT 32 P10: the trace's end said - a clean pelt, a torn one (its part lost), or a true line drawn too quick or
-     *  too slow to be clean; a torn pelt and a mistimed one went unsaid. */
+    /** The cut's end said: a clean pelt, or one torn by a step (its part lost). */
     actNote: (rep) => {
       if (!rep) return '';
       if (rep.clean) return ' (a clean pelt)';
-      if (rep.torn) return ' (a torn pelt, its part lost)';
-      if (rep.score >= TRACE_ACT.clean) return rep.seconds < TRACE_ACT.minS ? ' (a true line, too quick for a clean pelt)' : ' (a true line, too slow for a clean pelt)';
+      if (rep.torn) return ' (torn by a step, its part lost)';
       return '';
     },
     title: () => 'Hunter',

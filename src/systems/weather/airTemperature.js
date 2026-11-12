@@ -260,6 +260,14 @@ export function pixelAir(px, py) {
   return a;
 }
 
+/** A PIXEL'S AIR BY ITS CLIMATE ALONE - `{ mean, amp }`: its climate's row and its own row's latitude (latitudeShare's),
+ *  no sea's hand and no overlay. The horizon's reading (render/farRing.js ringSnowAir), whose reach the maritime map is
+ *  too wide to keep. Pure. @param {number} climate CLIMATE.PAK's @param {number} px @param {number} py pixel centres */
+export function climateAirAt(climate, px, py) {
+  const own = airOf(climate);
+  return { mean: own.mean + latitudeShare(px, py) * LATITUDE_C_PER_ROW * (Math.max(0, Math.min(MAX_MAP_PIXEL_Y - 1, py)) - own.row), amp: own.amp };
+}
+
 /** THE LATITUDE'S SHARE at continuous pixel (fx, fy): whole on the Bay and the continent round it, none in the Eltheric
  *  Ocean's box (its own frame "far north of anything" - its isles' air is their climates' own, AIR-1), eased between
  *  across the law's margin about the box, so a ship crossing into it sails through no step of air. */

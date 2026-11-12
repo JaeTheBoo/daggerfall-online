@@ -671,8 +671,8 @@
   {
     "name": "HOME-LOOK-the-builds-version-spent",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (homeTown) host._homeLookV = -1;",
-    "new": "    if (homeTown) void 0;",
+    "old": "    if (homeTown || settlementHomeTown(settlement)) host._homeLookV = -1;   // A town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
+    "new": "    if (homeTown || settlementHomeTown(settlement)) void 0;   // HOME-LOOK (AUDIT): a town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
     "tests": [
       "test/net/homelook.test.js"
     ]
@@ -682,6 +682,15 @@
     "file": "src/ui/decorPanel.js",
     "old": "r <= 15 && (have == null || r < have); r++)",
     "new": "r <= 15; r++)",
+    "tests": [
+      "test/net/homelook.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LOOK-settlement-unrepainted",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "    if (homeTown || settlementHomeTown(settlement)) host._homeLookV = -1;   // A town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
+    "new": "    if (homeTown) host._homeLookV = -1;   // HOME-LOOK (AUDIT): a town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
     "tests": [
       "test/net/homelook.test.js"
     ]

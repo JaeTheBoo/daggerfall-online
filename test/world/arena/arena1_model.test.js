@@ -70,7 +70,7 @@ test('ARENA1 model: 864102 registers climate-free, naming the pieces it reads; t
   const pipe = read('src/scenes/dataPipeline.js');
   // AUDIT PRE-MERGE 1003 W6: through the door that lets a build breathe (customModelBuilt - customModelFor's, or the sliced one)
   assert.match(pipe, /for \(const id of customModelNeeds\(modelIdNum\)\) \{[\s\S]{0,200}await getTexture\(sm\.textureArchive\);[\s\S]{0,40}\}\s*const custom = await customModelBuilt\(modelIdNum, \{ classicModel: classicModelOf \}, breathe\);/);
-  assert.match(pipe, /return i === -1 \? null : dfMeshToModel\(arch\.getMesh\(i\), getTextureSize\);/, 'the record as ARCH3D holds it - no seam patched');
+  assert.match(pipe, /return i === -1 \? null : dfMeshToModel\(gateFloorless\(id, arch\.getMesh\(i\)\), getTextureSize\);/, 'the record as ARCH3D holds it - no seam patched, a gate without its floor');
 });
 
 test('ARENA1 model: the hosts draw a climate-free model by its own table and give it the collider every placed model gets', () => {

@@ -59,7 +59,7 @@ function bedSheet(r, cells, size) {
     const at = z * side + x;
     indices.push(at, at + side, at + 1, at + 1, at + side, at + side + 1);
   }
-  const sheet = r.createWaterSheet(new Uint32Array(indices), { positions, depths: new Float32Array(side * side).fill(1) });
+  const sheet = r.createWaterSheet({ positions, depths: new Float32Array(side * side * 2).fill(1), indices: new Uint32Array(indices) });
   const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (let at = 0; at < positions.length; at += 3) for (let axis = 0; axis < 3; axis++) {
     box[axis] = Math.min(box[axis], positions[at + axis]);
@@ -302,7 +302,7 @@ test('the hosts hand the renderer one water list a frame on the frame image: the
     for (const call of text.matchAll(/\b\w+\??\.drawWaterSurfaces\([^)]*\)/g)) sites.push(`${path}: ${call[0]}`);
   }
   // a second list after other draws on one frame image would read the rest of a part as the frame then stands
-  assert.deepEqual(sites.sort(), ['scenes/world.js: r.drawWaterSurfaces(_waterRows, n, 6.4, _waterU)', 'scenes/world.js: renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu)'], 'a new water list: see what the copy under the water holds for it');
+  assert.deepEqual(sites.sort(), ['scenes/world.js: r.drawWaterSurfaces(_waterRows, n, 6.4, _waterU, TERRAIN_TILE_DIM, _dwFrame?.look.topColor)', 'scenes/world.js: renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu, TERRAIN_TILE_DIM, _dwFrame?.look.topColor)'], 'a new water list: see what the copy under the water holds for it');
 });
 
 test('the air pass copies the part it is asked for, all of the frame for none, and the rest of it when asked to fill', () => {

@@ -228,8 +228,8 @@
   {
     "name": "ACCOUNT-HOMES-sweep-mark-kept",
     "file": "src/systems/online/onlineHomes.js",
-    "old": "  for (const name of gone) removePermanentScene(cache, name);\n  return { own, gone: [...gone] };",
-    "new": "  return { own, gone: [...gone] };",
+    "old": "  for (const name of gone) removePermanentScene(cache, name);\n  return { own, packItems, gone: [...gone], packGone: [...packGone] };",
+    "new": "  return { own, packItems, gone: [...gone], packGone: [...packGone] };",
     "tests": [
       "test/server/account_homes.test.js"
     ],
@@ -248,8 +248,8 @@
   {
     "name": "ACCOUNT-HOMES-sweep-ownNow-unwired",
     "file": "src/scenes/homesBootHost.js",
-    "old": "      const swept = homesGoneFrom((p.sceneCache ??= createSceneCache()), r.data.homes, {\n        ownNow: (m, k) => !!onlineHomes?.homeAt(m, k)?.own,\n      }); // never one bought while the list was read",
-    "new": "      const swept = homesGoneFrom((p.sceneCache ??= createSceneCache()), r.data.homes, {}); // never one bought while the list was read",
+    "old": "        ownNow: (m, k) => !!onlineHomes?.homeAt(m, k)?.own,\n        packSold: Array.isArray(r.data.packSold) ? r.data.packSold : [],",
+    "new": "        packSold: Array.isArray(r.data.packSold) ? r.data.packSold : [],",
     "tests": [
       "test/server/account_homes.test.js"
     ],

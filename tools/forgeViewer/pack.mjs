@@ -3,9 +3,10 @@
 // lies: { "<body>/<layer>_<anim>": [sheet, x, y, w, h] }, its depth at x + w.
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readPng, writePng } from '../pngIO.mjs';
 
-const ROOT = new URL('../../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const LAYERS = join(ROOT, 'public/art/studio/forge/layers');
 const LOOKS = JSON.parse(readFileSync(join(ROOT, 'src/systems/studioArt/forgeLooks.json'), 'utf8'));
 const SHEET = 4096;

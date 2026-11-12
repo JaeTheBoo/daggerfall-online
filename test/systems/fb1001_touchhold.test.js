@@ -259,7 +259,7 @@ function stage({ online = true, open = true } = {}) {
   return S;
 }
 
-test('TOUCH-HOLD knife: the Skinning Knife\'s Use from the hotbar at a body starts the skinning held by the Use - no key named, the knife in the hand; the line drawn by the look alone, no key held, skins it clean and wears the knife; PROF-MENU: the body\'s list offers the search beside it, and the Use skins (mutants: no Use; the Use not holding; the search taken by the Use)', () => {
+test('TOUCH-HOLD knife: the Skinning Knife\'s Use from the hotbar at a body starts the skinning held by the Use - no key named, the knife in the hand; the knife works by itself, no key held, skins it clean and wears the knife; PROF-MENU: the body\'s list offers the search beside it, and the Use skins (mutants: no Use; the Use not holding; the search taken by the Use)', () => {
   const s = stage();
   try {
     const bear = s.kill(MOBILE_TYPES.GrizzlyBear, [0, 0, 2.2]);
@@ -273,19 +273,15 @@ test('TOUCH-HOLD knife: the Skinning Knife\'s Use from the hotbar at a body star
     s.host.tick(0.001);
     assert.equal(s.meter?.state.kind, 'trace');
     assert.deepEqual([s.label, s.opts], ['', { byUse: true }], 'held by the Use: no key to name');
-    assert.deepEqual({ ...s.host.handTool(), state: 'Idle', frame: 0 }, { ...KNIFE_HAND, state: 'Idle', frame: 0 }, 'the knife in the hand');
-    // the line, drawn by the look alone - nothing held
-    const at0 = s.lookAt(bear);
-    const pts = s.meter.state.points;
-    for (let i = 0; i <= 40 && s.host.acting(); i++) {
-      const u = (i / 40) * (pts.length - 1);
-      const k = Math.min(pts.length - 2, Math.floor(u)), t = u - k;
-      s.view.yaw = -at0.yaw + pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t;
-      s.view.pitch = -at0.pitch + pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t;
+    const { target, ...inHand } = s.host.handTool();
+    assert.deepEqual({ ...inHand, state: 'Idle', frame: 0 }, { ...KNIFE_HAND, state: 'Idle', frame: 0 }, 'the knife in the hand');
+    assert.ok(!target || Array.isArray(target.at), 'its tip where it cuts');
+    // the knife works along the body by itself, the Use holding it - nothing held, the feet planted
+    for (let i = 0; i <= 80 && s.host.acting(); i++) {
       s.input = { held: false, attack: false, choice: false };
       s.host.tick(0.05);
     }
-    assert.equal(s.host.acting(), false, 'drawn to the last point: done');
+    assert.equal(s.host.acting(), false, 'cut to its end: done');
     assert.equal(s.asked.length, 1, 'the harvest asked');
     assert.deepEqual([s.asked[0].kind, s.asked[0].act.clean], ['hide', true], 'a hide, a clean pelt');
     assert.equal(s.knife.currentCondition, 49, 'the knife wears, as an act\'s tool does');
@@ -310,15 +306,15 @@ test('TOUCH-HOLD knife: away from a body the Use says where Hunting is done; off
   }
 });
 
-test('TOUCH-HOLD meter: a trace the knife\'s Use holds says aim and draw, never a key to hold; E\'s says its key (mutants: the Use\'s meter naming a key)', () => {
+test('TOUCH-HOLD meter: a cut the knife\'s Use holds says to keep still, never a key to hold; E\'s says its key (mutants: the Use\'s meter naming a key)', () => {
   const hud = createProfHud({ doc: document });
   try {
     const meter = () => document.body.querySelector('.prof-meter');
     hud.setMeter(createTraceAct({ tier: 1 }), '', { byUse: true });
-    assert.match(meter().textContent, /aim the knife at the first point/);
+    assert.match(meter().textContent, /skinning\.\.\. keep your feet still/);
     assert.doesNotMatch(meter().textContent, /hold/);
     hud.setMeter(createTraceAct({ tier: 1 }), 'LT');
-    assert.match(meter().textContent, /hold LT on the first point/, 'a pad in hand: its button');
+    assert.match(meter().textContent, /hold LT to skin the body/, 'a pad in hand: its button');
     const gentle = createTraceAct({ tier: 1, gentle: true });
     hud.setMeter(gentle, '', { byUse: true });
     assert.match(meter().textContent, /skinning\.\.\./);

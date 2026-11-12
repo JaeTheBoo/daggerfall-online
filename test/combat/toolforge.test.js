@@ -12,19 +12,22 @@ import {
   GATHER_REACH, plantsCut, REAP_CUT,
 } from '../../src/combat/toolForge.js';
 import { onto, strikeOnto, markOnScreen, lookPoint, TOOL_REACH, BITE, BITE_HOLD } from '../../src/combat/toolAim.js';
-import { faceDeg, onRock, onBody, onGround, lookBox, markAt, SPOTS_ACROSS } from '../../src/scenes/gatherMarks.js';
+import { faceDeg, onBody, onGround, markAt, SPOTS_ACROSS } from '../../src/scenes/gatherMarks.js';
 import { createPlantCut } from '../../src/scenes/plantCut.js';
 import { createTreeShake, shakeAt, SHAKE } from '../../src/scenes/treeShake.js';
 import { BASKET_REACH_S, BASKET_SPOTS, createHerbAct } from '../../src/systems/herbAct.js';
-import { MINE_POINTS, createMineAct } from '../../src/systems/mineAct.js';
+import { createMineAct } from '../../src/systems/mineAct.js';
+import { GATHER_ART_ARCHIVE, GATHER_ART } from '../../src/systems/gatherDebrisArt.js';
+import { rockContact } from '../../src/scenes/mineHost.js';
+
+/** The points a rock's face was once marked with, degrees from its centre: any five do for laying marks on a rock. */
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { MELEE_HIT_SHARE } from '../../src/characters/weaponStates.js';
 import { treeTrunkRadius, TRUNK_R, CHIPS } from '../../src/scenes/treeHost.js';
-import { rockBox } from '../../src/scenes/mineHost.js';
 import { plantsOf, reapMark, patchFlats, REAP_AT } from '../../src/scenes/herbHost.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from '../../src/combat/fishLine.js';
 import { createToolHands } from '../../src/combat/toolArt.js';
-import { FLY_S } from '../../src/systems/fishAct.js';
+import { FLY_S, createFishAct } from '../../src/systems/fishAct.js';
 import { SICKLE_HAND } from '../../src/scenes/herbHost.js';
 import { KNIFE_HAND } from '../../src/scenes/huntHost.js';
 import { PICK_HAND, pickHandFrame } from '../../src/scenes/mineHost.js';
@@ -95,7 +98,20 @@ test('TOOLS3: the rod follows the fishing act - drawn back with the wind, snappe
   assert.ok(FLY_S > 0.59);
   assert.deepEqual([0, 0.5, 1.0].map((done) => rodHand({ phase: 'wait', waitS: 10, waitLeft: 10 - done }).frame), [0, 0, 1]);
   assert.deepEqual([1, 0.5, 0].map((left) => rodHand({ phase: 'tug', tugS: 1, tugLeft: left }).frame), [0, 1, 2]);
-  assert.deepEqual([0, 1, 2, 3, 4].map((k) => rodHand({ phase: 'haul', haulS: k / ROD_HAUL_FPS }).frame), [0, 1, 2, 3, 0]);
+  assert.deepEqual([0, 1, 2, 3, 4].map((k) => rodHand({ phase: 'haul', buck: k / ROD_HAUL_FPS }).frame), [0, 1, 2, 3, 0]);
+  // the buck runs on the act's own clock, quicker as the line strains: its frames only ever step forward, one at a time
+  const fight = createFishAct({ rng: () => 0.2, fight: 0.8 });
+  fight.tick(0.1, { held: true });
+  fight.tick(0.05, { held: false });
+  for (let i = 0; i < 4000 && fight.state.phase !== 'tug'; i++) fight.tick(0.05, {});
+  fight.tick(0.02, { attack: true });
+  let frame = rodHand(fight.state).frame;
+  for (let i = 0; i < 300 && !fight.state.done; i++) {
+    fight.tick(1 / 60, { held: true, view: { yaw: fight.state.castYaw + 40, pitch: 0 } });   // off the fish: the strain climbs
+    const next = rodHand(fight.state).frame;
+    assert.ok(next === frame || next === (frame + 1) % TOOL_FORGE.rod.Haul, `the rod bucks on, never back (${frame} -> ${next})`);
+    frame = next;
+  }
   assert.deepEqual(rodHand(null), { tool: 'rod', state: 'Idle', frame: 0, line: null });
 });
 
@@ -120,12 +136,12 @@ test('TOOLS4: the free hand reaches for each find where it lies and lays it in t
   assert.deepEqual([laid.state, laid.frame, laid.free.home], ['Take', 0, true], 'the Basket takes it as the hand lets go');
   assert.ok(laid.free.sink > 0 && laid.free.sink < 1, 'and the hand sinks away');
   assert.equal(at(BASKET_REACH_S - 0.001).free.sink > 0.95, true);
-  // the act's clock: a find sets the reach, past the act's end for the last find
+  // the act's clock: a find taken sets the reach, past the act's end for the last find
   const act = createHerbAct({ kind: 'basket', rng: () => 0 });
-  for (let i = 0; i < 40 && act.state.spot < 0; i++) act.tick(0.05, {});
-  const spot = act.state.spot;
-  act.tick(0.01, { attack: true });
-  assert.deepEqual([act.state.finds, act.state.reachSpot, act.swing], [1, spot, 1], 'the reach for the spot it was at');
+  const places = BASKET_SPOTS.map((_, i) => [i, 0, 5]);
+  const spot = act.state.lying[0];
+  act.tick(0.01, { held: false, attack: true, contact: { look: places[spot], places } });
+  assert.deepEqual([act.state.finds, act.state.reachSpot, act.swing], [1, spot, 1], 'the reach for the find the look was on');
   for (let i = 0; i < 8; i++) act.tick(BASKET_REACH_S / 4, {});
   assert.equal(act.swing, 0);
   assert.equal(clipFrame('spade', 'Dig', -0.1), null);
@@ -217,10 +233,15 @@ test('TOOLS8: the float lands where the cast falls, on the water, and rides the 
   assert.ok(Math.max(...bob) - Math.min(...bob) > FLOAT.bob, 'it bobs as it waits');
   const tug = floatOf({ phase: 'tug' }, cast, 0);
   assert.deepEqual([tug.at[1], tug.sunk], [2.5 - FLOAT.dip, 0.75], 'snatched under at the tug');
-  const h0 = floatOf({ phase: 'haul', fill: 0, weight: 0.5 }, cast, 0), h1 = floatOf({ phase: 'haul', fill: 1, weight: 0.5 }, cast, 0);
-  assert.ok(h1.at[2] < h0.at[2] && h0.sunk === 1, 'drawn in under the water');
-  const left = floatOf({ phase: 'haul', fill: 0.5, weight: 0 }, cast, 0).at, right = floatOf({ phase: 'haul', fill: 0.5, weight: 1 }, cast, 0).at;
-  assert.ok(Math.abs(left[0] - right[0]) > FLOAT.fight, 'the fish pulls it from side to side');
+  const h0 = floatOf({ phase: 'haul', fighting: true, lineM: 8, fishDeg: 0 }, cast, 0), h1 = floatOf({ phase: 'haul', fighting: true, lineM: 2, fishDeg: 0 }, cast, 0);
+  assert.ok(h1.at[2] < h0.at[2] && h0.sunk === 1, 'drawn in under the water as it tires');
+  assert.deepEqual(h0.at.map((v) => +v.toFixed(6)), [10, 2.5, 28], 'out where the cast fell while it is fresh');
+  const left = floatOf({ phase: 'haul', fighting: true, lineM: 8, fishDeg: -20 }, cast, 0).at, right = floatOf({ phase: 'haul', fighting: true, lineM: 8, fishDeg: 20 }, cast, 0).at;
+  assert.ok(left[0] < 10 && right[0] > 10 && Math.abs(left[0] - right[0]) > FLOAT.fight, 'it runs across the water, either way of the cast');
+  const reeled = floatOf({ phase: 'haul', fighting: false, lineM: 3, fishDeg: 0 }, cast, 0);
+  assert.deepEqual([reeled.sunk, reeled.splash], [0.6, true], 'a fish reeled in breaks the surface');
+  const nibbled = floatOf({ phase: 'wait', nibble: 1 }, cast, 0);
+  assert.ok(nibbled.at[1] < 2.5 - FLOAT.bob && nibbled.sunk > 0.5, 'a nibble dips the float');
 });
 
 test('TOOLS9: the line ties to the rod\'s tip in the frame and runs to the float seen through the world\'s lens, in whole texels', () => {
@@ -314,28 +335,24 @@ test('TOOLS11: the hand draws a strike onto its trunk and a free hand onto its f
   assert.equal(p4[1] + drawn.at(-1)[1].y / 2 - 90, 180 + TOOL_REACH, 'sunk out of sight');
 });
 
-test('TOOLS12: an act\'s marks lie on its node in the world - the glints on the rock, the line on the body, the finds on the ground - and the acts score them where the eye sees them', () => {
+test('TOOLS12: an act\'s marks lie on its node in the world - the line on the body, the finds on the ground - and the pick lands where the look meets the rock', () => {
   const eye = [0, 1.7, 0], c = [0, 0.5, 3];
   assert.deepEqual(faceDeg(eye, c, c), [0, 0]);
-  const box = [-1, 0, 2.6, 1, 1.4, 4];
-  const rock = onRock(eye, c, box, MINE_POINTS);
-  for (const [i, o] of rock.entries()) {
-    const p = markAt(c, o);
-    assert.ok(Math.abs(p[2] - 2.6) < 1e-9, `point ${i} on the rock's near face`);
-    const d = faceDeg(eye, p, c);
-    assert.ok(Math.abs(d[0] - MINE_POINTS[i][0]) < 1e-9 && Math.abs(d[1] - MINE_POINTS[i][1]) < 1e-9, `seen where the face has it from where it was laid (${d})`);
-  }
-  const moved = faceDeg([0.5, 1.7, 0.5], markAt(c, rock[1]), c);
-  assert.notDeepEqual(moved, [...MINE_POINTS[1]], 'and where it lies from anywhere else');
-  assert.equal(lookBox([0, 0, 0], [0, 0, 1], [5, 5, 5], [6, 6, 6]), null, 'a look that misses');
-  let roll = 0;
-  const act = createMineAct({ tier: 1, rng: () => [0.5, 0.1, 0.9][roll++ % 3] });
-  act.tick(0.01, { aim: { yaw: 40, pitch: 0 }, points: [[40, 0], [40, 0], [40, 0], [40, 0], [40, 0]] });
-  assert.deepEqual(act.state.face[0], [40, 0], 'the face as the eye sees it now');
-  act.tick(0.01, { attack: true, aim: { yaw: 40, pitch: 0 }, points: [[40, 0], [40, 0], [40, 0], [40, 0], [40, 0]] });
-  assert.equal(act.state.last, 'glint', 'struck on the glint where it lies');
-  act.tick(0.01, {});
-  assert.equal(act.state.face, MINE_POINTS, 'the face\'s own with none given');
+  const mark = markAt(c, [0.4, 0.3, 0]);
+  assert.deepEqual(mark, [0.4, 0.8, 3], 'a mark is its offset from the node now');
+  assert.notDeepEqual(faceDeg(eye, mark, c), faceDeg([0.5, 1.7, 0.5], mark, c), 'and is seen where it lies from anywhere else');
+  // the pick lands where the look meets the rock: at its heart, off it to its side, and past it
+  const size = { w: 1.6, h: 1.3 };
+  const toHeart = [c[0] - eye[0], c[1] - eye[1], c[2] - eye[2]];
+  const heart = rockContact(eye, toHeart, c, size);
+  assert.ok(heart.on && heart.off < 0.01, 'at its heart');
+  assert.ok(Math.abs(heart.point[2] - 2.75) < 0.3, 'the point on the rock\'s face');
+  const side = rockContact(eye, [toHeart[0] + 0.5, toHeart[1], toHeart[2]], c, size);
+  assert.ok(side.on && side.off > 5, 'on the rock, off its heart');
+  assert.equal(rockContact(eye, [toHeart[0] + 3, toHeart[1], toHeart[2]], c, size).on, false, 'past it: the air');
+  const act = createMineAct({ tier: 1 });
+  act.tick(0.01, { attack: true, contact: heart });
+  assert.deepEqual([act.state.last, act.state.at?.length], ['glint', 3], 'struck in the crack where it was aimed');
   // the knife's line along the body's top
   const body = [0, 0.2, 1.5];
   const trace = createTraceAct({ tier: 1, rng: () => 0.5 });
@@ -352,9 +369,9 @@ test('TOOLS12: an act\'s marks lie on its node in the world - the glints on the 
   const herb = createHerbAct({ kind: 'basket' });
   herb.tick(0.01, { aim: { yaw: 1, pitch: 2 }, points: spots.map((o) => faceDeg(eye, markAt(c, o), c)) });
   assert.equal(herb.state.points.length, 5, 'the Basket\'s glint drawn where its spot lies');
-  const steady = createHerbAct({ kind: 'steady' });
-  steady.tick(0.01, { points: spots.map(() => [0, 0]) });
-  assert.equal(steady.state.points, null, 'the Sickle\'s plants are no glints');
+  const steady = createHerbAct({ kind: 'steady', plants: 5 });
+  steady.tick(0.01, { held: false, points: spots.map(() => [0, 0]) });
+  assert.equal(steady.state.points.length, 5, 'the reticle\'s marks, kept for it alone');
 });
 
 test('TOOLS13: the Sickle takes a patch\'s plants nearest first and cuts each down as it is reaped; a let-go act stands them again', () => {
@@ -404,14 +421,17 @@ test('TOOLS14: a struck tree shudders away from the one who struck it and settle
   assert.ok(lx > 0 && lz > 0 && lx > lz, 'across the striker\'s view to its right, and a little away');
   shake.frame(SHAKE.s);
   assert.deepEqual([sent.at(-1), shake.on], [null, false]);
+  // its pixel's place kept: the world's origin moves under a shudder, and the shudder stays on its tree
+  const entry0 = {};
+  shake.start([10, 0, 10], [10, 1.7, 7], { entry: entry0, local: [10, 0, 10] });
+  shake.frame(0.05, (e) => (e === entry0 ? [-800, 0, 0] : null));
+  assert.deepEqual(sent.at(-1).slice(0, 2), [-790, 10], 'its root where its pixel stands now');
+  shake.frame(SHAKE.s);
   const group = { size: { w: 4, h: 10 } };
   const entry = { forest: { groups: new Map([['g', group]]) } };
   assert.equal(treeTrunkRadius({ flat: { group: 'g', i: 0 } }, entry), 10 * TRUNK_R.share);
   assert.equal(treeTrunkRadius({ flat: { group: 'g', i: 0 } }, { forest: { groups: new Map([['g', { size: { w: 1, h: 2 } }]]) } }), TRUNK_R.min);
   assert.ok(treeTrunkRadius({ flat: { jungle: 0, js: 1 } }) > 0.5, 'a banyan\'s is thick');
   assert.equal(treeTrunkRadius({ flat: null }), 0.25);
-  assert.deepEqual([CHIPS.archive, CHIPS.record], [504, 31]);
-  const box = rockBox({ local: [1, 0, 1], lift: 0.5, rock: [0, 0, 0, 2, 2, 2] }, [101, 50.5, 101]);
-  assert.deepEqual(box, [100, 50, 100, 102, 52, 102], 'its rock where the act\'s centre stands');
-  assert.equal(rockBox({ local: [1, 0, 1] }, [1, 1, 1]), null);
+  assert.deepEqual([CHIPS.archive, CHIPS.record], [GATHER_ART_ARCHIVE, GATHER_ART.chip], 'chips of fresh wood, the gathering\'s own picture');
 });

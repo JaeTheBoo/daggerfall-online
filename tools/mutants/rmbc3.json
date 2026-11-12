@@ -1,0 +1,694 @@
+[
+  {
+    "name": "RMBC3-sin-quarter",
+    "file": "src/world/settlement/exactMath.js",
+    "old": "  return quarter === 0 ? sinCore(reduced) : quarter === 1 ? cosCore(reduced) : quarter === 2 ? -sinCore(reduced) : -cosCore(reduced);",
+    "new": "  return quarter === 0 ? sinCore(reduced) : quarter === 1 ? -cosCore(reduced) : quarter === 2 ? -sinCore(reduced) : -cosCore(reduced);",
+    "tests": [
+      "test/world/settlement/rmbc3_exact.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-sin-term",
+    "file": "src/world/settlement/exactMath.js",
+    "old": "  for (let n = 1; n <= 8; n++) { term = (-term * squared) / ((2 * n) * (2 * n + 1)); sum += term; }",
+    "new": "  for (let n = 1; n <= 6; n++) { term = (-term * squared) / ((2 * n) * (2 * n + 1)); sum += term; }",
+    "tests": [
+      "test/world/settlement/rmbc3_exact.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-atan-halving",
+    "file": "src/world/settlement/exactMath.js",
+    "old": "  for (let i = 0; i < 2; i++) { y /= 1 + Math.sqrt(1 + y * y); k *= 2; }",
+    "new": "  for (let i = 0; i < 0; i++) { y /= 1 + Math.sqrt(1 + y * y); k *= 2; }",
+    "tests": [
+      "test/world/settlement/rmbc3_exact.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-engine-sin-back",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  return { c: centre, toW: (angle, radius) => /** @type {Pt} */ ([cm(centre[0] + radius * dsin(angle)), cm(centre[1] + radius * dcos(angle))]), du: (metres, radius) => metres / Math.max(radius, 1e-6) };",
+    "new": "  return { c: centre, toW: (angle, radius) => /** @type {Pt} */ ([cm(centre[0] + radius * Math.sin(angle)), cm(centre[1] + radius * dcos(angle))]), du: (metres, radius) => metres / Math.max(radius, 1e-6) };",
+    "tests": [
+      "test/world/settlement/rmbc3_exact.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-arc-step",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "export const ARC_STEP = 8;",
+    "new": "export const ARC_STEP = 9;",
+    "tests": [
+      "test/world/settlement/rmbc3_exact.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-reach-cell",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "export const PAD_REACH = 6.4 * Math.SQRT2;",
+    "new": "export const PAD_REACH = 3;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-carve-not-min",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "    if (holds(pad, distance, e, n)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
+    "new": "    if (holds(pad, distance, e, n)) low = datum + pad.y - PAD_CLEAR;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-deck-carved",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "  if (on && (on.base === 'raised' || on.legacy)) return null;   // A legacy core's ground is its town's own\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-no-ease",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "  return asked(carve + (natural - carve) * smooth((bestDistance - PAD_REACH) / GROUND_EASE));",
+    "new": "  return asked(carve);",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-lane-moved",
+    "file": "src/world/settlement/settlementPlaces.js",
+    "old": "export const SETTLEMENT_LANE = 0x342;",
+    "new": "export const SETTLEMENT_LANE = 0x341;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-lane-unflagged",
+    "file": "src/world/settlement/settlementPlaces.js",
+    "old": "export const isSettlementPlaceId = (id) => ((Number(id) >>> 20) & 0xfff) === SETTLEMENT_LANE && (Number(id) & 0x80000) !== 0;",
+    "new": "export const isSettlementPlaceId = (id) => ((Number(id) >>> 20) & 0xfff) === SETTLEMENT_LANE;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-bay-guard-gone",
+    "file": "src/world/settlement/settlementPlaces.js",
+    "old": "      if (!inBay(x, y)) _byPixel.set(worldPixelKey(x, y), row);",
+    "new": "      _byPixel.set(worldPixelKey(x, y), row);",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-stand-unasked",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "null) : standSettlementGround(px, py, samples, bare, wet);",
+    "new": "null) : null;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-location-loses",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "(growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths: untrailedIn ?? paths, led, tilemap, camps, wet }) : null)",
+    "new": "standSettlementGround(px, py, samples)",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-pads-move-dropped",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "return y + relief + town(y + relief) + meet + pads;",
+    "new": "return y + relief + town(y + relief) + meet;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-pads-put-back-by-law",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "const pads = padsMovedAt && Number.isFinite(y) ? padsMovedAt(x, z) : 0;",
+    "new": "const pads = padsMovedAt && Number.isFinite(y) && !(frame >= 5) ? padsMovedAt(x, z) : 0;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-print-blind",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "null) : standSettlementGround(px, py, samples, bare, wet);",
+    "new": "null) : null;",
+    "tests": [
+      "test/net/fb1017f_groundgate.test.js"
+    ],
+    "why": "the ground print reads a settlement pixel: a lost carve moves the ground under GROUND_LAW 6"
+  },
+  {
+    "name": "RMBC3-ground-law-unmoved",
+    "file": "src/net/wire.js",
+    "old": "export const GROUND_LAW = 6;",
+    "new": "export const GROUND_LAW = 5;",
+    "tests": [
+      "test/net/fb1017f_groundgate.test.js"
+    ],
+    "why": "the settlements carved the ground and the law stayed at FB1029's"
+  },
+  {
+    "name": "AUDIT-moved-unfilled",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "{ moved[i] = (now - samples[i]) * MAX_TERRAIN_HEIGHT; samples[i] = now; }",
+    "new": "{ samples[i] = now; }",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "OWED-never-owed",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "    if (owe && (settlementOnPixel(px, py) || growthJobAt(_liftLocationAt(px, py), px, py))) owePads(key);\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-grown-never-owed",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "(settlementOnPixel(px, py) || growthJobAt(_liftLocationAt(px, py), px, py))",
+    "new": "(settlementOnPixel(px, py))",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-debt-kept-once-read",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "      if (owe) payPads(key);\n      return settlementMovedAt(",
+    "new": "      return settlementMovedAt(",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-owed-by-a-write",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "if (owe && (settlementOnPixel(px, py) ||",
+    "new": "if ((settlementOnPixel(px, py) ||",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-stamp-unread",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "    if (stamp) readOwed?.(stamp);\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-new-world-owes-old",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "  clearPadsOwed();   // a new world owes nothing\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-save-read-twice",
+    "file": "src/world/settlement/settlementOwed.js",
+    "old": "  if (!stamp || stamp === readFrom) return;",
+    "new": "  if (!stamp) return;",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-kept-through-every-load",
+    "file": "src/world/settlement/settlementOwed.js",
+    "old": "for (const [key, entry] of kept) if (builtNow(key)) entry.epoch = epoch;",
+    "new": "for (const [key, entry] of kept) entry.epoch = epoch;",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-save-writes-debt",
+    "file": "src/systems/save/save.js",
+    "old": "groundFrame: GROUND_FRAME_LAW };",
+    "new": "groundFrame: GROUND_FRAME_LAW, padsOwed: [] };",
+    "tests": [
+      "test/systems/save/save.test.js"
+    ]
+  },
+  {
+    "name": "OWED-load-keeps-debt",
+    "file": "src/world/settlement/settlementOwed.js",
+    "old": "  epoch++;\n  owed.clear();\n  for (const [key, entry]",
+    "new": "  epoch++;\n  for (const [key, entry]",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-build-never-pays",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "if (host.rideGround && payPads(pkey) && !groundWas && owedTown?.moved) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-quickload-row-off-skips-old-frames",
+    "file": "src/scenes/world.js",
+    "old": "const restandAt = (key) => (rows) => (!Array.isArray(rows) ? rows :",
+    "new": "const restandAt = (key) => (rows) => (!landform || !Array.isArray(rows) ? rows :",
+    "tests": [
+      "test/world/terrain/terrainscale1.test.js"
+    ]
+  },
+  {
+    "name": "OWED-quickload-row-off-skips-owed",
+    "file": "src/scenes/world.js",
+    "old": "const restandRows = (rows) => (!Array.isArray(rows) ? rows : rows.map(",
+    "new": "const restandRows = (rows) => (!landform || !Array.isArray(rows) ? rows : rows.map(",
+    "tests": [
+      "test/world/terrain/auditlandforms.test.js",
+      "test/world/terrain/terrainscale1.test.js"
+    ]
+  },
+  {
+    "name": "OWED-camps-row-off-skips-owed",
+    "file": "src/scenes/world.js",
+    "old": "const rows = outer.map((r) => {",
+    "new": "const rows = !landform ? outer : outer.map((r) => {",
+    "tests": [
+      "test/world/terrain/auditlandforms.test.js"
+    ]
+  },
+  {
+    "name": "OWED-envelope-unread",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "    if (stamp) readOwed?.(stamp);\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-debt-unread-at-load",
+    "file": "src/systems/save/save.js",
+    "old": "  if (opts.outdoors !== false) padsOwedFrom(extras);\n",
+    "new": "",
+    "tests": [
+      "test/systems/save/save.test.js"
+    ]
+  },
+  {
+    "name": "OWED-kept-by-none",
+    "file": "src/world/settlement/settlementOwed.js",
+    "old": "  for (const [key, entry] of kept) if (builtNow(key)) entry.epoch = epoch;\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-built-unwired",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "  padsOwedBuilt((key) => built.has(key));\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-bilinear-read",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "const height = partY >= partX ? at(x0, y0) + partY * (at(x0, y0 + 1) - at(x0, y0)) + partX * (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) : at(x0, y0) + partX * (at(x0 + 1, y0) - at(x0, y0)) + partY * (at(x0 + 1, y0 + 1) - at(x0 + 1, y0));",
+    "new": "const height = (at(x0, y0) * (1 - partX) + at(x0 + 1, y0) * partX) * (1 - partY) + (at(x0, y0 + 1) * (1 - partX) + at(x0 + 1, y0 + 1) * partX) * partY;",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-rebuild-rides-twice",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "payPads(pkey) && !groundWas && owedTown?.moved",
+    "new": "payPads(pkey) && owedTown?.moved",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-deck-old-frame-row-off",
+    "file": "src/scenes/shipBoardHost.js",
+    "old": "    if (localPos && !legacy) {",
+    "new": "    if (localPos && !legacy && host.landform) {",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js",
+      "test/world/terrain/terrainscale1.test.js"
+    ]
+  },
+  {
+    "name": "CARVE-index-reach-shrunk",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "  const reach = PAD_REACH + GROUND_EASE, near = padsNear(plan.pads, reach);",
+    "new": "  const reach = PAD_REACH + GROUND_EASE, near = padsNear(plan.pads, PAD_REACH);",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "SEA-bed-raised",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "(!on && (wet || natural < sea + SEA_SHORE) && height > natural ? null : height)",
+    "new": "(height)",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "SEA-pad-left",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "(!on && (wet || natural < sea + SEA_SHORE) && height > natural ? null : height)",
+    "new": "((wet || natural < sea + SEA_SHORE) && height > natural ? null : height)",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "SEA-stand-unread",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "layout.datum, undefined, SEA_M, wet);",
+    "new": "layout.datum, undefined, -Infinity, wet);",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "OWED-new-world-keeps-carve",
+    "file": "src/world/settlement/settlementOwed.js",
+    "old": "  kept.clear();\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ],
+    "equivalent": true,
+    "why": "clearPadsOwed moves the epoch too, so no kept carve of the old world is read again; the clear only frees their memory"
+  },
+  {
+    "name": "OWED-clear-read-kept",
+    "file": "src/world/settlement/settlementOwed.js",
+    "old": "  readFrom = null;\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-kept-by-the-unbuilt",
+    "file": "src/world/settlement/settlementOwed.js",
+    "old": "if (builtNow(key)) entry.epoch = epoch;",
+    "new": "if (!builtNow(key)) entry.epoch = epoch;",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "FRAME-carve-row-on-only",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "- (padsMovedAt ? padsMovedAt(x, z, false) : 0)",
+    "new": "- (padsMovedAt && landform ? padsMovedAt(x, z, false) : 0)",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js",
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "FRAME-landform-unridden",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "    y += pads;   // a settlement's carve\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "FRAME-translation",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "const stood = built.get(key), origin = host.state.pixelTranslation(px, py);",
+    "new": "const stood = built.get(key), origin = [0, 0, 0];",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "FRAME-cell",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "return settlementMovedAt(stood.settlement, origin, x, z, heightCell);",
+    "new": "return settlementMovedAt(stood.settlement, origin, x, z, heightCell * 2);",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "FRAME-axes",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "(a, b) => field[a * dim + b]",
+    "new": "(a, b) => field[b * dim + a]",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-kept-unread",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "    if (box) return settlementMovedAt({ box }, origin, x, z, heightCell);\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-carve-unkept",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "    keepCarve(pkey, owedTown?.moved, HEIGHTMAP_DIMENSION);",
+    "new": "    void keepCarve;",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "FRAME-write-owes",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "padsMovedAt ? padsMovedAt(x, z, false) : 0",
+    "new": "padsMovedAt ? padsMovedAt(x, z) : 0",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js",
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "FRAME-native-row-off-unwritten",
+    "file": "src/scenes/groundFrameHost.js",
+    "old": "  const groundFrameNative = (nx, nz, y) => {\n    const [x, z]",
+    "new": "  const groundFrameNative = (nx, nz, y) => {\n    if (!landform) return y;\n    const [x, z]",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "OWED-box-axes",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "box.field[(a - box.x0) * rows + b - box.y0]",
+    "new": "box.field[(b - box.y0) * rows + a - box.x0]",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-box-bounds",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "a < box.x0 || a > box.x1 || b < box.y0 || b > box.y1 ? 0",
+    "new": "a < box.x0 || a > box.x1 || b < box.y0 ? 0",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-carve-unread",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "(wet || natural < sea + SEA_SHORE)",
+    "new": "(natural < sea + SEA_SHORE)",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-read-on-pad",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "!on && (wet || natural < sea + SEA_SHORE)",
+    "new": "(wet || !on && natural < sea + SEA_SHORE)",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-carve-wet-unpassed",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "      const i = x * dim + y, height = settlementGroundAt(near(e, n), datum, e, n, samples[i], sea, !!wetAt?.(e, n));",
+    "new": "      const i = x * dim + y, height = settlementGroundAt(near(e, n), datum, e, n, samples[i], sea);",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-ground-unread",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": " || !!wet?.(e, n) };",
+    "new": " };",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-every-pixel-wet",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "const carved = carvedWatersOn(px, py), region = gen2Touches(px, py);",
+    "new": "const carved = true, region = gen2Touches(px, py);",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-stand-unread",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "sampleEnv(bare?.() ?? samples, wet)",
+    "new": "sampleEnv(bare?.() ?? samples)",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-stand-carve-unread",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "layout.datum, undefined, SEA_M, wet);",
+    "new": "layout.datum, undefined, SEA_M);",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-growth-ground-unread",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "sampleEnv(samples, bars.wet ?? null)",
+    "new": "sampleEnv(samples)",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-growth-carve-unread",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "layout.datum, keep, SEA_M, bars.wet ?? null);",
+    "new": "layout.datum, keep, SEA_M);",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-on-the-bay",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;",
+    "new": "const wet = landforms ? pixelWaters(px, py) : null;",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-growth-unhanded",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "{ paths: untrailedIn ?? paths, led, tilemap, camps, wet }",
+    "new": "{ paths: untrailedIn ?? paths, led, tilemap, camps }",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "RIVERS-law-trace-water",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "  return (!!rids || !!lids) && wetAt(law, rids, lids, x, y);",
+    "new": "  return (!!rids || !!lids) && wetAt(law, rids, lids, x, y) || continent().getHeightMapValue(Math.floor(x), Math.floor(y)) <= 0;",
+    "tests": [
+      "test/world/settlement/rmbc3_rivers.test.js"
+    ]
+  },
+  {
+    "name": "IDS-limit-moved",
+    "file": "src/world/settlement/settlementPlaces.js",
+    "old": "export const SETTLEMENT_ORDINAL_LIMIT = 0x40000;",
+    "new": "export const SETTLEMENT_ORDINAL_LIMIT = 0x80000;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "OWED-dungeon-load-begins",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "restorePlayer(playerEntity, snap, spellsByIndex, { outdoors: false });",
+    "new": "restorePlayer(playerEntity, snap, spellsByIndex);",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-outdoors-flag-unread",
+    "file": "src/systems/save/save.js",
+    "old": "  if (opts.outdoors !== false) padsOwedFrom(extras);",
+    "new": "  padsOwedFrom(extras);",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-hold-circle",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "/** @type {number} */ n) => off <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD);",
+    "new": "/** @type {number} */ n) => off <= PAD_REACH;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-hold-half",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "export const PAD_HOLD = 6.4;",
+    "new": "export const PAD_HOLD = 3.2;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-hold-crossing",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "      if (side(from, to, edgeFrom) !== side(from, to, edgeTo) && side(edgeFrom, edgeTo, from) !== side(edgeFrom, edgeTo, to)) return true;",
+    "new": "      if (false) return true;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  }
+]

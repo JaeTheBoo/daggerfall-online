@@ -1,0 +1,257 @@
+[
+  {
+    "name": "WG2DRESS-ways-unread",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "meets(road.box, box, road.half + DRESS_LAW.road) && wayGap(road.pts, rect) < road.half + DRESS_LAW.road,",
+    "new": "meets(road.box, box, road.half + DRESS_LAW.road) && wayGap(road.pts, rect) < 0,",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-features-unread",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "          meets(block.box, box, 0) &&\n          overlaps(block.rect, rect),",
+    "new": "          meets(block.box, box, 0) &&\n          false,",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-props-gap",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "if (taken.some((other) => meets(other.box, box, 0) && overlaps(other.rect, rect))) return null;",
+    "new": "if (taken.some(() => false)) return null;",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-water",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "if ([...corners, ...grown, world(centre)].some(([x, y]) => water(x, y))) return null;",
+    "new": "if ([...corners, ...grown, world(centre)].some(() => false)) return null;",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-sunk",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "      z = hi;",
+    "new": "      z = lo;",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-foot-floor",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "footSteps = Math.min(DRESS_FOOT_STEPS, Math.ceil((hi - lo) / DRESS_STEP_M - 1e-9) + 1);",
+    "new": "footSteps = Math.min(DRESS_FOOT_STEPS, Math.floor((hi - lo) / DRESS_STEP_M));",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-span-diagonals",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "    crossings(a[0] - a[1], b[0] - b[1]);\n",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-span-sides",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "    crossings(a[0], b[0]);\n    crossings(a[1], b[1]);\n",
+    "new": "",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-span-nodes",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "if (insideConvex(nodes, i, j)) samples.push([i, j]);",
+    "new": "if (insideConvex(nodes, i, j)) samples.length;",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-door-front",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "      add(townRectOf(plus(centre, times(n, b.footprint[1] / 2 + DOOR_FRONT[1] / 2)), n, DOOR_FRONT, 0), 'door');",
+    "new": "      add(townRectOf(plus(centre, times(n, b.footprint[1] / 2 + DOOR_FRONT[1] / 2)), n, [0, 0], 0), 'door');",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-stairs",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "      add(townRectOf(plus(centre, times(dir, start + run / 2)), dir, [FEATURE_M.stair, run + 0.2], 0.3), 'stairs');",
+    "new": "      add(townRectOf(plus(centre, times(dir, start + run / 2)), dir, [0, 0], 0), 'stairs');",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ],
+    "equivalent": true,
+    "why": "Every stair stands at its door and runs no farther than 2.15 m from its face in the shipped towns and the cultures' towns (765 stairs), inside the door's front, which is kept clear already; kept for a stair longer than the door's front reaches."
+  },
+  {
+    "name": "WG2DRESS-deck-place",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "  DECK_AT = 0.65;",
+    "new": "  DECK_AT = 1.0;",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-hung-off-wall",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "? tryPlace(key, plus(plus(face, along), times(n, depth / 2)), n, 'hung', { level: door.z, building: i })",
+    "new": "? tryPlace(key, plus(plus(face, along), times(n, depth)), n, 'hung', { level: door.z, building: i })",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-variant-counted",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "        : hash32(ordinal, 0x7e1e, Math.round(centre[0] * 8), Math.round(centre[1] * 8))) % kind.variants;",
+    "new": "        : (globalThis.__dressCount = (globalThis.__dressCount ?? 0) + 1)) % kind.variants;",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-rim-unread",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "    const wanted = Math.max(4, Math.min(10, Math.round(town.plaza.r / 2.5))),",
+    "new": "    const wanted = 0,",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-lamps-never",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "        if (k === 0 || spot.x * spot.x + spot.y * spot.y < (town.plaza.r + 1.5) * (town.plaza.r + 1.5)) return;",
+    "new": "        return;",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-docks-one-kind",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "      for (let k = 0; k < set.docks.length; k++) {",
+    "new": "      for (let k = 0; k < 1; k++) {",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-kind-lent",
+    "file": "src/world/settle2/settle2Dressing.js",
+    "old": "    fields: ['hayCart'],",
+    "new": "    fields: ['caravanWagon'],",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-walkers-open",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    return shape.hung ? [] : [closedRect(feature.c, shape.size[0] / 2, shape.size[1] / 2), closedRect(cell, AUTO / 4, AUTO / 4)];",
+    "new": "    return shape.hung ? [] : [closedRect(feature.c, shape.size[0] / 2, shape.size[1] / 2)];",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-arrivals-blind",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "return off > Math.sqrt(w * w + depth * depth) / 2 + 1.5; }",
+    "new": "return off > -1 + 0 * w * depth; }",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-foot-unread",
+    "file": "src/world/settle2/settle2DressModels.js",
+    "old": "    foot: ((code >> 7) & 31) * DRESS_STEP_M,",
+    "new": "    foot: 0,",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-variant-unread",
+    "file": "src/world/settle2/settle2DressModels.js",
+    "old": "    variant: (code >> 12) & (DRESS_VARIANTS - 1),",
+    "new": "    variant: 0,",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-footing-cut",
+    "file": "src/world/settle2/settle2DressModels.js",
+    "old": "  shaft(builder, STONE, low, 1.0, 0.32, 0.25, null);",
+    "new": "  shaft(builder, STONE, 0, 1.0, 0.32, 0.25, null);",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-sub-unread",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "(code & 3) === PROP.dress ? dressShapeOf(code >> 2) :",
+    "new": "(code & 3) === 9 ? dressShapeOf(code >> 2) :",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js",
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-well-roof-unread",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "propId(PROP.well, look.wellRoof)",
+    "new": "propId(PROP.well, 0)",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-stall-cloth-unread",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "propId(PROP.stall, look.cloth)",
+    "new": "propId(PROP.stall)",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-stall-cloth-drawn",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "builder.sheet(STALL_CLOTH[shape.roofRec],",
+    "new": "builder.sheet(STALL_CLOTH[0],",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  },
+  {
+    "name": "WG2DRESS-family-solid",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "  registerCustomModelFamily({ owns: isSettle2ModelId, build: settle2Model, keep: 384, climateFree: false });",
+    "new": "  registerCustomModelFamily({ owns: isSettle2ModelId, build: settle2Model, keep: 384, climateFree: false, solid: false });",
+    "tests": [
+      "test/world/settle2/wg2dressing.test.js"
+    ]
+  }
+]
