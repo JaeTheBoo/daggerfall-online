@@ -37,7 +37,7 @@ import { modSetting } from '../../systems/modSettings.js';   // Whether this pla
 import { POSE_RIDE } from '../wire.js';
 import { peerMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: a rider's horse in its mount look
 import {
-  lanternView, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern,
+  lanternView, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern, forgeHipUp,
   mintSpriteLantern, dropSpriteLantern,
 } from '../../player/eyeOfTheBeholder/eotbLantern.js';   // the lantern on every EOTB sprite, one home - the local body's and these
 import {
@@ -661,7 +661,9 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     const art = store.lantern?.ensure();
     if (!art || !r.batch || !r.size || !eye) return;
     const seen = lanternView(view);
-    hangSpriteLantern(l, r.batch.origin, r.size.h, fx, fz, eye, feet, Math.atan2(-right[2], right[0]), 1, art, seen);
+    const forge = isForgeArchive(r.sprite?.archive) ? forgeFramePoints(r.sprite.archive, r.sprite.record, r.sprite.frame, r.size.w, !!r.mirror) : null;
+    hangSpriteLantern(l, r.batch.origin, r.size.h, fx, fz, eye, feet, Math.atan2(-right[2], right[0]), 1, art, seen,
+      forgeHipUp(forge && { src: forge }));   // in the forge's dress, from the hip it drew
     if (seen < 0) return;   // the body hides the hip it hangs at: it hangs, it swings, it is not drawn
     if (r.veil) return;   // Nor on a concealed walker - it would hang, lit and whole, on nobody
     mintSpriteLantern(l, store.renderer);

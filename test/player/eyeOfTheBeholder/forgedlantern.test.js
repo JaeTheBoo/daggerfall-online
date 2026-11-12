@@ -219,3 +219,21 @@ test('FL7: the studio lists the sheet by its own name, and the default art door 
     _resetStudioArt();
   }
 });
+
+test('FLN-HIP: on a forge picture the lantern hangs from the hip the forge drew, whatever the canvas grew to; elsewhere from half the quad', async () => {
+  const { POSE_POINTS } = await import('../../../src/render/armoryPose.js');
+  assert.equal(POSE_POINTS.indexOf('hipR'), L.FORGE_HIP_POINT, 'the right hip, at its place among the points');
+  const pts = new Float32Array(POSE_POINTS.length * 4);
+  pts[L.FORGE_HIP_POINT * 4 + 1] = 80;   // 80 px down a 140 px picture: 60 px over its foot
+  assert.ok(Math.abs(L.forgeHipUp({ src: { pts, h: 140, mpp: 0.01 } }) - 0.6) < 1e-9);
+  assert.equal(L.forgeHipUp(null), null);
+  assert.equal(L.forgeHipUp({ src: { pts, h: 140, mpp: 0 } }), null, 'no size, no hip');
+  const art = { forged: true, w: 20, h: 40 };
+  const hung = (hipUp) => {
+    const l = L.createSpriteLantern();
+    L.hangSpriteLantern(l, [0, 10, 0], 1.6, 0, 1, [0, 11, -5], [0, 10, 0], 0, 1, art, 0, hipUp);
+    return l.hook[1];
+  };
+  assert.ok(Math.abs(hung(null) - (10 + 1.6 * L.HIP_LANTERN_SPRITE.heightFraction)) < 1e-9, 'half the quad');
+  assert.ok(Math.abs(hung(0.6) - 10.6) < 1e-9, 'the forge\'s hip, the quad\'s height aside');
+});

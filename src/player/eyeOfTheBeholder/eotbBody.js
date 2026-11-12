@@ -66,7 +66,7 @@ import { getMeleeWeaponAnimTime } from '../../characters/weaponStates.js';   // 
 import { setPlayerTorchOffsetOverride, setPlayerWaistLightOverride } from '../../systems/playerTorch.js';   // [IL] TorchOffset writes PlayerTorch's position; HT-WAIST: and the lantern at the waist lights from where it hangs
 import {
   lanternView, createLanternArt, loadLanternArt, createSpriteLantern, restSpriteLantern, stepSpriteLantern, spriteStride,
-  hangSpriteLantern, mintSpriteLantern, dropSpriteLantern,
+  hangSpriteLantern, mintSpriteLantern, dropSpriteLantern, forgeHipUp,
 } from './eotbLantern.js';   // the lantern on every EOTB sprite, one home - this body's and the peers'
 import {
   createSpriteHolster, createHolsterArt, loadHolsterPicture, hangSpriteHolster, mintSpriteHolster, dropSpriteHolster, holstersOnBack, HOLSTER_HAND_SLOT, SELF_OWNER,
@@ -442,7 +442,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     if (!base) return false;
     const f = facingBasis();
     const seen = lanternView(shown?.orientation);   // the painted view, so the lantern and the sprite under it agree
-    hangSpriteLantern(lantern, base, batchSize.h, f.fx, f.fz, cam.pos, cam.feet, face?.yaw ?? cam.yaw, cfg.scale > 0 ? cfg.scale : 1, art, seen);   // its quad faces the view's eye too
+    hangSpriteLantern(lantern, base, batchSize.h, f.fx, f.fz, cam.pos, cam.feet, face?.yaw ?? cam.yaw, cfg.scale > 0 ? cfg.scale : 1, art, seen,
+      forgeHipUp(figure?.forge));   // in the forge's dress, from the hip it drew   // its quad faces the view's eye too
     // the light, from the lantern's middle, in the offset words PlayerTorch's seam speaks (the yaw frame) - where it
     // hangs, whether or not this view draws it (the body hides it, and it is still there, lit)
     const mid = lantern.mid;

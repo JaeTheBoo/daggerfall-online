@@ -47,6 +47,18 @@ export const HIP_LANTERN_SPRITE = Object.freeze({
   height: HIP_LANTERN_HEIGHT,
   minLength: 0.6,
 });
+/** The right hip's place among a forge frame's points (render/armoryPose.js POSE_POINTS, four floats each). */
+export const FORGE_HIP_POINT = 12;
+/** The hook's height over the quad's base (m) on a forge picture: its right hip as the forge posed this frame
+ *  (forgePoints.js). A dressed picture's canvas grows over a raised weapon, so half its height is not the hip. Null
+ *  where the frame has no points. @param {any} forge a frame's points ({ src: { pts, h, mpp } }) */
+export function forgeHipUp(forge) {
+  const src = forge?.src;
+  if (!src?.pts || !(src.mpp > 0) || !(src.h > 0)) return null;
+  const y = src.pts[FORGE_HIP_POINT * 4 + 1];
+  return Number.isFinite(y) ? (src.h - y) * src.mpp : null;
+}
+
 /** The renderer's key for the picture: its own, so no world flat of the same record is ever replaced by it. */
 export const LANTERN_ART_KEY = 'htwaist-lantern';
 
@@ -223,7 +235,7 @@ function nearestTilt(degrees) {
  * the picture's ring on the hook, and the lantern's middle. A forged `art` draws the swing toward the eye itself: the
  * picture is its sheet's cell for `view` (lanternView) and the nearest tilt. Daggerfall's is shortened instead.
  */
-export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, scale, art, view = 0) {
+export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, scale, art, view = 0, hipUp = null) {
   const L = HIP_LANTERN_SPRITE;
   const metresPerPx = art.forged ? scale / LANTERN_SHEET.pxPerMetre : (L.height * scale) / art.h;
   const h = art.h * metresPerPx,
@@ -236,7 +248,7 @@ export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, s
   const side = L.side * scale;
   const hook = l.hook;
   hook[0] = base[0] + rx * side + (ex / el) * L.towardEye;
-  hook[1] = base[1] + spriteH * L.heightFraction;
+  hook[1] = base[1] + (hipUp ?? spriteH * L.heightFraction);   // a forge picture's own hip, else the quad's share
   hook[2] = base[2] + rz * side + (ez / el) * L.towardEye;
   // the swing, from the facing frame into the view plane: the tilt in it, and how far it swings toward the eye
   const d = lanternSwingDown(l.swing, l.d);

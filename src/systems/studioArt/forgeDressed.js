@@ -30,8 +30,8 @@ const swingOf = (/** @type {string} */ layer) => (/^(axe|flail|warhammer)(_|$)/.
 const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_)/.test(layer) || layer === 'quiver';
 
 /**
- * The layer a weapon is held as: its metal's own (`sword_iron`, `axe_steel`, `dagger_mithril`) where the body has it,
- * else the class layer of its kind (`sword`, `axe`), else null (a mace, a flail, a hammer: no layer of their own yet).
+ * The layer a weapon is held as: its metal's own (`sword_iron`, `axe_steel`, `dagger_mithril`, `mace_iron`) where the
+ * body has it, else the class layer of its kind (`sword`, `axe`; a mace as the sword, a flail or a hammer as the axe).
  * A gun is held as its own (forgeGuns.js) where the body has it, and never as a class weapon.
  * @param {any} item @param {Record<string, string[]>} drawn the body's layers
  */
