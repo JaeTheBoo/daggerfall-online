@@ -7,8 +7,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -21,8 +23,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -35,8 +39,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -49,8 +55,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -63,8 +71,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -77,8 +87,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -91,8 +103,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -102,6 +116,7 @@
    "belt",
    "boots",
    "long_skirt",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -114,8 +129,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -128,8 +145,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -142,8 +161,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -156,8 +177,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -170,8 +193,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -184,8 +209,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -198,8 +225,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -212,9 +241,12 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
+   "tambourine",
    "vest"
   ]
  },
@@ -226,8 +258,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -240,9 +274,11 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
    "prop_hammer",
+   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -255,8 +291,10 @@
    "day_gown_drape",
    "evening_gown_drape",
    "formal_cloak_skirted",
+   "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
+   "shoes",
    "tall_boots",
    "vest"
   ]
