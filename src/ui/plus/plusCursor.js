@@ -7,7 +7,12 @@
 // A text field keeps the text caret. installPlusCursor() is called once, when the Plus sheet is laid on the page.
 
 import { getPref, setPref } from '../../systems/uiPrefs.js';
-import { GAUNTLET_POINT_1X as N1, GAUNTLET_POINT_2X as N2, GAUNTLET_PRESS_1X as P1, GAUNTLET_PRESS_2X as P2 } from './gauntletArt.js';
+import {
+  GAUNTLET_POINT_1X as N1,
+  GAUNTLET_POINT_2X as N2,
+  GAUNTLET_PRESS_1X as P1,
+  GAUNTLET_PRESS_2X as P2,
+} from './gauntletArt.js';
 
 /** PADPLUS1: the two frames at 1x, for the controller cursor (ui/gamepadInput.js), which draws its own element. */
 export const GAUNTLET_POINT = N1;

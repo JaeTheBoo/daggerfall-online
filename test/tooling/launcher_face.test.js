@@ -248,7 +248,10 @@ test('LAUNCHER-FACE: the pointer is the game\'s own gauntlet - one art file, whi
   const bytes = (uri) => Buffer.from(uri.replace(/^data:image\/png;base64,/, ''), 'base64');
   assert.ok(files.get('gauntlet-point.png').equals(bytes(GAUNTLET_POINT)));
   assert.ok(files.get('gauntlet-press.png').equals(bytes(GAUNTLET_PRESS)));
-  assert.match(rd('src/ui/plus/plusCursor.js'), /^import \{ GAUNTLET_POINT_1X as N1, GAUNTLET_POINT_2X as N2, GAUNTLET_PRESS_1X as P1, GAUNTLET_PRESS_2X as P2 \} from '\.\/gauntletArt\.js';$/m);
+  // the game's gauntlet takes all four frames from that file, and holds no copy of its own
+  const cursorSrc = rd('src/ui/plus/plusCursor.js');
+  assert.match(cursorSrc, /^import \{\s*GAUNTLET_POINT_1X as N1,\s*GAUNTLET_POINT_2X as N2,\s*GAUNTLET_PRESS_1X as P1,\s*GAUNTLET_PRESS_2X as P2,?\s*\} from '\.\/gauntletArt\.js';$/m);
+  assert.doesNotMatch(cursorSrc, /data:image\/png;base64,/);
   assert.doesNotMatch(art, /^import /m, 'data only: the shell reads it as text');
   // a frame that is not there whole, or not a PNG, is not served: the stylesheet's `auto` is the OS arrow
   assert.equal(pointerFiles('').size, 0);

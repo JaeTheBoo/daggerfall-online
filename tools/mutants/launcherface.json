@@ -434,7 +434,7 @@
   {
     "name": "LAUNCHER-FACE-49-the-game-keeps-its-own-copy",
     "file": "src/ui/plus/plusCursor.js",
-    "old": "import { GAUNTLET_POINT_1X as N1, GAUNTLET_POINT_2X as N2, GAUNTLET_PRESS_1X as P1, GAUNTLET_PRESS_2X as P2 } from './gauntletArt.js';\n",
+    "old": "import {\n  GAUNTLET_POINT_1X as N1,\n  GAUNTLET_POINT_2X as N2,\n  GAUNTLET_PRESS_1X as P1,\n  GAUNTLET_PRESS_2X as P2,\n} from './gauntletArt.js';\n",
     "new": "import { GAUNTLET_POINT_1X as N1, GAUNTLET_POINT_2X as N2, GAUNTLET_PRESS_2X as P2 } from './gauntletArt.js';\nconst P1 = N1;\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
