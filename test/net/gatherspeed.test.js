@@ -435,6 +435,24 @@ test('AUDIT GATHER-SPEED G2: a tree felled as its act ended and then refused tak
   assert.deepEqual(entry.batches, [], 'nothing lies');
 });
 
+test('AUDIT GATHER-SPEED G2b: a tree whose pixel is torn down while it still comes down is down when the pixel is built again - sunk in its batch, its stump stood (mutant: its fall left in the air for good)', async () => {
+  const renderer = { createBillboardBatch: (a, r, size, centers) => ({ a, r, centers }), destroyBatch: () => {}, moveBillboardBatch: () => true, setFell: () => {} };
+  const kind = treeKind({
+    book: { gone: (key) => key === 'tree:a', taken: () => false, counting: () => false }, renderer,
+    getTexture: async () => ({ recordCount: 99 }), billboardSize: () => ({ w: 1, h: 1 }), uploadRecord: () => {}, flatBatchAabb: () => [0, 0, 0, 1, 1, 1],
+  });
+  const wood = () => ({ base: 504, archive: 504, groups: new Map([['g', { batch: { archive: 504, record: 12 }, size: { w: 4, h: 8 }, centers: [[5, 0, 5], [9, 0, 9]] }]]) });
+  const node = { key: 'tree:a', flat: { group: 'g', i: 0 }, local: [5, 0, 5] };
+  const entry = { forest: wood(), batches: [] };
+  kind.felled(node, { entry, from: [0, 0, 0], tr: [0, 0, 0] });
+  kind.frame(0.25, { feet: [99, 0, 99], translation: () => [0, 0, 0] });
+  kind.dropped(entry);   // the player left the pixel within the fall
+  const again = { forest: wood(), batches: [] };
+  kind.stood(again, [node]);
+  assert.equal(again.forest.groups.get('g').sunkN, 1, 'the felled tree sunk in its batch');
+  assert.equal(kind.goneFlatsOf(node, again).length, 1, 'its stump stood');
+});
+
 test('AUDIT GATHER-SPEED G5: a fresh harvest whose dice found no silver asks after no find - its line, the day\'s finds and the balance are read only where a find was struck (mutant: the find\'s reads always asked)', async () => {
   const s = await stand();
   const mac = await s.player('Mac');

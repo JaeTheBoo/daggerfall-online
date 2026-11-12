@@ -9,6 +9,7 @@
 //         strain the hook slips. Gentle acts have no moment: the line comes in plain after its wait.
 import { FISH_ACT, fishZone, tugWindow, waitMult, throwM } from '../net/professionLaw.js';
 import { firmActMult } from './firmamentLive.js'; // the Firmament's patient line (act.fishing)
+import { wrapDegrees } from '../scenes/gatherContact.js';
 
 /** How long the cast is in the air, seconds. */
 export const FLY_S = 0.6;
@@ -20,14 +21,6 @@ export const NIBBLE_S = 0.35;
 export const JERK_S = 0.3;
 /** Where the fish ends up as it is reeled in, metres from the angler. */
 export const LINE_NEAR_M = 1.5;
-
-/** The shortest signed angle a - b, degrees. */
-const wrap = (degrees) => {
-  let x = degrees % 360;
-  if (x > 180) x -= 360;
-  if (x <= -180) x += 360;
-  return x;
-};
 
 /**
  * @param {{ rank?: number, band?: number, angler?: boolean, hour?: number, storm?: boolean, gentle?: boolean, fight?: number,
@@ -267,7 +260,7 @@ export function createFishAct({
         }
       }
       st.fishDeg = Math.max(-FISH_ACT.spreadDeg, Math.min(FISH_ACT.spreadDeg, st.fishDeg));
-      st.look = wrap((Number(view?.yaw) || 0) - st.castYaw);
+      st.look = wrapDegrees((Number(view?.yaw) || 0) - st.castYaw);
       st.onFish = Math.abs(st.look - st.fishDeg) <= st.zone;
       st.reeling = held;
       if (pressed && st.t - st.releasedAt <= JERK_S) {

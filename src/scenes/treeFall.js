@@ -139,6 +139,7 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
     b.noShadow = pile.kind !== 'log';
     pile.entry.batches.push(b);
     pile.batch = b;
+    pile.fresh = true;   // laid once more next frame, whatever went while its picture came
   }
   function breakFall(felled) {
     const ground = felled.ground ?? null;
@@ -211,19 +212,24 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
       for (const pile of bursts) {
         let live = false;
         let worst = 0;
+        let moved = pile.kind === 'dust';   // dust rises all its life; a piece lying still leaves its batch as it is
         const shift = translation(pile.entry);
         for (const piece of pile.pieces) {
           if (piece.gone) continue;
+          const was = lyingStill(piece);
           const sunk = stepPiece(piece, step);
           if (sunk < 0) {
             piece.gone = true;
+            moved = true;
             continue;
           }
           if (pile.kind === 'log' && feet && shift && piece.lie >= 0 && Math.hypot(piece.p[0] + shift[0] - feet[0], piece.p[2] + shift[2] - feet[2]) <= DEBRIS.takeM) {
             piece.gone = true;
+            moved = true;
             say?.('logs');
             continue;
           }
+          if (!was || !lyingStill(piece)) moved = true;
           live = true;
           worst = Math.max(worst, sunk);
         }
@@ -233,7 +239,8 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
           pile.batch = null;
           continue;
         }
-        if (!pile.batch) continue;
+        if (!pile.batch || !(moved || pile.fresh)) continue;
+        pile.fresh = false;
         const tall = pile.batch.size?.h ?? 0;
         if (pile.kind === 'dust') setBatchDissolve(pile.batch, worst, DUST_TINT);
         renderer?.moveBillboardBatch?.(
@@ -287,6 +294,10 @@ export function createTreeFalls({ renderer, getTexture = null, uploadRecord = nu
 }
 
 /** How far a lying piece has sunk into the ground, metres, of its height `tall`. */
+/** A piece on the ground, not yet sinking: where it lay last frame. */
+function lyingStill(piece) {
+  return piece.kind !== 'dust' && piece.lie >= 0 && piece.lie < (piece.kind === 'log' ? DEBRIS.logLieS : DEBRIS.lieS);
+}
 function stepSink(piece, tall) {
   if (piece.lie < 0) return 0;
   const lieS = piece.kind === 'log' ? DEBRIS.logLieS : DEBRIS.lieS;

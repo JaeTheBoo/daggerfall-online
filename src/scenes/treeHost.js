@@ -177,8 +177,8 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
   const fallen = createTreeFalls({ renderer, getTexture, uploadRecord });
   /** each pixel's felled trees as last sunk (its `group#i` keys), so a tree that lands is sunk with them */
   const sunkOf = new WeakMap();
-  /** the trees whose fall is still in the air: they stand until they land */
-  const inFall = new Set();
+  /** the trees whose fall is still in the air, each to its pixel: they stand until they land, or their pixel goes */
+  const inFall = new Map();
   /** the pixels torn down - a cut's picture whose texture came after its pixel went is never stood */
   const torn = new WeakSet();
   /** NODE-OUTLINE: each tree's pictures, made once a batch it stands in (none made a frame) */
@@ -332,7 +332,7 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
       if (!c) return;   // a flat its wood no longer has (the pixel stood again under the ask)
       const height = (g.size?.h ?? 6) * (g.scales?.[n.flat.i] ?? 1);
       const flatKey = `${n.flat.group}#${n.flat.i}`;
-      inFall.add(n.key);
+      inFall.set(n.key, entry);
       // the standing tree stays up until its fall strikes the ground (the pixel stood again under the ask stood it)
       const sunk = new Set(sunkOf.get(entry) ?? []);
       sunk.delete(flatKey);
@@ -372,7 +372,8 @@ export function treeKind({ book, renderer = null, getTexture = null, uploadRecor
     /** A pixel torn down: its falls, its pieces and any cut on it went with its batches. */
     dropped(entry) {
       torn.add(entry);
-      fallen.dropped(entry);
+      fallen.dropped(entry);   // its falls never land, so their trees are down now, as the book says
+      for (const [key, at] of inFall) if (at === entry) inFall.delete(key);
     },
     cleanNote: () => ' (every chop a Clean Cut)',
     /** QL11: a tree's logs the service answered (the host's one answer to a harvest: the act's own, or a kept one's). */

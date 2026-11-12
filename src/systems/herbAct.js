@@ -9,6 +9,7 @@
 // Gentle acts complete plainly. An act ended early loses nothing, and the Sickle's plants stand again.
 import { HERB_ACT, BASKET_ACT } from '../net/professionLaw.js';
 import { firmActMult } from './firmamentLive.js'; // the Firmament's steadier hand (act.herbalism)
+import { nearestOnGround } from '../scenes/gatherContact.js';
 
 /** The spots the Basket's finds may lie at among the leaves: fractions across and into the patch. */
 export const BASKET_SPOTS = Object.freeze([
@@ -22,22 +23,6 @@ export const BASKET_SPOTS = Object.freeze([
  *  closes on it and lays it in the Basket (combat/toolForge.js basketHand) - the act's last find too, its hand drawn on
  *  past its end. */
 export const BASKET_REACH_S = BASKET_ACT.takeS;
-
-/** The index among `places` (world points, null for one taken) nearest `at` on the ground, within `most` metres. */
-function nearest(at, places, most = Infinity) {
-  let best = -1,
-    bestD = most;
-  if (!at || !places) return best;
-  places.forEach((place, i) => {
-    if (!place) return;
-    const metres = Math.hypot(place[0] - at[0], place[2] - at[2]);
-    if (metres <= bestD) {
-      bestD = metres;
-      best = i;
-    }
-  });
-  return best;
-}
 
 /** `count` distinct spots of BASKET_SPOTS drawn by `rng`. */
 function drawSpots(count, rng) {
@@ -160,7 +145,7 @@ export function createHerbAct({
       if (kind === 'steady') {
         const standing = places.map((place, i) => (st.reaped.includes(i) ? null : place));
         if (!apothecary && standing.some((place) => underfoot(place, feet))) st.bruised = true;
-        st.looking = nearest(look, standing);
+        st.looking = nearestOnGround(look, standing);
         if (st.swing > 0 || !(attack || held)) return st;
         const plant = st.looking >= 0 ? st.looking : standing.findIndex(Boolean);
         if (plant < 0 && places.length) return st;
@@ -181,10 +166,10 @@ export function createHerbAct({
         return st;
       }
       const lying = st.lying.map((spot, i) => (st.taken[i] || st.crushed[i] ? null : (places[spot] ?? null)));
-      const on = nearest(look, lying, lookM);
+      const on = nearestOnGround(look, lying, lookM);
       st.looking = on >= 0 ? st.lying[on] : -1;
       if (st.reach > 0) return st;
-      const take = attack && on >= 0 ? on : held || gentle ? (on >= 0 ? on : nearest(look, lying)) : -1;
+      const take = attack && on >= 0 ? on : held || gentle ? (on >= 0 ? on : nearestOnGround(look, lying)) : -1;
       if (take < 0 && !(gentle && lying.some(Boolean))) return st; // a gentle search runs its course
       const which = take >= 0 ? take : lying.findIndex(Boolean);
       if (which < 0) return st;

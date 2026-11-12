@@ -1314,7 +1314,7 @@
  "src/systems/chargen.js": 5,
  "src/systems/chargenSession.js": 24,
  "src/systems/chiselAct.js": 5,
- "src/systems/chopAct.js": 2,
+ "src/systems/chopAct.js": 1,
  "src/systems/classicSave.js": 11,
  "src/systems/classQuestions.js": 7,
  "src/systems/clothingStanding.js": 12,

@@ -82,14 +82,16 @@ export function groundPoint(eye, dir, y, reach = 4) {
   return [eye[0] + (dir[0] / flat) * along, y, eye[2] + (dir[2] / flat) * along];
 }
 
-/** The index of the point among `points` (world places, null for one gone) nearest `at` on the ground, or -1 for none. */
-export function nearestOnGround(at, points) {
+/** The index of the point among `points` (world places, null for one gone) nearest `at` on the ground, within `most`
+ *  metres, or -1 for none. */
+export function nearestOnGround(at, points, most = Infinity) {
   let best = -1,
-    bestD = Infinity;
+    bestD = most;
+  if (!at || !points) return best;
   points.forEach((place, i) => {
     if (!place) return;
     const metres = Math.hypot(place[0] - at[0], place[2] - at[2]);
-    if (metres < bestD) {
+    if (metres <= bestD) {
       bestD = metres;
       best = i;
     }
@@ -103,4 +105,12 @@ export const turnBetween = (a, b) => {
   if (turn > Math.PI) turn -= 2 * Math.PI;
   if (turn < -Math.PI) turn += 2 * Math.PI;
   return Math.abs(turn);
+};
+
+/** An angle in degrees brought into (-180, 180]: the shortest signed turn, given a difference of bearings. */
+export const wrapDegrees = (degrees) => {
+  let x = degrees % 360;
+  if (x > 180) x -= 360;
+  if (x <= -180) x += 360;
+  return x;
 };

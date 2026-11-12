@@ -613,3 +613,26 @@ test('PROF4 the pieces\' lives: a tree refused or torn down while its pictures l
   assert.deepEqual(entry.batches, [], 'and its batch freed');
   assert.ok(made.every((b) => freed.includes(b)), 'every picture made was freed');
 });
+
+test('PROF4 the pieces\' uploads: a pile is laid again in its batch only while a piece in it flies, sinks or goes - lying still, its batch is left as it is (mutant: every pile laid every frame)', async () => {
+  const { createTreeFalls, DEBRIS } = await import('../../src/scenes/treeFall.js');
+  const laid = new Map();
+  const renderer = {
+    setFell: () => {}, destroyBatch: () => {},
+    createBillboardBatch: (archive, record, size, centers) => ({ archive, record, size, centers }),
+    moveBillboardBatch: (b) => laid.set(b, (laid.get(b) ?? 0) + 1),
+  };
+  const falls = createTreeFalls({ renderer, getTexture: async () => ({ recordCount: 99 }), uploadRecord: () => {}, rand: () => 0.5 });
+  const entry = { batches: [] };
+  falls.fall({ key: 'a', root: [0, 0, 0], local: [0, 0, 0], from: [0, 1.6, -3], height: 6, entry });
+  for (let i = 0; i < 20; i++) falls.frame(0.1, { translation: () => [0, 0, 0] });
+  await new Promise((r) => setTimeout(r, 0));
+  for (let i = 0; i < 40; i++) falls.frame(0.1, { translation: () => [0, 0, 0] });   // every piece down, dust risen
+  assert.ok(entry.batches.some((b) => laid.has(b)), 'a pile laid while its pieces flew');
+  const before = new Map(laid);
+  for (let i = 0; i < 20; i++) falls.frame(0.1, { translation: () => [0, 0, 0] });   // lying, under the shortest lie
+  const still = entry.batches.filter((b) => before.has(b) && laid.get(b) === before.get(b));
+  assert.ok(still.length > 0, 'a pile lying still is not laid again');
+  for (let i = 0; i < Math.ceil(DEBRIS.lieS / 0.1); i++) falls.frame(0.1, { translation: () => [0, 0, 0] });   // past the leaves' lie
+  assert.ok([...laid].some(([b, n]) => n > (before.get(b) ?? 0)), 'a sinking pile laid again');
+});

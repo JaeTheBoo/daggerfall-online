@@ -5,14 +5,9 @@
 // centre (the act's `world`), so it moves with the land when the world's origin does. `faceDeg` turns one back into
 // the angles the reticle draws by. Pure.
 import { BASKET_SPOTS } from '../systems/herbAct.js';
+import { wrapDegrees } from './gatherContact.js';
 
 const DEG = 180 / Math.PI;
-const wrap = (degrees) => {
-  let x = degrees % 360;
-  if (x > 180) x -= 360;
-  if (x <= -180) x += 360;
-  return x;
-};
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
@@ -28,7 +23,7 @@ export function bearing(eye, point) {
 export function faceDeg(eye, point, centre) {
   const a = bearing(eye, point),
     b = bearing(eye, centre);
-  return [wrap(a.yaw - b.yaw), a.pitch - b.pitch];
+  return [wrapDegrees(a.yaw - b.yaw), a.pitch - b.pitch];
 }
 
 /** The look from the eye `deg` ([yaw, pitch]) off its bearing to `c`: a unit direction. */

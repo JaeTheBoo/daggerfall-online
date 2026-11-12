@@ -20,7 +20,7 @@
   {
     "name": "TOOLWORK-chop-far-side-in-cut",
     "file": "src/systems/chopAct.js",
-    "old": "Math.abs(contact.h - notch.h) <= reach && turn(contact.a, notch.a) <= CHOP_ACT.arc;",
+    "old": "Math.abs(contact.h - notch.h) <= reach && turnBetween(contact.a, notch.a) <= CHOP_ACT.arc;",
     "new": "Math.abs(contact.h - notch.h) <= reach;",
     "tests": [
       "test/systems/prof4_client.test.js"
@@ -358,7 +358,7 @@
   {
     "name": "AUDIT-fish-look-unwrapped",
     "file": "src/systems/fishAct.js",
-    "old": "      st.look = wrap((Number(view?.yaw) || 0) - st.castYaw);",
+    "old": "      st.look = wrapDegrees((Number(view?.yaw) || 0) - st.castYaw);",
     "new": "      st.look = (Number(view?.yaw) || 0) - st.castYaw;",
     "tests": [
       "test/world/terrain/prof8_client.test.js"

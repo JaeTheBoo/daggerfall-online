@@ -39,7 +39,7 @@ import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';   // STONE-HEAPS: the ground World of Daggerfall's rock fields stand on
 import { createMineAct } from '../systems/mineAct.js';
 import { bearing } from './gatherMarks.js';
-import { faceContact } from './gatherContact.js';   // where the pick meets the rock
+import { faceContact, wrapDegrees } from './gatherContact.js';   // where the pick meets the rock
 import { FT } from '../systems/foraging/foragingLaw.js';
 import { foragingActRefusal, foragingToolIn, actChecksRefusal } from '../systems/foraging/foragingInstall.js';
 import { materialLabel } from '../systems/professions/profItems.js';
@@ -444,9 +444,7 @@ export function rockContact(eye, dir, centre, size) {
   const flat = Math.hypot(dir[0], dir[2]);
   const yaw = (Math.atan2(dir[0], dir[2]) * 180) / Math.PI,
     pitch = (Math.atan2(dir[1], flat) * 180) / Math.PI;
-  let dy = (yaw - b.yaw) % 360;
-  if (dy > 180) dy -= 360;
-  if (dy <= -180) dy += 360;
+  const dy = wrapDegrees(yaw - b.yaw);
   const dist = Math.hypot(centre[0] - eye[0], centre[1] - eye[1], centre[2] - eye[2]);
   const face = faceContact({ yaw: dy, pitch: pitch - b.pitch }, { w: size.w * 1.1, h: size.h * 1.1 }, dist);
   const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;

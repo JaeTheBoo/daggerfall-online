@@ -7,22 +7,15 @@
 // its press and lands on its swing's hit frame (`landsIn`, `landed` - the one clock the host and the ear feel it on).
 // Gentle acts land every blow, each worth one, with no clean act. Esc ends it with nothing lost.
 import { CHOP_ACT, chopsFor, notchReach } from '../net/professionLaw.js';
+import { turnBetween } from '../scenes/gatherContact.js';
 import { MELEE_HIT_SHARE } from '../characters/weaponStates.js';
 
 /** The swing still to run once its blow has landed (s): the hit frame is MELEE_HIT_SHARE in. */
 const CHOP_REST_S = CHOP_ACT.swingS * (1 - MELEE_HIT_SHARE);
 
-/** The shortest turn between two bearings round the trunk, radians. */
-const turn = (a, b) => {
-  let d = (a - b) % (2 * Math.PI);
-  if (d > Math.PI) d -= 2 * Math.PI;
-  if (d < -Math.PI) d += 2 * Math.PI;
-  return Math.abs(d);
-};
-
 /** Whether a blow at `contact` lands in `notch` (`{ h, a }`), `reach` metres of height either way. */
 export const inNotch = (notch, contact, reach) =>
-  !!notch && !!contact && Math.abs(contact.h - notch.h) <= reach && turn(contact.a, notch.a) <= CHOP_ACT.arc;
+  !!notch && !!contact && Math.abs(contact.h - notch.h) <= reach && turnBetween(contact.a, notch.a) <= CHOP_ACT.arc;
 
 /**
  * @param {{ tier: number, rank?: number, band?: number, lumberjack?: boolean, gentle?: boolean }} o `band` the
