@@ -19,7 +19,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -36,7 +35,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -74,7 +72,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -152,7 +149,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -303,17 +299,26 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "80bfad7f447c": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -427,7 +432,6 @@
    "armbands",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -540,7 +544,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -693,12 +696,22 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "beg": {},
  "block": {
   "7947dca87ddc": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
@@ -711,7 +724,6 @@
    "armbands",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -841,7 +853,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -962,21 +973,41 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
@@ -996,7 +1027,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1074,7 +1104,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -1189,11 +1218,21 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
@@ -1201,6 +1240,11 @@
  "charm": {},
  "chop": {
   "58ff42c82443": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
@@ -1222,7 +1266,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1300,7 +1343,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -1416,12 +1458,22 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "af537f48b954": [
@@ -1439,7 +1491,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1517,7 +1568,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -1636,32 +1686,62 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "gunready": {
   "515a39e48d95": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "gunshot": {
   "220a6c226574": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "8d74a17d83a6": [
@@ -1687,6 +1767,11 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "a3475e98b41a": [
@@ -1712,6 +1797,11 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "3e67bd46bd24": [
@@ -1755,7 +1845,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1878,7 +1967,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2029,22 +2117,36 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2169,7 +2271,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -2186,7 +2287,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -2224,7 +2324,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -2312,7 +2411,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -2540,22 +2638,36 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "87710088aea4": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2666,6 +2778,11 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
@@ -2685,7 +2802,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2763,7 +2879,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -2879,36 +2994,71 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "cb49c9e34ccb": [
@@ -2934,6 +3084,11 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "e431adfedf94": [
@@ -2959,6 +3114,11 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "9990fd5dc68e": [
@@ -2984,6 +3144,11 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "bf78f0e2da8a": [
@@ -3013,6 +3178,11 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
@@ -3032,7 +3202,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3189,37 +3358,72 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "walk": {
   "29ec813c08fc": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "e0e9023c8350": [
@@ -3241,7 +3445,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -3258,7 +3461,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "brassiere",
    "breeches",
@@ -3296,7 +3498,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -3384,7 +3585,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -3614,6 +3814,11 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
@@ -3621,7 +3826,6 @@
   "5f2428a1ad48": [
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3726,11 +3930,21 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ],
   "7393582e72d7": [
@@ -3748,7 +3962,6 @@
    "axe_steel",
    "belt",
    "boots",
-   "boots_adamantium",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3826,7 +4039,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "greaves_adamantium",
    "greaves_chain",
    "greaves_daedric",
@@ -3944,6 +4156,11 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "boots_adamantium",
+   "boots_thieves",
+   "cuirass_mages",
+   "face_hooded_argonian",
+   "gauntlets_steel",
    "greaves_orcish"
   ]
  }
