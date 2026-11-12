@@ -33,7 +33,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -302,11 +301,15 @@
    "wrap_plated"
   ],
   "fb4cc0536e57": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "attack_staff": {
   "58721740dd15": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "d64245418cdc": [
@@ -321,7 +324,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -439,7 +441,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -694,12 +695,16 @@
    "wrap_plated"
   ],
   "eeef87aae44e": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "beg": {},
  "block": {
   "c65eb128e9c3": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -722,7 +727,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -962,21 +966,29 @@
    "wrap_plated"
   ],
   "f2103e76977f": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "braceready": {
   "1e834c92a284": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "braceshot": {
   "8739dd70b26c": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "bracewalk": {
   "b8582e595b97": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -1006,7 +1018,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1192,11 +1203,15 @@
    "warhammer_steel"
   ],
   "d101af7567c2": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "breathe_bow": {
   "e2e189d5420a": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -1204,6 +1219,8 @@
  "charm": {},
  "chop": {
   "9bffab3d669e": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -1239,7 +1256,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1514,6 +1530,8 @@
    "wrap_plated"
   ],
   "d23254f981fe": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -1548,7 +1566,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -1823,32 +1840,44 @@
    "wrap_plated"
   ],
   "8e46dc550768": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "gesture": {},
  "guard": {
   "3392db89e4ae": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "gunready": {
   "0338ce357503": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "gunreload": {
   "d7d804a18aaa": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "gunwalk": {
   "7730b84702aa": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -1873,11 +1902,15 @@
    "top"
   ],
   "afbe42c81fcf": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "ebe3a94bc8e6": [
@@ -1901,6 +1934,8 @@
  },
  "horsewalk": {
   "a1f4af4ebaba": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "fa1046899321": [
@@ -1924,6 +1959,8 @@
  },
  "hurt": {
   "d1e1cf894109": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "d8e89b242b66": [
@@ -1955,7 +1992,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2220,6 +2256,8 @@
  },
  "hurt_bow": {
   "3a79c1999eec": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -2236,7 +2274,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2335,11 +2372,15 @@
    "waist_sash"
   ],
   "c4515ae81747": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "idle": {
   "81c782c62fea": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "be8dcc603073": [
@@ -2375,7 +2416,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2733,6 +2773,8 @@
  },
  "idle_bow": {
   "1cfb45cffc0f": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -2749,7 +2791,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2848,6 +2889,8 @@
    "waist_sash"
   ],
   "977d439dfd97": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -2857,11 +2900,15 @@
  "lie": {},
  "march": {
   "e1e8732c8dda": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "parry": {
   "84ed23ecbf74": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "a70bdd0b2a1f": [
@@ -2889,7 +2936,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3077,26 +3123,36 @@
  },
  "parry_bow": {
   "3d48d4252cc3": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "pistolready": {
   "25f04bfdfc2a": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "pistolreload": {
   "24ab416eab75": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "pistolshot": {
   "ac824d62dc13": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "pistolwalk": {
   "0414b8b61787": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -3120,6 +3176,8 @@
    "top"
   ],
   "d00923ffaee3": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -3143,6 +3201,8 @@
    "top"
   ],
   "4d8a17a2fee4": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
@@ -3166,11 +3226,15 @@
    "top"
   ],
   "7885888bff6a": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "4c7dce4f6365": [
@@ -3198,7 +3262,9 @@
  "sit_ground": {},
  "slash": {
   "ce6e7024c6a1": [
+   "boots_mithril",
    "day_gown_drape",
+   "face_argonian",
    "fancy_armbands",
    "formal_cloak_hooded_plated_skirted",
    "gauntlets_silver",
@@ -3213,7 +3279,9 @@
  },
  "spell": {
   "59b9623459b2": [
+   "boots_mithril",
    "day_gown_drape",
+   "face_argonian",
    "fancy_armbands",
    "formal_cloak_hooded_plated_skirted",
    "gauntlets_silver",
@@ -3243,7 +3311,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3401,7 +3468,9 @@
  },
  "swing2h": {
   "0e42dcc351e5": [
+   "boots_mithril",
    "day_gown_drape",
+   "face_argonian",
    "fancy_armbands",
    "formal_cloak_hooded_plated_skirted",
    "gauntlets_silver",
@@ -3411,7 +3480,9 @@
  },
  "thrust": {
   "d5649d68bbcd": [
+   "boots_mithril",
    "day_gown_drape",
+   "face_argonian",
    "fancy_armbands",
    "formal_cloak_hooded_plated_skirted",
    "gauntlets_silver",
@@ -3421,7 +3492,9 @@
  },
  "twinguard": {
   "d52bdea9aef3": [
+   "boots_mithril",
    "day_gown_drape",
+   "face_argonian",
    "fancy_armbands",
    "formal_cloak_hooded_plated_skirted",
    "gauntlets_silver",
@@ -3431,16 +3504,22 @@
  },
  "twinmarch": {
   "44a40a4d1720": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "twinslash": {
   "e2d5a5f28a4a": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "walk": {
   "358d728daea5": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "976ea0f33af4": [
@@ -3476,7 +3555,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3834,11 +3912,15 @@
  },
  "walk_bow": {
   "49f91177cace": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  },
  "walk_staff": {
   "eb540caaaabf": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "f0a26f07ea3c": [
@@ -3853,7 +3935,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -3954,6 +4035,8 @@
  },
  "warcry": {
   "065d2b482f7f": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ],
   "223f3814277b": [
@@ -3981,7 +4064,6 @@
    "boots_iron",
    "boots_laced",
    "boots_leather",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -4169,6 +4251,8 @@
  },
  "warcry_bow": {
   "e03bfbaabf09": [
+   "boots_mithril",
+   "face_argonian",
    "gauntlets_silver"
   ]
  }

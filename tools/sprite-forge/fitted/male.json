@@ -69,7 +69,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -105,7 +104,6 @@
    "face_iron",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -160,7 +158,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -174,7 +171,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -182,7 +178,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -211,7 +206,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -281,7 +275,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -303,12 +296,26 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "80bfad7f447c": [
    "belt",
@@ -333,7 +340,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -359,7 +365,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -367,7 +372,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -471,7 +475,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -546,7 +549,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -555,7 +557,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -682,7 +683,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -693,13 +693,27 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "beg": {},
  "block": {
   "7947dca87ddc": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "bow": {
@@ -782,7 +796,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -847,7 +860,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -856,7 +868,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -951,7 +962,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -962,22 +972,50 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "braceready": {
   "b1c27a2d9295": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "breathe": {
@@ -1022,7 +1060,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -1080,7 +1117,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -1089,7 +1125,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -1170,7 +1205,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1189,19 +1223,40 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "carry": {},
  "charm": {},
  "chop": {
   "58ff42c82443": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "crouch": {},
@@ -1248,7 +1303,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -1306,7 +1360,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -1315,7 +1368,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -1397,7 +1449,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1416,13 +1467,27 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "drink": {},
  "fallen": {
   "a805fe4435e4": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1465,7 +1530,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -1523,7 +1587,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -1532,7 +1595,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -1614,7 +1676,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -1636,33 +1697,75 @@
  "gesture": {},
  "guard": {
   "0b254215e0f8": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "gunready": {
   "515a39e48d95": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "gunreload": {
   "6c15aa280ea9": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "gunshot": {
   "220a6c226574": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "gunwalk": {
   "52383aa33faf": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "hold": {},
  "horsegallop": {
   "634ab4339d1b": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "8d74a17d83a6": [
    "arm_plate",
@@ -1687,7 +1790,14 @@
  },
  "horseidle": {
   "069e2e2be066": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "a3475e98b41a": [
    "arm_plate",
@@ -1712,7 +1822,14 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "3e67bd46bd24": [
    "arm_plate",
@@ -1799,7 +1916,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -1884,7 +2000,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -1893,7 +2008,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -2008,7 +2122,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -2029,17 +2142,38 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "hurt_staff": {
   "0f46bda90810": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "882ee8ff2c1a": [
    "belt",
@@ -2064,7 +2198,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -2090,7 +2223,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -2098,7 +2230,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -2219,7 +2350,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -2265,7 +2395,6 @@
    "face_iron",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2320,7 +2449,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -2334,7 +2462,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -2342,7 +2469,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2381,7 +2507,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -2518,7 +2643,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -2540,17 +2664,38 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "87710088aea4": [
    "belt",
@@ -2575,7 +2720,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -2601,7 +2745,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -2609,7 +2752,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -2666,7 +2808,14 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "parry": {
@@ -2711,7 +2860,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -2769,7 +2917,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -2778,7 +2925,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -2860,7 +3006,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -2879,37 +3024,86 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "pistolready": {
   "3ffe8a7e428d": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "cb49c9e34ccb": [
    "arm_plate",
@@ -2934,7 +3128,14 @@
  },
  "play_lute": {
   "94256228bb88": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "e431adfedf94": [
    "arm_plate",
@@ -2959,7 +3160,14 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "9990fd5dc68e": [
    "arm_plate",
@@ -2984,7 +3192,14 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ],
   "bf78f0e2da8a": [
    "arm_plate",
@@ -3013,7 +3228,14 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "smith": {},
@@ -3052,7 +3274,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -3098,7 +3319,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -3106,7 +3326,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -3189,44 +3408,93 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "sweep": {},
  "swing2h": {
   "bbb38ff4e5d2": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
-   "helm_steel"
+   "cuirass_elven",
+   "face_mages",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
+   "helm_steel",
+   "pauldrons_brotherhood",
+   "under_mithril"
   ]
  },
  "walk": {
   "29ec813c08fc": [
    "casual_cloak_short_plated_skirted",
+   "cuirass_elven",
+   "face_mages",
    "formal_cloak_hooded_plated",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
    "helm_steel",
    "loincloth",
    "mage_loincloth_drape",
+   "pauldrons_brotherhood",
    "shirt_short_long_hem",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_mithril"
   ],
   "e0e9023c8350": [
    "anticlere_surcoat",
@@ -3296,7 +3564,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3342,7 +3609,6 @@
    "face_iron",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -3396,7 +3662,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3410,7 +3675,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -3418,7 +3682,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -3456,7 +3719,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -3591,7 +3853,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3616,12 +3877,19 @@
  "walk_bow": {
   "13ae601db6e3": [
    "casual_cloak_short_plated_skirted",
+   "cuirass_elven",
+   "face_mages",
    "formal_cloak_hooded_plated",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
    "helm_steel",
    "loincloth",
    "mage_loincloth_drape",
+   "pauldrons_brotherhood",
    "shirt_short_long_hem",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_mithril"
   ]
  },
  "walk_staff": {
@@ -3648,7 +3916,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -3674,7 +3941,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -3682,7 +3948,6 @@
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -3733,23 +3998,37 @@
   ],
   "63302d6fd213": [
    "casual_cloak_short_plated_skirted",
+   "cuirass_elven",
+   "face_mages",
    "formal_cloak_hooded_plated",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
    "helm_steel",
    "loincloth",
    "mage_loincloth_drape",
+   "pauldrons_brotherhood",
    "shirt_short_long_hem",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_mithril"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
    "casual_cloak_short_plated_skirted",
+   "cuirass_elven",
+   "face_mages",
    "formal_cloak_hooded_plated",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
    "helm_steel",
    "loincloth",
    "mage_loincloth_drape",
+   "pauldrons_brotherhood",
    "shirt_short_long_hem",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_mithril"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -3792,7 +4071,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_iron",
    "cuirass_leather",
    "cuirass_mithril",
@@ -3850,7 +4128,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
@@ -3859,7 +4136,6 @@
    "greaves_steel",
    "helm",
    "helm_adamantium",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -3939,7 +4215,6 @@
    "under_elven",
    "under_iron",
    "under_leather",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3961,12 +4236,19 @@
  "warcry_bow": {
   "44733f87586c": [
    "casual_cloak_short_plated_skirted",
+   "cuirass_elven",
+   "face_mages",
    "formal_cloak_hooded_plated",
+   "greaves_elven",
+   "helm_chain",
+   "helm_knights",
    "helm_steel",
    "loincloth",
    "mage_loincloth_drape",
+   "pauldrons_brotherhood",
    "shirt_short_long_hem",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "under_mithril"
   ]
  }
 }
