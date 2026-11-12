@@ -1,21 +1,97 @@
 {
- "beg": {},
- "carry": {},
- "charm": {},
- "dance": {},
- "drink": {},
- "gesture": {},
- "hold": {},
- "horseidle": {},
- "idle": {},
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
- "play_flute": {},
- "play_lute": {},
- "play_recorder": {},
- "play_tambourine": {},
- "pray": {},
- "smith": {},
- "sweep": {}
+ "beg": {
+  "018b4e813bcf": [
+   "shirt_long_v"
+  ]
+ },
+ "carry": {
+  "8ea4f30c913a": [
+   "shirt_long_v"
+  ]
+ },
+ "charm": {
+  "3432756a618d": [
+   "shirt_long_v"
+  ]
+ },
+ "dance": {
+  "e5c6097301a4": [
+   "shirt_long_v"
+  ]
+ },
+ "drink": {
+  "8824c5e32b0f": [
+   "shirt_long_v"
+  ]
+ },
+ "gesture": {
+  "a0eadf1dc1d2": [
+   "shirt_long_v"
+  ]
+ },
+ "hold": {
+  "d2310aebe29d": [
+   "shirt_long_v"
+  ]
+ },
+ "horseidle": {
+  "11d34347202f": [
+   "shirt_long_v"
+  ]
+ },
+ "idle": {
+  "2ebd5dcf473a": [
+   "shirt_long_v"
+  ]
+ },
+ "juggle": {
+  "860e9e814112": [
+   "shirt_long_v"
+  ]
+ },
+ "kneel": {
+  "bc949476b59d": [
+   "shirt_long_v"
+  ]
+ },
+ "lean_cane": {
+  "8c2b02d273dd": [
+   "shirt_long_v"
+  ]
+ },
+ "play_flute": {
+  "b1145a71f92d": [
+   "shirt_long_v"
+  ]
+ },
+ "play_lute": {
+  "b21cad542174": [
+   "shirt_long_v"
+  ]
+ },
+ "play_recorder": {
+  "50ffd5d0bdbc": [
+   "shirt_long_v"
+  ]
+ },
+ "play_tambourine": {
+  "77cbd218dd2b": [
+   "shirt_long_v"
+  ]
+ },
+ "pray": {
+  "eff51717e86f": [
+   "shirt_long_v"
+  ]
+ },
+ "smith": {
+  "70d295fd64fb": [
+   "shirt_long_v"
+  ]
+ },
+ "sweep": {
+  "1c0468624877": [
+   "shirt_long_v"
+  ]
+ }
 }
