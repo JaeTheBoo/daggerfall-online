@@ -6,6 +6,7 @@
 import { jumpAnimState } from '../../formats/morrowind/mwFirstPerson.js';
 import { PARKOUR_HANG_DROP } from '../parkour.js';
 import { POSE } from '../climb/climbPose.js';
+import { motionBagOf } from '../motor.js';
 
 /** What the body's moves read: the motion bag's fields (motor.js motionBagOf), or a peer's as their pose says them.
  *  @typedef {{ swimming?: boolean, levitating?: boolean, grounded?: boolean, crouching?: boolean, moving?: boolean,
@@ -69,6 +70,17 @@ export function spriteMoveOf(s = {}) {
   }
   if (s.crouching) return { anim: s.moving ? 'crouch_walk' : 'crouch_idle' };
   return null;
+}
+
+/** The pose's crouch and air (net/wire.js validPose `ca`) of `player` (the motor, read through its motion bag): 1
+ *  crouched, 2 rising, 3 at the top, 4 falling; none otherwise, the wire's omission law. The climb rides the climb's own
+ *  fields. @param {any} player */
+export function crouchAirPoseOf(player) {
+  const bag = motionBagOf(player ?? {});
+  const move = spriteMoveOf(bag);
+  if (move?.anim === 'crouch_idle' || move?.anim === 'crouch_walk') return { ca: 1 };
+  if (move?.anim === 'jump' && !bag.climbKind) return { ca: 2 + Math.min(JUMP_FRAMES - 1, Math.floor((move.at ?? 0) * JUMP_FRAMES)) };
+  return {};
 }
 
 /**

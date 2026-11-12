@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world311: 'b09167411ced9a30c40147b5defc1c39d8464723bd108329e4471dc7d4f45ebc',   // the pose's crouch and air (`ca`, wire.js validPose, poseChanged) on world310
   world310: '6297ee93fd05f4e5d05964c2fb09d6b08f0ea247d62c67b774987a3dfb36d65e',   // the songs' clock ping answered in any room (`clk`, the Room's _clockFrame) and the pose's instrument and song on world309
   // The forge's branch used world307 / e0e2d30c4b0eb06a6ab856d6fe659c2adf8cde5fbc9b2be55d09bc44a63d098e (the songs' clock ping and the pose's instrument on world306) before world307-world309 joined it.
   world309: 'b14cc834112d2cc06f32fa75d22d9a44db102719a9d7bad2af0bf1b12e02c390',   // GROUND_LAW 5 to 6 (the ground carved under a settlement's pads past the Bay, and no ring road round a town) on world308's bundle; the High Elves' province named the Summerset Isles, its former name still read (formats/mapsTables.js)

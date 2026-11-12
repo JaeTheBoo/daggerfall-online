@@ -6,7 +6,7 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { spriteMoveOf, jumpFrameOf, bodyMoveLift, JUMP_TOP_SPEED, MOVE_LOOP_S } from '../../../src/player/eyeOfTheBeholder/eotbMoves.js';
+import { spriteMoveOf, jumpFrameOf, crouchAirPoseOf, bodyMoveLift, JUMP_TOP_SPEED, MOVE_LOOP_S } from '../../../src/player/eyeOfTheBeholder/eotbMoves.js';
 import { personRecord, dressedSprite } from '../../../src/player/eyeOfTheBeholder/eotbDressed.js';
 import { createDressState } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
 import { bodyState, createEotbBody } from '../../../src/player/eyeOfTheBeholder/eotbBody.js';
@@ -23,7 +23,8 @@ import { createDressing } from '../../../src/systems/studioArt/forgePeople.js';
 import { MOBILE_TYPES } from '../../../src/characters/mobile/mobileTypes.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { _resetModSettings, setModSetting } from '../../../src/systems/modSettings.js';
-import { CLIMB_MOVE_KINDS } from '../../../src/net/wire.js';
+import { validPose, poseChanged, slimPose, POSE_CROUCH_AIR_MAX, CLIMB_MOVE_KINDS } from '../../../src/net/wire.js';
+import { lerpPose } from '../../../src/net/online.js';
 
 const air = (velY) => spriteMoveOf({ grounded: false, velY });
 const frameOf = (move) => Math.floor(move.at * 3);
@@ -243,4 +244,26 @@ test('EBM10: a crouch drawn crouched stands on the feet, never sunk; undrawn the
     _resetDressed();
     _resetModSettings();
   }
+});
+
+test('EBM11: the pose\'s crouch and air - its sender\'s law, kept 1 to 4, dropped otherwise, omitted on the feet, news at once, whole between poses', () => {
+  assert.equal(POSE_CROUCH_AIR_MAX, 4);
+  assert.deepEqual(crouchAirPoseOf({ crouching: true, standing: true }), { ca: 1 });
+  assert.deepEqual(crouchAirPoseOf({ crouching: true, moveForward: 1 }), { ca: 1 }, 'walking crouched too');
+  assert.deepEqual([4, 0, -4].map((velY) => crouchAirPoseOf({ grounded: false, velY })), [{ ca: 2 }, { ca: 3 }, { ca: 4 }]);
+  for (const player of [{}, { swimming: true, crouching: true }, { levitating: true, grounded: false }, { onWall: true, hanging: true, grounded: false },
+    { mantling: true, climbMove: { kind: 'leap', t: 0.2 }, grounded: false }, { climb: { isClimbing: true }, grounded: false }]) {
+    assert.deepEqual(crouchAirPoseOf(player), {}, `${JSON.stringify(player)}: none (the climb rides its own fields)`);
+  }
+  const base = { x: 1, y: 2, z: 3, yaw: 0, pitch: 0 };
+  for (const ca of [1, 2, 3, 4]) assert.equal(validPose({ ...base, ca }).ca, ca);
+  for (const ca of [0, 5, -1, 1.5, '2', true, null, NaN]) assert.equal('ca' in validPose({ ...base, ca }), false, `${String(ca)}: dropped`);
+  assert.deepEqual(validPose(base), validPose({ ...base, ca: 0 }), 'on the feet: the bytes it always had');
+  assert.equal(slimPose(validPose({ ...base, ca: 3 })).ca, 3, 'the second wire keeps it');
+  const was = validPose(base);
+  assert.equal(poseChanged(was, validPose({ ...base, ca: 1 })), true, 'a crouch is news');
+  assert.equal(poseChanged(validPose({ ...base, ca: 2 }), validPose({ ...base, ca: 3 })), true, 'and the top of a jump');
+  assert.equal(poseChanged(validPose({ ...base, ca: 3 }), validPose({ ...base, ca: 3 })), false);
+  assert.equal(lerpPose(validPose({ ...base, ca: 2 }), validPose({ ...base, ca: 4 }), 0.3).ca, 4, 'whole, never eased');
+  assert.equal('ca' in lerpPose(validPose({ ...base, ca: 2 }), was, 0.3), false, 'landed: omitted');
 });
