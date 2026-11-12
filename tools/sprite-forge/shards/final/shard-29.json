@@ -1,0 +1,308 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "day_gown_plated",
+    "loincloth_drape",
+    "priestess_robes",
+    "reversible_tunic"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "parry",
+    "parry_bow",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 2896.5
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_pants",
+    "formal_cloak_skirted",
+    "plain_robes_hooded_plated",
+    "shirt_long_round"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "parry",
+    "parry_bow",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 2896.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "greaves_iron",
+    "under_iron"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "parry",
+    "parry_bow",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 317.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "gauntlets_ebony"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "parry",
+    "parry_bow",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 279.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "arm_plate",
+    "sheath_bow_long_ebony",
+    "sheath_crossbow_dwarven_round",
+    "sheath_dagger_elven",
+    "sheath_dagger_silver_l",
+    "slung_shield_buckler_mithril",
+    "slung_shield_tower_adamantium"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 267.75
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "boots_dwarven"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "greaves_orcish"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "horse",
+    "prop_snake_basket",
+    "sheath_crossbow_elven_kite",
+    "sheath_dagger_silver",
+    "sheath_pistolet_l",
+    "sheath_staff_adamantium",
+    "slung_shield_round_dwarven"
+   ],
+   "anims": [
+    "charm",
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 238.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "gauntlets_chain"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "helm_elven"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "face_adamantium"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "female",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_argonian_helmed"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  }
+ ]
+}

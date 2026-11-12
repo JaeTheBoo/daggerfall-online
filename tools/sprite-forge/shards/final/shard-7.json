@@ -1,0 +1,274 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_plated",
+    "champion_straps",
+    "eodoric_drape",
+    "mage_loincloth",
+    "plain_robes",
+    "priest_robes_drape"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "parry",
+    "parry_bow",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 3274.75
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "evening_gown",
+    "khajiit_suit",
+    "long_skirt_plated",
+    "short_tunic_drape"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "parry",
+    "parry_bow",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 2896.5
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "bracers",
+    "helm_horned",
+    "sheath_bow_long_steel",
+    "sheath_dagger_ebony",
+    "slung_shield_buckler_iron",
+    "slung_shield_round_daedric",
+    "slung_shield_tower_steel"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "bow",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "death",
+    "fallen",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "parry",
+    "parry_bow",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "spell",
+    "swing2h",
+    "thrust",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 508.5
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "sheath_bow_short_silver",
+    "sheath_crossbow_iron_buckler",
+    "sheath_crossbow_steel_tower",
+    "sheath_dagger_ebony_l",
+    "slung_shield_kite_silver"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 191.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "greaves_steel"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "pauldrons_mithril"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "cuirass_daedric"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "helm_iron"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "under_elven"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "boots_ebony"
+   ],
+   "anims": [
+    "horsegallop",
+    "horseidle",
+    "horsewalk"
+   ],
+   "cost": 38.25
+  },
+  {
+   "body": "boy",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "shirt_long_v",
+    "short_tunic_drape"
+   ],
+   "anims": [
+    "horseidle"
+   ],
+   "cost": 22.25
+  },
+  {
+   "body": "girl",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_argonian"
+   ],
+   "anims": [
+    "horseidle"
+   ],
+   "cost": 2.25
+  }
+ ]
+}

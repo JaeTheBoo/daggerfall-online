@@ -65563,12 +65563,12 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "breathe_bow",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
-     "walk_bow",
-     "warcry_bow"
+     "warcry_bow",
+     "breathe_bow"
     ],
     "body_argonian": [
      "walk",
@@ -148768,12 +148768,12 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "breathe_bow",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
-     "walk_bow",
-     "warcry_bow"
+     "warcry_bow",
+     "breathe_bow"
     ],
     "body_argonian": [
      "walk",
