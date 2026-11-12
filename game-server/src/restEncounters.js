@@ -131,11 +131,18 @@ export class RestEncounters {
     return encounterTable(this.room.level.location?.mapTableData?.dungeonType, this.room.place) ?? [];
   }
 
-  /** Why an ask is refused before any spot is sought, or null. The gap is spent last, so a refused ask spends none. */
-  _refusal(body, ask, who, nowMs) {
+  /** Why the room stands no encounter for this body, or null: its layout not stood, its numbers spent, no body. */
+  _closed(body) {
     if (!this.room.laidOut) return 'the room has no foes yet';
     if (this.seq >= GS_LOOT_NUMBER_MAX) return 'the room has numbered its most encounters';
     if (!body) return 'no body';
+    return null;
+  }
+
+  /** Why an ask is refused before any spot is sought, or null. The gap is spent last, so a refused ask spends none. */
+  _refusal(body, ask, who, nowMs) {
+    const closed = this._closed(body);
+    if (closed) return closed;
     if (ask.lo !== REST_ARM.minDistance || ask.hi !== REST_ARM.maxDistance || ask.v !== REST_ARM.lineOfSightCheck) return "not a rest's band";
     if (!this._table().includes(ask.t)) return 'a species the table cannot give';
     if (Math.hypot(ask.f[0] - body[0], ask.f[1] - body[1], ask.f[2] - body[2]) > ASK_FEET_SLACK_M) return 'feet away from the body';
@@ -151,15 +158,28 @@ export class RestEncounters {
    * @param {any} seat @param {import('../../src/systems/dungeon/roomEncounters.js').RestAsk} ask @param {number} nowMs
    */
   ask(seat, ask, nowMs) {
+    return this._taken(
+      seat,
+      (body, who) => this._refusal(body, ask, who, nowMs),
+      (who, body) => this._stand(seat, who, body, ask.y),
+    );
+  }
+
+  /**
+   * One ask taken, a rest's or a named foe's: the asker is its seat's account and its body the one the server
+   * believes, `refusal(body, who)` gives the reason it is refused, and `build(who, body)` promises its foe, held
+   * against the asker's count while it is built.
+   */
+  _taken(seat, refusal, build) {
     const who = seat.account ?? seat;
     const body = seat.shadow?.anchored && seat.shadow.motor?.pos ? [...seat.shadow.motor.pos] : null;
-    const refused = this._refusal(body, ask, who, nowMs);
+    const refused = refusal(body, who);
     if (refused) {
       this.refused++;
       return { refused };
     }
     this.building.set(who, (this.building.get(who) ?? 0) + 1);
-    const stood = this._stand(seat, who, body, ask.y).finally(() => {
+    const stood = build(who, body).finally(() => {
       const left = (this.building.get(who) ?? 1) - 1;
       if (left > 0) this.building.set(who, left);
       else this.building.delete(who);
@@ -169,9 +189,8 @@ export class RestEncounters {
 
   /** Why an ask to stand a named foe is refused, or null: the checks a room's host makes of a guest's own stand. */
   _standRefusal(body, ask, who, nowMs) {
-    if (!this.room.laidOut) return 'the room has no foes yet';
-    if (this.seq >= GS_LOOT_NUMBER_MAX) return 'the room has numbered its most encounters';
-    if (!body) return 'no body';
+    const closed = this._closed(body);
+    if (closed) return closed;
     const basics = ENEMY_BASICS[ask.t];
     const kind = basics?.maleTexture ? enemyEntityType(ask.t) : null;
     if (kind !== 'monster' && kind !== 'class') return 'no such foe';
@@ -179,8 +198,8 @@ export class RestEncounters {
     const out = (k) => ask.p[k] < box.min[k] - ASKED_BOUNDS_SLACK_M || ask.p[k] > box.max[k] + ASKED_BOUNDS_SLACK_M;
     if (!box || out(0) || out(1) || out(2)) return 'outside the walls';
     if ((basics.behaviour ?? 'General') !== 'Flying' && !floorLanding(this.room.level.collider, [ask.p[0], ask.p[1] + 0.2, ask.p[2]])) return 'no floor there';
-    if (this.held() >= SHARED_FOES_MAX) return 'the room is full';
-    if (this.held(who) >= ASKED_STANDING_MAX) return 'the asker has its most standing';
+    const most = this.held() >= SHARED_FOES_MAX ? 'the room is full' : this.held(who) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
+    if (most) return most;
     const lately = (this.standsAt.get(who) ?? []).filter((at) => nowMs - at < ASKED_WINDOW_MS);
     if (lately.length >= ASKED_PER_WINDOW) return 'too many asks';
     this.standsAt.set(who, [...lately, nowMs]);
@@ -195,31 +214,24 @@ export class RestEncounters {
    * @param {any} seat @param {{ n: number, t: number, p: number[], y: number|null, gender: string, passive: boolean }} ask @param {number} nowMs
    */
   stand(seat, ask, nowMs) {
-    const who = seat.account ?? seat;
-    const body = seat.shadow?.anchored && seat.shadow.motor?.pos ? [...seat.shadow.motor.pos] : null;
-    const refused = this._standRefusal(body, ask, who, nowMs);
-    if (refused) {
-      this.refused++;
-      return { refused };
-    }
-    this.building.set(who, (this.building.get(who) ?? 0) + 1);
+    return this._taken(
+      seat,
+      (body, who) => this._standRefusal(body, ask, who, nowMs),
+      (who) => this._standNamed(who, ask),
+    );
+  }
+
+  /** The named foe built where it was asked and numbered among the room's encounters, or null where none stands. */
+  async _standNamed(who, ask) {
     const record = { mobileType: ask.t, gender: ask.gender, x: ask.p[0], y: ask.p[1], z: ask.p[2], spawnDistanceType: 0, ...(ask.passive ? { reaction: 'passive' } : {}) };
-    const stood = this.room
-      ._build(record, this.room.playerLevel)
-      .then((foe) => {
-        if (!foe || this.seq >= GS_LOOT_NUMBER_MAX) return null;
-        if (ask.y != null) foe.ai.yaw = ask.y;
-        Object.assign(foe, { enc: true, asked: true, asker: who, i: ++this.seq });
-        this.byId.set(foe.i, foe);
-        this.stood++;
-        return foe;
-      })
-      .finally(() => {
-        const left = (this.building.get(who) ?? 1) - 1;
-        if (left > 0) this.building.set(who, left);
-        else this.building.delete(who);
-      });
-    return { stood };
+    const built = await this.room._build(record, this.room.playerLevel);
+    const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
+    if (!foe) return null;
+    if (ask.y != null) foe.ai.yaw = ask.y;
+    Object.assign(foe, { enc: true, asked: true, asker: who, i: ++this.seq });
+    this.byId.set(foe.i, foe);
+    this.stood++;
+    return foe;
   }
 
   /** The species rolled at the asker's level, as its own rest rolls it; null where the table gives none. */

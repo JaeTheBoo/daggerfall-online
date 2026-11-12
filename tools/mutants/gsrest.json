@@ -129,8 +129,8 @@
   {
     "name": "GSREST-the-asker-rolls",
     "file": "game-server/src/restEncounters.js",
-    "old": "    const stood = this._stand(seat, who, body, ask.y).finally(() => {\n",
-    "new": "    this._species = () => ask.t;\n    const stood = this._stand(seat, who, body, ask.y).finally(() => {\n",
+    "old": "      (who, body) => this._stand(seat, who, body, ask.y),\n",
+    "new": "      (who, body) => ((this._species = () => ask.t), this._stand(seat, who, body, ask.y)),\n",
     "tests": [
       "test/server/gameserver_rest.test.js"
     ]
@@ -138,8 +138,8 @@
   {
     "name": "GSREST-the-asked-spot-taken",
     "file": "game-server/src/restEncounters.js",
-    "old": "    const stood = this._stand(seat, who, body, ask.y).finally(() => {\n",
-    "new": "    if (ask.s) this._spot = () => ({ x: ask.s[0], y: ask.s[1], z: ask.s[2] });\n    const stood = this._stand(seat, who, body, ask.y).finally(() => {\n",
+    "old": "      (who, body) => this._stand(seat, who, body, ask.y),\n",
+    "new": "      (who, body) => (ask.s && (this._spot = () => ({ x: ask.s[0], y: ask.s[1], z: ask.s[2] })), this._stand(seat, who, body, ask.y)),\n",
     "tests": [
       "test/server/gameserver_rest.test.js"
     ]

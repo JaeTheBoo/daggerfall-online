@@ -582,20 +582,25 @@ export class RoomFoes {
 
   /** A seat's ask for its rest's encounter (restEncounters.js): `{ refused }` with the reason, or `{ stood }`. */
   ask(seat, ask, nowMs = this.nowMs) {
-    const answer = this.rest.ask(seat, ask, nowMs);
+    const answer = this._asked(seat, this.rest.ask(seat, ask, nowMs), nowMs, 'rest', 'an encounter');
+    answer.stood?.then(
+      (f) => this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: ${f ? `a ${f.t} stands as ${f.i}` : 'no spot or no foe'}`),
+      (err) => this.log(`rest: ${this.key} did not stand an encounter: ${err?.message ?? err}`),
+    );
+    return answer;
+  }
+
+  /** An ask's answer, its refusal counted on its seat and logged under its lane's name. */
+  _asked(seat, answer, nowMs, lane, what) {
     if (answer.refused) {
       // Counted for the leave line as a refused blow is, and told once a gap, so a flood of asks floods no log.
       const s = this._seat(seat, nowMs);
       s.asksRefused++;
       if (nowMs - s.askToldAt >= REST_ASK_GAP_MS) {
         s.askToldAt = nowMs;
-        this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: refused, ${answer.refused}`);
+        this.log(`${lane}: ${seat.name ?? '?'} in ${this.key} asked for ${what}: refused, ${answer.refused}`);
       }
     }
-    answer.stood?.then(
-      (f) => this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: ${f ? `a ${f.t} stands as ${f.i}` : 'no spot or no foe'}`),
-      (err) => this.log(`rest: ${this.key} did not stand an encounter: ${err?.message ?? err}`),
-    );
     return answer;
   }
 
@@ -604,17 +609,9 @@ export class RoomFoes {
    * `stood` with its ask's number: the foe's number among the room's encounters, or `no` 1 where none stands.
    */
   askStand(seat, ask, nowMs = this.nowMs) {
-    const answer = this.rest.stand(seat, ask, nowMs);
+    const answer = this._asked(seat, this.rest.stand(seat, ask, nowMs), nowMs, 'stand', `a ${ask.t}`);
     const told = (i) => seat.send?.({ t: 'stood', n: ask.n, ...(i ? { i } : { no: 1 }) });
-    if (answer.refused) {
-      const s = this._seat(seat, nowMs);
-      s.asksRefused++;
-      if (nowMs - s.askToldAt >= REST_ASK_GAP_MS) {
-        s.askToldAt = nowMs;
-        this.log(`stand: ${seat.name ?? '?'} in ${this.key} asked for a ${ask.t}: refused, ${answer.refused}`);
-      }
-      told(0);
-    }
+    if (answer.refused) told(0);
     answer.stood?.then(
       (f) => told(f ? f.i : 0),
       (err) => {
