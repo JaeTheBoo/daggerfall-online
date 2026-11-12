@@ -1585,7 +1585,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       (g) => backstabChanceOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye), g), say,
       (g, pt) => inflictPoison(g.entity, pt, false, { currentMinute: Math.floor(currentMinute()) }), _held)) {   // C2-slice (combat-11)
       any = true;
-      if (served) { _led.struck(foe, playerWeapon, guards, lookDir, hitEffects, _thorns, _ecvT); damageGuard(foe, 0, playerFeet, null); continue; }
+      if (served) { _led.struck(foe, playerWeapon, guards, lookDir, hitEffects, _thorns, _ecvT); damageGuard(foe, 0, playerFeet); continue; }   // the swing reached him: he turns, as at any connect
       if (damage > 0) {
         onHitSound?.(foe);
         // WeaponManager.cs:569-573, beside the hit sound (see the note
