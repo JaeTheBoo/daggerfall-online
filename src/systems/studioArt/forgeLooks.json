@@ -57872,6 +57872,41 @@
       ]
      }
     },
+    "casual_cloak_short_drape": {
+     "breathe": {
+      "cell": [
+       58,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       29,
+       108
+      ]
+     },
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       53
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       37
+      ]
+     }
+    },
     "casual_cloak_short_plated": {
      "fallen": {
       "cell": [
@@ -58068,35 +58103,35 @@
     "casual_dress_drape": {
      "attack_axe": {
       "cell": [
-       161,
-       149
+       93,
+       128
       ],
       "frames": 6,
       "root": [
-       80,
-       144
+       46,
+       123
       ]
      },
      "attack_staff": {
       "cell": [
-       181,
-       159
+       103,
+       118
       ],
       "frames": 6,
       "root": [
-       90,
-       153
+       51,
+       112
       ]
      },
      "attack_sword": {
       "cell": [
-       171,
-       139
+       89,
+       119
       ],
       "frames": 6,
       "root": [
-       85,
-       132
+       44,
+       112
       ]
      },
      "block": {
@@ -58112,13 +58147,13 @@
      },
      "bow": {
       "cell": [
-       127,
-       137
+       119,
+       115
       ],
       "frames": 4,
       "root": [
-       63,
-       132
+       59,
+       110
       ]
      },
      "braceready": {
@@ -58143,6 +58178,28 @@
        109
       ]
      },
+     "breathe": {
+      "cell": [
+       71,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       108
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       71,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       108
+      ]
+     },
      "chop": {
       "cell": [
        93,
@@ -58152,6 +58209,17 @@
       "root": [
        43,
        123
+      ]
+     },
+     "death": {
+      "cell": [
+       225,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
       ]
      },
      "guard": {
@@ -58198,15 +58266,26 @@
        109
       ]
      },
-     "idle_staff": {
+     "idle": {
       "cell": [
-       88,
-       134
+       74,
+       111
       ],
       "frames": 1,
       "root": [
-       43,
-       130
+       34,
+       108
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       74,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       108
       ]
      },
      "march": {
@@ -58222,13 +58301,24 @@
      },
      "parry": {
       "cell": [
-       99,
-       120
+       93,
+       116
       ],
       "frames": 3,
       "root": [
-       49,
-       108
+       46,
+       104
+      ]
+     },
+     "parry_bow": {
+      "cell": [
+       93,
+       116
+      ],
+      "frames": 3,
+      "root": [
+       46,
+       104
       ]
      },
      "pistolready": {
@@ -58267,12 +58357,12 @@
      "play_recorder": {
       "cell": [
        59,
-       116
+       114
       ],
       "frames": 4,
       "root": [
        28,
-       114
+       112
       ]
      },
      "slash": {
@@ -58288,13 +58378,13 @@
      },
      "spell": {
       "cell": [
-       167,
-       160
+       111,
+       128
       ],
       "frames": 4,
       "root": [
-       83,
-       153
+       55,
+       121
       ]
      },
      "swing2h": {
@@ -58310,7 +58400,7 @@
      },
      "thrust": {
       "cell": [
-       94,
+       93,
        115
       ],
       "frames": 6,
@@ -82858,7 +82948,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_short_plated": [
      "walk",
@@ -83119,7 +83213,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "casual_dress_plated": [
      "walk",
@@ -90038,7 +90136,11 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "pistolet": [
      "hurt",
