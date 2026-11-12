@@ -924,6 +924,16 @@ save.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
+**A round loosed is told.** Each real round a shot spends is out in the world, as a thing put down is. The game's
+one door for a shot's round (`inventory.js` `spendAmmoFor`) tells the pack watch (`shotTally.js` `noteLoosed`,
+`packWatch.js` `packLoosed`), which offers it to the home with its next read, the shots of one kind as one word.
+So the shaft picked back up from a wall or a body is the character's own again, after a save too. A conjured
+round tells nothing: it is never given back.
+
+**What is no power.** A piece's print leaves out its wear, where it is worn, the player's marks, whether the
+player has identified it (`isIdentified`) and how it is worn (`variant`: a hood up or down). A page changes those
+with no word, and a home that holds the rules puts nothing back.
+
 **An arrival waits for its proof.** The game server tells the home of a grant up to a second after its page holds
 the piece, and the page's watch reads the pack each second, so the page's ask often comes first. An arrival that
 nothing proves answers `wait` from its first ask until `ARRIVAL_LATE_MS` have passed (`_late`), under either

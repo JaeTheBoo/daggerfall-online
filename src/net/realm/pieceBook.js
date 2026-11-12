@@ -42,7 +42,8 @@ export const PIECE_KINDS = Object.freeze({
   misc: { checked: false },
 });
 
-/** The fields a page may change on a piece with no word to the home: wear, where it is worn, the player's marks. */
+/** The fields a page may change on a piece with no word to the home: wear, where it is worn, the player's marks,
+ *  what the player knows of it (identified) and how it is worn (a hood up or down: its variant). None is power. */
 const FREE_FIELDS = new Set([
   'uid',
   'currentCondition',
@@ -70,6 +71,8 @@ const FREE_FIELDS = new Set([
   'questUID',
   'questSymbol',
   'questKey',
+  'isIdentified',
+  'variant',
 ]);
 /** The fields that fall to nothing in use, and are free to fall: a trapped soul spent, a poison used up. */
 const SPENT_FIELDS = Object.freeze(['trappedSoulType', 'poisonType']);

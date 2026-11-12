@@ -45,6 +45,9 @@ test('piece book: what a piece is, and what its print reads', () => {
   const p = printOf(sword(U(1)));
   // wear, where it is worn, the player's marks and its id are free
   assert.equal(printOf(sword(U(2), { currentCondition: 3, equipSlot: 7, locked: true, acquired: 1 })), p);
+  // so are what the player knows of it and how it is worn: an item identified, a hood put up
+  assert.equal(printOf(sword(U(1), { isIdentified: true })), p);
+  assert.equal(printOf(sword(U(1), { variant: 3 })), printOf(sword(U(1), { variant: 0 })));
   // what it is and what it can do are not
   for (const more of [{ material: 9 }, { maxCondition: 200 }, { enchantments: [{ type: 1 }] }, { rarity: 'rare' }, { trappedSoulType: 5 }])
     assert.notEqual(printOf(sword(U(1), more)), p, JSON.stringify(more));

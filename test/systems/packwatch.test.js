@@ -4,9 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS } from '../../src/characters/weapons.js';
-import { ARROW_TEMPLATE, addGoldPieces } from '../../src/systems/inventory.js';
+import { ARROW_TEMPLATE, addGoldPieces, spendAmmoFor } from '../../src/systems/inventory.js';
 import { stacks, placePieces } from '../../src/net/realm/pieceBook.js';
-import { setPackHome, packRead, packTold, packPut } from '../../src/systems/packWatch.js';
+import { setPackHome, packRead, packTold, packPut, packLoosed } from '../../src/systems/packWatch.js';
+import { setShotLoosed } from '../../src/systems/shotTally.js';
 import { standHome } from '../homeHarness.mjs';
 import { setGainHome } from '../../src/systems/gainGate.js';
 import { landSoldAt } from '../../src/systems/shopStock.js';
@@ -183,4 +184,58 @@ test('pack watch: a sale at a counter is told as it is made - the home lets the 
   assert.equal(heldOf(home.held.heldClock).cb?.rf ?? 0, 0);
   const cut = await H.checkpoint({ goldPieces: entity.goldPieces });
   assert.deepEqual([cut.goldPieces, Object.keys(home.held.flags ?? {})], [100 + price, ['purse']]);
+});
+
+test('pack watch: an arrow loosed is told as it leaves the bow, so the shaft picked back up after a save is the character\'s own again', async () => {
+  const { entity, page, home, checkpoint, taken } = await stood('on');
+  const quiver = entity.items.find(stacks);
+  const room = () => Object.values(home._pieceBook(home.held)?.os ?? {});
+  // three shots, as the game's one door for a shot's round spends them
+  for (let n = 0; n < 3; n++) assert.equal(spendAmmoFor(entity.items, null), true);
+  assert.equal(quiver.stackCount, 17);
+  await packRead();
+  assert.equal(page.sent, 1, 'three shots of one kind are one word');
+  assert.deepEqual(room(), [3], 'the home holds three as out in the world');
+  // a save in between: the home holds seventeen, and nothing is counted gone
+  const save = await checkpoint();
+  assert.deepEqual([save.items.filter(stacks).map((it) => it.stackCount), home.held.flags ?? null], [[17], null]);
+  // two shafts picked back up from a wall and a body
+  quiver.stackCount = 19;
+  await packRead();
+  assert.deepEqual([quiver.stackCount, home.held.flags ?? null, taken, room()], [19, null, [], [1]], 'his own again, with no rule\'s word');
+  // the third, and one that was never loosed: the home allows the third alone
+  quiver.stackCount = 21;
+  await packRead();
+  assert.deepEqual([quiver.stackCount, room()], [20, []], 'held to what he loosed');
+  assert.deepEqual(home.held.flags, { 'item-source': 1 });
+  const after = await checkpoint();
+  assert.deepEqual(after.items.filter(stacks).map((it) => it.stackCount), [20]);
+});
+
+test('pack watch: a round that leaves with no word is gone, a conjured one tells nothing, and a list the watch does not read tells nothing', async () => {
+  const { entity, page, home, checkpoint } = await stood('on');
+  const quiver = entity.items.find(stacks);
+  // spent by a door that says nothing, then a save: the home counts it gone
+  quiver.stackCount = 19;
+  await checkpoint();
+  quiver.stackCount = 20;
+  await packRead();
+  const cut = await checkpoint();
+  assert.deepEqual(cut.items.filter(stacks).map((it) => it.stackCount), [19], 'it does not come back: the save is held to what the home counts');
+  assert.ok(Object.keys(home.held.flags ?? {}).length > 0, 'and a rule spoke');
+  // a conjured round vanishes with its shot and tells nothing; a real one tells the stack it left
+  const heard = [];
+  setShotLoosed((list, round) => heard.push(round.timeForItemToDisappear ? 'conjured' : 'real'));
+  try {
+    const pack = [{ ...arrows(2), timeForItemToDisappear: 9e9 }, arrows(5)];
+    for (let n = 0; n < 3; n++) assert.equal(spendAmmoFor(pack, null), true);
+    assert.deepEqual([heard, pack.map((it) => it.stackCount ?? 1)], [['real'], [4]], 'the two conjured go first, unheard; then a real one');
+  } finally {
+    setShotLoosed(packLoosed);
+  }
+  // another pack's shot is not this character's to tell
+  const sent = page.sent;
+  assert.equal(spendAmmoFor([arrows(5)], null), true);
+  await packRead();
+  assert.equal(page.sent, sent);
 });

@@ -25,7 +25,7 @@ import { mintCondition, rollPaintingMessage, templateByIndex, isAmmunition } fro
 import { isPlate, plateMetal } from './armorMaterials.js';   // AUDIT CLAWS B2: a plate piece's metal, one decode (a leaf)
 import { ammoTemplateFor } from '../characters/thunderlockIds.js';   // what a ranged weapon spends - a leaf, so no cycle (see the file)
 import { isRriStackable } from './roleplayRealismItems/rriRealism.js';   // RRI2: the IsItemStackable override - an added yes (FormulaHelper.cs:2100-2102)
-import { noteShot } from './shotTally.js';   // ARENA-ARROWS: the shots a bout loosed - a leaf, so no cycle
+import { noteShot, noteLoosed } from './shotTally.js';   // ARENA-ARROWS: the shots a bout loosed - a leaf, so no cycle
 import { cardWorth } from '../net/card/cardWorthLaw.js';   // AUDIT CARDS-6 A6: a card split off is worth its card (the law imports nothing of systems/)
 import { PATRON_COUNTER_MARK, COUNTER_PAID_MARK, COUNTER_VALUE_MARK } from '../net/patronLaw.js';   // AUDIT LW-II-2 S1: a stack keeps the counter's mark (the law imports nothing)
 import { isStolen, markStolen } from './stolenGoods.js';   // STOLEN-GOODS: a stolen piece stacks with stolen kin alone, and a split keeps the mark (a leaf)
@@ -524,9 +524,12 @@ export function spendAmmoFor(list, weapon, shot = null) {
   const template = ammoTemplateFor(weapon) ?? ARROW_TEMPLATE;
   const opts = { group: 'Weapons', allowQuestItem: false, priorityToConjured: true };
   // ARENA-ARROWS: a REAL round spent is a shot the bout's tally counts (systems/shotTally.js) - asked before it goes
+  const round = getItem(list, opts.group, template, opts);
   const real = !isSummoned(getItem(list, opts.group, template, opts));
   if (!removeOne(list, template, opts)) return false;
   if (real) noteShot(list, template);
+  // a real round is out in the world now, and may be picked back up: its home hears it went (packWatch.js)
+  if (real) noteLoosed(list, round);
   if (shot) shot.summoned = !real;   // STUCK-ARROWS: DFU's isArrowSummoned (WeaponManager.cs:404-407), for the shaft to carry
   return true;
 }

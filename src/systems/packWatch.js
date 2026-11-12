@@ -18,6 +18,7 @@ import { pileFromOf, pileStacks } from './pileFrom.js';
 import { goldRead, goldPlaced } from './gainGate.js';
 import { isGoldPieces } from './inventory.js';
 import { stockOriginOf } from './stockLists.js';
+import { setShotLoosed } from './shotTally.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -67,6 +68,21 @@ export function packPut(item, n) {
   }
   void packRead();
 }
+
+/**
+ * A real round left the pack with a shot: `round` its stack. It is out in the world, as a thing put down is, so the
+ * home is told with the next read, and the shaft picked back up from a wall or a body is the character's own again.
+ * Shots of one kind told together are one word. A list the watch does not read tells nothing.
+ * @param {any[]} list @param {any} round
+ */
+export function packLoosed(list, round) {
+  if (!watch || watch.off || !round || typeof round !== 'object' || !stacks(round) || !listsOf(watch.entity).includes(list)) return;
+  const key = stackKeyOf(round);
+  const last = offers.at(-1);
+  if (last && last.key === key && last.sold === undefined && Number.isSafeInteger(last.n)) last.n = /** @type {number} */ (last.n) + 1;
+  else offers.push({ key, n: 1 });
+}
+setShotLoosed(packLoosed);
 
 /**
  * `n` of `item` just sold to a counter: told to the home at once, which lets the piece go and gives the sale's
