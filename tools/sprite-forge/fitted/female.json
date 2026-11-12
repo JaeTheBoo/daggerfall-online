@@ -48,7 +48,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -205,7 +204,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "open_tunic",
    "pauldrons",
@@ -234,7 +232,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -242,7 +239,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -301,9 +297,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -376,7 +384,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -448,7 +455,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -579,7 +585,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -613,7 +618,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -621,7 +625,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
@@ -688,10 +691,23 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "c65eb128e9c3": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -746,7 +762,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -873,7 +888,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "open_tunic",
    "pauldrons",
@@ -897,7 +911,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -906,7 +919,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -950,11 +962,38 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -1083,7 +1122,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -1166,12 +1204,32 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "9bffab3d669e": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1218,7 +1276,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -1360,7 +1417,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -1394,7 +1450,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -1402,7 +1457,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1478,6 +1532,12 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "drink": {},
@@ -1525,7 +1585,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -1667,7 +1726,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -1701,7 +1759,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -1709,7 +1766,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -1785,14 +1841,55 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "3392db89e4ae": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "68bb97202623": [
@@ -1812,9 +1909,15 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "sash"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "sash"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1938,9 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "sash"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +1961,12 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1898,7 +2010,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -2039,7 +2150,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -2073,7 +2183,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -2081,7 +2190,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2148,7 +2256,14 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2222,7 +2337,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2259,9 +2373,21 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2310,7 +2436,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -2477,7 +2602,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -2516,7 +2640,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -2525,7 +2648,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
@@ -2652,7 +2774,14 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2726,7 +2855,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2763,14 +2891,33 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "juggle": {},
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -2898,7 +3045,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -2983,11 +3129,46 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3006,6 +3187,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "play_lute": {
@@ -3026,6 +3213,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit_drape",
+   "priest_robes_plated",
+   "sash"
   ]
  },
  "play_recorder": {
