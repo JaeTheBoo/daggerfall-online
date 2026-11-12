@@ -327,6 +327,8 @@ export { QUEST_MESSAGES } from './quest.js'; // QuestMachine.cs:260's enum, defi
 export const TICKS_PER_SECOND = 10;
 /** The most `start quest`s owed at once (oweStart): a story has a handful of steps in flight, never more. */
 export const STARTS_OWED_MAX = 16;
+/** The longest an owed start waits between two tries, in quest ticks: five minutes. */
+export const STARTS_WAIT_MAX_TICKS = 5 * 60 * TICKS_PER_SECOND;
 /** A save's owed starts, read as written: each a name and a faction, the first STARTS_OWED_MAX. */
 export function owedStarts(v) {
   const out = [];
@@ -525,6 +527,8 @@ export class QuestMachine {
     this.questsToInvoke = [];
     /** The `start quest`s whose child could not be made where the player stood, asked again (oweStart). */
     this.startsOwed = [];
+    /** Each owed start's failed tries and the beat its next is due at (keepStarts). */
+    this._startsTried = new Map();
     // QUEST1: quest names currently kept in LIVE sync with a party -
     // set on both a fresh receive AND on a manual share (bidirectional:
     // either side's later progress should resync the other), read by
@@ -877,14 +881,23 @@ export class QuestMachine {
     return this.questsToInvoke.some(named) || [...this.quests.values()].some((q) => !q.questTombstoned && named(q));
   }
 
-  /** The owed starts asked again: one that parses now is scheduled, one running under its name is owed no more,
-   *  and the rest wait. Answers how many it scheduled. */
+  /**
+   * The owed starts asked again: one that parses now is scheduled, one running under its name is owed no more, and
+   * the rest wait. A parse is not cheap, so each try that fails waits twice as long as the last, to
+   * STARTS_WAIT_MAX_TICKS: a script that can never be made is not read every few seconds for the life of a save.
+   * Answers how many it scheduled.
+   */
   keepStarts() {
     if (!this.startsOwed.length) return 0;
     const still = [];
     let scheduled = 0;
     for (const owed of this.startsOwed) {
       if (this._runsNamed(owed.name)) continue;
+      const tried = this._startsTried.get(owed.name) ?? { n: 0, due: 0 };
+      if (this.beat < tried.due) {
+        still.push(owed);
+        continue;
+      }
       const lines = this.deps.getQuestSourceLines?.(owed.name);
       let quest = null;
       if (lines)
@@ -894,9 +907,12 @@ export class QuestMachine {
           quest = null;
         }
       if (!quest) {
+        const wait = Math.min(STARTS_WAIT_MAX_TICKS, SPINE_CHECK_TICKS * 2 ** Math.min(tried.n, 16));
+        this._startsTried.set(owed.name, { n: tried.n + 1, due: this.beat + wait });
         still.push(owed);
         continue;
       }
+      this._startsTried.delete(owed.name);
       scheduled++;
       console.warn(`[quest] ${owed.name} was owed by a start quest - scheduled`);
     }
@@ -1406,6 +1422,7 @@ export class QuestMachine {
     this.storyEnded.clear();
     this.questsToInvoke = [];
     this.startsOwed = [];
+    this._startsTried.clear();
     this.lastNPCClicked = null;
     this.lastNPCClickedHost = null; // AUDIT 68 S29-behaviour-registry-leak: the click's scene half goes with it
   }
@@ -1414,6 +1431,7 @@ export class QuestMachine {
     this.restores = (this.restores ?? 0) + 1; // AUDIT STARTS Q5: a load landed - what a start still on its way reads (scenes/startsHost.js begin)
     this.siteLinks = (data.siteLinks ?? []).map((l) => structuredClone(l));
     this.startsOwed = owedStarts(data.startsOwed);
+    this._startsTried.clear();
     // AUDIT 24: the globals ride the envelope now. A pre-AUDIT-24 save
     // carries none, which leaves whatever the fresh machine holds -
     // the all-false start, which is the additive-field shape DFU's own

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QuestMachine, STARTS_OWED_MAX, owedStarts } from '../../../src/systems/quest/machine.js';
+import { QuestMachine, STARTS_OWED_MAX, STARTS_WAIT_MAX_TICKS, owedStarts } from '../../../src/systems/quest/machine.js';
 import { SPINE_CHECK_TICKS } from '../../../src/systems/quest/mainSpine.js';
 import { loadQuestTables } from '../../../src/systems/quest/tables.js';
 import { makeVideoQueue } from '../../../src/systems/quest/videoQueue.js';
@@ -93,7 +93,8 @@ test('a `start quest` whose child will not parse where the player stands is owed
   try {
     // the child's places cannot be found here: its script parses once the player stands elsewhere
     let here = false;
-    const sources = (n) => (n === 'S0000016' ? (here ? GOOD_CHILD : BROKEN_CHILD) : null);
+    let read = 0;
+    const sources = (n) => (n === 'S0000016' ? (read++, here ? GOOD_CHILD : BROKEN_CHILD) : null);
     const m = new QuestMachine({ nowSeconds: () => 0, getQuestSourceLines: sources });
     m.scheduleQuest([...HEADER, ' start quest 16 16', ' start quest 77 77'], 0, { rolls: () => 0 });
     m.tick(); m.tick();
@@ -109,9 +110,14 @@ test('a `start quest` whose child will not parse where the player stands is owed
     for (let k = 0; k < SPINE_CHECK_TICKS * 2; k++) again.tick();
     assert.equal(again.startsOwed.length, 1);
     assert.equal(warned.length, said, 'a try that fails again is quiet');
-    // the player stands where it can be made: the next check schedules it, and it is owed no more
+    // each try that fails waits twice as long as the last, to five minutes: a script that never parses is read
+    // a handful of times an hour, not every three seconds
+    const before = read;
+    for (let k = 0; k < STARTS_WAIT_MAX_TICKS * 4; k++) again.tick();
+    assert.ok(read - before >= 4 && read - before <= 12, `${read - before} tries in twenty minutes`);
+    // the player stands where it can be made: its next try schedules it, and it is owed no more
     here = true;
-    for (let k = 0; k < SPINE_CHECK_TICKS + 1; k++) again.tick();
+    for (let k = 0; k < STARTS_WAIT_MAX_TICKS + SPINE_CHECK_TICKS; k++) again.tick();
     assert.deepEqual(again.startsOwed, []);
     assert.ok([...again.quests.values()].some((q) => q.questName === '__CHILD'), 'the child runs');
     assert.ok(warned.some((w) => /S0000016 was owed by a start quest - scheduled/.test(w)));
