@@ -5,7 +5,6 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng, writePng } from '../pngIO.mjs';
-import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const LAYERS = join(ROOT, 'public/art/studio/forge/layers');

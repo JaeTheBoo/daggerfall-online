@@ -15,7 +15,6 @@ import { EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { setItemFields, mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createThunderlock, createPellets } from '../../src/systems/thunderlock.js';
-import { THUNDERLOCK_STRIP } from '../../src/combat/gun/thunderlockStrip.js';
 import { setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { setValue } from '../../src/systems/settings/settings.js';
 import { PVE_SWAP_PACE } from '../../src/combat/weapon/swapPace.js';
