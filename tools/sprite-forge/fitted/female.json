@@ -49,7 +49,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -84,12 +83,10 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_brotherhood",
@@ -206,7 +203,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -301,9 +297,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "casual_cloak_short_plated",
+   "eodoric",
+   "evening_gown_plated",
+   "long_skirt_slit_plated"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "casual_cloak_short_plated",
+   "eodoric",
+   "evening_gown_plated",
+   "long_skirt_slit_plated"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -449,7 +457,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -489,12 +496,10 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_chain",
@@ -580,7 +585,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -688,10 +692,23 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "casual_cloak_short_plated",
+   "eodoric",
+   "evening_gown_plated",
+   "long_skirt_slit_plated"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "c65eb128e9c3": [
+   "casual_cloak_short_plated",
+   "eodoric",
+   "evening_gown_plated",
+   "long_skirt_slit_plated"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -747,7 +764,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -783,12 +799,10 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_chain",
@@ -874,7 +888,6 @@
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
-   "long_skirt_slit_plated",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -950,9 +963,22 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "casual_cloak_short_plated",
+   "eodoric",
+   "evening_gown_plated",
+   "long_skirt_slit_plated"
   ]
  },
- "braceready": {},
+ "braceready": {
+  "1e834c92a284": [
+   "casual_cloak_short_plated",
+   "eodoric",
+   "evening_gown_plated",
+   "long_skirt_slit_plated"
+  ]
+ },
  "braceshot": {},
  "bracewalk": {},
  "breathe": {

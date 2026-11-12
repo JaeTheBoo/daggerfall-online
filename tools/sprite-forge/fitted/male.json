@@ -2708,7 +2708,13 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2918,14 +2924,54 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2948,6 +2994,11 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2970,6 +3021,11 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2992,6 +3048,11 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -3017,7 +3078,13 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -3190,14 +3257,49 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "casual_cloak_hooded_plated_skirted",
+   "day_gown_plated",
+   "formal_brassiere"
+  ]
+ },
  "walk": {
   "e0e9023c8350": [
    "anticlere_surcoat",
