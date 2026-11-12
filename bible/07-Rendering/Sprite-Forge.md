@@ -1325,8 +1325,8 @@ The horse is a layer of its own (`horse`), drawn in these animations alone. Its 
 own (`fit.py` `HORSE_PIECE`, `forgeLayers.js` `PART.horse`), which no layer's order reaches over. So depth alone
 decides between the horse and the rider: the far leg is behind the horse, the near leg before it. A look stacks the
 horse in a mounted animation (`layersOf`; `mountedAnims` lists a body's). The fists hold the reins, so nothing is in
-hand. The body, its head's shells, each class's gear, the wardrobe, the armour sets and what hangs (hung over the
-horse, above) are drawn mounted. A weapon or a shield in hand and an instrument are not (`weapon_anims`).
+hand. The body, its head's shells, each class's gear, the wardrobe, the armour sets, what hangs (hung over the horse,
+above), the weapons worn and a slung shield are drawn mounted. A weapon or a shield in hand and an instrument are not (`weapon_anims`).
 
 ## Running it
 
