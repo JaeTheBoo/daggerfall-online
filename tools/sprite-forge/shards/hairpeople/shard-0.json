@@ -1,0 +1,55 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_crop",
+    "hair_shoulder",
+    "hair_tied_cloaked"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 1352.0
+  },
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_braid_cloaked",
+    "hair_short"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 1280.0
+  }
+ ]
+}
