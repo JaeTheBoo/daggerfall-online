@@ -4077,14 +4077,56 @@
   ]
  },
  "climb": {
-  "062f152f4ddc": []
+  "062f152f4ddc": [
+   "cuffed_boots",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "tights"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "b7c211ab252a": []
+  "b7c211ab252a": [
+   "cuffed_boots",
+   "dagger_steel",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "mace_adamantium",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "staff_orcish",
+   "tights"
+  ]
  },
  "crouch_walk": {
-  "5a55a2945f20": []
+  "5a55a2945f20": [
+   "cuffed_boots",
+   "dagger_steel",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "mace_adamantium",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "staff_orcish",
+   "tights"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -6971,7 +7013,19 @@
   ]
  },
  "hang": {
-  "e9e9b4cd5faa": []
+  "e9e9b4cd5faa": [
+   "cuffed_boots",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "tights"
+  ]
  },
  "hold": {
   "402dd01eb724": [
@@ -10766,7 +10820,22 @@
   ]
  },
  "jump": {
-  "eb958f774ad1": []
+  "eb958f774ad1": [
+   "cuffed_boots",
+   "dagger_steel",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "mace_adamantium",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "staff_orcish",
+   "tights"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -10839,7 +10908,19 @@
  },
  "lie": {},
  "mantle": {
-  "087e42b7556c": []
+  "087e42b7556c": [
+   "cuffed_boots",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "tights"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -14677,7 +14758,19 @@
  },
  "serve": {},
  "shimmy": {
-  "fe96252c9358": []
+  "fe96252c9358": [
+   "cuffed_boots",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "tights"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17590,7 +17683,19 @@
   ]
  },
  "vault": {
-  "57237f5e90d4": []
+  "57237f5e90d4": [
+   "cuffed_boots",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "tights"
+  ]
  },
  "walk": {
   "29ec813c08fc": [
@@ -17654,7 +17759,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -17682,7 +17786,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -17693,7 +17796,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -17737,7 +17839,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -17809,7 +17910,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -17824,7 +17924,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -17862,7 +17961,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17906,7 +18004,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -17920,7 +18017,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -17951,7 +18047,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -17981,7 +18076,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -18025,7 +18119,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18072,7 +18165,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -18109,7 +18201,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d773c7222f5d": []
+  "d773c7222f5d": [
+   "cuffed_boots",
+   "dagger_steel",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "mace_adamantium",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "tights"
+  ]
  },
  "walk_bow": {
   "13ae601db6e3": [
@@ -18138,7 +18244,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
@@ -18188,7 +18293,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -18217,7 +18321,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -18251,7 +18354,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -18323,7 +18425,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
@@ -18366,7 +18467,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18402,7 +18502,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -18433,7 +18532,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18469,7 +18567,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -18496,7 +18593,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ff0ce5f749a3": []
+  "ff0ce5f749a3": [
+   "bow_long_adamantium",
+   "cuffed_boots",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "kimono_drape",
+   "peasant_blouse",
+   "sheath_pistolet_l",
+   "slung_shield_kite_elven",
+   "tights"
+  ]
  },
  "walk_staff": {
   "63302d6fd213": [
