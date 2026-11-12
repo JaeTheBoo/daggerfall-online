@@ -1812,9 +1812,25 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "evening_gown_drape",
+   "evening_gown_plated",
+   "formal_cloak_hooded_plated_skirted",
+   "formal_cloak_hooded_skirted",
+   "long_skirt_drape",
+   "long_skirt_plated"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "evening_gown_drape",
+   "evening_gown_plated",
+   "formal_cloak_hooded_plated_skirted",
+   "formal_cloak_hooded_skirted",
+   "long_skirt_drape",
+   "long_skirt_plated"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1851,14 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "evening_gown_drape",
+   "evening_gown_plated",
+   "formal_cloak_hooded_plated_skirted",
+   "formal_cloak_hooded_skirted",
+   "long_skirt_drape",
+   "long_skirt_plated"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
