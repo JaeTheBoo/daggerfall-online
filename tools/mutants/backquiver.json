@@ -272,8 +272,8 @@
   {
     "name": "QUIVER-P-a-grown-walker-carries-one",
     "file": "src/net/peer/peerRiders.js",
-    "old": "      const slingPose = g > 1 || isDressedArchive(r.batch?.archive) ? null : pose;",
-    "new": "      const slingPose = isDressedArchive(r.batch?.archive) ? null : pose;",
+    "old": "      const slingPose = g > 1 || dressedLookArchive(r.batch?.archive) != null ? null : pose;",
+    "new": "      const slingPose = dressedLookArchive(r.batch?.archive) != null ? null : pose;",
     "tests": [
       "test/player/eyeOfTheBeholder/backquiver.test.js"
     ]

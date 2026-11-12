@@ -102,7 +102,7 @@
   {
     "name": "FORGE-HAIR-whole-without",
     "file": "src/systems/studioArt/forgeDressed.js",
-    "old": "(!look.hair || has(look.hair.layer, anim)) &&",
+    "old": "(!as.hair || has(as.hair.layer, anim)) &&",
     "new": "",
     "why": "a look is used before its hair is drawn, and plays bald",
     "tests": [
