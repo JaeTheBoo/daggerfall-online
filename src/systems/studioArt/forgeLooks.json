@@ -10778,13 +10778,13 @@
      },
      "play_recorder": {
       "cell": [
-       59,
-       120
+       56,
+       114
       ],
       "frames": 4,
       "root": [
-       29,
-       118
+       28,
+       112
       ]
      }
     },
@@ -14146,12 +14146,12 @@
      "play_recorder": {
       "cell": [
        59,
-       120
+       114
       ],
       "frames": 4,
       "root": [
        30,
-       118
+       112
       ]
      },
      "slash": {
@@ -14167,18 +14167,18 @@
      },
      "spell": {
       "cell": [
-       171,
-       163
+       109,
+       126
       ],
       "frames": 4,
       "root": [
-       85,
-       156
+       54,
+       119
       ]
      },
      "swing2h": {
       "cell": [
-       94,
+       93,
        115
       ],
       "frames": 6,
@@ -14189,7 +14189,7 @@
      },
      "thrust": {
       "cell": [
-       93,
+       91,
        115
       ],
       "frames": 6,
@@ -14216,7 +14216,7 @@
       ],
       "frames": 4,
       "root": [
-       46,
+       48,
        110
       ]
      },
@@ -14231,15 +14231,37 @@
        109
       ]
      },
-     "walk_staff": {
+     "walk": {
       "cell": [
-       109,
-       160
+       92,
+       116
       ],
       "frames": 4,
       "root": [
-       54,
-       148
+       48,
+       111
+      ]
+     },
+     "walk_bow": {
+      "cell": [
+       92,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       111
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       91,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       111
       ]
      }
     },
@@ -22001,9 +22023,20 @@
        108
       ]
      },
+     "twinmarch": {
+      "cell": [
+       70,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
      "twinslash": {
       "cell": [
-       74,
+       75,
        113
       ],
       "frames": 6,
@@ -34837,6 +34870,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
@@ -36509,6 +36543,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
@@ -36757,6 +36792,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
@@ -41021,6 +41057,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
