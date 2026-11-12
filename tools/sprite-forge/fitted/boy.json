@@ -1,21 +1,98 @@
 {
- "beg": {},
- "carry": {},
- "charm": {},
- "dance": {},
- "drink": {},
- "gesture": {},
- "hold": {},
- "horseidle": {},
- "idle": {},
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
- "play_flute": {},
- "play_lute": {},
- "play_recorder": {},
- "play_tambourine": {},
- "pray": {},
- "smith": {},
- "sweep": {}
+ "beg": {
+  "018b4e813bcf": [
+   "short_tunic"
+  ]
+ },
+ "carry": {
+  "8ea4f30c913a": [
+   "short_tunic"
+  ]
+ },
+ "charm": {
+  "3432756a618d": [
+   "short_tunic"
+  ]
+ },
+ "dance": {
+  "e5c6097301a4": [
+   "short_tunic"
+  ]
+ },
+ "drink": {
+  "8824c5e32b0f": [
+   "short_tunic"
+  ]
+ },
+ "gesture": {
+  "a0eadf1dc1d2": [
+   "short_tunic"
+  ]
+ },
+ "hold": {
+  "d2310aebe29d": [
+   "short_tunic"
+  ]
+ },
+ "horseidle": {
+  "11d34347202f": [
+   "short_tunic"
+  ]
+ },
+ "idle": {
+  "2ebd5dcf473a": [
+   "short_tunic"
+  ]
+ },
+ "juggle": {
+  "860e9e814112": [
+   "short_tunic"
+  ]
+ },
+ "kneel": {
+  "bc949476b59d": [
+   "short_tunic"
+  ]
+ },
+ "lean_cane": {
+  "8c2b02d273dd": [
+   "prop_cane",
+   "short_tunic"
+  ]
+ },
+ "play_flute": {
+  "b1145a71f92d": [
+   "short_tunic"
+  ]
+ },
+ "play_lute": {
+  "b21cad542174": [
+   "short_tunic"
+  ]
+ },
+ "play_recorder": {
+  "50ffd5d0bdbc": [
+   "short_tunic"
+  ]
+ },
+ "play_tambourine": {
+  "77cbd218dd2b": [
+   "short_tunic"
+  ]
+ },
+ "pray": {
+  "eff51717e86f": [
+   "short_tunic"
+  ]
+ },
+ "smith": {
+  "70d295fd64fb": [
+   "short_tunic"
+  ]
+ },
+ "sweep": {
+  "1c0468624877": [
+   "short_tunic"
+  ]
+ }
 }

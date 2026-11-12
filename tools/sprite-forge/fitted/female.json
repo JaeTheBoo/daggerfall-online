@@ -96,7 +96,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_iron",
    "face_knights",
@@ -156,7 +155,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -173,7 +171,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -218,7 +215,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -302,7 +298,12 @@
   "fb4cc0536e57": [
    "axe_silver",
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -310,6 +311,11 @@
  "attack_staff": {
   "58721740dd15": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "staff_steel"
   ],
   "d64245418cdc": [
@@ -372,7 +378,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -393,7 +398,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -559,7 +563,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -605,7 +608,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -696,7 +698,12 @@
   "eeef87aae44e": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -706,7 +713,12 @@
   "c65eb128e9c3": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "shield_kite_iron",
    "shield_round_plain",
    "shield_tower_mithril",
@@ -866,7 +878,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -903,7 +914,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -972,12 +982,22 @@
   "f2103e76977f": [
    "bow_short_daedric",
    "coif_neck",
-   "crossbow_elven"
+   "crossbow_elven",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "braceready": {
   "1e834c92a284": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -985,6 +1005,11 @@
  "braceshot": {
   "8739dd70b26c": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -992,6 +1017,11 @@
  "bracewalk": {
   "b8582e595b97": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -1103,7 +1133,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -1140,7 +1169,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -1206,8 +1234,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
    "staff_steel"
@@ -1217,7 +1250,12 @@
   "e2e189d5420a": [
    "bow_short_daedric",
    "coif_neck",
-   "crossbow_elven"
+   "crossbow_elven",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "carry": {},
@@ -1227,8 +1265,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
    "staff_steel"
@@ -1393,7 +1436,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -1439,7 +1481,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -1541,8 +1582,13 @@
    "coif_neck",
    "crossbow_elven",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_bow_long_orcish",
    "sheath_bow_short_dwarven",
@@ -1713,7 +1759,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -1759,7 +1804,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -1861,8 +1905,13 @@
    "coif_neck",
    "crossbow_elven",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_bow_long_orcish",
    "sheath_bow_short_dwarven",
@@ -1880,7 +1929,12 @@
   "3392db89e4ae": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "shield_kite_iron",
    "shield_round_plain",
    "shield_tower_mithril",
@@ -1889,22 +1943,42 @@
  },
  "gunready": {
   "0338ce357503": [
-   "coif_neck"
+   "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "gunreload": {
   "d7d804a18aaa": [
-   "coif_neck"
+   "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
-   "coif_neck"
+   "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "gunwalk": {
   "7730b84702aa": [
-   "coif_neck"
+   "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "hold": {},
@@ -1928,6 +2002,11 @@
   ],
   "afbe42c81fcf": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "sheath_bow_long_orcish",
    "sheath_dagger_adamantium",
    "sheath_pistolet_l"
@@ -1936,6 +2015,11 @@
  "horseidle": {
   "1666cee2b5a8": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "sheath_bow_long_orcish",
    "sheath_dagger_adamantium",
    "sheath_pistolet_l"
@@ -1961,6 +2045,11 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "sheath_bow_long_orcish",
    "sheath_dagger_adamantium",
    "sheath_pistolet_l"
@@ -1988,8 +2077,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_bow_long_orcish",
    "sheath_bow_short_dwarven",
@@ -2151,7 +2245,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -2197,7 +2290,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -2288,7 +2380,12 @@
   "3a79c1999eec": [
    "bow_short_daedric",
    "coif_neck",
-   "crossbow_elven"
+   "crossbow_elven",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "hurt_staff": {
@@ -2352,7 +2449,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -2373,7 +2469,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -2403,6 +2498,11 @@
   ],
   "c4515ae81747": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "staff_steel"
   ]
  },
@@ -2411,8 +2511,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_bow_long_orcish",
    "sheath_bow_short_dwarven",
@@ -2524,7 +2629,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_iron",
    "face_knights",
@@ -2584,7 +2688,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -2601,7 +2704,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -2655,7 +2757,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -2805,7 +2906,12 @@
   "1cfb45cffc0f": [
    "bow_short_daedric",
    "coif_neck",
-   "crossbow_elven"
+   "crossbow_elven",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "idle_staff": {
@@ -2869,7 +2975,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -2890,7 +2995,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -2920,6 +3024,11 @@
   ],
   "977d439dfd97": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "staff_steel"
   ]
  },
@@ -2931,7 +3040,12 @@
   "e1e8732c8dda": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "shield_kite_iron",
    "shield_round_plain",
    "shield_tower_mithril",
@@ -2943,8 +3057,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
    "staff_steel"
@@ -3055,7 +3174,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -3092,7 +3210,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -3159,12 +3276,22 @@
   "3d48d4252cc3": [
    "bow_short_daedric",
    "coif_neck",
-   "crossbow_elven"
+   "crossbow_elven",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "pistolready": {
   "25f04bfdfc2a": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -3172,6 +3299,11 @@
  "pistolreload": {
   "24ab416eab75": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -3179,9 +3311,14 @@
  "pistolshot": {
   "ac824d62dc13": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "greaves_fighters",
+   "helm_elven",
    "mage_robes",
+   "pauldrons_orcish",
    "priestess_robes_plated",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
@@ -3191,9 +3328,14 @@
  "pistolwalk": {
   "0414b8b61787": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "greaves_fighters",
+   "helm_elven",
    "mage_robes",
+   "pauldrons_orcish",
    "priestess_robes_plated",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
@@ -3220,9 +3362,14 @@
   ],
   "d00923ffaee3": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "greaves_fighters",
+   "helm_elven",
    "mage_robes",
+   "pauldrons_orcish",
    "priestess_robes_plated",
    "straps_cross"
   ]
@@ -3247,9 +3394,14 @@
   ],
   "4d8a17a2fee4": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "greaves_fighters",
+   "helm_elven",
    "mage_robes",
+   "pauldrons_orcish",
    "priestess_robes_plated",
    "straps_cross"
   ]
@@ -3274,9 +3426,14 @@
   ],
   "7885888bff6a": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "greaves_fighters",
+   "helm_elven",
    "mage_robes",
+   "pauldrons_orcish",
    "priestess_robes_plated",
    "straps_cross"
   ]
@@ -3284,9 +3441,14 @@
  "play_tambourine": {
   "0a409ea0181d": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
+   "greaves_fighters",
+   "helm_elven",
    "mage_robes",
+   "pauldrons_orcish",
    "priestess_robes_plated",
    "straps_cross"
   ],
@@ -3320,7 +3482,12 @@
   "ce6e7024c6a1": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "shield_kite_iron",
    "shield_round_plain",
    "shield_tower_mithril",
@@ -3333,8 +3500,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_bow_long_orcish",
    "sheath_bow_short_dwarven",
@@ -3430,7 +3602,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -3460,7 +3631,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -3517,8 +3687,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
    "staff_steel"
@@ -3529,8 +3704,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
    "staff_steel"
@@ -3540,7 +3720,12 @@
   "d52bdea9aef3": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -3549,7 +3734,12 @@
   "44a40a4d1720": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -3558,7 +3748,12 @@
   "e2d5a5f28a4a": [
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l"
   ]
@@ -3568,8 +3763,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_bow_long_orcish",
    "sheath_bow_short_dwarven",
@@ -3681,7 +3881,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_iron",
    "face_knights",
@@ -3741,7 +3940,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -3758,7 +3956,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -3812,7 +4009,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -3962,12 +4158,22 @@
   "49f91177cace": [
    "bow_short_daedric",
    "coif_neck",
-   "crossbow_elven"
+   "crossbow_elven",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  },
  "walk_staff": {
   "eb540caaaabf": [
    "coif_neck",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish",
    "staff_steel"
   ],
   "f0a26f07ea3c": [
@@ -4030,7 +4236,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_iron",
    "helm_leather",
    "helm_mithril",
@@ -4051,7 +4256,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -4085,8 +4289,13 @@
    "axe_silver",
    "coif_neck",
    "dagger_iron",
+   "face_fighters",
+   "face_khajiit",
    "flail_ebony",
+   "greaves_fighters",
+   "helm_elven",
    "mace_ebony",
+   "pauldrons_orcish",
    "scabbard_dagger_adamantium_l",
    "sheath_pistolet_l",
    "staff_steel"
@@ -4197,7 +4406,6 @@
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_horned",
    "helm_iron",
    "helm_leather",
@@ -4234,7 +4442,6 @@
    "pauldrons_iron",
    "pauldrons_leather",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "peasant_blouse",
@@ -4301,7 +4508,12 @@
   "e03bfbaabf09": [
    "bow_short_daedric",
    "coif_neck",
-   "crossbow_elven"
+   "crossbow_elven",
+   "face_fighters",
+   "face_khajiit",
+   "greaves_fighters",
+   "helm_elven",
+   "pauldrons_orcish"
   ]
  }
 }
