@@ -11,7 +11,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -78,7 +77,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -197,11 +195,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -256,7 +252,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -301,9 +296,24 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
   ]
  },
  "attack_staff": {
+  "58721740dd15": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated",
+   "staff"
+  ],
   "d64245418cdc": [
    "belt",
    "boots",
@@ -371,9 +381,7 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -398,7 +406,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -483,7 +490,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -571,11 +577,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -647,7 +651,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -688,10 +691,30 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "eeef87aae44e": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "c600a45f11ad": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
+ "block": {
+  "c65eb128e9c3": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "shield_tower_dwarven",
+   "short_tunic_plated"
+  ]
+ },
  "bow": {
   "0588a6b6edd3": [
    "anticlere_surcoat",
@@ -726,7 +749,6 @@
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
-   "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
@@ -763,7 +785,6 @@
    "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
-   "crossbow_steel",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_chain",
@@ -777,7 +798,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -865,11 +885,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -920,7 +938,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -950,11 +967,43 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "1e834c92a284": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
+ "braceshot": {
+  "8739dd70b26c": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
+ "bracewalk": {
+  "b8582e595b97": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
  "breathe": {
   "98e63eed66c4": [
    "axe",
@@ -963,7 +1012,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1077,9 +1125,7 @@
    "hood",
    "leggings",
    "loin_panels",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -1117,7 +1163,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -1166,14 +1211,58 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "d101af7567c2": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated",
+   "staff"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "e2e189d5420a": [
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
+ "carry": {
+  "2e2d3136d68f": [
+   "day_gown",
+   "long_skirt",
+   "prop_yoke"
+  ]
+ },
+ "charm": {
+  "36530c59e27e": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
+ "chop": {
+  "9bffab3d669e": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated",
+   "staff"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "f05790f01427": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
  "death": {
   "1d90534d8ef3": [
    "anticlere_surcoat",
@@ -1186,7 +1275,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1253,7 +1341,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -1352,11 +1439,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -1416,8 +1501,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -1478,9 +1561,28 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "axe_iron",
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven",
+   "shield_tower_dwarven",
+   "short_tunic_plated",
+   "staff"
   ]
  },
- "drink": {},
+ "drink": {
+  "cfb1951fe70d": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
  "fallen": {
   "0933820f2636": [
    "anticlere_surcoat",
@@ -1493,7 +1595,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1560,7 +1661,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -1659,11 +1759,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -1723,8 +1821,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -1785,15 +1881,75 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "axe_iron",
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven",
+   "shield_tower_dwarven",
+   "short_tunic_plated",
+   "staff"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "8f9bd71b60ae": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
+ "guard": {
+  "3392db89e4ae": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "shield_tower_dwarven",
+   "short_tunic_plated"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
+ "hold": {
+  "b2e42ffc1286": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
  "horsegallop": {
   "68bb97202623": [
    "back_plate",
@@ -1806,15 +1962,30 @@
    "helm",
    "helm_horned",
    "hood",
-   "horse",
    "leggings",
    "loin_panels",
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "day_gown",
+   "horse",
+   "loincloth_long",
+   "long_skirt",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "day_gown",
+   "horse",
+   "loincloth_long",
+   "long_skirt",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1826,7 +1997,6 @@
    "helm",
    "helm_horned",
    "hood",
-   "horse",
    "leggings",
    "loin_panels",
    "pauldrons",
@@ -1835,6 +2005,14 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "day_gown",
+   "horse",
+   "loincloth_long",
+   "long_skirt",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1846,7 +2024,6 @@
    "helm",
    "helm_horned",
    "hood",
-   "horse",
    "leggings",
    "loin_panels",
    "pauldrons",
@@ -1855,6 +2032,16 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven",
+   "short_tunic_plated"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1866,7 +2053,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -1933,7 +2119,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2031,11 +2216,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -2095,7 +2278,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -2148,7 +2330,16 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2217,9 +2408,7 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -2244,7 +2433,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -2259,9 +2447,26 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated",
+   "staff"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven",
+   "short_tunic_plated"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2273,7 +2478,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -2350,7 +2554,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -2469,11 +2672,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -2572,7 +2773,6 @@
    "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -2594,7 +2794,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -2652,7 +2851,16 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2721,9 +2929,7 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -2748,7 +2954,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -2763,14 +2968,53 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated",
+   "staff"
   ]
  },
- "juggle": {},
- "kneel": {},
- "lean_cane": {},
+ "juggle": {
+  "cc757378217a": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
+ "kneel": {
+  "e72cb15ce9af": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
+ "lean_cane": {
+  "be63c05ff1ac": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "shield_tower_dwarven",
+   "short_tunic_plated"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated",
+   "staff"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -2778,7 +3022,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -2892,9 +3135,7 @@
    "hood",
    "leggings",
    "loin_panels",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -2932,7 +3173,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -2983,11 +3223,52 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3006,6 +3287,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
   ]
  },
  "play_lute": {
@@ -3026,6 +3313,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
   ]
  },
  "play_recorder": {
@@ -3043,12 +3336,24 @@
    "leggings",
    "loin_panels",
    "pauldrons",
-   "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "recorder",
+   "short_tunic_plated"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3068,13 +3373,42 @@
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "shield_tower_dwarven",
+   "short_tunic_plated"
+  ]
+ },
+ "smith": {
+  "49d6770d2b70": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
  "spell": {
+  "59b9623459b2": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven",
+   "short_tunic_plated",
+   "staff"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3082,7 +3416,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -3173,9 +3506,7 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -3211,7 +3542,6 @@
    "shirt_short_v",
    "shoes",
    "spark",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -3249,13 +3579,72 @@
    "warhammer_steel"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "0d1be6835250": [
+   "day_gown",
+   "long_skirt"
+  ]
+ },
+ "swing2h": {
+  "0e42dcc351e5": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated",
+   "staff"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated",
+   "staff"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "sheath_staff_dwarven",
+   "short_tunic_plated"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3267,7 +3656,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -3344,7 +3732,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -3463,11 +3850,9 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -3566,7 +3951,6 @@
    "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -3588,7 +3972,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -3646,8 +4029,24 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated",
+   "staff"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3715,9 +4114,7 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -3742,7 +4139,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -3760,6 +4156,15 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "axe_iron",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "scabbard_dagger_daedric_l",
+   "short_tunic_plated",
+   "staff"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3767,7 +4172,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -3881,9 +4285,7 @@
    "hood",
    "leggings",
    "loin_panels",
-   "loincloth_long",
    "loincloth_long_drape",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -3921,7 +4323,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -3972,5 +4373,14 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "bow_short_adamantium",
+   "crossbow_steel",
+   "day_gown",
+   "loincloth_long",
+   "long_skirt",
+   "short_tunic_plated"
+  ]
+ }
 }

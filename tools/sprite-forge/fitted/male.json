@@ -62,7 +62,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -113,7 +112,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -298,7 +296,9 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
    "sandals",
@@ -308,6 +308,7 @@
  },
  "attack_staff": {
   "13b184045a97": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -469,7 +470,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -634,7 +634,6 @@
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
@@ -692,10 +691,12 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
@@ -708,10 +709,14 @@
  },
  "block": {
   "7947dca87ddc": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
+   "shield_round_steel",
+   "shield_tower_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
@@ -790,7 +795,6 @@
    "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -971,6 +975,7 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -981,9 +986,11 @@
  },
  "braceready": {
   "b1c27a2d9295": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
    "short_tunic_plated",
    "waist_sash"
@@ -991,9 +998,11 @@
  },
  "braceshot": {
   "fb59adf6d609": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
    "short_tunic_plated",
    "waist_sash"
@@ -1001,9 +1010,11 @@
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
    "short_tunic_plated",
    "waist_sash"
@@ -1045,7 +1056,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -1084,7 +1094,6 @@
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -1217,16 +1226,21 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -1249,10 +1263,14 @@
  },
  "chop": {
   "58ff42c82443": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
@@ -1300,7 +1318,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -1339,7 +1356,6 @@
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -1473,10 +1489,17 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
+   "sheath_bow_long_dwarven",
+   "shield_round_steel",
+   "shield_tower_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
@@ -1489,10 +1512,17 @@
  },
  "fallen": {
   "a805fe4435e4": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
+   "sheath_bow_long_dwarven",
+   "shield_round_steel",
+   "shield_tower_orcish",
    "short_tunic_plated",
    "waist_sash"
   ],
@@ -1531,7 +1561,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -1570,7 +1599,6 @@
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -1712,16 +1740,21 @@
  },
  "guard": {
   "0b254215e0f8": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
+   "shield_round_steel",
+   "shield_tower_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "gunready": {
   "515a39e48d95": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -1732,6 +1765,7 @@
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -1742,6 +1776,7 @@
  },
  "gunshot": {
   "220a6c226574": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -1752,6 +1787,7 @@
  },
  "gunwalk": {
   "52383aa33faf": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -1768,8 +1804,10 @@
  },
  "horsegallop": {
   "634ab4339d1b": [
+   "cuirass",
    "kimono",
    "sandals",
+   "sheath_bow_long_dwarven",
    "waist_sash"
   ],
   "8d74a17d83a6": [
@@ -1780,7 +1818,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "face",
    "face_hooded",
    "helm",
@@ -1795,8 +1832,10 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "cuirass",
    "kimono",
    "sandals",
+   "sheath_bow_long_dwarven",
    "waist_sash"
   ],
   "a3475e98b41a": [
@@ -1807,7 +1846,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "face",
    "face_hooded",
    "helm",
@@ -1822,8 +1860,10 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "cuirass",
    "kimono",
    "sandals",
+   "sheath_bow_long_dwarven",
    "waist_sash"
   ],
   "3e67bd46bd24": [
@@ -1834,7 +1874,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "face",
    "face_hooded",
    "helm",
@@ -1905,7 +1944,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -1955,7 +1993,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -2136,16 +2173,22 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
+   "sheath_bow_long_dwarven",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -2156,6 +2199,7 @@
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -2333,7 +2377,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -2394,7 +2437,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -2540,7 +2582,6 @@
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
@@ -2548,7 +2589,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -2656,16 +2696,21 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
+   "sheath_bow_long_dwarven",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -2676,6 +2721,7 @@
  },
  "idle_staff": {
   "06312ab90066": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -2811,10 +2857,14 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
+   "shield_round_steel",
+   "shield_tower_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
@@ -2855,7 +2905,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -2894,7 +2943,6 @@
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -3028,16 +3076,21 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -3048,9 +3101,11 @@
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
    "short_tunic_plated",
    "waist_sash"
@@ -3058,9 +3113,11 @@
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
    "short_tunic_plated",
    "waist_sash"
@@ -3068,9 +3125,11 @@
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
    "short_tunic_plated",
    "waist_sash"
@@ -3078,9 +3137,11 @@
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
    "short_tunic_plated",
    "waist_sash"
@@ -3088,6 +3149,7 @@
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -3103,7 +3165,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "face",
    "face_hooded",
    "flute",
@@ -3118,6 +3179,7 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -3133,7 +3195,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "face",
    "face_hooded",
    "helm",
@@ -3148,6 +3209,7 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -3163,7 +3225,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "face",
    "face_hooded",
    "helm",
@@ -3178,6 +3239,7 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -3193,7 +3255,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "face",
    "face_hooded",
    "helm",
@@ -3217,10 +3278,14 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
+   "shield_round_steel",
+   "shield_tower_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
@@ -3299,7 +3364,6 @@
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -3402,10 +3466,15 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
+   "sheath_bow_long_dwarven",
    "short_tunic_plated",
    "waist_sash"
   ]
@@ -3418,60 +3487,78 @@
  },
  "swing2h": {
   "bbb38ff4e5d2": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ]
  },
  "walk": {
   "29ec813c08fc": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
    "sandals",
+   "scabbard_dagger_orcish",
+   "sheath_bow_long_dwarven",
    "short_tunic_plated",
    "waist_sash"
   ],
@@ -3537,7 +3624,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -3598,7 +3684,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -3744,7 +3829,6 @@
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
@@ -3752,7 +3836,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -3862,6 +3945,7 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -3978,6 +4062,7 @@
    "vest"
   ],
   "63302d6fd213": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
@@ -3988,10 +4073,14 @@
  },
  "warcry": {
   "39c1917ff8dc": [
+   "cuirass",
    "eodoric_plated",
+   "flail_dwarven",
    "formal_cloak_drape",
    "kimono",
+   "pistolet",
    "sandals",
+   "scabbard_dagger_orcish",
    "short_tunic_plated",
    "waist_sash"
   ],
@@ -4030,7 +4119,6 @@
    "coif_neck",
    "collar",
    "cuffed_boots",
-   "cuirass",
    "cuirass_adamantium",
    "cuirass_chain",
    "cuirass_daedric",
@@ -4069,7 +4157,6 @@
    "face_steel",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -4205,6 +4292,7 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "cuirass",
    "eodoric_plated",
    "formal_cloak_drape",
    "kimono",
