@@ -301,6 +301,16 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fb4cc0536e57": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
   ]
  },
  "attack_staff": {
@@ -950,6 +960,16 @@
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "f2103e76977f": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
   ]
  },
  "braceready": {},
@@ -1478,6 +1498,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
   ]
  },
  "drink": {},
@@ -1785,6 +1818,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
   ]
  },
  "gesture": {},
@@ -1812,9 +1858,35 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1907,19 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +1940,19 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2148,7 +2246,18 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2262,6 +2371,19 @@
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2652,7 +2774,18 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2984,10 +3117,54 @@
   ]
  },
  "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3075,6 +3252,19 @@
  "slash": {},
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3256,6 +3446,19 @@
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "358d728daea5": [
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_silver_tower"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3646,7 +3849,18 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "walk_staff": {
   "f0a26f07ea3c": [
    "belt",
