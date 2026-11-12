@@ -68,6 +68,20 @@ shows tier, featured window and the price this account pays, with the list price
 carries its Enhanced Plus kit role, so themes and the Grimoire dress it. The account is read again at every open
 (`shopReread`), and only the card's wares are listed (`shopListed`); with no card the Folios stand alone.
 
+**The Courier's Cabinet** (`src/net/discordShopLaw.js` `SEAL_WARES`) is a second shop, in Discord, outside this
+window. It sells for Seals, the currency the Discord journal's games pay. Seals are earned only by play in Discord:
+they are never bought with money, never traded, and never turned into Aurum, gold or items. Its wares are sold there
+alone: the Courier of the Veil title, the Eltheric Tide and Veilwake auras, the Courier's Seal glyph, The Courier and
+Tide Compass icons, and the Aura Armory's Tidebound line, piece by piece or as a set. A ware is the account's at once.
+The service keeps it on `players.discord_wares` (migration 0219), and `server-account/src/titles.js` `cabinetKeys`
+counts it held beside the shop's wares. The game then draws, signs and lists it as any other; the Collections page
+names the Cabinet as its source.
+
+**The Cabinet's looks.** The Eltheric Tide is the Worldshell's shapes in the sea (`src/render/auraRing.js`
+`TIDE_RING_RGB`): faint plates, rings of sea-glass light turning, foam rising. Veilwake is the Vampiric Haze's in the
+Veil's pale blue-violet (`VEIL_RGB`); its wisps trail behind a wearer who moves (`veilTrailOf`). The title stands on a
+plate of sea-glass light; the glyph is a red wax seal with a quill pressed in it.
+
 **The profile** has Kill effect, Portals and Mount slots. A ware not held can be tried on; one held is worn.
 
 **Others' effects** (Features: all, near, none) chooses whose kill effects and mount looks are drawn
@@ -82,7 +96,8 @@ carries its Enhanced Plus kit role, so themes and the Grimoire dress it. The acc
 - A setting hides the shop, off by default (the owner): `port:shopHidden` in `src/systems/uiPrefs.js`. On, the pause
   screen draws no gem. Aurum, items and the Folios are untouched.
 - Admins hold every shop item, always (the owner): `server-account/src/titles.js` `holdsAll`. Nothing held is sold to
-  an Admin; Aurum packs still sell.
+  an Admin; Aurum packs still sell. Admins hold the Courier's Cabinet's wares too.
+- Seals are earned by play in Discord alone, never bought with money and never traded (the owner).
 - Every ware is timed by the owner through `SHOP_FEATURED`; open all: a window never holds a sale back (the owner).
 - Online, the token carries `fx`, the effects kit: kill, portal and mount, `0` for none (`src/net/effectLaw.js`), so
   nobody can show an effect they do not own. The pose carries the kill count, place and body height (`xk`, `xp`, `xh`).
@@ -103,6 +118,7 @@ carries its Enhanced Plus kit role, so themes and the Grimoire dress it. The acc
 - `test/render/killfx.test.js`, `test/scenes/portalskins.test.js`, `test/ui/storefront_badges.test.js` - rendering
 - `test/ui/shop_hide.test.js`, `test/ui/shop_untold.test.js` - hiding, re-reading, only the card's wares
 - `test/server/admin_all_storefront.test.js` - Admins hold it all
+- `src/net/discordShopLaw.js`, `test/net/courierscabinet.test.js` - the Courier's Cabinet's wares, held and drawn
 
 ## Open
 

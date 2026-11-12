@@ -36,16 +36,16 @@ const rd = (/** @type {string} */ p) => readFileSync(new URL(`../../${p}`, impor
 test('ARMORY the kit: five slot letters, each a piece of its slot or empty, never all empty - and the pieces it names, the kit of a wardrobe, a slot changed, the held left (mutants: a piece in the wrong slot passed; an empty kit a claim; a slot changed beside the one asked)', () => {
   assert.deepEqual(ARMORY_SLOTS, ['head', 'torso', 'arms', 'legs', 'weapon']);
   // PIN MOVED: GUILD-SHOP - the guild's line, one piece: the Insignia Armlet in the arms slot, the guild shop's
-  assert.equal(ARMORY_PIECES.length, 12, 'two lines of five, the guild\'s armlet and the Crystal Spurs');   // PIN MOVED (THANKS-POST): the update's gift
-  assert.equal(new Set(ARMORY_KEYS).size, 12, 'a key each');
-  for (const s of ARMORY_SLOTS) assert.equal(new Set(ARMORY_PIECES.filter((p) => p.slot === s).map((p) => p.code)).size, s === 'arms' ? 4 : 2, `${s}: its codes its own`);   // PIN MOVED (THANKS-POST): the Crystal Spurs, the arms slot's fourth
+  assert.equal(ARMORY_PIECES.length, 17, 'three lines of five, the guild\'s armlet and the Crystal Spurs');   // PIN MOVED (THANKS-POST): the update's gift
+  assert.equal(new Set(ARMORY_KEYS).size, 17, 'a key each');
+  for (const s of ARMORY_SLOTS) assert.equal(new Set(ARMORY_PIECES.filter((p) => p.slot === s).map((p) => p.code)).size, s === 'arms' ? 5 : 3, `${s}: its codes its own`);   // PIN MOVED (THANKS-POST): the Crystal Spurs, the arms slot's fourth
   assert.deepEqual(armoryLinePieces('guild').map((p) => [p.key, p.slot, p.code, p.source]), [['insigniaarmlet', 'arms', 'c', 'guild']]);
   assert.deepEqual(armoryLinePieces('dagonfire').map((p) => [p.key, p.source]), [['burningcrown', 'broker'], ['emberheart', 'broker'], ['ashbound', 'broker'], ['cinderstride', 'broker'], ['breachbrand', 'broker']], 'the Dagonfire line, the Sigil Broker\'s');
   assert.ok(armoryLinePieces('eternal').every((p) => p.source === 'shop'), 'the Eternal line, the shop\'s');
   assert.deepEqual([armoryLineKit('eternal'), armoryLineKit('dagonfire'), armoryLineKit('none')], ['bbbbb', 'aaaaa', null]);
   assert.deepEqual([armoryWarePieces('eternalset'), armoryWarePieces('emberheart'), armoryWarePieces('nonsuch')], [['eternalhalo', 'eternalsigil', 'eternalarmlets', 'eternalgreaves', 'eternaledge'], ['emberheart'], []]);
   for (const k of ['a0000', '0b000', 'aaaaa', 'bbbbb', 'ab0ba', '0000b']) assert.equal(armoryKitOk(k), true, k);
-  for (const k of ['00000', 'c0000', 'a000', 'a00000', 'A0000', '', null, 12345, undefined]) assert.equal(armoryKitOk(k), false, String(k));
+  for (const k of ['00000', 'd0000', 'a000', 'a00000', 'A0000', '', null, 12345, undefined]) assert.equal(armoryKitOk(k), false, String(k));
   assert.equal(armoryPieceAt('head', 'a')?.key, 'burningcrown');
   assert.equal(armoryPieceAt('weapon', 'b')?.key, 'eternaledge');
   assert.equal(armoryPieceAt('head', '0'), null);

@@ -9,6 +9,16 @@
   "tr": "6842e0f5e573",
   "by": "claude-in-session"
  },
+ "account.aura.eltherictide": {
+  "en": "349be4a4e32a",
+  "tr": "349be4a4e32a",
+  "by": "claude-in-session"
+ },
+ "account.aura.veilwake": {
+  "en": "6933a74ccffe",
+  "tr": "6933a74ccffe",
+  "by": "claude-in-session"
+ },
  "account.card.aCharacter": {
   "en": "47abbc419858",
   "tr": "857316214617",
@@ -514,9 +524,24 @@
   "tr": "ade3266724aa",
   "by": "claude-in-session"
  },
+ "account.glyph.waxseal": {
+  "en": "b1bec029a0b5",
+  "tr": "dec1c4b3f38c",
+  "by": "claude-in-session"
+ },
  "account.glyph.wikimaid": {
   "en": "28aa6cf63e1f",
   "tr": "28aa6cf63e1f",
+  "by": "claude-in-session"
+ },
+ "account.icon.courier": {
+  "en": "b293ff6adec1",
+  "tr": "ae90e4806fb9",
+  "by": "claude-in-session"
+ },
+ "account.icon.tidecompass": {
+  "en": "bd94072be70f",
+  "tr": "c8a6e661f89d",
   "by": "claude-in-session"
  },
  "account.local.codeEmpty": {
@@ -3074,6 +3099,11 @@
   "tr": "72e818e697f1",
   "by": "claude-in-session"
  },
+ "account.title.veilcourier": {
+  "en": "3680b9062287",
+  "tr": "3680b9062287",
+  "by": "claude-in-session"
+ },
  "account.wear.aura": {
   "en": "af0854de67de",
   "tr": "af0854de67de",
@@ -3107,6 +3137,61 @@
  "account.wear.worn": {
   "en": "109ed08cf9d2",
   "tr": "251fa801993c",
+  "by": "claude-in-session"
+ },
+ "armory.line.tidebound": {
+  "en": "7cecde182772",
+  "tr": "4a37770def30",
+  "by": "claude-in-session"
+ },
+ "armory.look.tidebracers": {
+  "en": "ce8a4b7f5451",
+  "tr": "0ffdffad752e",
+  "by": "claude-in-session"
+ },
+ "armory.look.tidecirclet": {
+  "en": "66472c9f9c7a",
+  "tr": "abbec958f8c4",
+  "by": "claude-in-session"
+ },
+ "armory.look.tideedge": {
+  "en": "e52149034be9",
+  "tr": "60ac7ec2b917",
+  "by": "claude-in-session"
+ },
+ "armory.look.tidegreaves": {
+  "en": "31a4f271c959",
+  "tr": "e0dad4ea8b9d",
+  "by": "claude-in-session"
+ },
+ "armory.look.tidepearl": {
+  "en": "affba4e0a081",
+  "tr": "c561d558369e",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidebracers": {
+  "en": "afa5c7391c1e",
+  "tr": "4191473e4ad2",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidecirclet": {
+  "en": "5dd677ed50a7",
+  "tr": "7f3b06a22cd4",
+  "by": "claude-in-session"
+ },
+ "armory.name.tideedge": {
+  "en": "7591648eaa8d",
+  "tr": "e47a5c399e3d",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidegreaves": {
+  "en": "56f19b71b5f1",
+  "tr": "fb7d74ace7ee",
+  "by": "claude-in-session"
+ },
+ "armory.name.tidepearl": {
+  "en": "4e817d320437",
+  "tr": "bd80107a995a",
   "by": "claude-in-session"
  },
  "body.beast.feet": {
@@ -3219,6 +3304,11 @@
   "tr": "da7f955f3441",
   "by": "claude-in-session"
  },
+ "coll.avail.cabinet": {
+  "en": "580f3ff4bae6",
+  "tr": "507a3cb18c9d",
+  "by": "claude-in-session"
+ },
  "coll.avail.chance": {
   "en": "3b2f229a52da",
   "tr": "efe22c37ad9c",
@@ -3277,6 +3367,11 @@
  "coll.availLine.bestowed": {
   "en": "632223c73642",
   "tr": "dbd8073b7511",
+  "by": "claude-in-session"
+ },
+ "coll.availLine.cabinet": {
+  "en": "63955592ead7",
+  "tr": "515d41177010",
   "by": "claude-in-session"
  },
  "coll.availLine.chance": {
@@ -3422,6 +3517,16 @@
  "coll.how.broker": {
   "en": "410ed6aff3d4",
   "tr": "81d3e19c17f3",
+  "by": "claude-in-session"
+ },
+ "coll.how.cabinet": {
+  "en": "73efdea19d1e",
+  "tr": "5c5b5c3bd98a",
+  "by": "claude-in-session"
+ },
+ "coll.how.cabinetPiece": {
+  "en": "cb068f4942a9",
+  "tr": "a2b4aa6b81d8",
   "by": "claude-in-session"
  },
  "coll.how.champion": {
@@ -3654,6 +3759,11 @@
   "tr": "b8a2033fdb6a",
   "by": "claude-in-session"
  },
+ "coll.look.eltherictide": {
+  "en": "42eac163ddb5",
+  "tr": "cd3136abff8b",
+  "by": "claude-in-session"
+ },
  "coll.look.firsthour": {
   "en": "5b58e0a124e1",
   "tr": "42ea3fa4eadd",
@@ -3707,6 +3817,11 @@
  "coll.look.turninghour": {
   "en": "4fe8603b6840",
   "tr": "b2817b7c54e3",
+  "by": "claude-in-session"
+ },
+ "coll.look.veilwake": {
+  "en": "796fd3e13b69",
+  "tr": "2eeb08befa19",
   "by": "claude-in-session"
  },
  "coll.look.witchfire": {
@@ -3777,6 +3892,11 @@
  "coll.src.chapters": {
   "en": "b1777cd77f1e",
   "tr": "c365d71264f9",
+  "by": "claude-in-session"
+ },
+ "coll.src.discord": {
+  "en": "7eb618b64663",
+  "tr": "4a2dd6d38fcc",
   "by": "claude-in-session"
  },
  "coll.src.festival": {

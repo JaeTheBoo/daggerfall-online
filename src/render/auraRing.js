@@ -203,7 +203,7 @@ import { FOG_FACTOR_GLSL } from './labGrass.js';
 import { AURA_PIXEL_GLSL } from './auraPixel.js';   // every look in Daggerfall's pixels
 import { buildProgram, compiledPass } from './glProgram.js';
 import { wrapAngle } from '../world/mat4.js';
-import { GLYPH_PATH, GLYPH_DETAIL, CRYSTAL_PURPLE, HOUR_BRASS, HOUR_GOLD, HOUR_LIGHT, HOUR_DAWN, HOUR_PEARL, HOUR_SUN, COIL_SEA, COIL_TIDE, COIL_FOAM, SPIRE_BEACON, SPIRE_BEACON_WHITE, SPIRE_EMBER, SPIRE_COAL, SPIRE_DAWN, SPIRE_DAWN_GOLD, SPIRE_DAWN_ROSE, WARREN_AMETHYST, WARREN_LILAC, WARREN_BLUSH, WARREN_FRILL, WARREN_PLUM, WITCH_MOSS, WITCH_FIRE, WITCH_GLOW, WITCH_VIOLET, HEARTH_TALLOW, NIRN_LEAF, NIRN_GLOW, NIRN_HAZE, NIRN_DEEP, NIRN_SMOKE, COLD_LAVENDER, COLD_VIOLET, COLD_CRIMSON, COLD_BLOOD, COLD_ROSE, COLD_SMOKE, COLD_MAGENTA, GENESIS_DEEP, GENESIS_ROOT, GENESIS_BLUE, GENESIS_VIOLET, GENESIS_HEART, GENESIS_CORE, SHELL_JADE, SHELL_VIOLET, SHELL_LILAC, SHELL_DEEP, SHELL_OCEAN } from '../ui/playerBadge.js';   // SHADOW-CLOAK: the wearer's own glyph, its emblem; CRYSTAL-FIST AUDIT: the Crystal Fist's purple, the resonance's one colour; WIKIMAID: the warren's five
+import { GLYPH_PATH, GLYPH_DETAIL, CRYSTAL_PURPLE, HOUR_BRASS, HOUR_GOLD, HOUR_LIGHT, HOUR_DAWN, HOUR_PEARL, HOUR_SUN, COIL_SEA, COIL_TIDE, COIL_FOAM, SPIRE_BEACON, SPIRE_BEACON_WHITE, SPIRE_EMBER, SPIRE_COAL, SPIRE_DAWN, SPIRE_DAWN_GOLD, SPIRE_DAWN_ROSE, WARREN_AMETHYST, WARREN_LILAC, WARREN_BLUSH, WARREN_FRILL, WARREN_PLUM, WITCH_MOSS, WITCH_FIRE, WITCH_GLOW, WITCH_VIOLET, HEARTH_TALLOW, NIRN_LEAF, NIRN_GLOW, NIRN_HAZE, NIRN_DEEP, NIRN_SMOKE, COLD_LAVENDER, COLD_VIOLET, COLD_CRIMSON, COLD_BLOOD, COLD_ROSE, COLD_SMOKE, COLD_MAGENTA, GENESIS_DEEP, GENESIS_ROOT, GENESIS_BLUE, GENESIS_VIOLET, GENESIS_HEART, GENESIS_CORE, SHELL_JADE, SHELL_VIOLET, SHELL_LILAC, SHELL_DEEP, SHELL_OCEAN, TIDE_DEEP, TIDE_GLASS, TIDE_FOAM, VEIL_PALE, VEIL_WHITE } from '../ui/playerBadge.js';   // SHADOW-CLOAK: the wearer's own glyph, its emblem; CRYSTAL-FIST AUDIT: the Crystal Fist's purple, the resonance's one colour; WIKIMAID: the warren's five
 
 /** The ring's radius about the feet (m), the ground quad's half-width, the flames' height, and the ground's lift. */
 export const AURA_RING_R = 0.85;
@@ -1051,22 +1051,50 @@ export function hazeEmber(j, t, kindle = 1) {
   };
 }
 /** BLOOD-OF-COLDHARBOUR: EVERY CARD AT ONCE, FARTHEST FIRST from `eye` (sageCardsInto's law): a wisp (0, its age, its
- *  cover, its seed) or a drop (2, its age, its cover, its rune's share of the script). Pure but for `cards` and `looks`. */
-export function hazeCardsInto(cards, looks, t, kindle, at, eye) {
+ *  cover, its seed) or a drop (2, its age, its cover, its rune's share of the script). `trail` ([x, z] m, or none) is how
+ *  far behind its wearer a card left at the start of its life now stands - a card further back the older it is, so the
+ *  haze trails the walk (Veilwake's: veilTrailOf). Pure but for `cards` and `looks`. */
+export function hazeCardsInto(cards, looks, t, kindle, at, eye, trail = null) {
   const rows = [];
   const k1 = Math.max(0, Math.min(1, kindle));
+  const tx = trail ? trail[0] : 0, tz = trail ? trail[1] : 0;
   const nearOf = (d) => { const n = Math.max(0, Math.min(1, (d - HAZE_NEAR[0]) / (HAZE_NEAR[1] - HAZE_NEAR[0]))); return n * n * (3 - 2 * n); };
   for (let m = 0; m < HAZE_PUFFS; m++) {
-    const p = hazePuff(m, t), d = Math.hypot(at[0] + p.x - eye[0], at[1] + p.y - eye[1], at[2] + p.z - eye[2]);
-    rows.push([d, p.x, p.y, p.z, p.size, 0, p.age, k1 * nearOf(d), p.seed]);
+    const p = hazePuff(m, t), x = p.x + tx * p.age, z = p.z + tz * p.age, d = Math.hypot(at[0] + x - eye[0], at[1] + p.y - eye[1], at[2] + z - eye[2]);
+    rows.push([d, x, p.y, z, p.size, 0, p.age, k1 * nearOf(d), p.seed]);
   }
   for (let j = 0; j < HAZE_EMBERS; j++) {
-    const e = hazeEmber(j, t, k1), d = Math.hypot(at[0] + e.x - eye[0], at[1] + e.y - eye[1], at[2] + e.z - eye[2]);
-    rows.push([d, e.x, e.y, e.z, e.size, 2, e.age, nearOf(d), (e.rune + 0.5) / HAZE_RUNES]);
+    const e = hazeEmber(j, t, k1), x = e.x + tx * e.age * 0.5, z = e.z + tz * e.age * 0.5, d = Math.hypot(at[0] + x - eye[0], at[1] + e.y - eye[1], at[2] + z - eye[2]);
+    rows.push([d, x, e.y, z, e.size, 2, e.age, nearOf(d), (e.rune + 0.5) / HAZE_RUNES]);
   }
   rows.sort((a, b) => b[0] - a[0]);
   rows.forEach((r, i) => { for (let j = 0; j < 4; j++) { cards[i * 4 + j] = r[1 + j]; looks[i * 4 + j] = r[5 + j]; } });
   return cards;
+}
+
+// VEILWAKE, the Courier's Cabinet's: the Vampiric Haze's way in the Veil's pale blue-violet (ui/playerBadge.js VEIL_*) -
+// a pale mist about the feet and the body, its wisps drifting off and trailing where the wearer walks, motes of the Veil
+// rising and opening into runes. Its roles are Coldharbour's (HAZE_RGB), each a shade of the two.
+export const VEIL_RGB = Object.freeze({
+  lavender: Object.freeze(VEIL_WHITE.slice(0, 3)),
+  violet: Object.freeze(VEIL_PALE.slice(0, 3)),
+  crimson: Object.freeze(VEIL_PALE.slice(0, 3).map((c) => c * 0.85)),
+  blood: Object.freeze(VEIL_PALE.slice(0, 3).map((c) => c * 0.4)),
+  rose: Object.freeze(VEIL_WHITE.slice(0, 3)),
+  smoke: Object.freeze(VEIL_PALE.slice(0, 3).map((c) => c * 0.6)),
+  magenta: Object.freeze(VEIL_PALE.slice(0, 3).map((c) => c * 0.7)),
+});
+/** How far behind a wisp trails for each m/s its wearer moves, at the end of its life (s), and the most it trails (m). */
+export const VEIL_TRAIL_S = 0.3;
+export const VEIL_TRAIL_M = 1.4;
+/** A wearer's trail as hazeCardsInto takes it - [x, z] m, against the way they move (their motion's velocity,
+ *  auraMotionStep's `w.motion.v`), at most VEIL_TRAIL_M - written into `out`; none for a wearer standing still. Pure but
+ *  for `out`. */
+export function veilTrailOf(w, out) {
+  const v = w?.motion?.v;
+  const vx = Number.isFinite(v?.[0]) ? v[0] : 0, vz = Number.isFinite(v?.[2]) ? v[2] : 0, k = Math.min(VEIL_TRAIL_S, VEIL_TRAIL_M / Math.max(Math.hypot(vx, vz), 1e-6));
+  out[0] = -vx * k; out[1] = -vz * k;
+  return out;
 }
 
 // THE WORLDSHELL, the World Turtle's own: a turtle's shell in green and purple, seven hexagons making one big one, on
@@ -1094,6 +1122,15 @@ export const SHELL_RGB = Object.freeze({
   jade: Object.freeze(SHELL_JADE.slice(0, 3)), violet: Object.freeze(SHELL_VIOLET.slice(0, 3)), lilac: Object.freeze(SHELL_LILAC.slice(0, 3)),
   deep: Object.freeze(SHELL_DEEP.slice(0, 3)), ocean: Object.freeze(SHELL_OCEAN.slice(0, 3)),
 });
+/** THE ELTHERIC TIDE, the Courier's Cabinet's: the Worldshell's shapes in the sea - its plates faint deep teal, its
+ *  rings (the seed's circles and the ring round them) the sea-glass, their rims, beads and motes the foam (ui/playerBadge.js
+ *  TIDE_*). Its roles are the turtle's (SHELL_RGB). */
+export const TIDE_RING_RGB = Object.freeze({
+  jade: Object.freeze(TIDE_FOAM.slice(0, 3)), violet: Object.freeze(TIDE_DEEP.slice(0, 3)), lilac: Object.freeze(TIDE_GLASS.slice(0, 3)),
+  deep: Object.freeze(TIDE_DEEP.slice(0, 3).map((c) => c * 0.4)), ocean: Object.freeze(TIDE_DEEP.slice(0, 3)),
+});
+/** The share the tide's plates are lit at, the shell's whole: faint, so the rings of light carry it. */
+export const TIDE_PLATES = 0.45;
 /** Plate k's middle in the shell's own frame, metres: 0 under the feet, 1..6 round it from +x a sixth of a turn apart. Pure. */
 export const shellPlateMiddle = (k) => (k === 0 ? [0, 0] : [SHELL_STEP_M * Math.cos(((k - 1) * Math.PI) / 3), SHELL_STEP_M * Math.sin(((k - 1) * Math.PI) / 3)]);
 /** A point's reach from a plate's middle in the plate's own measure: its apothem at a side, its corners at +-y. Pure. */
@@ -1228,6 +1265,8 @@ export const AURA_LOOK = Object.freeze({
   aetherwings: Object.freeze({ kind: 19, ringR: WING_POOL_R, flameH: WING_REACH[1], glyphs: WING_CARDS, mesh: 'wings' }),   // STOREFRONT: the Seraph Wings in aetherium blue (AETHER_WING_RGB), the Gilded Folio's capstone
   vampirichaze: Object.freeze({ kind: 20, ringR: HAZE_RUNE_R, flameH: HAZE_WALL_H, glyphs: HAZE_CARDS, shade: true }),   // BLOOD-OF-COLDHARBOUR: the runes and the haze's shade at the feet, the low haze on the strip, the wisps and the blood the third draw
   worldshell: Object.freeze({ kind: 21, ringR: SHELL_R, flameH: SHELL_H, glyphs: 0 }),   // the plates and the seed at the feet, the veil and the motes on the strip
+  eltherictide: Object.freeze({ kind: 22, ringR: SHELL_R, flameH: SHELL_H, glyphs: 0 }),   // the Worldshell's rings in the sea's light
+  veilwake: Object.freeze({ kind: 23, ringR: HAZE_RUNE_R, flameH: HAZE_WALL_H, glyphs: HAZE_CARDS, shade: true, trail: true }),   // the Vampiric Haze's in the Veil's, its wisps trailing the walk
 });
 /** The look a wearer's aura is drawn with - Dagon's Fire for one that names none (the fire was the only aura before). */
 export const auraLookOf = (aura) => (typeof aura === 'string' && Object.hasOwn(AURA_LOOK, aura) ? AURA_LOOK[aura] : AURA_LOOK.dagonfire);
@@ -2783,54 +2822,58 @@ vec4 sageCard(vec2 uv, vec3 s) {
 
 /** BLOOD-OF-COLDHARBOUR: THE VAMPIRIC HAZE - a ground, a wall and a card (a wisp of the haze or a drop of blood), each
  *  PREMULTIPLIED as the Sage's: the haze covers, the blood's light and the runes' are added. */
-const HAZE_GLSL = `
-const vec3 HZ_LAVENDER = ${v3(HAZE_RGB.lavender)};
-const vec3 HZ_VIOLET = ${v3(HAZE_RGB.violet)};
-const vec3 HZ_CRIMSON = ${v3(HAZE_RGB.crimson)};
-const vec3 HZ_BLOOD = ${v3(HAZE_RGB.blood)};
-const vec3 HZ_ROSE = ${v3(HAZE_RGB.rose)};
-const vec3 HZ_SMOKE = ${v3(HAZE_RGB.smoke)};
-const vec3 HZ_MAGENTA = ${v3(HAZE_RGB.magenta)};
+const HAZE_HELPERS = `
 const int HAZE_SCRIPT[${HAZE_RUNES}] = int[${HAZE_RUNES}](${HAZE_SCRIPT.join(', ')});
 float hazeBreath() { return 0.85 + 0.15 * sin(uTime * TAU ${hzGlsl(HAZE_HZ.breath)}); }
+`;
+/** A HAZE'S LOOK in a palette (`rgb`: HAZE_RGB or VEIL_RGB, its roles Coldharbour's) - `fn`Inked, `fn`Ground, `fn`Wall and
+ *  `fn`Card. */
+const hazeLook = (fn, P, rgb) => `
+const vec3 ${P}_LAVENDER = ${v3(rgb.lavender)};
+const vec3 ${P}_VIOLET = ${v3(rgb.violet)};
+const vec3 ${P}_CRIMSON = ${v3(rgb.crimson)};
+const vec3 ${P}_BLOOD = ${v3(rgb.blood)};
+const vec3 ${P}_ROSE = ${v3(rgb.rose)};
+const vec3 ${P}_SMOKE = ${v3(rgb.smoke)};
+const vec3 ${P}_MAGENTA = ${v3(rgb.magenta)};
 // a rune's stroke lit in the blood: a rose heart, the crimson's body, a dark blood halo
-vec3 hazeInked(float d, float w) {
+vec3 ${fn}Inked(float d, float w) {
   float heart = 1.0 - smoothstep(w * 0.35, w * 0.7, d);
   float body = 1.0 - smoothstep(w * 0.5, w * 1.15, d);
   float glow = exp(-d * d / (w * w * 9.0));
-  return HZ_ROSE * heart * 0.6 + HZ_CRIMSON * body * 1.1 + HZ_CRIMSON * glow * 0.5;
+  return ${P}_ROSE * heart * 0.6 + ${P}_CRIMSON * body * 1.1 + ${P}_CRIMSON * glow * 0.5;
 }
-vec4 hazeGround(vec2 p) {
+vec4 ${fn}Ground(vec2 p) {
   float r = length(p);
   if (r > uGroundR) discard;
   float breath = hazeBreath();
   // THE SHADE the haze lays at the feet, covering - the smoke's violet, rolling, thinning out past the runes
   float roll = fbmP(vec2(p.x * 3.0 + uTime * ${g3(HAZE_FLOW.ground)}, p.y * 3.0), vec2(${g1(HAZE_FLOW.ground * AURA_CLOCK_PERIOD)}, 64.0));
   float shade = exp(-r * r / 0.35) * (0.35 + 0.65 * roll) * 0.55 * uKindle;
-  vec4 c = vec4(HZ_SMOKE * 0.7 * shade, shade);
+  vec4 c = vec4(${P}_SMOKE * 0.7 * shade, shade);
   // THE BLOOD pooling in it and bubbling up: dark crimson where the roll is deep, its bubbles' rims catching the light
   float pool = smoothstep(0.55, 0.8, fbmP(vec2(p.x * 6.0, p.y * 6.0 - uTime ${hzGlsl(HAZE_FLOW.rise)}), vec2(64.0, ${g1(HAZE_FLOW.rise * AURA_CLOCK_PERIOD)}))) * exp(-r * r / 0.2) * uKindle;
-  vec3 light = HZ_CRIMSON * pool * 0.35 * breath;
+  vec3 light = ${P}_CRIMSON * pool * 0.35 * breath;
   // THE GLOW the runes throw on the ground about them, added
   float dr = r - uRingR;
-  light += HZ_CRIMSON * exp(-dr * dr / 0.012) * 0.18 * breath;
+  light += ${P}_CRIMSON * exp(-dr * dr / 0.012) * 0.18 * breath;
   if (r > 0.05) {
     float a = atan(p.y, p.x), px = turnPixel();
     float lines = max(turnBand(r, uRingR + ${g3(HAZE_BAND_M - 0.006)}, uRingR + ${g3(HAZE_BAND_M + 0.006)}, px), turnBand(r, uRingR - ${g3(HAZE_BAND_M + 0.006)}, uRingR - ${g3(HAZE_BAND_M - 0.006)}, px));
-    light += HZ_MAGENTA * lines * 0.55 * breath;
+    light += ${P}_MAGENTA * lines * 0.55 * breath;
     // THE RUNES: the ward's script in Coldharbour's words, round the feet and turning slowly, each lit in turn
     float cu = (a - uTime * TAU ${hzGlsl(HAZE_HZ.runes)}) / TAU * ${g1(HAZE_RUNES)};
     float k = mod(floor(cu), ${g1(HAZE_RUNES)});
     vec2 q = vec2((fract(cu) - 0.5) * TAU / ${g1(HAZE_RUNES)} * r, r - uRingR);
     float d = runeD(q / ${g3(HAZE_RUNE_SCALE)}, HAZE_SCRIPT[int(k)]) * ${g3(HAZE_RUNE_SCALE)};
     float lit = 0.45 + 0.55 * pow(0.5 + 0.5 * cos(uTime * TAU ${hzGlsl(HAZE_HZ.pulse)} - k / ${g1(HAZE_RUNES)} * TAU), 3.0);
-    light += hazeInked(d, 0.009) * lit * breath;
+    light += ${fn}Inked(d, 0.009) * lit * breath;
     light = light * wardDrawn(fract(a / TAU + 0.5));
   }
   c.rgb += light;
   return c * (1.0 - smoothstep(uGroundR - 0.2, uGroundR, r));
 }
-vec4 hazeWall(vec2 q) {
+vec4 ${fn}Wall(vec2 q) {
   float u = q.x, v = q.y;
   float an = u * TAU;
   vec2 e = uCamPos.xz - vWorld.xz;
@@ -2839,13 +2882,13 @@ vec4 hazeWall(vec2 q) {
   // THE LOW HAZE smouldering round the boots, covering - the blood's glow at its foot, the violet above, gone by the knee
   float n = fbmP(vec2(u * 24.0, v * 2.0 - uTime * ${g3(HAZE_FLOW.rise)}), vec2(24.0, ${g1(HAZE_FLOW.rise * AURA_CLOCK_PERIOD)}));
   float haze = smoothstep(0.3, 0.8, n + 0.35 * (1.0 - v)) * pow(1.0 - v, 1.5) * 0.42 * rim;
-  vec3 col = mix(HZ_CRIMSON * 0.5, HZ_VIOLET * 0.75, smoothstep(0.0, 0.45, v));
+  vec3 col = mix(${P}_CRIMSON * 0.5, ${P}_VIOLET * 0.75, smoothstep(0.0, 0.45, v));
   vec4 c = vec4(col * haze, haze);
-  c.rgb += HZ_CRIMSON * exp(-v * 7.0) * 0.18 * hazeBreath();
+  c.rgb += ${P}_CRIMSON * exp(-v * 7.0) * 0.18 * hazeBreath();
   return c * clamp((1.25 * uKindle - v) / 0.15, 0.0, 1.0);
 }
 // A CARD (s: a wisp's seed's half, its age and its cover - or 2 and the rune's share for a drop of blood)
-vec4 hazeCard(vec2 uv, vec3 s) {
+vec4 ${fn}Card(vec2 uv, vec3 s) {
   if (s.x < 1.5) {
     // A WISP: a ragged billow of the dark violet, wispy at its edge, the lavender on its crown; young, the blood's glow
     // smouldering on its belly; thinning away as it climbs
@@ -2857,11 +2900,11 @@ vec4 hazeCard(vec2 uv, vec3 s) {
     float body = (1.0 - smoothstep(0.2, 1.0, d + (n - 0.5) * 0.9)) * (1.0 - smoothstep(0.7, 1.0, d));
     float thin = smoothstep(0.0, 0.15, age) * pow(1.0 - age, 1.2);
     float a = clamp(body * (0.35 + 0.9 * n * wisp), 0.0, 1.0) * thin * ${g3(HAZE_PUFF_A)} * s.z;
-    vec3 col = mix(HZ_VIOLET * 0.9, HZ_LAVENDER * 0.85, smoothstep(0.35, 1.0, uv.y + (n - 0.5) * 0.4));
-    col = mix(col, HZ_SMOKE, (1.0 - uv.y) * 0.35);
-    col = mix(col, HZ_CRIMSON * 0.75, (1.0 - age) * (1.0 - age) * (1.0 - uv.y) * 0.5);
+    vec3 col = mix(${P}_VIOLET * 0.9, ${P}_LAVENDER * 0.85, smoothstep(0.35, 1.0, uv.y + (n - 0.5) * 0.4));
+    col = mix(col, ${P}_SMOKE, (1.0 - uv.y) * 0.35);
+    col = mix(col, ${P}_CRIMSON * 0.75, (1.0 - age) * (1.0 - age) * (1.0 - uv.y) * 0.5);
     // and smouldering: a little of the violet's light added, so the haze shows over the dark it drifts in
-    return vec4(col, 1.0) * a + vec4(HZ_VIOLET * a * 0.3, 0.0);
+    return vec4(col, 1.0) * a + vec4(${P}_VIOLET * a * 0.3, 0.0);
   }
   // A DROP OF BLOOD rising like an ember: a crimson bead, its heart the rose, its glow about it; past HAZE_RUNE_AT of its
   // rise it opens into a rune of the script and fades
@@ -2876,11 +2919,11 @@ vec4 hazeCard(vec2 uv, vec3 s) {
   float bead = 1.0 - smoothstep(0.018, 0.028, sqrt(r2));
   float heart = 1.0 - smoothstep(0.0, 0.012, length(q - vec2(-0.006, -0.007)));
   float glow = exp(-r2 / 0.003);
-  vec3 drop = (HZ_CRIMSON * bead + HZ_ROSE * heart * 0.8) + HZ_CRIMSON * glow * 0.6;
+  vec3 drop = (${P}_CRIMSON * bead + ${P}_ROSE * heart * 0.8) + ${P}_CRIMSON * glow * 0.6;
   float da = bead * 0.9;
   // the rune it opens into, lit in the blood
   float d = runeD(q / 0.6, HAZE_SCRIPT[k]) * 0.6;
-  vec3 rune = hazeInked(d, 0.008) + HZ_MAGENTA * exp(-dot(q, q) / 0.004) * 0.15;
+  vec3 rune = ${fn}Inked(d, 0.008) + ${P}_MAGENTA * exp(-dot(q, q) / 0.004) * 0.15;
   // AUDIT lane 3 F3: dark at the card's edge, so a rune's glow shows no square
   float edge = 1.0 - smoothstep(0.8, 1.0, max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.0);
   vec3 col = mix(drop, rune, open) * fade * cover * edge;
@@ -2888,6 +2931,7 @@ vec4 hazeCard(vec2 uv, vec3 s) {
   return vec4(col, a);
 }
 `;
+const HAZE_GLSL = HAZE_HELPERS + hazeLook('haze', 'HZ', HAZE_RGB) + hazeLook('veil', 'VW', VEIL_RGB);
 
 const WARREN_GLSL = `
 const vec3 WR_AMETHYST = ${v3(WARREN_RGB.amethyst)};
@@ -3010,25 +3054,31 @@ vec4 warrenBunny(vec2 uv, vec3 s) {
 /** THE WORLDSHELL - a ground (`p` metres about the feet) and a wall (the strip: `q` = (u round, v up)), added whole,
  *  kindled within. A plate is the nearest of the seven middles (shellPlateAt's law); the veil's hexagons are a lattice
  *  a whole number round the ring and up its climb, so neither seams behind the wearer nor jumps at the wrap. */
-const SHELL_GLSL = `
-const vec3 SH_JADE = ${v3(SHELL_RGB.jade)};
-const vec3 SH_VIOLET = ${v3(SHELL_RGB.violet)};
-const vec3 SH_LILAC = ${v3(SHELL_RGB.lilac)};
-const vec3 SH_DEEP = ${v3(SHELL_RGB.deep)};
-const vec3 SH_OCEAN = ${v3(SHELL_RGB.ocean)};
+const SHELL_HELPERS = `
 float shellHexD(vec2 q) { q = abs(q); return max(q.x, 0.5 * q.x + 0.8660254 * q.y); }
 vec2 shellMiddle(int k) { if (k == 0) return vec2(0.0); float a = float(k - 1) * TAU / 6.0; return vec2(cos(a), sin(a)) * ${g3(SHELL_STEP_M)}; }
 float shellBreath() { return 0.85 + 0.15 * sin(uTime * TAU ${hzGlsl(SHELL_HZ.breath)}); }
 float shellLit(int k) { return k == 0 ? 0.5 + 0.4 * shellBreath() : 0.7 + 0.6 * pow(max(cos(TAU * (uTime ${hzGlsl(SHELL_HZ.wave)} - float(k - 1) / 6.0)), 0.0), 6.0); }
-vec3 shellGround(vec2 p) {
+`;
+/** A SHELL'S LOOK in a palette (`rgb`: SHELL_RGB or TIDE_RING_RGB, its roles the turtle's) - `fn`Ground and `fn`Wall;
+ *  `plates` the share its plates are lit at (the tide's are faint, so its rings carry it). */
+const shellLook = (fn, P, rgb, { plates = 1 } = {}) => {
+  const platesK = plates === 1 ? '' : ` * ${g3(plates)}`;
+  return `
+const vec3 ${P}_JADE = ${v3(rgb.jade)};
+const vec3 ${P}_VIOLET = ${v3(rgb.violet)};
+const vec3 ${P}_LILAC = ${v3(rgb.lilac)};
+const vec3 ${P}_DEEP = ${v3(rgb.deep)};
+const vec3 ${P}_OCEAN = ${v3(rgb.ocean)};
+vec3 ${fn}Ground(vec2 p) {
   float r = length(p);
   if (r > uGroundR) discard;
   float px = turnPixel(), breath = shellBreath();
   float turn = uTime * TAU ${hzGlsl(SHELL_HZ.turn)}, c = cos(turn), s = sin(turn);
   vec2 q = vec2(c * p.x + s * p.y, -s * p.x + c * p.y);   // the shell's own frame, turned with it
   // THE POOL: the shell's green under the feet, its deep in the seams
-  vec3 col = SH_JADE * exp(-r * r / 0.3) * 0.05 * breath + SH_DEEP * 0.12 * (1.0 - smoothstep(uRingR - 0.1, uRingR, r));
-  col += SH_VIOLET * 0.07 * smoothstep(0.5, 0.95, r / uRingR) * (1.0 - smoothstep(uRingR, uRingR + 0.05, r)) * breath;   // the shell's margin, lit toward the ring
+  vec3 col = ${P}_JADE * exp(-r * r / 0.3) * 0.05 * breath + ${P}_DEEP * 0.12 * (1.0 - smoothstep(uRingR - 0.1, uRingR, r));
+  col += ${P}_VIOLET * 0.07 * smoothstep(0.5, 0.95, r / uRingR) * (1.0 - smoothstep(uRingR, uRingR + 0.05, r)) * breath;   // the shell's margin, lit toward the ring
   // THE PLATES: violet within a jade rim, the seam between them dark, a scute's growth ring inside each
   float d = 1e3;
   int k = 0;
@@ -3036,13 +3086,13 @@ vec3 shellGround(vec2 p) {
   float edge = ${g3(SHELL_PLATE_M * 0.8660254 * SHELL_FILL)}, lit = shellLit(k);
   float inside = clamp((edge - d) / px + 0.5, 0.0, 1.0);
   float wr = length(q), world = k == 0 ? clamp((edge * 0.62 - wr) / px + 0.5, 0.0, 1.0) : 0.0;
-  col += SH_VIOLET * inside * (0.16 + 0.34 * smoothstep(0.3 * edge, edge, d)) * lit * (1.0 - 0.8 * world);
-  col += SH_JADE * (turnBand(d, edge - 0.012, edge, px) * 0.85 + exp(-(d - edge) * (d - edge) / 0.00012) * 0.25) * lit * breath;
-  col += SH_LILAC * turnBand(d, edge * 0.55 - 0.004, edge * 0.55 + 0.004, px) * 0.18 * lit * (1.0 - world);
+  col += ${P}_VIOLET * inside * (0.16 + 0.34 * smoothstep(0.3 * edge, edge, d)) * lit * (1.0 - 0.8 * world)${platesK};
+  col += ${P}_JADE * (turnBand(d, edge - 0.012, edge, px) * 0.85 + exp(-(d - edge) * (d - edge) / 0.00012) * 0.25) * lit * breath${platesK};
+  col += ${P}_LILAC * turnBand(d, edge * 0.55 - 0.004, edge * 0.55 + 0.004, px) * 0.18 * lit * (1.0 - world);
   // THE WORLD the turtle carries, in the middle plate: the ocean's blue, its lands in the shell's green, turning with it
   float land = smoothstep(0.5, 0.58, vnoiseP(q * 9.0 + 3.0, vec2(64.0)));
   float sky = edge * 0.62 - wr;
-  col += (mix(SH_OCEAN, SH_JADE, land) * 0.55 * breath) * world + SH_LILAC * exp(-sky * sky / 0.0003) * 0.3 * (k == 0 ? 1.0 : 0.0);
+  col += (mix(${P}_OCEAN, ${P}_JADE, land) * 0.55 * breath) * world + ${P}_LILAC * exp(-sky * sky / 0.0003) * 0.3 * (k == 0 ? 1.0 : 0.0);
   // THE SEED OF LIFE: seven circles, each through its neighbours' middles, traced in lilac; a spark runs round each
   float seed = 0.0, spark = 0.0;
   for (int j = 0; j < ${SHELL_PLATES}; j++) {
@@ -3052,16 +3102,16 @@ vec3 shellGround(vec2 p) {
     seed += line;
     spark += line * pow(run, 16.0);
   }
-  col += mix(SH_LILAC, SH_VIOLET, 0.35) * min(seed, 1.0) * 0.42 * breath + SH_LILAC * min(spark, 1.0) * 0.8;
+  col += mix(${P}_LILAC, ${P}_VIOLET, 0.35) * min(seed, 1.0) * 0.42 * breath + ${P}_LILAC * min(spark, 1.0) * 0.8;
   // THE RING round the seed, and six jade beads where its outer circles touch it
   float dr = r - uRingR;
-  col += SH_LILAC * turnBand(dr, -0.009, 0.009, px) * 0.8 * breath + SH_VIOLET * exp(-dr * dr / 0.004) * 0.35 * breath;
+  col += ${P}_LILAC * turnBand(dr, -0.009, 0.009, px) * 0.8 * breath + ${P}_VIOLET * exp(-dr * dr / 0.004) * 0.35 * breath;
   float sk = floor(atan(q.y, q.x) / (TAU / 6.0) + 0.5);
   float bd = shellHexD(q - vec2(cos(sk * TAU / 6.0), sin(sk * TAU / 6.0)) * uRingR);
-  col += SH_JADE * (clamp((0.035 - bd) / px + 0.5, 0.0, 1.0) * 0.9 * breath + exp(-bd * bd / 0.002) * 0.2);
+  col += ${P}_JADE * (clamp((0.035 - bd) / px + 0.5, 0.0, 1.0) * 0.9 * breath + exp(-bd * bd / 0.002) * 0.2);
   return col * uKindle * (1.0 - smoothstep(uGroundR - 0.25, uGroundR, r));
 }
-vec3 shellWall(vec2 q) {
+vec3 ${fn}Wall(vec2 q) {
   float v = q.y, y = v * uFlameH, circ = TAU * uRingR, cell = circ / ${g1(SHELL_CELLS)};
   float breath = shellBreath(), yv = y / ${g3(SHELL_VEIL_H)}, fv = max(1.0 - yv, 0.0);
   // THE VEIL: hexagons climbing off the ring, jade at its foot into violet, gone by the knee - a lattice of period
@@ -3075,9 +3125,9 @@ vec3 shellWall(vec2 q) {
   vec2 slot = vec2(mod(floor(id.x * 2.0 + 0.5), ${g1(SHELL_CELLS * 2)}), mod(floor(id.y / 0.8660254 + 0.5), ${g1(SHELL_FLOW.veil * AURA_CLOCK_PERIOD * 2)}));
   float hsh = fract(sin(dot(slot, vec2(12.9898, 78.233))) * 43758.5453);
   float glint = pow(max(sin(uTime * TAU ${hzGlsl(SHELL_HZ.cell)} + hsh * TAU), 0.0), 8.0) * step(0.55, hsh);
-  vec3 tint = mix(SH_JADE, SH_VIOLET, smoothstep(0.0, 0.9, yv));
+  vec3 tint = mix(${P}_JADE, ${P}_VIOLET, smoothstep(0.0, 0.9, yv));
   vec3 col = tint * (line * 0.55 + glint * 0.3 * (1.0 - smoothstep(0.3, 0.5, hd))) * fv * fv * breath;
-  col += mix(SH_JADE, SH_LILAC, 0.3) * exp(-yv * 7.0) * 0.18 * breath;
+  col += mix(${P}_JADE, ${P}_LILAC, 0.3) * exp(-yv * 7.0) * 0.18 * breath;
   // THE MOTES: small hexagons of shell rising off the ring past the chest, jade and violet by turns, their rims bright
   float mj = 0.0, mvi = 0.0;
   for (int m = 0; m < ${SHELL_MOTES}; m++) {
@@ -3089,11 +3139,13 @@ vec3 shellWall(vec2 q) {
     float shape = (1.0 - smoothstep(0.85, 1.0, md)) * (0.45 + 0.55 * smoothstep(0.5, 0.9, md)) * (1.0 - mv) * smoothstep(0.0, 0.06, mv);
     if (mod(fm, 2.0) < 0.5) mj += shape; else mvi += shape;
   }
-  col += SH_JADE * mj * 0.9 + mix(SH_VIOLET, SH_LILAC, 0.35) * mvi;
+  col += ${P}_JADE * mj * 0.9 + mix(${P}_VIOLET, ${P}_LILAC, 0.35) * mvi;
   // kindled UP: the veil rising from the feet
   return col * clamp(uKindle * 1.25 - v, 0.0, 0.15) / 0.15;
 }
 `;
+};
+const SHELL_GLSL = SHELL_HELPERS + shellLook('shell', 'SH', SHELL_RGB) + shellLook('tide', 'TD', TIDE_RING_RGB, { plates: TIDE_PLATES });
 /** STOREFRONT: THE DAEDRIC DOMINION - a ground (`p` metres about the feet) and a wall (the strip: `q` = (u round, v up)),
  *  each PREMULTIPLIED: its black band, its shadow and its thorns cover the ground, the script's fire and the embers are
  *  added. A letter's strokes are segments in its box along the ring (dominionLetter), DOMINION_SCRIPT its bits. */
@@ -3382,7 +3434,7 @@ void main() {
     float lean = ${g3(WARREN_LEAN)} * atan(max(uCamPos.y - c.y, 0.0), max(length(uCamPos.xz - c.xz), 1e-4));
     w = c + vec3(right.x, 0.0, right.y) * o.x + (vec3(0.0, cos(lean), 0.0) + vec3(toEye.x, 0.0, toEye.y) * sin(lean)) * o.y;
     vS = vec3(sign(b.w) * (dot(vec2(-sin(b.x), cos(b.x)), right) >= 0.0 ? 1.0 : -1.0), k, 0.0);
-  } else if (uAura == 20) {
+  } else if (uAura == 20 || uAura == 23) {
     // BLOOD-OF-COLDHARBOUR: A WISP of the haze or A DROP of blood - its card where node's law has it (uSage, farthest
     // first), square to the eye about its middle; a wisp turned in its own plane as it billows, a drop upright
     float k = floor(aP.x * 0.5);
@@ -3484,6 +3536,8 @@ void auraLook(vec2 vP) {   // vP the surface's point the look answers - its texe
   if (uAura == 15) { vec4 c = uKind == 0 ? eternalGround(vP) : uKind == 1 ? eternalWall(vP) : eternalCard(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // SHOP: Eternal, premultiplied (AURA_LOOK shade), kindled within
   if (uAura == 20) { vec4 c = uKind == 0 ? hazeGround(vP) : uKind == 1 ? hazeWall(vP) : hazeCard(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // BLOOD-OF-COLDHARBOUR: premultiplied (AURA_LOOK shade), fogged
   if (uAura == 21) { vec3 c = uKind == 0 ? shellGround(vP) : shellWall(vP); o = vec4(c * fogFactorAt(vWorld), 1.0); return; }   // the Worldshell, added whole, kindled within
+  if (uAura == 22) { vec3 c = uKind == 0 ? tideGround(vP) : tideWall(vP); o = vec4(c * fogFactorAt(vWorld), 1.0); return; }   // the Eltheric Tide, as the Worldshell is drawn
+  if (uAura == 23) { vec4 c = uKind == 0 ? veilGround(vP) : uKind == 1 ? veilWall(vP) : veilCard(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // Veilwake, as the Vampiric Haze is drawn
   if (uAura == 14) { vec4 c = uKind == 0 ? sageGround(vP) : uKind == 1 ? sageWall(vP) : sageCard(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // NIRNROOT-SAGE: premultiplied (AURA_LOOK shade), fogged to nothing; kindled within (the shade and the runes fade in, the low smoke rises, the puffs and the nirnroots by node's law)
   if (uAura == 13) { vec3 c = uKind == 0 ? witchGround(vP) : witchWall(vP); o = vec4(c * fogFactorAt(vWorld), 1.0); return; }   // WITCH1: Witchfire, added whole, kindled within
   if (uAura == 12) { vec4 c = uKind == 0 ? warrenGround(vP) : uKind == 1 ? warrenWall(vP) : warrenBunny(vP, vS); float f = fogFactorAt(vWorld); o = vec4(c.rgb * f, c.a * f); return; }   // WIKIMAID: premultiplied (AURA_LOOK shade), fogged to nothing; kindled within (the ground fades in, the sparkles rise, the rabbits come up - node's law)
@@ -3969,6 +4023,7 @@ export class AuraRingRenderer {
     this._warrenPrints = new Float32Array(WARREN_BUNNIES * WARREN_PRINTS * 2);
     this._sage = new Float32Array(SAGE_CARDS * 4);   // NIRNROOT-SAGE: the smoke's puffs and the nirnroots - refilled per wearer
     this._sageLook = new Float32Array(SAGE_CARDS * 4);
+    this._trail = [0, 0];   // Veilwake: a wearer's trail, refilled per wearer
     /** how many auras the last draw burned, for the stats and the tests */
     this.drawn = 0;
     /** false draws every look per pixel, 'levels' with the levels alone (the probes read the designs and the snap so) -
@@ -4086,8 +4141,8 @@ export class AuraRingRenderer {
           gl.uniform4fv(U.uSage, this._sage); gl.uniform4fv(U.uSageLook, this._sageLook);
         }
         // BLOOD-OF-COLDHARBOUR: the haze's wisps and the blood, in the Sage's uniforms - farthest first
-        if (look === AURA_LOOK.vampirichaze) {
-          hazeCardsInto(this._sage, this._sageLook, sageClock(seconds, w.seed), Math.max(0, Math.min(1, Number.isFinite(w.kindle) ? w.kindle : 1)), w.at, camAt);
+        if (look === AURA_LOOK.vampirichaze || look === AURA_LOOK.veilwake) {   // Veilwake's trailing the walk
+          hazeCardsInto(this._sage, this._sageLook, sageClock(seconds, w.seed), Math.max(0, Math.min(1, Number.isFinite(w.kindle) ? w.kindle : 1)), w.at, camAt, look.trail ? veilTrailOf(w, this._trail) : null);
           gl.uniform4fv(U.uSageLook, this._sageLook); gl.uniform4fv(U.uSage, this._sage);
         }
         // SHADOW-CLOAK: a look that SHADES is drawn premultiplied - its light added, what is behind it covered by its
