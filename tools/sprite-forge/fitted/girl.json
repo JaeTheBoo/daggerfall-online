@@ -1,8 +1,10 @@
 {
  "beg": {
   "ac8443142020": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -10,8 +12,10 @@
  },
  "carry": {
   "375d8f25cfdf": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -19,8 +23,10 @@
  },
  "charm": {
   "4226729efb9b": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -28,8 +34,10 @@
  },
  "dance": {
   "23d19b81e568": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -37,8 +45,10 @@
  },
  "drink": {
   "74796929f91c": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -46,8 +56,10 @@
  },
  "gesture": {
   "9f56877b1e00": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -55,8 +67,10 @@
  },
  "hold": {
   "121631119ba8": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -64,14 +78,17 @@
  },
  "horseidle": {
   "21a5f84194f7": [
+   "boots",
    "tall_boots",
    "vest"
   ]
  },
  "idle": {
   "f2945f03f29a": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -79,8 +96,10 @@
  },
  "juggle": {
   "e883e6dab0ce": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -88,8 +107,10 @@
  },
  "kneel": {
   "347e085fe3ae": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -97,8 +118,10 @@
  },
  "lean_cane": {
   "ad16db56202e": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -106,8 +129,10 @@
  },
  "play_flute": {
   "9ac4a3374880": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -115,8 +140,10 @@
  },
  "play_lute": {
   "84a2467bb699": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -124,8 +151,10 @@
  },
  "play_recorder": {
   "8e24343f01c0": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -133,8 +162,10 @@
  },
  "play_tambourine": {
   "e2f90de0b3db": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -142,8 +173,10 @@
  },
  "pray": {
   "7e2b2b949d64": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"
@@ -151,17 +184,22 @@
  },
  "smith": {
   "35447f30898a": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
+   "prop_hammer",
    "tall_boots",
    "vest"
   ]
  },
  "sweep": {
   "17d83a0e5163": [
+   "boots",
    "casual_dress_drape",
    "day_gown_drape",
+   "formal_cloak_skirted",
    "long_skirt_drape",
    "tall_boots",
    "vest"

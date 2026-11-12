@@ -6316,15 +6316,37 @@
      }
     },
     "boots": {
-     "attack_staff": {
+     "attack_axe": {
       "cell": [
-       159,
-       163
+       91,
+       125
       ],
       "frames": 6,
       "root": [
-       79,
-       157
+       45,
+       121
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       101,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       111
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       85,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       42,
+       110
       ]
      },
      "beg": {
@@ -6349,6 +6371,17 @@
        108
       ]
      },
+     "bow": {
+      "cell": [
+       117,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       110
+      ]
+     },
      "braceready": {
       "cell": [
        61,
@@ -6371,15 +6404,37 @@
        111
       ]
      },
-     "breathe": {
+     "bracewalk": {
       "cell": [
-       99,
-       117
+       69,
+       116
       ],
       "frames": 4,
       "root": [
-       49,
-       112
+       34,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       55,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       55,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       110
       ]
      },
      "carry": {
@@ -6481,6 +6536,17 @@
        110
       ]
      },
+     "gunwalk": {
+      "cell": [
+       69,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
      "hold": {
       "cell": [
        57,
@@ -6492,15 +6558,92 @@
        112
       ]
      },
-     "hurt_staff": {
+     "horsegallop": {
       "cell": [
-       155,
-       141
+       69,
+       114
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       105
       ],
       "frames": 1,
       "root": [
-       77,
-       137
+       34,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       107
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       156
+      ]
+     },
+     "hurt": {
+      "cell": [
+       123,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       99
+      ]
+     },
+     "hurt_bow": {
+      "cell": [
+       119,
+       124
+      ],
+      "frames": 1,
+      "root": [
+       59,
+       119
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       117,
+       107
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       104
+      ]
+     },
+     "idle": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       109
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       65,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       109
       ]
      },
      "idle_staff": {
@@ -6547,15 +6690,37 @@
        111
       ]
      },
+     "march": {
+      "cell": [
+       69,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
      "parry": {
       "cell": [
-       97,
-       111
+       91,
+       110
       ],
       "frames": 3,
       "root": [
-       48,
-       106
+       45,
+       105
+      ]
+     },
+     "parry_bow": {
+      "cell": [
+       91,
+       110
+      ],
+      "frames": 3,
+      "root": [
+       45,
+       105
       ]
      },
      "pistolready": {
@@ -6591,48 +6756,59 @@
        110
       ]
      },
-     "play_flute": {
+     "pistolwalk": {
       "cell": [
-       83,
-       121
+       73,
+       116
       ],
       "frames": 4,
       "root": [
-       41,
-       118
+       36,
+       110
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       71,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       112
       ]
      },
      "play_lute": {
       "cell": [
        79,
-       117
+       115
       ],
       "frames": 4,
       "root": [
        39,
-       114
+       112
       ]
      },
      "play_recorder": {
       "cell": [
        53,
-       121
+       115
       ],
       "frames": 4,
       "root": [
        26,
-       118
+       112
       ]
      },
      "play_tambourine": {
       "cell": [
-       87,
-       121
+       65,
+       115
       ],
       "frames": 4,
       "root": [
-       43,
-       118
+       32,
+       112
       ]
      },
      "pray": {
@@ -6670,13 +6846,13 @@
      },
      "spell": {
       "cell": [
-       171,
-       161
+       109,
+       124
       ],
       "frames": 4,
       "root": [
-       85,
-       156
+       54,
+       119
       ]
      },
      "sweep": {
@@ -6723,6 +6899,17 @@
        108
       ]
      },
+     "twinmarch": {
+      "cell": [
+       69,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
      "twinslash": {
       "cell": [
        73,
@@ -6734,26 +6921,59 @@
        109
       ]
      },
-     "walk_staff": {
+     "walk": {
       "cell": [
-       109,
-       155
+       77,
+       115
       ],
       "frames": 4,
       "root": [
-       54,
-       148
+       38,
+       111
+      ]
+     },
+     "walk_bow": {
+      "cell": [
+       77,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       111
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       89,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       111
       ]
      },
      "warcry": {
       "cell": [
-       165,
-       155
+       95,
+       115
       ],
       "frames": 4,
       "root": [
-       82,
-       151
+       47,
+       111
+      ]
+     },
+     "warcry_bow": {
+      "cell": [
+       99,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       111
       ]
      }
     },
@@ -9926,6 +10146,52 @@
       ]
      }
     },
+    "bow_short_steel": {
+     "bow": {
+      "cell": [
+       117,
+       128
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       124
+      ]
+     },
+     "death": {
+      "cell": [
+       290,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       117,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       282,
+       47
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "hurt_bow": {
+      "cell": [
+       119,
+       133
+      ],
+      "frames": 1,
+      "root": [
+       59,
+       129
+      ]
+     }
+    },
     "casual_cloak_drape": {
      "bracewalk": {
       "cell": [
@@ -11503,30 +11769,30 @@
      },
      "braceready": {
       "cell": [
+       65,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       111
+      ]
+     },
+     "breathe": {
+      "cell": [
        67,
-       113
+       114
       ],
-      "frames": 1,
+      "frames": 4,
       "root": [
-       34,
-       111
+       33,
+       110
       ]
      },
-     "gunready": {
+     "breathe_bow": {
       "cell": [
-       61,
-       113
-      ],
-      "frames": 1,
-      "root": [
-       29,
-       111
-      ]
-     },
-     "gunreload": {
-      "cell": [
-       72,
-       112
+       71,
+       114
       ],
       "frames": 4,
       "root": [
@@ -11534,20 +11800,97 @@
        110
       ]
      },
-     "pistolready": {
+     "death": {
       "cell": [
-       65,
+       219,
+       152
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       90
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       34
+      ]
+     },
+     "gunready": {
+      "cell": [
+       70,
        113
       ],
       "frames": 1,
       "root": [
+       33,
+       111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       74,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       110
+      ]
+     },
+     "gunwalk": {
+      "cell": [
+       73,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
        31,
+       109
+      ]
+     },
+     "march": {
+      "cell": [
+       74,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       110
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       68,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       34,
        111
       ]
      },
      "pistolreload": {
       "cell": [
-       67,
+       69,
        113
       ],
       "frames": 4,
@@ -11570,12 +11913,23 @@
      "play_recorder": {
       "cell": [
        69,
-       120
+       114
       ],
       "frames": 4,
       "root": [
        34,
-       118
+       112
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       67,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       112
       ]
      },
      "swing2h": {
@@ -11598,6 +11952,17 @@
       "root": [
        33,
        108
+      ]
+     },
+     "twinmarch": {
+      "cell": [
+       73,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       110
       ]
      }
     },
@@ -12888,6 +13253,17 @@
      }
     },
     "dagger_daedric": {
+     "attack_sword": {
+      "cell": [
+       93,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       49,
+       115
+      ]
+     },
      "chop": {
       "cell": [
        93,
@@ -12899,6 +13275,28 @@
        133
       ]
      },
+     "death": {
+      "cell": [
+       228,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       228,
+       41
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
      "guard": {
       "cell": [
        70,
@@ -12908,6 +13306,28 @@
       "root": [
        36,
        108
+      ]
+     },
+     "hurt": {
+      "cell": [
+       123,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       107
+      ]
+     },
+     "idle": {
+      "cell": [
+       74,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       42,
+       109
       ]
      },
      "march": {
@@ -12930,6 +13350,17 @@
       "root": [
        48,
        128
+      ]
+     },
+     "spell": {
+      "cell": [
+       109,
+       124
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       120
       ]
      },
      "swing2h": {
@@ -12985,6 +13416,28 @@
       "root": [
        48,
        110
+      ]
+     },
+     "walk": {
+      "cell": [
+       79,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       111
+      ]
+     },
+     "warcry": {
+      "cell": [
+       103,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       119
       ]
      }
     },
@@ -18921,24 +19374,35 @@
     "formal_eodoric_plated": {
      "attack_axe": {
       "cell": [
-       165,
-       146
+       91,
+       126
       ],
       "frames": 6,
       "root": [
-       82,
-       141
+       45,
+       121
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       101,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       111
       ]
      },
      "attack_sword": {
       "cell": [
-       167,
-       141
+       85,
+       117
       ],
       "frames": 6,
       "root": [
-       83,
-       134
+       42,
+       110
       ]
      },
      "block": {
@@ -18950,6 +19414,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "bow": {
+      "cell": [
+       117,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       110
       ]
      },
      "braceready": {
@@ -18965,34 +19440,67 @@
      },
      "bracewalk": {
       "cell": [
-       89,
+       92,
        115
       ],
       "frames": 4,
       "root": [
-       45,
+       48,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       60,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       60,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       30,
        110
       ]
      },
      "chop": {
       "cell": [
-       87,
+       92,
        127
       ],
       "frames": 6,
       "root": [
-       41,
+       45,
        121
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
       ]
      },
      "guard": {
       "cell": [
-       74,
+       79,
        111
       ],
       "frames": 1,
       "root": [
-       35,
+       39,
        108
       ]
      },
@@ -19009,12 +19517,12 @@
      },
      "gunwalk": {
       "cell": [
-       89,
+       92,
        115
       ],
       "frames": 4,
       "root": [
-       45,
+       48,
        110
       ]
      },
@@ -19051,6 +19559,28 @@
        156
       ]
      },
+     "idle": {
+      "cell": [
+       76,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       109
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       76,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       109
+      ]
+     },
      "idle_staff": {
       "cell": [
        81,
@@ -19064,85 +19594,129 @@
      },
      "march": {
       "cell": [
-       89,
+       92,
        115
       ],
       "frames": 4,
       "root": [
-       45,
+       48,
        110
       ]
      },
      "parry": {
       "cell": [
-       97,
-       118
+       91,
+       117
       ],
       "frames": 3,
       "root": [
-       48,
-       106
+       45,
+       105
+      ]
+     },
+     "parry_bow": {
+      "cell": [
+       91,
+       117
+      ],
+      "frames": 3,
+      "root": [
+       45,
+       105
       ]
      },
      "pistolwalk": {
       "cell": [
-       89,
+       92,
        115
       ],
       "frames": 4,
       "root": [
-       45,
+       48,
        110
       ]
      },
      "play_recorder": {
       "cell": [
-       54,
-       120
+       56,
+       114
       ],
       "frames": 4,
       "root": [
-       26,
-       118
+       28,
+       112
       ]
      },
      "slash": {
       "cell": [
-       84,
-       115
+       88,
+       116
       ],
       "frames": 6,
       "root": [
-       38,
+       41,
        111
       ]
      },
      "spell": {
       "cell": [
-       171,
-       163
+       109,
+       126
       ],
       "frames": 4,
       "root": [
-       85,
-       156
+       54,
+       119
       ]
      },
      "swing2h": {
       "cell": [
-       89,
+       93,
        115
       ],
       "frames": 6,
       "root": [
-       41,
+       44,
        109
       ]
      },
      "thrust": {
       "cell": [
-       87,
+       92,
        115
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       109
+      ]
+     },
+     "twinguard": {
+      "cell": [
+       76,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       108
+      ]
+     },
+     "twinmarch": {
+      "cell": [
+       92,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       110
+      ]
+     },
+     "twinslash": {
+      "cell": [
+       89,
+       114
       ],
       "frames": 6,
       "root": [
@@ -19150,48 +19724,37 @@
        109
       ]
      },
-     "twinguard": {
+     "walk": {
       "cell": [
-       73,
-       111
-      ],
-      "frames": 1,
-      "root": [
-       33,
-       108
-      ]
-     },
-     "twinmarch": {
-      "cell": [
-       89,
-       115
+       97,
+       117
       ],
       "frames": 4,
       "root": [
-       45,
-       110
+       52,
+       111
       ]
      },
-     "twinslash": {
+     "walk_bow": {
       "cell": [
-       83,
-       113
+       97,
+       117
       ],
-      "frames": 6,
+      "frames": 4,
       "root": [
-       39,
-       109
+       52,
+       111
       ]
      },
      "walk_staff": {
       "cell": [
-       109,
-       160
+       95,
+       123
       ],
       "frames": 4,
       "root": [
-       54,
-       148
+       50,
+       111
       ]
      }
     },
@@ -19702,6 +20265,76 @@
       "root": [
        42,
        131
+      ]
+     }
+    },
+    "greaves_daedric": {
+     "horsegallop": {
+      "cell": [
+       71,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       72,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     }
+    },
+    "greaves_knights": {
+     "horsegallop": {
+      "cell": [
+       70,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
       ]
      }
     },
@@ -23019,6 +23652,28 @@
      }
     },
     "helm_silver": {
+     "attack_staff": {
+      "cell": [
+       101,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       116
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       85,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       42,
+       113
+      ]
+     },
      "block": {
       "cell": [
        75,
@@ -23028,6 +23683,17 @@
       "root": [
        37,
        113
+      ]
+     },
+     "bow": {
+      "cell": [
+       117,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       115
       ]
      },
      "braceready": {
@@ -23065,13 +23731,46 @@
      },
      "breathe": {
       "cell": [
-       99,
+       55,
        119
       ],
       "frames": 4,
       "root": [
-       49,
+       27,
        115
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       55,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       115
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       108
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       40
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       31
       ]
      },
      "guard": {
@@ -23129,6 +23828,72 @@
        115
       ]
      },
+     "horsegallop": {
+      "cell": [
+       69,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       161
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       111
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       161
+      ]
+     },
+     "idle": {
+      "cell": [
+       63,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       114
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       65,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       114
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       119
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       115
+      ]
+     },
      "march": {
       "cell": [
        69,
@@ -23142,12 +23907,23 @@
      },
      "parry": {
       "cell": [
-       97,
+       91,
        113
       ],
       "frames": 3,
       "root": [
-       48,
+       45,
+       109
+      ]
+     },
+     "parry_bow": {
+      "cell": [
+       91,
+       113
+      ],
+      "frames": 3,
+      "root": [
+       45,
        109
       ]
      },
@@ -23186,13 +23962,24 @@
      },
      "pistolwalk": {
       "cell": [
+       73,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       115
+      ]
+     },
+     "play_flute": {
+      "cell": [
        71,
        120
       ],
       "frames": 4,
       "root": [
        35,
-       115
+       118
       ]
      },
      "play_lute": {
@@ -23203,6 +23990,28 @@
       "frames": 4,
       "root": [
        39,
+       117
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       53,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       118
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       65,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       32,
        117
       ]
      },
@@ -23270,6 +24079,61 @@
       "root": [
        36,
        115
+      ]
+     },
+     "walk": {
+      "cell": [
+       77,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       115
+      ]
+     },
+     "walk_bow": {
+      "cell": [
+       77,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       115
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       89,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       117
+      ]
+     },
+     "warcry": {
+      "cell": [
+       95,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       116
+      ]
+     },
+     "warcry_bow": {
+      "cell": [
+       99,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       116
       ]
      }
     },
@@ -29141,12 +30005,12 @@
      },
      "idle": {
       "cell": [
-       137,
-       126
+       68,
+       125
       ],
       "frames": 1,
       "root": [
-       68,
+       31,
        122
       ]
      },
@@ -29163,18 +30027,130 @@
      },
      "walk": {
       "cell": [
-       125,
-       129
+       77,
+       127
       ],
       "frames": 4,
       "root": [
-       62,
+       38,
        124
       ]
      }
     },
-    "sheath_bow_short_adamantium": {},
-    "sheath_bow_short_daedric": {},
+    "sheath_bow_short_adamantium": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       112
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       47
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       69,
+       119
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       162
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     }
+    },
+    "sheath_bow_short_daedric": {
+     "death": {
+      "cell": [
+       219,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       111
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       43
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       69,
+       119
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       162
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     }
+    },
     "sheath_bow_short_dwarven": {
      "death": {
       "cell": [
@@ -29232,7 +30208,63 @@
       ]
      }
     },
-    "sheath_bow_short_ebony": {},
+    "sheath_bow_short_ebony": {
+     "death": {
+      "cell": [
+       219,
+       126
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       111
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       43
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       69,
+       119
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       162
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     }
+    },
     "sheath_bow_short_elven": {
      "death": {
       "cell": [
@@ -29404,7 +30436,63 @@
       ]
      }
     },
-    "sheath_bow_short_orcish": {},
+    "sheath_bow_short_orcish": {
+     "death": {
+      "cell": [
+       219,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       112
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       43
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       69,
+       119
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       162
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       109
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       111
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       161
+      ]
+     }
+    },
     "sheath_bow_short_silver": {
      "death": {
       "cell": [
@@ -30077,6 +31165,32 @@
       "root": [
        109,
        29
+      ]
+     }
+    },
+    "sheath_pistolet": {
+     "fallen": {
+      "cell": [
+       219,
+       39
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       30
+      ]
+     }
+    },
+    "sheath_pistolet_gilded": {
+     "fallen": {
+      "cell": [
+       219,
+       39
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       30
       ]
      }
     },
@@ -31137,6 +32251,54 @@
       "root": [
        47,
        111
+      ]
+     }
+    },
+    "sheath_thunderlock": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_thunderlock_gilded": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
       ]
      }
     },
@@ -32568,8 +33730,8 @@
      },
      "death": {
       "cell": [
-       227,
-       112
+       219,
+       141
       ],
       "frames": 6,
       "root": [
@@ -32579,13 +33741,13 @@
      },
      "fallen": {
       "cell": [
-       225,
-       40
+       219,
+       89
       ],
       "frames": 1,
       "root": [
        109,
-       31
+       51
       ]
      },
      "guard": {
@@ -36839,6 +38001,17 @@
      }
     },
     "sword_elven": {
+     "attack_sword": {
+      "cell": [
+       162,
+       135
+      ],
+      "frames": 6,
+      "root": [
+       81,
+       132
+      ]
+     },
      "block": {
       "cell": [
        76,
@@ -36848,6 +38021,17 @@
       "root": [
        38,
        121
+      ]
+     },
+     "breathe": {
+      "cell": [
+       78,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       110
       ]
      },
      "chop": {
@@ -36863,24 +38047,24 @@
      },
      "death": {
       "cell": [
-       317,
-       125
+       268,
+       118
       ],
       "frames": 6,
       "root": [
-       158,
-       110
+       110,
+       103
       ]
      },
      "fallen": {
       "cell": [
-       309,
-       52
+       264,
+       44
       ],
       "frames": 1,
       "root": [
-       154,
-       37
+       109,
+       29
       ]
      },
      "guard": {
@@ -36894,15 +38078,26 @@
        119
       ]
      },
+     "hurt": {
+      "cell": [
+       123,
+       144
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       140
+      ]
+     },
      "idle": {
       "cell": [
-       151,
-       121
+       118,
+       112
       ],
       "frames": 1,
       "root": [
        82,
-       117
+       109
       ]
      },
      "march": {
@@ -36918,13 +38113,13 @@
      },
      "parry": {
       "cell": [
-       98,
-       110
+       95,
+       109
       ],
       "frames": 3,
       "root": [
        49,
-       106
+       105
       ]
      },
      "slash": {
@@ -36936,6 +38131,17 @@
       "root": [
        85,
        167
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       56,
+       152
       ]
      },
      "swing2h": {
@@ -36973,12 +38179,12 @@
      },
      "twinmarch": {
       "cell": [
-       97,
+       95,
        120
       ],
       "frames": 4,
       "root": [
-       62,
+       60,
        115
       ]
      },
@@ -36995,13 +38201,24 @@
      },
      "walk": {
       "cell": [
-       138,
-       120
+       122,
+       114
       ],
       "frames": 4,
       "root": [
        75,
-       115
+       111
+      ]
+     },
+     "warcry": {
+      "cell": [
+       132,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       81,
+       151
       ]
      }
     },
@@ -39719,13 +40936,24 @@
     "warhammer_silver": {
      "attack_axe": {
       "cell": [
-       165,
-       148
+       148,
+       147
       ],
       "frames": 6,
       "root": [
-       82,
+       79,
        144
+      ]
+     },
+     "breathe": {
+      "cell": [
+       78,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       47,
+       110
       ]
      },
      "chop": {
@@ -39741,35 +40969,68 @@
      },
      "death": {
       "cell": [
-       317,
-       127
+       260,
+       120
       ],
       "frames": 6,
       "root": [
-       158,
-       110
+       109,
+       103
       ]
      },
      "fallen": {
       "cell": [
-       309,
-       54
+       260,
+       46
       ],
       "frames": 1,
       "root": [
-       154,
-       37
+       109,
+       29
+      ]
+     },
+     "hurt": {
+      "cell": [
+       123,
+       138
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       134
       ]
      },
      "idle": {
       "cell": [
-       141,
-       121
+       110,
+       112
       ],
       "frames": 1,
       "root": [
        72,
-       117
+       109
+      ]
+     },
+     "parry": {
+      "cell": [
+       93,
+       109
+      ],
+      "frames": 3,
+      "root": [
+       47,
+       105
+      ]
+     },
+     "spell": {
+      "cell": [
+       109,
+       150
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       146
       ]
      },
      "swing2h": {
@@ -39796,13 +41057,24 @@
      },
      "walk": {
       "cell": [
-       129,
-       120
+       113,
+       114
       ],
       "frames": 4,
       "root": [
        66,
-       115
+       111
+      ]
+     },
+     "warcry": {
+      "cell": [
+       129,
+       148
+      ],
+      "frames": 4,
+      "root": [
+       78,
+       145
       ]
      }
     },
@@ -40023,7 +41295,13 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "anticlere_surcoat_plated": [
      "walk",
@@ -40776,7 +42054,13 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "boots_adamantium": [
      "walk",
@@ -41552,7 +42836,15 @@
      "bow"
     ],
     "bow_short_steel": [
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "bracers": [
      "walk",
@@ -42025,7 +43317,12 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_short_drape": [
      "walk",
@@ -45558,7 +46855,12 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "formal_tunic": [
      "walk",
@@ -45799,7 +47101,13 @@
      "play_tambourine",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "gauntlets_daedric": [
      "walk",
@@ -46422,7 +47730,13 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "greaves_dwarven": [
      "walk",
@@ -46616,7 +47930,54 @@
     "greaves_knights": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "hurt",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "greaves_leather": [
      "walk",
@@ -47480,7 +48841,13 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "helm_steel": [
      "walk",
@@ -48094,7 +49461,12 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "loincloth_plated": [
      "walk",
@@ -50587,7 +51959,24 @@
     "scabbard_dagger_mithril": [
      "walk",
      "attack_sword",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "scabbard_dagger_mithril_l": [
      "walk",
@@ -50673,7 +52062,8 @@
      "breathe",
      "thrust",
      "chop",
-     "swing2h"
+     "swing2h",
+     "hurt"
     ],
     "scabbard_dagger_steel": [
      "walk",
@@ -50885,11 +52275,25 @@
     ],
     "sheath_bow_short_adamantium": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_short_daedric": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_short_dwarven": [
      "walk",
@@ -50904,7 +52308,14 @@
     ],
     "sheath_bow_short_ebony": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_short_elven": [
      "walk",
@@ -50941,7 +52352,14 @@
     ],
     "sheath_bow_short_orcish": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_short_silver": [
      "walk",
@@ -51417,11 +52835,25 @@
     ],
     "sheath_pistolet": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_pistolet_gilded": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_pistolet_gilded_l": [
      "walk",
@@ -51623,11 +53055,25 @@
     ],
     "sheath_thunderlock": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_thunderlock_gilded": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "shield_buckler_adamantium": [
      "guard",
@@ -52299,7 +53745,13 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "shirt_short_round": [
      "walk",
@@ -52358,7 +53810,13 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "shirt_short_v": [
      "walk",
@@ -52601,7 +54059,12 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "breathe_bow"
     ],
     "short_tunic_drape": [
      "walk",
@@ -54533,7 +55996,13 @@
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_staff"
+     "walk_staff",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "under_orcish": [
      "walk",
@@ -54676,7 +56145,54 @@
     "under_thieves": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "hurt",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "vest": [
      "walk",
@@ -56215,7 +57731,7 @@
      "beg": {
       "cell": [
        59,
-       60
+       61
       ],
       "frames": 1,
       "root": [
@@ -56245,14 +57761,25 @@
        51
       ]
      },
+     "drink": {
+      "cell": [
+       40,
+       77
+      ],
+      "frames": 1,
+      "root": [
+       20,
+       76
+      ]
+     },
      "hold": {
       "cell": [
-       38,
+       40,
        78
       ],
       "frames": 1,
       "root": [
-       19,
+       20,
        77
       ]
      },
@@ -56269,7 +57796,7 @@
      },
      "lean_cane": {
       "cell": [
-       40,
+       38,
        77
       ],
       "frames": 1,
@@ -56280,34 +57807,34 @@
      },
      "play_recorder": {
       "cell": [
-       46,
+       40,
        78
       ],
       "frames": 4,
       "root": [
-       23,
+       19,
        77
       ]
      },
      "play_tambourine": {
       "cell": [
-       48,
+       44,
        79
       ],
       "frames": 4,
       "root": [
-       26,
+       21,
        77
       ]
      },
      "pray": {
       "cell": [
-       33,
+       37,
        78
       ],
       "frames": 1,
       "root": [
-       16,
+       17,
        77
       ]
      },
@@ -56318,18 +57845,18 @@
       ],
       "frames": 4,
       "root": [
-       23,
+       21,
        75
       ]
      },
      "sweep": {
       "cell": [
-       44,
+       47,
        77
       ],
       "frames": 4,
       "root": [
-       20,
+       23,
        75
       ]
      }
@@ -58704,123 +60231,134 @@
     "axe_elven": {
      "attack_axe": {
       "cell": [
-       166,
-       155
+       148,
+       149
       ],
       "frames": 6,
       "root": [
-       85,
-       150
+       80,
+       146
       ]
      },
      "breathe": {
       "cell": [
-       99,
-       116
+       76,
+       112
       ],
       "frames": 4,
       "root": [
-       50,
-       112
+       47,
+       108
       ]
      },
      "chop": {
       "cell": [
-       132,
-       173
+       123,
+       165
       ],
       "frames": 6,
       "root": [
-       85,
-       167
+       82,
+       161
       ]
      },
      "death": {
       "cell": [
-       319,
-       121
+       264,
+       119
       ],
       "frames": 6,
       "root": [
-       159,
-       105
+       112,
+       103
       ]
      },
      "fallen": {
       "cell": [
-       313,
-       49
+       264,
+       50
       ],
       "frames": 1,
       "root": [
-       155,
-       33
+       112,
+       34
       ]
      },
      "hurt": {
       "cell": [
        127,
-       146
+       140
       ],
       "frames": 1,
       "root": [
        63,
-       142
+       136
       ]
      },
      "idle": {
       "cell": [
-       149,
-       114
+       111,
+       111
       ],
       "frames": 1,
       "root": [
-       79,
-       111
+       73,
+       108
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       149
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
       ]
      },
      "swing2h": {
       "cell": [
-       162,
-       127
+       146,
+       123
       ],
       "frames": 6,
       "root": [
-       90,
-       123
+       81,
+       119
       ]
      },
      "thrust": {
       "cell": [
-       143,
-       120
+       138,
+       116
       ],
       "frames": 6,
       "root": [
-       98,
-       116
+       93,
+       112
       ]
      },
      "walk": {
       "cell": [
-       142,
+       113,
        115
       ],
       "frames": 4,
       "root": [
-       71,
-       112
+       65,
+       111
       ]
      },
      "warcry": {
       "cell": [
-       166,
-       155
+       131,
+       150
       ],
       "frames": 4,
       "root": [
-       83,
-       152
+       79,
+       147
       ]
      }
     },
@@ -65199,6 +66737,52 @@
       ]
      }
     },
+    "bow_short_mithril": {
+     "bow": {
+      "cell": [
+       119,
+       127
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       123
+      ]
+     },
+     "death": {
+      "cell": [
+       291,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       118,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       285,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "hurt_bow": {
+      "cell": [
+       121,
+       132
+      ],
+      "frames": 1,
+      "root": [
+       60,
+       128
+      ]
+     }
+    },
     "bow_short_silver": {
      "bow": {
       "cell": [
@@ -66941,24 +68525,46 @@
     "casual_cloak_plated": {
      "braceready": {
       "cell": [
-       71,
+       68,
        112
       ],
       "frames": 1,
       "root": [
-       35,
+       33,
        110
       ]
      },
      "bracewalk": {
       "cell": [
-       75,
+       83,
        114
       ],
       "frames": 4,
       "root": [
        38,
        109
+      ]
+     },
+     "breathe": {
+      "cell": [
+       73,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       108
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       71,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       35,
+       108
       ]
      },
      "chop": {
@@ -66972,14 +68578,25 @@
        123
       ]
      },
+     "death": {
+      "cell": [
+       225,
+       154
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
      "fallen": {
       "cell": [
-       311,
-       47
+       225,
+       88
       ],
       "frames": 1,
       "root": [
-       155,
+       112,
        35
       ]
      },
@@ -67012,7 +68629,7 @@
       ],
       "frames": 4,
       "root": [
-       34,
+       36,
        109
       ]
      },
@@ -67036,6 +68653,17 @@
       "root": [
        35,
        155
+      ]
+     },
+     "idle": {
+      "cell": [
+       67,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       108
       ]
      },
      "march": {
@@ -69284,6 +70912,17 @@
      }
     },
     "dagger_mithril": {
+     "attack_sword": {
+      "cell": [
+       95,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       116
+      ]
+     },
      "chop": {
       "cell": [
        95,
@@ -69295,6 +70934,28 @@
        134
       ]
      },
+     "death": {
+      "cell": [
+       233,
+       115
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       233,
+       46
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
      "guard": {
       "cell": [
        70,
@@ -69303,6 +70964,28 @@
       "frames": 1,
       "root": [
        36,
+       108
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       110
+      ]
+     },
+     "idle": {
+      "cell": [
+       74,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       42,
        108
       ]
      },
@@ -69381,6 +71064,28 @@
       "root": [
        50,
        111
+      ]
+     },
+     "walk": {
+      "cell": [
+       79,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       111
+      ]
+     },
+     "warcry": {
+      "cell": [
+       106,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       57,
+       120
       ]
      }
     },
@@ -75218,6 +76923,39 @@
      }
     },
     "gauntlets_iron": {
+     "attack_axe": {
+      "cell": [
+       93,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       46,
+       124
+      ]
+     },
+     "death": {
+      "cell": [
+       225,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
      "gunshot": {
       "cell": [
        95,
@@ -79911,6 +81649,17 @@
        38,
        156
       ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       108
+      ]
      }
     },
     "long_skirt_plated": {
@@ -81866,12 +83615,23 @@
      "beg": {
       "cell": [
        95,
-       89
+       82
       ],
       "frames": 1,
       "root": [
        47,
        77
+      ]
+     },
+     "bow": {
+      "cell": [
+       119,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       112
       ]
      },
      "braceready": {
@@ -81896,6 +83656,17 @@
        109
       ]
      },
+     "breathe": {
+      "cell": [
+       56,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       28,
+       108
+      ]
+     },
      "carry": {
       "cell": [
        66,
@@ -81916,6 +83687,28 @@
       "root": [
        38,
        72
+      ]
+     },
+     "death": {
+      "cell": [
+       225,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
       ]
      },
      "gunreload": {
@@ -81973,10 +83766,21 @@
        156
       ]
      },
+     "idle": {
+      "cell": [
+       64,
+       111
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       108
+      ]
+     },
      "kneel": {
       "cell": [
        79,
-       92
+       85
       ],
       "frames": 1,
       "root": [
@@ -82560,6 +84364,28 @@
      }
     },
     "plain_robes_hooded_plated": {
+     "attack_staff": {
+      "cell": [
+       103,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       51,
+       115
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       89,
+       118
+      ],
+      "frames": 6,
+      "root": [
+       44,
+       114
+      ]
+     },
      "block": {
       "cell": [
        77,
@@ -82569,6 +84395,17 @@
       "root": [
        38,
        110
+      ]
+     },
+     "bow": {
+      "cell": [
+       119,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       114
       ]
      },
      "braceready": {
@@ -82606,34 +84443,45 @@
      },
      "breathe": {
       "cell": [
-       97,
+       55,
        117
       ],
       "frames": 4,
       "root": [
-       48,
+       27,
+       113
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       57,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       28,
        113
       ]
      },
      "death": {
       "cell": [
-       319,
-       120
+       225,
+       121
       ],
       "frames": 6,
       "root": [
-       159,
+       112,
        108
       ]
      },
      "fallen": {
       "cell": [
-       311,
-       49
+       225,
+       48
       ],
       "frames": 1,
       "root": [
-       155,
+       112,
        37
       ]
      },
@@ -82725,15 +84573,59 @@
        160
       ]
      },
+     "hurt": {
+      "cell": [
+       127,
+       107
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       103
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       121,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       60,
+       111
+      ]
+     },
      "idle": {
       "cell": [
-       139,
+       64,
        116
       ],
       "frames": 1,
       "root": [
-       69,
+       31,
        113
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       67,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       113
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       89,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       112
       ]
      },
      "march": {
@@ -84675,6 +86567,61 @@
      }
     },
     "sheath_bow_long_iron": {
+     "death": {
+      "cell": [
+       225,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       120
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       127
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       170
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       168
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       169
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -84684,6 +86631,17 @@
       "root": [
        69,
        120
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       127
       ]
      },
      "walk": {
@@ -84747,6 +86705,61 @@
      }
     },
     "sheath_bow_long_silver": {
+     "death": {
+      "cell": [
+       225,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       120
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       127
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       170
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       168
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       169
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -84756,6 +86769,17 @@
       "root": [
        69,
        120
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       127
       ]
      },
      "walk": {
@@ -84771,6 +86795,61 @@
      }
     },
     "sheath_bow_long_steel": {
+     "death": {
+      "cell": [
+       225,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       120
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       51
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       127
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       170
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       168
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       169
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -84780,6 +86859,17 @@
       "root": [
        69,
        120
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       127
       ]
      },
      "walk": {
@@ -84843,25 +86933,80 @@
      }
     },
     "sheath_bow_short_dwarven": {
+     "death": {
+      "cell": [
+       225,
+       129
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       161
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       159
+      ]
+     },
      "idle": {
       "cell": [
-       139,
+       63,
        115
       ],
       "frames": 1,
       "root": [
-       69,
+       31,
        112
       ]
      },
      "walk": {
       "cell": [
-       141,
-       116
+       77,
+       117
       ],
       "frames": 4,
       "root": [
-       70,
+       38,
        113
       ]
      }
@@ -85411,6 +87556,61 @@
      }
     },
     "sheath_staff_adamantium": {
+     "death": {
+      "cell": [
+       225,
+       175
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       71
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       101,
+       125
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       168
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       92,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       166
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       92,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       167
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85420,6 +87620,17 @@
       "root": [
        69,
        118
+      ]
+     },
+     "spell": {
+      "cell": [
+       115,
+       130
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       126
       ]
      },
      "walk": {
@@ -85435,6 +87646,61 @@
      }
     },
     "sheath_staff_daedric": {
+     "death": {
+      "cell": [
+       225,
+       175
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       71
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       101,
+       125
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       168
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       92,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       166
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       92,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       167
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85444,6 +87710,17 @@
       "root": [
        69,
        118
+      ]
+     },
+     "spell": {
+      "cell": [
+       115,
+       130
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       126
       ]
      },
      "walk": {
@@ -85459,6 +87736,61 @@
      }
     },
     "sheath_staff_dwarven": {
+     "death": {
+      "cell": [
+       225,
+       169
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       113
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       71
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       100,
+       120
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       163
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       92,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       162
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       92,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       162
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85468,6 +87800,17 @@
       "root": [
        69,
        113
+      ]
+     },
+     "spell": {
+      "cell": [
+       115,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       121
       ]
      },
      "walk": {
@@ -85483,6 +87826,61 @@
      }
     },
     "sheath_staff_ebony": {
+     "death": {
+      "cell": [
+       225,
+       174
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       117
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       71
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       101,
+       125
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       168
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       92,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       165
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       92,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       166
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85492,6 +87890,17 @@
       "root": [
        69,
        118
+      ]
+     },
+     "spell": {
+      "cell": [
+       115,
+       129
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       125
       ]
      },
      "walk": {
@@ -85507,6 +87916,61 @@
      }
     },
     "sheath_staff_elven": {
+     "death": {
+      "cell": [
+       225,
+       173
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       116
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       71
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       101,
+       122
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       165
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       92,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       164
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       92,
+       116
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       165
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85516,6 +87980,17 @@
       "root": [
        69,
        116
+      ]
+     },
+     "spell": {
+      "cell": [
+       115,
+       127
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       123
       ]
      },
      "walk": {
@@ -85531,6 +88006,61 @@
      }
     },
     "sheath_staff_iron": {
+     "death": {
+      "cell": [
+       225,
+       169
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       115
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       64
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       96,
+       122
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       165
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       88,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       163
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       88,
+       116
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       164
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85540,6 +88070,17 @@
       "root": [
        69,
        115
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       127
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       123
       ]
      },
      "walk": {
@@ -85555,6 +88096,61 @@
      }
     },
     "sheath_staff_mithril": {
+     "death": {
+      "cell": [
+       225,
+       173
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       118
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       64
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       96,
+       125
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       168
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       88,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       166
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       88,
+       119
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       167
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85564,6 +88160,17 @@
       "root": [
        69,
        118
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       130
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       126
       ]
      },
      "walk": {
@@ -85579,6 +88186,61 @@
      }
     },
     "sheath_staff_orcish": {
+     "death": {
+      "cell": [
+       225,
+       171
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       116
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       64
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       96,
+       124
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       167
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       88,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       165
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       88,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       165
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85588,6 +88250,17 @@
       "root": [
        69,
        117
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       128
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       124
       ]
      },
      "walk": {
@@ -85603,6 +88276,61 @@
      }
     },
     "sheath_staff_silver": {
+     "death": {
+      "cell": [
+       225,
+       172
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       117
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       64
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       96,
+       124
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       167
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       88,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       165
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       88,
+       118
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       166
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85612,6 +88340,17 @@
       "root": [
        69,
        118
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       129
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       125
       ]
      },
      "walk": {
@@ -85627,6 +88366,61 @@
      }
     },
     "sheath_staff_steel": {
+     "death": {
+      "cell": [
+       225,
+       171
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       116
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       64
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       96,
+       123
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       166
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       88,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       44,
+       165
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       88,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       44,
+       165
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -85636,6 +88430,17 @@
       "root": [
        69,
        116
+      ]
+     },
+     "spell": {
+      "cell": [
+       111,
+       127
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       123
       ]
      },
      "walk": {
@@ -86425,6 +89230,28 @@
       "root": [
        39,
        109
+      ]
+     },
+     "death": {
+      "cell": [
+       225,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       65
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       37
       ]
      },
      "guard": {
@@ -88575,6 +91402,292 @@
       ]
      }
     },
+    "slung_shield_tower_adamantium": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_daedric": {
+     "death": {
+      "cell": [
+       225,
+       129
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_dwarven": {
+     "death": {
+      "cell": [
+       225,
+       127
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_ebony": {
+     "death": {
+      "cell": [
+       225,
+       132
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       107
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       52
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       71,
+       115
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       158
+      ]
+     },
+     "idle": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       110
+      ]
+     }
+    },
+    "slung_shield_tower_elven": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_iron": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_mithril": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_orcish": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_plain": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_silver": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
+    "slung_shield_tower_steel": {
+     "death": {
+      "cell": [
+       225,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       112,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       225,
+       55
+      ],
+      "frames": 1,
+      "root": [
+       112,
+       34
+      ]
+     }
+    },
     "staff": {
      "attack_staff": {
       "cell": [
@@ -89606,14 +92719,25 @@
      }
     },
     "staff_silver": {
+     "attack_staff": {
+      "cell": [
+       162,
+       156
+      ],
+      "frames": 6,
+      "root": [
+       89,
+       152
+      ]
+     },
      "breathe": {
       "cell": [
-       97,
+       84,
        117
       ],
       "frames": 4,
       "root": [
-       48,
+       46,
        113
       ]
      },
@@ -89630,46 +92754,68 @@
      },
      "death": {
       "cell": [
-       319,
+       264,
        138
       ],
       "frames": 6,
       "root": [
-       159,
+       112,
        120
       ]
      },
      "fallen": {
       "cell": [
-       311,
-       51
+       264,
+       52
       ],
       "frames": 1,
       "root": [
-       155,
-       33
+       112,
+       34
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       151,
+       135
+      ],
+      "frames": 1,
+      "root": [
+       79,
+       133
       ]
      },
      "idle_staff": {
       "cell": [
-       87,
+       89,
        140
       ],
       "frames": 1,
       "root": [
-       43,
+       44,
        136
       ]
      },
      "parry": {
       "cell": [
        212,
-       112
+       108
       ],
       "frames": 3,
       "root": [
        110,
-       108
+       104
+      ]
+     },
+     "spell": {
+      "cell": [
+       151,
+       146
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       142
       ]
      },
      "swing2h": {
@@ -89694,15 +92840,26 @@
        111
       ]
      },
+     "walk_staff": {
+      "cell": [
+       92,
+       151
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       145
+      ]
+     },
      "warcry": {
       "cell": [
-       174,
-       154
+       152,
+       149
       ],
       "frames": 4,
       "root": [
        91,
-       151
+       146
       ]
      }
     },
@@ -95757,7 +98914,15 @@
      "bow"
     ],
     "bow_short_mithril": [
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "bow_short_orcish": [
      "bow"
@@ -96220,7 +99385,10 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "casual_cloak_plated_skirted": [
      "walk",
@@ -96831,7 +99999,13 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "coif_neck": [
      "walk",
@@ -97234,7 +100408,13 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "cuirass_ebony": [
      "walk",
@@ -98754,7 +101934,13 @@
      "play_tambourine",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "face_elven": [
      "walk",
@@ -98851,7 +102037,26 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "face_iron": [
      "walk",
@@ -99973,7 +103178,13 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "formal_tunic_drape": [
      "walk",
@@ -100410,7 +103621,13 @@
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_staff"
+     "walk_staff",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "gauntlets_knights": [
      "walk",
@@ -102529,7 +105746,13 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "long_skirt_drape": [
      "walk",
@@ -102575,7 +105798,13 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "long_skirt_plated": [
      "walk",
@@ -103932,7 +107161,13 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "plain_robes_hooded": [
      "walk",
@@ -104096,7 +107331,10 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "plain_robes_plated": [
      "walk",
@@ -104358,7 +107596,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "priestess_robes_drape": [
      "walk",
@@ -104744,7 +107985,24 @@
     "scabbard_dagger_adamantium": [
      "walk",
      "attack_sword",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "scabbard_dagger_adamantium_l": [
      "walk",
@@ -104774,7 +108032,24 @@
     "scabbard_dagger_daedric": [
      "walk",
      "attack_sword",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "scabbard_dagger_daedric_l": [
      "walk",
@@ -104795,7 +108070,24 @@
     "scabbard_dagger_dwarven": [
      "walk",
      "attack_sword",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "scabbard_dagger_dwarven_l": [
      "walk",
@@ -104820,12 +108112,30 @@
      "breathe",
      "thrust",
      "chop",
-     "swing2h"
+     "swing2h",
+     "hurt"
     ],
     "scabbard_dagger_ebony": [
      "walk",
      "attack_sword",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "scabbard_dagger_ebony_l": [
      "walk",
@@ -104915,7 +108225,24 @@
     "scabbard_dagger_mithril": [
      "walk",
      "attack_sword",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "scabbard_dagger_mithril_l": [
      "walk",
@@ -104946,7 +108273,24 @@
     "scabbard_dagger_orcish": [
      "walk",
      "attack_sword",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash"
     ],
     "scabbard_dagger_orcish_l": [
      "walk",
@@ -105130,7 +108474,14 @@
     ],
     "sheath_bow_long_iron": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_long_mithril": [
      "walk",
@@ -105142,11 +108493,25 @@
     ],
     "sheath_bow_long_silver": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_long_steel": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_short_adamantium": [
      "walk",
@@ -105158,7 +108523,14 @@
     ],
     "sheath_bow_short_dwarven": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_bow_short_ebony": [
      "walk",
@@ -105405,7 +108777,14 @@
     ],
     "sheath_dagger_mithril": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_dagger_mithril_l": [
      "walk",
@@ -105615,43 +108994,113 @@
     ],
     "sheath_staff_adamantium": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_daedric": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_dwarven": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_ebony": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_elven": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_iron": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_mithril": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_orcish": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_silver": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_staff_steel": [
      "walk",
-     "idle"
+     "idle",
+     "hurt",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_sword": [
      "walk",
@@ -106417,7 +109866,10 @@
      "thrust",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "shirt_short_v": [
      "walk",
@@ -107040,6 +110492,127 @@
      "horsewalk",
      "horsegallop"
     ],
+    "slung_shield_tower_adamantium": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_daedric": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_dwarven": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_ebony": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_elven": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_iron": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_mithril": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_orcish": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_plain": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_silver": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "slung_shield_tower_steel": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
     "spark": [
      "spell"
     ],
@@ -107482,7 +111055,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "breathe_bow"
     ],
     "sword": [
      "walk",
@@ -107973,7 +111549,13 @@
      "braceshot",
      "horseidle",
      "horsewalk",
-     "horsegallop"
+     "horsegallop",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "toga_plated": [
      "walk",
@@ -108407,7 +111989,54 @@
     "under_mages": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "hurt",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
+     "slash",
+     "block",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "under_mithril": [
      "walk",
