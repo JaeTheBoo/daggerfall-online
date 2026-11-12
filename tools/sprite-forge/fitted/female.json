@@ -4146,14 +4146,32 @@
   ]
  },
  "climb": {
-  "7f7faf5aac49": []
+  "7f7faf5aac49": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "75f11f77f9fe": []
+  "75f11f77f9fe": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "crouch_walk": {
-  "036eba199b0e": []
+  "036eba199b0e": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -7085,7 +7103,13 @@
   ]
  },
  "hang": {
-  "965fdb90a374": []
+  "965fdb90a374": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "hold": {
   "b2e42ffc1286": [
@@ -10936,7 +10960,13 @@
   ]
  },
  "jump": {
-  "2db7f94644b3": []
+  "2db7f94644b3": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -11011,7 +11041,13 @@
  },
  "lie": {},
  "mantle": {
-  "a803ad28321b": []
+  "a803ad28321b": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "march": {
   "e1e8732c8dda": [
@@ -14916,7 +14952,13 @@
  },
  "serve": {},
  "shimmy": {
-  "44f3323980f5": []
+  "44f3323980f5": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17873,7 +17915,13 @@
   ]
  },
  "vault": {
-  "b5d1f95a1dd8": []
+  "b5d1f95a1dd8": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "walk": {
   "358d728daea5": [
@@ -17916,10 +17964,8 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -18010,7 +18056,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18070,7 +18115,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -18106,7 +18150,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -18398,7 +18441,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "57391e4e9c5f": []
+  "57391e4e9c5f": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "walk_bow": {
   "49f91177cace": [
@@ -18450,10 +18499,8 @@
    "bow_short_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -18530,7 +18577,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18590,7 +18636,6 @@
    "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
-   "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
@@ -18626,7 +18671,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -18791,7 +18835,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d85ebad5fbbe": []
+  "d85ebad5fbbe": [
+   "breeches",
+   "casual_cloak_hooded_plated",
+   "formal_brassiere",
+   "hair_short_plated_cloaked",
+   "loincloth_plated"
+  ]
  },
  "walk_staff": {
   "eb540caaaabf": [
