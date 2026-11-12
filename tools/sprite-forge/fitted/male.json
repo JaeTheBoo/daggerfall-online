@@ -149,7 +149,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -161,7 +160,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -302,9 +300,17 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -533,7 +539,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -688,10 +693,19 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -828,7 +842,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -951,11 +964,30 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1047,7 +1079,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1164,12 +1195,26 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1263,7 +1308,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1381,10 +1425,18 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1475,7 +1527,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1596,13 +1647,42 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1705,10 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1731,10 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1808,7 +1896,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1961,10 +2048,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2234,7 +2334,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2246,7 +2345,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -2464,10 +2562,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2581,7 +2692,12 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2673,7 +2789,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2791,14 +2906,47 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +2969,10 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +2995,10 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +3021,10 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2890,7 +3050,12 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -3063,15 +3228,48 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3231,7 +3429,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3243,7 +3440,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -3463,7 +3659,12 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3572,9 +3773,17 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "gauntlets_mithril",
+   "greaves_fighters"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3665,7 +3874,6 @@
    "gauntlets_elven",
    "gauntlets_iron",
    "gauntlets_leather",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3785,5 +3993,10 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "gauntlets_mithril",
+   "greaves_fighters"
+  ]
+ }
 }
