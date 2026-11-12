@@ -112,15 +112,16 @@ export function personLook(base, slots, { race = null, face = null, paired = fal
   }
   const bare = !look.gun && !look.bow && !look.staff && !heldWeaponLayer(right, drawn) && !forgeBowLayerOf(right) &&
     !forgeCrossbowLayerOf(right) && !forgeStaffLayerOf(right);
-  if (bare) {   // nothing in the fist: no class weapon, and a jab for the swing
+  const shielded = !!shield && !!drawn[shield.held];
+  if (bare) {   // nothing in the fist: no class weapon, and a jab for the swing (with a shield, its cut)
     out.weapon = null;
-    out.records = out.records.map((/** @type {any} */ rec, /** @type {number} */ i) => (/^attack_/.test(rec.anim) ? playedAs(out, rec, i, 'thrust', looks) : rec));
+    out.records = out.records.map((/** @type {any} */ rec, /** @type {number} */ i) => (/^attack_/.test(rec.anim) ? playedAs(out, rec, i, shielded ? 'slash' : 'thrust', looks) : rec));
   }
-  const oneHanded = !look.gun && !look.bow && !look.staff && ONE_HANDED.test(out.weapon ?? '');
-  const twin = paired && oneHanded && ONE_HANDED.test(heldWeaponLayer(left, drawn) ?? '');
+  const oneHanded = !look.gun && !look.bow && !look.staff && (bare || ONE_HANDED.test(out.weapon ?? ''));
+  const twin = paired && !bare && oneHanded && ONE_HANDED.test(heldWeaponLayer(left, drawn) ?? '');
   /** @type {Record<string, string> | null} */
   let moves = null;
-  if (oneHanded && shield && drawn[shield.held]) {   // a blade and a shield: the shield on the left arm
+  if (oneHanded && shield && shielded) {   // a blade (or an empty fist) and a shield: the shield on the left arm
     out.gear = [...out.gear, shield.held];
     out.dyes = { ...out.dyes, ...(shield.dye != null ? { [shield.held]: shield.dye } : {}) };
     out.shield = shield.held;

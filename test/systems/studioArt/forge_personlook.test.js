@@ -143,3 +143,12 @@ test('FPL10: a person\'s look is composed whole before it shows - its records an
   assert.deepEqual(asked.sort(), [70004, 70005]);
   assert.equal(made, 7, 'a rider\'s look, no records at all, still shows: its count is a number, never null');
 });
+
+test('FPL11: a shield with an empty right fist still plays the shield\'s moves, its cut for the swing', () => {
+  const look = personLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.LeftHand]: kite }));
+  assert.equal(look.weapon, null);
+  assert.equal(look.shield, 'shield_kite_iron');
+  const anims = new Set(look.records.map((/** @type {any} */ rec) => rec.anim));
+  for (const anim of ['guard', 'march', 'slash']) assert.ok(anims.has(anim), anim);
+  assert.ok(!anims.has('thrust'), 'no jab: the shield is never drawn in it');
+});
