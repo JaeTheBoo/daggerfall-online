@@ -216,7 +216,7 @@ test('vitals: a forged rise is cut once it gathers to the least cut; a malformed
     { n: 1, w: 0, h: 1, hm: 1, m: 5 }, { n: 1, w: 0, h: 1, hm: 1, u: [DECLARE.kit] }, { n: 1, w: 0, h: 1, hm: 1, u: [1, 1, 1, 1, 1, 1, 1, 1, 1] }, { n: 1.5, w: 0, h: 1, hm: 1 }]) {
     assert.equal(readGsVit(bad), null, JSON.stringify(bad));
   }
-  assert.deepEqual(readGsVit({ t: 'vit', n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2] }), { n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2], g: [] });
+  assert.deepEqual(readGsVit({ t: 'vit', n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2] }), { n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2], g: [], cv: null });
   const closes = [];
   const rooms = new Map([['dungeon:test', { foes: { vitals } }]]);
   const sock = { ...seatOf({ account: 'acct-b' }), roomKey: 'dungeon:test', close: (code, why) => closes.push([code, why]) };
@@ -606,7 +606,7 @@ test('gs vitals host: it reports when its vitals move, applies a harm\'s word, a
   assert.equal(host.pump(0), false, 'no word from the server: nothing sent');
   host.welcome(true);
   assert.equal(host.pump(0), true);
-  assert.deepEqual(sent.at(-1), { t: 'vit', n: 1, w: 0, h: 80, hm: 100, m: 10, mm: 20, f: 100, fm: 6400 });
+  assert.deepEqual(sent.at(-1), { t: 'vit', n: 1, w: 0, h: 80, hm: 100, m: 10, mm: 20, f: 100, fm: 6400, cv: 0 });
   assert.equal(host.pump(GS_VIT_REPORT_MS - 1), false, 'not before its gap');
   assert.equal(host.pump(GS_VIT_REPORT_MS), false, 'nothing moved');
   host.saw({ t: 'harm', i: 0, dmg: 5, w: 3 });

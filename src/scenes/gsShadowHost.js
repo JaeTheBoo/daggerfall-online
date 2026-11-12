@@ -136,7 +136,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   setPracticeFree(() => free || unmodelled(motor, held));
   const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
   const loot = createGsLootHost(modes, { send, log });
-  const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now });
+  const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now, castSeen: () => magic.seen });
   // the foes of the page's own pool that the server holds (gsLedHost.js): a building's, where the welcome says foes
   const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: () => roomFrame(modes), now, log });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
@@ -229,6 +229,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           foes.welcome(frame.foes === true);
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
+          magic.welcome();
           led.welcome(frame.foes === true, room);
         } else if (frame.t === 'foes') foes.apply(frame.data) || led.foes(frame.data);
         else if (frame.t === 'stood') led.stood(frame);
@@ -238,6 +239,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));
         else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);
+        else if (frame.t === 'spell') magic.verdict(frame);
         else if (frame.t === 'calm') foes.calm(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'id') {

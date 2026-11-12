@@ -220,6 +220,16 @@ export class RoomSpells {
    * `{ landed }`, `{ flew }` or `{ refused }`.
    */
   cast(seat, cast, nowMs = this.room.nowMs) {
+    const told = { c: 0 };
+    const out = this._cast(seat, cast, nowMs, told);
+    // the cast's word goes to its seat at once: what it cost on the server's count, or that it was refused
+    const m = this.room.vitals.castRead(seat, cast.n, nowMs);
+    seat.send?.({ t: 'spell', n: cast.n, c: told.c, ...(m != null ? { m } : {}), ...(out?.refused ? { no: 1 } : {}) });
+    return out;
+  }
+
+  /** The cast itself (cast, above). `told.c` takes the magicka it cost. */
+  _cast(seat, cast, nowMs, told) {
     const s = this._seat(seat, nowMs);
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return this._refuse(s, 'no body');
@@ -235,8 +245,13 @@ export class RoomSpells {
     if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
+    // a cast the seat's magicka count cannot pay for is refused where the server holds the count: it lands nothing
+    if (!item && !this.room.vitals.affords(seat, 'm', calculateCastCost(spell, seat.sheet, { online: true }).sp, nowMs)) return this._refuse(s, 'no magicka');
     const worn = s.worn;
     const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
+    // the cast's number rides its token to each landing, for the landing's word to its seat
+    token.n = cast.n;
+    told.c = token.cost;
     s.cast++;
     tallyCast(seat, spell, nowMs, s.worn === worn);
     const level = castingLevel(seat.sheet);
@@ -439,6 +454,8 @@ export class RoomSpells {
     if (r?.reflected && place >= 0) seat.send?.({ t: 'harm', i: f.i, dmg: 0, bk: place, bh: bookKey(spell), sl: level, ...(f.enc ? { xs: 1 } : {}) });
     this._gain(seat, gain);
     this._hold(f, seat);
+    // a cast's landing is told to its seat as a blow's verdict is: what it took off the foe's health, for the page's number
+    if (token?.n != null) seat.send?.({ t: 'blow', i: f.i, d: Math.max(0, Math.round((before - f.entity.health) * 100) / 100), sp: token.n, ...(f.enc ? { xs: 1 } : {}), ...(r ? {} : { no: 1 }) });
     return r;
   }
 

@@ -10,7 +10,8 @@ import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
-import { spellKey, carriedPart, usedPart, readGsGain, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX } from '../net/gsWire.js';
+import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX } from '../net/gsWire.js';
+import { setMidScreenText } from '../ui/midScreenText.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
 
@@ -31,6 +32,11 @@ export function castOneShot(foe, spell, magic, at, playerFeet, playerHeight) {
   magic?.spellVisual?.({ from, dir: [toward[0] / len, toward[1] / len, toward[2] / len], element: spell.element, rangeType: spell.rangeType, casterFoe: foe });
   return true;
 }
+
+/** What a player reads when the server refused a cast: it lands nothing, and its magicka is given back. */
+export const SPELL_REFUSED_TEXT = 'Your spell fizzles.';
+/** The casts whose cost this page keeps until the server's word of each comes. */
+export const SERVED_COSTS_KEPT = 32;
 
 const toCentimetres = (/** @type {number} */ value) => Math.round(value * 100) / 100;
 const toTenThousandths = (/** @type {number} */ value) => Math.round(value * 1e4) / 1e4;
@@ -67,6 +73,14 @@ function ownSpellOf(book, place, key) {
  */
 export function createGsMagicHost(modes, { live, send, entity }) {
   let n = 0;
+  /** What this page took off the player's magicka for each cast it sent, by the cast's number, until its verdict. @type {Map<number, number>} */
+  const costs = new Map();
+  /** The number of the last cast whose verdict was applied here, 0 for none: the vitals' reports say it. */
+  let seen = 0;
+  const paidFor = (/** @type {number} */ cast, /** @type {any} */ token, /** @type {boolean} */ free) => {
+    costs.set(cast, free ? 0 : Number.isFinite(token?.cost) ? token.cost : 0);
+    if (costs.size > SERVED_COSTS_KEPT) costs.delete(/** @type {number} */ (costs.keys().next().value));
+  };
   const served = () => live() && modes?.mode === 'dungeon';
 
   setServedCasts({
@@ -82,6 +96,7 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       const named = it ? { it } : { k, ...carriedPart(spell) };
       const sent = send({ t: 'cast', n, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere ? { o: 1 } : {}), ...named });
       if (sent && token) token.served = n;
+      if (sent) paidFor(n, token, !!free);
       return sent;
     },
     // The mates a told release reached: one frame names them all.
@@ -136,9 +151,37 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       const bundle = gain.r ? riderBundle(gain.r, gain.rn) : null;
       if (bundle) door?.castOnPlayer?.(bundle, { power: true });
     },
+    /**
+     * A `spell` frame: the server's word on this player's cast. The magicka a cast costs is the server's, so what
+     * this page took for it is set right by the difference, and a cast the server refused is given back whole and
+     * said. From then this page's reports name the cast, and the server settles its magicka by them.
+     */
+    verdict(frame) {
+      const v = readGsSpell(frame);
+      if (!v) return false;
+      seen = v.n;
+      const paid = costs.get(v.n);
+      costs.delete(v.n);
+      if (paid != null && entity) {
+        const owed = (v.no ? 0 : v.c) - paid;
+        if (owed) entity.magicka = Math.max(0, Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) - owed));
+      }
+      if (v.no) setMidScreenText(SPELL_REFUSED_TEXT);
+      return true;
+    },
+    /** The last cast whose verdict this page applied, 0 for none. */
+    get seen() {
+      return seen;
+    },
+    /** A new welcome: no cast of the last room waits. */
+    welcome() {
+      costs.clear();
+      seen = 0;
+    },
     /** The door closes: the engine casts as it always has. */
     stop() {
       setServedCasts(null);
+      costs.clear();
     },
   };
 }

@@ -132,12 +132,27 @@ function landServedShot(blow, foes, now, run) {
 }
 
 /**
+ * A spell's verdict played on the foe it names among the dungeon's `foes`: what the server's landing took off its
+ * health, as the number this player's own spell would have shown, and its cry. A landing that took nothing shows none.
+ */
+function landServedSpell(blow, foes, run) {
+  const laid = blow.i < run ? foes[blow.i] : null;
+  const foe = blow.xs ? foes.find((f) => f?._encId === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
+  if (!foe?.ai || !foe.entity) return false;
+  if (!(blow.d > 0)) return true;
+  reportPlayerAttack({ hit: true, damage: Math.round(blow.d), target: foe.entity });
+  playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
+  return true;
+}
+
+/**
  * The server's verdict on a swing or on a shaft (net/gsWire.js readGsBlow), played: a blow that took health as a
  * hit, any other as a miss. `foes` are the dungeon's, for a shaft's foe, and `run` its layout's count. Answers whether
  * it was played.
  */
 export function landServedBlow(blow, foes = [], now = performance.now(), run = foes.length) {
   forget(now);
+  if (blow.sp != null) return landServedSpell(blow, foes, run);
   if (blow.sh != null) return landServedShot(blow, foes, now, run);
   const at = blow.q == null ? -1 : swings.findIndex((s) => s.q === blow.q);
   if (at < 0) return false;

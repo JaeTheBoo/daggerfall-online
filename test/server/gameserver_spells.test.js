@@ -155,7 +155,7 @@ test('spells: paralysis holds a foe still on the server: it neither moves nor sw
   for (let t = 1; t <= 100; t++) foes.step(1000 + t * 50, players);
   assert.ok(Math.hypot(f.ai.feet[0] - at[0], f.ai.feet[1] - at[1], f.ai.feet[2] - at[2]) < 1e-9, 'it stands where it stood');
   assert.equal(f.a, 0, 'and swings at no one');
-  assert.equal(seat.sent.length, 0, 'no blow at the seat');
+  assert.equal(seat.sent.filter((m) => m.t === 'harm').length, 0, 'no blow at the seat');
   f.entity.activeEffects = [];
   for (let t = 101; t <= 400 && f.a === 0; t++) foes.step(1000 + t * 50, players);
   assert.ok(f.a > 0, 'freed, it swings');

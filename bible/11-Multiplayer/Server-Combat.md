@@ -527,9 +527,12 @@ record and each death it would have called, logs the first of each, and names th
 the client's word after each report. A hello with no `vt` is served its foes as before. Under `enforce` such a hello
 is seated without the foes, and its client plays its own copy.
 
-**Magicka and fatigue.** They are counted the same way, and only logged. A cast's cost (Spells) and a swing's
-fatigue (`SWING_FATIGUE_COST`) come off the count, and a cast past it is counted. A rise is paid from regen, a rest,
-a declared potion and a `gain`. A rise past that is counted. Nothing is refused or cut.
+**Magicka and fatigue.** They are counted the same way. A cast's cost (Spells) and a swing's fatigue
+(`SWING_FATIGUE_COST`) come off the count. Under `enforce` a cast the count and its unclaimed credit cannot pay
+is refused (`affords`); a swing never is. A rise is paid from regen, a rest, a declared potion and a `gain`. A
+rise past that is counted, and the count takes the client's word: nothing is cut. A report settles magicka only
+when it names the last cast the server read (`cv`, `castRead`), so one made before that cast's word reached the
+page does not undo its cost.
 
 **The client.** `src/scenes/gsVitalsHost.js` is wired by `gsShadowHost.js`, so no host grows. The hello says `vt`.
 While the welcome says `vt`, the client applies each `harm` frame's word, rolls its door on the seed, and sends its
@@ -745,13 +748,23 @@ Shadow Bolt, Dawnbolt and Siphon Life. A record's one is the caster's own path's
 path's, else the record's with no path's mark (The book, above). So a signature spell keeps its path, and only its
 caster's path's rider answers it.
 
-**The cost.** A cast's cost is `calculateCastCost` at the online prices, from the seat's sheet. It comes off the
-seat's magicka count (A seat's vitals), which refuses nothing: the client fills its pool in ways the server cannot
-all see. A rested hour gives back an eighth of the pool, as DFU's `CalculateSpellPointRecoveryRate` does, and online
-every career rests its magicka back. A rested hour takes `REST_WAIT_PER_HOUR`, 0.75 s, so an empty pool fills in
-about 6 s of a rest. Potions, Spell Absorption, the paths' passives and an item used for its spell give back more. A
-count that refused would refuse honest casts. The server counts each cast past the count, logs the first, and names
-the count in the leave line.
+**The cost.** A cast's cost is `calculateCastCost` at the online prices, from the seat's sheet, and it comes off
+the seat's magicka count (A seat's vitals). The cost a player pays is the server's. Every cast is answered to
+its seat with a `spell` frame: `n` the cast, `c` what it cost, `m` the count after, and `no` for one refused. The
+page sets what it spent right by the difference, and takes back the whole of a refused cast's
+(`gsMagicHost.js` `verdict`). Under `enforce` a cast the count and its unclaimed credit cannot pay is refused
+as `no magicka`, and lands nothing.
+
+**What fills the pool.** A rested hour gives back an eighth of the pool, as DFU's
+`CalculateSpellPointRecoveryRate` does, and online every career rests its magicka back. A rested hour takes
+`REST_WAIT_PER_HOUR`, 0.75 s. Potions, Spell Absorption, the paths' passives and an item used for its spell give
+back more, and the server does not see them all. So a rise past its credit is counted, not cut, and the count
+takes the page's word: no honest cast is refused for a gain the server missed. The leave line names what rose
+past the count.
+
+**A landing's word.** Each landing of a seat's cast goes to the seat as a `blow` frame that names the cast
+(`sp`), with what the landing took off the foe's health. The page shows that number, as its own spell's would
+(`gsBlowHost.js` `landServedSpell`). A weapon's Cast When Strikes spell names no cast and sends none.
 
 **Where it lands.** The eye is the client's while it stands within `EYE_SLACK_M` of the believed body's eye, with
 no wall between the two. Else it is the believed body's. A touch, an area around the caster and a missile all
@@ -1389,7 +1402,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The caster's own power | `FormulaHelper` on the player's own entity | Kept: the record's sheet is its player's own on the online lane (`ownPowers`). Its spells, blows and arrows take the gear, the paths and the skills past 100 its client gives. **Departure.** A power that keeps memory in its module, or reads the account's state, is the client's alone. |
 | A Transfer's caster half and a path's rider | `TransferEffect` heals its caster at once | Kept, on the server's foe. **Departure.** What either gives its caster reaches the player in a `gain` frame, which the client lands. |
 | The cast's pace | The cast animation | **Departure.** A bank of `CAST_BANK` casts a seat, refilled every `CAST_FLOOR_S`. |
-| Magicka and fatigue | `CastReadySpell` refuses a spell the caster cannot pay; the player's entity holds both pools | **Departure.** The server counts both from the client's reports, takes each cast's cost and swing's fatigue off them, and pays a rise from what it sees. It refuses and cuts nothing: it counts and logs. The client spends and refuses its own. |
+| Magicka and fatigue | `CastReadySpell` refuses a spell the caster cannot pay; the player's entity holds both pools | **Departure.** The server counts both from the client's reports, and takes each cast's cost and swing's fatigue off them. A cast's cost is the server's: the page is told it and pays it. Under `enforce` a cast the count cannot pay is refused. A rise is paid from what the server sees, and one past it is counted, not cut. |
 | A player's health | `PlayerEntity` holds it; every blow and heal lands there, on the player's own machine | **Departure.** The server counts it (`RoomVitals`): a served blow comes off it, what the client's door kept off goes back as far as the record's powers reach, and a rise is paid from credit it can see. Under `GS_VITALS=enforce` a rise past that is cut, and a count at 0 is a death. Its unseen regen bank, the claims' bounds, the potion count and the rest's slack are DFO's own. |
 | The door's chances | `Temple.cs` `AvoidDeath` rolls Stendarr's mercy on the player's machine; the evasions of the paths and the Raven are DFO's own | **Departure.** On a served blow each rolls the server's seed (`gsDoorRoll`), one number for each registry, so the server can check it. |
 | A player's death | `PlayerDeath` on the player's machine, at its own health | **Departure.** Under `GS_VITALS=enforce` the server's count can call it; the client dies by its own death. A dead seat is out of the fight, and comes back at half its maximum, as a respawn does: when it joins again, or when its client says it rose where it fell. |
@@ -1947,7 +1960,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join.
 - **A rejoin after a death.** A client that joins again after the server called its death comes back at half its
   maximum in the same room, and skips the respawn's walk.
-- **Magicka and fatigue** are only counted. A cast or a swing past the count is logged, not refused.
+- **What fills magicka, and fatigue,** are only counted. A rise past what the server sees is logged, not cut,
+  and a swing past the count is logged, not refused.
 - **The open zone.** The server rolls every base outside the open zone (`wild`, `ring`). Its dungeons lie past the
   Bay, which the server does not build yet. When it does, the server's place must read the zone's ring.
 - **A closed socket.** A client that the server judged keeps the room's loot the server's for the visit. While its

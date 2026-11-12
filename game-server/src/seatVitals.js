@@ -60,7 +60,7 @@ const TOP = () => 1 - 1e-9;
 const vitalsKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
 
 /** A pool of magicka or fatigue, counted and never acted on. */
-const pool = () => ({ v: 0, max: 0, heard: false, credit: 0, creditAt: -Infinity, at: 0, past: 0, pastN: 0, short: 0 });
+const pool = () => ({ v: 0, max: 0, heard: false, credit: 0, creditAt: -Infinity, at: 0, past: 0, pastN: 0, short: 0, castN: /** @type {number | null} */ (null) });
 
 /** The potions a sheet carries, every stack counted. */
 function potionsOf(sheet) {
@@ -560,6 +560,28 @@ export class RoomVitals {
     this.heal(seat, (L.max * book.kill) / 100, nowMs);
   }
 
+  /**
+   * Whether the count holds a cost the server is about to take: what it counts and the credit not yet claimed. A
+   * count that has heard no report affords anything, and so does every count where the server only measures.
+   */
+  affords(seat, which, n, nowMs = this.room.nowMs) {
+    if (!this.enforce || !(n > 0)) return true;
+    const P = this.ledger(seat, nowMs)[which];
+    if (!P.heard) return true;
+    this._poolAccrue(P, which, nowMs);
+    return n <= P.v + P.credit;
+  }
+
+  /**
+   * A cast the server read, by its number: a report made before the page applied this cast's verdict settles no
+   * magicka (_pools). Answers the magicka the count holds now, or null for a count that has heard none.
+   */
+  castRead(seat, n, nowMs = this.room.nowMs) {
+    const P = this.ledger(seat, nowMs).m;
+    P.castN = n;
+    return P.heard ? Math.floor(P.v) : null;
+  }
+
   /** A cost the server saw (a cast's magicka, a swing's fatigue). One past the count is counted and logged once. */
   spent(seat, which, n, nowMs = this.room.nowMs) {
     if (!(n > 0)) return;
@@ -570,6 +592,8 @@ export class RoomVitals {
     if (n > P.v + P.credit && P.short++ === 0) {
       this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} spent ${n} ${which === 'm' ? 'magicka' : 'fatigue'} with ${Math.floor(P.v)} left on the count`);
     }
+    // what the count itself does not hold comes out of the credit, so one rise is not paid twice
+    P.credit = Math.max(0, P.credit - Math.max(0, n - P.v));
     P.v = Math.max(0, P.v - n);
   }
 
@@ -593,6 +617,9 @@ export class RoomVitals {
     for (const [which, v, max, name] of [['m', vit.m, vit.mm, 'magicka'], ['f', vit.f, vit.fm, 'fatigue']]) {
       if (v == null || max == null) continue;
       const P = L[which];
+      // a report from before the page applied the last cast's verdict: its magicka is the page's own guess of the
+      // cost, so the count stands until the next one
+      if (which === 'm' && vit.cv != null && vit.cv !== (P.castN ?? 0)) continue;
       const first = !P.heard;
       P.max = max;
       this._poolAccrue(P, which, nowMs);

@@ -238,18 +238,33 @@ export function readGsSwing(/** @type {any} */ frame) {
   return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
 }
 
+/** A cast's number on a `cast` and on its verdicts: none, or 0 to GS_CAST_N_MAX. */
+const castNumber = (/** @type {unknown} */ n) => n == null || (count(n) && /** @type {number} */ (n) <= GS_CAST_N_MAX);
 /** A swing's number on a `hit` and on its verdict: none, or 1 to 65535. */
 const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** @type {number} */ (q) >= 1 && /** @type {number} */ (q) <= 0xffff);
 
 /**
  * The server's verdict on this player's blow, as the client takes it: the foe `i` (`xs`: a rest's encounter), `d`
  * the damage that reached its health (0 a miss), `no` a blow refused, `pz` the blade's dose spent on it, and `q`
- * the number the client's `hit` carried, or `sh` the number of the `shot` whose shaft it was. Null for anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, xs?: true }|null}
+ * the number the client's `hit` carried, or `sh` the number of the `shot` whose shaft it was, or `sp` the number of
+ * the `cast` whose spell landed. Null for anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
-  if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !(finite(frame.d) && frame.d >= 0)) return null;
-  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+  if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !castNumber(frame.sp) || !(finite(frame.d) && frame.d >= 0)) return null;
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+}
+
+/**
+ * The server's word on this player's cast `n`, as the client takes it: `c` the magicka it took off its count for the
+ * cast (0 for an item's, and for one refused), `m` its count after where it keeps one, and `no` a cast it refused,
+ * which lands nothing. Null for anything malformed.
+ * @returns {{ n: number, c: number, m: number|null, no: boolean }|null}
+ */
+export function readGsSpell(/** @type {any} */ frame) {
+  const amount = (/** @type {unknown} */ v) => finite(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < GS_VIT_MOST;
+  if (!frame || frame.n == null || !castNumber(frame.n) || !amount(frame.c) || !(frame.m == null || amount(frame.m))) return null;
+  return { n: frame.n, c: frame.c, m: frame.m ?? null, no: frame.no === 1 };
 }
 
 /** The game files a dungeon's shape and its loot are read from. The server marks its copy of each for a page to check. */
@@ -658,6 +673,8 @@ export function readGsVit(/** @type {any} */ frame) {
   if (!frame || !(count(frame.n) && frame.n >= 1 && frame.n < VIT_WORD_MAX) || !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
   if (!amount(frame.h) || !amount(frame.hm) || !pair(frame.m, frame.mm) || !pair(frame.f, frame.fm)) return null;
   if (frame.rz != null && frame.rz !== 1) return null;
+  // `cv`: the last cast whose verdict the page has applied, so a report from before it settles no magicka
+  if (!castNumber(frame.cv)) return null;
   const drunk = frame.u ?? [];
   const kinds = [DECLARE.hpPotion, DECLARE.mpPotion, DECLARE.otherPotion];
   if (!Array.isArray(drunk) || drunk.length > DECLARES_PER_REPORT || !drunk.every((k) => kinds.includes(k))) return null;
@@ -665,7 +682,7 @@ export function readGsVit(/** @type {any} */ frame) {
   if (!Array.isArray(said) || said.length > GS_VIT_CLAIMS_MAX || !said.every(doorClaim)) return null;
   const claims = said.map((/** @type {number[]} */ claim) => claim.slice());
   const rose = frame.rz === 1 ? { rz: true } : {};
-  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), g: claims, ...rose };
+  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), g: claims, cv: frame.cv ?? null, ...rose };
 }
 
 /**

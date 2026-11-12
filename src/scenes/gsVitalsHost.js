@@ -40,12 +40,13 @@ export function doorClaims(w, seen) {
 
 /**
  * `modes` is the world's mode machine. `live` answers whether the server runs this dungeon's foes, `send` puts a frame
- * on its socket, `entity` is the player and `now` the clock the reports are timed on. `timers` holds the report's
- * timer (setTimeout and clearTimeout).
+ * on its socket, `entity` is the player, `now` the reports' clock and `timers` their timer's (setTimeout, clearTimeout).
  * @param {any} modes
- * @param {{ live: () => boolean, send: (frame: object) => boolean, entity: any, now?: () => number, timers?: { setTimeout: Function, clearTimeout: Function } }} io
+ * @param {{ live: () => boolean, send: (frame: object) => boolean, entity: any, now?: () => number, timers?: { setTimeout: Function, clearTimeout: Function }, castSeen?: () => number }} io
+ * `castSeen` answers the last cast whose verdict the page applied (gsMagicHost.js): each report says it, so the server
+ * settles this player's magicka only by a report made after its last cast's cost was laid on.
  */
-export function createGsVitalsHost(modes, { live, send, entity, now = () => performance.now(), timers = globalThis }) {
+export function createGsVitalsHost(modes, { live, send, entity, now = () => performance.now(), timers = globalThis, castSeen = () => 0 }) {
   let on = false;
   let n = 0;
   let w = 0;
@@ -85,7 +86,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     if (!(vit.h > 0)) fell = true;
     else if (fell) [fell, roseAt, last] = [false, nowMs, ''];
     const rising = nowMs - roseAt < GS_RISE_SAY_MS;
-    const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm}`;
+    const cv = castSeen();
+    const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm},${cv}`;
     if (key === last && !drunk.length && !claims.length) return false;
     const wait = GS_VIT_REPORT_MS - (nowMs - sentAt);
     if (wait > 0) {
@@ -99,7 +101,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     n++;
     const told = drunk.splice(0, drunk.length);
     const said = claims.splice(0, GS_VIT_CLAIMS_MAX);
-    if (!send({ t: 'vit', n, w, ...vit, ...(told.length ? { u: told } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}) })) {
+    if (!send({ t: 'vit', n, w, ...vit, cv, ...(told.length ? { u: told } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}) })) {
       drunk.unshift(...told);
       claims.unshift(...said);
       return false;
