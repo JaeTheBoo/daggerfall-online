@@ -523,6 +523,7 @@ on:
       - "src/render/glProgram.js"
       - "src/render/armoryPass.js"
       - "src/render/armoryTide.js"
+      - "src/render/armoryHover.js"
       - "src/render/armoryPose.js"
       - "src/net/guild/guildArmsBook.js"
       - "src/ui/guild/guildCrestArt.js"

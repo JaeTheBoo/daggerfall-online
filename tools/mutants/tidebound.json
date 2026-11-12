@@ -191,8 +191,8 @@
   {
     "name": "TIDEBOUND-circlet-floats-over-the-crown",
     "file": "src/render/armoryPass.js",
-    "old": "axis = unit(add(up, fwd, C.tilt)), c = add(head, up, C.brow * s), top",
-    "new": "axis = unit(add(up, fwd, C.tilt)), c = add(pt('crown'), up, C.brow * s), top",
+    "old": "c = add(add(head, up, C.brow * s), hover(0)), top = add(c, axis, (C.band / 2) * s)",
+    "new": "c = add(add(pt('crown'), up, C.brow * s), hover(0)), top = add(c, axis, (C.band / 2) * s)",
     "tests": [
       "test/render/armorytide.test.js"
     ]
@@ -200,8 +200,8 @@
   {
     "name": "TIDEBOUND-circlet-tipped-back",
     "file": "src/render/armoryPass.js",
-    "old": "axis = unit(add(up, fwd, C.tilt)), c = add(head, up, C.brow * s), top",
-    "new": "axis = unit(add(up, fwd, -C.tilt)), c = add(head, up, C.brow * s), top",
+    "old": "const C = TIDE_CIRCLET, axis = unit(add(up, fwd, C.tilt))",
+    "new": "const C = TIDE_CIRCLET, axis = unit(add(up, fwd, -C.tilt))",
     "tests": [
       "test/render/armorytide.test.js"
     ]
@@ -218,8 +218,8 @@
   {
     "name": "TIDEBOUND-pearl-a-sigils-back",
     "file": "src/render/armoryPass.js",
-    "old": "      cards(1, 1, glowAt, glowAt, UP, [0, 0], TIDE_SHELL.glow * s, f, 1, true);\n      return out;",
-    "new": "      cards(1, 1, glowAt, glowAt, UP, [0, 0], TIDE_SHELL.glow * s, f, 1, true);",
+    "old": "cards(1, 1, chest, chest, UP, [0, 0], TIDE_SHELL.glow * s, f, 1, true);\n      return out;",
+    "new": "cards(1, 1, chest, chest, UP, [0, 0], TIDE_SHELL.glow * s, f, 1, true);",
     "tests": [
       "test/render/armorytide.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "TIDEBOUND-stream-from-the-hand",
     "file": "src/render/armoryPass.js",
-    "old": "A = mix(u.el, wa, 0.08), B = mix(u.el, wa, 0.94);",
-    "new": "A = mix(u.el, wa, 0.94), B = mix(u.el, wa, 0.08);",
+    "old": "const A = add(mix(u.el, wa, 0.08), hv), B = add(mix(u.el, wa, 0.94), hv);",
+    "new": "const A = add(mix(u.el, wa, 0.94), hv), B = add(mix(u.el, wa, 0.08), hv);",
     "tests": [
       "test/render/armorytide.test.js"
     ]
@@ -236,8 +236,8 @@
   {
     "name": "TIDEBOUND-stream-unfitted-to-the-wolf",
     "file": "src/render/armoryPass.js",
-    "old": "const fit = pose.arm > 0 ? pose.arm : 1;",
-    "new": "const fit = 1;",
+    "old": "tube(0, A, B, S.fore * fit + gap, S.wrist * fit + gap, fwd, false, inF(A));",
+    "new": "tube(0, A, B, S.fore + gap, S.wrist * fit + gap, fwd, false, inF(A));",
     "tests": [
       "test/render/armorytide.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "TIDEBOUND-a-sprites-forearm-drawn",
     "file": "src/render/armoryPass.js",
-    "old": "      if (full) {\n        const wa = pt(`wa${u.side}`), A = mix",
-    "new": "      if (true) {\n        const wa = pt(`wa${u.side}`), A = mix",
+    "old": "const S = TIDE_STREAM, hv = hover(i);\n        if (full) {",
+    "new": "const S = TIDE_STREAM, hv = hover(i);\n        if (true) {",
     "tests": [
       "test/render/armorytide.test.js"
     ]
@@ -263,17 +263,17 @@
   {
     "name": "TIDEBOUND-no-ripples",
     "file": "src/render/armoryPass.js",
-    "old": "    cards(2, ARMORY_TRAIL, at, at, UP);\n  } else if (key === 'cinderstride' || key === 'eternalgreaves') {",
-    "new": "  } else if (key === 'cinderstride' || key === 'eternalgreaves') {",
+    "old": "    if (key === 'tidegreaves') cards(2, ARMORY_TRAIL, at, at, UP);\n",
+    "new": "",
     "tests": [
       "test/render/armorytide.test.js"
     ]
   },
   {
-    "name": "TIDEBOUND-surf-wider-than-the-painted-leg",
+    "name": "TIDEBOUND-surf-on-the-leg",
     "file": "src/render/armoryPass.js",
-    "old": "pose.card ? TIDE_SURF.card : [TIDE_SURF.foot, TIDE_SURF.knee]",
-    "new": "[TIDE_SURF.foot, TIDE_SURF.knee]",
+    "old": "r0 = TIDE_SURF.foot + gap, r1 = TIDE_SURF.knee + gap",
+    "new": "r0 = TIDE_SURF.foot, r1 = TIDE_SURF.knee + gap",
     "tests": [
       "test/render/armorytide.test.js"
     ]

@@ -4590,8 +4590,8 @@
   "by": "claude-in-session"
  },
  "armory.look.ashbound": {
-  "en": "db72358e8d19",
-  "tr": "31b969c21d29",
+  "en": "195991325962",
+  "tr": "cebda0340d28",
   "by": "claude-in-session"
  },
  "armory.look.breachbrand": {
@@ -4600,28 +4600,28 @@
   "by": "claude-in-session"
  },
  "armory.look.burningcrown": {
-  "en": "e7474136bf2a",
-  "tr": "9ced42880b0e",
+  "en": "695fc17d0781",
+  "tr": "fc27f89fc58e",
   "by": "claude-in-session"
  },
  "armory.look.cinderstride": {
-  "en": "861d9fd151e0",
-  "tr": "bea8194109b8",
+  "en": "bf49aabe73fb",
+  "tr": "511f1516c474",
   "by": "claude-in-session"
  },
  "armory.look.crystalspurs": {
-  "en": "c57b4f94df99",
-  "tr": "4b2d2e7c4ede",
+  "en": "1b277f72ab2d",
+  "tr": "678491dfd72c",
   "by": "claude-in-session"
  },
  "armory.look.emberheart": {
-  "en": "3f9c82045eed",
-  "tr": "d761c05ef00c",
+  "en": "a7d0e2c62fea",
+  "tr": "74e7a0860c56",
   "by": "claude-in-session"
  },
  "armory.look.eternalarmlets": {
-  "en": "3e98a8e28294",
-  "tr": "9a6d8cb80921",
+  "en": "2527bb48c911",
+  "tr": "9865cdbd6b3b",
   "by": "claude-in-session"
  },
  "armory.look.eternaledge": {
@@ -4630,13 +4630,13 @@
   "by": "claude-in-session"
  },
  "armory.look.eternalgreaves": {
-  "en": "862fcbae4b0b",
-  "tr": "eca6dddac502",
+  "en": "a4dc7f3a358e",
+  "tr": "80894c94e9da",
   "by": "claude-in-session"
  },
  "armory.look.eternalhalo": {
-  "en": "1fb032338fb9",
-  "tr": "329023360e35",
+  "en": "0701681235e2",
+  "tr": "1976b685378f",
   "by": "claude-in-session"
  },
  "armory.look.eternalset": {
@@ -4645,23 +4645,23 @@
   "by": "claude-in-session"
  },
  "armory.look.eternalsigil": {
-  "en": "6e55fc1bf665",
-  "tr": "46e2df2b93c6",
+  "en": "05f10b589744",
+  "tr": "14599b398fed",
   "by": "claude-in-session"
  },
  "armory.look.insigniaarmlet": {
-  "en": "ae19b88976d8",
-  "tr": "94f379393e2c",
+  "en": "2bdf9391b688",
+  "tr": "eaf6f04ab8f1",
   "by": "claude-in-session"
  },
  "armory.look.tidebracers": {
-  "en": "0a2039eee3cb",
-  "tr": "d324a9c278e4",
+  "en": "f06e7310ab88",
+  "tr": "d83cfe0e2bc1",
   "by": "claude-in-session"
  },
  "armory.look.tidecirclet": {
-  "en": "0aa43013fd3d",
-  "tr": "10a201a5df3d",
+  "en": "1d6a0bc4a16c",
+  "tr": "e350cddc2591",
   "by": "claude-in-session"
  },
  "armory.look.tideedge": {
@@ -4670,13 +4670,13 @@
   "by": "claude-in-session"
  },
  "armory.look.tidegreaves": {
-  "en": "8422bd3684f8",
-  "tr": "3fa466908d29",
+  "en": "bb64c0b0c1b8",
+  "tr": "09f005724f6f",
   "by": "claude-in-session"
  },
  "armory.look.tidepearl": {
-  "en": "62e740c350f5",
-  "tr": "a689365a3e08",
+  "en": "6752250a3866",
+  "tr": "0daa0be64011",
   "by": "claude-in-session"
  },
  "armory.name.ashbound": {
@@ -17285,8 +17285,8 @@
   "by": "claude-in-session"
  },
  "guild.shop.look.insigniaarmlet": {
-  "en": "d489da6961da",
-  "tr": "0dcf9d83f52a",
+  "en": "750be1cc9613",
+  "tr": "9d3e00643477",
   "by": "claude-in-session"
  },
  "guild.shop.look.standard": {

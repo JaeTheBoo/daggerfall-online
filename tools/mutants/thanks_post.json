@@ -102,8 +102,8 @@
   {
     "name": "THANKS-POST-one-arm",
     "file": "src/render/armoryPass.js",
-    "old": "    for (const arm of /** @type {const} */ (['left', 'right'])) {\n      const u = upperArm(arm, ARMORY_SPUR_ROOT), from = out.length;",
-    "new": "    for (const arm of /** @type {const} */ (['left'])) {\n      const u = upperArm(arm, ARMORY_SPUR_ROOT), from = out.length;",
+    "old": "    for (const [arm, i] of ARMS) {\n      const u = upperArm(arm, ARMORY_SPUR_ROOT), from = out.length;",
+    "new": "    for (const [arm, i] of ARMS.slice(0, 1)) {\n      const u = upperArm(arm, ARMORY_SPUR_ROOT), from = out.length;",
     "tests": [
       "test/server/thanks_post.test.js"
     ],
@@ -112,8 +112,8 @@
   {
     "name": "THANKS-POST-spurs-into-the-body",
     "file": "src/render/armoryPass.js",
-    "old": "const dir = unit(add(add(outward, back, SPUR_TAN[k]), d, p.lean));",
-    "new": "const dir = unit(add(add([-outward[0], -outward[1], -outward[2]], back, SPUR_TAN[k]), d, p.lean));",
+    "old": "const turned = add(outward, back, SPUR_TAN[j])",
+    "new": "const turned = add(mul(outward, -1), back, SPUR_TAN[j])",
     "tests": [
       "test/server/thanks_post.test.js"
     ],
@@ -158,8 +158,8 @@
   {
     "name": "AUDIT-LANE3-F7-the-spurs-a-round-tube",
     "file": "src/render/armoryPass.js",
-    "old": "tube(k, root, add(root, dir, p.len * s), p.r, 0.0015, fwd, true);",
-    "new": "tube(k, root, add(root, dir, p.len * s), p.r, 0.0015);",
+    "old": "tube(j, root, add(root, dir, p.len * s), p.r, 0.0015, N, true);",
+    "new": "tube(j, root, add(root, dir, p.len * s), p.r, 0.0015, N);",
     "tests": [
       "test/server/thanks_post.test.js"
     ]

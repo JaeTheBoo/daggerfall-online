@@ -1,8 +1,8 @@
 # Aura Armory
 
-Cosmetic effects worn on parts of the body: a crown of flame over the brow, a coal burning in the chest, bands of light
-round the arms, a glow on the weapon. A piece is drawn over whatever body shows (the Eye of the Beholder sprite, the
-Morrowind body, a peer's body) and changes none of it. The player buys pieces from the Sigil Broker and the shop,
+Cosmetic effects that float a little way off the body: a crown of flame over the head, a burning coal before the
+chest, rings of light round the arms, a glow on the weapon. A piece is drawn over whatever body shows (the Eye of the
+Beholder sprite, the Morrowind body, a peer's body) and changes none of it. The player buys pieces from the Sigil Broker and the shop,
 wears them from the account card and the profile's character slots, and sees them on themselves and other players.
 
 ## How it works
@@ -31,6 +31,14 @@ wears them from the account card and the profile's character slots, and sees the
   upload. Pieces add light, test depth without writing it, and take fog. Their light is cut to the auras' levels
   through the ordered dither (`src/render/auraPixel.js`), never snapped to texels: a piece is a hand's breadth of fine
   work, and blocked it was noise.
+- **The hover law** (`src/render/armoryHover.js`). Every body piece floats a gap off its part and never touches it: 7 cm
+  over the head or round it, 7 cm before the chest and behind the back, 6 cm round an arm, 5 cm round a shin
+  (`ARMORY_HOVER`), measured from the body's own reach round the line the piece hangs on (`ARMORY_BODY`). Each piece,
+  side and ring bobs a centimetre on a phase of its own (`armoryPhase`), and trails its wearer's motion by at most
+  under half its gap (`ARMORY_LAG`). Every rate is whole over the auras' clock (`armoryHoverWhole`). A head piece's tip
+  (`armoryHeadTip`) is the top of its bob, so a name plate over it holds still.
+- **A ring round a limb** is tipped a little, its tilt turning slowly round the limb (`armoryRingAxis`), and fades out on
+  its side toward the body (`armoryOpen`), where an arm or a shin stands nearer the torso or the other leg than the gap.
 - **The card law.** On a sprite every point is lifted toward the eye, so pieces lie on the card's near side. A sprite's
   forearm and an arm hidden behind the body draw nothing. Seen from behind under a cloak, pieces draw before the
   cloth so it lies over them.
@@ -38,23 +46,39 @@ wears them from the account card and the profile's character slots, and sees the
   arm's inner edge as the eye sees it: the line half the arm's width in from shoulder to elbow, toward the chest on the
   card. Nothing of it, embers included, lands on the body. A far arm the picture never shows clear of the body (no band
   read) wears nothing: it is behind the torso, and its trace runs on the torso's edge.
-- **A sprite's chest.** The Ember Heart and the Eternal Sigil lay their depth along the eye's line through the painted
-  chest, so they stay on it from every side, before the card from the front and behind it from the back. Seen edge on,
-  a card's chest piece is gone. From behind and to a side, the Sigil's back stands between the back's far edge and the
+- **A sprite's chest.** The torso's pieces lay their depth, the gap with it, along the eye's line through the painted
+  chest, so they stay on it from every side, before the card from the front and behind it from the back. A picture has
+  no depth across it, so there the gap shows only as the bob and the lag. Seen edge on, a card's chest piece is gone. From behind and to a side, the Sigil's back stands between the back's far edge and the
   near arm's inner edge, because the chest's run there takes in that arm.
 - **The body's states.** Beast form hides every piece; a rider keeps head, torso and arms; sunk to the neck only the
   head draws; the player's own first person draws no body piece.
+- **The Dagonfire line.** The Crown of the Burning Door floats over the head: a band of molten iron, horns of flame and
+  the Door of white fire at its front, embers lifting off the points. The Ember Heart is a cracked coal hovering before
+  the chest, beating; each beat throws embers out that fall. The Ashbound Bracers are loose rings of glowing chain, two
+  on each upper arm and two on each forearm, ash falling off them. The Cinderstride is two rings of burning coal round
+  each shin, flames licking up off them; each footfall leaves an ember on the ground.
+- **The Eternal line.** The Halo floats over the head, tipped back, its lowest point the head's gap over it. The Sigil
+  hovers before the chest, its twin behind the back. The Armlets are slim rings of light round the upper arm and the
+  wrist, their engraving turning round them. The Greaves are two rings round each shin with a lattice of light, the top
+  one the Origin's spark at its front.
+- **The guild's and the gift.** The Insignia Armlet is the guild's crest on a gilt shield floating beside the left upper
+  arm, a glow of the guild's colours behind it. The Crystal Spurs float off both arms, each spinning slowly on its own
+  line and swaying a little round the arm.
 - **The Tidebound line** (`src/render/armoryTide.js`) is the sea that follows the Courier, in sea-green to pearl
   (`TIDE_RGB`). Each piece has its own shape and motion, and no other line's code draws it. Every rate and life is
   whole over the auras' clock (`tideboundWhole`). The Edge is the weapon glow's (`Weapon-Glow.md`).
-- **The Circlet** is a band of sea-glass beads on the brow, not above it, with a pearl at the front. A light runs round
-  it, and drops of spray leap up in short arcs off the front and fall back (`tideSprayAt`). **The Pearl** is a nautilus
-  shell on the chest. Its whorls, chamber walls and mouth turn slowly, and a light runs in along the spiral to the pearl
-  at its eye, which flares (`tideSpiralAt`, `tideShellPulse`).
-- **The Bracers** are a stream of water coiling round each forearm. Its ripples run toward the hand with foam on their
-  crests, and drops fall from the hand (`tideStreamAt`). On a sprite it coils the upper arm about its band. **The
-  Greaves** are surf: wavy lines of foam wash up the shins and fade, and drops run back down (`tideSurfLine`,
-  `tideSurfAt`). Each footfall leaves a ripple on the ground (`tideRippleAt`).
+- **The Circlet** is a ring of sea-glass beads round the head at the brow, tipped lower at the front, with a pearl at
+  the front. Each bead drifts up and down on its own (`tideBeadDrift`), a light runs round them, and drops of spray leap
+  up in short arcs off the front and fall back (`tideSprayAt`). **The Pearl** is a nautilus shell hovering before the
+  chest. Its whorls, chamber walls and mouth turn slowly, and a light runs in along the spiral to the pearl at its eye,
+  which flares (`tideSpiralAt`, `tideShellPulse`).
+- **The Bracers** are a stream of water coiling round each forearm, the arms' gap off it. Its ripples run toward the
+  hand with foam on their crests, and drops fall from the hand (`tideStreamAt`). On a sprite it coils the upper arm about
+  its band. **The Greaves** are surf on a sleeve of water round each shin, over the foot: wavy lines of foam wash up and
+  fade, and drops run back down (`tideSurfLine`, `tideSurfAt`). Each footfall leaves a ripple on the ground
+  (`tideRippleAt`).
+- **The wolf** wears the torso, arm and leg pieces fitted to it (`ARMORY_BEAST_FIT`), its gap at its scale. Its legs'
+  rings stand one to a shank, near the hock.
 - **The weapon slot** is drawn by the weapon glow, not the pass (`Weapon-Glow.md`): every weapon in the player's hand
   wears it, and peers see it. A Gilded weapon's crimson shows first, then an element, then the armory piece, then the
   arcane look.
@@ -86,15 +110,19 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 - `src/net/insignia.js`, `src/net/shopLaw.js`, `src/net/discordShopLaw.js` - the Broker's, the shop's and the
   Courier's Cabinet's offers
 - `src/render/armoryPass.js`, `src/render/armoryPose.js` - drawing and the body's points
+- `src/render/armoryHover.js` - the hover law: the gap, the bob, the lag, a ring's tilt and its fade
 - `src/render/armoryTide.js` - the Tidebound line's shapes, their laws and their shaders
 - `src/scenes/auraHost.js` - wearers each frame, auras and armory
 - `src/ui/characterSlots.js`, `src/render/characterStage.js` - the profile's slots and stage
 - `src/render/weaponPiecePreview.js` - a weapon piece's shop stage
 - `test/render/armory.test.js`, `test/render/armorymirror.test.js` - drawing, sprite points, the card's right
 - `test/render/armbehind.test.js`, `test/render/auditaurapixel.test.js` - the arm's cut, the chest from every side
-- `tools/armoryProbe.mjs`, `tools/armorySpriteProbe.mjs` - the pieces on a real GPU; the second on Layered Gearing in
-  all eight views (`SETS=1`, `ANIM=Move:2` for a walk's frame), the arms and the chest read against the picture
+- `tools/armoryProbe.mjs`, `tools/armorySpriteProbe.mjs` - the pieces on a real GPU; the first measures each piece's
+  gap off the stand-in, the Morrowind body, the wolf and a sprite (`--scale 2` for sharp shots); the second on Layered
+  Gearing in all eight views (`SETS=1`, `ANIM=Move:2` for a walk's frame), the arms and the chest read against the
+  picture
 - `test/server/armory_service.test.js`, `test/net/armorylive.test.js` - the service and the live room
 - `test/ui/profileslots.test.js` - the character slots
 - `test/net/courierscabinet.test.js` - the Tidebound line's pieces, their drawing and their holding
 - `test/render/armorytide.test.js` - the Tidebound line's laws, each held to its shader
+- `test/render/armoryhover.test.js` - the hover law, held to its shader, and every piece's gap on each body

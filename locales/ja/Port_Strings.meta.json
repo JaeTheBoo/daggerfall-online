@@ -3149,14 +3149,64 @@
   "tr": "7cecde182772",
   "by": "claude-in-session"
  },
+ "armory.look.ashbound": {
+  "en": "195991325962",
+  "tr": "289e1ffebc8b",
+  "by": "claude-in-session"
+ },
+ "armory.look.burningcrown": {
+  "en": "695fc17d0781",
+  "tr": "fc3c4fa9ed91",
+  "by": "claude-in-session"
+ },
+ "armory.look.cinderstride": {
+  "en": "bf49aabe73fb",
+  "tr": "0dc7dba87165",
+  "by": "claude-in-session"
+ },
+ "armory.look.crystalspurs": {
+  "en": "1b277f72ab2d",
+  "tr": "6da6ffd1bef2",
+  "by": "claude-in-session"
+ },
+ "armory.look.emberheart": {
+  "en": "a7d0e2c62fea",
+  "tr": "f7d29cb2a092",
+  "by": "claude-in-session"
+ },
+ "armory.look.eternalarmlets": {
+  "en": "2527bb48c911",
+  "tr": "43714071ac2b",
+  "by": "claude-in-session"
+ },
+ "armory.look.eternalgreaves": {
+  "en": "a4dc7f3a358e",
+  "tr": "c7677c3d3f4f",
+  "by": "claude-in-session"
+ },
+ "armory.look.eternalhalo": {
+  "en": "0701681235e2",
+  "tr": "fec30dc314b9",
+  "by": "claude-in-session"
+ },
+ "armory.look.eternalsigil": {
+  "en": "05f10b589744",
+  "tr": "6e8894770be3",
+  "by": "claude-in-session"
+ },
+ "armory.look.insigniaarmlet": {
+  "en": "2bdf9391b688",
+  "tr": "3c31a17e853d",
+  "by": "claude-in-session"
+ },
  "armory.look.tidebracers": {
-  "en": "0a2039eee3cb",
-  "tr": "3540e684df25",
+  "en": "f06e7310ab88",
+  "tr": "9b3771fa2803",
   "by": "claude-in-session"
  },
  "armory.look.tidecirclet": {
-  "en": "0aa43013fd3d",
-  "tr": "d0b831d35f36",
+  "en": "1d6a0bc4a16c",
+  "tr": "947c9273d892",
   "by": "claude-in-session"
  },
  "armory.look.tideedge": {
@@ -3165,13 +3215,13 @@
   "by": "claude-in-session"
  },
  "armory.look.tidegreaves": {
-  "en": "8422bd3684f8",
-  "tr": "31ce72a6e80c",
+  "en": "bb64c0b0c1b8",
+  "tr": "713a9aa7a558",
   "by": "claude-in-session"
  },
  "armory.look.tidepearl": {
-  "en": "62e740c350f5",
-  "tr": "7669c605fd3f",
+  "en": "6752250a3866",
+  "tr": "bc5988a45887",
   "by": "claude-in-session"
  },
  "armory.name.tidebracers": {
@@ -6262,6 +6312,11 @@
  "growth.spec.why.chosenMentor": {
   "en": "54129619c117",
   "tr": "61fd3b1c5104",
+  "by": "claude-in-session"
+ },
+ "guild.shop.look.insigniaarmlet": {
+  "en": "750be1cc9613",
+  "tr": "45081127097e",
   "by": "claude-in-session"
  },
  "helm.heavy": {

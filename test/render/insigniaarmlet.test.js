@@ -1,6 +1,6 @@
 // GUILD-SHOP (2026-10-30, the owner: "A armory aura arm piece where it shows your guild insigia in a detailed format on one
 // of the upper arms. Just one side"; bible/11-Multiplayer/Guild-Shop.md) - THE INSIGNIA ARMLET: one upper arm alone, the
-// wearer's left; a gilt band enamelled in the guild's colours and the arms on a gilt shield proud of it; drawn over what is
+// wearer's left; the arms on a gilt shield floating beside it, a glow in the guild's colours behind; drawn over what is
 // behind, its glow added; the crest a texture each pair of arms keeps, let go when unused; mine my guild's, a peer's the
 // guild their token names.
 import { test } from 'node:test';
@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 
 import { ArmoryRenderer, armoryDraws, armletSide, armletColours, ARMORY_ARMLET, ARMORY_CREST_IDLE_S, ARMORY_PROGRAMS, armoryPrograms, ARMORY_PIECE_INDEX } from '../../src/render/armoryPass.js';
 import { newPose, poseAtRest, poseWorld } from '../../src/render/armoryPose.js';
+import { ARMORY_HOVER, ARMORY_BODY, armoryHoverAt, armoryPhase } from '../../src/render/armoryHover.js';
 import { noteGuildArms, noteOwnGuild, ownGuildArms, guildArmsOf, setArmsDoor, armsKey, _resetArmsBook } from '../../src/net/guild/guildArmsBook.js';
 import { armletArmsOf } from '../../src/scenes/auraHost.js';
 import { ARMORY_LOOK, armoryPieceName } from '../../src/ui/armoryText.js';
@@ -30,16 +31,19 @@ test('GUILD-SHOP the armlet\'s side: a rig\'s own left arm; a sprite\'s picture 
   assert.equal(armletSide({ card: true }, [0, 0, 1], [0, 1.3, 0], [0, 1.6, -3]), 'L');
 });
 
-test('GUILD-SHOP the armlet draws on ONE upper arm: a band round it a third of the way to the elbow, the glow and the crest on its outer face, facing out and a little forward; nothing for a body sunk to its neck (mutants: the other arm; the crest facing in; the band at the elbow)', () => {
+test('GUILD-SHOP the armlet draws beside ONE upper arm: its crest plate floating a third of the way to the elbow, the arms\' gap out from the arm, the glow behind it, facing out and a little forward; nothing for a body sunk to its neck (mutants: the other arm; the crest facing in; the plate at the elbow; the plate on the arm)', () => {
   const w = wearer();
   const draws = armoryDraws('insigniaarmlet', w, [0, 1.6, 3], true);
-  assert.deepEqual(draws.map((d) => [d.mesh, d.part]), [[0, 0], [2, 2], [2, 1]], 'a band, its glow, its crest');
+  assert.deepEqual(draws.map((d) => [d.mesh, d.part]), [[2, 2], [2, 1]], 'its glow and its crest, no band');
   const sh = poseWorld(w.pose, 'shL', w.at, 0, [0, 0, 0]), el = poseWorld(w.pose, 'elL', w.at, 0, [0, 0, 0]), shR = poseWorld(w.pose, 'shR', w.at, 0, [0, 0, 0]);
-  const band = draws[0], mid = [0, 1, 2].map((i) => (band.A[i] + band.B[i]) / 2);
+  const h = armoryHoverAt('arms', armoryPhase('insigniaarmlet', 0), 0, null, 1), plate = draws[1].B.map((v, i) => v - h[i]);
   const at = [0, 1, 2].map((i) => sh[i] + (el[i] - sh[i]) * ARMORY_ARMLET.at);
-  assert.ok(Math.hypot(mid[0] - at[0], mid[1] - at[1], mid[2] - at[2]) < 1e-6, 'the band on the left upper arm, a third of the way down');
-  assert.ok(Math.hypot(mid[0] - shR[0], mid[2] - shR[2]) > Math.hypot(mid[0] - sh[0], mid[2] - sh[2]), 'never the right');
-  const crest = draws[2];
+  const d = [0, 1, 2].map((i) => el[i] - sh[i]), L2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, t = [0, 1, 2].reduce((q, i) => q + (plate[i] - sh[i]) * d[i], 0) / L2;
+  assert.ok(Math.abs(t - ARMORY_ARMLET.at) < 1e-6, `beside the left upper arm, a third of the way down (${t.toFixed(3)})`);
+  const out = Math.hypot(...[0, 1, 2].map((i) => plate[i] - at[i]));
+  assert.ok(out > ARMORY_BODY.upper + ARMORY_HOVER.arms.gap && out < ARMORY_BODY.upper + ARMORY_HOVER.arms.gap + ARMORY_ARMLET.size, `floating the arms' gap out from it (${out.toFixed(3)} m)`);
+  assert.ok(Math.hypot(plate[0] - shR[0], plate[2] - shR[2]) > Math.hypot(plate[0] - sh[0], plate[2] - sh[2]), 'never the right');
+  const crest = draws[1];
   const outward = Math.sign(sh[0]);   // the left shoulder's side of the body
   assert.ok(Math.sign(crest.N[0]) === outward && crest.N[2] > 0, 'facing out from the body and a little forward');
   assert.ok(crest.U[1] > 0.9, 'its up toward the shoulder');
@@ -48,7 +52,7 @@ test('GUILD-SHOP the armlet draws on ONE upper arm: a band round it a third of t
   assert.match(ARMORY_LOOK.insigniaarmlet(), /left upper arm/);
 });
 
-test('GUILD-SHOP the armlet\'s program: its own, colour over what is behind (alpha), started at the boot\'s idle with the rest; its colours the arms\' field and ink, a plain band for none (mutants: the program left out; the colours swapped)', () => {
+test('GUILD-SHOP the armlet\'s program: its own, colour over what is behind (alpha), started at the boot\'s idle with the rest; its colours the arms\' field and ink, a plain glow for none (mutants: the program left out; the colours swapped)', () => {
   const i = ARMORY_PIECE_INDEX.insigniaarmlet;
   assert.equal(i, 10);
   assert.ok(ARMORY_PROGRAMS.includes(armoryPrograms(i)[0]));
@@ -60,7 +64,7 @@ test('GUILD-SHOP the armlet\'s program: its own, colour over what is behind (alp
   assert.deepEqual(armletColours(null), { field: [0.9, 0.9, 0.9], ink: [0.54, 0.54, 0.54] });
 });
 
-test('GUILD-SHOP the pass: the armlet blends over, its crest painted once a pair of arms and bound, the blend handed back; no crest painted - the band and glow alone; a crest unused let go; the renderer\'s going frees them (mutants: added light; painted every frame; never let go)', () => {
+test('GUILD-SHOP the pass: the armlet blends over, its crest painted once a pair of arms and bound, the blend handed back; no crest painted - its glow alone; a crest unused let go; the renderer\'s going frees them (mutants: added light; painted every frame; never let go)', () => {
   const { gl, log, count } = logGl();
   const painted = [];
   const pass = new ArmoryRenderer(/** @type {any} */ (gl), { crest: (arms) => { painted.push(armsKey(arms)); return { pic: true }; } });
@@ -68,7 +72,7 @@ test('GUILD-SHOP the pass: the armlet blends over, its crest painted once a pair
   pass.draw([w], I, I, [0, 1.6, 3], 1, null, true);
   assert.equal(pass.drawn, 1);
   assert.deepEqual(log.filter((c) => c[0] === 'blendFunc').map((c) => c.slice(1)), [['ONE', 'ONE'], ['ONE', 'ONE_MINUS_SRC_ALPHA'], ['ONE', 'ONE'], ['ONE', 'ONE']], 'over, then added again');
-  assert.equal(count('drawArrays'), 3, 'the band, the glow, the crest');
+  assert.equal(count('drawArrays'), 2, 'the glow, the crest');
   assert.equal(count('createTexture'), 1);
   pass.draw([w], I, I, [0, 1.6, 3], 2, null, true);
   assert.deepEqual([painted.length, count('createTexture')], [1, 1], 'painted once');
@@ -81,7 +85,7 @@ test('GUILD-SHOP the pass: the armlet blends over, its crest painted once a pair
   const bare = logGl();
   const none = new ArmoryRenderer(/** @type {any} */ (bare.gl), { crest: () => null });
   none.draw([w], I, I, [0, 1.6, 3], 1, null, true);
-  assert.deepEqual([bare.count('drawArrays'), bare.count('bindTexture')], [2, 0], 'no crest: the band and its glow');
+  assert.deepEqual([bare.count('drawArrays'), bare.count('bindTexture')], [1, 0], 'no crest: its glow alone');
 });
 
 test('GUILD-SHOP the arms a wearer\'s armlet wears: mine my own guild\'s, a peer\'s the guild their token names - asked of the service once, a batch; a kit without the armlet asks nothing (mutants: a peer given my arms; every peer asked)', async () => {

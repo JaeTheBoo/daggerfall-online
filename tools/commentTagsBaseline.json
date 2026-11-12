@@ -823,7 +823,7 @@
  "src/poi/uv/uvUnwrapWorker.js": 1,
  "src/render/airPass.js": 188,
  "src/render/ambientLifePass.js": 3,
- "src/render/armoryPass.js": 33,
+ "src/render/armoryPass.js": 31,
  "src/render/armoryPose.js": 12,
  "src/render/auraPreview.js": 2,
  "src/render/auraRing.js": 186,

@@ -8,8 +8,9 @@ import { glslFunctions, GlslDiscard } from '../glsl.mjs';
 import {
   TIDE_CIRCLET, TIDE_SPRAY, TIDE_SHELL, TIDE_STREAM, TIDE_SURF, TIDE_DROPS, TIDEBOUND_HZ, TIDE_CLOCK_PERIOD, TIDE_RIPPLE_KIND,
   tideSprayArc, tideSprayAt, tideSpiralAt, tideShellPulse, tidePearlFlash, tideStreamAt, tideSurfLine, tideSurfAt, tideRippleAt,
-  tideboundWhole,
+  tideboundWhole, tideBeadDrift,
 } from '../../src/render/armoryTide.js';
+import { ARMORY_HOVER, ARMORY_BODY, armoryOpen } from '../../src/render/armoryHover.js';
 import {
   ARMORY_PIECE_INDEX, ARMORY_HEAD, ARMORY_TRAIL, ARMORY_HZ, armoryDraws, armoryHeadTip, armoryPrograms, armoryRatesWhole, ArmoryRenderer,
 } from '../../src/render/armoryPass.js';
@@ -43,8 +44,8 @@ test('TIDEBOUND each piece its own: its draws not the Eternal twin it was, its l
       const f = fsOf(key, { ...lit, uMesh: mesh, uTime: 7.3, vS: [0.6, mesh === 1 ? 0 : 0.3, 0.8, 0] });
       f.globals.vP = [0.2, 0.3];
       f.armoryLook();
-      const want = f.tideLight();
-      assert.ok(f.globals.o.slice(0, 3).every((x, i) => close(x, Math.max(want[i], 0))), `${key}: its own look, mesh ${mesh}`);
+      const want = f.tideLight(), open = mesh === 0 ? armoryOpen(0.8) : 1;   // a tube's side toward the body fades (armoryHover.js)
+      assert.ok(f.globals.o.slice(0, 3).every((x, i) => close(x, Math.max(want[i] * open, 0))), `${key}: its own look, mesh ${mesh}`);
     }
   }
   for (const key of ['eternalhalo', 'eternalsigil', 'eternalarmlets', 'eternalgreaves']) {
@@ -59,20 +60,33 @@ test('TIDEBOUND each piece its own: its draws not the Eternal twin it was, its l
   assert.ok(!Object.values(ARMORY_HZ).includes(TIDEBOUND_HZ.stream), 'its rates its own table');
 });
 
-test('TIDEBOUND the circlet: a band of beads on the brow - not floating over the head as the halo does - tipped lower at the front; its spray leaps off the front in short arcs and falls back, a few at a time; the shader\'s spray the law\'s', () => {
+test('TIDEBOUND the circlet: a ring of beads round the head the head\'s gap off it - at the brow, not over the head as the halo floats - tipped lower at the front, each bead drifting on its own; its spray leaps off the front in short arcs and falls back, a few at a time; the shader\'s spray and drift the law\'s', () => {
   const w = rig(), head = w.pose.pts[POSE_AT.head + 1], crown = w.pose.pts[POSE_AT.crown + 1];
   const [band, spray] = armoryDraws('tidecirclet', w, EYE, true);
   assert.equal(band.mesh, 0);
-  assert.ok(band.A[1] > head && band.B[1] < crown, `on the brow, between the head's middle and its crown (${band.A[1].toFixed(3)}..${band.B[1].toFixed(3)})`);
-  assert.ok(Math.abs(band.B[1] - band.A[1] - TIDE_CIRCLET.band) < 0.002 && band.r[0] === TIDE_CIRCLET.r, 'a band its height, round the head');
+  assert.ok(band.A[1] > head && band.B[1] < crown, `at the brow, between the head's middle and its crown (${band.A[1].toFixed(3)}..${band.B[1].toFixed(3)})`);
+  const tall = Math.hypot(...[0, 1, 2].map((i) => band.B[i] - band.A[i]));
+  assert.ok(Math.abs(tall - TIDE_CIRCLET.band) < 1e-9 && band.r[0] === TIDE_CIRCLET.r && Math.abs(TIDE_CIRCLET.r - ARMORY_BODY.head - ARMORY_HOVER.head.gap) < 1e-12, 'a band its height, the head\'s gap round the head');
   assert.ok(band.B[2] > band.A[2], 'its axis tipped forward: its front sits lowest');
   const halo = armoryDraws('eternalhalo', w, EYE, true)[0];
-  assert.ok(halo.A[1] > crown && band.B[1] < halo.A[1] - 0.1, 'the halo floats over the crown; the circlet sits on the brow');
+  assert.ok(halo.A[1] > crown && band.B[1] < halo.A[1] - 0.1, 'the halo floats over the crown; the circlet round the brow');
+  // each bead drifts on its own, its drift the shader's
+  const f = fsOf('tidecirclet', { uTime: 3.3 });
+  const drifts = [0, 1, 2, 3].map((id) => tideBeadDrift(id, 3.3));
+  assert.ok(new Set(drifts.map((d) => d.toFixed(5))).size === 4 && drifts.every((d) => Math.abs(d) <= TIDE_CIRCLET.drift), `each its own (${drifts.map((d) => d.toFixed(4))})`);
+  for (const id of [0, 5, 19, 20]) assert.ok(close(f.tideBeadDrift(id), tideBeadDrift(id, 3.3), 1e-9), `bead ${id}: the shader's drift the law's`);
+  assert.ok(close(tideBeadDrift(7, 1.1), tideBeadDrift(7, 1.1 + TIDE_CLOCK_PERIOD), 1e-9) && close(tideBeadDrift(3, 0.5), tideBeadDrift(23, 0.5), 1e-12), 'whole at the wrap, and round the ring');
   assert.deepEqual([spray.mesh, spray.part, spray.count], [1, 1, TIDE_SPRAY.count]);
   assert.deepEqual(armoryDraws('tidecirclet', w, EYE, false).map((d) => d.mesh), [0], 'far: the band, no spray');
   // a plate over the head clears the band's back and the spray's top
   const tip = armoryHeadTip({ kit: 'c0000', pose: w.pose, at: [0, 0, 0], yaw: 0 });
-  assert.ok(tip >= band.B[1] + TIDE_CIRCLET.spray - TIDE_CIRCLET.r * 0.12 && tip < armoryHeadTip({ kit: 'b0000', pose: w.pose, at: [0, 0, 0], yaw: 0 }), `clear of it, under the halo's (${tip.toFixed(3)})`);
+  assert.ok(tip >= band.B[1] + TIDE_CIRCLET.spray - TIDE_CIRCLET.r * Math.sin(Math.atan(TIDE_CIRCLET.tilt)) + TIDE_CIRCLET.drop - 1e-9 && tip < armoryHeadTip({ kit: 'b0000', pose: w.pose, at: [0, 0, 0], yaw: 0 }), `clear of it, under the halo's (${tip.toFixed(3)})`);
+  // a head leant back: the band all but level, its spray over its back - the plate over the spray
+  const back = rig();
+  back.pose.pts[POSE_AT.neck + 2] += 0.04;
+  const [lean] = armoryDraws('tidecirclet', back, EYE, true), ay = (lean.B[1] - lean.A[1]) / Math.hypot(...[0, 1, 2].map((i) => lean.B[i] - lean.A[i]));
+  const leanTip = /** @type {number} */ (armoryHeadTip({ kit: 'c0000', pose: back.pose, at: [0, 0, 0], yaw: 0 }));
+  assert.ok(leanTip >= lean.B[1] + TIDE_CIRCLET.spray - lean.r[0] * Math.sqrt(1 - ay * ay) + TIDE_CIRCLET.drop - 1e-9, `over the spray of a band all but level (${leanTip.toFixed(3)})`);
   // the arc: off the band, up to its top half-way, back down; lit leaving, dark landing
   assert.deepEqual(tideSprayArc(0).slice(0, 2), [0, 0]);
   assert.ok(close(tideSprayArc(0.5)[0], TIDE_CIRCLET.spray) && close(tideSprayArc(1)[0], 0), 'up its height and back down');
@@ -151,7 +165,7 @@ test('TIDEBOUND the bracers: a stream coiling round each forearm toward the hand
   for (const d of tubes) {
     const side = d.A[0] < 0 ? 'L' : 'R', el = pts[POSE_AT[`el${side}`] + 1], wa = pts[POSE_AT[`wa${side}`] + 1];
     assert.ok(d.A[1] < el && d.A[1] > d.B[1] && d.B[1] > wa, 'the forearm, the elbow end first: it runs to the hand');
-    assert.ok(close(d.r[0], TIDE_STREAM.fore) && close(d.r[1], TIDE_STREAM.wrist), 'clear of the arm, narrowing to the wrist');
+    assert.ok(close(d.r[0], TIDE_STREAM.fore + ARMORY_HOVER.arms.gap) && close(d.r[1], TIDE_STREAM.wrist + ARMORY_HOVER.arms.gap), 'the arms\' gap off the arm, narrowing to the wrist');
   }
   const drops = armoryDraws('tidebracers', w, EYE, true).filter((d) => d.mesh === 1);
   assert.ok(drops.length === 2 && drops.every((d, i) => close(d.A[1], tubes[i].B[1])), 'drops off each stream\'s end at the hand');
@@ -209,13 +223,15 @@ test('TIDEBOUND the greaves: wavy lines of surf washing up from the ankle, slowi
   // the tube, the drops and the ripples
   const w = rig(), d = armoryDraws('tidegreaves', w, EYE, true);
   assert.deepEqual(d.map((x) => [x.mesh, x.part]), [[0, 0], [1, 1], [0, 0], [1, 1], [1, 2]]);
-  assert.ok(d[0].A[1] < 0.1 && d[0].B[1] > 0.4 && close(d[0].r[0], S.foot), 'ankle to knee');
+  const G = ARMORY_HOVER.legs.gap, bob = ARMORY_HOVER.legs.bob;
+  assert.ok(d[0].A[1] > 0.06 && d[0].A[1] < 0.1 + bob && d[0].B[1] > 0.4 && close(d[0].r[0], S.foot + G) && close(d[0].r[1], S.knee + G), 'over the foot to the knee, the legs\' gap round the leg');
   assert.equal(d[4].count, ARMORY_TRAIL, 'a ripple a footfall');
   assert.deepEqual(armoryDraws('tidegreaves', { ...w, mounted: true }, EYE, true), [], 'a rider\'s legs are the horse\'s');
   const sprite = { ...rig(), pose: newPose() };
   poseFromFigure({ base: 0, mpp: 0.02 }, sprite.pose);
-  assert.deepEqual(armoryDraws('tidegreaves', sprite, EYE, true, [1, 0, 0])[0].r, armoryDraws('eternalgreaves', sprite, EYE, true, [1, 0, 0])[0].r, 'a sprite\'s as wide as its painted leg, as the other greaves');
-  assert.deepEqual([...S.card], [0.088, 0.07]);
+  const sr = armoryDraws('tidegreaves', sprite, EYE, true, [1, 0, 0])[0].r;
+  assert.ok(close(sr[0], (S.foot + G) * sprite.pose.scale) && close(sr[1], (S.knee + G) * sprite.pose.scale), 'a sprite\'s round its painted leg as a rig\'s, at its scale');
+  assert.deepEqual([S.foot, S.knee, S.from], [ARMORY_BODY.ankle, ARMORY_BODY.shin, 0.2]);
   // a ripple spreads and fades
   const ringAt = (/** @type {number} */ a) => [...Array(200).keys()].map((i) => i / 200).reduce((b, x) => (tideRippleAt(x, a) > tideRippleAt(b, a) ? x : b), 0);
   assert.ok(ringAt(0.1) < ringAt(0.4) && ringAt(0.4) < ringAt(0.8), 'spreading');
@@ -248,9 +264,9 @@ test('TIDEBOUND the pass hands the greaves their footfalls, as the Cinderstride 
   poseFromBones(bones, wolf, true);
   for (const key of ['tidepearl', 'tidebracers', 'tidegreaves']) assert.ok(armoryDraws(key, { at: [0, 0, 0], yaw: 0, pose: wolf }, EYE, true).length > 0, `${key} on the wolf`);
   const [arm] = armoryDraws('tidebracers', { at: [0, 0, 0], yaw: 0, pose: wolf }, EYE, true);
-  assert.ok(close(arm.r[0] / TIDE_STREAM.fore, wolf.arm * ARMORY_BEAST_FIT, 1e-6), 'as wide as the wolf\'s arm');
+  assert.ok(close(arm.r[0], (TIDE_STREAM.fore * wolf.arm + ARMORY_HOVER.arms.gap) * ARMORY_BEAST_FIT, 1e-6), 'the arms\' gap round the wolf\'s wider arm, at its scale');
   const [leg] = armoryDraws('tidegreaves', { at: [0, 0, 0], yaw: 0, pose: wolf }, EYE, true);
-  assert.ok(close(leg.B[1], wolf.pts[POSE_AT.ftL + 1]), 'the wolf\'s topped at the hock');
+  assert.ok(Math.abs(leg.B[1] - wolf.pts[POSE_AT.ftL + 1]) <= ARMORY_HOVER.legs.bob * ARMORY_BEAST_FIT + 1e-9, 'the wolf\'s topped at the hock, give or take its bob');
   const pass2 = new ArmoryRenderer(/** @type {any} */ (gl));
   pass2.draw([{ ...wearer('ccec0'), torn: 1 }], I, I, EYE, 1, null, true);
   assert.equal(pass2.drawn, 3, 'turned beast: the pearl, the bracers and the greaves, never the circlet');

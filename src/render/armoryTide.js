@@ -1,11 +1,12 @@
 // @ts-check
 // THE TIDEBOUND LINE'S OWN SHAPES: the sea that follows the Courier, drawn by the Aura Armory's pass (armoryPass.js wires
-// it in). A circlet of sea-glass beads on the brow, spray leaping off its front; a nautilus shell on the chest, a light
-// running in along its spiral to the pearl at its eye; a stream of water coiling round each forearm toward the hand;
-// surf washing up the shins, drops running back down, a ripple where a foot falls. No other line's shape is drawn here,
-// and this line draws none of theirs. Each law is written twice, in JS for the tests and in GLSL for the GPU, and the
-// tests hold the two to each other. Every rate and life is whole over the auras' clock. Not a DFU member.
+// it in), each floating the gap off the body the hover law gives (armoryHover.js). A ring of drifting sea-glass beads
+// round the head, spray leaping off its front; a nautilus shell before the chest, a light running in along its spiral to
+// the pearl at its eye; a stream of water coiling round each forearm toward the hand; surf washing up a sleeve round the
+// shins, drops running back down, a ripple where a foot falls. Each law is in JS for the tests and in GLSL for the GPU,
+// and the tests hold the two to each other. Every rate and life is whole over the auras' clock. Not a DFU member.
 import { ARMORY_PIECES } from '../net/armoryLaw.js';
+import { ARMORY_BODY, ARMORY_HOVER } from './armoryHover.js';
 import { TIDE_TEAL, TIDE_GLASS, TIDE_FOAM, TIDE_PEARL } from '../ui/playerBadge.js';
 import { AURA_CLOCK_PERIOD } from './auraRing.js';
 
@@ -23,33 +24,46 @@ export const TIDE_RGB = Object.freeze({
 });
 
 /** The rates (Hz): the light round the circlet's beads, the light running in along the shell, the shell's own slow turn,
- *  the stream's ripples passing a point, and a new line of surf. */
-export const TIDEBOUND_HZ = Object.freeze({ bead: 1 / 8, shell: 1 / 6, turn: 1 / 120, stream: 2, surf: 1 });
+ *  the stream's ripples passing a point, a new line of surf, and a circlet's bead drifting up and down. */
+export const TIDEBOUND_HZ = Object.freeze({ bead: 1 / 8, shell: 1 / 6, turn: 1 / 120, stream: 2, surf: 1, drift: 1 / 4 });
 
-/** THE CIRCLET (m, at the body's scale): its band's middle `brow` over the head's middle, `band` tall and `r` round, its
- *  axis tipped `tilt` forward so it sits lower on the brow than at the back; `beads` round it, the front one a pearl.
- *  Its spray leaps `spray` high and `out` outward, from within `spread` radians either side of the brow; a drop `drop`
- *  across (half). */
-export const TIDE_CIRCLET = Object.freeze({ brow: 0.042, band: 0.034, r: 0.14, tilt: 0.12, beads: 20, spray: 0.1, out: 0.02, spread: 0.42, drop: 0.015 });
+/** THE CIRCLET (m, at the body's scale): its band's middle `brow` over the head's middle, `band` tall and `r` round - the
+ *  head's gap off it - its axis tipped `tilt` forward so its front sits lowest, at the brow; `beads` round it, the front
+ *  one a pearl, each `bead` across at most and drifting `drift` up and down on its own. Its spray leaps `spray` high and
+ *  `out` outward, from within `spread` radians either side of the brow; a drop `drop` across (half). */
+export const TIDE_CIRCLET = Object.freeze({
+  brow: 0.07,
+  band: 0.06,
+  r: ARMORY_BODY.head + ARMORY_HOVER.head.gap,
+  tilt: 0.25,
+  beads: 20,
+  bead: 0.034,
+  drift: 0.008,
+  spray: 0.1,
+  out: 0.02,
+  spread: 0.42,
+  drop: 0.015,
+});
 /** The spray's drops: how many, the share of each one's life it is in the air, and the lives they take by turns (s). */
 export const TIDE_SPRAY = Object.freeze({ count: 10, flight: 0.45, lives: Object.freeze([1.5, 2, 2.5]) });
 
-/** THE SHELL, on a decal `size` across (half, m), the pearl's glow `glow` across standing `before` the chest on a rig
- *  (m): its spiral's radius `r0` at its eye, growing `grow` times a turn for `turns` turns; `septa` chamber walls a
- *  turn, none in the last `body` of a turn (the chamber the animal lives in); the pearl `pearl` across at its eye; its
- *  lines `line` wide at the eye and `lineR` more at its rim (decal units). */
-export const TIDE_SHELL = Object.freeze({ size: 0.15, glow: 0.2, before: 0.04, r0: 0.034, grow: 3, turns: 3, septa: 10, body: 0.42, pearl: 0.12, line: 0.016, lineR: 0.022 });
+/** THE SHELL, on a decal `size` across (half, m), the pearl's glow `glow` across at its eye: its spiral's radius `r0` at
+ *  its eye, growing `grow` times a turn for `turns` turns; `septa` chamber walls a turn, none in the last `body` of a
+ *  turn (the chamber the animal lives in); the pearl `pearl` across at its eye; its lines `line` wide at the eye and
+ *  `lineR` more at its rim (decal units). */
+export const TIDE_SHELL = Object.freeze({ size: 0.15, glow: 0.2, r0: 0.034, grow: 3, turns: 3, septa: 10, body: 0.42, pearl: 0.12, line: 0.016, lineR: 0.022 });
 
 /** THE STREAM round a forearm (m): its coil's `pitch` along the arm a turn, its half-width `half` of a turn, `ripples` along
- *  it; its tube `fore` round at the elbow and `wrist` at the wrist. On a sprite, whose forearm is never drawn, it coils the
- *  upper arm from `from` before the band to `to` past it. `drops` fall off its end. */
-export const TIDE_STREAM = Object.freeze({ pitch: 0.16, half: 0.24, ripples: 5, fore: 0.078, wrist: 0.068, upper: 0.068, from: 0.07, to: 0.08, drops: 6 });
+ *  it; the arm it coils round `fore` round at the elbow and `wrist` at the wrist, the arms' gap inside it. On a sprite,
+ *  whose forearm is never drawn, it coils the upper arm (`upper` round) from `from` before the band to `to` past it.
+ *  `drops` fall off its end. */
+export const TIDE_STREAM = Object.freeze({ pitch: 0.16, half: 0.24, ripples: 5, fore: ARMORY_BODY.fore, wrist: 0.042, upper: ARMORY_BODY.upper, from: 0.07, to: 0.08, drops: 6 });
 
 /** THE SURF up the shin: `lines` alive at once, each living `life` s; a line rises to `top` of the way to the knee, its
- *  wave `amp` high (of the shin's length), `waves` round the leg, its foam `width` across. Its tube `foot` round at the
- *  ankle and `knee` at the knee (m), clear of a boot; on a sprite `card`, the painted leg's width as the other greaves
- *  take it. `drops` run back down. */
-export const TIDE_SURF = Object.freeze({ lines: 3, life: 3, top: 0.8, amp: 0.07, waves: 3, width: 0.05, foot: 0.1, knee: 0.082, card: Object.freeze([0.088, 0.07]), drops: 6 });
+ *  wave `amp` high (of the shin's length), `waves` round the leg, its foam `width` across. Its sleeve stands the legs'
+ *  gap off a leg `foot` round over the foot and `knee` at the knee (m), a painted leg's as a rig's, from `from` of the way
+ *  up the shin, clear of the foot. `drops` run back down. */
+export const TIDE_SURF = Object.freeze({ lines: 3, life: 3, top: 0.8, amp: 0.07, waves: 3, width: 0.05, foot: ARMORY_BODY.ankle, knee: ARMORY_BODY.shin, from: 0.2, drops: 6 });
 /** A footfall's ripple: its card `r` across (half, m). It lives as long as a Cinderstride ember (armoryPass.js
  *  ARMORY_EMBER_S). */
 export const TIDE_RIPPLE = Object.freeze({ r: 0.26 });
@@ -107,6 +121,10 @@ export function tideSprayAt(/** @type {number} */ k, /** @type {number} */ t, se
   const [rise, out, light] = tideSprayArc(a);
   return [(hk(life * 3.7 + k * 1.3, seed) * 2 - 1) * TIDE_CIRCLET.spread, rise * (0.7 + 0.3 * hk(life * 5.1 + k * 2.9, seed)), out, light];
 }
+
+/** How far circlet bead `id` has drifted up (m, at the body's scale) at the clock `t`: each bead on a phase of its own. Pure. */
+export const tideBeadDrift = (/** @type {number} */ id, /** @type {number} */ t) =>
+  TIDE_CIRCLET.drift * Math.sin(TAU * (t * TIDEBOUND_HZ.drift + h21(mod(id, TIDE_CIRCLET.beads), 5)));
 
 /** Where (x, y) on the shell's decal stands on its spiral, the shell turned `turn` (turns): `[q, w, tin]` - q its radius
  *  in the spiral's turns less its angle's, w its share of the way out from the whorl inside it to the one outside, tin how
@@ -249,21 +267,22 @@ vec3 tideRamp(float v) {
 export const TIDE_LOOKS_GLSL = `
 // the near side of a tube lit, its far side (seen past a sprite's head or arm) a little
 float tideFacing() { return 0.45 + 0.55 * smoothstep(-0.35, 0.35, vS.x); }
-// TIDEBOUND CIRCLET: sea-glass beads on a thread round the brow, a pearl at the front; a slow light runs round them
+// TIDEBOUND CIRCLET: sea-glass beads floating in a ring round the head, a pearl at the front, each drifting up and down on
+// its own; a slow light runs round them
+float tideBeadDrift(float id) { return ${g(C.drift)} * sin(TAU * (uTime ${hz(TIDEBOUND_HZ.drift)} + h21(vec2(mod(id, ${g(C.beads)}), 5.0)))); }
 vec3 circletLight() {
   float cell = vP.x * ${g(C.beads)} + 0.5, id = floor(cell);
   float W = TAU * uR.x / ${g(C.beads)}, H = vS.y;   // a bead's cell round, and the band's height (m)
-  vec2 p = vec2((fract(cell) - 0.5) * W, (vP.y - 0.5) * H);
+  vec2 p = vec2((fract(cell) - 0.5) * W, (vP.y - 0.5) * H - tideBeadDrift(id) * uScale);
   bool front = mod(id, ${g(C.beads)}) == 0.0;
-  float rad = (front ? 0.62 : mod(id, 2.0) == 0.0 ? 0.52 : 0.26) * H;
+  float rad = (front ? 0.62 : mod(id, 2.0) == 0.0 ? 0.52 : 0.26) * ${g(C.bead)} * uScale;
   float d = length(p) / rad, body = 1.0 - smoothstep(0.82, 1.0, d);
   float rim = smoothstep(0.5, 0.92, d) * body;
   float spec = exp(-dot(p / rad - vec2(-0.32, 0.36), p / rad - vec2(-0.32, 0.36)) / 0.05);
-  float thread = lineAt(p.y, 0.005) * (1.0 - body);
   float s = fract(vP.x - uTime ${hz(TIDEBOUND_HZ.bead)} - uSeed), run = exp(-min(s, 1.0 - s) * min(s, 1.0 - s) / 0.004) + 0.35 * exp(-s * 6.0);
   float pearly = front || mod(id, 2.0) == 1.0 ? 1.0 : 0.0;
   float heat = body * mix(0.38 + 0.24 * rim, 0.84, pearly) + 0.12 * run * body + 0.5 * spec * body;
-  return tideRamp(clamp(heat, 0.0, 1.0)) * (body * (0.8 + 0.6 * run) + thread * 0.6 + spec * body * 0.5) * tideFacing();
+  return tideRamp(clamp(heat, 0.0, 1.0)) * (body * (0.8 + 0.6 * run) + spec * body * 0.5) * tideFacing();
 }
 // TIDEBOUND PEARL: a nautilus shell - its spiral's whorls, the chamber walls between them, the mouth - turning slowly; a
 // light runs in along the spiral to the pearl at its eye, which flares as it arrives
