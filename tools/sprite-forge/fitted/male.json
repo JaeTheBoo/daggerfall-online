@@ -188,7 +188,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -302,9 +301,15 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "helm_steel"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "helm_steel"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -372,7 +377,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -562,7 +566,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -688,10 +691,17 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "helm_steel"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "helm_steel"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -857,7 +867,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -951,11 +960,26 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "helm_steel"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "helm_steel"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "helm_steel"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "helm_steel"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1076,7 +1100,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "loin_panels",
    "mace_adamantium",
@@ -1164,12 +1187,23 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "helm_steel"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "helm_steel"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "helm_steel"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1292,7 +1326,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "loin_panels",
    "loincloth",
@@ -1381,10 +1414,16 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "helm_steel"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "helm_steel"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1504,7 +1543,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "loin_panels",
    "loincloth",
@@ -1596,13 +1634,36 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "helm_steel"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "helm_steel"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "helm_steel"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "helm_steel"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "helm_steel"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "helm_steel"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1686,9 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "helm_steel"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1711,9 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "helm_steel"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1837,7 +1904,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -1961,10 +2027,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "helm_steel"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "helm_steel"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "helm_steel"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2032,7 +2108,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2273,7 +2348,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -2464,10 +2538,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "helm_steel"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "helm_steel"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "helm_steel"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2535,7 +2619,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2581,7 +2664,11 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "helm_steel"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2702,7 +2789,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "loin_panels",
    "loincloth",
@@ -2791,14 +2877,40 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "helm_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "helm_steel"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "helm_steel"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "helm_steel"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "helm_steel"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "helm_steel"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "helm_steel"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +2933,9 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "helm_steel"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +2958,9 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "helm_steel"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +2983,9 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "helm_steel"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2890,7 +3011,11 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "helm_steel"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -2991,7 +3116,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -3063,15 +3187,47 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "helm_steel"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "helm_steel"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "helm_steel"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "helm_steel"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "helm_steel"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "helm_steel"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "casual_cloak_short_plated_skirted",
+   "formal_cloak_hooded_plated",
+   "helm_steel",
+   "loincloth",
+   "mage_loincloth_drape",
+   "shirt_short_long_hem",
+   "strapless_dress_plated"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3121,7 +3277,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -3207,7 +3362,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -3270,7 +3424,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -3278,7 +3431,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -3398,7 +3550,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -3409,7 +3560,6 @@
    "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -3463,7 +3613,17 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "casual_cloak_short_plated_skirted",
+   "formal_cloak_hooded_plated",
+   "helm_steel",
+   "loincloth",
+   "mage_loincloth_drape",
+   "shirt_short_long_hem",
+   "strapless_dress_plated"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3532,7 +3692,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3551,7 +3710,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -3572,9 +3730,27 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "casual_cloak_short_plated_skirted",
+   "formal_cloak_hooded_plated",
+   "helm_steel",
+   "loincloth",
+   "mage_loincloth_drape",
+   "shirt_short_long_hem",
+   "strapless_dress_plated"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "casual_cloak_short_plated_skirted",
+   "formal_cloak_hooded_plated",
+   "helm_steel",
+   "loincloth",
+   "mage_loincloth_drape",
+   "shirt_short_long_hem",
+   "strapless_dress_plated"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3694,10 +3870,8 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "hood",
    "loin_panels",
-   "loincloth",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
@@ -3728,7 +3902,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -3785,5 +3958,15 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "casual_cloak_short_plated_skirted",
+   "formal_cloak_hooded_plated",
+   "helm_steel",
+   "loincloth",
+   "mage_loincloth_drape",
+   "shirt_short_long_hem",
+   "strapless_dress_plated"
+  ]
+ }
 }
