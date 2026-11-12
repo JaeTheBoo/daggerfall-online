@@ -9,6 +9,7 @@ import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { stockSheet } from '../../game-server/src/character.js';
+import { caster, castOf } from './spellRoom.mjs';
 import { loadGameFiles, createLevelSource, fieldLevel } from '../../game-server/src/levels.js';
 import { roomAccepted, RoomTable } from '../../game-server/src/rooms.js';
 import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
@@ -228,4 +229,22 @@ test('led foes: a shaft the server flies meets a led foe where its page put it, 
   assert.match(foes.summary(seat), /1 shots flown, 1 landed, 0 refused/);
   assert.ok(foe.entity.health < before, 'the roll of the server came off the health it holds');
   assert.equal(foe.by, seat, 'it turns on the shooter');
+});
+
+test('led foes: a seat\'s touch spell on a led foe is the server\'s own roll through the save chain', { skip }, async () => {
+  const foes = await room();
+  const shock = foes.spells.book.get(8);
+  const seat = caster(HERE, [shock]);
+  seat.level = 7;
+  seat.account = 'acct-mage';
+  const foe = await foes.askStand(seat, ask(1, [HERE[0] + 1.5, HERE[1], HERE[2]]), 1000).stood;
+  foe.entity.health = foe.entity.maxHealth = 500;
+  foes.rolls = () => 0.99;
+  assert.deepEqual(foes.spells.cast(seat, castOf(seat, shock, foe), 2000), { landed: 1 });
+  assert.ok(foe.entity.health < 500, 'the save failed and the shock landed');
+  assert.equal(foe.by, seat, 'and the foe turns on its caster');
+  // out of a touch's reach nothing lands
+  foes.ledMoved(seat, [{ i: 1, p: [HERE[0] + 30, HERE[1], HERE[2]], y: 0 }], 9000);
+  const far = foes.spells.cast(seat, castOf(seat, shock, foe, 2), 9000);
+  assert.ok(!far?.landed, JSON.stringify(far));
 });
