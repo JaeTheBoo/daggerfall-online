@@ -32631,6 +32631,17 @@
        111
       ]
      },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
+      ]
+     },
      "guard": {
       "cell": [
        67,
@@ -32662,6 +32673,17 @@
       "root": [
        34,
        111
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
       ]
      },
      "horsegallop": {
@@ -32805,6 +32827,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -32908,6 +32952,17 @@
        111
       ]
      },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
+      ]
+     },
      "guard": {
       "cell": [
        67,
@@ -32939,6 +32994,17 @@
       "root": [
        34,
        111
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
       ]
      },
      "horsegallop": {
@@ -33082,6 +33148,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -33750,6 +33838,28 @@
        111
       ]
      },
+     "carry": {
+      "cell": [
+       63,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       113
+      ]
+     },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
+      ]
+     },
      "guard": {
       "cell": [
        67,
@@ -33781,6 +33891,17 @@
       "root": [
        34,
        111
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
       ]
      },
      "horsegallop": {
@@ -33825,6 +33946,28 @@
       "root": [
        32,
        110
+      ]
+     },
+     "juggle": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       85
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       82
       ]
      },
      "march": {
@@ -33924,6 +34067,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -34038,6 +34203,28 @@
        111
       ]
      },
+     "carry": {
+      "cell": [
+       63,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       113
+      ]
+     },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
+      ]
+     },
      "death": {
       "cell": [
        219,
@@ -34082,6 +34269,17 @@
        111
       ]
      },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
+      ]
+     },
      "horsegallop": {
       "cell": [
        69,
@@ -34124,6 +34322,28 @@
       "root": [
        32,
        110
+      ]
+     },
+     "juggle": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       85
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       82
       ]
      },
      "march": {
@@ -34223,6 +34443,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -34891,6 +35133,17 @@
        112
       ]
      },
+     "beg": {
+      "cell": [
+       93,
+       83
+      ],
+      "frames": 1,
+      "root": [
+       46,
+       80
+      ]
+     },
      "bow": {
       "cell": [
        117,
@@ -34933,6 +35186,28 @@
       "root": [
        34,
        111
+      ]
+     },
+     "carry": {
+      "cell": [
+       63,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       113
+      ]
+     },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
       ]
      },
      "death": {
@@ -34988,6 +35263,17 @@
       "root": [
        34,
        111
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
       ]
      },
      "horsegallop": {
@@ -35054,6 +35340,28 @@
       "root": [
        43,
        110
+      ]
+     },
+     "juggle": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       85
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       82
       ]
      },
      "march": {
@@ -35175,6 +35483,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -35278,6 +35608,17 @@
        112
       ]
      },
+     "beg": {
+      "cell": [
+       93,
+       83
+      ],
+      "frames": 1,
+      "root": [
+       46,
+       80
+      ]
+     },
      "bow": {
       "cell": [
        117,
@@ -35320,6 +35661,28 @@
       "root": [
        34,
        111
+      ]
+     },
+     "carry": {
+      "cell": [
+       63,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       113
+      ]
+     },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
       ]
      },
      "death": {
@@ -35375,6 +35738,17 @@
       "root": [
        34,
        111
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
       ]
      },
      "horsegallop": {
@@ -35441,6 +35815,28 @@
       "root": [
        43,
        110
+      ]
+     },
+     "juggle": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       30,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       85
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       82
       ]
      },
      "march": {
@@ -35562,6 +35958,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -36461,6 +36879,17 @@
        111
       ]
      },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
+      ]
+     },
      "guard": {
       "cell": [
        67,
@@ -36492,6 +36921,17 @@
       "root": [
        34,
        111
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
       ]
      },
      "horsegallop": {
@@ -36536,6 +36976,17 @@
       "root": [
        32,
        110
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       85
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       82
       ]
      },
      "march": {
@@ -36635,6 +37086,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -36738,6 +37211,17 @@
        111
       ]
      },
+     "charm": {
+      "cell": [
+       75,
+       79
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       74
+      ]
+     },
      "guard": {
       "cell": [
        67,
@@ -36769,6 +37253,17 @@
       "root": [
        34,
        111
+      ]
+     },
+     "hold": {
+      "cell": [
+       57,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       28,
+       113
       ]
      },
      "horsegallop": {
@@ -36813,6 +37308,17 @@
       "root": [
        32,
        110
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       85
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       82
       ]
      },
      "march": {
@@ -36912,6 +37418,28 @@
       "root": [
        32,
        113
+      ]
+     },
+     "pray": {
+      "cell": [
+       45,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       22,
+       113
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       111
       ]
      },
      "swing2h": {
@@ -78791,7 +79319,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_braid_cloaked": [
      "walk",
@@ -78843,7 +79384,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_braid_plated": [
      "walk",
@@ -78999,7 +79553,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_long_cloaked": [
      "walk",
@@ -79051,7 +79618,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_long_plated": [
      "walk",
@@ -79207,7 +79787,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_short_cloaked": [
      "walk",
@@ -79259,7 +79852,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_short_plated": [
      "walk",
@@ -79415,7 +80021,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_tails_cloaked": [
      "walk",
@@ -79467,7 +80086,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_tails_plated": [
      "walk",
@@ -121331,6 +121963,17 @@
      }
     },
     "hair_crop": {
+     "beg": {
+      "cell": [
+       95,
+       81
+      ],
+      "frames": 1,
+      "root": [
+       47,
+       78
+      ]
+     },
      "braceready": {
       "cell": [
        63,
@@ -121384,6 +122027,28 @@
       "root": [
        28,
        109
+      ]
+     },
+     "carry": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "charm": {
+      "cell": [
+       77,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       73
       ]
      },
      "death": {
@@ -121441,6 +122106,17 @@
        110
       ]
      },
+     "hold": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       112
+      ]
+     },
      "horseidle": {
       "cell": [
        69,
@@ -121472,6 +122148,28 @@
       "root": [
        33,
        109
+      ]
+     },
+     "juggle": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       84
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       81
       ]
      },
      "march": {
@@ -121529,6 +122227,17 @@
        112
       ]
      },
+     "smith": {
+      "cell": [
+       65,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
+      ]
+     },
      "twinmarch": {
       "cell": [
        69,
@@ -121575,6 +122284,17 @@
      }
     },
     "hair_shoulder": {
+     "beg": {
+      "cell": [
+       95,
+       81
+      ],
+      "frames": 1,
+      "root": [
+       47,
+       78
+      ]
+     },
      "bow": {
       "cell": [
        119,
@@ -121641,6 +122361,28 @@
        109
       ]
      },
+     "carry": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "charm": {
+      "cell": [
+       77,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       73
+      ]
+     },
      "death": {
       "cell": [
        225,
@@ -121696,6 +122438,17 @@
        110
       ]
      },
+     "hold": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       112
+      ]
+     },
      "horsegallop": {
       "cell": [
        71,
@@ -121738,6 +122491,28 @@
       "root": [
        33,
        109
+      ]
+     },
+     "juggle": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       84
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       81
       ]
      },
      "march": {
@@ -121793,6 +122568,17 @@
       "root": [
        35,
        112
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
       ]
      },
      "swing2h": {
@@ -121852,6 +122638,17 @@
      }
     },
     "hair_shoulder_cloaked": {
+     "beg": {
+      "cell": [
+       95,
+       81
+      ],
+      "frames": 1,
+      "root": [
+       47,
+       78
+      ]
+     },
      "bow": {
       "cell": [
        119,
@@ -121918,6 +122715,28 @@
        109
       ]
      },
+     "carry": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "charm": {
+      "cell": [
+       77,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       73
+      ]
+     },
      "death": {
       "cell": [
        225,
@@ -121973,6 +122792,17 @@
        110
       ]
      },
+     "hold": {
+      "cell": [
+       61,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       30,
+       112
+      ]
+     },
      "horsegallop": {
       "cell": [
        71,
@@ -122015,6 +122845,28 @@
       "root": [
        33,
        109
+      ]
+     },
+     "juggle": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       84
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       81
       ]
      },
      "march": {
@@ -122070,6 +122922,17 @@
       "root": [
        35,
        112
+      ]
+     },
+     "smith": {
+      "cell": [
+       65,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
       ]
      },
      "swing2h": {
@@ -122738,6 +123601,17 @@
        109
       ]
      },
+     "charm": {
+      "cell": [
+       77,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       73
+      ]
+     },
      "gunready": {
       "cell": [
        61,
@@ -122813,6 +123687,28 @@
       "root": [
        33,
        109
+      ]
+     },
+     "juggle": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       84
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       81
       ]
      },
      "march": {
@@ -122971,6 +123867,17 @@
        109
       ]
      },
+     "charm": {
+      "cell": [
+       77,
+       78
+      ],
+      "frames": 4,
+      "root": [
+       38,
+       73
+      ]
+     },
      "gunready": {
       "cell": [
        61,
@@ -123046,6 +123953,28 @@
       "root": [
        33,
        109
+      ]
+     },
+     "juggle": {
+      "cell": [
+       65,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       32,
+       112
+      ]
+     },
+     "kneel": {
+      "cell": [
+       79,
+       84
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       81
       ]
      },
      "march": {
@@ -164966,7 +165895,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_shoulder": [
      "walk",
@@ -165018,7 +165960,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_shoulder_cloaked": [
      "walk",
@@ -165070,7 +166025,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_shoulder_plated": [
      "walk",
@@ -165226,7 +166194,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_tied_cloaked": [
      "walk",
@@ -165278,7 +166259,20 @@
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow"
+     "breathe_bow",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm"
     ],
     "hair_tied_plated": [
      "walk",
