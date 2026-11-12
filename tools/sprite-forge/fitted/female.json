@@ -3253,9 +3253,32 @@
  "swing2h": {},
  "thrust": {},
  "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "twinmarch": {
+  "44a40a4d1720": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3298,7 +3321,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -3392,7 +3414,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -3589,12 +3610,9 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -3646,8 +3664,23 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
@@ -3664,7 +3697,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "casual_cloak_hooded_drape",
    "casual_pants",
    "cuirass_adamantium",
    "cuirass_chain",
@@ -3760,6 +3792,13 @@
   ]
  },
  "warcry": {
+  "065d2b482f7f": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ],
   "223f3814277b": [
    "axe",
    "axe_adamantium",
@@ -3790,7 +3829,6 @@
    "boots_silver",
    "boots_steel",
    "bracers",
-   "casual_cloak_hooded_drape",
    "casual_pants",
    "coif_neck",
    "cuffed_boots",
@@ -3972,5 +4010,13 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "e03bfbaabf09": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_plated",
+   "strapless_dress",
+   "strapless_dress_plated",
+   "straps_disc"
+  ]
+ }
 }
