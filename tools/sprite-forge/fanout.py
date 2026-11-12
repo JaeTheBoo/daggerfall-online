@@ -36,6 +36,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 STUDIO = os.path.join(ROOT, 'public', 'art', 'studio', 'forge', 'layers')
 LOOKS = os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
 KEYS = os.path.join(HERE, 'keys')
+FITTED = os.path.join(HERE, 'fitted')   # layers.py `write_fitted`: each layer under the bare body it was drawn to fit
 SETS = ('classic', 'wardrobe', 'armour', 'beast')
 COST = {'solid': 0.45, 'cloth': 4.0}   # seconds a frame on one machine, measured
 GROUP = 1200   # seconds of one machine's work a process draws at most, against the minute or so each takes to start
@@ -184,14 +185,40 @@ def _merge_index(base, theirs, began=None):
     return base
 
 
+def _merge_fitted(ours, theirs, began=None):
+    """`theirs` (a shard's fitted lists, by animation the body's mark and the layers drawn to fit it) laid over `ours`:
+    each layer the shard listed anew under a mark, taken from wherever `ours` listed it before."""
+    began = began or {}
+    for anim, marks in theirs.items():
+        was = {n: m for m, names in began.get(anim, {}).items() for n in names}
+        mine = ours.setdefault(anim, {})
+        for mark, names in marks.items():
+            for n in (n for n in names if was.get(n) != mark):
+                for m in [m for m in mine if n in mine[m]]:
+                    mine[m] = [x for x in mine[m] if x != n]
+                    if not mine[m]:
+                        del mine[m]
+                mine[mark] = sorted(set(mine.get(mark, [])) | {n})
+    return ours
+
+
 def merge(args):
     rel = os.path.relpath(LOOKS, ROOT)
     index = json.load(open(LOOKS))
     strip_keys = lambda f: f.startswith('keys-') and f.endswith('.json')   # noqa: E731  (not version.json)
     keys = {f: json.load(open(os.path.join(KEYS, f))) for f in os.listdir(KEYS) if strip_keys(f)} \
         if os.path.isdir(KEYS) else {}
+    fitted = {f: json.load(open(os.path.join(FITTED, f))) for f in os.listdir(FITTED) if f.endswith('.json')} \
+        if os.path.isdir(FITTED) else {}
+    rel_fitted = os.path.relpath(FITTED, ROOT)
     for branch in args.branches.split(','):
         base = _git('merge-base', 'HEAD', branch).strip()
+        theirs_fitted = _git('ls-tree', '--name-only', f'{branch}:{rel_fitted}').split() if rel_fitted in _git(
+            'ls-tree', '--name-only', '-d', branch, os.path.dirname(rel_fitted) + '/') else []
+        for f in (f for f in theirs_fitted if f.endswith('.json')):
+            began = json.loads(_git('show', f'{base}:{rel_fitted}/{f}')) if f in _git(
+                'ls-tree', '--name-only', f'{base}:{rel_fitted}').split() else {}
+            _merge_fitted(fitted.setdefault(f, {}), json.loads(_git('show', f'{branch}:{rel_fitted}/{f}')), began)
         changed = [f for f in _git('diff', '--name-only', base, branch, '--',
                                    os.path.relpath(STUDIO, ROOT)).split() if f.endswith('.png')]
         for i in range(0, len(changed), 200):
@@ -206,6 +233,11 @@ def merge(args):
     with open(LOOKS, 'w') as f:
         json.dump(index, f, indent=1, sort_keys=True)
         f.write('\n')
+    os.makedirs(FITTED, exist_ok=True)
+    for f, lists in fitted.items():
+        with open(os.path.join(FITTED, f), 'w') as out:
+            json.dump(lists, out, indent=1, sort_keys=True)
+            out.write('\n')
     os.makedirs(KEYS, exist_ok=True)
     for f, k in keys.items():
         with open(os.path.join(KEYS, f), 'w') as out:
