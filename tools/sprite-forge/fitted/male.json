@@ -88,7 +88,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -123,7 +122,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -192,7 +190,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -243,7 +240,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -258,7 +254,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -288,7 +283,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -302,9 +296,25 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -397,7 +407,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -410,8 +419,7 @@
    "staff_silver",
    "staff_steel",
    "tall_boots",
-   "vest",
-   "waist_sash"
+   "vest"
   ]
  },
  "attack_sword": {
@@ -492,7 +500,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -511,7 +518,6 @@
    "face_steel",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -565,7 +571,6 @@
    "helm_steel",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -621,7 +626,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
@@ -648,7 +652,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -684,14 +687,35 @@
    "under_silver",
    "under_steel",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -787,7 +811,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -806,7 +829,6 @@
    "face_steel",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -860,7 +882,6 @@
    "helm_steel",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -907,7 +928,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -922,7 +942,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -947,15 +966,49 @@
    "under_silver",
    "under_steel",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1115,7 +1168,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -1152,7 +1204,6 @@
    "under_silver",
    "under_steel",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -1164,14 +1215,55 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
   ]
  },
- "breathe_bow": {},
- "carry": {},
- "charm": {},
- "chop": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
+ "charm": {
+  "0cc864e4da90": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
+ "chop": {
+  "58ff42c82443": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
  "crouch": {},
- "dance": {},
+ "dance": {
+  "b873871fa881": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
  "death": {
   "06296d9103dd": [
    "arm_plate",
@@ -1332,7 +1424,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -1369,7 +1460,6 @@
    "under_silver",
    "under_steel",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -1381,10 +1471,31 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
   ]
  },
- "drink": {},
+ "drink": {
+  "27a81c1d1043": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
  "fallen": {
+  "a805fe4435e4": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1544,7 +1655,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -1581,7 +1691,6 @@
    "under_silver",
    "under_steel",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -1595,14 +1704,74 @@
    "warhammer_steel"
   ]
  },
- "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
- "hold": {},
+ "gesture": {
+  "2c9e0580f507": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
+ "guard": {
+  "0b254215e0f8": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
+ "hold": {
+  "402dd01eb724": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
  "horsegallop": {
+  "634ab4339d1b": [
+   "kimono",
+   "sandals",
+   "waist_sash"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1794,11 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "kimono",
+   "sandals",
+   "waist_sash"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1821,11 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "kimono",
+   "sandals",
+   "waist_sash"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1757,7 +1936,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -1786,7 +1964,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -1840,7 +2017,6 @@
    "helm_steel",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -1896,7 +2072,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -1911,7 +2086,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -1947,7 +2121,6 @@
    "under_silver",
    "under_steel",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -1961,10 +2134,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2057,7 +2255,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -2070,8 +2267,7 @@
    "staff_silver",
    "staff_steel",
    "tall_boots",
-   "vest",
-   "waist_sash"
+   "vest"
   ]
  },
  "idle": {
@@ -2173,7 +2369,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -2208,7 +2403,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -2277,7 +2471,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -2339,7 +2532,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
@@ -2409,7 +2601,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -2450,7 +2641,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -2464,10 +2654,35 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "eodoric_plated",
+   "formal_cloak_drape",
+   "kimono",
+   "sandals",
+   "short_tunic_plated",
+   "waist_sash"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2560,7 +2775,6 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -2573,11 +2787,15 @@
    "staff_silver",
    "staff_steel",
    "tall_boots",
-   "vest",
-   "waist_sash"
+   "vest"
   ]
  },
- "juggle": {},
+ "juggle": {
+  "277f1971f6cc": [
+   "formal_cloak_drape",
+   "sandals"
+  ]
+ },
  "kneel": {},
  "lean_cane": {},
  "lie": {},
