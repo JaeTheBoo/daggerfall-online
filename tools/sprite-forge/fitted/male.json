@@ -286,7 +286,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -304,7 +303,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "warhammer_adamantium"
   ]
  },
  "attack_staff": {
@@ -662,7 +663,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -699,7 +699,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "beg": {
@@ -713,7 +715,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "shield_tower_mithril",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "bow": {
@@ -741,7 +745,6 @@
    "bow",
    "bow_long_adamantium",
    "bow_long_daedric",
-   "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
@@ -973,6 +976,7 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
@@ -986,6 +990,7 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
+   "scabbard_sword_l",
    "shirt_long_deep"
   ]
  },
@@ -995,6 +1000,7 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
+   "scabbard_sword_l",
    "shirt_long_deep"
   ]
  },
@@ -1004,6 +1010,7 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
+   "scabbard_sword_l",
    "shirt_long_deep"
   ]
  },
@@ -1179,7 +1186,6 @@
    "staff_steel",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -1204,7 +1210,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -1220,11 +1225,15 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
@@ -1248,7 +1257,10 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "crouch": {},
@@ -1430,7 +1442,6 @@
    "staff_steel",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -1455,7 +1466,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -1467,11 +1477,18 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_daedric",
+   "shield_tower_mithril",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "drink": {
@@ -1481,11 +1498,18 @@
  },
  "fallen": {
   "a805fe4435e4": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_daedric",
+   "shield_tower_mithril",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ],
   "af537f48b954": [
    "arm_plate",
@@ -1659,7 +1683,6 @@
    "staff_steel",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -1684,7 +1707,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -1707,7 +1729,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "shield_tower_mithril",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "gunready": {
@@ -2080,7 +2104,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -2109,7 +2132,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -2127,11 +2149,17 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_daedric",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
@@ -2549,11 +2577,9 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
-   "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
@@ -2595,7 +2621,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -2629,7 +2654,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -2647,11 +2671,17 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_daedric",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
@@ -2797,7 +2827,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "shield_tower_mithril",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "parry": {
@@ -2973,7 +3005,6 @@
    "staff_steel",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -2998,7 +3029,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -3014,11 +3044,15 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
@@ -3032,6 +3066,7 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
+   "scabbard_sword_l",
    "shirt_long_deep"
   ]
  },
@@ -3041,6 +3076,7 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
+   "scabbard_sword_l",
    "shirt_long_deep"
   ]
  },
@@ -3050,6 +3086,7 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
+   "scabbard_sword_l",
    "shirt_long_deep"
   ]
  },
@@ -3059,6 +3096,7 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
+   "scabbard_sword_l",
    "shirt_long_deep"
   ]
  },
@@ -3192,7 +3230,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "shield_tower_mithril",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "smith": {
@@ -3348,7 +3388,6 @@
    "staff_steel",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -3360,7 +3399,6 @@
    "tall_boots",
    "vest",
    "waist_sash",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -3376,7 +3414,12 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_daedric",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "sweep": {
@@ -3390,7 +3433,10 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "thrust": {
@@ -3399,7 +3445,10 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ]
  },
  "twinguard": {
@@ -3408,7 +3457,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "twinmarch": {
@@ -3417,7 +3468,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "twinslash": {
@@ -3426,7 +3479,9 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric"
   ]
  },
  "walk": {
@@ -3435,7 +3490,12 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_daedric",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ],
   "e0e9023c8350": [
    "anticlere_surcoat",
@@ -3730,11 +3790,9 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_dagger_adamantium",
-   "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
@@ -3776,7 +3834,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -3810,7 +3867,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -3826,6 +3882,7 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
@@ -3955,7 +4012,10 @@
    "challenger_straps",
    "evening_gown_drape",
    "mage_gloves",
-   "shirt_long_deep"
+   "scabbard_sword_l",
+   "shirt_long_deep",
+   "sword_daedric",
+   "warhammer_adamantium"
   ],
   "7393582e72d7": [
    "arm_plate",
@@ -4129,7 +4189,6 @@
    "staff_steel",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -4154,7 +4213,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
@@ -4168,6 +4226,7 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "bow_long_dwarven",
    "casual_cloak_plated_skirted",
    "challenger_straps",
    "evening_gown_drape",
