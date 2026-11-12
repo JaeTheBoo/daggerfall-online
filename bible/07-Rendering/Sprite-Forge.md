@@ -1425,7 +1425,8 @@ animation unless `--anims` names some. Draw it after the bodies, and again after
 `ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/horse-ref.json TEXTURE.201:0`, then
 `python -I tools/sprite-forge/horsegrade.py --reference /tmp/horse-ref.json`, fits the horse's grade again.
 `--anims horseidle,horsewalk,horsegallop --layers body,face,hood,face_hooded,<the body's class gear>,horse` renders
-the mounted animations. The horse is the widest layer, so it is in the run that sets their cells. Both bodies run
+the mounted animations. The horse is the widest layer: drawn after the bare body has set their cells, it takes a cell
+of its own round it, as any layer drawn past its animation's does. Both bodies run
 at once, at 64 samples, in about half an hour.
 
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a

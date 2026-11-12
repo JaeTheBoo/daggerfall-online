@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng } from '../../../tools/pngIO.mjs';
-import { layerPath, layersOf, lookCell, composeFrame, mountedAnims, ordersMeet, HORSE_LAYER, LAYER_DIR, PART } from '../../../src/systems/studioArt/forgeLayers.js';
+import { layerPath, layersOf, lookCell, layerCellOf, composeFrame, mountedAnims, ordersMeet, HORSE_LAYER, LAYER_DIR, PART } from '../../../src/systems/studioArt/forgeLayers.js';
 import * as seatPose from '../../../src/player/seatPose.js';
 import { HORSE_SEAT, HORSE_SEAT_BONE } from '../../../src/world/horseRig.js';
 import { HORSE_MODEL_URL, HORSE_PICTURE_URLS } from '../../../src/world/horseModel.js';
@@ -125,23 +125,24 @@ const depthAt = (z, i) => (z.data[i + 3] ? z.data[i] * 256 + z.data[i + 1] : Inf
 test('RD6: (the real layers) the horse\'s every texel names it, and the rider sits off the ground on its back', { skip: !rendered && 'no mounted layers rendered' }, () => {
   for (const body of BODIES) {
     for (const [anim, frames] of RIDE) {
-      const { cell, root } = LOOKS.bodies[body].anims[anim];
+      // each strip in its own cell (a horse wider than the animation's has one of its own), its rows read from its root
+      const H = layerCellOf(LOOKS, body, HORSE_LAYER, anim), B = layerCellOf(LOOKS, body, 'body', anim);
       const hz = readPng(readFileSync(stripPath(layerPath(body, HORSE_LAYER, anim, true))));
       const bz = readPng(readFileSync(stripPath(layerPath(body, 'body', anim, true))));
       for (let i = 0; i < hz.data.length; i += 4) if (hz.data[i + 3]) assert.equal(hz.data[i + 2], PART.horse, `${body} ${anim}: its part`);
       for (let view = 0; view < 5; view++) {
         for (let key = 0; key < frames; key++) {
-          const low = (z) => {
+          const low = (z, { cell }) => {
             for (let y = cell[1] - 1; y >= 0; y--) {
               for (let x = 0; x < cell[0]; x++) if (z.data[(((view * cell[1] + y) * z.width) + key * cell[0] + x) * 4 + 3]) return y;
             }
             return -1;
           };
-          const feet = low(bz), hooves = low(hz);
+          const feet = low(bz, B), hooves = low(hz, H);
           // a gallop lifts the horse 8 cm at most, and seen from ahead its near hooves stand below the root's row
-          assert.ok(Math.abs(hooves - root[1]) <= 14, `${body} ${anim} ${view}:${key}: the hooves on the ground (${hooves})`);
+          assert.ok(Math.abs(hooves - H.root[1]) <= 14, `${body} ${anim} ${view}:${key}: the hooves on the ground (${hooves - H.root[1]})`);
           // the stirrups hang under 1 m up: at the forge's 62 px a metre, the rider's feet stand well over the ground
-          assert.ok(feet >= 0 && root[1] - feet > 40, `${body} ${anim} ${view}:${key}: the rider off the ground (${feet})`);
+          assert.ok(feet >= 0 && B.root[1] - feet > 40, `${body} ${anim} ${view}:${key}: the rider off the ground (${B.root[1] - feet})`);
         }
       }
     }
@@ -154,18 +155,21 @@ test('RD7: (the real layers) seen from the side, the horse hides the far leg and
     const look = { body, gear: [], weapon: 'axe' };
     const { cell, root } = lookCell(look, 'horsewalk', LOOKS);
     const pic = await composeFrame(look, 'horsewalk', 2, 0, cell, root, strip, LOOKS);
-    const own = LOOKS.bodies[body].anims.horsewalk;
+    // the body's cell and the horse's own, each texel of the body's read against the horse's at the same place
+    const B = layerCellOf(LOOKS, body, 'body', 'horsewalk'), H = layerCellOf(LOOKS, body, HORSE_LAYER, 'horsewalk');
     const [hc, hz, bc, bz] = await Promise.all([strip(layerPath(body, HORSE_LAYER, 'horsewalk')),
       strip(layerPath(body, HORSE_LAYER, 'horsewalk', true)), strip(layerPath(body, 'body', 'horsewalk')),
       strip(layerPath(body, 'body', 'horsewalk', true))]);
     let hidden = 0, over = 0;
-    for (let y = 0; y < own.cell[1]; y++) {
-      for (let x = 0; x < own.cell[0]; x++) {
-        const s = ((2 * own.cell[1] + y) * hc.width + x) * 4;
-        const h = depthAt(hz, s), b = depthAt(bz, s);
+    for (let y = 0; y < B.cell[1]; y++) {
+      for (let x = 0; x < B.cell[0]; x++) {
+        const hx = x + H.root[0] - B.root[0], hy = y + H.root[1] - B.root[1];
+        if (hx < 0 || hy < 0 || hx >= H.cell[0] || hy >= H.cell[1]) continue;
+        const sb = ((2 * B.cell[1] + y) * bc.width + x) * 4, sh = ((2 * H.cell[1] + hy) * hc.width + hx) * 4;
+        const h = depthAt(hz, sh), b = depthAt(bz, sb);
         if (h === Infinity || b === Infinity) continue;
-        const at = ((y + root[1] - own.root[1]) * pic.width + x + root[0] - own.root[0]) * 4;
-        const from = h < b ? hc : bc;
+        const at = ((y + root[1] - B.root[1]) * pic.width + x + root[0] - B.root[0]) * 4;
+        const [from, s] = h < b ? [hc, sh] : [bc, sb];
         assert.ok(pic.data[at + 3], `${body} ${x},${y}: drawn`);
         if (h < b) hidden++;
         else over++;
