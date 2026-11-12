@@ -4146,14 +4146,66 @@
   ]
  },
  "climb": {
-  "7f7faf5aac49": []
+  "7f7faf5aac49": [
+   "anticlere_surcoat",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric"
+  ]
  },
  "crouch": {},
  "crouch_idle": {
-  "75f11f77f9fe": []
+  "75f11f77f9fe": [
+   "anticlere_surcoat",
+   "axe_adamantium",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric",
+   "staff_daedric",
+   "sword_iron",
+   "sword_orcish",
+   "warhammer_dwarven"
+  ]
  },
  "crouch_walk": {
-  "036eba199b0e": []
+  "036eba199b0e": [
+   "anticlere_surcoat",
+   "axe_adamantium",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric",
+   "staff_daedric",
+   "sword_iron",
+   "sword_orcish",
+   "warhammer_dwarven"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -7085,7 +7137,21 @@
   ]
  },
  "hang": {
-  "965fdb90a374": []
+  "965fdb90a374": [
+   "anticlere_surcoat",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric"
+  ]
  },
  "hold": {
   "b2e42ffc1286": [
@@ -10936,7 +11002,26 @@
   ]
  },
  "jump": {
-  "2db7f94644b3": []
+  "2db7f94644b3": [
+   "anticlere_surcoat",
+   "axe_adamantium",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric",
+   "staff_daedric",
+   "sword_iron",
+   "sword_orcish",
+   "warhammer_dwarven"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -11011,7 +11096,21 @@
  },
  "lie": {},
  "mantle": {
-  "a803ad28321b": []
+  "a803ad28321b": [
+   "anticlere_surcoat",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric"
+  ]
  },
  "march": {
   "e1e8732c8dda": [
@@ -14916,7 +15015,21 @@
  },
  "serve": {},
  "shimmy": {
-  "44f3323980f5": []
+  "44f3323980f5": [
+   "anticlere_surcoat",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric"
+  ]
  },
  "sit": {},
  "sit_ground": {},
@@ -17873,16 +17986,28 @@
   ]
  },
  "vault": {
-  "b5d1f95a1dd8": []
+  "b5d1f95a1dd8": [
+   "anticlere_surcoat",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric"
+  ]
  },
  "walk": {
   "358d728daea5": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -17902,7 +18027,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -17910,7 +18034,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -17947,7 +18070,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -17974,7 +18096,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -18018,7 +18139,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -18075,7 +18195,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -18097,7 +18216,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -18123,7 +18241,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -18191,7 +18308,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
@@ -18272,7 +18388,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -18302,7 +18417,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -18310,7 +18424,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -18354,9 +18467,7 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -18387,7 +18498,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -18398,11 +18508,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "57391e4e9c5f": []
+  "57391e4e9c5f": [
+   "anticlere_surcoat",
+   "axe_adamantium",
+   "boots_elven",
+   "boots_orcish",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "scabbard_pistolet_l",
+   "sheath_staff_dwarven",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric",
+   "sword_iron",
+   "sword_orcish",
+   "warhammer_dwarven"
+  ]
  },
  "walk_bow": {
   "49f91177cace": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -18416,7 +18543,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -18424,7 +18550,6 @@
    "boots_leather",
    "boots_mages",
    "boots_mithril",
-   "boots_orcish",
    "boots_silver",
    "boots_steel",
    "boots_thieves",
@@ -18442,7 +18567,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -18487,7 +18611,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -18504,7 +18627,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -18538,7 +18660,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -18595,7 +18716,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -18617,7 +18737,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -18633,7 +18752,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -18716,7 +18834,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -18724,7 +18841,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -18791,7 +18907,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d85ebad5fbbe": []
+  "d85ebad5fbbe": [
+   "anticlere_surcoat",
+   "boots_elven",
+   "boots_orcish",
+   "bow_short_elven",
+   "cuirass_leather",
+   "evening_gown_drape",
+   "formal_cloak_skirted",
+   "helm",
+   "kimono_drape",
+   "mage_belt",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_daedric"
+  ]
  },
  "walk_staff": {
   "eb540caaaabf": [
