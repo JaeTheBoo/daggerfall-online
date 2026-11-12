@@ -1478,6 +1478,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "sheath_bow_long_iron",
+   "sheath_bow_long_silver",
+   "sheath_bow_long_steel",
+   "sheath_staff_adamantium",
+   "sheath_staff_daedric",
+   "sheath_staff_dwarven",
+   "sheath_staff_ebony",
+   "sheath_staff_elven",
+   "sheath_staff_iron",
+   "sheath_staff_mithril",
+   "sheath_staff_orcish",
+   "sheath_staff_silver",
+   "sheath_staff_steel"
   ]
  },
  "drink": {},
@@ -1785,6 +1800,21 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "sheath_bow_long_iron",
+   "sheath_bow_long_silver",
+   "sheath_bow_long_steel",
+   "sheath_staff_adamantium",
+   "sheath_staff_daedric",
+   "sheath_staff_dwarven",
+   "sheath_staff_ebony",
+   "sheath_staff_elven",
+   "sheath_staff_iron",
+   "sheath_staff_mithril",
+   "sheath_staff_orcish",
+   "sheath_staff_silver",
+   "sheath_staff_steel"
   ]
  },
  "gesture": {},
@@ -1812,9 +1842,39 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "sheath_bow_long_iron",
+   "sheath_bow_long_silver",
+   "sheath_bow_long_steel",
+   "sheath_staff_adamantium",
+   "sheath_staff_daedric",
+   "sheath_staff_dwarven",
+   "sheath_staff_ebony",
+   "sheath_staff_elven",
+   "sheath_staff_iron",
+   "sheath_staff_mithril",
+   "sheath_staff_orcish",
+   "sheath_staff_silver",
+   "sheath_staff_steel"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "sheath_bow_long_iron",
+   "sheath_bow_long_silver",
+   "sheath_bow_long_steel",
+   "sheath_staff_adamantium",
+   "sheath_staff_daedric",
+   "sheath_staff_dwarven",
+   "sheath_staff_ebony",
+   "sheath_staff_elven",
+   "sheath_staff_iron",
+   "sheath_staff_mithril",
+   "sheath_staff_orcish",
+   "sheath_staff_silver",
+   "sheath_staff_steel"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1895,21 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "sheath_bow_long_iron",
+   "sheath_bow_long_silver",
+   "sheath_bow_long_steel",
+   "sheath_staff_adamantium",
+   "sheath_staff_daedric",
+   "sheath_staff_dwarven",
+   "sheath_staff_ebony",
+   "sheath_staff_elven",
+   "sheath_staff_iron",
+   "sheath_staff_mithril",
+   "sheath_staff_orcish",
+   "sheath_staff_silver",
+   "sheath_staff_steel"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +1930,21 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "sheath_bow_long_iron",
+   "sheath_bow_long_silver",
+   "sheath_bow_long_steel",
+   "sheath_staff_adamantium",
+   "sheath_staff_daedric",
+   "sheath_staff_dwarven",
+   "sheath_staff_ebony",
+   "sheath_staff_elven",
+   "sheath_staff_iron",
+   "sheath_staff_mithril",
+   "sheath_staff_orcish",
+   "sheath_staff_silver",
+   "sheath_staff_steel"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3075,6 +3165,21 @@
  "slash": {},
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "sheath_bow_long_iron",
+   "sheath_bow_long_silver",
+   "sheath_bow_long_steel",
+   "sheath_staff_adamantium",
+   "sheath_staff_daedric",
+   "sheath_staff_dwarven",
+   "sheath_staff_ebony",
+   "sheath_staff_elven",
+   "sheath_staff_iron",
+   "sheath_staff_mithril",
+   "sheath_staff_orcish",
+   "sheath_staff_silver",
+   "sheath_staff_steel"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
