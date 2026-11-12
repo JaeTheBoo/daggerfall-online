@@ -248,7 +248,11 @@ def build(M, A, want=()):
             obs = lay('shield', shields3p.build(kind, metal, M, armour.palette(metal or 'Iron', M)))
             kinds.append([('shield', [(obs, SHEATHED)], {name: obs}, False)])
     if want:
-        kinds = [[pc for pc in pieces if set(pc[2]) & set(want)] for pieces in kinds]
+        # a piece laid over its kind (the quiver over the bows) is laid over all of them in every run, so it lies the
+        # same whichever layers the run draws; they are built to clear it, drawn only where asked
+        wanted = lambda pc: bool(set(pc[2]) & set(want))   # noqa: E731
+        kinds = [[pc for pc in pieces if wanted(pc) or (not pc[3] and any(o[3] and wanted(o) for o in pieces))]
+                 for pieces in kinds]
     return [pieces for pieces in kinds if pieces]
 
 
