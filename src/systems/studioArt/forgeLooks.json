@@ -15361,6 +15361,39 @@
        114
       ]
      },
+     "horsegallop": {
+      "cell": [
+       69,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
+      ]
+     },
      "march": {
       "cell": [
        69,
@@ -15636,6 +15669,39 @@
       "root": [
        34,
        114
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       74,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       39,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       69,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       160
       ]
      },
      "march": {
@@ -24338,6 +24404,28 @@
        110
       ]
      },
+     "horseidle": {
+      "cell": [
+       73,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       156
+      ]
+     },
      "idle_staff": {
       "cell": [
        80,
@@ -24426,6 +24514,28 @@
       "root": [
        36,
        110
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       72,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
       ]
      },
      "swing2h": {
@@ -27262,6 +27372,54 @@
       "root": [
        82,
        151
+      ]
+     }
+    },
+    "short_skirt_drape": {
+     "horsewalk": {
+      "cell": [
+       70,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     }
+    },
+    "short_skirt_plated": {
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       74,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       39,
+       156
       ]
      }
     },
@@ -37550,6 +37708,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -37593,6 +37754,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -42167,6 +42331,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -42210,6 +42377,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -44073,6 +44243,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -44116,6 +44289,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -63856,6 +64032,17 @@
        109
       ]
      },
+     "horseidle": {
+      "cell": [
+       71,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       155
+      ]
+     },
      "march": {
       "cell": [
        70,
@@ -64223,6 +64410,39 @@
        109
       ]
      },
+     "horsegallop": {
+      "cell": [
+       71,
+       114
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       76,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       41,
+       156
+      ]
+     },
      "march": {
       "cell": [
        87,
@@ -64498,6 +64718,28 @@
       "root": [
        45,
        109
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       77,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       42,
+       156
       ]
      },
      "march": {
@@ -71374,6 +71616,39 @@
        116
       ]
      },
+     "horsegallop": {
+      "cell": [
+       72,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -71770,6 +72045,39 @@
       "root": [
        34,
        113
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       73,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       74,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       109
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       160
       ]
      },
      "idle": {
@@ -86131,6 +86439,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -86174,6 +86485,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -86263,6 +86577,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -86306,6 +86623,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -90293,6 +90613,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "kneel",
      "beg",
      "lean_cane",
@@ -90349,6 +90672,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",

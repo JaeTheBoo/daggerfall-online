@@ -1812,9 +1812,25 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "formal_cloak_hooded_drape",
+   "formal_cloak_hooded_plated",
+   "priest_robes_drape",
+   "priest_robes_plated",
+   "short_skirt_drape",
+   "short_skirt_plated"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "formal_cloak_hooded_drape",
+   "formal_cloak_hooded_plated",
+   "priest_robes_drape",
+   "priest_robes_plated",
+   "short_skirt_drape",
+   "short_skirt_plated"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1851,14 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "formal_cloak_hooded_drape",
+   "formal_cloak_hooded_plated",
+   "priest_robes_drape",
+   "priest_robes_plated",
+   "short_skirt_drape",
+   "short_skirt_plated"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
