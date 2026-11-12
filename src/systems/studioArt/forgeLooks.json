@@ -9279,6 +9279,28 @@
      }
     },
     "casual_cloak_hooded_drape": {
+     "attack_staff": {
+      "cell": [
+       101,
+       120
+      ],
+      "frames": 6,
+      "root": [
+       50,
+       116
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       85,
+       116
+      ],
+      "frames": 6,
+      "root": [
+       42,
+       113
+      ]
+     },
      "beg": {
       "cell": [
        93,
@@ -9299,6 +9321,17 @@
       "root": [
        37,
        111
+      ]
+     },
+     "bow": {
+      "cell": [
+       117,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       114
       ]
      },
      "braceready": {
@@ -9325,23 +9358,34 @@
      },
      "bracewalk": {
       "cell": [
-       70,
+       69,
        119
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        114
       ]
      },
      "breathe": {
       "cell": [
-       99,
+       64,
        118
       ],
       "frames": 4,
       "root": [
-       49,
+       31,
+       114
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       64,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       29,
        114
       ]
      },
@@ -9367,15 +9411,37 @@
        77
       ]
      },
+     "death": {
+      "cell": [
+       219,
+       160
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       107
+      ]
+     },
      "drink": {
       "cell": [
-       59,
+       61,
        117
       ],
       "frames": 1,
       "root": [
        29,
        115
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       80
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       32
       ]
      },
      "gesture": {
@@ -9402,12 +9468,12 @@
      },
      "gunready": {
       "cell": [
-       63,
+       61,
        117
       ],
       "frames": 1,
       "root": [
-       32,
+       29,
        115
       ]
      },
@@ -9451,7 +9517,7 @@
       ],
       "frames": 1,
       "root": [
-       30,
+       29,
        118
       ]
      },
@@ -16370,9 +16436,20 @@
      }
     },
     "formal_cloak_plated": {
+     "block": {
+      "cell": [
+       77,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       108
+      ]
+     },
      "braceready": {
       "cell": [
-       67,
+       69,
        113
       ],
       "frames": 1,
@@ -16381,25 +16458,91 @@
        111
       ]
      },
+     "bracewalk": {
+      "cell": [
+       70,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       67,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       30,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       72,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
+      ]
+     },
+     "chop": {
+      "cell": [
+       81,
+       125
+      ],
+      "frames": 6,
+      "root": [
+       39,
+       121
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       156
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       95
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       36
+      ]
+     },
      "gunready": {
       "cell": [
-       64,
+       63,
        113
       ],
       "frames": 1,
       "root": [
-       30,
+       29,
        111
       ]
      },
      "gunreload": {
       "cell": [
-       68,
+       69,
        112
       ],
       "frames": 4,
       "root": [
-       34,
+       33,
        110
       ]
      },
@@ -28832,40 +28975,40 @@
     "strapless_dress_plated": {
      "attack_axe": {
       "cell": [
-       165,
-       146
+       91,
+       126
       ],
       "frames": 6,
       "root": [
-       82,
-       141
+       45,
+       121
       ]
      },
      "attack_staff": {
       "cell": [
-       159,
-       163
+       101,
+       117
       ],
       "frames": 6,
       "root": [
-       79,
-       157
+       50,
+       111
       ]
      },
      "attack_sword": {
       "cell": [
-       167,
-       142
+       85,
+       117
       ],
       "frames": 6,
       "root": [
-       83,
-       134
+       42,
+       110
       ]
      },
      "block": {
       "cell": [
-       86,
+       85,
        112
       ],
       "frames": 1,
@@ -28876,13 +29019,13 @@
      },
      "bow": {
       "cell": [
-       121,
-       140
+       117,
+       116
       ],
       "frames": 4,
       "root": [
-       60,
-       134
+       58,
+       110
       ]
      },
      "braceready": {
@@ -28898,12 +29041,34 @@
      },
      "bracewalk": {
       "cell": [
-       98,
+       96,
        115
       ],
       "frames": 4,
       "root": [
        50,
+       110
+      ]
+     },
+     "breathe": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       70,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       36,
        110
       ]
      },
@@ -28916,6 +29081,17 @@
       "root": [
        44,
        121
+      ]
+     },
+     "death": {
+      "cell": [
+       219,
+       113
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
       ]
      },
      "guard": {
@@ -28953,7 +29129,7 @@
      },
      "gunwalk": {
       "cell": [
-       98,
+       96,
        115
       ],
       "frames": 4,
@@ -34346,7 +34522,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "casual_cloak_hooded_plated": [
      "walk",
@@ -37732,7 +37909,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "formal_cloak_plated_skirted": [
      "walk",
@@ -44472,7 +44650,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "strapless_dress_drape": [
      "walk",
@@ -44558,7 +44737,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "straps": [
      "walk",
@@ -44696,7 +44876,8 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "breathe_bow"
     ],
     "sword": [
      "walk",
