@@ -79,6 +79,7 @@ import { peerStubEntity, lookKey } from '../remotePlayers.js';
 import { POSE_STRIKES } from '../wire.js'; // MAC7 #1: the swing's kind, by the wire's index
 import { handDesc } from '../../combat/playerWeapon.js'; // AUDIT MIXED-PAIR L4-3: the look's hands, read as the local rig reads its own
 import { handsModeOf, HANDS_MODE } from '../../combat/twoHands/handsLaw.js';
+import { dressLead } from '../../systems/studioArt/forgePersonLook.js'; // the one rule of the hand the dress draws
 import { spellHandOf } from '../../combat/twoHands/spellHand.js'; // AUDIT SPELL-HAND L4-2: a peer's spell in the free hand
 import { HIT_FRAME_MELEE, MELEE_NUM_FRAMES } from '../../characters/weaponStates.js'; // MW-PACE1: where in a blow its hit lands
 import { wrapAngle } from '../../world/mat4.js'; // ONCRASH1: the port's one angle wrap, which cannot loop
@@ -319,7 +320,7 @@ export function peerHandsOf(look, shown) {
  *  (`ah`), else the hand in use. One answer for the walker, the class sprite and the body they leave. */
 export function peerDressHow(look, shown) {
   const hands = peerHandsOf(look, shown);
-  return { lead: hands.dual ? (shown?.ah ? 'L' : 'R') : hands.lead, paired: hands.dual };
+  return { lead: dressLead(hands.dual, hands.lead, shown?.ah ? 'L' : null), paired: hands.dual };
 }
 
 /** WEREWOLF1: is this peer Morrowind's werewolf right now - the pose's `wb` 1 (LycanthropyTypes Werewolf)? The

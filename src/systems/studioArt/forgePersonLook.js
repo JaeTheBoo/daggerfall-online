@@ -48,6 +48,11 @@ export function forgeShieldOf(item) {
   return { held: `shield_${kind}_${name}`, slung: `slung_shield_${kind}_${name}`, dye: metalDye(name === 'plain' ? 'leather' : name) };
 }
 
+/** The hand the dress draws in use, from what the wire sends of it (net/wire.js poseHandsOf), so the player and those
+ *  who see them agree: a pair's the hand that struck last, the right before its first blow; else the hand H leads with.
+ *  @param {boolean} paired @param {string | null | undefined} leadHand 'L' or 'R' @param {string | null | undefined} struck */
+export const dressLead = (paired, leadHand, struck) => ((paired ? struck : leadHand) === 'L' ? 'L' : 'R');
+
 /** The slots with the hand in use (`lead`, 'L' or 'R') as the right: the dress draws the weapon in use in the right
  *  fist and wears the other. A shield never moves. @param {any} slots @param {string | undefined} lead */
 export function leadSlots(slots, lead) {

@@ -5,7 +5,7 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { personRecord } from '../../../src/player/eyeOfTheBeholder/eotbDressed.js';
-import { playerDressPerson, createDressState, FLINCH_S } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
+import { playerDressPerson, createDressState, lookShown, FLINCH_S } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
 import { personDressLook, personMove } from '../../../src/systems/studioArt/forgePersonLook.js';
 import { gunLook } from '../../../src/systems/studioArt/forgeGuns.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -63,14 +63,25 @@ test('EDM5: the person dressed: the Layered Gearing Skin\'s body, the hand in us
   const entity = { gender: 'male', race: 'Breton', faceIndex: 2 };
   assert.equal(playerDressPerson(entity, slots, {}, 0).gender, 'male', 'no choice: their own');
   assert.equal(playerDressPerson(entity, slots, {}, 1).gender, 'female', 'the woman chosen');
-  assert.equal(playerDressPerson(entity, slots, { handItem: dagger }, 0).lead, 'L');
-  assert.equal(playerDressPerson(entity, slots, { handItem: longsword }, 0).lead, 'R');
+  assert.equal(playerDressPerson(entity, slots, { handItem: dagger, leadHand: 'L' }, 0).lead, 'L');
+  assert.equal(playerDressPerson(entity, slots, { handItem: longsword, leadHand: 'R' }, 0).lead, 'R');
+  assert.equal(playerDressPerson(entity, slots, { handItem: null, leadHand: 'L' }, 0).lead, 'L', 'the left leading with Hand Wraps: the fist the others see');
   assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger }, 0).paired, true);
   assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: 'L' }, 0).lead, 'L', 'a pair: the hand that struck');
   assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: null, pairLast: 'L' }, 0).lead, 'L', 'between blows: the hand that struck last, as the wire keeps it');
   assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, pairStrike: 'R', pairLast: 'L' }, 0).lead, 'R', 'a blow in flight is its own hand');
+  assert.equal(playerDressPerson(entity, slots, { pairRight: longsword, pairLeft: dagger, leadHand: 'L' }, 0).lead, 'R', 'a pair before its first blow: the right, as the others see it');
   assert.deepEqual([playerDressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).mounted, playerDressPerson(entity, slots, { riding: true, horseLook: 9 }, 0).coat], [true, 9]);
+  const rider = playerDressPerson(entity, slots, { riding: true, horseLook: 9, pairRight: longsword, pairLeft: dagger, pairLast: 'L', leadHand: 'L' }, 0);
+  assert.deepEqual([rider.lead, rider.paired], ['R', false], 'in the saddle: worn as the others\' riders wear it, whatever the hands last did');
   assert.equal(playerDressPerson(null, slots, {}, 0), null);
+  // the looks drawn: none of mine in a beast's form, and no saddle look of a horse ridden before on a dragon
+  const look = { archive: 1 };
+  assert.equal(lookShown(look, {}), look);
+  assert.equal(lookShown(look, { dragon: true }), look, 'on foot under a dragon\'s state: my own');
+  assert.equal(lookShown(look, { dragon: true }, true), null, 'the saddle on a dragon: the dragon\'s art');
+  assert.equal(lookShown(look, { transformed: true }), null, 'a beast');
+  assert.equal(lookShown(undefined, {}), null);
 });
 
 test('EDM6: a blow is the health falling while alive; the flinch shows the Death table\'s first frame for its moment, where it can', () => {
@@ -102,6 +113,16 @@ test('EDM7: another player is dressed as they hold their hands, walking or falle
   assert.deepEqual(peerDressHow(look, { ah: 1 }), { lead: 'L', paired: true });
   assert.deepEqual(peerDressHow(look, {}), { lead: 'R', paired: true });
   assert.deepEqual(peerDressHow({ ...look, items: [sword] }, { lh: 1 }), { lead: 'L', paired: false });
+  // one rule on both sides: what I draw of myself is what the wire tells the others to draw
+  const { poseHandsOf } = await import('../../../src/net/wire.js');
+  const me = { gender: 'male', race: 'Breton', faceIndex: 0 };
+  for (const [kit, slots] of [[look, slotsOf({ [EQUIP_SLOTS.RightHand]: sword, [EQUIP_SLOTS.LeftHand]: knife })], [{ ...look, items: [sword] }, slotsOf({ [EQUIP_SLOTS.RightHand]: sword })]]) {
+    const pair = kit.items.length === 2;
+    for (const [usingRight, swingHand] of [[true, null], [false, null], [true, 'L'], [false, 'L'], [false, 'R']]) {
+      const mine = playerDressPerson(me, slots, { ...(pair ? { pairRight: sword, pairLeft: knife, pairLast: swingHand } : {}), leadHand: usingRight ? 'R' : 'L' }, 0);
+      assert.deepEqual({ lead: mine.lead, paired: mine.paired }, peerDressHow(kit, poseHandsOf(usingRight, swingHand)), `${pair ? 'a pair' : 'one blade'}, ${usingRight ? 'right' : 'left'} leading, ${swingHand ?? 'no'} blow`);
+    }
+  }
   const asked = [];
   dressedCorpseOf(look, true, { lead: 'L', paired: true }, (/** @type {any} */ person) => { asked.push(person); return null; });
   assert.equal(asked[0].lead, 'L');

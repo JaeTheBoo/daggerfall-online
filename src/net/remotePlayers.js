@@ -1283,6 +1283,10 @@ export class RemotePlayers {
    *  for a doll's look key. */
   _syncMobilePeer(peer, bundle, toScene, dt, eye, veil = null) {
     let entry = this._batches.get(peer.id);
+    // a new look on the same class's records (a pair turning hands, the dress landing over the class sprite): the unit
+    // plays on, so a swing begun under the old look ends under the new. The bundles are this peer's own.
+    if (entry?.kind === 'mobile' && entry.mobileUnit !== bundle.mobileUnit && entry.mobileType === bundle.mobileType &&
+      entry.gender === bundle.gender && entry.skin === (bundle.skin ?? null)) bundle.mobileUnit = entry.mobileUnit;
     if (entry && (entry.kind !== 'mobile' || entry.mobileUnit !== bundle.mobileUnit)) { this.renderer.destroyBillboardBatch?.(entry.batch); this._batches.delete(peer.id); entry = null; }
     const shown = peer.shown;
     const f = this._feet(peer, toScene);
@@ -1329,9 +1333,12 @@ export class RemotePlayers {
     if (!entry) {
       const batch = this.renderer.createBillboardBatch(pic.archive, rkey, size, [[0, 0, 0]]);
       batch.origin = [0, 0, 0];
-      entry = { kind: 'mobile', batch, mobileUnit: bundle.mobileUnit, archive: bundle.archive, tex: bundle.tex, height: sz.h * g, lastAn: an, gather, peer, g: 1, drawnFrames: 0 };   // PEER-ACTS: `gather` the act as last seen
+      entry = { kind: 'mobile', batch, mobileUnit: bundle.mobileUnit, mobileType: bundle.mobileType, gender: bundle.gender, skin: bundle.skin ?? null,
+        archive: bundle.archive, tex: bundle.tex, height: sz.h * g, lastAn: an, gather, peer, g: 1, drawnFrames: 0 };   // PEER-ACTS: `gather` the act as last seen
       this._batches.set(peer.id, entry);
     } else {
+      entry.archive = bundle.archive;
+      entry.tex = bundle.tex;
       entry.batch.archive = pic.archive;
       entry.batch.record = rkey;
       entry.batch.size = size;

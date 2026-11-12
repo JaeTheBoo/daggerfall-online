@@ -489,10 +489,15 @@ form keeps its own sprite. Each look is composed whole before it is drawn (`crea
 stands until then. Where no look is whole, or the art is off, the sprite is drawn as before.
 
 A person's look grows a class foe's with what a player does (`src/systems/studioArt/forgePersonLook.js`
-`personDressLook`). The weapon in use is drawn in the right fist and the other worn (`leadSlots`); a pair follows the hand
-that struck last, between blows too (the wire's `ah`, the rig's `pairLast`). A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the
-march and the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty.
-The dressing keeps the look it showed before, so a pair turning between its hands never composes again.
+`personDressLook`). The weapon in use is drawn in the right fist and the other worn (`leadSlots`). One rule names the
+hand, for my sprite and for the others' (`dressLead`), from what the wire sends: a pair follows the hand that struck
+last, between blows too (`ah`, the rig's `pairLast`), the right before its first blow; else the hand H leads with
+(`lh`). A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the march and
+the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty.
+
+The dressing keeps the look it showed before, so a pair turning between its hands never composes again. A class
+sprite that turns to another look on the same class's records keeps its unit, so a swing begun under one look ends
+under the other (`remotePlayers.js` `_syncMobilePeer`).
 
 Every look wears its weapon put away (`forgeLayers.js` `lookAs`, `worn: 'sheath'`): the idle, the walk and the hurt on
 the class records' own canvases, so nothing moves when the weapon is drawn; the cast with the hands free; the death and
@@ -507,9 +512,10 @@ skin too: a blow is the health falling (`eotbDressState.js`). A gun's reload pla
 the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`).
 
 In the saddle a person has a look of its own (`mounted`): the three mounted moves, the weapon worn, the horse dyed in
-its coat (`composeFrame`, `horseCoats.js` `recolorHorse`, the rider spared). It is drawn at a body's own size, not
-the mounted sets' (`spriteSize`). A cart off its bench plays the mounted tables, so it wears this look too; a dragon's
-rider is the dragon's own art. A fallen player lies in the look they walked in, their hands as they last stood
+its coat (`composeFrame`, `horseCoats.js` `recolorHorse`, the rider spared). Both hands hold the reins, so the weapons
+are worn with the right hand's at the right hip, mine and the others' alike. It is drawn at a body's own size, not the
+mounted sets' (`spriteSize`). A cart off its bench plays the mounted tables, so it wears this look too; a dragon's
+rider is the dragon's own art, and a saddle look left from a horse is never drawn on it (`lookShown`). A fallen player lies in the look they walked in, their hands as they last stood
 (`peerBodies.js` `peerDressHow`).
 
 ### Memory

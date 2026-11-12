@@ -78,7 +78,7 @@ import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from './eotbBackShie
 import { ammoCountFor } from '../../systems/inventory.js';   // QUIVER: arrows in it, with no rig to say
 import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the toybox's ghost: my own body drawn see-through
 import { createDressing, composeDressed } from '../../systems/studioArt/forgePeople.js';   // the forge's dress of my own kit
-import { createDressState, playerDressPerson } from './eotbDressState.js';   // and what it shows: the weapon worn, a death, a reload, a flinch
+import { createDressState, playerDressPerson, lookShown } from './eotbDressState.js';   // and what it shows: the weapon worn, a death, a reload, a flinch
 import { classSkinOf } from '../classSkins.js';
 import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
 import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
@@ -216,6 +216,7 @@ export function bodyState(s = {}) {
     height: Number.isFinite(m.height) && m.height > 0 ? m.height : STANDING_HEIGHT,
     hipLantern: !!s.hipLantern,   // A lit lantern hangs at the waist (weaponRig's eotbState)
     handItem: s.handItem,   // The weapon in the hand in use (weaponRig's eotbState), null for a bare fist - unsaid, the equip table's
+    leadHand: s.leadHand === 'L' ? 'L' : 'R',   // The hand H leads with, as the wire sends it (the dress's hand in use)
     handWraps: s.handWraps ?? null,   // BACK-HOLSTER GLOW: a bare fist's Hand Wraps
     hasAmmo: s.hasAmmo,   // QUIVER: arrows for the hand's bow (weaponRig's eotbState) - unsaid, the pack's
     health: Number.isFinite(s.health) ? s.health : null,   // a blow is the health falling: the dress flinches
@@ -327,6 +328,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   let dress = dressing;
   /** The same kit in the saddle: its own look, the mounted tables alone. */
   let rideDress = null;
+  let onDragon = false;   // a dragon's rider is the dragon's art: no saddle look of mine, whatever a horse left composed
   const rideHolder = Symbol('my sprite riding');
   const dressState = createDressState();
   const dressHolder = Symbol('my sprite');
@@ -512,7 +514,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   }
   /** The forge's look my kit is drawn in once composed, as spriteFor reads it; none until then, or with the art off. */
   const dressedNow = () => {
-    const worn = dress?.shown(), ride = rideDress?.shown();
+    const now = { transformed: !!last.transformed, dragon: onDragon };
+    const worn = lookShown(dress?.shown(), now), ride = lookShown(rideDress?.shown(), now, true);
     if (!worn && !ride) return null;
     return { ...(worn ? { dressed: worn.archive, dressedBase: worn.base } : {}), ...(ride ? { dressedRide: ride.archive, dressedRideBase: ride.base } : {}),
       ...dressFields() };
@@ -1172,6 +1175,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       // on foot and in my own form, my kit in the forge's dress: a look newly composed, or let go, is fetched whole
       dress ??= ownDressing(dressHolder);
       rideDress ??= ownDressing(rideHolder);
+      onDragon = !!state.dragon;
       dressState.step(last);
       if (renderer && !last.transformed && !last.riding && dress.step(playerPerson(last, cfg.layeredChoice))) preload();
       if (renderer && !last.transformed && last.riding && !state.dragon && rideDress.step(playerPerson(last, cfg.layeredChoice))) preloadHorse();   // in the saddle, its own look (a dragon's rider is the dragon's art)

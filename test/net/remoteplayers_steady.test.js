@@ -105,3 +105,31 @@ test('a class sprite builds its key strings when its record, frame or archive mo
   assert.equal(asked.at(-1), '401_2#1');
   assert.equal(built, 4, 'and held');
 });
+
+test('a class sprite\'s look changed on the same class\'s records plays on: a swing begun under the old look ends under the new; another class starts again (mutant: every new look a new unit)', () => {
+  const renderer = { createBillboardBatch: (archive, record, size) => ({ archive, record, size }), destroyBillboardBatch() {}, textures: { has: () => true } };
+  const rp = new RemotePlayers({ renderer, deps: { fetchBytes: async () => null, palette: null, uploadRecordFrame: () => {} }, compose: async () => null });
+  const unit = (name) => ({ name, strikes: 0, update(dt, { striking }) { if (striking) this.strikes++; return { record: 1, frame: 0, flip: false }; },
+    heldPose: () => ({ record: 1, frame: 0, flip: false }), isPlayingOneShot: () => false, state: 'idle' });
+  const tex = { getSize: () => ({ width: 40, height: 80 }), getScale: () => ({ width: 0, height: 0 }) };
+  const blade = { mobileUnit: unit('blade'), mobileType: 7, gender: 'male', skin: null, archive: 400, tex };
+  const gun = { mobileUnit: unit('gun'), mobileType: 7, gender: 'male', skin: null, archive: 401, tex };
+  const peer = { id: 'p1', shown: null };
+  const step = (bundle, an) => {
+    peer.shown = { x: 2, y: 0, z: 3, yaw: 0, mv: 0, an };
+    rp._shown = [];
+    rp._syncMobilePeer(peer, bundle, toScene, 0.016, [0, 1.6, 0]);
+    return rp._batches.get('p1');
+  };
+  step(blade, 0);
+  const swung = step(blade, 1);
+  assert.equal(blade.mobileUnit.strikes, 1, 'the swing begun');
+  const after = step(gun, 1);   // the pair turned hands: the other look composed a moment later
+  assert.equal(after, swung, 'the same sprite');
+  assert.equal(gun.mobileUnit.name, 'blade', 'its unit the one that swung');
+  assert.equal(after.batch.archive, 401, 'drawn in the new look');
+  assert.equal(after.archive, 401, 'and its forge points read from it');
+  const wolf = { mobileUnit: unit('wolf'), mobileType: 9, gender: 'male', skin: null, archive: 402, tex };
+  assert.notEqual(step(wolf, 1), after, 'another class: a sprite of its own');
+  assert.equal(wolf.mobileUnit.name, 'wolf');
+});

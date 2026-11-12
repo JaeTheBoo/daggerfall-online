@@ -903,6 +903,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     concealment: entity ? concealmentFlags(entity) : null,
     hipLantern: !!entity && lanternAtWaist(entity.lightSource),   // The lit lantern hangs at the sprite's hip, and swings as it walks
     handItem: playerWeapon.handItem(playerWeapon.leadHand),   // The weapon of the hand in use - on the sprite's back sheathed, its glow round the sprite drawn
+    leadHand: playerWeapon.leadHand,   // and the hand H leads with, as the wire sends it: the dress draws the hand the others see
     handWraps: playerWeapon.wrapsOf(playerWeapon.leadHand),   // BACK-HOLSTER GLOW: and a bare fist's Hand Wraps, as handGlowOf asks them
     hasAmmo: hasAmmoFor(entity?.items, playerWeapon.handItem(playerWeapon.leadHand)),   // QUIVER: arrows in the quiver on the sprite's back (WS1's)
     layeredTool: layeredTool(),   // AUDIT: a gathering act's tool, for the layered body's hands
