@@ -939,10 +939,23 @@ async function pictureColor32(entry, decode) {
   return withRecordScale(toColor32(looked(entry, picture)), entry);
 }
 
-/** The browser decode. Injectable because node has none of this, and
- *  the pins drive the cache rather than the DOM. */
+/** The picture type the bytes' signature names: a PNG, a WebP (RIFF, then WEBP) or a JPEG; a PNG when they name none.
+ *  The decode labels its Blob with it, so no browser has to guess (a production build ships the forge's strips as WebP).
+ *  @param {ArrayBuffer | ArrayBufferView} bytes */
+export function pictureType(bytes) {
+  const b = ArrayBuffer.isView(bytes)
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : new Uint8Array(bytes);
+  const at = (i, sig) => b.length >= i + sig.length && sig.every((v, k) => b[i + k] === v);
+  if (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])) return 'image/webp';
+  if (at(0, [0xff, 0xd8, 0xff])) return 'image/jpeg';
+  return 'image/png';
+}
+
+/** The browser decode of a PNG, or of a WebP or JPEG by its signature (pictureType). Injectable because node has none
+ *  of this, and the pins drive the cache rather than the DOM. */
 export async function decodePng(bytes) {
-  const blob = new Blob([bytes], { type: 'image/png' });
+  const blob = new Blob([bytes], { type: pictureType(bytes) });
   const bmp = await createImageBitmap(blob);
   const canvas = new OffscreenCanvas(bmp.width, bmp.height);
   // FIELD 2026-09-27 (a player's console: "Canvas2D: Multiple readback operations using getImageData are faster with

@@ -473,8 +473,8 @@
   {
     "name": "STUDIO1-url-unencoded",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "String(path).split('/').map(encodeURIComponent).join('/')",
-    "new": "String(path)",
+    "old": "servedStudioPath(path).split('/').map(encodeURIComponent).join('/')",
+    "new": "servedStudioPath(path)",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
