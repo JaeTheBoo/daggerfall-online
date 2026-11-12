@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { personClassOf, personBase, personArchive, personKey, createDressing } from '../../../src/systems/studioArt/forgePeople.js';
 import { layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
-import { _resetDressed, holdDressed, wornByPeople } from '../../../src/systems/studioArt/forgeDressed.js';
+import { _resetDressed, holdDressed, wornByPeople, dressedLookOf } from '../../../src/systems/studioArt/forgeDressed.js';
 import { isDressedArchive, dressedLookArchive, DRESSED_ARCHIVE } from '../../../src/systems/studioArt/forgeMoves.js';
 import { keepHeld } from '../../../src/systems/studioArt/forgeHeld.js';
 import { sweepDressed, dressedHeld, wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';
@@ -192,7 +192,7 @@ test('PEOPLE5: a dressed picture is the texture door\'s, turned to a Uint32 a pi
 });
 
 /** The player's body over a fake renderer, its art landing at once: what it uploads, and the archive it draws. */
-async function playerBody(dressing) {
+async function playerBody(dressing, state = () => ({})) {
   const renderer = {
     uploads: /** @type {any[]} */ ([]),
     uploadTexture(/** @type {number} */ archive, /** @type {string} */ rec) { this.uploads.push({ archive, rec }); },
@@ -202,12 +202,12 @@ async function playerBody(dressing) {
     drawBillboards() {},
   };
   const body = createEotbBody({ count: () => 3035, urlFor: (key) => `/art/${key}.png`, decode: async () => ({ width: 4, height: 6, colors: new Uint32Array(24) }), ...(dressing ? { dressing } : {}) });
-  body.attach(renderer, () => ({}));
+  body.attach(renderer, state);
   await settle();
   body.toggle(true, false);
   const frame = async () => {
     // the mod's delayed repaint lands a few frames after the first
-    for (let tick = 0; tick < 5; tick++) body.tick(1 / 60, { motion: { forward: 0, standing: true, speed: 0, grounded: true, height: 1.8 }, feet: [0, 0, 0], yaw: 0, cameraPos: [0, 1.5, -2] });
+    for (let tick = 0; tick < 5; tick++) body.tick(1 / 60, { ...state(), motion: { forward: 0, standing: true, speed: 0, grounded: true, height: 1.8 }, feet: [0, 0, 0], yaw: 0, cameraPos: [0, 1.5, -2] });
     body.draw(null, { eye: [0, 1.5, -2], feet: [0, 0, 0], yaw: 0 });
     await settle();
     body.draw(null, { eye: [0, 1.5, -2], feet: [0, 0, 0], yaw: 0 });
@@ -335,4 +335,38 @@ test('PEOPLE8: a class-sprite peer is drawn in its dressed archive once loaded, 
   assert.equal(rp._batches.get('dressed').batch.archive, at, 'its dressed archive');
   assert.equal(rp._batches.get('dressed').archive, at, 'the forge layer reads it there (peerForge.js)');
   assert.ok(!asked.includes('wolf') && !asked.includes('rider'), 'a beast and a rider are never dressed');
+});
+
+test('PEOPLE9: my dress wears its weapon while it is put away, draws it out with the weapon, flinches when struck and falls in its dress', async () => {
+  _resetModSettings();
+  setModSetting('eye-of-the-beholder', 'Enabled', true);
+  _resetDressed();
+  const person = { gender: 'male', race: 'Redguard', slots: slotsOf({ [EQUIP_SLOTS.RightHand]: longsword }) };
+  let state = /** @type {any} */ ({ health: 50 });
+  const dressing = createDressing({ compose: async () => 1, archiveOf: () => personArchive(person, io) });
+  try {
+    const p = await playerBody(dressing, () => state);
+    await p.frame();
+    await p.frame();
+    const at = /** @type {any} */ (personArchive(person, io)).archive;
+    const look = dressedLookOf(at);
+    const rec = () => Number(String(p.renderer.batch?.rec).split(/[-#]/)[0]);
+    assert.equal(p.drawn(), at + 1, 'put away: its own moves beside the records');
+    assert.equal(look.own[rec()].worn, 'sheath', 'the idle with the weapon worn');
+    state = { health: 50, weaponReady: true, sheathed: false };
+    await p.frame();
+    assert.equal(p.drawn(), at, 'drawn: the class records, the blade in hand');
+    state = { health: 40, weaponReady: true, sheathed: false };
+    await p.frame();
+    assert.equal(p.drawn(), at, 'struck with the blade drawn: the class hurt');
+    assert.ok(rec() >= 10 && rec() <= 14, 'the hurt record (Daggerfall\'s Death group)');
+    state = { health: 0, died: true, weaponReady: true, sheathed: false };
+    for (let i = 0; i < 4; i++) await p.frame();
+    assert.equal(p.drawn(), at + 1);
+    assert.equal(look.own[rec()].anim, 'death', 'dead: its own death, in its dress');
+  } finally {
+    dressing.drop();
+    _resetDressed();
+    _resetModSettings();
+  }
 });

@@ -19,11 +19,13 @@ const shielded = personLook(488, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [
 
 test('EDM1: the idle and the walk sheathed, a spell readied too, wear the weapon; the cast is the hands-free spell', () => {
   for (const [table, anim] of [['Idle', 'idle'], ['Move', 'walk'], ['IdleSpell', 'idle'], ['MoveSpell', 'walk'], ['AttackSpell', 'spell']]) {
-    const got = personRecord(sworder, table, 3);
+    const got = personRecord(sworder, table, 3, { sheathed: true });
     assert.equal(got?.record, personMove(sworder, anim, 3, true), table);
     assert.equal(sworder.own[got.record].worn, 'sheath', table);
   }
   for (const table of ['IdleMelee', 'MoveMelee', 'AttackMelee']) assert.equal(personRecord(sworder, table, 0), null, `${table}: the class record, drawn`);
+  for (const table of ['Idle', 'Move']) assert.equal(personRecord(sworder, table, 0, { sheathed: false }), null, `${table} with the weapon drawn (a low ready stance): the class record`);
+  assert.equal(sworder.own[personRecord(sworder, 'IdleSpell', 0, { sheathed: false })?.record]?.worn, 'sheath', 'a spell readied frees the hands, drawn or not');
 });
 
 test('EDM2: the Death table is the death when dead, its weapon worn or let fall; alive, a flinch: the hurt worn, the class hurt drawn, a block behind a shield', () => {

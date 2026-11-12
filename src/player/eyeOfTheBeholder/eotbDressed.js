@@ -35,8 +35,10 @@ export function dressedRecord(table, view, base) {
   return record != null && record < skin.frames.length ? record : null;
 }
 
-/** The tables a person's weapon worn plays: the idle and the walk sheathed or a spell readied, and the cast. */
-const WORN_TABLES = Object.freeze({ Idle: 'idle', IdleSpell: 'idle', Move: 'walk', MoveSpell: 'walk', AttackSpell: 'spell' });
+/** The tables a person's weapon worn plays: the idle and the walk while it is put away (a low ready stance plays them
+ *  drawn too, so the state decides), a spell readied, and the cast. */
+const WORN_TABLES = Object.freeze({ Idle: 'idle', Move: 'walk' });
+const HANDS_FREE = Object.freeze({ IdleSpell: 'idle', MoveSpell: 'walk', AttackSpell: 'spell' });
 /** The tables a gun's reload stands in for while it runs: the gun held ready, walked or idle. */
 const RELOAD_TABLES = new Set(['IdleMelee', 'MoveMelee', 'IdleRanged', 'MoveRanged']);
 
@@ -62,7 +64,9 @@ export function personRecord(look, table, view, state = {}) {
   }
   const reload = look.gun && GUN_MOVES[/** @type {'rifle'} */ (look.gun)]?.reload;
   if (reload && state.reload != null && RELOAD_TABLES.has(table)) return at(reload, false, state.reload);
-  const worn = WORN_TABLES[/** @type {keyof typeof WORN_TABLES} */ (table)];
+  const free = HANDS_FREE[/** @type {keyof typeof HANDS_FREE} */ (table)];
+  if (free) return at(free, true);
+  const worn = state.sheathed ? WORN_TABLES[/** @type {keyof typeof WORN_TABLES} */ (table)] : null;
   return worn ? at(worn, true) : null;
 }
 
