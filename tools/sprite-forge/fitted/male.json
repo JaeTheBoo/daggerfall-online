@@ -45,7 +45,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -232,12 +231,10 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -251,7 +248,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -264,7 +260,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "tights",
    "toga",
@@ -302,9 +297,23 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -392,7 +401,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_tunic",
@@ -444,7 +452,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -610,12 +617,10 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -641,7 +646,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -654,7 +658,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -688,10 +691,29 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
   ]
  },
- "beg": {},
- "block": {},
+ "beg": {
+  "72e2ad80c165": [
+   "shirt_short_round"
+  ]
+ },
+ "block": {
+  "7947dca87ddc": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -743,7 +765,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -895,12 +916,10 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -915,7 +934,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -928,7 +946,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "tights",
    "toga",
@@ -951,11 +968,42 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "casual_cloak_plated",
+   "plain_robes_hooded_plated",
+   "priestess_robes",
+   "shirt_short_round",
+   "straps_disc"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",

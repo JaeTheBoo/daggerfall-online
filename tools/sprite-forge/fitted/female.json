@@ -3142,10 +3142,38 @@
    "short_tunic"
   ]
  },
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3164,6 +3192,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
   ]
  },
  "play_lute": {
@@ -3184,6 +3218,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
   ]
  },
  "play_recorder": {
@@ -3204,9 +3244,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3230,9 +3282,22 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3408,12 +3473,53 @@
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "0e42dcc351e5": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
+ "twinguard": {
+  "d52bdea9aef3": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
+ "twinmarch": {
+  "44a40a4d1720": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
+ "twinslash": {
+  "e2d5a5f28a4a": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
  "walk": {
+  "358d728daea5": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3461,7 +3567,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -3555,7 +3660,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -3623,7 +3727,6 @@
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -3744,7 +3847,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -3804,8 +3906,21 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "49f91177cace": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ]
+ },
  "walk_staff": {
+  "eb540caaaabf": [
+   "casual_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long_plated",
+   "short_tunic"
+  ],
   "f0a26f07ea3c": [
    "belt",
    "boots",
