@@ -25339,6 +25339,270 @@
     "sheath_bow_short_orcish": {},
     "sheath_bow_short_silver": {},
     "sheath_bow_short_steel": {},
+    "sheath_crossbow_iron_buckler": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_iron_kite": {
+     "death": {
+      "cell": [
+       219,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_iron_round": {
+     "death": {
+      "cell": [
+       219,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_iron_tower": {
+     "death": {
+      "cell": [
+       219,
+       130
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       56
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_silver_buckler": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_silver_kite": {
+     "death": {
+      "cell": [
+       219,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_silver_round": {
+     "death": {
+      "cell": [
+       219,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_steel_buckler": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_steel_kite": {
+     "death": {
+      "cell": [
+       219,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_steel_round": {
+     "death": {
+      "cell": [
+       219,
+       134
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       60
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
+    "sheath_crossbow_steel_tower": {
+     "death": {
+      "cell": [
+       219,
+       131
+      ],
+      "frames": 6,
+      "root": [
+       109,
+       103
+      ]
+     },
+     "fallen": {
+      "cell": [
+       219,
+       57
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       29
+      ]
+     }
+    },
     "sheath_staff_adamantium": {
      "walk": {
       "cell": [
@@ -42999,6 +43263,127 @@
     "sheath_bow_short_steel": [
      "walk",
      "idle"
+    ],
+    "sheath_crossbow_iron_buckler": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_iron_kite": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_iron_round": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_iron_tower": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_silver_buckler": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_silver_kite": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_silver_round": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_steel_buckler": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_steel_kite": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_steel_round": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "sheath_crossbow_steel_tower": [
+     "walk",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sheath_dagger_adamantium": [
      "walk",
@@ -75614,6 +75999,63 @@
       ]
      }
     },
+    "slung_shield_tower_ebony": {
+     "idle_bow": {
+      "cell": [
+       67,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       33,
+       110
+      ]
+     },
+     "pistolready": {
+      "cell": [
+       63,
+       113
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       111
+      ]
+     },
+     "pistolreload": {
+      "cell": [
+       63,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       31,
+       112
+      ]
+     },
+     "pistolshot": {
+      "cell": [
+       91,
+       114
+      ],
+      "frames": 6,
+      "root": [
+       45,
+       111
+      ]
+     },
+     "pistolwalk": {
+      "cell": [
+       75,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       111
+      ]
+     }
+    },
     "staff": {
      "chop": {
       "cell": [
@@ -92613,6 +93055,94 @@
      "twinmarch",
      "twinslash"
     ],
+    "slung_shield_tower_adamantium": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_tower_daedric": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_tower_dwarven": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_tower_ebony": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_tower_elven": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_tower_mithril": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_tower_orcish": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
+    "slung_shield_tower_silver": [
+     "attack_axe",
+     "bow",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
+    ],
     "spark": [
      "spell"
     ],
@@ -94945,6 +95475,14 @@
   "short_tunic",
   "short_tunic_drape",
   "short_tunic_plated",
+  "slung_shield_tower_adamantium",
+  "slung_shield_tower_daedric",
+  "slung_shield_tower_dwarven",
+  "slung_shield_tower_ebony",
+  "slung_shield_tower_elven",
+  "slung_shield_tower_mithril",
+  "slung_shield_tower_orcish",
+  "slung_shield_tower_silver",
   "staff_adamantium",
   "staff_daedric",
   "staff_dwarven",
@@ -114386,6 +114924,14 @@
   "shield_tower_plain",
   "shield_tower_silver",
   "shield_tower_steel",
+  "slung_shield_tower_adamantium",
+  "slung_shield_tower_daedric",
+  "slung_shield_tower_dwarven",
+  "slung_shield_tower_ebony",
+  "slung_shield_tower_elven",
+  "slung_shield_tower_mithril",
+  "slung_shield_tower_orcish",
+  "slung_shield_tower_silver",
   "staff_adamantium",
   "staff_daedric",
   "staff_dwarven",
@@ -114671,6 +115217,17 @@
   "sheath_bow_short_orcish": 0.066,
   "sheath_bow_short_silver": 0.066,
   "sheath_bow_short_steel": 0.066,
+  "sheath_crossbow_iron_buckler": 0.066,
+  "sheath_crossbow_iron_kite": 0.066,
+  "sheath_crossbow_iron_round": 0.066,
+  "sheath_crossbow_iron_tower": 0.066,
+  "sheath_crossbow_silver_buckler": 0.066,
+  "sheath_crossbow_silver_kite": 0.066,
+  "sheath_crossbow_silver_round": 0.066,
+  "sheath_crossbow_steel_buckler": 0.066,
+  "sheath_crossbow_steel_kite": 0.066,
+  "sheath_crossbow_steel_round": 0.066,
+  "sheath_crossbow_steel_tower": 0.066,
   "sheath_dagger_adamantium": 0.066,
   "sheath_dagger_adamantium_l": 0.066,
   "sheath_dagger_daedric": 0.066,
@@ -114724,6 +115281,14 @@
   "short_tunic": 0.006,
   "short_tunic_drape": 0.045,
   "short_tunic_plated": 0.045,
+  "slung_shield_tower_adamantium": 0.066,
+  "slung_shield_tower_daedric": 0.066,
+  "slung_shield_tower_dwarven": 0.066,
+  "slung_shield_tower_ebony": 0.066,
+  "slung_shield_tower_elven": 0.066,
+  "slung_shield_tower_mithril": 0.066,
+  "slung_shield_tower_orcish": 0.066,
+  "slung_shield_tower_silver": 0.066,
   "strapless_dress": 0.0045,
   "strapless_dress_drape": 0.045,
   "strapless_dress_plated": 0.045,
@@ -115691,6 +116256,17 @@
   "sheath_bow_short_orcish": 0.2,
   "sheath_bow_short_silver": 0.2,
   "sheath_bow_short_steel": 0.2,
+  "sheath_crossbow_iron_buckler": 0.2,
+  "sheath_crossbow_iron_kite": 0.2,
+  "sheath_crossbow_iron_round": 0.2,
+  "sheath_crossbow_iron_tower": 0.2,
+  "sheath_crossbow_silver_buckler": 0.2,
+  "sheath_crossbow_silver_kite": 0.2,
+  "sheath_crossbow_silver_round": 0.2,
+  "sheath_crossbow_steel_buckler": 0.2,
+  "sheath_crossbow_steel_kite": 0.2,
+  "sheath_crossbow_steel_round": 0.2,
+  "sheath_crossbow_steel_tower": 0.2,
   "sheath_dagger_adamantium": 0.2,
   "sheath_dagger_adamantium_l": 0.2,
   "sheath_dagger_daedric": 0.2,
@@ -115729,6 +116305,14 @@
   "sheath_sword": 0.2,
   "sheath_sword_l": 0.2,
   "sheath_thunderlock": 0.2,
-  "sheath_thunderlock_gilded": 0.2
+  "sheath_thunderlock_gilded": 0.2,
+  "slung_shield_tower_adamantium": 0.2,
+  "slung_shield_tower_daedric": 0.2,
+  "slung_shield_tower_dwarven": 0.2,
+  "slung_shield_tower_ebony": 0.2,
+  "slung_shield_tower_elven": 0.2,
+  "slung_shield_tower_mithril": 0.2,
+  "slung_shield_tower_orcish": 0.2,
+  "slung_shield_tower_silver": 0.2
  }
 }

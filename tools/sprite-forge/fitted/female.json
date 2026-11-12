@@ -1478,6 +1478,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "d23254f981fe": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
   ]
  },
  "drink": {},
@@ -1785,6 +1798,19 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
   ]
  },
  "gesture": {},
@@ -1812,9 +1838,35 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1835,6 +1887,19 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1855,6 +1920,19 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2262,6 +2340,19 @@
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3075,6 +3166,19 @@
  "slash": {},
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3256,6 +3360,19 @@
  "twinmarch": {},
  "twinslash": {},
  "walk": {
+  "358d728daea5": [
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_crossbow_silver_round",
+   "sheath_crossbow_steel_buckler",
+   "sheath_crossbow_steel_kite",
+   "sheath_crossbow_steel_round",
+   "sheath_crossbow_steel_tower"
+  ],
   "976ea0f33af4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",

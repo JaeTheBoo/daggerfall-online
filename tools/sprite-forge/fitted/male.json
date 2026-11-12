@@ -302,6 +302,16 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
   ]
  },
  "attack_staff": {
@@ -951,6 +961,16 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
   ]
  },
  "braceready": {},
@@ -1963,7 +1983,18 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "hurt_staff": {
   "882ee8ff2c1a": [
    "belt",
@@ -2466,7 +2497,18 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "idle_staff": {
   "87710088aea4": [
    "belt",
@@ -2794,10 +2836,54 @@
   ]
  },
  "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "play_flute": {
   "cb49c9e34ccb": [
    "arm_plate",
@@ -3463,7 +3549,18 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "slung_shield_tower_adamantium",
+   "slung_shield_tower_daedric",
+   "slung_shield_tower_dwarven",
+   "slung_shield_tower_ebony",
+   "slung_shield_tower_elven",
+   "slung_shield_tower_mithril",
+   "slung_shield_tower_orcish",
+   "slung_shield_tower_silver"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
