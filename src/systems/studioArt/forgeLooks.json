@@ -10813,6 +10813,28 @@
        110
       ]
      },
+     "horsegallop": {
+      "cell": [
+       71,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       155
+      ]
+     },
      "pistolreload": {
       "cell": [
        71,
@@ -25012,6 +25034,28 @@
        110
       ]
      },
+     "horseidle": {
+      "cell": [
+       73,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       156
+      ]
+     },
      "idle_staff": {
       "cell": [
        80,
@@ -25122,6 +25166,28 @@
       "root": [
        36,
        110
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       72,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
       ]
      },
      "swing2h": {
@@ -25235,6 +25301,41 @@
       "root": [
        36,
        112
+      ]
+     }
+    },
+    "reversible_tunic_plated": {
+     "horsegallop": {
+      "cell": [
+       70,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
       ]
      }
     },
@@ -35153,7 +35254,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_short_drape": [
      "walk",
@@ -35380,7 +35484,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_dress": [
      "walk",
@@ -43005,7 +43112,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "priestess_robes_plated": [
      "walk",
@@ -43048,7 +43158,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "prop_anvil": [
      "smith"
@@ -43173,7 +43286,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "reversible_tunic_plated": [
      "walk",
@@ -43216,7 +43332,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "sandals": [
      "walk",
@@ -58381,6 +58500,28 @@
        109
       ]
      },
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
      "march": {
       "cell": [
        74,
@@ -65751,6 +65892,41 @@
       "root": [
        55,
        145
+      ]
+     }
+    },
+    "formal_tunic_plated": {
+     "horsegallop": {
+      "cell": [
+       73,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       72,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
       ]
      }
     },
@@ -78198,6 +78374,28 @@
        109
       ]
      },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       72,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     },
      "idle": {
       "cell": [
        139,
@@ -78517,6 +78715,39 @@
       "root": [
        50,
        109
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       74,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       77,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       42,
+       156
       ]
      },
      "idle_staff": {
@@ -83967,7 +84198,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_hooded_drape": [
      "walk",
@@ -84201,7 +84435,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "casual_cloak_plated_skirted": [
      "walk",
@@ -87902,7 +88139,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_tunic_plated": [
      "walk",
@@ -87945,7 +88185,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "gauntlets_adamantium": [
      "walk",
@@ -94385,7 +94628,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "strapless_dress_plated": [
      "walk",
@@ -94428,7 +94674,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "straps": [
      "walk",
