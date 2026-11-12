@@ -678,12 +678,12 @@ shin, strapped on. A round riveted disc covers each knee. Heavy boots are shod i
 instep. Studs stand on the knuckles.
 
 Steel is plain polished plate, well made. Its helm is round, a nasal in place of cheek plates and mail hung from its
-rim (`aventail`), so its profile reads as a face. Its breastplate swells over the chest and is keeled down its
+rim (`aventail`), so its profile reads as a face, a keeled comb along its crown and a band round its brow. Its breastplate swells over the chest and is keeled down its
 middle, its edges rolled bold, and the back is ridged down the spine. A plackart arches over its foot, a gorget of two
 lames stands at the neck, and a fauld of three rolled lames hangs under a narrow belt.
 
-Steel's pauldrons are articulated: a cap wrapped far over the front and back of the shoulder, a comb along its crown,
-and three rolled lames stepping down the arm. The arms are smooth plate to a round cop at the elbow, fanned on its
+Steel's pauldrons are not round: one broad flat plate over each shoulder, flat across its top and folded hard down
+the front and back, its outer edge turned up in a standing flange, a narrower plate stepped under it. The arms are smooth plate to a round cop at the elbow, fanned on its
 outer side. The vambrace has a raised rib and a bell of a cuff, and a bar crosses the knuckles. A round knee cop,
 fanned outside, stands over a smooth shin arched under the knee. Its boots are cuffed.
 
@@ -713,8 +713,8 @@ dwarven's yellow; never grey, so the game lays no dye on it. Its trim is darker 
 draws a line between the plates.
 
 Elven's helm is drawn up to a peak under a crest, with two plates swept back along each
-side and broad cheek guards drawn forward to a point. Leaf blades are layered down each shoulder, kept to the shoulder's own breadth, three ridges
-run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each shoulder, forearm and knee
+side and broad cheek guards drawn forward to a point. Each shoulder is leaves alone, no cap: a broad leaf laid over its top from the neck,
+pointing out past the arm, a spiral at its root, and three leaves lapped down the upper arm, each pointing down and back. Three ridges run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each forearm and knee
 (`spirals`). Its arms are full plate. Its dark red tunic shows on the thighs between the cuirass and the knee, with no
 tassets or cuisses. The tunic and the belt are graded onto the palette's copper (`SET_GRADE`), never salmon.
 
@@ -728,11 +728,10 @@ palette's bronzes (`DWARVEN_BRONZE`): a deep brown in its shade, bronze across m
 Its plate renders in a narrow band of light, so the ramp's steps lie close together. Never grey, it takes no dye.
 
 Dwarven's helm closes the face with a mask (`mask`): a dark slit across the eyes and a ridge down the nose, under a
-tall crest rising toward the back. A thick roll circles its gorget (`collar`). Rows of studs narrow down the breast
-between two raised bands (`stud_rows`, `bands`), and the belly is three lames. Its pauldrons are angular, not round
-(`wedge`): a plate sloped like a roof from the neck to a point over the arm, draped front and back, held clear of
-the shoulder, a bold ridge on its foot. A ledge juts past the arm. A tall fin stands by the neck, its top
-round and curled out, its face turned to the front, a big stud at its foot. Raised bands circle its
+tall crest rising toward the back, a short beard of plate hung from its chin and grooved across. A thick roll circles
+its gorget (`collar`). Rows of studs narrow down the breast between two raised bands (`stud_rows`, `bands`), and the
+belly is three lames. Its pauldrons are square, not round: two thick plates stepped down over each shoulder, sloping
+from the neck past the arm, each rimmed bold, a great gear on the upper. Raised bands circle its
 greaves (`greave_bands`). A dark violet sash is its belt
 (`sash`), over a violet under-cloth that shows behind the thighs. It wears no skirt.
 
@@ -786,8 +785,8 @@ brim at the brow (`brim`) under a pale blue gem lit in its `seam` colour (`gem`)
 (`side_fins`) over a guard down the neck. Its breastplate is muscled, with a ridge down its middle
 (`breast_ridge`). A plackart over its foot arches up into it to a point and comes down to a V over the belly
 (`plackart_point`). Lit as the breastplate and stood proud of it (`bright`), its arched top catches the light and its
-foot casts a shadow. Its pauldrons are broad round caps drawn down over the arm, a lip standing by the neck (`lip`)
-and a point jutting out past the arm (`tip`). It has tassets, a round buckle and a dark slate under-cloth.
+foot casts a shadow. Its pauldrons are great faceted plates, cut in broad flat faces with hard ridges
+between, a faceted lame under each, a haute-piece by the neck and a spike thrust out past the arm. It has tassets, a round buckle and a dark slate under-cloth.
 
 Adamantium's limbs are swollen. A thick vambrace carries a great domed cop over the elbow and a broad bell of a cuff
 under a raised rib, a thick roll over the knuckles. A heavy cuisse sits over a great domed knee, and the shin is
@@ -830,9 +829,8 @@ sides, so it reads from the front and never as a tall hat from the side, its edg
 is bound at its back (`topknot`), and leaf ribs fan back along each side (`leaf_ribs`). Her helm is already grown
 over her hair, so hers has a lower crest and no topknot.
 
-Orcish shoulders are rounded caps over three lames down the arm, each cap's outer corner swept up into a horn
-(`horn`): a broad plate rooted along the cap's outer side, so its face is to the front, stopped just short of a single
-point so its rim has a length to run along. A studded yoke lies over the top of the breast, dipped in a V (`yoke`).
+Orcish shoulders are jagged, no dome: three flat lames stepped down each shoulder, folded hard front and back, each
+outer edge cut in saw teeth and rolled, a bone horn swept up off the top one's outer corner (`S_HORN`). A studded yoke lies over the top of the breast, dipped in a V (`yoke`).
 Five chevron plates are stacked down the middle under it (`chevron_stack`), from the breast on through the waist and
 over the belt to a point over the groin, each narrower than the one above. They are shingled: each top tucks under
 the plate above and each foot stands out, rolled bright over a dark line of shadow, so every V reads at a sprite's
@@ -861,8 +859,8 @@ lighter flap and a brass clasp, and a brass badge beside it (`bandolier`). Two b
 the jacket stops just under them, fitted, its hem rolled: no skirt (`jacket_hem`). Its breeches and sleeves are its
 dark under-leather.
 
-The thieves' shoulders are not alike. The right is a pad of two lames studded in brass under the bandolier, the left
-one small lame buckled on. Snug bracers are buckled three times down their outer side. Padded knees sit over a shin
+The thieves' shoulders are not alike. The right is a flat pad of stiff leather under the bandolier, stitched round and
+studded in brass; the left is a strap alone, buckled. Snug bracers are buckled three times down their outer side. Padded knees sit over a shin
 guard strapped twice, and a pouch is strapped to the right thigh. Tall soft boots are turned down in a cuff under the
 knee and buckled at the ankle.
 
@@ -877,8 +875,8 @@ Four crimson plates are layered in a V across the breast, their feet rolled blac
 crimson panel rimmed black runs down the belly to a point (`belly_panel`). One wide belt is studded along its front
 (`belt_studs`), and the jacket is fitted under it: no skirt, no sash.
 
-Every brotherhood plate is drawn to a point. Two crimson blades are layered over each shoulder, rimmed black and
-pointing out over the arm. The crimson bracers are drawn to a point toward the elbow and banded black three times. A
+Every brotherhood plate is drawn to a point. Three flat crimson blades are laid over each shoulder like knives, each
+drawn to a point past the arm and ridged black, the lowest the longest. The crimson bracers are drawn to a point toward the elbow and banded black three times. A
 crimson plate lies down each thigh's front, pointed at each end, and a crimson knee is drawn up to a point. Tall
 crimson boots are cut to a point over the knee.
 
@@ -888,32 +886,33 @@ brown (`cowl_low`, `cowl_open`, `cowl_flare`). Two brown panels run down the coa
 front near its middle (`braces_at`), five silver clasps between them (`clasps`). One belt has a round emblem for its
 buckle, and the coat is fitted under it: the reference's long tabard is left off, as no set wears a skirt.
 
-The mages' shoulders are puffed teal cloth, slashed with brown panes and studded silver. Their bracers are brown
+The mages' shoulders are stiff epaulettes: a flat teal board on each, rimmed in brown, a silver stud at its heart and
+a fringe of brown leather from its outer edge. Their bracers are brown
 leather laced in cream under a turned-back teal cuff, with brown gloves, since a cloth set's gloves are its trim's
 leather. Its breeches are teal, a brown panel laced down each thigh's outer side. Tall brown boots rise to just under
 the knee, their tops rolled and laced up the front in cream, with no knee guard.
 
 The Fighters Guild's is polished silver plate in its own colours: the palette's steels, as adamantium's, but
 lit high up them, its glints near white (`FIGHTERS_STEEL`), so nothing in it is grey for the dye. Its straps and belt
-are a dark red-brown leather, held low so they never run to orange. Its helm is a sallet, its tail swept long over the
-nape and a narrow brim over the eyes, a bevor rising from under the chin to the nose. Its gauntlets' gloves are its
+are a dark red-brown leather, held low so they never run to orange. It is a sellsword's kit. Its helm is a kettle hat,
+its brim round and sloping, a low comb over its crown, over a mail coif round the face. Its gauntlets' gloves are its
 steel (`glove`), as brown gloves read as bare hands at a sprite's size.
 
-The fighters' high gorget stands under a yoke over the breast, dipped in a V (`yoke`, plain: `yoke_studs`). A leather
-strap runs down the breastbone from the collar, buckled (`chest_strap`), and a plackart arches up over the breast's
-foot. One broad belt sits over plate at the hips, with dark blue cloth under it and no skirt.
-
-The fighters' shoulders are not alike. The left is broad under a standing haute-piece, three lames down the arm. The
-right is cut back in front for a lance, two lames, a round besagew hung before the armpit. Hourglass gauntlets are
-strapped at the elbow. A heart of two lobes fans off each knee's outer side over a strap of the red-brown leather.
+The fighters wear a mail shirt to the hips under a steel breastplate on the front alone, strapped round the flanks
+and across the back, buckled at each side. A gorget of two lames stands at the neck, a red-brown belt at the waist.
+The arms are mail to a round cop at the elbow. Each shoulder is a splinted spaulder: a pad of stiff
+leather, four steel splints riveted down it, a strap buckled across. Hourglass gauntlets are strapped at the elbow. A heart of two lobes fans off each knee's outer side over a strap of the red-brown leather.
 Round-toed sabatons of three lames are strapped at the ankle.
 
 The knightly orders' set is bright faceted plate (`section`, twelve faces, its gap wide enough that no padding shows
 between them) in the same steels, lit whiter than the
-fighters' (`KNIGHT_STEEL`). Its tall closed helm is drawn up to a point under a spike (`crown_spike`). Its visor is
-barred by three upright slits, far enough apart that the plate between them reads (`grille`), and is wrapped round
-past the cheeks. Its angular pauldrons are two lames, a peak standing up from each one's top (`lip_peak`,
-`lip_beta`). A faceted breast is ridged down its middle over plates in a V, the hips drawn to points.
+fighters' (`KNIGHT_STEEL`), under the order's blue (`sash`). Its helm is an armet: a smooth round skull, its visor drawn
+forward to a point like a sparrow's beak under a dark slit, a bevor round the jaw, a comb along the crown and a plume
+of the order's blue swept back from its top. A surcoat of the blue covers the plate from the shoulders to
+the hips, a bright cross on the breast and the back, a dark belt with a bright buckle, a gorget above it.
+
+The knights' arms are plate to a cop fanned outside. Each shoulder is a flat plate folded down front and back, an ailette standing on it: a
+square board of the blue, leaning out, a bright cross on it.
 
 The knights' vambrace is faceted and ridged down its outer side, its great flared cuff drawn to a point, a ridge set
 with gadlings over the knuckles. A great round fan stands off each faceted knee over a shin keeled hard. Square-toed

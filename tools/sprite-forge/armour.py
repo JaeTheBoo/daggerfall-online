@@ -191,7 +191,7 @@ STYLE = {
     # closed helm drawn up to a point under a spike, its visor barred in upright slits; angular pauldrons in two lames,
     # each with a peak standing up from its top; a faceted breast ridged down its middle over plates in a V; blades off
     # the forearms; plate at the hips drawn to points; knees drawn up to a point; layered sabatons, square-toed
-    'Knights': {'under': ('cloth', (58, 62, 86)), 'section': ('facet', 12), 'keel': 0.014, 'gap': 0.016,
+    'Knights': {'under': ('cloth', (58, 62, 86)), 'sash': (40, 54, 120), 'section': ('facet', 12), 'keel': 0.014, 'gap': 0.016,
                 'thick': 0.007, 'lames': 2, 'edge': 0.004, 'gorget': True, 'muscle': 0.5, 'breast_ridge': True,
                 'vplates': 3, 'vplates_at': (1.2, 0.045), 'fins': 'arms', 'knee_point': True, 'tasset_point': 0.05,
                 'helm': 'knight', 'helm_point': 0.32, 'cheeks': False, 'mask': True, 'mask_wrap': 1.75,
