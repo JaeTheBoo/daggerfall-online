@@ -4149,6 +4149,8 @@
   "7f7faf5aac49": [
    "hair_long_plated",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -4158,6 +4160,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -4168,6 +4172,8 @@
    "hair_long_plated",
    "mace_daedric",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -4177,6 +4183,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -4186,6 +4194,8 @@
    "hair_long_plated",
    "mace_daedric",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -4195,6 +4205,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -7131,6 +7143,8 @@
   "965fdb90a374": [
    "hair_long_plated",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -7140,6 +7154,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -10997,6 +11013,8 @@
    "hair_long_plated",
    "mace_daedric",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -11006,6 +11024,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -11085,6 +11105,8 @@
   "a803ad28321b": [
    "hair_long_plated",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -11094,6 +11116,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -15003,6 +15027,8 @@
   "44f3323980f5": [
    "hair_long_plated",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -15012,6 +15038,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -17973,6 +18001,8 @@
   "b5d1f95a1dd8": [
    "hair_long_plated",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -17982,6 +18012,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -18247,14 +18279,12 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -18467,14 +18497,12 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18499,6 +18527,8 @@
    "hair_long_plated",
    "mace_daedric",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "scabbard_dagger_steel_l",
    "sheath_bow_long_ebony",
@@ -18508,6 +18538,8 @@
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
@@ -18759,14 +18791,12 @@
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
-   "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -18875,14 +18905,12 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18896,12 +18924,16 @@
    "bow_long_silver",
    "hair_long_plated",
    "mage_loincloth_plated",
+   "pauldrons_iron",
+   "pauldrons_steel",
    "reversible_tunic_plated",
    "sheath_crossbow_steel",
    "sheath_dagger_silver_l",
    "shirt_short_long_hem",
    "shoes",
    "slung_shield_round_mithril",
+   "under_dwarven",
+   "under_mages",
    "wrap_plated"
   ]
  },
