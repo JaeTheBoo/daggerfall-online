@@ -1,10 +1,10 @@
 // @ts-check
 // A PLAYER IN THE FORGE'S DRESS (forgePeople.js): a class foe's dressed look (forgeDressed.js) grown with what a person
 // does that a foe does not. The weapon in use is the right fist's. A bare hand holds nothing and jabs. A one-handed
-// blade with a shield plays the shield's guard, march and slash, and blocks when struck. Two blades held as a pair
-// play the twin moves. Every look adds the weapon worn: a sheathed idle, walk and hurt on the class records' canvases,
-// a sheathed cast, death and fall. A mounted look rides, the weapon worn and the horse in its coat. DFU draws no player
-// in the world, so this is the game's own.
+// blade with a shield plays the shield's guard, march and slash, and blocks when struck; beside any other weapon the
+// shield is slung on the back. Two blades held as a pair play the twin moves. Every look adds the weapon worn: a
+// sheathed idle, walk and hurt on the class records' canvases, a sheathed cast, death and fall. A mounted look rides,
+// the weapon worn and the horse in its coat. DFU draws no player in the world, so this is the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../equip.js';
 import { MATERIAL_NAMES } from '../item/itemInfo.js';
@@ -104,8 +104,9 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   // what is worn with every weapon put away: each sheathed, a shield slung on the back
   const sheath = wornLook(slots, drawn, false);
   out.sheath = { gear: [...sheath.gear], dyes: { ...sheath.dyes } };
-  if (shield && drawn[shield.slung]) {
-    out.sheath.gear.push(shield.slung);
+  if (shield && drawn[shield.slung]) {   // a crossbow put away with it lies over it, over its kind (`_<kind>`)
+    const over = (/** @type {string} */ layer) => `${layer}_${shield.slung.split('_')[2]}`;
+    out.sheath.gear = [...out.sheath.gear.map((layer) => (/^sheath_crossbow_[a-z]+$/.test(layer) && drawn[over(layer)] ? over(layer) : layer)), shield.slung];
     if (shield.dye != null) out.sheath.dyes[shield.slung] = shield.dye;
   }
   if (mounted) {   // in the saddle: the weapon worn, and only the mounted moves
@@ -138,6 +139,9 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
     out.dyes = { ...both.dyes };
     out.off = 'sword_l';
     moves = TWIN_MOVES;
+  } else if (shield && drawn[shield.slung]) {   // a shield beside an axe, a Pistolet or a crossbow: slung on the back
+    out.gear = [...out.gear, shield.slung];
+    out.dyes = { ...out.dyes, ...(shield.dye != null ? { [shield.slung]: shield.dye } : {}) };
   }
   if (moves) {
     const by = /** @type {Record<string, string>} */ (moves);

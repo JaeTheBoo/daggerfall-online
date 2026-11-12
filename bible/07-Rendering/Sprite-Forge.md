@@ -496,7 +496,8 @@ The dressing keeps the look it showed before, so a pair turning between its hand
 
 Every look wears its weapon put away (`forgeLayers.js` `lookAs`, `worn: 'sheath'`): the idle, the walk and the hurt on
 the class records' own canvases, so nothing moves when the weapon is drawn; the cast with the hands free; the death and
-the fall. A shield is slung on the back.
+the fall. A shield is slung on the back, and stays there beside a weapon its moves do not hold: an axe, a Pistolet or
+a crossbow.
 
 The tables map to them (`eotbDressed.js` `personRecord`): Idle and Move, and
 a spell readied, wear the weapon while it is put away (a low ready stance plays them drawn too); the cast is the
@@ -991,6 +992,13 @@ Drawn, the holster is empty (`scabbard_pistolet`, `scabbard_pistolet_l`), and it
 brace's moves. The Thunderlock is slung across the back (`sling`; `sheath_thunderlock`, `sheath_thunderlock_gilded`),
 its butt at the left hip and its muzzle up past the right shoulder. Drawn, it leaves nothing.
 
+A crossbow is slung flat down the spine (`crossbow`; `sheath_crossbow_<metal>`), its prod across the shoulders under
+the neck, in its own colours. Laid so, it lies nearest the back, clear of every set's pauldrons. Either hand's crossbow
+is worn there. It is drawn put away, and beside the other hand's weapon out: a blade's, an axe's, a bare fist's, a
+Pistolet's and the other crossbow's moves (`BESIDE`). Put away with a shield, it is drawn from a layer laid over every
+slung shield of that kind (`sheath_crossbow_<metal>_<kind>`), so the two never cross and it lies near the shield. The left hand's blade and Pistolet are
+drawn in a crossbow's moves too (`SHOT`).
+
 Each piece rides the pelvis, the spine or the chest, so it moves with the body. It is laid clear in its standing
 frames: sheathed in the idle and the walk, an empty sheath in the sword's attack as well, and the quiver in the bow's
 and with a bow at rest. In none of those frames may a surface of it cross the body's or any piece of any armour set,
@@ -1001,7 +1009,8 @@ It is drawn, rigid where it was laid, in more frames (`anims_of`): sheathed whil
 lies and rides; an empty sheath in every move the blade is in the hand. A sheath lies where it lay with the sword in
 it, and the quiver over every bow. A shield is slung flat on the back while the weapon is put away
 (`slung_shield_<kind>_<metal>`, the `shield` hold), clear of the body and the armour as every piece is, so it lies the
-same in every run. A worn weapon that passes
+same in every run. Beside a weapon it is never held with (an axe, a Pistolet, a crossbow) it stays slung while that
+weapon is out. A worn weapon that passes
 its animation's cell, as a staff's head does, has a cell of its own.
 
 The frames are taken one at a time (`clear`). Each frame's body and every armour set are posed once for all the pieces

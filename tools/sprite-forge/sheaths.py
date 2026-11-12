@@ -16,10 +16,12 @@ a cloak's: a cape hangs over it at the waist. A sword or a dagger is
 two layers: sheathed (`sheath_<kind>`) and its sheath empty while drawn (`scabbard_<kind>`), the sheath lying in both
 where it lies in either. A bow is worn with the quiver, a layer of its own, which stays while the bow is drawn.
 
-A shield is slung flat on the back while the weapon is sheathed (`slung_shield_<kind>_<metal>`). Each hand's weapon is worn at the other hip, so the two never share one: the right hand's at the left hip, the left
-hand's (`<layer>_l`) at the right, where the left-hip hold is mirrored. So a pair of a blade and a Pistolet wears
-its holster and its sheath apart. A Pistolet's holster hangs at the front of its hip, the grip up and the butt forward
-to the drawing hand.
+A shield is slung flat on the back while the weapon is sheathed, or while a weapon it is never held with is out
+(`slung_shield_<kind>_<metal>`). A crossbow is slung down the spine, over a shield worn with it, one layer for each
+kind (`sheath_crossbow_<metal>_<kind>`). Each hand's weapon is worn at the other hip, so the two never share one: the
+right hand's at the left hip, the left hand's (`<layer>_l`) at the right, where the left-hip hold is mirrored. So a
+pair of a blade and a Pistolet wears its holster and its sheath apart. A Pistolet's holster hangs at the front of its
+hip, the grip up and the butt forward to the drawing hand.
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
 import numpy as np
@@ -65,6 +67,9 @@ HOLDS = {
     'sling': ('chest', (0.0, 0.16, 1.00), (-0.5, 0.0, 0.866), (-0.866, 0.0, -0.5), (0.0, 1.0, 0.0)),
     # a shield slung flat on the back between the shoulder blades, its face out and its top leant back with the spine
     'shield': ('chest', (0.0, 0.14, 1.24), (0.0, 0.12, 0.99), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+    # a crossbow slung flat down the spine, its prod across the shoulders under the neck and its stock down the back:
+    # it lies nearest the back so, clear of every set's pauldrons
+    'crossbow': ('chest', (0.0, 0.16, 1.25), (0.0, 0.0, 1.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn
@@ -154,6 +159,21 @@ def _bow(M, metal=None, kind='long'):
     return obs + [gear.string_mesh(M, a, (a + b) / 2, b)]
 
 
+def _crossbow(metal):
+    """`metal`'s crossbow (gear.py `build_crossbow`) at its held length, in a hold's frame: its prod's end up (+Z), the
+    prod across the flat (+X), its middle at the grip."""
+    k = gear.CROSSBOW_LEN / gear.CROSSBOW_MODEL_LEN
+    mid = (gear.CROSSBOW_MODEL_HOLD - 0.5) * gear.CROSSBOW_MODEL_LEN   # the model's middle along its aim (+X)
+    m = Matrix(((0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0))).to_4x4() @ Matrix.Scale(k, 4) @ \
+        Matrix.Translation((-mid, 0.0, 0.0))
+    obs = gear.build_crossbow(metal)
+    for ob in obs:   # each its own mesh, its own placing baked in
+        ob.data = ob.data.copy()
+        ob.data.transform(m @ ob.matrix_basis)
+        ob.matrix_basis = Matrix.Identity(4)
+    return obs
+
+
 def _dagger(metal, A):
     """`metal`'s own dagger (daggers3p.py, as the third person holds it) in its frame, twice: its hilt over a sheath
     fitted to its blade (sheathed) and the sheath empty. Gives (the sheath, the hilt, the empty sheath)."""
@@ -240,13 +260,27 @@ def build(M, A, want=()):
     quiver = lay('quiver', _quiver(M, A))
     kinds.append(pieces + [('quiver', [(quiver, NOCKED)], {'quiver': quiver}, True)])
     kinds += _guns(lay, A)
-    for kind in shields3p.KINDS:   # each shield slung on the back, laid clear of the body as every piece is
+    # each shield slung on the back, laid clear of the body as every piece is; each metal's crossbow slung alone, and
+    # again over each kind of shield (`_<kind>`) for the two put away at once, so they never cross (the quiver's way)
+    for kind in shields3p.KINDS:
+        over = [f'sheath_crossbow_{m}_{kind}' for m in gear.CROSSBOW_METALS]
+        slung = []
         for metal in shields3p.METALS:
             name = f'slung_shield_{kind}_{(metal or "plain").lower()}'
-            if want and name not in want:
+            if want and name not in want and not set(over) & set(want):
                 continue
             obs = lay('shield', shields3p.build(kind, metal, M, armour.palette(metal or 'Iron', M)))
-            kinds.append([('shield', [(obs, SHEATHED)], {name: obs}, False)])
+            slung.append(('shield', [(obs, SHEATHED)], {name: obs}, False))
+        for m, name in zip(gear.CROSSBOW_METALS, over):
+            if not want or name in want:
+                obs = lay('crossbow', _crossbow(m))
+                slung.append(('crossbow', [(obs, SHEATHED)], {name: obs}, True))
+        kinds.append(slung)
+    for m in gear.CROSSBOW_METALS:
+        name = f'sheath_crossbow_{m}'
+        if not want or name in want:
+            obs = lay('crossbow', _crossbow(m))
+            kinds.append([('crossbow', [(obs, SHEATHED)], {name: obs}, False)])
     if want:
         # a piece laid over its kind (the quiver over the bows) is laid over all of them in every run, so it lies the
         # same whichever layers the run draws; they are built to clear it, drawn only where asked
@@ -267,7 +301,9 @@ LAYERS = (*(f'{s}_{k}' for k in SWORDS for s in ('sheath', 'scabbard')),
           *(f'{s}_dagger_{m.lower()}' for m in daggers3p.METALS for s in ('sheath', 'scabbard')),
           'sheath_axe', *(f'sheath_staff_{m.lower()}' for m in bows.METALS),
           *(f'sheath_bow_{k}_{m.lower()}' for k in gear.BOW_KINDS for m in bows.METALS), 'quiver', *LEFT_LAYERS,
-          *GUN_LAYERS, *(f'slung_shield_{k}_{(m or "plain").lower()}' for k in shields3p.KINDS for m in shields3p.METALS))
+          *GUN_LAYERS, *(f'slung_shield_{k}_{(m or "plain").lower()}' for k in shields3p.KINDS
+                         for m in shields3p.METALS),
+          *(f'sheath_crossbow_{m}{s}' for m in gear.CROSSBOW_METALS for s in ('', *(f'_{k}' for k in shields3p.KINDS))))
 # a metal's own bow or staff, and a slung shield, its metal grey for the game to dye
 DYED = ('sheath_bow_', 'sheath_staff_', 'slung_shield_')
 
@@ -294,6 +330,11 @@ STEP = 0.005    # how finely the push out is found, metres
 # in the hand, a foe's own moves too, and the shield's and the twin blades'
 STRUCK = ('hurt', 'spell', 'death', 'fallen', *riding.RIDE)
 OWN_MOVES = ('parry', 'warcry', 'breathe', 'thrust', 'chop', 'swing2h')
+# a crossbow's moves as a player plays them: the shot and the crossbow at rest
+SHOT = ('bow', 'idle_bow', 'walk_bow', 'hurt_bow')
+# what the other hand's weapon is worn through, drawn out of the hand that holds no shield: a blade's or a bare fist's,
+# an axe's, a Pistolet's and a crossbow's moves
+BESIDE = ('attack_sword', 'attack_axe', 'thrust', *gunplay.PISTOL, *SHOT)
 EMPTY = DRAWN + ('hurt', 'spell', 'death', 'fallen', *OWN_MOVES, *onehand.SHIELDED, *onehand.TWIN)
 
 
@@ -301,11 +342,15 @@ def anims_of(layer):
     """The animations a worn weapon's layer is drawn in."""
     if layer.endswith('_l'):
         return list(dict.fromkeys(LEFT + ('spell', 'death', 'fallen', *OWN_MOVES)
-                                  + (tuple(riding.RIDE) if layer.startswith('sheath_') else ())))
+                                  + ((*riding.RIDE, *SHOT) if layer.startswith('sheath_') else ())))
     if layer == 'scabbard_pistolet':
         return list(EMPTY_HOLSTER + ('death', 'fallen'))
     if layer == 'quiver':
         return list(dict.fromkeys(NOCKED + ('spell', *riding.RIDE)))
+    if layer.startswith('sheath_crossbow_'):   # put away, or beside the other hand's weapon out; over a shield: away
+        return list(dict.fromkeys(SHEATHED + STRUCK + (() if layer.rsplit('_', 1)[1] in shields3p.KINDS else BESIDE)))
+    if layer.startswith('slung_shield_'):   # and while an axe, a Pistolet or a crossbow is out (not a blade: a guard)
+        return list(dict.fromkeys(SHEATHED + STRUCK + ('attack_axe', *gunplay.PISTOL, *SHOT)))
     return list(dict.fromkeys(SHEATHED + STRUCK if layer.startswith(('sheath_', 'slung_')) else EMPTY))
 
 

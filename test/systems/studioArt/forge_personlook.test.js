@@ -159,3 +159,31 @@ test('FPL12: a pair of blades stays as it is whichever struck; a blade and a gun
   assert.equal(pairedBlades(slotsOf({ [EQUIP_SLOTS.RightHand]: { templateIndex: 122, material: 0 }, [EQUIP_SLOTS.LeftHand]: dagger })), false, 'a claymore takes both hands');
   assert.equal(pairedBlades(slotsOf({ [EQUIP_SLOTS.RightHand]: longsword })), false);
 });
+
+test('FPL13: a crossbow put away is slung on the back, either hand\'s, over a shield put away with it; a shield beside an axe, a Pistolet or a crossbow is slung while it is out', async () => {
+  const { sheathOf } = await import('../../../src/systems/studioArt/forgeWardrobe.js');
+  const { CROSSBOW_TEMPLATE } = await import('../../../src/characters/crossbowIds.js');
+  const { PISTOLET_TEMPLATE } = await import('../../../src/characters/thunderlockIds.js');
+  const drawn = { sheath_crossbow_dwarven: ['idle'], sheath_crossbow_iron: ['idle'] };
+  const xbow = { templateIndex: CROSSBOW_TEMPLATE, material: 4 };
+  assert.deepEqual(sheathOf(xbow, false, drawn), ['sheath_crossbow_dwarven']);
+  assert.deepEqual(sheathOf(xbow, false, drawn, true), ['sheath_crossbow_dwarven'], 'the left hand\'s, on the back too');
+  assert.deepEqual(sheathOf(xbow, true, drawn), [], 'in the hand, nothing worn');
+  const looks = structuredClone(LOOKS);
+  for (const body of ['male', 'female']) looks.bodies[body].layers.slung_shield_kite_iron ??= ['idle'];
+  for (const right of [{ templateIndex: 127, material: 0 }, { templateIndex: PISTOLET_TEMPLATE, material: 0 }]) {
+    const look = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: right, [EQUIP_SLOTS.LeftHand]: kite }), { looks });
+    assert.equal(look.shield, undefined, `${right.templateIndex}: no shield's moves`);
+    assert.ok(look.gear.includes('slung_shield_kite_iron'), `${right.templateIndex}: slung while it is out`);
+    assert.ok(!look.gear.includes('shield_kite_iron'));
+  }
+  looks.bodies.male.layers.sheath_crossbow_dwarven = ['idle'];
+  looks.bodies.male.layers.sheath_crossbow_dwarven_kite = ['idle'];
+  const both = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: xbow, [EQUIP_SLOTS.LeftHand]: kite }), { looks });
+  assert.ok(both.sheath.gear.includes('sheath_crossbow_dwarven_kite'), 'put away with a kite shield: the crossbow over the kites');
+  assert.ok(!both.sheath.gear.includes('sheath_crossbow_dwarven'));
+  const alone = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: xbow }), { looks });
+  assert.ok(alone.sheath.gear.includes('sheath_crossbow_dwarven'), 'alone: nearest the back');
+  const blade = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }), { looks });
+  assert.equal(blade.gear.includes('slung_shield_kite_iron'), !blade.shield, 'a blade holds it on the arm, never slung as well');
+});
