@@ -25,6 +25,9 @@ import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { _resetModSettings, setModSetting } from '../../../src/systems/modSettings.js';
 import { validPose, poseChanged, slimPose, POSE_CROUCH_AIR_MAX, CLIMB_MOVE_KINDS } from '../../../src/net/wire.js';
 import { lerpPose } from '../../../src/net/online.js';
+import { peerSpriteMove } from '../../../src/net/peer/peerMoves.js';
+import { createPeerWalkers, createEotbArt } from '../../../src/net/peer/peerRiders.js';
+import { createPeerDressings } from '../../../src/net/peer/peerDress.js';
 
 const air = (velY) => spriteMoveOf({ grounded: false, velY });
 const frameOf = (move) => Math.floor(move.at * 3);
@@ -266,4 +269,46 @@ test('EBM11: the pose\'s crouch and air - its sender\'s law, kept 1 to 4, droppe
   assert.equal(poseChanged(validPose({ ...base, ca: 3 }), validPose({ ...base, ca: 3 })), false);
   assert.equal(lerpPose(validPose({ ...base, ca: 2 }), validPose({ ...base, ca: 4 }), 0.3).ca, 4, 'whole, never eased');
   assert.equal('ca' in lerpPose(validPose({ ...base, ca: 2 }), was, 0.3), false, 'landed: omitted');
+});
+
+test('EBM12: another player\'s move is the same law off their pose - the crouch and the air as sent, the climb off its fields, the move\'s clock rebuilt, a shimmy the feet moving along the lip', () => {
+  const held = {};
+  const at = (pose, feet = [0, 0, 0], ms = 0) => peerSpriteMove(held, pose, feet, ms);
+  assert.equal(at({}), null);
+  assert.deepEqual(at({ ca: 1 }), { anim: 'crouch_idle' });
+  assert.deepEqual(at({ ca: 1, mv: 1 }), { anim: 'crouch_walk' });
+  assert.deepEqual([2, 3, 4].map((ca) => frameOf(at({ ca, mv: 1 }))), [0, 1, 2], 'its frame as its own sprite chose it');
+  assert.deepEqual(at({ cl: 1 }, [0, 0, 0]), { anim: 'hang', at: 0 });
+  assert.equal(at({ cl: 1 }, [0, 0, 0]).anim, 'hang', 'the same feet: still');
+  assert.equal(at({ cl: 1 }, [0.02, 0.3, 0], 250).anim, 'shimmy', 'along the lip');
+  assert.equal(at({ cl: 1 }, [0.02, 0.6, 0], 250).anim, 'hang', 'up and down a lip is no shimmy');
+  assert.equal(at({ cl: 1 }, [5, 0.6, 0], 250).anim, 'hang', 'a snap is no shimmy');
+  assert.deepEqual(at({ cl: 2 }, [5, 0.6, 0]), { anim: 'climb', at: 0 });
+  assert.deepEqual(at({ cl: 2 }, [5, 0.7, 0], 500), { anim: 'climb', at: 0.5 }, 'up the face');
+  const mantle = CLIMB_MOVE_KINDS.indexOf('mantle') + 1, lower = CLIMB_MOVE_KINDS.indexOf('lower') + 1;
+  assert.deepEqual(at({ cl: 3, ck: mantle, cy: 180, cd: 100 }, [5, 0.7, 0], 1000), { anim: 'mantle', at: 0 }, 'begun');
+  assert.deepEqual(at({ cl: 3, ck: mantle, cy: 180, cd: 100 }, [5, 1, 0], 1500), { anim: 'mantle', at: 0.5 }, 'half its time on');
+  assert.deepEqual(at({ cl: 3, ck: lower, cy: -180, cd: 100 }, [5, 1, 0], 1750), { anim: 'mantle', at: 1 }, 'a new move, its own clock: the lower backward');
+  assert.equal(at({ cl: 3 }, [5, 1, 0], 1800), null, 'a move unnamed: none');
+});
+
+test('EBM13: a dressed walker shows the move, hanging from the lip as my own sprite does', async () => {
+  _resetDressed();
+  try {
+    const { moves } = registered();
+    const dressings = createPeerDressings({ lane: 'walker', compose: async () => 1, archiveOf: () => ({ archive: moves, base: 488, mobileType: MOBILE_TYPES.Warrior, gender: 'male' }) });
+    const art = createEotbArt({ renderer: { uploadTexture() {}, createBillboardBatch: (archive, record, size) => ({ archive, record, size, origin: [0, 0, 0] }), destroyBillboardBatch() {} },
+      urlFor: (key) => `u:${key}`, decode: async () => ({ width: 50, height: 110, colors: new Uint32Array(50 * 110) }) });
+    const walkers = createPeerWalkers({ art, layeredAll: () => true, dressings });
+    const peer = (o) => ({ id: 'p', look: { gender: 'male', items: [] }, shown: { x: 4, y: 3, z: 9, yaw: 0, pitch: 0, mv: 0, wd: 0, an: 0, sr: 0, cn: 0, ar: 0, ...o } });
+    const sync = async (o) => { for (let i = 0; i < 4; i++) { walkers.sync([peer(o)], (p) => [p.x, p.y, p.z], { eye: [4, 1, 20], dt: 0.01 }); await settle(); } return walkers.walkers.get('p'); };
+    const crouched = await sync({ ca: 1 });
+    assert.deepEqual([crouched.sprite?.archive, crouched.sprite?.move], [moves + 1, 'crouch_idle']);
+    assert.equal(crouched.batch.origin[1], 3, 'on its feet');
+    const hung = await sync({ cl: 1, cw: 0 });
+    assert.equal(hung.sprite?.move, 'hang');
+    assert.ok(Math.abs(hung.batch.origin[1] + hung.size.h - (3 + PARKOUR_HANG_DROP + 0.05)) < 1e-9, 'its hands at the lip');
+  } finally {
+    _resetDressed();
+  }
 });
