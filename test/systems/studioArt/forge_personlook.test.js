@@ -5,7 +5,7 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { personLook, personMove, leadSlots, forgeShieldOf, RIDE_MOVES } from '../../../src/systems/studioArt/forgePersonLook.js';
+import { personLook, personMove, leadSlots, forgeShieldOf, pairedBlades, RIDE_MOVES } from '../../../src/systems/studioArt/forgePersonLook.js';
 import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
 import { lookAs, layerPath, forgeLookAnims } from '../../../src/systems/studioArt/forgeLayers.js';
 import { offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
@@ -151,4 +151,11 @@ test('FPL11: a shield with an empty right fist still plays the shield\'s moves, 
   const anims = new Set(look.records.map((/** @type {any} */ rec) => rec.anim));
   for (const anim of ['guard', 'march', 'slash']) assert.ok(anims.has(anim), anim);
   assert.ok(!anims.has('thrust'), 'no jab: the shield is never drawn in it');
+});
+
+test('FPL12: a pair of blades stays as it is whichever struck; a blade and a gun is not one', () => {
+  assert.equal(pairedBlades(slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger })), true);
+  assert.equal(pairedBlades(slotsOf({ [EQUIP_SLOTS.RightHand]: { templateIndex: 124, material: 0 }, [EQUIP_SLOTS.LeftHand]: dagger })), true, 'a mace');
+  assert.equal(pairedBlades(slotsOf({ [EQUIP_SLOTS.RightHand]: { templateIndex: 122, material: 0 }, [EQUIP_SLOTS.LeftHand]: dagger })), false, 'a claymore takes both hands');
+  assert.equal(pairedBlades(slotsOf({ [EQUIP_SLOTS.RightHand]: longsword })), false);
 });

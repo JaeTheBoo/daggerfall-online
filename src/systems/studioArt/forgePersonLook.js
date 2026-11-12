@@ -9,7 +9,7 @@ import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../equip.js';
 import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { isShieldTemplate, plateMetal } from '../armorMaterials.js';
-import { wornLook, metalDye } from './forgeWardrobe.js';
+import { wornLook, metalDye, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { dressedLook, heldWeaponLayer } from './forgeDressed.js';
 import { lookCell, lookAs } from './forgeLayers.js';
 import { gunGrow } from './forgeGuns.js';
@@ -57,6 +57,12 @@ export function leadSlots(slots, lead) {
   out[EQUIP_SLOTS.LeftHand] = slots[EQUIP_SLOTS.RightHand] ?? null;
   out[EQUIP_SLOTS.RightHand] = left;
   return out;
+}
+
+/** Whether both fists hold a one-handed blade or a mace: a pair of them plays the twin moves, whichever struck last. */
+export function pairedBlades(/** @type {any} */ slots) {
+  const oneHanded = (/** @type {any} */ item) => item?.templateIndex === 124 || ['dagger', 'sword'].includes(SHEATH_OF_TEMPLATE[/** @type {keyof typeof SHEATH_OF_TEMPLATE} */ (item?.templateIndex)]);
+  return oneHanded(slots?.[EQUIP_SLOTS.RightHand]) && oneHanded(slots?.[EQUIP_SLOTS.LeftHand]);
 }
 
 /** A move's keyed frames: the index's, else the forge's own count. */

@@ -12,7 +12,7 @@ import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
 import { forgeStaffLayerOf } from './forgeStaffs.js';
 import { dressedArchive } from './forgeDressed.js';
-import { personLook, leadSlots } from './forgePersonLook.js';
+import { personLook, leadSlots, pairedBlades } from './forgePersonLook.js';
 import { forgeRaceOf } from './forgeRaces.js';
 import { forgeArtOn, studioForgeStrips, studioGeneration } from './studioArt.js';
 import { addVendorTextures, preloadTextureArchive } from '../textureReplacement.js';
@@ -43,7 +43,8 @@ export function personBase(gender, right, looks = LOOKS) {
  */
 export function personArchive(person, { on = forgeArtOn, strips = studioForgeStrips(), register = addVendorTextures, looks = LOOKS } = {}) {
   if (!person || !on()) return null;
-  const slots = leadSlots(person.slots, person.lead);
+  // a pair of blades plays the twin moves as it stands; any other pair turns to the hand that struck
+  const slots = person.paired && pairedBlades(person.slots) ? person.slots : leadSlots(person.slots, person.lead);
   const right = slots?.[EQUIP_SLOTS.RightHand] ?? null;
   const base = personBase(person.gender, right, looks);
   if (base == null) return null;
