@@ -8,7 +8,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -120,7 +119,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -195,7 +193,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -302,9 +299,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "loin_panels",
+   "staff_orcish"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -406,7 +414,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "tall_boots",
@@ -568,7 +575,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -586,8 +592,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -631,7 +635,6 @@
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
    "scabbard_sword",
@@ -688,10 +691,29 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "quiver",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_silver",
+   "shield_round_ebony",
+   "shield_tower_plain",
+   "shield_tower_silver"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -720,7 +742,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -763,7 +784,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass",
@@ -863,7 +883,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -903,7 +922,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -951,17 +969,43 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "bow_long_iron",
+   "crossbow_silver",
+   "loin_panels",
+   "quiver"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "loin_panels",
+   "pistolet_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "loin_panels",
+   "pistolet_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "loin_panels",
+   "pistolet_l",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -1037,7 +1081,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -1078,14 +1121,11 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "loin_panels",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -1124,7 +1164,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "sword",
@@ -1164,12 +1203,46 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "staff_orcish"
   ]
  },
- "breathe_bow": {},
- "carry": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "bow_long_iron",
+   "crossbow_silver",
+   "loin_panels",
+   "quiver"
+  ]
+ },
+ "carry": {
+  "147ad2406b1c": [
+   "prop_yoke"
+  ]
+ },
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "staff_orcish"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1177,7 +1250,6 @@
    "arm_plate",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -1253,7 +1325,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -1294,15 +1365,12 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "loin_panels",
    "loincloth",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -1341,7 +1409,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "sword",
@@ -1381,15 +1448,52 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "axe_daedric",
+   "bow_long_iron",
+   "crossbow_silver",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "quiver",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_staff_dwarven",
+   "shield_round_ebony",
+   "shield_tower_plain",
+   "shield_tower_silver",
+   "staff_orcish"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "axe_daedric",
+   "bow_long_iron",
+   "crossbow_silver",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "quiver",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_staff_dwarven",
+   "shield_round_ebony",
+   "shield_tower_plain",
+   "shield_tower_silver",
+   "staff_orcish"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -1465,7 +1569,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -1506,15 +1609,12 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "loin_panels",
    "loincloth",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -1553,7 +1653,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "sword",
@@ -1596,13 +1695,44 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_silver",
+   "shield_round_ebony",
+   "shield_tower_plain",
+   "shield_tower_silver"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "loin_panels"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "loin_panels"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "loin_panels"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "loin_panels"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "loin_panels",
+   "quiver",
+   "sheath_staff_dwarven"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1618,13 +1748,17 @@
    "helm_dark",
    "hood",
    "horse",
-   "loin_panels",
    "mail",
    "pauldrons",
    "war_belt"
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "loin_panels",
+   "quiver",
+   "sheath_staff_dwarven"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1640,13 +1774,17 @@
    "helm_dark",
    "hood",
    "horse",
-   "loin_panels",
    "mail",
    "pauldrons",
    "war_belt"
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "loin_panels",
+   "quiver",
+   "sheath_staff_dwarven"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1662,7 +1800,6 @@
    "helm_dark",
    "hood",
    "horse",
-   "loin_panels",
    "mail",
    "pauldrons",
    "war_belt"
@@ -1677,7 +1814,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -1783,7 +1919,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1843,7 +1978,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -1861,8 +1995,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -1961,10 +2093,34 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "quiver",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_staff_dwarven"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "bow_long_iron",
+   "crossbow_silver",
+   "loin_panels",
+   "quiver"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "loin_panels",
+   "staff_orcish"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2066,7 +2222,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "tall_boots",
@@ -2083,7 +2238,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -2205,7 +2359,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2280,7 +2433,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -2298,8 +2450,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -2335,7 +2485,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -2349,12 +2498,10 @@
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
    "scabbard_sword",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -2387,7 +2534,6 @@
    "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -2464,10 +2610,34 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "quiver",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_staff_dwarven"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "bow_long_iron",
+   "crossbow_silver",
+   "loin_panels",
+   "quiver"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "loin_panels",
+   "staff_orcish"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2569,7 +2739,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "tall_boots",
@@ -2581,13 +2750,22 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_silver",
+   "shield_round_ebony",
+   "shield_tower_plain",
+   "shield_tower_silver"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -2663,7 +2841,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -2704,15 +2881,12 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "loin_panels",
    "loincloth",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -2751,7 +2925,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "sword",
@@ -2791,14 +2964,59 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "staff_orcish"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "bow_long_iron",
+   "crossbow_silver",
+   "loin_panels",
+   "quiver"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "loin_panels",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "loin_panels",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "loin_panels",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "loin_panels",
+   "scabbard_dagger_ebony_l",
+   "scabbard_pistolet_l"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "loin_panels"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2814,13 +3032,20 @@
    "helm",
    "helm_dark",
    "hood",
-   "loin_panels",
    "mail",
    "pauldrons",
    "war_belt"
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "loin_panels",
+   "mage_belt",
+   "shirt_long_round"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2835,7 +3060,6 @@
    "helm",
    "helm_dark",
    "hood",
-   "loin_panels",
    "lute",
    "mail",
    "pauldrons",
@@ -2843,6 +3067,14 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "loin_panels",
+   "mage_belt",
+   "shirt_long_round"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2857,7 +3089,6 @@
    "helm",
    "helm_dark",
    "hood",
-   "loin_panels",
    "mail",
    "pauldrons",
    "recorder",
@@ -2865,6 +3096,14 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "loin_panels",
+   "mage_belt",
+   "shirt_long_round"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2879,24 +3118,45 @@
    "helm",
    "helm_dark",
    "hood",
-   "loin_panels",
    "mail",
    "pauldrons",
    "tambourine",
    "war_belt"
   ]
  },
- "pray": {},
+ "pray": {
+  "69b0d2b953e7": [
+   "shirt_long_round"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
- "smith": {},
+ "slash": {
+  "4486ad844a02": [
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "mage_belt",
+   "scabbard_dagger_silver",
+   "shield_round_ebony",
+   "shield_tower_plain",
+   "shield_tower_silver",
+   "shirt_long_round"
+  ]
+ },
+ "smith": {
+  "0632d9195de9": [
+   "shirt_long_round"
+  ]
+ },
  "spell": {
   "95e34dbf9b99": [
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -2966,7 +3226,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "greaves_adamantium",
    "greaves_chain",
@@ -2997,8 +3256,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -3017,7 +3274,6 @@
    "plain_robes_hooded_drape",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -3036,7 +3292,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "sword",
@@ -3063,15 +3318,107 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "axe_daedric",
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "mage_belt",
+   "quiver",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_staff_dwarven",
+   "shirt_long_round",
+   "staff_orcish"
   ]
  },
- "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "sweep": {
+  "475507c2b3ca": [
+   "shirt_long_round"
+  ]
+ },
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "axe_daedric",
+   "casual_cloak_hooded_plated",
+   "champion_straps",
+   "evening_gown_plated",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "mage_belt",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "shirt_long_round",
+   "staff_orcish"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "staff_orcish"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "quiver",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "sheath_bow_long_adamantium",
+   "sheath_staff_dwarven"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3080,7 +3427,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -3202,7 +3548,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3277,7 +3622,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -3295,8 +3639,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -3332,7 +3674,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -3346,12 +3687,10 @@
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
    "scabbard_sword",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -3384,7 +3723,6 @@
    "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -3463,7 +3801,14 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "bow_long_iron",
+   "crossbow_silver",
+   "loin_panels",
+   "quiver"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3566,20 +3911,33 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "loin_panels",
+   "staff_orcish"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "axe_daedric",
+   "flail_silver",
+   "loin_panels",
+   "mace_iron",
+   "mace_mithril",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_silver",
+   "scabbard_pistolet_l",
+   "staff_orcish"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -3655,7 +4013,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "gauntlets_adamantium",
    "gauntlets_chain",
@@ -3696,15 +4053,12 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "loin_panels",
    "loincloth",
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -3743,7 +4097,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "sword",
@@ -3785,5 +4138,12 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "bow_long_iron",
+   "crossbow_silver",
+   "loin_panels",
+   "quiver"
+  ]
+ }
 }
