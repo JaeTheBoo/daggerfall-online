@@ -156,7 +156,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -206,7 +205,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -301,8 +299,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "attack_staff": {
@@ -310,8 +310,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ],
   "d64245418cdc": [
@@ -363,7 +365,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -388,7 +389,6 @@
    "long_skirt_slit_drape",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -547,7 +547,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -598,7 +597,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -696,8 +694,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "beg": {},
@@ -706,8 +706,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "shield_round_dwarven"
   ]
  },
@@ -851,7 +853,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -892,7 +893,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -969,8 +969,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "braceready": {
@@ -978,8 +980,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "braceshot": {
@@ -987,8 +991,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "bracewalk": {
@@ -996,8 +1002,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "breathe": {
@@ -1098,7 +1106,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -1140,7 +1147,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -1213,8 +1219,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ]
  },
@@ -1224,8 +1232,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "carry": {},
@@ -1236,8 +1246,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ]
  },
@@ -1388,7 +1400,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -1439,7 +1450,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -1547,8 +1557,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver",
    "shield_round_dwarven",
@@ -1701,7 +1713,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -1752,7 +1763,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -1860,8 +1870,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver",
    "shield_round_dwarven",
@@ -1874,8 +1886,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "shield_round_dwarven"
   ]
  },
@@ -1884,8 +1898,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "gunreload": {
@@ -1893,8 +1909,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "gunshot": {
@@ -1902,8 +1920,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "gunwalk": {
@@ -1911,8 +1931,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "hold": {},
@@ -1936,7 +1958,9 @@
   ],
   "afbe42c81fcf": [
    "dwynnen_surcoat",
+   "greaves_iron",
    "helm_horned",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver"
   ]
@@ -1944,7 +1968,9 @@
  "horseidle": {
   "1666cee2b5a8": [
    "dwynnen_surcoat",
+   "greaves_iron",
    "helm_horned",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver"
   ],
@@ -1969,7 +1995,9 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "dwynnen_surcoat",
+   "greaves_iron",
    "helm_horned",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver"
   ],
@@ -1997,8 +2025,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver"
   ],
@@ -2145,7 +2175,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -2196,7 +2225,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -2295,8 +2323,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "hurt_staff": {
@@ -2349,7 +2379,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -2374,7 +2403,6 @@
    "long_skirt_slit_drape",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -2412,8 +2440,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ]
  },
@@ -2423,8 +2453,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver"
   ],
@@ -2594,7 +2626,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -2654,7 +2685,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -2816,8 +2846,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "idle_staff": {
@@ -2870,7 +2902,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -2895,7 +2926,6 @@
    "long_skirt_slit_drape",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -2933,8 +2963,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ]
  },
@@ -2947,8 +2979,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "shield_round_dwarven"
   ]
  },
@@ -2958,8 +2992,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ],
   "a70bdd0b2a1f": [
@@ -3059,7 +3095,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -3101,7 +3136,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -3176,8 +3210,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "pistolready": {
@@ -3185,8 +3221,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "pistolreload": {
@@ -3194,8 +3232,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "pistolshot": {
@@ -3203,8 +3243,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "pistolwalk": {
@@ -3212,8 +3254,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "play_flute": {
@@ -3238,8 +3282,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "play_lute": {
@@ -3264,8 +3310,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "play_recorder": {
@@ -3290,8 +3338,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "play_tambourine": {
@@ -3299,8 +3349,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ],
   "4c7dce4f6365": [
    "back_plate",
@@ -3329,8 +3381,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "shield_round_dwarven"
   ]
  },
@@ -3341,8 +3395,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver",
    "spark",
@@ -3427,7 +3483,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -3462,7 +3517,6 @@
    "mace_steel",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -3525,8 +3579,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ]
  },
@@ -3536,8 +3592,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ]
  },
@@ -3546,8 +3604,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "twinmarch": {
@@ -3555,8 +3615,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "twinslash": {
@@ -3564,8 +3626,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "walk": {
@@ -3574,8 +3638,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "sheath_bow_short_daedric",
    "sheath_staff_silver"
   ],
@@ -3745,7 +3811,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -3805,7 +3870,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -3967,8 +4031,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  },
  "walk_staff": {
@@ -3976,8 +4042,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ],
   "f0a26f07ea3c": [
@@ -4029,7 +4097,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -4054,7 +4121,6 @@
    "long_skirt_slit_drape",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -4095,8 +4161,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
    "loincloth_long_drape",
+   "pauldrons_dwarven",
    "staff_orcish"
   ],
   "223f3814277b": [
@@ -4196,7 +4264,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
    "greaves_orcish",
@@ -4238,7 +4305,6 @@
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_iron",
@@ -4313,8 +4379,10 @@
    "casual_cloak_skirted",
    "dwynnen_surcoat",
    "eodoric_plated",
+   "greaves_iron",
    "helm_horned",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "pauldrons_dwarven"
   ]
  }
 }
