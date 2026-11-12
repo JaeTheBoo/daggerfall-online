@@ -17130,6 +17130,28 @@
        110
       ]
      },
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       156
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       34,
+       156
+      ]
+     },
      "march": {
       "cell": [
        71,
@@ -17552,6 +17574,39 @@
        110
       ]
      },
+     "horsegallop": {
+      "cell": [
+       70,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
      "idle_staff": {
       "cell": [
        81,
@@ -17871,6 +17926,39 @@
       "root": [
        45,
        110
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       70,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       76,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       41,
+       156
       ]
      },
      "idle_staff": {
@@ -24609,6 +24697,39 @@
        118
       ]
      },
+     "horsegallop": {
+      "cell": [
+       70,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       73,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       38,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       75,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       40,
+       160
+      ]
+     },
      "idle_staff": {
       "cell": [
        80,
@@ -24950,6 +25071,39 @@
       "root": [
        34,
        114
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       70,
+       117
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       69,
+       108
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       159
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       110
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       160
       ]
      },
      "march": {
@@ -39015,7 +39169,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_cloak_skirted": [
      "walk",
@@ -39071,7 +39228,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_eodoric": [
      "walk",
@@ -39186,7 +39346,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_eodoric_plated": [
      "walk",
@@ -39229,7 +39392,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_tunic": [
      "walk",
@@ -43301,7 +43467,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "plain_robes_hooded_plated": [
      "walk",
@@ -43344,7 +43513,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "plain_robes_plated": [
      "walk",
@@ -62418,6 +62590,41 @@
       ]
      }
     },
+    "eodoric_plated": {
+     "horsegallop": {
+      "cell": [
+       74,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       38,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       72,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       37,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       73,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       38,
+       156
+      ]
+     }
+    },
     "evening_gown_drape": {
      "attack_axe": {
       "cell": [
@@ -65594,6 +65801,17 @@
       "root": [
        34,
        109
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       78,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       40,
+       155
       ]
      },
      "march": {
@@ -73304,6 +73522,39 @@
        109
       ]
      },
+     "horsegallop": {
+      "cell": [
+       72,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       36,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       71,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       36,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       70,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       35,
+       156
+      ]
+     },
      "kneel": {
       "cell": [
        79,
@@ -74210,6 +74461,39 @@
       "root": [
        36,
        108
+      ]
+     },
+     "horsegallop": {
+      "cell": [
+       73,
+       113
+      ],
+      "frames": 8,
+      "root": [
+       37,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       74,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       105
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       156
       ]
      },
      "pistolready": {
@@ -87381,7 +87665,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "eodoric_plated": [
      "walk",
@@ -87424,7 +87711,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "evening_gown": [
      "walk",
@@ -88533,7 +88823,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_cloak_hooded_drape": [
      "walk",
@@ -88760,7 +89053,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "formal_cloak_plated_skirted": [
      "walk",
@@ -92919,7 +93215,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "plain_robes_hooded": [
      "walk",
@@ -93120,7 +93419,10 @@
      "pistolreload",
      "braceready",
      "bracewalk",
-     "braceshot"
+     "braceshot",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "priest_robes": [
      "walk",
